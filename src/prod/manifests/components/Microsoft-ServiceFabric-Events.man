@@ -13483,7 +13483,7 @@
           <event
               channel="Operational"
               keywords="Default"
-              level="win:Informational"
+              level="win:Error"
               message="$(string.ns1252113234.0)"
               opcode="win:Info"
               symbol="Event_FM__NodesOps_NodeDownOperational"
@@ -15008,7 +15008,7 @@
               channel="Debug"
               keywords="Default ForQuery"
               level="win:Informational"
-              message="$(string.ns306853962.0)"
+              message="$(string.ns18446744071878724493.0)"
               opcode="win:Info"
               symbol="Event_RA__Api_ReplicaStateChange"
               task="RA"
@@ -17551,7 +17551,7 @@
           <event
               channel="Debug"
               keywords="Default"
-              level="win:Informational"
+              level="win:Error"
               message="$(string.ns1252113234.0)"
               opcode="win:Info"
               symbol="Event_FMM__NodesOps_NodeDownOperational"
@@ -23417,6 +23417,18 @@
               version="2"
               />
           <event
+              channel="Admin"
+              keywords="Default"
+              level="win:Warning"
+              message="$(string.ns163780874.0)"
+              opcode="win:Info"
+              symbol="Event_HealthClient_CloseDropReports"
+              task="HealthClient"
+              template="ntid_22792"
+              value="22792"
+              version="2"
+              />
+          <event
               channel="Debug"
               keywords="Default"
               level="win:Informational"
@@ -24571,7 +24583,7 @@
           <event
               channel="Operational"
               keywords="Default"
-              level="win:Warning"
+              level="win:Error"
               message="$(string.ns1222491606.0)"
               opcode="win:Info"
               symbol="Event_FabricNode__NodesOps_NodeOpenedFailedOperational"
@@ -24595,7 +24607,7 @@
           <event
               channel="Operational"
               keywords="Default"
-              level="win:Informational"
+              level="win:Error"
               message="$(string.ns1439090971.0)"
               opcode="win:Info"
               symbol="Event_FabricNode__NodesOps_NodeAbortedOperational"
@@ -24746,6 +24758,54 @@
               task="UOS"
               template="ntid_27395"
               value="27395"
+              version="2"
+              />
+          <event
+              channel="Admin"
+              keywords="Default"
+              level="win:Error"
+              message="$(string.ns37.0)"
+              opcode="win:Info"
+              symbol="Event_GRM_ErrorText"
+              task="GRM"
+              template="ntid_27904"
+              value="27904"
+              version="2"
+              />
+          <event
+              channel="Admin"
+              keywords="Default"
+              level="win:Warning"
+              message="$(string.ns37.0)"
+              opcode="win:Info"
+              symbol="Event_GRM_WarningText"
+              task="GRM"
+              template="ntid_27905"
+              value="27905"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns37.0)"
+              opcode="win:Info"
+              symbol="Event_GRM_InfoText"
+              task="GRM"
+              template="ntid_27906"
+              value="27906"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Verbose"
+              message="$(string.ns37.0)"
+              opcode="win:Info"
+              symbol="Event_GRM_NoiseText"
+              task="GRM"
+              template="ntid_27907"
+              value="27907"
               version="2"
               />
           <event
@@ -26179,7 +26239,7 @@
           <event
               channel="Operational"
               keywords="Default"
-              level="win:Informational"
+              level="win:Warning"
               message="$(string.ns1122646796.0)"
               opcode="win:Info"
               symbol="Event_CM__ApplicationsOps_ApplicationUpgradeRollbackStartOperational"
@@ -26191,7 +26251,7 @@
           <event
               channel="Operational"
               keywords="Default"
-              level="win:Informational"
+              level="win:Warning"
               message="$(string.ns18446744072186338188.0)"
               opcode="win:Info"
               symbol="Event_CM__ApplicationsOps_ApplicationUpgradeRollbackCompleteOperational"
@@ -26251,7 +26311,7 @@
           <event
               channel="Operational"
               keywords="Default"
-              level="win:Informational"
+              level="win:Warning"
               message="$(string.ns788676885.0)"
               opcode="win:Info"
               symbol="Event_CM__ClusterOps_ClusterUpgradeRollbackStartOperational"
@@ -26263,7 +26323,7 @@
           <event
               channel="Operational"
               keywords="Default"
-              level="win:Informational"
+              level="win:Warning"
               message="$(string.ns18446744071822287969.0)"
               opcode="win:Info"
               symbol="Event_CM__ClusterOps_ClusterUpgradeRollbackCompleteOperational"
@@ -38009,9 +38069,9 @@
               version="2"
               />
           <event
-              channel="Debug"
+              channel="Admin"
               keywords="Default"
-              level="win:Informational"
+              level="win:Warning"
               message="$(string.ns18446744073108666462.0)"
               opcode="win:Info"
               symbol="Event_RStore_CopyManagerProcessVersionCopyOperationMsg"
@@ -39038,6 +39098,126 @@
               task="RStore"
               template="ntid_49319"
               value="49319"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns18446744072109875411.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileStoreCopyStreamStageVersion"
+              task="RStore"
+              template="ntid_49352"
+              value="49352"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns18446744072876801641.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileStoreCopyStreamStageMetadata"
+              task="RStore"
+              template="ntid_49353"
+              value="49353"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns621300151.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileStoreCopyStreamStageData"
+              task="RStore"
+              template="ntid_49354"
+              value="49354"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns18446744073633606200.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileStoreCopyStreamStageComplete"
+              task="RStore"
+              template="ntid_49355"
+              value="49355"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns1726200195.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileCopyManagerAddCopyDataAsync"
+              task="RStore"
+              template="ntid_49356"
+              value="49356"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns119197994.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileCopyManagerProcessVersionCopyOperationData"
+              task="RStore"
+              template="ntid_49357"
+              value="49357"
+              version="2"
+              />
+          <event
+              channel="Admin"
+              keywords="Default"
+              level="win:Warning"
+              message="$(string.ns18446744073108666462.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileCopyManagerProcessVersionCopyOperationMsg"
+              task="RStore"
+              template="ntid_49358"
+              value="49358"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns18446744072053360519.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileCopyManagerProcessMetadataCopyOperation"
+              task="RStore"
+              template="ntid_49359"
+              value="49359"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns621300151.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileCopyManagerProcessDataCopyOperation"
+              task="RStore"
+              template="ntid_49360"
+              value="49360"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns18446744073633606200.0)"
+              opcode="win:Info"
+              symbol="Event_RStore_VolatileCopyManagerProcessCompleteCopyOperation"
+              task="RStore"
+              template="ntid_49361"
+              value="49361"
               version="2"
               />
           <event
@@ -45056,6 +45236,18 @@
               channel="Debug"
               keywords="Default"
               level="win:Informational"
+              message="$(string.ns18446744072514884917.0)"
+              opcode="win:Info"
+              symbol="Event_Client_BeginRollbackComposeDeployment"
+              task="Client"
+              template="ntid_55724"
+              value="55724"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
               message="$(string.ns37429311.0)"
               opcode="win:Info"
               symbol="Event_Client_BeginDeleteSingleInstanceDeployment"
@@ -45122,6 +45314,54 @@
               task="Client"
               template="ntid_55730"
               value="55730"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns1453783856.0)"
+              opcode="win:Info"
+              symbol="Event_Client_BeginCreateNetwork"
+              task="Client"
+              template="ntid_55731"
+              value="55731"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns1520954935.0)"
+              opcode="win:Info"
+              symbol="Event_Client_BeginDeleteNetwork"
+              task="Client"
+              template="ntid_55732"
+              value="55732"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns1771727801.0)"
+              opcode="win:Info"
+              symbol="Event_Client_BeginCreateOrUpdateGatewayResource"
+              task="Client"
+              template="ntid_55733"
+              value="55733"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ns127439377.0)"
+              opcode="win:Info"
+              symbol="Event_Client_BeginDeleteGatewayResource"
+              task="Client"
+              template="ntid_55734"
+              value="55734"
               version="2"
               />
           <event
@@ -45410,6 +45650,102 @@
               task="EntreeServiceProxy"
               template="ntid_57091"
               value="57091"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms4115026385.0)"
+              opcode="win:Info"
+              symbol="Event_BackupRestoreService_BRSSecretsUpdated"
+              task="BackupRestoreService"
+              template="mtid_65296"
+              value="65296"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1320836144.0)"
+              opcode="win:Info"
+              symbol="Event_BackupRestoreService_BackupRestoreEnabled"
+              task="BackupRestoreService"
+              template="mtid_65298"
+              value="65298"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms443635.0)"
+              opcode="win:Info"
+              symbol="Event_BackupRestoreService_BackupPolicyDetails"
+              task="BackupRestoreService"
+              template="mtid_65299"
+              value="65299"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms3971144611.0)"
+              opcode="win:Info"
+              symbol="Event_BackupRestoreService_IncrementalBackupDetails"
+              task="BackupRestoreService"
+              template="mtid_65300"
+              value="65300"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms601486558.0)"
+              opcode="win:Info"
+              symbol="Event_BackupRestoreService_FullBackupDetails"
+              task="BackupRestoreService"
+              template="mtid_65301"
+              value="65301"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms2397562211.0)"
+              opcode="win:Info"
+              symbol="Event_BackupRestoreService_BackupRestoreDetails"
+              task="BackupRestoreService"
+              template="mtid_65302"
+              value="65302"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_ApiMonitor_InfoText"
+              task="ApiMonitor"
+              template="mtid_65152"
+              value="65152"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Warning"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_ApiMonitor_WarningText"
+              task="ApiMonitor"
+              template="mtid_65153"
+              value="65153"
               version="2"
               />
           <event
@@ -46109,6 +46445,42 @@
               version="2"
               />
           <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Warning"
+              message="$(string.ms3883697359.0)"
+              opcode="win:Info"
+              symbol="Event_Testability_EventStoreCacheMiss"
+              task="Testability"
+              template="mtid_65007"
+              value="65007"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1788251816.0)"
+              opcode="win:Info"
+              symbol="Event_Testability_EventStoreCacheTelemetry"
+              task="Testability"
+              template="mtid_65008"
+              value="65008"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1201273988.0)"
+              opcode="win:Info"
+              symbol="Event_Testability_EventStorePerfTelemetry"
+              task="Testability"
+              template="mtid_65009"
+              value="65009"
+              version="2"
+              />
+          <event
               channel="Operational"
               keywords="Default"
               level="win:Informational"
@@ -46166,6 +46538,138 @@
               task="ManagedHosting"
               template="mtid_65313"
               value="65313"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Verbose"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_GatewayResourceManager_NoiseText"
+              task="GatewayResourceManager"
+              template="mtid_65400"
+              value="65400"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_GatewayResourceManager_InfoText"
+              task="GatewayResourceManager"
+              template="mtid_65401"
+              value="65401"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Warning"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_GatewayResourceManager_WarningText"
+              task="GatewayResourceManager"
+              template="mtid_65402"
+              value="65402"
+              version="2"
+              />
+          <event
+              channel="Admin"
+              keywords="Default"
+              level="win:Error"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_GatewayResourceManager_ErrorText"
+              task="GatewayResourceManager"
+              template="mtid_65403"
+              value="65403"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_InfrastructureService_InfoText"
+              task="InfrastructureService"
+              template="mtid_60418"
+              value="60418"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_ManagedTokenValidationService_InfoText"
+              task="ManagedTokenValidationService"
+              template="mtid_60674"
+              value="60674"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_DSTSClient_InfoText"
+              task="DSTSClient"
+              template="mtid_60930"
+              value="60930"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_FabricMonSvc_InfoText"
+              task="FabricMonSvc"
+              template="mtid_61186"
+              value="61186"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_TStore_InfoText"
+              task="TStore"
+              template="mtid_61442"
+              value="61442"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_DistributedDictionary_InfoText"
+              task="DistributedDictionary"
+              template="mtid_61698"
+              value="61698"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1664928686.0)"
+              opcode="win:Info"
+              symbol="Event_DistributedQueue_InfoText"
+              task="DistributedQueue"
+              template="mtid_61954"
+              value="61954"
               version="2"
               />
           <event
@@ -47576,84 +48080,84 @@
               channel="Debug"
               keywords="Default"
               level="win:Informational"
-              message="$(string.ms4115026385.0)"
+              message="$(string.ms481981404.0)"
               opcode="win:Info"
-              symbol="Event_BackupRestoreService_BRSSecretsUpdated"
-              task="BackupRestoreService"
-              template="mtid_65296"
-              value="65296"
+              symbol="Event_TStateManager_SetCurrentState"
+              task="TStateManager"
+              template="mtid_64381"
+              value="64381"
+              version="2"
+              />
+          <event
+              channel="Admin"
+              keywords="Default"
+              level="win:Error"
+              message="$(string.ms4175022999.0)"
+              opcode="win:Info"
+              symbol="Event_TStateManager_SetCurrentStateDeserializationError"
+              task="TStateManager"
+              template="mtid_64354"
+              value="64354"
               version="2"
               />
           <event
               channel="Debug"
               keywords="Default"
               level="win:Informational"
-              message="$(string.ms1320836144.0)"
+              message="$(string.ms2437375038.0)"
               opcode="win:Info"
-              symbol="Event_BackupRestoreService_BackupRestoreEnabled"
-              task="BackupRestoreService"
-              template="mtid_65298"
-              value="65298"
+              symbol="Event_TStateManager_SetCurrentStateSkipped"
+              task="TStateManager"
+              template="mtid_64385"
+              value="64385"
               version="2"
               />
           <event
               channel="Debug"
               keywords="Default"
               level="win:Informational"
-              message="$(string.ms443635.0)"
+              message="$(string.ms149053404.0)"
               opcode="win:Info"
-              symbol="Event_BackupRestoreService_BackupPolicyDetails"
-              task="BackupRestoreService"
-              template="mtid_65299"
-              value="65299"
+              symbol="Event_TStateManager_StateManagerCopyStreamGetNext"
+              task="TStateManager"
+              template="mtid_64467"
+              value="64467"
               version="2"
               />
           <event
               channel="Debug"
               keywords="Default"
               level="win:Informational"
-              message="$(string.ms3971144611.0)"
+              message="$(string.ms3231012627.0)"
               opcode="win:Info"
-              symbol="Event_BackupRestoreService_IncrementalBackupDetails"
-              task="BackupRestoreService"
-              template="mtid_65300"
-              value="65300"
+              symbol="Event_TStateManager_StateManagerRestoreCheckpointAsync"
+              task="TStateManager"
+              template="mtid_64466"
+              value="64466"
               version="2"
               />
           <event
-              channel="Debug"
+              channel="Admin"
               keywords="Default"
-              level="win:Informational"
-              message="$(string.ms601486558.0)"
+              level="win:Error"
+              message="$(string.ms529208759.0)"
               opcode="win:Info"
-              symbol="Event_BackupRestoreService_FullBackupDetails"
-              task="BackupRestoreService"
-              template="mtid_65301"
-              value="65301"
+              symbol="Event_TStateManager_ThrowIfStateProviderIsNotRegistered"
+              task="TStateManager"
+              template="mtid_64431"
+              value="64431"
               version="2"
               />
           <event
-              channel="Debug"
+              channel="Admin"
               keywords="Default"
-              level="win:Informational"
-              message="$(string.ms1664928686.0)"
+              level="win:Error"
+              message="$(string.ms3231012627.0)"
               opcode="win:Info"
-              symbol="Event_ApiMonitor_InfoText"
-              task="ApiMonitor"
-              template="mtid_65152"
-              value="65152"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Warning"
-              message="$(string.ms1664928686.0)"
-              opcode="win:Info"
-              symbol="Event_ApiMonitor_WarningText"
-              task="ApiMonitor"
-              template="mtid_65153"
-              value="65153"
+              symbol="Event_TStateManager_ThrowIfNotValid"
+              task="TStateManager"
+              template="mtid_64432"
+              value="64432"
               version="2"
               />
           <event
@@ -49111,90 +49615,6 @@
           <event
               channel="Debug"
               keywords="Default"
-              level="win:Informational"
-              message="$(string.ms1664928686.0)"
-              opcode="win:Info"
-              symbol="Event_InfrastructureService_InfoText"
-              task="InfrastructureService"
-              template="mtid_60418"
-              value="60418"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms1664928686.0)"
-              opcode="win:Info"
-              symbol="Event_ManagedTokenValidationService_InfoText"
-              task="ManagedTokenValidationService"
-              template="mtid_60674"
-              value="60674"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms1664928686.0)"
-              opcode="win:Info"
-              symbol="Event_DSTSClient_InfoText"
-              task="DSTSClient"
-              template="mtid_60930"
-              value="60930"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms1664928686.0)"
-              opcode="win:Info"
-              symbol="Event_FabricMonSvc_InfoText"
-              task="FabricMonSvc"
-              template="mtid_61186"
-              value="61186"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms1664928686.0)"
-              opcode="win:Info"
-              symbol="Event_TStore_InfoText"
-              task="TStore"
-              template="mtid_61442"
-              value="61442"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms1664928686.0)"
-              opcode="win:Info"
-              symbol="Event_DistributedDictionary_InfoText"
-              task="DistributedDictionary"
-              template="mtid_61698"
-              value="61698"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms1664928686.0)"
-              opcode="win:Info"
-              symbol="Event_DistributedQueue_InfoText"
-              task="DistributedQueue"
-              template="mtid_61954"
-              value="61954"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
               level="win:Verbose"
               message="$(string.ms38808052.0)"
               opcode="win:Info"
@@ -49352,12 +49772,96 @@
               channel="Debug"
               keywords="Default"
               level="win:Informational"
-              message="$(string.ms3053821849.0)"
+              message="$(string.ms1920420004.0)"
               opcode="win:Info"
-              symbol="Event_TStore_ReadLatency"
+              symbol="Event_TStore_StoreCountTelemetry"
+              task="TStore"
+              template="mtid_61583"
+              value="61583"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms2607209412.0)"
+              opcode="win:Info"
+              symbol="Event_TStore_ItemCountTelemetry"
+              task="TStore"
+              template="mtid_61584"
+              value="61584"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms4222035190.0)"
+              opcode="win:Info"
+              symbol="Event_TStore_DiskSizeTelemetry"
+              task="TStore"
+              template="mtid_61585"
+              value="61585"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1905070948.0)"
+              opcode="win:Info"
+              symbol="Event_TStore_KeyValueSizeTelemetry"
+              task="TStore"
+              template="mtid_61586"
+              value="61586"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms764638226.0)"
+              opcode="win:Info"
+              symbol="Event_TStore_KeyTypeTelemetry"
+              task="TStore"
+              template="mtid_61587"
+              value="61587"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms1651014918.0)"
+              opcode="win:Info"
+              symbol="Event_TStore_ReadWriteTelemetry"
+              task="TStore"
+              template="mtid_61588"
+              value="61588"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms3511386728.0)"
+              opcode="win:Info"
+              symbol="Event_TStore_ReadLatencyTelemetry"
               task="TStore"
               template="mtid_61589"
               value="61589"
+              version="2"
+              />
+          <event
+              channel="Debug"
+              keywords="Default"
+              level="win:Informational"
+              message="$(string.ms3342747566.0)"
+              opcode="win:Info"
+              symbol="Event_TStore_SweepOnReads"
+              task="TStore"
+              template="mtid_61591"
+              value="61591"
               version="2"
               />
           <event
@@ -50642,90 +51146,6 @@
               task="TStateManager"
               template="mtid_64359"
               value="64359"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms481981404.0)"
-              opcode="win:Info"
-              symbol="Event_TStateManager_SetCurrentState"
-              task="TStateManager"
-              template="mtid_64381"
-              value="64381"
-              version="2"
-              />
-          <event
-              channel="Admin"
-              keywords="Default"
-              level="win:Error"
-              message="$(string.ms4175022999.0)"
-              opcode="win:Info"
-              symbol="Event_TStateManager_SetCurrentStateDeserializationError"
-              task="TStateManager"
-              template="mtid_64354"
-              value="64354"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms2437375038.0)"
-              opcode="win:Info"
-              symbol="Event_TStateManager_SetCurrentStateSkipped"
-              task="TStateManager"
-              template="mtid_64385"
-              value="64385"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms149053404.0)"
-              opcode="win:Info"
-              symbol="Event_TStateManager_StateManagerCopyStreamGetNext"
-              task="TStateManager"
-              template="mtid_64467"
-              value="64467"
-              version="2"
-              />
-          <event
-              channel="Debug"
-              keywords="Default"
-              level="win:Informational"
-              message="$(string.ms3231012627.0)"
-              opcode="win:Info"
-              symbol="Event_TStateManager_StateManagerRestoreCheckpointAsync"
-              task="TStateManager"
-              template="mtid_64466"
-              value="64466"
-              version="2"
-              />
-          <event
-              channel="Admin"
-              keywords="Default"
-              level="win:Error"
-              message="$(string.ms529208759.0)"
-              opcode="win:Info"
-              symbol="Event_TStateManager_ThrowIfStateProviderIsNotRegistered"
-              task="TStateManager"
-              template="mtid_64431"
-              value="64431"
-              version="2"
-              />
-          <event
-              channel="Admin"
-              keywords="Default"
-              level="win:Error"
-              message="$(string.ms3231012627.0)"
-              opcode="win:Info"
-              symbol="Event_TStateManager_ThrowIfNotValid"
-              task="TStateManager"
-              template="mtid_64432"
-              value="64432"
               version="2"
               />
           <event
@@ -52100,9 +52520,9 @@
               channel="Debug"
               keywords="Default"
               level="win:Informational"
-              message="$(string.ms1307889201.0)"
+              message="$(string.ms2756939805.0)"
               opcode="win:Info"
-              symbol="Event_TStore_MergeSelected"
+              symbol="Event_TStore_CheckpointFileMetadata"
               task="TStore"
               template="mtid_61570"
               value="61570"
@@ -53909,6 +54329,11 @@
               value="107"
               />
           <task
+              message="$(string.ns18258.0)"
+              name="GRM"
+              value="109"
+              />
+          <task
               message="$(string.ns18446744072705813820.0)"
               name="ServiceModel"
               value="110"
@@ -54349,9 +54774,14 @@
               value="261"
               />
           <task
+              message="$(string.ms1138671301.0)"
+              name="GatewayResourceManager"
+              value="262"
+              />
+          <task
               message="$(string.ms696030436.0)"
               name="Max"
-              value="262"
+              value="263"
               />
         </tasks>
         <templates>
@@ -97559,6 +97989,18 @@
                 outType="xs:string"
                 />
           </template>
+          <template tid="ntid_22792">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UInt64"
+                name="droppedReports"
+                outType="xs:unsignedLong"
+                />
+          </template>
           <template tid="ntid_22794">
             <data
                 inType="win:UnicodeString"
@@ -100302,6 +100744,74 @@
                 />
           </template>
           <template tid="ntid_27395">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:AnsiString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="text"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="ntid_27904">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:AnsiString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="text"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="ntid_27905">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:AnsiString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="text"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="ntid_27906">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:AnsiString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="text"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="ntid_27907">
             <data
                 inType="win:UnicodeString"
                 name="id"
@@ -126676,6 +127186,216 @@
                 outType="xs:long"
                 />
           </template>
+          <template tid="ntid_49352">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UInt32"
+                name="Version"
+                outType="xs:unsignedInt"
+                />
+            <data
+                inType="win:UInt32"
+                name="Bytes"
+                outType="xs:unsignedInt"
+                />
+          </template>
+          <template tid="ntid_49353">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UInt32"
+                name="metadataSize"
+                outType="xs:unsignedInt"
+                />
+            <data
+                inType="win:UInt32"
+                name="Bytes"
+                outType="xs:unsignedInt"
+                />
+          </template>
+          <template tid="ntid_49354">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:Int64"
+                name="KeysInChunk"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="TotalKeys"
+                outType="xs:long"
+                />
+            <data
+                inType="win:UInt32"
+                name="KeyBytes"
+                outType="xs:unsignedInt"
+                />
+            <data
+                inType="win:UInt32"
+                name="ValueBytes"
+                outType="xs:unsignedInt"
+                />
+          </template>
+          <template tid="ntid_49355">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:Int64"
+                name="TotalKeys"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="ntid_49356">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:Int64"
+                name="ReceivedBytes"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="ntid_49357">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UInt32"
+                name="Version"
+                outType="xs:unsignedInt"
+                />
+          </template>
+          <template tid="ntid_49358">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UInt32"
+                name="Version"
+                outType="xs:unsignedInt"
+                />
+          </template>
+          <template tid="ntid_49359">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UInt32"
+                name="MetadataSize"
+                outType="xs:unsignedInt"
+                />
+          </template>
+          <template tid="ntid_49360">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:Int64"
+                name="KeysInChunk"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="RunningTotal"
+                outType="xs:long"
+                />
+            <data
+                inType="win:UInt32"
+                name="KeyBytes"
+                outType="xs:unsignedInt"
+                />
+            <data
+                inType="win:UInt32"
+                name="ValueBytes"
+                outType="xs:unsignedInt"
+                />
+          </template>
+          <template tid="ntid_49361">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="TraceTag"
+                outType="xs:string"
+                />
+            <data
+                inType="win:Int64"
+                name="TotalKeys"
+                outType="xs:long"
+                />
+          </template>
           <template tid="ntid_49408">
             <data
                 inType="win:UnicodeString"
@@ -139497,6 +140217,28 @@
                 outType="xs:unsignedLong"
                 />
           </template>
+          <template tid="ntid_55724">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:GUID"
+                name="activityId.id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UInt64"
+                name="activityId.index"
+                outType="xs:unsignedLong"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="deploymentName"
+                outType="xs:string"
+                />
+          </template>
           <template tid="ntid_55725">
             <data
                 inType="win:UnicodeString"
@@ -139653,6 +140395,89 @@
                 map="ErrorCodeValue"
                 name="error.val"
                 outType="xs:unsignedInt"
+                />
+          </template>
+          <template tid="ntid_55731">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:GUID"
+                name="activityId.id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UInt64"
+                name="activityId.index"
+                outType="xs:unsignedLong"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="networkName"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="ntid_55732">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:GUID"
+                name="activityId.id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UInt64"
+                name="activityId.index"
+                outType="xs:unsignedLong"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="networkName"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="ntid_55733">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:GUID"
+                name="activityId.id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UInt64"
+                name="activityId.index"
+                outType="xs:unsignedLong"
+                />
+          </template>
+          <template tid="ntid_55734">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:GUID"
+                name="activityId.id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:UInt64"
+                name="activityId.index"
+                outType="xs:unsignedLong"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="name"
+                outType="xs:string"
                 />
           </template>
           <template tid="ntid_55808">
@@ -140060,6 +140885,187 @@
             <data
                 inType="win:UnicodeString"
                 name="text"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65296">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="thumprint"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65298">
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65299">
+            <data
+                inType="win:UnicodeString"
+                name="name"
+                outType="xs:string"
+                />
+            <data
+                inType="win:Int32"
+                name="incrementalBackupValue"
+                outType="xs:int"
+                />
+            <data
+                inType="win:Int32"
+                name="isAutoRestored"
+                outType="xs:int"
+                />
+            <data
+                inType="win:Int32"
+                name="timeBaseSchedule"
+                outType="xs:int"
+                />
+            <data
+                inType="win:Int32"
+                name="frequencyBasedSchedule"
+                outType="xs:int"
+                />
+            <data
+                inType="win:Int32"
+                name="azureStorageBased"
+                outType="xs:int"
+                />
+            <data
+                inType="win:Int32"
+                name="fileShareStorageBased"
+                outType="xs:int"
+                />
+          </template>
+          <template tid="mtid_65300">
+            <data
+                inType="win:Int64"
+                name="backupSizeInKB"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="zipSizeInKB"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Double"
+                name="timeForLocalBackup"
+                outType="xs:double"
+                />
+            <data
+                inType="win:Double"
+                name="timeForUpload"
+                outType="xs:double"
+                />
+            <data
+                inType="win:Double"
+                name="totalTimeForBackup"
+                outType="xs:double"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="partitionId"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65301">
+            <data
+                inType="win:Int64"
+                name="backupSizeInKB"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="zipSizeInKB"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Double"
+                name="timeForLocalBackup"
+                outType="xs:double"
+                />
+            <data
+                inType="win:Double"
+                name="timeForUpload"
+                outType="xs:double"
+                />
+            <data
+                inType="win:Double"
+                name="totalTimeForBackup"
+                outType="xs:double"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="partitionId"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65302">
+            <data
+                inType="win:Int32"
+                name="autoRestoredCount"
+                outType="xs:int"
+                />
+            <data
+                inType="win:Int32"
+                name="successfullRestore"
+                outType="xs:int"
+                />
+            <data
+                inType="win:Double"
+                name="timeForRestore"
+                outType="xs:double"
+                />
+            <data
+                inType="win:Int32"
+                name="backupCounts"
+                outType="xs:int"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="partitionId"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65152">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65153">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
                 outType="xs:string"
                 />
           </template>
@@ -141424,6 +142430,57 @@
                 outType="xs:string"
                 />
           </template>
+          <template tid="mtid_65007">
+            <data
+                inType="win:UnicodeString"
+                name="cacheName"
+                outType="xs:string"
+                />
+            <data
+                inType="win:FILETIME"
+                name="cacheStartTime"
+                outType="xs:dateTime"
+                />
+            <data
+                inType="win:FILETIME"
+                name="cacheEndTime"
+                outType="xs:dateTime"
+                />
+            <data
+                inType="win:FILETIME"
+                name="queryStartTime"
+                outType="xs:dateTime"
+                />
+            <data
+                inType="win:FILETIME"
+                name="queryEndTime"
+                outType="xs:dateTime"
+                />
+          </template>
+          <template tid="mtid_65008">
+            <data
+                inType="win:UnicodeString"
+                name="cacheName"
+                outType="xs:string"
+                />
+            <data
+                inType="win:Int32"
+                name="cacheItemCount"
+                outType="xs:int"
+                />
+            <data
+                inType="win:Double"
+                name="cacheDurationHours"
+                outType="xs:double"
+                />
+          </template>
+          <template tid="mtid_65009">
+            <data
+                inType="win:Int32"
+                name="memoryUsageMb"
+                outType="xs:int"
+                />
+          </template>
           <template tid="mtid_65011">
             <data
                 inType="win:UnicodeString"
@@ -141513,6 +142570,193 @@
                 />
           </template>
           <template tid="mtid_65313">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65400">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65401">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65402">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_65403">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_60418">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_60674">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_60930">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_61186">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_61442">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_61698">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="type"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="message"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_61954">
             <data
                 inType="win:UnicodeString"
                 name="id"
@@ -143518,135 +144762,53 @@
                 outType="xs:string"
                 />
           </template>
-          <template tid="mtid_65296">
+          <template tid="mtid_64381">
             <data
                 inType="win:UnicodeString"
                 name="id"
                 outType="xs:string"
                 />
             <data
-                inType="win:UnicodeString"
-                name="thumprint"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_65298">
-            <data
-                inType="win:UnicodeString"
-                name="type"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_65299">
-            <data
-                inType="win:UnicodeString"
-                name="name"
-                outType="xs:string"
-                />
-            <data
-                inType="win:Int32"
-                name="incrementalBackupValue"
-                outType="xs:int"
-                />
-            <data
-                inType="win:Int32"
-                name="isAutoRestored"
-                outType="xs:int"
-                />
-            <data
-                inType="win:Int32"
-                name="timeBaseSchedule"
-                outType="xs:int"
-                />
-            <data
-                inType="win:Int32"
-                name="frequencyBasedSchedule"
-                outType="xs:int"
-                />
-            <data
-                inType="win:Int32"
-                name="azureStorageBased"
-                outType="xs:int"
-                />
-            <data
-                inType="win:Int32"
-                name="fileShareStorageBased"
-                outType="xs:int"
-                />
-          </template>
-          <template tid="mtid_65300">
-            <data
                 inType="win:Int64"
-                name="backupSizeInKB"
+                name="stateProvider"
                 outType="xs:long"
                 />
-            <data
-                inType="win:Int64"
-                name="zipSizeInKB"
-                outType="xs:long"
-                />
-            <data
-                inType="win:Double"
-                name="timeForLocalBackup"
-                outType="xs:double"
-                />
-            <data
-                inType="win:Double"
-                name="timeForUpload"
-                outType="xs:double"
-                />
-            <data
-                inType="win:Double"
-                name="totalTimeForBackup"
-                outType="xs:double"
-                />
+          </template>
+          <template tid="mtid_64354">
             <data
                 inType="win:UnicodeString"
-                name="partitionId"
+                name="id"
                 outType="xs:string"
                 />
           </template>
-          <template tid="mtid_65301">
-            <data
-                inType="win:Int64"
-                name="backupSizeInKB"
-                outType="xs:long"
-                />
-            <data
-                inType="win:Int64"
-                name="zipSizeInKB"
-                outType="xs:long"
-                />
-            <data
-                inType="win:Double"
-                name="timeForLocalBackup"
-                outType="xs:double"
-                />
-            <data
-                inType="win:Double"
-                name="timeForUpload"
-                outType="xs:double"
-                />
-            <data
-                inType="win:Double"
-                name="totalTimeForBackup"
-                outType="xs:double"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="partitionId"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_65152">
+          <template tid="mtid_64385">
             <data
                 inType="win:UnicodeString"
                 name="id"
                 outType="xs:string"
                 />
             <data
+                inType="win:Int64"
+                name="stateProvider"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="mtid_64467">
+            <data
                 inType="win:UnicodeString"
-                name="type"
+                name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:Int32"
+                name="stateProviderCount"
+                outType="xs:int"
+                />
+          </template>
+          <template tid="mtid_64466">
+            <data
+                inType="win:UnicodeString"
+                name="id"
                 outType="xs:string"
                 />
             <data
@@ -143655,7 +144817,7 @@
                 outType="xs:string"
                 />
           </template>
-          <template tid="mtid_65153">
+          <template tid="mtid_64431">
             <data
                 inType="win:UnicodeString"
                 name="id"
@@ -143663,7 +144825,19 @@
                 />
             <data
                 inType="win:UnicodeString"
-                name="type"
+                name="stateProviderName"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="StateManagerName"
+                outType="xs:string"
+                />
+          </template>
+          <template tid="mtid_64432">
+            <data
+                inType="win:UnicodeString"
+                name="id"
                 outType="xs:string"
                 />
             <data
@@ -146504,125 +147678,6 @@
                 outType="xs:string"
                 />
           </template>
-          <template tid="mtid_60418">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="type"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_60674">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="type"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_60930">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="type"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_61186">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="type"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_61442">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="type"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_61698">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="type"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_61954">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="type"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
-                outType="xs:string"
-                />
-          </template>
           <template tid="mtid_61484">
             <data
                 inType="win:UnicodeString"
@@ -146959,7 +148014,90 @@
                 outType="xs:string"
                 />
           </template>
-          <template tid="mtid_61589">
+          <template tid="mtid_61583">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:Int64"
+                name="replicaId"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="numberOfStores"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="mtid_61584">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:Int64"
+                name="replicaId"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="totalItemCount"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="mtid_61585">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:Int64"
+                name="replicaId"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="totalDiskSize"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="mtid_61586">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:Int64"
+                name="replicaId"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="totalKeySize"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="numberOfKeys"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="totalValueSize"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="numberOfValues"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="mtid_61587">
             <data
                 inType="win:GUID"
                 name="id"
@@ -146972,13 +148110,64 @@
                 />
             <data
                 inType="win:Double"
-                name="avgReadLatencyInMs"
+                name="customKeyTypePercentage"
                 outType="xs:double"
+                />
+          </template>
+          <template tid="mtid_61588">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:Int64"
+                name="replicaId"
+                outType="xs:long"
                 />
             <data
                 inType="win:Int64"
                 name="numberOfReads"
                 outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="numberOfWrites"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="mtid_61589">
+            <data
+                inType="win:GUID"
+                name="id"
+                outType="xs:GUID"
+                />
+            <data
+                inType="win:Int64"
+                name="replicaId"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="totalReadLatencyInUs"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="numberOfReads"
+                outType="xs:long"
+                />
+            <data
+                inType="win:Int64"
+                name="lastReadLatencyInUs"
+                outType="xs:long"
+                />
+          </template>
+          <template tid="mtid_61591">
+            <data
+                inType="win:UnicodeString"
+                name="id"
+                outType="xs:string"
                 />
           </template>
           <template tid="mtid_64481">
@@ -148307,90 +149496,6 @@
             <data
                 inType="win:UnicodeString"
                 name="backupDirectory"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_64381">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:Int64"
-                name="stateProvider"
-                outType="xs:long"
-                />
-          </template>
-          <template tid="mtid_64354">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_64385">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:Int64"
-                name="stateProvider"
-                outType="xs:long"
-                />
-          </template>
-          <template tid="mtid_64467">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:Int32"
-                name="stateProviderCount"
-                outType="xs:int"
-                />
-          </template>
-          <template tid="mtid_64466">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_64431">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="stateProviderName"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="StateManagerName"
-                outType="xs:string"
-                />
-          </template>
-          <template tid="mtid_64432">
-            <data
-                inType="win:UnicodeString"
-                name="id"
-                outType="xs:string"
-                />
-            <data
-                inType="win:UnicodeString"
-                name="message"
                 outType="xs:string"
                 />
           </template>
@@ -150466,6 +151571,11 @@
             <data
                 inType="win:UnicodeString"
                 name="id"
+                outType="xs:string"
+                />
+            <data
+                inType="win:UnicodeString"
+                name="phase"
                 outType="xs:string"
                 />
             <data
@@ -152920,7 +154030,7 @@
                 value="35"
                 />
             <map
-                message="$(string.ns1349291118.0)"
+                message="$(string.ns1944855798.0)"
                 value="36"
                 />
             <map
@@ -152970,6 +154080,18 @@
             <map
                 message="$(string.ns17235.0)"
                 value="48"
+                />
+            <map
+                message="$(string.ns706698630.0)"
+                value="49"
+                />
+            <map
+                message="$(string.ns18446744073208667414.0)"
+                value="50"
+                />
+            <map
+                message="$(string.ns136569437.0)"
+                value="51"
                 />
           </valueMap>
           <valueMap name="ApiName">
@@ -153080,6 +154202,24 @@
             <map
                 message="$(string.ns1634299051.0)"
                 value="6"
+                />
+          </valueMap>
+          <valueMap name="AsyncWorkJobItemState">
+            <map
+                message="$(string.ns18446744072919369767.0)"
+                value="0"
+                />
+            <map
+                message="$(string.ns18446744073122950476.0)"
+                value="1"
+                />
+            <map
+                message="$(string.ns338189124.0)"
+                value="2"
+                />
+            <map
+                message="$(string.ns374689666.0)"
+                value="3"
                 />
           </valueMap>
           <valueMap name="CatchupResult">
@@ -154150,6 +155290,38 @@
             <map
                 message="$(string.ns394747034.0)"
                 value="2147949706"
+                />
+            <map
+                message="$(string.ns350034983.0)"
+                value="2147949707"
+                />
+            <map
+                message="$(string.ns18446744071827273746.0)"
+                value="2147949708"
+                />
+            <map
+                message="$(string.ns18446744072482185554.0)"
+                value="2147949709"
+                />
+            <map
+                message="$(string.ns18446744071689403070.0)"
+                value="2147949710"
+                />
+            <map
+                message="$(string.ns18446744072262364673.0)"
+                value="2147949714"
+                />
+            <map
+                message="$(string.ns1549493481.0)"
+                value="2147949715"
+                />
+            <map
+                message="$(string.ns357161933.0)"
+                value="2147949716"
+                />
+            <map
+                message="$(string.ns18446744072016190309.0)"
+                value="2147949717"
                 />
             <map
                 message="$(string.ns1857231093.0)"
@@ -156907,6 +158079,38 @@
                 message="$(string.ns18446744073456200461.0)"
                 value="78"
                 />
+            <map
+                message="$(string.ns18446744071759243148.0)"
+                value="79"
+                />
+            <map
+                message="$(string.ns1161308050.0)"
+                value="80"
+                />
+            <map
+                message="$(string.ns1601333620.0)"
+                value="81"
+                />
+            <map
+                message="$(string.ns18446744072275531510.0)"
+                value="82"
+                />
+            <map
+                message="$(string.ns1785298015.0)"
+                value="83"
+                />
+            <map
+                message="$(string.ns453565297.0)"
+                value="84"
+                />
+            <map
+                message="$(string.ns725097245.0)"
+                value="85"
+                />
+            <map
+                message="$(string.ns669909076.0)"
+                value="86"
+                />
           </valueMap>
           <valueMap name="QueueName">
             <map
@@ -158175,6 +159379,10 @@
                 message="$(string.ns2013777628.0)"
                 value="140"
                 />
+            <map
+                message="$(string.ns686197390.0)"
+                value="141"
+                />
           </valueMap>
           <valueMap name="TcpConnectionState">
             <map
@@ -158840,6 +160048,10 @@
             value="FSO"
             />
         <string
+            id="ns18258.0"
+            value="GRM"
+            />
+        <string
             id="ns18273.0"
             value="Gap"
             />
@@ -159446,6 +160658,10 @@ Commit Duration = %6 ms, PLB Duration = %7 ms"
             value="Node pending deactivate"
             />
         <string
+            id="ns119197994.0"
+            value="%2: version=%3"
+            />
+        <string
             id="ns121747050.0"
             value="Failed to parse port: HttpGatewayListenAddress = %1, error = %2"
             />
@@ -159456,6 +160672,10 @@ Commit Duration = %6 ms, PLB Duration = %7 ms"
         <string
             id="ns126984536.0"
             value="this=%2 partitionId=%3 instanceId=%4 - Service instance is not opened, ignoring close"
+            />
+        <string
+            id="ns127439377.0"
+            value="%2:%3: BeginDeleteGatewayResource for Gateway %4"
             />
         <string
             id="ns128342287.0"
@@ -159484,6 +160704,10 @@ Commit Duration = %6 ms, PLB Duration = %7 ms"
         <string
             id="ns136191297.0"
             value="GetUnbalancedReplicaInformationQueryResult"
+            />
+        <string
+            id="ns136569437.0"
+            value="GatewayResourceManager"
             />
         <string
             id="ns137220250.0"
@@ -159557,6 +160781,10 @@ Commit Duration = %6 ms, PLB Duration = %7 ms"
         <string
             id="ns161008381.0"
             value="Processing ReplicaDown from node %2%3:%4"
+            />
+        <string
+            id="ns163780874.0"
+            value="Closing client. There are %2 reports pending that may not reach Health Manager."
             />
         <string
             id="ns164188146.0"
@@ -159972,10 +161200,6 @@ ReplicaDifference: %5, Commit Duration: %5 ms, PLB Duration: %6 ms"
             value="CloseDraining"
             />
         <string
-            id="ns306853962.0"
-            value="RA on node %1 closing. PartitionId = %2. ReplicaId = %3. Epoch = %4:%5. Status = %6. Role = %7. ReasonActivityDescription = %8:%9:%10."
-            />
-        <string
             id="ns307892059.0"
             value="Hosting_DeleteDeployedApplication"
             />
@@ -160070,6 +161294,10 @@ Commit Duration = %7 ms, PLB Duration = %8 ms"
             value="SecuritySessionExpired"
             />
         <string
+            id="ns338189124.0"
+            value="CompletedSync"
+            />
+        <string
             id="ns339415891.0"
             value="ChangePrimary"
             />
@@ -160098,6 +161326,10 @@ Commit Duration = %7 ms, PLB Duration = %8 ms"
             value="%2: Action: %3 State: %4 LSN: %5 PSN: %6 Position: %7 LogHeadLSN: %8 LogHeadPSN: %9 LogHeadPos: %10"
             />
         <string
+            id="ns350034983.0"
+            value="FABRIC_E_COMPOSE_DEPLOYMENT_NOT_UPGRADING"
+            />
+        <string
             id="ns350834218.0"
             value="Updating service with %2"
             />
@@ -160124,6 +161356,10 @@ Commit Duration = %7 ms, PLB Duration = %8 ms"
         <string
             id="ns356918925.0"
             value="Ignoring a load report for role %2 with %3:%4 on node %5%6 because metric name doesn&apos;t exist or it is a built-in metric"
+            />
+        <string
+            id="ns357161933.0"
+            value="IsolatedNetworkInterfaceNameNotFound"
             />
         <string
             id="ns357199432.0"
@@ -160190,6 +161426,10 @@ FT:
         <string
             id="ns373354466.0"
             value="%1: (%2) message %3:%4: MISSING %5"
+            />
+        <string
+            id="ns374689666.0"
+            value="CompletedAsync"
             />
         <string
             id="ns374967446.0"
@@ -160423,6 +161663,10 @@ FT:
         <string
             id="ns453390380.0"
             value="Phase0_Demote"
+            />
+        <string
+            id="ns453565297.0"
+            value="GetDeployedNetworkList"
             />
         <string
             id="ns453897700.0"
@@ -160952,6 +162196,10 @@ Type:%2 Lsn:%3 Psn:%4 Pos:%5 "
             value="Transport Message Received From Endpoint = %1"
             />
         <string
+            id="ns621300151.0"
+            value="%2: keysInChunk=%3 runningTotal=%4 keyBytes=%5 valueBytes=%6"
+            />
+        <string
             id="ns622190154.0"
             value="ApplicationHostManager"
             />
@@ -161160,6 +162408,10 @@ DroppedReplicas:
             value="%2-%3 : socket local name = %4"
             />
         <string
+            id="ns669909076.0"
+            value="GetGatewayResourceList"
+            />
+        <string
             id="ns670813909.0"
             value="%2;%3-&gt;%4:%5: All copy and repl ops Acked"
             />
@@ -161222,6 +162474,10 @@ DroppedReplicas:
         <string
             id="ns682658059.0"
             value="named target %2 %3-%4, totalNamed = %5, total = %6"
+            />
+        <string
+            id="ns686197390.0"
+            value="FM_SeedNodeDown"
             />
         <string
             id="ns687414546.0"
@@ -161319,6 +162575,10 @@ DroppedReplicas:
             value="AbortInstance"
             />
         <string
+            id="ns706698630.0"
+            value="NetworkInventoryService"
+            />
+        <string
             id="ns707492485.0"
             value="Phase4_Activate"
             />
@@ -161369,6 +162629,10 @@ DroppedReplicas:
         <string
             id="ns724879855.0"
             value="this=%2 partitionId=%3 replicaId=%4 - Service member already in role %5, completing"
+            />
+        <string
+            id="ns725097245.0"
+            value="GetDeployedNetworkCodePackageList"
             />
         <string
             id="ns725690670.0"
@@ -162875,6 +164139,10 @@ Commit Duration = %8 ms, PLB Duration %9 ms"
             value="ResourceManager"
             />
         <string
+            id="ns1161308050.0"
+            value="GetNetworkList"
+            />
+        <string
             id="ns1161504324.0"
             value="PROXY_ACTION_LIST_TYPES_COUNT"
             />
@@ -163494,10 +164762,6 @@ Stack: %7"
             value="Pause"
             />
         <string
-            id="ns1349291118.0"
-            value="ServiceCommunicationActor"
-            />
-        <string
             id="ns1351776606.0"
             value="%2;%3: Health report state: %4, SequenceNumber: %5, Property: %6, Description: %7"
             />
@@ -163961,6 +165225,10 @@ REConfig =
 %14"
             />
         <string
+            id="ns1453783856.0"
+            value="%2:%3: BeginCreateNetwork for Network %4"
+            />
+        <string
             id="ns1453933886.0"
             value="%1 [%2, %3] operation (lastLSN in batch = %4) sent (%5 size)"
             />
@@ -164193,6 +165461,10 @@ Commit Duration = %8 ms"
             value="this=%2 replicaId=%3 - Failed to allocate copy context operation data stream for service member %4"
             />
         <string
+            id="ns1520954935.0"
+            value="%2:%3: BeginDeleteNetwork for Network %4"
+            />
+        <string
             id="ns1521510739.0"
             value="this=%2 partitionId=%3 replicaId=%4 - IFabricStateProvider::BeginOnDataLoss call failed with %5"
             />
@@ -164259,6 +165531,10 @@ Commit Duration = %8 ms"
         <string
             id="ns1546081865.0"
             value="this=%1 - Instance %2 initialization failed with %3"
+            />
+        <string
+            id="ns1549493481.0"
+            value="UpdaterServicePathNotFound"
             />
         <string
             id="ns1549902056.0"
@@ -164428,6 +165704,10 @@ Reasons for Decision: %3
         <string
             id="ns1600935100.0"
             value="%2;%3: Replicate %4 to %5 replicas"
+            />
+        <string
+            id="ns1601333620.0"
+            value="GetNetworkApplicationList"
             />
         <string
             id="ns1602008324.0"
@@ -165072,6 +166352,10 @@ Reasons for Decision: %3
             value="this=%1 partitionId=%2 - Not enough changes to start operation"
             />
         <string
+            id="ns1771727801.0"
+            value="%2:%3 BeginCreateOrUpdateGatewayResource"
+            />
+        <string
             id="ns1774019736.0"
             value="%2: creating first checkpoint"
             />
@@ -165090,6 +166374,10 @@ Reasons for Decision: %3
         <string
             id="ns1785070213.0"
             value="this=%2 replicaId=%3 - Inserting copy context operation data stream for service member %4 failed with %5"
+            />
+        <string
+            id="ns1785298015.0"
+            value="GetApplicationNetworkList"
             />
         <string
             id="ns1785432260.0"
@@ -166804,6 +168092,10 @@ Commit Duration = %8 ms, PLB Duration = %9 ms"
             value="Leasing application %1 failed to register for ref counting"
             />
         <string
+            id="ns18446744071689403070.0"
+            value="FABRIC_E_NETWORK_IN_USE"
+            />
+        <string
             id="ns18446744071690561736.0"
             value="Dns Resolution by public DNS: %1"
             />
@@ -167077,6 +168369,10 @@ Commit Duration = %8 ms, PLB Duration = %9 ms"
             value="SerializationError"
             />
         <string
+            id="ns18446744071759243148.0"
+            value="GetClusterVersion"
+            />
+        <string
             id="ns18446744071762509878.0"
             value="outgoing message expiration set to %2ms"
             />
@@ -167317,6 +168613,10 @@ Commit Duration = %8 ms, PLB Duration = %9 ms"
         <string
             id="ns18446744071826627838.0"
             value="%2 send message %1 to %3%4:%5 id %6:%7 %8 (%9)"
+            />
+        <string
+            id="ns18446744071827273746.0"
+            value="FABRIC_E_SECRET_TYPE_CANNOT_BE_CHANGED"
             />
         <string
             id="ns18446744071827408076.0"
@@ -167602,6 +168902,10 @@ Flushed Records:%4"
         <string
             id="ns18446744071878285653.0"
             value="CRM_UpgradePrimarySwapViolation"
+            />
+        <string
+            id="ns18446744071878724493.0"
+            value="RA on node %1 closing replica with: PartitionId = %2. ReplicaId = %3. Epoch = %4:%5. Status = %6. Role = %7. ReasonActivityDescription = %8:%9:%10."
             />
         <string
             id="ns18446744071878978251.0"
@@ -168064,6 +169368,10 @@ LSN: (Low=%2, High=%3) ReceiveTime: %4"
             value="[%1:%2] Processing RecoverPartition for %3."
             />
         <string
+            id="ns18446744072016190309.0"
+            value="OverlayNetworkResourceProviderAddressRangeExhausted"
+            />
+        <string
             id="ns18446744072016419125.0"
             value="%1+%2:%3: %4 cache: initial store load successful with %5 entities, %6 events"
             />
@@ -168210,6 +169518,10 @@ LSN: (Low=%2, High=%3) ReceiveTime: %4"
         <string
             id="ns18446744072052154998.0"
             value="%2: TxId: %3 Lsn: %4 IsRedoOnly: %5"
+            />
+        <string
+            id="ns18446744072053360519.0"
+            value="%2: metadataSize=%3"
             />
         <string
             id="ns18446744072054696746.0"
@@ -168949,6 +170261,10 @@ PendingCount: %4. Generated: %5. SnapshotDuration: %6ms. GenerationDuration: %7m
             value="Discarding stale UpdateNodeSequenceNumber request for node %1%2"
             />
         <string
+            id="ns18446744072262364673.0"
+            value="FabricHostServicePathNotFound"
+            />
+        <string
             id="ns18446744072263347405.0"
             value="FABRIC_E_RELIABLE_SESSION_QUEUE_EMPTY"
             />
@@ -169002,6 +170318,10 @@ Node FMM State: IsActivated = %7. SequenceNumber = %8.
         <string
             id="ns18446744072274577252.0"
             value="this=%2 instanceId=%3 - Cleaning up failed open"
+            />
+        <string
+            id="ns18446744072275531510.0"
+            value="GetNetworkNodeList"
             />
         <string
             id="ns18446744072277353213.0"
@@ -169758,6 +171078,10 @@ Commit Duration = %8 ms"
         <string
             id="ns18446744072482060744.0"
             value="this=%2 replicaId=%3 - Processing last copy operation (NULL)"
+            />
+        <string
+            id="ns18446744072482185554.0"
+            value="FABRIC_E_NETWORK_NOT_FOUND"
             />
         <string
             id="ns18446744072482246119.0"
@@ -170997,6 +172321,10 @@ EC: %7 QueueDuration: %8ms ScheduleDuration: %9ms LockDuration: %10ms ProcessDur
             value="Resource usage for replicaId = %2 with role = %3 on node = %4 weighted average cpu usage = %5 cores weighted average memory usage = %6 MB raw cpu usage %7 cores raw memory usage %8 MB"
             />
         <string
+            id="ns18446744072876801641.0"
+            value="%2: metadataSize=%3 bytes=%4"
+            />
+        <string
             id="ns18446744072878104013.0"
             value="[%1:%2] Processing ServiceTableRequest: %3"
             />
@@ -172057,6 +173385,10 @@ OtherMetrics=%6"
         <string
             id="ns18446744073207519726.0"
             value="RA on node %2%3:%4 updated service type %1. Version = %5:%6:%7:%8:%9. CodePackage = %10. Count = %11. RetryPending = %12"
+            />
+        <string
+            id="ns18446744073208667414.0"
+            value="NetworkInventoryAgent"
             />
         <string
             id="ns18446744073208936132.0"
@@ -173556,6 +174888,10 @@ Stack: %4"
             value="[%1] Request timed out. Action: %2"
             />
         <string
+            id="ns18446744073633606200.0"
+            value="%2: totalKeys=%3"
+            />
+        <string
             id="ns18446744073635645300.0"
             value="this=%2 replicaId=%3 - Copy IFabricOperationStream::BeginGetOperation failed with %4"
             />
@@ -173960,8 +175296,36 @@ ConstraintCheck %9"
             value="ManagedHosting"
             />
         <string
+            id="ms1138671301.0"
+            value="GatewayResourceManager"
+            />
+        <string
             id="ms696030436.0"
             value="Max"
+            />
+        <string
+            id="ms4115026385.0"
+            value="All secrets updated using the new encryption certificate: %2"
+            />
+        <string
+            id="ms1320836144.0"
+            value="Backup Restore is enabled for the cluster of type %1"
+            />
+        <string
+            id="ms443635.0"
+            value="Created Policy Name : %1 with incrementalBackupValue %2, WithAutoRestored %3, timeBaseSchedule %4, frequencyBasedSchedule %5 , azureStorageBased %6 fileShareStorageBased %7."
+            />
+        <string
+            id="ms3971144611.0"
+            value="Created Incremental Backup of Size %1KB ,zipped to Size %2KB where TimeForLocal Backup is %3s with upload time %4s amd total time %5s for partition Id %6"
+            />
+        <string
+            id="ms601486558.0"
+            value="Created Full Backup of Size %1KB ,zipped to Size %2KB where TimeForLocal Backup is %3s with upload time %4s amd total time %5s for partition Id %6"
+            />
+        <string
+            id="ms2397562211.0"
+            value="Backup was auto restore %1 with success %2 in  total time of %3s with backupCounts %4 for partition Id %5"
             />
         <string
             id="ms1664928686.0"
@@ -174168,28 +175532,36 @@ ConstraintCheck %9"
             value="Query Failure. QueryArgs: %1, Failure: %2"
             />
         <string
+            id="ms3883697359.0"
+            value="Cache Miss. CacheName: %1, CacheStartTime: %2, CacheEndTime: %3, QueryStartTime: %4, QueryEndTime: %5"
+            />
+        <string
+            id="ms1788251816.0"
+            value="Cache Telemetry. CacheName: %1, CacheItemCount: %2, CacheDurationHours: %3"
+            />
+        <string
+            id="ms1201273988.0"
+            value="EventStore Perf telemetry. MemoryUsageMb: %1"
+            />
+        <string
             id="ms3885172046.0"
             value="EventName: %1, Category: %2, Correlation Id: EventInstance: %3, RelatedFromId: %4, RelatedFromType: %5, RelatedToId: %6, RelatedToType: %7"
             />
         <string
-            id="ms4115026385.0"
-            value="All secrets updated using the new encryption certificate: %2"
+            id="ms481981404.0"
+            value="State Provider Id: %2"
             />
         <string
-            id="ms1320836144.0"
-            value="Backup Restore is enabled for the cluster of type %1"
+            id="ms4175022999.0"
+            value="deserialization error"
             />
         <string
-            id="ms443635.0"
-            value="Created Policy Name : %1 with incrementalBackupValue %2, WithAutoRestored %3, timeBaseSchedule %4, frequencyBasedSchedule %5 , azureStorageBased %6 fileShareStorageBased %7."
+            id="ms2437375038.0"
+            value="set current state skipped for state provider as it is in the deleted list: %2"
             />
         <string
-            id="ms3971144611.0"
-            value="Created Incremental Backup of Size %1KB ,zipped to Size %2KB where TimeForLocal Backup is %3s with upload time %4s amd total time %5s for partition Id %6"
-            />
-        <string
-            id="ms601486558.0"
-            value="Created Full Backup of Size %1KB ,zipped to Size %2KB where TimeForLocal Backup is %3s with upload time %4s amd total time %5s for partition Id %6"
+            id="ms149053404.0"
+            value="copied state provider count is %2"
             />
         <string
             id="ms2117323915.0"
@@ -174613,8 +175985,36 @@ TargetProgressVectorEntry: %8 "
             value="RecoveryStoreComponet merge keyfiles. phase=%2"
             />
         <string
-            id="ms3053821849.0"
-            value="Replica Id: %2 Avg Read Latency (ms): %3 Number of reads: %4"
+            id="ms1920420004.0"
+            value="ReplicaId: %2 StoreCount: %3"
+            />
+        <string
+            id="ms2607209412.0"
+            value="ReplicaId: %2 TotalItemCount: %3"
+            />
+        <string
+            id="ms4222035190.0"
+            value="ReplicaId: %2 TotalDiskSize: %3"
+            />
+        <string
+            id="ms1905070948.0"
+            value="ReplicaId: %2 TotalKeySize: %3 NumKeys: %4 TotalValueSize: %5 NumValues: %6"
+            />
+        <string
+            id="ms764638226.0"
+            value="ReplicaId: %2 CustomKeyTypePercentage: %3"
+            />
+        <string
+            id="ms1651014918.0"
+            value="ReplicaId: %2 NumReads: %3 NumWrites: %4"
+            />
+        <string
+            id="ms3511386728.0"
+            value="ReplicaId: %2 TotalReadLatency (us): %3 NumReads: %4 LastReadLatency (us): %5"
+            />
+        <string
+            id="ms3342747566.0"
+            value="starting"
             />
         <string
             id="ms3663039441.0"
@@ -174903,22 +176303,6 @@ TargetProgressVectorEntry: %8 "
         <string
             id="ms2696376265.0"
             value="completed from backup directory: %2"
-            />
-        <string
-            id="ms481981404.0"
-            value="State Provider Id: %2"
-            />
-        <string
-            id="ms4175022999.0"
-            value="deserialization error"
-            />
-        <string
-            id="ms2437375038.0"
-            value="set current state skipped for state provider as it is in the deleted list: %2"
-            />
-        <string
-            id="ms149053404.0"
-            value="copied state provider count is %2"
             />
         <string
             id="ms2387862657.0"
@@ -175237,8 +176621,8 @@ TargetProgressVectorEntry: %8 "
             value="Merged filename=%2, FileId=%3, TotalCount=%4, ActiveCount=%5, DeletedKeyCount=%6, CheckpointFileWrite=%7bytes/sec"
             />
         <string
-            id="ms1307889201.0"
-            value="Filename=%2, FileId=%3, TotalCount=%4, DeletedKeyCount=%5, InvalidKeyCount=%6"
+            id="ms2756939805.0"
+            value="%2: Filename=%3, FileId=%4, TotalCount=%5, DeletedKeyCount=%6, InvalidKeyCount=%7"
             />
         <string
             id="ms2916322968.0"
