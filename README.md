@@ -1,29 +1,27 @@
 # Service Fabric
 
-Service Fabric is a distributed systems platform for packaging, deploying, and managing stateless and stateful distributed applications and containers at large scale. Service Fabric runs on Windows and Linux, on any cloud, any datacenter, across geographic regions, or on your laptop.
+Service Fabric is a distributed systems platform for packaging, deploying, and managing stateless and stateful distributed applications and containers at large scale. Service Fabric runs on Windows and Linux, on any cloud, any datacenter, across geographic regions, or on your laptop.Service Fabric represents the next-generation platform for building and managing these enterprise-class, tier-1, cloud-scale applications running in containers.
 
 ## Architecture and Subsystem Explorer
 [Learn about Service Fabric's Core Subsystems](docs/architecture/README.md), mapped to this repo's folder structure.
 
 ## Service Fabric release schedule 
-Here is the upcoming release schedule for Service Fabric runtime versions that we will be supporting starting with version 7.0 coming fall 2019 for the next few releases. Code developed for each of these will be published to this repo. 
+Here is the upcoming release schedule for Service Fabric runtime versions that we will be supporting starting with version 8.0.
 
-| Version 	| Release date 	|
-|---------	|--------------	|
-| 7.0     	| 2019 Nov     	|
-| 7.1     	| 2020 Mar     	|
-| 7.2     	| 2020 Sep     	|
-| 8.0     	| 2020 Nov     	|
-| 8.1     	| 2021 Mar     	|
-| 8.2     	| 2021 Jul     	|
-| 9.0     	| 2021 Nov     	|
-| 9.1     	| 2022 Mar     	|
-| 9.2     	| 2022 Jul     	|
-| 10.0    	| 2022 Nov     	|
+| Version 	| Release date 	   |
+|---------	|----------------- |
+| 8.0     	| 2021 Mar     	   |
+| 8.1     	| 2021 Jul     	   |
+| 8.2     	| 2021 Oct     	   |
+| 9.0     	| 2022 Apr         |
+| 9.1     	| 2022 Oct     	   |
+| 10.0     	| 2023 Apr     	   |
+| 10.1      | 2023 Nov         |
+
+Please note that these dates are advanced estimates and might be subject to change or minor adjustments closer to each release.
 
 We will be publishing upcoming features and roadmap items on [Azure Updates for Service Fabric](https://azure.microsoft.com/en-us/updates/?product=service-fabric).
 
- 
 ## Repo status
 We are in the process to move our development to GitHub. Until then, the Service Fabric team will continue regular feature development internally. We'll be providing frequent updates here and on our [team blog](https://blogs.msdn.microsoft.com/azureservicefabric/) as we make progress.  
 
