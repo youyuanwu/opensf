@@ -419,7 +419,7 @@ SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<byte> & receiveQueue, bi
 
     // decryption
     auto beforeCapacity = decrypted.capacity();
-    decrypted.reserve_back(totalBufferUsed + DecryptedPendingMax());
+    decrypted.reserve_back(BIO_ctrl_pending(inBio_) + DecryptedPendingMax());
     WriteNoise(
         TraceType, id_, 
         "DecodeMessage: inputTotal = {0}, DecryptedPendingMax = {1}, decrypted: size = {2}, capacity: {3} -> {4}",

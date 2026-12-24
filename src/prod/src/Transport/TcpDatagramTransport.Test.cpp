@@ -1747,7 +1747,7 @@ namespace Transport
 
         auto request = (make_unique<Message>(TestMessageBody()));
         request->Headers.Add(MessageIdHeader());
-        auto address = sender->ResolveTarget(L"www.bing.com:23", L"");
+        auto address = sender->ResolveTarget(TTestUtil::GetListenAddress(), L"");
 
         VERIFY_IS_TRUE(address != nullptr);
 

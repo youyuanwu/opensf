@@ -191,7 +191,9 @@ namespace Common
 
             Trace.WriteInfo(TraceType, "child holding mutex, waiting to be killed");
             AutoResetEvent(false).WaitOne();
+            _exit(1);
         }
+        BOOST_REQUIRE(pid > 0);
 
         close(pipeToChild[0]);
         close(pipeToParent[1]);
@@ -207,7 +209,7 @@ namespace Common
         BOOST_REQUIRE(!mutex->WaitOne(TimeSpan::Zero).IsSuccess());
 
         // kill child process
-        kill(pid, SIGKILL);
+        BOOST_REQUIRE_EQUAL(kill(pid, SIGKILL), 0);
 
         Trace.WriteInfo(TraceType, "parent acquiring mutex after killing child process");
         mutex = MutexHandle::CreateUPtr(mutexName);

@@ -352,7 +352,11 @@ BOOST_AUTO_TEST_CASE(SmokeConfig)
     // Check that config has the correct sections
     StringCollection sections;
     config.GetSections(sections);
+#if defined(PLATFORM_UNIX)
+    BOOST_REQUIRE(8 == sections.size()); // Includes the isolated test certificate store.
+#else
     BOOST_REQUIRE(7 == sections.size());
+#endif
 
     sections.clear();
     config.GetSections(sections, L"Trace");

@@ -218,51 +218,6 @@ void EnsureDllModule()
     return threadCount;
 }
 
-/* [entry] */ HRESULT FabricEncryptText(
-    /* [in] */ __RPC__in_string LPCWSTR text,
-    /* [in] */ __RPC__in_string LPCWSTR certThumbPrint,
-    /* [in] */ __RPC__in_string LPCWSTR certStoreName,
-    /* [in] */ __RPC__in FABRIC_X509_STORE_LOCATION certStoreLocation,
-    /* [in] */ __RPC__in_opt_string LPCSTR algorithmOid,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **encryptedValue)
-{
-    Common::DllConfig::GetConfig();
-
-    if (certThumbPrint == NULL || certStoreLocation == NULL || text == NULL)
-    {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
-    }
-
-    X509StoreLocation::Enum storeLocationNative;
-    ErrorCode error = X509StoreLocation::FromPublic(certStoreLocation, storeLocationNative);
-    if (!error.IsSuccess())
-    {
-        return ComUtility::OnPublicApiReturn(error.ToHResult());
-    }
-
-	TRY_COM_PARSE_PUBLIC_LONG_STRING(text)
-    TRY_COM_PARSE_PUBLIC_STRING(certThumbPrint)
-    TRY_COM_PARSE_PUBLIC_STRING_ALLOW_NULL(certStoreName)
-
-    std::wstring result;
-    error = CryptoUtility::EncryptText(
-        parsed_text,
-        parsed_certThumbPrint,
-        parsed_certStoreName,
-        storeLocationNative,
-        algorithmOid,
-        result);
-
-    if (error.IsSuccess())
-    {
-        return ComStringResult::ReturnStringResult(result, encryptedValue);
-    }
-    else
-    {
-        return ComUtility::OnPublicApiReturn(error.ToHResult());
-    }
-}
-
 /* [entry] */ HRESULT FabricEncryptText2(
     /* [in] */ __RPC__in LPCWSTR text,
     /* [in] */ __RPC__in LPCWSTR certFilePath,
@@ -289,39 +244,6 @@ void EnsureDllModule()
     if (error.IsSuccess())
     {
         return ComStringResult::ReturnStringResult(result, encryptedValue);
-    }
-    else
-    {
-        return ComUtility::OnPublicApiReturn(error.ToHResult());
-    }
-}
-
-/* [entry] */ HRESULT FabricDecryptText(
-    /* [in] */ __RPC__in_string LPCWSTR encryptedText,
-    /* [in] */ FABRIC_X509_STORE_LOCATION certStoreLocation,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **decryptedText)
-{
-    Common::DllConfig::GetConfig();
-
-    if (encryptedText == NULL)
-    {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
-    }
-
-    X509StoreLocation::Enum storeLocationNative;
-    ErrorCode error = X509StoreLocation::FromPublic(certStoreLocation, storeLocationNative);
-    if (!error.IsSuccess())
-    {
-        return ComUtility::OnPublicApiReturn(error.ToHResult());
-    }
-
-    TRY_COM_PARSE_PUBLIC_LONG_STRING(encryptedText)
-
-    Common::SecureString result;
-    error = CryptoUtility::DecryptText(parsed_encryptedText, storeLocationNative, result);
-    if (error.IsSuccess())
-    {
-        return ComSecureStringResult::ReturnStringResult(result, decryptedText);
     }
     else
     {

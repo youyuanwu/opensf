@@ -221,7 +221,7 @@ ErrorCode Thumbprint::Initialize(wstring const & inputHashString)
         }
     }
 
-    std::wstringstream stringStream(normalizedHashString);
+    std::istringstream stringStream(StringUtility::Utf16ToUtf8(normalizedHashString));
     while(!stringStream.eof())
     {
         unsigned int hashByte;

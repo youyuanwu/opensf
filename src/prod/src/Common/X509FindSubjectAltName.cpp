@@ -63,7 +63,7 @@ ErrorCode X509FindSubjectAltName::Initialize(wstring const & nameTypeAndValue)
     wstring nameValue = nameTypeAndValue.substr(pos + 1, nameTypeAndValue.size() - pos - 1);
     StringUtility::TrimWhitespaces(nameValue);
 
-    if ((wstringstream(nameType) >> certAltName_.dwAltNameChoice).fail())
+    if (!StringUtility::TryFromWString(nameType, certAltName_.dwAltNameChoice, 10))
     {
         TraceError(
             TraceTaskCodes::Common,

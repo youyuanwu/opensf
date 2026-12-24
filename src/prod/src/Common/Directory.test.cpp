@@ -343,17 +343,10 @@ namespace Common
         string pathA = FileNormalizePath(Path::ConvertToNtPath(testDir).c_str());
         struct stat stat_data;
         VERIFY_IS_TRUE(stat(pathA.c_str(), &stat_data) == 0, wformatString("Unable to retreive the stat for the directory").c_str());
-        int mode = stat_data.st_mode;
-        // Permission should be 755
-        VERIFY_IS_TRUE(mode & S_IRUSR, L"User reda permission not set");
-        VERIFY_IS_TRUE(mode & S_IWUSR, L"User write permission not set");
-        VERIFY_IS_TRUE(mode & S_IXUSR, L"User execute permission not set");
-        VERIFY_IS_TRUE(mode & S_IRGRP, L"Group read permission not set");
-        VERIFY_IS_TRUE(mode & S_IXGRP, L"Group execute permission not set");
-        VERIFY_IS_TRUE(mode & ~S_IWGRP, L"Group write permission set");
-        VERIFY_IS_TRUE(mode & S_IROTH, L"Others read permission not set");
-        VERIFY_IS_TRUE(mode & S_IXOTH, L"Others read permission not set");
-        VERIFY_IS_TRUE(mode & ~S_IWOTH, L"Others write permission set");
+        // Directory::Create requests 0777; the process umask determines the actual mode.
+        mode_t mask = umask(0777);
+        umask(mask);
+        BOOST_REQUIRE_EQUAL(stat_data.st_mode & 0777, 0777 & ~mask);
 
         auto path = Path::Combine(Directory::GetCurrentDirectory(), testDir);
         VERIFY_IS_TRUE(Directory::Exists(path), L"Directory doesn;t exist");

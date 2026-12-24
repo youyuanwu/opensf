@@ -341,6 +341,8 @@ NTSTATUS FabricSerializableStream::WriteSerializable(__in IFabricSerializable * 
     }
 
     ObjectHeader header;
+    // The wire format includes the alignment padding after the flags byte.
+    RtlZeroMemory(&header, sizeof(header));
 
     // reserve the header spot and flags
     ULONG headerPosition = this->_stream->get_Position();

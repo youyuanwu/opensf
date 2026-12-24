@@ -67,22 +67,40 @@ zlib, minizip, libssh2, libxml2 and LTTng.
 
 The preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
-to build only the core library. CTest runs a serialization round trip and the
-original Linux ServiceModel, Lease and Federation test source lists. Each
+to build only the core library. The native tests compile the original Linux
+Common, ServiceModel, Transport, Lease and Federation test source lists. Each
 Boost.Test executable reads its own `.exe.cfg` file next to the binary instead
 of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
 fixtures staged in its CTest working directory. `Lease.Test` uses localhost
 ports 20018 and 20019 and takes about 65 seconds per address family because
 it waits for lease renewals and duration changes.
 
-Coverage is still partial for KTL and Common (selected suites plus coroutine
-and OpenSSL checks) and Transport (endpoint and TCP loopback checks only).
-The Client libraries build, but their test suite still needs components such
-as the API wrappers and ImageStore that are not part of this native build.
+CTest runs the local functional cases by default. Allow several minutes for
+the queue, timeout and lease tests. Common and Transport use separate test
+certificate directories under their CTest working directories. The following
+cases are built but excluded from the default run:
 
-`Transport.Test` checks endpoint parsing and sends a serialized ServiceModel
-application identifier over TCP to an ephemeral port on `127.0.0.1`. It
-verifies the reply's payload and request ID. To run it alone:
+- Common: Bique and LRU benchmarks, timer scale tests and the two certificate
+  installation tests that write to the user's CoreFX store.
+- Transport: dual and wildcard/hostname listeners, TCP drain and connection
+  throttle stress tests. The original manual cross-platform and CA-signed
+  certificate suites remain disabled by Boost.Test.
+
+To run an opt-in case, invoke its executable with `--run_test` from the
+corresponding working directory, for example:
+
+```sh
+(cd out/build/linux-release/src/prod/src/Common/test &&
+    ../../../../../test/Common.Test --run_test=TimerTests/ScaleTest)
+```
+
+KTL coverage remains selective. The Client libraries build, but their tests
+still need components such as the API wrappers and ImageStore.
+
+`Transport.Test` covers message serialization, IPC, TCP, TLS and encrypted
+lease traffic. Its loopback check sends a serialized ServiceModel application
+identifier to an ephemeral port on `127.0.0.1` and verifies the reply's
+payload and request ID. To run the Transport suite alone:
 
 ```sh
 cmake --build --preset linux-release --target Transport.Test
@@ -93,7 +111,7 @@ ctest --preset linux-release -R '^Transport\.Test$'
 lifecycle with the dummy lease driver. `FederationLoopback.Test` uses the Linux
 user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
 expiration times, exchange a routed request and reply, and close. No kernel
-driver or deployed cluster is needed. Both tests use the SF test port range
+driver or deployed cluster is needed. These tests and Transport use the SF test port range
 (22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.
 
 ```sh
