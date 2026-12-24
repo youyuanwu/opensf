@@ -213,49 +213,6 @@ void EnsureDllModule()
     return ConfigLoader::FabricGetConfigStoreEnvironmentVariable(envVariableName, envVariableValue);
 }
 
-extern ThreadErrorMessages GlobalThreadErrorMessages;
-
-/* [entry] */ HRESULT FabricSetLastErrorMessage( 
-    /* [in] */ __RPC__in LPCWSTR message,
-    /* [out,retval] */ __RPC__deref_out_opt DWORD * threadId)
-{
-    if (threadId == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
-
-    Common::DllConfig::GetConfig();
-
-    TRY_COM_PARSE_PUBLIC_STRING(message)
-
-    *threadId = GlobalThreadErrorMessages.SetMessage(parsed_message);
-
-    return S_OK;
-}
-
-/* [entry] */ HRESULT FabricGetLastErrorMessage( 
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **result)
-{
-    if (result == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
-
-    Common::DllConfig::GetConfig();
-
-    auto msg = GlobalThreadErrorMessages.GetMessage();
-
-    auto comPtr = Common::make_com<Common::ComStringResult>(msg);
-
-    *result = comPtr.DetachNoRelease();
-
-    return S_OK;
-}
-
-/* [entry] */ HRESULT FabricClearLastErrorMessage( 
-    /* [in] */ __RPC__in DWORD threadId)
-{
-    Common::DllConfig::GetConfig();
-
-    GlobalThreadErrorMessages.ClearMessage(threadId);
-
-    return S_OK;
-}
-
 /* [entry] */ void FabricSetThreadTestLimit(LONG limit)
 {
     threadTestLimit = limit;
@@ -1400,23 +1357,6 @@ namespace
 }
 
 #endif
-
-namespace
-{
-    void(*CrashLeasingApplicationCallback) (void) = nullptr;
-}
-
-/* [entry] */ void FabricSetCrashLeasingApplicationCallback(
-    __RPC__in void (*callback))
-{
-    CrashLeasingApplicationCallback = (void (*) (void)) callback;
-}
-
-/* [entry] */ void FabricGetCrashLeasingApplicationCallback(
-    __RPC__out void *(*callback))
-{
-    *callback = (void *(*)) InterlockedExchangePointer(((void *(*))&CrashLeasingApplicationCallback), nullptr);
-}
 
 #if defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT FabricSetSfInstalledMoby(

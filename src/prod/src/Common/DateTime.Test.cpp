@@ -86,7 +86,7 @@ namespace Common
         DateTime dateTime = DateTime::Now();
         std::wstring isoStr = dateTime.ToIsoString();
         DateTime dateTime2 = DateTime(isoStr);
-        std::wstring isoStr2 = dateTime.ToIsoString();
+        std::wstring isoStr2 = dateTime2.ToIsoString();
         VERIFY_ARE_EQUAL(isoStr, isoStr2);
         std::wstring str = dateTime.ToString(true);
         DateTime dateTime3 = DateTime(str);

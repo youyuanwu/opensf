@@ -1,4 +1,6 @@
-cmake_minimum_required (VERSION 2.6...3.10)
+if(NOT BUILD_SF_NATIVE)
+    cmake_minimum_required (VERSION 2.6...3.10)
+endif()
 project (KtlUser)
 
 EXECUTE_PROCESS( COMMAND ${CMAKE_CXX_COMPILER} --version OUTPUT_VARIABLE clang_ver_str )

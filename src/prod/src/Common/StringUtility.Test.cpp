@@ -291,6 +291,15 @@ BOOST_AUTO_TEST_CASE(UtfConversion)
     BOOST_REQUIRE(utf16Output == utf16Input);
 }
 
+BOOST_AUTO_TEST_CASE(Utf16StringGrowth)
+{
+    wstring text = L"SF: ";
+    text.append(L"\U0001F30D service fabric");
+    auto utf8 = StringUtility::Utf16ToUtf8(text);
+    BOOST_REQUIRE_EQUAL(utf8, "SF: \xF0\x9F\x8C\x8D service fabric");
+    BOOST_REQUIRE(StringUtility::Utf8ToUtf16(utf8) == text);
+}
+
 BOOST_AUTO_TEST_CASE(CompareDigitsAsNumbers)
 {
     VERIFY_IS_TRUE(StringUtility::CompareDigitsAsNumbers((const wchar_t*)0, (const wchar_t*)L"ac") == -1);
@@ -300,7 +309,7 @@ BOOST_AUTO_TEST_CASE(CompareDigitsAsNumbers)
     VERIFY_IS_TRUE(StringUtility::CompareDigitsAsNumbers((const wchar_t*)L"ab", (const wchar_t*)L"ac") == -1);
     VERIFY_IS_TRUE(StringUtility::CompareDigitsAsNumbers((const wchar_t*)L"ab", (const wchar_t*)L"a") == 1);
 
-    VERIFY_IS_TRUE(StringUtility::CompareDigitsAsNumbers((const wchar_t*)"1", (const wchar_t*)L"2") == -1);
+    VERIFY_IS_TRUE(StringUtility::CompareDigitsAsNumbers(L"1", L"2") == -1);
     VERIFY_IS_TRUE(StringUtility::CompareDigitsAsNumbers((const wchar_t*)L"0001", (const wchar_t*)L"2") == -1);
     VERIFY_IS_TRUE(StringUtility::CompareDigitsAsNumbers((const wchar_t*)L"10", (const wchar_t*)L"2") == 1);
     VERIFY_IS_TRUE(StringUtility::CompareDigitsAsNumbers((const wchar_t*)L"10", (const wchar_t*)L"0002") == 1);

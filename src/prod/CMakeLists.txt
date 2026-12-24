@@ -1,4 +1,6 @@
-cmake_minimum_required (VERSION 2.6...3.10)
+if(NOT BUILD_SF_NATIVE)
+    cmake_minimum_required (VERSION 2.6...3.10)
+endif()
 
 # build ktl first as it has its own "toplevel" CMakeLists.txt
 add_subdirectory (ktl)
@@ -170,6 +172,8 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(shared/serialization)
     add_subdirectory(src/Common/lib)
     if(BUILD_TESTING)
+        add_subdirectory(src/resources/dll)
+        add_subdirectory(src/Common/test)
         add_executable(SerializationRoundTrip shared/test/serialization/SerializationRoundTrip.cpp)
         target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
         target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})

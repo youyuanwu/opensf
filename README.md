@@ -46,7 +46,8 @@ On Ubuntu 26.04 x86-64, install the build prerequisites and run from the reposit
 
 ```sh
 sudo apt install build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
-    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev
+    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
+    libboost-dev perl
 cmake --preset linux-release
 cmake --build --preset linux-release
 ctest --preset linux-release
@@ -64,11 +65,20 @@ zlib, minizip, libssh2, libxml2 and LTTng.
 
 The preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
-to build only the core library. CTest runs the buffer, checksum, asynchronous
-timer and serialization round-trip tests.
+to build only the core library. CTest runs the KTL tests, a serialization
+round trip, and a subset of the original `Common` Boost.Test suites plus
+OpenSSL 3 checks. `Common.Test` uses the configuration file next to the
+executable rather than the cluster configuration loader. To run it alone:
 
-KTL uses 16-bit `wchar_t` (`-fshort-wchar`); do not assume ABI compatibility
-with system libraries that use 32-bit `wchar_t`.
+```sh
+cmake --build --preset linux-release --target Common.Test
+ctest --preset linux-release -R '^Common\.Test$'
+```
+
+The native build uses 16-bit `wchar_t` (`-fshort-wchar`) for SF's UTF-16
+layout. `SfWideString` provides local `std::wstring` instantiations from the
+installed libc++ headers. This does not make system wide streams or other
+32-bit `wchar_t` APIs compatible. Convert at those boundaries instead.
 
 ## Legacy full build requirements
 The requirements below are based off running clean builds using ninja, with the command

@@ -260,6 +260,17 @@ namespace Common
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         VERIFY_THROWS(Int64_Parse(s), std::system_error);
     }
+
+    BOOST_AUTO_TEST_CASE(Int64Boundaries)
+    {
+        int64 value;
+        BOOST_REQUIRE(TryParseInt64("-9223372036854775808", value));
+        BOOST_REQUIRE_EQUAL(value, std::numeric_limits<int64>::min());
+        BOOST_REQUIRE(!TryParseInt64("-9223372036854775809", value));
+        BOOST_REQUIRE(TryParseInt64(L"9223372036854775807", value));
+        BOOST_REQUIRE_EQUAL(value, std::numeric_limits<int64>::max());
+        BOOST_REQUIRE(!TryParseInt64(L"9223372036854775808", value));
+    }
 	
     BOOST_AUTO_TEST_CASE(Overflow_Int64)
     {

@@ -7,6 +7,20 @@ include_directories("../..")
 
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
+if(BUILD_SF_NATIVE)
+    find_package(Perl REQUIRED)
+    set(resource_ids "${CMAKE_CURRENT_SOURCE_DIR}/../../inc/resourceids.h")
+    set(string_table "${CMAKE_CURRENT_BINARY_DIR}/stringtbl.inc")
+    add_custom_command(OUTPUT "${string_table}"
+        COMMAND "${PERL_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/resgenl.pl"
+            "${resource_ids}" "${string_table}" "${string_table}.tmp"
+        DEPENDS resgenl.pl "${resource_ids}"
+        VERBATIM)
+    add_library(FabricResources STATIC ../StringResourceRepo.cpp "${string_table}")
+    set_target_properties(FabricResources PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
+    return()
+endif()
+
 add_custom_target(
     stringtbl.inc 
     COMMAND perl ${CMAKE_CURRENT_SOURCE_DIR}/resgenl.pl 
