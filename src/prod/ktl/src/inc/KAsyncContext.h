@@ -1129,8 +1129,6 @@ private:
 #include <kevent.h>
 #include <algorithm>
 
-using namespace std::experimental;
-
 namespace ktl
 {
     // Fire and forget async forked coroutine
@@ -1202,7 +1200,7 @@ namespace ktl
             Task get_return_object() { return Task(false); }
             void return_void() {}
             auto initial_suspend() { return suspend_never{}; }
-            auto final_suspend() { return suspend_never{}; }
+            auto final_suspend() noexcept { return suspend_never{}; }
 #if defined(CLANG_5_0_1_PLUS)
             void unhandled_exception() noexcept
 #else
@@ -1513,7 +1511,7 @@ namespace ktl
         AwaitableState GetState() { return _state; }
 
         // Guarentee co_routines execute sync until first co_await is called
-        auto initial_suspend() noexcept { return std::experimental::suspend_never{}; }
+        auto initial_suspend() noexcept { return suspend_never{}; }
 
 #if defined(CLANG_5_0_1_PLUS)
         void unhandled_exception() noexcept
@@ -1542,10 +1540,10 @@ namespace ktl
     template <typename _PromiseT>
     struct FinalAwaiter
     {
-        bool await_ready() { return false; }
-        void await_resume() {}
+        bool await_ready() noexcept { return false; }
+        void await_resume() noexcept {}
 
-        static void await_suspend(__in coroutine_handle<_PromiseT> h)
+        static void await_suspend(__in coroutine_handle<_PromiseT> h) noexcept
         {
             KInvariant(h.promise()._state.IsReady());
 
@@ -2250,7 +2248,7 @@ namespace ktl
         {
             TPromise* me;
             bool await_ready() { return false; }
-            void await_suspend(std::experimental::coroutine_handle<TPromise> h) {
+            void await_suspend(coroutine_handle<TPromise> h) {
                 me = &h.promise();
                 h.resume();
             }
@@ -2354,7 +2352,9 @@ namespace ktl
         //  usage example: 
         //      co_await CorHelper::ThreadPoolThread(GetThisKtlSystem().DefaultSystemThreadPool());
         //
+        #if defined(_MSC_VER)
         #pragma optimize("", off)
+        #endif
         struct ThreadPoolThreadAwaitable;
         static __declspec(noinline) ThreadPoolThreadAwaitable ThreadPoolThread(KThreadPool& ThreadPoolToUse)
         {
@@ -2414,7 +2414,9 @@ namespace ktl
 
             void await_resume() {}
         };
+        #if defined(_MSC_VER)
         #pragma optimize("", on)
+        #endif
     };
 
     namespace kasync

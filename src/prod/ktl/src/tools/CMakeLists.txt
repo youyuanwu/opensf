@@ -1,5 +1,22 @@
 include_directories("./inc")
 add_definitions(-DTESTNAME=L"NA")
+if (BUILD_KTL_NATIVE)
+    add_subdirectory(tests/userlib)
+    add_subdirectory(tests/kbufferuser)
+    add_subdirectory(tests/kchecksumuser)
+    add_test(NAME KBuffer COMMAND ${exe_KBufferUserTests})
+    add_test(NAME KChecksum COMMAND ${exe_KChecksumUserTests})
+    # Both console tests write the same trace file in the working directory.
+    set_tests_properties(KBuffer KChecksum PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
+
+    add_executable(KTimerAwaitableTest tests/ktlawaitable/KTimerAwaitableTest.cpp)
+    set_target_properties(KTimerAwaitableTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
+    target_link_libraries(KTimerAwaitableTest PRIVATE ${lib_ktlfull})
+    add_test(NAME KTimerAwaitable COMMAND KTimerAwaitableTest)
+    set_tests_properties(KTimerAwaitable PROPERTIES TIMEOUT 30)
+    return()
+endif()
+
 add_subdirectory(tests)
 add_subdirectory(DiskPerfTool)
 add_subdirectory(linux)

@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 2.6)
+cmake_minimum_required (VERSION 2.6...3.10)
 project (KtlUser)
 
 EXECUTE_PROCESS( COMMAND ${CMAKE_CXX_COMPILER} --version OUTPUT_VARIABLE clang_ver_str )
@@ -93,6 +93,30 @@ elseif(EXISTS "/etc/redhat-release")
   add_definitions(-DLINUX_DISTRIB_REDHAT)
 endif()
 message(STATUS "Distribution: ${LINUX_DISTRIBUTION}")
+
+if (BUILD_KTL_NATIVE)
+    set(lib_ktlcore ktlcore)
+    set(lib_ktlfull ktlfull)
+    set(lib_KtlLttng ktllttng)
+    set(LIBRARY_OUTPUT_DIR "${CMAKE_BINARY_DIR}/lib")
+    set(CMAKE_CXX_STANDARD 20)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    set(CMAKE_CXX_EXTENSIONS OFF)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    add_compile_definitions(K_UseResumable)
+    add_compile_options(-fshort-wchar -fms-extensions -fno-builtin -fstack-protector-all
+        -Wno-macro-redefined
+        "$<$<COMPILE_LANGUAGE:CXX>:-stdlib=libc++;-fdelayed-template-parsing>")
+    add_link_options(-stdlib=libc++)
+    include_directories(inc linuxinc ../../src/pal/src)
+    add_subdirectory(src)
+    if (BUILD_TESTING)
+        set(TEST_OUTPUT_DIR "${CMAKE_BINARY_DIR}/test")
+        set(lib_KmUnitUser KmUnitUser)
+        add_subdirectory(tools)
+    endif()
+    return()
+endif()
 
 
 include(CheckCCompilerFlag)

@@ -35,7 +35,36 @@ We are in the process to move our development to GitHub. Until then, the Service
 We have multiple repositories (in addition to this one) that constitute the Service Fabric product. For more information on how to provide feedback and file issues across the different components (and associated repositories), please see [Contributing.md](CONTRIBUTING.md).
 
 
-## Build Requirements
+## Native Linux build (KTL)
+
+The root CMake project builds `ktlcore`, `ktlfull`, and native tests using
+Clang, libc++ and C++20 coroutines. It does not require Docker, the managed
+build, or the legacy Service Fabric binary packages. The KTL logger and
+Service Fabric runtime are not part of this build.
+
+On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
+
+```sh
+sudo apt install build-essential git curl zip unzip tar pkg-config cmake ninja-build clang libc++-dev libc++abi-dev liblttng-ust-dev
+cmake --preset linux-release
+cmake --build --preset linux-release
+ctest --preset linux-release
+```
+
+The first configure needs network access. CMake initializes the pinned
+`third_party/vcpkg` submodule if missing, bootstraps vcpkg, and installs the
+dependencies in [vcpkg.json](vcpkg.json). After pulling a new submodule pin,
+run `git submodule update --init -- third_party/vcpkg` before reconfiguring.
+
+The preset uses two build jobs and writes the static libraries to
+`out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
+to build only the core library. CTest runs the buffer, checksum and
+asynchronous timer tests.
+
+KTL uses 16-bit `wchar_t` (`-fshort-wchar`); do not assume ABI compatibility
+with system libraries that use 32-bit `wchar_t`.
+
+## Legacy full build requirements
 The requirements below are based off running clean builds using ninja, with the command
 
 ```sh

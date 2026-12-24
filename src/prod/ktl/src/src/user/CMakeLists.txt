@@ -139,7 +139,14 @@ target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlcore>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
-target_link_libraries(${lib_ktlfull} rt uuid)
+if (BUILD_KTL_NATIVE)
+    foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
+        target_link_libraries(${target} PRIVATE unofficial::UUID::uuid Threads::Threads)
+    endforeach()
+    target_link_libraries(${lib_ktlfull} PRIVATE rt ${lib_KtlLttng})
+else()
+    target_link_libraries(${lib_ktlfull} rt uuid)
+endif()
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 

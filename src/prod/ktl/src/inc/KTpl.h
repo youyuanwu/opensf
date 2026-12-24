@@ -430,7 +430,7 @@ namespace ktl
             }
 
             // Already completed - no need for a KAsyncEvent::WaitContext
-			co_await std::experimental::suspend_never{};		// Make sure the compiler does not throw any exceptions sync to this call
+			co_await suspend_never{};		// Make sure the compiler does not throw any exceptions sync to this call
             co_return GetResult();
         }
 
@@ -502,7 +502,7 @@ namespace ktl
             }
 
             // Already completed - no need for a KAsyncEvent::WaitContext
-		    co_await std::experimental::suspend_never{};		// Make sure the compiler does not throw any exceptions sync to this call
+		    co_await suspend_never{};		// Make sure the compiler does not throw any exceptions sync to this call
             ThrowIfExcpetionResult();
             co_return;
         }
