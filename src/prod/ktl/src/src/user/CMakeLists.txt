@@ -139,9 +139,9 @@ target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlcore>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
-if (BUILD_KTL_NATIVE)
+if (BUILD_SF_NATIVE)
     foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
-        target_link_libraries(${target} PRIVATE unofficial::UUID::uuid Threads::Threads)
+        target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
     endforeach()
     target_link_libraries(${lib_ktlfull} PRIVATE rt ${lib_KtlLttng})
 else()

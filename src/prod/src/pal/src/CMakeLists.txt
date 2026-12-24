@@ -125,10 +125,13 @@ add_library(objects_Utl OBJECT ${UTL_SOURCES})
 add_library(${lib_Pal} STATIC $<TARGET_OBJECTS:objects_Pal>
                               $<TARGET_OBJECTS:objects_Utl>
                               $<TARGET_OBJECTS:objects_Win>)
-target_link_libraries(${lib_Pal}
-    minizip
-    z
-)
+if(BUILD_SF_NATIVE)
+    foreach(target objects_Pal objects_Utl objects_Win ${lib_Pal})
+        target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL LibXml2::LibXml2)
+    endforeach()
+else()
+    target_link_libraries(${lib_Pal} minizip z)
+endif()
 
 set_target_properties(${lib_Pal} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

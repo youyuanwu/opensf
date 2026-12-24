@@ -1,6 +1,6 @@
 include_directories("./inc")
 add_definitions(-DTESTNAME=L"NA")
-if (BUILD_KTL_NATIVE)
+if (BUILD_SF_NATIVE)
     add_subdirectory(tests/userlib)
     add_subdirectory(tests/kbufferuser)
     add_subdirectory(tests/kchecksumuser)

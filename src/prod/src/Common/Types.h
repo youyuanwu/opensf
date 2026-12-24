@@ -51,6 +51,8 @@ typedef std::vector<char> cbuffer;
 
 namespace Common
 {
+    using ::byte;
+
     typedef std::vector<std::wstring> StringCollection;
     typedef std::map<std::wstring, std::wstring> StringMap;
 

@@ -7,6 +7,9 @@
 #include "Common/DateTime.h"
 #include "Common/ErrorCodeValue.h"
 
+#if defined(PLATFORM_UNIX)
+#include <sys/time.h>
+#endif
 
 namespace Common
 {

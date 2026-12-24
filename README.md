@@ -35,31 +35,37 @@ We are in the process to move our development to GitHub. Until then, the Service
 We have multiple repositories (in addition to this one) that constitute the Service Fabric product. For more information on how to provide feedback and file issues across the different components (and associated repositories), please see [Contributing.md](CONTRIBUTING.md).
 
 
-## Native Linux build (KTL)
+## Native Linux build
 
-The root CMake project builds `ktlcore`, `ktlfull`, and native tests using
-Clang, libc++ and C++20 coroutines. It does not require Docker, the managed
-build, or the legacy Service Fabric binary packages. The KTL logger and
-Service Fabric runtime are not part of this build.
+The root CMake project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`,
+`Common`, and native tests using Clang, libc++ and C++20 coroutines. It does
+not require Docker, the managed build, or the legacy Service Fabric binary
+packages. The KTL logger and Service Fabric runtime are not part of this build.
 
 On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
 
 ```sh
-sudo apt install build-essential git curl zip unzip tar pkg-config cmake ninja-build clang libc++-dev libc++abi-dev liblttng-ust-dev
+sudo apt install build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
+    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev
 cmake --preset linux-release
 cmake --build --preset linux-release
 ctest --preset linux-release
 ```
 
-The first configure needs network access. CMake initializes the pinned
-`third_party/vcpkg` submodule if missing, bootstraps vcpkg, and installs the
-dependencies in [vcpkg.json](vcpkg.json). After pulling a new submodule pin,
-run `git submodule update --init -- third_party/vcpkg` before reconfiguring.
+The default preset uses system libraries and needs no network access after
+package installation. If you configured with the previous vcpkg default,
+run `cmake --fresh --preset linux-release` once to clear the old toolchain.
+
+To use vcpkg for UUID instead of `uuid-dev`, install `git curl zip unzip tar`
+and use `linux-release-vcpkg` in all three commands. This separate preset
+initializes the pinned `third_party/vcpkg` submodule if missing, bootstraps
+vcpkg, and installs [vcpkg.json](vcpkg.json). Both presets use system OpenSSL,
+zlib, minizip, libssh2, libxml2 and LTTng.
 
 The preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
-to build only the core library. CTest runs the buffer, checksum and
-asynchronous timer tests.
+to build only the core library. CTest runs the buffer, checksum, asynchronous
+timer and serialization round-trip tests.
 
 KTL uses 16-bit `wchar_t` (`-fshort-wchar`); do not assume ABI compatibility
 with system libraries that use 32-bit `wchar_t`.

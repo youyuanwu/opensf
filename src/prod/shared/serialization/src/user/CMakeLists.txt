@@ -22,6 +22,11 @@ add_library(objects_serialization OBJECT ${LINUX_SOURCES})
 target_compile_definitions(objects_serialization PUBLIC KTL_CORE_LIB)
 add_library(${lib_Serialization} STATIC $<TARGET_OBJECTS:objects_serialization>)
 
-target_link_libraries(${lib_Serialization} ${Ktlcore} ${lib_Pal})
+if(BUILD_SF_NATIVE)
+    # The Linux KTL PAL references KXM and KBitmap from the full archive.
+    target_link_libraries(${lib_Serialization} ${Ktlfull} ${lib_Pal})
+else()
+    target_link_libraries(${lib_Serialization} ${Ktlcore} ${lib_Pal})
+endif()
 set_target_properties(${lib_Serialization} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

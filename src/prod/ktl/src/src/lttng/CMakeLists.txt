@@ -12,8 +12,7 @@ add_library(${lib_KtlLttng} STATIC $<TARGET_OBJECTS:objects_ktllttng>)
 set_target_properties(${lib_KtlLttng} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 
-if (BUILD_KTL_NATIVE)
-    find_package(PkgConfig REQUIRED)
+if (BUILD_SF_NATIVE)
     pkg_check_modules(LTTNG_UST REQUIRED IMPORTED_TARGET lttng-ust)
     target_link_libraries(objects_ktllttng PRIVATE PkgConfig::LTTNG_UST)
     target_link_libraries(${lib_KtlLttng} PRIVATE PkgConfig::LTTNG_UST)

@@ -8,7 +8,14 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "linux-release-vcpkg",
+      "inherits": "linux-release",
+      "toolchainFile": "${sourceDir}/third_party/vcpkg/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
         "VCPKG_BOOTSTRAP_OPTIONS": "-disableMetrics"
       }
     }
@@ -18,6 +25,11 @@
       "name": "linux-release",
       "configurePreset": "linux-release",
       "jobs": 2
+    },
+    {
+      "name": "linux-release-vcpkg",
+      "inherits": "linux-release",
+      "configurePreset": "linux-release-vcpkg"
     }
   ],
   "testPresets": [
@@ -26,6 +38,11 @@
       "configurePreset": "linux-release",
       "output": { "outputOnFailure": true },
       "execution": { "noTestsAction": "error" }
+    },
+    {
+      "name": "linux-release-vcpkg",
+      "inherits": "linux-release",
+      "configurePreset": "linux-release-vcpkg"
     }
   ]
 }

@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 2.6)
+cmake_minimum_required (VERSION 2.6...3.10)
 
 # build ktl first as it has its own "toplevel" CMakeLists.txt
 add_subdirectory (ktl)
@@ -49,7 +49,9 @@ if (CLANG_VERSION_STRING VERSION_GREATER 5.0.0)
 endif()
 
 MACRO(ADD_PRECOMPILED_HEADER _targetName _inputhdr)
-if(NOT (SF_DISABLE_PRECOMPILE STREQUAL "ON"))
+if(BUILD_SF_NATIVE)
+  target_precompile_headers(${_targetName} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/${_inputhdr}")
+elseif(NOT (SF_DISABLE_PRECOMPILE STREQUAL "ON"))
   set(_input "${CMAKE_CURRENT_SOURCE_DIR}/${_inputhdr}")
 
   GET_FILENAME_COMPONENT(_name ${_input} NAME)
@@ -149,6 +151,32 @@ add_definitions(-DTODO_KTL_INCLUDE=0)
 add_definitions(-DLINUX_DISABLE)
 
 add_definitions(-DWINFAB_REVIEW_PORTING_CHANGE=)
+
+if(BUILD_SF_NATIVE)
+    find_package(ZLIB REQUIRED)
+    pkg_check_modules(MINIZIP REQUIRED IMPORTED_TARGET minizip)
+    find_package(OpenSSL REQUIRED)
+    find_package(LibXml2 REQUIRED)
+    pkg_check_modules(LIBSSH2 REQUIRED IMPORTED_TARGET libssh2)
+
+    set(lib_Serialization Serialization)
+    set(lib_Common Common)
+    include_directories(. src shared shared/serialization/inc
+        src/prebuilt/sdk src/prebuilt/internal src/pal/src
+        shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
+        ktl/src/inc ktl/src/logger/inc ktl/src/linuxinc)
+
+    add_subdirectory(src/pal)
+    add_subdirectory(shared/serialization)
+    add_subdirectory(src/Common/lib)
+    if(BUILD_TESTING)
+        add_executable(SerializationRoundTrip shared/test/serialization/SerializationRoundTrip.cpp)
+        target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
+        target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
+        add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip)
+    endif()
+    return()
+endif()
 
 # ktl
 if (CLANG_VERSION_STRING VERSION_GREATER 3.9)

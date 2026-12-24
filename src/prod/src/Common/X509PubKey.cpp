@@ -13,8 +13,11 @@ using namespace std;
 X509PubKey::X509PubKey(PCCertContext certContext)
 {
     auto* x509PubKey = X509_get_X509_PUBKEY(certContext);
-    algorithm_ = X509_ALGOR_dup(x509PubKey->algor);
-    pubKey_ = ASN1_STRING_dup(x509PubKey->public_key);
+    X509_ALGOR* algorithm = nullptr;
+    int const result = X509_PUBKEY_get0_param(nullptr, nullptr, nullptr, &algorithm, x509PubKey);
+    Invariant(result == 1);
+    algorithm_ = X509_ALGOR_dup(algorithm);
+    pubKey_ = ASN1_STRING_dup(X509_get0_pubkey_bitstr(certContext));
 }
 
 X509PubKey::~X509PubKey()
