@@ -60,7 +60,7 @@ namespace FailoverManagerUnitTest
 
             wstring placementConstraints = L"";
             int scaleoutCount = 0;
-            ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<byte>());
+            ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>());
             vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
             ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);
@@ -194,7 +194,7 @@ namespace FailoverManagerUnitTest
 
         wstring placementConstraints = L"";
         int scaleoutCount = 0;
-        ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<byte>());
+        ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>());
         vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
         ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);
@@ -279,7 +279,7 @@ namespace FailoverManagerUnitTest
 
             wstring placementConstraints = L"";
             int scaleoutCount = 0;
-            ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<byte>());
+            ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>());
             vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
             ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);

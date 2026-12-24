@@ -42,7 +42,8 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
 `Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
-`FileStoreService`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
+`FileStoreService`, `Communication`, `EntreeService`, `StoreService`,
+`NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore` and native tests with CMake 3.24 or newer, Clang, libc++ and C++20
 coroutines. It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
@@ -72,7 +73,7 @@ The preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
 to build only the core library. The native tests compile the original Linux
 Common, ServiceModel, Transport, Lease, Federation, Client, ImageModel,
-ImageStore, LoadBalancing and Replication test source lists. Each
+ImageStore, Naming, FM, RA, LoadBalancing and Replication test source lists. Each
 Boost.Test executable reads its own `.exe.cfg` file next to the binary instead
 of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
 fixtures staged in its CTest working directory. `Lease.Test` uses localhost
@@ -116,22 +117,42 @@ cmake --build --preset linux-release --target Client.Test ImageModel.Test ImageS
 ctest --preset linux-release -R '^(Client|ImageModel|ImageStore)\.Test$'
 ```
 
+### Naming
+
+`Naming.Test` exercises the client, gateway proxy and naming service over
+loopback, using the original test router, store and failover manager. It covers
+partition resolution, caching, property requests, service groups and
+notifications. Allow about five minutes. CTest serializes this suite with
+other tests using the SF test port range.
+
+```sh
+cmake --build --preset linux-release --target Communication Naming.Test
+ctest --preset linux-release -R '^Naming\.Test$'
+```
+
+The test gateway manager does not launch a node, the HTTP gateway or the
+Hosting subsystem. Building `Communication` and the Naming archives does
+not yet provide a standalone FabricNode.
+
 ### Reliability
 
 `Failover` combines the original Linux Failover Manager (FM), Reconfiguration
 Agent (RA), shared failover and subsystem sources. The build also produces
 `FailoverFM`, `FailoverCommon`, `LoadBalancingCommon`, `ResourceMonitorConfig`,
-`FabricUUID` and `InternalFabricUUID`. No new external packages are needed.
+`Store.RepairPolicy`, `FabricUUID` and `InternalFabricUUID`. No new external
+packages are needed.
 
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
 their default configuration using the shared Boost.Test host. `FM.Test` covers
-configuration and throttling. `RA.Test` runs selected standalone suites for
-reconfiguration phases, replica uploads, FM messaging, retry and proxy operations.
+configuration, throttling, rebuild, state transitions and service and failover
+unit caches. `RA.Test` exercises reconfiguration, replica lifecycle, queries,
+upgrades and in-memory storage with the original scenario harness. The
+Windows-only ESENT store fixtures are not registered on Linux.
 `Replication.Test` runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second
-unreachable-replica test. The full FM and RA scenario suites, legacy `Store`
-tests and a running FabricNode are not yet included.
+unreachable-replica test. Legacy `Store` tests and distributed failover on
+running nodes are not yet included.
 
 ```sh
 cmake --build --preset linux-release --target Failover FM.Test RA.Test LoadBalancing.Test Replication.Test

@@ -90,7 +90,7 @@ namespace Hosting2
         //  retain: lamdba that returns true if the supplied entry should be
         //          kept.
         //
-        void FilterFreeIPs(function<bool(OverlayNetworkResourceSPtr)> retain);
+        void FilterFreeIPs(std::function<bool(OverlayNetworkResourceSPtr)> retain);
 
         Common::ExclusiveLock lock_;
 

@@ -33,8 +33,6 @@ namespace Naming
         static std::wstring GetFabricApplicationGatewayServiceName(std::wstring const &nodeName);
 
     private:
-        static Common::Global<std::locale> USLocale;
-        
         static bool ParseServiceGroupAddress(
             std::wstring const & serviceGroupAddress,
             std::wstring const & pattern,

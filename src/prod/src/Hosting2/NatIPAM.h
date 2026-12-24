@@ -46,7 +46,7 @@ namespace Hosting2
         // The arguments are:
         //  config: The configuration data to apply.
         //
-        void OnNewIpamData(list<uint> ipAddresses);
+        void OnNewIpamData(std::list<uint> ipAddresses);
 
         // Get the number of ips that are currently managed, and not
         // reserved.

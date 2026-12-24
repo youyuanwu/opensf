@@ -171,7 +171,7 @@ namespace Hosting2
         // Returns:
         //  The IPs from the configuration that could be reserved.
         //
-        list<uint> GetIpsFromConfig(FlatIPConfiguration &config);
+        std::list<uint> GetIpsFromConfig(FlatIPConfiguration &config);
 
         // GetSubnetAndGatewayIpAddressFromConfig: This helper method walks though the configuration
         // data, retrieving the subnet and gateway for the primary interface.

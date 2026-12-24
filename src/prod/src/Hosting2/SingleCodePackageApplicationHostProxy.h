@@ -24,8 +24,8 @@ namespace Hosting2
         __declspec(property(get = get_ApplicationName)) std::wstring const & ApplicationName;
         inline std::wstring const & get_ApplicationName() const { return codePackageInstance_->Context.ApplicationName; }
 
-        __declspec(property(get = get_PortBindings)) map<wstring, wstring> const & PortBindings;
-        inline map<wstring, wstring> const & get_PortBindings() const { return codePackageInstance_->PortBindings; }
+        __declspec(property(get = get_PortBindings)) std::map<wstring, wstring> const & PortBindings;
+        inline std::map<wstring, wstring> const & get_PortBindings() const { return codePackageInstance_->PortBindings; }
 
         __declspec(property(get = get_ContainerPolicies)) ServiceModel::ContainerPoliciesDescription const & ContainerPolicies;
         inline ServiceModel::ContainerPoliciesDescription const & get_ContainerPolicies() const { return codePackageInstance_->ContainerPolicies; }

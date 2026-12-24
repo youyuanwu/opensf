@@ -51,16 +51,16 @@ namespace FailoverManagerUnitTest
         NodeInfoSPtr CreateNodeInfo(int64 low);
     };
 
+#if !defined(PLATFORM_UNIX)
     BOOST_FIXTURE_TEST_SUITE(FailoverManagerStoreTestSuite, FailoverManagerStoreTest)
 
     BOOST_AUTO_TEST_CASE(BasicFailoverManagerStoreTestCase)
     {
-#if !defined(PLATFORM_UNIX)
         BasicFailoverManagerStoreTest(testStoreType);
-#endif
     }
 
     BOOST_AUTO_TEST_SUITE_END()
+#endif
 
     wstring const FailoverManagerStoreTest::testStoreType(L"ESENT");
     wstring const FailoverManagerStoreTest::FMStoreDirectoryPrefix(L"FMStoreTestFiles");
@@ -138,7 +138,7 @@ namespace FailoverManagerUnitTest
         wstring placementConstraints = L"";
         int scaleoutCount = 0;
         return make_shared<ServiceInfo>(
-            ServiceDescription(name, 0, 0, 10, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), serviceType->Type, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<byte>()),
+            ServiceDescription(name, 0, 0, 10, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), serviceType->Type, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>()),
             serviceType,
             FABRIC_INVALID_SEQUENCE_NUMBER,
             false);

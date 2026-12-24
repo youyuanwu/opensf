@@ -1,15 +1,6 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_Naming.Test}
-  # boost.test main
-  ../../../test/BoostUnitTest/btest.cpp
-
-  # test code
+set(NAMING_TEST_SOURCES
   ../Caching.test.cpp
   ../ClientAndEntreeCommunication.Test.cpp
   ../ComFabricClient.Test.cpp
@@ -23,7 +14,24 @@ add_executable(${exe_Naming.Test}
   ../ServiceGroupServiceDescription.test.cpp
   ../ServiceNotificationManager.test.cpp
   ../TestNodeWrapper.cpp
-  )
+)
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(Naming.Test ${NAMING_TEST_SOURCES}
+        RESCAN ${SF_QUERY_TEST_ARCHIVES} ImageStore ImageModel FileStoreService SystemServices ManagementCommon)
+    target_link_libraries(Naming.Test PRIVATE "$<LINK_GROUP:RESCAN,EntreeService,StoreService>")
+    target_link_options(Naming.Test PRIVATE "LINKER:--gc-sections")
+    add_precompiled_header(Naming.Test ../stdafx.h)
+    set_tests_properties(Naming.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+add_executable(${exe_Naming.Test}
+  ../../../test/BoostUnitTest/btest.cpp
+  ${NAMING_TEST_SOURCES})
 
 add_precompiled_header(${exe_Naming.Test} ../stdafx.h)
 

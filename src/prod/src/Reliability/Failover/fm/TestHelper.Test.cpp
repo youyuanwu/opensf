@@ -396,7 +396,7 @@ FailoverUnitUPtr TestHelper::FailoverUnitFromString(wstring const& failoverUnitS
         ServiceDescription(serviceName, 0, 0, 1, targetReplicaSetSize, minReplicaSetSize, flags.IsStateful(), 
             flags.HasPersistedState(), TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId,
             vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 
-            0, vector<byte>(), L"", std::vector<ServiceModel::ServicePlacementPolicyDescription>(), ServiceModel::ServicePackageActivationMode::SharedProcess,
+            0, vector<::byte>(), L"", std::vector<ServiceModel::ServicePlacementPolicyDescription>(), ServiceModel::ServicePackageActivationMode::SharedProcess,
             L"", vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicies)),
         serviceType,
         FABRIC_INVALID_SEQUENCE_NUMBER,
@@ -606,7 +606,7 @@ NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, __out
             scaleoutCount,
             vector<ServiceLoadMetricDescription>(),
             0,
-            vector<byte>());
+            vector<::byte>());
 
         vector<ReplicaInfo> replicas;
         if (tokens.size() > 5)
@@ -647,8 +647,11 @@ FailoverManagerSPtr TestHelper::CreateFauxFM(ComponentRoot const& root, bool use
 {
     FailoverManagerSPtr fm;
 
-    auto healthTransport = make_unique<TestHelper::DummyHealthReportingTransport>(root);
-    auto healthClient = make_shared<HealthReportingComponent>(*healthTransport, L"Dummy", false);
+    // HealthReportingComponent borrows the transport for the lifetime of the FM.
+    auto healthTransport = make_shared<TestHelper::DummyHealthReportingTransport>(root);
+    shared_ptr<HealthReportingComponent> healthClient(
+        new HealthReportingComponent(*healthTransport, L"Dummy", false),
+        [healthTransport](HealthReportingComponent * client) { delete client; });
 
     Federation::NodeConfig nodeConfig(Federation::NodeId(), L"TestAddress", L"TestAddress", L"");
     Transport::SecuritySettings defaultSettings;
@@ -698,11 +701,12 @@ FailoverManagerSPtr TestHelper::CreateFauxFM(ComponentRoot const& root, bool use
         Guid(),
         0);
 
-    AutoResetEvent wait(false);
-    fm->RegisterFailoverManagerReadyEvent([&wait](EventArgs const &) { wait.Set(); });
+    auto wait = make_shared<AutoResetEvent>(false);
+    auto handler = fm->RegisterFailoverManagerReadyEvent([wait](EventArgs const &) { wait->Set(); });
 
     fm->Open(EventHandler(), EventHandler());
-    wait.WaitOne();
+    wait->WaitOne();
+    fm->UnRegisterFailoverManagerReadyEvent(handler);
 
     return fm;
 }

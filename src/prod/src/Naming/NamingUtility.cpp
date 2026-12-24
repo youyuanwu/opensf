@@ -16,12 +16,6 @@ using namespace ClientServerTransport;
 
 namespace Naming
 {
-#if !defined(PLATFORM_UNIX)
-    Common::Global<locale> NamingUtility::USLocale = Common::make_global<locale>("us");
-#else
-    Common::Global<locale> NamingUtility::USLocale = Common::make_global<locale>("en_US.UTF-8");
-#endif
-
     bool NamingUtility::ParseServiceGroupAddress(
         std::wstring const & serviceGroupAddress,
         std::wstring const & pattern,
@@ -159,8 +153,7 @@ namespace Naming
 
     size_t NamingUtility::GetHash(std::wstring const & value)
     {
-        __int64 key = use_facet< collate<wchar_t> >(USLocale).hash(&value[0], &value[value.size() - 1]);
-        return static_cast<size_t>(key);
+        return std::hash<std::wstring>{}(value);
     }
 
     bool NamingUtility::ValidateClientMessage(MessageUPtr const &message, StringLiteral const &traceComponent, wstring const &instanceString)
