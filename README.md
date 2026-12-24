@@ -40,9 +40,10 @@ We have multiple repositories (in addition to this one) that constitute the Serv
 The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
-`Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers` and native
-tests with CMake 3.24 or newer,
-Clang, libc++ and C++20 coroutines. It does not require Docker, the managed build, or
+`Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
+`SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
+`FileStoreService` and native tests with CMake 3.24 or newer, Clang, libc++
+and C++20 coroutines. It does not require Docker, the managed build, or
 the legacy Service Fabric binary packages. The KTL logger and Service Fabric
 runtime are not part of this build.
 
@@ -70,7 +71,8 @@ zlib, minizip, libssh2, libxml2 and LTTng.
 The preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
 to build only the core library. The native tests compile the original Linux
-Common, ServiceModel, Transport, Lease and Federation test source lists. Each
+Common, ServiceModel, Transport, Lease, Federation, Client, ImageModel,
+ImageStore, LoadBalancing and Replication test source lists. Each
 Boost.Test executable reads its own `.exe.cfg` file next to the binary instead
 of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
 fixtures staged in its CTest working directory. `Lease.Test` uses localhost
@@ -87,6 +89,9 @@ cases are built but excluded from the default run:
 - Transport: dual and wildcard/hostname listeners, TCP drain and connection
   throttle stress tests. The original manual cross-platform and CA-signed
   certificate suites remain disabled by Boost.Test.
+- ImageStore: `TestParallelUploads` and `TestParallelUploadsAndDownloads`
+  create and copy multi-gigabyte files. The parallel archive download test
+  runs by default.
 
 To run an opt-in case, invoke its executable with `--run_test` from the
 corresponding working directory, for example:
@@ -96,8 +101,20 @@ corresponding working directory, for example:
     ../../../../../test/Common.Test --run_test=TimerTests/ScaleTest)
 ```
 
-KTL coverage remains selective. The Client libraries build, but their tests
-still need ImageStore.
+KTL coverage remains selective.
+
+### Client and image storage
+
+`Client.Test` checks COM lifetime, settings updates and file-backed upload and
+delete. `ImageModel.Test` checks deployment and package paths. `ImageStore.Test`
+uses local directories and staged manifests to exercise copying, caching,
+archive downloads and `.sfpkg` creation and expansion. These tests do not
+require a cluster or an Azure account.
+
+```sh
+cmake --build --preset linux-release --target Client.Test ImageModel.Test ImageStore.Test
+ctest --preset linux-release -R '^(Client|ImageModel|ImageStore)\.Test$'
+```
 
 ### Reliability
 

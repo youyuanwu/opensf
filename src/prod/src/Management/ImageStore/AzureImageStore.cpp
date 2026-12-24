@@ -150,7 +150,7 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
         
         wstring text;
         int fileSize = static_cast<int>(outputFile.size());
-        vector<byte> buffer(fileSize);
+        vector<::byte> buffer(fileSize);
 
         if (outputFile.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize) > 0)
         {

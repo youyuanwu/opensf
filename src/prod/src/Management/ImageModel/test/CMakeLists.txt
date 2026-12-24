@@ -1,17 +1,24 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
+set(IMAGE_MODEL_TEST_SOURCES
+  ../FabricDeploymentSpecification.Test.cpp
+  ../ImageModel.Test.cpp
+)
 
+if(BUILD_SF_NATIVE)
+    add_sf_test(ImageModel.Test ${IMAGE_MODEL_TEST_SOURCES})
+    target_link_libraries(ImageModel.Test PRIVATE ImageModel)
+    add_precompiled_header(ImageModel.Test ../stdafx.h)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
 add_definitions(-DBOOST_TEST_ENABLED)
 add_definitions(-DNO_INLINE_EVENTDESCCREATE)
 
 add_executable(${exe_ImageModel.Test}
-  # boost.test main
   ../../../../test/BoostUnitTest/btest.cpp
-
-  # test code
-  ../FabricDeploymentSpecification.Test.cpp
-  ../ImageModel.Test.cpp
+  ${IMAGE_MODEL_TEST_SOURCES}
 )
 
 add_precompiled_header(${exe_ImageModel.Test} ../stdafx.h)
