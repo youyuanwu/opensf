@@ -4580,7 +4580,7 @@ public:
     template <class T>
     NTSTATUS Write(std::unique_ptr<T> & object)
     {
-        return this->stream_->WritePointer(&(*object));
+        return this->stream_->WritePointer(object.get());
     }
 
     template <class T>
@@ -4614,11 +4614,7 @@ public:
     {
         __if_exists(T::GetTypeInformation)
         {
-#if defined(PLATFORM_UNIX)
-            return ((object == nullptr) ? this->stream_->WritePointer(0) : this->stream_->WritePointer(&(*object)));
-#else
-            return this->stream_->WritePointer(&(*object));
-#endif
+            return this->stream_->WritePointer(object.get());
         }
         __if_not_exists(T::GetTypeInformation)
         {
@@ -4628,7 +4624,7 @@ public:
                 wrapper = std::make_shared<PointerWrapper<T>>(*object); 
             }
 
-            return this->stream_->WritePointer(&(*wrapper));
+            return this->stream_->WritePointer(wrapper.get());
         }
     }
 
@@ -4643,7 +4639,7 @@ public:
             wrapper = std::make_shared<PointerWrapper<bool>>(*object);
         }
 
-        return this->stream_->WritePointer(&(*wrapper));
+        return this->stream_->WritePointer(wrapper.get());
     }
 #endif
 

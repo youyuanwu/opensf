@@ -114,6 +114,14 @@ using std::wstring;
         FABRIC_FIELDS_02(s1, s2);
     };
 
+    struct NullableFields : public Serialization::FabricSerializable
+    {
+        std::shared_ptr<wstring> text;
+        std::shared_ptr<bool> flag;
+
+        FABRIC_FIELDS_02(text, flag);
+    };
+
     template <class TKey, class TValue>
     bool MapsAreEqual(std::map<TKey, TValue> & map1, std::map<TKey, TValue> & map2)
     {
@@ -517,7 +525,27 @@ using std::wstring;
         VERIFY_IS_TRUE(TestFlags2::TestMax == body2.enum3);
     }
 
-    //void TestFabricSerializationHelper::UniquePtrTest()
+    BOOST_AUTO_TEST_CASE(NullableFieldsRoundTrip)
+    {
+        NullableFields input;
+        NullableFields output;
+        output.text = std::make_shared<wstring>(L"previous");
+        output.flag = std::make_shared<bool>(true);
+        vector<byte> buffer;
+
+        VERIFY_IS_TRUE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        VERIFY_IS_TRUE(FabricSerializer::Deserialize(output, buffer).IsSuccess());
+        VERIFY_IS_TRUE(!output.text && !output.flag);
+
+        input.text = std::make_shared<wstring>();
+        input.flag = std::make_shared<bool>(false);
+        buffer.clear();
+        VERIFY_IS_TRUE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        VERIFY_IS_TRUE(FabricSerializer::Deserialize(output, buffer).IsSuccess());
+        VERIFY_IS_TRUE(output.text && output.text->empty());
+        VERIFY_IS_TRUE(output.flag && !*output.flag);
+    }
+
     BOOST_AUTO_TEST_CASE(UniquePtrTest)
     {
         WStringBody body;
