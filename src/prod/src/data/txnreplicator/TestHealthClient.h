@@ -48,7 +48,7 @@ namespace TransactionalReplicatorTests
 
         static shared_ptr<TestHealthClient> Create(bool expectReports)
         {
-            return make_shared<TestHealthClient>(expectReports);
+            return std::make_shared<TestHealthClient>(expectReports);
         }
 
     private:

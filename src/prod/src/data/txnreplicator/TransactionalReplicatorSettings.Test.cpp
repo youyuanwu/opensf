@@ -451,6 +451,13 @@ namespace TransactionalReplicatorTests
     {
         TR_TEST_TRACE_BEGIN(L"Verify_NullSettings")
         {
+            KTLLOGGER_SHARED_LOG_SETTINGS emptyLog = {};
+            KtlLoggerSharedLogSettingsUPtr settings;
+            BOOST_REQUIRE(KtlLoggerSharedLogSettings::FromPublicApi(emptyLog, settings).IsSuccess());
+            auto explicitDefaults = SLInternalSettings::Create(move(settings));
+            auto implicitDefaults = SLInternalSettings::Create(nullptr);
+            BOOST_REQUIRE(implicitDefaults->ToString() == explicitDefaults->ToString());
+
             Common::ScopedHeap heap;
 
             TRANSACTIONAL_REPLICATOR_SETTINGS config;

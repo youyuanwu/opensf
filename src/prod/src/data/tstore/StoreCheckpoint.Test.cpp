@@ -48,9 +48,7 @@ namespace TStoreTests
 
         KString::SPtr GenerateString(__in LONG64 seed)
         {
-            KString::SPtr result = GetStringValue(L"value");
-            result->Concat(to_wstring(seed).c_str());
-            return result;
+            return GetStringValue(Common::wformatString("value{0}", seed).c_str());
         }
 
         ktl::Awaitable<void> AddKeyAsync(__in LONG64 key, __in KString::SPtr value)
@@ -139,7 +137,9 @@ namespace TStoreTests
             {
                 {
                     auto txn = CreateWriteTransaction();
-                    for (LONG64 key = startKey + (i * keysPerCheckpoint); key < keysPerCheckpoint; key++)
+                    LONG64 batchStart = startKey + i * keysPerCheckpoint;
+                    LONG64 batchEnd = i + 1 == count ? endKey : batchStart + keysPerCheckpoint;
+                    for (LONG64 key = batchStart; key < batchEnd; key++)
                     {
                         co_await Store->AddAsync(*txn->StoreTransactionSPtr, key, GenerateString(key), DefaultTimeout, ktl::CancellationToken::None);
                     }
@@ -723,6 +723,7 @@ namespace TStoreTests
 
             co_await StoreUtilities::WhenAll<void>(*tasks, GetAllocator());
             co_await checkpointsTask;
+            VerifyCount(1200);
             co_return;
         }
 

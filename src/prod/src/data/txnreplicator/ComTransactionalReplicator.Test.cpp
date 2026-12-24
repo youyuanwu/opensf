@@ -55,7 +55,7 @@ extern void TR_Test_InitializeKtlConfig(
     settings->MaximumNumberStreams = 0;
     settings->MaximumRecordSize = 0;
     settings->Flags = static_cast<ULONG>(Data::Log::LogCreationFlags::UseSparseFile);
-    sharedLogSettings = make_shared<KtlLogger::SharedLogSettings>(std::move(settings));
+    sharedLogSettings = std::make_shared<KtlLogger::SharedLogSettings>(std::move(settings));
 };
 
 namespace TransactionalReplicatorTests
@@ -179,7 +179,7 @@ namespace TransactionalReplicatorTests
         void Open()
         {
             HRESULT hr = S_OK;
-            shared_ptr<ManualResetEvent> resetEvent = make_shared<ManualResetEvent>(false);
+            auto resetEvent = std::make_shared<ManualResetEvent>(false);
             ComPointer<Data::TestCommon::ComAsyncOperationCallbackTestHelper > openCallback = make_com<Data::TestCommon::ComAsyncOperationCallbackTestHelper>(
                 [&](IFabricAsyncOperationContext * context)
             {
@@ -198,7 +198,7 @@ namespace TransactionalReplicatorTests
         void Close()
         {
             HRESULT hr = S_OK;
-            shared_ptr<ManualResetEvent> resetEvent = make_shared<ManualResetEvent>(false);
+            auto resetEvent = std::make_shared<ManualResetEvent>(false);
             // Close the Replicator
             ComPointer<Data::TestCommon::ComAsyncOperationCallbackTestHelper > closeCallback = make_com<Data::TestCommon::ComAsyncOperationCallbackTestHelper>(
                 [&](IFabricAsyncOperationContext * context)
@@ -221,7 +221,7 @@ namespace TransactionalReplicatorTests
             __in_opt HRESULT expectedBeginCRResult = S_OK)
         {
             HRESULT hr = S_OK;
-            shared_ptr<ManualResetEvent> resetEvent = make_shared<ManualResetEvent>(false);
+            auto resetEvent = std::make_shared<ManualResetEvent>(false);
             // Change role replicator to primary
             ComPointer<Data::TestCommon::ComAsyncOperationCallbackTestHelper > changeRoleCallback = make_com<Data::TestCommon::ComAsyncOperationCallbackTestHelper>(
                 [&](IFabricAsyncOperationContext * context)
@@ -250,7 +250,7 @@ namespace TransactionalReplicatorTests
         void OnDataLoss(__in BOOLEAN * isStateChanged)
         {
             HRESULT hr = S_OK;
-            shared_ptr<ManualResetEvent> resetEvent = make_shared<ManualResetEvent>(false);
+            auto resetEvent = std::make_shared<ManualResetEvent>(false);
             ComPointer<Data::TestCommon::ComAsyncOperationCallbackTestHelper > openCallback = make_com<Data::TestCommon::ComAsyncOperationCallbackTestHelper>(
                 [&](IFabricAsyncOperationContext * context)
             {

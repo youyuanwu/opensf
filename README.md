@@ -42,10 +42,10 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
 `Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
-`FileStoreService` and native tests with CMake 3.24 or newer, Clang, libc++
-and C++20 coroutines. It does not require Docker, the managed build, or
-the legacy Service Fabric binary packages. The KTL logger and Service Fabric
-runtime are not part of this build.
+`FileStoreService`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
+`TStore` and native tests with CMake 3.24 or newer, Clang, libc++ and C++20
+coroutines. It does not require Docker, the managed build, or the legacy
+Service Fabric binary packages. The full Service Fabric runtime is not yet built.
 
 On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
 
@@ -130,14 +130,34 @@ reconfiguration phases, replica uploads, FM messaging, retry and proxy operation
 `Replication.Test` runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second
-unreachable-replica test. The full FM and RA scenario suites, Store tests and
-a running FabricNode are not yet included. These tests do not verify persistent
-storage or end-to-end failover.
+unreachable-replica test. The full FM and RA scenario suites, legacy `Store`
+tests and a running FabricNode are not yet included.
 
 ```sh
 cmake --build --preset linux-release --target Failover FM.Test RA.Test LoadBalancing.Test Replication.Test
 ctest --preset linux-release -R '^(FM|RA|LoadBalancing|Replication)\.Test$'
 ```
+
+### Transactional storage
+
+The native build includes `KtlLoggerUser`, both Linux logger shims,
+`KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,
+`statemanager`, `TransactionalReplicator` and `TStore`. The in-process logger
+uses KTL's user-space I/O path when `/dev/sfkxm` is absent. Run the tests as a
+regular user on a filesystem that supports direct I/O and sparse files (tested
+on ext4). The tests use their own CTest working directories under the build tree.
+
+```sh
+cmake --build --preset linux-release --target KNodeTableUserTests.exe txnreplicator.test tstore.test
+ctest --preset linux-release -R '^(KNodeTable|txnreplicator\.test|tstore\.test)$'
+```
+
+`KNodeTable` checks the tree used to track outstanding log writes.
+`txnreplicator.test` runs the original Linux transactional replicator unit
+suite, including a committed state-provider checkpoint reopened twice.
+`tstore.test` runs selected checkpoint, metadata, recovery and backup/restore
+suites. These use real checkpoint files and a mock replicator for store-level
+transactions. They do not test power loss or distributed failover.
 
 ### Transport and Federation
 

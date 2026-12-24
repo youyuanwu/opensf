@@ -12,8 +12,10 @@ set( LINUX_SOURCES
     ../ITransactionalReplicatorFactory.cpp
     ../RuntimeFolders.cpp
     ../TransactionalReplicator.cpp
-    ../TransactionalReplicatorSettings.Test.cpp
 )
+if(NOT BUILD_SF_NATIVE)
+    list(APPEND LINUX_SOURCES ../TransactionalReplicatorSettings.Test.cpp)
+endif()
 
 include_directories("..")
 include_directories("../../../ktllogger/sys/ktlshim")

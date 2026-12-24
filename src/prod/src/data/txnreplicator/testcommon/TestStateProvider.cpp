@@ -5,7 +5,7 @@
 
 #include "stdafx.h"
 
-using namespace std;
+using std::wstring;
 using namespace ktl;
 using namespace Data::Utilities;
 using namespace TxnReplicator;

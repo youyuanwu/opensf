@@ -37,7 +37,7 @@ namespace TStoreTests
         {
             auto seed = Common::Stopwatch::Now().Ticks;
             Common::Random random(static_cast<int>(seed));
-            cout << "Random seed (use this seed to reproduce test failures): " << seed << endl;
+            std::cout << "Random seed (use this seed to reproduce test failures): " << seed << std::endl;
             return random;
         }
 

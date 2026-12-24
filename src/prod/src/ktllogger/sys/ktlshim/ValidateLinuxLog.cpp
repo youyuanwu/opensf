@@ -3,6 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#if defined(PLATFORM_UNIX)
+// Linux filesystem headers use __reserved as a field name before SAL defines it.
+#include <linux/fs.h>
+#include <linux/fiemap.h>
+#endif
+
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -12,9 +18,6 @@
 #include <fcntl.h>
 #include <sys/syscall.h>
 #include <errno.h>
-#include <linux/unistd.h>
-#include <linux/fs.h>
-#include <linux/fiemap.h>
 #include <linux/unistd.h>
 #include <sys/ioctl.h>
 #endif

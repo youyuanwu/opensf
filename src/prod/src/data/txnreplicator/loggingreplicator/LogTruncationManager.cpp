@@ -380,7 +380,7 @@ ULONG64 LogTruncationManager::GetThrottleThresholdInBytes(
     ULONG64 throttleThresholdInMBFromCheckpointInMB = checkpointThresholdInBytes * throttleThresholdFactor;
     ULONG64 throttleThresholdInMBFromMinLogSizeInMB = minLogSizeInBytes * throttleThresholdFactor;
 
-    return max(throttleThresholdInMBFromCheckpointInMB, throttleThresholdInMBFromMinLogSizeInMB);
+    return std::max(throttleThresholdInMBFromCheckpointInMB, throttleThresholdInMBFromMinLogSizeInMB);
 }
 
 bool LogTruncationManager::ShouldCheckpoint(

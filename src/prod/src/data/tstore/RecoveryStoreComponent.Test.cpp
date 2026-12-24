@@ -327,14 +327,17 @@ namespace TStoreTests
             KString::Create(checkpointFileName, GetAllocator(), L"Enumerate_MetadataTableSingleEntry_ShouldSucceed");
 
             // Create checkpoint file and immediately close since recovery will re-open it
-            auto checkpointFileSPtr = co_await CreateCheckpointFileAsync(*checkpointFileName, 1, 100);
+            constexpr ULONG32 itemCount = 100;
+            constexpr ULONG32 firstValue = 1000;
+            auto checkpointFileSPtr = co_await CreateCheckpointFileAsync(*checkpointFileName, 1, itemCount, 0, firstValue);
             co_await checkpointFileSPtr->CloseAsync();
+            checkpointFileSPtr = nullptr;
 
             MetadataTable::SPtr metadataTableSPtr;
             MetadataTable::Create(GetAllocator(), metadataTableSPtr);
 
             FileMetadata::SPtr fileMetadataSPtr;
-            FileMetadata::Create(1, *checkpointFileName, 1, 1, 1, 0, true, GetAllocator(), *CreateTraceComponent(), fileMetadataSPtr);
+            FileMetadata::Create(1, *checkpointFileName, itemCount, itemCount, 1, 0, true, GetAllocator(), *CreateTraceComponent(), fileMetadataSPtr);
 
             MetadataManager::AddFile(*(metadataTableSPtr->Table), 1, *fileMetadataSPtr);
 
@@ -344,14 +347,20 @@ namespace TStoreTests
             co_await recoveryStoreComponentSPtr->RecoverAsync(CancellationToken::None);
 
             auto enumeratorSPtr = recoveryStoreComponentSPtr->GetEnumerable();
+            TestStateSerializer<ULONG32>::SPtr serializer;
+            auto status = TestStateSerializer<ULONG32>::Create(GetAllocator(), serializer);
+            BOOST_REQUIRE(NT_SUCCESS(status));
 
             ULONG32 count = 0;
             while (enumeratorSPtr->MoveNext())
             {
                 auto current = enumeratorSPtr->Current();
+                BOOST_REQUIRE_EQUAL(current.Key, static_cast<int>(count));
+                auto value = co_await MetadataManager::ReadValueAsync(*metadataTableSPtr, *current.Value, *serializer);
+                BOOST_REQUIRE_EQUAL(value, firstValue + count);
                 count++;
             }
-            CODING_ERROR_ASSERT(count == 100);
+            BOOST_REQUIRE_EQUAL(count, itemCount);
 
             co_await metadataTableSPtr->CloseAsync();
             co_return;

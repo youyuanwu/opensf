@@ -2,19 +2,28 @@ include_directories("..")
 include_directories("../../../ktllogger/sys/ktlshim")
 include_directories("../../../ktllogger/sys/inc")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_txnreplicator_test}
-  ${PROJECT_SOURCE_DIR}/test/BoostUnitTest/btest.cpp  
+set(TXNREPLICATOR_TEST_SOURCES
   ../ComTransactionalReplicator.Test.cpp
   ../TestStateProvider.Test.cpp
   ../TransactionalReplicatorSettings.Test.cpp
   ../TransactionalReplicator.Test.cpp
   ../IOMonitor.Test.cpp
 )
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(txnreplicator.test ${TXNREPLICATOR_TEST_SOURCES})
+    add_precompiled_header(txnreplicator.test ../stdafx.h)
+    target_link_libraries(txnreplicator.test PRIVATE txnreplicator.testcommon)
+    set_tests_properties(txnreplicator.test PROPERTIES TIMEOUT 300 RESOURCE_LOCK FederationTestPorts)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+add_executable(${exe_txnreplicator_test}
+  ${PROJECT_SOURCE_DIR}/test/BoostUnitTest/btest.cpp
+  ${TXNREPLICATOR_TEST_SOURCES})
 
 add_precompiled_header(${exe_txnreplicator_test} ../stdafx.h)
 

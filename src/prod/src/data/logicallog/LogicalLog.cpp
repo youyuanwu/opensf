@@ -883,7 +883,7 @@ Awaitable<NTSTATUS> LogicalLog::InternalReadAsync(
         co_return STATUS_SUCCESS;
     }
 
-    LONGLONG todo = min(nextWritePosition_ - results.Context.ReadLocation, static_cast<LONGLONG>(count)); // NOTE: Can go negative when read cursor is beyond EOS
+    LONGLONG todo = std::min(nextWritePosition_ - results.Context.ReadLocation, static_cast<LONGLONG>(count)); // NOTE: Can go negative when read cursor is beyond EOS
 
     while (todo > 0)
     {
