@@ -36,6 +36,13 @@ namespace ReplicationUnitTest
 
         static ComponentRoot const & GetRoot();
 
+        static wstring NextAddress()
+        {
+            USHORT port = 0;
+            TestPortHelper::GetPorts(1, port);
+            return wformatString("127.0.0.1:{0}", port);
+        }
+
         static void CreateReplicator(
             ComReplicatorFactory & factory,
             __in_opt FABRIC_REPLICATOR_SETTINGS *settings,
@@ -514,15 +521,16 @@ namespace ReplicationUnitTest
         ResetSettingsStructures();
 
         reSettings_.Flags |= FABRIC_REPLICATOR_ADDRESS;
-        reSettings_.ReplicatorAddress = L"localhost:10";
+        auto const address = NextAddress();
+        reSettings_.ReplicatorAddress = address.c_str();
 
         TestReplicatorSettings::CreateReplicator(factory, &reSettings_, replicator);
 
         // Set this after calling create replicator
         reSettings_.Flags |= FABRIC_REPLICATOR_LISTEN_ADDRESS;
         reSettings_.Flags |= FABRIC_REPLICATOR_PUBLISH_ADDRESS;
-        reSettingsEx4_.ReplicatorPublishAddress = L"localhost:10";
-        reSettingsEx4_.ReplicatorListenAddress = L"localhost:10";
+        reSettingsEx4_.ReplicatorPublishAddress = address.c_str();
+        reSettingsEx4_.ReplicatorListenAddress = address.c_str();
 
         ComPointer<IFabricStateReplicator2> replicator2;
         ComPointer<IFabricReplicatorSettingsResult> settingsResult;
@@ -544,9 +552,12 @@ namespace ReplicationUnitTest
         reSettings_.Flags |= FABRIC_REPLICATOR_LISTEN_ADDRESS;
         reSettings_.Flags |= FABRIC_REPLICATOR_PUBLISH_ADDRESS;
         reSettings_.Flags |= FABRIC_REPLICATOR_ADDRESS;
-        reSettings_.ReplicatorAddress = L"localhost:10";
-        reSettingsEx4_.ReplicatorPublishAddress = L"localhost:11";
-        reSettingsEx4_.ReplicatorListenAddress = L"localhost:12";
+        auto const address = NextAddress();
+        auto const publishAddress = NextAddress();
+        auto const listenAddress = NextAddress();
+        reSettings_.ReplicatorAddress = address.c_str();
+        reSettingsEx4_.ReplicatorPublishAddress = publishAddress.c_str();
+        reSettingsEx4_.ReplicatorListenAddress = listenAddress.c_str();
 
         TestReplicatorSettings::CreateReplicator(factory, &reSettings_, replicator);
 

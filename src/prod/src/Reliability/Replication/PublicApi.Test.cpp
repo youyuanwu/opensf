@@ -1083,10 +1083,12 @@ namespace ReplicationUnitTest
         ComTestStatefulServicePartition * partition = nullptr;
         wrapper.CreatePrimary(&partition);
 
+        USHORT unusedPort = 0;
+        TestPortHelper::GetPorts(1, unusedPort);
         ReplicaInformation replica(
             12341,
             ::FABRIC_REPLICA_ROLE_IDLE_SECONDARY,
-            L"10.11.12.13:50713/c646fd04-4f04-4005-8e07-1e3e29b5d11e-12341;8b54171e-5c77-4e8d-a324-2d9469c19eb5;0",
+            wformatString("127.0.0.1:{0}/c646fd04-4f04-4005-8e07-1e3e29b5d11e-12341;8b54171e-5c77-4e8d-a324-2d9469c19eb5;0", unusedPort),
             false);
 
         auto healthCheckTimeout = Common::TimeSpan::FromSeconds(90); //60 seconds maximum transport timeout + 5 seconds replicator health report cache timeout + 25 seconds margin

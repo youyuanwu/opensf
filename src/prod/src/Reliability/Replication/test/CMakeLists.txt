@@ -1,15 +1,6 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_Replication.Test}
-  # boost.test main
-  ../../../../test/BoostUnitTest/btest.cpp
-
-  # test code
+set(REPLICATION_TEST_SOURCES
     ../ComTestStatefulServicePartition.cpp
     ../ComTestStateProvider.cpp
     ../ComProxyTestReplicator.cpp
@@ -27,7 +18,24 @@ add_executable(${exe_Replication.Test}
     ../SecondaryTraceHandler.Test.cpp
     ../BatchedHealthReporter.Test.cpp
     ../testFabricAsyncCallbackHelper.cpp
-  )
+)
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(Replication.Test ${REPLICATION_TEST_SOURCES})
+    target_link_libraries(Replication.Test PRIVATE Replication)
+    target_compile_definitions(Replication.Test PRIVATE _LIBCPP_ENABLE_CXX17_REMOVED_RANDOM_SHUFFLE)
+    add_precompiled_header(Replication.Test ../stdafx.h)
+    set_tests_properties(Replication.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+
+add_executable(${exe_Replication.Test}
+    ../../../../test/BoostUnitTest/btest.cpp
+    ${REPLICATION_TEST_SOURCES})
 
 add_precompiled_header(${exe_Replication.Test} ../stdafx.h)
 

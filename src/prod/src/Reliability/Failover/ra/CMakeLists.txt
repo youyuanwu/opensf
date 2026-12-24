@@ -209,7 +209,8 @@ if(BUILD_SF_NATIVE)
             Test.Unit.Infrastructure.RAStopwatch.cpp
             Test.Unit.Infrastructure.RetryState.cpp
             Test.Unit.Proxy.OperationManager.cpp
-            RESCAN ManagementRepairManager Query Store Replication Federation LeaseAgent Lease Client ClientServerTransport)
+            RESCAN ManagementRepairManager Query Store Replication ApiWrappers ApiDefinitions
+                Federation LeaseAgent Lease Client ClientServerTransport)
         # Only the counter helpers are needed from the full scenario harness.
         set_source_files_properties(Test.Utility.StateItemHelper.cpp PROPERTIES COMPILE_OPTIONS "-ffunction-sections;-fdata-sections")
         target_link_options(RA.Test PRIVATE "LINKER:--gc-sections")

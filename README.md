@@ -40,7 +40,8 @@ We have multiple repositories (in addition to this one) that constitute the Serv
 The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
-`Query`, `ManagementRepairManager` and native tests with CMake 3.24 or newer,
+`Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers` and native
+tests with CMake 3.24 or newer,
 Clang, libc++ and C++20 coroutines. It does not require Docker, the managed build, or
 the legacy Service Fabric binary packages. The KTL logger and Service Fabric
 runtime are not part of this build.
@@ -96,7 +97,7 @@ corresponding working directory, for example:
 ```
 
 KTL coverage remains selective. The Client libraries build, but their tests
-still need components such as the API wrappers and ImageStore.
+still need ImageStore.
 
 ### Reliability
 
@@ -109,13 +110,16 @@ Agent (RA), shared failover and subsystem sources. The build also produces
 their default configuration using the shared Boost.Test host. `FM.Test` covers
 configuration and throttling. `RA.Test` runs selected standalone suites for
 reconfiguration phases, replica uploads, FM messaging, retry and proxy operations.
-The full FM and RA scenario suites, replication and store tests, and a running
-FabricNode are not yet included. Building the archives does not verify persistent
+`Replication.Test` runs all 204 registered Linux cases, covering role changes,
+operation queues, copy, replica management, COM settings, health reports and
+TCP messaging on loopback. Allow about three minutes, including a 90-second
+unreachable-replica test. The full FM and RA scenario suites, Store tests and
+a running FabricNode are not yet included. These tests do not verify persistent
 storage or end-to-end failover.
 
 ```sh
-cmake --build --preset linux-release --target Failover FM.Test RA.Test LoadBalancing.Test
-ctest --preset linux-release -R '^(FM|RA|LoadBalancing)\.Test$'
+cmake --build --preset linux-release --target Failover FM.Test RA.Test LoadBalancing.Test Replication.Test
+ctest --preset linux-release -R '^(FM|RA|LoadBalancing|Replication)\.Test$'
 ```
 
 ### Transport and Federation
@@ -134,7 +138,7 @@ ctest --preset linux-release -R '^Transport\.Test$'
 lifecycle with the dummy lease driver. `FederationLoopback.Test` uses the Linux
 user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
 expiration times, exchange a routed request and reply, and close. No kernel
-driver or deployed cluster is needed. These tests and Transport use the SF test port range
+driver or deployed cluster is needed. These tests, Transport and Replication use the SF test port range
 (22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.
 
 ```sh
