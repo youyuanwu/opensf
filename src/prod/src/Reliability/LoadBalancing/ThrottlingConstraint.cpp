@@ -81,7 +81,7 @@ ConstraintCheckResult ThrottlingConstraint::CheckSolutionAndGenerateSubspace(Tem
     UNREFERENCED_PARAMETER(useNodeBufferCapacity);
 
     auto invalidReplicas = GetInvalidReplicas(tempSolution, changedOnly, relaxed, random);
-    return ConstraintCheckResult(make_unique<ThrottlingSubspace>(relaxed), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<ThrottlingSubspace>(relaxed), move(invalidReplicas));
 }
 
 int ThrottlingConstraint::GetPriority(PLBSchedulerActionType::Enum action)

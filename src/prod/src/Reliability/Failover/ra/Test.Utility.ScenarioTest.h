@@ -45,7 +45,7 @@ namespace Reliability
 
                 StateManagement::SingleFTReadContext const & GetSingleFTContext(std::wstring const & ftShortName);
 
-                Infrastructure::EntityEntryBaseList GetFailoverUnitEntries(initializer_list<wstring> const & shortNames);
+                Infrastructure::EntityEntryBaseList GetFailoverUnitEntries(std::initializer_list<std::wstring> const & shortNames);
 
                 // Validate a specific FT
                 void ValidateFT(std::wstring const & ftShortName, std::wstring const & expectedFT);

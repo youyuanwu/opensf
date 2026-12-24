@@ -70,7 +70,7 @@ void ApplicationNodeLoads::SetNodeLoadsForApplication(ApplicationEntry const* ap
     ASSERT_IF(baseMap_ != nullptr, "Setting node loads for application is allowed only in base map.");
     ASSERT_IF(data_.find(app) != data_.end(), "Setting node loads for application is allowed only if application is not present in data_.");
 
-    data_.insert(make_pair(app, NodeMetrics(globalMetricCount_, move(data), false, globalMetricStartIndex_)));
+    data_.insert(std::make_pair(app, NodeMetrics(globalMetricCount_, move(data), false, globalMetricStartIndex_)));
 }
 
 void ApplicationNodeLoads::ChangeMovement(Movement const& oldMovement, Movement const& newMovement)

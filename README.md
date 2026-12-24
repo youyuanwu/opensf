@@ -39,8 +39,9 @@ We have multiple repositories (in addition to this one) that constitute the Serv
 
 The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
-`LeaseAgent`, `Federation`, and native tests with CMake 3.24 or newer, Clang,
-libc++ and C++20 coroutines. It does not require Docker, the managed build, or
+`LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
+`Query`, `ManagementRepairManager` and native tests with CMake 3.24 or newer,
+Clang, libc++ and C++20 coroutines. It does not require Docker, the managed build, or
 the legacy Service Fabric binary packages. The KTL logger and Service Fabric
 runtime are not part of this build.
 
@@ -96,6 +97,28 @@ corresponding working directory, for example:
 
 KTL coverage remains selective. The Client libraries build, but their tests
 still need components such as the API wrappers and ImageStore.
+
+### Reliability
+
+`Failover` combines the original Linux Failover Manager (FM), Reconfiguration
+Agent (RA), shared failover and subsystem sources. The build also produces
+`FailoverFM`, `FailoverCommon`, `LoadBalancingCommon`, `ResourceMonitorConfig`,
+`FabricUUID` and `InternalFabricUUID`. No new external packages are needed.
+
+`LoadBalancing.Test` runs the original Linux placement and balancing tests in
+their default configuration using the shared Boost.Test host. `FM.Test` covers
+configuration and throttling. `RA.Test` runs selected standalone suites for
+reconfiguration phases, replica uploads, FM messaging, retry and proxy operations.
+The full FM and RA scenario suites, replication and store tests, and a running
+FabricNode are not yet included. Building the archives does not verify persistent
+storage or end-to-end failover.
+
+```sh
+cmake --build --preset linux-release --target Failover FM.Test RA.Test LoadBalancing.Test
+ctest --preset linux-release -R '^(FM|RA|LoadBalancing)\.Test$'
+```
+
+### Transport and Federation
 
 `Transport.Test` covers message serialization, IPC, TCP, TLS and encrypted
 lease traffic. Its loopback check sends a serialized ServiceModel application

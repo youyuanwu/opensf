@@ -1,5 +1,12 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_sf_test(FM.Test ../FailoverConfig.Test.cpp ../FailoverThrottle.Test.cpp)
+    target_link_libraries(FM.Test PRIVATE FailoverFM)
+    add_precompiled_header(FM.Test ../stdafx.h)
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)

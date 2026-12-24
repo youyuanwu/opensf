@@ -61,7 +61,7 @@ namespace Reliability
 
                 std::shared_ptr<IEventData> Clone() const override
                 {
-                    return make_shared<ResourceUsageReportEventData>(*this);
+                    return std::make_shared<ResourceUsageReportEventData>(*this);
                 }
 
             private:

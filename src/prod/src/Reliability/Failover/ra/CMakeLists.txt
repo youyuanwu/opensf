@@ -190,7 +190,33 @@ set( LINUX_SOURCES
 )
 
 add_library(objects_FailoverRA OBJECT ${LINUX_SOURCES})
-#add_precompiled_header(objects_FailoverRA Ra.Stdafx.h)
-
-add_subdirectory(test)
+if(BUILD_SF_NATIVE)
+    add_precompiled_header(objects_FailoverRA Ra.Stdafx.h)
+    if(BUILD_TESTING)
+        add_sf_test(RA.Test
+            Test.Utility.ConfigurationManager.cpp
+            Test.Utility.StateItemHelper.cpp
+            Test.Utility.TestLog.cpp
+            Test.Unit.Diagnostics.PerformanceData.cpp
+            Test.Unit.Diagnostics.ReconfigurationPerformanceData.cpp
+            Test.Unit.FailoverManagerId.cpp
+            Test.Unit.FMMessageState.cpp
+            Test.Unit.ReconfigurationState.cpp
+            Test.Unit.ReplicaUploadState.cpp
+            Test.Unit.Infrastructure.FilteredVector.cpp
+            Test.Unit.Infrastructure.LinearRetryPolicy.cpp
+            Test.Unit.Infrastructure.LookupTable.cpp
+            Test.Unit.Infrastructure.RAStopwatch.cpp
+            Test.Unit.Infrastructure.RetryState.cpp
+            Test.Unit.Proxy.OperationManager.cpp
+            RESCAN ManagementRepairManager Query Store Replication Federation LeaseAgent Lease Client ClientServerTransport)
+        # Only the counter helpers are needed from the full scenario harness.
+        set_source_files_properties(Test.Utility.StateItemHelper.cpp PROPERTIES COMPILE_OPTIONS "-ffunction-sections;-fdata-sections")
+        target_link_options(RA.Test PRIVATE "LINKER:--gc-sections")
+        target_link_libraries(RA.Test PRIVATE Failover)
+        add_precompiled_header(RA.Test stdafx.h)
+    endif()
+else()
+    add_subdirectory(test)
+endif()
 

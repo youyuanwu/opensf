@@ -17,21 +17,14 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
-class ReconfigurationStateTest
+class ReconfigurationStateTest : public TestBase
 {
 protected:
     ReconfigurationStateTest()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        reconfigState_ = make_unique<ReconfigurationState>(&ftDesc_, &sdDesc_);
+        clock_.SetManualMode();
     }
-
-    ~ReconfigurationStateTest()
-    {
-        BOOST_REQUIRE(TestCleanup()) ;
-    }
-
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
 
     void StartAndFinishPhase0()
     {
@@ -120,25 +113,10 @@ protected:
 
     unique_ptr<ReconfigurationState> reconfigState_;
     TestClock clock_;
-    UnitTestContextUPtr utContext_;
     FailoverUnitDescription ftDesc_;
     ServiceDescription sdDesc_;
     StateMachineActionQueue queue_;
 };
-
-bool ReconfigurationStateTest::TestSetup()
-{
-    utContext_ = UnitTestContext::Create(UnitTestContext::Option::TestAssertEnabled);
-    reconfigState_ = make_unique<ReconfigurationState>(&ftDesc_, &sdDesc_);
-    clock_.SetManualMode();
-    return true;
-}
-
-bool ReconfigurationStateTest::TestCleanup()
-{
-    utContext_->Cleanup();
-    return true;
-}
 
 BOOST_AUTO_TEST_SUITE(Unit)
 

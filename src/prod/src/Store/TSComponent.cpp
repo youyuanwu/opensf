@@ -153,7 +153,7 @@ std::wstring TSComponent::ToWString(KUri const & kUri)
     return wstring(static_cast<wchar_t *>(kUri.Get(KUri::UriFieldType::eRaw)));
 }
 
-std::vector<byte> TSComponent::ToByteVector(KBuffer::SPtr const & kBuffer)
+std::vector<::byte> TSComponent::ToByteVector(KBuffer::SPtr const & kBuffer)
 {
     auto data = static_cast<byte *>(kBuffer->GetBuffer());
 

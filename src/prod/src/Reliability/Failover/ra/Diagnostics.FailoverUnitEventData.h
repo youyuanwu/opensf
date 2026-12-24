@@ -38,7 +38,7 @@ namespace Reliability
 
                 std::shared_ptr<IEventData> Clone() const override
                 {
-                    return make_shared<ReconfigurationSlowEventData>(*this);
+                    return std::make_shared<ReconfigurationSlowEventData>(*this);
                 }
 
             private:
@@ -93,7 +93,7 @@ namespace Reliability
 
                 std::shared_ptr<IEventData> Clone() const override
                 {
-                    return make_shared<ReconfigurationCompleteEventData>(*this);
+                    return std::make_shared<ReconfigurationCompleteEventData>(*this);
                 }
 
             private:
@@ -151,7 +151,7 @@ namespace Reliability
 
                 std::shared_ptr<IEventData> Clone() const override
                 {
-                    return make_shared<ReplicaStateChangeEventData>(*this);
+                    return std::make_shared<ReplicaStateChangeEventData>(*this);
                 }
 
             private:

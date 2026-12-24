@@ -298,7 +298,7 @@ void RepairManagerServiceFactory::ClusterSecuritySettingUpdateHandler(weak_ptr<C
 ErrorCode RepairManagerServiceFactory::CreateReplica(
     wstring const & serviceType,
     NamingUri const & serviceName,
-    vector<byte> const & initializationData, 
+    vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     __out IStatefulServiceReplicaPtr & serviceReplica)

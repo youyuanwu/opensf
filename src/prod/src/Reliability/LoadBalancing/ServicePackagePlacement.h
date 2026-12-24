@@ -17,7 +17,7 @@ namespace Reliability
         class NodeMetrics;
         class PlacementReplica;
 
-        class ServicePackagePlacement : public LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>>
+        class ServicePackagePlacement : public LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>>
         {
             DENY_COPY_ASSIGNMENT(ServicePackagePlacement);
         public:
@@ -29,8 +29,8 @@ namespace Reliability
             ServicePackagePlacement(ServicePackagePlacement const* basePlacement);
 
             // Hiding the original operator so that we can initialize LazyMap properly
-            virtual LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> const& operator[](NodeEntry const* key) const;
-            virtual LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & operator[](NodeEntry const* key);
+            virtual LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> const& operator[](NodeEntry const* key) const;
+            virtual LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & operator[](NodeEntry const* key);
 
             void ChangeMovement(Movement const& oldMovement,
                 Movement const& newMovement,
@@ -44,13 +44,13 @@ namespace Reliability
 
             bool HasServicePackageOnNode(ServicePackageEntry const*, NodeEntry const*, bool inHighestBase = false) const;
         private:
-            void AddReplica(LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> &,
+            void AddReplica(LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> &,
                 NodeEntry const*,
                 ServicePackageEntry const*,
                 PlacementReplica const*,
                 NodeMetrics & nodeChanges,
                 NodeMetrics & nodeMovingInChanges);
-            void DeleteReplica(LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> &,
+            void DeleteReplica(LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> &,
                 NodeEntry const*,
                 ServicePackageEntry const*,
                 PlacementReplica const*,

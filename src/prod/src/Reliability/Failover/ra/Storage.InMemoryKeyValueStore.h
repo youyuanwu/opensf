@@ -15,7 +15,7 @@ namespace Reliability
             {
             public:
                 InMemoryKeyValueStore() :
-                    state_(make_shared<InMemoryKeyValueStoreState>())
+                    state_(std::make_shared<InMemoryKeyValueStoreState>())
                 {
                 }
 

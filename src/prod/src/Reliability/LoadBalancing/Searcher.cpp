@@ -17,6 +17,70 @@ using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
+struct Searcher::SimulatedAnnealingSolution
+{
+    DENY_COPY(SimulatedAnnealingSolution);
+
+public:
+    CandidateSolution solution_;
+    bool swapOnly_;
+    bool useNodeLoadAsHeuristic_;
+    int maxConstraintPriority_;
+    double temperature_;
+    bool running_;
+    size_t noBestRound_;
+    double initialEnergy_;
+    size_t noChangeRound_;
+    bool useRestrictedDefrag_;
+
+    SimulatedAnnealingSolution(CandidateSolution && solution, bool swapOnly, bool useNodeLoadAsHeuristic, int maxConstraintPriority, double temperature, bool useRestrictedDefrag)
+        : solution_(std::move(solution)),
+        swapOnly_(swapOnly),
+        useNodeLoadAsHeuristic_(useNodeLoadAsHeuristic),
+        maxConstraintPriority_(maxConstraintPriority),
+        temperature_(temperature),
+        running_(true),
+        noBestRound_(0),
+        initialEnergy_(0.0),
+        noChangeRound_(0),
+        useRestrictedDefrag_(useRestrictedDefrag)
+    {
+    }
+
+    SimulatedAnnealingSolution(SimulatedAnnealingSolution && other)
+        : solution_(std::move(other.solution_)),
+        swapOnly_(other.swapOnly_),
+        useNodeLoadAsHeuristic_(other.useNodeLoadAsHeuristic_),
+        maxConstraintPriority_(other.maxConstraintPriority_),
+        temperature_(other.temperature_),
+        running_(other.running_),
+        noBestRound_(other.noBestRound_),
+        initialEnergy_(other.initialEnergy_),
+        noChangeRound_(other.noChangeRound_),
+        useRestrictedDefrag_(other.useRestrictedDefrag_)
+    {
+    }
+
+    SimulatedAnnealingSolution& operator=(SimulatedAnnealingSolution && other)
+    {
+        if (this != &other)
+        {
+            solution_ = std::move(other.solution_);
+            swapOnly_ = other.swapOnly_;
+            useNodeLoadAsHeuristic_ = other.useNodeLoadAsHeuristic_;
+            maxConstraintPriority_ = other.maxConstraintPriority_;
+            temperature_ = other.temperature_;
+            running_ = other.running_;
+            noBestRound_ = other.noBestRound_;
+            initialEnergy_ = other.initialEnergy_;
+            noChangeRound_ = other.noChangeRound_;
+            useRestrictedDefrag_ = other.useRestrictedDefrag_;
+        }
+
+        return *this;
+    }
+};
+
 size_t Searcher::GetMoveNumber(double maxPercentageToMove)
 {
     double maxMove = maxPercentageToMove * placement_->ExistingReplicaCount;
@@ -1394,70 +1458,6 @@ CandidateSolution Searcher::SearchForBalancing(
         return solution;
     }
 }
-
-struct Searcher::SimulatedAnnealingSolution
-{
-    DENY_COPY(SimulatedAnnealingSolution);
-
-public:
-    CandidateSolution solution_;
-    bool swapOnly_;
-    bool useNodeLoadAsHeuristic_;
-    int maxConstraintPriority_;
-    double temperature_;
-    bool running_;
-    size_t noBestRound_;
-    double initialEnergy_;
-    size_t noChangeRound_;
-    bool useRestrictedDefrag_;
-
-    SimulatedAnnealingSolution(CandidateSolution && solution, bool swapOnly, bool useNodeLoadAsHeuristic, int maxConstraintPriority, double temperature, bool useRestrictedDefrag)
-        : solution_(std::move(solution)),
-        swapOnly_(swapOnly),
-        useNodeLoadAsHeuristic_(useNodeLoadAsHeuristic),
-        maxConstraintPriority_(maxConstraintPriority),
-        temperature_(temperature),
-        running_(true),
-        noBestRound_(0),
-        initialEnergy_(0.0),
-        noChangeRound_(0),
-        useRestrictedDefrag_(useRestrictedDefrag)
-    {
-    }
-
-    SimulatedAnnealingSolution(SimulatedAnnealingSolution && other)
-        : solution_(std::move(other.solution_)),
-        swapOnly_(other.swapOnly_),
-        useNodeLoadAsHeuristic_(other.useNodeLoadAsHeuristic_),
-        maxConstraintPriority_(other.maxConstraintPriority_),
-        temperature_(other.temperature_),
-        running_(other.running_),
-        noBestRound_(other.noBestRound_),
-        initialEnergy_(other.initialEnergy_),
-        noChangeRound_(other.noChangeRound_),
-        useRestrictedDefrag_(other.useRestrictedDefrag_)
-    {
-    }
-
-    SimulatedAnnealingSolution& operator=(SimulatedAnnealingSolution && other)
-    {
-        if (this != &other)
-        {
-            solution_ = std::move(other.solution_);
-            swapOnly_ = other.swapOnly_;
-            useNodeLoadAsHeuristic_ = other.useNodeLoadAsHeuristic_;
-            maxConstraintPriority_ = other.maxConstraintPriority_;
-            temperature_ = other.temperature_;
-            running_ = other.running_;
-            noBestRound_ = other.noBestRound_;
-            initialEnergy_ = other.initialEnergy_;
-            noChangeRound_ = other.noChangeRound_;
-            useRestrictedDefrag_ = other.useRestrictedDefrag_;
-        }
-
-        return *this;
-    }
-};
 
 CandidateSolution Searcher::SimulatedAnnealing(
     vector<SimulatedAnnealingSolution> && solutions,

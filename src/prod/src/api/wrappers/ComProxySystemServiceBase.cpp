@@ -5,7 +5,6 @@
 
 #include "stdafx.h"
 
-using namespace std;
 using namespace Common;
 
 // ********************************************************************************************************************
@@ -42,7 +41,7 @@ public:
 
         if (casted->Error.IsSuccess())
         {
-            *reply = move(casted->result_);
+            *reply = std::move(casted->result_);
         }
 
         return casted->Error;
@@ -93,8 +92,8 @@ Api::ComProxySystemServiceBase<TComInterface>::~ComProxySystemServiceBase()
 // SystemServiceCall
 template<class TComInterface>
 AsyncOperationSPtr Api::ComProxySystemServiceBase<TComInterface>::BeginCallSystemServiceInternal(
-    wstring const & action,
-    wstring const & inputBlob,
+    std::wstring const & action,
+    std::wstring const & inputBlob,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -111,7 +110,7 @@ AsyncOperationSPtr Api::ComProxySystemServiceBase<TComInterface>::BeginCallSyste
 template<class TComInterface>
 ErrorCode Api::ComProxySystemServiceBase<TComInterface>::EndCallSystemServiceInternal(
     AsyncOperationSPtr const & asyncOperation,
-    __inout wstring & outputBlob)
+    __inout std::wstring & outputBlob)
 {
     ComPointer<IFabricStringResult> publicOutput;
     ErrorCode result = CallSystemServiceOperation::End(asyncOperation, publicOutput.InitializationAddress());

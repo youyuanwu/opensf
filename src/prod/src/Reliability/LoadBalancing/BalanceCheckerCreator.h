@@ -134,8 +134,8 @@ namespace Reliability
 
             std::map<uint64, std::set<Common::TreeNodeIndex>> applicationUpgradedUDs_;
 
-            map<Common::TreeNodeIndex, NodeDescription::DomainId> faultDomainMappings_;
-            map<Common::TreeNodeIndex, wstring> upgradeDomainMappings_;
+            std::map<Common::TreeNodeIndex, NodeDescription::DomainId> faultDomainMappings_;
+            std::map<Common::TreeNodeIndex, std::wstring> upgradeDomainMappings_;
 
             SearcherSettings const & settings_;
 

@@ -3627,7 +3627,7 @@ namespace PlacementAndLoadBalancingUnitTest
         spRGMockup.MemoryInMB = 1024;
         spRGMockup.IsGoverned = true;
 
-        vector<byte> buffer;
+        vector<::byte> buffer;
 
         // First serialize the old version to buffer.
         VERIFY_IS_TRUE(FabricSerializer::Serialize(&spRGMockup, buffer).IsSuccess());

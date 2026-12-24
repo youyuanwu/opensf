@@ -17,21 +17,13 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
-class TestReconfigurationPerformanceData
+class TestReconfigurationPerformanceData : public TestBase
 {
 protected:
     TestReconfigurationPerformanceData()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        clock_.SetManualMode();
     }
-
-    ~TestReconfigurationPerformanceData()
-    {
-        BOOST_REQUIRE(TestCleanup()) ;
-    }
-
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
 
     void Verify(int phase0, int phase1, int phase2, int phase3, int phase4, int total)
     {
@@ -58,23 +50,9 @@ protected:
         clock_.AdvanceTimeBySeconds(seconds);
     }
 
-    UnitTestContextUPtr utContext_;
     Diagnostics::ReconfigurationPerformanceData perfData_;
     TestClock clock_;
 };
-
-bool TestReconfigurationPerformanceData::TestSetup()
-{
-    utContext_ = UnitTestContext::Create(UnitTestContext::Option::TestAssertEnabled);
-    clock_.SetManualMode();
-    return true;
-}
-
-bool TestReconfigurationPerformanceData::TestCleanup()
-{
-    utContext_->Cleanup();
-    return true;
-}
 
 BOOST_AUTO_TEST_SUITE(Unit)
 

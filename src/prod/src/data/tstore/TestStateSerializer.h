@@ -9,7 +9,6 @@
 
 namespace TStoreTests
 {
-    using namespace std;
     using namespace ktl;
     using namespace Data::TStore;
     using namespace Data::Utilities;

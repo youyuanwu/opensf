@@ -325,7 +325,7 @@ namespace Reliability
             void VerifyNodeLoads(bool includeDisappearingLoad) const;
 
             //first element is regular replicas, second is should disappear - only for shared services
-            pair<int, int> GetSharedServicePackageNodeCount(uint64 servicePackageId, Federation::NodeId nodeId) const;
+            std::pair<int, int> GetSharedServicePackageNodeCount(uint64 servicePackageId, Federation::NodeId nodeId) const;
 
             // Application reservation check
             bool CheckReservationViolation(Node const& node, FailoverUnit const& currentFUnit, wstring const& metricName, 

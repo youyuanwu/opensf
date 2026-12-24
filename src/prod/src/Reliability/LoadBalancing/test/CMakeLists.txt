@@ -1,12 +1,6 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_LoadBalancing.Test}
-  # test code
+set(LOAD_BALANCING_TEST_SOURCES
   ../PLBAutoscaling.Test.cpp
   ../PLBAuxiliaryStructures.Test.cpp
   ../PLBConstraintCheck.Test.cpp
@@ -25,9 +19,21 @@ add_executable(${exe_LoadBalancing.Test}
   ../TimedCounter.Test.cpp
   ../PLBResourceGovernance.Test.cpp
   ../FailoverUnit.Test.cpp
-  ../btest.cpp
   ../PLBThrottling.Test.cpp
 )
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(LoadBalancing.Test ${LOAD_BALANCING_TEST_SOURCES})
+    target_link_libraries(LoadBalancing.Test PRIVATE LoadBalancing)
+    add_precompiled_header(LoadBalancing.Test ../stdafx.h)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+
+add_executable(${exe_LoadBalancing.Test} ${LOAD_BALANCING_TEST_SOURCES} ../btest.cpp)
 
 add_precompiled_header(${exe_LoadBalancing.Test} ../stdafx.h)
 
