@@ -4,10 +4,12 @@ if (BUILD_SF_NATIVE)
     add_subdirectory(tests/userlib)
     add_subdirectory(tests/kbufferuser)
     add_subdirectory(tests/kchecksumuser)
+    add_subdirectory(tests/knodetableuser)
     add_test(NAME KBuffer COMMAND ${exe_KBufferUserTests})
     add_test(NAME KChecksum COMMAND ${exe_KChecksumUserTests})
-    # Both console tests write the same trace file in the working directory.
-    set_tests_properties(KBuffer KChecksum PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
+    add_test(NAME KNodeTable COMMAND ${exe_KNodeTableUserTests})
+    # The console tests write the same trace file in the working directory.
+    set_tests_properties(KBuffer KChecksum KNodeTable PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
     add_executable(KTimerAwaitableTest tests/ktlawaitable/KTimerAwaitableTest.cpp)
     set_target_properties(KTimerAwaitableTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
