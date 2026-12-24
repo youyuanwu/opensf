@@ -251,7 +251,7 @@ ErrorCode EndpointDescription::WriteToXml(Common::XmlWriterUPtr const & xmlWrite
 
     if (!this->UriScheme.empty())
     {
-        er = xmlWriter->WriteNumericAttribute(*SchemaNames::Attribute_UriScheme, this->UriScheme);
+        er = xmlWriter->WriteAttribute(*SchemaNames::Attribute_UriScheme, this->UriScheme);
         if (!er.IsSuccess())
         {
             return er;
@@ -260,7 +260,7 @@ ErrorCode EndpointDescription::WriteToXml(Common::XmlWriterUPtr const & xmlWrite
 
     if (!this->PathSuffix.empty())
     {
-        er = xmlWriter->WriteNumericAttribute(*SchemaNames::Attribute_PathSuffix, this->PathSuffix);
+        er = xmlWriter->WriteAttribute(*SchemaNames::Attribute_PathSuffix, this->PathSuffix);
         if (!er.IsSuccess())
         {
             return er;

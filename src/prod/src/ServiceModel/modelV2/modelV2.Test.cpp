@@ -89,6 +89,7 @@ namespace ServiceModelTests
         VERIFY_IS_TRUE_FMT(Directory::Exists(testFilesFolder), "Test files directory {0} does not exist", testFilesFolder);
 
         auto testFiles = Directory::GetFiles(testFilesFolder);
+        VERIFY_IS_FALSE(testFiles.empty());
         for (auto &fileName : testFiles)
         {
             ByteBufferUPtr bytes;
@@ -110,14 +111,15 @@ namespace ServiceModelTests
             }
 
             // Serialize and then deserialize to stream
-            vector<byte> buffer;
+            vector<::byte> buffer;
             VERIFY_IS_TRUE(FabricSerializer::Serialize(&application, buffer).IsSuccess());
 
             Application deserialized;
-            auto error2 = FabricSerializer::Serialize(&application, buffer);
-            VERIFY_IS_TRUE(error2.IsSuccess());
-            error2 = FabricSerializer::Deserialize(deserialized, buffer);
-            VERIFY_IS_TRUE(error2.IsSuccess());
+            VERIFY_IS_TRUE(FabricSerializer::Deserialize(deserialized, buffer).IsSuccess());
+            // AutoScalingPolicy equality compares pointer identities, not the serialized values.
+            vector<::byte> roundTrip;
+            VERIFY_IS_TRUE(FabricSerializer::Serialize(&deserialized, roundTrip).IsSuccess());
+            VERIFY_IS_TRUE(roundTrip == buffer);
         }
     }
 

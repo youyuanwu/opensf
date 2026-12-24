@@ -1,25 +1,6 @@
 include_directories("../pch")
 
-if(BUILD_SF_NATIVE)
-    add_sf_test(ServiceModel.Test
-        ../ApplicationIdentifier.Test.cpp
-        ../ConsistencyUnitId.test.cpp
-        ../KeyRange.Test.cpp
-        ../QueryArgumentMap.Test.cpp)
-    add_precompiled_header(ServiceModel.Test ../pch/stdafx.h)
-    return()
-endif()
-
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_ServiceModelTest}
-  # boost.test main
-    ../../../test/BoostUnitTest/btest.cpp
-
-  # test code
+set(SERVICE_MODEL_TEST_SOURCES
     ../ApplicationIdentifier.Test.cpp
     ../Parser.Test.cpp
     ../ServiceModel.Test.cpp
@@ -28,11 +9,34 @@ add_executable(${exe_ServiceModelTest}
     ../SizeEstimator.test.cpp
     ../NodeIdGenerator.Test.cpp
     ../Serializer.Test.cpp
-	../KeyRange.Test.cpp
+    ../KeyRange.Test.cpp
     ../QueryArgumentMap.Test.cpp
     ../modelV2/modelV2.Test.cpp
 )
 
+if(BUILD_SF_NATIVE)
+    add_sf_test(ServiceModel.Test ${SERVICE_MODEL_TEST_SOURCES})
+    add_precompiled_header(ServiceModel.Test ../pch/stdafx.h)
+    file(GLOB test_manifests CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "*.xml")
+    file(GLOB model_files CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../modelV2"
+        "../modelV2/modelV2TestFiles/*.json")
+    foreach(manifest IN LISTS test_manifests)
+        configure_file("${manifest}" "${manifest}" COPYONLY)
+    endforeach()
+    foreach(model IN LISTS model_files)
+        configure_file("../modelV2/${model}" "${model}" COPYONLY)
+    endforeach()
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+
+add_executable(${exe_ServiceModelTest}
+    ../../../test/BoostUnitTest/btest.cpp
+    ${SERVICE_MODEL_TEST_SOURCES}
+)
 
 add_precompiled_header(${exe_ServiceModelTest} ../pch/stdafx.h)
 
@@ -76,6 +80,7 @@ install(
         ./CalculatorSample.Package.WithDiagnostics.xml
         ./CalculatorSample.Manifest.1.0.xml
         ./CalculatorSample.Manifest.2.0.xml
+        ./CalculatorSample.Manifest.3.0.xml
         ./ConfigSettings-BasicTest-1.xml
         ./ConfigSettings-BasicTest-2.xml
         ./ConfigSettings-BasicTest-3.xml

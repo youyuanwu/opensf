@@ -67,10 +67,18 @@ zlib, minizip, libssh2, libxml2 and LTTng.
 
 The preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
-to build only the core library. CTest runs the KTL tests, a serialization
-round trip, selected Common and ServiceModel Boost.Test suites, OpenSSL 3
-checks, and Transport and Federation tests. Each Boost.Test executable reads its own
-`.exe.cfg` file next to the binary instead of loading cluster configuration.
+to build only the core library. CTest runs a serialization round trip and the
+original Linux ServiceModel, Lease and Federation test source lists. Each
+Boost.Test executable reads its own `.exe.cfg` file next to the binary instead
+of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
+fixtures staged in its CTest working directory. `Lease.Test` uses localhost
+ports 20018 and 20019 and takes about 65 seconds per address family because
+it waits for lease renewals and duration changes.
+
+Coverage is still partial for KTL and Common (selected suites plus coroutine
+and OpenSSL checks) and Transport (endpoint and TCP loopback checks only).
+The Client libraries build, but their test suite still needs components such
+as the API wrappers and ImageStore that are not part of this native build.
 
 `Transport.Test` checks endpoint parsing and sends a serialized ServiceModel
 application identifier over TCP to an ephemeral port on `127.0.0.1`. It

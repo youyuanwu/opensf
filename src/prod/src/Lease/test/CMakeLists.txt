@@ -1,4 +1,21 @@
 include_directories("..")
+include_directories(".")
+include_directories("../inc/private")
+include_directories("../inc/public")
+
+set(LEASE_TEST_SOURCES
+  ../LeaseLayerTestCommon.cpp
+  ../LeaseLayerApi.Test.cpp
+  #../LeaseLayerIoctl.Test.cpp
+)
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(Lease.Test ${LEASE_TEST_SOURCES})
+    target_link_libraries(Lease.Test PRIVATE Lease)
+    # Duration negotiation alone waits 49 seconds per address family.
+    set_tests_properties(Lease.Test PROPERTIES TIMEOUT 180)
+    return()
+endif()
 
 add_compile_options(-rdynamic)
 
@@ -8,15 +25,8 @@ add_definitions(-DNO_INLINE_EVENTDESCCREATE)
 add_executable(${exe_Lease.Test}
   ../../../test/BoostUnitTest/btest.cpp
 
-  # test code
-  ../LeaseLayerTestCommon.cpp
-  ../LeaseLayerApi.Test.cpp
-  #../LeaseLayerIoctl.Test.cpp
+  ${LEASE_TEST_SOURCES}
   )
-
-include_directories(".")
-include_directories("../inc/private")
-include_directories("../inc/public")
 
 set_target_properties(${exe_Lease.Test} PROPERTIES 
     RUNTIME_OUTPUT_DIRECTORY ${TEST_OUTPUT_DIR}) 

@@ -6,7 +6,7 @@
   <ServiceTypes>
     <StatefulServiceType ServiceTypeName="CalculatorService" HasPersistedState="true">
       <LoadMetrics>
-        <LoadMetric Name="PrimaryCount" PrimaryDefaultLoad="2" SecondaryDefaultLoad="2">
+        <LoadMetric Name="PrimaryCount" PrimaryDefaultLoad="not-a-number" SecondaryDefaultLoad="2">
         </LoadMetric>
         <LoadMetric Name="ReplicaCount" PrimaryDefaultLoad="3" SecondaryDefaultLoad="3">
         </LoadMetric>

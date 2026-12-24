@@ -61,10 +61,10 @@ namespace Common
 		ErrorCode WriteNumericAttribute(std::wstring const & attrName, Type & value,
 			std::wstring const & prefix = L"", std::wstring const & nameSpace = L"")
 		{
-			wostringstream stream;
-			stream << value;
-			wstring attrValue = stream.str();
-			return  liteWriter_->WriteAttribute(attrName, attrValue, prefix, nameSpace);
+			std::ostringstream stream;
+			stream.imbue(std::locale::classic());
+			stream << +value; // Promote byte-sized numbers instead of writing characters.
+			return liteWriter_->WriteAttribute(attrName, StringUtility::Utf8ToUtf16(stream.str()), prefix, nameSpace);
 		}
 
 		//Writes a numerical attribute value with the given attribute name

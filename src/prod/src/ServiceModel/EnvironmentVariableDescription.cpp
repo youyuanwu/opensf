@@ -85,7 +85,7 @@ Common::ErrorCode EnvironmentVariableDescription::WriteToXml(XmlWriterUPtr const
     {
         return er;
     }
-    er = xmlWriter->WriteNumericAttribute(*SchemaNames::Attribute_Name, this->Name);
+    er = xmlWriter->WriteAttribute(*SchemaNames::Attribute_Name, this->Name);
     if (!er.IsSuccess())
     {
         return er;
