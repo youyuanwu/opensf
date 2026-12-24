@@ -13,6 +13,11 @@ add_library(objects_LeaseAgent OBJECT ${LINUX_SOURCES})
 add_precompiled_header(objects_LeaseAgent ../stdafx.h)
 add_library(${lib_LeaseAgent} STATIC $<TARGET_OBJECTS:objects_LeaseAgent>)
 
+if(BUILD_SF_NATIVE)
+    target_link_libraries(objects_LeaseAgent PRIVATE Transport)
+    target_link_libraries(${lib_LeaseAgent} PUBLIC Lease)
+endif()
+
 set_target_properties(${lib_LeaseAgent} PROPERTIES 
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR}) 
 

@@ -15,7 +15,7 @@ using namespace FederationUnitTests;
 
 wstring SiteNodeHelper::GetLoopbackAddress()
 {
-    return L"localhost";
+    return L"127.0.0.1";
 }
 
 wstring SiteNodeHelper::GetFederationPort()
@@ -52,7 +52,7 @@ SiteNodeSPtr SiteNodeHelper::CreateSiteNode(NodeId nodeId, wstring host, wstring
     wstring addr = BuildAddress(host, port);
     wstring laAddr = BuildAddress(host, GetLeaseAgentPort());
     NodeConfig config = NodeConfig(nodeId, addr, laAddr, GetWorkingDir());
-    return SiteNode::Create(config, FabricCodeVersion(), nullptr);
+    return SiteNode::Create(config, *FabricCodeVersion::Default, nullptr);
 }
 
 SiteNodeSPtr SiteNodeHelper::CreateSiteNode(NodeId nodeId)

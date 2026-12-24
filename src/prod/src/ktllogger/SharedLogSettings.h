@@ -62,7 +62,7 @@ namespace KtlLogger
     public:
 
         SharedLogSettings()
-            : settings_(make_unique<KtlLogManager::SharedLogContainerSettings>())
+            : settings_(std::make_unique<KtlLogManager::SharedLogContainerSettings>())
         {
         }
 

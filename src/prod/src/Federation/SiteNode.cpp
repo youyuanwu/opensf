@@ -1304,7 +1304,7 @@ uint64 SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId
 {
     SiteNodeSavedInfo sni(0);          
     File file;  
-    std::vector<byte> data;     
+    std::vector<::byte> data;
     
     std::wstring fullpath = Path::Combine(dir, nodeId.ToString() + L".sni");          
     auto error = file.TryOpen(fullpath, FileMode::OpenOrCreate, FileAccess::ReadWrite);

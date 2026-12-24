@@ -80,9 +80,7 @@ void WINAPI OnArbitration(
 
     if (context != NULL)
     {
-        wostringstream remoteAddress;
-        remoteAddress << remoteSocketAddress->Address << L':' << remoteSocketAddress->Port;
-        wstring remoteLeaseAddress = remoteAddress.str();
+        wstring remoteLeaseAddress = wformatString("{0}:{1}", remoteSocketAddress->Address, remoteSocketAddress->Port);
 
         LeaseAgent *la = (LeaseAgent *) context;
         la->Arbitrate(localApplicationHandle, localInstance, localTTL, remoteLeaseAddress, remoteInstance, remoteTTL, remoteVersion, monitorLeaseInstance, subjectLeaseInstance, remoteArbitrationDurationUpperBound);

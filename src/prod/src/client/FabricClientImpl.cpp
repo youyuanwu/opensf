@@ -11001,7 +11001,7 @@ namespace Client
             parent);
     }
 
-    ErrorCode FabricClientImpl::Test_EndTestNamespaceManager(AsyncOperationSPtr const &operation, __out vector<byte> & result)
+    ErrorCode FabricClientImpl::Test_EndTestNamespaceManager(AsyncOperationSPtr const &operation, __out vector<::byte> & result)
     {
         UNREFERENCED_PARAMETER(result);
         if (operation->FailedSynchronously)

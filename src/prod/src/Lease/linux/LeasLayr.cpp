@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <tuple>
 
 using namespace Common;
 
@@ -37,18 +38,18 @@ bool LEASING_APPLICATION_CONTEXT_COMPARATOR::operator()(_LEASING_APPLICATION_CON
 }
 
 bool TRANSPORT_BLOCKING_TEST_DESCRIPTOR_COMPARATOR::operator()(_TRANSPORT_BLOCKING_TEST_DESCRIPTOR* left, _TRANSPORT_BLOCKING_TEST_DESCRIPTOR* right){
-    wstringstream ss1, ss2, ss3, ss4;
-    ss1 << std::wstring(left->LocalSocketAddress.Address);
-    ss2 << std::wstring(right->LocalSocketAddress.Address);
-    ss3 << std::wstring(left->RemoteSocketAddress.Address);
-    ss4 << std::wstring(right->RemoteSocketAddress.Address);
-    return ss1.str() < ss2.str() ||
-        left->LocalSocketAddress.Port < right->LocalSocketAddress.Port ||
-        left->FromAny < right->FromAny ||
-        ss3.str() < ss4.str() ||
-        left->RemoteSocketAddress.Port < right->RemoteSocketAddress.Port ||
-        left->ToAny < right->ToAny ||
-        left->BlockingType < right->BlockingType;
+    auto key = [](_TRANSPORT_BLOCKING_TEST_DESCRIPTOR const & descriptor)
+    {
+        return std::make_tuple(
+            std::wstring(descriptor.LocalSocketAddress.Address),
+            descriptor.LocalSocketAddress.Port,
+            descriptor.FromAny,
+            std::wstring(descriptor.RemoteSocketAddress.Address),
+            descriptor.RemoteSocketAddress.Port,
+            descriptor.ToAny,
+            descriptor.BlockingType);
+    };
+    return key(*left) < key(*right);
 }
 
 PDRIVER_CONTEXT LeaseLayerDriverGetContext()

@@ -70,6 +70,11 @@ add_library(objects_Client OBJECT ${LINUX_SOURCES})
 add_precompiled_header(objects_Client ../stdafx.h)
 add_library(${lib_Client} STATIC $<TARGET_OBJECTS:objects_Client>)
 
+if(BUILD_SF_NATIVE)
+    target_link_libraries(objects_Client PRIVATE ClientServerTransport)
+    target_link_libraries(${lib_Client} PUBLIC ClientServerTransport)
+endif()
+
 set_target_properties(${lib_Client} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 

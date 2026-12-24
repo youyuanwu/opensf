@@ -38,7 +38,8 @@ We have multiple repositories (in addition to this one) that constitute the Serv
 ## Native Linux build
 
 The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
-`ServiceModel`, `Transport`, and native tests with CMake 3.24 or newer, Clang,
+`ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
+`LeaseAgent`, `Federation`, and native tests with CMake 3.24 or newer, Clang,
 libc++ and C++20 coroutines. It does not require Docker, the managed build, or
 the legacy Service Fabric binary packages. The KTL logger and Service Fabric
 runtime are not part of this build.
@@ -68,7 +69,7 @@ The preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
 to build only the core library. CTest runs the KTL tests, a serialization
 round trip, selected Common and ServiceModel Boost.Test suites, OpenSSL 3
-checks, and Transport tests. Each Boost.Test executable reads its own
+checks, and Transport and Federation tests. Each Boost.Test executable reads its own
 `.exe.cfg` file next to the binary instead of loading cluster configuration.
 
 `Transport.Test` checks endpoint parsing and sends a serialized ServiceModel
@@ -78,6 +79,18 @@ verifies the reply's payload and request ID. To run it alone:
 ```sh
 cmake --build --preset linux-release --target Transport.Test
 ctest --preset linux-release -R '^Transport\.Test$'
+```
+
+`Federation.Test` covers node IDs, routing, configuration and the single-node
+lifecycle with the dummy lease driver. `FederationLoopback.Test` uses the Linux
+user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
+expiration times, exchange a routed request and reply, and close. No kernel
+driver or deployed cluster is needed. Both tests use the SF test port range
+(22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.
+
+```sh
+cmake --build --preset linux-release --target Federation.Test FederationLoopback.Test
+ctest --preset linux-release -R '^Federation'
 ```
 
 The native build uses 16-bit `wchar_t` (`-fshort-wchar`) for SF's UTF-16

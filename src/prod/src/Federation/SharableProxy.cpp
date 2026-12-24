@@ -115,7 +115,7 @@ ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & t
         return error;
     }
 
-    vector<byte> value;
+    vector<::byte> value;
     if (!(error = owners->CurrentValue(value)).IsSuccess())
     {
         return error;
@@ -199,7 +199,7 @@ ErrorCode SharableProxy::SetVoteOwnerData(VoteOwnerData const & ownerData, ILoca
         ownerData.SuperTicketExpiryTime,
         sequenceNumber);
 
-    vector<byte> buffer;
+    vector<::byte> buffer;
     ErrorCode error = FabricSerializer::Serialize(&ownerData, buffer);
     if (!error.IsSuccess())
     {
@@ -365,7 +365,7 @@ ErrorCode SharableProxy::AribtrateAsyncOperation::GetRecords(
 
     if (error.IsSuccess())
     {
-        vector<byte> bytes;
+        vector<::byte> bytes;
         bytes.reserve(4096);
         if (!(error = enumPtr->CurrentValue(bytes)).IsSuccess())
         {
@@ -402,7 +402,7 @@ ErrorCode SharableProxy::AribtrateAsyncOperation::StoreRecords(
         return ErrorCode::Success();
     }
 
-    std::vector<byte> buffer;
+    std::vector<::byte> buffer;
     buffer.reserve(4096);
     ErrorCode error = FabricSerializer::Serialize(&records, buffer);
     if (!error.IsSuccess())
