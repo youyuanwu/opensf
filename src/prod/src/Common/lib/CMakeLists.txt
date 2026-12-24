@@ -242,11 +242,13 @@ add_precompiled_header(objects_Common ../stdafx.h)
 #add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common>)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
-    foreach(target objects_Common objects_Common_Threadpool ${lib_Common})
+    foreach(target objects_Common objects_Common_Threadpool)
         target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL
             LibXml2::LibXml2 PkgConfig::LIBSSH2)
     endforeach()
-    target_link_libraries(${lib_Common} PRIVATE ${Ktlfull} ${lib_Pal} ${lib_Serialization})
+    target_link_libraries(${lib_Common}
+        PUBLIC PkgConfig::MINIZIP OpenSSL::SSL LibXml2::LibXml2
+        PRIVATE ZLIB::ZLIB PkgConfig::LIBSSH2 ${Ktlfull} ${lib_Pal} ${lib_Serialization})
 else()
     target_link_libraries(${lib_Common} ${Ktlfull} ${lib_Pal} minizip z)
 endif()

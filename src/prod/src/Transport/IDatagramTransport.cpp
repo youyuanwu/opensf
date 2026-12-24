@@ -25,7 +25,7 @@ namespace
             return TRUE;
         }
 
-        map<wstring, Actor::Enum, IsLessCaseInsensitiveComparer<wstring>> actorMap;
+        std::map<wstring, Actor::Enum, IsLessCaseInsensitiveComparer<wstring>> actorMap;
         for (int actor = Actor::Empty; actor < Actor::EndValidEnum; ++actor)
         {
             perMessageTraceDisabled[actor] = false;

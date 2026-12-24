@@ -163,6 +163,8 @@ if(BUILD_SF_NATIVE)
 
     set(lib_Serialization Serialization)
     set(lib_Common Common)
+    set(lib_ServiceModel ServiceModel)
+    set(lib_Transport Transport)
     include_directories(. src shared shared/serialization/inc
         src/prebuilt/sdk src/prebuilt/internal src/pal/src
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
@@ -171,9 +173,26 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/pal)
     add_subdirectory(shared/serialization)
     add_subdirectory(src/Common/lib)
+    add_subdirectory(src/ServiceModel/lib)
+    add_subdirectory(src/Transport/lib)
     if(BUILD_TESTING)
         add_subdirectory(src/resources/dll)
+        add_subdirectory(test/BoostUnitTest)
+
+        function(add_sf_test name)
+            add_executable(${name} ${ARGN})
+            # The static archives have mutual dependencies, including PAL -> Common -> Transport.
+            target_link_libraries(${name} PRIVATE SfTestHost
+                "$<LINK_GROUP:RESCAN,Transport,ServiceModel,Common,Pal,Serialization>" FabricResources)
+            set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+            configure_file("${name}.exe.cfg" "${CMAKE_BINARY_DIR}/test/${name}.exe.cfg" COPYONLY)
+            add_test(NAME ${name} COMMAND ${name})
+            set_tests_properties(${name} PROPERTIES TIMEOUT 60)
+        endfunction()
+
         add_subdirectory(src/Common/test)
+        add_subdirectory(src/ServiceModel/test)
+        add_subdirectory(src/Transport/test)
         add_executable(SerializationRoundTrip shared/test/serialization/SerializationRoundTrip.cpp)
         target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
         target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})

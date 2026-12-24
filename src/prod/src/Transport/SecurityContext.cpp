@@ -161,7 +161,7 @@ SecurityContext::~SecurityContext()
 }
 
 _Use_decl_annotations_
-vector<byte> SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessage)
+ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessage)
 {
     vector<byte> merged;
     if (!inputMessage)

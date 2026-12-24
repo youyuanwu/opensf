@@ -577,7 +577,7 @@ int SecurityContextSsl::CertVerifyCallback(int preverify_ok, X509_STORE_CTX* ctx
     auto issuerName = X509_NAME_oneline(X509_get_issuer_name(cert), nullptr, 0);
     Invariant(issuerName);
     KFinally([=] { free(issuerName); });
-    uint64 certSerialNo = ASN1_INTEGER_get(cert->cert_info->serialNumber);
+    uint64 certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(cert));
 
     if (preverify_ok)
     {

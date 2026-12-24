@@ -4,7 +4,7 @@ using namespace Common;
 
 static std::wstring const & TestConfigPath()
 {
-    static auto const path = Path::Combine(Environment::GetExecutablePath(), L"Common.Test.exe.cfg");
+    static auto const path = Environment::GetExecutableFileName() + L".exe.cfg";
     return path;
 }
 

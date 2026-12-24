@@ -1,5 +1,10 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_sf_test(Transport.Test TcpLoopback.Test.cpp)
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)

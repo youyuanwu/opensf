@@ -748,5 +748,10 @@ add_precompiled_header(objects_servicemodel ../pch/stdafx.h)
 
 add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 
+if(BUILD_SF_NATIVE)
+    target_link_libraries(objects_servicemodel PRIVATE Common)
+    target_link_libraries(${lib_ServiceModel} PUBLIC Common)
+endif()
+
 set_target_properties(${lib_ServiceModel} PROPERTIES
         ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

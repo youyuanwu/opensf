@@ -91,6 +91,11 @@ add_library(objects_Transport OBJECT ${LINUX_SOURCES})
 add_precompiled_header(objects_Transport ../stdafx.h)
 add_library(${lib_Transport} STATIC $<TARGET_OBJECTS:objects_Transport>)
 
+if(BUILD_SF_NATIVE)
+    target_link_libraries(objects_Transport PRIVATE ServiceModel)
+    target_link_libraries(${lib_Transport} PUBLIC ServiceModel)
+endif()
+
 set_target_properties(${lib_Transport} PROPERTIES 
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR}) 
 

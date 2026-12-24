@@ -9,6 +9,13 @@ using namespace Common;
 
 extern ThreadErrorMessages GlobalThreadErrorMessages;
 
+LONG threadTestLimit = 0;
+
+void FabricSetThreadTestLimit(LONG limit)
+{
+    threadTestLimit = limit;
+}
+
 HRESULT FabricSetLastErrorMessage(LPCWSTR message, DWORD * threadId)
 {
     if (threadId == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

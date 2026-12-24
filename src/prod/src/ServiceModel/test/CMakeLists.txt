@@ -1,5 +1,15 @@
 include_directories("../pch")
 
+if(BUILD_SF_NATIVE)
+    add_sf_test(ServiceModel.Test
+        ../ApplicationIdentifier.Test.cpp
+        ../ConsistencyUnitId.test.cpp
+        ../KeyRange.Test.cpp
+        ../QueryArgumentMap.Test.cpp)
+    add_precompiled_header(ServiceModel.Test ../pch/stdafx.h)
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)

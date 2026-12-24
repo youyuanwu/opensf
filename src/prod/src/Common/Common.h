@@ -85,6 +85,14 @@ typedef int pid_t;
 #define __in
 #define __out
 #define __null 0
+
+// Keep the legacy unqualified names without bringing std::byte into the RPC headers.
+using std::enable_shared_from_this;
+using std::move;
+using std::shared_ptr;
+using std::string;
+using std::vector;
+using std::wstring;
 #endif
 
 #include <strsafe.h>

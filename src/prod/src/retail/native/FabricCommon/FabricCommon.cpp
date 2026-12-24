@@ -11,7 +11,7 @@ using namespace Federation;
 HMODULE dllModule = nullptr;
 
 volatile LONG threadCount = -1;
-LONG threadTestLimit = 0;
+extern LONG threadTestLimit;
 
 void InitializeThreadCount()
 {
@@ -211,11 +211,6 @@ void EnsureDllModule()
 {
     // DO NOT CALL DLLCONFIG IN THE CONFIG LOAD PATH
     return ConfigLoader::FabricGetConfigStoreEnvironmentVariable(envVariableName, envVariableValue);
-}
-
-/* [entry] */ void FabricSetThreadTestLimit(LONG limit)
-{
-    threadTestLimit = limit;
 }
 
 /* [entry] */ LONG FabricGetThreadCount()

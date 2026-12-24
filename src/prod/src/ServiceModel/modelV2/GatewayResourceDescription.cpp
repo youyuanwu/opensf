@@ -14,7 +14,7 @@ StringLiteral const TraceSource("GatewayResourceDescription");
 
 ErrorCode GatewayProperties::TryValidate(wstring const &traceId) const
 {
-    unordered_set<uint> ports;
+    std::unordered_set<uint> ports;
     ErrorCode error = sourceNetwork_.TryValidate(traceId);
     if (!error.IsSuccess()) { return error; }
 

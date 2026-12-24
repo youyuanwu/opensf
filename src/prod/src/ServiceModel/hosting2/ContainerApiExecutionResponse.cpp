@@ -49,7 +49,7 @@ ErrorCode ContainerApiExecutionResponse::FromPublicApi(
 
     if (apiExecutionResponse.ResponseBodyBufferSize > 0)
     {
-        vector<byte> responseBody(
+        vector<BYTE> responseBody(
             apiExecutionResponse.ResponseBodyBuffer,
             apiExecutionResponse.ResponseBodyBuffer + apiExecutionResponse.ResponseBodyBufferSize);
 

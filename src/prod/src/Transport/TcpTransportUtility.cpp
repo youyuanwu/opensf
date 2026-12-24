@@ -498,14 +498,8 @@ ErrorCode TcpTransportUtility::TryParseHostPortString(std::wstring const & addre
 _Use_decl_annotations_
 bool TcpTransportUtility::TryParsePortString(std::wstring const & portString, USHORT & port)
 {
-    int portLong = 0;
-    if (!(wistringstream(portString) >> portLong))
-    {
-        return false;
-    }
-
-    port = (USHORT)portLong;
-    return (0 <= portLong) && (portLong <= numeric_limits<USHORT>::max());
+    // Replication addresses can carry a demux suffix after the port.
+    return StringUtility::TryFromWString(IDatagramTransport::TargetAddressToTransportAddress(portString), port, 10);
 }
 
 bool TcpTransportUtility::IsValidEndpointString(std::wstring const & address)

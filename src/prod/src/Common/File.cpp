@@ -405,13 +405,13 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
     }
     string pathA = FileNormalizePath(lpFileName);
 
-    map<DWORD, int> FlagMap = {
+    std::map<DWORD, int> FlagMap = {
             {0, 0},
             {GENERIC_READ, O_RDONLY},
             {GENERIC_WRITE, O_WRONLY},
             {GENERIC_READ | GENERIC_WRITE, O_RDWR}
     };
-    map<DWORD, int> FlagMapEx = {
+    std::map<DWORD, int> FlagMapEx = {
             {CREATE_ALWAYS, O_CREAT | O_TRUNC},
             {CREATE_NEW, O_CREAT | O_EXCL},
             {OPEN_EXISTING, 0},
@@ -546,7 +546,7 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     LONG dist_low = (LONG)liDistanceToMove.u.LowPart;
     LONG dist_high = liDistanceToMove.u.HighPart;
 
-    map<DWORD, int> WhenceMap = {
+    std::map<DWORD, int> WhenceMap = {
             {FILE_BEGIN, SEEK_SET},
             {FILE_CURRENT, SEEK_CUR},
             {FILE_END, SEEK_END}

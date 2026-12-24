@@ -37,10 +37,11 @@ We have multiple repositories (in addition to this one) that constitute the Serv
 
 ## Native Linux build
 
-The root CMake project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`,
-`Common`, and native tests using Clang, libc++ and C++20 coroutines. It does
-not require Docker, the managed build, or the legacy Service Fabric binary
-packages. The KTL logger and Service Fabric runtime are not part of this build.
+The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
+`ServiceModel`, `Transport`, and native tests with CMake 3.24 or newer, Clang,
+libc++ and C++20 coroutines. It does not require Docker, the managed build, or
+the legacy Service Fabric binary packages. The KTL logger and Service Fabric
+runtime are not part of this build.
 
 On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
 
@@ -66,13 +67,17 @@ zlib, minizip, libssh2, libxml2 and LTTng.
 The preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
 to build only the core library. CTest runs the KTL tests, a serialization
-round trip, and a subset of the original `Common` Boost.Test suites plus
-OpenSSL 3 checks. `Common.Test` uses the configuration file next to the
-executable rather than the cluster configuration loader. To run it alone:
+round trip, selected Common and ServiceModel Boost.Test suites, OpenSSL 3
+checks, and Transport tests. Each Boost.Test executable reads its own
+`.exe.cfg` file next to the binary instead of loading cluster configuration.
+
+`Transport.Test` checks endpoint parsing and sends a serialized ServiceModel
+application identifier over TCP to an ephemeral port on `127.0.0.1`. It
+verifies the reply's payload and request ID. To run it alone:
 
 ```sh
-cmake --build --preset linux-release --target Common.Test
-ctest --preset linux-release -R '^Common\.Test$'
+cmake --build --preset linux-release --target Transport.Test
+ctest --preset linux-release -R '^Transport\.Test$'
 ```
 
 The native build uses 16-bit `wchar_t` (`-fshort-wchar`) for SF's UTF-16

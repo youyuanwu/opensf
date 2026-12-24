@@ -1,11 +1,8 @@
 include_directories("..")
 
 if(BUILD_SF_NATIVE)
-    find_package(Boost CONFIG REQUIRED)
     find_package(OpenSSL 3 REQUIRED)
-    set(fabric_common ../../retail/native/FabricCommon)
-    add_executable(Common.Test
-        ../../../test/BoostUnitTest/btest.cpp
+    add_sf_test(Common.Test
         ../DateTime.Test.cpp
         ../FileConfigStore.Test.cpp
         ../Guid.Test.cpp
@@ -17,23 +14,7 @@ if(BUILD_SF_NATIVE)
         ../TextWriter.Test.cpp
         ../TimeSpan.Test.cpp
         ../WaitHandle.Test.cpp
-        OpenSsl.Test.cpp
-        CommonTestConfig.cpp
-        ../../ServiceModel/SchemaNames.cpp
-        ../../Transport/TransportConfig.cpp
-        ${fabric_common}/CommonRuntime.cpp
-        ${fabric_common}/lib/TraceTemplates.Linux.c
-        ${fabric_common}/TraceWrapper.Linux.c
-        ${fabric_common}/TraceBinaryWrapper.Linux.c)
-    target_compile_definitions(Common.Test PRIVATE BOOST_TEST_ENABLED NO_INLINE_EVENTDESCCREATE
-        "$<$<COMPILE_LANGUAGE:C>:SF_USE_SYSTEM_LTTNG>")
-    # PAL's process support calls back into Common::ProcessWait.
-    target_link_libraries(Common.Test PRIVATE Common Pal Common FabricResources Boost::headers
-        LibXml2::LibXml2 OpenSSL::SSL PkgConfig::MINIZIP)
-    set_target_properties(Common.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-    configure_file(Common.Test.exe.cfg "${CMAKE_BINARY_DIR}/test/Common.Test.exe.cfg" COPYONLY)
-    add_test(NAME Common.Test COMMAND Common.Test)
-    set_tests_properties(Common.Test PROPERTIES TIMEOUT 60)
+        OpenSsl.Test.cpp)
     return()
 endif()
 

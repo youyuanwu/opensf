@@ -7,7 +7,7 @@
 
 namespace Transport
 {
-    struct TcpAddressComparision : public std::binary_function<std::wstring, std::wstring, bool>
+    struct TcpAddressComparision
     {
         bool operator()(const std::wstring & lhs, const std::wstring &rhs) const
         {

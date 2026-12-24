@@ -890,19 +890,8 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
                     return ErrorCodeValue::InvalidAddress;
                 }
 
+                auto const port = listenEndpoints_.front().Port;
                 listenEndpoints_.clear();
-
-                wstringstream stringStream(parts[1]);
-                unsigned short port;
-                if((stringStream >> port).fail())
-                {
-                    WriteError(
-                        Constants::TcpTrace, traceId_,
-                        "listen address {0} is not in 'address:port' format",
-                        listenAddress_);
-
-                    return ErrorCodeValue::InvalidAddress;
-                }
 
                 #pragma warning(disable : 24002) // We need to support IPv4 and IPv6 seperately
                 if (Sockets::IsIPv4Supported() && (hostnameResolveOption_ != ResolveOptions::IPv6))

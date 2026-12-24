@@ -75,8 +75,8 @@ namespace Common
         VERIFY_ARE_EQUAL2(Double_Parse("-0.0"), 0); 
 
         {
-            auto value = numeric_limits<double>::min();
-            stringstream ss;
+            auto value = std::numeric_limits<double>::min();
+            std::stringstream ss;
             ss << value;
 
             auto parsed_by_strtod = strtod(ss.str().c_str(), nullptr);
@@ -92,8 +92,8 @@ namespace Common
         }
 
         {
-            auto value = numeric_limits<double>::lowest();
-            stringstream ss;
+            auto value = std::numeric_limits<double>::lowest();
+            std::stringstream ss;
             ss << value;
 
             auto parsed_by_strtod = strtod(ss.str().c_str(), nullptr);
@@ -112,8 +112,8 @@ namespace Common
         }
 
         {
-            auto value =  numeric_limits<double>::max();
-            stringstream ss;
+            auto value = std::numeric_limits<double>::max();
+            std::stringstream ss;
             ss << value;
 
             auto parsed_by_strtod = strtod(ss.str().c_str(), nullptr);
@@ -134,8 +134,8 @@ namespace Common
         Random r;
         for (int i = 0; i < 10; ++i)
         {
-            auto value = r.NextDouble() * r.Next(numeric_limits<int>::max());
-            stringstream ss;
+            auto value = r.NextDouble() * r.Next(std::numeric_limits<int>::max());
+            std::stringstream ss;
             ss << value;
 
             auto parsed_by_strtod = strtod(ss.str().c_str(), nullptr);

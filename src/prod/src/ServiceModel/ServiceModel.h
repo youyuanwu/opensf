@@ -23,6 +23,14 @@
 #include "FabricTypes_.h"
 #include "FabricContainerActivatorService_.h"
 
+#if defined(PLATFORM_UNIX)
+// These namespaces use the RPC byte type, not C++17's std::byte.
+namespace Naming { using ::byte; }
+namespace Reliability { using ::byte; }
+namespace ServiceModel { using ::byte; }
+namespace Transport { using ::byte; }
+#endif
+
 #include "ServiceModel/ServiceModelPointers.h"
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/ClientServerMessageBody.h"
