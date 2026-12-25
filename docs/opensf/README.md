@@ -48,9 +48,10 @@ regressions.
 ## Test layout
 
 Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
-(`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp)
-and [OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp) do not
-use the SF test host or a runtime configuration file.
+(`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
+[OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp) and
+[OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp)
+do not use the SF test host or require a running cluster under CTest.
 
 The inherited SF suites and cluster integration tests still use Boost.Test.
 The [test registrations](../../opensf/tests/CMakeLists.txt) also add OpenSF
@@ -206,6 +207,42 @@ worker, so avoid blocking them and transfer work explicitly when needed.
   signals stopped; other failures and successful results are preserved.
   Some operations, including transaction commit, ignore cancellation.
   Do not assume a cancelled or timed-out write can safely be retried.
+
+## Query nodes with the C++20 client
+
+Link `opensf::client` for [fabric_client](../../opensf/include/opensf/fabric_client.h),
+the async helpers and the native `FabricClient` shared library. The wrapper
+provides the node query above as a lazy sender:
+
+```cpp
+#include <exec/task.hpp>
+#include <opensf/fabric_client.h>
+
+exec::task<std::size_t> count_nodes(opensf::fabric_client client)
+{
+    auto nodes = co_await client.get_nodes();
+    co_return nodes.size();
+}
+
+// At a synchronous boundary:
+opensf::fabric_client client(L"127.0.0.1:19000");
+auto [nodes] = stdexec::sync_wait(client.get_nodes(std::chrono::seconds(10))).value();
+```
+
+The sender retains the client even if the wrapper goes out of scope before
+start. `get_nodes()` makes one request with a default timeout of 15 seconds.
+Negative durations and values at or above SF's `INFINITE` sentinel fail
+with `E_INVALIDARG` at start. The returned `opensf::node_list` is an owning,
+read-only range of `FABRIC_NODE_QUERY_RESULT_ITEM`. Keep a copy of the list
+alive while using item references or strings such as `node.NodeName`.
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.FabricClient.Test
+ctest --preset linux-dev -R '^OpenSF\.FabricClient\.Test$'
+
+# Optional: also query a running local onebox using a sender and a coroutine.
+out/build/linux-dev/test/OpenSF.FabricClient.Test --onebox
+```
 
 ## Run a local onebox
 

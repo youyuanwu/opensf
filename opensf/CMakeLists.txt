@@ -23,6 +23,10 @@ add_library(opensf::async ALIAS opensf_async)
 target_include_directories(opensf_async INTERFACE "${PROJECT_SOURCE_DIR}/src/prebuilt/sdk")
 target_link_libraries(opensf_async INTERFACE opensf::com STDEXEC::stdexec Threads::Threads)
 
+add_library(opensf_client INTERFACE)
+add_library(opensf::client ALIAS opensf_client)
+target_link_libraries(opensf_client INTERFACE opensf::async FabricClient)
+
 add_subdirectory(cli)
 add_subdirectory(samples/EchoService)
 add_subdirectory(samples/CounterService)
