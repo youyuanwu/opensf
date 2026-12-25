@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceCommunicationClient.h"
+#include "ServiceCommunicationClient.DisconnectAsyncOperation.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;

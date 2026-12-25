@@ -1,15 +1,6 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_TcpServiceCommunication.Test}
-  # boost.test main
-  ../../../../test/BoostUnitTest/btest.cpp
-
-  # test code
+set(TCP_SERVICE_COMMUNICATION_TEST_SOURCES
   ../tcpserviceommunication.test.cpp
   ../comfabricservicecommunication.test.cpp
   ../dummyservice.cpp
@@ -17,6 +8,23 @@ add_executable(${exe_TcpServiceCommunication.Test}
   ../comfabrictransport.test.cpp
   ../ComFabricTransportDummyHandler.cpp
   ../ComFabricTransportDummyCallbackHandler.cpp
+)
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(TcpServiceCommunication.Test ${TCP_SERVICE_COMMUNICATION_TEST_SOURCES}
+        RESCAN TcpServiceCommunication ApiWrappers ApiDefinitions)
+    add_precompiled_header(TcpServiceCommunication.Test ../stdafx.h)
+    set_tests_properties(TcpServiceCommunication.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+
+add_executable(${exe_TcpServiceCommunication.Test}
+  ../../../../test/BoostUnitTest/btest.cpp
+  ${TCP_SERVICE_COMMUNICATION_TEST_SOURCES}
 )
 
 add_precompiled_header(${exe_TcpServiceCommunication.Test} ../stdafx.h) 

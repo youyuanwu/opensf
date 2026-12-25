@@ -4,6 +4,17 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceCommunicationClient.h"
+#include "ServiceCommunicationClient.DisconnectAsyncOperation.h"
+#include "ServiceCommunicationClient.SendRequestAsyncOperation.h"
+#include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
+#include "ServiceCommunicationTransportSettings.h"
+#include "ServiceCommunicationHelper.h"
+#include "Constants.h"
+#include "IsAsyncOperationHeader.h"
+#include "ServiceCommunicationErrorHeader.h"
+#include "ServiceLocationActorHeader.h"
+#include "TcpClientIdHeader.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
@@ -192,7 +203,8 @@ ErrorCode ServiceCommunicationClient::OnOpen()
 {
     requestReply_.Open();
 
-    auto errorCode = this->SetServiceLocation();
+    wstring transportAddress;
+    auto errorCode = this->SetServiceLocation(transportAddress);
     if (!errorCode.IsSuccess())
     {
         return errorCode;
@@ -231,7 +243,7 @@ ErrorCode ServiceCommunicationClient::OnOpen()
 
     if (errorCode.IsSuccess())
     {
-        serverSendTarget_ = transport_->ResolveTarget(serverAddress_);
+        serverSendTarget_ = transport_->ResolveTarget(transportAddress);
     }
 
     if (explicitConnect_)
@@ -434,13 +446,14 @@ void ServiceCommunicationClient::OnSending(MessageUPtr & message, TimeSpan const
     }
 }
 
-ErrorCode  ServiceCommunicationClient::SetServiceLocation()
+ErrorCode ServiceCommunicationClient::SetServiceLocation(__out wstring & transportAddress)
 {
     auto index = serverAddress_.find(*Constants::ListenAddressPathDelimiter);
 
     if (index != wstring::npos)
     {
-        this->serviceLocation_ = serverAddress_.substr(index + 1);
+        transportAddress = serverAddress_.substr(0, index);
+        this->serviceLocation_ = serverAddress_.substr(index + Constants::ListenAddressPathDelimiter->size());
         return ErrorCodeValue::Success;
     }
 

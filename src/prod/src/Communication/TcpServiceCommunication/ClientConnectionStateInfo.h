@@ -98,6 +98,5 @@ namespace Communication
             Transport::ReceiverContextUPtr recieverContext_;
             std::wstring clientId_;
         };
-        typedef std::shared_ptr<ClientConnectionStateInfo> ClientConnectionStateInfoSPtr;
     }
 }

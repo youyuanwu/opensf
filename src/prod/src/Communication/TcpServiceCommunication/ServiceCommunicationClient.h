@@ -118,7 +118,7 @@ namespace Communication
             void OnProcessRequestComplete(
                 Common::AsyncOperationSPtr const & operation,
                 bool expectedCompletedSynchronously);
-            Common::ErrorCode  SetServiceLocation();
+            Common::ErrorCode SetServiceLocation(__out std::wstring & transportAddress);
             virtual  Common::ErrorCode  OnOpen();
             virtual  Common::ErrorCode  OnClose();
             virtual  void  OnAbort();

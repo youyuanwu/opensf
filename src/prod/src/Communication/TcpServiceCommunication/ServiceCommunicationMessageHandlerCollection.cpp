@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceCommunicationMessageHandlerCollection.h"
+#include "ServiceMethodCallDispatcher.h"
 
 using namespace Api;
 using namespace Common;

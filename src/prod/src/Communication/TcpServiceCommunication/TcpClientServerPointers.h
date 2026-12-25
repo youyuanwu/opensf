@@ -14,6 +14,8 @@ namespace Communication
         class ServiceCommunicationTransportSettings;
         class ServiceMethodCallDispatcher;
         class ServiceCommunicationMessageHandlerCollection;
+        class ClientConnectionStateInfo;
+        typedef std::shared_ptr<ClientConnectionStateInfo> ClientConnectionStateInfoSPtr;
         typedef std::shared_ptr<ServiceCommunicationTransport> ServiceCommunicationTransportSPtr;
         typedef std::shared_ptr<ServiceCommunicationClient> ServiceCommunicationClientSPtr;
         typedef std::shared_ptr<ServiceCommunicationListener> ServiceCommunicationListenerSPtr;

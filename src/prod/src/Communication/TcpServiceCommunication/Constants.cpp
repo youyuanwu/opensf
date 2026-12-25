@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Constants.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;

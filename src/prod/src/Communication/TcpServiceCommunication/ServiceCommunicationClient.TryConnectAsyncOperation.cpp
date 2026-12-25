@@ -4,6 +4,13 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceCommunicationClient.h"
+#include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
+#include "ServiceCommunicationHelper.h"
+#include "Constants.h"
+#include "ServiceCommunicationErrorHeader.h"
+#include "ServiceLocationActorHeader.h"
+#include "TcpClientIdHeader.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;

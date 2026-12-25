@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceCommunicationListener.h"
 
 using namespace Api;
 using namespace Common;

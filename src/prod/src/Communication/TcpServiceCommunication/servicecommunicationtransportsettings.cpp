@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceCommunicationTransportSettings.h"
 
 using namespace std;
 using namespace Common;

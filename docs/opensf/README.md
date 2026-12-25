@@ -5,7 +5,7 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
 `Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
-`FileStoreService`, `Communication`, `EntreeService`, `StoreService`,
+`FileStoreService`, `Communication`, `TcpServiceCommunication`, `EntreeService`, `StoreService`,
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore` and native tests with CMake 3.24 or newer, Clang, libc++ and C++20
 coroutines. It does not require Docker, the managed build, or the legacy
@@ -39,6 +39,14 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
+For faster incremental builds, keep implementation headers in the source files
+that use them. A change to any header in a precompiled header (PCH) rebuilds
+all sources using that PCH. For example, `TcpServiceCommunication` includes
+the transport and API interfaces it needs, not all of ServiceModel or the
+private client and listener implementations. The two Naming libraries share
+one PCH with CMake's `REUSE_FROM` because their compiler settings match.
+Tests with different preprocessor definitions keep their own PCH.
+
 Both presets use system libraries and need no network access after
 package installation. If you configured with the previous vcpkg default,
 run `cmake --fresh --preset linux-release` once to clear the old toolchain.
@@ -53,7 +61,8 @@ The release preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
 to build only the core library. The native tests compile the original Linux
 Common, ServiceModel, Transport, Lease, Federation, Client, ImageModel,
-ImageStore, Naming, FM, RA, LoadBalancing and Replication test source lists. Each
+ImageStore, Naming, FM, RA, LoadBalancing, Replication and TcpServiceCommunication
+test source lists. Each
 Boost.Test executable reads its own `.exe.cfg` file next to the binary instead
 of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
 fixtures staged in its CTest working directory. `Lease.Test` uses localhost
@@ -61,7 +70,7 @@ ports 20018 and 20019 and takes about 65 seconds per address family because
 it waits for lease renewals and duration changes.
 
 CTest runs the local functional cases by default. Allow several minutes for
-the queue, timeout and lease tests. Common and Transport use separate test
+the queue, timeout and lease tests. Common, Transport and TcpServiceCommunication use separate test
 certificate directories under their CTest working directories. The following
 cases are built but excluded from the default run:
 
@@ -161,7 +170,7 @@ suite, including a committed state-provider checkpoint reopened twice.
 suites. These use real checkpoint files and a mock replicator for store-level
 transactions. They do not test power loss or distributed failover.
 
-## Transport and Federation
+## Transport, TCP service communication and Federation
 
 `Transport.Test` covers message serialization, IPC, TCP, TLS and encrypted
 lease traffic. Its loopback check sends a serialized ServiceModel application
@@ -173,11 +182,23 @@ cmake --build --preset linux-release --target Transport.Test
 ctest --preset linux-release -R '^Transport\.Test$'
 ```
 
+`TcpServiceCommunication.Test` runs the native and COM listener/client suites
+on loopback. These cover shared ports, service-path routing, request/reply,
+notifications, disconnects and message headers larger than 64 KiB. The Linux
+secure-transport case uses TLS with a temporary, pinned certificate in the
+test working directory instead of Windows Negotiate credentials.
+
+```sh
+cmake --build --preset linux-dev --target TcpServiceCommunication.Test
+ctest --preset linux-dev -R '^TcpServiceCommunication\.Test$'
+```
+
 `Federation.Test` covers node IDs, routing, configuration and the single-node
 lifecycle with the dummy lease driver. `FederationLoopback.Test` uses the Linux
 user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
 expiration times, exchange a routed request and reply, and close. No kernel
-driver or deployed cluster is needed. These tests, Transport and Replication use the SF test port range
+driver or deployed cluster is needed. These tests, Transport,
+TcpServiceCommunication and Replication use the SF test port range
 (22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.
 
 ```sh

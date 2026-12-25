@@ -4,6 +4,17 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceCommunicationTransport.h"
+#include "ServiceCommunicationTransportSettings.h"
+#include "ServiceCommunicationMessageHandlerCollection.h"
+#include "ServiceCommunicationHelper.h"
+#include "ServiceMethodCallDispatcher.h"
+#include "ClientConnectionStateInfo.h"
+#include "Constants.h"
+#include "IsAsyncOperationHeader.h"
+#include "ServiceLocationActorHeader.h"
+#include "TcpClientIdHeader.h"
+#include "ClientConnection.h"
 
 using namespace Common;
 using namespace Transport;

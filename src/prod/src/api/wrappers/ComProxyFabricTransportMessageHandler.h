@@ -7,7 +7,7 @@
 
 namespace Api
 {
-    typedef ComPointer<IFabricTransportMessage> ComFabricTransportMessageCPtr;
+    typedef Common::ComPointer<IFabricTransportMessage> ComFabricTransportMessageCPtr;
 
     class ComProxyFabricTransportMessageHandler :
         public Common::ComponentRoot,

@@ -4,6 +4,10 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "ServiceCommunicationTransportSettings.h"
+#include "ServiceMethodCallDispatcher.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

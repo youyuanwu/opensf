@@ -1,2 +1,4 @@
 add_subdirectory(lib)
-add_subdirectory(test)
+if(NOT BUILD_SF_NATIVE OR BUILD_TESTING)
+    add_subdirectory(test)
+endif()

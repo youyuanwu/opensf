@@ -5,7 +5,6 @@
 
 #include "stdafx.h"
 #include "ComDummyservice.h"
-#include "api/wrappers/ApiWrappers.h"
 
 using namespace Common;
 using namespace std;

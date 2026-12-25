@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceCommunicationHelper.h"
+#include "ServiceCommunicationErrorHeader.h"
 
 using namespace std;
 using namespace Common;
