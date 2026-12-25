@@ -20,7 +20,7 @@ Service Fabric binary packages. The full Service Fabric runtime is not yet built
 On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
 
 ```sh
-sudo apt install build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
+sudo apt install git curl zip unzip tar build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
     libboost-dev libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
@@ -45,13 +45,31 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
+## Continuous integration
+
+The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds
+the full `linux-dev` preset and runs all default CTest suites on Ubuntu 26.04
+with Clang 21. It runs on pull requests, pushes to `master` and manual dispatch.
+It caches vcpkg binary packages, not the build tree. Download `native-linux-tests`
+for JUnit results and `native-linux-diagnostics` for logs on failure. The live
+onebox checks below are separate from CTest.
+
 ## Test layout
 
-Standalone OpenSF tests, native Boost test support and integration fixtures
-live in [opensf/tests](../../opensf/tests/). The [test registrations](../../opensf/tests/CMakeLists.txt)
-also add OpenSF cases to the existing Common, Transport and Cluster Manager
-suites. The KTL timer test uses the KTL build settings. Upstream test sources
-and changes to existing cases stay alongside their components in `src/prod/`.
+Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
+(`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
+[OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp),
+[OpenSF.AsyncContext.Test](../../opensf/tests/common/AsyncContext.Test.cpp),
+[OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp),
+[OpenSF.Runtime.Test](../../opensf/tests/common/Runtime.Test.cpp) and
+[OpenSF.Net.Test](../../opensf/tests/common/Net.Test.cpp)
+do not use the SF test host or require a running cluster under CTest.
+
+The inherited SF suites and cluster integration tests still use Boost.Test.
+The [test registrations](../../opensf/tests/CMakeLists.txt) also add OpenSF
+cases to the existing Common, Transport and Cluster Manager suites. The KTL
+timer test uses the KTL build settings. Upstream test sources and changes
+to existing cases stay alongside their components in `src/prod/`.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 ## Native shared libraries
@@ -110,6 +128,284 @@ two targets distinguishes them from existing static library targets.
 These are build targets, not a deployment. The service processes need
 runtime IPC and the appropriate activation context. The build does not
 stage system application packages or start a daemon.
+
+## Author COM objects in C++20
+
+The header-only [OpenSF COM helpers](../../opensf/include/opensf/com.h)
+use SF's `IUnknown` ABI and Clang's `__uuidof` support. In the native build,
+link `opensf::com` for the headers. The helpers themselves do not require
+linking SF Common, Boost, WIL or WinRT. Link the relevant Fabric library when
+calling its APIs.
+
+```cpp
+#include <opensf/com.h>
+#include <FabricCommon.h>
+
+struct Greeting final : opensf::implements<IFabricStringResult>
+{
+    LPCWSTR STDMETHODCALLTYPE get_String() override { return L"Hello"; }
+};
+
+auto greeting = opensf::make<Greeting>();  // com_ptr<IFabricStringResult>
+auto identity = greeting.as<IUnknown>();
+```
+
+- `implements<I, J, ...>` supplies `QueryInterface`, `AddRef` and `Release`.
+  List the interfaces, not the implementation class. `IUnknown` is implicit
+  and has the same identity through every interface. List older versions
+  explicitly to make their IIDs queryable, e.g.
+  `implements<IFabricStoreEventHandler2, IFabricStoreEventHandler>`.
+- `make<T>(args...)` returns the first interface. `make_self<T>(args...)`
+  returns a `com_ptr<T>` for access to implementation-specific members.
+- `com_ptr<T>` copies retain a reference and moves transfer it. `get()` borrows;
+  `copy_from()` and `copy_to()` retain; `attach()` and `detach()` transfer
+  ownership. `put()` and `put_void()` release the previous reference before
+  returning an out parameter. Do not use them for in/out parameters.
+- `as<I>()` and `check_hresult(hr)` throw `opensf::hresult_error` on failure;
+  `code()` returns the original HRESULT. `try_as<I>()` returns an empty pointer
+  on failure. For nonthrowing code, `ptr.query_to(result)` returns the HRESULT
+  and clears `result` on failure. Do not let exceptions escape COM methods.
+
+For service implementations without manual COM interfaces, see
+[Author services with coroutines](#author-services-with-coroutines).
+Run the focused tests with:
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.Com.Test OpenSF.AsyncCom.Test OpenSF.AsyncContext.Test
+ctest --preset linux-dev -R '^OpenSF\.(AsyncCom|AsyncContext|Com)\.Test$' --output-on-failure
+```
+
+## Adapt COM Begin/End operations to senders
+
+Link `opensf::async` for [async_com](../../opensf/include/opensf/async_com.h)
+and [NVIDIA stdexec](https://github.com/NVIDIA/stdexec). The COM helpers
+alone do not depend on stdexec. For example, given a connected query client:
+
+```cpp
+#include <opensf/async_com.h>
+#include <FabricClient.h>
+
+auto get_nodes(opensf::com_ptr<IFabricQueryClient> client)
+{
+    using Nodes = opensf::com_ptr<IFabricGetNodeListResult>;
+    return opensf::async_com<Nodes>(
+        [client](auto callback, auto context)
+        {
+            FABRIC_NODE_QUERY_DESCRIPTION query{};
+            return client->BeginGetNodeList(&query, 10000, callback, context);
+        },
+        [client](auto context, Nodes & nodes)
+        {
+            return client->EndGetNodeList(context, nodes.put());
+        });
+}
+```
+
+Use `auto nodes = co_await get_nodes(client);` inside an `exec::task`
+(`<exec/task.hpp>`), or `auto [nodes] = stdexec::sync_wait(get_nodes(client)).value();`
+at a synchronous boundary. `sync_wait` returns an empty optional on stop.
+The sender does not select a scheduler: continuations can run on an SF
+worker, so avoid blocking them and transfer work explicitly when needed.
+
+- `async_com<T...>(begin, end)` is lazy. Capture the client and any required
+  input storage by value. End receives the completed context and a reference
+  to each default-constructed output. Omit the type arguments for no outputs.
+- Both callables return `HRESULT`. A failed Begin skips End. On completion
+  the adapter calls End once, including for inline callbacks. Failures reach
+  the receiver as `opensf::hresult_error`; exceptions from the callables
+  propagate via `std::exception_ptr`.
+- A stop before start skips Begin. An in-flight stop requests `Cancel` and
+  still waits for completion. An accepted cancellation followed by `E_ABORT`
+  signals stopped; other failures and successful results are preserved.
+  Some operations, including transaction commit, ignore cancellation.
+  Do not assume a cancelled or timed-out write can safely be retried.
+
+## Author services with coroutines
+
+Link `opensf::runtime` and implement an ordinary C++ class. The SDK supplies
+the SF factory, service COM interfaces and Begin/End methods. For example:
+
+```cpp
+#include <opensf/fabric_runtime.h>
+
+struct Worker
+{
+    exec::task<std::string> open(opensf::stateless_partition)
+    {
+        co_return "";  // A background worker has no published endpoint.
+    }
+
+    exec::task<void> close() { co_return; }
+    void abort() noexcept {}
+};
+
+exec::task<opensf::runtime> start()
+{
+    auto runtime = co_await opensf::runtime::create();
+    co_await runtime.register_stateless_service<Worker>(L"WorkerType");
+    co_return runtime;
+}
+```
+
+Keep the runtime alive for the lifetime of the host. The [Echo service](../../opensf/samples/EchoService/main.cpp)
+uses `sync_wait` at the process startup boundary, not in SF Begin/End calls.
+The [stateless contract](../../opensf/include/opensf/stateless_service.h)
+returns a UTF-8 address from `open`. For a [stateful service](../../opensf/include/opensf/stateful_service.h),
+use `register_stateful_service<T>` and the same `close` and `abort` methods,
+but provide these two methods instead of stateless `open`:
+
+```cpp
+exec::task<opensf::replicator> open(opensf::open_mode, opensf::stateful_partition);
+exec::task<std::string> change_role(opensf::replica_role);
+```
+
+The factory passes an owning `opensf::service_context` to the constructor
+when supported, otherwise it default-constructs the service. The context
+contains `partition_id`, instance or replica `id`, UTF-8 `service_name` and
+`initialization_data`. To inject dependencies, pass a callable returning the
+service by value as the second registration argument. The [Counter replica](../../opensf/samples/CounterService/main.cpp)
+uses this to create a [key-value store](../../opensf/include/opensf/key_value_store.h)
+and awaits the store's open, role change and close operations.
+
+Lifecycle coroutines run on a shared two-thread application pool by default.
+A third registration argument can supply a different stdexec scheduler;
+its execution resource must outlive the services and pending operations.
+`abort()` is synchronous and may race a suspended coroutine. Protect shared
+state and check for shutdown before publishing a new listener.
+
+For lower-level COM implementations, [begin_async and end_async](../../opensf/include/opensf/async_context.h)
+adapt a callable returning a sender or `exec::task` to an SF async context.
+`begin_async<T, Tag>(scheduler, start, callback, out, owner)` retains the
+owner and callback and starts the operation without waiting. The matching
+`end_async<T, Tag>(context, result, owner)` consumes the result once. A
+callback may run inline and call End reentrantly. Cancel requests cooperative
+stop; it does not discard work that ignores cancellation. Stopped maps to
+`E_ABORT`, `hresult_error` preserves the HRESULT, allocation failure maps to
+`E_OUTOFMEMORY` and other exceptions map to `E_FAIL`.
+
+## Consume FabricRuntime operations
+
+Link `opensf::runtime` for the [runtime senders](../../opensf/include/opensf/fabric_runtime.h)
+and the native `FabricRuntime` shared library. For example, a service host can
+create the runtime and register a factory in one coroutine:
+
+```cpp
+#include <exec/task.hpp>
+#include <opensf/fabric_runtime.h>
+
+exec::task<opensf::runtime> start(opensf::com_ptr<IFabricStatelessServiceFactory> factory)
+{
+    auto runtime = co_await opensf::runtime::create();
+    co_await runtime.register_stateless_service_factory(L"EchoServiceType", std::move(factory));
+    co_return runtime;
+}
+```
+
+Keep the returned runtime alive until host shutdown. Registration senders copy the UTF-16 service
+type name and retain the factory and runtime until completion. Stateful and
+service group factories use `register_stateful_service_factory` and
+`register_service_group_factory` respectively.
+
+`opensf::runtime::get_activation_context()`, `get_node_context()` and
+`get_code_package_activator()` return senders for the corresponding COM
+interfaces. Availability depends on the SF host. Creation, registration and
+context lookup use SF's configured timeouts by default (zero milliseconds).
+Explicit durations must be nonnegative and less than `INFINITE`.
+
+### Key-value store transactions
+
+Include [key_value_store.h](../../opensf/include/opensf/key_value_store.h)
+for store operations and `opensf::transaction`. The [Counter host](../../opensf/samples/CounterService/main.cpp)
+creates a transaction per request. For example, to write a nonempty
+`std::span<std::byte const>` named `bytes`:
+
+```cpp
+auto tx = store.create_transaction();
+auto item = tx.try_get(L"Count");
+if (item) { tx.update(L"Count", bytes, item->sequence_number()); }
+else { tx.add(L"Count", bytes); }
+auto sequence = co_await std::move(tx).commit();
+```
+
+`try_get` returns `std::nullopt` only for a missing key. Other failures throw
+`opensf::hresult_error`. Each item owns the underlying result; keep it alive
+while reading the zero-copy byte span from `item->value()`. Both `update`
+and `remove` take the expected sequence number. `tx.get()` borrows the native
+transaction for interoperability.
+
+Moving the transaction into `commit()` creates a single-use sender that
+returns the committed sequence number. The default commit
+timeout is five seconds. An uncommitted transaction rolls back on destruction,
+including when a commit sender is discarded before start. Once `BeginCommit`
+succeeds, the wrapper waits for `EndCommit` and never attempts rollback or retry.
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.Runtime.Test
+ctest --preset linux-dev -R '^OpenSF\.Runtime\.Test$'
+```
+
+## Use standalone Asio with stdexec
+
+Link `opensf::net` for standalone Asio and `STDEXEC::asioexec`. Use
+`exec::asio::use_sender` as the completion token to await network I/O and
+OpenSF COM senders in the same `exec::task`:
+
+```cpp
+#include <exec/asio/use_sender.hpp>
+#include <exec/task.hpp>
+
+exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
+{
+    co_await asio::async_write(socket, asio::buffer(message), exec::asio::use_sender);
+}
+```
+
+Keep the buffer alive until the operation completes. The samples use the
+[shared TCP server](../../opensf/samples/TcpServer.h) to start tasks on a
+single Asio worker per listener. The server requests stop on that worker and
+drains the accept loop and all sessions before destroying the scheduler.
+Run the cancellation and shutdown tests without a cluster:
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.Net.Test
+ctest --preset linux-dev -R '^OpenSF\.Net\.Test$'
+```
+
+## Query nodes with the C++20 client
+
+Link `opensf::client` for [fabric_client](../../opensf/include/opensf/fabric_client.h),
+the async helpers and the native `FabricClient` shared library. The wrapper
+provides the node query above as a lazy sender:
+
+```cpp
+#include <exec/task.hpp>
+#include <opensf/fabric_client.h>
+
+exec::task<std::size_t> count_nodes(opensf::fabric_client client)
+{
+    auto nodes = co_await client.get_nodes();
+    co_return nodes.size();
+}
+
+// At a synchronous boundary:
+opensf::fabric_client client(L"127.0.0.1:19000");
+auto [nodes] = stdexec::sync_wait(client.get_nodes(std::chrono::seconds(10))).value();
+```
+
+The sender retains the client even if the wrapper goes out of scope before
+start. `get_nodes()` makes one request with a default timeout of 15 seconds.
+Negative durations and values at or above SF's `INFINITE` sentinel fail
+with `E_INVALIDARG` at start. The returned `opensf::node_list` is an owning,
+read-only range of `FABRIC_NODE_QUERY_RESULT_ITEM`. Keep a copy of the list
+alive while using item references or strings such as `node.NodeName`.
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.FabricClient.Test
+ctest --preset linux-dev -R '^OpenSF\.FabricClient\.Test$'
+
+# Optional: also query a running local onebox using a sender and a coroutine.
+out/build/linux-dev/test/OpenSF.FabricClient.Test --onebox
+```
 
 ## Run a local onebox
 
@@ -193,7 +489,7 @@ validate manifests, provision a type or start any services.
 
 The [EchoService sample](../../opensf/samples/EchoService/) registers a
 stateless factory with `libFabricRuntime.so`. Each instance listens on an
-ephemeral loopback port using Boost.Asio and publishes `127.0.0.1:port` to SF.
+ephemeral loopback port using standalone Asio and publishes `127.0.0.1:port` to SF.
 It echoes raw bytes, with no framing or HTTP. The package uses the build-tree
 shared libraries and does not require `BUILD_TESTING`.
 
@@ -265,8 +561,15 @@ Confirm the primary moved to a former secondary and the value is unchanged.
 
 Each TCP connection accepts one ASCII line, `GET\n` or `INCR\n`, and returns
 the decimal value followed by a newline or an `ERROR` line. A new counter
-reads as zero. Only `--increment` writes; it waits for commit and checks
-the result on a separate connection. If an increment times out or the
+reads as zero. A capacity-one Asio channel serializes transactions while
+the TCP worker remains available for other I/O. Each increment awaits the
+COM commit sender before replying. Commit ignores cancellation, so shutdown
+waits for `EndCommit` rather than rolling back an already-started commit.
+
+The live check is read-only by default. `--increment` commits once and checks
+the result on a separate connection. Alternatively, `--concurrent-increments`
+issues eight writes and verifies consecutive replies and the final value.
+Neither mode retries writes. If an increment times out or the
 connection drops, read again **without** `--increment` to check the outcome.
 Do not blindly retry the write.
 
@@ -523,15 +826,28 @@ different preprocessor definitions must not reuse the production PCH.
 
 ## Presets and test configuration
 
-Both presets use system libraries and need no network access after
-package installation. If you configured with the previous vcpkg default,
-run `cmake --fresh --preset linux-release` once to clear the old toolchain.
+`linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
+by default. CMake initializes it if missing, bootstraps vcpkg and installs
+[vcpkg.json](../../vcpkg.json) into the build directory. The first configure
+requires network access unless the submodule, tools and packages are cached.
+The [OpenSF triplet](../../opensf/vcpkg/triplets/x64-linux-opensf.cmake)
+builds target packages with Clang, libc++ and two-byte `wchar_t`.
+The [stdexec overlay](../../opensf/vcpkg/ports/stdexec) adds `standalone-asio`
+instead of the registry port's Boost.Asio feature. It uses vcpkg's `asio`
+package and backports the [standalone error-code fix](https://github.com/NVIDIA/stdexec/commit/1805010cc075c8ac360e0c19b8d00709e0e8dea6).
+The `tests` feature adds `bext-ut` and CLI11 for
+the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
-To use vcpkg for UUID instead of `uuid-dev`, install `git curl zip unzip tar`
-and use `linux-release-vcpkg` in all three commands. This separate preset
-initializes the pinned `third_party/vcpkg` submodule if missing, bootstraps
-vcpkg, and installs [vcpkg.json](../../vcpkg.json). All presets use system OpenSSL,
-zlib, minizip, libssh2, libxml2 and LTTng.
+UUID, OpenSSL, zlib, minizip, libssh2, libxml2, ICU and LTTng come from the
+system packages listed above. An [empty OpenSSL overlay](../../opensf/vcpkg/ports/openssl)
+prevents transitive vcpkg dependencies from building another copy. CMake checks
+that the resolved OpenSSL headers and libraries come from the system include
+and library directories under `/usr`.
+
+When upgrading an existing build directory, run `cmake --fresh --preset linux-dev`
+once (or substitute your preset) to refresh the cached toolchain and triplet.
+This keeps the Ninja object files. `linux-release-vcpkg` remains a compatibility
+alias with its own build directory.
 
 The release preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`

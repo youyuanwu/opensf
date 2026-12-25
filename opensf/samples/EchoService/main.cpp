@@ -1,136 +1,75 @@
 #include "../TcpServer.h"
 #include <array>
 #include <mutex>
+#include <opensf/fabric_runtime.h>
 
-#include "Common/Common.h"
-#include "FabricRuntime.h"
 #include "retail/native/ShutdownSignal.h"
 
 namespace
 {
-    using namespace Common;
-    namespace asio = boost::asio;
     using tcp = asio::ip::tcp;
-    using SocketError = boost::system::error_code;
 
     constexpr wchar_t ServiceType[] = L"EchoServiceType";
 
-    class Connection : public std::enable_shared_from_this<Connection>
+    exec::task<void> Echo(tcp::socket socket)
     {
-    public:
-        explicit Connection(tcp::socket socket) : socket_(std::move(socket)) {}
-
-        void Read()
+        std::array<char, 8192> buffer;
+        for (;;)
         {
-            socket_.async_read_some(asio::buffer(buffer_),
-                [self = shared_from_this()](SocketError error, size_t count)
-                {
-                    if (error) { return; }
-                    asio::async_write(self->socket_, asio::buffer(self->buffer_, count),
-                        [self](SocketError error, size_t)
-                        {
-                            if (!error) { self->Read(); }
-                        });
-                });
+            auto count = co_await socket.async_read_some(asio::buffer(buffer), exec::asio::use_sender);
+            co_await asio::async_write(socket, asio::buffer(buffer, count), exec::asio::use_sender);
         }
-
-    private:
-        tcp::socket socket_;
-        std::array<char, 8192> buffer_;
-    };
-
-    HRESULT Complete(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
-    {
-        auto operation = make_com<ComCompletedAsyncOperationContext>();
-        auto hr = operation->Initialize(nullptr, callback);
-        if (FAILED(hr)) { return hr; }
-        return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
     }
 
-    class EchoService : public IFabricStatelessServiceInstance, protected ComUnknownBase
+    class EchoService
     {
-        COM_INTERFACE_LIST1(EchoService, IID_IFabricStatelessServiceInstance, IFabricStatelessServiceInstance)
-
     public:
-        HRESULT BeginOpen(IFabricStatelessServicePartition *, IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context) override
-        {
-            try
-            {
-                std::lock_guard lock(mutex_);
-                server_ = std::make_unique<OpenSF::TcpServer>([](tcp::socket socket) {
-                    std::make_shared<Connection>(std::move(socket))->Read();
-                });
-                address_ = wformatString("127.0.0.1:{0}", server_->Port());
-            }
-            catch (boost::system::system_error const & error)
-            {
-                std::fprintf(stderr, "Listen failed: %s\n", error.what());
-                return E_FAIL;
-            }
-            catch (std::system_error const & error)
-            {
-                std::fprintf(stderr, "Echo worker failed: %s\n", error.what());
-                return E_FAIL;
-            }
-            return Complete(callback, context);
-        }
-
-        HRESULT EndOpen(IFabricAsyncOperationContext * context, IFabricStringResult ** address) override
-        {
-            auto hr = ComCompletedAsyncOperationContext::End(context);
-            if (FAILED(hr)) { return hr; }
-            return ComStringResult::ReturnStringResult(address_, address);
-        }
-
-        HRESULT BeginClose(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
-        {
-            Abort();
-            return Complete(callback, context);
-        }
-
-        HRESULT EndClose(IFabricAsyncOperationContext * context) override
-        {
-            return ComCompletedAsyncOperationContext::End(context);
-        }
-
-        void Abort() override
+        exec::task<std::string> open(opensf::stateless_partition)
         {
             std::lock_guard lock(mutex_);
+            if (closed_) { throw opensf::hresult_error(FABRIC_E_OBJECT_CLOSED); }
+            server_ = std::make_unique<OpenSF::TcpServer>(Echo);
+            co_return "127.0.0.1:" + std::to_string(server_->Port());
+        }
+
+        exec::task<void> close()
+        {
+            abort();
+            co_return;
+        }
+
+        void abort() noexcept
+        {
+            std::lock_guard lock(mutex_);
+            closed_ = true;
             server_.reset();
         }
 
     private:
         std::mutex mutex_;
         std::unique_ptr<OpenSF::TcpServer> server_;
-        std::wstring address_;
+        bool closed_ = false;
     };
 
-    class EchoFactory : public IFabricStatelessServiceFactory, protected ComUnknownBase
+    exec::task<opensf::runtime> Start()
     {
-        COM_INTERFACE_LIST1(EchoFactory, IID_IFabricStatelessServiceFactory, IFabricStatelessServiceFactory)
-
-    public:
-        HRESULT CreateInstance(LPCWSTR type, FABRIC_URI, ULONG, ::byte const *, FABRIC_PARTITION_ID,
-            FABRIC_INSTANCE_ID, IFabricStatelessServiceInstance ** instance) override
-        {
-            if (!instance) { return E_POINTER; }
-            if (!type || std::wstring_view(type) != ServiceType) { return E_INVALIDARG; }
-            *instance = make_com<EchoService, IFabricStatelessServiceInstance>().DetachNoRelease();
-            return S_OK;
-        }
-    };
+        auto runtime = co_await opensf::runtime::create();
+        co_await runtime.register_stateless_service<EchoService>(ServiceType);
+        co_return runtime;
+    }
 }
 
 int main()
+try
 {
     if (!ShutdownSignal::Install()) { std::perror("EchoService shutdown handler"); return 1; }
-    Common::ComPointer<IFabricRuntime> runtime;
-    auto hr = FabricCreateRuntime(IID_IFabricRuntime, runtime.VoidInitializationAddress());
-    if (FAILED(hr)) { std::fprintf(stderr, "FabricCreateRuntime failed: %x\n", hr); return 1; }
-    auto factory = Common::make_com<EchoFactory>();
-    hr = runtime->RegisterStatelessServiceFactory(ServiceType, factory.GetRawPointer());
-    if (FAILED(hr)) { std::fprintf(stderr, "RegisterStatelessServiceFactory failed: %x\n", hr); return 1; }
+    auto runtime = stdexec::sync_wait(Start());
+    if (!runtime) { std::fprintf(stderr, "EchoService startup stopped\n"); return 1; }
     if (!ShutdownSignal::Wait()) { std::perror("EchoService shutdown wait"); return 1; }
     return 0;
+}
+catch (opensf::hresult_error const & error)
+{
+    std::fprintf(stderr, "EchoService startup failed: %x\n", error.code());
+    return 1;
 }

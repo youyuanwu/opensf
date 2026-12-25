@@ -1,6 +1,7 @@
 """Verify the deployed three-replica counter. Never retry a write."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import socket
 import time
 
@@ -47,7 +48,9 @@ def request(address, command):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expect", type=int, help="require this value before any write")
-    parser.add_argument("--increment", action="store_true", help="commit one increment and read it back")
+    writes = parser.add_mutually_exclusive_group()
+    writes.add_argument("--increment", action="store_true", help="commit one increment and read it back")
+    writes.add_argument("--concurrent-increments", action="store_true", help="commit eight simultaneous increments")
     args = parser.parse_args()
     address = ready_primary()
     before = request(address, "GET")
@@ -57,6 +60,12 @@ def main():
         committed = request(address, "INCR")
         if committed != before + 1 or request(address, "GET") != committed:
             raise AssertionError("Increment did not advance the counter exactly once")
+    if args.concurrent_increments:
+        count = 8
+        with ThreadPoolExecutor(max_workers=count) as pool:
+            replies = list(pool.map(lambda _: request(address, "INCR"), range(count)))
+        if sorted(replies) != list(range(before + 1, before + count + 1)) or request(address, "GET") != before + count:
+            raise AssertionError(f"Concurrent increments did not serialize: {replies}")
 
 
 if __name__ == "__main__":

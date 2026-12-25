@@ -5,6 +5,9 @@
       "name": "linux-release",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "environment": {
+        "VCPKG_MAX_CONCURRENCY": "2"
+      },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_C_COMPILER": "clang",
@@ -23,10 +26,7 @@
     {
       "name": "linux-release-vcpkg",
       "inherits": "linux-release",
-      "toolchainFile": "${sourceDir}/third_party/vcpkg/scripts/buildsystems/vcpkg.cmake",
-      "cacheVariables": {
-        "VCPKG_BOOTSTRAP_OPTIONS": "-disableMetrics"
-      }
+      "description": "Compatibility alias: linux-release now uses vcpkg by default"
     }
   ],
   "buildPresets": [

@@ -1,0 +1,87 @@
+name: Native Linux
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      # The Debug build alone needs about 19 GiB, mostly precompiled headers.
+      - name: Reclaim space from unused runner SDKs
+        uses: jlumbroso/free-disk-space@v2
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install native dependencies
+        id: dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git curl zip unzip tar build-essential pkg-config cmake ninja-build \
+            clang-21 lld-21 libc++-21-dev libc++abi-21-dev \
+            liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev \
+            libssh2-1-dev libxml2-dev libboost-dev libcgroup-dev libicu-dev perl
+          echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
+          echo "vcpkg=$(git rev-parse HEAD:third_party/vcpkg)" >> "$GITHUB_OUTPUT"
+          df -h .
+
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: vcpkg-ubuntu-26.04-clang21-${{ steps.dependencies.outputs.vcpkg }}-${{ hashFiles('vcpkg*.json', 'opensf/vcpkg/**') }}
+
+      - name: Configure
+        run: cmake --preset linux-dev
+
+      - name: Build
+        shell: bash
+        run: |
+          cmake --build --preset linux-dev --parallel 4 2>&1 |
+            tee "$RUNNER_TEMP/build.log" |
+            awk '/^\[|^FAILED:|: (fatal )?error:|^ld.lld:|^ninja:/ { print; fflush() }'
+
+      - name: Test
+        id: test
+        run: ctest --preset linux-dev --parallel 2 --output-junit "$RUNNER_TEMP/ctest.xml"
+
+      - name: Upload test report
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-linux-tests
+          path: ${{ runner.temp }}/ctest.xml
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-linux-diagnostics
+          path: |
+            ${{ runner.temp }}/build.log
+            out/build/linux-dev/vcpkg-manifest-install.log
+            out/build/linux-dev/Testing/Temporary/LastTest.log
+          retention-days: 7

@@ -1,6 +1,18 @@
 {
   "name": "opensf",
   "dependencies": [
-    "libuuid"
-  ]
+    {
+      "name": "stdexec",
+      "features": ["standalone-asio"]
+    }
+  ],
+  "features": {
+    "tests": {
+      "description": "Unit tests for the OpenSF C++ SDK",
+      "dependencies": [
+        "bext-ut",
+        "cli11"
+      ]
+    }
+  }
 }
