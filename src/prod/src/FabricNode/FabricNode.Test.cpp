@@ -55,12 +55,17 @@ namespace FabricNodeTests
         return found;
     }
 
-    static void CreateName(Api::IPropertyManagementClientPtr const & names, NamingUri const & name)
+    static ErrorCode TryCreateName(Api::IPropertyManagementClientPtr const & names, NamingUri const & name, TimeSpan timeout)
     {
         auto create = Wait([&](AsyncCallback const & callback) {
-            return names->BeginCreateName(name, TimeSpan::FromSeconds(30), callback, nullptr);
-        });
-        auto error = names->EndCreateName(create);
+            return names->BeginCreateName(name, timeout, callback, nullptr);
+        }, timeout);
+        return names->EndCreateName(create);
+    }
+
+    static void CreateName(Api::IPropertyManagementClientPtr const & names, NamingUri const & name)
+    {
+        auto error = TryCreateName(names, name, TimeSpan::FromSeconds(30));
         BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("CreateName: {0}", error));
     }
 
@@ -384,36 +389,42 @@ namespace FabricNodeTests
         return {};
     }
 
+    static FABRIC_PRIMARY_REPLICATOR_STATUS_QUERY_RESULT const & GetPrimaryStatus(
+        Api::IQueryClientPtr const & client, int node, TimeSpan timeout, ScopedHeap & heap)
+    {
+        auto const partition = Reliability::ConsistencyUnitId::NamingIdRange->CreateReservedGuid(0);
+        auto const primary = wformatString("nodeid:{0}", node);
+        auto query = Wait([&](AsyncCallback const & callback) {
+            return client->BeginGetDeployedServiceReplicaDetail(primary, partition, 0, timeout, callback, nullptr);
+        }, timeout);
+        ServiceModel::DeployedServiceReplicaDetailQueryResult details;
+        auto error = client->EndGetDeployedServiceReplicaDetail(query, details);
+        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("GetDeployedServiceReplicaDetail: {0}", error));
+        FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM item = {};
+        BOOST_REQUIRE(details.ToPublicApi(heap, item).IsSuccess());
+        BOOST_REQUIRE(item.Kind == FABRIC_SERVICE_KIND_STATEFUL && item.Value);
+        auto detail = static_cast<FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM const *>(item.Value);
+        auto status = detail->ReplicatorStatus;
+        BOOST_REQUIRE(status && status->Role == FABRIC_REPLICA_ROLE_PRIMARY && status->Value);
+        auto info = static_cast<FABRIC_PRIMARY_REPLICATOR_STATUS_QUERY_RESULT const *>(status->Value);
+        BOOST_REQUIRE(info->ReplicationQueueStatus && info->RemoteReplicators);
+        BOOST_REQUIRE(!info->RemoteReplicators->Count || info->RemoteReplicators->Items);
+        return *info;
+    }
+
     static FABRIC_SEQUENCE_NUMBER WaitForReplication(Api::IQueryClientPtr const & client, NamingReplicaSet const & replicas)
     {
         // A gateway read alone does not demonstrate that a rejoining secondary caught up.
-        auto const partition = Reliability::ConsistencyUnitId::NamingIdRange->CreateReservedGuid(0);
-        auto const primary = wformatString("nodeid:{0}", replicas.primary);
         TimeoutHelper deadline(TimeSpan::FromSeconds(30));
         while (!deadline.IsExpired)
         {
-            auto query = Wait([&](AsyncCallback const & callback) {
-                return client->BeginGetDeployedServiceReplicaDetail(
-                    primary, partition, 0, deadline.GetRemainingTime(), callback, nullptr);
-            });
-            ServiceModel::DeployedServiceReplicaDetailQueryResult details;
-            auto error = client->EndGetDeployedServiceReplicaDetail(query, details);
-            BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("GetDeployedServiceReplicaDetail: {0}", error));
             ScopedHeap heap;
-            FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM item = {};
-            BOOST_REQUIRE(details.ToPublicApi(heap, item).IsSuccess());
-            BOOST_REQUIRE(item.Kind == FABRIC_SERVICE_KIND_STATEFUL && item.Value);
-            auto detail = static_cast<FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM const *>(item.Value);
-            auto status = detail->ReplicatorStatus;
-            BOOST_REQUIRE(status && status->Role == FABRIC_REPLICA_ROLE_PRIMARY && status->Value);
-            auto info = static_cast<FABRIC_PRIMARY_REPLICATOR_STATUS_QUERY_RESULT const *>(status->Value);
-            BOOST_REQUIRE(info->ReplicationQueueStatus && info->RemoteReplicators);
-            BOOST_REQUIRE(!info->RemoteReplicators->Count || info->RemoteReplicators->Items);
-            auto committed = info->ReplicationQueueStatus->CommittedSequenceNumber;
+            auto const & info = GetPrimaryStatus(client, replicas.primary, deadline.GetRemainingTime(), heap);
+            auto committed = info.ReplicationQueueStatus->CommittedSequenceNumber;
             std::set<FABRIC_REPLICA_ID> applied;
-            for (ULONG i = 0; i < info->RemoteReplicators->Count; ++i)
+            for (ULONG i = 0; i < info.RemoteReplicators->Count; ++i)
             {
-                auto const & remote = info->RemoteReplicators->Items[i];
+                auto const & remote = info.RemoteReplicators->Items[i];
                 if (!remote.IsInBuild && remote.LastAppliedReplicationSequenceNumber >= committed)
                 {
                     applied.insert(remote.ReplicaId);
@@ -430,7 +441,40 @@ namespace FabricNodeTests
         return 0;
     }
 
-    static void VerifyNamingFailover(bool crash)
+    static void VerifyIsolatedPrimary(
+        int primary, std::wstring const & address, NodeProcess & secondary1, NodeProcess & secondary2,
+        NamingUri const & before, NamingUri const & pending)
+    {
+        Api::IClientFactoryPtr factory;
+        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({address}, factory).IsSuccess());
+        Api::IPropertyManagementClientPtr names;
+        BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
+        Api::IQueryClientPtr query;
+        BOOST_REQUIRE(factory->CreateQueryClient(query).IsSuccess());
+        BOOST_REQUIRE(NameExists(names, before, TimeSpan::FromSeconds(30)));
+        secondary1.Stop(SIGKILL);
+        secondary2.Stop(SIGKILL);
+        secondary1.WaitForExit(SIGKILL);
+        secondary2.WaitForExit(SIGKILL);
+
+        // Probe while the primary still has its lease. A client timeout alone
+        // does not prove the write reached the replicator or failed to commit.
+        auto const probe = TimeSpan::FromSeconds(3);
+        ScopedHeap heap;
+        auto const & start = *GetPrimaryStatus(query, primary, probe, heap).ReplicationQueueStatus;
+        auto error = TryCreateName(names, pending, probe);
+        BOOST_REQUIRE_MESSAGE(error.IsError(ErrorCodeValue::Timeout) || error.IsError(ErrorCodeValue::OperationCanceled),
+            formatString("CreateName without quorum: {0}", error));
+        auto const & end = *GetPrimaryStatus(query, primary, probe, heap).ReplicationQueueStatus;
+        BOOST_TEST_MESSAGE(formatString("CreateName without quorum: {0}, last LSN: {1}, committed: {2}",
+            error, end.LastSequenceNumber, end.CommittedSequenceNumber));
+        BOOST_REQUIRE_GT(end.LastSequenceNumber, start.LastSequenceNumber);
+        BOOST_REQUIRE_EQUAL(end.CommittedSequenceNumber, start.CommittedSequenceNumber);
+    }
+
+    enum class NamingFailure { Graceful, Crash, QuorumLoss };
+
+    static void VerifyNamingFailover(NamingFailure failure)
     {
         auto const root = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
         KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
@@ -448,6 +492,7 @@ namespace FabricNodeTests
         Api::IQueryClientPtr query;
         BOOST_REQUIRE(first->CreateQueryClient(query).IsSuccess());
         auto initial = WaitForNamingReplicas(query);
+        bool const crash = failure != NamingFailure::Graceful;
         if (crash)
         {
             // Fresh seed voters need a full lease and arbitration history to decide a crash.
@@ -458,8 +503,10 @@ namespace FabricNodeTests
         }
         auto primary = initial.primary;
 
+        auto & secondary1 = *nodes[(primary + 1) % 3];
+        auto & secondary2 = *nodes[(primary + 2) % 3];
         Api::IClientFactoryPtr survivor;
-        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({nodes[(primary + 1) % 3]->address}, survivor).IsSuccess());
+        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({secondary1.address}, survivor).IsSuccess());
         Api::IQueryClientPtr liveQuery;
         BOOST_REQUIRE(survivor->CreateQueryClient(liveQuery).IsSuccess());
         Api::IPropertyManagementClientPtr names;
@@ -467,38 +514,69 @@ namespace FabricNodeTests
         auto const timeout = TimeSpan::FromSeconds(30);
         NamingUri const before(L"/BeforeFailover");
         NamingUri const after(L"/AfterFailover");
+        NamingUri const pending(L"/WithoutQuorum");
         BOOST_REQUIRE(!NameExists(names, before, timeout));
         CreateName(names, before);
         auto firstCommit = WaitForReplication(liveQuery, initial);
+        bool const quorumLoss = failure == NamingFailure::QuorumLoss;
+        if (quorumLoss)
+        {
+            VerifyIsolatedPrimary(primary, nodes[primary]->address, secondary1, secondary2, before, pending);
+        }
         nodes[primary]->Stop(crash ? SIGKILL : SIGTERM);
         nodes[primary]->WaitForExit(crash ? SIGKILL : 0);
-        auto remaining = WaitForNamingReplicas(liveQuery, primary);
-        BOOST_REQUIRE_NE(remaining.primary, primary);
-        BOOST_REQUIRE(NameExists(names, before, timeout));
+        if (quorumLoss)
+        {
+            // On cold start FM can reconfigure before it learns of all three
+            // crashes. Bring back every member of the persisted configuration.
+            secondary1.Start();
+            secondary2.Start();
+            nodes[primary]->Start();
+            // FM can initially report the persisted, pre-crash replica roles.
+            // Wait for a live Naming primary before querying the new placement.
+            BOOST_REQUIRE(NameExists(names, before, TimeSpan::FromSeconds(120)));
+        }
+        auto remaining = WaitForNamingReplicas(liveQuery, quorumLoss ? -1 : primary);
+        if (!quorumLoss) { BOOST_REQUIRE(NameExists(names, before, timeout)); }
+        // A timed-out request can still commit once quorum returns. Reconcile
+        // it through reads, never by resending the create.
+        bool const pendingExists = quorumLoss && NameExists(names, pending, timeout);
+        if (quorumLoss) { BOOST_TEST_MESSAGE("Isolated name after recovery: " << pendingExists); }
+        auto recoveredCommit = WaitForReplication(liveQuery, remaining);
+        BOOST_REQUIRE_GE(recoveredCommit, firstCommit);
         CreateName(names, after);
         auto quorumCommit = WaitForReplication(liveQuery, remaining);
-        BOOST_REQUIRE_GT(quorumCommit, firstCommit);
+        BOOST_REQUIRE_GT(quorumCommit, recoveredCommit);
 
-        nodes[primary]->Start();
-        auto restored = WaitForNamingReplicas(liveQuery);
-        BOOST_REQUIRE_GE(WaitForReplication(liveQuery, restored), quorumCommit);
+        if (!quorumLoss)
+        {
+            nodes[primary]->Start();
+            auto restored = WaitForNamingReplicas(liveQuery);
+            BOOST_REQUIRE_GE(WaitForReplication(liveQuery, restored), quorumCommit);
+        }
         Api::IClientFactoryPtr recovered;
         BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({nodes[primary]->address}, recovered).IsSuccess());
         Api::IPropertyManagementClientPtr recoveredNames;
         BOOST_REQUIRE(recovered->CreatePropertyManagementClient(recoveredNames).IsSuccess());
         BOOST_REQUIRE(NameExists(recoveredNames, before, timeout));
         BOOST_REQUIRE(NameExists(recoveredNames, after, timeout));
+        if (quorumLoss) { BOOST_REQUIRE_EQUAL(NameExists(recoveredNames, pending, timeout), pendingExists); }
         for (auto & node : nodes) { node->Stop(); }
         for (auto & node : nodes) { node->WaitForExit(); }
     }
 
     BOOST_AUTO_TEST_CASE(NamingPrimaryFailover)
     {
-        VerifyNamingFailover(false);
+        VerifyNamingFailover(NamingFailure::Graceful);
     }
 
     BOOST_AUTO_TEST_CASE(NamingPrimaryFailoverAfterCrash)
     {
-        VerifyNamingFailover(true);
+        VerifyNamingFailover(NamingFailure::Crash);
+    }
+
+    BOOST_AUTO_TEST_CASE(NamingQuorumLoss)
+    {
+        VerifyNamingFailover(NamingFailure::QuorumLoss);
     }
 }

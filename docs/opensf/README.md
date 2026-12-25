@@ -125,6 +125,31 @@ events are expected. The test uses sparse KTL logs and removes its data
 directories on completion. It does not simulate a machine power loss or a
 network partition.
 
+## Naming quorum loss and cold recovery
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test
+BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Quorum\.Test$' -V
+```
+
+After both secondaries catch up, this test kills them and submits one
+create request through the primary's gateway while its lease is still
+valid. The client must not receive success. The test also checks that the
+primary's replication queue advances but its committed sequence number
+does not. A timeout alone would not establish the outcome of a write.
+
+The test then kills the primary and restarts all three processes with their
+original data and vote tickets. It checks the previously committed name,
+looks up the timed-out request without resending it, then writes a different
+name and verifies both secondaries catch up. A fresh client through another
+gateway must see the same outcome for the timed-out write, which could
+still commit after quorum returns.
+
+Unlike a live failover, cold startup with **only** the former secondaries
+is not reliable yet. Failover Manager can move one to idle before learning
+that the old primary is down, leaving the new configuration without write
+quorum. The test does not force recovery or discard any replica data.
+
 ## Header dependencies
 
 The native `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
