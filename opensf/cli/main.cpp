@@ -18,6 +18,8 @@ namespace
         "Usage: sfctl node list\n"
         "       sfctl cluster health\n"
         "       sfctl app list\n"
+        "       sfctl app types\n"
+        "       sfctl app provision <store-name>\n"
         "       sfctl app upload <package-directory> <store-name>\n";
 
     bool Check(HRESULT hr, char const * operation)
@@ -44,9 +46,9 @@ namespace
         return Check(FabricCreateClient(1, addresses, iid, client.VoidInitializationAddress()), "FabricCreateClient");
     }
 
-    template<class Client, class Result>
-    HRESULT QueryOnce(ComPointer<Client> const & client, auto begin, auto end, auto description,
-        DWORD timeoutMs, ComPointer<Result> & result)
+    template<class Client>
+    HRESULT Invoke(ComPointer<Client> const & client, auto begin, auto end, auto description,
+        DWORD timeoutMs, auto... outputs)
     {
         auto waiter = std::make_shared<Common::ComAsyncOperationWaiter>();
         auto callback = waiter->GetAsyncOperationCallback(
@@ -68,7 +70,7 @@ namespace
             context->Cancel();
             return FABRIC_E_TIMEOUT;
         }
-        return (client.GetRawPointer()->*end)(context.GetRawPointer(), result.InitializationAddress());
+        return (client.GetRawPointer()->*end)(context.GetRawPointer(), outputs...);
     }
 
     template<class Client, class Result>
@@ -84,7 +86,7 @@ namespace
             {
                 return Check(FABRIC_E_TIMEOUT, "Query");
             }
-            auto hr = QueryOnce(client, begin, end, description, timeoutMs, result);
+            auto hr = Invoke(client, begin, end, description, timeoutMs, result.InitializationAddress());
             if (hr != E_ABORT && hr != FABRIC_E_NOT_PRIMARY && hr != FABRIC_E_SERVICE_OFFLINE &&
                 hr != FABRIC_E_HEALTH_ENTITY_NOT_FOUND)
             {
@@ -159,6 +161,57 @@ namespace
         return true;
     }
 
+    bool GetApplicationTypes(ComPointer<IFabricGetApplicationTypeListResult> & result)
+    {
+        ComPointer<IFabricQueryClient> client;
+        FABRIC_APPLICATION_TYPE_QUERY_DESCRIPTION description = {};
+        return Connect(client, IID_IFabricQueryClient) &&
+            Query(client, &IFabricQueryClient::BeginGetApplicationTypeList, &IFabricQueryClient::EndGetApplicationTypeList,
+                &description, result);
+    }
+
+    bool ListApplicationTypes()
+    {
+        ComPointer<IFabricGetApplicationTypeListResult> result;
+        if (!GetApplicationTypes(result)) { return false; }
+        auto types = result->get_ApplicationTypeList();
+        std::cout << "TYPE\tVERSION\n";
+        for (ULONG i = 0; i < types->Count; ++i)
+        {
+            auto const & type = types->Items[i];
+            std::cout << StringUtility::Utf16ToUtf8(type.ApplicationTypeName) << '\t'
+                      << StringUtility::Utf16ToUtf8(type.ApplicationTypeVersion) << '\n';
+        }
+        return true;
+    }
+
+    bool ValidStoreName(std::string const & name)
+    {
+        if (name.empty() || name == "." || name == ".." || name.find_first_of("/\\:|") != std::string::npos ||
+            StringUtility::AreEqualCaseInsensitive(name, "Store"))
+        {
+            std::cerr << "Use a single directory name other than the reserved Store directory\n";
+            return false;
+        }
+        return true;
+    }
+
+    bool Provision(std::string const & name)
+    {
+        if (!ValidStoreName(name)) { return false; }
+        // Wait for CM recovery with a read, then issue exactly one provisioning request.
+        ComPointer<IFabricGetApplicationTypeListResult> types;
+        ComPointer<IFabricApplicationManagementClient> client;
+        if (!GetApplicationTypes(types) || !Connect(client, IID_IFabricApplicationManagementClient)) { return false; }
+
+        auto path = StringUtility::Utf8ToUtf16(name);
+        auto hr = Invoke(client, &IFabricApplicationManagementClient::BeginProvisionApplicationType,
+            &IFabricApplicationManagementClient::EndProvisionApplicationType, path.c_str(), 60000);
+        if (!Check(hr, "ProvisionApplicationType")) { return false; }
+        std::cout << "Provisioned application type from " << name << '\n';
+        return true;
+    }
+
     bool Upload(fs::path const & path, std::string const & name)
     {
         fs::path const root(ONEBOX_DIR);
@@ -177,11 +230,7 @@ namespace
             std::cerr << "No local image store. Run python3 opensf/onebox/onebox.py setup first.\n";
             return false;
         }
-        if (name.empty() || name == "." || name == ".." || name.find_first_of("/\\") != std::string::npos)
-        {
-            std::cerr << "Store name must be a single directory name\n";
-            return false;
-        }
+        if (!ValidStoreName(name)) { return false; }
         if (!fs::is_regular_file(path / "ApplicationManifest.xml"))
         {
             std::cerr << "Expected ApplicationManifest.xml in " << path << '\n';
@@ -243,22 +292,30 @@ int main(int argc, char ** argv)
     {
         return ListApplications() ? 0 : 1;
     }
-    if (argc == 5 && argv[1] == "app"sv && argv[2] == "upload"sv)
+    if (argc == 3 && argv[1] == "app"sv && argv[2] == "types"sv)
     {
-        try
+        return ListApplicationTypes() ? 0 : 1;
+    }
+    try
+    {
+        if (argc == 4 && argv[1] == "app"sv && argv[2] == "provision"sv)
+        {
+            return Provision(argv[3]) ? 0 : 1;
+        }
+        if (argc == 5 && argv[1] == "app"sv && argv[2] == "upload"sv)
         {
             return Upload(argv[3], argv[4]) ? 0 : 1;
         }
-        catch (fs::filesystem_error const & error)
-        {
-            std::cerr << "Upload failed: " << error.what() << '\n';
-            return 1;
-        }
-        catch (std::range_error const & error)
-        {
-            std::cerr << "Invalid UTF-8 in package path or name: " << error.what() << '\n';
-            return 1;
-        }
+    }
+    catch (fs::filesystem_error const & error)
+    {
+        std::cerr << "Upload failed: " << error.what() << '\n';
+        return 1;
+    }
+    catch (std::range_error const & error)
+    {
+        std::cerr << "Invalid UTF-8 in package path or name: " << error.what() << '\n';
+        return 1;
     }
     std::cerr << Usage;
     return 2;

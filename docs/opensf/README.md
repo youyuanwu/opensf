@@ -135,7 +135,8 @@ The nodes use separate data directories, sparse shared logs and one file-backed
 to reuse them. To change the node count, stop the cluster and run
 `python3 opensf/onebox/onebox.py clean` **only if you want to delete all onebox data**,
 including the image store, then run `setup` again. This does not touch the
-standalone node directories below. Application provisioning remains disabled.
+standalone node directories below. Local application types can be provisioned;
+creating and running an application instance is not yet supported.
 
 ### Query the onebox and upload a package
 
@@ -149,6 +150,8 @@ cli=out/build/linux-dev/bin/sfctl
 "$cli" cluster health
 "$cli" app list
 "$cli" app upload ./MyApp MyApp-v1
+"$cli" app provision MyApp-v1
+"$cli" app types
 ```
 
 Queries use the first gateway at `127.0.0.1:19000`. Read-only queries allow
@@ -160,6 +163,40 @@ a directory containing `ApplicationManifest.xml` into the shared local
 `out/onebox/ImageStore/` under a new, single-component name. The onebox
 can be stopped. Symlinks and overwrites are rejected. Uploading does not
 validate manifests, provision a type or start any services.
+
+### Provision a local application type
+
+With the onebox running, `app provision` submits a synchronous request to
+Cluster Manager. The [native ImageBuilder](../../opensf/imagebuilder/) uses
+the SF manifest parsers and layout specifications. It checks the application
+and service manifests, type references, package directories and packaged
+`ExeHost` programs. It publishes versioned files under
+`out/onebox/ImageStore/Store/<type>/` and Cluster Manager persists the type
+and manifests in its replicated store. `Store` is reserved. New type versions
+can reuse unchanged packages; changed content requires a new package version.
+The original upload is retained.
+
+For a runnable provisioning example, build the test fixture and use a fresh
+onebox:
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test FabricHost sfctl
+python3 opensf/onebox/onebox.py setup
+python3 opensf/onebox/onebox.py start
+cli=out/build/linux-dev/bin/sfctl
+"$cli" app upload out/build/linux-dev/test/EchoPackage Echo-v1
+"$cli" app provision Echo-v1
+python3 opensf/onebox/onebox.py restart
+"$cli" app types   # OpenSfEchoApp  1.0
+python3 opensf/onebox/onebox.py stop
+```
+
+If provisioning times out, check `app types` before resubmitting. The CLI
+retries readiness reads, not the write. This is a subset of the managed
+ImageBuilder: only unpacked local `file:` packages are supported, without
+download, automatic package cleanup, containers, HTTP endpoints or DLL hosts.
+Registration does not generate application instances, start services, or
+enable upgrades or unprovisioning.
 
 ## Run a single node
 
@@ -199,9 +236,9 @@ for local development only.
 The executable uses the production config loader and does not require
 `BUILD_TESTING`. The sample uses one replica each for Failover Manager,
 Naming and Cluster Manager. Health Manager opens with the Cluster Manager
-primary. The native Cluster Manager supports queries and upgrade status
-without the managed ImageBuilder. It rejects rollout requests, including
-application provisioning, with `NotImplemented` before persisting them.
+primary. The native Cluster Manager supports queries, upgrade status and
+local application-type provisioning without the managed ImageBuilder.
+It rejects unsupported rollout requests before persisting them.
 The single-node sample has no redundancy. Containers and HTTP endpoints
 are not supported.
 Explicit node versions still require a matching `ClusterVersion` file
@@ -213,7 +250,8 @@ ctest --preset linux-dev -R '^FabricNode\.Test$'
 ```
 
 `FabricNode.Test` uses a TCP client to query membership, application types
-and node health, check provisioning rejection, and create, look up and
+and node health, reject missing code, provision a type, read back its
+application and service manifests, and create, look up and
 delete a name. The restart case launches `Fabric` twice with the same
 isolated data and ports and verifies the name written by the first process
 from a new client after restart. Allow several minutes. This exercises clean

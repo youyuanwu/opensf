@@ -580,6 +580,15 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
 
     wstring trimmedBuildPath;
 
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    if (body.NeedsDownload() || body.IsAsync ||
+        body.ApplicationPackageCleanupPolicy == ApplicationPackageCleanupPolicy::Automatic ||
+        ManagementConfig::GetConfig().CleanupApplicationPackageOnProvisionSuccess)
+    {
+        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+    }
+#endif
+
     ServiceModelTypeName typeName;
     ServiceModelVersion typeVersion;
     if (body.NeedsDownload())
@@ -5057,7 +5066,7 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
 {
     UNREFERENCED_PARAMETER(servicePartition);
 
-#ifndef SF_QUERY_ONLY_CLUSTER_MANAGER
+#ifndef SF_NATIVE_IMAGE_BUILDER
     auto setupError = imageBuilder_.VerifyImageBuilderSetup();
 
     if (!setupError.IsSuccess())
@@ -8096,8 +8105,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
             request->MessageId,
             error);
     }
-#ifdef SF_QUERY_ONLY_CLUSTER_MANAGER
+#ifdef SF_NATIVE_IMAGE_BUILDER
     else if (request->Action != QueryTcpMessage::QueryAction &&
+             request->Action != ClusterManagerTcpMessage::ProvisionApplicationTypeAction &&
              request->Action != ClusterManagerTcpMessage::GetFabricUpgradeStatusAction &&
              request->Action != ClusterManagerTcpMessage::GetUpgradeStatusAction)
     {

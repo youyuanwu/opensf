@@ -73,7 +73,8 @@ namespace FabricNodeTests
     static void CheckManagement(
         Api::IClientFactoryPtr const & factory,
         Api::IQueryClientPtr const & client,
-        std::wstring const & nodeName)
+        std::wstring const & nodeName,
+        std::wstring const & imageStore)
     {
         auto const timeout = TimeSpan::FromSeconds(30);
         std::vector<ServiceModel::ApplicationTypeQueryResult> types;
@@ -90,11 +91,43 @@ namespace FabricNodeTests
         FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION description = { L"TestPackage", FALSE, nullptr };
         Management::ClusterManager::ProvisionApplicationTypeDescription provision;
         BOOST_REQUIRE(provision.FromPublicApi(description).IsSuccess());
-        auto request = Wait([&](AsyncCallback const & callback) {
-            return apps->BeginProvisionApplicationType(provision, timeout, callback, nullptr);
+        auto provisionType = [&] {
+            auto request = Wait([&](AsyncCallback const & callback) {
+                return apps->BeginProvisionApplicationType(provision, timeout, callback, nullptr);
+            });
+            return apps->EndProvisionApplicationType(request);
+        };
+        auto package = Path::Combine(imageStore, L"TestPackage");
+        BOOST_REQUIRE(Directory::Copy(StringUtility::Utf8ToUtf16(SF_TEST_PACKAGE), package, false).IsSuccess());
+        auto program = Path::Combine(package, L"Echo/Code/FabricNode.TestHost");
+        BOOST_REQUIRE(File::Delete2(program).IsSuccess());
+        auto error = provisionType();
+        BOOST_REQUIRE_MESSAGE(error.IsError(ErrorCodeValue::ImageBuilderValidationError), formatString("Missing code: {0}", error));
+        BOOST_REQUIRE(File::Copy(StringUtility::Utf8ToUtf16(SF_HOST_EXE), program, false).IsSuccess());
+        error = provisionType();
+        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("Provision: {0}", error));
+        auto query = Wait([&](AsyncCallback const & callback) {
+            return client->BeginGetApplicationTypeList(L"", timeout, callback, nullptr);
         });
-        auto error = apps->EndProvisionApplicationType(request);
-        BOOST_CHECK_MESSAGE(error.IsError(ErrorCodeValue::NotImplemented), formatString("Provision: {0}", error));
+        BOOST_REQUIRE(client->EndGetApplicationTypeList(query, types).IsSuccess());
+        BOOST_REQUIRE_EQUAL(types.size(), 1u);
+        BOOST_CHECK(types.front().ApplicationTypeName == L"OpenSfEchoApp");
+        BOOST_CHECK(types.front().ApplicationTypeVersion == L"1.0");
+        BOOST_CHECK(types.front().Status == ServiceModel::ApplicationTypeStatus::Available);
+
+        std::wstring manifest;
+        auto getApp = Wait([&](AsyncCallback const & callback) {
+            return apps->BeginGetApplicationManifest(L"OpenSfEchoApp", L"1.0", timeout, callback, nullptr);
+        });
+        BOOST_REQUIRE(apps->EndGetApplicationManifest(getApp, manifest).IsSuccess());
+        BOOST_CHECK(manifest.find(L"OpenSfEchoApp") != std::wstring::npos);
+        Api::IServiceManagementClientPtr services;
+        BOOST_REQUIRE(factory->CreateServiceManagementClient(services).IsSuccess());
+        auto getService = Wait([&](AsyncCallback const & callback) {
+            return services->BeginGetServiceManifest(L"OpenSfEchoApp", L"1.0", L"Echo", timeout, callback, nullptr);
+        });
+        BOOST_REQUIRE(services->EndGetServiceManifest(getService, manifest).IsSuccess());
+        BOOST_CHECK(manifest.find(L"OpenSfEchoType") != std::wstring::npos);
 
         Api::IHealthClientPtr health;
         BOOST_REQUIRE(factory->CreateHealthClient(health).IsSuccess());
@@ -200,7 +233,7 @@ namespace FabricNodeTests
             });
             BOOST_REQUIRE(names->EndDeleteName(remove).IsSuccess());
             BOOST_CHECK(!NameExists(names, name, timeout));
-            CheckManagement(factory, client, config->InstanceName);
+            CheckManagement(factory, client, config->InstanceName, imageStore);
         }
         auto close = Wait([&](AsyncCallback const & callback) {
             return node->BeginClose(timeout, callback, nullptr);

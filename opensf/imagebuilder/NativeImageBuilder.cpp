@@ -1,0 +1,316 @@
+#include "Management/ClusterManager/stdafx.h"
+#include "NativeImageBuilder.h"
+#include <fstream>
+#include <fcntl.h>
+#include <stdio.h>
+
+using namespace Common;
+using namespace Management;
+using namespace Management::ImageModel;
+using namespace ServiceModel;
+
+namespace
+{
+    namespace fs = std::filesystem;
+
+    fs::path PathOf(std::wstring const & value)
+    {
+        return StringUtility::Utf16ToUtf8(value);
+    }
+
+    bool IsComponent(std::wstring const & name)
+    {
+        return !name.empty() && name != L"." && name != L".." &&
+            name.find_first_of(L"/\\:|") == std::wstring::npos && name.find(L'\0') == std::wstring::npos;
+    }
+
+    ErrorCode Invalid(std::wstring message)
+    {
+        Trace.WriteWarning("NativeImageBuilder", "{0}", message);
+        return ErrorCode(ErrorCodeValue::ImageBuilderValidationError, std::move(message));
+    }
+
+    bool IsProgram(fs::path const & code, ExeEntryPointDescription const & entry)
+    {
+        auto program = PathOf(entry.Program);
+        return !entry.IsExternalExecutable && !program.empty() && !program.is_absolute() &&
+            entry.Program.find(L'\\') == std::wstring::npos &&
+            std::find(program.begin(), program.end(), "..") == program.end() &&
+            fs::is_regular_file(code / program);
+    }
+
+    // A recovered rollout or a new type version can refer to an existing package.
+    // Never replace a version already published with different contents.
+    bool SameContent(fs::path const & source, fs::path const & destination)
+    {
+        if (fs::is_symlink(destination) || fs::status(source).type() != fs::status(destination).type())
+        {
+            return false;
+        }
+        if (fs::is_directory(source))
+        {
+            for (auto const & entry : fs::directory_iterator(source))
+            {
+                if (!SameContent(entry.path(), destination / entry.path().filename()))
+                {
+                    return false;
+                }
+            }
+            for (auto const & entry : fs::directory_iterator(destination))
+            {
+                if (!fs::exists(source / entry.path().filename()))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        std::ifstream left(source, std::ios::binary);
+        std::ifstream right(destination, std::ios::binary);
+        char a[16384], b[16384];
+        while (left && right)
+        {
+            left.read(a, sizeof(a));
+            right.read(b, sizeof(b));
+            if (left.gcount() != right.gcount() || std::memcmp(a, b, left.gcount()) != 0)
+            {
+                return false;
+            }
+        }
+        return left.eof() && right.eof() && !left.bad() && !right.bad();
+    }
+}
+
+bool OpenSF::NativeImageBuilder::AddArtifact(std::wstring const & source, std::wstring const & destination)
+{
+    auto target = PathOf(destination);
+    for (auto const & artifact : artifacts_)
+    {
+        if (artifact.second == target)
+        {
+            return false;
+        }
+    }
+    artifacts_.emplace_back(PathOf(source), std::move(target));
+    return true;
+}
+
+ErrorCode OpenSF::NativeImageBuilder::LoadService(BuildLayoutSpecification const & layout,
+    ServiceManifestImportDescription const & import)
+{
+    auto const & ref = import.ServiceManifestRef;
+    if (!IsComponent(ref.Name) || !IsComponent(ref.Version))
+    {
+        return Invalid(L"Invalid service manifest reference");
+    }
+    auto const & container = import.ServicePackageContainerPolicy;
+    if (!import.ContainerHostPolicies.empty() || !import.EndpointBindingPolicies.empty() ||
+        !container.PortBindings.empty() || !container.Hostname.empty() || !container.Isolation.empty())
+    {
+        return Invalid(L"Container and HTTP endpoint policies are not supported");
+    }
+    auto file = layout.GetServiceManifestFile(ref.Name);
+    if (!fs::is_regular_file(PathOf(file)))
+    {
+        return Invalid(L"Missing service manifest: " + ref.Name);
+    }
+    ServiceManifestDescription service;
+    auto error = service.FromXml(file);
+    if (!error.IsSuccess() || service.Name != ref.Name || service.Version != ref.Version ||
+        service.ServiceTypeNames.empty() || !service.ServiceGroupTypes.empty() || service.CodePackages.empty())
+    {
+        return Invalid(L"Invalid or mismatched process service manifest: " + ref.Name);
+    }
+    for (auto const & type : service.ServiceTypeNames)
+    {
+        if (type.ServiceTypeName.empty() ||
+            type.ServiceTypeName.size() > static_cast<size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength) ||
+            !serviceTypes_.emplace(type.ServiceTypeName, type.IsStateful).second)
+        {
+            return Invalid(L"Invalid or duplicate service type: " + type.ServiceTypeName);
+        }
+    }
+    for (auto const & endpoint : service.Resources.Endpoints)
+    {
+        if (endpoint.Protocol == ProtocolType::Http || endpoint.Protocol == ProtocolType::Https)
+        {
+            return Invalid(L"HTTP endpoints are not supported");
+        }
+    }
+    for (auto const & code : service.CodePackages)
+    {
+        if (!IsComponent(code.Name) || !IsComponent(code.Version) || code.EntryPoint.EntryPointType != EntryPointType::Exe)
+        {
+            return Invalid(L"Expected an ExeHost code package: " + code.Name);
+        }
+        auto folder = layout.GetCodePackageFolder(service.Name, code.Name);
+        if (!IsProgram(PathOf(folder), code.EntryPoint.ExeEntryPoint) ||
+            (code.HasSetupEntryPoint && !IsProgram(PathOf(folder), code.SetupEntryPoint)) ||
+            !AddArtifact(folder, Store.GetCodePackageFolder(Manifest.Name, service.Name, code.Name, code.Version)))
+        {
+            return Invalid(L"Missing executable or invalid code package: " + code.Name);
+        }
+    }
+    for (auto const & config : service.ConfigPackages)
+    {
+        if (!IsComponent(config.Name) || !IsComponent(config.Version))
+        {
+            return Invalid(L"Invalid config package: " + config.Name);
+        }
+        auto folder = layout.GetConfigPackageFolder(service.Name, config.Name);
+        if (!fs::is_directory(PathOf(folder)) ||
+            !AddArtifact(folder, Store.GetConfigPackageFolder(Manifest.Name, service.Name, config.Name, config.Version)))
+        {
+            return Invalid(L"Missing or duplicate config package: " + config.Name);
+        }
+        auto settings = layout.GetSettingsFile(folder);
+        ConfigSettings parsed;
+        if (fs::exists(PathOf(settings)) && !ServiceModel::Parser::ParseConfigSettings(settings, parsed).IsSuccess())
+        {
+            return Invalid(L"Invalid Settings.xml in " + config.Name);
+        }
+    }
+    for (auto const & data : service.DataPackages)
+    {
+        if (!IsComponent(data.Name) || !IsComponent(data.Version))
+        {
+            return Invalid(L"Invalid data package: " + data.Name);
+        }
+        auto folder = layout.GetDataPackageFolder(service.Name, data.Name);
+        if (!fs::is_directory(PathOf(folder)) ||
+            !AddArtifact(folder, Store.GetDataPackageFolder(Manifest.Name, service.Name, data.Name, data.Version)))
+        {
+            return Invalid(L"Missing or duplicate data package: " + data.Name);
+        }
+    }
+    if (!AddArtifact(file, Store.GetServiceManifestFile(Manifest.Name, service.Name, service.Version)))
+    {
+        return Invalid(L"Duplicate service manifest: " + service.Name);
+    }
+    return ErrorCode::Success();
+}
+
+ErrorCode OpenSF::NativeImageBuilder::Load(std::wstring const & buildPath)
+try
+{
+    auto const & config = ManagementConfig::GetConfig();
+    if (config.ImageStoreConnectionStringEntry.IsEncrypted()) { return ErrorCodeValue::NotImplemented; }
+    auto const uri = config.ImageStoreConnectionString.GetPlaintext();
+    if (!uri.starts_with(L"file:") || uri.size() == 5 || uri.find(L'|') != std::wstring::npos)
+    {
+        return ErrorCodeValue::NotImplemented;
+    }
+    if (!IsComponent(buildPath) || StringUtility::AreEqualCaseInsensitive(buildPath, L"Store"))
+    {
+        return Invalid(L"Expected a single uploaded package name");
+    }
+    auto const root = uri.substr(5);
+    Store.Root = root;
+    BuildLayoutSpecification layout(Common::Path::Combine(root, buildPath));
+    auto const package = PathOf(layout.Root);
+    if (fs::is_symlink(package) || !fs::is_directory(package) || fs::is_symlink(PathOf(Store.Root)) ||
+        !fs::is_regular_file(PathOf(layout.GetApplicationManifestFile())))
+    {
+        return Invalid(L"Missing or invalid uploaded package: " + buildPath);
+    }
+    for (auto const & entry : fs::recursive_directory_iterator(package))
+    {
+        if (entry.is_symlink() || (!entry.is_regular_file() && !entry.is_directory()))
+        {
+            return Invalid(L"Package contains a symbolic link or special file");
+        }
+    }
+    auto file = layout.GetApplicationManifestFile();
+    auto error = Manifest.FromXml(file);
+    if (!error.IsSuccess() || !IsComponent(Manifest.Name) || !IsComponent(Manifest.Version) ||
+        Manifest.ServiceManifestImports.empty() || fs::is_symlink(PathOf(Store.GetApplicationTypeFolder(Manifest.Name))))
+    {
+        return Invalid(L"Invalid application manifest in " + buildPath);
+    }
+    for (auto const & import : Manifest.ServiceManifestImports)
+    {
+        auto serviceError = LoadService(layout, import);
+        if (!serviceError.IsSuccess()) { return serviceError; }
+    }
+    auto validType = [this](ApplicationServiceTemplateDescription const & description)
+    {
+        auto type = serviceTypes_.find(description.ServiceTypeName);
+        return type != serviceTypes_.end() && type->second == description.IsStateful;
+    };
+    for (auto const & service : Manifest.DefaultServices)
+    {
+        if (!validType(service.DefaultService)) { return Invalid(L"Invalid default service type"); }
+    }
+    for (auto const & service : Manifest.ServiceTemplates)
+    {
+        if (!validType(service)) { return Invalid(L"Invalid service template type"); }
+    }
+    if (!AddArtifact(file, Store.GetApplicationManifestFile(Manifest.Name, Manifest.Version)))
+    {
+        return Invalid(L"Conflicting application manifest name");
+    }
+    // Reject conflicts before CM creates a pending rollout. The queue repeats
+    // validation on recovery, when some artifacts may already be published.
+    decltype(artifacts_) pending;
+    for (auto & artifact : artifacts_)
+    {
+        auto const & [source, target] = artifact;
+        if (!fs::is_symlink(target) && !fs::exists(target))
+        {
+            pending.push_back(std::move(artifact));
+        }
+        else if (!SameContent(source, target))
+        {
+            return Invalid(L"Conflicting published version: " + StringUtility::Utf8ToUtf16(target.filename().string()));
+        }
+    }
+    artifacts_ = std::move(pending);
+    return ErrorCode::Success();
+}
+catch (fs::filesystem_error const & error)
+{
+    return Invalid(L"Cannot read application package: " + StringUtility::Utf8ToUtf16(error.code().message()));
+}
+catch (std::range_error const &)
+{
+    return Invalid(L"Invalid character encoding in the application package");
+}
+
+ErrorCode OpenSF::NativeImageBuilder::Publish(std::wstring const & name, std::wstring const & version, TimeSpan timeout)
+try
+{
+    if (Manifest.Name != name || Manifest.Version != version)
+    {
+        return Invalid(L"Application type changed after the provisioning request was accepted");
+    }
+    TimeoutHelper deadline(timeout);
+    auto const folder = PathOf(Store.GetApplicationTypeFolder(name));
+    fs::create_directories(folder);
+    for (auto const & [source, target] : artifacts_)
+    {
+        if (deadline.IsExpired) { return ErrorCodeValue::Timeout; }
+        auto staging = folder / PathOf(Guid::NewGuid().ToString());
+        if (!fs::create_directory(staging)) { return ErrorCodeValue::AlreadyExists; }
+        KFinally([&] {
+            std::error_code ec;
+            fs::remove_all(staging, ec);
+            if (ec) { Trace.WriteWarning("NativeImageBuilder", "Staging cleanup failed: {0}", ec.message()); }
+        });
+        // Stage on the same filesystem and publish the application manifest last.
+        auto temp = staging / target.filename();
+        fs::copy(source, temp, fs::copy_options::recursive);
+        if (::renameat2(AT_FDCWD, temp.c_str(), AT_FDCWD, target.c_str(), RENAME_NOREPLACE) != 0)
+        {
+            if (errno != EEXIST) { return ErrorCode::FromErrno(); }
+            if (!SameContent(temp, target))
+            {
+                return Invalid(L"Conflicting published version: " + StringUtility::Utf8ToUtf16(target.filename().string()));
+            }
+        }
+    }
+    return ErrorCode::Success();
+}
+catch (fs::filesystem_error const & error)
+{
+    return ErrorCode::FromErrno(error.code().value());
+}

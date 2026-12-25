@@ -17,9 +17,16 @@ if(BUILD_SF_NATIVE AND BUILD_TESTING)
     target_link_libraries(FabricNode.TestHost PRIVATE "$<LINK_GROUP:RESCAN,${group}>" FabricResources)
     target_link_options(FabricNode.TestHost PRIVATE "LINKER:--undefined=LttngTraceWrapper")
     set_target_properties(FabricNode.TestHost PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+    set(package "${CMAKE_BINARY_DIR}/test/EchoPackage")
+    foreach(manifest IN ITEMS ApplicationManifest.xml Echo/ServiceManifest.xml)
+        configure_file("${CMAKE_SOURCE_DIR}/opensf/imagebuilder/test/${manifest}" "${package}/${manifest}" COPYONLY)
+    endforeach()
+    add_custom_command(TARGET FabricNode.TestHost POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${package}/Echo/Code"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:FabricNode.TestHost>" "${package}/Echo/Code/")
     add_dependencies(FabricNode.Test Fabric FabricNode.TestHost)
     target_compile_definitions(FabricNode.Test PRIVATE SF_NODE_EXE="$<TARGET_FILE:Fabric>"
-        SF_HOST_EXE="$<TARGET_FILE:FabricNode.TestHost>")
+        SF_HOST_EXE="$<TARGET_FILE:FabricNode.TestHost>" SF_TEST_PACKAGE="${package}")
     set_tests_properties(FabricNode.Test PROPERTIES RESOURCE_LOCK FederationTestPorts TIMEOUT 300
         ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!NamingPrimaryFailover*:!NamingQuorumLoss*:!StatelessServiceHost")
     add_test(NAME FabricNode.Hosting.Test COMMAND FabricNode.Test --run_test=StatelessServiceHost)
