@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <mutex>
 #include <optional>
 #include <stdexec/execution.hpp>
@@ -192,5 +193,20 @@ namespace opensf
     [[nodiscard]] auto async_com(Begin begin, End end)
     {
         return detail::async_sender<Begin, End, Values...>{std::move(begin), std::move(end)};
+    }
+
+    namespace detail
+    {
+        template<class... Values, class Begin, class End>
+        auto timed_async_com(std::chrono::milliseconds timeout, Begin begin, End end)
+        {
+            return async_com<Values...>(
+                [timeout, begin = std::move(begin)](auto callback, auto context) mutable -> HRESULT
+                {
+                    if (timeout.count() < 0 || timeout.count() >= INFINITE) { return E_INVALIDARG; }
+                    return begin(static_cast<DWORD>(timeout.count()), callback, context);
+                },
+                std::move(end));
+        }
     }
 }

@@ -20,6 +20,10 @@ add_library(opensf_client INTERFACE)
 add_library(opensf::client ALIAS opensf_client)
 target_link_libraries(opensf_client INTERFACE opensf::async FabricClient)
 
+add_library(opensf_runtime INTERFACE)
+add_library(opensf::runtime ALIAS opensf_runtime)
+target_link_libraries(opensf_runtime INTERFACE opensf::async FabricRuntimeShared)
+
 add_subdirectory(cli)
 add_subdirectory(samples/EchoService)
 add_subdirectory(samples/CounterService)

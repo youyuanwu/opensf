@@ -1,10 +1,9 @@
 #include "../TcpServer.h"
 #include <array>
 #include <mutex>
+#include <opensf/runtime.h>
 
 #include "Common/Common.h"
-#include "FabricRuntime.h"
-#include <opensf/com.h>
 #include "retail/native/ShutdownSignal.h"
 
 namespace
@@ -94,17 +93,26 @@ namespace
             return S_OK;
         }
     };
+
+    exec::task<opensf::runtime> Start()
+    {
+        auto runtime = co_await opensf::runtime::create();
+        co_await runtime.register_stateless_service_factory(ServiceType, opensf::make<EchoFactory>());
+        co_return runtime;
+    }
 }
 
 int main()
+try
 {
     if (!ShutdownSignal::Install()) { std::perror("EchoService shutdown handler"); return 1; }
-    opensf::com_ptr<IFabricRuntime> runtime;
-    auto hr = FabricCreateRuntime(__uuidof(IFabricRuntime), runtime.put_void());
-    if (FAILED(hr)) { std::fprintf(stderr, "FabricCreateRuntime failed: %x\n", hr); return 1; }
-    auto factory = opensf::make<EchoFactory>();
-    hr = runtime->RegisterStatelessServiceFactory(ServiceType, factory.get());
-    if (FAILED(hr)) { std::fprintf(stderr, "RegisterStatelessServiceFactory failed: %x\n", hr); return 1; }
+    auto runtime = stdexec::sync_wait(Start());
+    if (!runtime) { std::fprintf(stderr, "EchoService startup stopped\n"); return 1; }
     if (!ShutdownSignal::Wait()) { std::perror("EchoService shutdown wait"); return 1; }
     return 0;
+}
+catch (opensf::hresult_error const & error)
+{
+    std::fprintf(stderr, "EchoService startup failed: %x\n", error.code());
+    return 1;
 }

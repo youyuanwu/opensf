@@ -50,7 +50,8 @@ regressions.
 Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
 (`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
 [OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp),
-[OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp) and
+[OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp),
+[OpenSF.Runtime.Test](../../opensf/tests/common/Runtime.Test.cpp) and
 [OpenSF.Net.Test](../../opensf/tests/common/Net.Test.cpp)
 do not use the SF test host or require a running cluster under CTest.
 
@@ -208,6 +209,50 @@ worker, so avoid blocking them and transfer work explicitly when needed.
   signals stopped; other failures and successful results are preserved.
   Some operations, including transaction commit, ignore cancellation.
   Do not assume a cancelled or timed-out write can safely be retried.
+
+## Consume FabricRuntime operations
+
+Link `opensf::runtime` for the [runtime senders](../../opensf/include/opensf/runtime.h)
+and the native `FabricRuntime` shared library. For example, a service host can
+create the runtime and register a factory in one coroutine:
+
+```cpp
+#include <exec/task.hpp>
+#include <opensf/runtime.h>
+
+exec::task<opensf::runtime> start(opensf::com_ptr<IFabricStatelessServiceFactory> factory)
+{
+    auto runtime = co_await opensf::runtime::create();
+    co_await runtime.register_stateless_service_factory(L"EchoServiceType", std::move(factory));
+    co_return runtime;
+}
+```
+
+Keep the returned runtime alive until host shutdown. The [Echo host](../../opensf/samples/EchoService/main.cpp)
+waits for startup only at `main`. Registration senders copy the UTF-16 service
+type name and retain the factory and runtime until completion. Stateful and
+service group factories use `register_stateful_service_factory` and
+`register_service_group_factory` respectively.
+
+`opensf::runtime::get_activation_context()`, `get_node_context()` and
+`get_code_package_activator()` return senders for the corresponding COM
+interfaces. Availability depends on the SF host. Creation, registration and
+context lookup use SF's configured timeouts by default (zero milliseconds).
+Explicit durations must be nonnegative and less than `INFINITE`.
+
+The [Counter host](../../opensf/samples/CounterService/main.cpp) obtains the
+activation context before registration and uses `opensf::transaction tx(store)`
+for each request. `tx.get()` borrows the native transaction for reads and writes.
+`auto sequence = co_await std::move(tx).commit();` transfers ownership to a
+single-use sender and returns the committed sequence number. The default commit
+timeout is five seconds. An uncommitted transaction rolls back on destruction,
+including when a commit sender is discarded before start. Once `BeginCommit`
+succeeds, the wrapper waits for `EndCommit` and never attempts rollback or retry.
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.Runtime.Test
+ctest --preset linux-dev -R '^OpenSF\.Runtime\.Test$'
+```
 
 ## Use standalone Asio with stdexec
 

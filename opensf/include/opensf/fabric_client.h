@@ -46,13 +46,12 @@ namespace opensf
 
         [[nodiscard]] auto get_nodes(std::chrono::milliseconds timeout = std::chrono::seconds(15)) const
         {
-            return async_com<node_list>(
-                [client = query_, timeout](auto callback, auto context) -> HRESULT
+            return detail::timed_async_com<node_list>(timeout,
+                [client = query_](DWORD milliseconds, auto callback, auto context) -> HRESULT
                 {
                     if (!client) { return E_POINTER; }
-                    if (timeout.count() < 0 || timeout.count() >= INFINITE) { return E_INVALIDARG; }
                     FABRIC_NODE_QUERY_DESCRIPTION query{};
-                    return client->BeginGetNodeList(&query, static_cast<DWORD>(timeout.count()), callback, context);
+                    return client->BeginGetNodeList(&query, milliseconds, callback, context);
                 },
                 [client = query_](auto context, node_list & nodes)
                 {
