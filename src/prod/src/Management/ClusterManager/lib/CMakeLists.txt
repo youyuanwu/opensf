@@ -119,6 +119,11 @@ include_directories("..")
 
 add_library(objects_ClusterManager OBJECT ${LINUX_SOURCES})
 
+if(BUILD_SF_NATIVE)
+    set_source_files_properties(../ClusterManagerReplica.cpp ../ImageBuilderProxy.cpp
+        PROPERTIES COMPILE_DEFINITIONS SF_QUERY_ONLY_CLUSTER_MANAGER)
+endif()
+
 add_precompiled_header(objects_ClusterManager ../stdafx.h)
 
 add_library(${lib_ClusterManager} STATIC $<TARGET_OBJECTS:objects_ClusterManager>)

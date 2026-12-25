@@ -5057,9 +5057,10 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
 {
     UNREFERENCED_PARAMETER(servicePartition);
 
-    auto error = imageBuilder_.VerifyImageBuilderSetup();
+#ifndef SF_QUERY_ONLY_CLUSTER_MANAGER
+    auto setupError = imageBuilder_.VerifyImageBuilderSetup();
 
-    if (!error.IsSuccess())
+    if (!setupError.IsSuccess())
     {
         WriteWarning(
             TraceComponent,
@@ -5067,10 +5068,11 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
             static_cast<void*>(this),
             this->NodeInstance,
             this->TraceId,
-            error);
+            setupError);
 
-        return error;
+        return setupError;
     }
+#endif
 
     stringRequestTrackerUPtr_ = make_unique<StringRequestInstanceTracker>(this->Root, L"String", this->PartitionedReplicaId);
     nameRequestTrackerUPtr_ = make_unique<NameRequestInstanceTracker>(this->Root, L"Name", this->PartitionedReplicaId);
@@ -5096,7 +5098,7 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
         this->CreateComponentRoot(),
         make_unique<NamingJobQueueConfigSettingsHolder>());
 
-    error = clientProxy_.Initialize();
+    auto error = clientProxy_.Initialize();
 
     if (!error.IsSuccess())
     {
@@ -8094,6 +8096,19 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
             request->MessageId,
             error);
     }
+#ifdef SF_QUERY_ONLY_CLUSTER_MANAGER
+    else if (request->Action != QueryTcpMessage::QueryAction &&
+             request->Action != ClusterManagerTcpMessage::GetFabricUpgradeStatusAction &&
+             request->Action != ClusterManagerTcpMessage::GetUpgradeStatusAction)
+    {
+        // Do not persist rollout requests that cannot run without the managed ImageBuilder.
+        error = ErrorCodeValue::NotImplemented;
+        CMEvents::Trace->RequestRejected(
+            ReplicaActivityId(this->PartitionedReplicaId, activityId),
+            request->MessageId,
+            error);
+    }
+#endif
     else
     {
         auto it = requestHandlers_.find(request->Action);

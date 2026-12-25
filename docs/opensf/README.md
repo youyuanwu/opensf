@@ -56,7 +56,7 @@ cmake --build --preset linux-dev --target Fabric
     work=$(mktemp -d "$repo/out/build/linux-dev/node.XXXXXXXX")
     echo "Node data and trace: $work"
     cd "$work"
-    mkdir ImageStore
+    mkdir -p ImageStore
     unset FabricActivatorAddress
     export FabricDataRoot="$work" FabricLogRoot="$work"
     export FabricConfigFileName="$repo/docs/opensf/SingleNode.cfg"
@@ -65,29 +65,42 @@ cmake --build --preset linux-dev --target Fabric
 ```
 
 Wait for `Failover Manager is ready.` The in-process TCP gateway listens on
-`127.0.0.1:19000`; Federation and Lease use ports 19001 and 19002. The Naming
-primary can take a few more seconds to recover. Press Ctrl+C or send SIGTERM
-to close the node. The working directory retains the data and `Fabric.trace`.
-Use a disk-backed directory, not a memory-backed `/tmp`. The sample has no
-authentication and is for local development only.
+`127.0.0.1:19000`; Federation and Lease use ports 19001 and 19002. Naming,
+Cluster Manager and Health Manager can take a few more seconds to recover.
+The sample uses `nodeid:0` so health reports resolve to the same node ID
+as the seed vote. Press Ctrl+C or send SIGTERM to close the node.
+
+The working directory retains the data and `Fabric.trace`. To restart,
+repeat the commands with `work` set to the printed directory instead of
+creating a new one. Federation waits for the
+previous seed ticket to expire (up to 30 seconds in this sample). Keep the
+ticket and data files together. Allow at least 4 GiB of free disk space per
+node; avoid a memory-backed `/tmp`. The sample has no authentication and is
+for local development only.
 
 The executable uses the production config loader and does not require
-`BUILD_TESTING`. The sample uses one replica each for Failover Manager and
-Naming, with Cluster Manager and its Health Manager disabled. It does not
-provide managed application deployment, containers, HTTP endpoints or
-multi-node redundancy. Explicit node versions still require a matching
-`ClusterVersion` file beside the executable.
+`BUILD_TESTING`. The sample uses one replica each for Failover Manager,
+Naming and Cluster Manager. Health Manager opens with the Cluster Manager
+primary. The native Cluster Manager supports queries and upgrade status
+without the managed ImageBuilder. It rejects rollout requests, including
+application provisioning, with `NotImplemented` before persisting them.
+Containers, HTTP endpoints and multi-node redundancy are not provided.
+Explicit node versions still require a matching `ClusterVersion` file
+beside the executable.
 
 ```sh
 cmake --build --preset linux-dev --target FabricNode.Test
 ctest --preset linux-dev -R '^FabricNode\.Test$'
 ```
 
-`FabricNode.Test` starts a real node with isolated data and test ports,
-waits for Failover Manager, and uses a TCP client to query node membership
-and create, look up and delete a name. The separate invalid-log-size case
-intentionally logs `STATUS_INVALID_PARAMETER` during KTL initialization.
-Ninja serializes the two full node links to limit peak memory.
+`FabricNode.Test` uses a TCP client to query membership, application types
+and node health, check provisioning rejection, and create, look up and
+delete a name. The restart case launches `Fabric` twice with the same
+isolated data and ports and verifies the name written by the first process
+from a new client after restart. Allow several minutes. This exercises clean
+shutdown, not crash recovery. The invalid-log-size case intentionally logs
+`STATUS_INVALID_PARAMETER` during KTL initialization. Ninja serializes the
+two full node links and uses `ld.lld` when available to limit peak memory.
 
 ## Header dependencies
 

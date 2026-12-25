@@ -3677,6 +3677,11 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
 {
     pid = 0;
 
+#ifdef SF_QUERY_ONLY_CLUSTER_MANAGER
+    WriteWarning(TraceComponent, "ImageBuilder operation {0} is unavailable in the native build", operation);
+    return ErrorCodeValue::NotImplemented;
+#endif
+
     vector<wchar_t> envBlock(0);
     auto error = ProcessUtility::CreateDefaultEnvironmentBlock(envBlock);
     if (!error.IsSuccess())

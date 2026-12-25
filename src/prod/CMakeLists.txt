@@ -377,6 +377,16 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(FabricNode PUBLIC Communication ManagementSubsystem Hosting2
         PRIVATE Testability FabricRuntime KtlLoggerNode)
     add_subdirectory(src/retail/native/FabricService)
+    find_program(SF_LLD ld.lld)
+    if(SF_LLD)
+        # LLD uses less memory for the full node. Ignore PAL's Windows strsafe.lib directive.
+        foreach(target IN ITEMS Fabric FabricNode.Test)
+            if(TARGET ${target})
+                target_link_options(${target} PRIVATE "--ld-path=${SF_LLD}"
+                    "LINKER:--no-dependent-libraries,--threads=2")
+            endif()
+        endforeach()
+    endif()
     return()
 endif()
 
