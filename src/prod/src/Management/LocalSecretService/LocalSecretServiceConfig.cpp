@@ -2,7 +2,7 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "LocalSecretServiceConfig.h"
 
 using namespace Common;
 using namespace Management::LocalSecretService;

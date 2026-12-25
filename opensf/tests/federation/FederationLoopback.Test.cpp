@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "SiteNodeHelper.h"
+#include "Federation/stdafx.h"
+#include "Federation/SiteNodeHelper.h"
 #include <boost/test/unit_test.hpp>
 
 namespace FederationUnitTests

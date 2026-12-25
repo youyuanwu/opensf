@@ -10,6 +10,8 @@
 using namespace ManagedPerformanceCounter;
 using namespace Common;
 
+extern "C" {
+
 //Should be called before creating instances.
 HRESULT FabricPerfCounterCreateCounterSet(
     __RPC__in PFABRIC_COUNTER_SET_INITIALIZER counterSetInitializer, 
@@ -98,4 +100,6 @@ HRESULT FabricPerfCounterDeleteCounterSet(__RPC__in HANDLE hCounterSet)
     ManagedPerformanceCounterSetWrapper *counterSetPtr = (ManagedPerformanceCounterSetWrapper *)hCounterSet;
     delete counterSetPtr;
     return S_OK;
+}
+
 }

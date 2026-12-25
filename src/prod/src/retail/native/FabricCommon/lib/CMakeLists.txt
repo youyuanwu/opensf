@@ -12,6 +12,16 @@ set( LINUX_SOURCES2
   ../TraceBinaryWrapper.Linux.c
 )
 
+if(BUILD_SF_NATIVE)
+    # PAL provides the short-wide CRT implementation.
+    list(REMOVE_ITEM LINUX_SOURCES ../stdafx.cpp ../../../../pal/wc16.c)
+    add_library(FabricCommonStatic STATIC ${LINUX_SOURCES} ${LINUX_SOURCES2})
+    target_compile_definitions(FabricCommonStatic PRIVATE "$<$<COMPILE_LANGUAGE:C>:SF_USE_SYSTEM_LTTNG>")
+    target_link_libraries(FabricCommonStatic PUBLIC Federation ImageModel)
+    set_target_properties(FabricCommonStatic PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
+    return()
+endif()
+
 include_directories("../pch")
 
 add_library(objects_fabriccommonstatic OBJECT ${LINUX_SOURCES})

@@ -1,9 +1,13 @@
 if(BUILD_SF_NATIVE)
-    # PAL already supplies the short-wide CRT. Keep the entry points static
-    # until the full shared-library export and initialization path is available.
-    add_library(FabricRuntime STATIC dllmain.cpp)
+    add_library(objects_FabricRuntime OBJECT dllmain.cpp)
+    target_link_libraries(objects_FabricRuntime PRIVATE Hosting2 ApiWrappers Store ReliableCollectionRuntimeImpl)
+    add_library(FabricRuntime STATIC $<TARGET_OBJECTS:objects_FabricRuntime>)
     target_link_libraries(FabricRuntime PUBLIC Hosting2 PRIVATE ApiWrappers Store ReliableCollectionRuntimeImpl)
     set_target_properties(FabricRuntime PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
+
+    add_library(FabricRuntimeShared SHARED $<TARGET_OBJECTS:objects_FabricRuntime>)
+    configure_sf_shared_library(FabricRuntimeShared FabricRuntime ReliableCollectionRuntimeImpl
+        ReliableConcurrentQueue ${SF_HOSTING_TEST_ARCHIVES})
     return()
 endif()
 

@@ -384,7 +384,9 @@ void VoteManager::UpdateGlobalLeaseExpirationCallerHoldingLock()
         quorumCount_,
         expirations.size());
 
-    if (globalLeaseExpiration_ > globalLeaseExpirationWrittenToLeaseAgent_)
+    // Ticket writes run outside lock_. Stop can finish and close the lease agent
+    // before a pending write reacquires the lock to publish its expiration.
+    if (!siteNode_.IsShutdown && globalLeaseExpiration_ > globalLeaseExpirationWrittenToLeaseAgent_)
     {
         WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock();
     }

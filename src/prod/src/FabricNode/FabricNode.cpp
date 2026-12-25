@@ -3,10 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FabricNode/fabricnode.h"
 #include "FabricNode/FabricNodeEventSource.h"
 #include "Federation/FederationConfig.h"
+#include "Hosting2/NetworkInventoryAgent.h"
 #include "LeaseAgent/LeaseAgent.h"
+#include "Testability/Testability.Public.h"
+#include "Transport/Throttle.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
+#ifndef SF_TCP_ONLY_GATEWAY
+#include "httpgateway/HttpGateway.h"
+#endif
 
 using namespace Common;
 using namespace Client;
@@ -184,7 +192,13 @@ private:
             return;
         }   
 
-        UnreliableTransportConfig::GetConfig().StartMonitoring(fabricNode_.config_->WorkingDir, fabricNode_.config_->NodeId);
+        errorCode = UnreliableTransportConfig::GetConfig().StartMonitoring(fabricNode_.config_->WorkingDir, fabricNode_.config_->NodeId);
+        if (!errorCode.IsSuccess())
+        {
+            WriteError(TraceLifeCycle, fabricNode_.TraceId, "transport monitoring failed with {0}", errorCode);
+            TryComplete(operation->Parent, errorCode);
+            return;
+        }
 
         if (!fabricNode_.TryPutReservedTraceId(fabricNode_.Instance.ToString()))
         {
@@ -857,11 +871,27 @@ private:
         }
         
         WriteInfo(TraceLifeCycle, fabricNode_.TraceId, "NetworkInventoryAgent closed");
-#if defined(PLATFORM_UNIX)
-        CloseIpcServer(operation->Parent);
-#else
-        CloseKtlLogger(operation->Parent);
-#endif        
+        auto close = fabricNode_.testability_->BeginClose(
+            timeoutHelper_.GetRemainingTime(),
+            [this](AsyncOperationSPtr const & op) { FinishTestabilityClose(op, false); },
+            operation->Parent);
+        FinishTestabilityClose(close, true);
+    }
+
+    void FinishTestabilityClose(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
+    {
+        if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+        {
+            return;
+        }
+
+        auto error = fabricNode_.testability_->EndClose(operation);
+        if (!error.IsSuccess())
+        {
+            WriteWarning(TraceLifeCycle, fabricNode_.TraceId, "closed Testability with error {0}", error);
+            TryComplete(operation->Parent, error);
+            return;
+        }
 
         // KTL deactivation can't be called from a KTL thread
         //
@@ -888,6 +918,11 @@ private:
 
         ErrorCode error = fabricNode_.ktlLogger_->EndClose(operation);
         WriteInfo(TraceLifeCycle, fabricNode_.TraceId, "ktlLogger closed with {0}", error);
+        if (!error.IsSuccess())
+        {
+            TryComplete(operation->Parent, error);
+            return;
+        }
         
         CloseIpcServer(operation->Parent);
     }
@@ -1472,6 +1507,8 @@ FabricNode::FabricNode(
     if(!Path::IsPathRooted(config_->WorkingDir))
     {
         workingDir_ = Path::Combine(Directory::GetCurrentDirectory(), config_->WorkingDir);
+        // KTL and the replicated stores read the node config directly and require absolute paths.
+        config_->WorkingDir = workingDir_;
     }
     else
     {
@@ -1486,12 +1523,14 @@ FabricNode::FabricNode(
         Common::Assert::CodingError("Failed to parse {0} as NodeId", config_->NodeId);
     }
 
+#ifndef SF_TCP_ONLY_GATEWAY
     if (HttpGateway::HttpGatewayConfig::GetConfig().IsEnabled)
     {
         auto httpGatewayPort = TcpTransportUtility::ParsePortString(config_->HttpGatewayListenAddress);
         config_->SetHttpGatewayPort(httpGatewayPort);
         WriteInfo(TraceLifeCycle, TraceId, "HttpGatewayPort = {0}", config_->HttpGatewayPort());
     }
+#endif
 
     constructError_ = SetClusterSpnIfNeeded();
     if(!constructError_.IsSuccess())
@@ -1547,6 +1586,14 @@ FabricNode::FabricNode(
     }
 
     auto containerAppsEnabled = HostingConfig::GetConfig().FabricContainerAppsEnabled;
+#ifdef SF_PROCESS_ONLY_HOSTING
+    if (containerAppsEnabled)
+    {
+        WriteError(TraceLifeCycle, TraceId, "Container applications are not supported by process-only hosting");
+        constructError_ = ErrorCodeValue::NotImplemented;
+        return;
+    }
+#endif
 
     auto runtimeServiceAddressTls = containerAppsEnabled ? 
         TcpTransportUtility::ConstructAddressString(config_->IPAddressOrFQDN, 0) : L"";
@@ -1617,7 +1664,7 @@ FabricNode::FabricNode(
             TraceId,
             "Error getting FabricDataRoot for KtlLogger. Error:{0}",
             error);
-
+        constructError_ = error;
         return;
     }
     
@@ -2683,6 +2730,9 @@ void FabricNode::OnAbort()
 
                 WriteInfo(TraceLifeCycle, TraceId, "aborting hosting");
                 hosting_->Abort();
+
+                networkInventoryAgent_->Abort();
+                testability_->Abort();
 
                 WriteInfo(TraceLifeCycle, TraceId, "aborting ktl logger node");
                 ktlLogger_->Abort();

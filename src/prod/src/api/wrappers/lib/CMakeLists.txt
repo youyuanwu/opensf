@@ -162,6 +162,12 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_ApiWrappers OBJECT ${LINUX_SOURCES})
+if(BUILD_SF_NATIVE)
+    target_sources(objects_ApiWrappers PRIVATE
+        ../ComUpgradeOrchestrationServiceAgentFactory.cpp
+        ../comupgradeorchestrationserviceagent.cpp
+        ../comproxyupgradeorchestrationservice.cpp)
+endif()
 add_precompiled_header(objects_ApiWrappers ../stdafx.h)
 add_library(${lib_ApiWrappers} STATIC $<TARGET_OBJECTS:objects_ApiWrappers>)
 

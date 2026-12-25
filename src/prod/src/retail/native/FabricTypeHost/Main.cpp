@@ -5,10 +5,8 @@
 
 #include "stdafx.h"
 #if defined(PLATFORM_UNIX)
-#include <signal.h>
+#include "retail/native/ShutdownSignal.h"
 #include <sys/stat.h>
-
-struct sigaction act;
 #endif
 
 using namespace std;
@@ -158,15 +156,6 @@ int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
 
 #else
 
-void sighandler(int signum, siginfo_t *info, void *ptr)
-{
-    printf(">> Signal: %d\n", signum);
-    printf(">> From process: %lu\n", (unsigned long)info->si_pid);
-    CloseServiceHost();
-}
-
-
-
 bool ParseArguments(__in int argc, char* argv[], __out vector<wstring> & typesToHost)
 {
     if (argc < 2)
@@ -217,10 +206,11 @@ int main(int argc, char* argv[])
     auto success = ParseArguments(argc, argv, typesToHost);
     if (!success) return -1;
 
-    memset(&act, 0, sizeof(act));
-    act.sa_sigaction = sighandler;
-    act.sa_flags = SA_SIGINFO;
-    sigaction(SIGINT, &act, NULL);
+    if (!ShutdownSignal::Install())
+    {
+        perror("FabricTypeHost shutdown handler");
+        return EXIT_FAILURE;
+    }
 
     umask(0002);
 
@@ -228,10 +218,12 @@ int main(int argc, char* argv[])
     success = OpenServiceHost();
     if (!success) return -1;
         
-    do
+    if (!ShutdownSignal::Wait())
     {
-        pause();
-    } while (errno == EINTR);
+        perror("FabricTypeHost shutdown wait");
+        CloseServiceHost();
+        return EXIT_FAILURE;
+    }
 
     success = CloseServiceHost();
     if (!success) return -1;

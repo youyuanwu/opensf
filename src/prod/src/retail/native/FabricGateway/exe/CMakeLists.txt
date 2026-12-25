@@ -1,5 +1,11 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_executable(FabricGatewayExe ../FabricGatewayResource.cpp ../Main.cpp)
+    configure_sf_service_executable(FabricGatewayExe FabricGateway ${SF_NAMING_TEST_ARCHIVES})
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DNO_INLINE_EVENTDESCCREATE)

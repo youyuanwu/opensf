@@ -1,5 +1,16 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_executable(Fabric ../FabricServiceResource.cpp ../Main.cpp)
+    target_compile_definitions(Fabric PRIVATE SF_PROCESS_ONLY_HOSTING)
+    set(archives ${SF_BASE_ARCHIVES} ${SF_NODE_ARCHIVES} FabricCommonStatic)
+    list(JOIN archives "," group)
+    target_link_libraries(Fabric PRIVATE "$<LINK_GROUP:RESCAN,${group}>" FabricResources)
+    target_link_options(Fabric PRIVATE "LINKER:--undefined=LttngTraceWrapper")
+    set_target_properties(Fabric PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <unordered_map>
+
 namespace Management
 {
     namespace CentralSecretService
@@ -122,7 +124,7 @@ namespace Management
             // The reference of the RoutingAgentProxy is held by CentralSecretServiceFactory
             SystemServices::ServiceRoutingAgentProxy & routingAgentProxy_;
 
-            unordered_map<wstring, RequestProcessor> requestHandlers_;
+            std::unordered_map<std::wstring, RequestProcessor> requestHandlers_;
         };
     }
 }

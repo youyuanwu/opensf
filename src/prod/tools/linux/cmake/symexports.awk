@@ -6,7 +6,10 @@ BEGIN {
 {
     gsub(/\r/,"", $0);
 
-    if (NF && !match($0, /^[:space:]*;/) && !match($0, /^LIBRARY.*/) && !match($0, /^EXPORTS.*/))
+    # The native short-wchar CRT must not interpose on system libraries.
+    if (private_wchar && $1 ~ /^w(cs|mem)/) next;
+
+    if (NF && !match($0, /^[[:space:]]*;/) && !match($0, /^LIBRARY.*/) && !match($0, /^EXPORTS.*/))
     {
         print "         "  $0 ";";
     }

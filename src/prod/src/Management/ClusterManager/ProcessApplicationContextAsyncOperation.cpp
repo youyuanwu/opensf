@@ -95,7 +95,7 @@ AsyncOperationSPtr ProcessApplicationContextAsyncOperation::BeginCreateProperty(
     AsyncOperationSPtr const & thisSPtr,
     AsyncCallback const & jobQueueCallback)
 {
-    vector<byte> flag;
+    vector<::byte> flag;
     flag.push_back(1);
 
     // Put a property to prevent users from successfully calling DeleteName on the application name

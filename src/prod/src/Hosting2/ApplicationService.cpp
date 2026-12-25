@@ -49,6 +49,7 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
+#ifndef SF_PROCESS_ONLY_HOSTING
         if (owner_.IsContainerHost)
         {
             auto operation = owner_.ActivationManager.containerActivator_->BeginGetStats(
@@ -65,6 +66,7 @@ protected:
             this->OnGetStatsCompleted(operation, true);
         }
         else
+#endif
         {
             auto error = MeasureProcessCpuUsage();
             if (error.IsSuccess())
@@ -142,6 +144,7 @@ protected:
 #endif
     }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
     void OnGetStatsCompleted(
         AsyncOperationSPtr const & operation,
         bool expectedCompletedSynhronously)
@@ -166,6 +169,7 @@ protected:
         TryComplete(operation->Parent, error);
         return;
     }
+#endif
 
 private:
     ApplicationService & owner_;
@@ -223,11 +227,13 @@ protected:
         }
         else
         {
+#ifndef SF_PROCESS_ONLY_HOSTING
             if (owner_.isContainerHost_)
             {
                 ActivateContainer(thisSPtr);
             }
             else
+#endif
             {
                 auto operation = owner_.ActivationManager.ProcessActivatorObj->BeginActivate(owner_.securityUser_,
                     owner_.processDescription_,
@@ -287,6 +293,7 @@ protected:
         TryComplete(operation->Parent, error);
     }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
     void ActivateContainer(AsyncOperationSPtr const & thisSPtr)
     {
 #if defined(PLATFORM_UNIX)
@@ -680,6 +687,7 @@ protected:
     }
 #endif
 
+#endif
     ErrorCode TransitionState(ErrorCode startedResult)
     {
         ErrorCode transitionResult;
@@ -798,6 +806,7 @@ protected:
 private:
     void DoStop(AsyncOperationSPtr const & thisSPtr)
     {   
+#ifndef SF_PROCESS_ONLY_HOSTING
         if (owner_.isContainerHost_)
         {
 #if !defined(PLATFORM_UNIX)
@@ -814,6 +823,7 @@ private:
 #endif
         }
         else
+#endif
         {
             if (!owner_.activationContext_)
             {
@@ -843,6 +853,7 @@ private:
         }
     }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
     void DetachContainerFromNetwork(AsyncOperationSPtr const & thisSPtr)
     {
         std::vector<std::wstring> networkTypesToFilter = { NetworkType::IsolatedStr };
@@ -942,6 +953,7 @@ private:
         }
     }
 
+#endif
     void FinishStopCompleted(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously)
     {            
         if (operation->CompletedSynchronously != expectedCompletedSynhronously)
@@ -950,6 +962,7 @@ private:
         }
 
         ErrorCode errorCode = ErrorCodeValue::Success;
+#ifndef SF_PROCESS_ONLY_HOSTING
         if (owner_.isContainerHost_)
         {
             errorCode = owner_.ActivationManager.ContainerActivatorObj->EndDeactivate(operation);
@@ -972,6 +985,7 @@ private:
             }
         }
         else
+#endif
         {
             errorCode = owner_.ActivationManager.ProcessActivatorObj->EndDeactivate(operation);
         }
@@ -986,7 +1000,7 @@ private:
 
         if (errorCode.IsSuccess())
         {  
-#if defined(PLATFORM_UNIX)
+#if defined(PLATFORM_UNIX) && !defined(SF_PROCESS_ONLY_HOSTING)
             ClearContainerNetworkParamsForLinuxIsolation(operation->Parent);
 #else
             TransitionToStopped(operation->Parent);
@@ -998,7 +1012,7 @@ private:
         }
     }
 
-#if defined(PLATFORM_UNIX)
+#if defined(PLATFORM_UNIX) && !defined(SF_PROCESS_ONLY_HOSTING)
     void ClearContainerNetworkParamsForLinuxIsolation(AsyncOperationSPtr const & thisSPtr)
     {
         if (owner_.ContainerDescriptionObj.IsContainerRoot && owner_.ContainerDescriptionObj.PodDescription.IsolationMode == ContainerIsolationMode::hyperv)
@@ -1230,6 +1244,7 @@ ErrorCode ApplicationService::EndMeasureResourceUsage(
 
 void ApplicationService::OnAbort()
 {
+#ifndef SF_PROCESS_ONLY_HOSTING
     if (isContainerHost_)
     {
         // terminate should not be called again if container was terminated externally because
@@ -1246,6 +1261,7 @@ void ApplicationService::OnAbort()
         CleanupContainerNetworks();
     }
     else
+#endif
     {
         IProcessActivationContextSPtr activationContext;
         {
@@ -1277,6 +1293,7 @@ void ApplicationService::OnAbort()
     }
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ApplicationService::CleanupContainerNetworks()
 {
     auto localContainerDesc = containerDescription_;
@@ -1397,6 +1414,7 @@ void ApplicationService::CleanupContainerNetworks()
 #endif
 }
 
+#endif
 ProcessActivatorUPtr const & ApplicationService::GetProcessActivator() const
 { 
     return this->activatorHolder_.RootedObject.ProcessActivatorObj; 
@@ -1448,6 +1466,7 @@ bool ApplicationService::IsSecurityUserLocalSystem()
         securityUser_->AccountType == SecurityPrincipalAccountType::LocalSystem);
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimitCP, std::vector<uint64> & memoryLimitCP)
 {
     AcquireWriteLock lock(rwlock_);
@@ -1748,6 +1767,7 @@ bool ApplicationService::Test_VerifyContainerGroupSettings()
     }
 }
 
+#endif
 void ApplicationService::SetTerminatedExternally(BOOL terminatedExternally)
 {
     terminatedExternally_.store(terminatedExternally);

@@ -3,8 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "client/ClientServerTransport/CreateComposeDeploymentRequestHeader.h" //move this to stdafx.h when also needed by other cpps in the component
+#include "Reliability/Failover/Failover.h"
+#include "Management/Common/ManagementCommon.h"
+#include "Management/ManagementSubsystem/ManagementSubsystem.h"
+#include "client/ClientServerTransport/CreateComposeDeploymentRequestHeader.h"
 
 using namespace Common;
 using namespace Hosting2;
@@ -34,6 +36,8 @@ using namespace ResourceMonitor;
 
 namespace Management
 {
+    using ::byte;
+
     static StringLiteral const TraceManagementSubsystem("ManagementSubsystem");
 
     class ManagementSubsystem::ServiceConfigBase

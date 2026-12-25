@@ -7,6 +7,9 @@
 #include "Management/healthmanager/HealthManagerPointers.Internal.h"
 #include "Management/healthmanager/HealthManagerReplica.h"
 #include "Management/DnsService/config/DnsValidateName.h"
+#ifdef SF_NATIVE_IMAGE_BUILDER
+#include "NativeImageBuilder.h"
+#endif
 
 using namespace std;
 using namespace Common;
@@ -579,6 +582,15 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
     }
 
     wstring trimmedBuildPath;
+
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    if (body.NeedsDownload() || body.IsAsync ||
+        body.ApplicationPackageCleanupPolicy == ApplicationPackageCleanupPolicy::Automatic ||
+        ManagementConfig::GetConfig().CleanupApplicationPackageOnProvisionSuccess)
+    {
+        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+    }
+#endif
 
     ServiceModelTypeName typeName;
     ServiceModelVersion typeVersion;
@@ -1575,6 +1587,20 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
         return RejectRequest(move(clientRequest), move(error), callback, root);
     }
 
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    // Reject unsupported packages before persisting a rollout or creating Naming properties.
+    if (geteuid() == 0 || !getenv("FabricActivatorAddress"))
+    {
+        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+    }
+    OpenSF::NativeImageBuilder builder;
+    error = builder.PrepareInstance(appTypeContext->TypeName.Value, appTypeContext->TypeVersion.Value, appId.Value, appName, parameters);
+    if (!error.IsSuccess())
+    {
+        return RejectRequest(move(clientRequest), move(error), callback, root);
+    }
+#endif
+
     {
         auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(appName);
         error = this->GetComposeDeploymentContext(storeTx, *composeDeploymentContext);
@@ -2124,7 +2150,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateServiceFromTemplate(
     wstring const & serviceDnsName,
     ServiceModelTypeName const & typeName,
     ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,
-    std::vector<byte> && initializationData,
+    std::vector<::byte> && initializationData,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -2191,6 +2217,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionApplicationType(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    if (description.IsAsync)
+    {
+        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+    }
+#endif
     if (StringUtility::StartsWith(description.ApplicationTypeName, *Constants::ComposeDeploymentTypePrefix))
     {
         return RejectRequest(move(clientRequest), ErrorCode(ErrorCodeValue::ApplicationTypeInUse, GET_RC( Not_SF_Application_Type)) , callback, root);
@@ -5003,12 +5035,12 @@ ErrorCode ClusterManagerReplica::EnqueueRolloutContext(shared_ptr<RolloutContext
 }
 
 ErrorCode ClusterManagerReplica::ProcessServiceGroupFromTemplate(
-    StoreDataServiceTemplate & storeDataServiceTemplate, NamingUri const & absoluteServiceName, vector<byte> const & initializationData)
+    StoreDataServiceTemplate & storeDataServiceTemplate, NamingUri const & absoluteServiceName, vector<::byte> const & initializationData)
 {
     PartitionedServiceDescriptor & partitionedServiceDescriptor = storeDataServiceTemplate.MutablePartitionedServiceDescriptor;
 
     // Deserialize into original ServiceGroup object
-    vector<byte> & serializedInitializationData = partitionedServiceDescriptor.get_MutableService().get_MutableInitializationData();
+    vector<::byte> & serializedInitializationData = partitionedServiceDescriptor.get_MutableService().get_MutableInitializationData();
     CServiceGroupDescription cServiceGroupDescription;
     ErrorCode errorCode = Common::FabricSerializer::Deserialize(cServiceGroupDescription, serializedInitializationData);
     if (!errorCode.IsSuccess())
@@ -5057,9 +5089,10 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
 {
     UNREFERENCED_PARAMETER(servicePartition);
 
-    auto error = imageBuilder_.VerifyImageBuilderSetup();
+#ifndef SF_NATIVE_IMAGE_BUILDER
+    auto setupError = imageBuilder_.VerifyImageBuilderSetup();
 
-    if (!error.IsSuccess())
+    if (!setupError.IsSuccess())
     {
         WriteWarning(
             TraceComponent,
@@ -5067,10 +5100,11 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
             static_cast<void*>(this),
             this->NodeInstance,
             this->TraceId,
-            error);
+            setupError);
 
-        return error;
+        return setupError;
     }
+#endif
 
     stringRequestTrackerUPtr_ = make_unique<StringRequestInstanceTracker>(this->Root, L"String", this->PartitionedReplicaId);
     nameRequestTrackerUPtr_ = make_unique<NameRequestInstanceTracker>(this->Root, L"Name", this->PartitionedReplicaId);
@@ -5096,7 +5130,7 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
         this->CreateComponentRoot(),
         make_unique<NamingJobQueueConfigSettingsHolder>());
 
-    error = clientProxy_.Initialize();
+    auto error = clientProxy_.Initialize();
 
     if (!error.IsSuccess())
     {
@@ -8094,6 +8128,24 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
             request->MessageId,
             error);
     }
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    else if (request->Action != QueryTcpMessage::QueryAction &&
+             request->Action != ClusterManagerTcpMessage::ProvisionApplicationTypeAction &&
+             request->Action != ClusterManagerTcpMessage::UnprovisionApplicationTypeAction &&
+             request->Action != ClusterManagerTcpMessage::CreateApplicationAction &&
+             request->Action != ClusterManagerTcpMessage::DeleteApplicationAction &&
+             request->Action != ClusterManagerTcpMessage::DeleteApplicationAction2 &&
+             request->Action != ClusterManagerTcpMessage::GetFabricUpgradeStatusAction &&
+             request->Action != ClusterManagerTcpMessage::GetUpgradeStatusAction)
+    {
+        // Do not persist rollout requests that cannot run without the managed ImageBuilder.
+        error = ErrorCodeValue::NotImplemented;
+        CMEvents::Trace->RequestRejected(
+            ReplicaActivityId(this->PartitionedReplicaId, activityId),
+            request->MessageId,
+            error);
+    }
+#endif
     else
     {
         auto it = requestHandlers_.find(request->Action);

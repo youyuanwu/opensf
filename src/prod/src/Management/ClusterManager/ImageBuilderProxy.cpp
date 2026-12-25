@@ -7,6 +7,9 @@
 #include <stdio.h>
 #include "Hosting2/SetupConfig.h"
 #include "Hosting2/HostingConfig.h"
+#ifdef SF_NATIVE_IMAGE_BUILDER
+#include "NativeImageBuilder.h"
+#endif
 
 using namespace Common;
 using namespace std;
@@ -472,7 +475,9 @@ public:
             progressDetailsCallback_ = nullptr;
         }
 
+#ifndef SF_NATIVE_IMAGE_BUILDER
         this->Owner.DeleteDirectory(outputDirectory_);
+#endif
 
         __super::OnCompleted();
     }
@@ -486,6 +491,36 @@ private:
 
     void DoBuildApplicationType(AsyncOperationSPtr const & thisSPtr)
     {
+#ifdef SF_NATIVE_IMAGE_BUILDER
+        OpenSF::NativeImageBuilder builder;
+        auto error = builder.Load(buildPath_);
+        if (error.IsSuccess())
+        {
+            AcquireExclusiveLock lock(this->Owner.processHandlesLock_);
+            if (!this->Owner.isEnabled_ || this->IsCancelRequested)
+            {
+                error = ErrorCodeValue::OperationCanceled;
+            }
+        }
+        if (error.IsSuccess())
+        {
+            error = builder.Publish(typeName_.Value, typeVersion_.Value, this->Timeout);
+        }
+        if (error.IsSuccess())
+        {
+            auto const & manifest = builder.Manifest;
+            error = this->Owner.ParseApplicationManifest(manifest, builder.Store, serviceManifests_);
+            if (error.IsSuccess())
+            {
+                applicationManifestId_ = manifest.ManifestId;
+                healthPolicy_ = manifest.Policies.HealthPolicy;
+                defaultParamList_ = manifest.ApplicationParameters;
+                error = this->Owner.ReadApplicationManifestContent(
+                    builder.Store.GetApplicationManifestFile(manifest.Name, manifest.Version), applicationManifestContent_);
+            }
+        }
+        this->TryComplete(thisSPtr, move(error));
+#else
         outputDirectory_ = this->Owner.GetOutputDirectoryPath(this->ActivityId);
         auto error = this->Owner.CreateOutputDirectory(outputDirectory_);
 
@@ -503,6 +538,7 @@ private:
         {
             this->RunDownloadAndBuildApplicationTypeImageBuilder(thisSPtr);
         }
+#endif
     }
     
     void RunDownloadAndBuildApplicationTypeImageBuilder(AsyncOperationSPtr const & thisSPtr)
@@ -1674,6 +1710,36 @@ private:
         outputDirectory_ = layout_.GetApplicationInstanceFolder(appTypeName_.Value, appId_.Value);
         appFile_ = layout_.GetApplicationInstanceFile(appTypeName_.Value, appId_.Value, applicationVersionInstance);
 
+#ifdef SF_NATIVE_IMAGE_BUILDER
+        OpenSF::NativeImageBuilder builder;
+        auto error = builder.PrepareInstance(appTypeName_.Value, targetAppTypeVersion_.Value, appId_.Value, appName_, applicationParameters_);
+        if (error.IsSuccess())
+        {
+            error = this->Owner.CreateOutputDirectory(outputDirectory_);
+        }
+        if (error.IsSuccess())
+        {
+            error = builder.WriteInstance(layout_);
+            if (error.IsSuccess())
+            {
+                error = ReadResult();
+            }
+            if (error.IsSuccess())
+            {
+                AcquireExclusiveLock lock(this->Owner.processHandlesLock_);
+                if (!this->Owner.isEnabled_ || this->IsCancelRequested)
+                {
+                    error = ErrorCodeValue::OperationCanceled;
+                }
+            }
+            if (error.IsSuccess())
+            {
+                error = builder.Publish(appTypeName_.Value, targetAppTypeVersion_.Value, this->Timeout);
+            }
+            this->Owner.DeleteDirectory(outputDirectory_);
+        }
+        this->TryComplete(thisSPtr, move(error));
+#else
         wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, NameUri, appName_.ToString());
@@ -1699,6 +1765,7 @@ private:
             [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
             thisSPtr);
         this->OnRunImageBuilderComplete(operation, true);
+#endif
     }
 
     void OnRunImageBuilderComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
@@ -1711,22 +1778,20 @@ private:
 
         if (error.IsSuccess())
         {
-            ApplicationInstanceDescription appDescription;
-            error = this->Owner.ReadApplication(appFile_, /*out*/ appDescription);
-
-            if (error.IsSuccess())
-            {
-                error = this->Owner.ParseApplication(
-                    appName_, 
-                    appDescription, 
-                    layout_, 
-                    /*out*/ currentApplicationResult_);
-            }
+            error = ReadResult();
         }
 
         this->Owner.DeleteDirectory(outputDirectory_);
 
         this->TryComplete(thisSPtr, error);
+    }
+
+    ErrorCode ReadResult()
+    {
+        ApplicationInstanceDescription description;
+        auto error = this->Owner.ReadApplication(appFile_, description);
+        if (!error.IsSuccess()) { return error; }
+        return this->Owner.ParseApplication(appName_, description, layout_, currentApplicationResult_);
     }
 
     NamingUri appName_;
@@ -1951,6 +2016,10 @@ private:
     
     void DoCleanupApplication(AsyncOperationSPtr const & thisSPtr)
     {
+#ifdef SF_NATIVE_IMAGE_BUILDER
+        OpenSF::NativeImageBuilder builder;
+        this->TryComplete(thisSPtr, builder.CleanupInstance(appTypeName_.Value, appId_.Value));
+#else
         this->Owner.WriteInfo(
             TraceComponent, 
             "{0}+{1}: processing cleanup application Image Builder job for {2} ({3})",
@@ -2003,6 +2072,7 @@ private:
             [this](AsyncOperationSPtr const & operation) { this->OnDeleteFilesComplete(operation, false); },
             thisSPtr);
         this->OnDeleteFilesComplete(operation, true);
+#endif
     }
 
     void OnDeleteFilesComplete(
@@ -2545,6 +2615,16 @@ ErrorCode ImageBuilderProxy::GetApplicationTypeInfo(
 {
     // GetApplicationTypeInfo() requests are serialized by the CM
     //
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    OpenSF::NativeImageBuilder builder;
+    auto error = builder.Load(buildPath);
+    if (error.IsSuccess())
+    {
+        typeNameResult = ServiceModelTypeName(builder.Manifest.Name);
+        typeVersionResult = ServiceModelVersion(builder.Manifest.Version);
+    }
+    return error;
+#else
     wstring outputDirectory = appTypeInfoOutputBaseDirectory_;
     ErrorCode error = CreateOutputDirectory(outputDirectory);
     if (!error.IsSuccess())
@@ -2572,6 +2652,7 @@ ErrorCode ImageBuilderProxy::GetApplicationTypeInfo(
     DeleteDirectory(outputDirectory);
 
     return error;
+#endif
 }
 
 ErrorCode ImageBuilderProxy::BuildManifestContexts(
@@ -3398,6 +3479,10 @@ ErrorCode ImageBuilderProxy::CleanupApplicationType(
     bool isLastApplicationType,
     TimeSpan const timeout)
 {
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    OpenSF::NativeImageBuilder builder;
+    return builder.CleanupType(typeName.Value, typeVersion.Value, serviceManifests, isLastApplicationType, timeout);
+#else
     wstring outputDirectory = Path::Combine(appTypeOutputBaseDirectory_, typeName.Value);
     wstring inputFile = Path::Combine(outputDirectory, CleanupListFilename);
 
@@ -3432,6 +3517,7 @@ ErrorCode ImageBuilderProxy::CleanupApplicationType(
     DeleteDirectory(outputDirectory);
 
     return error;
+#endif
 }
 
 ErrorCode ImageBuilderProxy::CleanupFabricVersion(
@@ -3676,6 +3762,11 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
     __out pid_t & pid)
 {
     pid = 0;
+
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    WriteWarning(TraceComponent, "ImageBuilder operation {0} is unavailable in the native build", operation);
+    return ErrorCodeValue::NotImplemented;
+#endif
 
     vector<wchar_t> envBlock(0);
     auto error = ProcessUtility::CreateDefaultEnvironmentBlock(envBlock);
@@ -4214,7 +4305,7 @@ ErrorCode ImageBuilderProxy::ReadFromFile(
 {
     int bytesRead = 0;
     int fileSize = static_cast<int>(file.size());
-    vector<byte> buffer(fileSize);
+    vector<::byte> buffer(fileSize);
 
     if ((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
     {
@@ -4571,7 +4662,11 @@ ErrorCode ImageBuilderProxy::ParseApplicationManifest(
                     NodeTraceComponent::TraceId,
                     serviceManifestPath);
 
+#ifdef SF_NATIVE_IMAGE_BUILDER
+                return error;
+#else
                 serviceManifestContent = L"";
+#endif
             }
 
             manifestDescription.SetContent(move(serviceManifestContent));
@@ -4813,7 +4908,7 @@ ErrorCode ImageBuilderProxy::ParseServiceTemplates(
             0, // scaleout count
             loadMetrics,
             defaultMoveCost, // default move cost
-            vector<byte>(), // initialization data,
+            vector<::byte>(), // initialization data,
             appName.ToString(),
             placementPolicies,
             ServicePackageActivationMode::SharedProcess,
@@ -4939,7 +5034,7 @@ ErrorCode ImageBuilderProxy::ParseServiceGroupTemplate(
         }
     }
 
-    vector<byte> serializedInitializationData;
+    vector<::byte> serializedInitializationData;
     ErrorCode errorCode = Common::FabricSerializer::Serialize(&cServiceGroupDescription, serializedInitializationData);
     if (!errorCode.IsSuccess())
     {
@@ -5039,7 +5134,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
             correlations.push_back(Reliability::ServiceCorrelationDescription(iterCorr->ServiceName, ServiceCorrelationScheme::ToPublicApi(iterCorr->Scheme)));
         }
 
-        vector<byte> initializationData;
+        vector<::byte> initializationData;
 
         vector<ServiceLoadMetricDescription> memberLoadMetrics;
         
@@ -5182,7 +5277,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
     __in ServiceModel::ApplicationServiceDescription const & serviceDescription,
     __in Common::NamingUri const & serviceName,
     __out vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
-    __out vector<byte> & initData)
+    __out vector<::byte> & initData)
 {
     CServiceGroupDescription serviceGroupDescription;
     serviceGroupDescription.HasPersistedState = typeDescription.HasPersistedState;

@@ -5,7 +5,11 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_FabricNode OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_FabricNode ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    target_compile_definitions(objects_FabricNode PRIVATE SF_PROCESS_ONLY_HOSTING SF_TCP_ONLY_GATEWAY)
+else()
+    add_precompiled_header(objects_FabricNode ../stdafx.h)
+endif()
 add_library(${lib_FabricNode} STATIC $<TARGET_OBJECTS:objects_FabricNode>)
 
 set_target_properties(${lib_FabricNode} PROPERTIES

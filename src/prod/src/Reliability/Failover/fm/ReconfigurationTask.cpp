@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Federation/Neighborhood.h"
 
 using namespace std;
 using namespace Common;
@@ -377,6 +378,15 @@ void ReconfigurationTask::ReconfigSecondary(LockedFailoverUnitPtr & lockedFailov
         (failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount > static_cast<size_t>(failoverUnit.MinReplicaSetSize) ||
         hasPendingRemoveSecondary))
     {
+        // During cold recovery, FM can learn of a secondary restart before
+        // receiving NodeDown for the persisted primary. Don't shrink the
+        // configuration around a stale primary and strand a returning quorum.
+        if (failoverUnit.HasPersistedState && fm_->Federation.IsRouting &&
+            Federation::IsMissingFromNeighborhood(fm_->Federation.Table, failoverUnit.Primary->FederationNodeInstance))
+        {
+            return;
+        }
+
         lockedFailoverUnit.EnableUpdate();
         failoverUnit.StartReconfiguration(false /*isPrimaryChange*/);
 

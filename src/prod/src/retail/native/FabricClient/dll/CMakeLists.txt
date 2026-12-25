@@ -1,3 +1,9 @@
+if(BUILD_SF_NATIVE)
+    add_library(FabricClient SHARED dllmain.cpp)
+    configure_sf_shared_library(FabricClient FabricClient ${SF_CLIENT_ARCHIVES})
+    return()
+endif()
+
 set( LINUX_SOURCES
   ./dllmain.cpp
   ../../../../pal/wc16.c

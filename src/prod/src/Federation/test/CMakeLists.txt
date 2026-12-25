@@ -18,10 +18,7 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(Federation.Test PRIVATE Federation)
     add_precompiled_header(Federation.Test ../stdafx.h)
 
-    add_sf_test(FederationLoopback.Test FederationLoopback.Test.cpp ../SiteNodeHelper.cpp)
-    target_link_libraries(FederationLoopback.Test PRIVATE Federation)
-    target_precompile_headers(FederationLoopback.Test REUSE_FROM Federation.Test)
-    set_tests_properties(Federation.Test FederationLoopback.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)
+    set_tests_properties(Federation.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)
     return()
 endif()
 

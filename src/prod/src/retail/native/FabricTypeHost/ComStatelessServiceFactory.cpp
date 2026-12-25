@@ -27,7 +27,7 @@ HRESULT ComStatelessServiceFactory::CreateInstance(
     /* [in] */ LPCWSTR serviceType,
     /* [in] */ FABRIC_URI serviceName,
     /* [in] */ ULONG initializationDataLength,
-    /* [size_is][in] */ const byte *initializationData,
+    /* [size_is][in] */ const ::byte *initializationData,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_INSTANCE_ID instanceId,
     /* [retval][out] */ IFabricStatelessServiceInstance **serviceInstance)

@@ -138,7 +138,7 @@ public:
         ErrorCode error = this->owner_.Client.EndGetProperty(operation, result);
         if (error.IsSuccess())
         {
-            std::vector<byte> bytes = result.TakeBytes();
+            std::vector<::byte> bytes = result.TakeBytes();
             error = Common::FabricSerializer::Deserialize(value, bytes);
             if (error.IsSuccess() && !StringUtility::AreEqualCaseInsensitive(value.ServiceName, this->serviceName_))
             {
@@ -213,7 +213,7 @@ public:
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-        std::vector<byte> bytes;
+        std::vector<::byte> bytes;
         DNS::DnsPropertyValue value;
         Naming::NamePropertyResult result;
         ErrorCode error = this->owner_.Client.EndGetProperty(operation, result);

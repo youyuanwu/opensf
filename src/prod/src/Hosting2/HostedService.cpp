@@ -402,6 +402,9 @@ private:
             thumbprintUpdated &&
             owner_.protocol_ == ProtocolType::Enum::Https)
         {
+#ifdef SF_PROCESS_ONLY_HOSTING
+            error = ErrorCodeValue::NotImplemented;
+#else
             error = owner_.hostedServiceInstance_->ActivationManager.EndpointProvider->ConfigurePortCertificate(
                 owner_.port_,
                 owner_.sslCertFindValue_,
@@ -417,6 +420,7 @@ private:
                     owner_.ServiceName,
                     thumbprint);
             }
+#endif
         }
 
         if (error.IsSuccess())
@@ -874,6 +878,13 @@ AsyncOperationSPtr HostedService::BeginActivate(
         "Activating HostedService {0}",
         serviceName_); 
 
+#ifdef SF_PROCESS_ONLY_HOSTING
+    if (needPortAcls_ || StringUtility::AreEqualCaseInsensitive(serviceName_, Constants::FabricContainerActivatorServiceName))
+    {
+        WriteWarning(TraceType, TraceId, "Unsupported hosted service: {0}", serviceName_);
+        return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(ErrorCodeValue::NotImplemented, callback, parent);
+    }
+#endif
     error = this->InitializeHostedServiceInstance();
 
 

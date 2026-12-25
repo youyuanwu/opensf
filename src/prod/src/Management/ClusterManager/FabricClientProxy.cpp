@@ -502,7 +502,7 @@ ErrorCode FabricClientProxy::EndGetServiceDescription(
 AsyncOperationSPtr FabricClientProxy::BeginPutProperty(
     NamingUri const & name,
     wstring const & propertyName,
-    vector<byte> const & data,
+    vector<::byte> const & data,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -513,7 +513,7 @@ AsyncOperationSPtr FabricClientProxy::BeginPutProperty(
         name.ToString(),
         propertyName);
 
-    vector<byte> temp = data;
+    vector<::byte> temp = data;
     return propertyMgmtClient_->BeginPutProperty(
         name,
         propertyName,

@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentConfig.h"
+#include "UpgradeServiceConfig.h"
 
-using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Management::UpgradeService;
 
 DEFINE_SINGLETON_COMPONENT_CONFIG(UpgradeServiceConfig)

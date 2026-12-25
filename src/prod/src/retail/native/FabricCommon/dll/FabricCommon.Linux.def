@@ -68,7 +68,7 @@ EXPORTS
     FabricFileCreateHardLink
     FabricFileGetSize
     FabricFileGetLastWriteTime
-    FabricFileGetVersionInfo
+;   FabricFileGetVersionInfo
     FabricGetUncPath
     FabricGetDirectoryName
     FabricGetFullPath

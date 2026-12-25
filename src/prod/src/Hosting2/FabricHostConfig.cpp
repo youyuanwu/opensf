@@ -17,7 +17,6 @@ void FabricHostConfig::Initialize()
     registeredForUpdates_ = false;
 }
 
-#ifndef SF_PROCESS_ONLY_HOSTING
 void FabricHostConfig::RegisterForUpdates(std::wstring const & partialSectionName, HostedServiceActivationManager* serviceActivator)
 {
     AcquireWriteLock lock(lock_);
@@ -53,8 +52,6 @@ void FabricHostConfig::UnregisterForUpdates(HostedServiceActivationManager* serv
     }
 }
 
-#endif
-
 void FabricHostConfig::GetSections(StringCollection & sectionNames, std::wstring const & partialName) const
 {
     this->config_.GetSections(sectionNames, partialName);
@@ -77,7 +74,6 @@ bool FabricHostConfig::OnUpdate(std::wstring const & section, std::wstring const
 {
     Trace.WriteInfo("FabricHostConfig.OnUpdate", "Handling update on section {0} key {1}", section, key);
     bool retval = this->ComponentConfig::OnUpdate(section, key);
-#ifndef SF_PROCESS_ONLY_HOSTING
     {
         AcquireReadLock lock(lock_);
         for(auto it = updateSubscriberMap_.begin(); it != updateSubscriberMap_.end(); it++)
@@ -89,6 +85,5 @@ bool FabricHostConfig::OnUpdate(std::wstring const & section, std::wstring const
             }
         }
     }
-#endif
     return retval;
 }

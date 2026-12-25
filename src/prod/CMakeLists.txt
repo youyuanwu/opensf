@@ -185,6 +185,10 @@ if(BUILD_SF_NATIVE)
     set(lib_StoreRepairPolicy Store.RepairPolicy)
     set(lib_SystemServices SystemServices)
     set(lib_ManagementCommon ManagementCommon)
+    set(lib_HealthManager HealthManager)
+    set(lib_ClusterManager ClusterManager)
+    set(lib_ManagementSubsystem ManagementSubsystem)
+    set(lib_FabricNode FabricNode)
     set(lib_ImageModel ImageModel)
     set(lib_ImageStore ImageStore)
     set(lib_FileStoreService FileStoreService)
@@ -193,6 +197,7 @@ if(BUILD_SF_NATIVE)
     set(lib_Testability Testability)
     set(lib_Hosting2 Hosting2)
     set(lib_DnsServiceConfig DnsServiceConfig)
+    set(lib_DnsService DnsService)
     set(lib_TcpServiceCommunication TcpServiceCommunication)
     set(lib_AadWrapperServer AadWrapperServer)
     set(lib_NetworkInventoryManager NetworkInventoryManager)
@@ -206,6 +211,12 @@ if(BUILD_SF_NATIVE)
     set(lib_KtlLoggerShimUDriver KtlLoggerShimUDriver)
     set(lib_ResourceMonitorConfig ResourceMonitorConfig)
     set(lib_ManagementRepairManager ManagementRepairManager)
+    set(lib_FaultAnalysisService FaultAnalysisService)
+    set(lib_UpgradeOrchestrationService UpgradeOrchestrationService)
+    set(lib_InfrastructureService InfrastructureService)
+    set(lib_TokenValidationService TokenValidationService)
+    set(lib_ResourceManager ResourceManager)
+    set(lib_CentralSecretService CentralSecretService)
     include_directories(. src shared shared/serialization/inc
         src/prebuilt/sdk src/prebuilt/internal src/pal/src
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
@@ -268,40 +279,55 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(KComAdapter PUBLIC Common PRIVATE FabricUUID InternalFabricUUID)
     target_link_libraries(objects_TestHooks PRIVATE Common)
     target_link_libraries(TestHooks PUBLIC Common)
+    add_subdirectory(src/resources/dll)
+    add_subdirectory(src/retail/native/FabricCommon/lib)
+
+    # The node and the test executables share cyclic static library dependencies.
+    set(SF_BASE_ARCHIVES Transport ServiceModel Common Pal Serialization)
+    set(SF_QUERY_TEST_ARCHIVES ManagementRepairManager Query Store Replication ApiWrappers
+        ApiDefinitions Federation LeaseAgent Lease Client ClientServerTransport)
+    set(SF_FAILOVER_TEST_ARCHIVES ${SF_QUERY_TEST_ARCHIVES} FailoverCommon LoadBalancing
+        LoadBalancingCommon NetworkInventoryManager Store.RepairPolicy TStore TransactionalReplicator
+        statemanager LoggingReplicator LogRecordLib txnreplicator.common LogicalLog KtlLoggerNode
+        TestHooks data.utilities KComAdapter)
+    set(SF_HOSTING_TEST_ARCHIVES Hosting2 ServiceGroup Testability SystemServices
+        ImageStore ImageModel FileStoreService ManagementCommon
+        DnsServiceConfig CentralSecretServiceConfig ResourceMonitorConfig
+        Failover FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
+    set(SF_NAMING_TEST_ARCHIVES EntreeService StoreService FabricGateway AadWrapperServer
+        ${SF_HOSTING_TEST_ARCHIVES})
+    set(SF_MANAGEMENT_ARCHIVES ManagementSubsystem ClusterManager HealthManager
+        FaultAnalysisService UpgradeOrchestrationService)
+    set(SF_NODE_ARCHIVES FabricNode Communication ${SF_MANAGEMENT_ARCHIVES}
+        FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue ${SF_NAMING_TEST_ARCHIVES})
+    set(SF_CLIENT_ARCHIVES ${SF_QUERY_TEST_ARCHIVES} ImageStore ImageModel FileStoreService
+        ManagementCommon SystemServices)
+
+    function(configure_sf_shared_library target name)
+        set(definition "${CMAKE_CURRENT_SOURCE_DIR}/${name}.Linux.def")
+        if(name STREQUAL "FabricUpgradeOrchestrationService")
+            set(definition "${CMAKE_CURRENT_SOURCE_DIR}/${name}.def")
+        endif()
+        set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/tools/linux/cmake/symexports.awk")
+        set(exports "${CMAKE_CURRENT_BINARY_DIR}/${name}.exports")
+        add_custom_command(OUTPUT "${exports}"
+            COMMAND "${AWK}" -v private_wchar=1 -f "${script}" "${definition}" > "${exports}"
+            DEPENDS "${script}" "${definition}" VERBATIM)
+        target_sources(${target} PRIVATE "${exports}")
+        set_target_properties(${target} PROPERTIES OUTPUT_NAME "${name}"
+            LIBRARY_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}" LINK_DEPENDS "${exports}")
+        target_link_options(${target} PRIVATE "LINKER:-Bsymbolic,--no-undefined,--no-undefined-version"
+            "LINKER:--version-script=${exports}" "LINKER:--undefined=LttngTraceWrapper")
+        set(archives ${SF_BASE_ARCHIVES} ${ARGN} FabricResources)
+        list(JOIN archives "," group)
+        target_link_libraries(${target} PRIVATE "$<LINK_GROUP:RESCAN,${group}>")
+        if(NOT name STREQUAL "FabricCommon")
+            target_link_libraries(${target} PRIVATE FabricCommon)
+        endif()
+    endfunction()
+
     if(BUILD_TESTING)
-        add_subdirectory(src/resources/dll)
-        add_subdirectory(test/BoostUnitTest)
-
-        # ServiceModel query result activation pulls in RepairManager and its store/client cycle.
-        set(SF_QUERY_TEST_ARCHIVES ManagementRepairManager Query Store Replication ApiWrappers
-            ApiDefinitions Federation LeaseAgent Lease Client ClientServerTransport)
-        set(SF_FAILOVER_TEST_ARCHIVES ${SF_QUERY_TEST_ARCHIVES} FailoverCommon LoadBalancing
-            LoadBalancingCommon NetworkInventoryManager Store.RepairPolicy TStore TransactionalReplicator
-            statemanager LoggingReplicator LogRecordLib txnreplicator.common LogicalLog KtlLoggerNode
-            TestHooks data.utilities KComAdapter)
-        set(SF_HOSTING_TEST_ARCHIVES Hosting2 ServiceGroup Testability SystemServices
-            ImageStore ImageModel FileStoreService ManagementCommon
-            DnsServiceConfig CentralSecretServiceConfig ResourceMonitorConfig
-            Failover FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
-        set(SF_NAMING_TEST_ARCHIVES EntreeService StoreService FabricGateway AadWrapperServer
-            ${SF_HOSTING_TEST_ARCHIVES})
-
-        function(add_sf_test name)
-            cmake_parse_arguments(test "" "CONFIG" "RESCAN" ${ARGN})
-            add_executable(${name} ${test_UNPARSED_ARGUMENTS})
-            # The static archives have mutual dependencies, including PAL -> Common -> Transport.
-            set(archives Transport ServiceModel Common Pal Serialization ${test_RESCAN})
-            list(JOIN archives "," group)
-            target_link_libraries(${name} PRIVATE SfTestHost
-                "$<LINK_GROUP:RESCAN,${group}>" FabricResources)
-            set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-            if(NOT test_CONFIG)
-                set(test_CONFIG "${name}.exe.cfg")
-            endif()
-            configure_file("${test_CONFIG}" "${CMAKE_BINARY_DIR}/test/${name}.exe.cfg" COPYONLY)
-            add_test(NAME ${name} COMMAND ${name})
-            set_tests_properties(${name} PROPERTIES TIMEOUT 60)
-        endfunction()
+        include("${OPENSF_TEST_DIR}/SfTest.cmake")
 
         add_subdirectory(src/Common/test)
         add_subdirectory(src/ServiceModel/test)
@@ -311,10 +337,6 @@ if(BUILD_SF_NATIVE)
         add_subdirectory(src/client/test)
         add_subdirectory(src/Management/ImageModel/test)
         add_subdirectory(src/Management/ImageStore/test)
-        add_executable(SerializationRoundTrip shared/test/serialization/SerializationRoundTrip.cpp)
-        target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
-        target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
-        add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip)
     endif()
     add_subdirectory(src/Reliability)
     add_subdirectory(src/data)
@@ -344,11 +366,91 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/Management/DnsService/config)
     target_link_libraries(objects_DnsServiceConfig PRIVATE Common)
     target_link_libraries(DnsServiceConfig PUBLIC Common)
-    add_library(CentralSecretServiceConfig STATIC src/Management/CentralSecretService/CentralSecretServiceConfig.cpp)
-    target_link_libraries(CentralSecretServiceConfig PUBLIC ServiceModel)
-    set_target_properties(CentralSecretServiceConfig PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
+    add_subdirectory(src/Management/DnsService/src)
+    add_subdirectory(src/Management/ResourceManager)
+    target_link_libraries(objects_ResourceManager PRIVATE Federation)
+    target_link_libraries(ResourceManager PUBLIC Store ClientServerTransport PRIVATE StoreService)
+    add_subdirectory(src/Management/CentralSecretService)
+    target_link_libraries(objects_CentralSecretService PRIVATE Federation)
+    target_link_libraries(CentralSecretService PRIVATE CentralSecretServiceConfig Hosting2 SystemServices)
     add_subdirectory(src/Hosting2)
+    add_subdirectory(src/Management/FaultAnalysisService)
+    add_subdirectory(src/Management/UpgradeOrchestrationService)
+    add_subdirectory(src/Management/infrastructureservice)
+    add_subdirectory(src/Management/TokenValidationService)
+    foreach(agent IN ITEMS FaultAnalysisService UpgradeOrchestrationService InfrastructureService TokenValidationService)
+        set_target_properties(objects_${agent} PROPERTIES DISABLE_PRECOMPILE_HEADERS ON)
+        target_link_libraries(objects_${agent} PRIVATE Federation)
+        target_link_libraries(${agent} PUBLIC Hosting2 SystemServices Query)
+    endforeach()
+    add_subdirectory(src/Management/healthmanager)
+    target_link_libraries(objects_HealthManager PRIVATE Federation)
+    target_link_libraries(HealthManager PUBLIC Store Query ManagementCommon SystemServices)
+    add_subdirectory(src/Management/ClusterManager)
+    target_link_libraries(objects_ClusterManager PRIVATE Federation)
+    target_link_libraries(ClusterManager PUBLIC HealthManager EntreeService ImageStore
+        PRIVATE DnsServiceConfig NetworkInventoryManager)
+    add_subdirectory(src/Management/ManagementSubsystem)
+    target_link_libraries(objects_ManagementSubsystem PRIVATE Federation)
+    target_link_libraries(ManagementSubsystem PUBLIC ClusterManager ManagementRepairManager
+        PRIVATE FileStoreService CentralSecretServiceConfig ResourceMonitorConfig
+        FaultAnalysisService UpgradeOrchestrationService)
+    # Large node and runtime links can use over 4 GiB. Keep them serial.
+    set_property(GLOBAL APPEND PROPERTY JOB_POOLS sf_node_link=1)
+    set(CMAKE_JOB_POOL_LINK sf_node_link)
+    add_subdirectory(src/retail/native/FabricCommon/dll)
+    add_subdirectory(src/retail/native/FabricClient/dll)
     add_subdirectory(src/retail/native/FabricRuntime/dll)
+    function(add_sf_service_agent name)
+        add_library(Fabric${name} SHARED dllmain.cpp)
+        configure_sf_shared_library(Fabric${name} Fabric${name} ${name} ${SF_HOSTING_TEST_ARCHIVES})
+        target_link_libraries(Fabric${name} PRIVATE FabricRuntimeShared)
+    endfunction()
+    add_subdirectory(src/retail/native/FabricFaultAnalysisService)
+    add_subdirectory(src/retail/native/FabricUpgradeOrchestrationService)
+    add_subdirectory(src/retail/native/fabricinfrastructureservice)
+    add_subdirectory(src/retail/native/fabrictokenvalidationservice)
+    add_subdirectory(src/retail/native/FabricImageStore/dll)
+    add_subdirectory(src/retail/native/FabricTransport)
+    add_subdirectory(src/retail/native/FabricServiceCommunication)
+    add_subdirectory(src/FabricNode)
+    target_link_libraries(objects_FabricNode PRIVATE Federation)
+    target_link_libraries(FabricNode PUBLIC Communication ManagementSubsystem Hosting2
+        PRIVATE Testability FabricRuntime KtlLoggerNode)
+    add_subdirectory(src/retail/native/FabricService)
+
+    function(configure_sf_service_executable target name)
+        set(archives ${SF_BASE_ARCHIVES} ${ARGN} FabricResources)
+        list(JOIN archives "," group)
+        target_link_libraries(${target} PRIVATE "$<LINK_GROUP:RESCAN,${group}>" FabricCommon)
+        target_link_options(${target} PRIVATE "LINKER:--undefined=LttngTraceWrapper")
+        set_target_properties(${target} PROPERTIES OUTPUT_NAME "${name}"
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    endfunction()
+
+    add_subdirectory(src/retail/native/FabricGateway)
+    add_subdirectory(src/retail/native/fabrichost)
+    add_subdirectory(src/retail/native/FabricTypeHost)
+    add_subdirectory(src/retail/native/FileStoreService)
+    add_subdirectory(src/retail/native/FabricRM)
+    add_subdirectory(src/retail/native/FabricCentralSecretService)
+    add_subdirectory(src/retail/native/FabricDnsService)
+    # OpenSF clients use the same PAL headers, definitions and link helpers as retail tools.
+    add_subdirectory("${CMAKE_SOURCE_DIR}/opensf" "${CMAKE_BINARY_DIR}/opensf")
+    find_program(SF_LLD ld.lld)
+    if(SF_LLD)
+        # LLD uses less memory for the full node. Ignore PAL's Windows strsafe.lib directive.
+        foreach(target IN ITEMS Fabric FabricNode.Test FabricNode.TestHost FabricCommon FabricClient
+                FabricRuntimeShared FabricImageStore FabricTransport FabricServiceCommunication
+                FabricGatewayExe FabricHost FabricTypeHost FileStoreServiceExe FabricRM FabricCSS FabricDnsService
+                FabricFaultAnalysisService FabricUpgradeOrchestrationService
+                FabricInfrastructureService FabricTokenValidationService sfctl EchoService CounterService)
+            if(TARGET ${target})
+                target_link_options(${target} PRIVATE "--ld-path=${SF_LLD}"
+                    "LINKER:--no-dependent-libraries,--threads=2")
+            endif()
+        endforeach()
+    endif()
     return()
 endif()
 

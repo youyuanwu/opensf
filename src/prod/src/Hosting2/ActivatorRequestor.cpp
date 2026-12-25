@@ -176,8 +176,10 @@ ErrorCode ActivatorRequestor::OnOpen()
             ApplicationPrincipals::CleanupEnvironment(requestorId);
         }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
         //cleanup port acls from previous process if needed.
         controller.CleanupPortAclsForNode(requestorId_);
+#endif
     }
 
     return ErrorCode(ErrorCodeValue::Success);

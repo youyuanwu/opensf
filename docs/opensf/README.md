@@ -3,10 +3,14 @@
 The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
-`Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
+`Query`, `ManagementRepairManager`, `ResourceManager`, `CentralSecretService`,
+`HealthManager`, `ClusterManager`, `DnsService`,
+`ManagementSubsystem`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
 `FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
-`EntreeService`, `StoreService`, TCP-only `FabricGateway`, `Hosting2`, static `FabricRuntime`,
+`EntreeService`, `StoreService`, TCP-only `FabricGateway`, `Hosting2`, `FabricNode`,
+the `Fabric` executable, static `FabricCommonStatic` and `FabricRuntime`,
+the [native shared libraries](#native-shared-libraries),
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
 native tests with CMake 3.24 or newer, Clang, libc++ and C++20
@@ -18,7 +22,7 @@ On Ubuntu 26.04 x86-64, install the build prerequisites and run from the reposit
 ```sh
 sudo apt install build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
-    libboost-dev libcgroup-dev perl
+    libboost-dev libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
 ctest --preset linux-dev -j2
@@ -40,6 +44,457 @@ ctest --preset linux-dev -R '^KNodeTable$'
 
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
+
+## Test layout
+
+Standalone OpenSF tests, native Boost test support and integration fixtures
+live in [opensf/tests](../../opensf/tests/). The [test registrations](../../opensf/tests/CMakeLists.txt)
+also add OpenSF cases to the existing Common, Transport and Cluster Manager
+suites. The KTL timer test uses the KTL build settings. Upstream test sources
+and changes to existing cases stay alongside their components in `src/prod/`.
+Use `ctest --preset linux-dev -N` to list the test names.
+
+## Native shared libraries
+
+Build just the six native API libraries and their dependencies:
+
+```sh
+cmake --build --preset linux-dev --target FabricCommon FabricRuntimeShared \
+    FabricClient FabricImageStore FabricTransport FabricServiceCommunication
+```
+
+The outputs are in `out/build/linux-dev/lib/`. `FabricRuntimeShared` produces
+`libFabricRuntime.so`; the existing `FabricRuntime` target still produces
+`libFabricRuntime.a`. The other shared targets produce `lib<target>.so`.
+All five consumers link against `libFabricCommon.so`. These targets do not
+require `BUILD_TESTING`. Ninja serializes large links and uses LLD if available.
+
+The linker checks the `V1.0` exports against the Linux `.def` lists and
+rejects unresolved references. The native build keeps the 16-bit wide CRT
+functions private to avoid overriding system functions. The Windows-only
+`FabricFileGetVersionInfo` is not exported on Linux. These are build-tree
+libraries, not an installed SDK.
+
+The native system service agents also build as shared libraries:
+
+```sh
+cmake --build --preset linux-dev --target FabricFaultAnalysisService \
+    FabricUpgradeOrchestrationService FabricInfrastructureService FabricTokenValidationService
+```
+
+Each `libFabric*Service.so` exports its agent factory and links the shared
+runtime. These are the C++ interfaces to the services, not the managed
+service implementations. Building the agents does not enable managed
+deployment or upgrades.
+
+## Native service executables
+
+```sh
+cmake --build --preset linux-dev --target FabricHost FabricGatewayExe FabricTypeHost \
+    FileStoreServiceExe FabricRM FabricCSS FabricDnsService
+```
+
+The executables are in `out/build/linux-dev/bin/`. The `Exe` suffix on
+two targets distinguishes them from existing static library targets.
+
+| CMake target | Executable | Purpose |
+| --- | --- | --- |
+| `FabricHost` | `FabricHost` | Process-only activation daemon for hosted services and application hosts |
+| `FabricGatewayExe` | `FabricGateway` | TCP gateway for a node's Naming IPC endpoint |
+| `FabricTypeHost` | `FabricTypeHost` | Stateless service type host |
+| `FileStoreServiceExe` | `FileStoreService` | File store service |
+| `FabricRM` | `FabricRM` | Repair Manager |
+| `FabricCSS` | `FabricCSS` | Central Secret Service |
+| `FabricDnsService` | `FabricDnsService` | DNS service using system ICU for internationalized domain names |
+
+These are build targets, not a deployment. The service processes need
+runtime IPC and the appropriate activation context. The build does not
+stage system application packages or start a daemon.
+
+## Run a local onebox
+
+From the repository root, as a **non-root** user on a trusted Linux development
+machine (Python 3.9+, Linux 5.3+ with pidfds and `/proc`):
+
+```sh
+cmake --build --preset linux-dev --target FabricHost Fabric
+python3 opensf/onebox/onebox.py setup --nodes 3
+python3 opensf/onebox/onebox.py start
+python3 opensf/onebox/onebox.py status
+python3 opensf/onebox/onebox.py restart
+python3 opensf/onebox/onebox.py stop
+```
+
+Use `setup` without `--nodes` for a single node. The [launcher](../../opensf/onebox/onebox.py)
+generates configuration in `out/onebox/`. It runs `FabricHost` in console mode
+with `--skipfabricsetup`; the host supervises one or three `Fabric` processes
+and handles activator IPC. No system install, managed deployer or Docker is
+required. The cluster uses unauthenticated loopback TCP. Node 0 listens on
+`127.0.0.1:19000`, with Federation and Lease on the next two ports. Each
+additional node advances all three ports by three (gateways 19003 and 19006).
+
+`start` waits up to 90 seconds for a new Failover Manager ready message and
+all configured gateways. `status` checks processes and TCP connectivity, not
+cluster health; it exits nonzero if a node is unavailable. Naming and management
+may still be recovering. Check `console.log`, `FabricHost.trace` and each
+`Node*/Fabric.trace` under `out/onebox/` if startup fails.
+
+The nodes use separate data directories, sparse shared logs and one file-backed
+`ImageStore/`. `stop` preserves these and the seed tickets. Use `start` again
+to reuse them. To change the node count, stop the cluster and run
+`python3 opensf/onebox/onebox.py clean` **only if you want to delete all onebox data**,
+including the image store, then run `setup` again. This does not touch the
+standalone node directories below.
+
+**Only deploy trusted packages.** The launcher enables this Linux development
+setting in both `FabricHost.cfg` and each `Node*/Fabric.cfg`:
+
+```ini
+[Hosting]
+RunApplicationsAsCurrentUser = true
+```
+
+Application folder ACLs and process activation use the same non-root account
+as the node and FabricHost. Packages have access to that user's files and
+privileges; there is no user isolation. The setting defaults to `false` and
+does not apply to root or when `RunAsPolicyEnabled` is enabled. Without it,
+normal Linux hosting requires an application group or `sfuser` and the default
+`sfappsuser` account. No accounts are created by the launcher. For an existing
+onebox, stop it, add the setting to the existing `[Hosting]` sections in the
+host and all node configurations, and start it again.
+
+### Query the onebox and upload a package
+
+The [native OpenSF CLI](../../opensf/cli/) uses `libFabricClient.so`, not
+the HTTP-based Microsoft `sfctl`. Run the build-tree binary explicitly:
+
+```sh
+cmake --build --preset linux-dev --target sfctl
+cli=out/build/linux-dev/bin/sfctl
+"$cli" node list
+"$cli" cluster health
+"$cli" app list
+"$cli" app upload ./MyApp MyApp-v1
+"$cli" app provision MyApp-v1
+"$cli" app types
+```
+
+Queries use the first gateway at `127.0.0.1:19000`. Read-only queries allow
+up to 15 seconds for service primaries to recover. `app list` reports
+application instances, not uploaded packages or process readiness.
+
+After onebox `setup`, `app upload` uses `CopyApplicationPackage` to copy
+a directory containing `ApplicationManifest.xml` into the shared local
+`out/onebox/ImageStore/` under a new, single-component name. The onebox
+can be stopped. Symlinks and overwrites are rejected. Uploading does not
+validate manifests, provision a type or start any services.
+
+### Deploy and call the native TCP Echo sample
+
+The [EchoService sample](../../opensf/samples/EchoService/) registers a
+stateless factory with `libFabricRuntime.so`. Each instance listens on an
+ephemeral loopback port using Boost.Asio and publishes `127.0.0.1:port` to SF.
+It echoes raw bytes, with no framing or HTTP. The package uses the build-tree
+shared libraries and does not require `BUILD_TESTING`.
+
+On a running onebox with a fresh store name:
+
+```sh
+cmake --build --preset linux-dev --target EchoService sfctl
+cli=out/build/linux-dev/bin/sfctl
+"$cli" app upload out/build/linux-dev/samples/EchoPackage TcpEcho-v1
+"$cli" app provision TcpEcho-v1
+"$cli" app create fabric:/Echo EchoApp 1.0
+"$cli" service list fabric:/Echo
+"$cli" service resolve fabric:/Echo/EchoService
+partition=$("$cli" partition list fabric:/Echo/EchoService | awk 'NR == 2 {print $1}')
+node=$("$cli" replica list "$partition" | awk 'NR == 2 {print $2}')
+"$cli" code-package list "$node" fabric:/Echo
+```
+
+The sample has one partition and one instance. The code package query needs
+the node name from `replica list` (for example `nodeid:2`). `service resolve`
+uses the singleton partition key and prints one address without a header.
+Activation is asynchronous. During replacement, the package may be active
+while the partition is still `NotReady` and resolution returns the old
+address. Wait for a `Ready` replica and resolve again, rather than retrying
+application creation.
+
+The [smoke test](../../opensf/tests/hosting/check_echo.py) queries this
+deployment, matches its replica address and package PID to the local process,
+and checks multiple TCP replies including a 128 KiB binary payload:
+
+```sh
+python3 opensf/tests/hosting/check_echo.py
+"$cli" app delete fabric:/Echo
+```
+
+Deletion leaves the type and uploaded package available for reuse. The
+`samples/EchoPackage` directory is distinct from the `test/EchoPackage`
+fixture below, which uses a generic host rather than a TCP server.
+
+### Deploy a persisted counter on three nodes
+
+The [CounterService sample](../../opensf/samples/CounterService/) registers a
+native stateful replica factory. It uses `libFabricRuntime.so`'s internal
+`FabricCreateKeyValueStoreReplica_V2` entry point for the TStore-backed key-value
+store and transactional replicator. It needs the build-tree runtime, not just
+the public SDK headers. Each node keeps a sparse KTL log in the application's
+work directory. The manifest requests one persisted singleton partition with
+three replicas and a minimum of two.
+
+Start a **three-node** onebox (use `setup --nodes 3` for a new one), then run:
+
+```sh
+cmake --build --preset linux-dev --target CounterService sfctl
+cli=out/build/linux-dev/bin/sfctl
+"$cli" app upload out/build/linux-dev/samples/CounterPackage Counter-v1
+"$cli" app provision Counter-v1
+"$cli" app create fabric:/Counter CounterApp 1.0
+python3 opensf/tests/hosting/check_counter.py --expect 0 --increment
+python3 opensf/onebox/onebox.py restart
+python3 opensf/tests/hosting/check_counter.py --expect 1
+```
+
+The [live check](../../opensf/tests/hosting/check_counter.py) waits for one
+ready primary and two ready active secondaries on distinct nodes. It checks
+the resolved address against the primary and prints the partition, node and
+code package PID. Only the primary listens. To check failover on a disposable
+onebox, terminate just that sample process, then repeat the read-only check.
+Confirm the primary moved to a former secondary and the value is unchanged.
+
+Each TCP connection accepts one ASCII line, `GET\n` or `INCR\n`, and returns
+the decimal value followed by a newline or an `ERROR` line. A new counter
+reads as zero. Only `--increment` writes; it waits for commit and checks
+the result on a separate connection. If an increment times out or the
+connection drops, read again **without** `--increment` to check the outcome.
+Do not blindly retry the write.
+
+To delete the sample and its state:
+
+```sh
+"$cli" app delete fabric:/Counter
+"$cli" app unprovision CounterApp 1.0
+"$cli" app remove-upload Counter-v1
+```
+
+### Application parameters and package cleanup
+
+`app create` accepts optional `Name=Value` arguments after the version.
+The native builder supports whole-value parameter references such as
+`InstanceCount="[EchoInstanceCount]"` on stateless singleton default services
+and service templates. Declare each parameter with a `DefaultValue` in the
+application manifest. Counts must be positive integers or `-1` (one instance
+per eligible node). Names are case-sensitive. Duplicate CLI arguments, unknown
+names and invalid counts are rejected. The builder substitutes values in the
+generated instance only, not in the registered manifest.
+
+For example, after deleting the sample instance above, reuse its type on a
+three-node onebox and override the default count of one:
+
+```sh
+"$cli" app remove-upload TcpEcho-v1
+"$cli" app create fabric:/Echo EchoApp 1.0 EchoInstanceCount=2
+partition=$("$cli" partition list fabric:/Echo/EchoService | awk 'NR == 2 {print $1}')
+"$cli" replica list "$partition"  # wait for two Ready instances
+python3 opensf/tests/hosting/check_echo.py
+"$cli" app delete fabric:/Echo
+"$cli" app unprovision EchoApp 1.0
+"$cli" app types
+```
+
+- `app remove-upload` removes only the original uploaded directory. Wait for
+  provisioning to succeed first. It also works with the onebox stopped.
+- `app delete` removes an application instance, not the type or upload.
+- `app unprovision` unregisters one version through Cluster Manager. It refuses
+  versions still in use, retains artifacts shared with other registered versions,
+  and removes the type directory after the last version. It does not remove
+  uploads. Check `app types` before retrying a timed-out request.
+
+### Provision a local application type
+
+With the onebox running, `app provision` submits a synchronous request to
+Cluster Manager. The [native ImageBuilder](../../opensf/imagebuilder/) uses
+the SF manifest parsers and layout specifications. It checks the application
+and service manifests, type references, package directories and packaged
+`ExeHost` programs. It publishes versioned files under
+`out/onebox/ImageStore/Store/<type>/` and Cluster Manager persists the type
+and manifests in its replicated store. `Store` is reserved. New type versions
+can reuse unchanged packages; changed content requires a new package version.
+The original upload is retained.
+
+For a runnable provisioning example, build the test fixture and use a fresh
+onebox:
+
+```sh
+cmake --build --preset linux-dev --target EchoPackage Fabric FabricHost sfctl
+python3 opensf/onebox/onebox.py setup
+python3 opensf/onebox/onebox.py start
+cli=out/build/linux-dev/bin/sfctl
+"$cli" app upload out/build/linux-dev/test/EchoPackage Echo-v1
+"$cli" app provision Echo-v1
+python3 opensf/onebox/onebox.py restart
+"$cli" app types   # OpenSfEchoApp  1.0
+python3 opensf/onebox/onebox.py stop
+```
+
+If provisioning times out, check `app types` before resubmitting. The CLI
+retries readiness reads, not the write. This is a subset of the managed
+ImageBuilder: only unpacked local `file:` packages are supported, without
+download, automatic package cleanup, containers, HTTP endpoints or DLL hosts.
+Registration does not generate application instances, start services or
+enable upgrades.
+
+### Create a local application
+
+With the onebox running and the fixture provisioned:
+
+```sh
+python3 opensf/onebox/onebox.py start
+cli=out/build/linux-dev/bin/sfctl
+"$cli" app create fabric:/Example OpenSfEchoApp 1.0
+"$cli" app list
+"$cli" service list fabric:/Example
+"$cli" app delete fabric:/Example
+```
+
+The [OpenSF instance writer](../../opensf/imagebuilder/InstanceWriter.cpp)
+generates the application instance, application package and service package
+XML from the provisioned manifests. SF reads these files before publication
+under `Store/<type>/apps/<id>/`. Deletion removes the instance, not its
+provisioned type. Creation supports singleton default services and templates
+with shared process activation. Stateless services support [instance count
+parameters](#application-parameters-and-package-cleanup). Stateful services
+use fixed positive replica counts (minimum no greater than target) and default
+recovery timeouts. RunAs policies, certificates and upgrades are unsupported.
+The fixture uses `FabricTypeHost`
+to register the service type, not the standalone TCP echo test server.
+
+**Creation is not a readiness check.** Cluster Manager can list the application
+and its default service before Hosting starts a process. Before deleting the
+example, use `ps -C FabricHost,Fabric,FabricTypeHost -o pid,ppid,euid,args`
+to check that `FabricTypeHost` runs from the node's `Data/Applications/`
+directory under the same UID. Look for `Hosting.ServiceTypeRegistered` and
+`FM.BuildReplicaSuccess` for the example in `Node*/Fabric.trace`. Deletion
+can leave the process running during the service package deactivation grace
+period (60 seconds by default). If a write times out, check the application
+and service lists before issuing another request.
+
+## Run a single node
+
+The [sample configuration](SingleNode.cfg) runs a development node on
+loopback without FabricHost. From the repository root:
+
+```sh
+cmake --build --preset linux-dev --target Fabric
+(
+    set -e
+    repo=$PWD
+    work=$(mktemp -d "$repo/out/build/linux-dev/node.XXXXXXXX")
+    echo "Node data and trace: $work"
+    cd "$work"
+    mkdir -p ImageStore
+    unset FabricActivatorAddress
+    export FabricDataRoot="$work" FabricLogRoot="$work"
+    export FabricConfigFileName="$repo/docs/opensf/SingleNode.cfg"
+    exec "$repo/out/build/linux-dev/bin/Fabric"
+)
+```
+
+Wait for `Failover Manager is ready.` The in-process TCP gateway listens on
+`127.0.0.1:19000`; Federation and Lease use ports 19001 and 19002. Naming,
+Cluster Manager and Health Manager can take a few more seconds to recover.
+The sample uses `nodeid:0` so health reports resolve to the same node ID
+as the seed vote. Press Ctrl+C or send SIGTERM to close the node.
+
+The working directory retains the data and `Fabric.trace`. To restart,
+repeat the commands with `work` set to the printed directory instead of
+creating a new one. Federation waits for the
+previous seed ticket to expire (up to 30 seconds in this sample). Keep the
+ticket and data files together. Allow at least 4 GiB of free disk space per
+node; avoid a memory-backed `/tmp`. The sample has no authentication and is
+for local development only.
+
+The executable uses the production config loader and does not require
+`BUILD_TESTING`. The sample uses one replica each for Failover Manager,
+Naming and Cluster Manager. Health Manager opens with the Cluster Manager
+primary. The native Cluster Manager supports queries, upgrade status and
+local application-type provisioning without the managed ImageBuilder.
+It rejects unsupported rollout requests before persisting them.
+The single-node sample has no redundancy. Containers and HTTP endpoints
+are not supported.
+Explicit node versions still require a matching `ClusterVersion` file
+beside the executable.
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test
+ctest --preset linux-dev -R '^FabricNode\.Test$'
+```
+
+`FabricNode.Test` uses a TCP client to query membership, application types
+and node health, reject missing code, provision a type, read back its
+application and service manifests, and create, look up and
+delete a name. The restart case launches `Fabric` twice with the same
+isolated data and ports and verifies the name written by the first process
+from a new client after restart. Allow several minutes. This exercises clean
+shutdown, not crash recovery. The invalid-log-size case intentionally logs
+`STATUS_INVALID_PARAMETER` during KTL initialization. Ninja serializes the
+two full node links and uses `ld.lld` when available to limit peak memory.
+
+## Three-node Naming failover
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test
+BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Failover\.Test$' -V
+```
+
+This suite starts three `Fabric` processes on loopback with separate data
+directories, three seed votes and a two-of-three write quorum. It queries
+the Naming partition to find the primary. One case stops that process with
+SIGTERM; the other waits for lease arbitration history and then kills it
+with SIGKILL. A client connected to a surviving node checks the original
+name and writes a second name while the old primary is down.
+
+After the old primary rejoins with its original data, the test checks both
+names through its gateway. It also compares the primary's committed log
+sequence number with the applied sequence numbers reported for each active
+secondary before failover, with two nodes, and after recovery. `NodeDown`
+events are expected. The test uses sparse KTL logs and removes its data
+directories on completion. It does not simulate a machine power loss or a
+network partition.
+
+## Naming quorum loss and cold recovery
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test
+BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Quorum\.Test$' -V
+```
+
+After both secondaries catch up, each case kills them and submits one
+create request through the primary's gateway while its lease is still
+valid. The client must not receive success. Both cases check that the
+primary's replication queue advances but its committed sequence number
+does not. A timeout alone would not establish the outcome of a write.
+
+Both cases then kill the primary and recover from the original data and
+vote tickets without resending the timed-out request:
+
+- `NamingQuorumLoss` restarts all three nodes. The isolated write can
+  still commit after quorum returns, so two clients check the outcome.
+- `NamingQuorumLossWithoutPrimary` restarts only the former secondaries.
+  They must recover the previously committed name and replicate a new
+  write before the old primary rejoins. Neither could have received the
+  isolated write, so it must remain absent even after the old primary
+  catches up.
+
+During recovery, Failover Manager can learn of a secondary restart before
+the old primary's `NodeDown` notification arrives. If that primary instance
+is missing from the local Federation neighborhood, FM defers removing the
+secondary instead of shrinking the replica set around a stale primary.
+Federation still determines node failure, and quorum requirements do not
+change.
+
+## Header dependencies
 
 The native `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
 `ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
@@ -65,6 +520,8 @@ can slow down a clean build.
 Other components still use PCHs. The two Naming libraries share one with
 CMake's `REUSE_FROM` because their compiler settings match. Tests with
 different preprocessor definitions must not reuse the production PCH.
+
+## Presets and test configuration
 
 Both presets use system libraries and need no network access after
 package installation. If you configured with the previous vcpkg default,
@@ -153,8 +610,30 @@ ctest --preset linux-dev -R '^FabricGateway\.Test$'
 The native gateway rejects `IsEnabled=true` in either `[HttpGateway]` or
 `[ApplicationGateway/Http]` with `NotImplemented` before connecting to Naming.
 No HTTP gateway or HTTP transport implementation is linked. For in-process
-activation, Naming uses `ActivateGatewayInproc=true` in `[FabricGateway]`;
-the separate gateway executable and daemon activation are not built.
+activation, Naming uses `ActivateGatewayInproc=true` in `[FabricGateway]`.
+The separate `FabricGateway` executable expects the node's gateway IPC
+address as its first argument. The single-node sample still uses the
+in-process gateway.
+
+## Cluster and health management
+
+The native build uses the full Linux source lists for `ClusterManager` and
+`HealthManager`. `ManagementSubsystem` builds without a PCH and includes
+the configuration and load metrics needed to describe system services.
+These definitions do not start the corresponding service agents, managed
+services or container backends.
+
+```sh
+cmake --build --preset linux-dev --target ClusterManager.SingleNode.Test
+ctest --preset linux-dev -R '^ClusterManager\.SingleNode\.Test$'
+```
+
+The suite covers service-name serialization, package reference counting,
+temporary directory cleanup, health policies and upgrade API conversions.
+It also checks the configured Cluster Manager service description and the
+node health threshold. Seven inherited cases that launch the external
+managed ImageBuilder are excluded from CTest. Despite the suite name,
+these tests do not boot a FabricNode.
 
 ## Service groups
 
@@ -187,12 +666,20 @@ ctest --preset linux-dev -R '^Testability\.Test$'
 
 ## Process hosting
 
-`Hosting2` builds the node-side hosting library and the Linux process
-activator. It uses system libcgroup for process resource governance.
-The native build excludes containers, CRI, Docker, HTTP and the separate
-FabricHost activation daemon. It needs neither gRPC, protobuf nor cpprestsdk.
-Shared manifest types and activator IPC messages are retained. Service package
-setup rejects container entry points and HTTP(S) endpoints with `NotImplemented`.
+`Hosting2` builds the node-side hosting library, the Linux process activator
+and the daemon-side activation managers used by `FabricHost`. It uses system
+libcgroup for process resource governance. The native build excludes containers,
+CRI, Docker and HTTP. It needs neither gRPC, protobuf nor cpprestsdk.
+Shared manifest types and activator IPC messages are retained. Container
+activation and HTTP(S) endpoint setup return `NotImplemented`.
+
+`FabricHost` requires `[Hosting] DisableContainers=true` and
+`LocalNatIpProviderEnabled=false` (the default). It includes hosted service
+configuration updates, activator client registration and process lifecycle
+requests over IPC. The [onebox](#run-a-local-onebox) uses the daemon to start
+and stop nodes. The build does not provide `FabricSetup`, system application
+packages or automatic application deployment. The standalone single-node
+instructions run `Fabric` directly.
 
 ```sh
 cmake --build --preset linux-dev --target Hosting2.Test
@@ -203,13 +690,36 @@ ctest --preset linux-dev -R '^Hosting2\.Test$'
 shutdown, exit callbacks and environment handling. It also stages the original
 code package fixtures to test activation errors, logical directories and
 X.509 settings via `FabricLoadSecurityCredentials`. These tests need no root
-privileges and do not configure cgroups. Tests that start FabricNode are
-not enabled yet.
+privileges and do not configure cgroups. The inherited Hosting tests
+requiring the FabricHost activation daemon are not enabled.
 
-`FabricRuntime` is a static library of the native runtime entry points, not
-an installable shared library. It links the reliable collection API tables,
-including the concurrent queue factory. The large Hosting2 and interop
-production targets use PCHs; the process and activation tests do not.
+The static and shared runtime targets reuse the same entry points and link
+the reliable collection API tables, including the concurrent queue factory.
+The large Hosting2 and interop production targets use PCHs; the process and
+activation tests do not.
+
+### Run a native stateless service
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test
+BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Hosting\.Test$' -V
+```
+
+The test launches `Fabric` and a separate [C++ service host](../../opensf/tests/hosting/StatelessTestHost.cpp).
+Both read the same loopback `RuntimeServiceAddress` from their respective
+`[FabricNode]` settings. The host calls `FabricCreateRuntime` and
+`RegisterStatelessServiceFactory` over runtime IPC. On Linux, monitoring
+the other process requires `pidfd_open` (Linux 5.3 or newer). A process
+descriptor reports exit but not a non-child's exit status; ordinary child
+waits still use `waitpid`.
+
+The client creates `fabric:/OpenSfEcho` without an application name, so
+Naming handles it as an ad hoc service. Fabric places one instance, calls
+the registered factory and publishes the instance's dynamic TCP endpoint.
+The test resolves that endpoint, verifies a request/reply, deletes the
+service and checks that the host exits after the close callback. The test
+starts the host itself; this does not deploy packages or provide automatic
+process activation through FabricHost.
 
 ## Reliability
 
@@ -229,8 +739,7 @@ Windows-only ESENT store fixtures are not registered on Linux.
 `Replication.Test` runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second
-unreachable-replica test. Legacy `Store` tests and distributed failover on
-running nodes are not yet included.
+unreachable-replica test. Legacy `Store` tests are not yet included.
 
 ```sh
 cmake --build --preset linux-release --target Failover FM.Test RA.Test LoadBalancing.Test Replication.Test

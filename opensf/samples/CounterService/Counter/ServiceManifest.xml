@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ServiceManifest Name="Counter" Version="1.0" xmlns="http://schemas.microsoft.com/2011/01/fabric">
+  <ServiceTypes>
+    <StatefulServiceType ServiceTypeName="CounterServiceType" HasPersistedState="true" />
+  </ServiceTypes>
+  <CodePackage Name="Code" Version="1.0">
+    <EntryPoint>
+      <ExeHost>
+        <Program>CounterService</Program>
+      </ExeHost>
+    </EntryPoint>
+  </CodePackage>
+</ServiceManifest>

@@ -81,7 +81,7 @@ namespace Management
         ErrorCode ClusterManagerFactory::CreateReplica(
             std::wstring const & serviceType,
             Common::NamingUri const & serviceName,
-            std::vector<byte> const & initializationData, 
+            std::vector<::byte> const & initializationData,
             Common::Guid const & partitionId,
             FABRIC_REPLICA_ID replicaId,
             __out IStatefulServiceReplicaPtr & replicaResult)

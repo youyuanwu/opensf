@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Common.h"
+#include "FabricGateway/FabricGateway.h"
+#include "FabricGatewayResource.h"
+#include "Transport/TransportFwd.h"
 #include "Transport/Throttle.h"
 
 using namespace Common;

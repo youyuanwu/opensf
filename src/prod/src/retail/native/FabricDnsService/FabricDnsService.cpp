@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <algorithm>
 #include "Constants.h"
 #include "FabricDnsService.h"
 #include "DnsServiceConfig.h"
@@ -288,7 +289,7 @@ void FabricDnsService::LoadConfig(
     params.SetAsPreferredDns = DnsServiceConfig::GetConfig().SetAsPreferredDns;
     params.FabricQueryTimeoutInSeconds = (ULONG)DnsServiceConfig::GetConfig().FabricQueryTimeout.TotalSeconds();
     params.RecursiveQueryTimeoutInSeconds = (ULONG)DnsServiceConfig::GetConfig().RecursiveQueryTimeout.TotalSeconds();
-    params.TimeToLiveInSeconds = max((ULONG)1, (ULONG)DnsServiceConfig::GetConfig().TimeToLive.TotalSeconds());
+    params.TimeToLiveInSeconds = (std::max)((ULONG)1, (ULONG)DnsServiceConfig::GetConfig().TimeToLive.TotalSeconds());
     params.AllowMultipleListeners = DnsServiceConfig::GetConfig().AllowMultipleListeners;
     params.EnablePartitionedQuery = DnsServiceConfig::GetConfig().EnablePartitionedQuery;
     params.EnableOnCloseTimeout = DnsServiceConfig::GetConfig().EnableOnCloseTimeout;

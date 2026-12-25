@@ -1,3 +1,8 @@
+if(BUILD_SF_NATIVE)
+    add_sf_service_agent(UpgradeOrchestrationService)
+    return()
+endif()
+
 set( LINUX_SOURCES
   ./dllmain.cpp
   ./stdafx.cpp

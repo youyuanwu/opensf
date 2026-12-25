@@ -1,18 +1,26 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_FabricTypeHost}
+set(LINUX_SOURCES
   ../Main.cpp
   ../ComStatelessServiceFactory.cpp
   ../ComStatelessServiceInstance.cpp
   ../EndpointsDescription.cpp
   ../StatelessServiceTypeHost.cpp
-  ../stdafx.cpp
   )
+
+if(BUILD_SF_NATIVE)
+    add_executable(FabricTypeHost ${LINUX_SOURCES})
+    configure_sf_service_executable(FabricTypeHost FabricTypeHost FabricUUID InternalFabricUUID)
+    target_link_libraries(FabricTypeHost PRIVATE FabricRuntimeShared)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+
+add_executable(${exe_FabricTypeHost} ${LINUX_SOURCES} ../stdafx.cpp)
 
 add_precompiled_header(${exe_FabricTypeHost} ../stdafx.h)
 

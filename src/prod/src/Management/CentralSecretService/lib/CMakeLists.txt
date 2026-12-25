@@ -22,6 +22,15 @@ set( LINUX_SOURCES
 
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    # Hosting and node configuration need these without the service implementation.
+    set(config_sources ../Constants.cpp ../CentralSecretServiceConfig.cpp)
+    list(REMOVE_ITEM LINUX_SOURCES ${config_sources})
+    add_library(CentralSecretServiceConfig STATIC ${config_sources})
+    target_link_libraries(CentralSecretServiceConfig PUBLIC ServiceModel)
+    set_target_properties(CentralSecretServiceConfig PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
+endif()
+
 add_library(objects_CentralSecretService OBJECT ${LINUX_SOURCES})
 
 add_precompiled_header(objects_CentralSecretService ../stdafx.h)
@@ -31,6 +40,6 @@ add_library(${lib_CentralSecretService} STATIC $<TARGET_OBJECTS:objects_CentralS
 set_target_properties(${lib_CentralSecretService} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 
-target_link_libraries(${lib_CentralSecretService}
+target_link_libraries(${lib_CentralSecretService} PUBLIC
   ${lib_ResourceManager}
 )

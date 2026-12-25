@@ -48,6 +48,13 @@ add_library(objects_DnsService OBJECT ${LINUX_SOURCES})
 add_precompiled_header(objects_DnsService precomp/stdafx.h)
 add_library(${lib_DnsService} STATIC $<TARGET_OBJECTS:objects_DnsService>)
 
+if(BUILD_SF_NATIVE)
+    pkg_check_modules(ICU_UC REQUIRED IMPORTED_TARGET icu-uc)
+    target_link_libraries(objects_DnsService PRIVATE Common PkgConfig::ICU_UC)
+    target_link_libraries(DnsService PUBLIC DnsServiceConfig PRIVATE PkgConfig::ICU_UC)
+    target_include_directories(DnsService INTERFACE ../include ../linux_include ../config)
+endif()
+
 set_target_properties(${lib_DnsService} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR}) 
 

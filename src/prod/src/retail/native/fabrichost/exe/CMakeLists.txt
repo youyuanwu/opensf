@@ -1,5 +1,11 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_executable(FabricHost ../Constants.cpp ../FabricActivatorService.cpp ../Main.cpp)
+    configure_sf_service_executable(FabricHost FabricHost ${SF_HOSTING_TEST_ARCHIVES})
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)
