@@ -33,6 +33,7 @@ namespace FabricNodeTests
             auto result = read(deadline.GetRemainingTime());
             bool retry = result.IsError(ErrorCodeValue::OperationCanceled) ||
                 result.IsError(ErrorCodeValue::GatewayUnreachable) ||
+                result.IsError(ErrorCodeValue::ServiceOffline) ||
                 result.IsError(ErrorCodeValue::HealthEntityNotFound);
             if (!retry || deadline.IsExpired)
             {
@@ -210,38 +211,18 @@ namespace FabricNodeTests
         BOOST_CHECK(!failed->WaitOne(TimeSpan::Zero));
     }
 
-    class NodeProcess
+    class ChildProcess
     {
-        DENY_COPY(NodeProcess)
+        DENY_COPY(ChildProcess)
 
     public:
-        NodeProcess(std::wstring const & root, USHORT firstPort, int index, int count)
-            : address(wformatString("127.0.0.1:{0}", firstPort + index * 3 + 2))
+        ChildProcess(std::wstring const & folder, std::string executable)
+            : directory(folder), executable_(std::move(executable))
         {
-            auto const folder = Path::Combine(root, wformatString("Node{0}", index));
-            BOOST_REQUIRE(Directory::Create2(Path::Combine(folder, L"ImageStore")).IsSuccess());
-            dir_ = StringUtility::Utf16ToUtf8(folder);
-            auto const port = firstPort + index * 3;
-            std::ifstream settings(StringUtility::Utf16ToUtf8(Environment::GetExecutableFileName()) +
-                (count == 1 ? ".exe.cfg" : ".cluster.cfg"));
-            BOOST_REQUIRE(settings);
-            std::ofstream config(dir_ + "/Fabric.cfg");
-            config << settings.rdbuf()
-                   << "\n[FabricNode]\nNodeId=" << index << "\nInstanceName=nodeid:" << index
-                   << "\nWorkingDir=Data\nIPAddressOrFQDN=127.0.0.1"
-                   << "\nNodeAddress=127.0.0.1:" << port << "\nLeaseAgentAddress=127.0.0.1:" << port + 1
-                   << "\nClientConnectionAddress=127.0.0.1:" << port + 2
-                   << "\nRuntimeServiceAddress=127.0.0.1:0\nGatewayIpcAddress=127.0.0.1:0\n[Votes]\n";
-            for (int seed = 0; seed < count; ++seed)
-            {
-                config << seed << "=SeedNode,127.0.0.1:" << firstPort + seed * 3 << "\n";
-            }
-            config << "[Management]\nImageStoreConnectionString=file:./ImageStore\n";
-            config.close();
-            BOOST_REQUIRE(config);
+            BOOST_REQUIRE(Directory::Create2(folder).IsSuccess());
         }
 
-        ~NodeProcess()
+        ~ChildProcess()
         {
             if (pid_ > 0 && waitpid(pid_, nullptr, WNOHANG) == 0)
             {
@@ -253,17 +234,17 @@ namespace FabricNodeTests
         void Start()
         {
             BOOST_REQUIRE_EQUAL(pid_, -1);
+            auto const dir = StringUtility::Utf16ToUtf8(directory);
             posix_spawn_file_actions_t actions;
             BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_init(&actions), 0);
             KFinally([&] { posix_spawn_file_actions_destroy(&actions); });
-            BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_addchdir_np(&actions, dir_.c_str()), 0);
-            std::string dataRoot = "FabricDataRoot=" + dir_;
-            std::string logRoot = "FabricLogRoot=" + dir_;
-            std::string configFile = "FabricConfigFileName=" + dir_ + "/Fabric.cfg";
+            BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_addchdir_np(&actions, dir.c_str()), 0);
+            std::string dataRoot = "FabricDataRoot=" + dir;
+            std::string logRoot = "FabricLogRoot=" + dir;
+            std::string configFile = "FabricConfigFileName=" + dir + "/Fabric.cfg";
             char * env[] = {dataRoot.data(), logRoot.data(), configFile.data(), nullptr};
-            char executable[] = SF_NODE_EXE;
-            char * args[] = {executable, nullptr};
-            BOOST_REQUIRE_EQUAL(posix_spawn(&pid_, executable, &actions, nullptr, args, env), 0);
+            char * args[] = {executable_.data(), nullptr};
+            BOOST_REQUIRE_EQUAL(posix_spawn(&pid_, executable_.c_str(), &actions, nullptr, args, env), 0);
         }
 
         void Stop(int signal = SIGTERM)
@@ -297,12 +278,153 @@ namespace FabricNodeTests
             }
         }
 
-        std::wstring const address;
+        void WaitForRegistration()
+        {
+            TimeoutHelper deadline(TimeSpan::FromSeconds(30));
+            auto const marker = Path::Combine(directory, L"Registered");
+            while (!File::Exists(marker))
+            {
+                int status;
+                auto result = waitpid(pid_, &status, WNOHANG);
+                if (result == pid_)
+                {
+                    pid_ = -1;
+                    BOOST_FAIL("Service host exited before registration, wait status: " << status);
+                }
+                BOOST_REQUIRE(result == 0 || errno == EINTR);
+                BOOST_REQUIRE_MESSAGE(!deadline.IsExpired, "Service factory registration timed out");
+                Sleep(100);
+            }
+        }
+
+        std::wstring const directory;
 
     private:
-        std::string dir_;
+        std::string executable_;
         pid_t pid_ = -1;
     };
+
+    class NodeProcess : public ChildProcess
+    {
+    public:
+        NodeProcess(std::wstring const & root, USHORT firstPort, int index, int count, USHORT runtimePort = 0)
+            : ChildProcess(Path::Combine(root, wformatString("Node{0}", index)), SF_NODE_EXE)
+            , address(wformatString("127.0.0.1:{0}", firstPort + index * 3 + 2))
+        {
+            BOOST_REQUIRE(Directory::Create2(Path::Combine(directory, L"ImageStore")).IsSuccess());
+            auto const port = firstPort + index * 3;
+            std::ifstream settings(StringUtility::Utf16ToUtf8(Environment::GetExecutableFileName()) +
+                (count == 1 ? ".exe.cfg" : ".cluster.cfg"));
+            BOOST_REQUIRE(settings);
+            std::ofstream config(StringUtility::Utf16ToUtf8(directory) + "/Fabric.cfg");
+            config << settings.rdbuf()
+                   << "\n[FabricNode]\nNodeId=" << index << "\nInstanceName=nodeid:" << index
+                   << "\nWorkingDir=Data\nIPAddressOrFQDN=127.0.0.1"
+                   << "\nNodeAddress=127.0.0.1:" << port << "\nLeaseAgentAddress=127.0.0.1:" << port + 1
+                   << "\nClientConnectionAddress=127.0.0.1:" << port + 2
+                   << "\nRuntimeServiceAddress=127.0.0.1:" << runtimePort << "\nGatewayIpcAddress=127.0.0.1:0\n[Votes]\n";
+            for (int seed = 0; seed < count; ++seed)
+            {
+                config << seed << "=SeedNode,127.0.0.1:" << firstPort + seed * 3 << "\n";
+            }
+            config << "[Management]\nImageStoreConnectionString=file:./ImageStore\n";
+            config.close();
+            BOOST_REQUIRE(config);
+        }
+
+        std::wstring const address;
+    };
+
+    static void CheckEcho(std::wstring const & address)
+    {
+        using namespace Transport;
+        auto root = std::make_shared<ComponentRoot>();
+        auto client = DatagramTransportFactory::CreateTcpClient();
+        RequestReply requests(*root, client);
+        Demuxer demuxer(*root, client);
+        requests.Open();
+        demuxer.SetReplyHandler(requests);
+        KFinally([&] { client->Stop(); demuxer.Abort(); requests.Close(); });
+        BOOST_REQUIRE(demuxer.Open().IsSuccess());
+        BOOST_REQUIRE(client->Start().IsSuccess());
+        auto target = client->ResolveTarget(address);
+        BOOST_REQUIRE(target);
+        auto message = std::make_unique<Message>();
+        message->Headers.Add(ActionHeader(L"Echo"));
+        auto request = Wait([&](AsyncCallback const & callback) {
+            return requests.BeginRequest(std::move(message), target, TimeSpan::FromSeconds(10), callback);
+        });
+        MessageUPtr reply;
+        auto error = requests.EndRequest(request, reply);
+        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("Echo: {0}", error));
+        BOOST_REQUIRE(reply && reply->Action == L"EchoReply");
+    }
+
+    BOOST_AUTO_TEST_CASE(StatelessServiceHost)
+    {
+        auto const root = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
+        KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
+        USHORT port;
+        TestPortHelper::GetPorts(4, port);
+        NodeProcess node(root, port, 0, 1, port + 3);
+        node.Start();
+        Api::IClientFactoryPtr factory;
+        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({node.address}, factory).IsSuccess());
+        Api::IPropertyManagementClientPtr names;
+        BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
+        NamingUri const name(L"/OpenSfEcho");
+        BOOST_REQUIRE(!NameExists(names, name, TimeSpan::FromSeconds(60)));
+
+        auto const folder = Path::Combine(root, L"Host");
+        ChildProcess host(folder, SF_HOST_EXE);
+        std::ofstream config(StringUtility::Utf16ToUtf8(folder) + "/Fabric.cfg");
+        config << "[FabricNode]\nRuntimeServiceAddress=127.0.0.1:" << port + 3
+               << "\n[Trace/File]\nLevel=4\nPath=Host\n";
+        config.close();
+        BOOST_REQUIRE(config);
+        host.Start();
+        host.WaitForRegistration();
+
+        Api::IServiceManagementClientPtr services;
+        BOOST_REQUIRE(factory->CreateServiceManagementClient(services).IsSuccess());
+        FABRIC_STATELESS_SERVICE_DESCRIPTION service = {};
+        service.ServiceName = L"fabric:/OpenSfEcho";
+        service.ServiceTypeName = L"OpenSfEchoType";
+        service.PartitionScheme = FABRIC_PARTITION_SCHEME_SINGLETON;
+        service.InstanceCount = 1;
+        ServiceModel::PartitionedServiceDescWrapper description;
+        BOOST_REQUIRE(description.FromPublicApi({FABRIC_SERVICE_DESCRIPTION_KIND_STATELESS, &service}).IsSuccess());
+        auto const timeout = TimeSpan::FromSeconds(30);
+        auto create = Wait([&](AsyncCallback const & callback) {
+            return services->BeginCreateService(description, timeout, callback, nullptr);
+        });
+        auto error = services->EndCreateService(create);
+        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("CreateService: {0}", error));
+
+        Api::IResolvedServicePartitionResultPtr result;
+        Naming::PartitionKey key;
+        ReadWhenReady("ResolveServicePartition", timeout, [&](TimeSpan remaining) {
+            auto resolve = Wait([&](AsyncCallback const & callback) {
+                return services->BeginResolveServicePartition(name, key, nullptr, remaining, callback, nullptr);
+            }, remaining);
+            return services->EndResolveServicePartition(resolve, result);
+        });
+        BOOST_REQUIRE(result.get());
+        auto const & locations = result->GetServiceReplicaSet().ReplicaLocations;
+        BOOST_REQUIRE_EQUAL(locations.size(), 1u);
+        BOOST_TEST_MESSAGE(formatString("Resolved stateless service: {0}", locations.front()));
+        CheckEcho(locations.front());
+
+        ServiceModel::DeleteServiceDescription deletion(name);
+        auto remove = Wait([&](AsyncCallback const & callback) {
+            return services->BeginDeleteService(deletion, timeout, callback, nullptr);
+        });
+        error = services->EndDeleteService(remove);
+        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("DeleteService: {0}", error));
+        host.WaitForExit();
+        node.Stop();
+        node.WaitForExit();
+    }
 
     BOOST_AUTO_TEST_CASE(NamingSurvivesProcessRestart)
     {

@@ -727,16 +727,15 @@ private:
             return;
         }
 
+#if !defined(PLATFORM_UNIX)
         if (owner_.Type == ApplicationHostType::NonActivated)
         {
-            // Step 1.x: ensure synchronize access to fabric process user
+            // Windows process handles require SYNCHRONIZE access for monitoring.
             ProvideSynchronizeAccessToFabricProcess(thisSPtr);
+            return;
         }
-        else
-        {
-            // Step 2: Start Application Host Registration
-            StartApplicationHostRegistration(thisSPtr);
-        }
+#endif
+        StartApplicationHostRegistration(thisSPtr);
     }
 
     void ProvideSynchronizeAccessToFabricProcess(AsyncOperationSPtr const & thisSPtr)

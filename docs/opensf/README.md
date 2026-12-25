@@ -350,6 +350,29 @@ an installable shared library. It links the reliable collection API tables,
 including the concurrent queue factory. The large Hosting2 and interop
 production targets use PCHs; the process and activation tests do not.
 
+### Run a native stateless service
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test
+BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Hosting\.Test$' -V
+```
+
+The test launches `Fabric` and a separate [C++ service host](../../src/prod/src/FabricNode/StatelessTestHost.cpp).
+Both read the same loopback `RuntimeServiceAddress` from their respective
+`[FabricNode]` settings. The host calls `FabricCreateRuntime` and
+`RegisterStatelessServiceFactory` over runtime IPC. On Linux, monitoring
+the other process requires `pidfd_open` (Linux 5.3 or newer). A process
+descriptor reports exit but not a non-child's exit status; ordinary child
+waits still use `waitpid`.
+
+The client creates `fabric:/OpenSfEcho` without an application name, so
+Naming handles it as an ad hoc service. Fabric places one instance, calls
+the registered factory and publishes the instance's dynamic TCP endpoint.
+The test resolves that endpoint, verifies a request/reply, deletes the
+service and checks that the host exits after the close callback. The test
+starts the host itself; this does not deploy packages or provide automatic
+process activation through FabricHost.
+
 ## Reliability
 
 `Failover` combines the original Linux Failover Manager (FM), Reconfiguration

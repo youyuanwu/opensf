@@ -68,6 +68,67 @@ namespace Common
         LEAVE;
     }
  
+    BOOST_AUTO_TEST_CASE(NonChildHandle)
+    {
+        int ready[2];
+        int release[2];
+        BOOST_REQUIRE_EQUAL(pipe(ready), 0);
+        BOOST_REQUIRE_EQUAL(pipe(release), 0);
+        auto child = fork();
+        if (child == 0)
+        {
+            close(ready[0]);
+            close(release[1]);
+            auto peer = fork();
+            if (peer == 0)
+            {
+                close(ready[1]);
+                char byte;
+                while (read(release[0], &byte, 1) < 0 && errno == EINTR) {}
+                _exit(42);
+            }
+            if (peer < 0 || write(ready[1], &peer, sizeof(peer)) != sizeof(peer)) { _exit(1); }
+            int status;
+            pid_t result;
+            do { result = waitpid(peer, &status, 0); } while (result < 0 && errno == EINTR);
+            _exit(result == peer && WIFEXITED(status) && WEXITSTATUS(status) == 42 ? 0 : 1);
+        }
+        close(ready[1]);
+        close(release[0]);
+        KFinally([&] {
+            close(ready[0]);
+            if (release[1] >= 0) { close(release[1]); }
+            if (child > 0)
+            {
+                int status;
+                pid_t result;
+                do { result = waitpid(child, &status, 0); } while (result < 0 && errno == EINTR);
+                BOOST_CHECK(result == child && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+            }
+        });
+        BOOST_REQUIRE(child > 0);
+        pid_t peer;
+        BOOST_REQUIRE_EQUAL(read(ready[0], &peer, sizeof(peer)), sizeof(peer));
+        HandleUPtr handle;
+        BOOST_REQUIRE(ProcessUtility::OpenProcess(SYNCHRONIZE, FALSE, peer, handle).IsSuccess());
+        auto exited = make_shared<AutoResetEvent>();
+        auto result = make_shared<ErrorCode>();
+        auto callback = [exited, result](pid_t, ErrorCode const & error, DWORD)
+        {
+            *result = error;
+            exited->Set();
+        };
+        auto timeout = ProcessWait::CreateAndStart(Handle(*handle, Handle::DUPLICATE()), peer, callback,
+            TimeSpan::FromMilliseconds(100));
+        BOOST_REQUIRE(exited->WaitOne(TimeSpan::FromSeconds(5)));
+        BOOST_REQUIRE(result->IsError(ErrorCodeValue::Timeout));
+        auto monitor = ProcessWait::CreateAndStart(move(*handle), peer, callback);
+        close(release[1]);
+        release[1] = -1;
+        BOOST_REQUIRE(exited->WaitOne(TimeSpan::FromSeconds(5)));
+        BOOST_REQUIRE(result->IsSuccess());
+    }
+
     BOOST_AUTO_TEST_CASE(Kill)
     {
         ENTER;

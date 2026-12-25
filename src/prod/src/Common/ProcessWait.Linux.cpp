@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <sys/syscall.h>
 
 using namespace Common;
 using namespace std;
@@ -85,6 +86,9 @@ namespace Common
         pid_t pid_;
         ProcessWait::WaitCallback callback_;
         int exitCode_;
+        int pidFd_ = -1;
+        EventLoop * eventLoop_ = nullptr;
+        EventLoop::FdContext * pidContext_ = nullptr;
     };
 
 #if DBG
@@ -454,6 +458,42 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
             return;
         }
 
+#ifdef SYS_pidfd_open
+        // A non-activated host and Fabric monitor each other but need not be
+        // parent and child. A pidfd signals exit without reaping the process.
+        if (err == ECHILD && handle_.Value && !foundInCache)
+        {
+            pidFd_ = static_cast<int>(syscall(SYS_pidfd_open, pid_, 0));
+            if (pidFd_ < 0)
+            {
+                auto error = ErrorCode::FromErrno();
+                WriteError(TraceType, "pidfd_open({0}) failed: {1}", pid_, error);
+                Threadpool::Post([thisSPtr, error] { thisSPtr->TryComplete(thisSPtr, error); });
+                return;
+            }
+
+            eventLoop_ = &EventLoopPool::GetDefault()->Assign();
+            pidContext_ = eventLoop_->RegisterFd(pidFd_, EPOLLIN, false, [thisSPtr](int, uint events)
+            {
+                if (events & (EPOLLIN | EPOLLHUP))
+                {
+                    // Linux does not expose a non-child's wait status.
+                    AsyncOperation::Get<ProcessWaitImpl>(thisSPtr)->TryCompleteAsync(thisSPtr, -1);
+                }
+                else
+                {
+                    Threadpool::Post([thisSPtr] { thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::OperationFailed); });
+                }
+            });
+            TimedAsyncOperation::OnStart(thisSPtr);
+            auto error = eventLoop_->Activate(pidContext_);
+            if (!error.IsSuccess())
+            {
+                Threadpool::Post([thisSPtr, error] { thisSPtr->TryComplete(thisSPtr, error); });
+            }
+            return;
+        }
+#endif
         if (foundInCache)
         {
             if (err == ECHILD)
@@ -507,7 +547,15 @@ int ProcessWaitImpl::TryGetExitCode(pid_t pid, int& status)
 
 void ProcessWaitImpl::OnCompleted()
 {
-    if (!Error.IsSuccess())
+    if (pidFd_ >= 0)
+    {
+        // An already exiting process can signal during registration.
+        AcquireWriteLock grab(*Lock);
+        TimedAsyncOperation::OnCompleted();
+        eventLoop_->UnregisterFd(pidContext_, true);
+        close(pidFd_);
+    }
+    else if (!Error.IsSuccess())
     {
         // In case of failure (timeout/cancel), need to remove this op from waiters_
         WriteNoise(TraceType, "remove unsuccessful wait {0} on process {1}", TextTracePtr((AsyncOperation*)this), pid_);

@@ -380,7 +380,7 @@ if(BUILD_SF_NATIVE)
     find_program(SF_LLD ld.lld)
     if(SF_LLD)
         # LLD uses less memory for the full node. Ignore PAL's Windows strsafe.lib directive.
-        foreach(target IN ITEMS Fabric FabricNode.Test)
+        foreach(target IN ITEMS Fabric FabricNode.Test FabricNode.TestHost)
             if(TARGET ${target})
                 target_link_options(${target} PRIVATE "--ld-path=${SF_LLD}"
                     "LINKER:--no-dependent-libraries,--threads=2")
