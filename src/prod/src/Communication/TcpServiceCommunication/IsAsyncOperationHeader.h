@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include "Common/FabricSerialization.h"
+#include "Common/ITextWritable.h"
 #include "Transport/MessageHeader.h"
 
 namespace Communication

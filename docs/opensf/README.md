@@ -45,8 +45,11 @@ in each implementation file. Headers should compile on their own; forward
 declare types used only by pointer or reference, and keep implementation
 dependencies in the source files that need them.
 
-Use focused Common headers such as [AsyncOperationFwd.h](../../src/prod/src/Common/AsyncOperationFwd.h)
-for declarations. [CommonCore.h](../../src/prod/src/Common/CommonCore.h)
+Use [AsyncOperationFwd.h](../../src/prod/src/Common/AsyncOperationFwd.h)
+for async declarations and [FabricSerialization.h](../../src/prod/src/Common/FabricSerialization.h)
+for `FABRIC_FIELDS_*` wire types. Keep formatting implementations in `.cpp`
+files so data-only headers do not pull in tracing and configuration.
+[CommonCore.h](../../src/prod/src/Common/CommonCore.h)
 provides the ordered PAL, serialization, tracing and error-handling dependencies
 without pulling in the full Common library. It is still expensive to parse:
 removing a PCH saves disk space and limits rebuilds after header edits, but

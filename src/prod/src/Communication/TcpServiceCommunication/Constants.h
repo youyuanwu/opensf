@@ -5,9 +5,6 @@
 
 #pragma once
 
-#include "Common/Utility.h"
-
-
 namespace Communication
 {
     namespace TcpServiceCommunication
@@ -15,10 +12,10 @@ namespace Communication
         class Constants
         {
         public:
-            static Common::GlobalWString ListenAddressPathDelimiter;
-            static Common::GlobalWString FabricServiceCommunicationAction;
-            static Common::GlobalWString ConnectAction;
-            static Common::GlobalWString ConnectActorDelimiter;
+            static wchar_t const ListenAddressPathDelimiter;
+            static wchar_t const FabricServiceCommunicationAction[];
+            static wchar_t const ConnectAction[];
+            static wchar_t const ConnectActorDelimiter;
         };
     }
 }

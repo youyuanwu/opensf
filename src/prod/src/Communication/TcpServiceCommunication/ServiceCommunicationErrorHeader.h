@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include "Common/FabricSerialization.h"
+#include "Common/ITextWritable.h"
 #include "Transport/MessageHeader.h"
 
 namespace Communication
@@ -22,20 +23,14 @@ namespace Communication
                 :errorCodeValue_(errorCodeValue)
             {
             }
-            ServiceCommunicationErrorHeader()
-                :errorCodeValue_(Common::ErrorCodeValue::Success)
-            {
-            }
+            ServiceCommunicationErrorHeader();
 
             virtual ~ServiceCommunicationErrorHeader() {};
 
             __declspec(property(get = get_ErrorCodeValue)) int ErrorCodeValue;
             int get_ErrorCodeValue() const { return errorCodeValue_; }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
-            {
-                w << errorCodeValue_;
-            }
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
             FABRIC_FIELDS_01(errorCodeValue_);
 

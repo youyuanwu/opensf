@@ -5,7 +5,10 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include <string>
+#include "Common/FabricSerialization.h"
+#include "Common/ITextWritable.h"
+#include "Common/macro.h"
 #include "Transport/MessageHeader.h"
 
 namespace Communication
@@ -39,10 +42,7 @@ namespace Communication
             __declspec(property(get = get_Actor)) std::wstring const & Actor;
             std::wstring  const & get_Actor() const { return servicePath_; }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
-            {
-                w.Write("{0}", servicePath_);
-            }
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
             FABRIC_FIELDS_01(servicePath_);
 

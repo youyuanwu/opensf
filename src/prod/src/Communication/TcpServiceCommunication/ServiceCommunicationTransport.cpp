@@ -765,7 +765,7 @@ void  ServiceCommunicationTransport::OnDisconnectComplete(
 
 wstring ServiceCommunicationTransport::GetServiceLocation(wstring const & location)
 {
-    auto index = location.find(*Constants::ConnectActorDelimiter);
+    auto index = location.find(Constants::ConnectActorDelimiter);
     if (index != wstring::npos)
     {
         return location.substr(0, index);

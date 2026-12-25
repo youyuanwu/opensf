@@ -4,13 +4,36 @@
 // ------------------------------------------------------------
 
 #include "ServiceCommunicationHelper.h"
+#include "Common/CommonCore.h"
 #include "ServiceCommunicationErrorHeader.h"
+#include "ServiceLocationActorHeader.h"
+#include "TcpClientIdHeader.h"
 #include "Transport/Message.h"
 
 using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Communication::TcpServiceCommunication;
+
+ServiceCommunicationErrorHeader::ServiceCommunicationErrorHeader()
+    : errorCodeValue_(ErrorCodeValue::Success)
+{
+}
+
+void ServiceCommunicationErrorHeader::WriteTo(TextWriter & w, FormatOptions const &) const
+{
+    w << errorCodeValue_;
+}
+
+void ServiceLocationActorHeader::WriteTo(TextWriter & w, FormatOptions const &) const
+{
+    w.Write("{0}", servicePath_);
+}
+
+void TcpClientIdHeader::WriteTo(TextWriter & w, FormatOptions const &)
+{
+    w.Write("{0}", clientId_);
+}
 
 bool ServiceCommunicationHelper::IsCannotConnectErrorDuringUserRequest(ErrorCode const & error)
 {

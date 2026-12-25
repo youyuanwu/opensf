@@ -454,12 +454,12 @@ void ServiceCommunicationClient::OnSending(MessageUPtr & message, TimeSpan const
 
 ErrorCode ServiceCommunicationClient::SetServiceLocation(__out wstring & transportAddress)
 {
-    auto index = serverAddress_.find(*Constants::ListenAddressPathDelimiter);
+    auto index = serverAddress_.find(Constants::ListenAddressPathDelimiter);
 
     if (index != wstring::npos)
     {
         transportAddress = serverAddress_.substr(0, index);
-        this->serviceLocation_ = serverAddress_.substr(index + Constants::ListenAddressPathDelimiter->size());
+        this->serviceLocation_ = serverAddress_.substr(index + 1);
         return ErrorCodeValue::Success;
     }
 
