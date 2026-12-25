@@ -1,14 +1,14 @@
 {
   "name": "opensf",
   "dependencies": [
-    "libuuid",
     "stdexec"
   ],
   "features": {
     "tests": {
       "description": "Unit tests for the OpenSF C++ SDK",
       "dependencies": [
-        "bext-ut"
+        "bext-ut",
+        "cli11"
       ]
     }
   }

@@ -1,7 +1,6 @@
 #include <boost/ut.hpp>
+#include <CLI/CLI.hpp>
 #include <exec/task.hpp>
-#include <cstdio>
-#include <string_view>
 #include <opensf/fabric_client.h>
 
 namespace
@@ -28,11 +27,17 @@ namespace
 
 int main(int argc, char ** argv)
 {
-    bool onebox = argc == 2 && std::string_view(argv[1]) == "--onebox";
-    if (argc != 1 && !onebox)
+    CLI::App app{"OpenSF FabricClient tests"};
+    bool onebox = false;
+    app.add_flag("--onebox", onebox, "Also run queries against a local onebox")
+        ->disable_flag_override()->multi_option_policy(CLI::MultiOptionPolicy::Throw);
+    try
     {
-        std::fprintf(stderr, "Usage: OpenSF.FabricClient.Test [--onebox]\n");
-        return 2;
+        app.parse(argc, argv);
+    }
+    catch (CLI::ParseError const & error)
+    {
+        return app.exit(error) == 0 ? 0 : 2;
     }
 
     using namespace boost::ut;

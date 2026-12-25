@@ -1,0 +1,4 @@
+{
+  "overlay-ports": ["opensf/vcpkg/ports"],
+  "overlay-triplets": ["opensf/vcpkg/triplets"]
+}

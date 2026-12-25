@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.24)
 
 set(vcpkg_toolchain "${CMAKE_CURRENT_SOURCE_DIR}/third_party/vcpkg/scripts/buildsystems/vcpkg.cmake")
+set(CMAKE_TOOLCHAIN_FILE "${vcpkg_toolchain}" CACHE FILEPATH "OpenSF dependency toolchain")
+set(VCPKG_BOOTSTRAP_OPTIONS "-disableMetrics" CACHE STRING "vcpkg bootstrap options")
+set(VCPKG_TARGET_TRIPLET "x64-linux-opensf" CACHE STRING "OpenSF vcpkg target triplet")
 if(CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain AND NOT EXISTS "${vcpkg_toolchain}")
     find_package(Git REQUIRED)
     execute_process(
@@ -12,11 +15,15 @@ endif()
 
 # The vcpkg toolchain reads manifest features during project(), before CTest.
 option(BUILD_TESTING "Build the testing tree." ON)
-if(BUILD_TESTING AND CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain)
+if(BUILD_TESTING)
     list(APPEND VCPKG_MANIFEST_FEATURES tests)
 endif()
 
 project(OpenSF LANGUAGES C CXX)
+
+if(CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain AND NOT VCPKG_TOOLCHAIN)
+    message(FATAL_ERROR "This build directory predates the vcpkg toolchain. Reconfigure once with cmake --fresh --preset <preset>.")
+endif()
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_C_COMPILER_ID STREQUAL "Clang"
    OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
@@ -24,13 +31,8 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_C_COMPILER_ID STREQUAL "C
 endif()
 
 find_package(PkgConfig REQUIRED)
-if(CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain)
-    find_package(unofficial-libuuid CONFIG REQUIRED)
-    set(UUID_LIBRARY unofficial::UUID::uuid)
-else()
-    pkg_check_modules(UUID REQUIRED IMPORTED_TARGET uuid)
-    set(UUID_LIBRARY PkgConfig::UUID)
-endif()
+pkg_check_modules(UUID REQUIRED IMPORTED_TARGET uuid)
+set(UUID_LIBRARY PkgConfig::UUID)
 find_package(Threads REQUIRED)
 
 include(CTest)

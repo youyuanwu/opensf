@@ -20,7 +20,7 @@ Service Fabric binary packages. The full Service Fabric runtime is not yet built
 On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
 
 ```sh
-sudo apt install build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
+sudo apt install git curl zip unzip tar build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
     libboost-dev libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
@@ -656,26 +656,25 @@ different preprocessor definitions must not reuse the production PCH.
 
 ## Presets and test configuration
 
-`linux-dev` and `linux-release` use system libraries. For the async SDK, CMake
-looks for a compatible `stdexec` package (0.11) and otherwise downloads the
-hash-pinned headers matching the vcpkg port, without building a scheduler.
-For offline use, set `stdexec_DIR` to the package configuration directory
-or `FETCHCONTENT_SOURCE_DIR_STDEXEC` to the unpacked source tree.
-With testing enabled,
-CMake first looks for a compatible `ut` package (2.3.1 or newer in the same
-major version), then downloads the hash-pinned 2.3.1 source if needed. For an
-offline build, set `ut_DIR` to the directory containing `utConfig.cmake` or
-`FETCHCONTENT_SOURCE_DIR_UT` to an unpacked UT source tree. Configure with
-`-DBUILD_TESTING=OFF` to omit the test framework entirely.
-If you configured with the previous vcpkg default,
-run `cmake --fresh --preset linux-release` once to clear the old toolchain.
+`linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
+by default. CMake initializes it if missing, bootstraps vcpkg and installs
+[vcpkg.json](../../vcpkg.json) into the build directory. The first configure
+requires network access unless the submodule, tools and packages are cached.
+The [OpenSF triplet](../../opensf/vcpkg/triplets/x64-linux-opensf.cmake)
+builds target packages with Clang, libc++ and two-byte `wchar_t`.
+The SDK uses `stdexec`. The `tests` feature adds `bext-ut` and CLI11 for
+the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
-To use vcpkg for UUID and stdexec, install `git curl zip unzip tar`
-and use `linux-release-vcpkg` in all three commands. This separate preset
-initializes the pinned `third_party/vcpkg` submodule if missing, bootstraps
-vcpkg, and installs [vcpkg.json](../../vcpkg.json), including its `tests`
-feature for `bext-ut` only when testing is enabled. All presets use system OpenSSL,
-zlib, minizip, libssh2, libxml2 and LTTng.
+UUID, OpenSSL, zlib, minizip, libssh2, libxml2, ICU and LTTng come from the
+system packages listed above. An [empty OpenSSL overlay](../../opensf/vcpkg/ports/openssl)
+prevents transitive vcpkg dependencies from building another copy. CMake checks
+that the resolved OpenSSL headers and libraries come from the system include
+and library directories under `/usr`.
+
+When upgrading an existing build directory, run `cmake --fresh --preset linux-dev`
+once (or substitute your preset) to refresh the cached toolchain and triplet.
+This keeps the Ninja object files. `linux-release-vcpkg` remains a compatibility
+alias with its own build directory.
 
 The release preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
