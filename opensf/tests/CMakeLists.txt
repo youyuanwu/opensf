@@ -16,6 +16,12 @@ set_target_properties(OpenSF.Com.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMA
 add_test(NAME OpenSF.Com.Test COMMAND OpenSF.Com.Test)
 set_tests_properties(OpenSF.Com.Test PROPERTIES TIMEOUT 60)
 
+add_executable(OpenSF.AsyncCom.Test common/AsyncCom.Test.cpp)
+target_link_libraries(OpenSF.AsyncCom.Test PRIVATE opensf::async Boost::ut FabricUUID)
+set_target_properties(OpenSF.AsyncCom.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+add_test(NAME OpenSF.AsyncCom.Test COMMAND OpenSF.AsyncCom.Test)
+set_tests_properties(OpenSF.AsyncCom.Test PROPERTIES TIMEOUT 60)
+
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
 target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})

@@ -49,8 +49,8 @@ regressions.
 
 Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
 (`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp)
-links only the COM headers, UT and the generated Fabric interface IDs. It
-does not use the SF test host or a runtime configuration file.
+and [OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp) do not
+use the SF test host or a runtime configuration file.
 
 The inherited SF suites and cluster integration tests still use Boost.Test.
 The [test registrations](../../opensf/tests/CMakeLists.txt) also add OpenSF
@@ -158,9 +158,54 @@ See the [Echo factory](../../opensf/samples/EchoService/main.cpp) and
 implementations. Run the focused tests with:
 
 ```sh
-cmake --build --preset linux-dev --target OpenSF.Com.Test
-ctest --preset linux-dev -R '^OpenSF\.Com\.Test$' --output-on-failure
+cmake --build --preset linux-dev --target OpenSF.Com.Test OpenSF.AsyncCom.Test
+ctest --preset linux-dev -R '^OpenSF\.(AsyncCom|Com)\.Test$' --output-on-failure
 ```
+
+## Adapt COM Begin/End operations to senders
+
+Link `opensf::async` for [async_com](../../opensf/include/opensf/async_com.h)
+and [NVIDIA stdexec](https://github.com/NVIDIA/stdexec). The COM helpers
+alone do not depend on stdexec. For example, given a connected query client:
+
+```cpp
+#include <opensf/async_com.h>
+#include <FabricClient.h>
+
+auto get_nodes(opensf::com_ptr<IFabricQueryClient> client)
+{
+    using Nodes = opensf::com_ptr<IFabricGetNodeListResult>;
+    return opensf::async_com<Nodes>(
+        [client](auto callback, auto context)
+        {
+            FABRIC_NODE_QUERY_DESCRIPTION query{};
+            return client->BeginGetNodeList(&query, 10000, callback, context);
+        },
+        [client](auto context, Nodes & nodes)
+        {
+            return client->EndGetNodeList(context, nodes.put());
+        });
+}
+```
+
+Use `auto nodes = co_await get_nodes(client);` inside an `exec::task`
+(`<exec/task.hpp>`), or `auto [nodes] = stdexec::sync_wait(get_nodes(client)).value();`
+at a synchronous boundary. `sync_wait` returns an empty optional on stop.
+The sender does not select a scheduler: continuations can run on an SF
+worker, so avoid blocking them and transfer work explicitly when needed.
+
+- `async_com<T...>(begin, end)` is lazy. Capture the client and any required
+  input storage by value. End receives the completed context and a reference
+  to each default-constructed output. Omit the type arguments for no outputs.
+- Both callables return `HRESULT`. A failed Begin skips End. On completion
+  the adapter calls End once, including for inline callbacks. Failures reach
+  the receiver as `opensf::hresult_error`; exceptions from the callables
+  propagate via `std::exception_ptr`.
+- A stop before start skips Begin. An in-flight stop requests `Cancel` and
+  still waits for completion. An accepted cancellation followed by `E_ABORT`
+  signals stopped; other failures and successful results are preserved.
+  Some operations, including transaction commit, ignore cancellation.
+  Do not assume a cancelled or timed-out write can safely be retried.
 
 ## Run a local onebox
 
@@ -574,7 +619,12 @@ different preprocessor definitions must not reuse the production PCH.
 
 ## Presets and test configuration
 
-`linux-dev` and `linux-release` use system libraries. With testing enabled,
+`linux-dev` and `linux-release` use system libraries. For the async SDK, CMake
+looks for a compatible `stdexec` package (0.11) and otherwise downloads the
+hash-pinned headers matching the vcpkg port, without building a scheduler.
+For offline use, set `stdexec_DIR` to the package configuration directory
+or `FETCHCONTENT_SOURCE_DIR_STDEXEC` to the unpacked source tree.
+With testing enabled,
 CMake first looks for a compatible `ut` package (2.3.1 or newer in the same
 major version), then downloads the hash-pinned 2.3.1 source if needed. For an
 offline build, set `ut_DIR` to the directory containing `utConfig.cmake` or
@@ -583,7 +633,7 @@ offline build, set `ut_DIR` to the directory containing `utConfig.cmake` or
 If you configured with the previous vcpkg default,
 run `cmake --fresh --preset linux-release` once to clear the old toolchain.
 
-To use vcpkg for UUID instead of `uuid-dev`, install `git curl zip unzip tar`
+To use vcpkg for UUID and stdexec, install `git curl zip unzip tar`
 and use `linux-release-vcpkg` in all three commands. This separate preset
 initializes the pinned `third_party/vcpkg` submodule if missing, bootstraps
 vcpkg, and installs [vcpkg.json](../../vcpkg.json), including its `tests`
