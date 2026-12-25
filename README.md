@@ -59,17 +59,33 @@ cmake --build --preset linux-release
 ctest --preset linux-release
 ```
 
-The default preset uses system libraries and needs no network access after
+For day-to-day development, `linux-dev` uses CMake's `Debug` configuration
+and enables SF's `DBG` code paths. It disables optimization and emits file
+and line information for backtraces (`-O0 -gline-tables-only`) instead of
+full debug symbols. It uses two build jobs and a
+separate `out/build/linux-dev/` directory, so the first build recompiles the
+selected targets without replacing the optimized build.
+
+```sh
+cmake --preset linux-dev
+cmake --build --preset linux-dev --target KNodeTableUserTests.exe
+ctest --preset linux-dev -R '^KNodeTable$'
+```
+
+Omit `--target` and `-R` to build and test everything. Use `linux-release`
+to check for optimization-sensitive regressions.
+
+Both presets use system libraries and need no network access after
 package installation. If you configured with the previous vcpkg default,
 run `cmake --fresh --preset linux-release` once to clear the old toolchain.
 
 To use vcpkg for UUID instead of `uuid-dev`, install `git curl zip unzip tar`
 and use `linux-release-vcpkg` in all three commands. This separate preset
 initializes the pinned `third_party/vcpkg` submodule if missing, bootstraps
-vcpkg, and installs [vcpkg.json](vcpkg.json). Both presets use system OpenSSL,
+vcpkg, and installs [vcpkg.json](vcpkg.json). All presets use system OpenSSL,
 zlib, minizip, libssh2, libxml2 and LTTng.
 
-The preset uses two build jobs and writes the static libraries to
+The release preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
 to build only the core library. The native tests compile the original Linux
 Common, ServiceModel, Transport, Lease, Federation, Client, ImageModel,

@@ -12,6 +12,15 @@
       }
     },
     {
+      "name": "linux-dev",
+      "inherits": "linux-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS_DEBUG": "-O0 -gline-tables-only",
+        "CMAKE_CXX_FLAGS_DEBUG": "-O0 -gline-tables-only"
+      }
+    },
+    {
       "name": "linux-release-vcpkg",
       "inherits": "linux-release",
       "toolchainFile": "${sourceDir}/third_party/vcpkg/scripts/buildsystems/vcpkg.cmake",
@@ -27,6 +36,11 @@
       "jobs": 2
     },
     {
+      "name": "linux-dev",
+      "inherits": "linux-release",
+      "configurePreset": "linux-dev"
+    },
+    {
       "name": "linux-release-vcpkg",
       "inherits": "linux-release",
       "configurePreset": "linux-release-vcpkg"
@@ -38,6 +52,11 @@
       "configurePreset": "linux-release",
       "output": { "outputOnFailure": true },
       "execution": { "noTestsAction": "error" }
+    },
+    {
+      "name": "linux-dev",
+      "inherits": "linux-release",
+      "configurePreset": "linux-dev"
     },
     {
       "name": "linux-release-vcpkg",
