@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#ifdef SF_PROCESS_ONLY_HOSTING
+#include "OneboxHostingConfig.h"
+#endif
 
 using namespace std;
 using namespace Common;
@@ -808,7 +811,11 @@ protected:
 #if !defined(PLATFORM_UNIX)
             error = activatorRequestor->GetDefaultSecurityUser(secUser, isWinFabAdminMember);
 #else
-            if (applicationId_.compare(ServiceModel::ApplicationIdentifier::FabricSystemAppId->ToString()) == 0)
+            bool useRequestor = applicationId_ == ServiceModel::ApplicationIdentifier::FabricSystemAppId->ToString();
+#ifdef SF_PROCESS_ONLY_HOSTING
+            useRequestor = useRequestor || OneboxHostingConfig::UseCurrentUser();
+#endif
+            if (useRequestor)
             {
                 error = activatorRequestor->GetDefaultSecurityUser(secUser, isWinFabAdminMember);
             }

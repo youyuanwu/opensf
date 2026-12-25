@@ -144,9 +144,24 @@ The nodes use separate data directories, sparse shared logs and one file-backed
 to reuse them. To change the node count, stop the cluster and run
 `python3 opensf/onebox/onebox.py clean` **only if you want to delete all onebox data**,
 including the image store, then run `setup` again. This does not touch the
-standalone node directories below. Local application types can be provisioned
-and application instances created. See the [Linux hosting prerequisites](#create-a-local-application)
-before expecting service processes to run.
+standalone node directories below.
+
+**Only deploy trusted packages.** The launcher enables this Linux development
+setting in both `FabricHost.cfg` and each `Node*/Fabric.cfg`:
+
+```ini
+[Hosting]
+RunApplicationsAsCurrentUser = true
+```
+
+Application folder ACLs and process activation use the same non-root account
+as the node and FabricHost. Packages have access to that user's files and
+privileges; there is no user isolation. The setting defaults to `false` and
+does not apply to root or when `RunAsPolicyEnabled` is enabled. Without it,
+normal Linux hosting requires an application group or `sfuser` and the default
+`sfappsuser` account. No accounts are created by the launcher. For an existing
+onebox, stop it, add the setting to the existing `[Hosting]` sections in the
+host and all node configurations, and start it again.
 
 ### Query the onebox and upload a package
 
@@ -231,13 +246,14 @@ RunAs policies, certificates or upgrades. The fixture uses `FabricTypeHost`
 to register the service type, not the standalone TCP echo test server.
 
 **Creation is not a readiness check.** Cluster Manager can list the application
-and its default service before Hosting starts a process. The Linux host needs
-the SF application group or fallback `sfuser` group for folder ACLs, and the
-default `sfappsuser` account and appropriate permissions to run the process.
-The launcher does not create system accounts or change Hosting policy. Without
-the group, `Node*/Fabric.trace` reports `EnsureFolderAcl ... NotFound` and
-activation is blocked. If a write times out, check the application and service
-lists before issuing another request.
+and its default service before Hosting starts a process. Before deleting the
+example, use `ps -C FabricHost,Fabric,FabricTypeHost -o pid,ppid,euid,args`
+to check that `FabricTypeHost` runs from the node's `Data/Applications/`
+directory under the same UID. Look for `Hosting.ServiceTypeRegistered` and
+`FM.BuildReplicaSuccess` for the example in `Node*/Fabric.trace`. Deletion
+can leave the process running during the service package deactivation grace
+period (60 seconds by default). If a write times out, check the application
+and service lists before issuing another request.
 
 ## Run a single node
 

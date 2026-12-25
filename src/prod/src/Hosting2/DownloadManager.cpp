@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#ifdef SF_PROCESS_ONLY_HOSTING
+#include "OneboxHostingConfig.h"
+#endif
 
 using namespace std;
 using namespace Common;
@@ -762,32 +765,11 @@ private:
 
         GetApplicationRootDirectories(applicationFolders);
 
-        wstring groupName = ApplicationPrincipals::GetApplicationLocalGroupName(
-            owner_.hosting_.NodeId,
-            applicationId_.ApplicationNumber);
-        groupName = groupName.substr(0, 32);
-        WriteInfo(
-            Trace_DownloadManager,
-            owner_.Root.TraceId,
-            "EnsureFolderAcl Group {0}: {1}",
-            groupName,
-            applicationFolders
-        );
-
-        SidSPtr groupSid;
-        auto error = BufferedSid::CreateSPtr(groupName, groupSid);
-
-        if (!error.IsSuccess())
-        {
-            error = BufferedSid::CreateGroupSPtr(Constants::AppRunAsAccountGroup, groupSid);
-        }
-
+        wstring sidStr;
+        auto error = GetFolderAclSid(sidStr);
         if (error.IsSuccess())
         {
-            wstring sidStr;
-            vector<wstring> sidStrings;
-            error = groupSid->ToString(sidStr);
-            sidStrings.push_back(sidStr);
+            vector<wstring> sidStrings{sidStr};
             auto operation = owner_.hosting_.FabricActivatorClientObj->BeginConfigureResourceACLs(
                 sidStrings,
                 GENERIC_ALL,
@@ -808,8 +790,8 @@ private:
             WriteWarning(
                 Trace_DownloadManager,
                 owner_.Root.TraceId,
-                "EnsureFolderAcl Group {0}: {1}. Error: {2}.",
-                groupName,
+                "EnsureFolderAcl for {0}: {1}. Error: {2}.",
+                applicationId_,
                 applicationFolders,
                 error
             );
@@ -819,6 +801,31 @@ private:
                 FinishComplete(thisSPtr, error);
             }
         }
+    }
+
+    ErrorCode GetFolderAclSid(__out wstring & sidStr)
+    {
+#ifdef SF_PROCESS_ONLY_HOSTING
+        if (OneboxHostingConfig::UseCurrentUser())
+        {
+            sidStr = owner_.hosting_.ApplicationManagerObj->EnvironmentManagerObj->CurrentUserSid;
+            return ErrorCodeValue::Success;
+        }
+#endif
+        wstring groupName = ApplicationPrincipals::GetApplicationLocalGroupName(
+            owner_.hosting_.NodeId,
+            applicationId_.ApplicationNumber).substr(0, 32);
+        SidSPtr groupSid;
+        auto error = BufferedSid::CreateSPtr(groupName, groupSid);
+        if (!error.IsSuccess())
+        {
+            error = BufferedSid::CreateGroupSPtr(Constants::AppRunAsAccountGroup, groupSid);
+        }
+        if (!error.IsSuccess())
+        {
+            return error;
+        }
+        return groupSid->ToString(sidStr);
     }
 
     void FinishEnsureFolderAcl(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)

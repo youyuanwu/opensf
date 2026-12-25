@@ -49,13 +49,14 @@ def setup(count):
                      .replace("@quorum@", str(count // 2 + 1)))
     del node["Common"]
     del node["Hosting"]["EnableExitProcessCall"]
+    node["Hosting"]["RunApplicationsAsCurrentUser"] = "true"
     node["Trace/File"]["Path"] = "Fabric"
     node["Votes"] = {str(i): f"SeedNode,{IP}:{port(i) + 1}" for i in range(count)}
     store = ROOT / "ImageStore"
     node["Management"] = {"ImageStoreConnectionString": f"file:{store}"}
 
     host = settings()
-    host["Hosting"] = {"DisableContainers": "true"}
+    host["Hosting"] = node["Hosting"]
     host["FabricHost"] = {"ActivatorServiceAddress": f"{IP}:0", "StopTimeout": "45"}
     host["Trace/File"] = {"Level": "4", "Path": str(ROOT / "FabricHost")}
     host["Trace/Console"] = {"Level": "2"}

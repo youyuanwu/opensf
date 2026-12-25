@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#ifdef SF_PROCESS_ONLY_HOSTING
+#include "OneboxHostingConfig.h"
+#endif
 
 using namespace std;
 using namespace Common;
@@ -156,7 +159,14 @@ private:
             }
         }
 #if defined(PLATFORM_UNIX)
-        else {
+#ifdef SF_PROCESS_ONLY_HOSTING
+        else if (!owner_.Id.IsSystem() && OneboxHostingConfig::UseCurrentUser())
+        {
+            sidStrings.push_back(owner_.EnvironmentManagerObj->CurrentUserSid);
+        }
+#endif
+        else
+        {
             SidSPtr appSid;
             auto error = BufferedSid::CreateSPtr(Constants::AppRunAsAccount, appSid);
             if (!error.IsSuccess())
