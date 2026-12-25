@@ -3,13 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <atomic>
 #include "synchapi.h"
 #include <pthread.h>
-
-#define RTLP_RUN_ONCE_START         0x00UL
-#define RTLP_RUN_ONCE_INITIALIZING  0x01UL
-#define RTLP_RUN_ONCE_COMPLETE      0x02UL
-#define RTLP_RUN_ONCE_NONBLOCKING   0x03UL
 
 WINBASEAPI
 BOOL
@@ -21,22 +17,45 @@ InitOnceExecuteOnce(
     _Outptr_opt_result_maybenull_ LPVOID * Context
     )
 {
-    while(TRUE)
+    // RTL_RUN_ONCE_INIT initializes Ptr. Keep the PAL's pointer-sized storage
+    // and state values without mixing plain reads and 32-bit interlocked writes.
+    static_assert(alignof(INIT_ONCE) >= std::atomic_ref<PVOID>::required_alignment);
+    std::atomic_ref state(InitOnce->Ptr);
+    auto const initializing = reinterpret_cast<PVOID>(1);
+    auto const complete = reinterpret_cast<PVOID>(2);
+
+    for (;;)
     {
-        if (InitOnce->State & RTLP_RUN_ONCE_COMPLETE)
+        auto current = state.load(std::memory_order_acquire);
+        if (current == complete)
         {
             return TRUE;
         }
-        else if (InitOnce->State & RTLP_RUN_ONCE_INITIALIZING
-             || InterlockedCompareExchange((volatile LONG*) &(InitOnce->State), RTLP_RUN_ONCE_INITIALIZING, 0) != 0)
+        if (current == initializing)
         {
-            Sleep(10); continue;
+            state.wait(initializing, std::memory_order_relaxed);
+            continue;
         }
-        break;
+        if (state.compare_exchange_strong(current, initializing, std::memory_order_acquire))
+        {
+            break;
+        }
     }
 
-    BOOL success = InitFn(InitOnce, Parameter, Context);
-    InitOnce->State = success ? RTLP_RUN_ONCE_COMPLETE : 0;
+    BOOL success;
+    try
+    {
+        success = InitFn(InitOnce, Parameter, Context);
+    }
+    catch (...)
+    {
+        state.store(nullptr, std::memory_order_release);
+        state.notify_all();
+        throw;
+    }
+
+    state.store(success ? complete : nullptr, std::memory_order_release);
+    state.notify_all();
     return success;
 }
 

@@ -401,9 +401,6 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(ManagementSubsystem PUBLIC ClusterManager ManagementRepairManager
         PRIVATE FileStoreService CentralSecretServiceConfig ResourceMonitorConfig
         FaultAnalysisService UpgradeOrchestrationService)
-    # Large node and runtime links can use over 4 GiB. Keep them serial.
-    set_property(GLOBAL APPEND PROPERTY JOB_POOLS sf_node_link=1)
-    set(CMAKE_JOB_POOL_LINK sf_node_link)
     add_subdirectory(src/retail/native/FabricCommon/dll)
     add_subdirectory(src/retail/native/FabricClient/dll)
     add_subdirectory(src/retail/native/FabricRuntime/dll)
@@ -443,20 +440,6 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/retail/native/FabricDnsService)
     # OpenSF clients use the same PAL headers, definitions and link helpers as retail tools.
     add_subdirectory("${CMAKE_SOURCE_DIR}/opensf" "${CMAKE_BINARY_DIR}/opensf")
-    find_program(SF_LLD ld.lld)
-    if(SF_LLD)
-        # LLD uses less memory for the full node. Ignore PAL's Windows strsafe.lib directive.
-        foreach(target IN ITEMS Fabric FabricNode.Test FabricNode.TestHost FabricCommon FabricClient
-                FabricRuntimeShared FabricImageStore FabricTransport FabricServiceCommunication
-                FabricGatewayExe FabricHost FabricTypeHost FileStoreServiceExe FabricRM FabricCSS FabricDnsService
-                FabricFaultAnalysisService FabricUpgradeOrchestrationService
-                FabricInfrastructureService FabricTokenValidationService sfctl EchoService CounterService)
-            if(TARGET ${target})
-                target_link_options(${target} PRIVATE "--ld-path=${SF_LLD}"
-                    "LINKER:--no-dependent-libraries,--threads=2")
-            endif()
-        endforeach()
-    endif()
     return()
 endif()
 

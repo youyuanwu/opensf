@@ -30,6 +30,13 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_C_COMPILER_ID STREQUAL "C
     message(FATAL_ERROR "The native build requires Linux and Clang. Use the linux-release preset.")
 endif()
 
+option(OPENSF_USE_SCCACHE "Cache native C and C++ compilations with sccache" OFF)
+if(OPENSF_USE_SCCACHE)
+    find_program(SCCACHE_EXECUTABLE sccache REQUIRED NO_CACHE)
+    set(CMAKE_C_COMPILER_LAUNCHER "${SCCACHE_EXECUTABLE}")
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${SCCACHE_EXECUTABLE}")
+endif()
+
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(UUID REQUIRED IMPORTED_TARGET uuid)
 set(UUID_LIBRARY PkgConfig::UUID)
@@ -47,5 +54,8 @@ add_compile_definitions(K_UseResumable)
 add_compile_options(-fshort-wchar -fms-extensions -fno-builtin -fstack-protector-all
     -Wno-macro-redefined
     "$<$<COMPILE_LANGUAGE:CXX>:-stdlib=libc++;-fdelayed-template-parsing>")
-add_link_options(-stdlib=libc++)
+
+find_program(SF_LLD ld.lld REQUIRED)
+# Ignore PAL's Windows strsafe.lib directive on Linux.
+add_link_options(-stdlib=libc++ "--ld-path=${SF_LLD}" "LINKER:--no-dependent-libraries")
 add_subdirectory(src/prod)

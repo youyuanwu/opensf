@@ -6,6 +6,12 @@ target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsyste
 find_package(ut 2.3.1 CONFIG REQUIRED)
 find_package(CLI11 CONFIG REQUIRED)
 
+add_executable(OpenSF.Synchronization.Test common/Synchronization.Test.cpp)
+target_link_libraries(OpenSF.Synchronization.Test PRIVATE Pal Boost::ut Threads::Threads)
+set_target_properties(OpenSF.Synchronization.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+add_test(NAME OpenSF.Synchronization.Test COMMAND OpenSF.Synchronization.Test)
+set_tests_properties(OpenSF.Synchronization.Test PROPERTIES TIMEOUT 30)
+
 add_executable(OpenSF.Com.Test common/Com.Test.cpp)
 target_link_libraries(OpenSF.Com.Test PRIVATE opensf::com Boost::ut FabricUUID)
 set_target_properties(OpenSF.Com.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
