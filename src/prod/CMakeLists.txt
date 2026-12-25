@@ -456,6 +456,8 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/retail/native/FabricRM)
     add_subdirectory(src/retail/native/FabricCentralSecretService)
     add_subdirectory(src/retail/native/FabricDnsService)
+    # OpenSF clients use the same PAL headers, definitions and link helpers as retail tools.
+    add_subdirectory("${CMAKE_SOURCE_DIR}/opensf" "${CMAKE_BINARY_DIR}/opensf")
     find_program(SF_LLD ld.lld)
     if(SF_LLD)
         # LLD uses less memory for the full node. Ignore PAL's Windows strsafe.lib directive.
@@ -463,7 +465,7 @@ if(BUILD_SF_NATIVE)
                 FabricRuntimeShared FabricImageStore FabricTransport FabricServiceCommunication
                 FabricGatewayExe FabricHost FabricTypeHost FileStoreServiceExe FabricRM FabricCSS FabricDnsService
                 FabricFaultAnalysisService FabricUpgradeOrchestrationService
-                FabricInfrastructureService FabricTokenValidationService)
+                FabricInfrastructureService FabricTokenValidationService sfctl)
             if(TARGET ${target})
                 target_link_options(${target} PRIVATE "--ld-path=${SF_LLD}"
                     "LINKER:--no-dependent-libraries,--threads=2")

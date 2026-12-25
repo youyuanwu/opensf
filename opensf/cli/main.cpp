@@ -1,0 +1,265 @@
+#include <cstdio>
+#include <filesystem>
+#include <iostream>
+#include <string_view>
+#include <sys/file.h>
+
+#include "Common/Common.h"
+#include "FabricClient.h"
+
+namespace
+{
+    namespace fs = std::filesystem;
+    using Common::ComPointer;
+    using Common::StringUtility;
+    using namespace std::string_view_literals;
+
+    constexpr char Usage[] =
+        "Usage: sfctl node list\n"
+        "       sfctl cluster health\n"
+        "       sfctl app list\n"
+        "       sfctl app upload <package-directory> <store-name>\n";
+
+    bool Check(HRESULT hr, char const * operation)
+    {
+        if (SUCCEEDED(hr))
+        {
+            return true;
+        }
+
+        auto error = Common::ErrorCode::FromHResult(hr, true);
+        std::cerr << operation << ": " << Common::formatString("{0}", error);
+        if (!error.Message.empty())
+        {
+            std::cerr << ": " << StringUtility::Utf16ToUtf8(error.Message);
+        }
+        std::cerr << '\n';
+        return false;
+    }
+
+    template<class Interface>
+    bool Connect(ComPointer<Interface> & client, REFIID iid)
+    {
+        LPCWSTR addresses[] = { L"127.0.0.1:19000" };
+        return Check(FabricCreateClient(1, addresses, iid, client.VoidInitializationAddress()), "FabricCreateClient");
+    }
+
+    template<class Client, class Result>
+    HRESULT QueryOnce(ComPointer<Client> const & client, auto begin, auto end, auto description,
+        DWORD timeoutMs, ComPointer<Result> & result)
+    {
+        auto waiter = std::make_shared<Common::ComAsyncOperationWaiter>();
+        auto callback = waiter->GetAsyncOperationCallback(
+            [weak = std::weak_ptr(waiter)](IFabricAsyncOperationContext *)
+            {
+                if (auto active = weak.lock())
+                {
+                    active->Set();
+                }
+            });
+        ComPointer<IFabricAsyncOperationContext> context;
+        auto hr = (client.GetRawPointer()->*begin)(description, timeoutMs, callback, context.InitializationAddress());
+        if (FAILED(hr))
+        {
+            return hr;
+        }
+        if (!waiter->WaitOne(timeoutMs + 1000))
+        {
+            context->Cancel();
+            return FABRIC_E_TIMEOUT;
+        }
+        return (client.GetRawPointer()->*end)(context.GetRawPointer(), result.InitializationAddress());
+    }
+
+    template<class Client, class Result>
+    bool Query(ComPointer<Client> const & client, auto begin, auto end, auto description,
+        ComPointer<Result> & result)
+    {
+        // During primary recovery the gateway maps NotPrimary to E_ABORT. Only retry reads.
+        Common::TimeoutHelper deadline(Common::TimeSpan::FromSeconds(15));
+        for (;;)
+        {
+            auto timeoutMs = static_cast<DWORD>(deadline.GetRemainingTime().TotalPositiveMilliseconds());
+            if (timeoutMs == 0)
+            {
+                return Check(FABRIC_E_TIMEOUT, "Query");
+            }
+            auto hr = QueryOnce(client, begin, end, description, timeoutMs, result);
+            if (hr != E_ABORT && hr != FABRIC_E_NOT_PRIMARY && hr != FABRIC_E_SERVICE_OFFLINE &&
+                hr != FABRIC_E_HEALTH_ENTITY_NOT_FOUND)
+            {
+                return Check(hr, "Query");
+            }
+            if (deadline.GetRemainingTime().TotalMilliseconds() <= 250)
+            {
+                return Check(hr, "Query");
+            }
+            Sleep(250);
+        }
+    }
+
+    bool ListNodes()
+    {
+        ComPointer<IFabricQueryClient> client;
+        ComPointer<IFabricGetNodeListResult> result;
+        FABRIC_NODE_QUERY_DESCRIPTION description = {};
+        if (!Connect(client, IID_IFabricQueryClient) ||
+            !Query(client, &IFabricQueryClient::BeginGetNodeList, &IFabricQueryClient::EndGetNodeList, &description, result))
+        {
+            return false;
+        }
+
+        auto nodes = result->get_NodeList();
+        std::cout << "NAME\tADDRESS\tSTATUS\tHEALTH\n";
+        for (ULONG i = 0; i < nodes->Count; ++i)
+        {
+            auto const & node = nodes->Items[i];
+            std::cout << StringUtility::Utf16ToUtf8(node.NodeName) << '\t'
+                      << StringUtility::Utf16ToUtf8(node.IpAddressOrFQDN) << '\t'
+                      << Common::formatString("{0}\t{1}", node.NodeStatus, node.AggregatedHealthState) << '\n';
+        }
+        return true;
+    }
+
+    bool ClusterHealth()
+    {
+        ComPointer<IFabricHealthClient> client;
+        ComPointer<IFabricClusterHealthResult> result;
+        if (!Connect(client, IID_IFabricHealthClient) ||
+            !Query(client, &IFabricHealthClient::BeginGetClusterHealth, &IFabricHealthClient::EndGetClusterHealth, nullptr, result))
+        {
+            return false;
+        }
+        std::cout << Common::formatString("{0}", result->get_ClusterHealth()->AggregatedHealthState) << '\n';
+        return true;
+    }
+
+    bool ListApplications()
+    {
+        ComPointer<IFabricQueryClient> client;
+        ComPointer<IFabricGetApplicationListResult> result;
+        FABRIC_APPLICATION_QUERY_DESCRIPTION description = {};
+        if (!Connect(client, IID_IFabricQueryClient) ||
+            !Query(client, &IFabricQueryClient::BeginGetApplicationList, &IFabricQueryClient::EndGetApplicationList,
+                &description, result))
+        {
+            return false;
+        }
+
+        auto apps = result->get_ApplicationList();
+        std::cout << "NAME\tTYPE\tVERSION\tHEALTH\n";
+        for (ULONG i = 0; i < apps->Count; ++i)
+        {
+            auto const & app = apps->Items[i];
+            std::cout << StringUtility::Utf16ToUtf8(app.ApplicationName) << '\t'
+                      << StringUtility::Utf16ToUtf8(app.ApplicationTypeName) << '\t'
+                      << StringUtility::Utf16ToUtf8(app.ApplicationTypeVersion) << '\t'
+                      << Common::formatString("{0}", app.HealthState) << '\n';
+        }
+        return true;
+    }
+
+    bool Upload(fs::path const & path, std::string const & name)
+    {
+        fs::path const root(ONEBOX_DIR);
+        auto const store = root / "ImageStore";
+        // Serialize the existence check and copy with other uploads and onebox clean.
+        auto const lockPath = root.parent_path() / ".onebox.lock";
+        std::unique_ptr<FILE, decltype(&std::fclose)> lock(std::fopen(lockPath.c_str(), "a"), std::fclose);
+        if (!lock || flock(fileno(lock.get()), LOCK_EX | LOCK_NB) != 0)
+        {
+            std::perror("Cannot lock the onebox");
+            return false;
+        }
+        if (!fs::is_regular_file(root / ".opensf-onebox") || !fs::is_directory(store) ||
+            fs::is_symlink(root) || fs::is_symlink(store))
+        {
+            std::cerr << "No local image store. Run python3 opensf/onebox/onebox.py setup first.\n";
+            return false;
+        }
+        if (name.empty() || name == "." || name == ".." || name.find_first_of("/\\") != std::string::npos)
+        {
+            std::cerr << "Store name must be a single directory name\n";
+            return false;
+        }
+        if (!fs::is_regular_file(path / "ApplicationManifest.xml"))
+        {
+            std::cerr << "Expected ApplicationManifest.xml in " << path << '\n';
+            return false;
+        }
+
+        auto const source = fs::canonical(path);
+        auto const destination = store / name;
+        // CopyApplicationPackage overwrites its destination. Keep package trees disjoint.
+        if (fs::exists(destination) || fs::is_symlink(destination))
+        {
+            std::cerr << "Package already exists: " << destination << ". Choose a new store name.\n";
+            return false;
+        }
+        auto const relativeStore = fs::canonical(store).lexically_relative(source);
+        if (relativeStore.empty() || *relativeStore.begin() != "..")
+        {
+            std::cerr << "The package directory cannot contain the image store\n";
+            return false;
+        }
+        for (auto const & file : fs::recursive_directory_iterator(source))
+        {
+            if (file.is_symlink() || (!file.is_directory() && !file.is_regular_file()))
+            {
+                std::cerr << "Unsupported package entry: " << file.path() << '\n';
+                return false;
+            }
+        }
+
+        ComPointer<IFabricApplicationManagementClient3> client;
+        if (!Connect(client, IID_IFabricApplicationManagementClient3) ||
+            !Check(client->CopyApplicationPackage(StringUtility::Utf8ToUtf16("file:" + store.string()).c_str(),
+                StringUtility::Utf8ToUtf16(source.string()).c_str(), StringUtility::Utf8ToUtf16(name).c_str()),
+                "CopyApplicationPackage"))
+        {
+            return false;
+        }
+        std::cout << "Uploaded " << destination.string() << '\n';
+        return true;
+    }
+}
+
+int main(int argc, char ** argv)
+{
+    if (argc == 2 && argv[1] == "--help"sv)
+    {
+        std::cout << Usage;
+        return 0;
+    }
+    if (argc == 3 && argv[1] == "node"sv && argv[2] == "list"sv)
+    {
+        return ListNodes() ? 0 : 1;
+    }
+    if (argc == 3 && argv[1] == "cluster"sv && argv[2] == "health"sv)
+    {
+        return ClusterHealth() ? 0 : 1;
+    }
+    if (argc == 3 && argv[1] == "app"sv && argv[2] == "list"sv)
+    {
+        return ListApplications() ? 0 : 1;
+    }
+    if (argc == 5 && argv[1] == "app"sv && argv[2] == "upload"sv)
+    {
+        try
+        {
+            return Upload(argv[3], argv[4]) ? 0 : 1;
+        }
+        catch (fs::filesystem_error const & error)
+        {
+            std::cerr << "Upload failed: " << error.what() << '\n';
+            return 1;
+        }
+        catch (std::range_error const & error)
+        {
+            std::cerr << "Invalid UTF-8 in package path or name: " << error.what() << '\n';
+            return 1;
+        }
+    }
+    std::cerr << Usage;
+    return 2;
+}

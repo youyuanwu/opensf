@@ -108,11 +108,13 @@ Common::ErrorCode ImageStoreFactory::GetAccessToken(
     SecurityPrincipalAccountType::Enum const & accountType,
     __out AccessTokenSPtr & imageStoreAccessToken)
 {
-#if defined(PLATFORM_UNIX)
-    imageStoreAccessToken = make_shared<AccessToken>();
-#else
+    // Local file stores use the caller's identity. An unnecessary token forces
+    // uploads through a temporary ACL directory in the caller's working directory.
     if(!accountName.empty())
     {            
+#if defined(PLATFORM_UNIX)
+        imageStoreAccessToken = make_shared<AccessToken>();
+#else
         auto error = SecurityUtility::EnsurePrivilege(SE_IMPERSONATE_NAME);
         if(!error.IsSuccess()) { return error; }
 
@@ -148,9 +150,9 @@ Common::ErrorCode ImageStoreFactory::GetAccessToken(
             return ErrorCodeValue::OperationFailed;
         }
 
-        if(!error.IsSuccess()) { return error; }        
-    }
+        if(!error.IsSuccess()) { return error; }
 #endif
+    }
     return ErrorCodeValue::Success;
 }
 

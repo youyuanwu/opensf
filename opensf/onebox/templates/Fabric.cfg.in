@@ -1,3 +1,4 @@
+; Shared by the onebox launcher and FabricNode integration tests.
 [Common]
   TestAssertEnabled = true
 [Lease]

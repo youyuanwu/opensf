@@ -15,7 +15,8 @@ import sys
 import time
 
 
-REPO = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
 ROOT = REPO / "out/onebox"
 BIN = REPO / "out/build/linux-dev/bin"
 HOST_CONFIG = ROOT / "FabricHost.cfg"
@@ -42,7 +43,7 @@ def setup(count):
         raise RuntimeError("FabricHost requires a checkout path without '=', ';' or line breaks")
 
     # Reuse the loopback quorum, lease and sparse log settings without test overrides.
-    template = REPO / "src/prod/src/FabricNode/FabricNode.Test.exe.cfg.in"
+    template = HERE / "templates/Fabric.cfg.in"
     node = settings()
     node.read_string(template.read_text().replace("@replicas@", str(count))
                      .replace("@quorum@", str(count // 2 + 1)))
@@ -238,7 +239,7 @@ def main():
             setup(args.nodes)
             return
         if not MARKER.is_file():
-            raise RuntimeError("No configured onebox. Run: python3 onebox.py setup")
+            raise RuntimeError("No configured onebox. Run: python3 opensf/onebox/onebox.py setup")
         with MARKER.open() as marker:
             count = int(marker.read())
             if count not in (1, 3):

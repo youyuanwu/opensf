@@ -7,6 +7,9 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#if defined(PLATFORM_UNIX)
+#include <sys/stat.h>
+#endif
 
 #define ONE_MEGABYTE 1024 * 1024
 
@@ -326,6 +329,27 @@ BOOST_AUTO_TEST_CASE(TestUploadContentWithCache)
     VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, *File1)));
     VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, *File2)));
 }
+
+#if defined(PLATFORM_UNIX)
+BOOST_AUTO_TEST_CASE(UploadFromReadOnlyWorkingDirectory)
+{
+    InitializeTest();
+    auto const original = Directory::GetCurrentDirectory();
+    auto const source = Path::Combine(original, GetDirFile1());
+    auto const store = Path::Combine(original, *StoreDir);
+    GenerateFile(source);
+
+    ImageStoreUPtr imageStore;
+    BOOST_REQUIRE(ImageStoreFactory::CreateImageStore(imageStore, SecureString(L"file:" + store), 1).IsSuccess());
+    auto const readOnly = StringUtility::Utf16ToUtf8(*ImageCacheRoot);
+    BOOST_REQUIRE_EQUAL(::mkdir(readOnly.c_str(), 0500), 0);
+    Directory::SetCurrentDirectory(*ImageCacheRoot);
+    KFinally([&] { Directory::SetCurrentDirectory(original); });
+
+    BOOST_REQUIRE(imageStore->UploadContent(*File1, source, TimeSpan::FromSeconds(5), CopyFlag::Overwrite).IsSuccess());
+    BOOST_CHECK(File::Exists(Path::Combine(store, *File1)));
+}
+#endif
 
 BOOST_AUTO_TEST_CASE(TestUploadContentNoCache)
 {

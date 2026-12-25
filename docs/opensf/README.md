@@ -109,14 +109,14 @@ machine (Python 3.9+, Linux 5.3+ with pidfds and `/proc`):
 
 ```sh
 cmake --build --preset linux-dev --target FabricHost Fabric
-python3 onebox.py setup --nodes 3
-python3 onebox.py start
-python3 onebox.py status
-python3 onebox.py restart
-python3 onebox.py stop
+python3 opensf/onebox/onebox.py setup --nodes 3
+python3 opensf/onebox/onebox.py start
+python3 opensf/onebox/onebox.py status
+python3 opensf/onebox/onebox.py restart
+python3 opensf/onebox/onebox.py stop
 ```
 
-Use `setup` without `--nodes` for a single node. The [launcher](../../onebox.py)
+Use `setup` without `--nodes` for a single node. The [launcher](../../opensf/onebox/onebox.py)
 generates configuration in `out/onebox/`. It runs `FabricHost` in console mode
 with `--skipfabricsetup`; the host supervises one or three `Fabric` processes
 and handles activator IPC. No system install, managed deployer or Docker is
@@ -133,9 +133,33 @@ may still be recovering. Check `console.log`, `FabricHost.trace` and each
 The nodes use separate data directories, sparse shared logs and one file-backed
 `ImageStore/`. `stop` preserves these and the seed tickets. Use `start` again
 to reuse them. To change the node count, stop the cluster and run
-`python3 onebox.py clean` **only if you want to delete all onebox data**,
+`python3 opensf/onebox/onebox.py clean` **only if you want to delete all onebox data**,
 including the image store, then run `setup` again. This does not touch the
 standalone node directories below. Application provisioning remains disabled.
+
+### Query the onebox and upload a package
+
+The [native OpenSF CLI](../../opensf/cli/) uses `libFabricClient.so`, not
+the HTTP-based Microsoft `sfctl`. Run the build-tree binary explicitly:
+
+```sh
+cmake --build --preset linux-dev --target sfctl
+cli=out/build/linux-dev/bin/sfctl
+"$cli" node list
+"$cli" cluster health
+"$cli" app list
+"$cli" app upload ./MyApp MyApp-v1
+```
+
+Queries use the first gateway at `127.0.0.1:19000`. Read-only queries allow
+up to 15 seconds for service primaries to recover. `app list` reports
+deployed applications, not uploaded packages.
+
+After onebox `setup`, `app upload` uses `CopyApplicationPackage` to copy
+a directory containing `ApplicationManifest.xml` into the shared local
+`out/onebox/ImageStore/` under a new, single-component name. The onebox
+can be stopped. Symlinks and overwrites are rejected. Uploading does not
+validate manifests, provision a type or start any services.
 
 ## Run a single node
 

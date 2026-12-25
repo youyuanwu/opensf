@@ -1,12 +1,13 @@
 add_subdirectory(lib)
 
 if(BUILD_SF_NATIVE AND BUILD_TESTING)
+    set(node_config "${CMAKE_SOURCE_DIR}/opensf/onebox/templates/Fabric.cfg.in")
     set(replicas 1)
     set(quorum 1)
-    configure_file(FabricNode.Test.exe.cfg.in single.cfg @ONLY)
+    configure_file("${node_config}" single.cfg @ONLY)
     set(replicas 3)
     set(quorum 2)
-    configure_file(FabricNode.Test.exe.cfg.in "${CMAKE_BINARY_DIR}/test/FabricNode.Test.cluster.cfg" @ONLY)
+    configure_file("${node_config}" "${CMAKE_BINARY_DIR}/test/FabricNode.Test.cluster.cfg" @ONLY)
     add_sf_test(FabricNode.Test FabricNode.Test.cpp CONFIG "${CMAKE_CURRENT_BINARY_DIR}/single.cfg"
         RESCAN ${SF_NODE_ARCHIVES})
     add_executable(FabricNode.TestHost StatelessTestHost.cpp)
