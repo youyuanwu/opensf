@@ -3,12 +3,10 @@
 #include <mutex>
 #include <opensf/runtime.h>
 
-#include "Common/Common.h"
 #include "retail/native/ShutdownSignal.h"
 
 namespace
 {
-    using namespace Common;
     using tcp = asio::ip::tcp;
 
     constexpr wchar_t ServiceType[] = L"EchoServiceType";
@@ -23,81 +21,40 @@ namespace
         }
     }
 
-    HRESULT Complete(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
-    {
-        auto operation = make_com<ComCompletedAsyncOperationContext>();
-        auto hr = operation->Initialize(nullptr, callback);
-        if (FAILED(hr)) { return hr; }
-        return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
-    }
-
-    class EchoService final : public opensf::implements<IFabricStatelessServiceInstance>
+    class EchoService
     {
     public:
-        HRESULT BeginOpen(IFabricStatelessServicePartition *, IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context) override
-        {
-            try
-            {
-                std::lock_guard lock(mutex_);
-                server_ = std::make_unique<OpenSF::TcpServer>(Echo);
-                address_ = wformatString("127.0.0.1:{0}", server_->Port());
-            }
-            catch (std::system_error const & error)
-            {
-                std::fprintf(stderr, "Echo server failed: %s\n", error.what());
-                return E_FAIL;
-            }
-            return Complete(callback, context);
-        }
-
-        HRESULT EndOpen(IFabricAsyncOperationContext * context, IFabricStringResult ** address) override
-        {
-            auto hr = ComCompletedAsyncOperationContext::End(context);
-            if (FAILED(hr)) { return hr; }
-            return ComStringResult::ReturnStringResult(address_, address);
-        }
-
-        HRESULT BeginClose(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
-        {
-            Abort();
-            return Complete(callback, context);
-        }
-
-        HRESULT EndClose(IFabricAsyncOperationContext * context) override
-        {
-            return ComCompletedAsyncOperationContext::End(context);
-        }
-
-        void Abort() override
+        exec::task<std::string> open(opensf::stateless_partition)
         {
             std::lock_guard lock(mutex_);
+            if (closed_) { throw opensf::hresult_error(FABRIC_E_OBJECT_CLOSED); }
+            server_ = std::make_unique<OpenSF::TcpServer>(Echo);
+            co_return "127.0.0.1:" + std::to_string(server_->Port());
+        }
+
+        exec::task<void> close()
+        {
+            abort();
+            co_return;
+        }
+
+        void abort() noexcept
+        {
+            std::lock_guard lock(mutex_);
+            closed_ = true;
             server_.reset();
         }
 
     private:
         std::mutex mutex_;
         std::unique_ptr<OpenSF::TcpServer> server_;
-        std::wstring address_;
-    };
-
-    class EchoFactory final : public opensf::implements<IFabricStatelessServiceFactory>
-    {
-    public:
-        HRESULT CreateInstance(LPCWSTR type, FABRIC_URI, ULONG, ::byte const *, FABRIC_PARTITION_ID,
-            FABRIC_INSTANCE_ID, IFabricStatelessServiceInstance ** instance) override
-        {
-            if (!instance) { return E_POINTER; }
-            if (!type || std::wstring_view(type) != ServiceType) { return E_INVALIDARG; }
-            *instance = opensf::make<EchoService>().detach();
-            return S_OK;
-        }
+        bool closed_ = false;
     };
 
     exec::task<opensf::runtime> Start()
     {
         auto runtime = co_await opensf::runtime::create();
-        co_await runtime.register_stateless_service_factory(ServiceType, opensf::make<EchoFactory>());
+        co_await runtime.register_stateless_service<EchoService>(ServiceType);
         co_return runtime;
     }
 }

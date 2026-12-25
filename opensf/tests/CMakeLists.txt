@@ -18,6 +18,12 @@ set_target_properties(OpenSF.AsyncCom.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "
 add_test(NAME OpenSF.AsyncCom.Test COMMAND OpenSF.AsyncCom.Test)
 set_tests_properties(OpenSF.AsyncCom.Test PROPERTIES TIMEOUT 60)
 
+add_executable(OpenSF.AsyncContext.Test common/AsyncContext.Test.cpp)
+target_link_libraries(OpenSF.AsyncContext.Test PRIVATE opensf::async Boost::ut)
+set_target_properties(OpenSF.AsyncContext.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+add_test(NAME OpenSF.AsyncContext.Test COMMAND OpenSF.AsyncContext.Test)
+set_tests_properties(OpenSF.AsyncContext.Test PROPERTIES TIMEOUT 30)
+
 add_executable(OpenSF.FabricClient.Test common/FabricClient.Test.cpp)
 target_link_libraries(OpenSF.FabricClient.Test PRIVATE opensf::client Boost::ut CLI11::CLI11)
 set_target_properties(OpenSF.FabricClient.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")

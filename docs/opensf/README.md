@@ -50,6 +50,7 @@ regressions.
 Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
 (`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
 [OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp),
+[OpenSF.AsyncContext.Test](../../opensf/tests/common/AsyncContext.Test.cpp),
 [OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp),
 [OpenSF.Runtime.Test](../../opensf/tests/common/Runtime.Test.cpp) and
 [OpenSF.Net.Test](../../opensf/tests/common/Net.Test.cpp)
@@ -156,13 +157,13 @@ auto identity = greeting.as<IUnknown>();
   on failure. For nonthrowing code, `ptr.query_to(result)` returns the HRESULT
   and clears `result` on failure. Do not let exceptions escape COM methods.
 
-See the [Echo factory](../../opensf/samples/EchoService/main.cpp) and
-[Counter replica](../../opensf/samples/CounterService/main.cpp) for service
-implementations. Run the focused tests with:
+For service implementations without manual COM interfaces, see
+[Author services with coroutines](#author-services-with-coroutines).
+Run the focused tests with:
 
 ```sh
-cmake --build --preset linux-dev --target OpenSF.Com.Test OpenSF.AsyncCom.Test
-ctest --preset linux-dev -R '^OpenSF\.(AsyncCom|Com)\.Test$' --output-on-failure
+cmake --build --preset linux-dev --target OpenSF.Com.Test OpenSF.AsyncCom.Test OpenSF.AsyncContext.Test
+ctest --preset linux-dev -R '^OpenSF\.(AsyncCom|AsyncContext|Com)\.Test$' --output-on-failure
 ```
 
 ## Adapt COM Begin/End operations to senders
@@ -210,6 +211,69 @@ worker, so avoid blocking them and transfer work explicitly when needed.
   Some operations, including transaction commit, ignore cancellation.
   Do not assume a cancelled or timed-out write can safely be retried.
 
+## Author services with coroutines
+
+Link `opensf::runtime` and implement an ordinary C++ class. The SDK supplies
+the SF factory, service COM interfaces and Begin/End methods. For example:
+
+```cpp
+#include <opensf/runtime.h>
+
+struct Worker
+{
+    exec::task<std::string> open(opensf::stateless_partition)
+    {
+        co_return "";  // A background worker has no published endpoint.
+    }
+
+    exec::task<void> close() { co_return; }
+    void abort() noexcept {}
+};
+
+exec::task<opensf::runtime> start()
+{
+    auto runtime = co_await opensf::runtime::create();
+    co_await runtime.register_stateless_service<Worker>(L"WorkerType");
+    co_return runtime;
+}
+```
+
+Keep the runtime alive for the lifetime of the host. The [Echo service](../../opensf/samples/EchoService/main.cpp)
+uses `sync_wait` at the process startup boundary, not in SF Begin/End calls.
+The [stateless contract](../../opensf/include/opensf/stateless_service.h)
+returns a UTF-8 address from `open`. For a [stateful service](../../opensf/include/opensf/stateful_service.h),
+use `register_stateful_service<T>` and the same `close` and `abort` methods,
+but provide these two methods instead of stateless `open`:
+
+```cpp
+exec::task<opensf::replicator> open(opensf::open_mode, opensf::stateful_partition);
+exec::task<std::string> change_role(opensf::replica_role);
+```
+
+The factory passes an owning `opensf::service_context` to the constructor
+when supported, otherwise it default-constructs the service. The context
+contains `partition_id`, instance or replica `id`, UTF-8 `service_name` and
+`initialization_data`. To inject dependencies, pass a callable returning the
+service by value as the second registration argument. The [Counter replica](../../opensf/samples/CounterService/main.cpp)
+uses this to create a [key-value store](../../opensf/include/opensf/key_value_store.h)
+and awaits the store's open, role change and close operations.
+
+Lifecycle coroutines run on a shared two-thread application pool by default.
+A third registration argument can supply a different stdexec scheduler;
+its execution resource must outlive the services and pending operations.
+`abort()` is synchronous and may race a suspended coroutine. Protect shared
+state and check for shutdown before publishing a new listener.
+
+For lower-level COM implementations, [begin_async and end_async](../../opensf/include/opensf/async_context.h)
+adapt a callable returning a sender or `exec::task` to an SF async context.
+`begin_async<T, Tag>(scheduler, start, callback, out, owner)` retains the
+owner and callback and starts the operation without waiting. The matching
+`end_async<T, Tag>(context, result, owner)` consumes the result once. A
+callback may run inline and call End reentrantly. Cancel requests cooperative
+stop; it does not discard work that ignores cancellation. Stopped maps to
+`E_ABORT`, `hresult_error` preserves the HRESULT, allocation failure maps to
+`E_OUTOFMEMORY` and other exceptions map to `E_FAIL`.
+
 ## Consume FabricRuntime operations
 
 Link `opensf::runtime` for the [runtime senders](../../opensf/include/opensf/runtime.h)
@@ -228,8 +292,7 @@ exec::task<opensf::runtime> start(opensf::com_ptr<IFabricStatelessServiceFactory
 }
 ```
 
-Keep the returned runtime alive until host shutdown. The [Echo host](../../opensf/samples/EchoService/main.cpp)
-waits for startup only at `main`. Registration senders copy the UTF-16 service
+Keep the returned runtime alive until host shutdown. Registration senders copy the UTF-16 service
 type name and retain the factory and runtime until completion. Stateful and
 service group factories use `register_stateful_service_factory` and
 `register_service_group_factory` respectively.

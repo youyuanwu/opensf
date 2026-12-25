@@ -1,10 +1,10 @@
 #include "../TcpServer.h"
 #include <asio/experimental/channel.hpp>
 #include <mutex>
+#include <opensf/key_value_store.h>
 #include <opensf/runtime.h>
 
 #include "Common/Common.h"
-#include "FabricRuntime_.h"
 #include "retail/native/ShutdownSignal.h"
 
 namespace
@@ -74,135 +74,87 @@ namespace
         co_await asio::async_write(socket, asio::buffer(line), exec::asio::use_sender);
     }
 
-    class StoreEvents final : public opensf::implements<IFabricStoreEventHandler>
+    class CounterReplica
     {
     public:
-        void OnDataLoss() override { std::fprintf(stderr, "Counter replica reported data loss\n"); }
-    };
+        explicit CounterReplica(opensf::key_value_store store) : store_(std::move(store)) {}
 
-    class CounterReplica final : public opensf::implements<IFabricStatefulServiceReplica>
-    {
-    public:
-        explicit CounterReplica(com_ptr<IFabricKeyValueStoreReplica> && store) : store_(std::move(store)) {}
-
-        HRESULT BeginOpen(FABRIC_REPLICA_OPEN_MODE mode, IFabricStatefulServicePartition * partition,
-            IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
+        exec::task<opensf::replicator> open(opensf::open_mode mode, opensf::stateful_partition partition)
         {
-            return store_->BeginOpen(mode, partition, callback, context);
+            co_return co_await store_.open(mode, std::move(partition));
         }
 
-        HRESULT EndOpen(IFabricAsyncOperationContext * context, IFabricReplicator ** replicator) override
+        exec::task<std::string> change_role(opensf::replica_role role)
         {
-            return store_->EndOpen(context, replicator);
-        }
-
-        HRESULT BeginChangeRole(FABRIC_REPLICA_ROLE role, IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context) override
-        {
-            StopListening(role);
-            return store_->BeginChangeRole(role, callback, context);
-        }
-
-        HRESULT EndChangeRole(IFabricAsyncOperationContext * context, IFabricStringResult ** address) override
-        {
-            com_ptr<IFabricStringResult> storeAddress;
-            auto hr = store_->EndChangeRole(context, storeAddress.put());
-            if (FAILED(hr)) { return hr; }
+            {
+                std::lock_guard lock(mutex_);
+                if (closed_) { throw opensf::hresult_error(FABRIC_E_OBJECT_CLOSED); }
+                server_.reset();
+            }
+            auto address = co_await store_.change_role(role);
             std::lock_guard lock(mutex_);
-            if (role_ == FABRIC_REPLICA_ROLE_UNKNOWN) { return FABRIC_E_OBJECT_CLOSED; }
-            if (role_ != FABRIC_REPLICA_ROLE_PRIMARY)
-            {
-                *address = storeAddress.detach();
-                return S_OK;
-            }
-            try
-            {
-                server_ = std::make_unique<OpenSF::TcpServer>(
-                    [store = store_, gate = std::shared_ptr<Gate>{}](tcp::socket socket) mutable
-                    {
-                        if (!gate) { gate = std::make_shared<Gate>(socket.get_executor(), 1); }
-                        return Request(std::move(socket), *store, *gate);
-                    });
-                return ComStringResult::ReturnStringResult(wformatString("127.0.0.1:{0}", server_->Port()), address);
-            }
-            catch (std::system_error const & error)
-            {
-                std::fprintf(stderr, "Counter server failed: %s\n", error.what());
-                return E_FAIL;
-            }
+            if (closed_) { throw opensf::hresult_error(FABRIC_E_OBJECT_CLOSED); }
+            if (role != opensf::replica_role::primary) { co_return address; }
+            server_ = std::make_unique<OpenSF::TcpServer>(
+                [store = store_.get(), gate = std::shared_ptr<Gate>{}](tcp::socket socket) mutable
+                {
+                    if (!gate) { gate = std::make_shared<Gate>(socket.get_executor(), 1); }
+                    return Request(std::move(socket), *store, *gate);
+                });
+            co_return "127.0.0.1:" + std::to_string(server_->Port());
         }
 
-        HRESULT BeginClose(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
+        exec::task<void> close()
         {
             StopListening();
-            return store_->BeginClose(callback, context);
+            co_await store_.close();
         }
 
-        HRESULT EndClose(IFabricAsyncOperationContext * context) override { return store_->EndClose(context); }
-
-        void Abort() override
+        void abort() noexcept
         {
             StopListening();
-            store_->Abort();
+            store_.abort();
         }
 
     private:
-        void StopListening(FABRIC_REPLICA_ROLE nextRole = FABRIC_REPLICA_ROLE_UNKNOWN)
+        void StopListening()
         {
             std::lock_guard lock(mutex_);
-            role_ = nextRole;
+            closed_ = true;
             server_.reset();
         }
 
-        com_ptr<IFabricKeyValueStoreReplica> store_;
-        FABRIC_REPLICA_ROLE role_ = FABRIC_REPLICA_ROLE_UNKNOWN;
+        opensf::key_value_store store_;
+        bool closed_ = false;
         std::mutex mutex_;
         std::unique_ptr<OpenSF::TcpServer> server_;
     };
 
-    class CounterFactory final : public opensf::implements<IFabricStatefulServiceFactory>
+    CounterReplica CreateReplica(opensf::service_context const & info, LPCWSTR work)
     {
-    public:
-        explicit CounterFactory(com_ptr<IFabricCodePackageActivationContext> activation)
-            : activation_(std::move(activation)) {}
-
-        HRESULT CreateReplica(LPCWSTR type, FABRIC_URI, ULONG, ::byte const *, FABRIC_PARTITION_ID partition,
-            FABRIC_REPLICA_ID replica, IFabricStatefulServiceReplica ** result) override
-        {
-            if (!result) { return E_POINTER; }
-            if (!type || std::wstring_view(type) != ServiceType) { return E_INVALIDARG; }
-            auto work = activation_->get_WorkDirectory();
-            auto id = Guid(partition).ToString();
-            auto path = Path::Combine(work, id + L".log");
-            // Keep each partition's sparse KTL log in the node-local application work directory.
-            KTLLOGGER_SHARED_LOG_SETTINGS log = {};
-            log.ContainerPath = path.c_str();
-            log.ContainerId = id.c_str();
-            log.LogSize = 512LL * 1024 * 1024;
-            log.MaximumNumberStreams = 1536;
-            log.CreateFlags = 1;
-            FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 settings = {work, &log, FABRIC_KEY_VALUE_STORE_NOTIFICATION_MODE_NONE, nullptr};
-            FABRIC_REPLICATOR_SETTINGS replication = {};
-            replication.Flags = FABRIC_REPLICATOR_ADDRESS;
-            replication.ReplicatorAddress = L"127.0.0.1:0";
-            auto events = opensf::make<StoreEvents>();
-            com_ptr<IFabricKeyValueStoreReplica> store;
-            auto hr = FabricCreateKeyValueStoreReplica_V2(__uuidof(IFabricKeyValueStoreReplica), partition, replica,
-                &settings, &replication, events.get(), nullptr, store.put_void());
-            if (FAILED(hr)) { std::fprintf(stderr, "Create store failed: %x\n", hr); return hr; }
-            *result = opensf::make<CounterReplica>(std::move(store)).detach();
-            return S_OK;
-        }
-
-    private:
-        com_ptr<IFabricCodePackageActivationContext> activation_;
-    };
+        auto id = Guid(info.partition_id).ToString();
+        auto path = Path::Combine(work, id + L".log");
+        // Keep each partition's sparse KTL log in the node-local application work directory.
+        KTLLOGGER_SHARED_LOG_SETTINGS log = {};
+        log.ContainerPath = path.c_str();
+        log.ContainerId = id.c_str();
+        log.LogSize = 512LL * 1024 * 1024;
+        log.MaximumNumberStreams = 1536;
+        log.CreateFlags = 1;
+        FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 settings = {work, &log, FABRIC_KEY_VALUE_STORE_NOTIFICATION_MODE_NONE, nullptr};
+        FABRIC_REPLICATOR_SETTINGS replication = {};
+        replication.Flags = FABRIC_REPLICATOR_ADDRESS;
+        replication.ReplicatorAddress = L"127.0.0.1:0";
+        return CounterReplica(opensf::key_value_store::create(info, settings, replication,
+            []() noexcept { std::fprintf(stderr, "Counter replica reported data loss\n"); }));
+    }
 
     exec::task<opensf::runtime> Start()
     {
         auto runtime = co_await opensf::runtime::create();
         auto activation = co_await opensf::runtime::get_activation_context();
-        co_await runtime.register_stateful_service_factory(ServiceType, opensf::make<CounterFactory>(std::move(activation)));
+        co_await runtime.register_stateful_service<CounterReplica>(ServiceType,
+            [activation](opensf::service_context const & info) { return CreateReplica(info, activation->get_WorkDirectory()); });
         co_return runtime;
     }
 }

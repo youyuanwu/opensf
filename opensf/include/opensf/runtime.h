@@ -3,6 +3,8 @@
 #include <chrono>
 #include <vector>
 #include <opensf/async_com.h>
+#include <opensf/stateful_service.h>
+#include <opensf/stateless_service.h>
 #include <FabricRuntime.h>
 
 namespace opensf
@@ -105,6 +107,24 @@ namespace opensf
         {
             return register_factory(type, std::move(factory), timeout,
                 &IFabricRuntime::BeginRegisterServiceGroupFactory, &IFabricRuntime::EndRegisterServiceGroupFactory);
+        }
+
+        template<stateless_service Service, class Create = detail::construct_service<Service>,
+            class Scheduler = decltype(service_scheduler())>
+        [[nodiscard]] auto register_stateless_service(LPCWSTR type, Create create = {},
+            Scheduler scheduler = service_scheduler()) const
+        {
+            using factory = detail::stateless_factory<Service, Scheduler, Create>;
+            return register_stateless_service_factory(type, make<factory>(type, std::move(scheduler), std::move(create)));
+        }
+
+        template<stateful_service Service, class Create = detail::construct_service<Service>,
+            class Scheduler = decltype(service_scheduler())>
+        [[nodiscard]] auto register_stateful_service(LPCWSTR type, Create create = {},
+            Scheduler scheduler = service_scheduler()) const
+        {
+            using factory = detail::stateful_factory<Service, Scheduler, Create>;
+            return register_stateful_service_factory(type, make<factory>(type, std::move(scheduler), std::move(create)));
         }
 
     private:
