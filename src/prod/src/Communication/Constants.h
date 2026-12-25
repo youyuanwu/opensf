@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Types.h"
+
 namespace Communication 
 {
     class Constants

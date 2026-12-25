@@ -5,6 +5,33 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include "Common/CommonCore.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/FabricComponentState.h"
+#include "Common/AsyncFabricComponent.h"
+
+namespace Common
+{
+    class ComponentRoot;
+    class FabricNodeConfig;
+}
+
+namespace Hosting2
+{
+    class IHostingSubsystem;
+    class IRuntimeSharingHelper;
+}
+
+namespace Naming { class NamingService; }
+namespace Reliability { class IReliabilitySubsystem; }
+namespace Transport
+{
+    class IpcServer;
+    class SecuritySettings;
+}
+
 namespace Communication
 {
     class CommunicationSubsystem;
@@ -22,13 +49,13 @@ namespace Communication
             std::wstring const & replicatorAddress,
             Transport::SecuritySettings const& clusterSecuritySettings,
             std::wstring const & workingDir,
-            Common::FabricNodeConfigSPtr const& nodeConfig,
+            std::shared_ptr<Common::FabricNodeConfig> const& nodeConfig,
             Common::ComponentRoot const &);
 
         ~CommunicationSubsystem();
 
         __declspec (property(get=get_NamingService)) Naming::NamingService & NamingService;
-        Naming::NamingService & CommunicationSubsystem::get_NamingService() const;
+        Naming::NamingService & get_NamingService() const;
 
         void EnableServiceRoutingAgent();
 
@@ -51,7 +78,7 @@ namespace Communication
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode OnEndClose(Common::AsyncOperationSPtr const &) override;
 
-        void OnAbort();
+        void OnAbort() override;
 
     private:
         class Impl;

@@ -39,8 +39,12 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
-The native `TcpServiceCommunication` library and its tests build without
-precompiled headers (PCHs) or `stdafx.h`. Include the matching header first
+The native `ManagementCommon`, `Communication` and `TcpServiceCommunication`
+libraries and the TCP tests build without precompiled headers (PCHs) or
+`stdafx.h`. The Communication public headers compile independently. The
+management implementation includes the prerequisite health policy and
+replication headers before the legacy `ManagementConfig.h` instead of loading
+all of ServiceModel. Include the matching header first
 in each implementation file. Headers should compile on their own; forward
 declare types used only by pointer or reference, and keep implementation
 dependencies in the source files that need them.

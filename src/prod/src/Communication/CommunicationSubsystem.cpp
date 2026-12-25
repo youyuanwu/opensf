@@ -3,13 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "CommunicationSubsystem.h"
+#include "Constants.h"
+#include "Common/AsyncOperation.h"
+#include "Common/RootedObject.h"
+#include "Reliability/Failover/Failover.h"
+#include "Naming/INamingMessageProcessor.h"
+#include "Naming/IGateway.h"
+#include "Naming/NamingPointers.h"
+#include "Naming/Constants.h"
+#include "Naming/NamingConfig.h"
+#include "Naming/NamingService.h"
+#include "systemservices/ServiceRoutingAgent.h"
 
 using namespace std;
 using namespace Common;
 using namespace Communication;
 using namespace Naming;
-using namespace Federation;
 using namespace Hosting2;
 using namespace Reliability;
 
