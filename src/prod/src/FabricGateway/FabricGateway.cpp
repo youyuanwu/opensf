@@ -3,17 +3,37 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FabricGateway.h"
+#include "Common/Common.h"
+#include "FabricClient.h"
+#include "Transport/Transport.h"
+#include "Federation/NodeTraceComponent.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "client/ClientPointers.h"
+#include "client/INotificationClientSettings.h"
+#include "client/FabricClientInternalSettingsHolder.h"
+#include "client/HealthReportingTransport.h"
+#include "client/HealthReportingComponent.h"
+#include "api/definitions/IClaimsAuthenticator.h"
+#include "Naming/NamingConfig.h"
+#include "Naming/NamingPointers.h"
+#include "Naming/GatewayCounters.h"
+#include "Naming/EntreeServiceIpcChannelBase.h"
+#include "Naming/ProxyToEntreeServiceIpcChannel.h"
+#include "Naming/ClientIdentityHeader.h"
+#include "Naming/ServiceNotificationManagerProxy.h"
+#include "systemservices/ServiceRoutingAgentHeader.h"
+#include "Naming/EntreeServiceProxy.h"
 #include "AzureActiveDirectory/wrapper.server/ServerWrapper.h"
+#ifndef SF_TCP_ONLY_GATEWAY
+#include "httpgateway/HttpGateway.h"
+#endif
 
 using namespace std;
 using namespace FabricGateway;
 using namespace Common;
 using namespace Naming;
-using namespace Reliability;
-using namespace Federation;
 using namespace Transport;
-using namespace HttpGateway;
 using namespace Client;
 
 StringLiteral Lifecycle("Lifecycle");
@@ -51,7 +71,7 @@ public:
 
 protected:
 
-    void OnStart(__in Common::AsyncOperationSPtr const & thisSPtr)
+    void OnStart(__in Common::AsyncOperationSPtr const & thisSPtr) override
     {
         //
         // Create the gateway and start it.
@@ -113,20 +133,38 @@ public:
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
-        owner_(owner),
-        timeoutHelper_(timeout)
+        timeoutHelper_(timeout),
+        owner_(owner)
     {
     }
 
-    static ErrorCode OpenAsyncOperation::End(AsyncOperationSPtr const & operation)
+    static ErrorCode End(AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<OpenAsyncOperation>(operation);
         return thisPtr->Error;
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const & thisSPtr)
+    void OnStart(AsyncOperationSPtr const & thisSPtr) override
     {
+#ifdef SF_TCP_ONLY_GATEWAY
+        Config config;
+        for (auto section : { L"HttpGateway", L"ApplicationGateway/Http" })
+        {
+            bool enabled;
+            if (!config.ReadUnencryptedConfig(section, L"IsEnabled", enabled, false))
+            {
+                TryComplete(thisSPtr, ErrorCodeValue::InvalidConfiguration);
+                return;
+            }
+            if (enabled)
+            {
+                WriteWarning(Lifecycle, "TCP-only gateway does not support {0}", section);
+                TryComplete(thisSPtr, ErrorCodeValue::NotImplemented);
+                return;
+            }
+        }
+#endif
         WriteInfo(
             Lifecycle,
             "Opening timeout : {0}",
@@ -143,7 +181,7 @@ protected:
         OnIpcTransportOpenComplete(inner, true);
     }
 
-    void OnCompleted()
+    void OnCompleted() override
     {
         AsyncOperation::OnCompleted();
         if (Error.IsSuccess())
@@ -238,9 +276,14 @@ private:
 
         owner_.EnableTransportHealthReporting();
 
+#ifdef SF_TCP_ONLY_GATEWAY
+        TryComplete(operation->Parent, ErrorCodeValue::Success);
+#else
         OpenHttpGateway(operation->Parent);
+#endif
     }
 
+#ifndef SF_TCP_ONLY_GATEWAY
     void OpenHttpGateway(AsyncOperationSPtr const &thisSPtr)
     {
         WriteNoise(
@@ -250,7 +293,7 @@ private:
 
         ErrorCode error(ErrorCodeValue::Success);
         
-        if (!HttpGatewayConfig::GetConfig().IsEnabled)
+        if (!HttpGateway::HttpGatewayConfig::GetConfig().IsEnabled)
         {
             TryComplete(thisSPtr, error);
             return;
@@ -295,6 +338,7 @@ private:
 
         TryComplete(operation->Parent, error);
     }
+#endif
 
 private:
     TimeoutHelper timeoutHelper_;
@@ -310,20 +354,20 @@ public:
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
-        , owner_(owner)
         , timeoutHelper_(timeout)
+        , owner_(owner)
         , innerError_(ErrorCodeValue::Success)
     {
     }
 
-    static ErrorCode CloseAsyncOperation::End(AsyncOperationSPtr const & operation)
+    static ErrorCode End(AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<CloseAsyncOperation>(operation);
         return thisPtr->Error;
     }
 
 protected:
-    void OnStart(AsyncOperationSPtr const &thisSPtr)
+    void OnStart(AsyncOperationSPtr const &thisSPtr) override
     {
         WriteInfo(
             Lifecycle,
@@ -332,18 +376,19 @@ protected:
 
         owner_.failedEvent_.Close();
 
+#ifndef SF_TCP_ONLY_GATEWAY
         if (owner_.httpGateway_)
         {
             CloseHttpGateway(thisSPtr);
             owner_.healthClient_->Close();
+            return;
         }
-        else
-        {
-            owner_.healthClient_->Close();
-            CloseIpcTransport(thisSPtr);
-        }
+#endif
+        innerError_ = owner_.healthClient_->Close();
+        CloseIpcTransport(thisSPtr);
     }
 
+#ifndef SF_TCP_ONLY_GATEWAY
     void CloseHttpGateway(AsyncOperationSPtr const &thisSPtr)
     {
         auto inner = owner_.httpGateway_->BeginClose(
@@ -377,6 +422,7 @@ protected:
 
         CloseIpcTransport(operation->Parent);
     }
+#endif
 
     void CloseIpcTransport(AsyncOperationSPtr const &thisSPtr)
     {
@@ -442,6 +488,8 @@ Gateway::Gateway(FabricNodeConfigSPtr const &config)
 {
 }
 
+Gateway::~Gateway() = default;
+
 ErrorCode Gateway::Create(FabricNodeConfigSPtr const &config, wstring const &address, __out GatewaySPtr &gatewaySPtr)
 {
     gatewaySPtr = GatewaySPtr(new Gateway(config));
@@ -487,6 +535,10 @@ AsyncOperationSPtr Gateway::OnBeginOpen(
 ErrorCode Gateway::OnEndOpen(AsyncOperationSPtr const & asyncOperation)
 {
     auto error = Gateway::OpenAsyncOperation::End(asyncOperation);
+    if (!error.IsSuccess())
+    {
+        RecordError(error);
+    }
     return error;
 }
 
@@ -501,6 +553,10 @@ AsyncOperationSPtr Gateway::OnBeginClose(
 ErrorCode Gateway::OnEndClose(AsyncOperationSPtr const & asyncOperation)
 {
     auto error = CloseAsyncOperation::End(asyncOperation);
+    if (!error.IsSuccess())
+    {
+        RecordError(error);
+    }
     return error;
 }
 
@@ -510,9 +566,16 @@ void Gateway::OnAbort()
     failedEvent_.Fire(GetError());
     failedEvent_.Close();
 
+#ifndef SF_TCP_ONLY_GATEWAY
     if (httpGateway_)
     {
         httpGateway_->Abort();
+    }
+#endif
+
+    if (healthClient_)
+    {
+        healthClient_->Abort();
     }
     
     if (entreeServiceProxy_)

@@ -4,11 +4,8 @@ if(BUILD_SF_NATIVE)
     add_sf_test(Hosting2.Test
         ../ProcessActivator.Linux.Test.cpp
         ../CodePackageAcivationContext.Test.cpp
-        RESCAN Hosting2 FabricRuntime ServiceGroup Testability SystemServices
-            ReliableCollectionRuntimeImpl ReliableConcurrentQueue
-            ImageStore ImageModel FileStoreService ManagementCommon
-            DnsServiceConfig CentralSecretServiceConfig ResourceMonitorConfig
-            Failover FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
+        RESCAN FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue
+            ${SF_HOSTING_TEST_ARCHIVES})
     add_dependencies(Hosting2.Test Hosting2.TestProcess)
     target_compile_definitions(Hosting2.Test PRIVATE SF_PROCESS_ONLY_HOSTING)
     file(GLOB_RECURSE fixtures CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Data"

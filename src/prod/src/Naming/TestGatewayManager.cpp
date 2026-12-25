@@ -4,13 +4,12 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
-#include "httpgateway/HttpGatewayConfig.h"
+#include "FabricGateway/FabricGateway.h"
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Naming;
-using namespace HttpGateway;
 using namespace FabricGateway;
 
 StringLiteral const TraceType_GatewayManager("TestGatewayManager");

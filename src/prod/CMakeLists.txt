@@ -197,6 +197,7 @@ if(BUILD_SF_NATIVE)
     set(lib_AadWrapperServer AadWrapperServer)
     set(lib_NetworkInventoryManager NetworkInventoryManager)
     set(lib_EntreeService EntreeService)
+    set(lib_FabricGateway FabricGateway)
     set(lib_StoreService StoreService)
     set(lib_KComAdapter KComAdapter)
     set(lib_TestHooks TestHooks)
@@ -278,6 +279,12 @@ if(BUILD_SF_NATIVE)
             LoadBalancingCommon NetworkInventoryManager Store.RepairPolicy TStore TransactionalReplicator
             statemanager LoggingReplicator LogRecordLib txnreplicator.common LogicalLog KtlLoggerNode
             TestHooks data.utilities KComAdapter)
+        set(SF_HOSTING_TEST_ARCHIVES Hosting2 ServiceGroup Testability SystemServices
+            ImageStore ImageModel FileStoreService ManagementCommon
+            DnsServiceConfig CentralSecretServiceConfig ResourceMonitorConfig
+            Failover FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
+        set(SF_NAMING_TEST_ARCHIVES EntreeService StoreService FabricGateway AadWrapperServer
+            ${SF_HOSTING_TEST_ARCHIVES})
 
         function(add_sf_test name)
             cmake_parse_arguments(test "" "CONFIG" "RESCAN" ${ARGN})
@@ -319,6 +326,10 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(NetworkInventoryManager PUBLIC FailoverFM Store)
     target_link_libraries(Failover PRIVATE NetworkInventoryManager)
     add_subdirectory(src/Naming)
+    add_subdirectory(src/FabricGateway)
+    target_link_libraries(objects_FabricGateway PRIVATE Transport)
+    target_link_libraries(FabricGateway PUBLIC EntreeService PRIVATE Client AadWrapperServer)
+    target_link_libraries(EntreeService PRIVATE FabricGateway Hosting2)
     add_subdirectory(src/Communication)
     target_link_libraries(objects_Communication PRIVATE Federation)
     target_link_libraries(Communication PUBLIC EntreeService StoreService SystemServices)

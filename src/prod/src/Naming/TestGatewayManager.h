@@ -5,6 +5,8 @@
 
 #pragma once 
 
+namespace FabricGateway { class Gateway; }
+
 namespace Naming
 {
     class TestGatewayManager

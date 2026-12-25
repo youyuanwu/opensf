@@ -6,7 +6,7 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
 `FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
-`EntreeService`, `StoreService`, `Hosting2`, static `FabricRuntime`,
+`EntreeService`, `StoreService`, TCP-only `FabricGateway`, `Hosting2`, static `FabricRuntime`,
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
 native tests with CMake 3.24 or newer, Clang, libc++ and C++20
@@ -42,7 +42,7 @@ Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
 The native `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
-`ServiceGroup` and `Testability` libraries and their component tests build
+`ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
 without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
 compile independently without loading tracing or configuration. The
 management implementation includes the prerequisite health policy and
@@ -138,9 +138,23 @@ cmake --build --preset linux-release --target Communication Naming.Test
 ctest --preset linux-release -R '^Naming\.Test$'
 ```
 
-The test gateway manager does not launch a node, the HTTP gateway or the
-Hosting subsystem. Building `Communication` and the Naming archives does
-not yet provide a standalone FabricNode.
+`FabricGateway` is a static library. `FabricGateway.Test` uses Naming's
+in-process gateway manager and a real loopback IPC channel. It checks the
+TCP ping reply against the node instance, Unicode name and listener address,
+then forwards a `NameExists` request to a test IPC handler and verifies the
+error returned to the client. It closes the gateway and IPC channel without
+starting FabricHost or a full FabricNode.
+
+```sh
+cmake --build --preset linux-dev --target FabricGateway.Test
+ctest --preset linux-dev -R '^FabricGateway\.Test$'
+```
+
+The native gateway rejects `IsEnabled=true` in either `[HttpGateway]` or
+`[ApplicationGateway/Http]` with `NotImplemented` before connecting to Naming.
+No HTTP gateway or HTTP transport implementation is linked. For in-process
+activation, Naming uses `ActivateGatewayInproc=true` in `[FabricGateway]`;
+the separate gateway executable and daemon activation are not built.
 
 ## Service groups
 

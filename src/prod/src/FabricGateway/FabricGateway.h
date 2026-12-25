@@ -5,19 +5,27 @@
 
 #pragma once 
 
-#include "Common/Common.h"
-#include "Federation/Federation.h"
-#include "Hosting2/Hosting.h"
-#include "Reliability/Reliability.h"
-#include "Reliability/Failover/Failover.h"
-#include "Naming/naming.h"
-#include "httpgateway/HttpGateway.h"
+#include "Common/CommonCore.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Threadpool.h"
+#include "Common/EventArgs.h"
+#include "Common/Event.h"
+#include "Common/FabricComponentState.h"
+#include "Common/AsyncFabricComponent.h"
+#include "Common/SystemHealthReportCode.h"
+
+namespace Client { class HealthReportingComponent; }
+namespace Common { class FabricNodeConfig; }
+namespace HttpGateway { class HttpGatewayImpl; }
+namespace Naming
+{
+    class EntreeServiceProxy;
+    class ProxyToEntreeServiceIpcChannel;
+}
+namespace Transport { class SecuritySettings; }
 
 namespace FabricGateway
 {
-    //
-    // FabricGateway keeps track of the gateway's(tcp and http) for the windows fabric node.
-    //
     class Gateway;
     typedef std::shared_ptr<Gateway> GatewaySPtr;
 
@@ -27,15 +35,16 @@ namespace FabricGateway
         , public Common::TextTraceComponent<Common::TraceTaskCodes::FabricGateway>
     {
     public:
+        ~Gateway() override;
 
         static Common::ErrorCode Create(
-            Common::FabricNodeConfigSPtr const &,
+            std::shared_ptr<Common::FabricNodeConfig> const &,
             std::wstring const &,
             __out GatewaySPtr &fabricGatewaySPtr);
 
         static Common::AsyncOperationSPtr BeginCreateAndOpen(
             std::wstring const &,
-            Common::FabricNodeConfigSPtr &&,
+            std::shared_ptr<Common::FabricNodeConfig> &&,
             __in Common::AsyncCallback const & callback);
 
         typedef Common::EventT<Common::ErrorCode> FailedEvent;
@@ -60,21 +69,21 @@ namespace FabricGateway
         Common::AsyncOperationSPtr OnBeginOpen(
             __in Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & parent);
+            Common::AsyncOperationSPtr const & parent) override;
 
-        Common::ErrorCode OnEndOpen(__in Common::AsyncOperationSPtr const & asyncOperation);
+        Common::ErrorCode OnEndOpen(__in Common::AsyncOperationSPtr const & asyncOperation) override;
 
         Common::AsyncOperationSPtr OnBeginClose(
             __in Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & parent);
+            Common::AsyncOperationSPtr const & parent) override;
 
-        Common::ErrorCode OnEndClose(__in Common::AsyncOperationSPtr const & asyncOperation);
+        Common::ErrorCode OnEndClose(__in Common::AsyncOperationSPtr const & asyncOperation) override;
 
-        void OnAbort();
+        void OnAbort() override;
 
     private:
-        Gateway(Common::FabricNodeConfigSPtr const &config);
+        Gateway(std::shared_ptr<Common::FabricNodeConfig> const &config);
 
         class CreateAndOpenAsyncOperation;
         class OpenAsyncOperation;
@@ -100,9 +109,9 @@ namespace FabricGateway
         std::unique_ptr<Naming::EntreeServiceProxy> entreeServiceProxy_;
         std::unique_ptr<Naming::ProxyToEntreeServiceIpcChannel> proxyIpcClient_;
         std::shared_ptr<HttpGateway::HttpGatewayImpl> httpGateway_;
-        Common::FabricNodeConfigSPtr config_;
+        std::shared_ptr<Common::FabricNodeConfig> config_;
 
-        Client::HealthReportingComponentSPtr healthClient_;
+        std::shared_ptr<Client::HealthReportingComponent> healthClient_;
         Common::RwLock securitySettingsUpdateLock_;
 
         FailedEvent failedEvent_;

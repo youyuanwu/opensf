@@ -42,7 +42,8 @@
 #include "client/FileSender.h"
 #include "client/FileReceiver.h"
 #include "Hosting2/Hosting.Internal.h"
-#include "FabricGateway/FabricGateway.h"
+#include "Reliability/Failover/Failover.h"
+#include "Naming/naming.h"
 
 // General
 #include "Naming/NamingCommonEventSource.h"
