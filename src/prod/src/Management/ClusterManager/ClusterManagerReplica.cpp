@@ -1589,12 +1589,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
 
 #ifdef SF_NATIVE_IMAGE_BUILDER
     // Reject unsupported packages before persisting a rollout or creating Naming properties.
-    if (!parameters.empty() || geteuid() == 0 || !getenv("FabricActivatorAddress"))
+    if (geteuid() == 0 || !getenv("FabricActivatorAddress"))
     {
         return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
     }
     OpenSF::NativeImageBuilder builder;
-    error = builder.PrepareInstance(appTypeContext->TypeName.Value, appTypeContext->TypeVersion.Value, appId.Value, appName);
+    error = builder.PrepareInstance(appTypeContext->TypeName.Value, appTypeContext->TypeVersion.Value, appId.Value, appName, parameters);
     if (!error.IsSuccess())
     {
         return RejectRequest(move(clientRequest), move(error), callback, root);
@@ -2217,6 +2217,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionApplicationType(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    if (description.IsAsync)
+    {
+        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+    }
+#endif
     if (StringUtility::StartsWith(description.ApplicationTypeName, *Constants::ComposeDeploymentTypePrefix))
     {
         return RejectRequest(move(clientRequest), ErrorCode(ErrorCodeValue::ApplicationTypeInUse, GET_RC( Not_SF_Application_Type)) , callback, root);
@@ -8125,6 +8131,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
 #ifdef SF_NATIVE_IMAGE_BUILDER
     else if (request->Action != QueryTcpMessage::QueryAction &&
              request->Action != ClusterManagerTcpMessage::ProvisionApplicationTypeAction &&
+             request->Action != ClusterManagerTcpMessage::UnprovisionApplicationTypeAction &&
              request->Action != ClusterManagerTcpMessage::CreateApplicationAction &&
              request->Action != ClusterManagerTcpMessage::DeleteApplicationAction &&
              request->Action != ClusterManagerTcpMessage::DeleteApplicationAction2 &&

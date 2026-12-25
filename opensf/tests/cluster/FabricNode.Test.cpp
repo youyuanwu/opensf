@@ -88,6 +88,7 @@ namespace FabricNodeTests
         BOOST_CHECK(instance.ServiceTemplates.empty());
         BOOST_REQUIRE_EQUAL(instance.DefaultServices.size(), 1u);
         BOOST_CHECK(instance.DefaultServices.front().Name == L"OpenSfEcho");
+        BOOST_CHECK_EQUAL(instance.DefaultServices.front().DefaultService.InstanceCount, 1);
         BOOST_REQUIRE_EQUAL(instance.ServicePackageReferences.size(), 1u);
         auto const & reference = instance.ServicePackageReferences.front();
         ServiceModel::ServicePackageDescription service;
@@ -105,6 +106,20 @@ namespace FabricNodeTests
         BOOST_CHECK(app.ApplicationId == id);
         BOOST_CHECK(app.DigestedEnvironment.Principals.Users.empty());
         BOOST_CHECK(app.DigestedEnvironment.Principals.Groups.empty());
+
+        OpenSF::NativeImageBuilder scaled;
+        BOOST_REQUIRE(scaled.PrepareInstance(type, L"1.0", id, NamingUri(L"/Example"), {{L"Count", L"2"}}).IsSuccess());
+        BOOST_REQUIRE(scaled.WriteInstance(output).IsSuccess());
+        ServiceModel::ApplicationInstanceDescription updated;
+        BOOST_REQUIRE(updated.FromXml(output.GetApplicationInstanceFile(type, id, L"1")).IsSuccess());
+        BOOST_REQUIRE_EQUAL(updated.DefaultServices.size(), 1u);
+        BOOST_CHECK_EQUAL(updated.DefaultServices.front().DefaultService.InstanceCount, 2);
+        for (auto const & parameter : std::map<std::wstring, std::wstring>{{L"Count", L"0"}, {L"Unknown", L"1"}})
+        {
+            OpenSF::NativeImageBuilder invalid;
+            auto error = invalid.PrepareInstance(type, L"1.0", id, NamingUri(L"/Example"), {parameter});
+            BOOST_CHECK(error.IsError(ErrorCodeValue::ImageBuilderValidationError));
+        }
     }
 
     static void CheckManagement(
@@ -167,6 +182,42 @@ namespace FabricNodeTests
         BOOST_REQUIRE(services->EndGetServiceManifest(getService, manifest).IsSuccess());
         BOOST_CHECK(manifest.find(L"OpenSfEchoType") != std::wstring::npos);
         CheckInstanceManifests(imageStore);
+
+        // A new manifest version can still share the first version's executable.
+        auto updateVersion = [&](std::wstring const & file, std::string const & attribute)
+        {
+            auto path = StringUtility::Utf16ToUtf8(Path::Combine(package, file));
+            std::ifstream input(path);
+            std::string xml(std::istreambuf_iterator<char>(input), {});
+            input.close();
+            StringUtility::Replace(xml, attribute + "=\"1.0\"", attribute + "=\"2.0\"");
+            std::ofstream output(path);
+            output << xml;
+            output.close();
+            BOOST_REQUIRE(output.good());
+        };
+        updateVersion(L"ApplicationManifest.xml", "ApplicationTypeVersion");
+        updateVersion(L"ApplicationManifest.xml", "ServiceManifestVersion");
+        updateVersion(L"Echo/ServiceManifest.xml", "Name=\"Echo\" Version");
+        BOOST_REQUIRE(provisionType().IsSuccess());
+        auto unprovision = [&](std::wstring const & version)
+        {
+            Management::ClusterManager::UnprovisionApplicationTypeDescription remove(L"OpenSfEchoApp", version, false);
+            auto request = Wait([&](AsyncCallback const & callback) {
+                return apps->BeginUnprovisionApplicationType(remove, timeout, callback, nullptr);
+            });
+            auto result = apps->EndUnprovisionApplicationType(request);
+            BOOST_REQUIRE_MESSAGE(result.IsSuccess(), formatString("Unprovision: {0}", result));
+        };
+        Management::ImageModel::StoreLayoutSpecification layout(imageStore);
+        unprovision(L"1.0");
+        BOOST_CHECK(!File::Exists(layout.GetApplicationManifestFile(L"OpenSfEchoApp", L"1.0")));
+        BOOST_CHECK(!File::Exists(layout.GetServiceManifestFile(L"OpenSfEchoApp", L"Echo", L"1.0")));
+        BOOST_CHECK(File::Exists(layout.GetServiceManifestFile(L"OpenSfEchoApp", L"Echo", L"2.0")));
+        BOOST_CHECK(File::Exists(Path::Combine(layout.GetCodePackageFolder(L"OpenSfEchoApp", L"Echo", L"Code", L"1.0"), L"FabricTypeHost")));
+        unprovision(L"2.0");
+        BOOST_CHECK(!Directory::Exists(layout.GetApplicationTypeFolder(L"OpenSfEchoApp")));
+        BOOST_CHECK(File::Exists(program));
 
         Api::IHealthClientPtr health;
         BOOST_REQUIRE(factory->CreateHealthClient(health).IsSuccess());

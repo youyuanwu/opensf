@@ -30,6 +30,13 @@ namespace
         return ErrorCode(ErrorCodeValue::ImageBuilderValidationError, std::move(message));
     }
 
+    bool ValidInstanceCount(std::wstring const & value)
+    {
+        int count;
+        return value == L"-1" || (!value.empty() && value.find_first_not_of(L"0123456789") == std::wstring::npos &&
+            StringUtility::TryFromWString<int>(value, count) && count > 0);
+    }
+
     bool IsProgram(fs::path const & code, ExeEntryPointDescription const & entry)
     {
         auto program = PathOf(entry.Program);
@@ -374,7 +381,7 @@ ErrorCode OpenSF::NativeImageBuilder::PrepareService(ServiceManifestImportDescri
 }
 
 ErrorCode OpenSF::NativeImageBuilder::PrepareInstance(std::wstring const & type, std::wstring const & version,
-    std::wstring const & id, NamingUri const & name)
+    std::wstring const & id, NamingUri const & name, std::map<std::wstring, std::wstring> const & parameters)
 try
 {
     std::wstring root;
@@ -392,12 +399,12 @@ try
     {
         return Invalid(L"Invalid provisioned application manifest");
     }
-    if (!Manifest.ApplicationParameters.empty() || !Manifest.Principals.Users.empty() ||
+    if (!Manifest.Principals.Users.empty() ||
         !Manifest.Principals.Groups.empty() || !Manifest.Policies.DefaultRunAs.UserRef.empty() ||
         !Manifest.Policies.SecurityAccessPolicies.empty() || !Manifest.Certificates.empty() ||
         !Manifest.EndpointCertificates.empty())
     {
-        return Invalid(L"Onebox applications require fixed settings and default hosting identities");
+        return Invalid(L"Onebox applications require default hosting identities and no certificates");
     }
     nameUri_ = name.ToString();
     instanceId_ = id;
@@ -406,19 +413,33 @@ try
         auto serviceError = PrepareService(import);
         if (!serviceError.IsSuccess()) { return serviceError; }
     }
-    auto supported = [](ApplicationServiceTemplateDescription const & service)
+    for (auto const & [key, value] : parameters)
     {
-        int count = 1;
+        if (!Manifest.ApplicationParameters.contains(key)) { return Invalid(L"Unknown application parameter: " + key); }
+    }
+    auto supported = [&](ApplicationServiceTemplateDescription const & service)
+    {
+        auto const & count = service.InstanceCount;
+        if (count.size() > 2 && count.front() == L'[' && count.back() == L']')
+        {
+            auto key = count.substr(1, count.size() - 2);
+            auto declared = Manifest.ApplicationParameters.find(key);
+            if (declared == Manifest.ApplicationParameters.end()) { return false; }
+            auto overrideValue = parameters.find(key);
+            auto const & value = overrideValue == parameters.end() ? declared->second : overrideValue->second;
+            if (!ValidInstanceCount(value)) { return false; }
+            instanceCounts_[count] = value;
+        }
+        else if (!count.empty() && !ValidInstanceCount(count)) { return false; }
         return !service.IsStateful && !service.IsServiceGroup &&
             service.Partition.Scheme == PartitionSchemeDescription::Singleton &&
-            (service.InstanceCount.empty() || StringUtility::TryFromWString<int>(service.InstanceCount, count)) &&
-            (count > 0 || count == -1);
+            !(service.PlacementConstraints.starts_with(L"[") && service.PlacementConstraints.ends_with(L"]"));
     };
     for (auto const & service : Manifest.ServiceTemplates)
     {
         if (!supported(service))
         {
-            return Invalid(L"Expected a stateless singleton service template");
+            return Invalid(L"Expected a stateless singleton service template with a valid instance count");
         }
     }
     std::set<std::wstring> names;
@@ -429,8 +450,12 @@ try
             !service.ServiceDnsName.empty() || (!service.PackageActivationMode.empty() &&
                 service.PackageActivationMode != L"SharedProcess") || !supported(service.DefaultService))
         {
-            return Invalid(L"Expected a named stateless singleton default service: " + service.Name);
+            return Invalid(L"Expected a named stateless singleton default service with a valid instance count: " + service.Name);
         }
+    }
+    if (instanceCounts_.size() != Manifest.ApplicationParameters.size())
+    {
+        return Invalid(L"Only parameters for stateless service InstanceCount are supported");
     }
     return ErrorCode::Success();
 }
@@ -455,6 +480,63 @@ try
         return Invalid(L"Invalid application instance directory");
     }
     fs::remove_all(directory);
+    return ErrorCode::Success();
+}
+catch (fs::filesystem_error const & error)
+{
+    return ErrorCode::FromErrno(error.code().value());
+}
+
+ErrorCode OpenSF::NativeImageBuilder::CleanupType(std::wstring const & type, std::wstring const & version,
+    std::vector<ClusterManager::ServiceModelServiceManifestDescription> const & manifests,
+    bool lastVersion, TimeSpan timeout)
+try
+{
+    TimeoutHelper deadline(timeout);
+    std::wstring root;
+    auto error = OpenStore(root);
+    if (!error.IsSuccess()) { return error; }
+    if (!IsComponent(type) || !IsComponent(version)) { return Invalid(L"Invalid application type or version"); }
+    auto folder = PathOf(Store.GetApplicationTypeFolder(type));
+    if (fs::is_symlink(folder)) { return Invalid(L"Invalid application type directory"); }
+
+    // CM has removed references shared by other versions. Only delete the unpacked
+    // artifacts we publish, not inferred archive or checksum names.
+    std::vector<fs::path> targets;
+    if (lastVersion)
+    {
+        targets.push_back(folder);
+    }
+    else
+    {
+        targets.push_back(PathOf(Store.GetApplicationManifestFile(type, version)));
+        for (auto const & manifest : manifests)
+        {
+            targets.push_back(PathOf(Store.GetServiceManifestFile(type, manifest.Name, manifest.Version)));
+            auto add = [&](auto const & packages, auto getFolder)
+            {
+                for (auto const & [name, packageVersion] : packages)
+                {
+                    targets.push_back(PathOf((Store.*getFolder)(type, manifest.Name, name, packageVersion)));
+                }
+            };
+            add(manifest.CodePackages, &StoreLayoutSpecification::GetCodePackageFolder);
+            add(manifest.ConfigPackages, &StoreLayoutSpecification::GetConfigPackageFolder);
+            add(manifest.DataPackages, &StoreLayoutSpecification::GetDataPackageFolder);
+        }
+        for (auto const & target : targets)
+        {
+            if (target.parent_path() != folder || target.filename() == ".." || target.filename() == ".")
+            {
+                return Invalid(L"Invalid application type artifact path");
+            }
+        }
+    }
+    for (auto const & target : targets)
+    {
+        if (deadline.IsExpired) { return ErrorCodeValue::Timeout; }
+        fs::remove_all(target);
+    }
     return ErrorCode::Success();
 }
 catch (fs::filesystem_error const & error)

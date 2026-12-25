@@ -1712,7 +1712,7 @@ private:
 
 #ifdef SF_NATIVE_IMAGE_BUILDER
         OpenSF::NativeImageBuilder builder;
-        auto error = builder.PrepareInstance(appTypeName_.Value, targetAppTypeVersion_.Value, appId_.Value, appName_);
+        auto error = builder.PrepareInstance(appTypeName_.Value, targetAppTypeVersion_.Value, appId_.Value, appName_, applicationParameters_);
         if (error.IsSuccess())
         {
             error = this->Owner.CreateOutputDirectory(outputDirectory_);
@@ -3479,6 +3479,10 @@ ErrorCode ImageBuilderProxy::CleanupApplicationType(
     bool isLastApplicationType,
     TimeSpan const timeout)
 {
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    OpenSF::NativeImageBuilder builder;
+    return builder.CleanupType(typeName.Value, typeVersion.Value, serviceManifests, isLastApplicationType, timeout);
+#else
     wstring outputDirectory = Path::Combine(appTypeOutputBaseDirectory_, typeName.Value);
     wstring inputFile = Path::Combine(outputDirectory, CleanupListFilename);
 
@@ -3513,6 +3517,7 @@ ErrorCode ImageBuilderProxy::CleanupApplicationType(
     DeleteDirectory(outputDirectory);
 
     return error;
+#endif
 }
 
 ErrorCode ImageBuilderProxy::CleanupFabricVersion(

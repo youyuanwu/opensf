@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ApplicationManifest ApplicationTypeName="OpenSfEchoApp" ApplicationTypeVersion="1.0"
                      xmlns="http://schemas.microsoft.com/2011/01/fabric">
+  <Parameters>
+    <Parameter Name="Count" DefaultValue="1" />
+  </Parameters>
   <ServiceManifestImport>
     <ServiceManifestRef ServiceManifestName="Echo" ServiceManifestVersion="1.0" />
   </ServiceManifestImport>
   <DefaultServices>
     <Service Name="OpenSfEcho">
-      <StatelessService ServiceTypeName="OpenSfEchoType" InstanceCount="1">
+      <StatelessService ServiceTypeName="OpenSfEchoType" InstanceCount="[Count]">
         <SingletonPartition />
       </StatelessService>
     </Service>

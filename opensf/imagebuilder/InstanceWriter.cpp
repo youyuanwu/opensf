@@ -73,6 +73,24 @@ namespace
         else { Child(parent, name); }
     }
 
+    void ApplyInstanceCounts(xmlNode * collection, std::map<std::wstring, std::wstring> const & counts)
+    {
+        if (counts.empty()) { return; }
+        for (auto item = xmlFirstElementChild(collection); item; item = xmlNextElementSibling(item))
+        {
+            auto service = xmlStrEqual(item->name, Xml("Service")) ? Find(item, "StatelessService") : item;
+            if (!service || !xmlStrEqual(service->name, Xml("StatelessService"))) { continue; }
+            std::unique_ptr<xmlChar, decltype(xmlFree)> count(xmlGetProp(service, Xml("InstanceCount")), xmlFree);
+            if (!count) { continue; }
+            auto value = counts.find(StringUtility::Utf8ToUtf16(reinterpret_cast<char const *>(count.get())));
+            if (value == counts.end()) { continue; }
+            if (!xmlSetProp(service, Xml("InstanceCount"), Xml(StringUtility::Utf16ToUtf8(value->second).c_str())))
+            {
+                throw std::bad_alloc();
+            }
+        }
+    }
+
     ErrorCode Save(Document const & doc, std::wstring const & file)
     {
         if (xmlSaveFormatFileEnc(StringUtility::Utf16ToUtf8(file).c_str(), doc.get(), "UTF-8", 1) < 0)
@@ -172,8 +190,11 @@ try
             output.GetServicePackageFile(type, instanceId_, ref.Name, rollout));
         if (!error.IsSuccess()) { return error; }
     }
-    CopyOrEmpty(root, manifest, "ServiceTemplates");
-    CopyOrEmpty(root, manifest, "DefaultServices");
+    for (auto collection : {"ServiceTemplates", "DefaultServices"})
+    {
+        CopyOrEmpty(root, manifest, collection);
+        ApplyInstanceCounts(Find(root, collection), instanceCounts_);
+    }
     error = Save(instance, output.GetApplicationInstanceFile(type, instanceId_, instanceVersion));
     if (!error.IsSuccess()) { return error; }
     // CM reads and validates the generated files before publishing the instance directory.

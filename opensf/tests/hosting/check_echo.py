@@ -30,9 +30,10 @@ class EchoTest(unittest.TestCase):
             partitions = rows("partition", "list", SERVICE)
             if len(partitions) == 1 and partitions[0]["STATUS"] == "Ready":
                 replicas = rows("replica", "list", partitions[0]["PARTITION_ID"])
-                ready = [r for r in replicas if r["STATUS"] == "Ready"]
-                if len(ready) == 1 and ready[0]["ADDRESS"] == query("service", "resolve", SERVICE):
-                    return ready[0]
+                address = query("service", "resolve", SERVICE)
+                for replica in replicas:
+                    if replica["STATUS"] == "Ready" and replica["ADDRESS"] == address:
+                        return replica
             if time.monotonic() >= deadline:
                 self.fail(f"No ready replica matching the resolved endpoint: {partitions}")
             time.sleep(0.25)

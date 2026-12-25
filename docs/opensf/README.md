@@ -233,6 +233,39 @@ Deletion leaves the type and uploaded package available for reuse. The
 `samples/EchoPackage` directory is distinct from the `test/EchoPackage`
 fixture below, which uses a generic host rather than a TCP server.
 
+### Application parameters and package cleanup
+
+`app create` accepts optional `Name=Value` arguments after the version.
+The native builder supports whole-value parameter references such as
+`InstanceCount="[EchoInstanceCount]"` on stateless singleton default services
+and service templates. Declare each parameter with a `DefaultValue` in the
+application manifest. Counts must be positive integers or `-1` (one instance
+per eligible node). Names are case-sensitive. Duplicate CLI arguments, unknown
+names and invalid counts are rejected. The builder substitutes values in the
+generated instance only, not in the registered manifest.
+
+For example, after deleting the sample instance above, reuse its type on a
+three-node onebox and override the default count of one:
+
+```sh
+"$cli" app remove-upload TcpEcho-v1
+"$cli" app create fabric:/Echo EchoApp 1.0 EchoInstanceCount=2
+partition=$("$cli" partition list fabric:/Echo/EchoService | awk 'NR == 2 {print $1}')
+"$cli" replica list "$partition"  # wait for two Ready instances
+python3 opensf/tests/hosting/check_echo.py
+"$cli" app delete fabric:/Echo
+"$cli" app unprovision EchoApp 1.0
+"$cli" app types
+```
+
+- `app remove-upload` removes only the original uploaded directory. Wait for
+  provisioning to succeed first. It also works with the onebox stopped.
+- `app delete` removes an application instance, not the type or upload.
+- `app unprovision` unregisters one version through Cluster Manager. It refuses
+  versions still in use, retains artifacts shared with other registered versions,
+  and removes the type directory after the last version. It does not remove
+  uploads. Check `app types` before retrying a timed-out request.
+
 ### Provision a local application type
 
 With the onebox running, `app provision` submits a synchronous request to
@@ -264,8 +297,8 @@ If provisioning times out, check `app types` before resubmitting. The CLI
 retries readiness reads, not the write. This is a subset of the managed
 ImageBuilder: only unpacked local `file:` packages are supported, without
 download, automatic package cleanup, containers, HTTP endpoints or DLL hosts.
-Registration does not generate application instances, start services, or
-enable upgrades or unprovisioning.
+Registration does not generate application instances, start services or
+enable upgrades.
 
 ### Create a local application
 
@@ -284,9 +317,9 @@ The [OpenSF instance writer](../../opensf/imagebuilder/InstanceWriter.cpp)
 generates the application instance, application package and service package
 XML from the provisioned manifests. SF reads these files before publication
 under `Store/<type>/apps/<id>/`. Deletion removes the instance, not its
-provisioned type. Creation supports fixed settings and stateless singleton
-default services with shared process activation, not parameter substitution,
-RunAs policies, certificates or upgrades. The fixture uses `FabricTypeHost`
+provisioned type. Creation supports stateless singleton default services with
+shared process activation and [instance count parameters](#application-parameters-and-package-cleanup),
+not RunAs policies, certificates or upgrades. The fixture uses `FabricTypeHost`
 to register the service type, not the standalone TCP echo test server.
 
 **Creation is not a readiness check.** Cluster Manager can list the application

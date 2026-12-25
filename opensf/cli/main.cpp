@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <functional>
 #include <iostream>
+#include <map>
 #include <string_view>
 #include <sys/file.h>
 
@@ -21,15 +22,17 @@ namespace
         "       sfctl cluster health\n"
         "       sfctl app list\n"
         "       sfctl app types\n"
+        "       sfctl app upload <package-directory> <store-name>\n"
+        "       sfctl app remove-upload <store-name>\n"
         "       sfctl app provision <store-name>\n"
-        "       sfctl app create <fabric-uri> <type> <version>\n"
+        "       sfctl app unprovision <type> <version>\n"
+        "       sfctl app create <fabric-uri> <type> <version> [Name=Value ...]\n"
         "       sfctl app delete <fabric-uri>\n"
         "       sfctl service list <fabric-uri>\n"
         "       sfctl service resolve <service-uri>\n"
         "       sfctl partition list <service-uri>\n"
         "       sfctl replica list <partition-id>\n"
-        "       sfctl code-package list <node-name> <application-uri>\n"
-        "       sfctl app upload <package-directory> <store-name>\n";
+        "       sfctl code-package list <node-name> <application-uri>\n";
 
     bool Check(HRESULT hr, char const * operation)
     {
@@ -215,7 +218,7 @@ namespace
     bool Provision(std::string const & name)
     {
         ComPointer<IFabricApplicationManagementClient> client;
-        if (!ValidStoreName(name) || !ManagementClient(client)) { return false; }
+        if (!ManagementClient(client)) { return false; }
 
         auto path = StringUtility::Utf8ToUtf16(name);
         auto hr = Invoke(client, &IFabricApplicationManagementClient::BeginProvisionApplicationType,
@@ -225,14 +228,51 @@ namespace
         return true;
     }
 
-    bool CreateApplication(std::wstring const & name, std::wstring const & type, std::wstring const & version)
+    bool Unprovision(std::wstring const & type, std::wstring const & version)
     {
+        ComPointer<IFabricApplicationManagementClient> client;
+        if (!ManagementClient(client)) { return false; }
+        auto begin = [&](IFabricApplicationManagementClient * apps, LPCWSTR name, DWORD timeout,
+            IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
+        {
+            return apps->BeginUnprovisionApplicationType(name, version.c_str(), timeout, callback, context);
+        };
+        auto hr = Invoke(client, begin, &IFabricApplicationManagementClient::EndUnprovisionApplicationType,
+            type.c_str(), 60000);
+        if (!Check(hr, "UnprovisionApplicationType")) { return false; }
+        std::cout << "Unprovisioned " << StringUtility::Utf16ToUtf8(type) << ' '
+                  << StringUtility::Utf16ToUtf8(version) << '\n';
+        return true;
+    }
+
+    bool CreateApplication(std::wstring const & name, std::wstring const & type, std::wstring const & version,
+        int count, char ** arguments)
+    {
+        std::map<std::wstring, std::wstring> parameters;
+        for (int i = 0; i < count; ++i)
+        {
+            auto argument = StringUtility::Utf8ToUtf16(arguments[i]);
+            auto equals = argument.find(L'=');
+            if (equals == 0 || equals == std::wstring::npos ||
+                !parameters.emplace(argument.substr(0, equals), argument.substr(equals + 1)).second)
+            {
+                std::cerr << "Expected unique application parameters in Name=Value form\n";
+                return false;
+            }
+        }
+        std::vector<FABRIC_APPLICATION_PARAMETER> items;
+        for (auto const & [key, value] : parameters)
+        {
+            items.push_back({key.c_str(), value.c_str(), nullptr});
+        }
+        FABRIC_APPLICATION_PARAMETER_LIST list{static_cast<ULONG>(items.size()), items.data()};
         ComPointer<IFabricApplicationManagementClient> client;
         if (!ManagementClient(client)) { return false; }
         FABRIC_APPLICATION_DESCRIPTION description = {};
         description.ApplicationName = name.c_str();
         description.ApplicationTypeName = type.c_str();
         description.ApplicationTypeVersion = version.c_str();
+        if (!items.empty()) { description.ApplicationParameters = &list; }
         auto hr = Invoke(client, &IFabricApplicationManagementClient::BeginCreateApplication,
             &IFabricApplicationManagementClient::EndCreateApplication, &description, 60000);
         if (!Check(hr, "CreateApplication")) { return false; }
@@ -440,11 +480,12 @@ namespace
         return true;
     }
 
-    bool Upload(fs::path const & path, std::string const & name)
+    bool WithStore(std::string const & name, auto action)
     {
+        if (!ValidStoreName(name)) { return false; }
         fs::path const root(ONEBOX_DIR);
         auto const store = root / "ImageStore";
-        // Serialize the existence check and copy with other uploads and onebox clean.
+        // Keep the upload intact while CM reads it, and exclude onebox clean.
         auto const lockPath = root.parent_path() / ".onebox.lock";
         std::unique_ptr<FILE, decltype(&std::fclose)> lock(std::fopen(lockPath.c_str(), "a"), std::fclose);
         if (!lock || flock(fileno(lock.get()), LOCK_EX | LOCK_NB) != 0)
@@ -458,13 +499,49 @@ namespace
             std::cerr << "No local image store. Run python3 opensf/onebox/onebox.py setup first.\n";
             return false;
         }
-        if (!ValidStoreName(name)) { return false; }
+        return action(store, name);
+    }
+
+    bool ValidPackage(fs::path const & path)
+    {
+        if (fs::is_symlink(path) || !fs::is_directory(path))
+        {
+            std::cerr << "Expected a package directory, not a symlink or missing path: " << path << '\n';
+            return false;
+        }
         if (!fs::is_regular_file(path / "ApplicationManifest.xml"))
         {
             std::cerr << "Expected ApplicationManifest.xml in " << path << '\n';
             return false;
         }
+        for (auto const & file : fs::recursive_directory_iterator(path))
+        {
+            if (file.is_symlink() || (!file.is_directory() && !file.is_regular_file()))
+            {
+                std::cerr << "Unsupported package entry: " << file.path() << '\n';
+                return false;
+            }
+        }
+        return true;
+    }
 
+    bool RemoveUpload(fs::path const & store, std::string const & name)
+    {
+        auto package = store / name;
+        if (!ValidPackage(package)) { return false; }
+        ComPointer<IFabricApplicationManagementClient3> client;
+        if (!Connect(client, IID_IFabricApplicationManagementClient3) ||
+            !Check(client->RemoveApplicationPackage(StringUtility::Utf8ToUtf16("file:" + store.string()).c_str(),
+                StringUtility::Utf8ToUtf16(name).c_str()), "RemoveApplicationPackage"))
+        {
+            return false;
+        }
+        std::cout << "Removed upload " << name << '\n';
+        return true;
+    }
+
+    bool Upload(fs::path const & store, std::string const & name, fs::path const & path)
+    {
         auto const source = fs::canonical(path);
         auto const destination = store / name;
         // CopyApplicationPackage overwrites its destination. Keep package trees disjoint.
@@ -479,14 +556,7 @@ namespace
             std::cerr << "The package directory cannot contain the image store\n";
             return false;
         }
-        for (auto const & file : fs::recursive_directory_iterator(source))
-        {
-            if (file.is_symlink() || (!file.is_directory() && !file.is_regular_file()))
-            {
-                std::cerr << "Unsupported package entry: " << file.path() << '\n';
-                return false;
-            }
-        }
+        if (!ValidPackage(path)) { return false; }
 
         ComPointer<IFabricApplicationManagementClient3> client;
         if (!Connect(client, IID_IFabricApplicationManagementClient3) ||
@@ -526,10 +596,10 @@ int main(int argc, char ** argv)
     }
     try
     {
-        if (argc == 6 && argv[1] == "app"sv && argv[2] == "create"sv)
+        if (argc >= 6 && argv[1] == "app"sv && argv[2] == "create"sv)
         {
             return CreateApplication(StringUtility::Utf8ToUtf16(argv[3]), StringUtility::Utf8ToUtf16(argv[4]),
-                StringUtility::Utf8ToUtf16(argv[5])) ? 0 : 1;
+                StringUtility::Utf8ToUtf16(argv[5]), argc - 6, argv + 6) ? 0 : 1;
         }
         if (argc == 4 && argv[1] == "app"sv && argv[2] == "delete"sv)
         {
@@ -557,16 +627,26 @@ int main(int argc, char ** argv)
         }
         if (argc == 4 && argv[1] == "app"sv && argv[2] == "provision"sv)
         {
-            return Provision(argv[3]) ? 0 : 1;
+            return WithStore(argv[3], [](auto const &, auto const & name) { return Provision(name); }) ? 0 : 1;
+        }
+        if (argc == 5 && argv[1] == "app"sv && argv[2] == "unprovision"sv)
+        {
+            return Unprovision(StringUtility::Utf8ToUtf16(argv[3]), StringUtility::Utf8ToUtf16(argv[4])) ? 0 : 1;
+        }
+        if (argc == 4 && argv[1] == "app"sv && argv[2] == "remove-upload"sv)
+        {
+            return WithStore(argv[3], RemoveUpload) ? 0 : 1;
         }
         if (argc == 5 && argv[1] == "app"sv && argv[2] == "upload"sv)
         {
-            return Upload(argv[3], argv[4]) ? 0 : 1;
+            return WithStore(argv[4], [&](auto const & store, auto const & name) {
+                return Upload(store, name, argv[3]);
+            }) ? 0 : 1;
         }
     }
     catch (fs::filesystem_error const & error)
     {
-        std::cerr << "Upload failed: " << error.what() << '\n';
+        std::cerr << "Image store operation failed: " << error.what() << '\n';
         return 1;
     }
     catch (std::range_error const & error)
