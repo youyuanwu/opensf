@@ -15,8 +15,6 @@
 #include <unistd.h>
 #define NULL 0
 
-using namespace std;
-
 namespace Common
 {
     namespace Color

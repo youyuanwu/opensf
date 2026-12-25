@@ -5,10 +5,10 @@
 
 #pragma once
 
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
-
 #include "ServiceGroup.AsyncOperations.h"
+#include "ServiceGroup.ServiceBaseUnit.h"
+
+namespace ServiceModel { class CServiceGroupMemberDescription; }
 
 namespace ServiceGroup
 {

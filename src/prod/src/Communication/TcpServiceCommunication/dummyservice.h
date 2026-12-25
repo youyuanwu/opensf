@@ -4,6 +4,13 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Common/CommonCore.h"
+#include "Common/ComponentRoot.h"
+#include "Common/HandleBase.h"
+#include "Common/WaitHandle.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

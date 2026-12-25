@@ -5,14 +5,14 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/Atomics.h"
+#include "Common/MoveUPtr.h"
+#include "Common/AsyncOperationState.h"
+
 namespace Common
 {
-    class AsyncOperation;
-
-    typedef std::shared_ptr<AsyncOperation> AsyncOperationSPtr;
-
-    // AsyncCallback type represents a pointer to the function that is called when an AsyncOperation is completed.
-    typedef std::function<void(AsyncOperationSPtr const &)> AsyncCallback;
     typedef std::function<void(AsyncOperationSPtr const &)> CompletionCallback;
 
     struct OperationContextBase

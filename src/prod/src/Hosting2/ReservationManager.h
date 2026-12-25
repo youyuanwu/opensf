@@ -138,7 +138,7 @@ namespace Hosting2
         //  retain: lamdba that returns true if the supplied entry should be
         //          kept.
         //
-        void FilterFreeIPs(function<bool(IPEntry *)> retain);
+        void FilterFreeIPs(std::function<bool(IPEntry *)> retain);
 
         Common::ExclusiveLock lock_;
 

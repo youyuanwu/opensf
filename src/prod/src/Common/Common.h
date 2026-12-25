@@ -5,196 +5,24 @@
 
 #pragma once
 
-#pragma warning(push)
-#pragma warning(disable: 4201) // nameless struct/union
-#include <ntdef.h>
-#include <nt.h>
-#include <ntrtl.h>
-#include <bldver.h>
-#include <ntrtl_x.h>
-#include <nturtl.h>
-#include <ntregapi.h>
-#pragma warning(pop)
+#include "Common/CommonCore.h"
 
-#include <winsock2.h>
-#include <windef.h>
-#include <ws2ipdef.h>
-#include <iphlpapi.h>
-#include <psapi.h>
-
-#undef max
-#undef min
-
-//Bug#169803 - Remove usings from Common.h
-namespace Common
-{
-    struct NOTHROW {};
-    struct NOCLEAR {};
-}
-
-// Common STL dependencies
-#include <wincrypt.h>
-
-#if defined(PLATFORM_UNIX)
-
-#include <sal.h>
-#include <aio.h>
-#include <pwd.h>
-#include <grp.h>
-#include <sys/epoll.h>
-#include <signal.h>
-#include "PAL.h" // from prod/src/inc/clr
-
-#undef __in    // is used in stdlib
-#undef __out   // is used in stdlib
-#undef __null  // is used in stdlib
-
-#else
-
-#include <KtmW32.h>
-typedef int pid_t;
-
-#endif
-
-#include <algorithm>
-#include <functional>
-#include <exception>
+#include <bitset>
 #include <iostream>
-#include <list>
-#include <map>
+#include <queue>
+#include <random>
 #include <stack>
 #if defined(PLATFORM_UNIX)
 #include <ext/hash_map>
 #else
 #include <hash_map>
-#include <iterator>
 #endif
-#include <unordered_set>
-#include <unordered_map>
-#include <memory>
-#include <random>
-#include <set>
-#include <queue>
-#include <sstream>
-#include <string>
-#include <utility>
-#include <vector>
-#include <initializer_list>
-
-#if defined(PLATFORM_UNIX)
-#define __in
-#define __out
-#define __null 0
-#endif
-
-#include <strsafe.h>
-#include <Unknwn.h>
-#include <windows.h>
-#if !defined(PLATFORM_UNIX)
-#include <Softpub.h>
-#include <wincrypt.h>
-#include <wintrust.h>
-#endif
-#include <evntprov.h>
-#include <evntrace.h>
-#include <lm.h>
-#include <pdh.h>
-#include <pla.h>
-#include <comutil.h>
-#include <profinfo.h>
-#include <userenv.h>
-#include <sddl.h>
-#include <accctrl.h>
-#include <aclapi.h>
-#include <fwpvi.h>
-#include <fwpmu.h>
-#include <fwpmtypes.h>
-#include <xmllite.h>
-#include <Shlwapi.h>
-#include <shlobj.h>
-#include <system_error>
-#include <limits>
-#include <tuple>
-#include <bitset>
-#include <locale>
-
-#include <perflib.h>
-
-#include "FabricTypes.h"
-
-#include "resources/Resources.h"
-
-#include "Common/WinErrorCategory.h"
-
-#include "Common/macro.h"
-#include "Common/Types.h"
-
-#include "Common/TextWriter.h"
-
-#include "serialization/inc/Serialization.h"
-
-#include "ServiceModel/federation/Lease.h"
-
-// New header added for LogLevel.
-#include "Common/LogLevel.h"
-
-// Tracing headers.
-#include "Common/TraceKeywords.h"
-#include "Common/TraceChannelType.h"
-#include "Common/TraceTaskCodes.h"
-#include "Common/TraceFilterDescription.h"
-#include "Common/TraceSinkFilter.h"
-
-#include "Common/FabricSerializationHelper.h"
-
-// VariableArgument Needs them.
-#include "Common/TimeSpan.h"
-#include "Common/DateTime.h"
-#include "Common/StopwatchTime.h"
-
-#include "Common/Utility.h"
-#include "Common/VariableArgument.h"
-
-#include "Common/Parse.h"                  // For Config.h (TryParseInt64)
-#include "Common/StringUtility.h"          // For Config.h
-
-#include "Common/IConfigUpdateSink.h"      // For Trace.h
-#include "Common/TraceSinkType.h"          // For Trace.h
-#include "Common/Guid.h"                   // For Trace.h
-#include "Common/Throw.h"                  // For File.h
-#include "Common/File.h"                   // For FileWriter.h
-#include "Common/FileWriter.h"             // For TraceManifestGenerator
-#include "Common/TraceManifestGenerator.h" // For Trace.h
-#include "Common/RwLock.h"                 // For Trace.h
-#include "Common/Trace.h"                  // TraceProvider for TextTraceWriter
-#include "Common/TraceTextFileSink.h"      // For TraceEvent
-#include "Common/TraceEvent.h"             // For TextTraceWriter
-#include "Common/TextTraceWriter.h"
-#include "Common/ConfigStore.h"
-
-#include "Common/SecureString.h"           // For Config.h
-#include "Common/FabricCodeVersion.h"      // For Config.h
-#include "Common/FabricConfigVersion.h"    // For Config.h
-#include "Common/FabricVersion.h"          // For Config.h
-#include "Common/FabricVersionInstance.h"  // For Config.h
-#include "Common/TraceEventContext.h"      // For ExtendedEventMetadata
-#include "Common/ExtendedEventMetadata.h"  // For TraceEventWriter
-#include "Common/TraceEventWriter.h"       // For ErrorCodeValue.h (DECLARE_ENUM_STRUCTURED_TRACE)
-#include "Common/ThreadErrorMessages.h"
-#include "Common/ErrorCodeValue.h"         // For ErrorCode.h
-#include "Common/ErrorCode.h"              // For Config.h
-#include "Common/X509StoreLocation.h"      // For Config.h
-#include "Common/Config.h"
-#include "Common/AssertWF.h"
 
 #if !defined(PLATFORM_UNIX)
 #include "Common/CRTAbortBehavior.h"
 #endif
 
 #include "Common/ByteBuffer.h"
-
-#include "Common/Formatter.h"              // For FormatOptions
-#include "Common/ITextWritable.h"
 
 #include "Common/Atomics.h"
 
@@ -248,7 +76,6 @@ typedef int pid_t;
 #include "Common/ReferencePointer.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
-#include "Common/TextWritableTypes.h"
 
 // Common retail headers
 #include "FabricCommon.h"

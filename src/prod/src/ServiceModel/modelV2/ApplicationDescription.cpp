@@ -26,7 +26,7 @@ bool ApplicationProperties::operator==(ApplicationProperties const & other) cons
 ErrorCode ApplicationProperties::TryValidate(wstring const &traceId) const
 {
     ErrorCode error;
-    unordered_set<wstring> serviceNames;
+    std::unordered_set<wstring> serviceNames;
 
     //
     // TODO: Remove this validation when we support 'dynamic' services under application.

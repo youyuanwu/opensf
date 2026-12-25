@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "ServiceGroup.Constants.h"
-#include "ServiceGroup.AsyncOperations.h"
 #include "ServiceGroup.AtomicGroup.h"
+#include "ServiceGroup.AsyncOperations.h"
+#include "ServiceGroup.ServiceGroupReplicationEventSource.h"
+#include "ServiceGroup.ServiceGroupStatefulEventSource.h"
 
 using namespace ServiceGroup;
 

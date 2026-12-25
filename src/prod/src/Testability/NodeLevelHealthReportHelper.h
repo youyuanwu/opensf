@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/RootedObject.h"
+#include "Common/FabricComponentState.h"
+#include "Common/FabricComponent.h"
+#include "Common/SystemHealthReportCode.h"
+#include "client/ClientPointers.h"
+
+namespace Common { class FabricNodeConfig; }
+
 namespace Testability
 {
     class NodeHealthReportManager :
@@ -17,7 +26,7 @@ namespace Testability
         NodeHealthReportManager(
             Common::ComponentRoot const & root,
             Client::HealthReportingComponentSPtr const & healthClient,
-            __in Common::FabricNodeConfigSPtr nodeConfig);
+            __in std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
         ~NodeHealthReportManager() = default;
         void InitializeHealthReportingComponent(
             Client::HealthReportingComponentSPtr const & healthClient);
@@ -60,7 +69,7 @@ namespace Testability
 
     private:
         Client::HealthReportingComponentSPtr healthClient_;
-        Common::FabricNodeConfigSPtr nodeConfig_;
+        std::shared_ptr<Common::FabricNodeConfig> nodeConfig_;
         std::map<std::wstring, bool> registeredComponents_;
         Common::RwLock lock_;
         bool isClosed_;

@@ -866,7 +866,8 @@ KNodeTableBase::TableEntryFromOffset(
         return NULL;
     }
 
-    return (KTableEntry*) ((UCHAR*) _BaseAddress + Offset);
+    // With no base, offsets are absolute addresses. Pointer arithmetic on null is undefined.
+    return reinterpret_cast<KTableEntry*>(reinterpret_cast<ULONG_PTR>(_BaseAddress) + Offset);
 }
 
 ULONGLONG

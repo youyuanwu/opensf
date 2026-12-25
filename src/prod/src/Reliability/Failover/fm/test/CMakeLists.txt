@@ -1,17 +1,8 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_FailoverFM.Test}
-  # boost.test main
-  ../../../../../test/BoostUnitTest/btest.cpp
-
-  # test code
+set(FM_TEST_SOURCES
   ../FailoverConfig.Test.cpp
-  ../FailoverUnit.Test.cpp 
+  ../FailoverUnit.Test.cpp
   ../StateMachineTask.Test.cpp
   ../FailoverManagerStore.Test.cpp
   ../Rebuild.Test.cpp
@@ -21,8 +12,23 @@ add_executable(${exe_FailoverFM.Test}
   ../ServiceCache.Test.cpp
   ../TestConstants.cpp
   ../../../../client/TestClientFactory.cpp
-  ../../../../client/MockFabricClientImpl.cpp  
+  ../../../../client/MockFabricClientImpl.cpp
 )
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(FM.Test ${FM_TEST_SOURCES} ../FailoverThrottle.Test.cpp
+        RESCAN FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
+    add_precompiled_header(FM.Test ../stdafx.h)
+    set_tests_properties(FM.Test PROPERTIES TIMEOUT 180)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+add_executable(${exe_FailoverFM.Test}
+  ../../../../../test/BoostUnitTest/btest.cpp
+  ${FM_TEST_SOURCES})
 
 add_precompiled_header(${exe_FailoverFM.Test} ../stdafx.h)
 

@@ -129,10 +129,11 @@ void LoadEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
 
 wstring LoadEntry::ToString() const
 {
-    wstringstream output;
+    wstring output;
+    StringWriter writer(output);
     for (size_t i = 0; i < values_.size(); ++i)
     {
-        output << wformatString("{0}:{1} ", i, values_[i]);
+        writer.Write("{0}:{1} ", i, values_[i]);
     }
-    return output.str();
+    return output;
 }

@@ -5,8 +5,18 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/macro.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class Timer;
+    class TimeSpan;
     class ComponentRoot;
     typedef std::shared_ptr<ComponentRoot const> ComponentRootSPtr;
     typedef std::weak_ptr<ComponentRoot const> ComponentRootWPtr;
@@ -61,6 +71,6 @@ namespace Common
 
         std::wstring traceId_;
         std::unique_ptr<ReferenceTracker> referenceTracker_;
-        TimerSPtr leakDetectionTimer_;
+        std::shared_ptr<Timer> leakDetectionTimer_;
     };
 }

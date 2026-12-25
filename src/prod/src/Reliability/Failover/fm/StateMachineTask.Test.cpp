@@ -405,7 +405,7 @@ namespace FailoverManagerUnitTest
         int scaleoutCount = 0;
         auto serviceType = make_shared<ServiceType>(typeId, applicationEntry);
         ServiceInfoSPtr serviceInfo = make_shared<ServiceInfo>(
-            ServiceDescription(L"TestService", 0, 0, 1, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<byte>()),
+            ServiceDescription(L"TestService", 0, 0, 1, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>()),
             serviceType,
             FABRIC_INVALID_SEQUENCE_NUMBER,
             false);

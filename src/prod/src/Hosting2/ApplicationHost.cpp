@@ -2368,7 +2368,7 @@ public:
         wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
         wstring const & serviceName,
-        vector<byte> const & initializationData,
+        vector<::byte> const & initializationData,
         Guid const & partitionId,
         int64 & instanceId,
         AsyncCallback const & callback,
@@ -2473,7 +2473,7 @@ private:
     std::wstring const runtimeId_;
     ServiceTypeIdentifier const serviceTypeId_;
     std::wstring const serviceName_;
-    std::vector<byte> const initializationData_;
+    std::vector<::byte> const initializationData_;
     Common::Guid const partitionId_;
     int64 instanceId_;
     Common::ComPointer<IFabricStatelessServiceInstance> statelessService_;
@@ -2494,7 +2494,7 @@ public:
         wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
         wstring const & serviceName,
-        vector<byte> const & initializationData,
+        vector<::byte> const & initializationData,
         Guid const & partitionId,
         int64 & replicaId,
         AsyncCallback const & callback,
@@ -2599,7 +2599,7 @@ private:
     std::wstring const runtimeId_;
     ServiceTypeIdentifier const serviceTypeId_;
     std::wstring const serviceName_;
-    std::vector<byte> const initializationData_;
+    std::vector<::byte> const initializationData_;
     Common::Guid const partitionId_;
     int64 replicaId_;
     Common::ComPointer<IFabricStatefulServiceReplica> statefulService_;
@@ -2844,7 +2844,7 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateInstance(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & serviceName,
-    vector<byte> const & initializationData,
+    vector<::byte> const & initializationData,
     Guid const & partitionId,
     int64 instanceId,
     AsyncCallback const & callback,
@@ -2877,7 +2877,7 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateReplica(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & serviceName,
-    vector<byte> const & initializationData,
+    vector<::byte> const & initializationData,
     Guid const & partitionId,
     int64 replicaId,
     AsyncCallback const & callback,

@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/ComUnknownBase.h"
+#include "FabricServiceCommunication_.h"
+
+
 namespace Communication
 {
     namespace TcpServiceCommunication

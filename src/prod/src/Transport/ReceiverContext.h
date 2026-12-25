@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Transport/ISendTarget.h"
+#include "Transport/MessageHeader.h"
+#include "Transport/MessageId.h"
+#include "Transport/TimeoutHeader.h"
+
 namespace Transport
 {
     class ReceiverContext
@@ -35,5 +40,4 @@ namespace Transport
         IDatagramTransportSPtr datagramTransport_;
     };
 
-    typedef std::unique_ptr<ReceiverContext> ReceiverContextUPtr;
 }

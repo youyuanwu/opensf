@@ -248,7 +248,7 @@ void FileStoreServiceFactory::ClusterSecuritySettingUpdateHandler(weak_ptr<Compo
 ErrorCode FileStoreServiceFactory::CreateReplica(
     std::wstring const & serviceType,
     Common::NamingUri const & serviceName,
-    std::vector<byte> const & initializationData, 
+    std::vector<::byte> const & initializationData,
     Common::Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     __out Api::IStatefulServiceReplicaPtr & serviceReplica)

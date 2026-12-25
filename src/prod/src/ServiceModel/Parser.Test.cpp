@@ -186,10 +186,10 @@ namespace ServiceModelTests
         VERIFY_IS_TRUE(error.IsSuccess(), L"ParseServiceManifest.IsSuccess");
 
         wstring fileName(L"CalculatorSample.Manifest.Endpoints");
-        EndpointDescription::WriteToFile(fileName, serviceManifest.Resources.Endpoints);
+        VERIFY_IS_TRUE(EndpointDescription::WriteToFile(fileName, serviceManifest.Resources.Endpoints));
 
         vector<EndpointDescription> endpointDescriptions;
-        EndpointDescription::ReadFromFile(fileName, endpointDescriptions);
+        VERIFY_IS_TRUE(EndpointDescription::ReadFromFile(fileName, endpointDescriptions));
         VERIFY_IS_TRUE(endpointDescriptions.size() == serviceManifest.Resources.Endpoints.size());
         for(size_t i = 0; i < endpointDescriptions.size(); ++i)
         {
@@ -230,18 +230,8 @@ namespace ServiceModelTests
             serviceManifest);
 
         Trace.WriteNoise(TestSource, "ParseServiceManifest={0}", error);
-        VERIFY_IS_FALSE(error.IsSuccess(), L"ParseServiceManifest.IsError");
-
-        wstring fileName(L"CalculatorSample.Manifest.Endpoints");
-        EndpointDescription::WriteToFile(fileName, serviceManifest.Resources.Endpoints);
-
-        vector<EndpointDescription> endpointDescriptions;
-        EndpointDescription::ReadFromFile(fileName, endpointDescriptions);
-        VERIFY_IS_TRUE(endpointDescriptions.size() == serviceManifest.Resources.Endpoints.size());
-        for (size_t i = 0; i < endpointDescriptions.size(); ++i)
-        {
-            VERIFY_IS_TRUE(endpointDescriptions[i] == serviceManifest.Resources.Endpoints[i]);
-        }
+        VERIFY_ARE_EQUAL(ErrorCodeValue::XmlInvalidContent, error.ReadValue());
+        VERIFY_IS_TRUE(serviceManifest.Resources.Endpoints.empty());
     }
 
     BOOST_AUTO_TEST_CASE(ApplicationManifestTest)

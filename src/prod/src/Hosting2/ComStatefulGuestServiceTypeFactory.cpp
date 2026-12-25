@@ -29,7 +29,7 @@ HRESULT ComStatefulGuestServiceTypeFactory::CreateReplica(
     /* [in] */ LPCWSTR serviceTypeName,
     /* [in] */ FABRIC_URI serviceName,
     /* [in] */ ULONG initializationDataLength,
-    /* [size_is][in] */ const byte *initializationData,
+    /* [size_is][in] */ const ::byte *initializationData,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
     /* [retval][out] */ IFabricStatefulServiceReplica **serviceReplica)

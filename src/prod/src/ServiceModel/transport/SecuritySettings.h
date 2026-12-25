@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include "Common/SecurityConfig.h"
+#include "ServiceModel/transport/SecurityProvider.h"
+#include "ServiceModel/transport/ProtectionLevel.h"
+#include "ServiceModel/transport/RoleMask.h"
+
+namespace ServiceModel { class Claim; }
+
 namespace Transport
 {
     class SecuritySettings : public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>

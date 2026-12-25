@@ -3,12 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-#include "api/wrappers/ApiWrappers.h"
 #include "ComFabricTransportDummyHandler.h"
 #include "ComFabricTransportDummyCallbackHandler.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/TestPortHelper.h"
+#include "Common/SecurityConfig.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Threadpool.h"
+#include "Common/Environment.h"
+#include "Common/BatchJobQueue.h"
+#if !defined(PLATFORM_UNIX)
+#include "Transport/TcpTransportUtility.h"
+#endif
+#include <boost/test/unit_test.hpp>
+#include "Common/boost-taef.h"
+#include "Constants.h"
+#include "ServiceCommunicationListenerFactory.h"
+#include "Transport/Message.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
+#include "api/wrappers/FabricTransportMessageHeader.h"
+#include "api/wrappers/ComFabricTransportMessage.h"
+#include "api/wrappers/ComProxyFabricTransportMessageHandler.h"
+#include "api/wrappers/ComFabricTransportClientFactory.h"
+#include "api/wrappers/ComFabricTransportListenerFactory.h"
 
 namespace Communication
 {
@@ -39,6 +56,7 @@ namespace Communication
         using namespace Transport;
         using namespace std;
         using namespace Api;
+        using ::byte;
         const StringLiteral ComTestSource("ComFabricTransportTest.Test");
 
         class ComCallbackWaiter :
@@ -67,7 +85,7 @@ namespace Communication
 
             BEGIN_COM_INTERFACE_LIST(ComDumyFabricConnectionEventHandler)
                 COM_INTERFACE_ITEM(IID_IUnknown, IFabricTransportClientEventHandler)
-                COM_INTERFACE_ITEM(IID_IFabricServiceConnectionEventHandler, IFabricTransportClientEventHandler)
+                COM_INTERFACE_ITEM(IID_IFabricTransportClientEventHandler, IFabricTransportClientEventHandler)
                 END_COM_INTERFACE_LIST()
 
         public:
@@ -112,7 +130,7 @@ namespace Communication
 
             BEGIN_COM_INTERFACE_LIST(ComDummyFabricTransportConectionHandler)
                 COM_INTERFACE_ITEM(IID_IUnknown, IFabricTransportConnectionHandler)
-                COM_INTERFACE_ITEM(IID_IFabricServiceConnectionHandler, IFabricTransportConnectionHandler)
+                COM_INTERFACE_ITEM(IID_IFabricTransportConnectionHandler, IFabricTransportConnectionHandler)
                 END_COM_INTERFACE_LIST()
 
         public:
@@ -250,7 +268,6 @@ namespace Communication
 
             BOOST_AUTO_TEST_CASE(ClientServiceUnSecuredCommunicationTest)
         {
-            Sleep(10000);
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
             //Message to be send
             auto partitionId = Guid::NewGuid();
@@ -264,8 +281,8 @@ namespace Communication
             ComPointer<IFabricTransportListener> listener;
             ComPointer<IFabricTransportConnectionHandler> connectionHandler;
             auto serverAddress = CreateAndRegisterServer(partitionId.ToString().c_str(),
-                L"Localhost",
-                10011,
+                L"127.0.0.1",
+                0,
                 false,
                 dummyservice,
                 nullptr,
@@ -311,7 +328,6 @@ namespace Communication
         BOOST_AUTO_TEST_CASE(TestForHeaderLessThanDefaultBufferSize)
         {
             //Default Buffer size in Transport Config is 64KB
-            Sleep(10000);
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
             //Message to be send
             auto partitionId = Guid::NewGuid();
@@ -325,8 +341,8 @@ namespace Communication
             ComPointer<IFabricTransportListener> listener;
             ComPointer<IFabricTransportConnectionHandler> connectionHandler;
             auto serverAddress = CreateAndRegisterServer(partitionId.ToString().c_str(),
-                L"Localhost",
-                10011,
+                L"127.0.0.1",
+                0,
                 false,
                 dummyservice,
                 nullptr,
@@ -371,7 +387,6 @@ namespace Communication
 
         BOOST_AUTO_TEST_CASE(TestForHeaderLargerThanDefaultBufferSize)
         {
-            Sleep(10000);
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
             //Message to be send
             auto partitionId = Guid::NewGuid();
@@ -385,8 +400,8 @@ namespace Communication
             ComPointer<IFabricTransportListener> listener;
             ComPointer<IFabricTransportConnectionHandler> connectionHandler;
             auto serverAddress = CreateAndRegisterServer(partitionId.ToString().c_str(),
-                L"Localhost",
-                10011,
+                L"127.0.0.1",
+                0,
                 false,
                 dummyservice,
                 nullptr,
@@ -572,8 +587,8 @@ namespace Communication
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
             wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
-            Endpoint endpoint;
-            auto error = TcpTransportUtility::GetFirstLocalAddress(endpoint, ResolveOptions::Enum::IPv4);
+            USHORT port;
+            TestPortHelper::GetPorts(1, port);
 
             //Message to be send
             ComPointer<IFabricAsyncOperationContext> context;
@@ -586,13 +601,13 @@ namespace Communication
             ComPointer<IFabricTransportListener> listener;
             ComPointer<IFabricTransportConnectionHandler> connectionHandler;
             auto serverAddress = CreateAndRegisterServer(pathWithDelimiter.c_str(),
-                endpoint.GetIpString2().c_str(),
-                10014,
+                L"127.0.0.1",
+                port,
                 false,
                 dummyservice, nullptr, listener);
 
             wstring address = serverAddress->get_String();
-            wstring shouldbeAddress = Common::wformatString("{0}:{1}+{2}", endpoint.GetIpString2(), 10014, pathWithDelimiter);
+            wstring shouldbeAddress = Common::wformatString("127.0.0.1:{0}+{1}", port, pathWithDelimiter);
             VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(address, shouldbeAddress));
             listener->Abort();
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);

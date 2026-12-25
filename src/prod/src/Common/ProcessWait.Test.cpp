@@ -76,7 +76,9 @@ namespace Common
         if (childPid == 0)
         {
             sleep(300);
+            _exit(1);
         }
+        BOOST_REQUIRE(childPid > 0);
 
         Trace.WriteInfo(TraceType, "created child process {0}", childPid);
 
@@ -116,7 +118,9 @@ namespace Common
         if (childPid == 0)
         {
             sleep(300);
+            _exit(1);
         }
+        BOOST_REQUIRE(childPid > 0);
 
         Trace.WriteInfo(TraceType, "created child process {0}", childPid);
 

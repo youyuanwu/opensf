@@ -3,27 +3,56 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ServiceModel.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingConfig.h"
+#include "Hosting2/ContainerHelper.h"
+#include "Hosting2/IProcessActivationContext.h"
+#include "Hosting2/ProcessActivator.Linux.h"
 
 #include <boost/test/unit_test.hpp>
-#include <boost/test/unit_test_parameters.hpp>
 #include "Common/boost-taef.h"
-#include "Hosting2/FabricNodeHost.Test.h"
+#include <atomic>
+#include <fstream>
+#include <poll.h>
 #include <sys/eventfd.h>
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace Transport;
 using namespace ServiceModel;
-using namespace Management;
-using namespace ImageModel;
 
 const StringLiteral TraceType("ProcessActivatorTest");
 
 class ProcessActivatorTest
 {
 private:
+    struct ExitNotification
+    {
+        ManualResetEvent received;
+        std::atomic<int> count{0};
+        DWORD code = 0;
+        bool success = false;
+
+        void Record(ErrorCode const & error, DWORD exitCode)
+        {
+            if (++count == 1)
+            {
+                success = error.IsSuccess();
+                code = exitCode;
+                received.Set();
+            }
+        }
+
+        void Verify(DWORD expectedCode)
+        {
+            BOOST_REQUIRE(received.WaitOne(TimeSpan::FromSeconds(5)));
+            BOOST_REQUIRE_EQUAL(count.load(), 1);
+            BOOST_REQUIRE(success);
+            BOOST_REQUIRE_EQUAL(code, expectedCode);
+        }
+    };
+
     class SyncEventHandle
     {
     public:
@@ -41,9 +70,11 @@ private:
 
         void WaitForEvent()
         {
+            pollfd ready{syncEventFD_, POLLIN, 0};
+            BOOST_REQUIRE_EQUAL(poll(&ready, 1, 10000), 1);
+            BOOST_REQUIRE(ready.revents & POLLIN);
             uint64 value;
-            int res = read(syncEventFD_, &value, sizeof(value));
-            VERIFY_IS_TRUE(res != -1);
+            BOOST_REQUIRE_EQUAL(read(syncEventFD_, &value, sizeof(value)), sizeof(value));
         }
 
         int GetEventFD() const
@@ -67,8 +98,6 @@ private:
 
 public:
     ProcessActivatorTest();
-    bool Setup();
-    bool Cleanup();
 
     //void ProcessRedirectionFileRetention();
     //void ProcessRedirectionFileSize();
@@ -87,19 +116,9 @@ ProcessActivatorTest::ProcessActivatorTest()
 {
 }
 
-bool ProcessActivatorTest::Setup()
-{
-}
-
-bool ProcessActivatorTest::Cleanup()
-{
-}
-
 wstring ProcessActivatorTest::GetUnitTestFolder()
 {
-    wstring unitTestsFolder;
-    Environment::ExpandEnvironmentStringsW(L"%_NTTREE%/test", unitTestsFolder);
-    return unitTestsFolder;
+    return Environment::GetExecutablePath();
 }
 
 void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring const & fileName, File & fileHandle)
@@ -144,7 +163,7 @@ void ProcessActivatorTest::ActivateTestProcess(
 
     // Pass the sync event file descriptor to the
     // child process so that it can signal readiness.
-    args += L"\n" + std::to_wstring(eventHandle.GetEventFD());
+    args += wformatString("\n{0}", eventHandle.GetEventFD());
 
     // Create process description
     Hosting2::ProcessDescription pd(
@@ -177,6 +196,7 @@ void ProcessActivatorTest::ActivateTestProcess(
 
     // Wait for signal from child process indicating readiness.
     eventHandle.WaitForEvent();
+    BOOST_REQUIRE_EQUAL(getpgid(processActivationContext->ProcessId), processActivationContext->ProcessId);
 }
 
 void ProcessActivatorTest::DeactivateTestProcess(Hosting2::ProcessActivator & pa, IProcessActivationContextSPtr processActivationContext)
@@ -190,8 +210,6 @@ void ProcessActivatorTest::DeactivateTestProcess(Hosting2::ProcessActivator & pa
             pa.Root.CreateAsyncOperationRoot());
     deactivateWaiter->WaitOne();
     VERIFY_IS_TRUE(deactivateWaiter->GetError().IsSuccess());
-
-    AutoResetEvent().WaitOne(TimeSpan::FromSeconds(3));
 }
 
 void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
@@ -200,18 +218,11 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
     Hosting2::ProcessActivator pa(*pRoot);
     IProcessActivationContextSPtr processActivationContext;
 
-    volatile int procExited = 0;
+    auto procExited = make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
-        [&procExited, forceTerminateProcess](pid_t pid, Common::ErrorCode const & errorCode, DWORD exitCode)
+        [procExited](pid_t, ErrorCode const & error, DWORD exitCode)
         {
-            // Verify Process Wait Exit Code (ProcessWaitImpl TimedAsyncOperation).
-            VERIFY_IS_TRUE(errorCode.IsSuccess());
-
-            // Verify Process Exit Code.
-            DWORD expectedExitCode = forceTerminateProcess ? ProcessActivator::ProcessDeactivateExitCode : 0;
-            VERIFY_IS_TRUE(exitCode == expectedExitCode);
-
-            InterlockedIncrement(&procExited);
+            procExited->Record(error, exitCode);
         };
 
     // Activate the test process.
@@ -221,7 +232,7 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
     DeactivateTestProcess(pa, processActivationContext);
 
     // Verify process exit callback operation.
-    VERIFY_IS_TRUE(procExited == 1);
+    procExited->Verify(forceTerminateProcess ? ProcessActivator::ProcessDeactivateExitCode : 0);
 }
 
 void ProcessActivatorTest::GetProcessEnvironment(pid_t pid, Common::EnvironmentMap & envMap)
@@ -257,17 +268,11 @@ void ProcessActivatorTest::ProcessEnvironmentTestHelper(Common::EnvironmentMap c
     Hosting2::ProcessActivator pa(*pRoot);
     IProcessActivationContextSPtr processActivationContext;
 
-    volatile int procExited = 0;
+    auto procExited = make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
-        [&procExited](pid_t pid, Common::ErrorCode const & errorCode, DWORD exitCode)
+        [procExited](pid_t, ErrorCode const & error, DWORD exitCode)
         {
-            // Verify Process Wait Exit Code (ProcessWaitImpl TimedAsyncOperation).
-            VERIFY_IS_TRUE(errorCode.IsSuccess());
-
-            // Verify Process Exit Code.
-            VERIFY_IS_TRUE(exitCode == 0);
-
-            InterlockedIncrement(&procExited);
+            procExited->Record(error, exitCode);
         };
 
     // Activate the test process.
@@ -280,14 +285,14 @@ void ProcessActivatorTest::ProcessEnvironmentTestHelper(Common::EnvironmentMap c
     DeactivateTestProcess(pa, processActivationContext);
 
     // Verify process exit callback operation.
-    VERIFY_IS_TRUE(procExited == 1);
+    procExited->Verify(0);
 }
 
 void ProcessActivatorTest::ProcessEnvironmentTest()
 {
     // Dummy environment variable.
     std::wstring dummyEnvVarKey     = L"DUMMY_ENV_VAR_KEY";
-    std::wstring dummyEnvVarValue   = L"DUMMY_ENV_VAR_VALUE";
+    std::wstring dummyEnvVarValue   = L"DUMMY_ENV_VAR_VALUE_\u4e2d\U0001f680";
 
     // LD_LIBRARY_PATH specific setup.
     std::wstring ldLibraryPathKey        = L"LD_LIBRARY_PATH";
@@ -355,6 +360,16 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
 }
 
 BOOST_FIXTURE_TEST_SUITE(ProcessActivatorTestSuite,ProcessActivatorTest)
+
+#ifdef SF_PROCESS_ONLY_HOSTING
+BOOST_AUTO_TEST_CASE(RejectContainerImageBeforeDownload)
+{
+    wstring image = L"example/image:1";
+    auto error = ContainerHelper::GetContainerHelper().GetContainerImageName(ImageOverridesDescription(), image);
+    BOOST_CHECK(error.IsError(ErrorCodeValue::NotImplemented));
+    BOOST_CHECK(image == L"example/image:1");
+}
+#endif
 
 /* TODO: Removed console-redirection related test cases for now, 
  * as ProcessActivator does not support yet. 

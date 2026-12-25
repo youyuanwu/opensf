@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <random>
 
 
 #include <boost/test/unit_test.hpp>
@@ -394,7 +395,7 @@ namespace Naming
             cuDescriptions.push_back(ConsistencyUnitDescription(*iter, info.LowKey, info.HighKey));
         }
 
-        std::random_shuffle(cuDescriptions.begin(), cuDescriptions.end());
+        std::shuffle(cuDescriptions.begin(), cuDescriptions.end(), std::mt19937{});
 
         Trace.WriteInfo(TestSource, "Original: {0}", cuids);
         Trace.WriteInfo(TestSource, "Shuffled: {0}", cuDescriptions);

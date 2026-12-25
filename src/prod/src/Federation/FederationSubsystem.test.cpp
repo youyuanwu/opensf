@@ -78,11 +78,13 @@ namespace FederationUnitTests
 
             root->FS->BeginClose(
                 TimeSpan::FromSeconds(60),
-                [&root, &closeCompleted] (AsyncOperationSPtr const& operation)
+                [weakRoot = weak_ptr<Root>(root), &closeCompleted] (AsyncOperationSPtr const& operation)
                 { 
-                    ErrorCode error = root->FS->EndClose(operation);
+                    Sleep(1000); // The close operation must keep the root alive.
+                    auto closingRoot = weakRoot.lock();
+                    VERIFY_IS_TRUE(closingRoot != nullptr);
+                    ErrorCode error = closingRoot->FS->EndClose(operation);
                     VERIFY_IS_TRUE(error.IsSuccess());
-                    Sleep(1000); // Add delay to prove "root" is kept alive by close AsyncOperation
                     closeCompleted.Set();
                 },
                 root->FS->Root.CreateAsyncOperationRoot());

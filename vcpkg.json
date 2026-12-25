@@ -1,0 +1,6 @@
+{
+  "name": "opensf",
+  "dependencies": [
+    "libuuid"
+  ]
+}

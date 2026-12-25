@@ -4641,7 +4641,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         for (int i = 0; i <= 9; i++)
         {
-            plb.UpdateNode(CreateNodeDescriptionWithDomainsAndCapacity(i, wformatString(L"dc0/r{0}", i), to_wstring((long long)i), L"DefragMetric/100"));
+            plb.UpdateNode(CreateNodeDescriptionWithDomainsAndCapacity(i, wformatString(L"dc0/r{0}", i), wformatString("{0}", i), L"DefragMetric/100"));
         }
 
         plb.ProcessPendingUpdatesPeriodicTask();

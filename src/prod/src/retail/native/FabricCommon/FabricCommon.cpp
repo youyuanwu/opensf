@@ -11,7 +11,7 @@ using namespace Federation;
 HMODULE dllModule = nullptr;
 
 volatile LONG threadCount = -1;
-LONG threadTestLimit = 0;
+extern LONG threadTestLimit;
 
 void InitializeThreadCount()
 {
@@ -213,102 +213,9 @@ void EnsureDllModule()
     return ConfigLoader::FabricGetConfigStoreEnvironmentVariable(envVariableName, envVariableValue);
 }
 
-extern ThreadErrorMessages GlobalThreadErrorMessages;
-
-/* [entry] */ HRESULT FabricSetLastErrorMessage( 
-    /* [in] */ __RPC__in LPCWSTR message,
-    /* [out,retval] */ __RPC__deref_out_opt DWORD * threadId)
-{
-    if (threadId == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
-
-    Common::DllConfig::GetConfig();
-
-    TRY_COM_PARSE_PUBLIC_STRING(message)
-
-    *threadId = GlobalThreadErrorMessages.SetMessage(parsed_message);
-
-    return S_OK;
-}
-
-/* [entry] */ HRESULT FabricGetLastErrorMessage( 
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **result)
-{
-    if (result == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
-
-    Common::DllConfig::GetConfig();
-
-    auto msg = GlobalThreadErrorMessages.GetMessage();
-
-    auto comPtr = Common::make_com<Common::ComStringResult>(msg);
-
-    *result = comPtr.DetachNoRelease();
-
-    return S_OK;
-}
-
-/* [entry] */ HRESULT FabricClearLastErrorMessage( 
-    /* [in] */ __RPC__in DWORD threadId)
-{
-    Common::DllConfig::GetConfig();
-
-    GlobalThreadErrorMessages.ClearMessage(threadId);
-
-    return S_OK;
-}
-
-/* [entry] */ void FabricSetThreadTestLimit(LONG limit)
-{
-    threadTestLimit = limit;
-}
-
 /* [entry] */ LONG FabricGetThreadCount()
 {
     return threadCount;
-}
-
-/* [entry] */ HRESULT FabricEncryptText(
-    /* [in] */ __RPC__in_string LPCWSTR text,
-    /* [in] */ __RPC__in_string LPCWSTR certThumbPrint,
-    /* [in] */ __RPC__in_string LPCWSTR certStoreName,
-    /* [in] */ __RPC__in FABRIC_X509_STORE_LOCATION certStoreLocation,
-    /* [in] */ __RPC__in_opt_string LPCSTR algorithmOid,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **encryptedValue)
-{
-    Common::DllConfig::GetConfig();
-
-    if (certThumbPrint == NULL || certStoreLocation == NULL || text == NULL)
-    {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
-    }
-
-    X509StoreLocation::Enum storeLocationNative;
-    ErrorCode error = X509StoreLocation::FromPublic(certStoreLocation, storeLocationNative);
-    if (!error.IsSuccess())
-    {
-        return ComUtility::OnPublicApiReturn(error.ToHResult());
-    }
-
-	TRY_COM_PARSE_PUBLIC_LONG_STRING(text)
-    TRY_COM_PARSE_PUBLIC_STRING(certThumbPrint)
-    TRY_COM_PARSE_PUBLIC_STRING_ALLOW_NULL(certStoreName)
-
-    std::wstring result;
-    error = CryptoUtility::EncryptText(
-        parsed_text,
-        parsed_certThumbPrint,
-        parsed_certStoreName,
-        storeLocationNative,
-        algorithmOid,
-        result);
-
-    if (error.IsSuccess())
-    {
-        return ComStringResult::ReturnStringResult(result, encryptedValue);
-    }
-    else
-    {
-        return ComUtility::OnPublicApiReturn(error.ToHResult());
-    }
 }
 
 /* [entry] */ HRESULT FabricEncryptText2(
@@ -337,39 +244,6 @@ extern ThreadErrorMessages GlobalThreadErrorMessages;
     if (error.IsSuccess())
     {
         return ComStringResult::ReturnStringResult(result, encryptedValue);
-    }
-    else
-    {
-        return ComUtility::OnPublicApiReturn(error.ToHResult());
-    }
-}
-
-/* [entry] */ HRESULT FabricDecryptText(
-    /* [in] */ __RPC__in_string LPCWSTR encryptedText,
-    /* [in] */ FABRIC_X509_STORE_LOCATION certStoreLocation,
-    /* [out] */ __RPC__deref_out_opt IFabricStringResult **decryptedText)
-{
-    Common::DllConfig::GetConfig();
-
-    if (encryptedText == NULL)
-    {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
-    }
-
-    X509StoreLocation::Enum storeLocationNative;
-    ErrorCode error = X509StoreLocation::FromPublic(certStoreLocation, storeLocationNative);
-    if (!error.IsSuccess())
-    {
-        return ComUtility::OnPublicApiReturn(error.ToHResult());
-    }
-
-    TRY_COM_PARSE_PUBLIC_LONG_STRING(encryptedText)
-
-    Common::SecureString result;
-    error = CryptoUtility::DecryptText(parsed_encryptedText, storeLocationNative, result);
-    if (error.IsSuccess())
-    {
-        return ComSecureStringResult::ReturnStringResult(result, decryptedText);
     }
     else
     {
@@ -1400,23 +1274,6 @@ namespace
 }
 
 #endif
-
-namespace
-{
-    void(*CrashLeasingApplicationCallback) (void) = nullptr;
-}
-
-/* [entry] */ void FabricSetCrashLeasingApplicationCallback(
-    __RPC__in void (*callback))
-{
-    CrashLeasingApplicationCallback = (void (*) (void)) callback;
-}
-
-/* [entry] */ void FabricGetCrashLeasingApplicationCallback(
-    __RPC__out void *(*callback))
-{
-    *callback = (void *(*)) InterlockedExchangePointer(((void *(*))&CrashLeasingApplicationCallback), nullptr);
-}
 
 #if defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT FabricSetSfInstalledMoby(

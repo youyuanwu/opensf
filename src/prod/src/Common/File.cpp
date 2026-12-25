@@ -20,8 +20,6 @@
 #include <arpa/inet.h>
 #include <sys/fsuid.h>
 
-Common::StringLiteral const FileApiTraceSource("FileApi");
-
 Common::Global<std::map<int, unsigned int>> ErrnoToWindowsError(new std::map<int, unsigned int> {
         {0, ERROR_SUCCESS},
         {ENOENT, ERROR_PATH_NOT_FOUND},
@@ -252,7 +250,16 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
         SetLastError(FileGetLastErrorFromErrno());
         return FALSE;
     }
-    int destfd = open(destA.c_str(), oflags);
+    struct stat src_stat;
+    if (fstat(srcfd, &src_stat) == -1)
+    {
+        DWORD error = FileGetLastErrorFromErrno();
+        close(srcfd);
+        SetLastError(error);
+        return FALSE;
+    }
+
+    int destfd = open(destA.c_str(), oflags, 0);
     if (destfd == -1)
     {
         close(srcfd);
@@ -290,25 +297,21 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
         } while(left != 0);
     }
     close(srcfd);
-    close(destfd);
 
-    // set attributes
-    struct stat src_stat;
+    // IN_CLOSE_WRITE consumers must see the final permissions when they open the copy.
     int permissions = (S_IRWXU | S_IRWXG | S_IRWXO);
-    if (stat(srcA.c_str(), &src_stat) == -1)
-    {
-        SetLastError(FileGetLastErrorFromErrno());
-        return FALSE;
-    }
     if ((src_stat.st_mode & S_IRUSR) && !(src_stat.st_mode & S_IWUSR))
     {
         permissions &= ~(S_IWUSR | S_IWGRP | S_IWOTH);
     }
-    // ignore if chmod fails
-    if (0 != chmod(destA.c_str(), src_stat.st_mode & permissions)) 
+    if (fchmod(destfd, src_stat.st_mode & permissions) != 0)
     {
-        Trace.WriteInfo(FileApiTraceSource, L"File.CopyFileW","Failed to chmod {0}. errno {1}", destA, errno);
+        DWORD error = FileGetLastErrorFromErrno();
+        close(destfd);
+        SetLastError(error);
+        return FALSE;
     }
+    close(destfd);
 
     return TRUE;
 }
@@ -405,13 +408,13 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
     }
     string pathA = FileNormalizePath(lpFileName);
 
-    map<DWORD, int> FlagMap = {
+    std::map<DWORD, int> FlagMap = {
             {0, 0},
             {GENERIC_READ, O_RDONLY},
             {GENERIC_WRITE, O_WRONLY},
             {GENERIC_READ | GENERIC_WRITE, O_RDWR}
     };
-    map<DWORD, int> FlagMapEx = {
+    std::map<DWORD, int> FlagMapEx = {
             {CREATE_ALWAYS, O_CREAT | O_TRUNC},
             {CREATE_NEW, O_CREAT | O_EXCL},
             {OPEN_EXISTING, 0},
@@ -546,7 +549,7 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     LONG dist_low = (LONG)liDistanceToMove.u.LowPart;
     LONG dist_high = liDistanceToMove.u.HighPart;
 
-    map<DWORD, int> WhenceMap = {
+    std::map<DWORD, int> WhenceMap = {
             {FILE_BEGIN, SEEK_SET},
             {FILE_CURRENT, SEEK_CUR},
             {FILE_END, SEEK_END}

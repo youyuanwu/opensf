@@ -1153,7 +1153,7 @@ ErrorCode FabricUpgradeImpl::ReadFabricDeployerTempFile(std::wstring const & fil
 
     int bytesRead = 0;
     int fileSize = static_cast<int>(file.size());
-    vector<byte> buffer(fileSize);
+    vector<::byte> buffer(fileSize);
 
     if((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
     {

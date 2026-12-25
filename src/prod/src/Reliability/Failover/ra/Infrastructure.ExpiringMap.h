@@ -16,7 +16,7 @@ namespace Reliability
             {
             public:
                 typedef std::pair<const Key, T> value_type;
-                typedef map<Key, pair<T, Common::StopwatchTime>> inner_map_type;
+                typedef std::map<Key, std::pair<T, Common::StopwatchTime>> inner_map_type;
 
                 ExpiringMap()
                 {
@@ -60,7 +60,7 @@ namespace Reliability
                     value_type const& value,
                     Common::StopwatchTime time)
                 {
-                    return map_.insert(make_pair(value.first, make_pair(value.second, time)));
+                    return map_.insert(std::make_pair(value.first, std::make_pair(value.second, time)));
                 }
 
                 std::pair<typename inner_map_type::iterator, bool> insert_or_assign(
@@ -80,11 +80,11 @@ namespace Reliability
                 {
                     if (it != map_.end())
                     {
-                        it->second = make_pair(value, time);
-                        return make_pair(it, false);
+                        it->second = std::make_pair(value, time);
+                        return std::make_pair(it, false);
                     }
 
-                    return insert(make_pair(key, value), time);
+                    return insert(std::make_pair(key, value), time);
                 }
 
                 void PerformCleanup(Common::StopwatchTime expirationTime)

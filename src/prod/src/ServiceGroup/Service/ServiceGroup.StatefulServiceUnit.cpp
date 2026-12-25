@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "FabricRuntime_.h"
-
-#include "ServiceGroup.Constants.h"
-#include "ServiceGroup.ServiceBaseUnit.h"
 #include "ServiceGroup.StatefulServiceUnit.h"
-#include "ServiceGroup.AtomicGroup.h"
-#include "ServiceGroup.OperationExtendedBuffer.h"
+#include "Common/Common.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/ServiceGroup.Serialization.h"
+#include "ServiceGroup.Constants.h"
+#include "ServiceGroup.ServiceGroupStatefulEventSource.h"
+#include "ServiceGroup.ServiceGroupStatefulMemberEventSource.h"
 
 using namespace ServiceGroup;
 using namespace ServiceModel;

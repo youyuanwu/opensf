@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Common.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/ClusterHealthPolicy.h"
+#include "ServiceModel/ClusterUpgradeHealthPolicy.h"
+#include "ServiceModel/reliability/replication/REPointers.h"
+#include "ServiceModel/reliability/replication/REConfigMacros.h"
+#include "ServiceModel/reliability/replication/REConfigBase.h"
+#include "ServiceModel/reliability/replication/REConfigValues.h"
+#include "ServiceModel/data/txnreplicator/TRConfigPointers.h"
+#include "ServiceModel/data/txnreplicator/TRConfigMacros.h"
+#include "ServiceModel/data/txnreplicator/TRConfigBase.h"
+#include "ServiceModel/data/txnreplicator/TRConfigValues.h"
+#include "ServiceModel/data/txnreplicator/SLConfigPointers.h"
+#include "ServiceModel/data/txnreplicator/SLConfigMacros.h"
+#include "ServiceModel/data/txnreplicator/SLConfigBase.h"
+#include "ServiceModel/data/txnreplicator/SLConfigValues.h"
+#include "ManagementConfig.h"
 
 using namespace Common;
 using namespace Management;

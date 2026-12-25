@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include "Common/ComUnknownBase.h"
+#include "Common/HandleBase.h"
+#include "Common/WaitHandle.h"
+#include "FabricTransport_.h"
+
+
 namespace Communication
 {
     namespace TcpServiceCommunication

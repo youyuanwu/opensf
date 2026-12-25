@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include "Transport/ISendTarget.h"
+#include "Transport/Actor.h"
+#include "Transport/TransportSecurity.h"
+#include "Common/EventArgs.h"
+#include "Common/Event.h"
+#include "Common/SystemHealthReportCode.h"
+
+namespace Common { class EventLoopPool; }
+
 namespace Transport
 {
     class IDatagramTransport

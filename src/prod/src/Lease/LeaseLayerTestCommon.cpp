@@ -50,7 +50,7 @@ namespace LeaseLayerTestCommon
         ADDRINFOW *result = nullptr;
         ADDRINFOW *ptr = nullptr;
 #if defined(PLATFORM_UNIX)
-        DWORD dwRetval = GetAddrInfoW(L"", nullptr, &hints, &result);
+        DWORD dwRetval = GetAddrInfoW(L"localhost", nullptr, &hints, &result);
 #else
         DWORD dwRetval = GetAddrInfoW(LocalComputerName, nullptr, &hints, &result);
 #endif
@@ -82,8 +82,7 @@ namespace LeaseLayerTestCommon
                 socketAddress1.Port = port + 1;
 
 #if defined(PLATFORM_UNIX)
-                ::sockaddr sockaddr = *(ptr->ai_addr);
-                Common::Endpoint endpoint(sockaddr);
+                Common::Endpoint endpoint(*ptr);
                 wcsncpy(socketAddress1.Address, endpoint.GetIpString2().c_str(), ENDPOINT_ADDR_CCH_MAX);
                 socketAddress1.Address[ENDPOINT_ADDR_CCH_MAX - 1] = '\0';
 #else
@@ -111,8 +110,7 @@ namespace LeaseLayerTestCommon
                 socketAddress6_1.Port = port + 1;
 
 #if defined(PLATFORM_UNIX)
-                ::sockaddr sockaddr = *(ptr->ai_addr);
-                Common::Endpoint endpoint(sockaddr);
+                Common::Endpoint endpoint(*ptr);
                 wcsncpy(socketAddress6_1.Address, endpoint.GetIpString2().c_str(), ENDPOINT_ADDR_CCH_MAX);
                 socketAddress6_1.Address[ENDPOINT_ADDR_CCH_MAX - 1] = '\0';
 #else

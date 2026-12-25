@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+
+namespace Common { class ActivityId; }
+namespace ServiceModel
+{
+    class QueryArgumentMap;
+    class QueryResult;
+}
+
 namespace Testability
 {
     class UnreliableLeaseHelper;

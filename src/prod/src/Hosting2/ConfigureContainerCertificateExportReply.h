@@ -14,8 +14,8 @@ namespace Hosting2
         ConfigureContainerCertificateExportReply(
             Common::ErrorCode const & error,
             std::wstring const & errorMessage,
-            map<std::wstring, std::wstring> certificatePaths,
-            map<std::wstring, std::wstring> certificatePasswordPaths);
+            std::map<std::wstring, std::wstring> certificatePaths,
+            std::map<std::wstring, std::wstring> certificatePasswordPaths);
 
         __declspec(property(get = get_Error)) Common::ErrorCode const & Error;
         Common::ErrorCode const & get_Error() const { return error_; }
@@ -23,11 +23,11 @@ namespace Hosting2
         __declspec(property(get = get_ErrorMessage)) std::wstring const & ErrorMessage;
         std::wstring const & get_ErrorMessage() const { return errorMessage_; }
 
-        __declspec(property(get = get_CertificatePaths)) map<std::wstring, std::wstring> const & CertificatePaths;
-        map<std::wstring, std::wstring> const & get_CertificatePaths() const { return certificatePaths_; }
+        __declspec(property(get = get_CertificatePaths)) std::map<std::wstring, std::wstring> const & CertificatePaths;
+        std::map<std::wstring, std::wstring> const & get_CertificatePaths() const { return certificatePaths_; }
 
-        __declspec(property(get = get_CertificatePasswordPaths)) map<std::wstring, std::wstring> const & CertificatePasswordPaths;
-        map<std::wstring, std::wstring> const & get_CertificatePasswordPaths() const { return certificatePasswordPaths_; }
+        __declspec(property(get = get_CertificatePasswordPaths)) std::map<std::wstring, std::wstring> const & CertificatePasswordPaths;
+        std::map<std::wstring, std::wstring> const & get_CertificatePasswordPaths() const { return certificatePasswordPaths_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -36,7 +36,7 @@ namespace Hosting2
     private:
         Common::ErrorCode error_;
         std::wstring errorMessage_;
-        map<std::wstring, std::wstring> certificatePaths_;
-        map<std::wstring, std::wstring> certificatePasswordPaths_;
+        std::map<std::wstring, std::wstring> certificatePaths_;
+        std::map<std::wstring, std::wstring> certificatePasswordPaths_;
     };
 }

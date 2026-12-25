@@ -228,6 +228,13 @@ ErrorCode ApplicationHostProxy::Create(
         "Cannot create application host for code package {0} with EntryPointType::None",
         codePackageInstance);
 
+#ifdef SF_PROCESS_ONLY_HOSTING
+    if (codePackageInstance->EntryPoint.EntryPointType == EntryPointType::ContainerHost)
+    {
+        return ErrorCodeValue::NotImplemented;
+    }
+#endif
+
     auto hostId = Guid::NewGuid().ToString();
 
     if (codePackageInstance->CodePackageObj.IsImplicitTypeHost && 

@@ -3,15 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
-#include "FabricClient.h"
-
 #include "ServiceGroup.Public.h"
-#include "ServiceGroup.StatefulServiceFactory.h"
-#include "ServiceGroup.StatelessServiceFactory.h"
 #include "ServiceGroup.Runtime.h"
 #include "ServiceGroup.InternalPublic.h"
 

@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "linux-release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "linux-dev",
+      "inherits": "linux-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS_DEBUG": "-O0 -gline-tables-only",
+        "CMAKE_CXX_FLAGS_DEBUG": "-O0 -gline-tables-only"
+      }
+    },
+    {
+      "name": "linux-release-vcpkg",
+      "inherits": "linux-release",
+      "toolchainFile": "${sourceDir}/third_party/vcpkg/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "VCPKG_BOOTSTRAP_OPTIONS": "-disableMetrics"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "jobs": 2
+    },
+    {
+      "name": "linux-dev",
+      "inherits": "linux-release",
+      "configurePreset": "linux-dev"
+    },
+    {
+      "name": "linux-release-vcpkg",
+      "inherits": "linux-release",
+      "configurePreset": "linux-release-vcpkg"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    {
+      "name": "linux-dev",
+      "inherits": "linux-release",
+      "configurePreset": "linux-dev"
+    },
+    {
+      "name": "linux-release-vcpkg",
+      "inherits": "linux-release",
+      "configurePreset": "linux-release-vcpkg"
+    }
+  ]
+}

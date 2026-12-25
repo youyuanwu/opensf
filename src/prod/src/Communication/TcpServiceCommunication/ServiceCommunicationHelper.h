@@ -4,6 +4,11 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Transport/TransportFwd.h"
+
+namespace Common { class ErrorCode; }
+
 namespace Communication
 {
     namespace TcpServiceCommunication

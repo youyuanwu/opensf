@@ -53,7 +53,7 @@ NTSTATUS DeviceIoControl(
   _In_        DWORD        nOutBufferSize,
   _Out_opt_   LPDWORD      lpBytesReturned)
 {
-    auto wdfRequest = make_shared<WdfRequest>(
+    auto wdfRequest = std::make_shared<WdfRequest>(
         lpInBuffer,
         nInBufferSize,
         lpOutBuffer,
@@ -102,16 +102,4 @@ Return Value:
 VOID InitializeLeaseLayer()
 {
     //LINUXTODO
-}
-
-HRESULT StringCchCopyW(
-    _Out_writes_(cchDest) _Always_(_Post_z_) LPWSTR pszDest,
-    _In_ size_t cchDest,
-    _In_ LPCWSTR pszSrc)
-{
-    auto srcLength = wcslen(pszSrc) + 1;
-    if (srcLength > cchDest) return E_INVALIDARG;
-
-    wcsncpy(pszDest, pszSrc, cchDest);
-    return S_OK;
 }

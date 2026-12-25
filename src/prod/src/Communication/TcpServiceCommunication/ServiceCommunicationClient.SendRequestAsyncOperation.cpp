@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceCommunicationClient.SendRequestAsyncOperation.h"
+#include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
+#include "ServiceCommunicationHelper.h"
+#include "ServiceCommunicationErrorHeader.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;

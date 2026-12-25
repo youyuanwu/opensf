@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "api/definitions/IClientConnection.h"
+#include "Transport/Message.h"
+#include "ServiceCommunicationTransport.h"
+#include "TcpClientIdHeader.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

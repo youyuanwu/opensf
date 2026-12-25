@@ -5,7 +5,7 @@
 
 #pragma once
 #if defined(PLATFORM_UNIX)
-#include <asio/ssl/verify_context.hpp>
+namespace boost { namespace asio { namespace ssl { class verify_context; } } }
 #endif
 namespace web
 {

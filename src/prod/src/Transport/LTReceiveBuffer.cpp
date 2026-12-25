@@ -69,12 +69,11 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
                 return STATUS_SUCCESS; 
             }
 
-            msgBuffers_ = &decrypted_;
-
             Invariant(securityContext->TransportSecurity().SecurityProvider == SecurityProvider::Ssl);
-            auto securityContextSsl = (SecurityContextSsl*)securityContext;
-            if (totalBufferUsed > 0)
+            // The last handshake read may also have put the first lease record in the TLS BIO.
+            if (totalBufferUsed > 0 || msgBuffers_ != &decrypted_)
             {
+                msgBuffers_ = &decrypted_;
                 auto status = securityContext->DecodeMessage(receiveQueue_, decrypted_);
                 if (FAILED(status)) return STATUS_UNSUCCESSFUL;
             }

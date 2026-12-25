@@ -13,11 +13,16 @@
 #define VERIFY_ARE_EQUAL(a,b) BOOST_REQUIRE((a) == (b))
 #define VERIFY_FAIL BOOST_FAIL
 
-using namespace std;
 using namespace Common;
+using std::cout;
+using std::endl;
+using std::make_unique;
+using std::map;
+using std::pair;
+using std::unique_ptr;
+using std::vector;
+using std::wstring;
 
-//namespace Common
-//{
     class TestFabricSerializationHelper
     {
     protected:
@@ -107,6 +112,14 @@ using namespace Common;
         unique_ptr<WStringBody> s2;
 
         FABRIC_FIELDS_02(s1, s2);
+    };
+
+    struct NullableFields : public Serialization::FabricSerializable
+    {
+        std::shared_ptr<wstring> text;
+        std::shared_ptr<bool> flag;
+
+        FABRIC_FIELDS_02(text, flag);
     };
 
     template <class TKey, class TValue>
@@ -512,7 +525,27 @@ using namespace Common;
         VERIFY_IS_TRUE(TestFlags2::TestMax == body2.enum3);
     }
 
-    //void TestFabricSerializationHelper::UniquePtrTest()
+    BOOST_AUTO_TEST_CASE(NullableFieldsRoundTrip)
+    {
+        NullableFields input;
+        NullableFields output;
+        output.text = std::make_shared<wstring>(L"previous");
+        output.flag = std::make_shared<bool>(true);
+        vector<byte> buffer;
+
+        VERIFY_IS_TRUE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        VERIFY_IS_TRUE(FabricSerializer::Deserialize(output, buffer).IsSuccess());
+        VERIFY_IS_TRUE(!output.text && !output.flag);
+
+        input.text = std::make_shared<wstring>();
+        input.flag = std::make_shared<bool>(false);
+        buffer.clear();
+        VERIFY_IS_TRUE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        VERIFY_IS_TRUE(FabricSerializer::Deserialize(output, buffer).IsSuccess());
+        VERIFY_IS_TRUE(output.text && output.text->empty());
+        VERIFY_IS_TRUE(output.flag && !*output.flag);
+    }
+
     BOOST_AUTO_TEST_CASE(UniquePtrTest)
     {
         WStringBody body;
@@ -601,15 +634,15 @@ using namespace Common;
             for (size_t i = 0; i < container1.operations_.size(); ++i)
             {
                 bool check1 = container1.operations_[i].guid_ ==       container2.operations_[i].guid_;
-                if(!check1) {VERIFY_FAIL(L"check1 failed");}
+                if(!check1) {VERIFY_FAIL("check1 failed");}
                 bool check2 = container1.operations_[i].checksum_ ==   container2.operations_[i].checksum_;
-                if(!check2) {VERIFY_FAIL(L"check2 failed");}
+                if(!check2) {VERIFY_FAIL("check2 failed");}
                 bool check3 = container1.operations_[i].id_ ==         container2.operations_[i].id_;
-                if(!check3) {VERIFY_FAIL(L"check3 failed");}
+                if(!check3) {VERIFY_FAIL("check3 failed");}
                 bool check4 = container1.operations_[i].name_ ==       container2.operations_[i].name_;
-                if(!check4) {VERIFY_FAIL(L"check4 failed");}
+                if(!check4) {VERIFY_FAIL("check4 failed");}
                 bool check5 = container1.operations_[i].bytes_ ==       container2.operations_[i].bytes_;
-                if(!check5) {VERIFY_FAIL(L"check5 failed");}
+                if(!check5) {VERIFY_FAIL("check5 failed");}
             }
         }
 
@@ -695,4 +728,3 @@ using namespace Common;
     }
 
     BOOST_AUTO_TEST_SUITE_END()
-//}

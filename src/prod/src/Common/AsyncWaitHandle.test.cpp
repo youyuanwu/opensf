@@ -118,7 +118,7 @@ namespace Common
 
     template <bool ManualReset> void AsyncWaitHandleDestructInCallback()
     {
-        auto wh = make_shared<AsyncWaitHandle<ManualReset>>();
+        auto wh = std::make_shared<AsyncWaitHandle<ManualReset>>();
 
         AutoResetEvent callbackCanStart(false);
         AutoResetEvent resultEvent(false);
@@ -162,7 +162,7 @@ namespace Common
 
     template <bool ManualReset> void AsyncWaitHandleDestructRaceCallback()
     {
-        auto wh = make_shared<AsyncWaitHandle<ManualReset>>();
+        auto wh = std::make_shared<AsyncWaitHandle<ManualReset>>();
 
         AutoResetEvent callbackCanStart(false);
         AutoResetEvent resultEvent(false);

@@ -57,10 +57,10 @@ namespace Reliability
                     bool shouldIncrement);
 
                 template<typename T>
-                bool RemoveFromList(set<T> & list, T const& item);
+                bool RemoveFromList(std::set<T> & list, T const& item);
 
                 template<typename T>
-                bool AddToListIfDoesNotExist(set<T> & list, T const& item);
+                bool AddToListIfDoesNotExist(std::set<T> & list, T const& item);
 
                 bool HasPendingUpdates(ServiceTypeUpdateKind::Enum updateEvent) const;
 

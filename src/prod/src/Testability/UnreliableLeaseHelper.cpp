@@ -3,10 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "UnreliableLeaseHelper.h"
+#include "Common/ReferencePointer.h"
+#include "Common/ReferenceArray.h"
+#include "Common/ScopedHeap.h"
+#include "Lease/inc/public/leaselayerinc.h"
+#ifndef PLATFORM_UNIX
+#include "LeaseAgent/LeaseAgent.h"
+#include "Lease/inc/public/leaselayerpublic.h"
+#endif
+#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
 
 using namespace Common;
-using namespace Hosting2;
 using namespace Query;
 using namespace std;
 using namespace ServiceModel;
@@ -45,23 +54,15 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
         return ErrorCodeValue::InvalidArgument;
     }
 
-    std::wstringstream behaviorStringStream(behavior);
     vector<wstring> behaviorStringTokens;
-    do
-    {
-        wstring behaviorString;
-        behaviorStringStream >> behaviorString;
-        if (!behaviorString.empty())
-        {
-            behaviorStringTokens.push_back(move(behaviorString));
-        }
-    } while (behaviorStringStream);
+    StringUtility::Split<wstring>(behavior, behaviorStringTokens, L" \t\r\n\v\f");
 
     if (behaviorStringTokens.size() != 3)
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
+#ifndef PLATFORM_UNIX
     TRANSPORT_LISTEN_ENDPOINT ListenEndPointLocal = { 0 };
     TRANSPORT_LISTEN_ENDPOINT ListenEndPointRemote = { 0 };
 
@@ -83,6 +84,7 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
     {
         LeaseWrapper::LeaseAgent::InitializeListenEndpoint(nullptr, behaviorStringTokens[1], ListenEndPointRemote);
     }
+#endif
     
     wstring messageType = behaviorStringTokens[2];
     LEASE_BLOCKING_ACTION_TYPE messageTypeEnum;
@@ -108,13 +110,12 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
         return ErrorCodeValue::InvalidArgument;
     }
     
-    #ifndef PLATFORM_UNIX
-
+#ifdef PLATFORM_UNIX
+    return ErrorCodeValue::NotImplemented;
+#else
     ::addLeaseBehavior(&ListenEndPointLocal, fromAny, &ListenEndPointRemote, toAny, messageTypeEnum, name);
-    
-    #endif
-
     return ErrorCode();
+#endif
 }
 
 ErrorCode UnreliableLeaseHelper::RemoveUnreliableLeaseBehavior(
@@ -131,11 +132,10 @@ ErrorCode UnreliableLeaseHelper::RemoveUnreliableLeaseBehavior(
         return ErrorCodeValue::InvalidArgument;
     }
 
-    #ifndef PLATFORM_UNIX
-
+#ifdef PLATFORM_UNIX
+    return ErrorCodeValue::NotImplemented;
+#else
     ::removeLeaseBehavior(name);
-    
-    #endif
-
     return ErrorCode();
+#endif
 }

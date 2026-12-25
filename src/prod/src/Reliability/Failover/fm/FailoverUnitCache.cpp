@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <random>
 
 using namespace std;
 using namespace Common;
@@ -76,7 +77,7 @@ FailoverUnitCache::Visitor::Visitor(FailoverUnitCache const& cache,
 
     if (randomAccess)
     {
-        random_shuffle(shuffleTable_.begin(), shuffleTable_.end());
+        std::shuffle(shuffleTable_.begin(), shuffleTable_.end(), std::mt19937(Random().Next()));
     }
 }
 

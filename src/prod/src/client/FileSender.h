@@ -104,7 +104,7 @@ namespace Client
         Common::ErrorCode EndSendFile(Common::AsyncOperationSPtr const &operation);
         Common::ErrorCode SendMessage(
             Transport::ISendTarget::SPtr const &sendTarget,
-            __out unique_ptr<Naming::GatewayDescription> &currentGateway,
+            __out std::unique_ptr<Naming::GatewayDescription> &currentGateway,
             __out Client::ClientServerRequestMessageUPtr & message,
             Common::TimeSpan timeout);
 

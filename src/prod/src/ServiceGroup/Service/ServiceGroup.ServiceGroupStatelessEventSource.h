@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+
 namespace ServiceGroup
 {
     #define DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(trace_name, ...) Common::TraceEventWriter<__VA_ARGS__> trace_name

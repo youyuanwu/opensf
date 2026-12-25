@@ -36,6 +36,9 @@ We have multiple repositories (in addition to this one) that constitute the Serv
 
 
 ## Build Requirements
+
+For the native Linux CMake build, see the [OpenSF build and test guide](docs/opensf/README.md).
+
 The requirements below are based off running clean builds using ninja, with the command
 
 ```sh

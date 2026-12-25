@@ -31,7 +31,7 @@ namespace Hosting2
 
         static Common::ErrorCode EndGetSecretStoreRef(
             Common::AsyncOperationSPtr const & operation,
-            _Out_ map<std::wstring, std::wstring> & decryptedSecretStoreRef);
+            _Out_ std::map<std::wstring, std::wstring> & decryptedSecretStoreRef);
 
     private:
         class GetSecretStoreRefValuesAsyncOperation;

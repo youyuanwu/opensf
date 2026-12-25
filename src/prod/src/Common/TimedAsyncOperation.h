@@ -5,8 +5,14 @@
 
 #pragma once
 
+#include "Common/AsyncOperation.h"
+#include "Common/Stopwatch.h"
+#include "Common/TimeoutHelper.h"
+
 namespace Common
 {
+    class Timer;
+
     class TimedAsyncOperation : public AsyncOperation
     {
         DENY_COPY(TimedAsyncOperation);
@@ -44,6 +50,6 @@ namespace Common
 
             TimeSpan timeout_;
             StopwatchTime expireTime_;
-            TimerSPtr timer_;
+            std::shared_ptr<Timer> timer_;
     };
 }

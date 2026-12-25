@@ -7,6 +7,9 @@
 #include "Common/DateTime.h"
 #include "Common/ErrorCodeValue.h"
 
+#if defined(PLATFORM_UNIX)
+#include <sys/time.h>
+#endif
 
 namespace Common
 {
@@ -187,31 +190,8 @@ namespace Common
             return L"0001-01-01T00:00:00.000Z";
         }
 
-        std::wstringstream ss;
-        ss << std::setfill(L'0');
-        ss << std::setw(4);
-        ss << st.wYear;
-        ss << L"-";
-        ss << std::setw(2);
-        ss << st.wMonth;
-        ss << L"-";
-        ss << std::setw(2);
-        ss << st.wDay;
-        ss << L"T";
-        ss << std::setw(2);
-        ss << st.wHour;
-        ss << L":";
-        ss << std::setw(2);
-        ss << st.wMinute;
-        ss << L":";
-        ss << std::setw(2);
-        ss << st.wSecond;
-        ss << L".";
-        ss << std::setw(3);
-        ss << st.wMilliseconds;
-        ss << L"Z";
-        
-        return ss.str();
+        return wformatString("{0:04d}-{1:02d}-{2:02d}T{3:02d}:{4:02d}:{5:02d}.{6:03d}Z",
+            st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
     }
 
     FILETIME DateTime::get_AsFileTime() const

@@ -50,7 +50,11 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_StoreService OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_StoreService ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    target_precompile_headers(objects_StoreService REUSE_FROM objects_EntreeService)
+else()
+    add_precompiled_header(objects_StoreService ../stdafx.h)
+endif()
 add_library(${lib_StoreService} STATIC $<TARGET_OBJECTS:objects_StoreService>)
 
 set_target_properties(${lib_StoreService} PROPERTIES 

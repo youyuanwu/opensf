@@ -52,7 +52,7 @@ ErrorCode CryptoBitBlob::Initialize(wstring const & hexString)
         }
     }
 
-    std::wstringstream stringStream(normalizedString);
+    std::istringstream stringStream(StringUtility::Utf16ToUtf8(normalizedString));
     while(!stringStream.eof())
     {
         unsigned int byteValue;

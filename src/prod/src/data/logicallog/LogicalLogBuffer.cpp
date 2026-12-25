@@ -447,7 +447,7 @@ NTSTATUS LogicalLogBuffer::Put(
 {
     NTSTATUS status = STATUS_SUCCESS;
 
-    ULONG todo = min(size, combinedBufferStream_.Length - combinedBufferStream_.Position);
+    ULONG todo = std::min(size, combinedBufferStream_.Length - combinedBufferStream_.Position);
     if (todo > 0)
     {
         status = combinedBufferStream_.Put(toWrite, todo);
@@ -505,7 +505,7 @@ NTSTATUS LogicalLogBuffer::Get(
     __out ULONG& bytesRead,
     __in ULONG size)
 {
-    ULONG todo = min(size, combinedBufferStream_.Length - combinedBufferStream_.GetPosition());
+    ULONG todo = std::min(size, combinedBufferStream_.Length - combinedBufferStream_.GetPosition());
     if (todo > 0)
     {
         BOOLEAN res = combinedBufferStream_.Pull(dest, todo);

@@ -17,6 +17,10 @@
 #include "ktllogger/ktlloggerX.h"
 #include "../../test/TestHooks/TestHooks.h"
 
+#if defined(PLATFORM_UNIX)
+namespace Store { using ::byte; }
+#endif
+
 #include "Store/StoreConfig.h"
 #include "Store/StorePointers.h"
 #include "Store/StoreCounters.h"

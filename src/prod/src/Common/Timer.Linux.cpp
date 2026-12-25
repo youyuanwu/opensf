@@ -349,7 +349,7 @@ timespec Timer::ToTimeSpecWithLowerBound(TimeSpan interval)
     // need lower bound to avoid all zero timespec:
     // 1. all zero itimerspec::it_value disarms timer
     // 2. all zero itimerspec::it_interval disables timer period
-    interval = max(interval, TimeSpan::FromTicks(1));
+    interval = std::max(interval, TimeSpan::FromTicks(1));
     auto seconds = interval.TotalSeconds();
     struct timespec timeSpec = {
         seconds, 

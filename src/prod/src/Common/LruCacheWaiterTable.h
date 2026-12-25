@@ -93,7 +93,6 @@ namespace Common
         }
 
     private:
-        template <typename TKey, typename TEntry>
         struct Hasher
         {
             size_t operator() (TKey const & key) const { return TEntry::GetHash(key); }
@@ -103,8 +102,8 @@ namespace Common
         std::unordered_map<
             TKey, 
             WaiterListSPtr,
-            Hasher<TKey, TEntry>, 
-            Hasher<TKey, TEntry>> waitersHash_;
+            Hasher,
+            Hasher> waitersHash_;
         mutable RwLock waitersHashLock_;
     };
 }

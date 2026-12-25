@@ -280,7 +280,7 @@ namespace Reliability
 
             private:
                 Common::Stopwatch tracingMovementsStopwatch_;
-                std::vector<pair<Common::Guid, FailoverUnitMovement>> domainFTMovements_;
+                std::vector<std::pair<Common::Guid, FailoverUnitMovement>> domainFTMovements_;
             };
 
             class TracingMovementsJobQueue : public Common::JobQueue<TracingMovementsJob, PlacementAndLoadBalancing>
@@ -575,7 +575,7 @@ namespace Reliability
             std::vector<std::pair<NodeDescription, Common::StopwatchTime>> pendingNodeUpdates_;
 
             //Dropped and Executed movement queues operate under the same lock -- droppedMovementLock_
-            std::queue<tuple<Common::Guid, PlbMovementIgnoredReasons::Enum, Common::Guid>> droppedMovementQueue_;
+            std::queue<std::tuple<Common::Guid, PlbMovementIgnoredReasons::Enum, Common::Guid>> droppedMovementQueue_;
             std::queue<Common::Guid> executedMovementQueue_;
 
             std::map<std::wstring, std::wstring> nodePropertyConstraintKeyParams_;

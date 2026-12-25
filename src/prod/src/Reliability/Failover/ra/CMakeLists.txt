@@ -190,7 +190,10 @@ set( LINUX_SOURCES
 )
 
 add_library(objects_FailoverRA OBJECT ${LINUX_SOURCES})
-#add_precompiled_header(objects_FailoverRA Ra.Stdafx.h)
-
-add_subdirectory(test)
+if(BUILD_SF_NATIVE)
+    add_precompiled_header(objects_FailoverRA Ra.Stdafx.h)
+endif()
+if(NOT BUILD_SF_NATIVE OR BUILD_TESTING)
+    add_subdirectory(test)
+endif()
 

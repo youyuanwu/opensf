@@ -166,7 +166,7 @@ namespace Reliability
                 PartitionEntry const* partition,
                 bool isFaultDomain,
                 bool relaxed,
-                set<PartitionEntry const*> & invalidPartitions);
+                std::set<PartitionEntry const*> & invalidPartitions);
 
             virtual ConstraintCheckResult CheckSolutionAndGenerateSubspace(
                 TempSolution const& tempSolution,

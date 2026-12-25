@@ -305,7 +305,6 @@ namespace Common
         }
 
     private:
-        template <typename TKey, typename TEntry>
         struct Hasher
         {
             size_t operator() (TKey const & key) const { return TEntry::GetHash(key); }
@@ -411,8 +410,8 @@ namespace Common
         std::unordered_map<
             TKey, 
             HashEntrySPtr,
-            Hasher<TKey, TEntry>, 
-            Hasher<TKey, TEntry>> hash_;
+            Hasher,
+            Hasher> hash_;
         mutable RwLock hashLock_;
 
         // The eviction list is just a link list embedded

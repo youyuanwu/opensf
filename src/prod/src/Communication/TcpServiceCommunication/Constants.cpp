@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Constants.h"
 
-using namespace Common;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 
-GlobalWString Constants::ListenAddressPathDelimiter = make_global<wstring>(L"+");
-GlobalWString Constants::FabricServiceCommunicationAction = make_global<wstring>(L"FabricServiceCommunication");
-GlobalWString Constants::ConnectAction = make_global<wstring>(L"Connect");
-GlobalWString Constants::ConnectActorDelimiter = make_global<wstring>(L",");
+wchar_t const Constants::ListenAddressPathDelimiter = L'+';
+wchar_t const Constants::FabricServiceCommunicationAction[] = L"FabricServiceCommunication";
+wchar_t const Constants::ConnectAction[] = L"Connect";
+wchar_t const Constants::ConnectActorDelimiter = L',';

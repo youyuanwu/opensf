@@ -37,8 +37,8 @@ namespace Data
 
             // Note: This function must be co_awaited.
             // Ensure to keep the awaitables array alive and unmodified for the duration of the call.
-            template<typename T>
-            static ktl::Awaitable<void> WhenAll(__in KArray<ktl::Awaitable<T>> const & awaitables)
+            template<typename TResult>
+            static ktl::Awaitable<void> WhenAll(__in KArray<ktl::Awaitable<TResult>> const & awaitables)
             {
                 // Wait for all operations to drain.
                 bool exceptionCaught = false;

@@ -3,19 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TestabilitySubsystem.h"
+#include "TestabilityConfig.h"
+#include "client/ClientServerTransport/QueryTcpMessage.h"
+#include <fstream>
 
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
 using namespace Transport;
-using namespace Hosting2;
 using namespace Query;
-using namespace Store;
-using namespace SystemServices;
-using namespace Management;
-using namespace Management::HealthManager;
-using namespace ServiceModel;
 using namespace std;
 using namespace Testability;
 using namespace ClientServerTransport;
@@ -223,7 +220,7 @@ private:
             return ErrorCodeValue::InvalidAddress;
         }
 
-        auto asyncCallback = [=](AsyncOperationSPtr const& operation){
+        auto asyncCallback = [this](AsyncOperationSPtr const& operation){
             OnTestabilityRestartDeployedCodePackageComplete(operation, false);
         };
 
@@ -395,7 +392,7 @@ public:
 
     virtual ~OpenAsyncOperation() = default;
 
-    static ErrorCode OpenAsyncOperation::End(
+    static ErrorCode End(
         AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<OpenAsyncOperation>(operation);
@@ -432,7 +429,7 @@ public:
 
     virtual ~CloseAsyncOperation() = default;
 
-    static ErrorCode CloseAsyncOperation::End(
+    static ErrorCode End(
         AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<CloseAsyncOperation>(operation);
@@ -442,8 +439,7 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        owner_.OnClose();
-        TryComplete(thisSPtr, ErrorCode(ErrorCodeValue::Success));
+        TryComplete(thisSPtr, owner_.OnClose());
     }
 
 private:
@@ -549,7 +545,8 @@ ErrorCode TestabilitySubsystem::OnEndClose(
 
 ErrorCode TestabilitySubsystem::OnOpen()
 {
-    unreliableTx_->Open();
+    auto error = unreliableTx_->Open();
+    if (!error.IsSuccess()) { return error; }
 
     // The lifetime of this replica is managed by the runtime (FabricRuntime)
     // and not the fabric root (FabricNode)
@@ -566,7 +563,7 @@ ErrorCode TestabilitySubsystem::OnOpen()
         return this->EndTestabilityOperation(operation, reply);
     });
 
-    auto error = queryMessageHandler_->Open();
+    error = queryMessageHandler_->Open();
     if (!error.IsSuccess())
     {
         WriteWarning(
@@ -574,6 +571,7 @@ ErrorCode TestabilitySubsystem::OnOpen()
             "{0} QueryMessageHandler failed to open with error {1}",
             this->TraceId,
             error);
+        return error;
     }
 
     queryJobQueue_ = make_unique<CommonTimedJobQueue<TestabilitySubsystem>>(
@@ -637,14 +635,21 @@ ErrorCode TestabilitySubsystem::OnClose()
 {
     federation_.UnRegisterMessageHandler(Actor::TestabilitySubsystem);
     queryJobQueue_->Close();
-    unreliableTx_->Close();
-    return ErrorCodeValue::Success;
+    auto error = queryMessageHandler_->Close();
+    return ErrorCode::FirstError(error, unreliableTx_->Close());
 }
 
 void TestabilitySubsystem::OnAbort()
 {
-    federation_.UnRegisterMessageHandler(Actor::TestabilitySubsystem);
-    queryJobQueue_->Close();
+    if (queryJobQueue_)
+    {
+        federation_.UnRegisterMessageHandler(Actor::TestabilitySubsystem);
+        queryJobQueue_->Close();
+    }
+    if (queryMessageHandler_)
+    {
+        queryMessageHandler_->Abort();
+    }
     unreliableTx_->Close();
 }
 

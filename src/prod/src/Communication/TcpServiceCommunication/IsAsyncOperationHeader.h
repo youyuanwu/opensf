@@ -4,6 +4,11 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Common/FabricSerialization.h"
+#include "Common/ITextWritable.h"
+#include "Transport/MessageHeader.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

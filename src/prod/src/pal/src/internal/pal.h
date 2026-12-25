@@ -45,6 +45,7 @@ Abstract:
 #include <string.h>
 #include <errno.h>
 #include <ctype.h>
+#include <math.h>
 #endif
 
 #ifdef  __cplusplus
@@ -4401,6 +4402,7 @@ PALIMPORT long long __cdecl llabs(long long);
 PALIMPORT int __cdecl _finite(double);
 PALIMPORT int __cdecl _isnan(double);
 PALIMPORT double __cdecl _copysign(double, double);
+#ifndef PAL_STDCPP_COMPAT
 PALIMPORT double __cdecl acos(double);
 PALIMPORT double __cdecl acosh(double);
 PALIMPORT double __cdecl asin(double);
@@ -4425,10 +4427,12 @@ PALIMPORT double __cdecl sinh(double);
 PALIMPORT double __cdecl sqrt(double);
 PALIMPORT double __cdecl tan(double);
 PALIMPORT double __cdecl tanh(double);
+#endif
 
 PALIMPORT int __cdecl _finitef(float);
 PALIMPORT int __cdecl _isnanf(float);
 PALIMPORT float __cdecl _copysignf(float, float);
+#ifndef PAL_STDCPP_COMPAT
 PALIMPORT float __cdecl acosf(float);
 PALIMPORT float __cdecl acoshf(float);
 PALIMPORT float __cdecl asinf(float);
@@ -4453,6 +4457,7 @@ PALIMPORT float __cdecl sinhf(float);
 PALIMPORT float __cdecl sqrtf(float);
 PALIMPORT float __cdecl tanf(float);
 PALIMPORT float __cdecl tanhf(float);
+#endif
 
 #ifndef PAL_STDCPP_COMPAT
 

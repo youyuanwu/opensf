@@ -4,6 +4,13 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <string>
+#include "Common/FabricSerialization.h"
+#include "Common/ITextWritable.h"
+#include "Common/macro.h"
+#include "Transport/MessageHeader.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication
@@ -36,11 +43,7 @@ namespace Communication
             __declspec(property(get = getClientId)) std::wstring const & ClientId;
             std::wstring const & getClientId() const { return clientId_; }
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &)
-            {
-                w.Write("{0}", clientId_);
-
-            }
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &);
 
             FABRIC_FIELDS_01(clientId_);
 

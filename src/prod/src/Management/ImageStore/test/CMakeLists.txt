@@ -1,17 +1,30 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
+set(IMAGE_STORE_TEST_SOURCES
+  ../FileImageStore.Test.cpp
+  ../ImageStoreUtility.Test.cpp
+)
 
+if(BUILD_SF_NATIVE)
+    add_sf_test(ImageStore.Test ${IMAGE_STORE_TEST_SOURCES})
+    target_link_libraries(ImageStore.Test PRIVATE ImageStore)
+    add_precompiled_header(ImageStore.Test ../stdafx.h)
+    foreach(manifest IN ITEMS ImageStore.Test.ApplicationManifest.xml ImageStore.Test.ServiceManifest.xml)
+        configure_file("${manifest}" "${manifest}" COPYONLY)
+    endforeach()
+    # Each parallel upload fixture creates one or two 2.8 GB files before copying them.
+    set_tests_properties(ImageStore.Test PROPERTIES TIMEOUT 180
+        ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!FileImageStoreTestSuite/TestParallelUploads*")
+    return()
+endif()
+
+add_compile_options(-rdynamic)
 add_definitions(-DBOOST_TEST_ENABLED)
 add_definitions(-DNO_INLINE_EVENTDESCCREATE)
 
 add_executable(${exe_ImageStore.Test}
-  # boost.test main
   ../../../../test/BoostUnitTest/btest.cpp
-
-  # test code
-  ../FileImageStore.Test.cpp
-  ../ImageStoreUtility.Test.cpp
+  ${IMAGE_STORE_TEST_SOURCES}
 )
 
 add_precompiled_header(${exe_ImageStore.Test} ../stdafx.h)

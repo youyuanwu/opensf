@@ -238,7 +238,7 @@ namespace LeaseLayerApiTest
         wstring CertHashStoreName(L"");
         LONG StartOfLeaseRetry = 2;
         HANDLE LeaseAgentHandle = NULL;
-        LEASE_CONFIG_DURATIONS leaseDurations;
+        LEASE_CONFIG_DURATIONS leaseDurations = {};
 
         leaseDurations.LeaseDuration = LeaseTimeToLiveMilliseconds;
         // EstablishLease test use 10000 as establish duration
@@ -1013,7 +1013,7 @@ namespace LeaseLayerApiTest
         LONG EstDuration1 = 1000;
         LONG EstDuration2 = 3000;
 
-        LEASE_CONFIG_DURATIONS LeaseConfigDurations;
+        LEASE_CONFIG_DURATIONS LeaseConfigDurations = {};
         LeaseConfigDurations.LeaseDuration = EstDuration1;
         LeaseConfigDurations.LeaseDurationAcrossFD = EstDuration2;
         LeaseConfigDurations.UnresponsiveDuration = 0;

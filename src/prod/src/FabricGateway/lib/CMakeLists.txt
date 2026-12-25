@@ -6,7 +6,11 @@ include_directories("..")
  
 
 add_library(objects_FabricGateway OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_FabricGateway ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    target_compile_definitions(objects_FabricGateway PRIVATE SF_TCP_ONLY_GATEWAY)
+else()
+    add_precompiled_header(objects_FabricGateway ../stdafx.h)
+endif()
 add_library(${lib_FabricGateway} STATIC $<TARGET_OBJECTS:objects_FabricGateway>)
 
 set_target_properties(${lib_FabricGateway} PROPERTIES 

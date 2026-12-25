@@ -110,7 +110,7 @@ namespace TStoreTests
         KString::SPtr ToString(__in ULONG seed)
         {
             KString::SPtr value;
-            wstring str = wstring(L"") + to_wstring(seed);
+            auto str = Common::wformatString("{0}", seed);
             auto status = KString::Create(value, GetAllocator(), str.c_str());
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
             return value;

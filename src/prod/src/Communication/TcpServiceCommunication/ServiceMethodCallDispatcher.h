@@ -4,6 +4,15 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Common/CommonCore.h"
+#include "Common/RootedObject.h"
+#include "Transport/TransportFwd.h"
+#include "api/definitions/InterfacePointers.h"
+#include "TcpClientServerPointers.h"
+
+namespace Common { template <class R> class CommonTimedJobQueue; }
+
 namespace Communication
 {
     namespace TcpServiceCommunication
@@ -22,23 +31,7 @@ namespace Communication
                 Api::IServiceConnectionHandlerPtr const & connectionHandler,
                 int maxConcurrentCalls,
                 int maxQueueSize,
-                Common::TimeSpan const & timeout)
-                : Common::RootedObject(root)
-                , rootedServicePtr_(rootedServicePtr)
-                , serviceInfo_(location)
-                , connectionHandler_(connectionHandler)
-                , timeout_(timeout)
-            {
-                auto name = Common::wformatString("ServiceMethodCallDispatcher queue for {0}", location);
-                requestQueue_ = Common::make_unique<Common::CommonTimedJobQueue<ServiceCommunicationListener>>(
-                    name,
-                    queueRoot,
-                    false,
-                    maxConcurrentCalls,
-                    nullptr,
-                    maxQueueSize);
-                rootedServicePtr->Initialize();
-            }
+                Common::TimeSpan const & timeout);
 
             ~ServiceMethodCallDispatcher();
    

@@ -4,6 +4,12 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <queue>
+#include "Transport/Message.h"
+#include "Transport/ReceiverContext.h"
+#include "ServiceMethodCallDispatcher.h"
+
 namespace Communication
 {
     static const Common::StringLiteral ClientConnectionStateInfoTraceType("ClientConnectionStateInfo");
@@ -98,6 +104,5 @@ namespace Communication
             Transport::ReceiverContextUPtr recieverContext_;
             std::wstring clientId_;
         };
-        typedef std::shared_ptr<ClientConnectionStateInfo> ClientConnectionStateInfoSPtr;
     }
 }

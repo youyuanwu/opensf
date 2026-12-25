@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/ISizeEstimator.h"
+#include "Common/SizeEstimatorHelper.h"
+
 namespace Common
 {
     // We do not support URI-reference, so NoScheme is not included.

@@ -5,6 +5,20 @@
 
 #pragma once
 
+#include "Common/ComponentRoot.h"
+#include "NodeLevelHealthReportHelper.h"
+
+namespace Common
+{
+    class ActivityId;
+    class Timer;
+}
+namespace ServiceModel
+{
+    class QueryArgumentMap;
+    class QueryResult;
+}
+
 namespace Testability
 {
     class UnreliableTransportHelper;
@@ -22,7 +36,7 @@ namespace Testability
 
     public:
         UnreliableTransportHelper(
-            __in Common::FabricNodeConfigSPtr nodeConfig);
+            __in std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
 
         void InitializeHealthReportingComponent(
             Client::HealthReportingComponentSPtr const & healthClient);
@@ -34,10 +48,10 @@ namespace Testability
         ~UnreliableTransportHelper();
 
         static UnreliableTransportHelperSPtr CreateSPtr(
-            __in Common::FabricNodeConfigSPtr nodeConfig);
+            __in std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
 
         static UnreliableTransportHelperUPtr CreateUPtr(
-            __in Common::FabricNodeConfigSPtr nodeConfig);
+            __in std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
 
         Common::ErrorCode AddUnreliableTransportBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
@@ -88,8 +102,8 @@ namespace Testability
             std::wstring behaviorName);
         void HandleUnreliableTransportTimerCallback(const std::wstring& behaviorName);
 
-        Common::FabricNodeConfigSPtr nodeConfig_;
-        Common::TimerSPtr unrelibleTxTimer_;
+        std::shared_ptr<Common::FabricNodeConfig> nodeConfig_;
+        std::shared_ptr<Common::Timer> unrelibleTxTimer_;
         Client::HealthReportingComponentSPtr healthClient_;
         Testability::NodeHealthReportManagerUPtr nodeHealthReportManager_;
     };

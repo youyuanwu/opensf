@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
+#include "Hosting2/Hosting.Runtime.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
@@ -18,7 +17,6 @@ using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 using namespace Transport;
-using namespace Reliability::ReconfigurationAgentComponent;
 
 #define VERIFY( condition, fmt, ...) \
 { \
@@ -78,8 +76,25 @@ const wstring CodePackageActivationContextTest::ComSecurityCertIssuerThumbprint2
 
 BOOST_FIXTURE_TEST_SUITE(CodePackageActivationContextTestSuite, CodePackageActivationContextTest)
 
-// LINUXTO: disable this test case due to xmlReader issue. We may need to change this test case.
-#if !defined(PLATFORM_UNIX)
+#if defined(PLATFORM_UNIX)
+BOOST_AUTO_TEST_CASE(LoadSecurityCredentialsFromActivationContext)
+{
+    auto context = TestGetComActivationContextSecurityCredentials();
+    ComPointer<IFabricSecurityCredentialsResult> result;
+    auto hr = FabricLoadSecurityCredentials(
+        context.GetRawPointer(), L"ConfigA", L"DummySecurityConfigWithoutIssuerStore", result.InitializationAddress());
+    BOOST_REQUIRE_EQUAL(hr, S_OK);
+    BOOST_REQUIRE(result.GetRawPointer() != nullptr);
+    auto credentials = result->get_SecurityCredentials();
+    BOOST_REQUIRE(credentials != nullptr);
+    BOOST_REQUIRE_EQUAL(credentials->Kind, FABRIC_SECURITY_CREDENTIAL_KIND_X509);
+    SecuritySettings settings;
+    BOOST_REQUIRE(SecuritySettings::FromPublicApi(*credentials, settings).IsSuccess());
+    BOOST_CHECK(settings.ProtectionLevel() == ProtectionLevel::EncryptAndSign);
+    auto const & names = settings.RemoteX509Names();
+    BOOST_CHECK(names.Find(L"WinFabric-Test-SAN1-Alice") != names.CEnd());
+}
+#else
 BOOST_AUTO_TEST_CASE(TestComSecurityCredentials)
 {
     ComPointer<ComCodePackageActivationContext> comCodePackageActivationContextCPtr = TestGetComActivationContextSecurityCredentials();
@@ -765,7 +780,7 @@ wstring CodePackageActivationContextTest::GetUnitTestFolder()
 #if !defined(PLATFORM_UNIX)
     ASSERT_IF(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%\\FabricUnitTests", unitTestsFolder) == 0, "GetUnitTestFolder() failed.");
 #else
-    ASSERT_IF(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%/test", unitTestsFolder) == 0, "GetUnitTestFolder() failed.");
+    unitTestsFolder = Environment::GetExecutablePath();
 #endif
 
     return unitTestsFolder;

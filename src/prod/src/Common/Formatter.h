@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <string>
+#include "Common/macro.h"
+
 namespace Common
 {
     class FormatOptions

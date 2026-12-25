@@ -75,8 +75,8 @@ namespace Common
         VERIFY_ARE_EQUAL2(Double_Parse("-0.0"), 0); 
 
         {
-            auto value = numeric_limits<double>::min();
-            stringstream ss;
+            auto value = std::numeric_limits<double>::min();
+            std::stringstream ss;
             ss << value;
 
             auto parsed_by_strtod = strtod(ss.str().c_str(), nullptr);
@@ -92,8 +92,8 @@ namespace Common
         }
 
         {
-            auto value = numeric_limits<double>::lowest();
-            stringstream ss;
+            auto value = std::numeric_limits<double>::lowest();
+            std::stringstream ss;
             ss << value;
 
             auto parsed_by_strtod = strtod(ss.str().c_str(), nullptr);
@@ -112,8 +112,8 @@ namespace Common
         }
 
         {
-            auto value =  numeric_limits<double>::max();
-            stringstream ss;
+            auto value = std::numeric_limits<double>::max();
+            std::stringstream ss;
             ss << value;
 
             auto parsed_by_strtod = strtod(ss.str().c_str(), nullptr);
@@ -134,8 +134,8 @@ namespace Common
         Random r;
         for (int i = 0; i < 10; ++i)
         {
-            auto value = r.NextDouble() * r.Next(numeric_limits<int>::max());
-            stringstream ss;
+            auto value = r.NextDouble() * r.Next(std::numeric_limits<int>::max());
+            std::stringstream ss;
             ss << value;
 
             auto parsed_by_strtod = strtod(ss.str().c_str(), nullptr);
@@ -259,6 +259,17 @@ namespace Common
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         VERIFY_THROWS(Int64_Parse(s), std::system_error);
+    }
+
+    BOOST_AUTO_TEST_CASE(Int64Boundaries)
+    {
+        int64 value;
+        BOOST_REQUIRE(TryParseInt64("-9223372036854775808", value));
+        BOOST_REQUIRE_EQUAL(value, std::numeric_limits<int64>::min());
+        BOOST_REQUIRE(!TryParseInt64("-9223372036854775809", value));
+        BOOST_REQUIRE(TryParseInt64(L"9223372036854775807", value));
+        BOOST_REQUIRE_EQUAL(value, std::numeric_limits<int64>::max());
+        BOOST_REQUIRE(!TryParseInt64(L"9223372036854775808", value));
     }
 	
     BOOST_AUTO_TEST_CASE(Overflow_Int64)

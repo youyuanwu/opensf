@@ -4,7 +4,23 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "ServiceMethodCallDispatcher.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/Threadpool.h"
+#include "Common/ActivityId.h"
+#include "Common/CommonEventSource.h"
+#include "Common/Environment.h"
+#include "Common/JobQueueDequePolicyHelper.h"
+#include "Common/JobQueuePerfCounters.h"
+#include "Common/JobQueue.h"
+#include "ServiceCommunicationListener.h"
+#include "ServiceCommunicationHelper.h"
+#include "ServiceCommunicationErrorHeader.h"
+#include "TcpClientIdHeader.h"
+#include "Transport/Message.h"
+#include "Transport/FabricActivityHeader.h"
+#include "Transport/ReceiverContext.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
@@ -204,6 +220,27 @@ private:
     ReceiverContextUPtr context_;
     wstring const & traceId_;
 };
+
+ServiceMethodCallDispatcher::ServiceMethodCallDispatcher(
+    ComponentRoot const & root,
+    ServiceCommunicationListener & queueRoot,
+    wstring const & location,
+    IServiceCommunicationMessageHandlerPtr const & rootedServicePtr,
+    IServiceConnectionHandlerPtr const & connectionHandler,
+    int maxConcurrentCalls,
+    int maxQueueSize,
+    TimeSpan const & timeout)
+    : RootedObject(root)
+    , rootedServicePtr_(rootedServicePtr)
+    , connectionHandler_(connectionHandler)
+    , serviceInfo_(location)
+    , timeout_(timeout)
+{
+    auto name = wformatString("ServiceMethodCallDispatcher queue for {0}", location);
+    requestQueue_ = Common::make_unique<CommonTimedJobQueue<ServiceCommunicationListener>>(
+        name, queueRoot, false, maxConcurrentCalls, nullptr, maxQueueSize);
+    rootedServicePtr->Initialize();
+}
 
 void ServiceMethodCallDispatcher::AddToQueue(MessageUPtr & message, ReceiverContextUPtr & context)
 {

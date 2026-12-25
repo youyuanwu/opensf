@@ -5,8 +5,11 @@
 
 #pragma once
 
+#include "Common/ComUnknownBase.h"
+#include "Common/WaitHandle.h"
 #include "FabricCommon.h"
 #include "FabricRuntime.h"
+#include "ServiceGroup.Constants.h"
 #include "ServiceGroup.IOperationBarrier.h"
 #include "ServiceGroup.OperationExtendedBuffer.h"
 

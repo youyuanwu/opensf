@@ -192,35 +192,27 @@ namespace Common
         int sign = 1;
         if (!TrySetSignAndBase(beg, end, base, sign)) return false;
 
-        constexpr auto int64Max = std::numeric_limits<int64>::max();
-        const auto mulOverflowCheck  = int64Max/base;
+        // The magnitude of INT64_MIN cannot be represented in a signed int64.
+        constexpr uint64 int64Max = std::numeric_limits<int64>::max();
+        uint64 const limit = int64Max + (sign < 0 ? 1 : 0);
+        uint64 const mulOverflowCheck = limit / base;
+        uint64 magnitude = 0;
 
         while(beg < end)
         {
             uint delta = 0;
             if (!TryGetDigit(*beg, base, delta)) return false; 
 
-            //ID 987533: check overflow early to prevent overflow from positive to positive 
-            //value=0x2666,6666,6666,6666 and ch = 3: ==>0x2666,6666,6666,6666 * 0xa + 0x3 = 0x1,7FFF,FFFF,FFFF,FFFFC + 0x3 = 0x1,7FFFF,FFFF,FFFF,FFFF
-            //It also prevents overflow into Int64_MinValue. 			
-            //value=0x2666,6666,6666,6666 and ch = 4: ==>0x2666,6666,6666,6666 * 0xa + 0x4 = 0x1,7FFF,FFFF,FFFF,FFFC + 0x4 = 0x1,8000,0000,0000,0000
-            if (value > mulOverflowCheck) return false; 
-
-            value = (value * base) + delta;
-            if (value < 0)
-            {
-                constexpr auto int64Min = std::numeric_limits<int64>::min();
-                if (value == int64Min && sign < 0 && beg + 1 == end)
-                {
-                    return true;
-                }
-                return false;
-            }
+            if (magnitude > mulOverflowCheck) return false;
+            magnitude = magnitude * base + delta;
+            if (magnitude > limit) return false;
 
             ++beg;
         }
 
-        value *= sign;
+        value = magnitude > int64Max
+            ? std::numeric_limits<int64>::min()
+            : static_cast<int64>(magnitude) * sign;
         return true;
     }
 

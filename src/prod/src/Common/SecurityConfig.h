@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include "Common/ComponentConfig.h"
+#include "Common/SingletonConfig.h"
+#include "Common/ReferencePointer.h"
+#include "Common/ReferenceArray.h"
+#include "Common/ScopedHeap.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+#include "Common/X509Identity.h"
+#include "Common/Thumbprint.h"
+#include "Common/ThumbprintSet.h"
+
 namespace Common
 {
     class SecurityConfig : public ComponentConfig

@@ -4,3 +4,5 @@
 // ------------------------------------------------------------
 
 #include "api/wrappers/ApiWrappers.h"
+
+namespace Api { using ::byte; }

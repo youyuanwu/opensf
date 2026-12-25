@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceCommunicationListener.h"
+#include "ServiceCommunicationTransportSettings.h"
+#include "ServiceMethodCallDispatcher.h"
+#include "Common/HandleBase.h"
+#include "Common/WaitHandle.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "api/definitions/IServiceCommunicationTransport.h"
 
 using namespace Api;
 using namespace Common;
@@ -11,6 +17,17 @@ using namespace Communication::TcpServiceCommunication;
 using namespace std;
 
 static const StringLiteral TraceType("ServiceCommunicationListener");
+
+void ServiceCommunicationListener::CreateAndSetDispatcher(
+    IServiceCommunicationMessageHandlerPtr const & messageHandler,
+    IServiceConnectionHandlerPtr const & connectionHandler,
+    wstring const & servicePath)
+{
+    auto const & settings = transport_->GetSettings();
+    dispatcher_ = make_shared<ServiceMethodCallDispatcher>(
+        *this, *this, servicePath, messageHandler, connectionHandler,
+        settings.MaxConcurrentCalls, settings.MaxQueueSize, settings.OperationTimeout);
+}
 
 class ServiceCommunicationListener::OpenAsyncOperation
     : public AsyncOperation

@@ -30,6 +30,11 @@ SLInternalSettings::SLInternalSettings(
     KtlLoggerSharedLogSettingsUPtr && userSettings)
     : lock_()
     , userSettings_(move(userSettings))
+    , logSize_(0)
+    , maximumNumberStreams_(0)
+    , maximumRecordSize_(0)
+    , createFlags_(0)
+    , hashSharedLogIdFromPath_(false)
 {
     LoadSettings();
 }

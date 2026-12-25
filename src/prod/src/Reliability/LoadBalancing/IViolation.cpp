@@ -60,18 +60,16 @@ vector<wstring> ReplicaSetViolation::GetViolationListDetail()
 
     for (const auto & replicasGroup : replicasGroupedByPartitionId)
     {
-        wstringstream replicasDetail;
-        replicasDetail << L"partition:" << replicasGroup.first.ToString() << L" replicas:";
+        wstring replicasDetail;
+        StringWriter w(replicasDetail);
+        w.Write("partition:{0} replicas:", replicasGroup.first.ToString());
         for (const auto & replica : replicasGroup.second)
         {
             auto nodeInfo = replica->Node != nullptr ? replica->Node->NodeId : Federation::NodeId(LargeInteger::Zero);
             auto roleInfo = replica->Role;
-            wstring replicaDetail;
-            StringWriter w(replicaDetail);
             w.Write("{{node:{0} role:{1}}", nodeInfo, roleInfo);
-            replicasDetail << replicaDetail;
         }
-        violationListDetail.push_back(replicasDetail.str());
+        violationListDetail.push_back(move(replicasDetail));
     }
     return violationListDetail;
 }
@@ -195,7 +193,8 @@ vector<wstring> NodeLoadViolation::GetViolationListDetail()
     vector<wstring> violationListDetail;
     for (const auto & node : nodeLoadOverCapacity_)
     {
-        wstringstream loads;
+        wstring loads;
+        StringWriter writer(loads);
 
         vector<int64> const& values = node.second.Values;
  
@@ -206,16 +205,15 @@ vector<wstring> NodeLoadViolation::GetViolationListDetail()
             {
                 if (globalDomainEntryPointer_ != nullptr)
                 {
-                    loads << wformatString("{0}:{1}", globalDomainEntryPointer_->Metrics[i].Name, values[i]);
+                    writer.Write("{0}:{1} ", globalDomainEntryPointer_->Metrics[i].Name, values[i]);
                 }
                 else
                 {
-                    loads << wformatString("{0}:{1}", i, values[i]);
+                    writer.Write("{0}:{1} ", i, values[i]);
                 }
-                loads << " ";
             }
         }
-        violationListDetail.push_back(L"node:" + node.first->NodeId.ToString() + L", load:" + loads.str());
+        violationListDetail.push_back(L"node:" + node.first->NodeId.ToString() + L", load:" + loads);
     }
     return violationListDetail;
 }

@@ -291,6 +291,37 @@ set( LINUX_SOURCES_CRI
 
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    pkg_check_modules(CGROUP REQUIRED IMPORTED_TARGET libcgroup)
+
+    # Node-side hosting keeps the activator IPC contracts, but does not run
+    # the separate FabricHost daemon or its container and HTTP backends.
+    list(REMOVE_ITEM LINUX_SOURCES
+        ../stdafx.cpp
+        ../ActivatorRequestor.cpp ../ApplicationService.cpp ../ApplicationServiceMap.cpp
+        ../FabricActivationManager.cpp ../FabricRestartManager.cpp
+        ../HostedServiceActivationManager.cpp ../HostedService.cpp
+        ../HostedServiceInstance.cpp ../HostedServiceMap.cpp ../ProcessActivationManager.cpp
+        ../HttpEndpointSecurityProvider.cpp
+        ../ClearContainerHelper.cpp ../ContainerConfig.cpp ../ContainerHostConfig.cpp
+        ../ContainerEventConfig.cpp ../ContainerStats.cpp ../RepositoryAuthConfig.cpp
+        ../ContainerActivator.cpp ../ContainerActivatorServiceAgent.cpp
+        ../ContainerEventTracker.cpp ../ContainerNetworkOperations.cpp
+        ../DockerProcessManager.cpp ../DockerUtilities.cpp ../VolumeMapper.cpp
+        ../IPAddressProvider.cpp ../IPAMLinux.cpp ../NatIpAddressProvider.cpp
+        ../NetworkPluginProcessManager.cpp ../OverlayNetworkPluginOperationsLinux.cpp
+        ../OverlayNetworkPlugin.cpp ../OverlayNetworkDriver.cpp ../OverlayNetworkManager.cpp)
+    add_library(${lib_Hosting2} STATIC ${LINUX_SOURCES})
+    target_compile_definitions(${lib_Hosting2} PRIVATE SF_PROCESS_ONLY_HOSTING)
+    add_precompiled_header(${lib_Hosting2} ../stdafx.h)
+    target_link_libraries(${lib_Hosting2} PUBLIC Federation Query ServiceGroup ImageStore
+        PRIVATE PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
+        NetworkInventoryManager SystemServices FileStoreService Testability Failover
+        TransactionalReplicator LogicalLog KtlLoggerNode)
+    set_target_properties(${lib_Hosting2} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
+    return()
+endif()
+
 set(Casablanca_LIBRARY ${LIB}cpprest)
 set(Casablanca_LIBRARIES ${Casablanca_LIBRARY} ${Boost_LIBRARIES} ${Boost_FRAMEWORK})
 

@@ -1038,6 +1038,25 @@ protected:
 private:
     void SetupEnvironment(AsyncOperationSPtr const & thisSPtr)
     {
+#ifdef SF_PROCESS_ONLY_HOSTING
+        for (auto const & package : servicePackageDescription_.DigestedCodePackages)
+        {
+            if (package.CodePackage.EntryPoint.EntryPointType == EntryPointType::ContainerHost)
+            {
+                TryComplete(thisSPtr, ErrorCodeValue::NotImplemented);
+                return;
+            }
+        }
+        for (auto const & resource : servicePackageDescription_.DigestedResources.DigestedEndpoints)
+        {
+            auto protocol = resource.second.Endpoint.Protocol;
+            if (protocol == ProtocolType::Http || protocol == ProtocolType::Https)
+            {
+                TryComplete(thisSPtr, ErrorCodeValue::NotImplemented);
+                return;
+            }
+        }
+#endif
         WriteInfo(
             TraceEnvironmentManager,
             owner_.Root.TraceId,

@@ -5,11 +5,19 @@
 
 #pragma once
 
+#include <memory>
+
 // This header file contains all shared, unique, weak pointer types well-known in transport
 // as well as forward declarations of corresponding types
 
 namespace Transport
 {
+    class Demuxer;
+    typedef std::unique_ptr<Demuxer> DemuxerUPtr;
+
+    class ReceiverContext;
+    typedef std::unique_ptr<ReceiverContext> ReceiverContextUPtr;
+
     class Message;
     typedef std::unique_ptr<Message> MessageUPtr;
 

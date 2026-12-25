@@ -33,7 +33,7 @@
 #endif
 
 #if defined(PLATFORM_UNIX) && !defined (FEATURE_PAL)
-#define _NATIVE_WCHAR_T_DEFINED
+#define _NATIVE_WCHAR_T_DEFINED 1
 #endif // defined(PLATFORM_UNIX) && !defined (FEATURE_PAL)
 
 #if defined(PLATFORM_UNIX) && !defined (FEATURE_PAL)

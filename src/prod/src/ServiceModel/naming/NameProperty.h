@@ -95,4 +95,6 @@ namespace Naming
     typedef NameProperty<NamePropertyMetadata> NamePropertyStoreData;
     typedef NameProperty<NamePropertyMetadataResult> NamePropertyResult;
 
+    template<> size_t NamePropertyResult::EstimateSize() const;
+    template<> size_t NamePropertyStoreData::EstimateSize() const;
 }

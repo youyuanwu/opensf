@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#if !defined(PLATFORM_UNIX)
 #include "stdafx.h"
 
 using namespace std;
 using namespace Common;
 
-#if !defined(PLATFORM_UNIX)
 const wstring ProcessSyncEventName = L"HostingProcessSync";
 
 void StringConsoleOut();
@@ -84,16 +84,21 @@ void SetEvent()
     ::SetEvent(handle->Value);
 }
 #else
+#include <csignal>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <strings.h>
+#include <unistd.h>
 
-RealConsole console;
-bool CtrlCAction = false;
+volatile sig_atomic_t CtrlCAction = false;
 int syncEventFD = -1;
 
 void StringConsoleOut()
 {
     for (int i = 0; i < 1; i++)
     {
-        console.WriteLine("HostingTestProcess {0}: Writing test data to console", getpid());
+        fprintf(stdout, "HostingTestProcess %d: Writing test data to console\n", getpid());
         fprintf(stdout, "HostingTestProcess %d: Writing test data to stdout\n", getpid());
         fprintf(stderr, "HostingTestProcess %d: Writing test data to stderr\n", getpid());
     }
@@ -110,7 +115,7 @@ void signal_parent()
         return;
     }
 
-    uint64 value = 1;
+    uint64_t value = 1;
     int res = write(syncEventFD, &value, sizeof(value));
     if (res == -1)
     {
@@ -122,7 +127,7 @@ void signal_parent()
 void sigint_handler(int sig)
 {
     if(CtrlCAction)
-        exit(0);
+        _exit(0);
 }
 
 void SetCtrlHandler(bool returnVal)
@@ -139,35 +144,33 @@ void SetCtrlHandler(bool returnVal)
 
 int main(int argc, char* argv[])
 {
-    string arg = "";
-
-    if (argc >= 2)
-    {
-        arg = argv[1];
-        if (argc >= 3)
-        {
-            syncEventFD = atoi(argv[2]);
-        }
-    }
-    else
+    if (argc < 2)
     {
         fprintf(stderr, "HostingTestProcess %d: argc should be >=2. Exiting.\n", getpid());
         exit(-1);
     }
 
-    wstring warg;
-    StringUtility::Utf8ToUtf16(arg, warg);
-    if (StringUtility::AreEqualCaseInsensitive(warg, L"consoleWrite"))
+    if (argc >= 3)
+    {
+        syncEventFD = atoi(argv[2]);
+    }
+
+    if (strcasecmp(argv[1], "consoleWrite") == 0)
     {
         StringConsoleOut();
     }
-    else if(StringUtility::AreEqualCaseInsensitive(warg, L"CtrlCExit"))
+    else if (strcasecmp(argv[1], "CtrlCExit") == 0)
     {
         SetCtrlHandler(true);
     }
-    else if(StringUtility::AreEqualCaseInsensitive(warg, L"CtrlCBlock"))
+    else if (strcasecmp(argv[1], "CtrlCBlock") == 0)
     {
         SetCtrlHandler(false);
+    }
+    else
+    {
+        fprintf(stderr, "HostingTestProcess: unknown command %s\n", argv[1]);
+        return EXIT_FAILURE;
     }
 }
 #endif

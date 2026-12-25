@@ -32,7 +32,7 @@ using namespace Storage::Api;
     The LocalStoreTraits template is what is used to setup the correct store
 */
 
-#define STORE_TEST_CASE(methodName) BOOST_AUTO_TEST_CASE(Test_##methodName) { methodName(); } 
+#define STORE_TEST_CASE(methodName) BOOST_AUTO_TEST_CASE(Test_##methodName) { if (!SkipEse()) { methodName(); } }
 
 template<bool TUseRealEse>
 struct LocalStoreTraits;
@@ -117,12 +117,17 @@ protected:
 
     TEST_METHOD_SETUP(TestSetup);
     TEST_METHOD_CLEANUP(TestCleanup);
+
+    static bool SkipEse()
+    {
+        return TUseRealEse && (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore);
+    }
 };
 
 template<bool TUseRealEse>
 bool TestRAStoreImpl<TUseRealEse>::TestSetup()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return true; }
+    if (SkipEse()) { return true; }
 
     Config cfg;
     utContext_ = LocalStoreTraits<TUseRealEse>::CreateTestContext();
@@ -133,7 +138,7 @@ bool TestRAStoreImpl<TUseRealEse>::TestSetup()
 template<bool TUseRealEse>
 bool TestRAStoreImpl<TUseRealEse>::TestCleanup()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return true; }
+    if (SkipEse()) { return true; }
 
     utContext_->Cleanup();
     return true;
@@ -141,15 +146,11 @@ bool TestRAStoreImpl<TUseRealEse>::TestCleanup()
 
 void TestRAStore::EmptyStoreHasNoState()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return ; }
-
     infrastructureUtility_->VerifyStoreIsEmpty();
 }
 
 void TestRAStore::InsertIntoEmptyStoreSucceeds()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return ; }
-
     auto error = infrastructureUtility_->PerformInsertOperation(3);
     Verify::IsTrue(error.IsSuccess(), wformatString("Expected op to succeed {0}", error));
 
@@ -158,8 +159,6 @@ void TestRAStore::InsertIntoEmptyStoreSucceeds()
 
 void TestRAStore::MultipleInsertForSameKeyFails()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return ; }
-
     infrastructureUtility_->PerformInsertOperation(4);
 
     auto actual = infrastructureUtility_->PerformInsertOperation(3);
@@ -170,8 +169,6 @@ void TestRAStore::MultipleInsertForSameKeyFails()
 
 void TestRAStore::DeleteForExistingKeyPasses()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return ; }
-
     infrastructureUtility_->PerformInsertOperation(3);
 
     auto error = infrastructureUtility_->PerformStoreOperation(OperationType::Delete, nullptr);
@@ -182,8 +179,6 @@ void TestRAStore::DeleteForExistingKeyPasses()
 
 void TestRAStore::DeleteForNonExistantKeyFails()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return ; }
-
     auto actual = infrastructureUtility_->PerformStoreOperation(OperationType::Delete, nullptr);
     Verify::AreEqual(ErrorCodeValue::StoreRecordNotFound, actual.ReadValue(), L"Delete+Delete");
 
@@ -192,8 +187,6 @@ void TestRAStore::DeleteForNonExistantKeyFails()
 
 void TestRAStore::UpdateForExistingKeyUpdates()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return ; }
-
     infrastructureUtility_->PerformInsertOperation(3);
 
     auto error = infrastructureUtility_->PerformStoreOperation(
@@ -206,8 +199,6 @@ void TestRAStore::UpdateForExistingKeyUpdates()
 
 void TestRAStore::UpdateForNonExistingKeyFails()
 {
-    if (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore) { return ; }
-
     auto actual = infrastructureUtility_->PerformStoreOperation(
         OperationType::Update,
         infrastructureUtility_->CreateEntity(4, 0).get());
@@ -242,6 +233,7 @@ BOOST_AUTO_TEST_SUITE_END()
 //
 // RocksDB also not longer exists on Linux.
 //
+#if !defined(PLATFORM_UNIX)
 BOOST_AUTO_TEST_SUITE(Functional)
 
 BOOST_FIXTURE_TEST_SUITE(TestRAStoreSuite_RealEseStore, TestRAStoreImpl<true>)
@@ -257,3 +249,4 @@ STORE_TEST_CASE(UpdateForNonExistingKeyFails);
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE_END()
+#endif

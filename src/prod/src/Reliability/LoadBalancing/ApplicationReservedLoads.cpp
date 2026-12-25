@@ -115,7 +115,7 @@ void ApplicationReservedLoad::Set(NodeEntry const* node, LoadEntry && reservedLo
     TESTASSERT_IF(baseMap_ != nullptr || data_.find(node) != data_.end(),
         "Adding reserved load for node {0} when it already exists",
         node->NodeId);
-    data_.insert(make_pair(node, move(reservedLoad)));
+    data_.insert(std::make_pair(node, move(reservedLoad)));
 }
 
 void ApplicationReservedLoad::UpdateReservedLoad(std::set<NodeEntry const*> nodes,

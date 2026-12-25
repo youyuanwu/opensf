@@ -38,8 +38,8 @@ ErrorCode ContainerServiceProperties::TryValidate(wstring const &traceId) const
     }
 
     ErrorCode error;
-    unordered_set<wstring> codePackageNames;
-    unordered_set<wstring> endpointNames;
+    std::unordered_set<wstring> codePackageNames;
+    std::unordered_set<wstring> endpointNames;
     for (auto const &codePackage : codePackages_)
     {
         error = codePackage.TryValidate(traceId);
@@ -61,7 +61,7 @@ ErrorCode ContainerServiceProperties::TryValidate(wstring const &traceId) const
         }
     }
 
-    unordered_set<wstring> endpointsReferencedByNetwork;
+    std::unordered_set<wstring> endpointsReferencedByNetwork;
     for (auto const &networkRef : networkRefs_)
     {
         std::vector<ServiceModel::ModelV2::EndpointRef> endpointRefs = networkRef.Endpoints;
@@ -75,7 +75,7 @@ ErrorCode ContainerServiceProperties::TryValidate(wstring const &traceId) const
     {
         for(auto const & endpoint : endpointNames)
         {
-            unordered_set<wstring>::const_iterator got = endpointsReferencedByNetwork.find(endpoint);
+            auto got = endpointsReferencedByNetwork.find(endpoint);
             if (got == endpointsReferencedByNetwork.end())
             {
                 return ErrorCode(ErrorCodeValue::EndpointNotReferenced, wformatString(GET_MODELV2_RC(EndpointNotReferenced), traceId, endpoint));

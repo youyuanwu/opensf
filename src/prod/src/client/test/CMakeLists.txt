@@ -1,20 +1,28 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_Client.Test}
-  # boost.test main
-  ../../../test/BoostUnitTest/btest.cpp
-
-  # test code
+set(CLIENT_TEST_SOURCES
   ../ComFabricClient.Test.cpp
   ../FabricClientImpl.test.cpp
   ../MockFabricClientImpl.cpp
   ../TestClientFactory.cpp
-  )
+)
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(Client.Test ${CLIENT_TEST_SOURCES}
+        RESCAN ${SF_QUERY_TEST_ARCHIVES}
+            ImageStore ImageModel FileStoreService SystemServices ManagementCommon)
+    add_precompiled_header(Client.Test ../stdafx.h)
+    set_tests_properties(Client.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+
+add_executable(${exe_Client.Test}
+  ../../../test/BoostUnitTest/btest.cpp
+  ${CLIENT_TEST_SOURCES})
 
 add_precompiled_header(${exe_Client.Test} ../stdafx.h)
 

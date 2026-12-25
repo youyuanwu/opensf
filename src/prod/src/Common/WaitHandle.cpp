@@ -6,6 +6,10 @@
 #include "stdafx.h"
 #include "Common/WaitHandle.h"
 
+#if defined(PLATFORM_UNIX)
+#include <sys/time.h>
+#endif
+
 using namespace Common;
 
 static const StringLiteral TraceType("WaitHandle");
@@ -84,11 +88,10 @@ ErrorCode WaitHandle<ManualReset>::Wait(uint timeout)
 {
     timeval now = {};
     ZeroRetValAssert(gettimeofday(&now, nullptr));
-    timespec to =
-    {
-        .tv_sec = now.tv_sec + (now.tv_usec + timeout * 1e3)/1e6,
-        .tv_nsec = ((uint64)(now.tv_usec + timeout * 1e3) % 1000000) * 1e3
-    };
+    int64 const usec = now.tv_usec + static_cast<int64>(timeout) * 1000;
+    timespec to = {};
+    to.tv_sec = now.tv_sec + usec / 1000000;
+    to.tv_nsec = (usec % 1000000) * 1000;
 
     WriteNoise(
         TraceType, "{0}({1}): wait abstime: tv_sec = {2}, tv_nsec = {3}",

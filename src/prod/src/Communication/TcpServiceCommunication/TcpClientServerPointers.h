@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <memory>
+
 namespace Communication
 {
     namespace TcpServiceCommunication
@@ -14,6 +17,8 @@ namespace Communication
         class ServiceCommunicationTransportSettings;
         class ServiceMethodCallDispatcher;
         class ServiceCommunicationMessageHandlerCollection;
+        class ClientConnectionStateInfo;
+        typedef std::shared_ptr<ClientConnectionStateInfo> ClientConnectionStateInfoSPtr;
         typedef std::shared_ptr<ServiceCommunicationTransport> ServiceCommunicationTransportSPtr;
         typedef std::shared_ptr<ServiceCommunicationClient> ServiceCommunicationClientSPtr;
         typedef std::shared_ptr<ServiceCommunicationListener> ServiceCommunicationListenerSPtr;

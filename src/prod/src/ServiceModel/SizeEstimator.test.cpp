@@ -243,11 +243,11 @@ namespace ServiceModelTests
         NamePropertyStoreData npsd1;
         CheckSize(npsd1, L"NamePropertyStoreData-Default");
 
-        vector<byte> bytes(234, 100);
+        vector<::byte> bytes(234, 100);
         NamePropertyStoreData npsd2(move(metadataCopy), move(bytes));
         CheckSize(npsd2, L"NamePropertyStoreData");
 
-        vector<byte> bytes2(372, 132);
+        vector<::byte> bytes2(372, 132);
         NamePropertyResult npr(move(metadataResult), move(bytes2));
         CheckSize(npr, L"NamePropertyResult");
     }
@@ -266,7 +266,7 @@ namespace ServiceModelTests
         vector<NamePropertyResult> properties;
         for (int i = 0; i < 10; ++i)
         {
-            vector<byte> bytes(i, 132);
+            vector<::byte> bytes(i, 132);
             NamePropertyMetadataResult mr(
                 NamingUri(L"fabric:NamingUri/For/Metadata/Result/EnumeratePropertiesResultTest"),
                 NamePropertyMetadata(
@@ -811,26 +811,10 @@ namespace ServiceModelTests
 
     void SizeEstimatorTest::CheckSize(size_t expectedSize, size_t actualSize, wstring const & objType)
     {
-        if (actualSize != expectedSize)
-        {
-            int diffInt = static_cast<int>(expectedSize)-static_cast<int>(actualSize);
-            //BOOST_WMESSAGE(wformatString("{0}: {1} (expected {2}): {3}", objType.c_str(), actualSize, expectedSize, diffInt).c_str());
-
-            size_t diff = abs(diffInt);
-
-            size_t maxThreshold = expectedSize / 5;
-            const int minAllowedDiff = 20;
-            if (maxThreshold < minAllowedDiff)
-            {
-                // Tolerate couple of bytes for smaller objects
-                maxThreshold = minAllowedDiff;
-            }
-
-            if (diff > maxThreshold)
-            {
-                VERIFY_FAIL(wformatString("{0} diff: actual {1}, max tolerated {2}", objType.c_str(), diff, maxThreshold).c_str());
-            }
-        }
+        size_t diff = actualSize > expectedSize ? actualSize - expectedSize : expectedSize - actualSize;
+        size_t maxThreshold = std::max<size_t>(expectedSize / 5, 20);
+        BOOST_REQUIRE_MESSAGE(diff <= maxThreshold,
+            formatString("{0} diff: actual {1}, max tolerated {2}", objType, diff, maxThreshold));
     }
 
     vector<HealthEvent> SizeEstimatorTest::GenerateRadomEvents(int count)

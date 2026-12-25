@@ -66,6 +66,11 @@ add_library(objects_Federation OBJECT ${LINUX_SOURCES})
 add_precompiled_header(objects_Federation ../stdafx.h)
 add_library(${lib_Federation} STATIC $<TARGET_OBJECTS:objects_Federation>)
 
+if(BUILD_SF_NATIVE)
+    target_link_libraries(objects_Federation PRIVATE Transport)
+    target_link_libraries(${lib_Federation} PUBLIC LeaseAgent PRIVATE Client)
+endif()
+
 set_target_properties(${lib_Federation} PROPERTIES 
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR}) 
 

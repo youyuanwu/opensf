@@ -4,6 +4,13 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "ServiceCommunicationClient.h"
+#include "Common/Stopwatch.h"
+#include "Common/TimeoutHelper.h"
+#include "Transport/Message.h"
+#include "Transport/ReceiverContext.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

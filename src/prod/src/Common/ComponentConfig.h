@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/Atomics.h"
+#include "Common/Validator.h"
+#include "Common/EventArgs.h"
+#include "Common/Event.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/ConfigEntryBase.h"
+#include "Common/ConfigEventSource.h"
+#include "Common/ConfigEntry.h"
+#include "Common/ConfigGroup.h"
+
 namespace Common
 {
     class ComponentConfig

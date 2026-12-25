@@ -136,7 +136,7 @@ namespace Hosting2
             std::wstring const & applicationNameArgument,
             ActivityId const & activityId,
             std::wstring const & continuationToken,
-            __out map<wstring, ServiceModel::DeployedApplicationQueryResult> & deployedApplicationsMap);
+            __out std::map<wstring, ServiceModel::DeployedApplicationQueryResult> & deployedApplicationsMap);
 
         template<class T>
         std::vector<T> GetValues(std::map<std::wstring, T> const & deployedMap)
@@ -146,7 +146,7 @@ namespace Hosting2
                 deployedMap.begin(),
                 deployedMap.end(),
                 back_inserter(values),
-                [](typename map<std::wstring, T>::value_type const & val) { return val.second; });
+                [](typename std::map<std::wstring, T>::value_type const & val) { return val.second; });
 
             return values;
         }

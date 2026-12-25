@@ -1,5 +1,24 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_sf_test(tstore.test
+        ../CheckpointFile.Test.cpp
+        ../CheckpointFileComprehensive.Test.cpp
+        ../MetadataFile.Test.cpp
+        ../DiskMetdata.Test.cpp
+        ../RecoveryStoreComponent.Test.cpp
+        ../RecoveryApply.Test.cpp
+        ../StoreCheckpoint.Test.cpp
+        ../Store.Backup.Test.cpp
+        ../MockTransactionalReplicator.cpp
+        ../MockStateManager.cpp
+        ../TestTransactionContext.cpp)
+    add_precompiled_header(tstore.test ../stdafx.h)
+    target_link_libraries(tstore.test PRIVATE TStore data.testcommon)
+    set_tests_properties(tstore.test PROPERTIES TIMEOUT 180)
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)

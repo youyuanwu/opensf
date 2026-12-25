@@ -39,8 +39,8 @@ namespace ClientServerTransport
             , composeFiles_()
             , sfSettingsFiles_()
         {
-            composeFiles_ = make_unique<std::vector<Common::ByteBuffer>>();
-            sfSettingsFiles_ = make_unique<std::vector<Common::ByteBuffer>>();
+            composeFiles_ = std::make_unique<std::vector<Common::ByteBuffer>>();
+            sfSettingsFiles_ = std::make_unique<std::vector<Common::ByteBuffer>>();
 
             for (auto it = composeFiles.begin(); it != composeFiles.end(); ++it)
             {

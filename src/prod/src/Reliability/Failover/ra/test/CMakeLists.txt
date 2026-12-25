@@ -1,15 +1,6 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_FailoverRA.Test}
-  # boost.test main
-  ../../../../../test/BoostUnitTest/btest.cpp
-
-  # test code
+set(RA_TEST_SOURCES
   ../stdafx.cpp
 
   ../Test.Unit.ReadWriteStatusState.cpp
@@ -116,7 +107,20 @@ add_executable(${exe_FailoverRA.Test}
   ../Test.StateMachine.ResourceMonitorProcessing.cpp
 )
 
-#add_precompiled_header(${exe_FailoverRA.Test} ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    add_sf_test(RA.Test ${RA_TEST_SOURCES} CONFIG ../RA.Test.exe.cfg
+        RESCAN Failover FailoverFM ResourceMonitorConfig ${SF_FAILOVER_TEST_ARCHIVES})
+    add_precompiled_header(RA.Test ../stdafx.h)
+    set_tests_properties(RA.Test PROPERTIES TIMEOUT 300)
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+add_executable(${exe_FailoverRA.Test}
+  ../../../../../test/BoostUnitTest/btest.cpp
+  ${RA_TEST_SOURCES})
 
 set_target_properties(${exe_FailoverRA.Test} PROPERTIES 
     RUNTIME_OUTPUT_DIRECTORY ${TEST_OUTPUT_DIR}) 

@@ -3,14 +3,40 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
+#include "ServiceGroup.ReplicatorSettings.h"
 #include "Common/Common.h"
-#include "ServiceGroup/Service/ServiceGroup.ReplicatorSettings.h"
-
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+#ifdef SF_SERVICE_GROUP_TEST_NODE_CONTEXT
+// The standalone test process has no FabricRuntime or registered application host.
+namespace
+{
+    class TestNodeContextResult : public IFabricNodeContextResult2, private Common::ComUnknownBase
+    {
+        BEGIN_COM_INTERFACE_LIST(TestNodeContextResult)
+            COM_INTERFACE_ITEM(IID_IUnknown, IFabricNodeContextResult)
+            COM_INTERFACE_ITEM(IID_IFabricNodeContextResult, IFabricNodeContextResult)
+            COM_INTERFACE_ITEM(IID_IFabricNodeContextResult2, IFabricNodeContextResult2)
+        END_COM_INTERFACE_LIST()
+
+    public:
+        TestNodeContextResult() { context_.IPAddressOrFQDN = L"127.0.0.1"; }
+
+        FABRIC_NODE_CONTEXT const * STDMETHODCALLTYPE get_NodeContext() override { return &context_; }
+        HRESULT STDMETHODCALLTYPE GetDirectory(LPCWSTR, IFabricStringResult **) override { return E_NOTIMPL; }
+
+    private:
+        FABRIC_NODE_CONTEXT context_{};
+    };
+}
+
+HRESULT FabricGetNodeContext(void ** nodeContext)
+{
+    return Common::make_com<TestNodeContextResult>()->QueryInterface(IID_IFabricNodeContextResult2, nodeContext);
+}
+#endif
 
 namespace ServiceGroupTests
 {
@@ -447,6 +473,23 @@ namespace ServiceGroupTests
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
         VERIFY_IS_NULL(publicApiValue);
     }
+
+#ifdef SF_SERVICE_GROUP_TEST_NODE_CONTEXT
+    BOOST_AUTO_TEST_CASE(CreateWithInternalTcpEndpoint)
+    {
+        ReplicatorSettings settings(Guid::NewGuid());
+        auto config = make_com<DummyConfig>(L"ReplicatorSettings");
+        config->AddEndpoint(L"Replication", L"tcp", L"Internal", 40000, L"");
+        config->AddValue(ReplicatorSettingsNames::ReplicatorEndpoint, L"Replication");
+
+        BOOST_REQUIRE_EQUAL(S_OK, settings.ReadFromConfigurationPackage(config.GetRawPointer(), config.GetRawPointer()));
+        auto result = settings.GetRawPointer();
+        BOOST_REQUIRE(result != nullptr);
+        VERIFY_HAS_FLAG(result, FABRIC_REPLICATOR_ADDRESS);
+        BOOST_REQUIRE(result->ReplicatorAddress != nullptr);
+        BOOST_CHECK(wstring(result->ReplicatorAddress) == L"127.0.0.1:40000");
+    }
+#endif
 
     BOOST_AUTO_TEST_CASE(CreateWithEndpointNoMatch)
     {

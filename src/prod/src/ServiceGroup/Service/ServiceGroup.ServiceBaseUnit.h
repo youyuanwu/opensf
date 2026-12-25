@@ -5,10 +5,6 @@
 
 #pragma once
 
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
-#include "FabricClient.h"
-
 #include "ServiceGroup.ServiceBase.h"
 
 namespace ServiceGroup

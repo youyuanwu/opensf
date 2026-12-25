@@ -1,5 +1,4 @@
 set( LINUX_SOURCES
-    ../stdafx.cpp
     ../TestabilityConfig.cpp
     ../TestabilitySubsystem.cpp
     ../UnreliableLeaseHelper.cpp
@@ -11,7 +10,10 @@ include_directories("..")
 
 add_library(objects_Testability OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_Testability ../stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    target_sources(objects_Testability PRIVATE ../stdafx.cpp)
+    add_precompiled_header(objects_Testability ../stdafx.h)
+endif()
 
 add_library(${lib_Testability} STATIC $<TARGET_OBJECTS:objects_Testability>)
 

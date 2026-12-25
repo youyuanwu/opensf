@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceCommunicationMessageHandlerCollection.h"
+#include "ServiceMethodCallDispatcher.h"
 
 using namespace Api;
 using namespace Common;

@@ -1,5 +1,21 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_sf_test(Hosting2.Test
+        ../ProcessActivator.Linux.Test.cpp
+        ../CodePackageAcivationContext.Test.cpp
+        RESCAN FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue
+            ${SF_HOSTING_TEST_ARCHIVES})
+    add_dependencies(Hosting2.Test Hosting2.TestProcess)
+    target_compile_definitions(Hosting2.Test PRIVATE SF_PROCESS_ONLY_HOSTING)
+    file(GLOB_RECURSE fixtures CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Data"
+        "Data/ActivationContextTest/*")
+    foreach(fixture IN LISTS fixtures)
+        configure_file("Data/${fixture}" "${CMAKE_BINARY_DIR}/test/Hosting.Test.Data/${fixture}" COPYONLY)
+    endforeach()
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)

@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "ComDummyservice.h"
-#include "api/wrappers/ApiWrappers.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/ParameterValidator.h"
 
 using namespace Common;
 using namespace std;
 using  namespace Communication::TcpServiceCommunication;
-using namespace Api;
 
 ComDummyService::ComDummyService(ComPointer<IFabricServiceCommunicationMessage>  reply)
 {

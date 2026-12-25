@@ -1,12 +1,6 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_Transport.Test}
-  ../../../test/BoostUnitTest/btest.cpp
+set(TRANSPORT_TEST_SOURCES
   ../TestCommon.cpp
 
   # test code
@@ -21,6 +15,24 @@ add_executable(${exe_Transport.Test}
   ../TcpTransportUtility.test.cpp
   ../UnreliableTransport.Test.cpp
   )
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(Transport.Test ${TRANSPORT_TEST_SOURCES} TcpLoopback.Test.cpp)
+    add_precompiled_header(Transport.Test ../stdafx.h)
+    # Avoid wildcard/non-loopback listeners and large queue/connection stress tests.
+    set_tests_properties(Transport.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts
+        ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!IpcTests/DualListener:!TcpSuite/ListenEndpointTest,SimpleTcpTestWithLocal*,Drain*,IncomingConnectionThrottle*")
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+
+add_executable(${exe_Transport.Test}
+  ../../../test/BoostUnitTest/btest.cpp
+  ${TRANSPORT_TEST_SOURCES}
+)
 
 add_precompiled_header(${exe_Transport.Test} ../stdafx.h)
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+namespace Common { class TextWriter; }
+
 namespace Transport
 {
     namespace MessageHeaderId

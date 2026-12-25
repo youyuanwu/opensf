@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/flags.h"
+#include "Transport/TransportFwd.h"
+#include "Transport/TransportFlags.h"
+#include "Transport/TransportPriority.h"
+
 namespace Transport
 {
     // Abstract representation of a resolved remote target.  Address resolution

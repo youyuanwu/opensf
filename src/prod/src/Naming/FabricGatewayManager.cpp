@@ -6,12 +6,14 @@
 #include "stdafx.h"
 #include "Hosting2/HostedServiceParameters.h"
 #include "Hosting2/FabricActivatorClient.h"
+#if !defined(PLATFORM_UNIX)
+#include "httpgateway/HttpGateway.h"
+#endif
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Naming;
-using namespace HttpGateway;
 using namespace Transport;
 
 StringLiteral const TraceType_FabricGatewayManager("FabricGatewayManager");
@@ -411,7 +413,7 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(__
 
     //LINUXTODO
 #if !defined(PLATFORM_UNIX)    
-    if (HttpGatewayConfig::GetConfig().IsEnabled)
+    if (HttpGateway::HttpGatewayConfig::GetConfig().IsEnabled)
     {
         wstring portString;
         wstring hostString;

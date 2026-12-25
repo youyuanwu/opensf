@@ -29,9 +29,9 @@ DiagnosticsSinkBaseSPtr DiagnosticsSinkBase::CreateSPtr(DiagnosticsSinkKind::Enu
     {
     case DiagnosticsSinkKind::Enum::AzureInternalMonitoringPipeline:
 //        return DiagnosticsSinkTypeActivator<DiagnosticsSinkKind::Enum::AzureInternalMonitoringPipeline>::CreateSPtr();
-        return make_shared<DiagnosticsSinkBase>(L"AzureInternalMonitoringPipeline");
+        return std::make_shared<DiagnosticsSinkBase>(L"AzureInternalMonitoringPipeline");
     default:
 //        return make_shared<DiagnosticsSinkBase>(DiagnosticsSinkKind::Enum::Invalid);
-        return make_shared<DiagnosticsSinkBase>(L"Invalid");
+        return std::make_shared<DiagnosticsSinkBase>(L"Invalid");
     }
 }

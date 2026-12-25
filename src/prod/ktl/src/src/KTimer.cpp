@@ -12,6 +12,9 @@
 
 --*/
 
+#if defined(PLATFORM_UNIX)
+#include <signal.h>
+#endif
 #include "ktl.h"
 #include "string.h"
 

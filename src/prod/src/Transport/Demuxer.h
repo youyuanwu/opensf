@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/ComponentRoot.h"
+#include "Common/FabricComponentState.h"
+#include "Common/FabricComponent.h"
+#include "Common/Threadpool.h"
+#include "Transport/Message.h"
+#include "Transport/Constants.h"
+#include "Transport/RequestReply.h"
+#include "Transport/ReceiverContext.h"
+#include "Transport/DemuxerT.h"
+
 namespace Transport
 {
     class Demuxer : public DemuxerT<Actor::Enum, ReceiverContext>
@@ -19,7 +30,6 @@ namespace Transport
         virtual Actor::Enum GetActor(Message & message);
     };
 
-    typedef std::unique_ptr<Transport::Demuxer> DemuxerUPtr;
     typedef std::shared_ptr<Transport::Demuxer> DemuxerSPtr;
     typedef Demuxer::MessageHandler DemuxerMessageHandler;
 }

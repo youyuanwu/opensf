@@ -25,7 +25,9 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_ServiceGroup OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_ServiceGroup ../stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    add_precompiled_header(objects_ServiceGroup ../stdafx.h)
+endif()
 add_library(${lib_ServiceGroup} STATIC $<TARGET_OBJECTS:objects_ServiceGroup>)
 
 set_target_properties(${lib_ServiceGroup} PROPERTIES

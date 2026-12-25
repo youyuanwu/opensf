@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "UnreliableTransportHelper.h"
+#include "TestabilityConfig.h"
+#include "ServiceModel/ServiceModel.h"
+#include "Transport/TransportFwd.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
 
 using namespace Common;
-using namespace Hosting2;
-using namespace Management::FileStoreService;
 using namespace Query;
 using namespace std;
 using namespace ServiceModel;
@@ -57,7 +60,8 @@ void UnreliableTransportHelper::InitializeHealthReportingComponent(
 ErrorCode UnreliableTransportHelper::Open()
 {
     vector<pair<wstring, wstring>> transportBehaviors;
-    GetTransportBehaviors(transportBehaviors);
+    auto error = GetTransportBehaviors(transportBehaviors);
+    if (!error.IsSuccess()) { return error; }
     for (auto& behavior : transportBehaviors)
     {
         transportBehaviors_.emplace_back(behavior.first);
@@ -162,7 +166,7 @@ ErrorCode UnreliableTransportHelper::AddUnreliableTransportBehavior(
     }
 
     errorCode = UnreliableTransportConfig::WriteToINI(absolutePathToUnreliableTransportSettingsFile, parameters, false /* it is already locked*/);
-    if (errorCode.IsSuccess())
+    if (!errorCode.IsSuccess())
     {
         WriteWarning(
             TraceType,
@@ -270,7 +274,7 @@ ErrorCode UnreliableTransportHelper::RemoveUnreliableTransportBehavior(
 
     WriteInfo(TraceType, TraceId, "Removing behavior:{0} from settings", name);
     errorCode = UnreliableTransportConfig::WriteToINI(absolutePathToUnreliableTransportSettingsFile, parameters, false /* it is already locked */);
-    if (errorCode.IsSuccess())
+    if (!errorCode.IsSuccess())
     {
         WriteWarning(
             TraceType,

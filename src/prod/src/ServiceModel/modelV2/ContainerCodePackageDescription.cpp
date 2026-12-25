@@ -101,7 +101,7 @@ Common::ErrorCode ContainerCodePackageDescription::TryValidate(wstring const &tr
         }
     }
 
-    unordered_set<wstring> endpointNames;
+    std::unordered_set<wstring> endpointNames;
     for (auto & endpoint : endpoints_)
     {
         auto error = endpoint.TryValidate(nextTraceId);

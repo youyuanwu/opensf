@@ -1,5 +1,6 @@
 set( LINUX_SOURCES
   ../FabricCommon.cpp
+  ../CommonRuntime.cpp
   ../ConfigLoader.cpp
   ../stdafx.cpp
   ./dllmain.cpp

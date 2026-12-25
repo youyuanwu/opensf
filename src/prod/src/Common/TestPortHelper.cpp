@@ -201,7 +201,7 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
         return portsInUse; 
     }
 
-    vector<byte> buffer;
+    ByteBuffer buffer;
     for(int i = 0; ; ++i)
     {
         buffer.resize(buffSize);

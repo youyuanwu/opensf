@@ -1,15 +1,6 @@
 include_directories("..")
 
-add_compile_options(-rdynamic)
-
-add_definitions(-DBOOST_TEST_ENABLED)
-add_definitions(-DNO_INLINE_EVENTDESCCREATE)
-
-add_executable(${exe_CommonTest}
-  # boost.test main
-  ../../../test/BoostUnitTest/btest.cpp
-
-  # test code
+set(COMMON_TEST_SOURCES
   ../AccountHelper.Test.cpp
   ../ApiMonitoring.MonitoringComponent.Test.cpp
   ../Assert.Test.cpp
@@ -85,6 +76,29 @@ add_executable(${exe_CommonTest}
 # ../KtlProxyAsyncOperation.Test.cpp
 # ../asyncfile.test.cpp
   )
+
+if(BUILD_SF_NATIVE)
+    find_package(OpenSSL 3 REQUIRED)
+    add_sf_test(Common.Test ${COMMON_TEST_SOURCES} OpenSsl.Test.cpp)
+    add_precompiled_header(Common.Test ../stdafx.h)
+    # backtrace_symbols needs the test frame, not the private UTF-16 runtime.
+    target_link_options(Common.Test PRIVATE "LINKER:--export-dynamic-symbol=*StackTraceTests*")
+    configure_file(SupportedUris.txt SupportedUris.txt COPYONLY)
+    configure_file(UnsupportedUris.txt UnsupportedUris.txt COPYONLY)
+    # Benchmarks, timer scale tests and writes to the user's CoreFX store are opt-in.
+    set_tests_properties(Common.Test PROPERTIES TIMEOUT 720
+        ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!*/PerfTest:!TimerTests/ScaleTest*:!CryptoSuite/InstallPem,InstallCrtPrv")
+    return()
+endif()
+
+add_compile_options(-rdynamic)
+add_definitions(-DBOOST_TEST_ENABLED)
+add_definitions(-DNO_INLINE_EVENTDESCCREATE)
+
+add_executable(${exe_CommonTest}
+  ../../../test/BoostUnitTest/btest.cpp
+  ${COMMON_TEST_SOURCES}
+)
 
 add_precompiled_header(${exe_CommonTest} ../stdafx.h)
 

@@ -139,7 +139,21 @@ target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlcore>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
-target_link_libraries(${lib_ktlfull} rt uuid)
+if (BUILD_SF_NATIVE)
+    # Keep SF's 16-bit wide functions local; system libraries expect 32-bit wchar_t.
+    set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
+    add_library(SfWideString STATIC ../WideString.Linux.cpp)
+    set_target_properties(SfWideString PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
+    target_link_options(SfWideString INTERFACE "LINKER:--exclude-libs,$<TARGET_FILE_NAME:SfWideString>")
+    target_link_libraries(${lib_ktlcore} PRIVATE SfWideString)
+    target_link_libraries(${lib_ktlfull} PRIVATE SfWideString)
+    foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
+        target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
+    endforeach()
+    target_link_libraries(${lib_ktlfull} PRIVATE rt ${lib_KtlLttng})
+else()
+    target_link_libraries(${lib_ktlfull} rt uuid)
+endif()
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 

@@ -15,11 +15,11 @@ namespace Hosting2
             std::map<std::wstring, std::wstring> certificatePaths,
             std::map<std::wstring, std::wstring> certificatePasswordPaths);
 
-        __declspec(property(get = get_CertificatePaths)) map<std::wstring, std::wstring> const & CertificatePaths;
-        map<std::wstring, std::wstring> const & get_CertificatePaths() const { return certificatePaths_; }
+        __declspec(property(get = get_CertificatePaths)) std::map<std::wstring, std::wstring> const & CertificatePaths;
+        std::map<std::wstring, std::wstring> const & get_CertificatePaths() const { return certificatePaths_; }
 
-        __declspec(property(get = get_CertificatePasswordPaths)) map<std::wstring, std::wstring> const & CertificatePasswordPaths;
-        map<std::wstring, std::wstring> const & get_CertificatePasswordPaths() const { return certificatePasswordPaths_; }
+        __declspec(property(get = get_CertificatePasswordPaths)) std::map<std::wstring, std::wstring> const & CertificatePasswordPaths;
+        std::map<std::wstring, std::wstring> const & get_CertificatePasswordPaths() const { return certificatePasswordPaths_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

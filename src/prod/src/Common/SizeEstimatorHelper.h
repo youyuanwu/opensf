@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/LargeInteger.h"
+
+namespace Federation { struct NodeId; }
+
 namespace Common
 {
     // Classes that are meant as base class.

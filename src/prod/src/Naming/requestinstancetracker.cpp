@@ -74,7 +74,7 @@ namespace Naming
                     TraceComponent,
                     traceSubComponent_,
                     "{0} rejecting stale/duplicate request({1}): {2} <= {3}",
-                    Store::ReplicaActivityId(this->PartitionedReplicaId, activityId),
+                    Store::ReplicaActivityId(this->get_PartitionedReplicaId(), activityId),
                     key,
                     requestInstance,
                     entry.RequestInstance);

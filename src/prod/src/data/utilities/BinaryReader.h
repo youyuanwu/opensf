@@ -170,9 +170,9 @@ namespace Data
                 ASSERT_IFNOT(readBytes == length, "BinaryReader: Did not read full string. Read readBytes is {0} and length is {1}", readBytes, length);
 
                 #ifdef PLATFORM_UNIX
-                    wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> convertor;
+                    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> convertor;
                 #else
-                    wstring_convert<codecvt_utf8_utf16<unsigned short>, unsigned short> convertor;
+                    std::wstring_convert<std::codecvt_utf8_utf16<unsigned short>, unsigned short> convertor;
                 #endif
 
                 // Copy 2: Converting the buffer with string (null terminated char*) in to UTF16 encoded wstring

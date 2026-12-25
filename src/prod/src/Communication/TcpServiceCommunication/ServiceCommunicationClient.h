@@ -6,6 +6,15 @@
 
 #pragma once
 
+#include "Common/ComponentRoot.h"
+#include "Common/StateMachine.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "Transport/RequestReply.h"
+#include "Transport/TransportFwd.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IServiceCommunicationClient.h"
+#include "TcpClientServerPointers.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication
@@ -118,7 +127,7 @@ namespace Communication
             void OnProcessRequestComplete(
                 Common::AsyncOperationSPtr const & operation,
                 bool expectedCompletedSynchronously);
-            Common::ErrorCode  SetServiceLocation();
+            Common::ErrorCode SetServiceLocation(__out std::wstring & transportAddress);
             virtual  Common::ErrorCode  OnOpen();
             virtual  Common::ErrorCode  OnClose();
             virtual  void  OnAbort();

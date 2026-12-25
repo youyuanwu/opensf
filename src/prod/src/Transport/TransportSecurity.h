@@ -5,8 +5,20 @@
 
 #pragma once
 
+#include "Transport/TransportFwd.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+
+namespace Common
+{
+    class SecurityDescriptor;
+    typedef std::shared_ptr<SecurityDescriptor> SecurityDescriptorSPtr;
+}
+
 namespace Transport
 {
+    class ClaimsRetrievalMetadata;
+    typedef std::shared_ptr<ClaimsRetrievalMetadata> ClaimsRetrievalMetadataSPtr;
+
     class TransportSecurity : public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
     {
         friend class TcpDatagramTransport;

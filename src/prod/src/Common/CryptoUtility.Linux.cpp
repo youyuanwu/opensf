@@ -9,6 +9,7 @@
 
 #define GETGR_PW_R_SIZE_MAX 16384
 #define OPENSSL_THREAD_DEFINES
+#include <openssl/hmac.h>
 #include <openssl/opensslconf.h>
 #include <openssl/pkcs12.h>
 #ifndef OPENSSL_THREADS
@@ -44,6 +45,16 @@ namespace
     Global<vector<RwLock>> openSslLocks;
 
     Global<RwLock> x509FolderLock;
+
+    bool IsSelfSigned(X509* certificate)
+    {
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+        return (X509_get_extension_flags(certificate) & EXFLAG_SS) != 0;
+#else
+        X509_check_purpose(certificate, -1, 0);
+        return (certificate->ex_flags & EXFLAG_SS) != 0;
+#endif
+    }
 
     void OpenSslLockingFunc(int mode, int n, const char*, int)
     {
@@ -433,7 +444,7 @@ X509Context LinuxCryptUtil::LoadCertificate(std::string const& filepath) const
     KFinally([=] { free(subjectName); });
     auto issuerName = X509_NAME_oneline(X509_get_issuer_name(x.get()), nullptr, 0);
     KFinally([=] { free(issuerName); });
-    uint64 certSerialNo = ASN1_INTEGER_get(x->cert_info->serialNumber);
+    uint64 certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(x.get()));
 
     WriteInfo(
         TraceType,
@@ -1176,71 +1187,37 @@ ErrorCode LinuxCryptUtil::DeriveKey(ByteBuffer const & input, ByteBuffer & key) 
 
 ErrorCode LinuxCryptUtil::ComputeHmac(ByteBuffer const& data, ByteBuffer const& key, ByteBuffer & output) const
 {
-    ErrorCode error;
-    HMAC_CTX ctx = {};
-    HMAC_CTX_init(&ctx);
-    KFinally([&] { HMAC_CTX_cleanup(&ctx); });
-
-    auto alg = EVP_sha512(); // LINUXTODO make algorithm an input parameter
-    if (!HMAC_Init(&ctx, key.data(), key.size(), EVP_sha512())) 
+    if (key.size() > INT_MAX)
     {
-        error = GetOpensslErr();
-        WriteError(TraceType, "ComputeHmac: HMAC_Init failed: {0}:{1}", error, error.Message);
-        return error;
+        WriteError(TraceType, "ComputeHmac: key size exceeds OpenSSL's limit");
+        return ErrorCodeValue::InvalidArgument;
     }
 
-    if (!HMAC_Update(&ctx, data.data(), data.size()))
-    {
-        error = GetOpensslErr();
-        WriteError(TraceType, "ComputeHmac: HMAC_Update failed: {0}:{1}", error, error.Message);
-        return error;
-    }
-
-    // LINUXTODO output size depends on hash algorithm 
-    output.resize(512);
+    unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned int len = 0;
-    if (!HMAC_Final(&ctx, output.data(), &len))
+    if (!HMAC(EVP_sha512(), key.data(), static_cast<int>(key.size()), data.data(), data.size(), digest, &len))
     {
-        error = GetOpensslErr();
-        WriteError(TraceType, "ComputeHmac: HMAC_Final failed: {0}:{1}", error, error.Message);
+        auto error = GetOpensslErr();
+        WriteError(TraceType, "ComputeHmac: HMAC failed: {0}:{1}", error, error.Message);
         return error;
     }
 
-    output.resize(len);
-    return error;
+    output.assign(digest, digest + len);
+    return ErrorCode();
 }
 
 ErrorCode LinuxCryptUtil::ComputeHash(ByteBuffer const & input, ByteBuffer & output) const
 {
-    EVP_MD_CTX ctx = {};
-    EVP_MD_CTX_init(&ctx);
-    KFinally([&] { EVP_MD_CTX_cleanup(&ctx); });
-
-    auto md = EVP_sha256(); //LINUXTODO take algorithm as an input parameter
-    if (!EVP_DigestInit_ex(&ctx, md, nullptr))
-    {
-        auto error = GetOpensslErr();
-        WriteError(TraceType, "ComputeHash: EVP_DigestInit_ex failed: {0}:{1}", error, error.Message);
-        return error;
-    }
-
-    if (!EVP_DigestUpdate(&ctx, input.data(), input.size()))
-    {
-        auto error = GetOpensslErr();
-        WriteError(TraceType, "ComputeHash: EVP_DigestUpdate failed: {0}:{1}", error, error.Message);
-        return error;
-    }
-
+    unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned int mdLen = 0;
-    output.resize(EVP_MAX_MD_SIZE);
-    if (!EVP_DigestFinal(&ctx, output.data(), &mdLen))
+    if (!EVP_Digest(input.data(), input.size(), digest, &mdLen, EVP_sha256(), nullptr))
     {
         auto error = GetOpensslErr();
-        WriteError(TraceType, "ComputeHash: EVP_DigestFinal failed: {0}:{1}", error, error.Message);
+        WriteError(TraceType, "ComputeHash: EVP_Digest failed: {0}:{1}", error, error.Message);
         return error;
     }
 
-    output.resize(mdLen);
+    output.assign(digest, digest + mdLen);
     return ErrorCode(); 
 }
 
@@ -1532,8 +1509,7 @@ ErrorCode LinuxCryptUtil::LoadIssuerChain(PCCertContext certContext, std::vector
     issuerChain.clear();
 
     auto subjectCert = certContext;
-    X509_check_purpose(subjectCert, -1, 0);
-    if (subjectCert->ex_flags & EXFLAG_SS) //self signed?
+    if (IsSelfSigned(subjectCert))
         return ErrorCodeValue::Success; 
 
     vector<X509Context> allCerts;
@@ -1562,8 +1538,7 @@ ErrorCode LinuxCryptUtil::LoadIssuerChain(PCCertContext certContext, std::vector
                 subjectCert = issuerCandicate.get(); 
                 issuerChain.emplace_back(move(issuerCandicate));
 
-                X509_check_purpose(subjectCert, -1, 0);
-                if (subjectCert->ex_flags & EXFLAG_SS) //self signed?
+                if (IsSelfSigned(subjectCert))
                    return ErrorCodeValue::Success; 
 
                 shouldContinue = true;
@@ -1592,7 +1567,7 @@ ErrorCode LinuxCryptUtil::LoadDecryptionCertificate(PKCS7* p7, wstring const & c
         auto certIssuerName = X509_get_issuer_name(cert.get());
         auto nameToPrint = X509_NAME_oneline(certIssuerName, nullptr, 0);
         KFinally([=] { free(nameToPrint); });
-        uint64 certSerialNo = ASN1_INTEGER_get(cert->cert_info->serialNumber);
+        uint64 certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(cert.get()));
         WriteInfo(
             TraceType,
             "FindMatchingCertFile: cert: issuer='{0}', serialno={1:x}",

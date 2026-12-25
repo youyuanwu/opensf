@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceCommunicationClientFactory.h"
+#include "ServiceCommunicationClient.h"
 
 using namespace std;
 using namespace Api;

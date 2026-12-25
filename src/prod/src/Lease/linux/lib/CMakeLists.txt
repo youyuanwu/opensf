@@ -21,6 +21,12 @@ add_library(objects_Lease OBJECT ${LINUX_SOURCES})
 add_precompiled_header(objects_Lease ../stdafx.h)
 add_library(${lib_Lease} STATIC $<TARGET_OBJECTS:objects_Lease>)
 
+if(BUILD_SF_NATIVE)
+    target_link_libraries(objects_Lease PRIVATE Transport)
+    # Lease transport reads FederationConfig, creating a static archive cycle.
+    target_link_libraries(${lib_Lease} PUBLIC Transport PRIVATE Federation)
+endif()
+
 set_target_properties(${lib_Lease} PROPERTIES 
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR}) 
 

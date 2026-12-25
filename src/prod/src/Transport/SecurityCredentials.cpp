@@ -87,6 +87,16 @@ SecurityCredentials::SecurityCredentials()
         Assert::CodingError("SSL_CTX_new failed: {0}:{1}", err.ReadValue(), err.Message);
     }
 
+#if OPENSSL_VERSION_NUMBER >= 0x10101000L
+    // SF stops framing handshake messages at Finished. A TLS 1.3 session ticket
+    // would arrive as another negotiation frame after the peer switched to TLS records.
+    if (SSL_CTX_set_num_tickets(sslCtx_, 0) != 1)
+    {
+        auto err = LinuxCryptUtil().GetOpensslErr();
+        Assert::CodingError("SSL_CTX_set_num_tickets failed: {0}:{1}", err.ReadValue(), err.Message);
+    }
+#endif
+
     auto retval = SSL_CTX_set_default_verify_paths(sslCtx_);
     if (!retval)
     {

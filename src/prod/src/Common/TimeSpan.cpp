@@ -43,23 +43,17 @@ namespace Common
             return L"P10675199DT2H48M5.4775807S";
         }
 
-        std::wstringstream ss;
-        ss << L"P";
+        std::ostringstream ss;
+        ss.imbue(std::locale::classic());
+        ss << "P";
 
         if (ticks_ >= TicksPerDay)
         {
-            ss << Days;
-            ss << L"D";
+            ss << Days << "D";
         }
-        ss << L"T";
-        ss << Hours;
-        ss << L"H";
-        ss << Minutes;
-        ss << L"M";
-        ss << get_SecondsWithFraction();
-        ss << L"S";
+        ss << "T" << Hours << "H" << Minutes << "M" << get_SecondsWithFraction() << "S";
 
-        return ss.str();
+        return StringUtility::Utf8ToUtf16(ss.str());
     }
 
     bool TimeSpan::TryFromIsoString(std::wstring & str, __out TimeSpan & timeSpan)

@@ -3,10 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceCommunicationTransport.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/HandleBase.h"
+#include "Common/WaitHandle.h"
+#include "Common/Uri.h"
+#include "Common/TestPortHelper.h"
+#include "Common/CryptoUtility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "ServiceCommunicationClientFactory.h"
+#include "ServiceCommunicationListener.h"
+#include "ServiceCommunicationListenerFactory.h"
+#include "ServiceCommunicationTransportSettings.h"
+#include "Transport/Message.h"
+#include "api/definitions/IClientConnection.h"
+#include "api/definitions/IServiceCommunicationClient.h"
+#include "api/definitions/IServiceConnectionEventHandler.h"
+#include "api/definitions/IServiceConnectionHandler.h"
 #include "dummyservice.h"
 
 namespace Communication
@@ -135,8 +150,20 @@ namespace Communication
         class TcpServiceCommunicationTests
         {
         protected:
+            TcpServiceCommunicationTests()
+            {
+                USHORT port;
+                TestPortHelper::GetPorts(1, port);
+                address_ = wformatString("localhost:{0}", port);
+            }
+
+            wstring address_;
+
+#ifdef PLATFORM_UNIX
+            SecuritySettings tlsSettings_;
+#endif
+
             std::wstring CreateAndOpen(wstring path,
-                ULONG port,
                 bool secureMode,
                 TimeSpan timeout,
                 Api::IServiceCommunicationMessageHandlerPtr const &  service,
@@ -165,8 +192,6 @@ namespace Communication
             auto partitionId = Guid::NewGuid();
             Common::AutoResetEvent openEvent(false);
 
-            wstring address;
-            address += Common::wformatString("{0}:{1}", L"localhost", 1002);
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(
                 servicePtr.get(),
@@ -175,17 +200,19 @@ namespace Communication
             auto settings = make_unique<ServiceCommunicationTransportSettings>();
             IServiceCommunicationTransportSPtr transportSPtr;
             ErrorCode error = ServiceCommunicationTransport::Create(move(settings),
-                address,
+                address_,
                 transportSPtr);
-            transportSPtr->Open();
+            VERIFY_IS_TRUE(error.IsSuccess());
+            VERIFY_IS_TRUE(transportSPtr->Open().IsSuccess());
             //Open Another Transport with same port.
 
             IServiceCommunicationTransportSPtr transportSPtr2;
             auto settings2 = make_unique<ServiceCommunicationTransportSettings>();
 
             ErrorCode error1 = ServiceCommunicationTransport::Create(move(settings2),
-                address,
+                address_,
                 transportSPtr2);
+            VERIFY_IS_TRUE(error1.IsSuccess());
 
 
             auto errorcode = CreateAndOpenListenerWithNoFactory(partitionId.ToString(),
@@ -202,22 +229,22 @@ namespace Communication
                 service,
                 handler);
             VERIFY_IS_TRUE(errorcode1.IsError(ErrorCodeValue::ObjectClosed));
+            VERIFY_IS_TRUE(transportSPtr->Close().IsSuccess());
 
         }
 
         BOOST_AUTO_TEST_CASE(OpenListenerWithSamePortUsingFactory)
         {
-            wstring address;
-            address += Common::wformatString("{0}:{1}", L"localhost", 1004);
             auto partitionId = Guid::NewGuid();
             auto servicePtr = make_shared<DummyService>();
             IServiceCommunicationTransportSPtr transportSPtr;
             auto settings = make_unique<ServiceCommunicationTransportSettings>();
             //Open Transport 
             ErrorCode error = ServiceCommunicationTransport::Create(move(settings),
-                address,
+                address_,
                 transportSPtr);
-            transportSPtr->Open();
+            VERIFY_IS_TRUE(error.IsSuccess());
+            VERIFY_IS_TRUE(transportSPtr->Open().IsSuccess());
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             ErrorCode alreadyExist = ErrorCodeValue::AddressAlreadyInUse;
             auto settings2 = make_unique<ServiceCommunicationTransportSettings>();
@@ -226,7 +253,6 @@ namespace Communication
             //try to Create Listener on same port as last transport and got error as AddressAlreadyInUse
             auto endpointAddress = CreateAndOpen(
                 partitionId.ToString(),
-                1004,
                 false,
                 TimeSpan::FromSeconds(0),
                 service,
@@ -242,7 +268,6 @@ namespace Communication
             //try to create listener on same port after transport is closed. This should succeed
             auto endpointAddress2 = CreateAndOpen(
                 partitionId.ToString(),
-                1004,
                 false,
                 TimeSpan::FromSeconds(0),
                 service,
@@ -265,7 +290,9 @@ namespace Communication
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler;
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10005, false, TimeSpan::FromSeconds(0), service, handler, server);
+            auto const path = L"service+" + partitionId.ToString();
+            auto endpointAddress = CreateAndOpen(path, false, TimeSpan::FromSeconds(0), service, handler, server);
+            BOOST_REQUIRE(endpointAddress == address_ + L"+" + path);
 
             //Checking endpointAddress is Compatible with Uri
             Uri uri;
@@ -316,11 +343,11 @@ namespace Communication
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler1;
-            auto endpointAddress1 = CreateAndOpen(partitionId.ToString(), 10006, false, TimeSpan::FromSeconds(0), service, handler1, server1);
+            auto endpointAddress1 = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, handler1, server1);
             Api::IServiceConnectionHandlerPtr handler2;
             ErrorCode alreadyexist = ErrorCodeValue::AlreadyExists;
 
-            auto endpointAddress2 = CreateAndOpen(partitionId.ToString(), 10006, false, TimeSpan::FromSeconds(0), service, handler2, server2, alreadyexist);
+            auto endpointAddress2 = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, handler2, server2, alreadyexist);
 
             MessageUPtr   msg = make_unique<Message>();
             auto client = CreateClient(false, TimeSpan::FromSeconds(0), endpointAddress1, IServiceCommunicationMessageHandlerPtr(), IServiceConnectionEventHandlerPtr());
@@ -357,7 +384,7 @@ namespace Communication
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler;
-            auto endpointAddress1 = CreateAndOpen(partitionId.ToString(), 10007, false, TimeSpan::FromSeconds(0), service, handler, server);
+            auto endpointAddress1 = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, handler, server);
 
             auto operation = server->BeginOpen(
                 [&](AsyncOperationSPtr const &)
@@ -403,7 +430,7 @@ namespace Communication
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler;
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10008, false, TimeSpan::FromSeconds(0), service, handler, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, handler, server);
 
             auto closeoperation = server->BeginClose(
                 [&](AsyncOperationSPtr const & closeoperation)
@@ -431,16 +458,14 @@ namespace Communication
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler;
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10008, false, TimeSpan::FromSeconds(0), service, handler, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, handler, server);
             //Abort the listener
             server->AbortListener();
             //Try to create transport on same port to verify if abort cleanup happens
-            wstring address;
-            address += Common::wformatString("{0}:{1}", L"localhost", 10008);
             auto settings = make_unique<ServiceCommunicationTransportSettings>();
             IServiceCommunicationTransportSPtr transportSPtr;
             ServiceCommunicationTransport::Create(move(settings),
-                address,
+                address_,
                 transportSPtr);
             auto error = transportSPtr->Open();
             VERIFY_IS_TRUE(error.IsSuccess());
@@ -452,6 +477,18 @@ namespace Communication
         BOOST_AUTO_TEST_CASE(TransportSecuredSettingsTest)
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
+#ifdef PLATFORM_UNIX
+            // Linux has no Windows Negotiate credentials. Pin the loopback certificate on both ends.
+            InstallTestCertInScope cert;
+            auto thumbprint = cert.Thumbprint()->PrimaryToString();
+            auto error = SecuritySettings::FromConfiguration(
+                L"X509", cert.StoreName(), wformatString(cert.StoreLocation()),
+                wformatString(X509FindType::FindByThumbprint), thumbprint, L"",
+                wformatString(ProtectionLevel::EncryptAndSign), thumbprint,
+                SecurityConfig::X509NameMap(), SecurityConfig::IssuerStoreKeyValueMap(),
+                L"", L"", L"", L"", tlsSettings_);
+            BOOST_REQUIRE(error.IsSuccess());
+#endif
             auto partitionId = Guid::NewGuid();
             Common::AutoResetEvent isMessageHandled(false);
             Common::AutoResetEvent closeEvent(false);
@@ -459,7 +496,7 @@ namespace Communication
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler;
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10009, true, TimeSpan::FromSeconds(0), service, handler, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), true, TimeSpan::FromSeconds(0), service, handler, server);
             MessageUPtr   msg = make_unique<Message>();
             auto client = CreateClient(true, TimeSpan::FromSeconds(3), endpointAddress, IServiceCommunicationMessageHandlerPtr(), IServiceConnectionEventHandlerPtr());
             //  Send request from client to server
@@ -500,7 +537,7 @@ namespace Communication
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             auto connectionHandler = make_shared<DummyServiceConenctionHandler>(true);
             auto connectionHandlerPtr = RootedObjectPointer<IServiceConnectionHandler>(connectionHandler.get(), connectionHandler->CreateComponentRoot());
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10010, false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
             MessageUPtr   msg = make_unique<Message>();
             auto client = CreateClient(false, TimeSpan::FromSeconds(0), endpointAddress, service, IServiceConnectionEventHandlerPtr());
             //  Send request from client to server
@@ -547,7 +584,7 @@ namespace Communication
             auto messageHandler = RootedObjectPointer<IServiceCommunicationMessageHandler>(messageHandlerPtr.get(), messageHandlerPtr->CreateComponentRoot());
             auto connectionHandler = make_shared<DummyServiceConenctionHandler>(true);
             auto connectionHandlerPtr = RootedObjectPointer<IServiceConnectionHandler>(connectionHandler.get(), connectionHandler->CreateComponentRoot());
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10011, false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
             MessageUPtr   msg = make_unique<Message>();
             auto client = CreateClient(false, TimeSpan::FromSeconds(0), endpointAddress, messageHandler, IServiceConnectionEventHandlerPtr());
             //  Send request from client to server
@@ -584,7 +621,7 @@ namespace Communication
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler;
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10001, false, TimeSpan::FromSeconds(0), service, handler, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, handler, server);
             MessageUPtr   msg = make_unique<Message>();
             auto connectionHandler = make_shared<DummyClientConnectionEventHandler>();
             auto connectionHandlerPtr = RootedObjectPointer<IServiceConnectionEventHandler>(connectionHandler.get(), connectionHandler->CreateComponentRoot());
@@ -648,7 +685,7 @@ namespace Communication
             auto connectionHandler = make_shared<DummyServiceConenctionHandler>(false);
             auto connectionHandlerPtr = RootedObjectPointer<IServiceConnectionHandler>(connectionHandler.get(), connectionHandler->CreateComponentRoot());
 
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10002, false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
 
             MessageUPtr   msg = make_unique<Message>();
             auto client = CreateClient(false, TimeSpan::FromSeconds(0), endpointAddress, service, clientConnectionHandlerPtr);
@@ -692,7 +729,7 @@ namespace Communication
             auto connectionHandler = make_shared<DummyServiceConenctionHandler>(true);
             auto connectionHandlerPtr = RootedObjectPointer<IServiceConnectionHandler>(connectionHandler.get(), connectionHandler->CreateComponentRoot());
 
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10003, false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
 
             MessageUPtr   msg = make_unique<Message>();
             auto client = CreateClient(false, TimeSpan::FromSeconds(0), endpointAddress, service, IServiceConnectionEventHandlerPtr());
@@ -748,7 +785,7 @@ namespace Communication
             auto connectionHandler = make_shared<DummyServiceConenctionHandler>(true);
             auto connectionHandlerPtr = RootedObjectPointer<IServiceConnectionHandler>(connectionHandler.get(), connectionHandler->CreateComponentRoot());
 
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10004, false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, connectionHandlerPtr, server);
 
             MessageUPtr   msg = make_unique<Message>();
             auto client = CreateClient(false, TimeSpan::FromSeconds(0), endpointAddress, service, IServiceConnectionEventHandlerPtr());
@@ -804,7 +841,7 @@ namespace Communication
             auto servicePtr = make_shared<DummyService>();
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler;
-            auto endpointAddress = CreateAndOpen(partitionId.ToString(), 10015, false, TimeSpan::FromSeconds(0), service, handler, server);
+            auto endpointAddress = CreateAndOpen(partitionId.ToString(), false, TimeSpan::FromSeconds(0), service, handler, server);
 
             MessageUPtr   msg = make_unique<Message>();
 
@@ -854,11 +891,15 @@ namespace Communication
             IServiceCommunicationClientPtr client;
 
             if (secureMode) {
+#ifdef PLATFORM_UNIX
+                auto const & securitySettings = tlsSettings_;
+#else
                 SecuritySettings securitySettings;
                 error = SecuritySettings::CreateNegotiateClient(
                     TransportSecurity().LocalWindowsIdentity(),
                     securitySettings);
                 VERIFY_IS_TRUE(error.IsSuccess());
+#endif
 
                 auto settings = make_unique<ServiceCommunicationTransportSettings>(433354, 0, 5, securitySettings, defaultTimeout, defaultTimeout, defaultTimeout);
                 error = factory->CreateServiceCommunicationClient(serverAddress,
@@ -883,7 +924,6 @@ namespace Communication
         }
 
         wstring TcpServiceCommunicationTests::CreateAndOpen(wstring path,
-            ULONG port,
             bool secureMode,
             TimeSpan defaultTimeout,
             Api::IServiceCommunicationMessageHandlerPtr const & service,
@@ -893,20 +933,22 @@ namespace Communication
         {
 
             auto& factory = ServiceCommunicationListenerFactory::GetServiceCommunicationListenerFactory();
-            wstring address;
-            address += Common::wformatString("{0}:{1}", L"localhost", port);
 
             ErrorCode error;
             AutoResetEvent openEvent;
             if (secureMode)
             {
+#ifdef PLATFORM_UNIX
+                auto const & securitySettings = tlsSettings_;
+#else
                 SecuritySettings securitySettings;
                 error = SecuritySettings::CreateNegotiateServer(L"", securitySettings);
                 VERIFY_IS_TRUE(error.IsSuccess());
+#endif
 
                 auto settings = make_unique<ServiceCommunicationTransportSettings>(10, 0, 5, securitySettings, defaultTimeout, defaultTimeout, defaultTimeout);
                 error = factory.CreateServiceCommunicationListener(move(settings),
-                    address,
+                    address_,
                     path,
                     service,
                     connectionHandler,
@@ -917,7 +959,7 @@ namespace Communication
             {
                 auto settings = make_unique<ServiceCommunicationTransportSettings>();
                 error = factory.CreateServiceCommunicationListener(move(settings),
-                    address,
+                    address_,
                     path,
                     service,
                     connectionHandler,

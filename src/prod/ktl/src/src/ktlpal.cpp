@@ -29,6 +29,19 @@
 #include "ktl.h"
 #include <kinternal.h>
 
+#if defined(__ELF__)
+// Standalone KTL supplies these operations; prefer the SF PAL when both are linked.
+#pragma weak ExitProcess
+#pragma weak Sleep
+#pragma weak GetTickCount
+#pragma weak GetTickCount64
+#pragma weak EventUnregister
+#pragma weak InterlockedAdd64
+#pragma weak InterlockedCompareExchange16
+#pragma weak __movsb
+#pragma weak __stosq
+#endif
+
 
 
 #define STATUS_BUFFER_TOO_SMALL          ((NTSTATUS)0xC0000023L)

@@ -70,8 +70,8 @@ namespace Management
             __declspec(property(get=get_ReplicaObj)) FileStoreServiceReplica const & ReplicaObj;
             inline FileStoreServiceReplica const & get_ReplicaObj() const { return serviceReplicaHolder_.RootedObject; }
 
-            __declspec(property(get = get_ReplicatedStoreWrapper)) unique_ptr<ReplicatedStoreWrapper> const & ReplicaStoreWrapperUPtr;
-            inline unique_ptr<ReplicatedStoreWrapper> const & get_ReplicatedStoreWrapper() const { return replicatedStoreWrapper_; }
+            __declspec(property(get = get_ReplicatedStoreWrapper)) std::unique_ptr<ReplicatedStoreWrapper> const & ReplicaStoreWrapperUPtr;
+            inline std::unique_ptr<ReplicatedStoreWrapper> const & get_ReplicatedStoreWrapper() const { return replicatedStoreWrapper_; }
 
             __declspec(property(get = get_UploadSessionMap)) std::unique_ptr<Management::FileStoreService::UploadSessionMap> const & UploadSessionMap;
             inline std::unique_ptr<Management::FileStoreService::UploadSessionMap> const & get_UploadSessionMap() const { return uploadSessionMap_; }

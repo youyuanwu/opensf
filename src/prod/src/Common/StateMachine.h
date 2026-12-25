@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/AsyncOperation.h"
+
 namespace Common
 {
     class StateMachine :

@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceCommunicationClient.h"
+#include "ServiceCommunicationClient.DisconnectAsyncOperation.h"
+#include "ServiceCommunicationClient.SendRequestAsyncOperation.h"
+#include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
+#include "ServiceCommunicationTransportSettings.h"
+#include "ServiceCommunicationHelper.h"
+#include "Constants.h"
+#include "IsAsyncOperationHeader.h"
+#include "ServiceCommunicationErrorHeader.h"
+#include "ServiceLocationActorHeader.h"
+#include "TcpClientIdHeader.h"
+#include "Common/ActivityId.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Transport/DatagramTransportFactory.h"
+#include "Transport/Demuxer.h"
+#include "Transport/FabricActivityHeader.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
+#include "api/definitions/IServiceConnectionEventHandler.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
@@ -192,7 +209,8 @@ ErrorCode ServiceCommunicationClient::OnOpen()
 {
     requestReply_.Open();
 
-    auto errorCode = this->SetServiceLocation();
+    wstring transportAddress;
+    auto errorCode = this->SetServiceLocation(transportAddress);
     if (!errorCode.IsSuccess())
     {
         return errorCode;
@@ -231,7 +249,7 @@ ErrorCode ServiceCommunicationClient::OnOpen()
 
     if (errorCode.IsSuccess())
     {
-        serverSendTarget_ = transport_->ResolveTarget(serverAddress_);
+        serverSendTarget_ = transport_->ResolveTarget(transportAddress);
     }
 
     if (explicitConnect_)
@@ -434,12 +452,13 @@ void ServiceCommunicationClient::OnSending(MessageUPtr & message, TimeSpan const
     }
 }
 
-ErrorCode  ServiceCommunicationClient::SetServiceLocation()
+ErrorCode ServiceCommunicationClient::SetServiceLocation(__out wstring & transportAddress)
 {
-    auto index = serverAddress_.find(*Constants::ListenAddressPathDelimiter);
+    auto index = serverAddress_.find(Constants::ListenAddressPathDelimiter);
 
     if (index != wstring::npos)
     {
+        transportAddress = serverAddress_.substr(0, index);
         this->serviceLocation_ = serverAddress_.substr(index + 1);
         return ErrorCodeValue::Success;
     }

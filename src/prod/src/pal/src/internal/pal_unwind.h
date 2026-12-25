@@ -80,7 +80,11 @@ extern "C"
     // Exception Handling ABI Level II: C++ ABI
     //
 
+#ifdef __cplusplus
+    void *__cxa_begin_catch(void *exceptionObject) noexcept;
+#else
     void *__cxa_begin_catch(void *exceptionObject);
+#endif
     void __cxa_end_catch();
 
 #ifdef __cplusplus

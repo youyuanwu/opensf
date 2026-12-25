@@ -213,7 +213,7 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicatorPrivate(
 
     comTxnReplicatorFactoryInternalSettings = TRInternalSettings::Create(
         move(comTxnReplicatorFactoryInputSettings),
-        make_shared<TransactionalReplicatorConfig>());
+        std::make_shared<TransactionalReplicatorConfig>());
 
 
     std::shared_ptr<SLInternalSettings> comTxnReplicatorFactorySLInternalSettings;
