@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
+#include "Common/ComponentConfig.h"
 using namespace Common;
+#include "BackupRestoreServiceConfig.h"
+
 using namespace Management::BackupRestoreService;
 
 DEFINE_SINGLETON_COMPONENT_CONFIG(BackupRestoreServiceConfig)

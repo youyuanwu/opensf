@@ -4214,7 +4214,7 @@ ErrorCode ImageBuilderProxy::ReadFromFile(
 {
     int bytesRead = 0;
     int fileSize = static_cast<int>(file.size());
-    vector<byte> buffer(fileSize);
+    vector<::byte> buffer(fileSize);
 
     if ((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
     {
@@ -4813,7 +4813,7 @@ ErrorCode ImageBuilderProxy::ParseServiceTemplates(
             0, // scaleout count
             loadMetrics,
             defaultMoveCost, // default move cost
-            vector<byte>(), // initialization data,
+            vector<::byte>(), // initialization data,
             appName.ToString(),
             placementPolicies,
             ServicePackageActivationMode::SharedProcess,
@@ -4939,7 +4939,7 @@ ErrorCode ImageBuilderProxy::ParseServiceGroupTemplate(
         }
     }
 
-    vector<byte> serializedInitializationData;
+    vector<::byte> serializedInitializationData;
     ErrorCode errorCode = Common::FabricSerializer::Serialize(&cServiceGroupDescription, serializedInitializationData);
     if (!errorCode.IsSuccess())
     {
@@ -5039,7 +5039,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
             correlations.push_back(Reliability::ServiceCorrelationDescription(iterCorr->ServiceName, ServiceCorrelationScheme::ToPublicApi(iterCorr->Scheme)));
         }
 
-        vector<byte> initializationData;
+        vector<::byte> initializationData;
 
         vector<ServiceLoadMetricDescription> memberLoadMetrics;
         
@@ -5182,7 +5182,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
     __in ServiceModel::ApplicationServiceDescription const & serviceDescription,
     __in Common::NamingUri const & serviceName,
     __out vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
-    __out vector<byte> & initData)
+    __out vector<::byte> & initData)
 {
     CServiceGroupDescription serviceGroupDescription;
     serviceGroupDescription.HasPersistedState = typeDescription.HasPersistedState;

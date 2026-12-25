@@ -3,7 +3,8 @@
 The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
-`Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
+`Query`, `ManagementRepairManager`, `HealthManager`, `ClusterManager`,
+`ManagementSubsystem`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
 `FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
 `EntreeService`, `StoreService`, TCP-only `FabricGateway`, `Hosting2`, static `FabricRuntime`,
@@ -155,6 +156,26 @@ The native gateway rejects `IsEnabled=true` in either `[HttpGateway]` or
 No HTTP gateway or HTTP transport implementation is linked. For in-process
 activation, Naming uses `ActivateGatewayInproc=true` in `[FabricGateway]`;
 the separate gateway executable and daemon activation are not built.
+
+## Cluster and health management
+
+The native build uses the full Linux source lists for `ClusterManager` and
+`HealthManager`. `ManagementSubsystem` builds without a PCH and includes
+the configuration and load metrics needed to describe system services.
+These definitions do not start the corresponding service agents, managed
+services or container backends.
+
+```sh
+cmake --build --preset linux-dev --target ClusterManager.SingleNode.Test
+ctest --preset linux-dev -R '^ClusterManager\.SingleNode\.Test$'
+```
+
+The suite covers service-name serialization, package reference counting,
+temporary directory cleanup, health policies and upgrade API conversions.
+It also checks the configured Cluster Manager service description and the
+node health threshold. Seven inherited cases that launch the external
+managed ImageBuilder are excluded from CTest. Despite the suite name,
+these tests do not boot a FabricNode.
 
 ## Service groups
 

@@ -2124,7 +2124,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateServiceFromTemplate(
     wstring const & serviceDnsName,
     ServiceModelTypeName const & typeName,
     ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,
-    std::vector<byte> && initializationData,
+    std::vector<::byte> && initializationData,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -5003,12 +5003,12 @@ ErrorCode ClusterManagerReplica::EnqueueRolloutContext(shared_ptr<RolloutContext
 }
 
 ErrorCode ClusterManagerReplica::ProcessServiceGroupFromTemplate(
-    StoreDataServiceTemplate & storeDataServiceTemplate, NamingUri const & absoluteServiceName, vector<byte> const & initializationData)
+    StoreDataServiceTemplate & storeDataServiceTemplate, NamingUri const & absoluteServiceName, vector<::byte> const & initializationData)
 {
     PartitionedServiceDescriptor & partitionedServiceDescriptor = storeDataServiceTemplate.MutablePartitionedServiceDescriptor;
 
     // Deserialize into original ServiceGroup object
-    vector<byte> & serializedInitializationData = partitionedServiceDescriptor.get_MutableService().get_MutableInitializationData();
+    vector<::byte> & serializedInitializationData = partitionedServiceDescriptor.get_MutableService().get_MutableInitializationData();
     CServiceGroupDescription cServiceGroupDescription;
     ErrorCode errorCode = Common::FabricSerializer::Deserialize(cServiceGroupDescription, serializedInitializationData);
     if (!errorCode.IsSuccess())

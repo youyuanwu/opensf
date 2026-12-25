@@ -10,11 +10,11 @@
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
-#define VERIFY( condition, fmt, ...) \
+#define VERIFY( condition, ...) \
     { \
     wstring tmp; \
     StringWriter writer(tmp); \
-    writer.Write(fmt, __VA_ARGS__); \
+    writer.Write(__VA_ARGS__); \
     VERIFY_IS_TRUE(condition, tmp.c_str()); \
     } \
 
@@ -260,7 +260,7 @@ BOOST_AUTO_TEST_CASE(ServiceModelServiceNameExCompatibilityUnitTest)
     }
     // Serialize ServiceModelServiceName, deserialize ServiceModelServiceNameEx
     {
-        std::vector<byte> serializedName;
+        std::vector<::byte> serializedName;
         ServiceModelServiceName name(L"fabric:/myservice");
 
         ErrorCode error = Common::FabricSerializer::Serialize(&name, serializedName);
@@ -281,7 +281,7 @@ BOOST_AUTO_TEST_CASE(ServiceModelServiceNameExCompatibilityUnitTest)
 
         ServiceModelServiceNameEx nameEx(namingUri, L"my.dns.name");
 
-        std::vector<byte> serializedNameEx;
+        std::vector<::byte> serializedNameEx;
         ErrorCode error = Common::FabricSerializer::Serialize(&nameEx, serializedNameEx);
         VERIFY(error.IsSuccess(), "Serialization of ServiceModelServiceNameEx failed with {0}", error);
 
@@ -345,7 +345,7 @@ BOOST_AUTO_TEST_CASE(ServiceModelServiceNameExCompatibilityUnitTest)
     // Serialize vector ServiceModelServiceName, deserialize vector ServiceModelServiceNameEx
     {
         TestServiceModelServiceNames names;
-        std::vector<byte> serializedName;
+        std::vector<::byte> serializedName;
         {
             ServiceModelServiceName name1(L"fabric:/myservice1");
             ServiceModelServiceName name2(L"fabric:/myservice2");
@@ -372,7 +372,7 @@ BOOST_AUTO_TEST_CASE(ServiceModelServiceNameExCompatibilityUnitTest)
     // Serialize vector ServiceModelServiceNameEx, deserialize vector ServiceModelServiceName
     {
         TestServiceModelServiceNamesEx namesEx;
-        std::vector<byte> serializedNameEx;
+        std::vector<::byte> serializedNameEx;
         {
             Common::NamingUri namingUri1;
             {
@@ -950,7 +950,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
         0,
         vector<Reliability::ServiceLoadMetricDescription>(),
         0,
-        vector<byte>(),
+        vector<::byte>(),
         appName.ToString());
     serviceDescription.IsServiceGroup = true;
     CServiceGroupDescription cServiceGroupDescription;
@@ -960,7 +960,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
     cServiceGroupDescription.ServiceGroupMemberData[0].ServiceType = L"MemberType1";
     cServiceGroupDescription.ServiceGroupMemberData[1].ServiceName = L"";
     cServiceGroupDescription.ServiceGroupMemberData[1].ServiceName = L"MemberType2";
-    vector<byte> serializedInitializationData;
+    vector<::byte> serializedInitializationData;
     Common::FabricSerializer::Serialize(&cServiceGroupDescription, serializedInitializationData);
     serviceDescription.put_InitializationData(std::move(serializedInitializationData));
     {
@@ -1012,7 +1012,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
         0, // scaleout count
         metrics1,
         400 + 2, // default move cost (sum of member move cost)
-        vector<byte>(),
+        vector<::byte>(),
         appName.ToString()),
         defaultServiceGroup1).IsSuccess());
     defaultServiceGroup1.IsServiceGroup = true;
@@ -1047,7 +1047,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
         0, // scale out count
         metrics2,
         11, // default move cost (specified on service)
-        vector<byte>(),
+        vector<::byte>(),
         appName.ToString()),
         defaultServiceGroup2).IsSuccess());
     defaultServiceGroup2.IsServiceGroup = true;
@@ -1070,12 +1070,12 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
 BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
 {
     NamingUri appName(L"proxy_test_5");
-    ServiceModelApplicationId appId(L"úestApplicatiònTypé_App0");
+    ServiceModelApplicationId appId(L"\u00faestApplicati\u00f2nTyp\u00e9_App0");
 
     wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifestUnicode.xml");
     wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
 
-    ServiceModelVersion expectedAppTypeVersion(L"ï.õ");
+    ServiceModelVersion expectedAppTypeVersion(L"\u00ef.\u00f5");
 
     // expected values are found in the source XML files
 
@@ -1129,7 +1129,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1164,7 +1164,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             13,
             20,
@@ -1202,7 +1202,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             partitionNames,
             psd).IsSuccess());
@@ -1236,7 +1236,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1266,7 +1266,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             17,
             30,
@@ -1300,7 +1300,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             expectedPartitionNames,
             psd).IsSuccess());
@@ -1323,7 +1323,9 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxyTempDirectoryTest)
 {
     int targetDirCount = 1000;
 
-    wstring baseDirectory = Directory::GetCurrentDirectory();
+    auto baseDirectory = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
+    BOOST_REQUIRE(Directory::Create2(baseDirectory).IsSuccess());
+    KFinally([&] { BOOST_CHECK(Directory::Delete(baseDirectory, true).IsSuccess()); });
     wstring ImageStoreRoot(Path::Combine(baseDirectory, L"CM.Test.ImageStoreRoot"));
     wstring OutputPath(Path::Combine(baseDirectory, L"CM.Test.ImageBuilderProxy"));
 
@@ -1337,7 +1339,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxyTempDirectoryTest)
 
     set<wstring> dirNames;
     ManualResetEvent event(false);
-    atomic_long pendingCount(targetDirCount);
+    Common::atomic_long pendingCount(targetDirCount);
 
     for (auto ix = 0; ix<targetDirCount; ++ix)
     {
@@ -1416,7 +1418,6 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxyTempDirectoryTest)
     VERIFY(!Directory::Exists(destDir), "Destination {0} should not exist", destDir);
 
 
-    DeleteDirectory(ImageStoreRoot);
 }
 
 
@@ -1768,7 +1769,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1803,7 +1804,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             13,
             20,
@@ -1841,7 +1842,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             partitionNames,
             psd).IsSuccess());
@@ -1875,7 +1876,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1906,7 +1907,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             17,
             30,
@@ -1941,7 +1942,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>(),
+                vector<::byte>(),
                 appName.ToString()),
             expectedPartitionNames,
             psd).IsSuccess());
@@ -2960,8 +2961,10 @@ void ClusterManagerTest::FabricUpgradeDescriptionUnitTestHelper(bool validHealth
     TimeSpan expectedReplicaSetCheckTimeout(TimeSpan::FromSeconds(37));
 
     auto applicationHealthPolicies = make_shared<ApplicationHealthPolicyMap>();
-    applicationHealthPolicies->Insert(L"fabric:/TestApp", ApplicationHealthPolicy(false, 10, ServiceTypeHealthPolicy(10, 10, 10), ServiceTypeHealthPolicyMap()));
-    applicationHealthPolicies->Insert(L"fabric:/TestApp2", ApplicationHealthPolicy(true, 0, ServiceTypeHealthPolicy(), ServiceTypeHealthPolicyMap()));
+    wstring appName(L"fabric:/TestApp");
+    wstring secondAppName(L"fabric:/TestApp2");
+    applicationHealthPolicies->Insert(appName, ApplicationHealthPolicy(false, 10, ServiceTypeHealthPolicy(10, 10, 10), ServiceTypeHealthPolicyMap()));
+    applicationHealthPolicies->Insert(secondAppName, ApplicationHealthPolicy(true, 0, ServiceTypeHealthPolicy(), ServiceTypeHealthPolicyMap()));
 
     FabricUpgradeDescription internalDescription(
         expectedVersion,
@@ -2999,7 +3002,7 @@ void ClusterManagerTest::FabricUpgradeDescriptionUnitTestHelper(bool validHealth
         internalDescription.Version.ConfigVersion);
 
     VERIFY(
-        publicDescription.UpgradeKind == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING,
+        publicDescription.UpgradeKind == FABRIC_UPGRADE_KIND_ROLLING,
         "UpgradeType mismatch {0} != {1}",
         static_cast<int>(publicDescription.UpgradeKind),
         expectedUpgradeType);
@@ -3208,7 +3211,8 @@ void ClusterManagerTest::FabricUpgradeDescriptionWrapperUnitTestHelper(bool vali
     typePolicyMap[L"Type3"] = ServiceTypeHealthPolicy(7, 8, 9);
 
     auto applicationHealthPolicies = make_shared<ApplicationHealthPolicyMap>();
-    applicationHealthPolicies->Insert(L"fabric:/TestApp", ApplicationHealthPolicy(false, 10, ServiceTypeHealthPolicy(10, 10, 10), typePolicyMap));
+    wstring appName(L"fabric:/TestApp");
+    applicationHealthPolicies->Insert(appName, ApplicationHealthPolicy(false, 10, ServiceTypeHealthPolicy(10, 10, 10), typePolicyMap));
 
     FabricUpgradeDescription internalDescription(
         expectedVersion,
@@ -3245,10 +3249,10 @@ void ClusterManagerTest::FabricUpgradeDescriptionWrapperUnitTestHelper(bool vali
         internalDescription.Version.ConfigVersion.ToString());
 
     VERIFY(
-        wrapper.UpgradeKind == ServiceModel::UpgradeType::Rolling,
+        wrapper.UpgradeKind == FABRIC_UPGRADE_KIND_ROLLING,
         "UpgradeType mismatch {0} != {1}",
         static_cast<int>(wrapper.UpgradeKind),
-        ServiceModel::UpgradeType::Rolling);
+        static_cast<int>(FABRIC_UPGRADE_KIND_ROLLING));
 
     VERIFY(
         wrapper.MonitoringPolicy == internalDescription.MonitoringPolicy,
@@ -3429,18 +3433,14 @@ void ClusterManagerTest::UpgradeWrapperMaxTimeoutTestHelper()
 
     __if_exists (TPublicDescription::ApplicationName)
     {
-        wstring appName = L"fabric:/testapp";
-        wstring targetVersion = L"TargetVersion";
-        publicDescription.ApplicationName = appName.c_str();
-        publicDescription.TargetApplicationTypeVersion = targetVersion.c_str();
+        publicDescription.ApplicationName = L"fabric:/testapp";
+        publicDescription.TargetApplicationTypeVersion = L"TargetVersion";
         publicDescription.UpgradeKind = FABRIC_APPLICATION_UPGRADE_KIND_ROLLING;
     }
     __if_not_exists (TPublicDescription::ApplicationName)
     {
-        wstring codeVersion = L"1.2.3.4";
-        wstring configVersion = L"cfg";
-        publicDescription.CodeVersion = codeVersion.c_str();
-        publicDescription.ConfigVersion = configVersion.c_str();
+        publicDescription.CodeVersion = L"1.2.3.4";
+        publicDescription.ConfigVersion = L"cfg";
         publicDescription.UpgradeKind = FABRIC_UPGRADE_KIND_ROLLING;
     }
 
@@ -3549,6 +3549,10 @@ shared_ptr<TInternalUpdateDescription> ClusterManagerTest::CreateUpdateDescripti
     FABRIC_ROLLING_UPGRADE_MONITORING_POLICY monitoringPolicy;
     FABRIC_ROLLING_UPGRADE_MONITORING_POLICY_EX1 monitoringPolicyEx1;
     TPublicHealthPolicy healthPolicy;
+    FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX2 policyDescriptionEx2 = { 0 };
+    FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX3 policyDescriptionEx3 = { 0 };
+    FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY upgradeHealthPolicy = { 0 };
+    FABRIC_APPLICATION_HEALTH_POLICY_MAP applicationHealthPolicyMap = { 0 };
 
     memset(&publicDescription, 0, sizeof(publicDescription));
     memset(&policyDescription, 0, sizeof(policyDescription));
@@ -3566,11 +3570,6 @@ shared_ptr<TInternalUpdateDescription> ClusterManagerTest::CreateUpdateDescripti
     {
         UNREFERENCED_PARAMETER(name);
         publicDescription.UpgradeKind = FABRIC_UPGRADE_KIND_ROLLING;
-
-        FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX2 policyDescriptionEx2 = { 0 };
-        FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX3 policyDescriptionEx3 = { 0 };
-        FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY upgradeHealthPolicy = { 0 };
-        FABRIC_APPLICATION_HEALTH_POLICY_MAP applicationHealthPolicyMap = { 0 };
 
         policyDescriptionEx2.UpgradeHealthPolicy = &upgradeHealthPolicy;
         policyDescriptionEx1.Reserved = &policyDescriptionEx2;
