@@ -47,11 +47,16 @@ regressions.
 
 ## Test layout
 
-Standalone OpenSF tests, native Boost test support and integration fixtures
-live in [opensf/tests](../../opensf/tests/). The [test registrations](../../opensf/tests/CMakeLists.txt)
-also add OpenSF cases to the existing Common, Transport and Cluster Manager
-suites. The KTL timer test uses the KTL build settings. Upstream test sources
-and changes to existing cases stay alongside their components in `src/prod/`.
+Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
+(`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp)
+links only the COM headers, UT and the generated Fabric interface IDs. It
+does not use the SF test host or a runtime configuration file.
+
+The inherited SF suites and cluster integration tests still use Boost.Test.
+The [test registrations](../../opensf/tests/CMakeLists.txt) also add OpenSF
+cases to the existing Common, Transport and Cluster Manager suites. The KTL
+timer test uses the KTL build settings. Upstream test sources and changes
+to existing cases stay alongside their components in `src/prod/`.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 ## Native shared libraries
@@ -569,14 +574,20 @@ different preprocessor definitions must not reuse the production PCH.
 
 ## Presets and test configuration
 
-Both presets use system libraries and need no network access after
-package installation. If you configured with the previous vcpkg default,
+`linux-dev` and `linux-release` use system libraries. With testing enabled,
+CMake first looks for a compatible `ut` package (2.3.1 or newer in the same
+major version), then downloads the hash-pinned 2.3.1 source if needed. For an
+offline build, set `ut_DIR` to the directory containing `utConfig.cmake` or
+`FETCHCONTENT_SOURCE_DIR_UT` to an unpacked UT source tree. Configure with
+`-DBUILD_TESTING=OFF` to omit the test framework entirely.
+If you configured with the previous vcpkg default,
 run `cmake --fresh --preset linux-release` once to clear the old toolchain.
 
 To use vcpkg for UUID instead of `uuid-dev`, install `git curl zip unzip tar`
 and use `linux-release-vcpkg` in all three commands. This separate preset
 initializes the pinned `third_party/vcpkg` submodule if missing, bootstraps
-vcpkg, and installs [vcpkg.json](../../vcpkg.json). All presets use system OpenSSL,
+vcpkg, and installs [vcpkg.json](../../vcpkg.json), including its `tests`
+feature for `bext-ut` only when testing is enabled. All presets use system OpenSSL,
 zlib, minizip, libssh2, libxml2 and LTTng.
 
 The release preset uses two build jobs and writes the static libraries to

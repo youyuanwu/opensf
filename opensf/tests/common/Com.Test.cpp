@@ -1,6 +1,6 @@
+#include <boost/ut.hpp>
 #include <opensf/com.h>
 #include <FabricCommon.h>
-#include <boost/test/unit_test.hpp>
 
 namespace
 {
@@ -26,78 +26,90 @@ namespace
         LPCWSTR STDMETHODCALLTYPE get_String() override { return L"done"; }
         ULONG STDMETHODCALLTYPE Length() override { return 4; }
     };
+}
 
-    BOOST_AUTO_TEST_CASE(VersionedInterfaceSharesItsBase)
+int main()
+{
+    using namespace boost::ut;
+
+    "VersionedInterfaceSharesItsBase"_test = []
     {
         auto extended = opensf::make<ExtendedResult>();
         auto base = extended.as<IFabricStringResult>();
-        BOOST_CHECK(base.get() == static_cast<IFabricStringResult *>(extended.get()));
+        expect(base.get() == static_cast<IFabricStringResult *>(extended.get()));
         opensf::com_ptr<IFabricStringResult> copy;
-        BOOST_REQUIRE_EQUAL(base.copy_to(copy.put()), S_OK);
+        expect(fatal(eq(base.copy_to(copy.put()), S_OK)));
         extended.reset();
         base.reset();
         auto queried = copy.try_as<IExtendedResult>();
-        BOOST_REQUIRE(queried);
-        BOOST_CHECK_EQUAL(queried->Length(), 4u);
-    }
+        expect(fatal(queried != nullptr));
+        expect(eq(queried->Length(), 4u));
+    };
 
-    BOOST_AUTO_TEST_CASE(QueryAcrossInterfacesPreservesIdentity)
+    "QueryAcrossInterfacesPreservesIdentity"_test = []
     {
         int destroyed = 0;
         auto result = opensf::make<Result>(destroyed);
         opensf::com_ptr<IFabricAsyncOperationCallback> callback;
-        BOOST_REQUIRE_EQUAL(result->QueryInterface(IID_IFabricAsyncOperationCallback, callback.put_void()), S_OK);
-        BOOST_CHECK(callback.as<IUnknown>().get() == result.as<IUnknown>().get());
-        BOOST_CHECK(callback.as<IFabricStringResult>().get() == result.get());
+        expect(fatal(eq(result->QueryInterface(IID_IFabricAsyncOperationCallback, callback.put_void()), S_OK)));
+        expect(callback.as<IUnknown>().get() == result.as<IUnknown>().get());
+        expect(callback.as<IFabricStringResult>().get() == result.get());
 
         result.reset();
-        BOOST_CHECK_EQUAL(destroyed, 0);
+        expect(eq(destroyed, 0));
         callback->Invoke(nullptr);
-        BOOST_CHECK(callback.as<IFabricStringResult>()->get_String()[0] == L'd');
+        expect(callback.as<IFabricStringResult>()->get_String()[0] == L'd');
         callback.reset();
-        BOOST_CHECK_EQUAL(destroyed, 1);
-    }
+        expect(eq(destroyed, 1));
+    };
 
-    BOOST_AUTO_TEST_CASE(QueryFailureClearsOutputAndPreservesHRESULT)
+    "QueryFailureClearsOutputAndPreservesHRESULT"_test = []
     {
         int destroyed = 0;
         auto result = opensf::make<Result>(destroyed);
         void * raw = result.get();
-        BOOST_CHECK_EQUAL(result->QueryInterface(IID_IFabricStringListResult, &raw), E_NOINTERFACE);
-        BOOST_CHECK(raw == nullptr);
-        BOOST_CHECK_EQUAL(result->QueryInterface(IID_IFabricStringResult, nullptr), E_POINTER);
-        BOOST_CHECK(!result.try_as<IFabricStringListResult>());
-        BOOST_CHECK_EXCEPTION((void)result.as<IFabricStringListResult>(), opensf::hresult_error,
-            [](opensf::hresult_error const & error) { return error.code() == E_NOINTERFACE; });
+        expect(eq(result->QueryInterface(IID_IFabricStringListResult, &raw), E_NOINTERFACE));
+        expect(raw == nullptr);
+        expect(eq(result->QueryInterface(IID_IFabricStringResult, nullptr), E_POINTER));
+        expect(!result.try_as<IFabricStringListResult>());
+        try
+        {
+            (void)result.as<IFabricStringListResult>();
+            expect(false) << "Expected hresult_error for unsupported interface";
+        }
+        catch (opensf::hresult_error const & error)
+        {
+            expect(eq(error.code(), E_NOINTERFACE));
+        }
         opensf::com_ptr<IUnknown> empty;
-        BOOST_CHECK_EQUAL(empty.query_to(result), E_POINTER);
-        BOOST_CHECK(!result);
-        BOOST_CHECK_EQUAL(destroyed, 1);
-    }
+        expect(eq(empty.query_to(result), E_POINTER));
+        expect(!result);
+        expect(eq(destroyed, 1));
+    };
 
-    BOOST_AUTO_TEST_CASE(ReferenceTransfersAndAliasedOutput)
+    "ReferenceTransfersAndAliasedOutput"_test = []
     {
         int destroyed = 0;
         auto self = opensf::make_self<Result>(destroyed);
         opensf::com_ptr<IFabricAsyncOperationCallback> callback = self;
         callback->Invoke(nullptr);
-        BOOST_CHECK(self->invoked);
+        expect(self->invoked);
         self.reset();
         callback.copy_from(callback.get());
-        BOOST_REQUIRE_EQUAL(callback.query_to(callback), S_OK);
+        expect(fatal(eq(callback.query_to(callback), S_OK)));
         auto copy = callback;
         opensf::com_ptr<IUnknown> moved = std::move(copy);
-        BOOST_CHECK(!copy);
+        expect(!copy);
         callback.reset();
-        BOOST_CHECK_EQUAL(destroyed, 0);
+        expect(eq(destroyed, 0));
 
         opensf::com_ptr<IUnknown> owner;
         owner.attach(moved.detach());
-        BOOST_CHECK(!moved);
+        expect(!moved);
         auto replacement = opensf::make<Result>(destroyed);
         *owner.put() = replacement.detach();
-        BOOST_CHECK_EQUAL(destroyed, 1);
+        expect(eq(destroyed, 1));
         owner.reset();
-        BOOST_CHECK_EQUAL(destroyed, 2);
-    }
+        expect(eq(destroyed, 2));
+    };
 }

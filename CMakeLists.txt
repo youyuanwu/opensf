@@ -10,6 +10,12 @@ if(CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain AND NOT EXISTS "${vcpkg_toolcha
     )
 endif()
 
+# The vcpkg toolchain reads manifest features during project(), before CTest.
+option(BUILD_TESTING "Build the testing tree." ON)
+if(BUILD_TESTING AND CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain)
+    list(APPEND VCPKG_MANIFEST_FEATURES tests)
+endif()
+
 project(OpenSF LANGUAGES C CXX)
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_C_COMPILER_ID STREQUAL "Clang"

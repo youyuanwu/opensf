@@ -3,8 +3,18 @@ target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp)
 target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 
-add_sf_test(OpenSF.Com.Test common/Com.Test.cpp CONFIG common/OpenSF.Com.Test.exe.cfg RESCAN FabricUUID)
-target_link_libraries(OpenSF.Com.Test PRIVATE opensf::com)
+include(FetchContent)
+FetchContent_Declare(ut
+    URL https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v2.3.1
+    URL_HASH SHA512=f95bdc9ba483f309bdcbe57d2fef92a0b4301bdb1c83700e711ac152c72a76b1d502a16462cca48074db024c0eb97920ffca7b3236f04c3bb40080c672c80f50
+    FIND_PACKAGE_ARGS 2.3.1 CONFIG)
+FetchContent_MakeAvailable(ut)
+
+add_executable(OpenSF.Com.Test common/Com.Test.cpp)
+target_link_libraries(OpenSF.Com.Test PRIVATE opensf::com Boost::ut FabricUUID)
+set_target_properties(OpenSF.Com.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+add_test(NAME OpenSF.Com.Test COMMAND OpenSF.Com.Test)
+set_tests_properties(OpenSF.Com.Test PROPERTIES TIMEOUT 60)
 
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)

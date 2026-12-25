@@ -2,5 +2,13 @@
   "name": "opensf",
   "dependencies": [
     "libuuid"
-  ]
+  ],
+  "features": {
+    "tests": {
+      "description": "Unit tests for the OpenSF C++ SDK",
+      "dependencies": [
+        "bext-ut"
+      ]
+    }
+  }
 }
