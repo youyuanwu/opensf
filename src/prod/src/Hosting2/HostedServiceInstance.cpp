@@ -626,6 +626,9 @@ void HostedServiceInstance::TerminateServiceInstance()
 
 Common::ErrorCode HostedServiceInstance::ConfigurePortSecurity(bool cleanup)
 {
+#ifdef SF_PROCESS_ONLY_HOSTING
+    return HostedServiceObj.needPortAcls_ ? ErrorCodeValue::NotImplemented : ErrorCodeValue::Success;
+#else
     ErrorCode error;
     bool isHttps = false;
     if (HostedServiceObj.protocol_ == ProtocolType::Enum::Https)
@@ -708,4 +711,5 @@ Common::ErrorCode HostedServiceInstance::ConfigurePortSecurity(bool cleanup)
     }
 
     return error;
+#endif
 }

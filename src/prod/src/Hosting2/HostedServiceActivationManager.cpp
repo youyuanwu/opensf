@@ -58,6 +58,7 @@ protected:
             "HostedServiceActivationManager service account IsSystem {0}",
             owner_.isSystem_);
 
+#ifndef SF_PROCESS_ONLY_HOSTING
         error = owner_.endpointProvider_->Open();
         if(!error.IsSuccess())
         {
@@ -71,6 +72,7 @@ protected:
             return;
         }
 
+#endif
         owner_.RegisterIpcRequestHandler();
 
         InitializeAllServices(thisSPtr);
@@ -109,6 +111,9 @@ private:
             return;
         }
 
+#ifdef SF_PROCESS_ONLY_HOSTING
+        StartHostedServices(thisSPtr);
+#else
         if (HostingConfig::GetConfig().DisableContainers)
         {
             Trace.WriteInfo(
@@ -123,8 +128,10 @@ private:
         {
             StartContainerActivatorService(thisSPtr);
         }
+#endif
     }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
     void StartContainerActivatorService(AsyncOperationSPtr const & thisSPtr)
     {
         HostedServiceSPtr containerManagerSerivce;
@@ -178,6 +185,7 @@ private:
 
         StartHostedServices(operation->Parent);
     }
+#endif
 
     void StartHostedServices(AsyncOperationSPtr const & thisSPtr)
     { 
@@ -371,6 +379,9 @@ private:
         {
             owner_.UnregisterIpcRequestHandler();
 
+#ifdef SF_PROCESS_ONLY_HOSTING
+            TryComplete(thisSPtr, lastError_);
+#else
             auto error = owner_.endpointProvider_->Close();
             if (!error.IsSuccess())
             {
@@ -382,6 +393,7 @@ private:
             }
 
             DeactivateContainerActivatorService(thisSPtr);
+#endif
         }
     }
 
@@ -763,8 +775,10 @@ HostedServiceActivationManager::HostedServiceActivationManager(
     auto map = make_shared<HostedServiceMap>();
     servicesMap_ = move(map);
 
+#ifndef SF_PROCESS_ONLY_HOSTING
     auto endpointProvider = make_unique<HttpEndpointSecurityProvider>(root);
     endpointProvider_ = move(endpointProvider);
+#endif
 }
 
 HostedServiceActivationManager::~HostedServiceActivationManager()
@@ -808,7 +822,9 @@ void HostedServiceActivationManager::OnAbort()
         "Aborting HostedServiceActivationManager");
 
     FabricHostConfig::GetConfig().UnregisterForUpdates(this);
+#ifndef SF_PROCESS_ONLY_HOSTING
     this->endpointProvider_->Abort();
+#endif
     vector<HostedServiceSPtr> hostedServices = this->servicesMap_->Close();
     for(auto iter = hostedServices.begin(); iter != hostedServices.end(); iter++)
     {
@@ -1009,6 +1025,7 @@ void HostedServiceActivationManager::GetHostedServiceCertificateThumbprint(Strin
     thumbprint = iter->second;
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 ErrorCode HostedServiceActivationManager::CreateContainerActivatorService(
     __out HostedServiceSPtr & containerActivatorSerivce)
 {
@@ -1062,6 +1079,7 @@ ErrorCode HostedServiceActivationManager::CreateContainerActivatorService(
     return ErrorCode::Success();
 }
 
+#endif
 HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(wstring const & section, StringMap const & entries)
 {
     HostedServiceSPtr hostedService=nullptr;
@@ -1520,7 +1538,9 @@ void HostedServiceActivationManager::OnHostedServiceTerminated(
 
     if (error.IsSuccess())
     {
+#ifndef SF_PROCESS_ONLY_HOSTING
         this->NotifyHostedServiceTermination(serviceName);
+#endif
 
         vector<wstring> childServiceNames;
         hostedService->ClearChildServices(childServiceNames);
@@ -1635,6 +1655,7 @@ void HostedServiceActivationManager::OnHostedServiceTerminated(
     }
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void HostedServiceActivationManager::NotifyHostedServiceTermination(wstring const & hostedServiceName)
 {
     if (StringUtility::AreEqualCaseInsensitive(
@@ -1644,6 +1665,7 @@ void HostedServiceActivationManager::NotifyHostedServiceTermination(wstring cons
         fabricHost_.ProcessActivationManagerObj->OnContainerActivatorServiceTerminated();
     }
 }
+#endif
 
 void HostedServiceActivationManager::RegisterIpcRequestHandler()
 {
@@ -1713,6 +1735,17 @@ void HostedServiceActivationManager::ProcessActivateHostedServiceRequest(
     SecurityUserSPtr secUser;
     bool shouldUpdate = false;
     HostedServiceParameters const & params = request.Parameters;
+
+#ifdef SF_PROCESS_ONLY_HOSTING
+    if (StringUtility::AreEqualCaseInsensitive(params.EndpointProtocol, L"http") ||
+        StringUtility::AreEqualCaseInsensitive(params.EndpointProtocol, L"https") ||
+        StringUtility::AreEqualCaseInsensitive(params.ServiceName, Constants::FabricContainerActivatorServiceName))
+    {
+        WriteWarning(TraceType_ActivationManager, Root.TraceId, "Unsupported hosted service: {0}", params.ServiceName);
+        SendReply(ErrorCodeValue::NotImplemented, context);
+        return;
+    }
+#endif
 
     {
         AcquireWriteLock lock(lock_);

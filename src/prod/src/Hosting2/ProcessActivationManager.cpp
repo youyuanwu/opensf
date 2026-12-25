@@ -110,6 +110,7 @@ private:
     bool isRootContainer_;
 };
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 class ProcessActivationManager::NotifyContainerHealthCheckStatusAsyncOperation :
     public AsyncOperation,
     TextTraceComponent<TraceTaskCodes::Hosting>
@@ -303,6 +304,7 @@ private:
     TimeSpan nextStartTime_;
 };
 
+#endif
 class ProcessActivationManager::OpenAsyncOperation :
     public AsyncOperation,
         TextTraceComponent<TraceTaskCodes::Hosting>
@@ -342,6 +344,7 @@ class ProcessActivationManager::OpenAsyncOperation :
                 TryComplete(thisSPtr, error);
                 return;
             }
+#ifndef SF_PROCESS_ONLY_HOSTING
             error = owner_.endpointProvider_->Open();
             WriteTrace(
                 error.ToLogLevel(),
@@ -354,6 +357,7 @@ class ProcessActivationManager::OpenAsyncOperation :
                 TryComplete(thisSPtr, error);
                 return;
             }
+#endif
             error = owner_.crashDumpConfigurationManager_->Open();
             if (!error.IsSuccess())
             {
@@ -399,6 +403,10 @@ class ProcessActivationManager::OpenAsyncOperation :
             //Also this will initialize the libcgoup library
             SetupCgroups();
 #endif
+#ifdef SF_PROCESS_ONLY_HOSTING
+            owner_.ScheduleTimerForStats(HostingConfig::GetConfig().InitialStatisticsInterval);
+            TryComplete(thisSPtr, ErrorCodeValue::Success);
+#else
             auto operation = owner_.containerActivator_->BeginOpen(
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const& operation)
@@ -407,6 +415,7 @@ class ProcessActivationManager::OpenAsyncOperation :
             },
                 thisSPtr);
             OnContainerActivatorOpenCompleted(operation, true);
+#endif
         }
 #if defined(PLATFORM_UNIX)
 
@@ -464,6 +473,7 @@ CleanupSetupCgroup:
         }
 
 #endif
+#ifndef SF_PROCESS_ONLY_HOSTING
         void OnContainerActivatorOpenCompleted(AsyncOperationSPtr const & operation, bool expectedCompletedSyncronously)
         {
             if (operation->CompletedSynchronously != expectedCompletedSyncronously)
@@ -488,6 +498,7 @@ CleanupSetupCgroup:
 
             TryComplete(operation->Parent, error);
         }
+#endif
 
     private:
         TimeoutHelper timeoutHelper_;
@@ -610,6 +621,7 @@ private:
                     err);
                 lastError_.Overwrite(err);
             }
+#ifndef SF_PROCESS_ONLY_HOSTING
             err = owner_.endpointProvider_->Close();
             if (!err.IsSuccess())
             {
@@ -620,6 +632,7 @@ private:
                     err);
                 lastError_.Overwrite(err);
             }
+#endif
             err = owner_.firewallProvider_->Close();
             if (!err.IsSuccess())
             {
@@ -631,6 +644,9 @@ private:
                 lastError_.Overwrite(err);
             }
 
+#ifdef SF_PROCESS_ONLY_HOSTING
+            TryComplete(thisSPtr, lastError_);
+#else
             auto operation = owner_.containerActivator_->BeginClose(
                 FabricHostConfig::GetConfig().StopTimeout,
                 [this](AsyncOperationSPtr const & operation)
@@ -640,9 +656,11 @@ private:
                 thisSPtr);
 
             ContainerActivatorDeactivated(operation, true);
+#endif
         }
     }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
     void ContainerActivatorDeactivated(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynhronously)
@@ -665,6 +683,7 @@ private:
         lastError_.ReadValue();
         TryComplete(operation->Parent, lastError_);
     }
+#endif
 
 private:
     TimeoutHelper timeoutHelper_;
@@ -711,6 +730,13 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
+#ifdef SF_PROCESS_ONLY_HOSTING
+        if (isContainerHost_)
+        {
+            SendActivateProcessReplyAndComplete(ErrorCodeValue::NotImplemented, thisSPtr);
+            return;
+        }
+#endif
         bool appHostPresent;
         ErrorCode success(ErrorCodeValue::Success);
         auto error = owner_.applicationServiceMap_->Contains(nodeId_, appServiceId_, appHostPresent);
@@ -1019,6 +1045,7 @@ private:
     Transport::IpcReceiverContextUPtr context_;
 };
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 class ProcessActivationManager::TerminateServicesAsyncOperation :
     public AsyncOperation,
     TextTraceComponent<TraceTaskCodes::Hosting>
@@ -1466,6 +1493,7 @@ private:
     Transport::IpcReceiverContextUPtr context_;
 };
 
+#endif
 class ProcessActivationManager::FabricUpgradeAsyncOperation :
     public AsyncOperation,
     TextTraceComponent<TraceTaskCodes::Hosting>
@@ -1946,6 +1974,7 @@ private:
     IpcReceiverContextUPtr context_;
 };
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 class ProcessActivationManager::DownloadContainerImagesAsyncOperation : public AsyncOperation
 {
 public:
@@ -2074,6 +2103,7 @@ private:
     Transport::IpcReceiverContextUPtr context_;
 };
 
+#endif
 class ProcessActivationManager::GetResourceUsageAsyncOperation : public AsyncOperation
 {
 public:
@@ -2197,6 +2227,7 @@ private:
     Transport::IpcReceiverContextUPtr context_;
 };
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 class ProcessActivationManager::GetContainerInfoAsyncOperation : public AsyncOperation
 {
 public:
@@ -2909,6 +2940,7 @@ private:
     wstring networkName_;
 };
 
+#endif
 ProcessActivationManager::ProcessActivationManager(
     ComponentRoot const & root,
     FabricActivationManager const & activationManager)
@@ -2927,13 +2959,14 @@ ProcessActivationManager::ProcessActivationManager(
     applicationServiceMap_ = move(map);
     auto principalsprovider = make_unique<SecurityPrincipalsProvider>(root);
     principalsProvider_ = move(principalsprovider);
-    auto endpointProvider = make_unique<HttpEndpointSecurityProvider>(root);
-    endpointProvider_ = move(endpointProvider);
     auto crashDumpConfigurationManager = make_unique<CrashDumpConfigurationManager>(root);
     crashDumpConfigurationManager_ = move(crashDumpConfigurationManager);
     auto firewallProvider = make_unique<FirewallSecurityProvider>(root);
     firewallProvider_ = move(firewallProvider);
 
+#ifndef SF_PROCESS_ONLY_HOSTING
+    auto endpointProvider = make_unique<HttpEndpointSecurityProvider>(root);
+    endpointProvider_ = move(endpointProvider);
     auto containerActivator = make_unique<ContainerActivator>(
         root,
         *this,
@@ -2951,6 +2984,7 @@ ProcessActivationManager::ProcessActivationManager(
         });
 
     containerActivator_ = move(containerActivator);
+#endif
 }
 
 ProcessActivationManager::~ProcessActivationManager()
@@ -2998,10 +3032,12 @@ void ProcessActivationManager::OnAbort()
     {
         (*iter)->AbortAndWaitForTermination();
     }
-    this->endpointProvider_->Abort();
     this->crashDumpConfigurationManager_->Abort();
     this->firewallProvider_->Abort();
+#ifndef SF_PROCESS_ONLY_HOSTING
+    this->endpointProvider_->Abort();
     this->containerActivator_->Abort();
+#endif
 
     if (this->statisticsIntervalTimerSPtr_)
     {
@@ -3154,6 +3190,7 @@ void ProcessActivationManager::FinishSendServiceTerminationMessage(AsyncOperatio
     }
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::OnContainerHealthCheckStatusEvent(
     wstring const & nodeId,
     vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
@@ -3270,6 +3307,7 @@ Common::ErrorCode ProcessActivationManager::EndPublishNetworkTablesRequest(
     return PublishNetworkTablesAsyncOperation::End(operation);
 }
 
+#endif
 bool ProcessActivationManager::IsRequestorRegistered(wstring const & requestorId)
 {
     bool contains;
@@ -3458,11 +3496,6 @@ void ProcessActivationManager::ProcessIpcMessage(
     {
         this->ProcessConfigureSecurityPrincipalRequest(message, context);
     }
-    else if (action == Hosting2::Protocol::Actions::CleanupPortSecurity ||
-        action == Hosting2::Protocol::Actions::SetupPortSecurity)
-    {
-        this->ProcessConfigureEndpointSecurityRequest(message, context);
-    }
     else if (action == Hosting2::Protocol::Actions::ConfigureCrashDumpRequest)
     {
         this->crashDumpConfigurationManager_->ProcessConfigureCrashDumpRequest(message, context);
@@ -3495,6 +3528,30 @@ void ProcessActivationManager::ProcessIpcMessage(
     {
         this->ProcessRemoveApplicationGroupRequest(message, context);
     }
+#if defined(PLATFORM_UNIX)
+    else if (action == Hosting2::Protocol::Actions::DeleteApplicationFolder)
+    {
+        this->ProcessDeleteApplicationFolderRequest(message, context);
+    }
+#endif
+    else if (action == Hosting2::Protocol::Actions::ConfigureNodeForDnsService)
+    {
+        this->ProcessConfigureNodeForDnsServiceMessage(message, context);
+    }
+    else if (action == Hosting2::Protocol::Actions::ConfigureEndpointCertificatesAndFirewallPolicy)
+    {
+        this->ProcessConfigureEndpointCertificatesAndFirewallPolicyRequest(message, context);
+    }
+    else if (action == Management::ResourceMonitor::ResourceMeasurementRequest::ResourceMeasureRequestAction)
+    {
+        this->ProcessGetResourceUsage(message, context);
+    }
+#ifndef SF_PROCESS_ONLY_HOSTING
+    else if (action == Hosting2::Protocol::Actions::CleanupPortSecurity ||
+        action == Hosting2::Protocol::Actions::SetupPortSecurity)
+    {
+        this->ProcessConfigureEndpointSecurityRequest(message, context);
+    }
     else if (action == Hosting2::Protocol::Actions::AssignIpAddresses)
     {
         this->ProcessAssignIPAddressesRequest(message, context);
@@ -3515,12 +3572,6 @@ void ProcessActivationManager::ProcessIpcMessage(
     {
         this->ProcessGetDeployedNetworksRequest(message, context);
     }
-#if defined(PLATFORM_UNIX)
-    else if (action == Hosting2::Protocol::Actions::DeleteApplicationFolder)
-    {
-        this->ProcessDeleteApplicationFolderRequest(message, context);
-    }
-#endif
     else if (action == Hosting2::Protocol::Actions::ConfigureContainerCertificateExport)
     {
         this->ProcessConfigureContainerCertificateExportRequest(message, context);
@@ -3537,37 +3588,34 @@ void ProcessActivationManager::ProcessIpcMessage(
     {
         this->ProcessDeleteContainerImagesMessage(message, context);
     }
-    else if (action == Hosting2::Protocol::Actions::ConfigureNodeForDnsService)
-    {
-        this->ProcessConfigureNodeForDnsServiceMessage(message, context);
-    }
     else if (action == Hosting2::Protocol::Actions::SetupContainerGroup)
     {
         this->ProcessSetupContainerGroupRequest(message, context);
-    }
-    else if (action == Hosting2::Protocol::Actions::ConfigureEndpointCertificatesAndFirewallPolicy)
-    {
-        this->ProcessConfigureEndpointCertificatesAndFirewallPolicyRequest(message, context);
     }
     else if (action == Hosting2::Protocol::Actions::GetContainerInfo)
     {
         this->ProcessGetContainerInfoMessage(message, context);
     }
-    else if (action == Management::ResourceMonitor::ResourceMeasurementRequest::ResourceMeasureRequestAction)
-    {
-        this->ProcessGetResourceUsage(message, context);
-    }
     else if (action == Hosting2::Protocol::Actions::GetImages)
     {
         this->ProcessGetImagesMessage(message, context); // Process request to get available images on node
     }
+#endif
     else
     {
+#ifdef SF_PROCESS_ONLY_HOSTING
+        // A transport fault works for all the different container and HTTP reply types.
+        WriteWarning(TraceType_ActivationManager, Root.TraceId, "Unsupported activator action: {0}", action);
+        auto reply = make_unique<Message>();
+        reply->Headers.Add(FaultHeader(ErrorCodeValue::NotImplemented));
+        context->Reply(move(reply));
+#else
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
             "Dropping unsupported message: {0}",
             message);
+#endif
     }
 }
 
@@ -3633,6 +3681,7 @@ void ProcessActivationManager::OnActivateServiceCompleted(AsyncOperationSPtr con
         error);
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::OnContainerGroupSetupCompleted(AsyncOperationSPtr const & operation)
 {
     auto error = ActivateContainerGroupRootAsyncOperation::End(operation);
@@ -3642,6 +3691,7 @@ void ProcessActivationManager::OnContainerGroupSetupCompleted(AsyncOperationSPtr
         error);
 }
 
+#endif
 void ProcessActivationManager::ProcessDeactivateProcessRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -4212,6 +4262,7 @@ void ProcessActivationManager::ProcessDeleteApplicationFolderRequest(
 }
 #endif
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessConfigureEndpointSecurityRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -4259,6 +4310,7 @@ void ProcessActivationManager::ProcessConfigureEndpointSecurityRequest(
     }
 }
 
+#endif
 ErrorCode ProcessActivationManager::ConfigureFirewallPolicy(
     bool removeRule,
     wstring const & servicePackageId,
@@ -4296,6 +4348,7 @@ ErrorCode ProcessActivationManager::ConfigureFirewallPolicy(
     return error;
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 ErrorCode ProcessActivationManager::ConfigureEndpointCertificates(
     std::vector<EndpointCertificateBinding> const & endpointCertificateBindings,
     std::wstring const & servicePackageId,
@@ -4374,6 +4427,7 @@ ErrorCode ProcessActivationManager::ConfigureEndpointCertificates(
     return error;
 }
 
+#endif
 void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPolicyRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -4392,6 +4446,13 @@ void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPo
 
     ErrorCode error, lastError;
 
+#ifdef SF_PROCESS_ONLY_HOSTING
+    if (!request.EndpointCertificateBindings.empty())
+    {
+        SendFabricActivatorOperationReply(ErrorCodeValue::NotImplemented, context);
+        return;
+    }
+#endif
     if (!request.FirewallPorts.empty())
     {
         error = this->ConfigureFirewallPolicy(
@@ -4420,6 +4481,7 @@ void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPo
         }
     }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
     error = this->ConfigureEndpointCertificates(
         request.EndpointCertificateBindings,
         request.ServicePackageId,
@@ -4430,10 +4492,12 @@ void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPo
     {
         lastError.Overwrite(error);
     }
+#endif
 
     SendFabricActivatorOperationReply(lastError, context);
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessAssignIPAddressesRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -4729,6 +4793,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworksRequest(
     context->Reply(move(reply));
 }
 
+#endif
 void ProcessActivationManager::SendDeactivateProcessReply(
     wstring const & appServiceId,
     Common::ErrorCode const & error,
@@ -4744,6 +4809,7 @@ void ProcessActivationManager::SendDeactivateProcessReply(
     context->Reply(move(reply));
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -4991,6 +5057,7 @@ void ProcessActivationManager::ProcessCleanupContainerCertificateExportRequest(
     SendFabricActivatorOperationReply(error, context);
 }
 
+#endif
 void ProcessActivationManager::ProcessUnregisterActivatorClientRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -5068,6 +5135,7 @@ void ProcessActivationManager::FinishFabricUpgradeRequest(AsyncOperationSPtr con
         error);
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessSetupContainerGroupRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -5121,6 +5189,7 @@ void ProcessActivationManager::ProcessSetupContainerGroupRequest(
     }
 }
 
+#endif
 void ProcessActivationManager::ProcessCreateSymbolicLinkRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -5176,6 +5245,7 @@ void ProcessActivationManager::ProcessCreateSymbolicLinkRequest(
     this->SendFabricActivatorOperationReply(error, context);
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessDownloadContainerImagesMessage(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -5291,6 +5361,7 @@ void ProcessActivationManager::OnGetContainerInfoOperationCompleted(AsyncOperati
         error);
 }
 
+#endif
 void ProcessActivationManager::ProcessGetResourceUsage(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -5335,6 +5406,7 @@ void ProcessActivationManager::OnGetResourceUsageComplete(AsyncOperationSPtr con
         error);
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessGetImagesMessage(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -5363,6 +5435,7 @@ void ProcessActivationManager::OnGetImagesCompleted(AsyncOperationSPtr const & o
     auto error = GetImagesAsyncOperation::End(operation);
 }
 
+#endif
 void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
     __in Transport::Message & message,
     __in Transport::IpcReceiverContextUPtr & context)
@@ -5852,9 +5925,10 @@ ErrorCode ProcessActivationManager::TerminateAndCleanup(
             activatorRequestor->Abort();
 
             vector<ApplicationServiceSPtr> appServices = this->applicationServiceMap_->RemoveAllByParentId(nodeId);
+#ifndef SF_PROCESS_ONLY_HOSTING
             vector<ApplicationServiceSPtr> containers;
-
             vector<wstring> cgroupsToCleanup;
+#endif
             for (auto iter = appServices.begin(); iter != appServices.end(); ++iter)
             {
                 WriteWarning(
@@ -5862,6 +5936,7 @@ ErrorCode ProcessActivationManager::TerminateAndCleanup(
                     Root.TraceId,
                     "Application host {0} is not terminated. Aborting now",
                     (*iter)->ApplicationServiceId);
+#ifndef SF_PROCESS_ONLY_HOSTING
                 if((*iter)->IsContainerHost)
                 {
 #if defined(PLATFORM_UNIX)
@@ -5874,10 +5949,12 @@ ErrorCode ProcessActivationManager::TerminateAndCleanup(
                     containers.push_back(*iter);
                 }
                 else
+#endif
                 {
                     (*iter)->AbortAndWaitForTermination();
                 }
             }
+#ifndef SF_PROCESS_ONLY_HOSTING
             if(!containers.empty())
             {
                 auto operation = AsyncOperation::CreateAndStart<TerminateServicesAsyncOperation>(
@@ -5891,6 +5968,7 @@ ErrorCode ProcessActivationManager::TerminateAndCleanup(
                 },
                 this->Root.CreateAsyncOperationRoot());
             }
+#endif
             this->principalsProvider_->Cleanup(nodeId).ReadValue();
 
 #if !defined(PLATFORM_UNIX)
@@ -5930,6 +6008,7 @@ ErrorCode ProcessActivationManager::TerminateAndCleanup(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::OnTerminateServicesCompleted(AsyncOperationSPtr const & operation)
 {
     auto error = TerminateServicesAsyncOperation::End(operation);
@@ -6301,6 +6380,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
 }
 #endif
 
+#endif
 void ProcessActivationManager::ScheduleTimerForStats(TimeSpan const& timeSpan)
 {
     if (timeSpan != TimeSpan::MaxValue)
@@ -6329,6 +6409,7 @@ void ProcessActivationManager::PostStatistics(TimerSPtr const & timer)
     this->ScheduleTimerForStats(HostingConfig::GetConfig().StatisticsInterval);
 }
 
+#ifndef SF_PROCESS_ONLY_HOSTING
 // Test Methods
 bool ProcessActivationManager::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimitCP, std::vector<uint64> & memoryLimitCP) const
 {
@@ -6420,3 +6501,4 @@ bool ProcessActivationManager::Test_VerifyPods(__inout std::vector<int> & contai
 
     return true;
 }
+#endif

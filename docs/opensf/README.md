@@ -81,7 +81,7 @@ deployment or upgrades.
 ## Native service executables
 
 ```sh
-cmake --build --preset linux-dev --target FabricGatewayExe FabricTypeHost \
+cmake --build --preset linux-dev --target FabricHost FabricGatewayExe FabricTypeHost \
     FileStoreServiceExe FabricRM FabricCSS FabricDnsService
 ```
 
@@ -90,6 +90,7 @@ two targets distinguishes them from existing static library targets.
 
 | CMake target | Executable | Purpose |
 | --- | --- | --- |
+| `FabricHost` | `FabricHost` | Process-only activation daemon for hosted services and application hosts |
 | `FabricGatewayExe` | `FabricGateway` | TCP gateway for a node's Naming IPC endpoint |
 | `FabricTypeHost` | `FabricTypeHost` | Stateless service type host |
 | `FileStoreServiceExe` | `FileStoreService` | File store service |
@@ -386,12 +387,20 @@ ctest --preset linux-dev -R '^Testability\.Test$'
 
 ## Process hosting
 
-`Hosting2` builds the node-side hosting library and the Linux process
-activator. It uses system libcgroup for process resource governance.
-The native build excludes containers, CRI, Docker, HTTP and the separate
-FabricHost activation daemon. It needs neither gRPC, protobuf nor cpprestsdk.
-Shared manifest types and activator IPC messages are retained. Service package
-setup rejects container entry points and HTTP(S) endpoints with `NotImplemented`.
+`Hosting2` builds the node-side hosting library, the Linux process activator
+and the daemon-side activation managers used by `FabricHost`. It uses system
+libcgroup for process resource governance. The native build excludes containers,
+CRI, Docker and HTTP. It needs neither gRPC, protobuf nor cpprestsdk.
+Shared manifest types and activator IPC messages are retained. Container
+activation and HTTP(S) endpoint setup return `NotImplemented`.
+
+`FabricHost` requires `[Hosting] DisableContainers=true` and
+`LocalNatIpProviderEnabled=false` (the default). It includes hosted service
+configuration updates, activator client registration and process lifecycle
+requests over IPC. The build does not provide `FabricSetup`, deployment
+configuration or system application packages. Daemon startup and automatic
+activation have not been verified. The standalone node instructions above
+still run `Fabric` directly.
 
 ```sh
 cmake --build --preset linux-dev --target Hosting2.Test

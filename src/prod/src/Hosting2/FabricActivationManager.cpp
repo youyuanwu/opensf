@@ -321,6 +321,16 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
+#ifdef SF_PROCESS_ONLY_HOSTING
+        auto const & config = HostingConfig::GetConfig();
+        if (!config.DisableContainers || config.LocalNatIpProviderEnabled)
+        {
+            WriteError(TraceType_ActivationManager, activationManager_.TraceId,
+                "Process-only FabricHost requires DisableContainers=true and LocalNatIpProviderEnabled=false");
+            TryComplete(thisSPtr, ErrorCodeValue::NotImplemented);
+            return;
+        }
+#endif
         OpenTraceSessionManager(thisSPtr);
     }
 
@@ -424,7 +434,11 @@ private:
                 return;
             }
             
+#ifdef SF_PROCESS_ONLY_HOSTING
+            OpenCertificateAclingManager(operation->Parent);
+#else
             SetupContainerLogRootDirectory(operation->Parent);
+#endif
         }
         else if (!operation->CompletedSynchronously &&
             setupRetryCount_ < FabricHostConfig::GetConfig().ActivationMaxFailureCount)
@@ -656,6 +670,7 @@ private:
     void SetupNatNetworkProvider(AsyncOperationSPtr const& operation)
     {
         ErrorCode error;
+#ifndef SF_PROCESS_ONLY_HOSTING
         if (HostingConfig::GetConfig().LocalNatIpProviderEnabled)
         {
             WriteInfo(
@@ -692,6 +707,7 @@ private:
 #endif
 #endif // defined(LOCAL_NAT_NETWORK_SETUP)
         }
+#endif
         TryComplete(operation, error);
     }
 
@@ -731,7 +747,7 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-#if defined(LOCAL_NAT_NETWORK_SETUP)
+#if defined(LOCAL_NAT_NETWORK_SETUP) && !defined(SF_PROCESS_ONLY_HOSTING)
         RemoveNatIpAddressProvider(thisSPtr);
 #else
         CloseServiceActivator(thisSPtr);
@@ -1048,10 +1064,12 @@ void FabricActivationManager::OnAbort()
             this->setupRetryTimer_.reset();
         }
     }
+#ifndef SF_PROCESS_ONLY_HOSTING
     if(processActivationManager_)
     {
         this->processActivationManager_->ContainerActivatorObj->AbortNatIpAddressProvider();
     }
+#endif
     if(ipcServer_)
     {
         this->ipcServer_->Abort();

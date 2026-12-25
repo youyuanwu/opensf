@@ -294,14 +294,9 @@ include_directories("..")
 if(BUILD_SF_NATIVE)
     pkg_check_modules(CGROUP REQUIRED IMPORTED_TARGET libcgroup)
 
-    # Node-side hosting keeps the activator IPC contracts, but does not run
-    # the separate FabricHost daemon or its container and HTTP backends.
+    # Fabric and FabricHost share the process activation and IPC implementations.
     list(REMOVE_ITEM LINUX_SOURCES
         ../stdafx.cpp
-        ../ActivatorRequestor.cpp ../ApplicationService.cpp ../ApplicationServiceMap.cpp
-        ../FabricActivationManager.cpp ../FabricRestartManager.cpp
-        ../HostedServiceActivationManager.cpp ../HostedService.cpp
-        ../HostedServiceInstance.cpp ../HostedServiceMap.cpp ../ProcessActivationManager.cpp
         ../HttpEndpointSecurityProvider.cpp
         ../ClearContainerHelper.cpp ../ContainerConfig.cpp ../ContainerHostConfig.cpp
         ../ContainerEventConfig.cpp ../ContainerStats.cpp ../RepositoryAuthConfig.cpp

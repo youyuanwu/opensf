@@ -450,6 +450,7 @@ if(BUILD_SF_NATIVE)
     endfunction()
 
     add_subdirectory(src/retail/native/FabricGateway)
+    add_subdirectory(src/retail/native/fabrichost)
     add_subdirectory(src/retail/native/FabricTypeHost)
     add_subdirectory(src/retail/native/FileStoreService)
     add_subdirectory(src/retail/native/FabricRM)
@@ -460,7 +461,7 @@ if(BUILD_SF_NATIVE)
         # LLD uses less memory for the full node. Ignore PAL's Windows strsafe.lib directive.
         foreach(target IN ITEMS Fabric FabricNode.Test FabricNode.TestHost FabricCommon FabricClient
                 FabricRuntimeShared FabricImageStore FabricTransport FabricServiceCommunication
-                FabricGatewayExe FabricTypeHost FileStoreServiceExe FabricRM FabricCSS FabricDnsService
+                FabricGatewayExe FabricHost FabricTypeHost FileStoreServiceExe FabricRM FabricCSS FabricDnsService
                 FabricFaultAnalysisService FabricUpgradeOrchestrationService
                 FabricInfrastructureService FabricTokenValidationService)
             if(TARGET ${target})
