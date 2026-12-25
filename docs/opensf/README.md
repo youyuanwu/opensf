@@ -17,9 +17,9 @@ On Ubuntu 26.04 x86-64, install the build prerequisites and run from the reposit
 sudo apt install build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
     libboost-dev perl
-cmake --preset linux-release
-cmake --build --preset linux-release
-ctest --preset linux-release
+cmake --preset linux-dev
+cmake --build --preset linux-dev
+ctest --preset linux-dev -j2
 ```
 
 For day-to-day development, `linux-dev` uses CMake's `Debug` configuration
@@ -27,7 +27,8 @@ and enables SF's `DBG` code paths. It disables optimization and emits file
 and line information for backtraces (`-O0 -gline-tables-only`) instead of
 full debug symbols. It uses two build jobs and a
 separate `out/build/linux-dev/` directory, so the first build recompiles the
-selected targets without replacing the optimized build.
+selected targets without replacing the optimized build. For a quick check
+instead of the full build and test run:
 
 ```sh
 cmake --preset linux-dev
@@ -35,8 +36,8 @@ cmake --build --preset linux-dev --target KNodeTableUserTests.exe
 ctest --preset linux-dev -R '^KNodeTable$'
 ```
 
-Omit `--target` and `-R` to build and test everything. Use `linux-release`
-to check for optimization-sensitive regressions.
+Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
+regressions.
 
 Both presets use system libraries and need no network access after
 package installation. If you configured with the previous vcpkg default,
@@ -122,7 +123,8 @@ Agent (RA), shared failover and subsystem sources. The build also produces
 packages are needed.
 
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
-their default configuration using the shared Boost.Test host. `FM.Test` covers
+their default configuration using the shared Boost.Test host. Allow about two
+minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers
 configuration, throttling, rebuild, state transitions and service and failover
 unit caches. `RA.Test` exercises reconfiguration, replica lifecycle, queries,
 upgrades and in-memory storage with the original scenario harness. The

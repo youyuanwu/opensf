@@ -26,6 +26,7 @@ if(BUILD_SF_NATIVE)
     add_sf_test(LoadBalancing.Test ${LOAD_BALANCING_TEST_SOURCES})
     target_link_libraries(LoadBalancing.Test PRIVATE LoadBalancing)
     add_precompiled_header(LoadBalancing.Test ../stdafx.h)
+    set_tests_properties(LoadBalancing.Test PROPERTIES TIMEOUT 240)
     return()
 endif()
 
