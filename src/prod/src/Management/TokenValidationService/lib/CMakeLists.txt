@@ -9,6 +9,10 @@ set( LINUX_SOURCES
 
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    list(REMOVE_ITEM LINUX_SOURCES ../stdafx.cpp)
+endif()
+
 add_library(objects_TokenValidationService OBJECT ${LINUX_SOURCES})
 
 add_precompiled_header(objects_TokenValidationService ../stdafx.h)

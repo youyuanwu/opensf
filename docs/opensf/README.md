@@ -4,7 +4,7 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
 `Query`, `ManagementRepairManager`, `ResourceManager`, `CentralSecretService`,
-`HealthManager`, `ClusterManager`,
+`HealthManager`, `ClusterManager`, `DnsService`,
 `ManagementSubsystem`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
 `FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
@@ -22,7 +22,7 @@ On Ubuntu 26.04 x86-64, install the build prerequisites and run from the reposit
 ```sh
 sudo apt install build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
-    libboost-dev libcgroup-dev perl
+    libboost-dev libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
 ctest --preset linux-dev -j2
@@ -66,11 +66,23 @@ functions private to avoid overriding system functions. The Windows-only
 `FabricFileGetVersionInfo` is not exported on Linux. These are build-tree
 libraries, not an installed SDK.
 
+The native system service agents also build as shared libraries:
+
+```sh
+cmake --build --preset linux-dev --target FabricFaultAnalysisService \
+    FabricUpgradeOrchestrationService FabricInfrastructureService FabricTokenValidationService
+```
+
+Each `libFabric*Service.so` exports its agent factory and links the shared
+runtime. These are the C++ interfaces to the services, not the managed
+service implementations. Building the agents does not enable managed
+deployment or upgrades.
+
 ## Native service executables
 
 ```sh
 cmake --build --preset linux-dev --target FabricGatewayExe FabricTypeHost \
-    FileStoreServiceExe FabricRM FabricCSS
+    FileStoreServiceExe FabricRM FabricCSS FabricDnsService
 ```
 
 The executables are in `out/build/linux-dev/bin/`. The `Exe` suffix on
@@ -83,6 +95,7 @@ two targets distinguishes them from existing static library targets.
 | `FileStoreServiceExe` | `FileStoreService` | File store service |
 | `FabricRM` | `FabricRM` | Repair Manager |
 | `FabricCSS` | `FabricCSS` | Central Secret Service |
+| `FabricDnsService` | `FabricDnsService` | DNS service using system ICU for internationalized domain names |
 
 These are build targets, not a deployment. The service processes need
 runtime IPC and the appropriate activation context. The build does not

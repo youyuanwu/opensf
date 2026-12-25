@@ -9,13 +9,9 @@ if(BUILD_SF_NATIVE)
     # Service descriptions use these settings and load metrics, not the managed service agents.
     target_sources(objects_ManagementSubsystem PRIVATE
         ../../BackupRestoreService/BackupRestoreServiceConfig.cpp
-        ../../FaultAnalysisService/Constants.cpp
-        ../../FaultAnalysisService/FaultAnalysisServiceConfig.cpp
         ../../GatewayResourceManager/Constants.cpp
         ../../GatewayResourceManager/GatewayResourceManagerConfig.cpp
         ../../LocalSecretService/LocalSecretServiceConfig.cpp
-        ../../UpgradeOrchestrationService/Constants.cpp
-        ../../UpgradeOrchestrationService/UpgradeOrchestrationServiceConfig.cpp
         ../../UpgradeService/UpgradeServiceConfig.cpp)
 else()
     add_precompiled_header(objects_ManagementSubsystem ../stdafx.h)

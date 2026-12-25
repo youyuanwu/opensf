@@ -8,6 +8,9 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_UpgradeOrchestrationService OBJECT ${LINUX_SOURCES})
+if(BUILD_SF_NATIVE)
+    target_sources(objects_UpgradeOrchestrationService PRIVATE ../UpgradeOrchestrationServiceMessage.cpp)
+endif()
 
 add_precompiled_header(objects_UpgradeOrchestrationService ../stdafx.h)
 

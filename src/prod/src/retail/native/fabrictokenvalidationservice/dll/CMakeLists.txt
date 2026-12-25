@@ -1,3 +1,8 @@
+if(BUILD_SF_NATIVE)
+    add_sf_service_agent(TokenValidationService)
+    return()
+endif()
+
 set( LINUX_SOURCES
   ./stdafx.cpp
   ./dllmain.cpp

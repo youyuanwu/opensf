@@ -9,6 +9,11 @@ using namespace std;
 using namespace Common;
 using namespace Api;
 
+#if defined(PLATFORM_UNIX)
+// The Linux prebuilt headers include the interface UUID but no corresponding IID unit.
+extern "C" const IID IID_IFabricUpgradeOrchestrationServiceAgent = __uuidof(IFabricUpgradeOrchestrationServiceAgent);
+#endif
+
 
 // ********************************************************************************************************************
 // ComUpgradeOrchestrationServiceAgentFactory

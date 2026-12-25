@@ -1,3 +1,8 @@
+if(BUILD_SF_NATIVE)
+    add_sf_service_agent(FaultAnalysisService)
+    return()
+endif()
+
 set( LINUX_SOURCES
   ./dllmain.cpp
   ../../../../pal/wc16.c

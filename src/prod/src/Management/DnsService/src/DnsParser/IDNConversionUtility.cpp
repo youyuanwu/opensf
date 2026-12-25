@@ -5,9 +5,12 @@
 
 #if defined(PLATFORM_UNIX)
 #include "stdafx.h"
-#define NULL nullptr
 #include "unicode/idna.h"
 #include "IDNConversionUtility.h"
+
+using icu::IDNA;
+using icu::IDNAInfo;
+using icu::UnicodeString;
 
 void WideCharToChar(
     __in_ecount(length) LPCWSTR wideCharInput,

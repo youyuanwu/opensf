@@ -1,14 +1,9 @@
 
-include_directories(BEFORE "${PROJECT_SOURCE_DIR}/src/Management/DnsService/linux_include")
-include_directories("${PROJECT_SOURCE_DIR}/src/Management/DnsService/include")
-include_directories("${PROJECT_SOURCE_DIR}/src/Management/DnsService/config")
 include_directories("..")
 include_directories("../fabric")
 include_directories("../precomp")
 
-add_compile_options(-rdynamic)
-
-add_executable(${exe_FabricDnsService}
+set(LINUX_SOURCES
   ../FabricData.cpp
   ../FabricDnsService.cpp
   ../FabricDnsServiceFactory.cpp
@@ -17,9 +12,22 @@ add_executable(${exe_FabricDnsService}
   ../fabric/FabricAsyncOperationCallback.cpp
   ../fabric/FabricAsyncOperationContext.cpp
   ../fabric/FabricStringResult.cpp
-  ../precomp/stdafx.cpp
 )
 
+if(BUILD_SF_NATIVE)
+    # The UUID archives and PAL already provide the IID and trace symbols in stdafx.cpp.
+    add_executable(FabricDnsService ${LINUX_SOURCES})
+    configure_sf_service_executable(FabricDnsService FabricDnsService DnsService DnsServiceConfig
+        FabricUUID InternalFabricUUID)
+    target_link_libraries(FabricDnsService PRIVATE FabricRuntimeShared FabricClient)
+    return()
+endif()
+
+include_directories(BEFORE "${PROJECT_SOURCE_DIR}/src/Management/DnsService/linux_include")
+include_directories("${PROJECT_SOURCE_DIR}/src/Management/DnsService/include")
+include_directories("${PROJECT_SOURCE_DIR}/src/Management/DnsService/config")
+add_compile_options(-rdynamic)
+add_executable(${exe_FabricDnsService} ${LINUX_SOURCES} ../precomp/stdafx.cpp)
 add_precompiled_header(${exe_FabricDnsService} ../precomp/stdafx.h)
 
 set_target_properties(${exe_FabricDnsService} PROPERTIES 
