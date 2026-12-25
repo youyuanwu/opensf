@@ -4,5 +4,5 @@ configure_file(Counter/ServiceManifest.xml "${package}/Counter/ServiceManifest.x
 
 add_executable(CounterService main.cpp)
 configure_sf_service_executable(CounterService CounterService FabricUUID InternalFabricUUID)
-target_link_libraries(CounterService PRIVATE FabricRuntimeShared)
+target_link_libraries(CounterService PRIVATE opensf::com FabricRuntimeShared)
 set_target_properties(CounterService PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${package}/Counter/Code")

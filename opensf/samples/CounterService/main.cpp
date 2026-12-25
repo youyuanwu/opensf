@@ -4,11 +4,13 @@
 
 #include "Common/Common.h"
 #include "FabricRuntime_.h"
+#include <opensf/com.h>
 #include "retail/native/ShutdownSignal.h"
 
 namespace
 {
     using namespace Common;
+    using opensf::com_ptr;
     namespace asio = boost::asio;
     using tcp = asio::ip::tcp;
     constexpr wchar_t ServiceType[] = L"CounterServiceType";
@@ -16,15 +18,15 @@ namespace
 
     HRESULT Execute(IFabricKeyValueStoreReplica & store, bool increment, uint64_t & value)
     {
-        ComPointer<IFabricTransaction> transaction;
-        auto hr = store.CreateTransaction(transaction.InitializationAddress());
+        com_ptr<IFabricTransaction> transaction;
+        auto hr = store.CreateTransaction(transaction.put());
         if (FAILED(hr)) { return hr; }
-        auto tx = transaction.GetRawPointer();
+        auto tx = transaction.get();
         bool committing = false;
         KFinally([&] { if (!committing) { tx->Rollback(); } });
 
-        ComPointer<IFabricKeyValueStoreItemResult> result;
-        hr = store.Get(tx, Key, result.InitializationAddress());
+        com_ptr<IFabricKeyValueStoreItemResult> result;
+        hr = store.Get(tx, Key, result.put());
         bool exists = hr != FABRIC_E_KEY_NOT_FOUND;
         FABRIC_SEQUENCE_NUMBER sequence = 0;
         if (exists)
@@ -58,8 +60,8 @@ namespace
                 active->Set();
             }
         });
-        ComPointer<IFabricAsyncOperationContext> context;
-        hr = tx->BeginCommit(5000, callback, context.InitializationAddress());
+        com_ptr<IFabricAsyncOperationContext> context;
+        hr = tx->BeginCommit(5000, callback, context.put());
         if (FAILED(hr)) { return hr; }
         committing = true;
         if (!waiter->WaitOne(6000))
@@ -75,7 +77,7 @@ namespace
     public:
         explicit Request(tcp::socket socket) : socket_(std::move(socket)) {}
 
-        void Read(ComPointer<IFabricKeyValueStoreReplica> const & store)
+        void Read(com_ptr<IFabricKeyValueStoreReplica> const & store)
         {
             asio::async_read_until(socket_, asio::dynamic_buffer(line_, 32), '\n',
                 [self = shared_from_this(), store](boost::system::error_code error, size_t count)
@@ -86,7 +88,7 @@ namespace
                     if (line == "GET\n" || line == "INCR\n")
                     {
                         uint64_t value;
-                        auto hr = Execute(*store.GetRawPointer(), line == "INCR\n", value);
+                        auto hr = Execute(*store, line == "INCR\n", value);
                         line = SUCCEEDED(hr) ? std::to_string(value) + "\n" : formatString("ERROR {0:x}\n", hr);
                     }
                     else
@@ -106,18 +108,16 @@ namespace
         std::string line_;
     };
 
-    class StoreEvents : public IFabricStoreEventHandler, protected ComUnknownBase
+    class StoreEvents final : public opensf::implements<IFabricStoreEventHandler>
     {
-        COM_INTERFACE_LIST1(StoreEvents, IID_IFabricStoreEventHandler, IFabricStoreEventHandler)
     public:
         void OnDataLoss() override { std::fprintf(stderr, "Counter replica reported data loss\n"); }
     };
 
-    class CounterReplica : public IFabricStatefulServiceReplica, protected ComUnknownBase
+    class CounterReplica final : public opensf::implements<IFabricStatefulServiceReplica>
     {
-        COM_INTERFACE_LIST1(CounterReplica, IID_IFabricStatefulServiceReplica, IFabricStatefulServiceReplica)
     public:
-        explicit CounterReplica(ComPointer<IFabricKeyValueStoreReplica> && store) : store_(std::move(store)) {}
+        explicit CounterReplica(com_ptr<IFabricKeyValueStoreReplica> && store) : store_(std::move(store)) {}
 
         HRESULT BeginOpen(FABRIC_REPLICA_OPEN_MODE mode, IFabricStatefulServicePartition * partition,
             IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
@@ -139,14 +139,14 @@ namespace
 
         HRESULT EndChangeRole(IFabricAsyncOperationContext * context, IFabricStringResult ** address) override
         {
-            ComPointer<IFabricStringResult> storeAddress;
-            auto hr = store_->EndChangeRole(context, storeAddress.InitializationAddress());
+            com_ptr<IFabricStringResult> storeAddress;
+            auto hr = store_->EndChangeRole(context, storeAddress.put());
             if (FAILED(hr)) { return hr; }
             std::lock_guard lock(mutex_);
             if (role_ == FABRIC_REPLICA_ROLE_UNKNOWN) { return FABRIC_E_OBJECT_CLOSED; }
             if (role_ != FABRIC_REPLICA_ROLE_PRIMARY)
             {
-                *address = storeAddress.DetachNoRelease();
+                *address = storeAddress.detach();
                 return S_OK;
             }
             try
@@ -190,23 +190,22 @@ namespace
             server_.reset();
         }
 
-        ComPointer<IFabricKeyValueStoreReplica> store_;
+        com_ptr<IFabricKeyValueStoreReplica> store_;
         FABRIC_REPLICA_ROLE role_ = FABRIC_REPLICA_ROLE_UNKNOWN;
         std::mutex mutex_;
         std::unique_ptr<OpenSF::TcpServer> server_;
     };
 
-    class CounterFactory : public IFabricStatefulServiceFactory, protected ComUnknownBase
+    class CounterFactory final : public opensf::implements<IFabricStatefulServiceFactory>
     {
-        COM_INTERFACE_LIST1(CounterFactory, IID_IFabricStatefulServiceFactory, IFabricStatefulServiceFactory)
     public:
         HRESULT CreateReplica(LPCWSTR type, FABRIC_URI, ULONG, ::byte const *, FABRIC_PARTITION_ID partition,
             FABRIC_REPLICA_ID replica, IFabricStatefulServiceReplica ** result) override
         {
             if (!result) { return E_POINTER; }
             if (!type || std::wstring_view(type) != ServiceType) { return E_INVALIDARG; }
-            ComPointer<IFabricCodePackageActivationContext> activation;
-            auto hr = FabricGetActivationContext(IID_IFabricCodePackageActivationContext, activation.VoidInitializationAddress());
+            com_ptr<IFabricCodePackageActivationContext> activation;
+            auto hr = FabricGetActivationContext(__uuidof(IFabricCodePackageActivationContext), activation.put_void());
             if (FAILED(hr)) { return hr; }
             auto work = activation->get_WorkDirectory();
             auto id = Guid(partition).ToString();
@@ -222,12 +221,12 @@ namespace
             FABRIC_REPLICATOR_SETTINGS replication = {};
             replication.Flags = FABRIC_REPLICATOR_ADDRESS;
             replication.ReplicatorAddress = L"127.0.0.1:0";
-            auto events = make_com<StoreEvents>();
-            ComPointer<IFabricKeyValueStoreReplica> store;
-            hr = FabricCreateKeyValueStoreReplica_V2(IID_IFabricKeyValueStoreReplica, partition, replica,
-                &settings, &replication, events.GetRawPointer(), nullptr, store.VoidInitializationAddress());
+            auto events = opensf::make<StoreEvents>();
+            com_ptr<IFabricKeyValueStoreReplica> store;
+            hr = FabricCreateKeyValueStoreReplica_V2(__uuidof(IFabricKeyValueStoreReplica), partition, replica,
+                &settings, &replication, events.get(), nullptr, store.put_void());
             if (FAILED(hr)) { std::fprintf(stderr, "Create store failed: %x\n", hr); return hr; }
-            *result = make_com<CounterReplica, IFabricStatefulServiceReplica>(std::move(store)).DetachNoRelease();
+            *result = opensf::make<CounterReplica>(std::move(store)).detach();
             return S_OK;
         }
     };
@@ -236,11 +235,11 @@ namespace
 int main()
 {
     if (!ShutdownSignal::Install()) { std::perror("CounterService shutdown handler"); return 1; }
-    Common::ComPointer<IFabricRuntime> runtime;
-    auto hr = FabricCreateRuntime(IID_IFabricRuntime, runtime.VoidInitializationAddress());
+    opensf::com_ptr<IFabricRuntime> runtime;
+    auto hr = FabricCreateRuntime(__uuidof(IFabricRuntime), runtime.put_void());
     if (FAILED(hr)) { std::fprintf(stderr, "FabricCreateRuntime failed: %x\n", hr); return 1; }
-    auto factory = Common::make_com<CounterFactory>();
-    hr = runtime->RegisterStatefulServiceFactory(ServiceType, factory.GetRawPointer());
+    auto factory = opensf::make<CounterFactory>();
+    hr = runtime->RegisterStatefulServiceFactory(ServiceType, factory.get());
     if (FAILED(hr)) { std::fprintf(stderr, "RegisterStatefulServiceFactory failed: %x\n", hr); return 1; }
     if (!ShutdownSignal::Wait()) { std::perror("CounterService shutdown wait"); return 1; }
     return 0;

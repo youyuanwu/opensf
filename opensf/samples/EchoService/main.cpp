@@ -4,6 +4,7 @@
 
 #include "Common/Common.h"
 #include "FabricRuntime.h"
+#include <opensf/com.h>
 #include "retail/native/ShutdownSignal.h"
 
 namespace
@@ -47,10 +48,8 @@ namespace
         return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
     }
 
-    class EchoService : public IFabricStatelessServiceInstance, protected ComUnknownBase
+    class EchoService final : public opensf::implements<IFabricStatelessServiceInstance>
     {
-        COM_INTERFACE_LIST1(EchoService, IID_IFabricStatelessServiceInstance, IFabricStatelessServiceInstance)
-
     public:
         HRESULT BeginOpen(IFabricStatelessServicePartition *, IFabricAsyncOperationCallback * callback,
             IFabricAsyncOperationContext ** context) override
@@ -106,17 +105,15 @@ namespace
         std::wstring address_;
     };
 
-    class EchoFactory : public IFabricStatelessServiceFactory, protected ComUnknownBase
+    class EchoFactory final : public opensf::implements<IFabricStatelessServiceFactory>
     {
-        COM_INTERFACE_LIST1(EchoFactory, IID_IFabricStatelessServiceFactory, IFabricStatelessServiceFactory)
-
     public:
         HRESULT CreateInstance(LPCWSTR type, FABRIC_URI, ULONG, ::byte const *, FABRIC_PARTITION_ID,
             FABRIC_INSTANCE_ID, IFabricStatelessServiceInstance ** instance) override
         {
             if (!instance) { return E_POINTER; }
             if (!type || std::wstring_view(type) != ServiceType) { return E_INVALIDARG; }
-            *instance = make_com<EchoService, IFabricStatelessServiceInstance>().DetachNoRelease();
+            *instance = opensf::make<EchoService>().detach();
             return S_OK;
         }
     };
@@ -125,11 +122,11 @@ namespace
 int main()
 {
     if (!ShutdownSignal::Install()) { std::perror("EchoService shutdown handler"); return 1; }
-    Common::ComPointer<IFabricRuntime> runtime;
-    auto hr = FabricCreateRuntime(IID_IFabricRuntime, runtime.VoidInitializationAddress());
+    opensf::com_ptr<IFabricRuntime> runtime;
+    auto hr = FabricCreateRuntime(__uuidof(IFabricRuntime), runtime.put_void());
     if (FAILED(hr)) { std::fprintf(stderr, "FabricCreateRuntime failed: %x\n", hr); return 1; }
-    auto factory = Common::make_com<EchoFactory>();
-    hr = runtime->RegisterStatelessServiceFactory(ServiceType, factory.GetRawPointer());
+    auto factory = opensf::make<EchoFactory>();
+    hr = runtime->RegisterStatelessServiceFactory(ServiceType, factory.get());
     if (FAILED(hr)) { std::fprintf(stderr, "RegisterStatelessServiceFactory failed: %x\n", hr); return 1; }
     if (!ShutdownSignal::Wait()) { std::perror("EchoService shutdown wait"); return 1; }
     return 0;

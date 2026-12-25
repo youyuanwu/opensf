@@ -4,5 +4,5 @@ configure_file(Echo/ServiceManifest.xml "${package}/Echo/ServiceManifest.xml" CO
 
 add_executable(EchoService main.cpp)
 configure_sf_service_executable(EchoService EchoService FabricUUID)
-target_link_libraries(EchoService PRIVATE FabricRuntimeShared)
+target_link_libraries(EchoService PRIVATE opensf::com FabricRuntimeShared)
 set_target_properties(EchoService PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${package}/Echo/Code")

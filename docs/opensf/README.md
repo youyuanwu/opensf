@@ -111,6 +111,52 @@ These are build targets, not a deployment. The service processes need
 runtime IPC and the appropriate activation context. The build does not
 stage system application packages or start a daemon.
 
+## Author COM objects in C++20
+
+The header-only [OpenSF COM helpers](../../opensf/include/opensf/com.h)
+use SF's `IUnknown` ABI and Clang's `__uuidof` support. In the native build,
+link `opensf::com` for the headers. The helpers themselves do not require
+linking SF Common, Boost, WIL or WinRT. Link the relevant Fabric library when
+calling its APIs.
+
+```cpp
+#include <opensf/com.h>
+#include <FabricCommon.h>
+
+struct Greeting final : opensf::implements<IFabricStringResult>
+{
+    LPCWSTR STDMETHODCALLTYPE get_String() override { return L"Hello"; }
+};
+
+auto greeting = opensf::make<Greeting>();  // com_ptr<IFabricStringResult>
+auto identity = greeting.as<IUnknown>();
+```
+
+- `implements<I, J, ...>` supplies `QueryInterface`, `AddRef` and `Release`.
+  List the interfaces, not the implementation class. `IUnknown` is implicit
+  and has the same identity through every interface. List older versions
+  explicitly to make their IIDs queryable, e.g.
+  `implements<IFabricStoreEventHandler2, IFabricStoreEventHandler>`.
+- `make<T>(args...)` returns the first interface. `make_self<T>(args...)`
+  returns a `com_ptr<T>` for access to implementation-specific members.
+- `com_ptr<T>` copies retain a reference and moves transfer it. `get()` borrows;
+  `copy_from()` and `copy_to()` retain; `attach()` and `detach()` transfer
+  ownership. `put()` and `put_void()` release the previous reference before
+  returning an out parameter. Do not use them for in/out parameters.
+- `as<I>()` and `check_hresult(hr)` throw `opensf::hresult_error` on failure;
+  `code()` returns the original HRESULT. `try_as<I>()` returns an empty pointer
+  on failure. For nonthrowing code, `ptr.query_to(result)` returns the HRESULT
+  and clears `result` on failure. Do not let exceptions escape COM methods.
+
+See the [Echo factory](../../opensf/samples/EchoService/main.cpp) and
+[Counter replica](../../opensf/samples/CounterService/main.cpp) for service
+implementations. Run the focused tests with:
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.Com.Test
+ctest --preset linux-dev -R '^OpenSF\.Com\.Test$' --output-on-failure
+```
+
 ## Run a local onebox
 
 From the repository root, as a **non-root** user on a trusted Linux development

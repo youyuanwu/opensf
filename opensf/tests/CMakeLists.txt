@@ -3,6 +3,9 @@ target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp)
 target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 
+add_sf_test(OpenSF.Com.Test common/Com.Test.cpp CONFIG common/OpenSF.Com.Test.exe.cfg RESCAN FabricUUID)
+target_link_libraries(OpenSF.Com.Test PRIVATE opensf::com)
+
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
 target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
