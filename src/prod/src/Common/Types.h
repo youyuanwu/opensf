@@ -5,13 +5,17 @@
 
 #pragma once
 
-#include <vector>
+#include <map>
+#include <memory>
 #include <string>
+#include <type_traits>
+#include <vector>
 
 typedef unsigned int        uint;
 
 #ifdef PLATFORM_UNIX
 #include <stdint.h>
+#include <windef.h>
 
 #include <openssl/ssl.h>
 #include <openssl/bio.h>

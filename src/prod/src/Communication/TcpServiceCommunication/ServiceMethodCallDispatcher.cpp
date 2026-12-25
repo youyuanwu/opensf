@@ -4,12 +4,23 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
 #include "ServiceMethodCallDispatcher.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/Threadpool.h"
+#include "Common/ActivityId.h"
+#include "Common/CommonEventSource.h"
+#include "Common/Environment.h"
+#include "Common/JobQueueDequePolicyHelper.h"
+#include "Common/JobQueuePerfCounters.h"
+#include "Common/JobQueue.h"
 #include "ServiceCommunicationListener.h"
 #include "ServiceCommunicationHelper.h"
 #include "ServiceCommunicationErrorHeader.h"
 #include "TcpClientIdHeader.h"
+#include "Transport/Message.h"
+#include "Transport/FabricActivityHeader.h"
+#include "Transport/ReceiverContext.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;

@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <algorithm>
+#include <memory>
+#include <utility>
+#include "Common/TextWriter.h"
+
 #ifdef PLATFORM_UNIX
 
 #define copy_n_checked(input, inputCount, output, outputCount) \

@@ -5,8 +5,11 @@
 
 #pragma once
 
+#include "Common/Types.h"
 #include "Common/macro.h"
 #include "Common/Formatter.h"
+#include <sal.h>
+#include <utility>
 
 namespace Common
 {

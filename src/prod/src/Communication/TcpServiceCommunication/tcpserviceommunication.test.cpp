@@ -3,14 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceCommunicationTransport.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/HandleBase.h"
+#include "Common/WaitHandle.h"
+#include "Common/Uri.h"
+#include "Common/TestPortHelper.h"
+#include "Common/CryptoUtility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationListener.h"
 #include "ServiceCommunicationListenerFactory.h"
-#include "ServiceCommunicationTransport.h"
+#include "ServiceCommunicationTransportSettings.h"
+#include "Transport/Message.h"
+#include "api/definitions/IClientConnection.h"
+#include "api/definitions/IServiceCommunicationClient.h"
+#include "api/definitions/IServiceConnectionEventHandler.h"
+#include "api/definitions/IServiceConnectionHandler.h"
 #include "dummyservice.h"
 
 namespace Communication

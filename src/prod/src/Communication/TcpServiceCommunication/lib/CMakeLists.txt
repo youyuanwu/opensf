@@ -19,7 +19,9 @@ include_directories("..")
 
 add_library(objects_TcpServiceCommunication OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_TcpServiceCommunication ../stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    add_precompiled_header(objects_TcpServiceCommunication ../stdafx.h)
+endif()
 
 add_library(${lib_TcpServiceCommunication} STATIC $<TARGET_OBJECTS:objects_TcpServiceCommunication>)
 

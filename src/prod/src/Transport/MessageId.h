@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/Atomics.h"
+
 namespace Transport
 {
     class MessageId

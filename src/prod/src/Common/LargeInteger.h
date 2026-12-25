@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <random>
+#include "Common/CommonCore.h"
+
 namespace Common
 {
     // The value type is used to represent a large integer (128 bit unsigned int) that  

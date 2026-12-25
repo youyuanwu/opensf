@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/ComponentRoot.h"
+#include "api/definitions/IServiceCommunicationListenerFactory.h"
+#include "TcpClientServerPointers.h"
 
 namespace Communication
 {

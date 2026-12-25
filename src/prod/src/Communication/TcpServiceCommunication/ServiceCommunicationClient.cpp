@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "ServiceCommunicationClient.h"
 #include "ServiceCommunicationClient.DisconnectAsyncOperation.h"
 #include "ServiceCommunicationClient.SendRequestAsyncOperation.h"
@@ -15,6 +14,13 @@
 #include "ServiceCommunicationErrorHeader.h"
 #include "ServiceLocationActorHeader.h"
 #include "TcpClientIdHeader.h"
+#include "Common/ActivityId.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Transport/DatagramTransportFactory.h"
+#include "Transport/Demuxer.h"
+#include "Transport/FabricActivityHeader.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
+#include "api/definitions/IServiceConnectionEventHandler.h"
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;

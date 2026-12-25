@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/Utility.h"
+
+
 namespace Communication
 {
     namespace TcpServiceCommunication

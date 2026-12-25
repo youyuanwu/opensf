@@ -13,7 +13,6 @@ set(TCP_SERVICE_COMMUNICATION_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(TcpServiceCommunication.Test ${TCP_SERVICE_COMMUNICATION_TEST_SOURCES}
         RESCAN TcpServiceCommunication ApiWrappers ApiDefinitions)
-    add_precompiled_header(TcpServiceCommunication.Test ../stdafx.h)
     set_tests_properties(TcpServiceCommunication.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)
     return()
 endif()

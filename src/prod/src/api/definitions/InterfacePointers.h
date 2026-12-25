@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <memory>
+#include "Common/RootedObjectPointer.h"
+
 namespace Api
 {
     ////

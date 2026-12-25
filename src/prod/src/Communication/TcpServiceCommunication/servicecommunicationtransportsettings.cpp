@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "ServiceCommunicationTransportSettings.h"
+#include "FabricServiceCommunication_.h"
+#include "FabricTransport_.h"
 
 using namespace std;
 using namespace Common;

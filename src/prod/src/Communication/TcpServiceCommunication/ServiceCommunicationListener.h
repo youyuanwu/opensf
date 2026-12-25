@@ -5,8 +5,11 @@
 
 #pragma once
 
-#include "ServiceCommunicationTransportSettings.h"
-#include "ServiceMethodCallDispatcher.h"
+#include "Common/ComponentRoot.h"
+#include "Common/StateMachine.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IServiceCommunicationListener.h"
+#include "TcpClientServerPointers.h"
 
 namespace Communication
 {
@@ -42,18 +45,7 @@ namespace Communication
 
             void CreateAndSetDispatcher(Api::IServiceCommunicationMessageHandlerPtr const &  messageHandler,
                                         Api::IServiceConnectionHandlerPtr const  & connectionHandler,
-                                        std::wstring  const & servicePath)
-            {
-                dispatcher_ = std::make_shared<ServiceMethodCallDispatcher>(
-                    *this,
-                    *this,
-                    servicePath,
-                    messageHandler,
-                    connectionHandler,
-                    transport_->GetSettings().MaxConcurrentCalls,
-                    transport_->GetSettings().MaxQueueSize,
-                    transport_->GetSettings().OperationTimeout);
-            }
+                                        std::wstring const & servicePath);
 
             virtual Common::AsyncOperationSPtr BeginOpen(
                 Common::AsyncCallback const & callback,

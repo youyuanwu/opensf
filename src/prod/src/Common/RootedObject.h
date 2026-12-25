@@ -5,8 +5,12 @@
 
 #pragma once
 
+#include "Common/macro.h"
+
 namespace Common
 {
+    class ComponentRoot;
+
     class RootedObject
     {
         DENY_COPY_ASSIGNMENT(RootedObject)

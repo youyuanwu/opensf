@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/ComUtility.h"
+#include "Common/ComPointer.h"
+
 namespace Common
 {
     class ComUnknownBase

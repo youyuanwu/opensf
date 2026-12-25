@@ -4,6 +4,15 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Common/CommonCore.h"
+#include "Common/RootedObject.h"
+#include "Transport/TransportFwd.h"
+#include "api/definitions/InterfacePointers.h"
+#include "TcpClientServerPointers.h"
+
+namespace Common { template <class R> class CommonTimedJobQueue; }
+
 namespace Communication
 {
     namespace TcpServiceCommunication

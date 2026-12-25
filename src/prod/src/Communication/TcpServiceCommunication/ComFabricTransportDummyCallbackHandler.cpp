@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "ComFabricTransportDummyCallbackHandler.h"
 
 using namespace Common;
 using namespace std;
 using  namespace Communication::TcpServiceCommunication;
-using namespace Api;
 
 ComFabricTransportDummyCallbackHandler::ComFabricTransportDummyCallbackHandler()
 {

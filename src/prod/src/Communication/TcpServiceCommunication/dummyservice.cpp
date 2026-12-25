@@ -3,8 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "dummyservice.h"
+#include "Common/AsyncOperation.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Transport/Message.h"
 
 using namespace std;
 using namespace Common;

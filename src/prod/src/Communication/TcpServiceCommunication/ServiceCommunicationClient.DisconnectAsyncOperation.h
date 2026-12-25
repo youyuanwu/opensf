@@ -4,6 +4,10 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "ServiceCommunicationClient.h"
+#include "Common/TimedAsyncOperation.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

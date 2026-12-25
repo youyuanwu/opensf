@@ -4,6 +4,14 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <climits>
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "TcpClientServerPointers.h"
+
+struct FABRIC_SERVICE_TRANSPORT_SETTINGS;
+struct FABRIC_TRANSPORT_SETTINGS;
+
 namespace Communication
 {
     namespace TcpServiceCommunication

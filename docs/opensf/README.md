@@ -39,13 +39,22 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
-For faster incremental builds, keep implementation headers in the source files
-that use them. A change to any header in a precompiled header (PCH) rebuilds
-all sources using that PCH. For example, `TcpServiceCommunication` includes
-the transport and API interfaces it needs, not all of ServiceModel or the
-private client and listener implementations. The two Naming libraries share
-one PCH with CMake's `REUSE_FROM` because their compiler settings match.
-Tests with different preprocessor definitions keep their own PCH.
+The native `TcpServiceCommunication` library and its tests build without
+precompiled headers (PCHs) or `stdafx.h`. Include the matching header first
+in each implementation file. Headers should compile on their own; forward
+declare types used only by pointer or reference, and keep implementation
+dependencies in the source files that need them.
+
+Use focused Common headers such as [AsyncOperationFwd.h](../../src/prod/src/Common/AsyncOperationFwd.h)
+for declarations. [CommonCore.h](../../src/prod/src/Common/CommonCore.h)
+provides the ordered PAL, serialization, tracing and error-handling dependencies
+without pulling in the full Common library. It is still expensive to parse:
+removing a PCH saves disk space and limits rebuilds after header edits, but
+can slow down a clean build.
+
+Other components still use PCHs. The two Naming libraries share one with
+CMake's `REUSE_FROM` because their compiler settings match. Tests with
+different preprocessor definitions must not reuse the production PCH.
 
 Both presets use system libraries and need no network access after
 package installation. If you configured with the previous vcpkg default,

@@ -4,6 +4,10 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Common/AsyncOperationFwd.h"
+#include "api/definitions/ForwardDeclarations.h"
+
 namespace Api
 {
 

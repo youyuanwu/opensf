@@ -3,18 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ComDummyservice.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/HandleBase.h"
+#include "Common/WaitHandle.h"
+#include "Common/TestPortHelper.h"
+#include "Common/SecurityConfig.h"
+#include "Common/CryptoUtility.h"
+#if !defined(PLATFORM_UNIX)
+#include "Transport/TcpTransportUtility.h"
+#endif
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "Constants.h"
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationListenerFactory.h"
+#include "Transport/Message.h"
 #include "api/wrappers/TcpServiceMessageHeaders.h"
 #include "api/wrappers/ComFabricServiceCommunicationMessage.h"
 #include "api/wrappers/ComFabricServiceCommunicationListenerFactory.h"
 #include "api/wrappers/ComFabricServiceCommunicationClientFactory.h"
-#include "ComDummyservice.h"
 
 namespace Communication
 {

@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/SynchronizedMap.h"
+#include "Transport/TransportFwd.h"
+#include "Transport/MessageId.h"
+
 namespace Transport
 {
     class RequestTable : Common::TextTraceComponent<Common::TraceTaskCodes::Transport>

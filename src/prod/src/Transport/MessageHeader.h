@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Transport/MessageHeaderId.h"
+
 namespace Transport
 {
     template<MessageHeaderId::Enum id>

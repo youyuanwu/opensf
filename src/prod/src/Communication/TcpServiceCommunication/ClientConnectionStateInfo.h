@@ -4,6 +4,12 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <queue>
+#include "Transport/Message.h"
+#include "Transport/ReceiverContext.h"
+#include "ServiceMethodCallDispatcher.h"
+
 namespace Communication
 {
     static const Common::StringLiteral ClientConnectionStateInfoTraceType("ClientConnectionStateInfo");

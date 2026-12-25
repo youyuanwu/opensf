@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include "Transport/TransportFwd.h"
+#include "Transport/MessageHeaders.h"
+#include "Transport/ConstCharPtrLess.h"
+#include "ServiceModel/transport/RoleMask.h"
+
+namespace AccessControl { class FabricAcl; }
+
 #ifdef PLATFORM_UNIX
 #define MSG_PROPERTY_KEY(T) typeid(T).name()
 #else

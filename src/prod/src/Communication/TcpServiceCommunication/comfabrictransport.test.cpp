@@ -3,18 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ComFabricTransportDummyHandler.h"
+#include "ComFabricTransportDummyCallbackHandler.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/TestPortHelper.h"
+#include "Common/SecurityConfig.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Threadpool.h"
+#include "Common/Environment.h"
+#include "Common/BatchJobQueue.h"
+#if !defined(PLATFORM_UNIX)
+#include "Transport/TcpTransportUtility.h"
+#endif
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "Constants.h"
 #include "ServiceCommunicationListenerFactory.h"
+#include "Transport/Message.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
 #include "api/wrappers/FabricTransportMessageHeader.h"
 #include "api/wrappers/ComFabricTransportMessage.h"
 #include "api/wrappers/ComProxyFabricTransportMessageHandler.h"
 #include "api/wrappers/ComFabricTransportClientFactory.h"
 #include "api/wrappers/ComFabricTransportListenerFactory.h"
-#include "ComFabricTransportDummyHandler.h"
-#include "ComFabricTransportDummyCallbackHandler.h"
 
 namespace Communication
 {
@@ -74,7 +85,7 @@ namespace Communication
 
             BEGIN_COM_INTERFACE_LIST(ComDumyFabricConnectionEventHandler)
                 COM_INTERFACE_ITEM(IID_IUnknown, IFabricTransportClientEventHandler)
-                COM_INTERFACE_ITEM(IID_IFabricServiceConnectionEventHandler, IFabricTransportClientEventHandler)
+                COM_INTERFACE_ITEM(IID_IFabricTransportClientEventHandler, IFabricTransportClientEventHandler)
                 END_COM_INTERFACE_LIST()
 
         public:
@@ -119,7 +130,7 @@ namespace Communication
 
             BEGIN_COM_INTERFACE_LIST(ComDummyFabricTransportConectionHandler)
                 COM_INTERFACE_ITEM(IID_IUnknown, IFabricTransportConnectionHandler)
-                COM_INTERFACE_ITEM(IID_IFabricServiceConnectionHandler, IFabricTransportConnectionHandler)
+                COM_INTERFACE_ITEM(IID_IFabricTransportConnectionHandler, IFabricTransportConnectionHandler)
                 END_COM_INTERFACE_LIST()
 
         public:

@@ -4,6 +4,14 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Common/ComponentRoot.h"
+#include "Transport/RequestReply.h"
+#include "Transport/TransportFwd.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IServiceCommunicationTransport.h"
+#include "TcpClientServerPointers.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

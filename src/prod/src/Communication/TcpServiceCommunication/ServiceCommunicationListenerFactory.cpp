@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "ServiceCommunicationListenerFactory.h"
 #include "ServiceCommunicationListener.h"
 #include "ServiceCommunicationTransport.h"
+#include "ServiceCommunicationTransportSettings.h"
 
 using namespace Api;
 using namespace std;

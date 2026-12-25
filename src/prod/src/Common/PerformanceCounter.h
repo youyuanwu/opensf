@@ -3,6 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#pragma once
+
+#include <windef.h>
+
 namespace Common
 {
 	typedef LONGLONG PerformanceCounterValue;

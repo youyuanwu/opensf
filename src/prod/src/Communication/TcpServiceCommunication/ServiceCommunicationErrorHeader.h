@@ -4,6 +4,10 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Common/CommonCore.h"
+#include "Transport/MessageHeader.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

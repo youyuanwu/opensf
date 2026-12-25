@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <utility>
+#include "Common/ComponentRoot.h"
+
 namespace Common
 {
     template <class TRootedObject>

@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ComUnknownBase.h"
+#include "FabricCommon.h"
+#include "Common/ComAsyncOperationContext.h"
+
 namespace Common
 {
     static const GUID CLSID_ComCompletedAsyncOperationContext = 

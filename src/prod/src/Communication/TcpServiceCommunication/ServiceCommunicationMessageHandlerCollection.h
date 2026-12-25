@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/RootedObject.h"
+#include "TcpClientServerPointers.h"
+
 namespace Communication
 {
     namespace TcpServiceCommunication

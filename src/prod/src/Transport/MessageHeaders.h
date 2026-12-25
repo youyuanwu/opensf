@@ -5,6 +5,29 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
+#include "Common/IoBuffers.h"
+#include "Common/Serialization.h"
+#include "Common/Bique.h"
+#include "Common/FabricSerializer.h"
+#include "Transport/TransportFwd.h"
+#include "Transport/MessageHeader.h"
+#include "Transport/Actor.h"
+#include "Transport/ActorHeader.h"
+#include "Transport/ActionHeader.h"
+#include "Transport/MessageId.h"
+#include "Transport/MessageIdHeader.h"
+#include "Transport/ExpectsReplyHeader.h"
+#include "Transport/RelatesToHeader.h"
+#include "Transport/RetryHeader.h"
+#include "Transport/FaultHeader.h"
+#include "Transport/UncorrelatedReplyHeader.h"
+#include "Transport/HighPriorityHeader.h"
+#include "Transport/ByteBique.h"
+#include "Transport/BiqueChunkIterator.h"
+#include "Transport/BiqueRangeStream.h"
+#include "Transport/BiqueWriteStream.h"
+
 namespace Transport
 {
     typedef unsigned short MessageHeaderSize;
