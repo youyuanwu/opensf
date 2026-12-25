@@ -41,8 +41,9 @@ Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
 The native `ManagementCommon`, `Communication`, `TcpServiceCommunication` and
-`ServiceGroup` libraries and the TCP and ServiceGroup tests build without precompiled headers (PCHs) or
-`stdafx.h`. The Communication public headers compile independently. The
+`ServiceGroup` libraries and the TCP and ServiceGroup tests build without
+precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
+compile independently without loading tracing or configuration. The
 management implementation includes the prerequisite health policy and
 replication headers before the legacy `ManagementConfig.h` instead of loading
 all of ServiceModel. Include the matching header first

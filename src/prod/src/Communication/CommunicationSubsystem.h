@@ -7,8 +7,16 @@
 
 #include <memory>
 #include <string>
-#include "Common/CommonCore.h"
+#include "Common/FabricSerialization.h"
+#include "Common/Types.h"
+#include "Common/macro.h"
+#include "Common/ITextWritable.h"
+#include "Common/TimeSpan.h"
+#include "Common/RwLock.h"
 #include "Common/AsyncOperationFwd.h"
+
+namespace Common { class ErrorCode; }
+
 #include "Common/FabricComponentState.h"
 #include "Common/AsyncFabricComponent.h"
 
