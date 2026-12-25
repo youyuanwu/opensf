@@ -10,35 +10,19 @@
 namespace
 {
     using namespace Common;
-    namespace asio = boost::asio;
     using tcp = asio::ip::tcp;
-    using SocketError = boost::system::error_code;
 
     constexpr wchar_t ServiceType[] = L"EchoServiceType";
 
-    class Connection : public std::enable_shared_from_this<Connection>
+    exec::task<void> Echo(tcp::socket socket)
     {
-    public:
-        explicit Connection(tcp::socket socket) : socket_(std::move(socket)) {}
-
-        void Read()
+        std::array<char, 8192> buffer;
+        for (;;)
         {
-            socket_.async_read_some(asio::buffer(buffer_),
-                [self = shared_from_this()](SocketError error, size_t count)
-                {
-                    if (error) { return; }
-                    asio::async_write(self->socket_, asio::buffer(self->buffer_, count),
-                        [self](SocketError error, size_t)
-                        {
-                            if (!error) { self->Read(); }
-                        });
-                });
+            auto count = co_await socket.async_read_some(asio::buffer(buffer), exec::asio::use_sender);
+            co_await asio::async_write(socket, asio::buffer(buffer, count), exec::asio::use_sender);
         }
-
-    private:
-        tcp::socket socket_;
-        std::array<char, 8192> buffer_;
-    };
+    }
 
     HRESULT Complete(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
     {
@@ -57,19 +41,12 @@ namespace
             try
             {
                 std::lock_guard lock(mutex_);
-                server_ = std::make_unique<OpenSF::TcpServer>([](tcp::socket socket) {
-                    std::make_shared<Connection>(std::move(socket))->Read();
-                });
+                server_ = std::make_unique<OpenSF::TcpServer>(Echo);
                 address_ = wformatString("127.0.0.1:{0}", server_->Port());
-            }
-            catch (boost::system::system_error const & error)
-            {
-                std::fprintf(stderr, "Listen failed: %s\n", error.what());
-                return E_FAIL;
             }
             catch (std::system_error const & error)
             {
-                std::fprintf(stderr, "Echo worker failed: %s\n", error.what());
+                std::fprintf(stderr, "Echo server failed: %s\n", error.what());
                 return E_FAIL;
             }
             return Complete(callback, context);

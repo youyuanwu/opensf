@@ -1,60 +1,87 @@
 #pragma once
 
-#include <boost/asio/ip/tcp.hpp>
-#include <boost/asio/steady_timer.hpp>
-#include <boost/asio/write.hpp>
+#include <exec/asio/asio_thread_pool.hpp>
+#include <exec/asio/use_sender.hpp>
+#include <exec/async_scope.hpp>
+#include <exec/task.hpp>
 #include <chrono>
 #include <cstdio>
 #include <functional>
-#include <thread>
 
 namespace OpenSF
 {
     class TcpServer
     {
-        using tcp = boost::asio::ip::tcp;
-        using SocketError = boost::system::error_code;
+        using tcp = asio::ip::tcp;
+        using Handler = std::function<exec::task<void>(tcp::socket)>;
 
     public:
-        explicit TcpServer(std::function<void(tcp::socket)> accept)
-            : listener_(io_, {boost::asio::ip::address_v4::loopback(), 0}),
+        explicit TcpServer(Handler handler)
+            : listener_(pool_.get_executor(), {asio::ip::address_v4::loopback(), 0}),
               port_(listener_.local_endpoint().port()),
-              accept_(std::move(accept))
+              handler_(std::move(handler))
         {
-            Accept();
-            worker_ = std::thread([this] { io_.run(); });
+            Spawn(Accept());
         }
 
         ~TcpServer()
         {
-            io_.stop();
-            worker_.join();
+            // Serialize cancellation with socket operations and keep the scheduler
+            // alive until every session (including any pending COM End) has drained.
+            stdexec::sync_wait(stdexec::schedule(pool_.get_scheduler()) |
+                stdexec::then([this] { scope_.request_stop(); }));
+            stdexec::sync_wait(scope_.on_empty());
         }
 
         unsigned short Port() const { return port_; }
 
     private:
-        void Accept()
+        void Spawn(exec::task<void> task)
         {
-            listener_.async_accept([this](SocketError error, tcp::socket socket)
-            {
-                if (error)
+            scope_.spawn(stdexec::starts_on(pool_.get_scheduler(), std::move(task)) |
+                stdexec::upon_error([](std::exception_ptr failure) noexcept
                 {
-                    std::fprintf(stderr, "Accept failed: %s\n", error.message().c_str());
-                    retry_.expires_after(std::chrono::seconds(1));
-                    retry_.async_wait([this](SocketError error) { if (!error) { Accept(); } });
-                    return;
-                }
-                accept_(std::move(socket));
-                Accept();
-            });
+                    try
+                    {
+                        std::rethrow_exception(failure);
+                    }
+                    catch (std::system_error const & error)
+                    {
+                        if (error.code() != asio::error::eof && error.code() != asio::error::connection_reset)
+                        {
+                            std::fprintf(stderr, "TCP operation failed: %s\n", error.what());
+                        }
+                    }
+                    catch (std::exception const & error)
+                    {
+                        std::fprintf(stderr, "TCP task failed: %s\n", error.what());
+                    }
+                }));
         }
 
-        boost::asio::io_context io_;
+        exec::task<void> Accept()
+        {
+            while (!scope_.get_stop_token().stop_requested())
+            {
+                try
+                {
+                    auto socket = co_await listener_.async_accept(exec::asio::use_sender);
+                    Spawn(handler_(std::move(socket)));
+                    continue;
+                }
+                catch (std::system_error const & error)
+                {
+                    std::fprintf(stderr, "Accept failed: %s\n", error.what());
+                }
+                asio::steady_timer retry(pool_.get_executor(), std::chrono::seconds(1));
+                co_await retry.async_wait(exec::asio::use_sender);
+            }
+        }
+
+        exec::asio::asio_thread_pool pool_{1};
+        exec::async_scope scope_;
         tcp::acceptor listener_;
         unsigned short const port_;
-        std::function<void(tcp::socket)> accept_;
-        boost::asio::steady_timer retry_{io_};
-        std::thread worker_;
+        Handler handler_;
     };
 }

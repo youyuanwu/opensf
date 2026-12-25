@@ -1,7 +1,10 @@
 {
   "name": "opensf",
   "dependencies": [
-    "stdexec"
+    {
+      "name": "stdexec",
+      "features": ["standalone-asio"]
+    }
   ],
   "features": {
     "tests": {

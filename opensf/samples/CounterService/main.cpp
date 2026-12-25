@@ -1,112 +1,92 @@
 #include "../TcpServer.h"
-#include <boost/asio/read_until.hpp>
+#include <asio/experimental/channel.hpp>
 #include <mutex>
+#include <opensf/async_com.h>
 
 #include "Common/Common.h"
 #include "FabricRuntime_.h"
-#include <opensf/com.h>
 #include "retail/native/ShutdownSignal.h"
 
 namespace
 {
     using namespace Common;
     using opensf::com_ptr;
-    namespace asio = boost::asio;
+    using opensf::check_hresult;
     using tcp = asio::ip::tcp;
+    using Gate = asio::experimental::channel<void(std::error_code)>;
     constexpr wchar_t ServiceType[] = L"CounterServiceType";
     constexpr wchar_t Key[] = L"Count";
 
-    HRESULT Execute(IFabricKeyValueStoreReplica & store, bool increment, uint64_t & value)
+    exec::task<uint64_t> Execute(IFabricKeyValueStoreReplica & store, bool increment, Gate & gate)
     {
+        // Keep read/modify/commit serialized even while a commit is suspended.
+        co_await gate.async_send(std::error_code{}, exec::asio::use_sender);
+        KFinally([&] { gate.try_receive([](std::error_code) {}); });
+
         com_ptr<IFabricTransaction> transaction;
-        auto hr = store.CreateTransaction(transaction.put());
-        if (FAILED(hr)) { return hr; }
+        check_hresult(store.CreateTransaction(transaction.put()));
         auto tx = transaction.get();
         bool committing = false;
         KFinally([&] { if (!committing) { tx->Rollback(); } });
 
         com_ptr<IFabricKeyValueStoreItemResult> result;
-        hr = store.Get(tx, Key, result.put());
+        auto hr = store.Get(tx, Key, result.put());
         bool exists = hr != FABRIC_E_KEY_NOT_FOUND;
+        uint64_t value = 0;
         FABRIC_SEQUENCE_NUMBER sequence = 0;
         if (exists)
         {
-            if (FAILED(hr)) { return hr; }
+            check_hresult(hr);
             auto item = result->get_Item();
-            if (item->Metadata->ValueSizeInBytes != sizeof(value)) { return E_UNEXPECTED; }
+            if (item->Metadata->ValueSizeInBytes != sizeof(value)) { throw opensf::hresult_error(E_UNEXPECTED); }
             std::memcpy(&value, item->Value, sizeof(value));
             sequence = item->Metadata->SequenceNumber;
         }
-        else
-        {
-            value = 0;
-        }
-        if (!increment) { return S_OK; }
-        if (value == UINT64_MAX) { return E_UNEXPECTED; }
+        if (!increment) { co_return value; }
+        if (value == UINT64_MAX) { throw opensf::hresult_error(E_UNEXPECTED); }
         ++value;
         auto bytes = reinterpret_cast<BYTE const *>(&value);
-        hr = exists ? store.Update(tx, Key, sizeof(value), bytes, sequence) : store.Add(tx, Key, sizeof(value), bytes);
-        if (FAILED(hr)) { return hr; }
+        check_hresult(exists ? store.Update(tx, Key, sizeof(value), bytes, sequence)
+                             : store.Add(tx, Key, sizeof(value), bytes));
 
-        // Only the sample's TCP worker waits for commit, never a Fabric callback.
-        auto waiter = std::make_shared<ComAsyncOperationWaiter>();
-        auto callback = waiter->GetAsyncOperationCallback([weak = std::weak_ptr(waiter), transaction](IFabricAsyncOperationContext * context)
-        {
-            FABRIC_SEQUENCE_NUMBER committed;
-            auto result = transaction->EndCommit(context, &committed);
-            if (auto active = weak.lock())
+        co_await opensf::async_com(
+            [tx, &committing](auto callback, auto context)
             {
-                active->SetHRESULT(result);
-                active->Set();
-            }
-        });
-        com_ptr<IFabricAsyncOperationContext> context;
-        hr = tx->BeginCommit(5000, callback, context.put());
-        if (FAILED(hr)) { return hr; }
-        committing = true;
-        if (!waiter->WaitOne(6000))
-        {
-            context->Cancel();
-            return FABRIC_E_TIMEOUT;
-        }
-        return waiter->GetHRESULT();
+                auto status = tx->BeginCommit(5000, callback, context);
+                committing = SUCCEEDED(status);
+                return status;
+            },
+            [tx](auto context)
+            {
+                FABRIC_SEQUENCE_NUMBER committed;
+                return tx->EndCommit(context, &committed);
+            });
+        co_return value;
     }
 
-    class Request : public std::enable_shared_from_this<Request>
+    exec::task<void> Request(tcp::socket socket, IFabricKeyValueStoreReplica & store, Gate & gate)
     {
-    public:
-        explicit Request(tcp::socket socket) : socket_(std::move(socket)) {}
-
-        void Read(com_ptr<IFabricKeyValueStoreReplica> const & store)
+        std::string line;
+        auto count = co_await asio::async_read_until(socket, asio::dynamic_buffer(line, 32), '\n', exec::asio::use_sender);
+        line.resize(count);
+        if (line == "GET\n" || line == "INCR\n")
         {
-            asio::async_read_until(socket_, asio::dynamic_buffer(line_, 32), '\n',
-                [self = shared_from_this(), store](boost::system::error_code error, size_t count)
-                {
-                    if (error) { return; }
-                    auto & line = self->line_;
-                    line.resize(count);
-                    if (line == "GET\n" || line == "INCR\n")
-                    {
-                        uint64_t value;
-                        auto hr = Execute(*store, line == "INCR\n", value);
-                        line = SUCCEEDED(hr) ? std::to_string(value) + "\n" : formatString("ERROR {0:x}\n", hr);
-                    }
-                    else
-                    {
-                        line = "ERROR expected GET or INCR\n";
-                    }
-                    asio::async_write(self->socket_, asio::buffer(line),
-                        [self](boost::system::error_code error, size_t)
-                        {
-                            if (error) { std::fprintf(stderr, "Counter reply failed: %s\n", error.message().c_str()); }
-                        });
-                });
+            try
+            {
+                auto value = co_await Execute(store, line == "INCR\n", gate);
+                line = std::to_string(value) + "\n";
+            }
+            catch (opensf::hresult_error const & error)
+            {
+                line = formatString("ERROR {0:x}\n", error.code());
+            }
         }
-
-    private:
-        tcp::socket socket_;
-        std::string line_;
-    };
+        else
+        {
+            line = "ERROR expected GET or INCR\n";
+        }
+        co_await asio::async_write(socket, asio::buffer(line), exec::asio::use_sender);
+    }
 
     class StoreEvents final : public opensf::implements<IFabricStoreEventHandler>
     {
@@ -151,19 +131,17 @@ namespace
             }
             try
             {
-                server_ = std::make_unique<OpenSF::TcpServer>([store = store_](tcp::socket socket) {
-                    std::make_shared<Request>(std::move(socket))->Read(store);
-                });
+                server_ = std::make_unique<OpenSF::TcpServer>(
+                    [store = store_, gate = std::shared_ptr<Gate>{}](tcp::socket socket) mutable
+                    {
+                        if (!gate) { gate = std::make_shared<Gate>(socket.get_executor(), 1); }
+                        return Request(std::move(socket), *store, *gate);
+                    });
                 return ComStringResult::ReturnStringResult(wformatString("127.0.0.1:{0}", server_->Port()), address);
-            }
-            catch (boost::system::system_error const & error)
-            {
-                std::fprintf(stderr, "Counter listen failed: %s\n", error.what());
-                return E_FAIL;
             }
             catch (std::system_error const & error)
             {
-                std::fprintf(stderr, "Counter worker failed: %s\n", error.what());
+                std::fprintf(stderr, "Counter server failed: %s\n", error.what());
                 return E_FAIL;
             }
         }

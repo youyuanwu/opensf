@@ -1,0 +1,48 @@
+Use vcpkg's asio target instead of importing another copy via CPM.
+Backport NVIDIA/stdexec 1805010cc075c8ac360e0c19b8d00709e0e8dea6:
+standalone Asio already uses std::error_code.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -108,5 +108,4 @@
+ # Initialize CPM
+ if(STDEXEC_BUILD_TESTS
+-   OR STDEXEC_ENABLE_ASIO
+    OR STDEXEC_ENABLE_TASKFLOW
+    OR STDEXEC_ENABLE_CUDA)
+diff --git a/cmake/Modules/ConfigureASIO.cmake b/cmake/Modules/ConfigureASIO.cmake
+--- a/cmake/Modules/ConfigureASIO.cmake
++++ b/cmake/Modules/ConfigureASIO.cmake
+@@ -77,5 +77,6 @@
+   elseif(${STDEXEC_ASIO_USES_STANDALONE})
+-    include(cmake/import_standalone_asio.cmake)
+-    import_standalone_asio(TAG "asio-1-31-0" VERSION "1.31.0")
++    rapids_find_package(asio REQUIRED CONFIG
++      BUILD_EXPORT_SET stdexec-exports
++      INSTALL_EXPORT_SET stdexec-exports)
+
+     add_library(asioexec INTERFACE)
+@@ -109,6 +110,6 @@
+-    target_link_libraries(asioexec INTERFACE STDEXEC::stdexec asio)
++    target_link_libraries(asioexec INTERFACE STDEXEC::stdexec asio::asio)
+     if(STDEXEC_INSTALL)
+       install(
+-        TARGETS asioexec asio
++        TARGETS asioexec
+         EXPORT stdexec-exports
+         FILE_SET headers)
+diff --git a/include/exec/asio/use_sender.hpp b/include/exec/asio/use_sender.hpp
+--- a/include/exec/asio/use_sender.hpp
++++ b/include/exec/asio/use_sender.hpp
+@@ -51,8 +51,10 @@
+       ::STDEXEC::__one_of<std::remove_cvref_t<Ty>, error_code, std::error_code>;
+
++#if STDEXEC_ASIO_USES_BOOST
+     inline bool is_cancelled(std::error_code ec) noexcept
+     {
+       return ec == std::errc::operation_canceled;
+     }
++#endif
+
+     inline bool is_cancelled(error_code ec) noexcept

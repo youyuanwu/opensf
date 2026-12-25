@@ -49,8 +49,9 @@ regressions.
 
 Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
 (`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
-[OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp) and
-[OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp)
+[OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp),
+[OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp) and
+[OpenSF.Net.Test](../../opensf/tests/common/Net.Test.cpp)
 do not use the SF test host or require a running cluster under CTest.
 
 The inherited SF suites and cluster integration tests still use Boost.Test.
@@ -208,6 +209,33 @@ worker, so avoid blocking them and transfer work explicitly when needed.
   Some operations, including transaction commit, ignore cancellation.
   Do not assume a cancelled or timed-out write can safely be retried.
 
+## Use standalone Asio with stdexec
+
+Link `opensf::net` for standalone Asio and `STDEXEC::asioexec`. Use
+`exec::asio::use_sender` as the completion token to await network I/O and
+OpenSF COM senders in the same `exec::task`:
+
+```cpp
+#include <exec/asio/use_sender.hpp>
+#include <exec/task.hpp>
+
+exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
+{
+    co_await asio::async_write(socket, asio::buffer(message), exec::asio::use_sender);
+}
+```
+
+Keep the buffer alive until the operation completes. The samples use the
+[shared TCP server](../../opensf/samples/TcpServer.h) to start tasks on a
+single Asio worker per listener. The server requests stop on that worker and
+drains the accept loop and all sessions before destroying the scheduler.
+Run the cancellation and shutdown tests without a cluster:
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.Net.Test
+ctest --preset linux-dev -R '^OpenSF\.Net\.Test$'
+```
+
 ## Query nodes with the C++20 client
 
 Link `opensf::client` for [fabric_client](../../opensf/include/opensf/fabric_client.h),
@@ -326,7 +354,7 @@ validate manifests, provision a type or start any services.
 
 The [EchoService sample](../../opensf/samples/EchoService/) registers a
 stateless factory with `libFabricRuntime.so`. Each instance listens on an
-ephemeral loopback port using Boost.Asio and publishes `127.0.0.1:port` to SF.
+ephemeral loopback port using standalone Asio and publishes `127.0.0.1:port` to SF.
 It echoes raw bytes, with no framing or HTTP. The package uses the build-tree
 shared libraries and does not require `BUILD_TESTING`.
 
@@ -398,8 +426,15 @@ Confirm the primary moved to a former secondary and the value is unchanged.
 
 Each TCP connection accepts one ASCII line, `GET\n` or `INCR\n`, and returns
 the decimal value followed by a newline or an `ERROR` line. A new counter
-reads as zero. Only `--increment` writes; it waits for commit and checks
-the result on a separate connection. If an increment times out or the
+reads as zero. A capacity-one Asio channel serializes transactions while
+the TCP worker remains available for other I/O. Each increment awaits the
+COM commit sender before replying. Commit ignores cancellation, so shutdown
+waits for `EndCommit` rather than rolling back an already-started commit.
+
+The live check is read-only by default. `--increment` commits once and checks
+the result on a separate connection. Alternatively, `--concurrent-increments`
+issues eight writes and verifies consecutive replies and the final value.
+Neither mode retries writes. If an increment times out or the
 connection drops, read again **without** `--increment` to check the outcome.
 Do not blindly retry the write.
 
@@ -662,7 +697,10 @@ by default. CMake initializes it if missing, bootstraps vcpkg and installs
 requires network access unless the submodule, tools and packages are cached.
 The [OpenSF triplet](../../opensf/vcpkg/triplets/x64-linux-opensf.cmake)
 builds target packages with Clang, libc++ and two-byte `wchar_t`.
-The SDK uses `stdexec`. The `tests` feature adds `bext-ut` and CLI11 for
+The [stdexec overlay](../../opensf/vcpkg/ports/stdexec) adds `standalone-asio`
+instead of the registry port's Boost.Asio feature. It uses vcpkg's `asio`
+package and backports the [standalone error-code fix](https://github.com/NVIDIA/stdexec/commit/1805010cc075c8ac360e0c19b8d00709e0e8dea6).
+The `tests` feature adds `bext-ut` and CLI11 for
 the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
 UUID, OpenSSL, zlib, minizip, libssh2, libxml2, ICU and LTTng come from the
