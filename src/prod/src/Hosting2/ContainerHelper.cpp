@@ -47,6 +47,9 @@ ContainerHelper& ContainerHelper::GetContainerHelper()
 
 ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const& images, __inout std::wstring & imageName)
 {
+#ifdef SF_PROCESS_ONLY_HOSTING
+    return ErrorCodeValue::NotImplemented;
+#else
     ErrorCode error(ErrorCodeValue::Success);
     if (!isInitialized_)
     {
@@ -85,6 +88,7 @@ ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const
     }
 
     return error;
+#endif
 }
 
 ErrorCode ContainerHelper::GetCurrentOsBuildNumber(__out wstring & os)

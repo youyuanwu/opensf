@@ -1,3 +1,12 @@
+if(BUILD_SF_NATIVE)
+    # PAL already supplies the short-wide CRT. Keep the entry points static
+    # until the full shared-library export and initialization path is available.
+    add_library(FabricRuntime STATIC dllmain.cpp)
+    target_link_libraries(FabricRuntime PUBLIC Hosting2 PRIVATE ApiWrappers Store ReliableCollectionRuntimeImpl)
+    set_target_properties(FabricRuntime PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
+    return()
+endif()
+
 set( LINUX_SOURCES
   ./dllmain.cpp
   ../../../../pal/wc16.c

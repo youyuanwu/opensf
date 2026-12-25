@@ -150,6 +150,10 @@ HRESULT MOCK_Transaction_Abort(
     return S_OK;
 }
 
+using std::map;
+using std::u16string;
+using std::vector;
+
 map<u16string, vector<char>> g_dict;
 
 HRESULT MOCK_Store_GetCount(

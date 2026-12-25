@@ -1,4 +1,12 @@
 add_subdirectory(lib)
+if(BUILD_SF_NATIVE)
+    if(BUILD_TESTING)
+        add_subdirectory(testprocess)
+        add_subdirectory(test)
+    endif()
+    return()
+endif()
+
 add_subdirectory(test)
 add_subdirectory(testprocess)
 add_subdirectory(workingFolderTestHost)

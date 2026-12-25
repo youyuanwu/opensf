@@ -6,9 +6,10 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
 `FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
-`EntreeService`, `StoreService`,
+`EntreeService`, `StoreService`, `Hosting2`, static `FabricRuntime`,
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
-`TStore` and native tests with CMake 3.24 or newer, Clang, libc++ and C++20
+`TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
+native tests with CMake 3.24 or newer, Clang, libc++ and C++20
 coroutines. It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
 
@@ -17,7 +18,7 @@ On Ubuntu 26.04 x86-64, install the build prerequisites and run from the reposit
 ```sh
 sudo apt install build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
-    libboost-dev perl
+    libboost-dev libcgroup-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
 ctest --preset linux-dev -j2
@@ -147,8 +148,8 @@ not yet provide a standalone FabricNode.
 umbrella header. `ServiceGroup.Test` runs both inherited suites: factory
 registration, stateful and stateless member creation, and replicator settings.
 The standalone test supplies a loopback node context to check the address
-generated for an internal TCP endpoint. Production still requires the
-`FabricGetNodeContext` export from FabricRuntime; this is not a hosted node test.
+generated for an internal TCP endpoint. Production uses the real
+`FabricGetNodeContext` entry point from `FabricRuntime`.
 
 ```sh
 cmake --build --preset linux-dev --target ServiceGroup.Test
@@ -170,24 +171,31 @@ cmake --build --preset linux-dev --target Testability.Test
 ctest --preset linux-dev -R '^Testability\.Test$'
 ```
 
-## Hosting2 prerequisites (not yet enabled)
+## Process hosting
 
-The following packages are only needed for Hosting2 development, not for
-the targets above:
+`Hosting2` builds the node-side hosting library and the Linux process
+activator. It uses system libcgroup for process resource governance.
+The native build excludes containers, CRI, Docker, HTTP and the separate
+FabricHost activation daemon. It needs neither gRPC, protobuf nor cpprestsdk.
+Shared manifest types and activator IPC messages are retained. Service package
+setup rejects container entry points and HTTP(S) endpoints with `NotImplemented`.
 
 ```sh
-sudo apt install libcgroup-dev libgrpc++-dev libprotobuf-dev protobuf-compiler \
-    protobuf-compiler-grpc libcpprest-dev
+cmake --build --preset linux-dev --target Hosting2.Test
+ctest --preset linux-dev -R '^Hosting2\.Test$'
 ```
 
-System libcgroup provides the C interface used by Hosting2. The Ubuntu gRPC,
-protobuf and cpprestsdk C++ binaries use libstdc++, not the native build's
-libc++. Do not pass C++ objects across that ABI boundary. The legacy CRI
-generated code is incompatible with current protobuf headers. Its embedded
-`FileDescriptorProto` in [cri-api.pb.cc](../../src/prod/src/Hosting2/cri-api.pb.cc)
-can be wrapped in a `FileDescriptorSet` and passed to `protoc` with
-`--descriptor_set_in` to regenerate both protobuf and gRPC sources without
-the original schema file.
+`Hosting2.Test` launches a child process and checks graceful and forced
+shutdown, exit callbacks and environment handling. It also stages the original
+code package fixtures to test activation errors, logical directories and
+X.509 settings via `FabricLoadSecurityCredentials`. These tests need no root
+privileges and do not configure cgroups. Tests that start FabricNode are
+not enabled yet.
+
+`FabricRuntime` is a static library of the native runtime entry points, not
+an installable shared library. It links the reliable collection API tables,
+including the concurrent queue factory. The large Hosting2 and interop
+production targets use PCHs; the process and activation tests do not.
 
 ## Reliability
 

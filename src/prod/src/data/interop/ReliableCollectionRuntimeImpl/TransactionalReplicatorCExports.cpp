@@ -1541,7 +1541,7 @@ extern "C" HRESULT GetTxnReplicator(
     __in LPCWSTR replicatorSettingsSectionName,
     __in LPCWSTR replicatorSecuritySectionName,
     __out PrimaryReplicatorHandle* primaryReplicator,
-    __out TxnReplicatorHandle* txnReplicatorHandle) noexcept
+    __out TxnReplicatorHandle* txnReplicatorHandle)
 {
     HRESULT hr = S_OK;
     Common::ScopedHeap heap;

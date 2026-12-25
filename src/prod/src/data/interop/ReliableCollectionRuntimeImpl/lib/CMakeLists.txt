@@ -1,5 +1,4 @@
 set( LINUX_SOURCES
-    ../stdafx.cpp
     ../BackupCallbackHandler.cpp
     ../ConfigurationPackageChangeHandler.cpp
     ../DictionaryChangeHandler.cpp
@@ -29,6 +28,10 @@ include_directories("..")
 
 add_library(objects_ReliableCollectionRuntimeImpl OBJECT ${LINUX_SOURCES})
 
+if(NOT BUILD_SF_NATIVE)
+    target_sources(objects_ReliableCollectionRuntimeImpl PRIVATE ../stdafx.cpp)
+endif()
+
 add_precompiled_header(objects_ReliableCollectionRuntimeImpl ../stdafx.h)
 
 add_library(${lib_ReliableCollectionRuntimeImpl} STATIC $<TARGET_OBJECTS:objects_ReliableCollectionRuntimeImpl>)
@@ -40,6 +43,11 @@ target_link_libraries(${lib_ReliableCollectionRuntimeImpl}
     ${Ktlfull}
 )
 
-set_target_properties(${lib_ReliableCollectionRuntimeImpl} PROPERTIES
-    LIBRARY_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR}) 
+if(BUILD_SF_NATIVE)
+    set_target_properties(${lib_ReliableCollectionRuntimeImpl} PROPERTIES
+        ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
+else()
+    set_target_properties(${lib_ReliableCollectionRuntimeImpl} PROPERTIES
+        LIBRARY_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
+endif()
 

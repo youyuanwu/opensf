@@ -13,7 +13,7 @@ using namespace Reliability::ReconfigurationAgentComponent;
 ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
     wstring const & serviceType, 
     wstring const & serviceName, 
-    vector<byte> const & initializationData,
+    vector<::byte> const & initializationData,
     Guid const & partitionId,
     const FABRIC_INSTANCE_ID instanceId, 
     __out ComPointer<IFabricStatelessServiceInstance> & service)

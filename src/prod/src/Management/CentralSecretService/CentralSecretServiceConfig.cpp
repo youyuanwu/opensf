@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ServiceModel.h"
+#include "CentralSecretServiceConfig.h"
 
 using namespace Common;
 using namespace Management::CentralSecretService;
@@ -18,9 +19,9 @@ bool CentralSecretServiceConfig::IsCentralSecretServiceEnabled()
     }
 
     FabricNodeConfig nodeConfig;
-    wstring certThumbprint = CentralSecretServiceConfig::GetConfig().EncryptionCertificateThumbprint;
+    std::wstring certThumbprint = CentralSecretServiceConfig::GetConfig().EncryptionCertificateThumbprint;
     ErrorCode error;
-    wstring commonName;
+    std::wstring commonName;
 
     // if EncryptionCertificateThumbprint is not configured,
     // fallback to Cluster Certificate instead.

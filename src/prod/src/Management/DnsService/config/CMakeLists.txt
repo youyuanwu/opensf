@@ -7,7 +7,9 @@ include_directories(".")
 include_directories("precomp")
 
 add_library(objects_DnsServiceConfig OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_DnsServiceConfig precomp/stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    add_precompiled_header(objects_DnsServiceConfig precomp/stdafx.h)
+endif()
 add_library(${lib_DnsServiceConfig} STATIC $<TARGET_OBJECTS:objects_DnsServiceConfig>)
 
 set_target_properties(${lib_DnsServiceConfig} PROPERTIES

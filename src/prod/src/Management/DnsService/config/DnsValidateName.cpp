@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Types.h"
+#include "DnsValidateName.h"
 #if !defined(PLATFORM_UNIX)
 #include "windns.h"
 #endif
@@ -336,7 +337,7 @@ namespace DNS
         int length = WideCharToMultiByte(
             CP_UTF8, 0,
             wszName, nameLength,
-            buffer, ARRAYSIZE(buffer),
+            buffer, sizeof(buffer),
             nullptr, nullptr
         );
 
