@@ -5,7 +5,7 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
 `Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
-`FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`,
+`FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
 `EntreeService`, `StoreService`,
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore` and native tests with CMake 3.24 or newer, Clang, libc++ and C++20
@@ -40,9 +40,9 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
-The native `ManagementCommon`, `Communication`, `TcpServiceCommunication` and
-`ServiceGroup` libraries and the TCP and ServiceGroup tests build without
-precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
+The native `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
+`ServiceGroup` and `Testability` libraries and their component tests build
+without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
 compile independently without loading tracing or configuration. The
 management implementation includes the prerequisite health policy and
 replication headers before the legacy `ManagementConfig.h` instead of loading
@@ -154,6 +154,40 @@ generated for an internal TCP endpoint. Production still requires the
 cmake --build --preset linux-dev --target ServiceGroup.Test
 ctest --preset linux-dev -R '^ServiceGroup\.Test$'
 ```
+
+## Testability
+
+`Testability.Test` opens a loopback Federation node and submits asynchronous
+queries to the real Testability subsystem. It checks failed startup without
+the transport settings file, then creates the file as FabricNode normally
+does and verifies add, list and remove operations in an isolated working
+directory. It also checks that Linux lease behavior commands return
+`NotImplemented` rather than reporting success without applying a rule.
+The test does not start Hosting or restart deployed packages.
+
+```sh
+cmake --build --preset linux-dev --target Testability.Test
+ctest --preset linux-dev -R '^Testability\.Test$'
+```
+
+## Hosting2 prerequisites (not yet enabled)
+
+The following packages are only needed for Hosting2 development, not for
+the targets above:
+
+```sh
+sudo apt install libcgroup-dev libgrpc++-dev libprotobuf-dev protobuf-compiler \
+    protobuf-compiler-grpc libcpprest-dev
+```
+
+System libcgroup provides the C interface used by Hosting2. The Ubuntu gRPC,
+protobuf and cpprestsdk C++ binaries use libstdc++, not the native build's
+libc++. Do not pass C++ objects across that ABI boundary. The legacy CRI
+generated code is incompatible with current protobuf headers. Its embedded
+`FileDescriptorProto` in [cri-api.pb.cc](../../src/prod/src/Hosting2/cri-api.pb.cc)
+can be wrapped in a `FileDescriptorSet` and passed to `protoc` with
+`--descriptor_set_in` to regenerate both protobuf and gRPC sources without
+the original schema file.
 
 ## Reliability
 

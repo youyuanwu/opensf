@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ComponentConfig.h"
+
 namespace Testability
 {
     class TestabilityConfig : public Common::ComponentConfig

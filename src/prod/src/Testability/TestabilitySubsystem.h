@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Testability.Public.h"
+#include "UnreliableLeaseHelper.h"
+#include "UnreliableTransportHelper.h"
+
 namespace Testability
 {   
     class TestabilitySubsystem :
@@ -30,20 +34,20 @@ namespace Testability
         virtual Common::AsyncOperationSPtr OnBeginOpen(
             Common::TimeSpan,
             Common::AsyncCallback const &,
-            Common::AsyncOperationSPtr const &);
+            Common::AsyncOperationSPtr const &) override;
        
         virtual Common::ErrorCode OnEndOpen(
-            Common::AsyncOperationSPtr const &);
+            Common::AsyncOperationSPtr const &) override;
 
         virtual Common::AsyncOperationSPtr OnBeginClose(
             Common::TimeSpan,
             Common::AsyncCallback const &,
-            Common::AsyncOperationSPtr const &);
+            Common::AsyncOperationSPtr const &) override;
 
         virtual Common::ErrorCode OnEndClose(
-            Common::AsyncOperationSPtr const &);
+            Common::AsyncOperationSPtr const &) override;
 
-        virtual void OnAbort();
+        virtual void OnAbort() override;
 
         virtual Common::AsyncOperationSPtr BeginTestabilityOperation(
             Query::QueryNames::Enum queryName,
@@ -102,7 +106,7 @@ namespace Testability
             Common::ActivityId const & activityId,
             __out ServiceModel::QueryResult & queryResult);
 
-        Common::ErrorCode TestabilitySubsystem::RestartDeployedCodePackage(
+        Common::ErrorCode RestartDeployedCodePackage(
             ServiceModel::QueryArgumentMap const &,
             Common::ActivityId const & activityId_,
             __out ServiceModel::QueryResult &);

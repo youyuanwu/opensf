@@ -3,16 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "NodeLevelHealthReportHelper.h"
+#include "ServiceModel/ServiceModel.h"
+#include "client/INotificationClientSettings.h"
+#include "client/FabricClientInternalSettingsHolder.h"
+#include "client/HealthReportingComponent.h"
 
 using namespace Common;
-using namespace Federation;
-using namespace ServiceModel;
-using namespace Query;
-using namespace Store;
-using namespace SystemServices;
-using namespace Management;
-using namespace Management::HealthManager;
 using namespace ServiceModel;
 using namespace std;
 using namespace Testability;
