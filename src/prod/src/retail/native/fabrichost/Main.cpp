@@ -9,6 +9,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
+#include "retail/native/ShutdownSignal.h"
 #endif
 
 using namespace Common;
@@ -114,6 +115,17 @@ int main(int argc, char* argva[])
             }
             count++;
         }
+#if defined(PLATFORM_UNIX)
+        if (!ShutdownSignal::Install())
+        {
+            perror("FabricHost shutdown handler");
+            return EXIT_FAILURE;
+        }
+        if (geteuid() == 0)
+        {
+            CertDirMonitor::GetSingleton().StartWatch("/var/lib/waagent", "/var/lib/sfcerts");
+        }
+#endif
         if(runAsConsoleApp)
         {
             RunAsConsoleApplication(args, activateHidden, skipFabricSetup);
@@ -143,27 +155,37 @@ void PrintUsage()
     console.WriteLine("    {0}/{1} : print usage", FabricHost::Constants::CommandLineOptionHelpShort, FabricHost::Constants::CommandLineOptionHelp);
 }
 
+#if defined(PLATFORM_UNIX)
+static void WaitAndStop(FabricActivatorService & service)
+{
+    bool notified = ShutdownSignal::Wait();
+    if (!notified)
+    {
+        perror("FabricHost shutdown wait");
+    }
+    service.OnStop(true);
+    if (!notified)
+    {
+        ::ExitProcess(EXIT_FAILURE);
+    }
+}
+#endif
+
 void RunAsConsoleApplication(Common::StringCollection const & args, bool activateHidden, bool skipFabricSetup)
 {
     RealConsole consoleLocal;
     consoleLocal.WriteLine(StringResource::Get(IDS_FABRICHOST_STARTING));
     Directory::SetCurrentDirectoryW(Common::Environment::GetExecutablePath());
-#if defined(PLATFORM_UNIX)
-    CertDirMonitor::GetSingleton().StartWatch("/var/lib/waagent", "/var/lib/sfcerts");
-#endif
     FabricActivatorService service(false, activateHidden, skipFabricSetup);
     service.OnStart(args);
 #if !defined(PLATFORM_UNIX)
     consoleLocal.WriteLine(StringResource::Get(IDS_FABRIC_SERVICE_EXIT_PROMPT));
     wchar_t singleChar;
     wcin.getline(&singleChar, 1);
-#else
-    do
-    {
-        pause();
-    } while(errno == EINTR);
-#endif
     service.OnStop(true);
+#else
+    WaitAndStop(service);
+#endif
 }
 
 void RunAsService(bool activateHidden, bool skipFabricSetup)
@@ -179,7 +201,6 @@ void RunAsService(bool activateHidden, bool skipFabricSetup)
 
     FabricActivatorService::Run(service);
 #else
-    CertDirMonitor::GetSingleton().StartWatch("/var/lib/waagent", "/var/lib/sfcerts");
     FabricActivatorService service(false, activateHidden, skipFabricSetup);
 
     //Daemonize the process. There is no fork, as PAL will get messed up.
@@ -202,11 +223,7 @@ void RunAsService(bool activateHidden, bool skipFabricSetup)
 
     Common::StringCollection args;
     service.OnStart(args);
-    do
-    {
-        pause();
-    } while(errno == EINTR);
-    service.OnStop(true);
+    WaitAndStop(service);
 #endif
 }
 

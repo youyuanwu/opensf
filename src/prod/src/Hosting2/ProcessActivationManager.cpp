@@ -399,8 +399,6 @@ class ProcessActivationManager::OpenAsyncOperation :
                 return;
             }
 #if defined(PLATFORM_UNIX)
-            //This will delete the whole fabric cgroup hierarchy in case there are leftovers from previous FabricHost cras
-            //Also this will initialize the libcgoup library
             SetupCgroups();
 #endif
 #ifdef SF_PROCESS_ONLY_HOSTING
@@ -437,6 +435,11 @@ class ProcessActivationManager::OpenAsyncOperation :
                 return;
             }
 
+            // Only the system host owns the machine-wide Fabric cgroup hierarchy.
+            if (!owner_.isSystem_)
+            {
+                return;
+            }
             cgroupObj = cgroup_new_cgroup(cgroupName.c_str());
             if (cgroupObj)
             {

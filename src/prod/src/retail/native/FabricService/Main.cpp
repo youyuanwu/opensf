@@ -13,19 +13,8 @@ using namespace ServiceModel;
 using namespace Fabric;
 using namespace std;
 #if defined(PLATFORM_UNIX)
-#include <semaphore.h>
-#include <signal.h>
+#include "retail/native/ShutdownSignal.h"
 #include <sys/stat.h>
-
-static sem_t shutdownRequested;
-
-static void RequestShutdown(int)
-{
-    int saved = errno;
-    sem_post(&shutdownRequested);
-    errno = saved;
-}
-
 #endif
 StringLiteral const TraceTag("FabricExe");
 
@@ -255,14 +244,7 @@ int main(int argc, char* argv[])
     try
     {
 #if defined(PLATFORM_UNIX)
-        // Run the asynchronous close on the main thread, never in a signal handler.
-        struct sigaction act = {};
-        sigemptyset(&act.sa_mask);
-        act.sa_handler = RequestShutdown;
-        if (sem_init(&shutdownRequested, 0, 0) != 0 ||
-            sigaction(SIGINT, &act, nullptr) != 0 ||
-            sigaction(SIGTERM, &act, nullptr) != 0 ||
-            signal(SIGHUP, SIG_IGN) == SIG_ERR)
+        if (!ShutdownSignal::Install() || signal(SIGHUP, SIG_IGN) == SIG_ERR)
         {
             perror("Fabric shutdown handler");
             return EXIT_FAILURE;
@@ -283,14 +265,11 @@ int main(int argc, char* argv[])
         wchar_t singleChar;
         wcin.getline(&singleChar, 1);
 #else
-        while (sem_wait(&shutdownRequested) != 0)
+        if (!ShutdownSignal::Wait())
         {
-            if (errno != EINTR)
-            {
-                perror("Fabric shutdown wait");
-                CloseFabricNode();
-                return EXIT_FAILURE;
-            }
+            perror("Fabric shutdown wait");
+            CloseFabricNode();
+            return EXIT_FAILURE;
         }
 #endif
 

@@ -102,6 +102,41 @@ These are build targets, not a deployment. The service processes need
 runtime IPC and the appropriate activation context. The build does not
 stage system application packages or start a daemon.
 
+## Run a local onebox
+
+From the repository root, as a **non-root** user on a trusted Linux development
+machine (Python 3.9+, Linux 5.3+ with pidfds and `/proc`):
+
+```sh
+cmake --build --preset linux-dev --target FabricHost Fabric
+python3 onebox.py setup --nodes 3
+python3 onebox.py start
+python3 onebox.py status
+python3 onebox.py restart
+python3 onebox.py stop
+```
+
+Use `setup` without `--nodes` for a single node. The [launcher](../../onebox.py)
+generates configuration in `out/onebox/`. It runs `FabricHost` in console mode
+with `--skipfabricsetup`; the host supervises one or three `Fabric` processes
+and handles activator IPC. No system install, managed deployer or Docker is
+required. The cluster uses unauthenticated loopback TCP. Node 0 listens on
+`127.0.0.1:19000`, with Federation and Lease on the next two ports. Each
+additional node advances all three ports by three (gateways 19003 and 19006).
+
+`start` waits up to 90 seconds for a new Failover Manager ready message and
+all configured gateways. `status` checks processes and TCP connectivity, not
+cluster health; it exits nonzero if a node is unavailable. Naming and management
+may still be recovering. Check `console.log`, `FabricHost.trace` and each
+`Node*/Fabric.trace` under `out/onebox/` if startup fails.
+
+The nodes use separate data directories, sparse shared logs and one file-backed
+`ImageStore/`. `stop` preserves these and the seed tickets. Use `start` again
+to reuse them. To change the node count, stop the cluster and run
+`python3 onebox.py clean` **only if you want to delete all onebox data**,
+including the image store, then run `setup` again. This does not touch the
+standalone node directories below. Application provisioning remains disabled.
+
 ## Run a single node
 
 The [sample configuration](SingleNode.cfg) runs a development node on
@@ -397,10 +432,10 @@ activation and HTTP(S) endpoint setup return `NotImplemented`.
 `FabricHost` requires `[Hosting] DisableContainers=true` and
 `LocalNatIpProviderEnabled=false` (the default). It includes hosted service
 configuration updates, activator client registration and process lifecycle
-requests over IPC. The build does not provide `FabricSetup`, deployment
-configuration or system application packages. Daemon startup and automatic
-activation have not been verified. The standalone node instructions above
-still run `Fabric` directly.
+requests over IPC. The [onebox](#run-a-local-onebox) uses the daemon to start
+and stop nodes. The build does not provide `FabricSetup`, system application
+packages or automatic application deployment. The standalone single-node
+instructions run `Fabric` directly.
 
 ```sh
 cmake --build --preset linux-dev --target Hosting2.Test

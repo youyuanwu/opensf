@@ -529,6 +529,11 @@ private:
 
     void OpenCertificateAclingManager(AsyncOperationSPtr const & thisSPtr)
     {
+        if (!activationManager_.certificateAclingManager_)
+        {
+            OpenIpcServer(thisSPtr);
+            return;
+        }
         WriteNoise(TraceType_ActivationManager, activationManager_.TraceId, "opening certificate acling manager");
 
         auto errorCode = this->activationManager_.certificateAclingManager_->Open();
@@ -770,9 +775,12 @@ protected:
 
     void CloseCertificateAclingManager(AsyncOperationSPtr const & thisSPtr)
     {
-        WriteNoise(TraceType_ActivationManager, activationManager_.TraceId, "closing certificate acling manager");
-        activationManager_.certificateAclingManager_->Close();
-        WriteInfo(TraceType_ActivationManager, activationManager_.TraceId, "certificate acling manager closed");
+        if (activationManager_.certificateAclingManager_)
+        {
+            WriteNoise(TraceType_ActivationManager, activationManager_.TraceId, "closing certificate acling manager");
+            activationManager_.certificateAclingManager_->Close();
+            WriteInfo(TraceType_ActivationManager, activationManager_.TraceId, "certificate acling manager closed");
+        }
         CloseTraceSessionManager(thisSPtr);
     }
 
@@ -1030,7 +1038,13 @@ ErrorCode FabricActivationManager::Initialize()
         *this,
         *this);
 
-    certificateAclingManager_ = make_shared<CertificateAclingManager>(*this);
+#ifdef SF_PROCESS_ONLY_HOSTING
+    // A per-user host does not manage machine certificate permissions.
+    if (geteuid() == 0)
+#endif
+    {
+        certificateAclingManager_ = make_shared<CertificateAclingManager>(*this);
+    }
     return error;
 }
 
