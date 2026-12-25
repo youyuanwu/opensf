@@ -9,6 +9,7 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
 `EntreeService`, `StoreService`, TCP-only `FabricGateway`, `Hosting2`, `FabricNode`,
 the `Fabric` executable, static `FabricCommonStatic` and `FabricRuntime`,
+the [native shared libraries](#native-shared-libraries),
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
 native tests with CMake 3.24 or newer, Clang, libc++ and C++20
@@ -42,6 +43,27 @@ ctest --preset linux-dev -R '^KNodeTable$'
 
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
+
+## Native shared libraries
+
+Build just the six native API libraries and their dependencies:
+
+```sh
+cmake --build --preset linux-dev --target FabricCommon FabricRuntimeShared \
+    FabricClient FabricImageStore FabricTransport FabricServiceCommunication
+```
+
+The outputs are in `out/build/linux-dev/lib/`. `FabricRuntimeShared` produces
+`libFabricRuntime.so`; the existing `FabricRuntime` target still produces
+`libFabricRuntime.a`. The other shared targets produce `lib<target>.so`.
+All five consumers link against `libFabricCommon.so`. These targets do not
+require `BUILD_TESTING`. Ninja serializes large links and uses LLD if available.
+
+The linker checks the `V1.0` exports against the Linux `.def` lists and
+rejects unresolved references. The native build keeps the 16-bit wide CRT
+functions private to avoid overriding system functions. The Windows-only
+`FabricFileGetVersionInfo` is not exported on Linux. These are build-tree
+libraries, not an installed SDK.
 
 ## Run a single node
 
@@ -345,10 +367,10 @@ X.509 settings via `FabricLoadSecurityCredentials`. These tests need no root
 privileges and do not configure cgroups. The inherited Hosting tests
 requiring the FabricHost activation daemon are not enabled.
 
-`FabricRuntime` is a static library of the native runtime entry points, not
-an installable shared library. It links the reliable collection API tables,
-including the concurrent queue factory. The large Hosting2 and interop
-production targets use PCHs; the process and activation tests do not.
+The static and shared runtime targets reuse the same entry points and link
+the reliable collection API tables, including the concurrent queue factory.
+The large Hosting2 and interop production targets use PCHs; the process and
+activation tests do not.
 
 ### Run a native stateless service
 

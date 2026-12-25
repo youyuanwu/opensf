@@ -1,3 +1,9 @@
+if(BUILD_SF_NATIVE)
+    add_library(FabricTransport SHARED dllmain.cpp)
+    configure_sf_shared_library(FabricTransport FabricTransport TcpServiceCommunication ApiDefinitions ApiWrappers)
+    return()
+endif()
+
 set( LINUX_SOURCES
   ./dllmain.cpp
   ../../../pal/wc16.c

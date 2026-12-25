@@ -1,3 +1,9 @@
+if(BUILD_SF_NATIVE)
+    add_library(FabricImageStore SHARED dllmain.cpp)
+    configure_sf_shared_library(FabricImageStore FabricImageStore ${SF_CLIENT_ARCHIVES})
+    return()
+endif()
+
 set( LINUX_SOURCES
   ./stdafx.cpp
   ./dllmain.cpp

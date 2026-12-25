@@ -1,3 +1,14 @@
+if(BUILD_SF_NATIVE)
+    # The shared library owns the probes; the static archive uses dynamic tracepoint linkage.
+    add_library(FabricCommon SHARED dllmain.cpp TraceTemplates.Linux.c)
+    target_compile_definitions(FabricCommon PRIVATE SF_USE_SYSTEM_LTTNG)
+    configure_sf_shared_library(FabricCommon FabricCommon FabricCommonStatic ImageModel
+        Federation LeaseAgent Lease Client ClientServerTransport)
+    target_link_options(FabricCommon PRIVATE "LINKER:--undefined=FabricPerfCounterCreateCounterSet"
+        "LINKER:--undefined=TraceWrapperBinaryStructured")
+    return()
+endif()
+
 set( LINUX_SOURCES
   ../FabricCommon.cpp
   ../CommonRuntime.cpp

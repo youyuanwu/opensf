@@ -291,6 +291,28 @@ if(BUILD_SF_NATIVE)
         ${SF_HOSTING_TEST_ARCHIVES})
     set(SF_NODE_ARCHIVES FabricNode Communication ManagementSubsystem ClusterManager HealthManager
         FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue ${SF_NAMING_TEST_ARCHIVES})
+    set(SF_CLIENT_ARCHIVES ${SF_QUERY_TEST_ARCHIVES} ImageStore ImageModel FileStoreService
+        ManagementCommon SystemServices)
+
+    function(configure_sf_shared_library target name)
+        set(definition "${CMAKE_CURRENT_SOURCE_DIR}/${name}.Linux.def")
+        set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/tools/linux/cmake/symexports.awk")
+        set(exports "${CMAKE_CURRENT_BINARY_DIR}/${name}.exports")
+        add_custom_command(OUTPUT "${exports}"
+            COMMAND "${AWK}" -v private_wchar=1 -f "${script}" "${definition}" > "${exports}"
+            DEPENDS "${script}" "${definition}" VERBATIM)
+        target_sources(${target} PRIVATE "${exports}")
+        set_target_properties(${target} PROPERTIES OUTPUT_NAME "${name}"
+            LIBRARY_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}" LINK_DEPENDS "${exports}")
+        target_link_options(${target} PRIVATE "LINKER:-Bsymbolic,--no-undefined,--no-undefined-version"
+            "LINKER:--version-script=${exports}" "LINKER:--undefined=LttngTraceWrapper")
+        set(archives ${SF_BASE_ARCHIVES} ${ARGN} FabricResources)
+        list(JOIN archives "," group)
+        target_link_libraries(${target} PRIVATE "$<LINK_GROUP:RESCAN,${group}>")
+        if(NOT name STREQUAL "FabricCommon")
+            target_link_libraries(${target} PRIVATE FabricCommon)
+        endif()
+    endfunction()
 
     if(BUILD_TESTING)
         add_subdirectory(test/BoostUnitTest)
@@ -357,7 +379,6 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(CentralSecretServiceConfig PUBLIC ServiceModel)
     set_target_properties(CentralSecretServiceConfig PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
     add_subdirectory(src/Hosting2)
-    add_subdirectory(src/retail/native/FabricRuntime/dll)
     add_subdirectory(src/Management/healthmanager)
     target_link_libraries(objects_HealthManager PRIVATE Federation)
     target_link_libraries(HealthManager PUBLIC Store Query ManagementCommon SystemServices)
@@ -369,9 +390,15 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_ManagementSubsystem PRIVATE Federation)
     target_link_libraries(ManagementSubsystem PUBLIC ClusterManager ManagementRepairManager
         PRIVATE FileStoreService CentralSecretServiceConfig ResourceMonitorConfig)
-    # Each full node link can use over 4 GiB. Keep the service and its test serial.
+    # Large node and runtime links can use over 4 GiB. Keep them serial.
     set_property(GLOBAL APPEND PROPERTY JOB_POOLS sf_node_link=1)
     set(CMAKE_JOB_POOL_LINK sf_node_link)
+    add_subdirectory(src/retail/native/FabricCommon/dll)
+    add_subdirectory(src/retail/native/FabricClient/dll)
+    add_subdirectory(src/retail/native/FabricRuntime/dll)
+    add_subdirectory(src/retail/native/FabricImageStore/dll)
+    add_subdirectory(src/retail/native/FabricTransport)
+    add_subdirectory(src/retail/native/FabricServiceCommunication)
     add_subdirectory(src/FabricNode)
     target_link_libraries(objects_FabricNode PRIVATE Federation)
     target_link_libraries(FabricNode PUBLIC Communication ManagementSubsystem Hosting2
@@ -380,7 +407,8 @@ if(BUILD_SF_NATIVE)
     find_program(SF_LLD ld.lld)
     if(SF_LLD)
         # LLD uses less memory for the full node. Ignore PAL's Windows strsafe.lib directive.
-        foreach(target IN ITEMS Fabric FabricNode.Test FabricNode.TestHost)
+        foreach(target IN ITEMS Fabric FabricNode.Test FabricNode.TestHost FabricCommon FabricClient
+                FabricRuntimeShared FabricImageStore FabricTransport FabricServiceCommunication)
             if(TARGET ${target})
                 target_link_options(${target} PRIVATE "--ld-path=${SF_LLD}"
                     "LINKER:--no-dependent-libraries,--threads=2")
