@@ -189,6 +189,50 @@ a directory containing `ApplicationManifest.xml` into the shared local
 can be stopped. Symlinks and overwrites are rejected. Uploading does not
 validate manifests, provision a type or start any services.
 
+### Deploy and call the native TCP Echo sample
+
+The [EchoService sample](../../opensf/samples/EchoService/) registers a
+stateless factory with `libFabricRuntime.so`. Each instance listens on an
+ephemeral loopback port using Boost.Asio and publishes `127.0.0.1:port` to SF.
+It echoes raw bytes, with no framing or HTTP. The package uses the build-tree
+shared libraries and does not require `BUILD_TESTING`.
+
+On a running onebox with a fresh store name:
+
+```sh
+cmake --build --preset linux-dev --target EchoService sfctl
+cli=out/build/linux-dev/bin/sfctl
+"$cli" app upload out/build/linux-dev/samples/EchoPackage TcpEcho-v1
+"$cli" app provision TcpEcho-v1
+"$cli" app create fabric:/Echo EchoApp 1.0
+"$cli" service list fabric:/Echo
+"$cli" service resolve fabric:/Echo/EchoService
+partition=$("$cli" partition list fabric:/Echo/EchoService | awk 'NR == 2 {print $1}')
+node=$("$cli" replica list "$partition" | awk 'NR == 2 {print $2}')
+"$cli" code-package list "$node" fabric:/Echo
+```
+
+The sample has one partition and one instance. The code package query needs
+the node name from `replica list` (for example `nodeid:2`). `service resolve`
+uses the singleton partition key and prints one address without a header.
+Activation is asynchronous. During replacement, the package may be active
+while the partition is still `NotReady` and resolution returns the old
+address. Wait for a `Ready` replica and resolve again, rather than retrying
+application creation.
+
+The [smoke test](../../opensf/tests/hosting/check_echo.py) queries this
+deployment, matches its replica address and package PID to the local process,
+and checks multiple TCP replies including a 128 KiB binary payload:
+
+```sh
+python3 opensf/tests/hosting/check_echo.py
+"$cli" app delete fabric:/Echo
+```
+
+Deletion leaves the type and uploaded package available for reuse. The
+`samples/EchoPackage` directory is distinct from the `test/EchoPackage`
+fixture below, which uses a generic host rather than a TCP server.
+
 ### Provision a local application type
 
 With the onebox running, `app provision` submits a synchronous request to

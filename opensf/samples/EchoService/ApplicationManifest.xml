@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationManifest ApplicationTypeName="EchoApp" ApplicationTypeVersion="1.0"
+                     xmlns="http://schemas.microsoft.com/2011/01/fabric">
+  <ServiceManifestImport>
+    <ServiceManifestRef ServiceManifestName="Echo" ServiceManifestVersion="1.0" />
+  </ServiceManifestImport>
+  <DefaultServices>
+    <Service Name="EchoService">
+      <StatelessService ServiceTypeName="EchoServiceType" InstanceCount="1">
+        <SingletonPartition />
+      </StatelessService>
+    </Service>
+  </DefaultServices>
+</ApplicationManifest>

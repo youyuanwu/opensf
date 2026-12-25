@@ -1,11 +1,13 @@
 #include <cstdio>
 #include <filesystem>
+#include <functional>
 #include <iostream>
 #include <string_view>
 #include <sys/file.h>
 
 #include "Common/Common.h"
 #include "FabricClient.h"
+#include "ServiceModel/ServiceModel.h"
 
 namespace
 {
@@ -23,6 +25,10 @@ namespace
         "       sfctl app create <fabric-uri> <type> <version>\n"
         "       sfctl app delete <fabric-uri>\n"
         "       sfctl service list <fabric-uri>\n"
+        "       sfctl service resolve <service-uri>\n"
+        "       sfctl partition list <service-uri>\n"
+        "       sfctl replica list <partition-id>\n"
+        "       sfctl code-package list <node-name> <application-uri>\n"
         "       sfctl app upload <package-directory> <store-name>\n";
 
     bool Check(HRESULT hr, char const * operation)
@@ -63,7 +69,7 @@ namespace
                 }
             });
         ComPointer<IFabricAsyncOperationContext> context;
-        auto hr = (client.GetRawPointer()->*begin)(description, timeoutMs, callback, context.InitializationAddress());
+        auto hr = std::invoke(begin, client.GetRawPointer(), description, timeoutMs, callback, context.InitializationAddress());
         if (FAILED(hr))
         {
             return hr;
@@ -286,6 +292,154 @@ namespace
         return true;
     }
 
+    bool ResolveService(std::wstring const & service)
+    {
+        ComPointer<IFabricServiceManagementClient> client;
+        ComPointer<IFabricResolvedServicePartitionResult> result;
+        auto begin = [](IFabricServiceManagementClient * services, FABRIC_URI name, DWORD timeout,
+            IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
+        {
+            return services->BeginResolveServicePartition(name, FABRIC_PARTITION_KEY_TYPE_NONE, nullptr,
+                nullptr, timeout, callback, context);
+        };
+        if (!Connect(client, IID_IFabricServiceManagementClient) ||
+            !Query(client, begin, &IFabricServiceManagementClient::EndResolveServicePartition, service.c_str(), result))
+        {
+            return false;
+        }
+        FABRIC_RESOLVED_SERVICE_ENDPOINT const * endpoint = nullptr;
+        if (!Check(result->GetEndpoint(&endpoint), "GetEndpoint")) { return false; }
+        if (!endpoint || !endpoint->Address || !*endpoint->Address)
+        {
+            std::cerr << "Service published no endpoint address\n";
+            return false;
+        }
+        std::cout << StringUtility::Utf16ToUtf8(endpoint->Address) << '\n';
+        return true;
+    }
+
+    bool ListPartitions(std::wstring const & service)
+    {
+        ComPointer<IFabricQueryClient> client;
+        ComPointer<IFabricGetPartitionListResult> result;
+        FABRIC_SERVICE_PARTITION_QUERY_DESCRIPTION description = {};
+        description.ServiceName = service.c_str();
+        if (!Connect(client, IID_IFabricQueryClient) ||
+            !Query(client, &IFabricQueryClient::BeginGetPartitionList, &IFabricQueryClient::EndGetPartitionList,
+                &description, result))
+        {
+            return false;
+        }
+        auto partitions = result->get_PartitionList();
+        std::cout << "PARTITION_ID\tSTATUS\tHEALTH\n";
+        auto print = [](auto const & partition)
+        {
+            ServiceModel::ServicePartitionInformation info;
+            auto error = info.FromPublicApi(*partition.PartitionInformation);
+            if (!Check(error.ToHResult(), "PartitionInformation")) { return false; }
+            std::cout << info.PartitionId.ToStringA() << '\t'
+                      << Common::formatString("{0}\t{1}", partition.PartitionStatus, partition.HealthState) << '\n';
+            return true;
+        };
+        for (ULONG i = 0; i < partitions->Count; ++i)
+        {
+            auto const & item = partitions->Items[i];
+            if (item.Kind == FABRIC_SERVICE_KIND_STATELESS)
+            {
+                if (!print(*static_cast<FABRIC_STATELESS_SERVICE_PARTITION_QUERY_RESULT_ITEM const *>(item.Value))) { return false; }
+            }
+            else if (item.Kind == FABRIC_SERVICE_KIND_STATEFUL)
+            {
+                if (!print(*static_cast<FABRIC_STATEFUL_SERVICE_PARTITION_QUERY_RESULT_ITEM const *>(item.Value))) { return false; }
+            }
+            else
+            {
+                std::cerr << "Unexpected partition kind: " << item.Kind << '\n';
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool ListReplicas(std::wstring const & partition)
+    {
+        Common::Guid id;
+        if (!Common::Guid::TryParse(partition, id) || id == Common::Guid::Empty())
+        {
+            std::cerr << "Expected a non-empty partition GUID\n";
+            return false;
+        }
+        ComPointer<IFabricQueryClient> client;
+        ComPointer<IFabricGetReplicaListResult> result;
+        FABRIC_SERVICE_REPLICA_QUERY_DESCRIPTION description = {};
+        description.PartitionId = id.AsGUID();
+        if (!Connect(client, IID_IFabricQueryClient) ||
+            !Query(client, &IFabricQueryClient::BeginGetReplicaList, &IFabricQueryClient::EndGetReplicaList,
+                &description, result))
+        {
+            return false;
+        }
+        auto replicas = result->get_ReplicaList();
+        std::cout << "ID\tNODE\tROLE\tSTATUS\tHEALTH\tADDRESS\n";
+        auto print = [](auto const & replica, LONGLONG id, std::string const & role)
+        {
+            std::cout << id << '\t' << StringUtility::Utf16ToUtf8(replica.NodeName) << '\t' << role << '\t'
+                      << Common::formatString("{0}\t{1}", replica.ReplicaStatus, replica.AggregatedHealthState) << '\t'
+                      << (replica.ReplicaAddress ? StringUtility::Utf16ToUtf8(replica.ReplicaAddress) : "") << '\n';
+        };
+        for (ULONG i = 0; i < replicas->Count; ++i)
+        {
+            auto const & item = replicas->Items[i];
+            if (item.Kind == FABRIC_SERVICE_KIND_STATELESS)
+            {
+                auto & instance = *static_cast<FABRIC_STATELESS_SERVICE_INSTANCE_QUERY_RESULT_ITEM const *>(item.Value);
+                print(instance, instance.InstanceId, "Stateless");
+            }
+            else if (item.Kind == FABRIC_SERVICE_KIND_STATEFUL)
+            {
+                auto & replica = *static_cast<FABRIC_STATEFUL_SERVICE_REPLICA_QUERY_RESULT_ITEM const *>(item.Value);
+                print(replica, replica.ReplicaId, Common::formatString("{0}", replica.ReplicaRole));
+            }
+            else
+            {
+                std::cerr << "Unexpected replica kind: " << item.Kind << '\n';
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool ListCodePackages(std::wstring const & node, std::wstring const & application)
+    {
+        ComPointer<IFabricQueryClient> client;
+        ComPointer<IFabricGetDeployedCodePackageListResult> result;
+        FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_DESCRIPTION description = {};
+        description.NodeName = node.c_str();
+        description.ApplicationName = application.c_str();
+        if (!Connect(client, IID_IFabricQueryClient) ||
+            !Query(client, &IFabricQueryClient::BeginGetDeployedCodePackageList,
+                &IFabricQueryClient::EndGetDeployedCodePackageList, &description, result))
+        {
+            return false;
+        }
+        auto packages = result->get_DeployedCodePackageList();
+        std::cout << "MANIFEST\tCODE_PACKAGE\tVERSION\tSTATUS\tPID\n";
+        for (ULONG i = 0; i < packages->Count; ++i)
+        {
+            auto const & package = packages->Items[i];
+            ServiceModel::DeploymentStatus::Enum status;
+            auto error = ServiceModel::DeploymentStatus::FromPublicApi(package.DeployedCodePackageStatus, status);
+            if (!Check(error.ToHResult(), "DeploymentStatus")) { return false; }
+            std::cout << StringUtility::Utf16ToUtf8(package.ServiceManifestName) << '\t'
+                      << StringUtility::Utf16ToUtf8(package.CodePackageName) << '\t'
+                      << StringUtility::Utf16ToUtf8(package.CodePackageVersion) << '\t'
+                      << Common::formatString("{0}", status) << '\t';
+            if (package.EntryPoint) { std::cout << package.EntryPoint->ProcessId; }
+            std::cout << '\n';
+        }
+        return true;
+    }
+
     bool Upload(fs::path const & path, std::string const & name)
     {
         fs::path const root(ONEBOX_DIR);
@@ -384,6 +538,22 @@ int main(int argc, char ** argv)
         if (argc == 4 && argv[1] == "service"sv && argv[2] == "list"sv)
         {
             return ListServices(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
+        }
+        if (argc == 4 && argv[1] == "service"sv && argv[2] == "resolve"sv)
+        {
+            return ResolveService(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
+        }
+        if (argc == 4 && argv[1] == "partition"sv && argv[2] == "list"sv)
+        {
+            return ListPartitions(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
+        }
+        if (argc == 4 && argv[1] == "replica"sv && argv[2] == "list"sv)
+        {
+            return ListReplicas(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
+        }
+        if (argc == 5 && argv[1] == "code-package"sv && argv[2] == "list"sv)
+        {
+            return ListCodePackages(StringUtility::Utf8ToUtf16(argv[3]), StringUtility::Utf8ToUtf16(argv[4])) ? 0 : 1;
         }
         if (argc == 4 && argv[1] == "app"sv && argv[2] == "provision"sv)
         {
