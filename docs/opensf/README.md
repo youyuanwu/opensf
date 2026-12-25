@@ -7,7 +7,8 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `ManagementSubsystem`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
 `FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
-`EntreeService`, `StoreService`, TCP-only `FabricGateway`, `Hosting2`, static `FabricRuntime`,
+`EntreeService`, `StoreService`, TCP-only `FabricGateway`, `Hosting2`, `FabricNode`,
+the `Fabric` executable, static `FabricCommonStatic` and `FabricRuntime`,
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
 native tests with CMake 3.24 or newer, Clang, libc++ and C++20
@@ -42,6 +43,54 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
+## Run a single node
+
+The [sample configuration](SingleNode.cfg) runs a development node on
+loopback without FabricHost. From the repository root:
+
+```sh
+cmake --build --preset linux-dev --target Fabric
+(
+    set -e
+    repo=$PWD
+    work=$(mktemp -d "$repo/out/build/linux-dev/node.XXXXXXXX")
+    echo "Node data and trace: $work"
+    cd "$work"
+    mkdir ImageStore
+    unset FabricActivatorAddress
+    export FabricDataRoot="$work" FabricLogRoot="$work"
+    export FabricConfigFileName="$repo/docs/opensf/SingleNode.cfg"
+    exec "$repo/out/build/linux-dev/bin/Fabric"
+)
+```
+
+Wait for `Failover Manager is ready.` The in-process TCP gateway listens on
+`127.0.0.1:19000`; Federation and Lease use ports 19001 and 19002. The Naming
+primary can take a few more seconds to recover. Press Ctrl+C or send SIGTERM
+to close the node. The working directory retains the data and `Fabric.trace`.
+Use a disk-backed directory, not a memory-backed `/tmp`. The sample has no
+authentication and is for local development only.
+
+The executable uses the production config loader and does not require
+`BUILD_TESTING`. The sample uses one replica each for Failover Manager and
+Naming, with Cluster Manager and its Health Manager disabled. It does not
+provide managed application deployment, containers, HTTP endpoints or
+multi-node redundancy. Explicit node versions still require a matching
+`ClusterVersion` file beside the executable.
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test
+ctest --preset linux-dev -R '^FabricNode\.Test$'
+```
+
+`FabricNode.Test` starts a real node with isolated data and test ports,
+waits for Failover Manager, and uses a TCP client to query node membership
+and create, look up and delete a name. The separate invalid-log-size case
+intentionally logs `STATUS_INVALID_PARAMETER` during KTL initialization.
+Ninja serializes the two full node links to limit peak memory.
+
+## Header dependencies
+
 The native `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
 `ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
 without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
@@ -66,6 +115,8 @@ can slow down a clean build.
 Other components still use PCHs. The two Naming libraries share one with
 CMake's `REUSE_FROM` because their compiler settings match. Tests with
 different preprocessor definitions must not reuse the production PCH.
+
+## Presets and test configuration
 
 Both presets use system libraries and need no network access after
 package installation. If you configured with the previous vcpkg default,
@@ -224,8 +275,8 @@ ctest --preset linux-dev -R '^Hosting2\.Test$'
 shutdown, exit callbacks and environment handling. It also stages the original
 code package fixtures to test activation errors, logical directories and
 X.509 settings via `FabricLoadSecurityCredentials`. These tests need no root
-privileges and do not configure cgroups. Tests that start FabricNode are
-not enabled yet.
+privileges and do not configure cgroups. The inherited Hosting tests
+requiring the FabricHost activation daemon are not enabled.
 
 `FabricRuntime` is a static library of the native runtime entry points, not
 an installable shared library. It links the reliable collection API tables,

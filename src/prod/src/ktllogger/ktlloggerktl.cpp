@@ -434,8 +434,7 @@ ConfigureThrottleSettings:
 
         case CloseSharedLog:
         {
-            Status = STATUS_SUCCESS;
-            
+            // When destaging is disabled, Status is the shared-log configuration result.
 StartCleanupOnError:
             _State = CloseLogManagerX;
 

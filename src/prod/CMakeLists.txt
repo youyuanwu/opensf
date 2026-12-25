@@ -188,6 +188,7 @@ if(BUILD_SF_NATIVE)
     set(lib_HealthManager HealthManager)
     set(lib_ClusterManager ClusterManager)
     set(lib_ManagementSubsystem ManagementSubsystem)
+    set(lib_FabricNode FabricNode)
     set(lib_ImageModel ImageModel)
     set(lib_ImageStore ImageStore)
     set(lib_FileStoreService FileStoreService)
@@ -271,29 +272,34 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(KComAdapter PUBLIC Common PRIVATE FabricUUID InternalFabricUUID)
     target_link_libraries(objects_TestHooks PRIVATE Common)
     target_link_libraries(TestHooks PUBLIC Common)
-    if(BUILD_TESTING)
-        add_subdirectory(src/resources/dll)
-        add_subdirectory(test/BoostUnitTest)
+    add_subdirectory(src/resources/dll)
+    add_subdirectory(src/retail/native/FabricCommon/lib)
 
-        # ServiceModel query result activation pulls in RepairManager and its store/client cycle.
-        set(SF_QUERY_TEST_ARCHIVES ManagementRepairManager Query Store Replication ApiWrappers
-            ApiDefinitions Federation LeaseAgent Lease Client ClientServerTransport)
-        set(SF_FAILOVER_TEST_ARCHIVES ${SF_QUERY_TEST_ARCHIVES} FailoverCommon LoadBalancing
-            LoadBalancingCommon NetworkInventoryManager Store.RepairPolicy TStore TransactionalReplicator
-            statemanager LoggingReplicator LogRecordLib txnreplicator.common LogicalLog KtlLoggerNode
-            TestHooks data.utilities KComAdapter)
-        set(SF_HOSTING_TEST_ARCHIVES Hosting2 ServiceGroup Testability SystemServices
-            ImageStore ImageModel FileStoreService ManagementCommon
-            DnsServiceConfig CentralSecretServiceConfig ResourceMonitorConfig
-            Failover FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
-        set(SF_NAMING_TEST_ARCHIVES EntreeService StoreService FabricGateway AadWrapperServer
-            ${SF_HOSTING_TEST_ARCHIVES})
+    # The node and the test executables share cyclic static library dependencies.
+    set(SF_BASE_ARCHIVES Transport ServiceModel Common Pal Serialization)
+    set(SF_QUERY_TEST_ARCHIVES ManagementRepairManager Query Store Replication ApiWrappers
+        ApiDefinitions Federation LeaseAgent Lease Client ClientServerTransport)
+    set(SF_FAILOVER_TEST_ARCHIVES ${SF_QUERY_TEST_ARCHIVES} FailoverCommon LoadBalancing
+        LoadBalancingCommon NetworkInventoryManager Store.RepairPolicy TStore TransactionalReplicator
+        statemanager LoggingReplicator LogRecordLib txnreplicator.common LogicalLog KtlLoggerNode
+        TestHooks data.utilities KComAdapter)
+    set(SF_HOSTING_TEST_ARCHIVES Hosting2 ServiceGroup Testability SystemServices
+        ImageStore ImageModel FileStoreService ManagementCommon
+        DnsServiceConfig CentralSecretServiceConfig ResourceMonitorConfig
+        Failover FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
+    set(SF_NAMING_TEST_ARCHIVES EntreeService StoreService FabricGateway AadWrapperServer
+        ${SF_HOSTING_TEST_ARCHIVES})
+    set(SF_NODE_ARCHIVES FabricNode Communication ManagementSubsystem ClusterManager HealthManager
+        FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue ${SF_NAMING_TEST_ARCHIVES})
+
+    if(BUILD_TESTING)
+        add_subdirectory(test/BoostUnitTest)
 
         function(add_sf_test name)
             cmake_parse_arguments(test "" "CONFIG" "RESCAN" ${ARGN})
             add_executable(${name} ${test_UNPARSED_ARGUMENTS})
             # The static archives have mutual dependencies, including PAL -> Common -> Transport.
-            set(archives Transport ServiceModel Common Pal Serialization ${test_RESCAN})
+            set(archives ${SF_BASE_ARCHIVES} ${test_RESCAN})
             list(JOIN archives "," group)
             target_link_libraries(${name} PRIVATE SfTestHost
                 "$<LINK_GROUP:RESCAN,${group}>" FabricResources)
@@ -363,6 +369,14 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_ManagementSubsystem PRIVATE Federation)
     target_link_libraries(ManagementSubsystem PUBLIC ClusterManager ManagementRepairManager
         PRIVATE FileStoreService CentralSecretServiceConfig ResourceMonitorConfig)
+    # Each full node link can use over 4 GiB. Keep the service and its test serial.
+    set_property(GLOBAL APPEND PROPERTY JOB_POOLS sf_node_link=1)
+    set(CMAKE_JOB_POOL_LINK sf_node_link)
+    add_subdirectory(src/FabricNode)
+    target_link_libraries(objects_FabricNode PRIVATE Federation)
+    target_link_libraries(FabricNode PUBLIC Communication ManagementSubsystem Hosting2
+        PRIVATE Testability FabricRuntime KtlLoggerNode)
+    add_subdirectory(src/retail/native/FabricService)
     return()
 endif()
 

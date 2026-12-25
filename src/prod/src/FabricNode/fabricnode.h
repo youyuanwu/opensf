@@ -11,7 +11,9 @@
 #include "Reliability/Reliability.h"
 #include "Naming/naming.h"
 #include "Communication/Communication.h"
+#if !defined(PLATFORM_UNIX)
 #include "Management/BackupRestore/BA/BA.h"
+#endif
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"
 
 #include "ktllogger/ktlloggerX.h"
@@ -179,7 +181,7 @@ namespace Fabric
             std::wstring const & property,
             Common::TimeSpan ttl);
 
-        void ReportLeaseHealth(int reportCode, wstring const & dynamicProperty, wstring const & extraDescription);
+        void ReportLeaseHealth(int reportCode, std::wstring const & dynamicProperty, std::wstring const & extraDescription);
 
         void EnableCrlHealthReportIfNeeded();
         void ReportCrlHealth(size_t cacheSize, std::wstring const & description); 

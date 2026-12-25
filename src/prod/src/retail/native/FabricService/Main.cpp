@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FabricNode/fabricnode.h"
+#include "FabricServiceResource.h"
 #include "Transport/Throttle.h"
 #include "Hosting2/LeaseMonitor.h"
 
@@ -12,15 +13,17 @@ using namespace ServiceModel;
 using namespace Fabric;
 using namespace std;
 #if defined(PLATFORM_UNIX)
+#include <semaphore.h>
 #include <signal.h>
 #include <sys/stat.h>
 
-struct sigaction act;
+static sem_t shutdownRequested;
 
-void sighandler(int signum, siginfo_t *info, void *ptr)
+static void RequestShutdown(int)
 {
-    printf(">> Signal: %d\n", signum);
-    printf(">> From process: %lu\n", (unsigned long)info->si_pid);
+    int saved = errno;
+    sem_post(&shutdownRequested);
+    errno = saved;
 }
 
 #endif
@@ -88,6 +91,14 @@ unsigned int OpenFabricNode()
     FabricNodeConfigSPtr config = make_shared<FabricNodeConfig>();
     FabricCodeVersion codeVersion = config->NodeVersion.Version.CodeVersion;
 
+#if defined(SF_PROCESS_ONLY_HOSTING)
+    if (!ServiceModelConfig::GetConfig().ActivateGatewayInproc || !Hosting2::HostingConfig::GetConfig().DisableContainers)
+    {
+        console.WriteLine("Set [FabricGateway] ActivateGatewayInproc=true and [Hosting] DisableContainers=true for this build.");
+        return ExitCodeMissingConfigurationFile;
+    }
+#endif
+
 #if !defined(PLATFORM_UNIX)
     unsigned __int64  execVersion = Common::FileVersion::GetCurrentExeVersionNumber();         
     Trace.WriteInfo(TraceTag, "requested version: {0}", codeVersion);
@@ -107,26 +118,24 @@ unsigned int OpenFabricNode()
         return ExitCodeVersionNotMatch;
     }
 #else
-    wstring currentVersion = L"";
-    auto error = FabricEnvironment::GetFabricVersion(currentVersion);
-    if (!error.IsSuccess())
+    if (codeVersion != *FabricCodeVersion::Default)
     {
-        Trace.WriteError(
-            TraceTag,
-            "Error {0} when trying to read cluster version",
-            error);
+        wstring currentVersion;
+        auto error = FabricEnvironment::GetFabricVersion(currentVersion);
+        if (!error.IsSuccess())
+        {
+            Trace.WriteError(TraceTag, "Error {0} when trying to read cluster version", error);
+            return ExitCodeVersionNotMatch;
+        }
 
-        return ExitCodeVersionNotMatch;
-    }
-
-    if (codeVersion != *(FabricCodeVersion::Default)//don't assert default request version
-        && !StringUtility::AreEqualCaseInsensitive(codeVersion.ToString(), currentVersion))
-    {
-        console.WriteLine("{0} '{1}'", FabricServiceResource::GetResources().RequestedVersion, codeVersion.ToString());
-        console.WriteLine("{0} '{1}'", FabricServiceResource::GetResources().ExecutableVersion, currentVersion);
-        Trace.WriteError(TraceTag, "Version doesn't match. Requested: {0}, Executable version: {1}", codeVersion, currentVersion);
-        Common::Assert::TestAssert("Version doesn't match. Requested: {0}, Executable version: {1}", codeVersion, currentVersion);
-        return ExitCodeVersionNotMatch;
+        if (!StringUtility::AreEqualCaseInsensitive(codeVersion.ToString(), currentVersion))
+        {
+            console.WriteLine("{0} '{1}'", FabricServiceResource::GetResources().RequestedVersion, codeVersion.ToString());
+            console.WriteLine("{0} '{1}'", FabricServiceResource::GetResources().ExecutableVersion, currentVersion);
+            Trace.WriteError(TraceTag, "Version doesn't match. Requested: {0}, Executable version: {1}", codeVersion, currentVersion);
+            Common::Assert::TestAssert("Version doesn't match. Requested: {0}, Executable version: {1}", codeVersion, currentVersion);
+            return ExitCodeVersionNotMatch;
+        }
     }
 
     CommonConfig::GetConfig().PosixTimerLimit = CommonConfig::GetConfig().PosixTimerLimit_Fabric;
@@ -148,51 +157,31 @@ unsigned int OpenFabricNode()
     return 0;
 }
 
-void OnCloseCompleted(AsyncOperationSPtr const& operation)
-{
-    FabricNodeSPtr & node = AsyncOperationRoot<FabricNodeSPtr>::Get(operation->Parent);
-    ErrorCode e = node->EndClose(operation);
-    if (e.IsSuccess())
-    {
-        Trace.WriteNoise(TraceTag, "FabricNode close completed successfully");
-    }
-    else
-    {
-        Trace.WriteWarning(TraceTag, "FabricNode close failed with error {0}", e);
-    }
-}
-
-void Close(AutoResetEvent & closeEvent)
-{
-    fabricNodeSPtr->BeginClose(
-        [&closeEvent] (AsyncOperationSPtr const& operation) 
-    {
-        OnCloseCompleted(operation); 
-        closeEvent.Set();
-    },
-        fabricNodeSPtr->CreateAsyncOperationRoot());
-}
-
-void CloseFabricNode()
+int CloseFabricNode()
 {
     if (!fabricNodeSPtr)
     {
         console.WriteLine(FabricServiceResource::GetResources().WarnShutdown);
         Trace.WriteWarning(TraceTag, "fabricNodeSPtr is not assigned, so open has not completed yet");
-        return;
+        return EXIT_FAILURE;
     }
 
     console.WriteLine(FabricServiceResource::GetResources().Closing);
 
     AutoResetEvent closeEvent;
-    Threadpool::Post([&closeEvent]()
-    {
-        Close(closeEvent);
-    });
-
+    auto close = fabricNodeSPtr->BeginClose(
+        [&closeEvent](AsyncOperationSPtr const &) { closeEvent.Set(); },
+        fabricNodeSPtr->CreateAsyncOperationRoot());
     closeEvent.WaitOne();
+    auto error = fabricNodeSPtr->EndClose(close);
+    if (!error.IsSuccess())
+    {
+        Trace.WriteError(TraceTag, "FabricNode close failed with error {0}", error);
+        return EXIT_FAILURE;
+    }
     fabricNodeSPtr.reset();
     console.WriteLine(FabricServiceResource::GetResources().Closed);
+    return EXIT_SUCCESS;
 }
 
 // enable synchronize access for everyone so that Fabric process can be watched by 
@@ -266,10 +255,18 @@ int main(int argc, char* argv[])
     try
     {
 #if defined(PLATFORM_UNIX)
-        memset(&act, 0, sizeof(act));
-        act.sa_sigaction = sighandler;
-        act.sa_flags = SA_SIGINFO;
-        sigaction(SIGHUP, &act, NULL);
+        // Run the asynchronous close on the main thread, never in a signal handler.
+        struct sigaction act = {};
+        sigemptyset(&act.sa_mask);
+        act.sa_handler = RequestShutdown;
+        if (sem_init(&shutdownRequested, 0, 0) != 0 ||
+            sigaction(SIGINT, &act, nullptr) != 0 ||
+            sigaction(SIGTERM, &act, nullptr) != 0 ||
+            signal(SIGHUP, SIG_IGN) == SIG_ERR)
+        {
+            perror("Fabric shutdown handler");
+            return EXIT_FAILURE;
+        }
 
         umask(0002);
 #endif
@@ -281,19 +278,23 @@ int main(int argc, char* argv[])
             return ret;
         }
 
-        SetConsoleCtrlHandler((PHANDLER_ROUTINE)CtrlHandler, true);
 #if !defined(PLATFORM_UNIX)
+        SetConsoleCtrlHandler((PHANDLER_ROUTINE)CtrlHandler, true);
         wchar_t singleChar;
         wcin.getline(&singleChar, 1);
 #else
-        //std::set_terminate(terminatewithtrace);
-        do
+        while (sem_wait(&shutdownRequested) != 0)
         {
-            pause();
-        } while(errno == EINTR);
+            if (errno != EINTR)
+            {
+                perror("Fabric shutdown wait");
+                CloseFabricNode();
+                return EXIT_FAILURE;
+            }
+        }
 #endif
 
-        CloseFabricNode();
+        return CloseFabricNode();
     }
     catch (exception const& e)
     {
