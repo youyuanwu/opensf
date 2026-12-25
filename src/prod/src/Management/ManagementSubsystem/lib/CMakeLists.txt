@@ -9,7 +9,6 @@ if(BUILD_SF_NATIVE)
     # Service descriptions use these settings and load metrics, not the managed service agents.
     target_sources(objects_ManagementSubsystem PRIVATE
         ../../BackupRestoreService/BackupRestoreServiceConfig.cpp
-        ../../CentralSecretService/Constants.cpp
         ../../FaultAnalysisService/Constants.cpp
         ../../FaultAnalysisService/FaultAnalysisServiceConfig.cpp
         ../../GatewayResourceManager/Constants.cpp

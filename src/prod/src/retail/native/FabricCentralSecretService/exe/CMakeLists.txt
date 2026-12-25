@@ -1,5 +1,12 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_executable(FabricCSS ../Main.cpp)
+    configure_sf_service_executable(FabricCSS FabricCSS CentralSecretService ResourceManager ${SF_NAMING_TEST_ARCHIVES})
+    target_link_libraries(FabricCSS PRIVATE FabricRuntimeShared)
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)

@@ -3,7 +3,8 @@
 The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
-`Query`, `ManagementRepairManager`, `HealthManager`, `ClusterManager`,
+`Query`, `ManagementRepairManager`, `ResourceManager`, `CentralSecretService`,
+`HealthManager`, `ClusterManager`,
 `ManagementSubsystem`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
 `FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`, `Testability`,
@@ -64,6 +65,28 @@ rejects unresolved references. The native build keeps the 16-bit wide CRT
 functions private to avoid overriding system functions. The Windows-only
 `FabricFileGetVersionInfo` is not exported on Linux. These are build-tree
 libraries, not an installed SDK.
+
+## Native service executables
+
+```sh
+cmake --build --preset linux-dev --target FabricGatewayExe FabricTypeHost \
+    FileStoreServiceExe FabricRM FabricCSS
+```
+
+The executables are in `out/build/linux-dev/bin/`. The `Exe` suffix on
+two targets distinguishes them from existing static library targets.
+
+| CMake target | Executable | Purpose |
+| --- | --- | --- |
+| `FabricGatewayExe` | `FabricGateway` | TCP gateway for a node's Naming IPC endpoint |
+| `FabricTypeHost` | `FabricTypeHost` | Stateless service type host |
+| `FileStoreServiceExe` | `FileStoreService` | File store service |
+| `FabricRM` | `FabricRM` | Repair Manager |
+| `FabricCSS` | `FabricCSS` | Central Secret Service |
+
+These are build targets, not a deployment. The service processes need
+runtime IPC and the appropriate activation context. The build does not
+stage system application packages or start a daemon.
 
 ## Run a single node
 
@@ -294,8 +317,10 @@ ctest --preset linux-dev -R '^FabricGateway\.Test$'
 The native gateway rejects `IsEnabled=true` in either `[HttpGateway]` or
 `[ApplicationGateway/Http]` with `NotImplemented` before connecting to Naming.
 No HTTP gateway or HTTP transport implementation is linked. For in-process
-activation, Naming uses `ActivateGatewayInproc=true` in `[FabricGateway]`;
-the separate gateway executable and daemon activation are not built.
+activation, Naming uses `ActivateGatewayInproc=true` in `[FabricGateway]`.
+The separate `FabricGateway` executable expects the node's gateway IPC
+address as its first argument. The single-node sample still uses the
+in-process gateway.
 
 ## Cluster and health management
 

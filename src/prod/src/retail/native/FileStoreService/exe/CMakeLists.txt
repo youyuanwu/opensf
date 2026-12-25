@@ -1,5 +1,12 @@
 include_directories("..")
 
+if(BUILD_SF_NATIVE)
+    add_executable(FileStoreServiceExe ../Main.cpp)
+    configure_sf_service_executable(FileStoreServiceExe FileStoreService ${SF_HOSTING_TEST_ARCHIVES})
+    target_link_libraries(FileStoreServiceExe PRIVATE FabricRuntimeShared)
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)
