@@ -1,4 +1,7 @@
+#include <cerrno>
+#include <csignal>
 #include <fstream>
+#include <set>
 #include <spawn.h>
 #include <sys/wait.h>
 #include "FabricNode/fabricnode.h"
@@ -50,6 +53,15 @@ namespace FabricNodeTests
             return names->EndNameExists(check, found);
         });
         return found;
+    }
+
+    static void CreateName(Api::IPropertyManagementClientPtr const & names, NamingUri const & name)
+    {
+        auto create = Wait([&](AsyncCallback const & callback) {
+            return names->BeginCreateName(name, TimeSpan::FromSeconds(30), callback, nullptr);
+        });
+        auto error = names->EndCreateName(create);
+        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("CreateName: {0}", error));
     }
 
     static void CheckManagement(
@@ -175,11 +187,7 @@ namespace FabricNodeTests
             BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
             NamingUri const name(L"/Loopback");
             BOOST_REQUIRE(!NameExists(names, name, timeout));
-            auto create = Wait([&](AsyncCallback const & callback) {
-                return names->BeginCreateName(name, timeout, callback, nullptr);
-            });
-            error = names->EndCreateName(create);
-            BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("CreateName: {0}", error));
+            CreateName(names, name);
             BOOST_CHECK(NameExists(names, name, timeout));
             auto remove = Wait([&](AsyncCallback const & callback) {
                 return names->BeginDeleteName(name, timeout, callback, nullptr);
@@ -197,76 +205,300 @@ namespace FabricNodeTests
         BOOST_CHECK(!failed->WaitOne(TimeSpan::Zero));
     }
 
-    BOOST_AUTO_TEST_CASE(NamingSurvivesProcessRestart)
+    class NodeProcess
     {
-        auto const root = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
-        BOOST_REQUIRE(Directory::Create2(Path::Combine(root, L"ImageStore")).IsSuccess());
-        KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
-        USHORT port;
-        TestPortHelper::GetPorts(3, port);
-        auto const dir = StringUtility::Utf16ToUtf8(root);
-        std::ifstream settings(StringUtility::Utf16ToUtf8(Environment::GetExecutableFileName()) + ".exe.cfg");
-        BOOST_REQUIRE(settings);
-        std::ofstream config(dir + "/Fabric.cfg");
-        config << settings.rdbuf()
-               << "\n[FabricNode]\nNodeId=0\nInstanceName=nodeid:0\nWorkingDir=Node0\nIPAddressOrFQDN=127.0.0.1"
-               << "\nNodeAddress=127.0.0.1:" << port << "\nLeaseAgentAddress=127.0.0.1:" << port + 1
-               << "\nClientConnectionAddress=127.0.0.1:" << port + 2
-               << "\nRuntimeServiceAddress=127.0.0.1:0\nGatewayIpcAddress=127.0.0.1:0"
-               << "\n[Votes]\n0=SeedNode,127.0.0.1:" << port
-               << "\n[Management]\nImageStoreConnectionString=file:./ImageStore\n";
-        config.close();
-        BOOST_REQUIRE(config);
+        DENY_COPY(NodeProcess)
 
-        posix_spawn_file_actions_t actions;
-        BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_init(&actions), 0);
-        KFinally([&] { posix_spawn_file_actions_destroy(&actions); });
-        BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_addchdir_np(&actions, dir.c_str()), 0);
-        std::string dataRoot = "FabricDataRoot=" + dir;
-        std::string logRoot = "FabricLogRoot=" + dir;
-        std::string configFile = "FabricConfigFileName=" + dir + "/Fabric.cfg";
-        char * env[] = {dataRoot.data(), logRoot.data(), configFile.data(), nullptr};
-        char executable[] = SF_NODE_EXE;
-        char * args[] = {executable, nullptr};
-        NamingUri const name(L"/PersistentName");
-        for (int boot = 0; boot < 2; ++boot)
+    public:
+        NodeProcess(std::wstring const & root, USHORT firstPort, int index, int count)
+            : address(wformatString("127.0.0.1:{0}", firstPort + index * 3 + 2))
         {
-            pid_t pid = -1;
-            BOOST_REQUIRE_EQUAL(posix_spawn(&pid, executable, &actions, nullptr, args, env), 0);
-            KFinally([&] {
-                if (pid > 0 && waitpid(pid, nullptr, WNOHANG) == 0)
-                {
-                    BOOST_CHECK_EQUAL(kill(pid, SIGKILL), 0);
-                    while (waitpid(pid, nullptr, 0) < 0 && errno == EINTR) {}
-                }
-            });
-            Api::IClientFactoryPtr factory;
-            BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({wformatString("127.0.0.1:{0}", port + 2)}, factory).IsSuccess());
-            Api::IPropertyManagementClientPtr names;
-            BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
-            BOOST_REQUIRE_EQUAL(NameExists(names, name, TimeSpan::FromSeconds(90)), boot == 1);
-            if (boot == 0)
+            auto const folder = Path::Combine(root, wformatString("Node{0}", index));
+            BOOST_REQUIRE(Directory::Create2(Path::Combine(folder, L"ImageStore")).IsSuccess());
+            dir_ = StringUtility::Utf16ToUtf8(folder);
+            auto const port = firstPort + index * 3;
+            std::ifstream settings(StringUtility::Utf16ToUtf8(Environment::GetExecutableFileName()) +
+                (count == 1 ? ".exe.cfg" : ".cluster.cfg"));
+            BOOST_REQUIRE(settings);
+            std::ofstream config(dir_ + "/Fabric.cfg");
+            config << settings.rdbuf()
+                   << "\n[FabricNode]\nNodeId=" << index << "\nInstanceName=nodeid:" << index
+                   << "\nWorkingDir=Data\nIPAddressOrFQDN=127.0.0.1"
+                   << "\nNodeAddress=127.0.0.1:" << port << "\nLeaseAgentAddress=127.0.0.1:" << port + 1
+                   << "\nClientConnectionAddress=127.0.0.1:" << port + 2
+                   << "\nRuntimeServiceAddress=127.0.0.1:0\nGatewayIpcAddress=127.0.0.1:0\n[Votes]\n";
+            for (int seed = 0; seed < count; ++seed)
             {
-                auto create = Wait([&](AsyncCallback const & callback) {
-                    return names->BeginCreateName(name, TimeSpan::FromSeconds(30), callback, nullptr);
-                });
-                BOOST_REQUIRE(names->EndCreateName(create).IsSuccess());
+                config << seed << "=SeedNode,127.0.0.1:" << firstPort + seed * 3 << "\n";
             }
+            config << "[Management]\nImageStoreConnectionString=file:./ImageStore\n";
+            config.close();
+            BOOST_REQUIRE(config);
+        }
 
-            BOOST_REQUIRE_EQUAL(kill(pid, SIGTERM), 0);
+        ~NodeProcess()
+        {
+            if (pid_ > 0 && waitpid(pid_, nullptr, WNOHANG) == 0)
+            {
+                BOOST_CHECK_EQUAL(kill(pid_, SIGKILL), 0);
+                while (waitpid(pid_, nullptr, 0) < 0 && errno == EINTR) {}
+            }
+        }
+
+        void Start()
+        {
+            BOOST_REQUIRE_EQUAL(pid_, -1);
+            posix_spawn_file_actions_t actions;
+            BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_init(&actions), 0);
+            KFinally([&] { posix_spawn_file_actions_destroy(&actions); });
+            BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_addchdir_np(&actions, dir_.c_str()), 0);
+            std::string dataRoot = "FabricDataRoot=" + dir_;
+            std::string logRoot = "FabricLogRoot=" + dir_;
+            std::string configFile = "FabricConfigFileName=" + dir_ + "/Fabric.cfg";
+            char * env[] = {dataRoot.data(), logRoot.data(), configFile.data(), nullptr};
+            char executable[] = SF_NODE_EXE;
+            char * args[] = {executable, nullptr};
+            BOOST_REQUIRE_EQUAL(posix_spawn(&pid_, executable, &actions, nullptr, args, env), 0);
+        }
+
+        void Stop(int signal = SIGTERM)
+        {
+            BOOST_REQUIRE(pid_ > 0);
+            BOOST_REQUIRE_EQUAL(kill(pid_, signal), 0);
+        }
+
+        void WaitForExit(int expectedSignal = 0)
+        {
             int status = 0;
             TimeoutHelper deadline(TimeSpan::FromSeconds(45));
             pid_t result;
             do
             {
-                result = waitpid(pid, &status, WNOHANG);
+                result = waitpid(pid_, &status, WNOHANG);
                 if (result == 0) { Sleep(100); }
             }
             while ((result == 0 || (result < 0 && errno == EINTR)) && !deadline.IsExpired);
-            BOOST_REQUIRE_EQUAL(result, pid);
-            pid = -1;
-            BOOST_REQUIRE(WIFEXITED(status));
-            BOOST_REQUIRE_EQUAL(WEXITSTATUS(status), 0);
+            BOOST_REQUIRE_EQUAL(result, pid_);
+            pid_ = -1;
+            if (expectedSignal)
+            {
+                BOOST_REQUIRE(WIFSIGNALED(status));
+                BOOST_REQUIRE_EQUAL(WTERMSIG(status), expectedSignal);
+            }
+            else
+            {
+                BOOST_REQUIRE(WIFEXITED(status));
+                BOOST_REQUIRE_EQUAL(WEXITSTATUS(status), 0);
+            }
         }
+
+        std::wstring const address;
+
+    private:
+        std::string dir_;
+        pid_t pid_ = -1;
+    };
+
+    BOOST_AUTO_TEST_CASE(NamingSurvivesProcessRestart)
+    {
+        auto const root = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
+        KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
+        USHORT port;
+        TestPortHelper::GetPorts(3, port);
+        NodeProcess node(root, port, 0, 1);
+        NamingUri const name(L"/PersistentName");
+        for (int boot = 0; boot < 2; ++boot)
+        {
+            node.Start();
+            Api::IClientFactoryPtr factory;
+            BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({node.address}, factory).IsSuccess());
+            Api::IPropertyManagementClientPtr names;
+            BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
+            BOOST_REQUIRE_EQUAL(NameExists(names, name, TimeSpan::FromSeconds(90)), boot == 1);
+            if (boot == 0) { CreateName(names, name); }
+            node.Stop();
+            node.WaitForExit();
+        }
+    }
+
+    struct NamingReplicaSet
+    {
+        int primary = -1;
+        std::set<FABRIC_REPLICA_ID> secondaries;
+    };
+
+    static NamingReplicaSet WaitForNamingReplicas(Api::IQueryClientPtr const & client, int stopped = -1)
+    {
+        auto const partition = Reliability::ConsistencyUnitId::NamingIdRange->CreateReservedGuid(0);
+        std::set<std::wstring> expected;
+        for (int i = 0; i < 3; ++i)
+        {
+            if (i != stopped) { expected.insert(wformatString("nodeid:{0}", i)); }
+        }
+        TimeoutHelper deadline(TimeSpan::FromSeconds(120));
+        while (!deadline.IsExpired)
+        {
+            auto query = Wait([&](AsyncCallback const & callback) {
+                return client->BeginGetReplicaList(partition, 0, FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_READY,
+                    L"", TimeSpan::FromSeconds(10), callback, nullptr);
+            });
+            std::vector<ServiceModel::ServiceReplicaQueryResult> replicas;
+            ServiceModel::PagingStatusUPtr paging;
+            auto error = client->EndGetReplicaList(query, replicas, paging);
+            if (error.IsSuccess())
+            {
+                NamingReplicaSet result;
+                std::set<std::wstring> ready;
+                for (auto const & replica : replicas)
+                {
+                    if (replica.ReplicaRole == FABRIC_REPLICA_ROLE_PRIMARY)
+                    {
+                        BOOST_REQUIRE_EQUAL(result.primary, -1);
+                        for (int i = 0; i < 3; ++i)
+                        {
+                            if (replica.NodeName == wformatString("nodeid:{0}", i)) { result.primary = i; }
+                        }
+                    }
+                    else if (replica.ReplicaRole == FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY)
+                    {
+                        result.secondaries.insert(replica.ReplicaId);
+                    }
+                    else { continue; }
+                    ready.insert(replica.NodeName);
+                }
+                if (result.primary >= 0 && ready == expected && result.secondaries.size() + 1 == expected.size())
+                {
+                    BOOST_TEST_MESSAGE("Naming primary: nodeid:" << result.primary << ", ready replicas: " << ready.size());
+                    return result;
+                }
+            }
+            else
+            {
+                BOOST_REQUIRE_MESSAGE(error.IsError(ErrorCodeValue::PartitionNotFound) ||
+                    error.IsError(ErrorCodeValue::OperationCanceled) || error.IsError(ErrorCodeValue::Timeout) ||
+                    error.IsError(ErrorCodeValue::GatewayUnreachable), formatString("GetReplicaList: {0}", error));
+            }
+            Sleep(500);
+        }
+        BOOST_FAIL("Naming replica set did not converge");
+        return {};
+    }
+
+    static FABRIC_SEQUENCE_NUMBER WaitForReplication(Api::IQueryClientPtr const & client, NamingReplicaSet const & replicas)
+    {
+        // A gateway read alone does not demonstrate that a rejoining secondary caught up.
+        auto const partition = Reliability::ConsistencyUnitId::NamingIdRange->CreateReservedGuid(0);
+        auto const primary = wformatString("nodeid:{0}", replicas.primary);
+        TimeoutHelper deadline(TimeSpan::FromSeconds(30));
+        while (!deadline.IsExpired)
+        {
+            auto query = Wait([&](AsyncCallback const & callback) {
+                return client->BeginGetDeployedServiceReplicaDetail(
+                    primary, partition, 0, deadline.GetRemainingTime(), callback, nullptr);
+            });
+            ServiceModel::DeployedServiceReplicaDetailQueryResult details;
+            auto error = client->EndGetDeployedServiceReplicaDetail(query, details);
+            BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("GetDeployedServiceReplicaDetail: {0}", error));
+            ScopedHeap heap;
+            FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM item = {};
+            BOOST_REQUIRE(details.ToPublicApi(heap, item).IsSuccess());
+            BOOST_REQUIRE(item.Kind == FABRIC_SERVICE_KIND_STATEFUL && item.Value);
+            auto detail = static_cast<FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM const *>(item.Value);
+            auto status = detail->ReplicatorStatus;
+            BOOST_REQUIRE(status && status->Role == FABRIC_REPLICA_ROLE_PRIMARY && status->Value);
+            auto info = static_cast<FABRIC_PRIMARY_REPLICATOR_STATUS_QUERY_RESULT const *>(status->Value);
+            BOOST_REQUIRE(info->ReplicationQueueStatus && info->RemoteReplicators);
+            BOOST_REQUIRE(!info->RemoteReplicators->Count || info->RemoteReplicators->Items);
+            auto committed = info->ReplicationQueueStatus->CommittedSequenceNumber;
+            std::set<FABRIC_REPLICA_ID> applied;
+            for (ULONG i = 0; i < info->RemoteReplicators->Count; ++i)
+            {
+                auto const & remote = info->RemoteReplicators->Items[i];
+                if (!remote.IsInBuild && remote.LastAppliedReplicationSequenceNumber >= committed)
+                {
+                    applied.insert(remote.ReplicaId);
+                }
+            }
+            if (committed > 0 && applied == replicas.secondaries)
+            {
+                BOOST_TEST_MESSAGE("Replicas caught up: " << applied.size() << ", committed LSN: " << committed);
+                return committed;
+            }
+            Sleep(200);
+        }
+        BOOST_FAIL("Naming secondaries did not acknowledge the committed sequence number");
+        return 0;
+    }
+
+    static void VerifyNamingFailover(bool crash)
+    {
+        auto const root = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
+        KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
+        USHORT port;
+        TestPortHelper::GetPorts(9, port);
+        std::vector<std::unique_ptr<NodeProcess>> nodes;
+        for (int i = 0; i < 3; ++i)
+        {
+            nodes.push_back(std::make_unique<NodeProcess>(root, port, i, 3));
+            nodes.back()->Start();
+        }
+
+        Api::IClientFactoryPtr first;
+        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({nodes[0]->address}, first).IsSuccess());
+        Api::IQueryClientPtr query;
+        BOOST_REQUIRE(first->CreateQueryClient(query).IsSuccess());
+        auto initial = WaitForNamingReplicas(query);
+        if (crash)
+        {
+            // Fresh seed voters need a full lease and arbitration history to decide a crash.
+            auto const & federation = Federation::FederationConfig::GetConfig();
+            auto const history = federation.MaxLeaseDuration + federation.MaxArbitrationTimeout;
+            Sleep(history.TotalPositiveMilliseconds());
+            initial = WaitForNamingReplicas(query);
+        }
+        auto primary = initial.primary;
+
+        Api::IClientFactoryPtr survivor;
+        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({nodes[(primary + 1) % 3]->address}, survivor).IsSuccess());
+        Api::IQueryClientPtr liveQuery;
+        BOOST_REQUIRE(survivor->CreateQueryClient(liveQuery).IsSuccess());
+        Api::IPropertyManagementClientPtr names;
+        BOOST_REQUIRE(survivor->CreatePropertyManagementClient(names).IsSuccess());
+        auto const timeout = TimeSpan::FromSeconds(30);
+        NamingUri const before(L"/BeforeFailover");
+        NamingUri const after(L"/AfterFailover");
+        BOOST_REQUIRE(!NameExists(names, before, timeout));
+        CreateName(names, before);
+        auto firstCommit = WaitForReplication(liveQuery, initial);
+        nodes[primary]->Stop(crash ? SIGKILL : SIGTERM);
+        nodes[primary]->WaitForExit(crash ? SIGKILL : 0);
+        auto remaining = WaitForNamingReplicas(liveQuery, primary);
+        BOOST_REQUIRE_NE(remaining.primary, primary);
+        BOOST_REQUIRE(NameExists(names, before, timeout));
+        CreateName(names, after);
+        auto quorumCommit = WaitForReplication(liveQuery, remaining);
+        BOOST_REQUIRE_GT(quorumCommit, firstCommit);
+
+        nodes[primary]->Start();
+        auto restored = WaitForNamingReplicas(liveQuery);
+        BOOST_REQUIRE_GE(WaitForReplication(liveQuery, restored), quorumCommit);
+        Api::IClientFactoryPtr recovered;
+        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({nodes[primary]->address}, recovered).IsSuccess());
+        Api::IPropertyManagementClientPtr recoveredNames;
+        BOOST_REQUIRE(recovered->CreatePropertyManagementClient(recoveredNames).IsSuccess());
+        BOOST_REQUIRE(NameExists(recoveredNames, before, timeout));
+        BOOST_REQUIRE(NameExists(recoveredNames, after, timeout));
+        for (auto & node : nodes) { node->Stop(); }
+        for (auto & node : nodes) { node->WaitForExit(); }
+    }
+
+    BOOST_AUTO_TEST_CASE(NamingPrimaryFailover)
+    {
+        VerifyNamingFailover(false);
+    }
+
+    BOOST_AUTO_TEST_CASE(NamingPrimaryFailoverAfterCrash)
+    {
+        VerifyNamingFailover(true);
     }
 }

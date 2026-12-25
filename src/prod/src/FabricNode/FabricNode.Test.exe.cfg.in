@@ -11,14 +11,20 @@
   GlobalTicketRenewInterval = 2
   BootstrapTicketLeaseDuration = 10
   BootstrapTicketAcquireLimit = 2
+  LeaseDuration = 10
+  MaxLeaseDuration = 10
+  ArbitrationTimeout = 10
+  MaxArbitrationTimeout = 10
+  ArbitrationDelayInterval = 5
+  ArbitrationRequestDelay = 1
 [FabricGateway]
   ActivateGatewayInproc = true
 [Hosting]
   DisableContainers = true
   EnableExitProcessCall = false
 [FailoverManager]
-  TargetReplicaSetSize = 1
-  MinReplicaSetSize = 1
+  TargetReplicaSetSize = @replicas@
+  MinReplicaSetSize = @quorum@
   ClusterStableWaitDuration = 0
   PeriodicStateScanInterval = 1
   MinActionRetryIntervalPerReplica = 1
@@ -29,11 +35,11 @@
 [NamingService]
   PartitionCount = 1
   OperationRetryInterval = 1
-  TargetReplicaSetSize = 1
-  MinReplicaSetSize = 1
+  TargetReplicaSetSize = @replicas@
+  MinReplicaSetSize = @quorum@
 [ClusterManager]
-  TargetReplicaSetSize = 1
-  MinReplicaSetSize = 1
+  TargetReplicaSetSize = @replicas@
+  MinReplicaSetSize = @quorum@
   EnableTStore = true
 [FabricClient]
   HealthReportSendInterval = 1
@@ -42,6 +48,20 @@
   SharedLogSizeInMB = 512
   SharedLogNumberStreams = 1536
   WriteBufferMemoryPoolMinimumInKB = 65536
+  SystemSharedLogCreateFlags = 1
+; Use sparse shared logs for the disk-backed system service stores.
+[Failover/SharedLog]
+  LogSize = 536870912
+  MaximumNumberStreams = 1536
+  CreateFlags = 1
+[Naming/SharedLog]
+  LogSize = 536870912
+  MaximumNumberStreams = 1536
+  CreateFlags = 1
+[ClusterManager/SharedLog]
+  LogSize = 536870912
+  MaximumNumberStreams = 1536
+  CreateFlags = 1
 [Trace/Console]
   Level = 2
 [Trace/File]

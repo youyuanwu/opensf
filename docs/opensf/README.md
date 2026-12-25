@@ -84,7 +84,8 @@ Naming and Cluster Manager. Health Manager opens with the Cluster Manager
 primary. The native Cluster Manager supports queries and upgrade status
 without the managed ImageBuilder. It rejects rollout requests, including
 application provisioning, with `NotImplemented` before persisting them.
-Containers, HTTP endpoints and multi-node redundancy are not provided.
+The single-node sample has no redundancy. Containers and HTTP endpoints
+are not supported.
 Explicit node versions still require a matching `ClusterVersion` file
 beside the executable.
 
@@ -101,6 +102,28 @@ from a new client after restart. Allow several minutes. This exercises clean
 shutdown, not crash recovery. The invalid-log-size case intentionally logs
 `STATUS_INVALID_PARAMETER` during KTL initialization. Ninja serializes the
 two full node links and uses `ld.lld` when available to limit peak memory.
+
+## Three-node Naming failover
+
+```sh
+cmake --build --preset linux-dev --target FabricNode.Test
+BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Failover\.Test$' -V
+```
+
+This suite starts three `Fabric` processes on loopback with separate data
+directories, three seed votes and a two-of-three write quorum. It queries
+the Naming partition to find the primary. One case stops that process with
+SIGTERM; the other waits for lease arbitration history and then kills it
+with SIGKILL. A client connected to a surviving node checks the original
+name and writes a second name while the old primary is down.
+
+After the old primary rejoins with its original data, the test checks both
+names through its gateway. It also compares the primary's committed log
+sequence number with the applied sequence numbers reported for each active
+secondary before failover, with two nodes, and after recovery. `NodeDown`
+events are expected. The test uses sparse KTL logs and removes its data
+directories on completion. It does not simulate a machine power loss or a
+network partition.
 
 ## Header dependencies
 
@@ -314,8 +337,7 @@ Windows-only ESENT store fixtures are not registered on Linux.
 `Replication.Test` runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second
-unreachable-replica test. Legacy `Store` tests and distributed failover on
-running nodes are not yet included.
+unreachable-replica test. Legacy `Store` tests are not yet included.
 
 ```sh
 cmake --build --preset linux-release --target Failover FM.Test RA.Test LoadBalancing.Test Replication.Test
