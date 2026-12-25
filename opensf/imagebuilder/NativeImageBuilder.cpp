@@ -190,8 +190,7 @@ ErrorCode OpenSF::NativeImageBuilder::LoadService(BuildLayoutSpecification const
     return ErrorCode::Success();
 }
 
-ErrorCode OpenSF::NativeImageBuilder::Load(std::wstring const & buildPath)
-try
+ErrorCode OpenSF::NativeImageBuilder::OpenStore(std::wstring & root)
 {
     auto const & config = ManagementConfig::GetConfig();
     if (config.ImageStoreConnectionStringEntry.IsEncrypted()) { return ErrorCodeValue::NotImplemented; }
@@ -200,15 +199,25 @@ try
     {
         return ErrorCodeValue::NotImplemented;
     }
+    root = uri.substr(5);
+    Store.Root = root;
+    if (fs::is_symlink(PathOf(Store.Root))) { return Invalid(L"Invalid image store"); }
+    return ErrorCode::Success();
+}
+
+ErrorCode OpenSF::NativeImageBuilder::Load(std::wstring const & buildPath)
+try
+{
     if (!IsComponent(buildPath) || StringUtility::AreEqualCaseInsensitive(buildPath, L"Store"))
     {
         return Invalid(L"Expected a single uploaded package name");
     }
-    auto const root = uri.substr(5);
-    Store.Root = root;
+    std::wstring root;
+    auto open = OpenStore(root);
+    if (!open.IsSuccess()) { return open; }
     BuildLayoutSpecification layout(Common::Path::Combine(root, buildPath));
     auto const package = PathOf(layout.Root);
-    if (fs::is_symlink(package) || !fs::is_directory(package) || fs::is_symlink(PathOf(Store.Root)) ||
+    if (fs::is_symlink(package) || !fs::is_directory(package) ||
         !fs::is_regular_file(PathOf(layout.GetApplicationManifestFile())))
     {
         return Invalid(L"Missing or invalid uploaded package: " + buildPath);
@@ -284,11 +293,11 @@ try
         return Invalid(L"Application type changed after the provisioning request was accepted");
     }
     TimeoutHelper deadline(timeout);
-    auto const folder = PathOf(Store.GetApplicationTypeFolder(name));
-    fs::create_directories(folder);
     for (auto const & [source, target] : artifacts_)
     {
         if (deadline.IsExpired) { return ErrorCodeValue::Timeout; }
+        auto const folder = target.parent_path();
+        fs::create_directories(folder);
         auto staging = folder / PathOf(Guid::NewGuid().ToString());
         if (!fs::create_directory(staging)) { return ErrorCodeValue::AlreadyExists; }
         KFinally([&] {
@@ -308,6 +317,144 @@ try
             }
         }
     }
+    return ErrorCode::Success();
+}
+catch (fs::filesystem_error const & error)
+{
+    return ErrorCode::FromErrno(error.code().value());
+}
+
+ErrorCode OpenSF::NativeImageBuilder::PrepareService(ServiceManifestImportDescription const & import)
+{
+    auto const & ref = import.ServiceManifestRef;
+    if (!IsComponent(ref.Name) || !IsComponent(ref.Version) ||
+        !import.RunAsPolicies.empty() || !import.SecurityAccessPolicies.empty() ||
+        !import.PackageSharingPolicies.empty() || !import.ConfigOverrides.empty() ||
+        !import.EnvironmentOverrides.empty() || !import.ResourceOverrides.Endpoints.empty() ||
+        !import.ConfigPackagePolicies.empty() || import.ResourceGovernanceDescription.IsGoverned ||
+        import.SFRuntimeAccessDescription.RemoveServiceFabricRuntimeAccess)
+    {
+        return Invalid(L"Unsupported service manifest policies or overrides: " + ref.Name);
+    }
+    ServiceManifestDescription service;
+    auto file = Store.GetServiceManifestFile(Manifest.Name, ref.Name, ref.Version);
+    if (fs::is_symlink(PathOf(file)) || !service.FromXml(file).IsSuccess() ||
+        service.Name != ref.Name || service.Version != ref.Version)
+    {
+        return Invalid(L"Missing or invalid provisioned service manifest: " + ref.Name);
+    }
+    for (auto const & code : service.CodePackages)
+    {
+        auto folder = PathOf(Store.GetCodePackageFolder(Manifest.Name, ref.Name, code.Name, code.Version));
+        if (!IsComponent(code.Name) || !IsComponent(code.Version) || code.IsShared || code.IsActivator ||
+            code.EntryPoint.EntryPointType != EntryPointType::Exe || fs::is_symlink(folder) ||
+            !IsProgram(folder, code.EntryPoint.ExeEntryPoint) ||
+            (code.HasSetupEntryPoint && !IsProgram(folder, code.SetupEntryPoint)))
+        {
+            return Invalid(L"Invalid provisioned executable: " + code.Name);
+        }
+    }
+    for (auto const & config : service.ConfigPackages)
+    {
+        if (!IsComponent(config.Name) || !IsComponent(config.Version) ||
+            !fs::is_directory(PathOf(Store.GetConfigPackageFolder(Manifest.Name, ref.Name, config.Name, config.Version))))
+        {
+            return Invalid(L"Missing provisioned config package: " + config.Name);
+        }
+    }
+    for (auto const & data : service.DataPackages)
+    {
+        if (!IsComponent(data.Name) || !IsComponent(data.Version) ||
+            !fs::is_directory(PathOf(Store.GetDataPackageFolder(Manifest.Name, ref.Name, data.Name, data.Version))))
+        {
+            return Invalid(L"Missing provisioned data package: " + data.Name);
+        }
+    }
+    return ErrorCode::Success();
+}
+
+ErrorCode OpenSF::NativeImageBuilder::PrepareInstance(std::wstring const & type, std::wstring const & version,
+    std::wstring const & id, NamingUri const & name)
+try
+{
+    std::wstring root;
+    auto error = OpenStore(root);
+    if (!error.IsSuccess()) { return error; }
+    if (!IsComponent(type) || !IsComponent(version) || !IsComponent(id) ||
+        fs::is_symlink(PathOf(Store.GetApplicationTypeFolder(type))) ||
+        fs::is_symlink(PathOf(Store.GetApplicationInstanceFolder(type, id)).parent_path()))
+    {
+        return Invalid(L"Invalid application instance path");
+    }
+    auto file = Store.GetApplicationManifestFile(type, version);
+    if (fs::is_symlink(PathOf(file)) || !Manifest.FromXml(file).IsSuccess() ||
+        Manifest.Name != type || Manifest.Version != version || Manifest.ServiceManifestImports.empty())
+    {
+        return Invalid(L"Invalid provisioned application manifest");
+    }
+    if (!Manifest.ApplicationParameters.empty() || !Manifest.Principals.Users.empty() ||
+        !Manifest.Principals.Groups.empty() || !Manifest.Policies.DefaultRunAs.UserRef.empty() ||
+        !Manifest.Policies.SecurityAccessPolicies.empty() || !Manifest.Certificates.empty() ||
+        !Manifest.EndpointCertificates.empty())
+    {
+        return Invalid(L"Onebox applications require fixed settings and default hosting identities");
+    }
+    nameUri_ = name.ToString();
+    instanceId_ = id;
+    for (auto const & import : Manifest.ServiceManifestImports)
+    {
+        auto serviceError = PrepareService(import);
+        if (!serviceError.IsSuccess()) { return serviceError; }
+    }
+    auto supported = [](ApplicationServiceTemplateDescription const & service)
+    {
+        int count = 1;
+        return !service.IsStateful && !service.IsServiceGroup &&
+            service.Partition.Scheme == PartitionSchemeDescription::Singleton &&
+            (service.InstanceCount.empty() || StringUtility::TryFromWString<int>(service.InstanceCount, count)) &&
+            (count > 0 || count == -1);
+    };
+    for (auto const & service : Manifest.ServiceTemplates)
+    {
+        if (!supported(service))
+        {
+            return Invalid(L"Expected a stateless singleton service template");
+        }
+    }
+    std::set<std::wstring> names;
+    for (auto const & service : Manifest.DefaultServices)
+    {
+        NamingUri fullName;
+        if (service.Name.empty() || !name.TryCombine(service.Name, fullName) || !names.insert(service.Name).second ||
+            !service.ServiceDnsName.empty() || (!service.PackageActivationMode.empty() &&
+                service.PackageActivationMode != L"SharedProcess") || !supported(service.DefaultService))
+        {
+            return Invalid(L"Expected a named stateless singleton default service: " + service.Name);
+        }
+    }
+    return ErrorCode::Success();
+}
+catch (fs::filesystem_error const & error)
+{
+    return ErrorCode::FromErrno(error.code().value());
+}
+
+ErrorCode OpenSF::NativeImageBuilder::CleanupInstance(std::wstring const & type, std::wstring const & id)
+try
+{
+    std::wstring root;
+    auto error = OpenStore(root);
+    if (!error.IsSuccess()) { return error; }
+    if (!IsComponent(type) || !IsComponent(id) || !id.starts_with(type + L"_App"))
+    {
+        return Invalid(L"Invalid application instance identifier");
+    }
+    auto directory = PathOf(Store.GetApplicationInstanceFolder(type, id));
+    if (fs::is_symlink(PathOf(Store.GetApplicationTypeFolder(type))) || fs::is_symlink(directory.parent_path()))
+    {
+        return Invalid(L"Invalid application instance directory");
+    }
+    fs::remove_all(directory);
     return ErrorCode::Success();
 }
 catch (fs::filesystem_error const & error)

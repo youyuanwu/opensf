@@ -19,10 +19,12 @@ set(package "${CMAKE_BINARY_DIR}/test/EchoPackage")
 foreach(manifest IN ITEMS ApplicationManifest.xml Echo/ServiceManifest.xml)
     configure_file("../hosting/EchoPackage/${manifest}" "${package}/${manifest}" COPYONLY)
 endforeach()
-add_custom_command(TARGET FabricNode.TestHost POST_BUILD
+add_custom_command(OUTPUT "${package}/Echo/Code/FabricTypeHost"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${package}/Echo/Code"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:FabricNode.TestHost>" "${package}/Echo/Code/")
-add_dependencies(FabricNode.Test Fabric FabricNode.TestHost)
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:FabricTypeHost>" "${package}/Echo/Code/"
+    DEPENDS FabricTypeHost VERBATIM)
+add_custom_target(EchoPackage DEPENDS "${package}/Echo/Code/FabricTypeHost")
+add_dependencies(FabricNode.Test Fabric FabricNode.TestHost EchoPackage)
 target_compile_definitions(FabricNode.Test PRIVATE SF_NODE_EXE="$<TARGET_FILE:Fabric>"
     SF_HOST_EXE="$<TARGET_FILE:FabricNode.TestHost>" SF_TEST_PACKAGE="${package}")
 

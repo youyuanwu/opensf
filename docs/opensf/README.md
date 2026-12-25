@@ -144,8 +144,9 @@ The nodes use separate data directories, sparse shared logs and one file-backed
 to reuse them. To change the node count, stop the cluster and run
 `python3 opensf/onebox/onebox.py clean` **only if you want to delete all onebox data**,
 including the image store, then run `setup` again. This does not touch the
-standalone node directories below. Local application types can be provisioned;
-creating and running an application instance is not yet supported.
+standalone node directories below. Local application types can be provisioned
+and application instances created. See the [Linux hosting prerequisites](#create-a-local-application)
+before expecting service processes to run.
 
 ### Query the onebox and upload a package
 
@@ -165,7 +166,7 @@ cli=out/build/linux-dev/bin/sfctl
 
 Queries use the first gateway at `127.0.0.1:19000`. Read-only queries allow
 up to 15 seconds for service primaries to recover. `app list` reports
-deployed applications, not uploaded packages.
+application instances, not uploaded packages or process readiness.
 
 After onebox `setup`, `app upload` uses `CopyApplicationPackage` to copy
 a directory containing `ApplicationManifest.xml` into the shared local
@@ -189,7 +190,7 @@ For a runnable provisioning example, build the test fixture and use a fresh
 onebox:
 
 ```sh
-cmake --build --preset linux-dev --target FabricNode.Test FabricHost sfctl
+cmake --build --preset linux-dev --target EchoPackage Fabric FabricHost sfctl
 python3 opensf/onebox/onebox.py setup
 python3 opensf/onebox/onebox.py start
 cli=out/build/linux-dev/bin/sfctl
@@ -206,6 +207,37 @@ ImageBuilder: only unpacked local `file:` packages are supported, without
 download, automatic package cleanup, containers, HTTP endpoints or DLL hosts.
 Registration does not generate application instances, start services, or
 enable upgrades or unprovisioning.
+
+### Create a local application
+
+With the onebox running and the fixture provisioned:
+
+```sh
+python3 opensf/onebox/onebox.py start
+cli=out/build/linux-dev/bin/sfctl
+"$cli" app create fabric:/Example OpenSfEchoApp 1.0
+"$cli" app list
+"$cli" service list fabric:/Example
+"$cli" app delete fabric:/Example
+```
+
+The [OpenSF instance writer](../../opensf/imagebuilder/InstanceWriter.cpp)
+generates the application instance, application package and service package
+XML from the provisioned manifests. SF reads these files before publication
+under `Store/<type>/apps/<id>/`. Deletion removes the instance, not its
+provisioned type. Creation supports fixed settings and stateless singleton
+default services with shared process activation, not parameter substitution,
+RunAs policies, certificates or upgrades. The fixture uses `FabricTypeHost`
+to register the service type, not the standalone TCP echo test server.
+
+**Creation is not a readiness check.** Cluster Manager can list the application
+and its default service before Hosting starts a process. The Linux host needs
+the SF application group or fallback `sfuser` group for folder ACLs, and the
+default `sfappsuser` account and appropriate permissions to run the process.
+The launcher does not create system accounts or change Hosting policy. Without
+the group, `Node*/Fabric.trace` reports `EnsureFolderAcl ... NotFound` and
+activation is blocked. If a write times out, check the application and service
+lists before issuing another request.
 
 ## Run a single node
 

@@ -6,7 +6,8 @@
   <CodePackage Name="Code" Version="1.0">
     <EntryPoint>
       <ExeHost>
-        <Program>FabricNode.TestHost</Program>
+        <Program>FabricTypeHost</Program>
+        <Arguments>-type:OpenSfEchoType</Arguments>
       </ExeHost>
     </EntryPoint>
   </CodePackage>

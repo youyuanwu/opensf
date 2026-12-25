@@ -1710,6 +1710,36 @@ private:
         outputDirectory_ = layout_.GetApplicationInstanceFolder(appTypeName_.Value, appId_.Value);
         appFile_ = layout_.GetApplicationInstanceFile(appTypeName_.Value, appId_.Value, applicationVersionInstance);
 
+#ifdef SF_NATIVE_IMAGE_BUILDER
+        OpenSF::NativeImageBuilder builder;
+        auto error = builder.PrepareInstance(appTypeName_.Value, targetAppTypeVersion_.Value, appId_.Value, appName_);
+        if (error.IsSuccess())
+        {
+            error = this->Owner.CreateOutputDirectory(outputDirectory_);
+        }
+        if (error.IsSuccess())
+        {
+            error = builder.WriteInstance(layout_);
+            if (error.IsSuccess())
+            {
+                error = ReadResult();
+            }
+            if (error.IsSuccess())
+            {
+                AcquireExclusiveLock lock(this->Owner.processHandlesLock_);
+                if (!this->Owner.isEnabled_ || this->IsCancelRequested)
+                {
+                    error = ErrorCodeValue::OperationCanceled;
+                }
+            }
+            if (error.IsSuccess())
+            {
+                error = builder.Publish(appTypeName_.Value, targetAppTypeVersion_.Value, this->Timeout);
+            }
+            this->Owner.DeleteDirectory(outputDirectory_);
+        }
+        this->TryComplete(thisSPtr, move(error));
+#else
         wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, NameUri, appName_.ToString());
@@ -1735,6 +1765,7 @@ private:
             [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
             thisSPtr);
         this->OnRunImageBuilderComplete(operation, true);
+#endif
     }
 
     void OnRunImageBuilderComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
@@ -1747,22 +1778,20 @@ private:
 
         if (error.IsSuccess())
         {
-            ApplicationInstanceDescription appDescription;
-            error = this->Owner.ReadApplication(appFile_, /*out*/ appDescription);
-
-            if (error.IsSuccess())
-            {
-                error = this->Owner.ParseApplication(
-                    appName_, 
-                    appDescription, 
-                    layout_, 
-                    /*out*/ currentApplicationResult_);
-            }
+            error = ReadResult();
         }
 
         this->Owner.DeleteDirectory(outputDirectory_);
 
         this->TryComplete(thisSPtr, error);
+    }
+
+    ErrorCode ReadResult()
+    {
+        ApplicationInstanceDescription description;
+        auto error = this->Owner.ReadApplication(appFile_, description);
+        if (!error.IsSuccess()) { return error; }
+        return this->Owner.ParseApplication(appName_, description, layout_, currentApplicationResult_);
     }
 
     NamingUri appName_;
@@ -1987,6 +2016,10 @@ private:
     
     void DoCleanupApplication(AsyncOperationSPtr const & thisSPtr)
     {
+#ifdef SF_NATIVE_IMAGE_BUILDER
+        OpenSF::NativeImageBuilder builder;
+        this->TryComplete(thisSPtr, builder.CleanupInstance(appTypeName_.Value, appId_.Value));
+#else
         this->Owner.WriteInfo(
             TraceComponent, 
             "{0}+{1}: processing cleanup application Image Builder job for {2} ({3})",
@@ -2039,6 +2072,7 @@ private:
             [this](AsyncOperationSPtr const & operation) { this->OnDeleteFilesComplete(operation, false); },
             thisSPtr);
         this->OnDeleteFilesComplete(operation, true);
+#endif
     }
 
     void OnDeleteFilesComplete(

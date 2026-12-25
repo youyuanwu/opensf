@@ -7,6 +7,9 @@
 #include "Management/healthmanager/HealthManagerPointers.Internal.h"
 #include "Management/healthmanager/HealthManagerReplica.h"
 #include "Management/DnsService/config/DnsValidateName.h"
+#ifdef SF_NATIVE_IMAGE_BUILDER
+#include "NativeImageBuilder.h"
+#endif
 
 using namespace std;
 using namespace Common;
@@ -1583,6 +1586,20 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
     {
         return RejectRequest(move(clientRequest), move(error), callback, root);
     }
+
+#ifdef SF_NATIVE_IMAGE_BUILDER
+    // Reject unsupported packages before persisting a rollout or creating Naming properties.
+    if (!parameters.empty() || geteuid() == 0 || !getenv("FabricActivatorAddress"))
+    {
+        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+    }
+    OpenSF::NativeImageBuilder builder;
+    error = builder.PrepareInstance(appTypeContext->TypeName.Value, appTypeContext->TypeVersion.Value, appId.Value, appName);
+    if (!error.IsSuccess())
+    {
+        return RejectRequest(move(clientRequest), move(error), callback, root);
+    }
+#endif
 
     {
         auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(appName);
@@ -8108,6 +8125,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
 #ifdef SF_NATIVE_IMAGE_BUILDER
     else if (request->Action != QueryTcpMessage::QueryAction &&
              request->Action != ClusterManagerTcpMessage::ProvisionApplicationTypeAction &&
+             request->Action != ClusterManagerTcpMessage::CreateApplicationAction &&
+             request->Action != ClusterManagerTcpMessage::DeleteApplicationAction &&
+             request->Action != ClusterManagerTcpMessage::DeleteApplicationAction2 &&
              request->Action != ClusterManagerTcpMessage::GetFabricUpgradeStatusAction &&
              request->Action != ClusterManagerTcpMessage::GetUpgradeStatusAction)
     {

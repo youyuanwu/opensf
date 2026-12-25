@@ -4,4 +4,11 @@
   <ServiceManifestImport>
     <ServiceManifestRef ServiceManifestName="Echo" ServiceManifestVersion="1.0" />
   </ServiceManifestImport>
+  <DefaultServices>
+    <Service Name="OpenSfEcho">
+      <StatelessService ServiceTypeName="OpenSfEchoType" InstanceCount="1">
+        <SingletonPartition />
+      </StatelessService>
+    </Service>
+  </DefaultServices>
 </ApplicationManifest>

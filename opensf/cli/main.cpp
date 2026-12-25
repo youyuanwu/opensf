@@ -20,6 +20,9 @@ namespace
         "       sfctl app list\n"
         "       sfctl app types\n"
         "       sfctl app provision <store-name>\n"
+        "       sfctl app create <fabric-uri> <type> <version>\n"
+        "       sfctl app delete <fabric-uri>\n"
+        "       sfctl service list <fabric-uri>\n"
         "       sfctl app upload <package-directory> <store-name>\n";
 
     bool Check(HRESULT hr, char const * operation)
@@ -196,19 +199,90 @@ namespace
         return true;
     }
 
+    bool ManagementClient(ComPointer<IFabricApplicationManagementClient> & client)
+    {
+        // Wait for CM recovery with a read, never by retrying a write.
+        ComPointer<IFabricGetApplicationTypeListResult> types;
+        return GetApplicationTypes(types) && Connect(client, IID_IFabricApplicationManagementClient);
+    }
+
     bool Provision(std::string const & name)
     {
-        if (!ValidStoreName(name)) { return false; }
-        // Wait for CM recovery with a read, then issue exactly one provisioning request.
-        ComPointer<IFabricGetApplicationTypeListResult> types;
         ComPointer<IFabricApplicationManagementClient> client;
-        if (!GetApplicationTypes(types) || !Connect(client, IID_IFabricApplicationManagementClient)) { return false; }
+        if (!ValidStoreName(name) || !ManagementClient(client)) { return false; }
 
         auto path = StringUtility::Utf8ToUtf16(name);
         auto hr = Invoke(client, &IFabricApplicationManagementClient::BeginProvisionApplicationType,
             &IFabricApplicationManagementClient::EndProvisionApplicationType, path.c_str(), 60000);
         if (!Check(hr, "ProvisionApplicationType")) { return false; }
         std::cout << "Provisioned application type from " << name << '\n';
+        return true;
+    }
+
+    bool CreateApplication(std::wstring const & name, std::wstring const & type, std::wstring const & version)
+    {
+        ComPointer<IFabricApplicationManagementClient> client;
+        if (!ManagementClient(client)) { return false; }
+        FABRIC_APPLICATION_DESCRIPTION description = {};
+        description.ApplicationName = name.c_str();
+        description.ApplicationTypeName = type.c_str();
+        description.ApplicationTypeVersion = version.c_str();
+        auto hr = Invoke(client, &IFabricApplicationManagementClient::BeginCreateApplication,
+            &IFabricApplicationManagementClient::EndCreateApplication, &description, 60000);
+        if (!Check(hr, "CreateApplication")) { return false; }
+        std::cout << "Created " << StringUtility::Utf16ToUtf8(name) << "; service activation is asynchronous\n";
+        return true;
+    }
+
+    bool DeleteApplication(std::wstring const & name)
+    {
+        ComPointer<IFabricApplicationManagementClient> client;
+        if (!ManagementClient(client)) { return false; }
+        auto hr = Invoke(client, &IFabricApplicationManagementClient::BeginDeleteApplication,
+            &IFabricApplicationManagementClient::EndDeleteApplication, name.c_str(), 60000);
+        if (!Check(hr, "DeleteApplication")) { return false; }
+        std::cout << "Deleted " << StringUtility::Utf16ToUtf8(name) << '\n';
+        return true;
+    }
+
+    bool ListServices(std::wstring const & application)
+    {
+        ComPointer<IFabricQueryClient> client;
+        ComPointer<IFabricGetServiceListResult> result;
+        FABRIC_SERVICE_QUERY_DESCRIPTION description = {};
+        description.ApplicationName = application.c_str();
+        if (!Connect(client, IID_IFabricQueryClient) ||
+            !Query(client, &IFabricQueryClient::BeginGetServiceList, &IFabricQueryClient::EndGetServiceList,
+                &description, result))
+        {
+            return false;
+        }
+        auto services = result->get_ServiceList();
+        std::cout << "NAME\tTYPE\tVERSION\tHEALTH\n";
+        auto print = [](auto const & service)
+        {
+            std::cout << StringUtility::Utf16ToUtf8(service.ServiceName) << '\t'
+                      << StringUtility::Utf16ToUtf8(service.ServiceTypeName) << '\t'
+                      << StringUtility::Utf16ToUtf8(service.ServiceManifestVersion) << '\t'
+                      << Common::formatString("{0}", service.HealthState) << '\n';
+        };
+        for (ULONG i = 0; i < services->Count; ++i)
+        {
+            auto const & item = services->Items[i];
+            if (item.Kind == FABRIC_SERVICE_KIND_STATELESS)
+            {
+                print(*static_cast<FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM const *>(item.Value));
+            }
+            else if (item.Kind == FABRIC_SERVICE_KIND_STATEFUL)
+            {
+                print(*static_cast<FABRIC_STATEFUL_SERVICE_QUERY_RESULT_ITEM const *>(item.Value));
+            }
+            else
+            {
+                std::cerr << "Unexpected service kind: " << item.Kind << '\n';
+                return false;
+            }
+        }
         return true;
     }
 
@@ -298,6 +372,19 @@ int main(int argc, char ** argv)
     }
     try
     {
+        if (argc == 6 && argv[1] == "app"sv && argv[2] == "create"sv)
+        {
+            return CreateApplication(StringUtility::Utf8ToUtf16(argv[3]), StringUtility::Utf8ToUtf16(argv[4]),
+                StringUtility::Utf8ToUtf16(argv[5])) ? 0 : 1;
+        }
+        if (argc == 4 && argv[1] == "app"sv && argv[2] == "delete"sv)
+        {
+            return DeleteApplication(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
+        }
+        if (argc == 4 && argv[1] == "service"sv && argv[2] == "list"sv)
+        {
+            return ListServices(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
+        }
         if (argc == 4 && argv[1] == "app"sv && argv[2] == "provision"sv)
         {
             return Provision(argv[3]) ? 0 : 1;
@@ -314,7 +401,7 @@ int main(int argc, char ** argv)
     }
     catch (std::range_error const & error)
     {
-        std::cerr << "Invalid UTF-8 in package path or name: " << error.what() << '\n';
+        std::cerr << "Invalid UTF-8 in command argument: " << error.what() << '\n';
         return 1;
     }
     std::cerr << Usage;

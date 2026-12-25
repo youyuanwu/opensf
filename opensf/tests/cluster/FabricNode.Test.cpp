@@ -8,6 +8,8 @@
 #include "Federation/FederationConfig.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
+#include "Management/ImageModel/ImageModel.h"
+#include "../../imagebuilder/NativeImageBuilder.h"
 #include <boost/test/unit_test.hpp>
 
 namespace FabricNodeTests
@@ -70,6 +72,41 @@ namespace FabricNodeTests
         BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("CreateName: {0}", error));
     }
 
+    static void CheckInstanceManifests(std::wstring const & imageStore)
+    {
+        std::wstring const type = L"OpenSfEchoApp";
+        std::wstring const id = L"OpenSfEchoApp_App0";
+        Management::ImageModel::StoreLayoutSpecification output(Path::Combine(imageStore, L"Build"));
+        BOOST_REQUIRE(Directory::Create2(output.GetApplicationInstanceFolder(type, id)).IsSuccess());
+        OpenSF::NativeImageBuilder builder;
+        BOOST_REQUIRE(builder.PrepareInstance(type, L"1.0", id, NamingUri(L"/Example")).IsSuccess());
+        BOOST_REQUIRE(builder.WriteInstance(output).IsSuccess());
+
+        ServiceModel::ApplicationInstanceDescription instance;
+        BOOST_REQUIRE(instance.FromXml(output.GetApplicationInstanceFile(type, id, L"1")).IsSuccess());
+        BOOST_CHECK(instance.NameUri == L"fabric:/Example");
+        BOOST_CHECK(instance.ServiceTemplates.empty());
+        BOOST_REQUIRE_EQUAL(instance.DefaultServices.size(), 1u);
+        BOOST_CHECK(instance.DefaultServices.front().Name == L"OpenSfEcho");
+        BOOST_REQUIRE_EQUAL(instance.ServicePackageReferences.size(), 1u);
+        auto const & reference = instance.ServicePackageReferences.front();
+        ServiceModel::ServicePackageDescription service;
+        BOOST_REQUIRE(service.FromXml(output.GetServicePackageFile(type, id, reference.Name,
+            reference.RolloutVersionValue.ToString())).IsSuccess());
+        BOOST_CHECK(service.DigestedResources.DigestedEndpoints.empty());
+        BOOST_REQUIRE_EQUAL(service.DigestedCodePackages.size(), 1u);
+        auto const & entry = service.DigestedCodePackages.front().CodePackage.EntryPoint.ExeEntryPoint;
+        BOOST_CHECK(entry.Program == L"FabricTypeHost");
+        BOOST_CHECK(entry.Arguments == L"-type:OpenSfEchoType");
+
+        ServiceModel::ApplicationPackageDescription app;
+        BOOST_REQUIRE(ServiceModel::Parser::ParseApplicationPackage(output.GetApplicationPackageFile(type, id,
+            instance.ApplicationPackageReference.RolloutVersionValue.ToString()), app).IsSuccess());
+        BOOST_CHECK(app.ApplicationId == id);
+        BOOST_CHECK(app.DigestedEnvironment.Principals.Users.empty());
+        BOOST_CHECK(app.DigestedEnvironment.Principals.Groups.empty());
+    }
+
     static void CheckManagement(
         Api::IClientFactoryPtr const & factory,
         Api::IQueryClientPtr const & client,
@@ -99,11 +136,12 @@ namespace FabricNodeTests
         };
         auto package = Path::Combine(imageStore, L"TestPackage");
         BOOST_REQUIRE(Directory::Copy(StringUtility::Utf8ToUtf16(SF_TEST_PACKAGE), package, false).IsSuccess());
-        auto program = Path::Combine(package, L"Echo/Code/FabricNode.TestHost");
+        auto program = Path::Combine(package, L"Echo/Code/FabricTypeHost");
         BOOST_REQUIRE(File::Delete2(program).IsSuccess());
         auto error = provisionType();
         BOOST_REQUIRE_MESSAGE(error.IsError(ErrorCodeValue::ImageBuilderValidationError), formatString("Missing code: {0}", error));
-        BOOST_REQUIRE(File::Copy(StringUtility::Utf8ToUtf16(SF_HOST_EXE), program, false).IsSuccess());
+        auto original = Path::Combine(StringUtility::Utf8ToUtf16(SF_TEST_PACKAGE), L"Echo/Code/FabricTypeHost");
+        BOOST_REQUIRE(File::Copy(original, program, false).IsSuccess());
         error = provisionType();
         BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("Provision: {0}", error));
         auto query = Wait([&](AsyncCallback const & callback) {
@@ -128,6 +166,7 @@ namespace FabricNodeTests
         });
         BOOST_REQUIRE(services->EndGetServiceManifest(getService, manifest).IsSuccess());
         BOOST_CHECK(manifest.find(L"OpenSfEchoType") != std::wstring::npos);
+        CheckInstanceManifests(imageStore);
 
         Api::IHealthClientPtr health;
         BOOST_REQUIRE(factory->CreateHealthClient(health).IsSuccess());
