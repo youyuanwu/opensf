@@ -444,7 +444,7 @@ if(BUILD_SF_NATIVE)
                 FabricRuntimeShared FabricImageStore FabricTransport FabricServiceCommunication
                 FabricGatewayExe FabricHost FabricTypeHost FileStoreServiceExe FabricRM FabricCSS FabricDnsService
                 FabricFaultAnalysisService FabricUpgradeOrchestrationService
-                FabricInfrastructureService FabricTokenValidationService sfctl EchoService)
+                FabricInfrastructureService FabricTokenValidationService sfctl EchoService CounterService)
             if(TARGET ${target})
                 target_link_options(${target} PRIVATE "--ld-path=${SF_LLD}"
                     "LINKER:--no-dependent-libraries,--threads=2")

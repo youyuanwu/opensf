@@ -1,25 +1,12 @@
 """Read-only smoke test for the EchoService sample on a running onebox."""
 
-import csv
-import os
-from pathlib import Path
 import socket
-import subprocess
 import time
 import unittest
 
+from onebox_client import package_pid, query, rows
 
-REPO = Path(__file__).resolve().parents[3]
-CLI = REPO / "out/build/linux-dev/bin/sfctl"
 SERVICE = "fabric:/Echo/EchoService"
-
-
-def query(*args):
-    return subprocess.check_output([CLI, *args], text=True, timeout=25).strip()
-
-
-def rows(*args):
-    return list(csv.DictReader(query(*args).splitlines(), delimiter="\t"))
 
 
 class EchoTest(unittest.TestCase):
@@ -42,13 +29,7 @@ class EchoTest(unittest.TestCase):
         replica = self.ready_replica()
         host, port = replica["ADDRESS"].split(":")
         self.assertEqual(host, "127.0.0.1")
-        package, = rows("code-package", "list", replica["NODE"], "fabric:/Echo")
-        self.assertEqual(package["STATUS"], "Active")
-        process = Path("/proc") / str(int(package["PID"]))
-        self.assertEqual(process.stat().st_uid, os.geteuid())
-        executable = (process / "exe").readlink()
-        self.assertEqual(executable.name, "EchoService")
-        self.assertTrue(executable.is_relative_to(REPO / "out/onebox"))
+        package_pid(replica["NODE"], "fabric:/Echo", "EchoService")
 
         with socket.create_connection((host, int(port)), timeout=5) as client:
             for payload in (b"hello\n", bytes(range(256)) * 512, b"\0end\0"):

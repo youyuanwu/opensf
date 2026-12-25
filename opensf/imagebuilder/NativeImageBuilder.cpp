@@ -419,6 +419,19 @@ try
     }
     auto supported = [&](ApplicationServiceTemplateDescription const & service)
     {
+        if (service.IsServiceGroup || service.Partition.Scheme != PartitionSchemeDescription::Singleton ||
+            (service.PlacementConstraints.starts_with(L"[") && service.PlacementConstraints.ends_with(L"]")))
+        {
+            return false;
+        }
+        if (service.IsStateful)
+        {
+            int target = 1, minimum = 1;
+            return (service.TargetReplicaSetSize.empty() || StringUtility::TryFromWString<int>(service.TargetReplicaSetSize, target)) &&
+                (service.MinReplicaSetSize.empty() || StringUtility::TryFromWString<int>(service.MinReplicaSetSize, minimum)) &&
+                minimum > 0 && minimum <= target && service.ReplicaRestartWaitDuration.empty() &&
+                service.QuorumLossWaitDuration.empty() && service.StandByReplicaKeepDuration.empty();
+        }
         auto const & count = service.InstanceCount;
         if (count.size() > 2 && count.front() == L'[' && count.back() == L']')
         {
@@ -431,15 +444,13 @@ try
             instanceCounts_[count] = value;
         }
         else if (!count.empty() && !ValidInstanceCount(count)) { return false; }
-        return !service.IsStateful && !service.IsServiceGroup &&
-            service.Partition.Scheme == PartitionSchemeDescription::Singleton &&
-            !(service.PlacementConstraints.starts_with(L"[") && service.PlacementConstraints.ends_with(L"]"));
+        return true;
     };
     for (auto const & service : Manifest.ServiceTemplates)
     {
         if (!supported(service))
         {
-            return Invalid(L"Expected a stateless singleton service template with a valid instance count");
+            return Invalid(L"Expected a singleton service template with valid instance or replica counts");
         }
     }
     std::set<std::wstring> names;
@@ -450,7 +461,7 @@ try
             !service.ServiceDnsName.empty() || (!service.PackageActivationMode.empty() &&
                 service.PackageActivationMode != L"SharedProcess") || !supported(service.DefaultService))
         {
-            return Invalid(L"Expected a named stateless singleton default service with a valid instance count: " + service.Name);
+            return Invalid(L"Expected a named singleton default service with valid instance or replica counts: " + service.Name);
         }
     }
     if (instanceCounts_.size() != Manifest.ApplicationParameters.size())

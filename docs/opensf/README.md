@@ -233,6 +233,51 @@ Deletion leaves the type and uploaded package available for reuse. The
 `samples/EchoPackage` directory is distinct from the `test/EchoPackage`
 fixture below, which uses a generic host rather than a TCP server.
 
+### Deploy a persisted counter on three nodes
+
+The [CounterService sample](../../opensf/samples/CounterService/) registers a
+native stateful replica factory. It uses `libFabricRuntime.so`'s internal
+`FabricCreateKeyValueStoreReplica_V2` entry point for the TStore-backed key-value
+store and transactional replicator. It needs the build-tree runtime, not just
+the public SDK headers. Each node keeps a sparse KTL log in the application's
+work directory. The manifest requests one persisted singleton partition with
+three replicas and a minimum of two.
+
+Start a **three-node** onebox (use `setup --nodes 3` for a new one), then run:
+
+```sh
+cmake --build --preset linux-dev --target CounterService sfctl
+cli=out/build/linux-dev/bin/sfctl
+"$cli" app upload out/build/linux-dev/samples/CounterPackage Counter-v1
+"$cli" app provision Counter-v1
+"$cli" app create fabric:/Counter CounterApp 1.0
+python3 opensf/tests/hosting/check_counter.py --expect 0 --increment
+python3 opensf/onebox/onebox.py restart
+python3 opensf/tests/hosting/check_counter.py --expect 1
+```
+
+The [live check](../../opensf/tests/hosting/check_counter.py) waits for one
+ready primary and two ready active secondaries on distinct nodes. It checks
+the resolved address against the primary and prints the partition, node and
+code package PID. Only the primary listens. To check failover on a disposable
+onebox, terminate just that sample process, then repeat the read-only check.
+Confirm the primary moved to a former secondary and the value is unchanged.
+
+Each TCP connection accepts one ASCII line, `GET\n` or `INCR\n`, and returns
+the decimal value followed by a newline or an `ERROR` line. A new counter
+reads as zero. Only `--increment` writes; it waits for commit and checks
+the result on a separate connection. If an increment times out or the
+connection drops, read again **without** `--increment` to check the outcome.
+Do not blindly retry the write.
+
+To delete the sample and its state:
+
+```sh
+"$cli" app delete fabric:/Counter
+"$cli" app unprovision CounterApp 1.0
+"$cli" app remove-upload Counter-v1
+```
+
 ### Application parameters and package cleanup
 
 `app create` accepts optional `Name=Value` arguments after the version.
@@ -317,9 +362,12 @@ The [OpenSF instance writer](../../opensf/imagebuilder/InstanceWriter.cpp)
 generates the application instance, application package and service package
 XML from the provisioned manifests. SF reads these files before publication
 under `Store/<type>/apps/<id>/`. Deletion removes the instance, not its
-provisioned type. Creation supports stateless singleton default services with
-shared process activation and [instance count parameters](#application-parameters-and-package-cleanup),
-not RunAs policies, certificates or upgrades. The fixture uses `FabricTypeHost`
+provisioned type. Creation supports singleton default services and templates
+with shared process activation. Stateless services support [instance count
+parameters](#application-parameters-and-package-cleanup). Stateful services
+use fixed positive replica counts (minimum no greater than target) and default
+recovery timeouts. RunAs policies, certificates and upgrades are unsupported.
+The fixture uses `FabricTypeHost`
 to register the service type, not the standalone TCP echo test server.
 
 **Creation is not a readiness check.** Cluster Manager can list the application

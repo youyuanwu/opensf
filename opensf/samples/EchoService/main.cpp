@@ -1,10 +1,6 @@
-#include <boost/asio/ip/tcp.hpp>
-#include <boost/asio/steady_timer.hpp>
-#include <boost/asio/write.hpp>
+#include "../TcpServer.h"
 #include <array>
-#include <chrono>
 #include <mutex>
-#include <thread>
 
 #include "Common/Common.h"
 #include "FabricRuntime.h"
@@ -43,48 +39,6 @@ namespace
         std::array<char, 8192> buffer_;
     };
 
-    class EchoServer
-    {
-    public:
-        EchoServer() : listener_(io_, {asio::ip::address_v4::loopback(), 0}),
-            port_(listener_.local_endpoint().port())
-        {
-            Accept();
-            worker_ = std::thread([this] { io_.run(); });
-        }
-
-        ~EchoServer()
-        {
-            io_.stop();
-            worker_.join();
-        }
-
-        unsigned short Port() const { return port_; }
-
-    private:
-        void Accept()
-        {
-            listener_.async_accept([this](SocketError error, tcp::socket socket)
-            {
-                if (error)
-                {
-                    std::fprintf(stderr, "Accept failed: %s\n", error.message().c_str());
-                    retry_.expires_after(std::chrono::seconds(1));
-                    retry_.async_wait([this](SocketError error) { if (!error) { Accept(); } });
-                    return;
-                }
-                std::make_shared<Connection>(std::move(socket))->Read();
-                Accept();
-            });
-        }
-
-        asio::io_context io_;
-        tcp::acceptor listener_;
-        unsigned short const port_;
-        asio::steady_timer retry_{io_};
-        std::thread worker_;
-    };
-
     HRESULT Complete(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
     {
         auto operation = make_com<ComCompletedAsyncOperationContext>();
@@ -104,7 +58,9 @@ namespace
             try
             {
                 std::lock_guard lock(mutex_);
-                server_ = std::make_unique<EchoServer>();
+                server_ = std::make_unique<OpenSF::TcpServer>([](tcp::socket socket) {
+                    std::make_shared<Connection>(std::move(socket))->Read();
+                });
                 address_ = wformatString("127.0.0.1:{0}", server_->Port());
             }
             catch (boost::system::system_error const & error)
@@ -146,7 +102,7 @@ namespace
 
     private:
         std::mutex mutex_;
-        std::unique_ptr<EchoServer> server_;
+        std::unique_ptr<OpenSF::TcpServer> server_;
         std::wstring address_;
     };
 
