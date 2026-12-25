@@ -45,6 +45,15 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
+## Continuous integration
+
+The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds
+the full `linux-dev` preset and runs all default CTest suites on Ubuntu 26.04
+with Clang 21. It runs on pull requests, pushes to `master` and manual dispatch.
+It caches vcpkg binary packages, not the build tree. Download `native-linux-tests`
+for JUnit results and `native-linux-diagnostics` for logs on failure. The live
+onebox checks below are separate from CTest.
+
 ## Test layout
 
 Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
