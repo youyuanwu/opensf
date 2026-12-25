@@ -7,6 +7,7 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Federation/Neighborhood.h"
 #include "SiteNodeHelper.h"
 
 namespace FederationUnitTests
@@ -572,6 +573,8 @@ namespace FederationUnitTests
         VERIFY_IS_TRUE(nodeIdRange.IsFull);
         VERIFY_IS_TRUE(hoodNodes.size() == 0);
         VERIFY_IS_TRUE(extHoodNodes.size() == 0);
+        BOOST_CHECK(IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
+        BOOST_CHECK(!IsMissingFromNeighborhood(table, sitePtr->Instance));
 
         // Test wrap around + size == 1 (1 table node)
         size_t tableNodes[] = {90};
@@ -620,6 +623,9 @@ namespace FederationUnitTests
 
         VERIFY_IS_TRUE(nodeIdRange.Begin == node150);
         VERIFY_IS_TRUE(nodeIdRange.End == node120);
+        BOOST_CHECK(!IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
+        BOOST_CHECK(IsMissingFromNeighborhood(table, NodeInstance(node90, 0)));
+        BOOST_CHECK(!IsMissingFromNeighborhood(table, NodeInstance(node140, 0)));
         VERIFY_IS_TRUE(hoodNodes.size() == 4);
         VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node90));
         VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node110));
@@ -636,6 +642,7 @@ namespace FederationUnitTests
         // Only unknown nodes should be included for GetExtendedHood
         table.SetShutdown(NodeInstance(node90, 1), L"");
         table.SetUnknown(NodeInstance(node150, 1), L"");
+        BOOST_CHECK(IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
 
         hoodNodes.clear();
         extHoodNodes.clear();

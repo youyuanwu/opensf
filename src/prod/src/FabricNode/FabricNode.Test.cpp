@@ -472,7 +472,7 @@ namespace FabricNodeTests
         BOOST_REQUIRE_EQUAL(end.CommittedSequenceNumber, start.CommittedSequenceNumber);
     }
 
-    enum class NamingFailure { Graceful, Crash, QuorumLoss };
+    enum class NamingFailure { Graceful, Crash, QuorumLoss, QuorumLossWithoutPrimary };
 
     static void VerifyNamingFailover(NamingFailure failure)
     {
@@ -518,7 +518,8 @@ namespace FabricNodeTests
         BOOST_REQUIRE(!NameExists(names, before, timeout));
         CreateName(names, before);
         auto firstCommit = WaitForReplication(liveQuery, initial);
-        bool const quorumLoss = failure == NamingFailure::QuorumLoss;
+        bool const restartAll = failure == NamingFailure::QuorumLoss;
+        bool const quorumLoss = restartAll || failure == NamingFailure::QuorumLossWithoutPrimary;
         if (quorumLoss)
         {
             VerifyIsolatedPrimary(primary, nodes[primary]->address, secondary1, secondary2, before, pending);
@@ -527,28 +528,28 @@ namespace FabricNodeTests
         nodes[primary]->WaitForExit(crash ? SIGKILL : 0);
         if (quorumLoss)
         {
-            // On cold start FM can reconfigure before it learns of all three
-            // crashes. Bring back every member of the persisted configuration.
             secondary1.Start();
             secondary2.Start();
-            nodes[primary]->Start();
+            if (restartAll) { nodes[primary]->Start(); }
             // FM can initially report the persisted, pre-crash replica roles.
             // Wait for a live Naming primary before querying the new placement.
             BOOST_REQUIRE(NameExists(names, before, TimeSpan::FromSeconds(120)));
         }
-        auto remaining = WaitForNamingReplicas(liveQuery, quorumLoss ? -1 : primary);
+        auto remaining = WaitForNamingReplicas(liveQuery, restartAll ? -1 : primary);
         if (!quorumLoss) { BOOST_REQUIRE(NameExists(names, before, timeout)); }
         // A timed-out request can still commit once quorum returns. Reconcile
         // it through reads, never by resending the create.
         bool const pendingExists = quorumLoss && NameExists(names, pending, timeout);
         if (quorumLoss) { BOOST_TEST_MESSAGE("Isolated name after recovery: " << pendingExists); }
+        // Neither surviving log could have received the isolated write.
+        if (quorumLoss && !restartAll) { BOOST_REQUIRE(!pendingExists); }
         auto recoveredCommit = WaitForReplication(liveQuery, remaining);
         BOOST_REQUIRE_GE(recoveredCommit, firstCommit);
         CreateName(names, after);
         auto quorumCommit = WaitForReplication(liveQuery, remaining);
         BOOST_REQUIRE_GT(quorumCommit, recoveredCommit);
 
-        if (!quorumLoss)
+        if (!restartAll)
         {
             nodes[primary]->Start();
             auto restored = WaitForNamingReplicas(liveQuery);
@@ -578,5 +579,10 @@ namespace FabricNodeTests
     BOOST_AUTO_TEST_CASE(NamingQuorumLoss)
     {
         VerifyNamingFailover(NamingFailure::QuorumLoss);
+    }
+
+    BOOST_AUTO_TEST_CASE(NamingQuorumLossWithoutPrimary)
+    {
+        VerifyNamingFailover(NamingFailure::QuorumLossWithoutPrimary);
     }
 }

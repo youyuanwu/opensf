@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Federation/Neighborhood.h"
 #include "Federation/TicketGapRequest.h"
 
 namespace Federation
@@ -434,6 +435,17 @@ namespace Federation
         }
 
         return GetInternal(value, ring);
+    }
+
+    bool IsMissingFromNeighborhood(RoutingTable const & table, NodeInstance const & instance)
+    {
+        if (!table.GetHoodRange().Contains(instance.Id))
+        {
+            return false;
+        }
+
+        auto node = table.Get(instance.Id);
+        return !node || node->Instance != instance || !node->IsAvailable;
     }
 
     bool RoutingTable::InternalIsDown(NodeInstance const & nodeInstance) const

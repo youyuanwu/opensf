@@ -132,23 +132,29 @@ cmake --build --preset linux-dev --target FabricNode.Test
 BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Quorum\.Test$' -V
 ```
 
-After both secondaries catch up, this test kills them and submits one
+After both secondaries catch up, each case kills them and submits one
 create request through the primary's gateway while its lease is still
-valid. The client must not receive success. The test also checks that the
+valid. The client must not receive success. Both cases check that the
 primary's replication queue advances but its committed sequence number
 does not. A timeout alone would not establish the outcome of a write.
 
-The test then kills the primary and restarts all three processes with their
-original data and vote tickets. It checks the previously committed name,
-looks up the timed-out request without resending it, then writes a different
-name and verifies both secondaries catch up. A fresh client through another
-gateway must see the same outcome for the timed-out write, which could
-still commit after quorum returns.
+Both cases then kill the primary and recover from the original data and
+vote tickets without resending the timed-out request:
 
-Unlike a live failover, cold startup with **only** the former secondaries
-is not reliable yet. Failover Manager can move one to idle before learning
-that the old primary is down, leaving the new configuration without write
-quorum. The test does not force recovery or discard any replica data.
+- `NamingQuorumLoss` restarts all three nodes. The isolated write can
+  still commit after quorum returns, so two clients check the outcome.
+- `NamingQuorumLossWithoutPrimary` restarts only the former secondaries.
+  They must recover the previously committed name and replicate a new
+  write before the old primary rejoins. Neither could have received the
+  isolated write, so it must remain absent even after the old primary
+  catches up.
+
+During recovery, Failover Manager can learn of a secondary restart before
+the old primary's `NodeDown` notification arrives. If that primary instance
+is missing from the local Federation neighborhood, FM defers removing the
+secondary instead of shrinking the replica set around a stale primary.
+Federation still determines node failure, and quorum requirements do not
+change.
 
 ## Header dependencies
 
