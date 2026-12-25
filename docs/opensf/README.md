@@ -66,14 +66,35 @@ to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 ## Continuous integration
 
 The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds
-the full `linux-dev` preset using Ninja and LLD defaults and runs
-all default suites with CTest's automatic parallelism on Ubuntu 26.04 with
-Clang 21. It runs on pull requests, pushes to `master` and manual dispatch.
+the full `linux-dev` preset once on Ubuntu 26.04 with Clang 21, using Ninja
+and LLD defaults. It runs on pull requests, pushes to `master` and manual dispatch.
 It uses [Mozilla's sccache action](https://github.com/mozilla-actions/sccache-action)
 with the GitHub Actions cache for compiler outputs and reports cache statistics
-at the end of the job. The vcpkg binary cache is separate. Download `native-linux-tests`
-for JUnit results and `native-linux-diagnostics` for logs on failure. The live
-onebox checks below are separate from CTest.
+at the end of the job. The vcpkg binary cache is separate.
+
+Four independent runners download `native-linux-bundle` and each run every
+fourth CTest registration, starting at indices 1 through 4. CTest retains
+the original filters, timeouts and resource locks within each shard. Download
+`native-linux-tests-<shard>` for JUnit results, `native-linux-diagnostics-<shard>`
+for failure logs or `native-linux-build-diagnostics` for build failures.
+The live onebox checks below are separate from CTest.
+
+To create `out/build/linux-dev/native-tests.tar.zst` and reproduce the first
+shard locally after configuration:
+
+```sh
+cmake --build --preset linux-dev --target package-tests
+ctest --test-dir out/build/linux-dev -I 1,,4 --parallel --output-on-failure --no-tests=error
+```
+
+The archive preserves executable permissions and includes CTest metadata,
+test programs, helpers, fixtures and their non-system shared libraries. Restore
+it into an empty directory at the **same absolute build path** on another
+Ubuntu 26.04 runner. CTest commands and some cluster helper paths are absolute.
+Install the runtime packages listed in the workflow and set `LD_LIBRARY_PATH`
+to the restored `lib` directory. No checkout or compiler is needed there.
+When adding fixtures, use `configure_sf_test_file` to include only declared
+inputs, not logs or node data left by earlier runs.
 
 ## Test layout
 

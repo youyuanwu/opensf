@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  build:
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     env:
@@ -67,16 +67,70 @@ jobs:
             tee "$RUNNER_TEMP/build.log" |
             awk '/^\[|^FAILED:|: (fatal )?error:|^ld.lld:|^ninja:/ { print; fflush() }'
 
-      - name: Test
+      - name: Package native tests
+        run: cmake --build --preset linux-dev --target package-tests
+
+      - name: Upload native test bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-linux-bundle
+          path: out/build/linux-dev/native-tests.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-linux-build-diagnostics
+          path: |
+            ${{ runner.temp }}/build.log
+            out/build/linux-dev/vcpkg-manifest-install.log
+          retention-days: 7
+
+  test:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Install test runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake tar zstd libc++1 libc++abi1 liblttng-ust1t64 libuuid1 libssl3t64 \
+            zlib1g libminizip1t64 libssh2-1t64 libxml2-16 libcgroup3 libicu78
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-linux-bundle
+          path: ${{ runner.temp }}
+
+      # CTest and the cluster helpers embed the build runner's absolute paths.
+      - name: Restore test tree
+        run: |
+          mkdir -p out/build/linux-dev
+          tar --zstd -xf "$RUNNER_TEMP/native-tests.tar.zst" -C out/build/linux-dev
+
+      - name: Run CTest shard
         id: test
-        run: ctest --preset linux-dev --parallel --output-junit "$RUNNER_TEMP/ctest.xml"
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/out/build/linux-dev/lib
+        run: |
+          ctest --test-dir out/build/linux-dev -I "${{ matrix.shard }},,${{ strategy.job-total }}" \
+            --parallel --output-on-failure --no-tests=error \
+            --output-junit "$RUNNER_TEMP/ctest-${{ matrix.shard }}.xml"
 
       - name: Upload test report
         if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7
         with:
-          name: native-linux-tests
-          path: ${{ runner.temp }}/ctest.xml
+          name: native-linux-tests-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ctest-${{ matrix.shard }}.xml
           if-no-files-found: error
           retention-days: 7
 
@@ -84,9 +138,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: native-linux-diagnostics
-          path: |
-            ${{ runner.temp }}/build.log
-            out/build/linux-dev/vcpkg-manifest-install.log
-            out/build/linux-dev/Testing/Temporary/LastTest.log
+          name: native-linux-diagnostics-${{ matrix.shard }}
+          path: out/build/linux-dev/Testing/Temporary/LastTest.log
           retention-days: 7

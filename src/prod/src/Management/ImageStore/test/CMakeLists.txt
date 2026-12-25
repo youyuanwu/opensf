@@ -10,7 +10,7 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(ImageStore.Test PRIVATE ImageStore)
     add_precompiled_header(ImageStore.Test ../stdafx.h)
     foreach(manifest IN ITEMS ImageStore.Test.ApplicationManifest.xml ImageStore.Test.ServiceManifest.xml)
-        configure_file("${manifest}" "${manifest}" COPYONLY)
+        configure_sf_test_file("${manifest}" "${manifest}" COPYONLY)
     endforeach()
     # Each parallel upload fixture creates one or two 2.8 GB files before copying them.
     set_tests_properties(ImageStore.Test PROPERTIES TIMEOUT 180

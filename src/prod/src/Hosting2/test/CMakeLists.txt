@@ -7,11 +7,12 @@ if(BUILD_SF_NATIVE)
         RESCAN FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue
             ${SF_HOSTING_TEST_ARCHIVES})
     add_dependencies(Hosting2.Test Hosting2.TestProcess)
+    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS Hosting2.TestProcess)
     target_compile_definitions(Hosting2.Test PRIVATE SF_PROCESS_ONLY_HOSTING)
     file(GLOB_RECURSE fixtures CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Data"
         "Data/ActivationContextTest/*")
     foreach(fixture IN LISTS fixtures)
-        configure_file("Data/${fixture}" "${CMAKE_BINARY_DIR}/test/Hosting.Test.Data/${fixture}" COPYONLY)
+        configure_sf_test_file("Data/${fixture}" "${CMAKE_BINARY_DIR}/test/Hosting.Test.Data/${fixture}" COPYONLY)
     endforeach()
     return()
 endif()

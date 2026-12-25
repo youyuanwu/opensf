@@ -15,6 +15,8 @@ if (BUILD_SF_NATIVE)
     set_target_properties(KTimerAwaitableTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
     target_link_libraries(KTimerAwaitableTest PRIVATE ${lib_ktlfull})
     add_test(NAME KTimerAwaitable COMMAND KTimerAwaitableTest)
+    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
+        ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests} KTimerAwaitableTest)
     set_tests_properties(KTimerAwaitable PROPERTIES TIMEOUT 30)
     return()
 endif()

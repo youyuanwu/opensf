@@ -83,8 +83,8 @@ if(BUILD_SF_NATIVE)
     add_precompiled_header(Common.Test ../stdafx.h)
     # backtrace_symbols needs the test frame, not the private UTF-16 runtime.
     target_link_options(Common.Test PRIVATE "LINKER:--export-dynamic-symbol=*StackTraceTests*")
-    configure_file(SupportedUris.txt SupportedUris.txt COPYONLY)
-    configure_file(UnsupportedUris.txt UnsupportedUris.txt COPYONLY)
+    configure_sf_test_file(SupportedUris.txt SupportedUris.txt COPYONLY)
+    configure_sf_test_file(UnsupportedUris.txt UnsupportedUris.txt COPYONLY)
     # Benchmarks, timer scale tests and writes to the user's CoreFX store are opt-in.
     set_tests_properties(Common.Test PROPERTIES TIMEOUT 720
         ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!*/PerfTest:!TimerTests/ScaleTest*:!CryptoSuite/InstallPem,InstallCrtPrv")

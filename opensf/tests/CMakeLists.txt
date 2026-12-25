@@ -71,3 +71,21 @@ set_tests_properties(FederationLoopback.Test FabricGateway.Test Testability.Test
     PROPERTIES RESOURCE_LOCK FederationTestPorts)
 
 add_subdirectory(cluster)
+
+# Tests in this directory use their executable target names as CTest names.
+get_property(local_tests DIRECTORY PROPERTY TESTS)
+get_property(test_targets GLOBAL PROPERTY SF_TEST_TARGETS)
+list(APPEND test_targets ${local_tests})
+list(REMOVE_DUPLICATES test_targets)
+get_property(test_programs GLOBAL PROPERTY SF_TEST_PROGRAMS)
+get_property(test_files GLOBAL PROPERTY SF_TEST_FILES)
+foreach(target IN LISTS test_targets)
+    list(APPEND test_programs "$<TARGET_FILE:${target}>")
+endforeach()
+add_custom_target(package-tests
+    COMMAND "${CMAKE_COMMAND}" "-Dprograms=${test_programs}" "-Dfixtures=${test_files}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/PackageTests.cmake"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    BYPRODUCTS "${CMAKE_BINARY_DIR}/native-tests.tar.zst"
+    COMMENT "Packaging native CTest programs, shared libraries and fixtures"
+    VERBATIM)
