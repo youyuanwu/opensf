@@ -1,8 +1,8 @@
 #include "../TcpServer.h"
 #include <asio/experimental/channel.hpp>
 #include <mutex>
+#include <opensf/fabric_runtime.h>
 #include <opensf/key_value_store.h>
-#include <opensf/runtime.h>
 
 #include "Common/Common.h"
 #include "retail/native/ShutdownSignal.h"
@@ -10,47 +10,38 @@
 namespace
 {
     using namespace Common;
-    using opensf::com_ptr;
-    using opensf::check_hresult;
     using tcp = asio::ip::tcp;
     using Gate = asio::experimental::channel<void(std::error_code)>;
     constexpr wchar_t ServiceType[] = L"CounterServiceType";
     constexpr wchar_t Key[] = L"Count";
 
-    exec::task<uint64_t> Execute(IFabricKeyValueStoreReplica & store, bool increment, Gate & gate)
+    exec::task<uint64_t> Execute(opensf::key_value_store const & store, bool increment, Gate & gate)
     {
         // Keep read/modify/commit serialized even while a commit is suspended.
         co_await gate.async_send(std::error_code{}, exec::asio::use_sender);
         KFinally([&] { gate.try_receive([](std::error_code) {}); });
 
-        opensf::transaction transaction(store);
-        auto tx = transaction.get();
-
-        com_ptr<IFabricKeyValueStoreItemResult> result;
-        auto hr = store.Get(tx, Key, result.put());
-        bool exists = hr != FABRIC_E_KEY_NOT_FOUND;
+        auto tx = store.create_transaction();
+        auto item = tx.try_get(Key);
         uint64_t value = 0;
-        FABRIC_SEQUENCE_NUMBER sequence = 0;
-        if (exists)
+        if (item)
         {
-            check_hresult(hr);
-            auto item = result->get_Item();
-            if (item->Metadata->ValueSizeInBytes != sizeof(value)) { throw opensf::hresult_error(E_UNEXPECTED); }
-            std::memcpy(&value, item->Value, sizeof(value));
-            sequence = item->Metadata->SequenceNumber;
+            auto bytes = item->value();
+            if (bytes.size() != sizeof(value)) { throw opensf::hresult_error(E_UNEXPECTED); }
+            std::memcpy(&value, bytes.data(), sizeof(value));
         }
         if (!increment) { co_return value; }
         if (value == UINT64_MAX) { throw opensf::hresult_error(E_UNEXPECTED); }
         ++value;
-        auto bytes = reinterpret_cast<BYTE const *>(&value);
-        check_hresult(exists ? store.Update(tx, Key, sizeof(value), bytes, sequence)
-                             : store.Add(tx, Key, sizeof(value), bytes));
+        auto bytes = std::as_bytes(std::span(&value, 1));
+        if (item) { tx.update(Key, bytes, item->sequence_number()); }
+        else { tx.add(Key, bytes); }
 
-        co_await std::move(transaction).commit();
+        co_await std::move(tx).commit();
         co_return value;
     }
 
-    exec::task<void> Request(tcp::socket socket, IFabricKeyValueStoreReplica & store, Gate & gate)
+    exec::task<void> Request(tcp::socket socket, opensf::key_value_store const & store, Gate & gate)
     {
         std::string line;
         auto count = co_await asio::async_read_until(socket, asio::dynamic_buffer(line, 32), '\n', exec::asio::use_sender);
@@ -96,10 +87,10 @@ namespace
             if (closed_) { throw opensf::hresult_error(FABRIC_E_OBJECT_CLOSED); }
             if (role != opensf::replica_role::primary) { co_return address; }
             server_ = std::make_unique<OpenSF::TcpServer>(
-                [store = store_.get(), gate = std::shared_ptr<Gate>{}](tcp::socket socket) mutable
+                [store = store_, gate = std::shared_ptr<Gate>{}](tcp::socket socket) mutable
                 {
                     if (!gate) { gate = std::make_shared<Gate>(socket.get_executor(), 1); }
-                    return Request(std::move(socket), *store, *gate);
+                    return Request(std::move(socket), store, *gate);
                 });
             co_return "127.0.0.1:" + std::to_string(server_->Port());
         }

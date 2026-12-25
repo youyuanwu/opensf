@@ -1,11 +1,119 @@
 #pragma once
 
+#include <chrono>
+#include <optional>
+#include <span>
+#include <utility>
 #include <opensf/async_com.h>
 #include <opensf/stateful_service.h>
 #include <FabricRuntime_.h>
 
 namespace opensf
 {
+    class key_value_item
+    {
+    public:
+        explicit key_value_item(com_ptr<IFabricKeyValueStoreItemResult> result) : result_(std::move(result))
+        {
+            auto item = result_ ? result_->get_Item() : nullptr;
+            if (!item || !item->Metadata || item->Metadata->ValueSizeInBytes < 0 ||
+                (item->Metadata->ValueSizeInBytes && !item->Value))
+            {
+                throw hresult_error(E_UNEXPECTED);
+            }
+        }
+
+        std::span<std::byte const> value() const noexcept
+        {
+            auto item = result_->get_Item();
+            return std::as_bytes(std::span(item->Value, static_cast<std::size_t>(item->Metadata->ValueSizeInBytes)));
+        }
+
+        FABRIC_SEQUENCE_NUMBER sequence_number() const noexcept { return result_->get_Item()->Metadata->SequenceNumber; }
+
+    private:
+        com_ptr<IFabricKeyValueStoreItemResult> result_;
+    };
+
+    class transaction
+    {
+    public:
+        explicit transaction(IFabricKeyValueStoreReplica & store)
+        {
+            store_.copy_from(&store);
+            check_hresult(store.CreateTransaction(transaction_.put()));
+            if (!transaction_) { throw hresult_error(E_UNEXPECTED); }
+        }
+
+        explicit transaction(com_ptr<IFabricTransaction> value) : transaction_(std::move(value))
+        {
+            if (!transaction_) { throw hresult_error(E_POINTER); }
+        }
+
+        transaction(transaction &&) noexcept = default;
+        ~transaction() { if (transaction_) { transaction_->Rollback(); } }
+
+        IFabricTransaction * get() const noexcept { return transaction_.get(); }
+
+        [[nodiscard]] std::optional<key_value_item> try_get(LPCWSTR key) const
+        {
+            com_ptr<IFabricKeyValueStoreItemResult> result;
+            auto hr = store().Get(get(), key, result.put());
+            if (hr == FABRIC_E_KEY_NOT_FOUND) { return std::nullopt; }
+            check_hresult(hr);
+            return key_value_item(std::move(result));
+        }
+
+        void add(LPCWSTR key, std::span<std::byte const> value)
+        {
+            check_hresult(store().Add(get(), key, value_size(value), reinterpret_cast<BYTE const *>(value.data())));
+        }
+
+        void update(LPCWSTR key, std::span<std::byte const> value, FABRIC_SEQUENCE_NUMBER sequence)
+        {
+            check_hresult(store().Update(get(), key, value_size(value), reinterpret_cast<BYTE const *>(value.data()), sequence));
+        }
+
+        void remove(LPCWSTR key, FABRIC_SEQUENCE_NUMBER sequence)
+        {
+            check_hresult(store().Remove(get(), key, sequence));
+        }
+
+        [[nodiscard]] auto commit(std::chrono::milliseconds timeout = std::chrono::seconds(5)) &&
+        {
+            auto retained = transaction_;
+            return detail::timed_async_com<FABRIC_SEQUENCE_NUMBER>(timeout,
+                [owner = std::move(*this)](DWORD milliseconds, auto callback, auto context) mutable -> HRESULT
+                {
+                    if (!owner.transaction_) { return E_POINTER; }
+                    auto hr = owner.transaction_->BeginCommit(milliseconds, callback, context);
+                    // Replication may already be in progress. Never roll back after a successful Begin.
+                    if (SUCCEEDED(hr)) { owner.transaction_.reset(); }
+                    return hr;
+                },
+                [retained = std::move(retained)](auto context, FABRIC_SEQUENCE_NUMBER & sequence)
+                {
+                    return retained->EndCommit(context, &sequence);
+                });
+        }
+
+    private:
+        IFabricKeyValueStoreReplica & store() const
+        {
+            if (!store_ || !transaction_) { throw hresult_error(FABRIC_E_INVALID_OPERATION); }
+            return *store_;
+        }
+
+        static LONG value_size(std::span<std::byte const> value)
+        {
+            if (value.empty() || !std::in_range<LONG>(value.size())) { throw hresult_error(E_INVALIDARG); }
+            return static_cast<LONG>(value.size());
+        }
+
+        com_ptr<IFabricKeyValueStoreReplica> store_;
+        com_ptr<IFabricTransaction> transaction_;
+    };
+
     class key_value_store
     {
         using data_loss_handler = void (*)() noexcept;
@@ -39,6 +147,8 @@ namespace opensf
         }
 
         com_ptr<IFabricKeyValueStoreReplica> get() const noexcept { return store_; }
+
+        [[nodiscard]] transaction create_transaction() const { return transaction(*store_); }
 
         [[nodiscard]] auto open(open_mode mode, stateful_partition partition) const
         {

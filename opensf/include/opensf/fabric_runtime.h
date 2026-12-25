@@ -130,45 +130,4 @@ namespace opensf
     private:
         com_ptr<IFabricRuntime> instance_;
     };
-
-    class transaction
-    {
-    public:
-        explicit transaction(IFabricKeyValueStoreReplica & store)
-        {
-            check_hresult(store.CreateTransaction(transaction_.put()));
-            if (!transaction_) { throw hresult_error(E_UNEXPECTED); }
-        }
-
-        explicit transaction(com_ptr<IFabricTransaction> value) : transaction_(std::move(value))
-        {
-            if (!transaction_) { throw hresult_error(E_POINTER); }
-        }
-
-        transaction(transaction &&) noexcept = default;
-        ~transaction() { if (transaction_) { transaction_->Rollback(); } }
-
-        IFabricTransaction * get() const noexcept { return transaction_.get(); }
-
-        [[nodiscard]] auto commit(std::chrono::milliseconds timeout = std::chrono::seconds(5)) &&
-        {
-            auto retained = transaction_;
-            return detail::timed_async_com<FABRIC_SEQUENCE_NUMBER>(timeout,
-                [owner = std::move(*this)](DWORD milliseconds, auto callback, auto context) mutable -> HRESULT
-                {
-                    if (!owner.transaction_) { return E_POINTER; }
-                    auto hr = owner.transaction_->BeginCommit(milliseconds, callback, context);
-                    // Replication may already be in progress. Never roll back after a successful Begin.
-                    if (SUCCEEDED(hr)) { owner.transaction_.reset(); }
-                    return hr;
-                },
-                [retained = std::move(retained)](auto context, FABRIC_SEQUENCE_NUMBER & sequence)
-                {
-                    return retained->EndCommit(context, &sequence);
-                });
-        }
-
-    private:
-        com_ptr<IFabricTransaction> transaction_;
-    };
 }

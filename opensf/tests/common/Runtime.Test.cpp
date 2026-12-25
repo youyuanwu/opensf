@@ -1,5 +1,6 @@
 #include <boost/ut.hpp>
-#include <opensf/runtime.h>
+#include <opensf/fabric_runtime.h>
+#include <opensf/key_value_store.h>
 
 namespace
 {
@@ -25,6 +26,15 @@ namespace
         void abort() noexcept {}
 
         service_context info;
+    };
+
+    struct ItemResult final : implements<IFabricKeyValueStoreItemResult>
+    {
+        FABRIC_KEY_VALUE_STORE_ITEM const * STDMETHODCALLTYPE get_Item() override { return &item; }
+
+        BYTE bytes[3]{0, 42, 255};
+        FABRIC_KEY_VALUE_STORE_ITEM_METADATA metadata{L"Key", 3, 71, {}, nullptr};
+        FABRIC_KEY_VALUE_STORE_ITEM item{&metadata, bytes, nullptr};
     };
 
     struct Transaction final : implements<IFabricTransaction, IFabricAsyncOperationContext>
@@ -115,6 +125,30 @@ int main()
         service.reset();
         constexpr wchar_t expected[] = L"fabric:/\U0001f30d/7";
         expect(std::equal(std::begin(expected), std::end(expected), address->get_String()));
+    };
+
+    "StoreItemRetainsBinaryValueAndSequence"_test = []
+    {
+        auto result = make_self<ItemResult>();
+        key_value_item item(result);
+        auto bytes = item.value();
+        result.reset();
+        expect(fatal(eq(bytes.size(), 3u)));
+        expect(bytes.front() == std::byte{0});
+        expect(bytes.back() == std::byte{255});
+        expect(eq(item.sequence_number(), 71));
+    };
+
+    "MalformedItemsNeverExposeAnInvalidSpan"_test = []
+    {
+        auto result = make_self<ItemResult>();
+        result->metadata.ValueSizeInBytes = -1;
+        expect(throws<hresult_error>([&] { (void)key_value_item(result); }));
+        result->metadata.ValueSizeInBytes = 3;
+        result->item.Value = nullptr;
+        expect(throws<hresult_error>([&] { (void)key_value_item(result); }));
+        result->item.Metadata = nullptr;
+        expect(throws<hresult_error>([&] { (void)key_value_item(result); }));
     };
 
     "CommitIsLazyAndReturnsSequenceNumber"_test = []

@@ -217,7 +217,7 @@ Link `opensf::runtime` and implement an ordinary C++ class. The SDK supplies
 the SF factory, service COM interfaces and Begin/End methods. For example:
 
 ```cpp
-#include <opensf/runtime.h>
+#include <opensf/fabric_runtime.h>
 
 struct Worker
 {
@@ -276,13 +276,13 @@ stop; it does not discard work that ignores cancellation. Stopped maps to
 
 ## Consume FabricRuntime operations
 
-Link `opensf::runtime` for the [runtime senders](../../opensf/include/opensf/runtime.h)
+Link `opensf::runtime` for the [runtime senders](../../opensf/include/opensf/fabric_runtime.h)
 and the native `FabricRuntime` shared library. For example, a service host can
 create the runtime and register a factory in one coroutine:
 
 ```cpp
 #include <exec/task.hpp>
-#include <opensf/runtime.h>
+#include <opensf/fabric_runtime.h>
 
 exec::task<opensf::runtime> start(opensf::com_ptr<IFabricStatelessServiceFactory> factory)
 {
@@ -303,11 +303,29 @@ interfaces. Availability depends on the SF host. Creation, registration and
 context lookup use SF's configured timeouts by default (zero milliseconds).
 Explicit durations must be nonnegative and less than `INFINITE`.
 
-The [Counter host](../../opensf/samples/CounterService/main.cpp) obtains the
-activation context before registration and uses `opensf::transaction tx(store)`
-for each request. `tx.get()` borrows the native transaction for reads and writes.
-`auto sequence = co_await std::move(tx).commit();` transfers ownership to a
-single-use sender and returns the committed sequence number. The default commit
+### Key-value store transactions
+
+Include [key_value_store.h](../../opensf/include/opensf/key_value_store.h)
+for store operations and `opensf::transaction`. The [Counter host](../../opensf/samples/CounterService/main.cpp)
+creates a transaction per request. For example, to write a nonempty
+`std::span<std::byte const>` named `bytes`:
+
+```cpp
+auto tx = store.create_transaction();
+auto item = tx.try_get(L"Count");
+if (item) { tx.update(L"Count", bytes, item->sequence_number()); }
+else { tx.add(L"Count", bytes); }
+auto sequence = co_await std::move(tx).commit();
+```
+
+`try_get` returns `std::nullopt` only for a missing key. Other failures throw
+`opensf::hresult_error`. Each item owns the underlying result; keep it alive
+while reading the zero-copy byte span from `item->value()`. Both `update`
+and `remove` take the expected sequence number. `tx.get()` borrows the native
+transaction for interoperability.
+
+Moving the transaction into `commit()` creates a single-use sender that
+returns the committed sequence number. The default commit
 timeout is five seconds. An uncommitted transaction rolls back on destruction,
 including when a commit sender is discarded before start. Once `BeginCommit`
 succeeds, the wrapper waits for `EndCommit` and never attempts rollback or retry.
