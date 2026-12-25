@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/ComUnknownBase.h"
 #include "FabricCommon.h"
 #include "FabricRuntime.h"
 #include "FabricClient.h"

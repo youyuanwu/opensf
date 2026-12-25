@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "ServiceGroup.Constants.h"
 #include "ServiceGroup.OperationStream.h"
+#include "ServiceGroup.ServiceGroupReplicationEventSource.h"
+#include "Common/Threadpool.h"
 
 using namespace ServiceGroup;
 

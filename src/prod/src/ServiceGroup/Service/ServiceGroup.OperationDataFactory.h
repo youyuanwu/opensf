@@ -5,9 +5,10 @@
 
 #pragma once
 
-#include "Reliability/Replication/IOperationDataFactory.h"
-
-using namespace Reliability::ReplicationComponent;
+#include "Common/ComUnknownBase.h"
+#include "FabricRuntime.h"
+#include "ServiceGroup.Constants.h"
+#include "ServiceGroup.ServiceGroupReplicationEventSource.h"
 
 namespace ServiceGroup
 {

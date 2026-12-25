@@ -5,11 +5,14 @@
 
 #pragma once
 
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
+#include "ServiceGroup.ServiceBase.h"
+
+namespace ServiceModel { class CServiceGroupDescription; }
 
 namespace ServiceGroup
 {
+    class CStatelessServiceUnit;
+
     //
     // Class implementing a service group made of all stateless services.
     //

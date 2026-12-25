@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "Common/Common.h"
 #include "ServiceGroup.Runtime.h"
 #include "ServiceGroup.InternalPublic.h"
-
+#include "Common/Common.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/ServiceGroup.Serialization.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
@@ -19,6 +19,7 @@ namespace ServiceGroupTests
     using namespace Common;
     using namespace ServiceGroup;
     using namespace ServiceModel;
+    using ::byte;
 
     class DummyStatefulService : public IFabricStatefulServiceReplica,
                                  private ComUnknownBase

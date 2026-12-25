@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include "ServiceGroup.ServiceBaseUnit.h"
 #include "ServiceGroup.Constants.h"
 

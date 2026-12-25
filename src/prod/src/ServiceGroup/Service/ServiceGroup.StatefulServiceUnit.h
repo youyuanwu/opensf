@@ -5,14 +5,15 @@
 
 #pragma once
 
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
-#include "FabricRuntime_.h"
-
 #include "ServiceGroup.AsyncOperations.h"
+#include "FabricRuntime_.h"
+#include "Reliability/Replication/IOperationDataFactory.h"
+
 #include "ServiceGroup.OperationDataFactory.h"
 #include "ServiceGroup.OperationStream.h"
 #include "ServiceGroup.ServiceBaseUnit.h"
+
+namespace ServiceModel { class CServiceGroupMemberDescription; }
 
 namespace ServiceGroup
 {
@@ -33,7 +34,7 @@ namespace ServiceGroup
         public IFabricInternalStateReplicator,
         public IFabricAtomicGroupStateReplicator,
         public IFabricStatefulServiceReplica, 
-        public IOperationDataFactory,
+        public Reliability::ReplicationComponent::IOperationDataFactory,
         public IFabricServiceGroupPartition,
         public IFabricInternalManagedReplicator,
         public CBaseServiceUnit
@@ -55,7 +56,7 @@ namespace ServiceGroup
             COM_INTERFACE_ITEM(IID_IFabricStateReplicator2, IFabricStateReplicator2)
             COM_INTERFACE_ITEM(IID_IFabricInternalStateReplicator, IFabricInternalStateReplicator)
             COM_INTERFACE_ITEM(IID_IFabricAtomicGroupStateReplicator, IFabricAtomicGroupStateReplicator)
-            COM_INTERFACE_ITEM(IID_IOperationDataFactory, IOperationDataFactory)
+            COM_INTERFACE_ITEM(Reliability::ReplicationComponent::IID_IOperationDataFactory, Reliability::ReplicationComponent::IOperationDataFactory)
             COM_INTERFACE_ITEM(IID_IFabricServiceGroupPartition, IFabricServiceGroupPartition)
             COM_INTERFACE_ITEM(IID_IFabricStatefulServicePartition1, IFabricStatefulServicePartition1)
             COM_INTERFACE_ITEM(IID_IFabricStatefulServicePartition2, IFabricStatefulServicePartition2)

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <list>
+#include "Common/ComUnknownBase.h"
+#include "Common/WaitHandle.h"
 #include "FabricCommon.h"
 #include "FabricRuntime.h"
 

@@ -5,15 +5,15 @@
 
 #pragma once
 
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
-
 #include "ServiceGroup.AsyncOperations.h"
+#include "ServiceGroup.PerformanceCounters.h"
 #include "ServiceGroup.OperationDataStream.h"
 #include "ServiceGroup.ReplicatorSettings.h"
 #include "ServiceGroup.AtomicGroup.h"
 #include "ServiceGroup.ServiceBase.h"
 #include "ServiceGroup.StatefulServiceUnit.h"
+
+namespace ServiceModel { class CServiceGroupDescription; }
 
 namespace ServiceGroup
 {

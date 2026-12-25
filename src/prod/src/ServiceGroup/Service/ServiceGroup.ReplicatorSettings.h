@@ -5,13 +5,13 @@
 
 #pragma once
 
-#include <string>
-
+#include "Common/CommonCore.h"
+#include "Common/ReferencePointer.h"
+#include "Common/ReferenceArray.h"
+#include "Common/ScopedHeap.h"
 #include "FabricCommon.h"
 #include "FabricRuntime.h"
-
-#include "Common/Common.h"
-#include "Transport/Transport.h"
+#include "ServiceModel/transport/SecuritySettings.h"
 
 namespace ServiceGroup
 {
@@ -106,7 +106,7 @@ namespace ServiceGroup
         Common::ErrorCode ReadSettingsValue(
             __in IFabricConfigurationPackage2 * configPackage,
             __in std::wstring const & paramPrefix,
-            __out std::map<wstring, wstring> & values,
+            __out std::map<std::wstring, std::wstring> & values,
             __out bool & hasValue);
 
         Common::ErrorCode ReadSettingsFromEndpoint(

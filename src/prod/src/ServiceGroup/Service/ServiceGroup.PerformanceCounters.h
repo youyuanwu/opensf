@@ -5,7 +5,17 @@
 
 #pragma once
 
+#include "Common/CommonCore.h"
 #include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterSetInstanceType.h"
+#include "Common/PerformanceCounterType.h"
+#include "Common/PerformanceCounterData.h"
+#include "Common/PerformanceProvider.h"
+#include "Common/PerformanceCounterDefinition.h"
+#include "Common/PerformanceCounterSetInstance.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceCounterSetDefinition.h"
+#include "Common/PerformanceProviderDefinition.h"
 
 namespace ServiceGroup
 {

@@ -3,15 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "ServiceGroup.Constants.h"
 #include "ServiceGroup.AsyncOperations.h"
+#include "ServiceGroup.Constants.h"
 #include "ServiceGroup.OperationExtendedBuffer.h"
+#include "ServiceGroup.ServiceGroupCommonEventSource.h"
+#include "ServiceGroup.ServiceGroupReplicationEventSource.h"
+#include "ServiceGroup.ServiceGroupStatefulEventSource.h"
+#include "ServiceGroup.ServiceGroupStatelessEventSource.h"
 #include "ServiceGroup.StatefulService.h"
 
 using namespace ServiceGroup;
-using namespace ServiceModel;
 
 //
 // Constructor/Destructor.

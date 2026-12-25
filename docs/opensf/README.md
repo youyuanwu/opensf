@@ -5,7 +5,8 @@ The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
 `Query`, `ManagementRepairManager`, `ApiDefinitions`, `ApiWrappers`,
 `SystemServices`, `ManagementCommon`, `ImageModel`, `ImageStore`,
-`FileStoreService`, `Communication`, `TcpServiceCommunication`, `EntreeService`, `StoreService`,
+`FileStoreService`, `Communication`, `TcpServiceCommunication`, `ServiceGroup`,
+`EntreeService`, `StoreService`,
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore` and native tests with CMake 3.24 or newer, Clang, libc++ and C++20
 coroutines. It does not require Docker, the managed build, or the legacy
@@ -39,8 +40,8 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
-The native `ManagementCommon`, `Communication` and `TcpServiceCommunication`
-libraries and the TCP tests build without precompiled headers (PCHs) or
+The native `ManagementCommon`, `Communication`, `TcpServiceCommunication` and
+`ServiceGroup` libraries and the TCP and ServiceGroup tests build without precompiled headers (PCHs) or
 `stdafx.h`. The Communication public headers compile independently. The
 management implementation includes the prerequisite health policy and
 replication headers before the legacy `ManagementConfig.h` instead of loading
@@ -77,7 +78,7 @@ The release preset uses two build jobs and writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
 to build only the core library. The native tests compile the original Linux
 Common, ServiceModel, Transport, Lease, Federation, Client, ImageModel,
-ImageStore, Naming, FM, RA, LoadBalancing, Replication and TcpServiceCommunication
+ImageStore, Naming, FM, RA, LoadBalancing, Replication, ServiceGroup and TcpServiceCommunication
 test source lists. Each
 Boost.Test executable reads its own `.exe.cfg` file next to the binary instead
 of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
@@ -138,6 +139,20 @@ ctest --preset linux-release -R '^Naming\.Test$'
 The test gateway manager does not launch a node, the HTTP gateway or the
 Hosting subsystem. Building `Communication` and the Naming archives does
 not yet provide a standalone FabricNode.
+
+## Service groups
+
+`ServiceGroup` builds all 21 Linux implementation files without the Hosting
+umbrella header. `ServiceGroup.Test` runs both inherited suites: factory
+registration, stateful and stateless member creation, and replicator settings.
+The standalone test supplies a loopback node context to check the address
+generated for an internal TCP endpoint. Production still requires the
+`FabricGetNodeContext` export from FabricRuntime; this is not a hosted node test.
+
+```sh
+cmake --build --preset linux-dev --target ServiceGroup.Test
+ctest --preset linux-dev -R '^ServiceGroup\.Test$'
+```
 
 ## Reliability
 

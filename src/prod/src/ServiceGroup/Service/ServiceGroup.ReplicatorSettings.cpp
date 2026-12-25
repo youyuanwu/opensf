@@ -3,10 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "ServiceGroup.ReplicatorSettings.h"
+#include "Common/ComPointer.h"
+#include "Common/ComUtility.h"
+#include "Common/Endpoint.h"
 #include "Common/Parse.h"
 #include "ServiceGroup.Constants.h"
+#include "ServiceGroup.ServiceGroupStatefulEventSource.h"
+#include "ServiceModel/reliability/replication/REPointers.h"
+#include "ServiceModel/reliability/replication/REConfigMacros.h"
+#include "ServiceModel/reliability/replication/ReplicatorSettings.h"
+#include "Transport/TcpTransportUtility.h"
 
 using namespace std;
 using namespace Common;
@@ -649,7 +656,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 	if (!error.IsSuccess()) { return error; }
 
 	Common::ComPointer<IFabricNodeContextResult2> nodeContext;
-	HRESULT hr = Hosting2::ApplicationHostContainer::FabricGetNodeContext(nodeContext.VoidInitializationAddress());
+	HRESULT hr = ::FabricGetNodeContext(nodeContext.VoidInitializationAddress());
 	if (hr != S_OK)
 	{
 		WriteError(

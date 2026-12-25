@@ -1,5 +1,16 @@
 include_directories("..")
 
+set(SERVICE_GROUP_TEST_SOURCES
+  ../ServiceGroup.ReplicatorSettings.Test.cpp
+  ../ServiceGroup.ServiceGroupFactory.Test.cpp
+)
+
+if(BUILD_SF_NATIVE)
+    add_sf_test(ServiceGroup.Test ${SERVICE_GROUP_TEST_SOURCES} RESCAN ServiceGroup)
+    target_compile_definitions(ServiceGroup.Test PRIVATE SF_SERVICE_GROUP_TEST_NODE_CONTEXT)
+    return()
+endif()
+
 add_compile_options(-rdynamic)
 
 add_definitions(-DBOOST_TEST_ENABLED)
@@ -10,8 +21,7 @@ add_executable(${exe_ServiceGroup.Test}
   ../../../../test/BoostUnitTest/btest.cpp
 
   # test code
-  ../ServiceGroup.ReplicatorSettings.Test.cpp
-  ../ServiceGroup.ServiceGroupFactory.Test.cpp
+  ${SERVICE_GROUP_TEST_SOURCES}
   )
 
 add_precompiled_header(${exe_ServiceGroup.Test} ../stdafx.h)

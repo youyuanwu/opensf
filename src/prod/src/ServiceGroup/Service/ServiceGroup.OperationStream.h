@@ -5,12 +5,9 @@
 
 #pragma once
 
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
-
-#include "ServiceGroup.Constants.h"
 #include "ServiceGroup.AsyncOperations.h"
 #include "ServiceGroup.AtomicGroup.h"
+#include "ServiceGroup.Constants.h"
 
 namespace ServiceGroup
 {
