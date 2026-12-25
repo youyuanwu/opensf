@@ -4,7 +4,6 @@ if(BUILD_SF_NATIVE AND BUILD_TESTING)
     add_sf_test(ClusterManager.SingleNode.Test
         ClusterManager.SingleNode.Test.cpp
         TestImageBuilder.cpp
-        ../ManagementSubsystem/ManagementSubsystem.Test.cpp
         CONFIG test1/ClusterManager.SingleNode.Test.exe.cfg
         RESCAN ${SF_MANAGEMENT_ARCHIVES} ${SF_NAMING_TEST_ARCHIVES})
     # These cases launch the external managed ImageBuilder. The temp-directory case is purely native.

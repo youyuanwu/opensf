@@ -17,7 +17,7 @@ set(TRANSPORT_TEST_SOURCES
   )
 
 if(BUILD_SF_NATIVE)
-    add_sf_test(Transport.Test ${TRANSPORT_TEST_SOURCES} TcpLoopback.Test.cpp)
+    add_sf_test(Transport.Test ${TRANSPORT_TEST_SOURCES})
     add_precompiled_header(Transport.Test ../stdafx.h)
     # Avoid wildcard/non-loopback listeners and large queue/connection stress tests.
     set_tests_properties(Transport.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts

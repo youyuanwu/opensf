@@ -11,7 +11,7 @@ if (BUILD_SF_NATIVE)
     # The console tests write the same trace file in the working directory.
     set_tests_properties(KBuffer KChecksum KNodeTable PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
-    add_executable(KTimerAwaitableTest tests/ktlawaitable/KTimerAwaitableTest.cpp)
+    add_executable(KTimerAwaitableTest "${OPENSF_TEST_DIR}/ktl/KTimerAwaitableTest.cpp")
     set_target_properties(KTimerAwaitableTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
     target_link_libraries(KTimerAwaitableTest PRIVATE ${lib_ktlfull})
     add_test(NAME KTimerAwaitable COMMAND KTimerAwaitableTest)

@@ -1,4 +1,4 @@
-#include "FabricGateway.h"
+#include "FabricGateway/FabricGateway.h"
 #include "client/ClientServerTransport/ClientServerTransport.external.h"
 #include "Naming/BroadcastRequestEntry.h"
 #include "Naming/GatewayEventSource.h"

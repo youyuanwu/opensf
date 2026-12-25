@@ -45,6 +45,15 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
+## Test layout
+
+Standalone OpenSF tests, native Boost test support and integration fixtures
+live in [opensf/tests](../../opensf/tests/). The [test registrations](../../opensf/tests/CMakeLists.txt)
+also add OpenSF cases to the existing Common, Transport and Cluster Manager
+suites. The KTL timer test uses the KTL build settings. Upstream test sources
+and changes to existing cases stay alongside their components in `src/prod/`.
+Use `ctest --preset linux-dev -N` to list the test names.
+
 ## Native shared libraries
 
 Build just the six native API libraries and their dependencies:
@@ -523,7 +532,7 @@ cmake --build --preset linux-dev --target FabricNode.Test
 BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Hosting\.Test$' -V
 ```
 
-The test launches `Fabric` and a separate [C++ service host](../../src/prod/src/FabricNode/StatelessTestHost.cpp).
+The test launches `Fabric` and a separate [C++ service host](../../opensf/tests/hosting/StatelessTestHost.cpp).
 Both read the same loopback `RuntimeServiceAddress` from their respective
 `[FabricNode]` settings. The host calls `FabricCreateRuntime` and
 `RegisterStatelessServiceFactory` over runtime IPC. On Linux, monitoring
