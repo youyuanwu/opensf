@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include "Common/FabricSerialization.h"
+#include "Common/ISizeEstimator.h"
+#include "Common/IntegerTypes.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
+
 namespace Reliability
 {
     class VersionedConsistencyUnitId 

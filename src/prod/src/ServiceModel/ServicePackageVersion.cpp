@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ServicePackageVersion.h"
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+#include "Common/EnvironmentMap.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/GlobalFwd.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ApplicationVersion.h"
+#include "ServiceModel/RolloutVersion.h"
 
 using namespace Common;
 using namespace ServiceModel;

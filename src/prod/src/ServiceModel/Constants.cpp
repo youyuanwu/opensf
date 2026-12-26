@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/Constants.h"
+#include <cstddef>
+#include <string>
+#include <vector>
+#include "Common/Global.h"
+#include "Common/GlobalFwd.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h" // IWYU pragma: keep
+#include "Common/VariableArgument.h"
+
 using namespace Common;
 using namespace std;
 

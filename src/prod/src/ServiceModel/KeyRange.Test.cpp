@@ -3,19 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-
+#include "ServiceModel/reliability/failover/KeyRange.h"
 #include <boost/test/unit_test.hpp>
+#include <limits>
 #include "Common/boost-taef.h"
 
 namespace ServiceModelTests
 {
-    using namespace std;
-    using namespace Common;
-    using namespace ServiceModel;
-    using namespace Federation;
-    using namespace Naming;
     using namespace Reliability;
 
     class KeyRangeTest

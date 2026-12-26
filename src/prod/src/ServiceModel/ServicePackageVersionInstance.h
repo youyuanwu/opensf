@@ -5,6 +5,23 @@
 
 #pragma once
 
+#include <sal.h>
+#include <string>
+#include "Common/EnvironmentMap.h"
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "ServiceModel/ServicePackageVersion.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace ServiceModel
 {
     class ServicePackageVersionInstance : public Serialization::FabricSerializable
@@ -43,21 +60,9 @@ namespace ServiceModel
             Common::EnvironmentMap const & envMap, 
             __out ServicePackageVersionInstance & servicePackageVersionInstance);
 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {            
-            std::string format = "{0}:{1}";
-            size_t index = 0;
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
-            traceEvent.AddEventField<ServiceModel::ServicePackageVersion>(format, name + ".servicePackageVersion", index);
-            traceEvent.AddEventField<uint64>(format, name + ".instanceId", index);
-            return format;
-        }
-
-        void FillEventData(Common::TraceEventContext & context) const
-        {
-            context.Write<ServiceModel::ServicePackageVersion>(version_);
-            context.Write<uint64>(instanceId_);
-        }
+        void FillEventData(Common::TraceEventContext & context) const;
         
         const static ServicePackageVersionInstance Invalid;
 

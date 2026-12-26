@@ -5,6 +5,22 @@
 
 #pragma once
 
+#include <cstddef>
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/PlatformString.h"
+#include "Common/StringLiteral.h"
+
+namespace Common
+{
+    class FormatOptions;
+    struct Guid;
+    class TextWriter;
+}
+
 namespace ServiceModel
 {
     // "Test mutable constants" are used in product code like regular static const members

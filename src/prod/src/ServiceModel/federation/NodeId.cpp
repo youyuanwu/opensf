@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/federation/NodeId.h"
+#include <cstddef>
+#include <string>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/Formatter.h"
+#include "Common/LargeInteger.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 using namespace std;
 using namespace Common;
@@ -184,6 +194,16 @@ namespace Federation
     wstring NodeId::ToString() const
     {
         return idValue_.ToString();
+    }
+
+    std::string NodeId::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+    {
+        std::string format = "{0}";
+        size_t index = 0;
+
+        traceEvent.AddEventField<Common::LargeInteger>(format, name, index);
+
+        return format;
     }
 
     void NodeId::ToPublicApi(__out FABRIC_NODE_ID & publicNodeId) const

@@ -5,6 +5,23 @@
 
 #pragma once 
 
+#include <memory>
+#include <sal.h>
+#include <string>
+#include "Common/EnvironmentMap.h"
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "ServiceModel/ServicePackageIdentifier.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace ServiceModel
 {
     class CodePackageIdentifier;
@@ -14,7 +31,7 @@ namespace ServiceModel
     {
     public:
         CodePackageIdentifier();
-        CodePackageIdentifier::CodePackageIdentifier(
+        CodePackageIdentifier(
             ServicePackageIdentifier const& servicePackageId, 
             std::wstring const & codePackageName);
         CodePackageIdentifier(CodePackageIdentifier const & other);
@@ -38,22 +55,9 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {
-            std::string format = "CodePackageIdentifier {ServicePackageId = {0}, CodePackageName = {1}}";
-            size_t index = 0;
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
-            traceEvent.AddEventField<ServiceModel::ServicePackageIdentifier>(format, name + ".servicePackageId", index);
-            traceEvent.AddEventField<std::wstring>(format, name + ".codePackageName", index);
-
-            return format;
-        }
-
-        void FillEventData(Common::TraceEventContext & context) const
-        {
-            context.Write<ServiceModel::ServicePackageIdentifier>(servicePackageId_);
-            context.Write<std::wstring>(codePackageName_);
-        }
+        void FillEventData(Common::TraceEventContext & context) const;
 
         static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, __out CodePackageIdentifier & codePackageIdentifier);
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;

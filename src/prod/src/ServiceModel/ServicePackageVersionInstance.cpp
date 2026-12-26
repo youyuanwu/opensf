@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ServicePackageVersionInstance.h"
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+#include "Common/EnvironmentMap.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ApplicationVersion.h"
+#include "ServiceModel/RolloutVersion.h"
+#include "ServiceModel/ServicePackageVersion.h"
 
 using namespace Common;
 using namespace ServiceModel;
@@ -174,4 +193,20 @@ ErrorCode ServicePackageVersionInstance::FromEnvironmentMap(
     }
 
     return FromString(servicePackageVersionInstanceIter->second, servicePackageVersionInstance);
+}
+
+std::string ServicePackageVersionInstance::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    std::string format = "{0}:{1}";
+    size_t index = 0;
+
+    traceEvent.AddEventField<ServiceModel::ServicePackageVersion>(format, name + ".servicePackageVersion", index);
+    traceEvent.AddEventField<uint64>(format, name + ".instanceId", index);
+    return format;
+}
+
+void ServicePackageVersionInstance::FillEventData(Common::TraceEventContext & context) const
+{
+    context.Write<ServiceModel::ServicePackageVersion>(version_);
+    context.Write<uint64>(instanceId_);
 }

@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ApplicationVersion.h"
+#include <cstddef>
+#include <string>
+#include <utility>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/RolloutVersion.h"
 
 using namespace Common;
 using namespace ServiceModel;
@@ -98,4 +109,18 @@ ErrorCode ApplicationVersion::FromString(std::wstring const & applicationVersion
 
     applicationVersion = ApplicationVersion(value);
     return ErrorCode(ErrorCodeValue::Success);
+}
+
+std::string ApplicationVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    std::string format = "{0}";
+    size_t index = 0;
+
+    traceEvent.AddEventField<ServiceModel::RolloutVersion>(format, name + ".rolloutVersion", index);
+    return format;
+}
+
+void ApplicationVersion::FillEventData(Common::TraceEventContext & context) const
+{
+    context.Write<ServiceModel::RolloutVersion>(value_);
 }

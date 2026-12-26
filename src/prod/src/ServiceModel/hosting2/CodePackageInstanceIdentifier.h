@@ -5,6 +5,23 @@
 
 #pragma once
 
+#include <memory>
+#include <sal.h>
+#include <string>
+#include "Common/EnvironmentMap.h"
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace Hosting2
 {
     class CodePackageInstanceIdentifier;
@@ -15,7 +32,7 @@ namespace Hosting2
     public:
         CodePackageInstanceIdentifier();
 
-        CodePackageInstanceIdentifier::CodePackageInstanceIdentifier(
+        CodePackageInstanceIdentifier(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
             std::wstring const & codePackageName);
 
@@ -43,22 +60,9 @@ namespace Hosting2
             std::wstring const & codePackageInstanceIdStr,
             __out CodePackageInstanceIdentifier & codePackageInstanceId);
 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {
-            std::string format = "CodePackageInstanceIdentifier {ServicePackageInstanceId = {0}, CodePackageName = {1}}";
-            size_t index = 0;
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
-            traceEvent.AddEventField<ServicePackageInstanceIdentifier>(format, name + ".servicePackageInstanceId", index);
-            traceEvent.AddEventField<std::wstring>(format, name + ".codePackageName", index);
-
-            return format;
-        }
-
-        void FillEventData(Common::TraceEventContext & context) const
-        {
-            context.Write<ServicePackageInstanceIdentifier>(servicePackageInstanceId_);
-            context.Write<std::wstring>(codePackageName_);
-        }
+        void FillEventData(Common::TraceEventContext & context) const;
 
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap, 

@@ -11,13 +11,13 @@
 #include <windows.h>
 #include "Common/FabricSerializationHelper.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TraceEvent.h"
 #include <random>
 
 namespace Common
 {
     class FormatOptions;
     class TextWriter;
+    class TraceEvent;
     class TraceEventContext;
 
     // The value type is used to represent a large integer (128 bit unsigned int) that  
@@ -171,13 +171,7 @@ namespace Common
         __declspec (property(get=get_Low)) uint64 Low;
         uint64 get_Low() const { return low_; }
 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {
-            traceEvent.AddField<uint64>(name + "._type:LargeInteger_high");
-            traceEvent.AddField<uint64>(name + ".low");
-
-            return "{0:x}{1:x}";
-        }
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
         void FillEventData(Common::TraceEventContext & context) const;
 

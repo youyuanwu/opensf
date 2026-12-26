@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/VersionedServiceTypeIdentifier.h"
+#include <cstddef>
+#include <string>
+#include <utility>
+#include "Common/Formatter.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ServicePackageVersionInstance.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
 
 using namespace std;
 using namespace Common;
@@ -108,4 +118,21 @@ wstring VersionedServiceTypeIdentifier::ToString() const
     writer.Flush();
     
     return str; 
+}
+
+std::string VersionedServiceTypeIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    std::string format = "{{0},{1}}";
+    size_t index = 0;
+
+    traceEvent.AddEventField<ServiceModel::ServiceTypeIdentifier>(format, name + ".serviceTypeId", index);
+    traceEvent.AddEventField<ServiceModel::ServicePackageVersionInstance>(format, name + ".servicePkgVersionInstance", index);
+
+    return format;
+}
+
+void VersionedServiceTypeIdentifier::FillEventData(Common::TraceEventContext & context) const
+{
+    context.Write<ServiceModel::ServiceTypeIdentifier>(id_);
+    context.Write<ServiceModel::ServicePackageVersionInstance>(servicePackageVersionInstance_);
 }

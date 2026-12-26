@@ -5,6 +5,11 @@
 
 #pragma once 
 
+#include "Common/FabricSerialization.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonReaderWriter.h"
+#include "Common/Serializable.h"
+
 namespace ServiceModel
 {
     class ClientServerMessageBody

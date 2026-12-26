@@ -5,6 +5,23 @@
 
 #pragma once 
 
+#include <sal.h>
+#include <string>
+#include <windows.h>
+#include "Common/EnvironmentMap.h"
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "Common/SizeEstimatorHelper.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace ServiceModel
 {
     class ApplicationIdentifier : public Serialization::FabricSerializable

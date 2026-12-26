@@ -4,7 +4,16 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "ServiceModel/reliability/failover/GenerationNumber.h"
+#include <cstddef>
+#include <string>
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h" // IWYU pragma: keep
+#include "ServiceModel/federation/NodeId.h"
 
 using namespace Reliability;
 using namespace Federation;
@@ -73,4 +82,20 @@ std::wstring GenerationNumber::ToString() const
 void GenerationNumber::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
     w.Write("{0}:{1}", generation_, owner_);
+}
+
+std::string GenerationNumber::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    std::string format = "{0}:{1}";
+    size_t index = 0;
+
+    traceEvent.AddEventField<int64>(format, name + ".generation", index);
+    traceEvent.AddEventField<Federation::NodeId>(format, name + ".owner", index);
+    return format;
+}
+
+void GenerationNumber::FillEventData(Common::TraceEventContext & context) const
+{
+    context.Write<int64>(generation_);
+    context.Write<Federation::NodeId>(owner_);
 }

@@ -79,9 +79,12 @@ and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
 directory. Otherwise CMake still injects the PCH. Remove the target's PCH
 registration and the per-source exceptions once all its sources are converted.
 
-`ServiceModel` is partway through this migration. Its standalone enums and
-fault analysis resources build without the PCH. Keep `ServiceModel/ServiceModel.h`
-out of converted files. For generated enum types, include
+`ServiceModel` is partway through this migration. Its standalone enums,
+application and package identifiers, versions and Federation node values
+build without the PCH. Keep `ServiceModel/ServiceModel.h` out of converted
+files. Define trace field registration in the implementation so value
+headers need only declare `TraceEvent` and `TraceEventContext`.
+For generated enum types, include
 `ServiceModel/PublicFabricTypes.h` for `FabricTypes.h` or
 `ServiceModel/InternalFabricTypes.h` for `FabricTypes_.h`. These wrappers
 limit Clang's ignored-attribute suppression to the generated headers.
@@ -103,6 +106,11 @@ Check the dependency list for `cmake_pch`, `stdafx.h` and indirect umbrella
 includes. To keep edits to a leaf header from rebuilding unrelated targets,
 move its include out of `Common.h` and into its actual callers, as for
 `Common/crc.h` and `Common/Math.h`. Rebuild the affected callers and tests.
+
+Use `Common/EnvironmentMap.h` for the case-insensitive environment map
+without pulling in the environment APIs and text tracing. Use
+`Common/PlatformString.h` for `StringT`, `StringLiteralT` and `GlobalStringT`
+without the rest of `Common/Utility.h`.
 
 Use `Common/IntegerTypes.h` for the SF integer aliases, `Common/StringLiteral.h`
 for literal views and `Common/StringCollection.h` for `StringCollection` and

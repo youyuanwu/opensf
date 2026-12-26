@@ -5,6 +5,23 @@
 
 #pragma once
 
+#include <string>
+#include "Common/FabricSerialization.h"
+#include "Common/ISizeEstimator.h"
+#include "Common/IntegerTypes.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonReaderWriter.h"
+#include "Common/Serializable.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/macro.h"
+#include "ServiceModel/Constants.h"
+
+namespace Common
+{
+    class FormatOptions;
+    class TextWriter;
+}
+
 namespace Management
 {
     namespace FileStoreService

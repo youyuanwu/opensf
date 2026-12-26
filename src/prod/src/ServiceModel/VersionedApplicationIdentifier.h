@@ -5,6 +5,17 @@
 
 #pragma once 
 
+#include <string>
+#include "Common/FabricSerialization.h"
+#include "ServiceModel/ApplicationIdentifier.h"
+#include "ServiceModel/ApplicationVersion.h"
+
+namespace Common
+{
+    class FormatOptions;
+    class TextWriter;
+}
+
 namespace ServiceModel
 {
     class VersionedApplicationIdentifier : public Serialization::FabricSerializable

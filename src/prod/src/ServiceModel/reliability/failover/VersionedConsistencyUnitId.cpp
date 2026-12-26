@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/reliability/failover/VersionedConsistencyUnitId.h"
+#include "Common/FabricSerializer.h" // IWYU pragma: keep
+#include "Common/SizeEstimatorHelper.h"
  
-using namespace std;
-using namespace Common;
 using namespace Reliability;
-using namespace ServiceModel;
 
 INITIALIZE_SIZE_ESTIMATION(VersionedConsistencyUnitId)

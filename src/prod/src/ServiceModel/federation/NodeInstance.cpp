@@ -3,9 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
-
-#include "stdafx.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include <cstddef>
+#include <string>
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h" // IWYU pragma: keep
+#include "ServiceModel/federation/NodeId.h"
 
 using namespace std;
 using namespace Common;

@@ -5,6 +5,23 @@
 
 #pragma once
 
+#include <string>
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "ServiceModel/ApplicationIdentifier.h"
+#include "ServiceModel/ServicePackageActivationContext.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+
+namespace Common
+{
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace Hosting2
 {
     class ServiceTypeInstanceIdentifier : public Serialization::FabricSerializable
@@ -72,16 +89,9 @@ namespace Hosting2
 
         std::wstring ToString() const;
         
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {
-            traceEvent.AddField<std::wstring>(name + ".identifier");
-            return "{0}";
-        }
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
-        void FillEventData(Common::TraceEventContext & context) const
-        {
-            context.WriteCopy<std::wstring>(ToString());
-        }
+        void FillEventData(Common::TraceEventContext & context) const;
 
         FABRIC_FIELDS_02(packageInstanceIdentifier_, serviceTypeName_);
 

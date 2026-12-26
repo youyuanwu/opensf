@@ -752,12 +752,16 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
 
     set_source_files_properties(
+        ../ApplicationIdentifier.cpp
         ../ApplicationIsolationPolicyType.cpp
         ../ApplicationStatus.cpp
         ../ApplicationTypeStatus.cpp
+        ../ApplicationVersion.cpp
         ../AssemblyType.cpp
         ../ClientServerTransportType.cpp
+        ../CodePackageIdentifier.cpp
         ../ComposeDeploymentUpgradeState.cpp
+        ../Constants.cpp
         ../ComposeDeploymentStatus.cpp
         ../ContainerIsolationMode.cpp
         ../ContainerInfoType.cpp
@@ -782,17 +786,32 @@ if(BUILD_SF_NATIVE)
         ../ProgressUnitType.cpp
         ../ProtocolType.cpp
         ../RollingUpgradeMode.cpp
+        ../RolloutVersion.cpp
         ../RunAsPolicyTypeEntryPointType.cpp
         ../SecurityAccessPolicyTypeResourceType.cpp
         ../SecurityPrincipalAccountType.cpp
         ../ServiceCorrelationScheme.cpp
+        ../ServicePackageActivationContext.cpp
+        ../ServicePackageIdentifier.cpp
         ../ServicePackageSharingType.cpp
+        ../ServicePackageVersion.cpp
+        ../ServicePackageVersionInstance.cpp
+        ../ServiceTypeIdentifier.cpp
         ../SingleInstanceDeploymentStatus.cpp
         ../SingleInstanceDeploymentUpgradeState.cpp
         ../UpgradeType.cpp
+        ../VersionedApplicationIdentifier.cpp
+        ../VersionedServicePackageIdentifier.cpp
+        ../VersionedServiceTypeIdentifier.cpp
         ../WeightType.cpp
         ../AccessControl/ResourceType.cpp
+        ../federation/NodeId.cpp
+        ../federation/NodeInstance.cpp
+        ../hosting2/ServicePackageInstanceIdentifier.cpp
+        ../hosting2/ServiceTypeInstanceIdentifier.cpp
+        ../hosting2/CodePackageInstanceIdentifier.cpp
         ../management/FileStoreService/FileState.cpp
+        ../management/FileStoreService/StoreFileVersion.cpp
         ../management/clustermanager/ApplicationDefinitionKind.cpp
         ../management/clustermanager/ApplicationPackageCleanupPolicy.cpp
         ../management/clustermanager/ApplicationTypeDefinitionKind.cpp
@@ -823,14 +842,18 @@ if(BUILD_SF_NATIVE)
         ../naming/NamePropertyOperationType.cpp
         ../naming/PropertyBatchInfoType.cpp
         ../naming/PartitionKind.cpp
+        ../naming/ServiceLocationVersion.cpp
         ../naming/UserServiceState.cpp
         ../Query/QueryNames.cpp
         ../reliability/failover/NodeDeactivationIntent.cpp
+        ../reliability/failover/ConsistencyUnitId.cpp
         ../reliability/failover/NodeDeactivationStatus.cpp
         ../reliability/failover/NodeUpgradePhase.cpp
         ../reliability/failover/UpgradeSafetyCheckKind.cpp
         ../reliability/failover/FaultType.cpp
         ../reliability/failover/SafetyCheckKind.cpp
+        ../reliability/failover/VersionedConsistencyUnitId.cpp
+        ../reliability/failover/GenerationNumber.cpp
         ../reliability/failover/ServiceTypeUpdateKind.cpp
         ../reliability/failover/ReconfigurationResult.cpp
         ../reliability/failover/ReconfigurationType.cpp

@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/RolloutVersion.h"
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
 
 using namespace Common;
 using namespace ServiceModel;
@@ -152,4 +165,17 @@ ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, 
     {
         return ErrorCode::FromHResult(E_INVALIDARG);
     }
+}
+
+std::string RolloutVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    traceEvent.AddField<uint32>(name + ".major");
+    traceEvent.AddField<uint32>(name + ".minor");
+    return "{0}:{1}";
+}
+
+void RolloutVersion::FillEventData(Common::TraceEventContext & context) const
+{
+    context.WriteCopy<uint32>(static_cast<uint32>(major_));
+    context.WriteCopy<uint32>(static_cast<uint32>(minor_));
 }

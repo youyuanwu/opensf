@@ -17,6 +17,7 @@
 #include "Common/DateTime.h"
 #include "Common/Guid.h"
 #include "Common/TimeSpan.h"
+#include "Common/TypeTraits.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Common/LargeInteger.h"
 

@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
+#include <cstddef>
+#include <cstring>
+#include <string>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/FabricSerializer.h" // IWYU pragma: keep
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 #define DEFINE_RESERVED_ID_RANGE(name, low, high) Common::Global<ConsistencyUnitId::ReservedIdRange> ConsistencyUnitId::name = Common::make_global<ConsistencyUnitId::ReservedIdRange>(low, high)
 
@@ -59,7 +71,7 @@ namespace Reliability
         for (size_t i=0; i<sizeof(id); i++)
         {
             auto offset = sizeof(guid.Data4) - (i + 1);
-            guid.Data4[offset] = static_cast<byte>(id >> (i * bitsPerByte));
+            guid.Data4[offset] = static_cast<::byte>(id >> (i * bitsPerByte));
         }
 
         return Common::Guid(guid);

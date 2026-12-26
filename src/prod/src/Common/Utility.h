@@ -12,7 +12,7 @@
 #include <memory>
 #include <utility>
 #include "Common/Global.h"
-#include "Common/StringLiteral.h"
+#include "Common/PlatformString.h"
 
 #ifdef PLATFORM_UNIX
 
@@ -298,18 +298,4 @@ namespace Common
     {
         return std::make_shared<detail::tracker_impl<Handler>>(std::move(handler));
     }
-}
-
-namespace Common
-{
-#ifdef PLATFORM_UNIX
-    using StringT = std::string;
-    using StringLiteralT = StringLiteral; 
-    using GlobalStringT = GlobalString;
-#else
-    using StringT = std::wstring;
-    using StringLiteralT = WStringLiteral; 
-    using GlobalStringT = GlobalWString;
-#endif
-
 }

@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+#include <string>
+#include <utility>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricSerializer.h" // IWYU pragma: keep
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/GlobalFwd.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ApplicationIdentifier.h"
+#include "ServiceModel/ServicePackageIdentifier.h"
 
 using namespace std;
 using namespace Common;
@@ -195,4 +211,15 @@ bool ServiceTypeIdentifier::IsTombStoneServiceType() const
 bool ServiceTypeIdentifier::IsAdhocServiceType() const
 {
     return this->ApplicationId.IsAdhoc() && !IsSystemServiceType() && !IsTombStoneServiceType();
+}
+
+std::string ServiceTypeIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    traceEvent.AddField<std::wstring>(name + ".identifier");
+    return "{0}";
+}
+
+void ServiceTypeIdentifier::FillEventData(Common::TraceEventContext & context) const
+{
+    context.WriteCopy<std::wstring>(ToString());
 }

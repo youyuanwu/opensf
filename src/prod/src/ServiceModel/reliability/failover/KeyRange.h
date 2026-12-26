@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/VariableArgument.h"
+
 namespace Reliability
 {
     // This class represents a key range for a partition (a lowkey and a highkey)
