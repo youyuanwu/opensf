@@ -5,8 +5,9 @@
 
 #include "ServiceModel/reliability/failover/KeyRange.h"
 #include <boost/test/unit_test.hpp>
-#include <limits>
 #include "Common/boost-taef.h"
+
+import std;
 
 namespace ServiceModelTests
 {

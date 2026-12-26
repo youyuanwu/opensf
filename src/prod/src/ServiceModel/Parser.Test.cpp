@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/ConfigSettings.h"
+#include "Common/Directory.h"
+#include "Common/Environment.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "ServiceModel/DeploymentTypes.h"
+#include "ServiceModel/Parser.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace ServiceModelTests
 {

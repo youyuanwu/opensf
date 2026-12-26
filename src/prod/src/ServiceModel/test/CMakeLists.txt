@@ -1,5 +1,3 @@
-include_directories("../pch")
-
 set(SERVICE_MODEL_TEST_SOURCES
     ../ApplicationIdentifier.Test.cpp
     ../Parser.Test.cpp
@@ -16,14 +14,7 @@ set(SERVICE_MODEL_TEST_SOURCES
 
 if(BUILD_SF_NATIVE)
     add_sf_test(ServiceModel.Test ${SERVICE_MODEL_TEST_SOURCES})
-    add_precompiled_header(ServiceModel.Test ../pch/stdafx.h)
-    set_source_files_properties(../ServiceModel.Test.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
-    set_source_files_properties(
-        ../ApplicationIdentifier.Test.cpp
-        ../ServiceModel.Test.cpp
-        ../ConsistencyUnitId.test.cpp
-        ../KeyRange.Test.cpp
-        PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    set_property(TARGET ServiceModel.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     file(GLOB test_manifests CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "*.xml")
     file(GLOB model_files CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../modelV2"
         "../modelV2/modelV2TestFiles/*.json")
@@ -36,6 +27,7 @@ if(BUILD_SF_NATIVE)
     return()
 endif()
 
+include_directories("../pch")
 add_compile_options(-rdynamic)
 add_definitions(-DBOOST_TEST_ENABLED)
 add_definitions(-DNO_INLINE_EVENTDESCCREATE)

@@ -3,10 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+
+import std;
+import opensf.servicemodel.query;
 
 using namespace std;
 using namespace Common;

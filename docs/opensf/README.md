@@ -208,10 +208,20 @@ and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
 directory. Otherwise CMake still injects the PCH. Remove the target's PCH
 registration and the per-source exceptions once all its sources are converted.
 
-The native `ServiceModel` library builds without a PCH. Module scanning is
-on for the target, except for six configuration, resource and registration
-sources that need only headers. New implementation files should import
-the relevant domain modules rather than include `ServiceModel.h`.
+The native `ServiceModel` library and `ServiceModel.Test` build without
+PCHs. Module scanning is on for both targets, except for six configuration,
+resource and registration sources in the library that need only headers.
+New implementations should import the relevant domain modules rather than
+include `ServiceModel.h`. The Boost parser, serializer, size estimator and
+ModelV2 tests use focused model headers with Common imports because delayed
+module declarations can conflict with Boost's stream templates.
+
+Import [opensf.servicemodel.federation](../../opensf/modules/federation.cppm)
+for `NodeIdGenerator` and its configuration. This interface uses eager
+parsing and forward declares `NodeId` through the generator header; use
+`ServiceModel/federation/NodeId.h` or a model import for the value type.
+It does not include the Federation runtime.
+
 [opensf.servicemodel.modelv2](../../opensf/modules/modelv2.cppm) compiles
 the existing field declarations in its global module fragment. Import it
 instead of including individual model headers that depend on the declaration

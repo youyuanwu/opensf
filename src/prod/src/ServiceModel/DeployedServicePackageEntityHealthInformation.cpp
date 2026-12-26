@@ -13,6 +13,7 @@ import std;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.servicemodel.federation;
 import opensf.servicemodel.health;
 
 using namespace std;

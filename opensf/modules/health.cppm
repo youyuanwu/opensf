@@ -10,7 +10,6 @@ module;
 #include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/EntityHealthTypes.h"
 #include "ServiceModel/HealthAttributeNames.h"
-#include "ServiceModel/federation/NodeIdGenerator.h"
 #include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
 #include "ServiceModel/management/HealthManager/SequenceStreamId.h"
 #include "ServiceModel/management/HealthManager/HealthReportResult.h"
@@ -54,7 +53,6 @@ export namespace Common
 export namespace Federation
 {
     using ::Federation::NodeId;
-    using ::Federation::NodeIdGenerator;
 }
 
 export namespace ServiceModel

@@ -4,20 +4,20 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
 #include "Common/Global.h"
+#include "Common/StringCollection.h"
 #include "Common/StringUtility.h"
-#include "Common/CommonConfig.h"
+#include "Common/LargeInteger.h"
 #include "ServiceModel/Constants.h"
-#include "ServiceModel/ServiceModelConfig.h"
 #include "ServiceModel/federation/NodeId.h"
-
-#include "NodeIdGenerator.h"
 #if !defined(PLATFORM_UNIX)
 #include <wincrypt.h>
 #endif
 
 import std;
 import opensf.common.formatting;
+import opensf.servicemodel.federation;
 
 using namespace std;
 using namespace Common;

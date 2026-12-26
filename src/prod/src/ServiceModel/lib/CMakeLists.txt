@@ -752,6 +752,8 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
     add_library(SfServiceModelModules OBJECT)
     set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/federation.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
@@ -759,6 +761,7 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/events.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/failover.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/faultanalysis.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/federation.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/health.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/hosting.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/manifest.cppm"

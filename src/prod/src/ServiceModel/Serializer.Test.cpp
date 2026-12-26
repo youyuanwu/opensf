@@ -3,12 +3,33 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h"
-
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/FabricSerializer.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "ServiceModel/Parser.h"
+#include "ServiceModel/Serializer.h"
+#include "ServiceModel/HealthFilterTypes.h"
+#include "ServiceModel/EntityHealthTypes.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/QueryPagingDescription.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "ServiceModel/hosting2/ContainerEventDescription.h"
+#include "ServiceModel/management/FaultAnalysisService/FaultAnalysisTypes.h"
+#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h"
+#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
+#include "ServiceModel/management/FileStoreService/StoreFileInfo.h"
+#include "ServiceModel/management/FileStoreService/StoreFolderInfo.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMeasurement.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMeasurementResponse.h"
+#include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheck.h"
+#include "ServiceModel/reliability/failover/UpgradeProgress.h"
+
+import std;
+import opensf.common.tracing;
 
 
 //Roundtrip Tests for serialization and parsing of service model classes
