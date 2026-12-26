@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/crc.h"
 
 #define TRACE_FMT "length={0:x},SecurityProviderMask={1:x},r2={2:x},header={3:x},r3={4:x}"
 

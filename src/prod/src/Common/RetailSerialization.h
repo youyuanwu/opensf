@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <FabricTypes.h>
+#include "Common/FabricSerializationHelper.h"
+
 // This header file contains Serialization for idl types
 
 FABRIC_SERIALIZE_AS_BYTEARRAY(FABRIC_EPOCH);

@@ -5,12 +5,24 @@
 
 #pragma once
 
+#include <cstring>
+#include <iosfwd>
+#include <stddef.h>
+#include <vector>
+#include <guiddef.h>
 #include <ifdef.h>
+#include <rpcndr.h>
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
 
-#include "Serialization.h"
+struct FabricSerializationHelper;
+struct KGuid;
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     struct Guid
     {
         struct Hasher
@@ -25,7 +37,7 @@ namespace Common
             }
         };
         
-        Guid() { ZeroMemory(&guid, sizeof(guid)); }
+        Guid() : guid{} {}
         explicit Guid(const ::GUID& rhs) : guid(rhs) {}
         Guid(Guid const & rhs) : guid(rhs.guid) {}
 
@@ -42,9 +54,6 @@ namespace Common
             byte data4_7
             ) 
         {
-            // Validate is_blittable trait below.
-            static_assert(sizeof(Guid) == sizeof(GUID), "sizeof(Guid) != sizeof(GUID)");
-
             guid.Data1 = data1;
             guid.Data2 = data2;    
             guid.Data3 = data3;    
@@ -78,7 +87,7 @@ namespace Common
         static bool TryParse(std::wstring const & value, std::wstring const & traceId, Common::Guid & guid);
 
         void assign(const Guid& rhs) {
-            KMemCpySafe(&guid, sizeof(guid), &rhs.guid, sizeof(guid));
+            guid = rhs.guid;
         }
                
         bool operator == (const Guid& rhs) const {
@@ -127,9 +136,10 @@ namespace Common
             return guid;
         }
 
-        FABRIC_PRIMITIVE_FIELDS_01(guid);
+        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
+        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
 
-        int Guid::GetHashCode() const;
+        int GetHashCode() const;
 
         static Common::Guid Test_FromStringHashCode(std::wstring const &);
 
@@ -142,9 +152,7 @@ namespace Common
         
         static void Parse(std::wstring const & value, Guid & guid);
     };
-    static_assert(sizeof(Common::Guid) == sizeof(KGuid), "KGuid and Common::Guid sizes mismatch");
-
-    template<> struct is_blittable<Common::Guid> : public std::integral_constant<bool,true> { };
+    static_assert(sizeof(Guid) == sizeof(GUID), "sizeof(Guid) != sizeof(GUID)");
 
 #if 0
     template <> struct SerializerTrait<Guid>
@@ -187,13 +195,13 @@ namespace Common
     {
         const Luid& operator = (const Luid&);  // deny
     public:    
-        Luid() { ZeroMemory(&luid, sizeof(luid)); }
+        Luid() : luid{} {}
         explicit Luid(const ::NET_LUID& rhs) : luid(rhs) {}
         Luid(const Luid& rhs) : luid(rhs.luid) {}
         explicit Luid(const ::ULONG64& val)   {luid.Value = val;}
 
         void assign(const Luid& rhs) {
-            KMemCpySafe(&luid, sizeof(luid), &rhs.luid, sizeof(luid));
+            luid = rhs.luid;
         }
 
         void assign(::NET_LUID rhs) {

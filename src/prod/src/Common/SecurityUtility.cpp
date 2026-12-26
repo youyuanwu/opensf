@@ -3,7 +3,44 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/SecurityUtility.h"
+#include "Common/CryptoUtility.Linux.h"
+#include <algorithm>
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
+#include <exception>
+#include <map>
+#include <string>
+#include <utility>
+#include <grp.h>
+#include <ktl.h>
+#include <limits.h>
+#include <pwd.h>
+#include <stddef.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Directory.h"
+#include "Common/ErrorCode.h"
+#include "Common/File.h"
+#include "Common/FileWriter.h"
+#include "Common/FormatHandler.h"
+#include "Common/Path.h"
+#include "Common/ProcessHandle.h"
+#include "Common/Sid.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Thumbprint.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Types.h"
+#include "Common/X509FindType.h"
+#include "Common/X509StoreLocation.h"
 #if defined(PLATFORM_UNIX)
 #include <libgen.h>
 #endif

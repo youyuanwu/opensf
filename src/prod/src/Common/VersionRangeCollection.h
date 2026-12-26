@@ -5,10 +5,25 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/FabricSerializationHelper.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ISizeEstimator.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/VersionRange.h"
 #include <limits>
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+
     class VersionRangeCollection 
         : public Serialization::FabricSerializable
         , public Common::ISizeEstimator

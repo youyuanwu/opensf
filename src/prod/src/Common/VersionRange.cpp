@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/VersionRange.h"
+#include "Common/CommonEventSource.h"
+#include "Common/FabricSerializer.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/TextWriter.h"
 
 using namespace std;
 using namespace Common;

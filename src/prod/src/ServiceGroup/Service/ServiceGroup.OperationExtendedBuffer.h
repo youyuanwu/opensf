@@ -5,7 +5,12 @@
 
 #pragma once
 
+#include <vector>
 #include "Common/ComUnknownBase.h"
+#include "Common/FabricSerialization.h"
+#include "Common/Guid.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 #include "FabricCommon.h"
 #include "FabricRuntime.h"
 

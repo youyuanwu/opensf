@@ -42,7 +42,7 @@ namespace Threadpool {
             return tracer;
         }
 
-        void Write(int level, LPCSTR format, ...)
+        void Write(int level, char const * format, ...)
         {
             int maxsize = 1024;
             if (level > THREADPOOL_TRACE_FILTER_LEVEL) {

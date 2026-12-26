@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include <string>
+#include <aio.h>
+#include <signal.h>
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class CertDirMonitor : TextTraceComponent<TraceTaskCodes::Common>
@@ -20,12 +29,12 @@ namespace Common
         static CertDirMonitor & GetSingleton();
         CertDirMonitor();
 
-        ErrorCode StartWatch(const string &srcPath, const string &destPath);
+        ErrorCode StartWatch(const std::string &srcPath, const std::string &destPath);
         ErrorCode StopWatch();
 
     private:
-        wstring srcPath_;
-        wstring destPath_;
+        std::wstring srcPath_;
+        std::wstring destPath_;
         int wd_;
 
     private:
@@ -33,7 +42,7 @@ namespace Common
         void RetryWithDelay();
         static void OnAioComplete(sigval_t sigval);
         void ProcessNotifications();
-        bool IsCertFile(const string &fileName);
+        bool IsCertFile(const std::string &fileName);
 
         int inotifyFd_;
         struct aiocb aiocb_;

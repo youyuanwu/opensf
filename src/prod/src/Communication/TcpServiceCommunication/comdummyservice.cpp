@@ -6,6 +6,7 @@
 #include "ComDummyservice.h"
 #include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/ParameterValidator.h"
+#include "Common/StringUtility.h"
 
 using namespace Common;
 using namespace std;

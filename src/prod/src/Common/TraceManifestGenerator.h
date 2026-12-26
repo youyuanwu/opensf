@@ -5,8 +5,17 @@
 
 #pragma once
 
+#include <map>
+#include <stddef.h>
+#include <string>
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
+
 namespace Common
 {
+    class FileWriter;
+    struct Guid;
+
     class TraceManifestGenerator
     {
     public:

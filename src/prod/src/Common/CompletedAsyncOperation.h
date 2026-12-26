@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class CompletedAsyncOperation : public AsyncOperation

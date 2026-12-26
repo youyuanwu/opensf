@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/PerformanceCounterSet.h"
+
+#include <iterator>
+#include <memory>
+#include <string>
+#include <vector>
+#include <perflib.h>
+#include <winerror.h> // IWYU pragma: keep
+#include <winperf.h>
+#include "Common/AssertWF.h"
+#include "Common/Guid.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterSetInstance.h"
+#include "Common/PerformanceCounterSetInstanceType.h"
+#include "Common/PerformanceCounterType.h"
+#include "Common/PerformanceProviderCollection.h"
+#include "Common/RwLock.h"
 
 using namespace Common;
 using namespace std;

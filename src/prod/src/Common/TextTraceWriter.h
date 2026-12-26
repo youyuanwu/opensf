@@ -5,89 +5,18 @@
 
 #pragma once
 
+#include <string>
+#include "Common/FormatHandler.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/Trace.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/VariableArgument.h"
+
 namespace Common
 {
-
-	namespace detail
-	{
-		struct format_handler
-		{
-			template <typename T>
-			std::string operator () (T const & t) const
-			{
-				std::string result;
-				StringWriterA w(result);
-				w.Write(t);
-				return result;
-			}
-
-			std::string operator () (
-				StringLiteral format,
-				VariableArgument const & arg0,
-				VariableArgument const & arg1 = VariableArgument(),
-				VariableArgument const & arg2 = VariableArgument(),
-				VariableArgument const & arg3 = VariableArgument(),
-				VariableArgument const & arg4 = VariableArgument(),
-				VariableArgument const & arg5 = VariableArgument(),
-				VariableArgument const & arg6 = VariableArgument(),
-				VariableArgument const & arg7 = VariableArgument(),
-				VariableArgument const & arg8 = VariableArgument(),
-				VariableArgument const & arg9 = VariableArgument(),
-				VariableArgument const & arg10 = VariableArgument(),
-				VariableArgument const & arg11 = VariableArgument(),
-				VariableArgument const & arg12 = VariableArgument(),
-				VariableArgument const & arg13 = VariableArgument()) const;
-		};
-
-		struct wformat_handler
-		{
-			template <typename T>
-			std::wstring operator () (T const & t) const
-			{
-				std::wstring result;
-				StringWriter w(result);
-				w.Write(t);
-				return result;
-			}
-
-			std::wstring operator () (
-				StringLiteral format,
-				VariableArgument const & arg0,
-				VariableArgument const & arg1 = VariableArgument(),
-				VariableArgument const & arg2 = VariableArgument(),
-				VariableArgument const & arg3 = VariableArgument(),
-				VariableArgument const & arg4 = VariableArgument(),
-				VariableArgument const & arg5 = VariableArgument(),
-				VariableArgument const & arg6 = VariableArgument(),
-				VariableArgument const & arg7 = VariableArgument(),
-				VariableArgument const & arg8 = VariableArgument(),
-				VariableArgument const & arg9 = VariableArgument(),
-				VariableArgument const & arg10 = VariableArgument(),
-				VariableArgument const & arg11 = VariableArgument(),
-				VariableArgument const & arg12 = VariableArgument(),
-				VariableArgument const & arg13 = VariableArgument()) const;
-
-			std::wstring operator () (
-				std::wstring const & wformat,
-				VariableArgument const & arg0,
-				VariableArgument const & arg1 = VariableArgument(),
-				VariableArgument const & arg2 = VariableArgument(),
-				VariableArgument const & arg3 = VariableArgument(),
-				VariableArgument const & arg4 = VariableArgument(),
-				VariableArgument const & arg5 = VariableArgument(),
-				VariableArgument const & arg6 = VariableArgument(),
-				VariableArgument const & arg7 = VariableArgument(),
-				VariableArgument const & arg8 = VariableArgument(),
-				VariableArgument const & arg9 = VariableArgument(),
-				VariableArgument const & arg10 = VariableArgument(),
-				VariableArgument const & arg11 = VariableArgument(),
-				VariableArgument const & arg12 = VariableArgument(),
-				VariableArgument const & arg13 = VariableArgument()) const;
-		};
-	}
-	extern detail::format_handler & formatString;
-	extern detail::wformat_handler & wformatString;
-
 	class TextTraceWriter
 	{
 		DENY_COPY_ASSIGNMENT(TextTraceWriter);

@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ProcessHandle.h"
+#include <memory>
+#include <windows.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/HandleBase.h"
+#include "Common/Utility.h"
 
 using namespace std;
 using namespace Common;

@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+
 namespace Common
 {
     class JsonReaderVisitor;

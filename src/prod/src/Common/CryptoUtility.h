@@ -5,13 +5,40 @@
 
 #pragma once
 
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+#include <FabricTypes.h>
+#include <stddef.h>
+#include <wincrypt.h>
+#include <windows.h>
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/SecureString.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Thumbprint.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Types.h"
+#include "Common/X509FindValue.h"
+#include "Common/X509Identity.h"
+#include "Common/X509StoreLocation.h"
+
 namespace Common
 {
+    class DateTime;
+
     struct X509Default
     {
         static X509StoreLocation::Enum StoreLocation();
         static enum FABRIC_X509_STORE_LOCATION StoreLocation_Public();
-        static wstring const & StoreName();
+        static std::wstring const & StoreName();
     };
 
     class CryptoUtility : TextTraceComponent<TraceTaskCodes::Common>
@@ -125,22 +152,22 @@ namespace Common
             Thumbprint::SPtr & issuerThumbprint);
 
         static Common::ErrorCode CryptoUtility::GenerateExportableKey(
-            wstring const & keyContainerName,
+            std::wstring const & keyContainerName,
             _Out_ SecureString & key);
 
         static Common::ErrorCode CryptoUtility::GenerateExportableKey(
-            wstring const & keyContainerName,
+            std::wstring const & keyContainerName,
             bool fMachineKeyset,
             _Out_ SecureString & key);
 
         static Common::ErrorCode CryptoUtility::CreateCertFromKey(
             ByteBuffer const & buffer,
-            wstring const & key,
+            std::wstring const & key,
             _Out_ Common::CertContextUPtr & cert);
 
         static Common::ErrorCode CryptoUtility::ImportCertKey(
-            wstring const& keyContainerName,
-            wstring const& key);
+            std::wstring const& keyContainerName,
+            std::wstring const& key);
 
         static Common::ErrorCode CreateSelfSignedCertificate(
             std::wstring const & subjectName,
@@ -239,7 +266,7 @@ namespace Common
         static Common::ErrorCode VerifyEmbeddedSignature(std::wstring const & fileName);
         #endif
 
-        static Common::ErrorCode CreateAndACLPasswordFile(std::wstring const & passwordFilePath, SecureString & password, vector<wstring> const & machineAccountNamesForACL);
+        static Common::ErrorCode CreateAndACLPasswordFile(std::wstring const & passwordFilePath, SecureString & password, std::vector<std::wstring> const & machineAccountNamesForACL);
         static Common::ErrorCode GenerateRandomString(_Out_ SecureString & password);
         static void Base64StringToBytes(std::wstring const & encryptedValue, ByteBuffer & buffer);
         static std::wstring BytesToBase64String(BYTE const* bytesToEncode, unsigned int length);
@@ -284,7 +311,7 @@ namespace Common
 #endif
     };
 
-    class CrlOfflineErrCache : public enable_shared_from_this<CrlOfflineErrCache>
+    class CrlOfflineErrCache : public std::enable_shared_from_this<CrlOfflineErrCache>
     {
     public:
         static CrlOfflineErrCache & GetDefault();

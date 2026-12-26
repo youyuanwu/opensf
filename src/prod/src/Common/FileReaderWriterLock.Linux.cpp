@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <string>
+#include "Common/Environment.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/File.h"
+#include "Common/FileLock.h"
+#include "Common/FileReaderLock.h"
+#include "Common/FileWriterLock.h"
+#include "Common/Path.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TimeSpan.h"
 
 using namespace Common;
 using namespace std;

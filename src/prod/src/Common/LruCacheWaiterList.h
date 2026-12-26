@@ -5,6 +5,22 @@
 
 #pragma once
 
+#include <memory>
+#include <utility>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/EmbeddedList.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
     static const StringLiteral LruCacheWaiterTraceType("LruCacheWaiterAsyncOperation");
@@ -61,7 +77,7 @@ namespace Common
             if (casted->Error.IsSuccess())
             {
                 isFirstWaiter = casted->isFirstWaiter_;
-                entry = move(casted->entry_);
+                entry = std::move(casted->entry_);
             }
             else
             {

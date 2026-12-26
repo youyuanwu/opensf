@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/BigInteger.h"
+#include <cstring>
+#include <random>
+#include <windows.h>
+#include "Common/DateTime.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LargeInteger.h"
 #if defined(PLATFORM_UNIX)
 #include <chrono>
 #endif

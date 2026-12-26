@@ -5,8 +5,19 @@
 
 #pragma once 
 
+#include <map>
+#include <string>
+#include "Common/ConfigParameterOverride.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringUtility.h"
+#include "Common/XmlReader.h"
+#include "Common/XmlWriter.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     // <ConfigOverride ...><Settings><Section ...>
     struct ConfigSettingsOverride;
     struct ConfigSectionOverride

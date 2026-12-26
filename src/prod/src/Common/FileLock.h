@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include "Common/ErrorCode.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     template <bool IsReaderLock>

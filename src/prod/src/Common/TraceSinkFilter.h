@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <iosfwd>
+#include <memory>
+#include <vector>
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceFilterDescription.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class TraceSinkFilter

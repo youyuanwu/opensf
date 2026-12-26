@@ -6,7 +6,13 @@
 #pragma once
 
 #include <list>
+#include <map>
+#include <string>
 #include "Common/ComUnknownBase.h"
+#include "Common/Guid.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 #include "Common/WaitHandle.h"
 #include "FabricCommon.h"
 #include "FabricRuntime.h"

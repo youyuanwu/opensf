@@ -3,11 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FileConfigStore.h"
+#include <string>
+#include <system_error>
+#include "Common/AssertWF.h"
+#include "Common/StringCollection.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
 //#include "WexTestClass.h"
 #include <algorithm>
 #include "Common/Config.h"
-#include "Common/FileConfigStore.h"
 
 
 #include <boost/test/unit_test.hpp>

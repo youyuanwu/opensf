@@ -5,8 +5,28 @@
 
 #pragma once
 
+#include <memory>
+#include <unordered_map>
+#include <utility>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/CommonEventSource.h"
+#include "Common/EmbeddedList.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/LruCacheWaiterTable.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
+    class TimeSpan;
+
     // Cache structure that supports LRU eviction in constant time while
     // still allowing writes/reads to the main cache (hash table) in
     // constant time.

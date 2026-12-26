@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentConfig.h"
+#include <stdexcept>
+#include "Common/ConfigEntryBase.h"
+#include "Common/ConfigStore.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/Utility.h"
 
 using namespace std;
 using namespace Common;

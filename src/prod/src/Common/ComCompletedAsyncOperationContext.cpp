@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include <FabricCommon.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComPointer.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeSpan.h"
 
 namespace Common
 {

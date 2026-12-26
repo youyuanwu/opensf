@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <vector>
+#include <FabricTypes.h>
+#include <ntdef.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerializationHelper.h"
+
 namespace Common
 {
 

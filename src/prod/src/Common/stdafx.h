@@ -11,8 +11,6 @@
 #include "Common/GeneralEventSource.h"
 #include "Common/ConfigEventSource.h"
 #include "ServiceModel/SchemaNames.h"
-#include <iomanip>
-#include <regex>
 
 #ifdef PLATFORM_UNIX
 #include <unistd.h>
@@ -20,10 +18,5 @@
 #include <sys/wait.h>
 #include "CryptoUtility.Linux.h"
 #include <stdlib.h>
-
-#define ObjectFolderDefault ".service.fabric"
-#define ObjectFolderDefaultW L".service.fabric"
-
-#include "FabricSignal.h"
 
 #endif

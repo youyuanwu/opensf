@@ -1,4 +1,6 @@
-#include "stdafx.h"
+#include "Common/crc.h"
+
+#include <stdint.h>
 
 // https://msdn.microsoft.com/en-us/library/dd905031.aspx
 

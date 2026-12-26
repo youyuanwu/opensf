@@ -3,12 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Timer.h"
+#include <memory>
+#include <ktl.h>
+#include <windows.h>
+#include "Common/Atomics.h"
+#include "Common/CommonConfig.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/Stopwatch.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
-#include "Timer.h"
 
 using namespace std;
 

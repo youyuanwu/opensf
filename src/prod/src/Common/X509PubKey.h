@@ -5,8 +5,17 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <openssl/types.h>
+#include "Common/Types.h"
+#include "Common/X509Identity.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class X509PubKey : public X509Identity
     {
     public:

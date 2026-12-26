@@ -5,8 +5,16 @@
 
 #pragma once
 
+#include <string>
+#include <FabricTypes.h>
+#include <sal.h>
+#include <wincrypt.h>
+#include "Common/ErrorCode.h"
+
 namespace Common
 {
+    class TextWriter;
+
     namespace X509FindType
     {
         enum Enum

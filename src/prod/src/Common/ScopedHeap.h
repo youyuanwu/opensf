@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/macro.h"
+#include "Common/ReferenceArray.h"
+#include "Common/ReferencePointer.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     class ScopedHeap

@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <string>
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class TraceFilterDescription

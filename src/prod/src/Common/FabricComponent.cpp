@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricComponent.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/RwLock.h"
+#include "Common/VariableArgument.h"
 
 using namespace Common;
 using namespace std;

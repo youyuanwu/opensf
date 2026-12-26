@@ -6,8 +6,11 @@
 #pragma once
 
 #include <map>
-#include "PerformanceCounterDefinition.h"
-#include "PerformanceCounterSetInstanceType.h"
+#include <string>
+#include "Common/Guid.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterDefinition.h"
+#include "Common/PerformanceCounterSetInstanceType.h"
 
 namespace Common
 {

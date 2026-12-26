@@ -5,8 +5,12 @@
 
 #pragma once
 
+#include <winperf.h>
+
 namespace Common
 {
+    class TextWriter;
+
     namespace PerformanceCounterType
     {
         enum Enum

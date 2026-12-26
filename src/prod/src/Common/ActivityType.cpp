@@ -2,7 +2,11 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ActivityType.h"
+#include "Common/AssertWF.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/VariableArgument.h"
 
 namespace Common
 {

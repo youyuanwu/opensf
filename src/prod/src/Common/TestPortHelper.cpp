@@ -3,7 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TestPortHelper.h"
+#include <ios>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <in6addr.h>
+#include <netinet/in.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ByteBuffer.h"
+#include "Common/Environment.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/OperationFlags.h"
+#include "Common/Parse.h"
+#include "Common/ProcessUtility.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Types.h"
 
 using namespace Common;
 using namespace std;

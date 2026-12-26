@@ -5,6 +5,19 @@
 
 #pragma once
 
+#include <utility>
+#include "Common/CryptoUtility.Linux.h"
+#include <memory>
+#include <string>
+#include <vector>
+#include <openssl/pkcs7.h>
+#include <openssl/x509.h>
+#include "Common/CryptoUtility.h"
+#include "Common/SecurityConfig.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/ThumbprintSet.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Types.h"
 namespace Common
 {
     struct PKCS7_Deleter
@@ -42,7 +55,7 @@ namespace Common
     public:
         LinuxCryptUtil();
 
-        ErrorCode InstallCertificate(X509Context & x509, wstring const & filepath) const;
+        ErrorCode InstallCertificate(X509Context & x509, std::wstring const & filepath) const;
         ErrorCode UninstallCertificate(X509Context const & x509, bool removeKey) const;
         ErrorCode InstallCoreFxCertificate(std::string const & userName, X509Context const & x509) const;
         X509Context LoadCertificate(std::string const& filepath) const;
@@ -52,8 +65,8 @@ namespace Common
 
         ErrorCode ReadPrivateKey(X509Context const & x509, PrivKeyContext & privKey) const;
         ErrorCode ReadPrivateKey(std::string const & privKeyFilePath, PrivKeyContext & privKey) const;
-        void ReadPrivateKeyPaths(X509Context const & x509, std::vector<string> & paths) const;
-        ErrorCode ReadCoreFxPrivateKeyPath(X509Context const & x509, std::string const & userName, string & path) const;
+        void ReadPrivateKeyPaths(X509Context const & x509, std::vector<std::string> & paths) const;
+        ErrorCode ReadCoreFxPrivateKeyPath(X509Context const & x509, std::string const & userName, std::string & path) const;
 
         ErrorCode GetCommonName(PCCertContext x, std::string& cn) const;
         ErrorCode GetSHA1Thumbprint(PCCertContext x, ByteBuffer &md_valueV) const;
@@ -112,7 +125,7 @@ namespace Common
             ThumbprintSet const & thumbprintsToMatch,
             SecurityConfig::X509NameMap const & x509NamesToMatch,
             bool traceCert,
-            wstring * nameMatched,
+            std::wstring * nameMatched,
             CertChainErrors const * certChainErrors = nullptr) const;
 
         ErrorCode VerifyCertificate(
@@ -124,7 +137,7 @@ namespace Common
             ThumbprintSet const & thumbprintsToMatch,
             SecurityConfig::X509NameMap const & x509NamesToMatch,
             bool traceCert,
-            wstring * nameMatched,
+            std::wstring * nameMatched,
             CertChainErrors const * certChainErrors = nullptr) const;
 
         static void ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, uint crlCheckingFlag);

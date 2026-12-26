@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceConsoleSink.h"
+
+#include <string>
+#include "Common/Global.h"
+#include "Common/LogLevel.h"
+#include "Common/RwLock.h"
 
 using namespace std;
 

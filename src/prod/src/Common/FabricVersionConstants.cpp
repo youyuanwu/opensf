@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricCodeVersion.h"
+#include "Common/FabricConfigVersion.h"
+#include "Common/FabricVersion.h"
+#include "Common/FabricVersionInstance.h"
+#include "Common/Global.h"
 
 using namespace std;
 using namespace Common;

@@ -5,6 +5,17 @@
 
 #pragma once 
 
+#include <memory>
+#include <string>
+#include <Unknwn.h>
+#include <windows.h>
+#include <xmllite.h>
+#include "Common/ComPointer.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class ComProxyXmlLiteWriter;

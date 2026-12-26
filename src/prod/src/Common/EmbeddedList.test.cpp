@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EmbeddedList.h"
+#include <memory>
+#include <stddef.h>
+#include "Common/Config.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

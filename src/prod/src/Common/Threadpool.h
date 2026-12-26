@@ -5,8 +5,15 @@
 
 #pragma once
 
+#include "Common/GlobalFwd.h"
+#include <functional>
+#include <winnt.h>
+#include "Common/macro.h"
+
 namespace Common 
 {
+    class TimeSpan;
+
     typedef std::function<void(void)> ThreadpoolCallback; 
 
     class Threadpool

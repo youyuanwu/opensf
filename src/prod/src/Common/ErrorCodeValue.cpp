@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCodeValue.h"
+#include <FabricTypes.h>
+#include <windows.h>
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEventWriter.h"
 
 namespace Common
 {

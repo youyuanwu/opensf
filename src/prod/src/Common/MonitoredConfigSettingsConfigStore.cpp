@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/MonitoredConfigSettingsConfigStore.h"
+#include <memory>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Common/ConfigStore.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricComponent.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/FormatHandler.h"
+#include "Common/Random.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 
 using namespace Common;
 using namespace std;

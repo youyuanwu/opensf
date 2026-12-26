@@ -6,6 +6,11 @@
 #if defined(PLATFORM_UNIX)
 #pragma once
 
+#include <string>
+#include <minizip/unzip.h>
+#include <minizip/zip.h>
+#include "Common/macro.h"
+
 namespace Common
 {
     class Zip

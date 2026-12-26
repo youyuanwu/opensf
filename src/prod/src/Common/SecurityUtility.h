@@ -5,8 +5,23 @@
 
 #pragma once
 
+#include <string>
+#include <utility>
+#include <vector>
+#include <grp.h>
+#include <pwd.h>
+#include <sys/types.h>
+#include <winnt.h>
+#include "Common/ErrorCode.h"
+#include "Common/ProcessHandle.h"
+#include "Common/Sid.h"
+#include "Common/Types.h"
+#include "Common/X509FindType.h"
+
 namespace Common
 {
+    class TimeSpan;
+
     struct SecurityUtility
     {
     public:
@@ -78,7 +93,7 @@ namespace Common
             std::wstring const & x509FindValue,
             std::wstring const & x509StoreName,
             X509FindType::Enum findType,
-            vector<std::wstring> & privateKeyFileNames);
+            std::vector<std::wstring> & privateKeyFileNames);
 
         static Common::ErrorCode SetCertificateAcls(
             std::wstring const & x509FindValue,
@@ -96,8 +111,8 @@ namespace Common
             Common::TimeSpan const & timeout);
 
        static Common::ErrorCode OverwriteFileAcl(
-            vector<SidSPtr> const & sids,
-            wstring const & fileName,
+            std::vector<SidSPtr> const & sids,
+            std::wstring const & fileName,
             DWORD const accessMask,
             TimeSpan const timeout);
 
@@ -137,7 +152,7 @@ namespace Common
         static Common::ErrorCode SetCertificateAcls(
             CertContextUPtr & certContextUPtr,
 			std::vector<std::string> const & userNames,
-            vector<SidSPtr> const & sids,
+            std::vector<SidSPtr> const & sids,
             DWORD accessMask,
             TimeSpan const & timeout);
         static Common::ErrorCode InstallCoreFxCertificate(
@@ -176,12 +191,12 @@ namespace Common
 
        static Common::ErrorCode OverwriteAcl(
             SE_OBJECT_TYPE const objectType,
-            wstring const & objectName,
-            vector<Dacl::ACEInfo> additionalACEs);
+            std::wstring const & objectName,
+            std::vector<Dacl::ACEInfo> additionalACEs);
 
        static Common::ErrorCode SetPrivateKeyFileAcls(
-           wstring const & privateKeyFile,
-           vector<SidSPtr> const & sids,
+           std::wstring const & privateKeyFile,
+           std::vector<SidSPtr> const & sids,
            DWORD accessMask,
            TimeSpan const & timeout);
 #endif

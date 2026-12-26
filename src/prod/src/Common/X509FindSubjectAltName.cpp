@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/X509FindSubjectAltName.h"
+#include <memory>
+#include <ktl.h>
+#include <ntstatus.h>
+#include <wincrypt.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/macro.h"
+#include "Common/ReferenceArray.h"
+#include "Common/ReferencePointer.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
 
 using namespace Common;
 using namespace std;
@@ -123,7 +142,7 @@ bool X509FindSubjectAltName::PrimaryValueEqualsTo(X509FindSubjectAltName const &
 
 void* X509FindSubjectAltName::PrimaryValueToPublicPtr(Common::ScopedHeap & heap) const
 {
-    ReferenceArray<byte> bufferRPtr = heap.AddArray<byte>(nameBuffer_.size());
+    ReferenceArray<::byte> bufferRPtr = heap.AddArray<::byte>(nameBuffer_.size());
     KMemCpySafe(bufferRPtr.GetRawArray(), bufferRPtr.GetCount(), nameBuffer_.data(), nameBuffer_.size());
 
     ReferencePointer<CERT_ALT_NAME_ENTRY> certAltNameRPtr = heap.AddItem<CERT_ALT_NAME_ENTRY>();

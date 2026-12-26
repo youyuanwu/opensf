@@ -5,8 +5,18 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
+#include <iosfwd>
+#include <windef.h>
+#include "Common/ConfigStoreType.h"
+#include "Common/GlobalFwd.h"
+#include "Common/LinuxPackageManagerType.h"
+
 namespace Common
 {
+    class ErrorCode;
+    class RegistryKey;
 
     class FabricEnvironment
     {

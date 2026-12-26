@@ -5,8 +5,19 @@
 
 #pragma once
 
+#include <string>
+#include <pthread.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
+    class TimeSpan;
+
     template<bool ManualReset>
     class WaitHandle : public Common::TextTraceComponent<TraceTaskCodes::Common>
     {

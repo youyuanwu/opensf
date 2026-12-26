@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceKeywords.h"
+
+#include <string>
+#include "Common/StringUtility.h"
 
 using namespace std;
 using namespace Common;

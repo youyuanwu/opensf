@@ -5,6 +5,11 @@
 
 #pragma once 
 
+#include <functional>
+#include <windows.h>
+#include "Common/ComPointer.h"
+#include "Common/macro.h"
+#include "Common/WaitHandle.h"
 #include "FabricCommon.h"
 
 namespace Common

@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <utility>
+#include <memory>
+#include <sal.h>
+#include "Common/ComponentRoot.h"
+#include "Common/macro.h"
+#include "Common/RootedObjectHolderT.h"
+
 namespace Common
 {
     template <class TRootedObject>
@@ -37,7 +44,7 @@ namespace Common
 
         RootedObjectWeakHolder(
             RootedObjectWeakHolder && other)
-            : root_(move(other.root_)),
+            : root_(std::move(other.root_)),
             rootedObject_(other.rootedObject_)
         {
         }

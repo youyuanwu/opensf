@@ -5,8 +5,19 @@
 
 #pragma once
 
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+#include <stddef.h>
+#include "Common/ErrorCode.h"
+#include "Common/Types.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class X509Identity
     {
     public:

@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
 #define PERFMONITOR_STRUCTURED_TRACE(trace_name, trace_id, trace_level, ...) \

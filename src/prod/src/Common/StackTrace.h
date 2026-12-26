@@ -5,11 +5,16 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
 #include "Common/TextWriter.h"
 #include "Common/RwLock.h"
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class StackTrace
     {
         static const int MAX_FRAME = 32; // to avoid doing any allocations

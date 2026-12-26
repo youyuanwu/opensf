@@ -5,35 +5,26 @@
 
 #pragma once
 
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+#include <sal.h>
+#include "Common/GlobalFwd.h"
+#include "Common/IConfigUpdateSink.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/ConfigStoreType.h"
+
 namespace Common
 {
     class ConfigStore;
     typedef std::shared_ptr<ConfigStore> ConfigStoreSPtr;
     typedef std::weak_ptr<ConfigStore> ConfigStoreWPtr;
-
-    namespace ConfigStoreType
-    {
-        enum Enum
-        {
-            // Unknwon
-            Unknown = 0,
-
-            // CFG/INI style settings loaded from FabricConfig.cfg or other CFG files 
-            Cfg = 1, 
-
-            // Deployment package settings loaded from Faric.Config.x\Settings.xml
-            Package = 2,
-
-            // the settings are in the file that is of the format Settings.xml
-            SettingsFile = 3,
-
-            // empty settings when CFG and Package stores are not located
-            None = 4,
-        };
-
-        std::wstring ToString(Enum const & val);
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-    };
 
     // Interface for providers of configuration stores.
     // The providers must allow users to read different type of keys. 

@@ -5,11 +5,16 @@
 
 #pragma once
 
-#include "Common/Types.h"
+#include <stddef.h>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
+#include <sal.h>
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
 #include "Common/macro.h"
 #include "Common/Formatter.h"
-#include <sal.h>
-#include <utility>
 
 namespace Common
 {

@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <string>
+#include <stddef.h>
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class ProcessInfo

@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Math.h"
 
-using namespace std;
+#include <cmath>
 
 namespace Common
 {
     double RoundTo(double number, int numberOfDecimalPlacesToPreserve)
     {
-        double roundfactor = pow(10, numberOfDecimalPlacesToPreserve);
-        return floor(number * roundfactor + 0.5) / roundfactor;
+        double roundfactor = std::pow(10, numberOfDecimalPlacesToPreserve);
+        return std::floor(number * roundfactor + 0.5) / roundfactor;
     }
 }

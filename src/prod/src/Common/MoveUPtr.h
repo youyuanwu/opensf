@@ -4,6 +4,10 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <memory>
+#include <utility>
+
 namespace Common
 {
     template<typename T, typename D = std::default_delete<T>>

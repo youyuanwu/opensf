@@ -63,6 +63,78 @@ For optional local compiler caching, install `sccache` and configure with
 compiler launchers without changing the linker. Use `sccache --show-stats`
 to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
+## Reducing header dependencies
+
+`linux-dev` exports `out/build/linux-dev/compile_commands.json`. Native
+`Common`, its threadpool and `Common.Test` build without a precompiled header
+(PCH). Include the matching header first, make it compile on its own, and
+include the other headers the source uses directly. Do not include `stdafx.h`,
+`Common/Common.h` or `Common/CommonCore.h` in these targets. The aggregates
+remain available for legacy consumers in other components. The JSON integration
+test still pulls in `Common.h` indirectly through `ServiceModel/ServiceModel.h`
+for its query, health and placement types.
+
+When converting a source in a target that still uses a PCH, remove `stdafx.h`
+and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
+directory. Otherwise CMake still injects the PCH. Remove the target's PCH
+registration and the per-source exceptions once all its sources are converted.
+
+Check one source without rebuilding the library. The `clang-tidy` step is
+optional and uses Ubuntu's `clang-tidy-21` package:
+
+```sh
+cmake --preset linux-dev
+build=out/build/linux-dev
+obj=src/prod/src/Common/lib/CMakeFiles/objects_Common.dir/__/crc.cpp.o
+cmake --build --preset linux-dev --target "$obj"
+ninja -C "$build" -t deps "$obj"
+clang-tidy-21 -p "$build" -checks='-*,misc-include-cleaner' \
+    -warnings-as-errors=misc-include-cleaner src/prod/src/Common/crc.cpp
+```
+
+Check the dependency list for `cmake_pch`, `stdafx.h` and indirect umbrella
+includes. To keep edits to a leaf header from rebuilding unrelated targets,
+move its include out of `Common.h` and into its actual callers, as for
+`Common/crc.h` and `Common/Math.h`. Rebuild the affected callers and tests.
+
+Use `Common/IntegerTypes.h` for the SF integer aliases, `Common/StringLiteral.h`
+for literal views and `Common/StringCollection.h` for `StringCollection` and
+`StringMap`. These remain available through
+`Common/Types.h`, but including that header also pulls in the certificate
+types and OpenSSL. Enum headers that only declare `WriteToTextWriter` can
+forward-declare `Common::TextWriter`. Include `Common/TextWriter.h` and
+`Common/VariableArgument.h` in the implementation for `w << value`.
+
+For `formatString` and `wformatString`, include `Common/FormatHandler.h`
+without the tracing providers. `Common/TryParse.h` declares the non-throwing
+numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
+Use `Common/Global.h` for `Global<T>` and `make_global`, or just
+`Common/GlobalFwd.h` for references and pointers to process-lifetime globals.
+Include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
+Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
+checking an error does not require the serialization framework.
+
+Include `Common/TimeSpan.h`, `Common/DateTime.h` or `Common/StopwatchTime.h`
+directly for the corresponding time value. Their signed 64-bit tick encoding
+is implemented in `FabricSerializer.cpp` so time arithmetic does not pull
+in the serialization framework. `Common/RwLock.h` only forward-declares
+`TimeSpan`; include its definition when passing a timeout.
+
+Use `Common/TraceEventContext.h` to populate event descriptors,
+`Common/TraceEventWriter.h` to declare structured events, and
+`Common/TextTraceWriter.h` for text tracing. The descriptor header does not
+need the provider, sinks or serializer. Code generating trace manifests
+must include `Common/TraceManifestGenerator.h` directly.
+
+Clang 21 can suggest private PAL, glibc and Boost.Test headers instead of
+their public interfaces, or flag `windows.h` as unused when PAL supplies its
+declarations indirectly. Keep the public includes. For those sources, add
+the following argument to the `clang-tidy-21` command:
+
+```sh
+-config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
+```
+
 ## Continuous integration
 
 The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds
@@ -134,7 +206,7 @@ Common's COM and intrusive reference counts use `std::atomic` throughout.
 For a lazy singleton that must remain alive through process shutdown, use
 `static auto instance = Common::make_global<T>(args...);` inside the getter.
 Return `*instance` for a reference or `instance.get()` for a borrowed pointer.
-The [Global wrapper](../../src/prod/src/Common/Utility.h) never deletes its
+The [Global wrapper](../../src/prod/src/Common/Global.h) never deletes its
 pointee. Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.
@@ -876,7 +948,7 @@ change.
 
 ## Header dependencies
 
-The native `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
+The native `Common`, `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
 `ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
 without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
 compile independently without loading tracing or configuration. The

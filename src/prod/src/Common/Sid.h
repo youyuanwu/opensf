@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include <winnt.h>
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class Sid;

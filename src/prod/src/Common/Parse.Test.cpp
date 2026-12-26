@@ -3,11 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Parse.h"
+#include <cstdio>
+#include <cstdlib>
+#include <limits>
+#include <sstream>
+#include <string>
+#include <system_error>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+#include "Common/Random.h"
+#include "Common/StringUtility.h"
+#include "Common/TryParse.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "Common/Parse.h"
 #include <stdlib.h>
 
 namespace Common

@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncExclusiveLock.h"
+#include <cmath>
+#include <memory>
+#include <windows.h>
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeSpan.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

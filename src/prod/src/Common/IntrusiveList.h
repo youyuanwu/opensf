@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <utility>
+#include <wdm.h>
+#include "Common/macro.h"
+
 //#define CXL_NEED_NT_LIST 1
 //#include "VsStuff.h"
 
@@ -19,6 +23,9 @@
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     namespace intrusive
     {
         struct list_entry : public LIST_ENTRY 
@@ -51,12 +58,12 @@ namespace Common
             static T * get(LIST_ENTRY *p)
             {
                 return reinterpret_cast<T*> ( 
-                    reinterpret_cast<byte*>(p) - reinterpret_cast<byte*>( &hook((T*)0) ) );
+                    reinterpret_cast<::byte*>(p) - reinterpret_cast<::byte*>( &hook((T*)0) ) );
             }
             static T const * get(LIST_ENTRY const *p)
             {
                 return reinterpret_cast<T const *> ( 
-                    reinterpret_cast<byte const *>(p) - reinterpret_cast<byte const*>( &hook((T const*)0) ) );
+                    reinterpret_cast<::byte const *>(p) - reinterpret_cast<::byte const*>( &hook((T const*)0) ) );
             }
         };
 

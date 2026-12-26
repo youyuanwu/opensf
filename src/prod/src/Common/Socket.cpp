@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Socket.h"
+#include <utility>
+#include <fcntl.h>
+#include <stddef.h>
+#include <synchapi.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#include <windows.h>
+#include <winerror.h>
+#include <winsock2.h>
+#include "Common/AssertWF.h"
+#include "Common/Endpoint.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/TextWriter.h"
+#include "Common/Throw.h"
 
 using namespace Common;
 using std::swap;

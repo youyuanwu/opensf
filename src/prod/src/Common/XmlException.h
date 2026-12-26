@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include "Common/ErrorCode.h"
+
 namespace Common
 {
     // Exception type used in XML reading, writing and parsing. 

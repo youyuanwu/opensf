@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ApiMonitoring.MonitoringComponent.h"
+#include <tuple>
+#include <utility>
+#include <vector>
+#include <FabricTypes.h>
+#include "Common/ApiEventSource.h"
+#include "Common/ApiMonitoring.ApiCallDescription.h"
+#include "Common/ApiMonitoring.MonitoringComponentMetadata.h"
+#include "Common/ApiMonitoring.MonitoringData.h"
+#include "Common/ApiMonitoring.Pointers.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/RwLock.h"
+#include "Common/SequenceNumber.h"
+#include "Common/Stopwatch.h"
+#include "Common/Timer.h"
+#include "Common/TimeSpan.h"
+#include "Common/Utility.h"
 
 using namespace std;
 using namespace Common;

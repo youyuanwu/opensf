@@ -6,11 +6,14 @@
 #pragma once
 
 #include <map>
-
-#include "PerformanceProvider.h"
+#include <memory>
+#include "Common/Guid.h"
+#include "Common/RwLock.h"
 
 namespace Common
 {
+    class PerformanceProvider;
+
     class PerformanceProviderCollection
     {
     public:

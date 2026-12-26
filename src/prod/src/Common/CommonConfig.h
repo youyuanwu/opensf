@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <string>
+#include "Common/ComponentConfig.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TimeSpan.h"
+#include "Common/Validator.h"
+
 namespace Common
 {
     class CommonConfig : ComponentConfig

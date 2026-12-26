@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "stdafx.h"
 #include "Common/Stopwatch.h"
+
+#include <windows.h>
+#include "Common/DateTime.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
 
 namespace Common
 {

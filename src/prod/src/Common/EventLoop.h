@@ -5,6 +5,20 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
+#include <pthread.h>
+#include <stddef.h>
+#include <sys/epoll.h>
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class EventLoop : public Common::TextTraceComponent<Common::TraceTaskCodes::Common>

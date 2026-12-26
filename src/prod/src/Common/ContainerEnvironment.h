@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <string>
+#include "Common/GlobalFwd.h"
+
 namespace Common
 {
     class ContainerEnvironment

@@ -3,11 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Bique.h"
+#include <algorithm>
+#include <functional>
+#include <utility>
+#include <stddef.h>
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+
+using std::vector;
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "Common/Bique.h"
 #include "Common/DateTime.h"
 
 #include <deque>
@@ -31,7 +40,6 @@ namespace Common
 
     using std::rel_ops::operator<=;
     using std::rel_ops::operator>=;
-    using std::rel_ops::operator!=;
     using std::rel_ops::operator>;
 
     using Common::DateTime;

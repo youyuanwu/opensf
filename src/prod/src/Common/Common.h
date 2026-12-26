@@ -48,7 +48,6 @@
 #include "Common/ExclusiveFile.h"
 
 #include "Common/TraceSinkType.h"
-#include "Common/TraceManifestGenerator.h"
 
 #include "Common/IntrusiveList.h"
 #include "Common/IoBuffers.h"
@@ -62,7 +61,6 @@
 #endif
 #include "Common/Random.h"
 #include "Common/SequenceNumber.h"
-#include "Common/Serialization.h"
 #include "Common/VectorStream.h"
 #include "Common/StackTrace.h"
 
@@ -266,7 +264,6 @@
 #include "Common/PerformanceCounterData.h"
 #include "Common/PerformanceCounterAverageTimerData.h"
 #include "Common/PerformanceProvider.h"
-#include "Common/PerformanceProviderCollection.h"
 #include "Common/PerformanceCounterDefinition.h"
 #include "Common/PerformanceCounterSetInstance.h"
 #include "Common/PerformanceCounterSet.h"
@@ -397,7 +394,3 @@
 
 
 #include "Common/ApiEventSource.h"
-
-#include "Common/Math.h"
-
-#include "Common/crc.h"

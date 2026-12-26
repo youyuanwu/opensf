@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ConfigSettings.h"
+#include <utility>
+#include <FabricTypes.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ConfigParameter.h"
+#include "Common/ConfigSettingsOverride.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/ScopedHeap.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/XmlException.h"
+#include "Common/XmlReader.h"
+#include "ServiceModel/SchemaNames.h"
 
 using namespace std;
 using namespace Common;

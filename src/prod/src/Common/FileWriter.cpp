@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FileWriter.h"
 
-using namespace std;
+#include <stddef.h>
+#include <string>
+#include "Common/ErrorCode.h"
+#include "Common/File.h"
+
 using namespace Common;
 
 void FileWriter::WriteAsciiBuffer(__in_ecount(ccLen) char const * buf, size_t ccLen)

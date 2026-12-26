@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include <utility>
+#include <vector>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/Atomics.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     template<class Tin, class Tout>
@@ -30,7 +41,7 @@ namespace Common
         static ErrorCode End(AsyncOperationSPtr const & operation, __out std::vector<Tout> & output)
         {
             auto thisSPtr = AsyncOperation::End<ParallelAsyncOperationBase>(operation);
-            output = move(thisSPtr->output_);
+            output = std::move(thisSPtr->output_);
             return thisSPtr->Error;
         }
 

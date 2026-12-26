@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <string>
+#include <utility>
+#include <vector>
+#include <windows.h>
+#include "Common/Uri.h"
+
 namespace Common
 {
     class Uri::Parser

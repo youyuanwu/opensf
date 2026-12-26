@@ -5,6 +5,11 @@
 
 #pragma once // intellisense workaround
 
+#include <string>
+#include <windows.h>
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class FileVersion :

@@ -3,7 +3,42 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CryptoUtility.h"
+#include <cstdio>
+#include <string>
+#include <FabricCommon.h>
+#include <ktl.h>
+#include <pwd.h>
+#include <stddef.h>
+#include <strsafe.h>
+#include <unistd.h>
+#include <wincrypt.h>
+#include <windows.h>
+#include "Common/Atomics.h"
+#include "Common/ByteBuffer.h"
+#include "Common/ComPointer.h"
+#include "Common/CryptoBitBlob.h"
+#include "Common/CryptoUtility.Linux.h"
+#include "Common/DateTime.h"
+#include "Common/Environment.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricSerializer.h"
+#include "Common/File.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/OperationFlags.h"
+#include "Common/Path.h"
+#include "Common/SecureString.h"
+#include "Common/SecurityConfig.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/Thumbprint.h"
+#include "Common/Types.h"
+#include "Common/WaitHandle.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+#include "Common/X509PubKey.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

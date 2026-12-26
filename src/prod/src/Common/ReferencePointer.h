@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <sal.h>
+#include <stddef.h>
+#include "Common/AssertWF.h"
+
 namespace Common
 {
     template<class TItem>

@@ -5,18 +5,23 @@
 
 #pragma once
 
+#include <rpcndr.h>
+#include <algorithm>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+#include <stddef.h>
+#include "Common/macro.h"
 #include "Common/Utility.h"
 #include "Common/StringUtility.h"
+#include "Common/TypeTraits.h"
 #include <list>     ///TODO: move to Common/Types.h
 #include <type_traits>
 
 namespace Common
 {
-    template < class T > struct is_blittable : public std::integral_constant< bool,
-        (std::is_trivial< T >::value || 
-            (std::is_trivially_copy_constructible<T>::value && 
-            std::is_trivially_copy_assignable<T>::value && std::is_trivially_destructible<T>::value))
-        && !( std::is_pointer< T >::value || std::is_member_pointer< T >::value ) > {};
+    using ::byte;
 
     struct StreamBase {};
 

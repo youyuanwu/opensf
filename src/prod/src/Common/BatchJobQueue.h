@@ -5,6 +5,21 @@
 
 #pragma once
 
+#include <vector>
+#include <deque>
+#include <functional>
+#include <string>
+#include <utility>
+#include <stdint.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Environment.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Threadpool.h"
+
 namespace Common
 {
 
@@ -14,7 +29,7 @@ namespace Common
         DENY_COPY(BatchJobQueue);
 
     public:
-        BatchJobQueue(std::wstring const & name, std::function<void(vector<T> &, R &)> const & callback, R & root, bool forceEnqueue = false, int maxThreads = 0, uint64 maxQueueSize = UINT64_MAX)
+        BatchJobQueue(std::wstring const & name, std::function<void(std::vector<T> &, R &)> const & callback, R & root, bool forceEnqueue = false, int maxThreads = 0, uint64 maxQueueSize = UINT64_MAX)
             : name_(name),
             processCallBack_(callback),
             root_(root),
@@ -180,7 +195,7 @@ namespace Common
 
         void Process()
         {
-            vector<T> currentItems;
+            std::vector<T> currentItems;
             bool hasCurrentItem = true;
             bool completeClose = false;
 
@@ -216,7 +231,7 @@ namespace Common
 
     private:
 
-        std::function<void(vector<T> & items, R &)> processCallBack_;
+        std::function<void(std::vector<T> & items, R &)> processCallBack_;
         ComponentRootSPtr rootSPtr_;
         int maxThreads_;
         int activeThreads_;
@@ -243,9 +258,9 @@ namespace Common
             }
         }
 
-        vector<T> GetAllItemsFromQueueCallerHoldsLock()
+        std::vector<T> GetAllItemsFromQueueCallerHoldsLock()
         {
-            vector<T> items;
+            std::vector<T> items;
             items.reserve(queue_.size());
 
             for (auto& item : queue_)
@@ -255,7 +270,7 @@ namespace Common
             return items;
         }
 
-        void CompleteClose(wstring const & caller)
+        void CompleteClose(std::wstring const & caller)
         {
             Trace.WriteInfo("BatchJobQueue", name_, "Root reset during {0}", caller);
 

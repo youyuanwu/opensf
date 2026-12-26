@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FailPointManager.h"
+#include "Common/FailPointList.h"
 
 using namespace std;
 

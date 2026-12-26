@@ -3,10 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StringUtility.h"
+#include <algorithm>
+#include <cstring>
+#include <locale>
+#include <string>
+#include <vector>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ParameterValidator.h"
+#include "Common/Random.h"
+#include "Common/StringLiteral.h"
+#include "Common/Throw.h"
+#include "Common/Types.h"
+#include "Common/WinErrorCategory.h"
 #include <codecvt>
 #include <pdhmsg.h>
-#include <regex>
 
 using namespace std;
 

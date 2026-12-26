@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/File.h"
+#include <fcntl.h>
+#include <stddef.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RealConsole.Linux.h"
+#include "Common/StringUtility.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include <sys/stat.h>

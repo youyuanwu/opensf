@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <vector>
+#include "Common/EnumTrace.h"
+
 namespace Common
 {
     namespace ApiMonitoring

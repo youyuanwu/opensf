@@ -5,8 +5,22 @@
 
 #pragma once
 
+#include <deque>
+#include <memory>
+#include <string>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+#include "Common/EventLoop.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/WaitHandle.h"
+
 namespace Common
 {
+    class TimeSpan;
+
     template<bool ManualReset>
     class AsyncWaitHandle : public WaitHandle<ManualReset>
     {

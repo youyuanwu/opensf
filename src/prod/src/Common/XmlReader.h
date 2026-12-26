@@ -5,6 +5,18 @@
 
 #pragma once 
 
+#include <map>
+#include <memory>
+#include <string>
+#include <windows.h>
+#include <xmllite.h>
+#include "Common/ComProxyXmlLiteReader.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class XmlReader;

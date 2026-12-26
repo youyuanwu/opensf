@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Threadpool.h"
+#include <exception>
+#include <functional>
+#include <memory>
+#include <ktl.h>
+#include <windows.h>
+#include "Common/Global.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/Throw.h"
+#include "Common/Timer.h"
+#include "Common/TimeSpan.h"
 
 using namespace Common;
 using namespace std;

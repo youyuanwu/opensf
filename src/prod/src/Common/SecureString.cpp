@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/SecureString.h"
+#include <string>
+#include <winbase.h>
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
 
 using namespace std;
 using namespace Common;

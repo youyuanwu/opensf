@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <windef.h>
+
 namespace Common
 {
     namespace TraceSinkType

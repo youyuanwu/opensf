@@ -7,6 +7,8 @@
 
 namespace Common
 {
+    class TextWriter;
+
     namespace LogLevel
     {
         enum Enum

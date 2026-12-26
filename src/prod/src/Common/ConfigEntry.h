@@ -5,6 +5,19 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Config.h"
+#include "Common/ConfigEntryBase.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/ConfigEventSource.h"
+#include "Common/FormatHandler.h"
+#include "Common/StringLiteral.h"
+#include "Common/Validator.h"
+
 namespace Common
 {
     template <typename T>

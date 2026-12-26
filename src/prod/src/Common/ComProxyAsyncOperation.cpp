@@ -3,8 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/ComProxyAsyncOperation.h"
+#include <memory>
+#include <utility>
+#include <FabricCommon.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/CommonConfig.h"
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ErrorCode.h"
+#include "Common/RwLock.h"
 
 namespace Common
 {

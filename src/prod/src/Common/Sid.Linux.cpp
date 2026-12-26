@@ -3,7 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Sid.h"
+#include <algorithm>
+#include <cerrno>
+#include <cstring>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <stddef.h>
+#include <winbase.h>
+#include "Common/AssertWF.h"
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Utility.h"
 #include <unistd.h>
 #include <sys/types.h>
 #include <pwd.h>

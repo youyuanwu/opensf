@@ -5,9 +5,18 @@
 
 #pragma once
 
+#include <cmath>
+#include <iosfwd>
+#include <ntdef.h>
+#include <sal.h>
+#include "Common/IntegerTypes.h"
+
+struct FabricSerializationHelper;
+
 namespace Common
 {
     // Fwd Declarations
+    class FormatOptions;
     class TraceEvent;
     class TraceEventContext;
     class TextWriter;
@@ -143,7 +152,8 @@ namespace Common
 
         friend class DateTime;
 
-        FABRIC_PRIMITIVE_FIELDS_01(ticks_);
+        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
+        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 

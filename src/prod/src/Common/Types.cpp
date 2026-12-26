@@ -3,7 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Types.h"
+#include "Common/CryptoUtility.Linux.h"
+#include <ctime>
+#include <string>
+#include <ktl.h>
+#include <openssl/bio.h>
+#include <openssl/evp.h>
+#include <openssl/types.h>
+#include <openssl/x509.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/Atomics.h"
+#include "Common/ByteBuffer.h"
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/IoBuffers.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/Trace.h"
 
 using namespace std;
 

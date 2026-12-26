@@ -5,8 +5,21 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <wincrypt.h>
+#include <windows.h>
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/IntegerTypes.h"
+#include "Common/Types.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class CryptoBitBlob : public Serialization::FabricSerializable
     {
     public:

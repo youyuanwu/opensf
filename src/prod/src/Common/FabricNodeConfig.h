@@ -5,8 +5,30 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include "Common/ComponentConfig.h"
+#include "Common/Config.h"
+#include "Common/ConfigEntry.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/ConfigGroup.h"
+#include "Common/ConfigStore.h"
+#include "Common/FabricVersionInstance.h"
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
+#include "Common/StringLiteral.h"
+#include "Common/TimeSpan.h"
+#include "Common/TypeTraits.h"
+#include "Common/Uri.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class FabricNodeConfig;
     typedef std::shared_ptr<FabricNodeConfig> FabricNodeConfigSPtr;
 

@@ -5,8 +5,16 @@
 
 #pragma once
 
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricComponentState.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
+    class TimeSpan;
+
     class AsyncFabricComponent
     {
         DENY_COPY(AsyncFabricComponent)

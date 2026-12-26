@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include <sal.h>
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class CabOperations :

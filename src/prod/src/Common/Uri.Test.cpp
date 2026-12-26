@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Uri.h"
+#include <string>
+#include "Common/macro.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "Common/Uri.h"
 #include "AssertWF.h"
 
 using namespace Common;

@@ -3,7 +3,41 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Trace.h"
+#include <map>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <evntprov.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/Config.h"
+#include "Common/FileWriter.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/Parse.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceChannelType.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceKeywords.h"
+#include "Common/TraceSinkFilter.h"
+#include "Common/TraceSinkType.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/TraceTextFileSink.h"
+#include "Common/TryParse.h"
+#include "Common/Utility.h"
+#include "Common/TraceManifestGenerator.h"
 
 using namespace std;
 
@@ -245,6 +279,8 @@ namespace Common
         std::string mapName_;
         std::map<uint, std::string> mapValues_;
     };
+
+    TraceProvider::~TraceProvider() = default;
 
     Guid TraceProvider::GetTraceGuid()
     {

@@ -5,8 +5,24 @@
 
 #pragma once
 
+#include <string>
+#include <utility>
+#include <windows.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceTaskCodes.h"
+
+struct FabricSerializationHelper;
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+
     class ErrorCode
     {
     public:
@@ -27,7 +43,7 @@ namespace Common
 
         __declspec(property(get=get_Message)) std::wstring const & Message;
         inline std::wstring const& get_Message() const { return message_; }
-        std::wstring TakeMessage() { return move(message_); }
+        std::wstring TakeMessage() { return std::move(message_); }
 
         static inline ErrorCode Success() { return ErrorCodeValue::Success; }
 
@@ -77,7 +93,8 @@ namespace Common
             LogLevel::Enum errorLevel = LogLevel::Warning,
             LogLevel::Enum successLevel = LogLevel::Noise);
 
-        FABRIC_PRIMITIVE_FIELDS_01(value_);
+        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
+        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
 
     private:
         static std::wstring GetThreadErrorMessage(bool clear);

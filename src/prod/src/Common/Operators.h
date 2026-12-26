@@ -4,6 +4,11 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <map>
+#include <memory>
+#include <string>
+#include <stddef.h>
 #include "OperationResult.h"
 
 namespace Common {

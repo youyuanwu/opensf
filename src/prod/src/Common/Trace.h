@@ -5,6 +5,24 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
+#include <evntprov.h>
+#include "Common/Guid.h"
+#include "Common/IConfigUpdateSink.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceChannelType.h"
+#include "Common/TraceKeywords.h"
+#include "Common/TraceSinkFilter.h"
+#include "Common/TraceSinkType.h"
+#include "Common/TraceTaskCodes.h"
+
 // Trace pointer in text tracing
 #define TextTracePtrAs(ptr, type) static_cast<void*>(const_cast<type *>(static_cast<type const*>(ptr)))
 #define TextTracePtr(ptr) TextTracePtrAs(ptr, void)
@@ -20,14 +38,16 @@
 namespace Common
 {
     class Config;
-
     class TextTraceWriter;
+    class TraceEvent;
+    class TraceManifestGenerator;
 
     class TraceProvider : IConfigUpdateSink
     {
         DENY_COPY(TraceProvider);
     public:
         TraceProvider(std::string const & name, std::string const & message, std::string const & symbol, Guid guid);
+        ~TraceProvider() override;
 
         static TraceProvider* StaticInit_Singleton();
 
@@ -57,15 +77,15 @@ namespace Common
 
         static void GenerateManifest(std::wstring const & path, std::wstring const & targetFile);
 
-        virtual bool OnUpdate(std::wstring const & section, std::wstring const & key);
-        virtual bool CheckUpdate(std::wstring const & section, std::wstring const & key, std::wstring const & value, bool isEncrypted);
+        bool OnUpdate(std::wstring const & section, std::wstring const & key) override;
+        bool CheckUpdate(std::wstring const & section, std::wstring const & key, std::wstring const & value, bool isEncrypted) override;
 
-        std::wstring const & GetTraceId() const
+        std::wstring const & GetTraceId() const override
         {
             return traceId_;
         }
 
-        TraceEvent & TraceProvider::GetTextEvent(TraceTaskCodes::Enum taskId, LogLevel::Enum level);
+        TraceEvent & GetTextEvent(TraceTaskCodes::Enum taskId, LogLevel::Enum level);
 
         TextTraceWriter GetTextEventWriter(TraceTaskCodes::Enum taskId, LogLevel::Enum level);
 

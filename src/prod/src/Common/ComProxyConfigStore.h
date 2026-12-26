@@ -5,6 +5,16 @@
 
 #pragma once
 
+#include <functional>
+#include <string>
+#include <FabricCommon_.h>
+#include <windows.h>
+#include "Common/ComPointer.h"
+#include "Common/ConfigStore.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/StringCollection.h"
+
 namespace Common
 {
     class ComProxyConfigStore : public ConfigStore

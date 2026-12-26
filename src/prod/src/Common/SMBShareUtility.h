@@ -5,8 +5,18 @@
 
 #pragma once
 
+#include <set>
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/GlobalFwd.h"
+#include "Common/SecurityDescriptor.h"
+#include "Common/Sid.h"
+
 namespace Common
-{    
+{
+    class TimeSpan;
+
     class SMBShareUtility
     {
     public:

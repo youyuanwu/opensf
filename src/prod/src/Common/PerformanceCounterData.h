@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <windows.h>
+#include "Common/PerformanceCounter.h"
+
 namespace Common
 {
     struct PerformanceCounterData

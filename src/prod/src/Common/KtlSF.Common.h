@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <ktl.h>
+
 namespace Common
 {
     // Common caching SF support accessor methods for default KtlSystem instance

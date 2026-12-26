@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ConfigEntryBase.h"
+#include <string>
+#include "Common/ComponentConfig.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/Event.h"
 
 using namespace std;
 using namespace Common;

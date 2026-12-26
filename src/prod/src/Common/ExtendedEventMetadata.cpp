@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ExtendedEventMetadata.h"
+
+#include <memory>
+#include <stddef.h>
+#include <string>
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
 
 namespace Common
 {

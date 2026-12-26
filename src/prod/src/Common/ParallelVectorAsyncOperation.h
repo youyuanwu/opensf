@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <vector>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/macro.h"
+#include "Common/ParallelAsyncOperationBase.h"
+
 namespace Common
 {
     template<class Tin, class Tout>

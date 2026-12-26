@@ -3,12 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Path.h"
+#include <string>
+#include <ktl.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/Directory.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
-#include "Path.h"
 
 namespace Common
 {

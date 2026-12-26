@@ -5,8 +5,16 @@
 
 #pragma once
 
+#include <iosfwd>
+#include <stddef.h>
+#include "Common/File.h"
+#include "Common/macro.h"
+#include "Common/TextWriter.h"
+
 namespace Common
 {
+    class ErrorCode;
+
     class FileWriter : public Common::TextWriter
     {
         DENY_COPY(FileWriter);

@@ -5,11 +5,42 @@
 
 #pragma once
 
+#include <exception>
+#include <map>
+#include <memory>
+#include <new>
+#include <set>
+#include <stddef.h>
+#include <string>
+#include <system_error>
+#include <type_traits>
+#include <utility>
+#include <vector>
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wignored-attributes"
+#endif
+#include <FabricTypes.h>
+#include <xmllite.h>
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/ITextWritable.h"
+
 namespace Common
 {
     struct Guid;
     struct LargeInteger;
     class ErrorCode;
+    class DateTime;
+    class StopwatchTime;
+    class TimeSpan;
+    template <class T> class TextWritableCollection;
+    template <class T> class TextWritableWrapper;
+    template <class T1, class T2> class TextWritablePair;
 
     class VariableArgument
     {
@@ -123,7 +154,7 @@ namespace Common
             wchar_t valueWChar_;
             StringValue valueString_;
             WStringValue valueWString_;
-            StringCollection const* valueStringCollection_;
+            std::vector<std::wstring> const* valueStringCollection_;
             void const* valuePointer_;
             FABRIC_EPOCH const* value_FABRIC_EPOCH_;
             FABRIC_OPERATION_METADATA const* value_FABRIC_OPERATION_METADATA_;
@@ -166,7 +197,7 @@ namespace Common
         VariableArgument(literal_holder<char> const & value);
         VariableArgument(literal_holder<wchar_t> const & value);
         VariableArgument(GlobalWString const & value);
-        VariableArgument(StringCollection const & value);
+        VariableArgument(std::vector<std::wstring> const & value);
         VariableArgument(FABRIC_EPOCH const & value);
         VariableArgument(FABRIC_OPERATION_METADATA const & value);
         VariableArgument(FABRIC_OPERATION_TYPE value);
@@ -303,3 +334,6 @@ namespace Common
         Value value_;
     };
 }
+
+// The wrappers pass values to TextWriter through implicit VariableArgument conversions.
+#include "Common/TextWritableTypes.h"

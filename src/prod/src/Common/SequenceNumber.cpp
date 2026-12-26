@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/SequenceNumber.h"
+
+#include <windows.h>
+#include "Common/DateTime.h"
+#include "Common/IntegerTypes.h"
 
 namespace Common
 {
-    __volatile __int64 SequenceNumber::LastTimeStamp = 0;
+    __volatile int64 SequenceNumber::LastTimeStamp = 0;
 
     int64 SequenceNumber::GetNext()
     {

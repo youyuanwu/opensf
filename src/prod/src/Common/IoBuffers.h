@@ -5,10 +5,19 @@
 
 #pragma once
 
+#include <vector>
+#include <stddef.h>
+#include <windows.h>
+#include <ws2def.h>
+#include "Common/AssertWF.h"
+#include "Common/Throw.h"
 #include <winsock2.h>
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     struct const_buffer : public WSABUF
     {
         const_buffer() { len = 0; buf = 0; }

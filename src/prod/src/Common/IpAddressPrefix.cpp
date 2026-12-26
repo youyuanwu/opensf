@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IpAddressPrefix.h"
+#include <algorithm>
+#include <string>
+#include <ktl.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <windows.h>
+#include <ws2ipdef.h>
+#include "Common/AssertWF.h"
+#include "Common/Endpoint.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/Throw.h"
 #include <iterator>
 
 namespace Common 

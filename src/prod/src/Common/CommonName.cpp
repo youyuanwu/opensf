@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CommonName.h"
+#include <memory>
+#include <string>
+#include <wincrypt.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/Formatter.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
 
 using namespace Common;
 using namespace std;

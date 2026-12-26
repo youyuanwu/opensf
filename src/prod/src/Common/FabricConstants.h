@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <windows.h>
+#include "Common/GlobalFwd.h"
+
 namespace Common
 {
     class FabricConstants

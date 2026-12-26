@@ -7,8 +7,12 @@
 
 #include <condition_variable>
 #include <mutex>
+#include <set>
 #include <shared_mutex>
+#include <sal.h>
+#include "Common/macro.h"
 #include "Common/ScopedResourceOwner.h"
+#include "Common/StringLiteral.h"
 
 #ifdef LOCKTRACE
 
@@ -62,6 +66,8 @@
 
 namespace Common
 {
+    class TimeSpan;
+
     class RWLockBase
     {
         DENY_COPY_ASSIGNMENT(RWLockBase)

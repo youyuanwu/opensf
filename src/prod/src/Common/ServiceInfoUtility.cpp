@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ServiceInfoUtility.h"
+#include <FabricTypes.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 using namespace Common;

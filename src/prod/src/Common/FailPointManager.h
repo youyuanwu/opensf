@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <string>
+#include "Common/FailPoint.h"
+#include "Common/FailPointContext.h"
+#include "Common/FailPointList.h"
+
 namespace Common
 {
     class FailPointManager

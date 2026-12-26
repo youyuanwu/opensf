@@ -5,6 +5,30 @@
 
 #pragma once
 
+#include <deque>
+#include <functional>
+#include <memory>
+#include <string>
+#include <utility>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/CommonEventSource.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Environment.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/JobQueueDequePolicyHelper.h"
+#include "Common/JobQueuePerfCounters.h"
+#include "Common/RwLock.h"
+#include "Common/Stopwatch.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/TimeSpan.h"
+
+
 namespace Common
 {
     template <typename T, typename R>
@@ -270,7 +294,7 @@ namespace Common
                     return false;
                 }
 
-                currentItem = move(RemoveFromQueueCallerHoldsLock());
+                currentItem = std::move(RemoveFromQueueCallerHoldsLock());
 
                 if (!needThrottle)
                 {
@@ -503,7 +527,7 @@ namespace Common
                 T currentItem = std::move(queue_.front());
                 queue_.pop_front();
                 if (perfCounters_) { perfCounters_->NumberOfItems.Decrement(); }
-                return move(currentItem);
+                return std::move(currentItem);
             }
             else // Lifo
             {
@@ -511,7 +535,7 @@ namespace Common
                 queue_.pop_back();
                 if (dequePolicy_ == DequePolicy::FifoLifo && queue_.empty()) { isFifo_ = true; }
                 if (perfCounters_) { perfCounters_->NumberOfItems.Decrement(); }
-                return move(currentItem);
+                return std::move(currentItem);
             }
         }
 
@@ -678,7 +702,7 @@ namespace Common
             });
         }
 
-        void CompleteClose(wstring const & caller)
+        void CompleteClose(std::wstring const & caller)
         {
             Trace.WriteInfo("JobQueue", name_, "Root reset during {0}", caller);
 

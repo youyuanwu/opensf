@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricConfigVersion.h"
+#include <string>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricVersion.h"
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "resources/Resources.h"
 
 using namespace std;
 using namespace Common;

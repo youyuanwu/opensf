@@ -8,10 +8,10 @@
 #include "MinPal.h"
 #include "Volatile.h"
 #include "Synch.h"
-#include "MinPal.h"
-#include "Threadpool.h"
 
 namespace Threadpool{
+
+    class ThreadpoolMgr;
 
     typedef VOID (*PTHREADPOOL_WORK_START_ROUTINE)(LPVOID lpCallbackInst, LPVOID lpThreadParameter, LPVOID lpThreadContext);
     typedef PTHREADPOOL_WORK_START_ROUTINE LPTHREADPOOL_WORK_START_ROUTINE;

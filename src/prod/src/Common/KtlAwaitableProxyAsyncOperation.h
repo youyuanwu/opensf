@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <ktl.h>
+#include <windows.h>
+#include "Common/AllocableAsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class KtlAwaitableProxyAsyncOperation

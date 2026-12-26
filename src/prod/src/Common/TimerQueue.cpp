@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TimerQueue.h"
+#include <cerrno>
+#include <limits>
+#include <memory>
+#include <utility>
+#include <fcntl.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <time.h>
+#include <unistd.h>
+#include "Common/AssertWF.h"
+#include "Common/Atomics.h"
+#include "Common/CommonConfig.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/Stopwatch.h"
+#include "Common/StringLiteral.h"
+#include "Common/Threadpool.h"
+#include "Common/Timer.h"
+#include "Common/TimeSpan.h"
+#include "Common/Trace.h"
 #include "Common/FabricSignal.h"
 #include "Common/TimerEventSource.h"
 

@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include "Common/Global.h"
+#include <string>
+#include <FabricTypes.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+#include "Common/Uri.h"
+#include "Common/VariableArgument.h"
+
 namespace Common
 {
     class NamingUri : public Common::Uri

@@ -5,6 +5,18 @@
 
 #pragma once
 
+#include <string>
+#include <FabricCommon.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/macro.h"
+#include "Common/ReferenceArray.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SecureString.h"
+#include "Common/StringCollection.h"
+
 namespace Common
 {
     class ComStringResult

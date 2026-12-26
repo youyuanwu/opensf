@@ -3,8 +3,43 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Timer.h"
+#include <algorithm>
+#include <cerrno>
+#include <cstring>
+#include <ctime>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fcntl.h>
+#include <ktl.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stddef.h>
+#include <time.h>
+#include <unistd.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/Atomics.h"
+#include "Common/CommonConfig.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/Stopwatch.h"
+#include "Common/StringLiteral.h"
+#include "Common/Threadpool.h"
+#include "Common/TimerEventSource.h"
+#include "Common/TimerQueue.h"
+#include "Common/TimeSpan.h"
+#include "Common/Trace.h"
+#include "Common/Types.h"
+#include "Common/Utility.h"
+#include "Common/WaitHandle.h"
+#include "Common/FabricSignal.h"
 #include <sys/resource.h>
+
+using std::move;
+using std::vector;
 
 using namespace Common;
 

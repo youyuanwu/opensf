@@ -3,13 +3,47 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/Directory.h"
+#include <algorithm>
+#include <cerrno>
+#include <cstdio>
+#include <cstring>
+#include <functional>
+#include <iterator>
+#include <map>
+#include <queue>
+#include <string>
+#include <utility>
+#include <stddef.h>
+#include <unistd.h>
+#include <util/pal_time_util.h>
+#include <windows.h>
+#include "Common/DateTime.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FileReaderLock.h"
+#include "Common/FileWriterLock.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/OperationFlags.h"
+#include "Common/Path.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Throw.h"
+#include "Common/TimeSpan.h"
+#include "Common/WinErrorCategory.h"
+#include "Common/Zip/Zip_Linux.h"
+#include "resources/Resources.h"
 #include "Common/File.h"
 
 #if defined(PLATFORM_UNIX)
 #include <dirent.h>
 #include <sys/stat.h>
+
+using std::string;
+using std::wstring;
 
 int rmdir_p(const char* dirname)
 {

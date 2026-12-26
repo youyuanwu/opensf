@@ -5,10 +5,20 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <stddef.h>
 #include "Common/AssertWF.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 namespace Common
 {
+    class FormatOptions;
+
     class TreeNodeIndex
     {
     public:
@@ -81,7 +91,7 @@ namespace Common
                 ret.push_back(GetSegment(i));
             }
 
-            return TreeNodeIndex(move(ret));
+            return TreeNodeIndex(std::move(ret));
         }
 
         void WriteTo(TextWriter& writer, FormatOptions const&) const
@@ -289,7 +299,7 @@ namespace Common
 
         void SetRoot(std::unique_ptr<Node> && root)
         {
-            root_ = move(root);
+            root_ = std::move(root);
         }
 
         Node const& GetNodeByIndex(TreeNodeIndex const& nodeIndex) const

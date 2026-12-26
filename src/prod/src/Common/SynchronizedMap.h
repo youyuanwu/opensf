@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include <functional>
+#include <map>
+#include <utility>
+#include <vector>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     template <class TKey, class TValue>
@@ -123,7 +134,7 @@ namespace Common
         {
             if (predicate(*iter))
             {
-                removed.emplace_back(move(*iter));
+                removed.emplace_back(std::move(*iter));
                 iter = map_.erase(iter);
                 continue;
             }

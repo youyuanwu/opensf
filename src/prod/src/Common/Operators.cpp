@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Operators.h"
+#include <cwchar>
+#include <map>
+#include <string>
+#include <stddef.h>
+#include "Common/Expression.h"
+#include "Common/FormatHandler.h"
+#include "Common/OperationResult.h"
+#include "Common/StringUtility.h"
+#include "Common/Uri.h"
 
 using namespace std;
 using namespace Common;

@@ -5,8 +5,24 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+#include <openssl/bio.h>
+#include <openssl/types.h>
+#include <stddef.h>
+#include <string.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     typedef std::vector<BYTE> ByteBuffer;
     typedef std::unique_ptr<std::vector<BYTE>> ByteBufferUPtr;
 

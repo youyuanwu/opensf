@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceManifestGenerator.h"
+
+#include <map>
+#include <stddef.h>
+#include <string>
+#include "Common/FileWriter.h"
+#include "Common/FormatHandler.h"
+#include "Common/Guid.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceChannelType.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 

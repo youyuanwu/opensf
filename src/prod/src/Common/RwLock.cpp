@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/RwLock.h"
+#include <mutex>
+#include <ratio>
+#include <ktl.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/CommonConfig.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
 #include <chrono>
 
 namespace Common

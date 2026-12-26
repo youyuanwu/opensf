@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/PerformanceCounterSetDefinition.h"
+
+#include <string>
+#include <utility>
+#include "Common/AssertWF.h"
+#include "Common/Guid.h"
+#include "Common/PerformanceCounterDefinition.h"
+#include "Common/PerformanceCounterSetInstanceType.h"
 
 using namespace Common;
 
@@ -37,7 +44,7 @@ void PerformanceCounterSetDefinition::AddCounterDefinition(PerformanceCounterDef
 {
     auto it = counterDefinitions_.find(PerformanceCounterDefinition.Identifier);
 
-    ASSERT_IF(end(counterDefinitions_) != it, "Counter already exits");
+    ASSERT_IF(counterDefinitions_.end() != it, "Counter already exits");
 
     counterDefinitions_.insert(std::make_pair(PerformanceCounterDefinition.Identifier, PerformanceCounterDefinition));
 }
@@ -46,7 +53,7 @@ void PerformanceCounterSetDefinition::AddCounterDefinition(PerformanceCounterDef
 {
     auto it = counterDefinitions_.find(PerformanceCounterDefinition.Identifier);
 
-    ASSERT_IF(end(counterDefinitions_) != it, "Counter already exits");
+    ASSERT_IF(counterDefinitions_.end() != it, "Counter already exits");
 
     counterDefinitions_.insert(std::make_pair(PerformanceCounterDefinition.Identifier, std::move(PerformanceCounterDefinition)));
 }

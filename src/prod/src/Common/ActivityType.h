@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "Common/EnumTrace.h"
+
 namespace Common
 {
     namespace ActivityType

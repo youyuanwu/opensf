@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <string>
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterType.h"
+
 namespace Common
 {
     class PerformanceCounterDefinition

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <iosfwd>
+#include <windef.h>
+
 namespace Common
 {
     namespace TraceKeywords

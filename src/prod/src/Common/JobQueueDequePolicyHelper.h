@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/macro.h"
+
 namespace Common
 {
     enum DequePolicy

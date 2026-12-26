@@ -5,14 +5,30 @@
 
 #pragma once
 
+#include <cctype>
+#include <cstring>
+#include <cwchar>
 #include <cwctype>
+#include <limits>
+#include <locale>
+#include <sstream>
 #include <string>
+#include <type_traits>
+#include <typeinfo>
+#include <utility>
+#include <vector>
 #include <objbase.h>
 
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
+#include "Common/TryParse.h"
+#include "Common/VariableArgument.h"
 
 namespace Common
 {
+    class ErrorCode;
 
 //
 // Use TRY_COM_PARSE_PUBLIC_* macros to parse public strings from COM wrapper classes
@@ -536,7 +552,7 @@ namespace Common
         }
 
         template <>
-        static bool TryFromWString<bool>(
+        bool TryFromWString<bool>(
             std::wstring const & string,
             __out bool & parsed)
         {
@@ -562,7 +578,7 @@ namespace Common
         }
 
         template <>
-        static bool TryFromWString<double>(
+        bool TryFromWString<double>(
             std::wstring const & string,
             __out double & parsed)
         {
@@ -708,20 +724,6 @@ namespace Common
             return Common::StringUtility::AreEqualCaseInsensitive(a, stringType_);
         }
     };
-
-    bool operator==(StringLiteral const & lhs, StringLiteral const & rhs);
-    bool operator!=(StringLiteral const & lhs, StringLiteral const & rhs);
-    bool operator==(StringLiteral const & lhs, std::string const & rhs);
-    bool operator==(std::string const & lhs, StringLiteral const & rhs);
-    bool operator!=(StringLiteral const & lhs, std::string const & rhs);
-    bool operator!=(std::string const & lhs, StringLiteral const & rhs);
-
-    bool operator==(WStringLiteral const & lhs, WStringLiteral const & rhs);
-    bool operator!=(WStringLiteral const & lhs, WStringLiteral const & rhs);
-    bool operator==(WStringLiteral const & lhs, std::wstring const & rhs);
-    bool operator==(std::wstring const & lhs, WStringLiteral const & rhs);
-    bool operator!=(WStringLiteral const & lhs, std::wstring const & rhs);
-    bool operator!=(std::wstring const & lhs, WStringLiteral const & rhs);
 
     bool operator==(GlobalString const & lhs, GlobalString const & rhs);
     bool operator!=(GlobalString const & lhs, GlobalString const & rhs);

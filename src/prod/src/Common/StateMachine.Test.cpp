@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StateMachine.h"
+#include <memory>
+#include <sal.h>
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/Random.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Timer.h"
+#include "Common/TimeSpan.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

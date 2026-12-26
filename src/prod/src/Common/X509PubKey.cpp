@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/X509PubKey.h"
+#include <openssl/asn1.h>
+#include <openssl/types.h>
+#include <openssl/x509.h>
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/IoBuffers.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/Types.h"
+#include "Common/X509Identity.h"
 
 using namespace Common;
 using namespace std;

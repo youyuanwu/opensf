@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ScopedHeap.h"
+#include <string>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "ReferenceArray.h"
 #include "ReferencePointer.h"
-#include "ScopedHeap.h"
 
 namespace Common
 {

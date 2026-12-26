@@ -5,8 +5,15 @@
 
 #pragma once
 
+#include <string>
+#include "Common/GlobalFwd.h"
+#include "Common/macro.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class SecureString
     {
         DEFAULT_COPY_CONSTRUCTOR(SecureString)

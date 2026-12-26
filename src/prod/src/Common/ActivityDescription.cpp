@@ -2,7 +2,17 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ActivityDescription.h"
+#include <string>
+#include <stddef.h>
+#include "Common/ActivityId.h"
+#include "Common/ActivityType.h"
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
 
 namespace Common
 {

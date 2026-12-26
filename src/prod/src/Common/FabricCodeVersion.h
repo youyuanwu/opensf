@@ -5,8 +5,20 @@
 
 #pragma once 
 
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+
     class FabricCodeVersion : public Serialization::FabricSerializable
     {
     public:

@@ -5,6 +5,18 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <FabricCommon.h>
+#include <FabricCommon_.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/ConfigStore.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class ComConfigStore : 

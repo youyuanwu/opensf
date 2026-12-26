@@ -5,6 +5,19 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include <stddef.h>
+#include <stdmacros.h>
+#include <string.h>
+#include <wchar.h>
+#include <windows.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/JsonInterface.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+
 // This constant defines the maximum nesting depth that the parser supports. The JSON spec states that this
 // is an implementation dependent thing, so we're just picking a value for now. FWIW .Net chose 100
 //

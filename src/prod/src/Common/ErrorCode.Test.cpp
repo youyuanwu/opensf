@@ -3,11 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include <system_error>
+#include <FabricTypes.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/Atomics.h"
+#include "Common/Bique.h"
+#include "Common/DateTime.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/Random.h"
+#include "Common/Serialization.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include <Common/ErrorCode.h>
 
 Common::StringLiteral const TraceType("ErrorCodeTest");
 

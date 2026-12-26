@@ -5,7 +5,13 @@
 
 #pragma once
 
-#include "Common/Formatter.h"
+#include <string>
+#include <system_error>
+#include "Common/AssertWF.h"
+#include "Common/macro.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "Common/WinErrorCategory.h"
 
 namespace Common
 {

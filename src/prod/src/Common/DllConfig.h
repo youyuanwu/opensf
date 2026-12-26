@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include "Common/ComponentConfig.h"
+#include "Common/Config.h"
+#include "Common/ConfigStore.h"
+#include "Common/GlobalFwd.h"
+#include "Common/StringLiteral.h"
+
 namespace Common
 {
     // An empty configuration that forces the load of configuration files at the entry point of Fabric DLLs

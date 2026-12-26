@@ -3,9 +3,34 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include <windns.h>
 #include "Common/Environment.h"
+#include <algorithm>
+#include <cstring>
+#include <cwchar>
+#include <string>
+#include <utility>
+#include <intsafe.h>
+#include <limits.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <winbase.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/CommonConfig.h"
+#include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/OperationFlags.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/Throw.h"
+#include "Common/TimeSpan.h"
+#include "Common/WinErrorCategory.h"
+#include <windns.h>
 #include "Common/Path.h"
 
 #if defined(PLATFORM_UNIX)
@@ -688,7 +713,7 @@ namespace Common
         if (!objFolder.empty()) return objFolder;
 
         auto base = L"/tmp";
-        objFolder = Path::Combine(base, ObjectFolderDefaultW);
+        objFolder = Path::Combine(base, L".service.fabric");
         Invariant(!objFolder.empty());
         return objFolder;
     }

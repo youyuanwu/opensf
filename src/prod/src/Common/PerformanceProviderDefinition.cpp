@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/PerformanceProviderDefinition.h"
+
+#include <utility>
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/PerformanceCounterSetDefinition.h"
+#include "Common/RwLock.h"
 
 using namespace Common;
 
@@ -25,7 +32,7 @@ void PerformanceProviderDefinition::AddCounterSetDefinition(PerformanceCounterSe
 
     auto it = counterSetDefinitions_.find(performanceCounterSetDefinition.Identifier);
 
-    ASSERT_IF(end(counterSetDefinitions_) != it, "Counter set already exists");
+    ASSERT_IF(counterSetDefinitions_.end() != it, "Counter set already exists");
 
     counterSetDefinitions_.insert(std::make_pair(performanceCounterSetDefinition.Identifier, performanceCounterSetDefinition));
 }
@@ -36,7 +43,7 @@ void PerformanceProviderDefinition::AddCounterSetDefinition(PerformanceCounterSe
 
     auto it = counterSetDefinitions_.find(performanceCounterSetDefinition.Identifier);
 
-    ASSERT_IF(end(counterSetDefinitions_) != it, "Counter set already exists");
+    ASSERT_IF(counterSetDefinitions_.end() != it, "Counter set already exists");
 
     counterSetDefinitions_.insert(std::make_pair(performanceCounterSetDefinition.Identifier, std::move(performanceCounterSetDefinition)));
 }
@@ -47,7 +54,7 @@ PerformanceCounterSetDefinition const & PerformanceProviderDefinition::GetCounte
 
     auto it = counterSetDefinitions_.find(counterSetId);
 
-    ASSERT_IF(end(counterSetDefinitions_) == it, "Counter set not defined");
+    ASSERT_IF(counterSetDefinitions_.end() == it, "Counter set not defined");
 
     return it->second;
 }

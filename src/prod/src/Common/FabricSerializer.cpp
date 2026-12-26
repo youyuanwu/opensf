@@ -3,11 +3,80 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializer.h"
+#include <memory>
+#include <vector>
+#include <FabricTypes.h>
+#include <ktl.h>
+#include <ntdef.h>
+#include <ntstatus.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+#include "Common/Serialization.h"
+#include "serialization/inc/Serialization.h"
+#include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/Guid.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
 #include "KtlSF.Common.h"
 
 namespace Common
 {
+    // Keep primitive encodings without requiring the serializer in the value headers.
+    NTSTATUS Guid::FabricSerialize(FabricSerializationHelper * helper)
+    {
+        return helper->Write(guid);
+    }
+
+    NTSTATUS Guid::FabricDeserialize(FabricSerializationHelper * helper)
+    {
+        return helper->Read(guid);
+    }
+
+    NTSTATUS ErrorCode::FabricSerialize(FabricSerializationHelper * helper)
+    {
+        return helper->Write(value_);
+    }
+
+    NTSTATUS ErrorCode::FabricDeserialize(FabricSerializationHelper * helper)
+    {
+        return helper->Read(value_);
+    }
+
+    NTSTATUS TimeSpan::FabricSerialize(FabricSerializationHelper * helper)
+    {
+        return helper->Write(ticks_);
+    }
+
+    NTSTATUS TimeSpan::FabricDeserialize(FabricSerializationHelper * helper)
+    {
+        return helper->Read(ticks_);
+    }
+
+    NTSTATUS DateTime::FabricSerialize(FabricSerializationHelper * helper)
+    {
+        return helper->Write(ticks_);
+    }
+
+    NTSTATUS DateTime::FabricDeserialize(FabricSerializationHelper * helper)
+    {
+        return helper->Read(ticks_);
+    }
+
+    NTSTATUS StopwatchTime::FabricSerialize(FabricSerializationHelper * helper)
+    {
+        return helper->Write(ticks_);
+    }
+
+    NTSTATUS StopwatchTime::FabricDeserialize(FabricSerializationHelper * helper)
+    {
+        return helper->Read(ticks_);
+    }
+
     ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes)
     {
         return ErrorCode::FromNtStatus(FabricSerializer::InnerSerialize(serializable, bytes));

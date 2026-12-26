@@ -5,7 +5,10 @@
 
 #pragma once
 
-#include <limits>
+#include <climits>
+#include <vector>
+#include <rpcndr.h>
+#include <windef.h>
 
 namespace Common
 {

@@ -5,8 +5,20 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <utility>
+#include <FabricTypes.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/X509FindType.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class X509FindValue
     {
     public:

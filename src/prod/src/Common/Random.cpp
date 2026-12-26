@@ -3,9 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/Random.h"
-#include "Common/Environment.h"
+
+#include <cstdlib>
+#include <stddef.h>
+#include <vector>
+#include <windows.h>
+#include "Common/IntegerTypes.h"
+#include "Common/Stopwatch.h"
 
 namespace Common
 {

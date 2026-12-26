@@ -1,4 +1,10 @@
-#include "stdafx.h"
+#include <memory>
+#include <windows.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/Global.h"
+#include "Common/IntrusivePtr.h"
+#include "Common/RwLock.h"
+#include "Common/TimeSpan.h"
 #include <boost/test/unit_test.hpp>
 #include <latch>
 #include <thread>

@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TokenHandle.h"
+#include <memory>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/HandleBase.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Utility.h"
 
 using namespace std;
 using namespace Common;

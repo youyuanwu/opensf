@@ -5,6 +5,31 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+#include <ktl.h>
+#include <stddef.h>
+#include <strsafe.h>
+#include <windows.h>
+#include "Common/ByteBuffer.h"
+#include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricConfigVersion.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/JsonInterface.h"
+#include "Common/JsonReader.h"
+#include "Common/LargeInteger.h"
+#include "Common/ParameterValidator.h"
+#include "Common/Serializable.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TimeSpan.h"
+#include "Common/Uri.h"
 #include <utility>
 
 //

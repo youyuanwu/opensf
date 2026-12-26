@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <map>
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/GlobalFwd.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     class TestPortHelper

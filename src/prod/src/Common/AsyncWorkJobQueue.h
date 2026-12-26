@@ -5,8 +5,36 @@
 
 #pragma once
 
+#include <deque>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperationWorkJobItem.h"
+#include "Common/AsyncWorkJobItem.h"
+#include "Common/AsyncWorkJobItemState.h"
+#include "Common/AsyncWorkJobQueuePerfCounters.h"
+#include "Common/CommonEventSource.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/JobQueueConfigSettingsHolder.h"
+#include "Common/JobQueueDequePolicyHelper.h"
+#include "Common/RwLock.h"
+#include "Common/StopwatchTime.h"
+#include "Common/Threadpool.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     //
     // Job queue for async work items, that can start execution on one thread
     // and complete it on another thread.
@@ -350,7 +378,7 @@ namespace Common
                     pendingProcessItems_.size(),
                     asyncReadyItems_.size());
 
-                JobTraits<T>::OnEnqueueFailed(item, move(error));
+                JobTraits<T>::OnEnqueueFailed(item, std::move(error));
                 return error;
             }
 

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <string>
+#include "Common/FailPointContext.h"
+
 namespace Common
 {
     class IFailPointAction

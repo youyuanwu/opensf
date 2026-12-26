@@ -5,8 +5,21 @@
 
 #pragma once
 
+#include <string>
+#include <utility>
+#include <windows.h>
+#include "Common/ApiMonitoring.ApiName.h"
+#include "Common/ApiMonitoring.InterfaceName.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/macro.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+
     namespace ApiMonitoring
     {
         // Represents an Api Name when invoked

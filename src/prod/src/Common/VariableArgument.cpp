@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/VariableArgument.h"
+#include <cstring>
+#include <cwchar>
+#include <exception>
+#include <string>
+#include <system_error>
+#include <FabricTypes.h>
+#include <windows.h>
+#include <xmllite.h>
+#include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ITextWritable.h"
+#include "Common/LargeInteger.h"
+#include "Common/StopwatchTime.h"
+#include "Common/StringCollection.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextWritableTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/TimeSpan.h"
 
 using namespace Common;
 using namespace std;

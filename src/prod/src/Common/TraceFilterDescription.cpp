@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceFilterDescription.h"
+
+#include <string>
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceTaskCodes.h"
 
 using namespace std;
 

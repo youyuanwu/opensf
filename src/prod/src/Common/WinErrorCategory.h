@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <system_error>
+#include <windows.h>
+
 namespace microsoft
 {
     extern std::error_category& windows_error_category;

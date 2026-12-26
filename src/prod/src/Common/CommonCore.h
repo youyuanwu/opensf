@@ -26,11 +26,7 @@
 #undef max
 #undef min
 
-namespace Common
-{
-    struct NOTHROW {};
-    struct NOCLEAR {};
-}
+#include "Common/OperationFlags.h"
 
 #include <wincrypt.h>
 
@@ -141,11 +137,11 @@ using std::wstring;
 #include "Common/StringUtility.h"
 #include "Common/IConfigUpdateSink.h"
 #include "Common/TraceSinkType.h"
+#include "Common/Serialization.h"
 #include "Common/Guid.h"
 #include "Common/Throw.h"
 #include "Common/File.h"
 #include "Common/FileWriter.h"
-#include "Common/TraceManifestGenerator.h"
 #include "Common/RwLock.h"
 #include "Common/Trace.h"
 #include "Common/TraceTextFileSink.h"

@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceChannelType.h"
+
+#include <stdexcept>
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 namespace Common
 {

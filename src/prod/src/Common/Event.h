@@ -5,6 +5,18 @@
 
 #pragma once
 
+#include <functional>
+#include <limits>
+#include <map>
+#include <memory>
+#include <vector>
+#include <stddef.h>
+#include "Common/EventArgs.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/Threadpool.h"
+
 namespace Common
 {
     /// <summary>

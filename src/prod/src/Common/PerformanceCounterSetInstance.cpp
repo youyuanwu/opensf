@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/PerformanceCounterSetInstance.h"
+
+#include <iterator>
+#include <stddef.h>
+#include <string>
+#include <utility>
+#include <perflib.h>
+#include <winerror.h> // IWYU pragma: keep
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterData.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/VariableArgument.h"
 
 using namespace Common;
 

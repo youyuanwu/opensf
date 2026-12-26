@@ -5,8 +5,18 @@
 
 #pragma once
 
+#include <map>
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
+    class DateTime;
+
     class ErrorCode;
 
     class Directory

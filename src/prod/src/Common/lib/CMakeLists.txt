@@ -237,7 +237,9 @@ include_directories("..")
 
 add_library(objects_Common OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_Common ../stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    add_precompiled_header(objects_Common ../stdafx.h)
+endif()
 
 #add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common>)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)

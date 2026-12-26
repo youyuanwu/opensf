@@ -5,8 +5,17 @@
 
 #pragma once
 
+#include <set>
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/Thumbprint.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class ThumbprintSet
     {
     public:

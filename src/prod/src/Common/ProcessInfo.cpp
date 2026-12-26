@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ProcessInfo.h"
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fcntl.h>
+#include <ktl.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <unistd.h>
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
 #include <malloc.h>
 #include <sys/stat.h>
 

@@ -5,8 +5,15 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     struct TraceCorrelatedEventBase
     {
     private:

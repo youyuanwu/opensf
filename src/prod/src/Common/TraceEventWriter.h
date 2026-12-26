@@ -5,6 +5,28 @@
 
 #pragma once
 
+#include <memory>
+#include <stddef.h>
+#include <string>
+#include <utility>
+#include "Common/EnumTrace.h"
+#include "Common/ExtendedEventMetadata.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
+#include "Common/Trace.h"
+#include "Common/TraceChannelType.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/TraceKeywords.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/TypeTraits.h"
+#include "Common/VariableArgument.h"
+
 namespace Common
 {
 
@@ -87,24 +109,6 @@ namespace Common
 #define OperationalLifeCycleCategory L"LifeCycle"
 #define OperationalUpgradeCategory L"Upgrade"
 #define OperationalHealthCategory L"Health"
-
-#define DECLARE_ENUM_STRUCTURED_TRACE( enumClassName ) \
-    class Trace \
-    { \
-    public: \
-        Trace(Enum e) : enum_(e) { } \
-        void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const; \
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name); \
-        void FillEventData(Common::TraceEventContext & context) const; \
-    private: \
-        class Initializer \
-        { \
-        public: \
-            Initializer(); \
-        }; \
-        static Common::Global<Initializer> GlobalInitializer; \
-        Enum enum_; \
-    }; \
 
 #define BEGIN_ENUM_STRUCTURED_TRACE( enumClassName ) \
     void Trace::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const \

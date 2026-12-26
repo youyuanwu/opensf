@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include "Common/FileLock.h"
+
 namespace Common
 {
 #ifdef PLATFORM_UNIX

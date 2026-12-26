@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <windows.h>
+#include "Common/Atomics.h"
+
 namespace Common
 {
     class AsyncOperationState

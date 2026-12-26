@@ -3,13 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSignal.h"
+
+#include <cerrno>
+#include <signal.h>
+#include "Common/AssertWF.h"
+#include "Common/macro.h"
+#include "Common/VariableArgument.h"
 
 using namespace Common;
 
 void SigUtil::BlockSignalOnCallingThread(int sig)
 {
-    sigset_t sset;
+    sigset_t sset; // NOLINT(misc-include-cleaner) - POSIX provides sigset_t via <signal.h>, not a public bits header.
     sigemptyset(&sset);
     sigaddset(&sset, sig);
 

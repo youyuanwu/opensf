@@ -5,8 +5,16 @@
 
 #pragma once
 
-#include <IFabricSerializableStream.h>
+#include <deque>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
 #include <type_traits>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+#include "serialization/inc/Serialization.h"
 
 struct FabricSerializationHelper;
 

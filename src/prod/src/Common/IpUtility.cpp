@@ -3,7 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IpUtility.h"
+#include <cerrno>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+#include <netinet/in.h>
+#include <stddef.h>
+#include <sys/socket.h>
+#include <windows.h>
+#include <winsock2.h>
+#include <ws2def.h>
+#include "Common/AssertWF.h"
+#include "Common/Endpoint.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/IpAddressPrefix.h"
+#include "Common/StringUtility.h"
+#include <regex>
 #if defined(PLATFORM_UNIX)
 #include <ifaddrs.h>
 #include <resolv.h>

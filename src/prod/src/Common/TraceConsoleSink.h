@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include <iosfwd>
+#include "Common/Global.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#if defined(PLATFORM_UNIX)
+#include "Common/RealConsole.Linux.h"
+#else
+#include "Common/RealConsole.h"
+#endif
+
 namespace Common
 {
     class TraceConsoleSink

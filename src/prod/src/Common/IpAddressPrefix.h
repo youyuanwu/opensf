@@ -5,7 +5,18 @@
 
 #pragma once
 
+#include <set>
+#include <string>
+#include <windows.h>
+#include "Common/Endpoint.h"
+#include "Common/Parse.h"
+#include "Common/Socket.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+
 namespace Common {
+    class FormatOptions;
+
     //
     // IPPrefixes are wierd.
     // They are not traditional prefixes - they are a combination

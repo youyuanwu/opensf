@@ -5,7 +5,14 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
+#include <winsvc.h>
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
 #include "Common/SecureString.h"
+#include "Common/TimeSpan.h"
 
 namespace Common
 {

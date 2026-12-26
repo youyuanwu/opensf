@@ -5,8 +5,21 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <stddef.h>
+#include <sys/types.h>
+#include <windows.h>
+#include "Common/Handle.h"
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
+    class ErrorCode;
+
     class ProcessWait;
     typedef std::shared_ptr<ProcessWait> ProcessWaitSPtr;
 

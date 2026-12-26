@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <memory>
+#include <windows.h>
+#include "Common/HandleBase.h"
+#include "Common/macro.h"
+#include "Common/TokenHandle.h"
+
 namespace Common
 {
     class ProfileHandle;

@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IpUtility.h"
+#include <map>
+#include <string>
+#include <vector>
+#include "Common/Endpoint.h"
+#include "Common/ErrorCode.h"
+#include "Common/IpAddressPrefix.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ParameterValidator.h"
+#include <stddef.h>
+#include <strsafe.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/TextTraceWriter.h"
+#include "resources/Resources.h"
 
 using namespace std;
 

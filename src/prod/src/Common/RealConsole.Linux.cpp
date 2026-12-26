@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/RealConsole.Linux.h"
+
+#include <map>
+#include <stddef.h>
+#include <string>
+#include <utility>
+#include <unistd.h>
+#include <windows.h>
+#include "Common/Global.h"
+#include "Common/GlobalFwd.h"
+#include "Common/StringUtility.h"
+#include "Common/Throw.h"
 
 using namespace std;
 using namespace Common;
@@ -34,7 +45,6 @@ RealConsole::RealConsole() :
     inHandle_( GetStdHandle( STD_INPUT_HANDLE )),
     outHandle_( GetStdHandle( STD_OUTPUT_HANDLE ))
 {
-    DWORD consoleMode;
     consoleOutput_ = (0 != ttyname(STDERR_FILENO));
 }
 

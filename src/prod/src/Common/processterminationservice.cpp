@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ProcessTerminationService.h"
+#include <memory>
+#include <string>
+#include <ktl.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/GeneralEventSource.h"
 
 using namespace std;
 using namespace Common;

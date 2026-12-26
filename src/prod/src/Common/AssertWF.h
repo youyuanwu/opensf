@@ -5,8 +5,15 @@
 
 #pragma once
 
+#include <iosfwd>
+#include "Common/macro.h" // IWYU pragma: export
+#include "Common/StringLiteral.h"
+
 namespace Common
 {
+    class Config;
+    class VariableArgument;
+
     class Assert
     {
         DENY_COPY(Assert)

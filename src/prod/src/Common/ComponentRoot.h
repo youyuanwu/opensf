@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <stddef.h>
+#include "Common/Formatter.h"
 #include <memory>
 #include <string>
 #include <vector>

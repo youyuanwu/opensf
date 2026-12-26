@@ -5,8 +5,23 @@
 
 #pragma once
 
+#include <utility>
+#include <map>
+#include <string>
+#include <windows.h>
+#include "Common/ComponentConfig.h"
+#include "Common/Config.h"
+#include "Common/ConfigEntryBase.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/macro.h"
+#include "Common/StringCollection.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+
 namespace Common
 {
+    class FormatOptions;
+
     template <typename TKey, typename TValue>
     class ConfigCollection : public std::map<TKey, TValue>
     {
@@ -62,7 +77,7 @@ namespace Common
             if (updated)
             {
                 value_ = T::Parse(entries);
-                entries_ = move(entries);
+                entries_ = std::move(entries);
             }
 
             loaded_ = hasValue_ = true;

@@ -5,8 +5,21 @@
 
 #pragma once
 
+#include <map>
+#include <string>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/SecureString.h"
+#include "Common/Thumbprint.h"
+#include "Common/X509StoreLocation.h"
+
 namespace Common
 {
+    class DateTime;
+
     class AccountHelper
     {
     public:

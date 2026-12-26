@@ -5,8 +5,24 @@
 
 #pragma once
 
+#include <set>
+#include <utility>
+#include <vector>
+#include <FabricTypes.h>
+#include "Common/ApiMonitoring.ApiCallDescription.h"
+#include "Common/ApiMonitoring.MonitoringComponentMetadata.h"
+#include "Common/ApiMonitoring.Pointers.h"
+#include "Common/ComponentRoot.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/Timer.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
+    class ErrorCode;
+    class StopwatchTime;
+
     namespace ApiMonitoring
     {
         struct MonitoringComponentConstructorParameters

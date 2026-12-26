@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ServicePlacementPolicyHelper.h"
+#include <string>
+#include <FabricTypes.h>
+#include <windows.h>
+#include "Common/StringUtility.h"
 
 using namespace std;
 using namespace Common;

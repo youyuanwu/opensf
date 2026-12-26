@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <stddef.h>
 #include <utility>
 #include "Common/ComponentRoot.h"
 

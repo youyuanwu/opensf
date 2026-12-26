@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <type_traits>
+#include <utility>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/Throw.h"
 #include <atomic>
 
 namespace Common

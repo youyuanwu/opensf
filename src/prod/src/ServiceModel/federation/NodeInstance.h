@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <string>
+#include "Common/FabricSerializationHelper.h"
+#include "Common/IntegerTypes.h"
+#include "ServiceModel/federation/NodeId.h"
+
 namespace Federation
 {
     // Structure represents information about a particular instance of a node.

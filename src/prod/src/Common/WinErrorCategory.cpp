@@ -3,15 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "WinErrorCategory.h"
+#include "Common/WinErrorCategory.h"
+
+#include <string>
+#include <system_error>
+#include <winbase.h>
 
 namespace microsoft
 {
     namespace detail
     {
-        #define NULL 0
-
         class winerror_category_impl : public std::error_category
         {
         public:
@@ -20,10 +21,9 @@ namespace microsoft
             virtual std::string message(int value) const  
             {
                 std::string result;
-                DWORD size = 255;
-                result.resize(size);
-                DWORD ret = FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM + 255,
-                    NULL, value, 0, &result[0], 255,  0);
+                result.resize(255);
+                auto ret = FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM + 255,
+                    nullptr, value, 0, &result[0], 255, nullptr);
 
                 if (ret == 0)
                 {

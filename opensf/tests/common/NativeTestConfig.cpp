@@ -1,4 +1,15 @@
-#include "stdafx.h"
+#include <memory>
+#include <string>
+#include <FabricCommon_.h>
+#include "Common/ComConfigStore.h"
+#include "Common/ComPointer.h"
+#include "Common/ComStringResult.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/Environment.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/File.h"
+#include "Common/FileConfigStore.h"
+#include "Common/Global.h"
 
 using namespace Common;
 

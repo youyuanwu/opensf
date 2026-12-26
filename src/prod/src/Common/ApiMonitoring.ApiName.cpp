@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-using namespace std;
-using namespace Common;
-using namespace Federation;
+#include "Common/ApiMonitoring.ApiName.h"
+#include "Common/AssertWF.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/VariableArgument.h"
 
 namespace Common
 {

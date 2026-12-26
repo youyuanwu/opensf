@@ -4,7 +4,17 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/X509StoreLocation.h"
+#include <string>
+#include <FabricTypes.h>
+#include <sal.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
 
 namespace Common
 {

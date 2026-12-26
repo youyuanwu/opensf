@@ -5,8 +5,20 @@
 
 #pragma once
 
+#include <list>
+#include <memory>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/Atomics.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
+    class TimeSpan;
+
     class LockAsyncOperation;
 
     class AsyncExclusiveLock

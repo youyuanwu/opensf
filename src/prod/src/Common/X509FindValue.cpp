@@ -3,7 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/X509FindValue.h"
+#include <string>
+#include <utility>
+#include <FabricTypes.h>
+#include <ntstatus.h>
+#include <wincrypt.h>
+#include <windows.h>
+#include "Common/CommonName.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/SubjectName.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/Thumbprint.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/X509FindSubjectAltName.h"
+#include "Common/X509FindType.h"
 
 using namespace Common;
 using namespace std;

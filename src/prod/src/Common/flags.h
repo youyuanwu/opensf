@@ -5,8 +5,17 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
+#include "Common/FabricSerializationHelper.h"
+#include "Common/FormatHandler.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class TraceEventContext;
+
 #define BEGIN_DECLARE_T_FLAGS_CLASS( T, ClassName ) \
     class ClassName : public Common::FlagsBase<T> \
     { \

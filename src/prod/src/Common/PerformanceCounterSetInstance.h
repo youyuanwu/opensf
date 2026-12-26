@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include <iosfwd>
+#include <map>
+#include <memory>
+#include <vector>
+#include <perflib.h>
+#include "Common/macro.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterData.h"
+
 namespace Common
 {
     class PerformanceCounterSet;
@@ -19,7 +28,7 @@ namespace Common
 
         PerformanceCounterData & GetCounter(PerformanceCounterId id);
 
-        HRESULT PerformanceCounterSetInstance::SetCounterRefValue(PerformanceCounterId id, void *addr);
+        HRESULT SetCounterRefValue(PerformanceCounterId id, void *addr);
 
     private:
 
