@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -35,7 +49,7 @@ NodeHealthStateFilter::~NodeHealthStateFilter()
 wstring NodeHealthStateFilter::ToJsonString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<NodeHealthStateFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<NodeHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
          return wstring();
@@ -46,7 +60,7 @@ wstring NodeHealthStateFilter::ToJsonString() const
 
 ErrorCode NodeHealthStateFilter::FromJsonString(wstring const & str, __inout NodeHealthStateFilter & filter)
 {
-    return JsonHelper::Deserialize(filter, str);
+    return opensf::deserialize_json(filter, str);
 }
 
 bool NodeHealthStateFilter::IsRespected(FABRIC_HEALTH_STATE healthState) const

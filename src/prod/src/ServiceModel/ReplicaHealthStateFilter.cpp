@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -35,7 +43,7 @@ ReplicaHealthStateFilter::~ReplicaHealthStateFilter()
 wstring ReplicaHealthStateFilter::ToJsonString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ReplicaHealthStateFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ReplicaHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
          return wstring();
@@ -46,7 +54,7 @@ wstring ReplicaHealthStateFilter::ToJsonString() const
 
 ErrorCode ReplicaHealthStateFilter::FromJsonString(wstring const & str, __inout ReplicaHealthStateFilter & filter)
 {
-    return JsonHelper::Deserialize(filter, str);
+    return opensf::deserialize_json(filter, str);
 }
 
 bool ReplicaHealthStateFilter::IsRespected(FABRIC_HEALTH_STATE healthState) const

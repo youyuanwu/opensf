@@ -243,6 +243,17 @@ The legacy [ResourceMonitor public header](../../src/prod/src/ServiceModel/manag
 still supplies the aggregate headers to existing callers. The module uses
 only [ResourceMonitorTypes.h](../../src/prod/src/ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h).
 
+Use [opensf.servicemodel.health](../../opensf/modules/health.cppm) for health
+filters, aggregated states, chunks and evaluations. Keep derived evaluations
+with their activator specializations in
+[HealthEvaluationTypes.h](../../src/prod/src/ServiceModel/HealthEvaluationTypes.h).
+The JSON filter implementations use `opensf.common.json`. The cluster chunk
+query still includes [HealthFilterTypes.h](../../src/prod/src/ServiceModel/HealthFilterTypes.h)
+directly because Clang defers parsing its filter-list and `unordered_set`
+templates. Four evaluation implementations also import the Naming module for
+`ServiceModelEventSource`. Where Clang sees the same `__declspec(property)`
+in multiple module fragments, call its declared getter directly.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.

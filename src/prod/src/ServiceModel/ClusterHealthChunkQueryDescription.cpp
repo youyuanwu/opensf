@@ -3,7 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <set>
+#include <unordered_set>
+#include "Common/CommonConfig.h"
+#include "Common/StringResource.h"
+#include "Common/XmlReader.h"
+#include "Common/XmlWriter.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HealthFilterTypes.h"
+#include "ServiceModel/ServiceTypeHealthPolicy.h"
+#include "ServiceModel/ApplicationHealthPolicy.h"
+#include "ServiceModel/ClusterHealthPolicy.h"
+#include "ServiceModel/ApplicationHealthPolicyMap.h"
+#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/ClusterHealthChunkQueryDescription.h"
+#include "ServiceModel/HMResource.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

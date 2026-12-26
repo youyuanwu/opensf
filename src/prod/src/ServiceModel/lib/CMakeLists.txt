@@ -756,6 +756,7 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/faultanalysis.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/health.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/hosting.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/resourcemonitor.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
@@ -765,9 +766,16 @@ if(BUILD_SF_NATIVE)
     set(module_sources ${LINUX_SOURCES})
     list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/(FaultAnalysisService|ResourceMonitor)|hosting2|naming)/")
     list(REMOVE_ITEM module_sources ../management/FaultAnalysisService/FASResource.cpp)
+    set(health_sources ${LINUX_SOURCES})
+    list(FILTER health_sources INCLUDE REGEX "^\\.\\./[^/]*(AggregatedHealthState|Health.*Filter|Health.*Chunk.*|HealthEvaluation.*)\\.cpp$")
 
     set_source_files_properties(
         ${module_sources}
+        ${health_sources}
+        ../ApplicationUnhealthyEvaluation.cpp
+        ../applicationtypeapplicationshealthevaluation.cpp
+        ../nodehealthstatechunklist.cpp
+        ../replicahealthstatechunk.cpp
         ../ApplicationIsolationPolicyType.cpp
         ../ApplicationStatus.cpp
         ../ApplicationTypeStatus.cpp

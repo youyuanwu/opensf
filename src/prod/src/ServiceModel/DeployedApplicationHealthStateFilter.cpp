@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -37,7 +52,7 @@ DeployedApplicationHealthStateFilter::~DeployedApplicationHealthStateFilter()
 wstring DeployedApplicationHealthStateFilter::ToJsonString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<DeployedApplicationHealthStateFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<DeployedApplicationHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
          return wstring();
@@ -48,7 +63,7 @@ wstring DeployedApplicationHealthStateFilter::ToJsonString() const
 
 ErrorCode DeployedApplicationHealthStateFilter::FromJsonString(wstring const & str, __inout DeployedApplicationHealthStateFilter & filter)
 {
-    return JsonHelper::Deserialize(filter, str);
+    return opensf::deserialize_json(filter, str);
 }
 
 bool DeployedApplicationHealthStateFilter::IsRespected(FABRIC_HEALTH_STATE healthState) const

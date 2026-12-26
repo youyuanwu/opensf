@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -37,7 +51,7 @@ ServiceHealthStateFilter::~ServiceHealthStateFilter()
 wstring ServiceHealthStateFilter::ToJsonString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ServiceHealthStateFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ServiceHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
          return wstring();
@@ -48,7 +62,7 @@ wstring ServiceHealthStateFilter::ToJsonString() const
 
 ErrorCode ServiceHealthStateFilter::FromJsonString(wstring const & str, __inout ServiceHealthStateFilter & filter)
 {
-    return JsonHelper::Deserialize(filter, str);
+    return opensf::deserialize_json(filter, str);
 }
 
 bool ServiceHealthStateFilter::IsRespected(FABRIC_HEALTH_STATE healthState) const
@@ -84,7 +98,7 @@ ErrorCode ServiceHealthStateFilter::FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_FI
             if (!NamingUri::TryParse(serviceNameFilter_, /*out*/nameUri))
             {
                 ErrorCode error(ErrorCodeValue::InvalidNameUri, wformatString("{0} {1}.", GET_NAMING_RC(Invalid_Uri), serviceNameFilter_));
-                Trace.WriteWarning(Uri::TraceCategory, "NamingUri::TryPase: {0}: {1}", error, error.Message);
+                Trace.WriteWarning(Uri::TraceCategory, "NamingUri::TryPase: {0}: {1}", error, error.get_Message());
                 return error;
             }
         }

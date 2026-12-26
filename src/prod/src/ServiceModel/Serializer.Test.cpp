@@ -1920,6 +1920,60 @@ namespace ServiceModelTests
 
     BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
 
+    BOOST_AUTO_TEST_CASE(NestedHealthFiltersPreserveDefaultSelection)
+    {
+        ApplicationHealthStatesFilter query;
+        ApplicationHealthStateFilter chunk;
+        BOOST_CHECK(query.IsRespected(FABRIC_HEALTH_STATE_OK));
+        BOOST_CHECK(!chunk.IsRespected(FABRIC_HEALTH_STATE_OK));
+
+        ServiceHealthStateFilter service(FABRIC_HEALTH_STATE_FILTER_ERROR);
+        service.ServiceNameFilter = L"fabric:/app/service";
+        chunk.AddServiceHealthStateFilter(move(service));
+
+        ApplicationHealthStateFilter restored;
+        BOOST_REQUIRE(ApplicationHealthStateFilter::FromJsonString(chunk.ToJsonString(), restored).IsSuccess());
+        BOOST_CHECK(restored.IsRespected(FABRIC_HEALTH_STATE_OK));
+        BOOST_REQUIRE_EQUAL(restored.ServiceFilters.size(), 1u);
+        auto const & child = restored.ServiceFilters.front();
+        BOOST_CHECK(child.ServiceNameFilter == L"fabric:/app/service");
+        BOOST_CHECK(child.IsRespected(FABRIC_HEALTH_STATE_ERROR));
+        BOOST_CHECK(!child.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+    }
+
+    BOOST_AUTO_TEST_CASE(HealthChunkPreservesTotalCount)
+    {
+        vector<NodeHealthStateChunk> nodes;
+        nodes.emplace_back(L"node-1", FABRIC_HEALTH_STATE_WARNING);
+        NodeHealthStateChunkList input(3, move(nodes));
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        NodeHealthStateChunkList restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        BOOST_CHECK_EQUAL(restored.TotalCount, 3u);
+        BOOST_REQUIRE_EQUAL(restored.Count, 1u);
+        BOOST_CHECK(restored.Items.front().NodeName == L"node-1");
+        BOOST_CHECK(restored.Items.front().HealthState == FABRIC_HEALTH_STATE_WARNING);
+    }
+
+    BOOST_AUTO_TEST_CASE(NodeHealthEvaluationRoundTrip)
+    {
+        HealthEvaluation input(make_shared<NodeHealthEvaluation>(
+            L"node-1", FABRIC_HEALTH_STATE_ERROR, HealthEvaluationList{}));
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        HealthEvaluation restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        ScopedHeap heap;
+        FABRIC_HEALTH_EVALUATION output{};
+        BOOST_REQUIRE(restored.ToPublicApi(heap, output).IsSuccess());
+        BOOST_REQUIRE(output.Kind == FABRIC_HEALTH_EVALUATION_KIND_NODE && output.Value != nullptr);
+        auto node = static_cast<FABRIC_NODE_HEALTH_EVALUATION const *>(output.Value);
+        BOOST_REQUIRE(node->NodeName != nullptr);
+        BOOST_CHECK(wstring(node->NodeName) == L"node-1");
+        BOOST_CHECK(node->AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
+    }
+
     BOOST_AUTO_TEST_CASE(FaultAnalysisNamedPartitionRoundTrip)
     {
         using Management::FaultAnalysisService::InvokeDataLossDescription;

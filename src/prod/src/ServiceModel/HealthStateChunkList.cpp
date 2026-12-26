@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.formatting;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;

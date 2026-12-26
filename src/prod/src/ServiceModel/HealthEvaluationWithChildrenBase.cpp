@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
+import opensf.servicemodel.naming;
 
 using namespace std;
 using namespace Common;
@@ -79,7 +88,7 @@ wstring HealthEvaluationWithChildrenBase::GetUnhealthyEvaluationDescription(wstr
         {
             // Write each child on a new line
             writer.WriteLine();
-            writer.Write(eval.Evaluation->GetUnhealthyEvaluationDescription(newIndent));
+            writer.Write(eval.get_EvaluationReason()->GetUnhealthyEvaluationDescription(newIndent));
         }
     }
 
@@ -94,7 +103,7 @@ void HealthEvaluationWithChildrenBase::WriteTo(__in TextWriter& writer, FormatOp
     }
     else if (unhealthyEvaluations_.size() == 1)
     {
-        writer.Write("\r\n{0} {1}", description_, *unhealthyEvaluations_[0].Evaluation);
+        writer.Write("\r\n{0} {1}", description_, *unhealthyEvaluations_[0].get_EvaluationReason());
     }
     else
     {
@@ -117,7 +126,7 @@ void HealthEvaluationWithChildrenBase::WriteToEtw(uint16 contextSequenceId) cons
         ServiceModel::ServiceModelEventSource::Trace->UnhealthyHealthEvaluationWithOneChildDescription(
             contextSequenceId,
             description_,
-            *unhealthyEvaluations_[0].Evaluation);
+            *unhealthyEvaluations_[0].get_EvaluationReason());
     }
     else
     {
