@@ -5,6 +5,7 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/Config.h"
+#include "Common/ErrorCode.h"
 #include "ServiceModel/AssemblyType.h"
 #include "ServiceModel/ClientServerTransportType.h"
 #include "ServiceModel/management/RepairManager/RepairImpactKind.h"
@@ -30,6 +31,16 @@ namespace ServiceModelTests
     };
 
     BOOST_GLOBAL_FIXTURE(ModuleSetup);
+
+    ErrorCode RoundTripModelV2Endpoint(std::wstring const & json, std::wstring & output);
+
+    BOOST_AUTO_TEST_CASE(ImportedModelV2EndpointRoundTrip)
+    {
+        std::wstring const json = LR"({"name":"listener","port":8080})";
+        std::wstring output;
+        BOOST_REQUIRE(RoundTripModelV2Endpoint(json, output).IsSuccess());
+        BOOST_CHECK(output == json);
+    }
 
     BOOST_AUTO_TEST_CASE(EnumDiagnosticsUseDeclaredNames)
     {

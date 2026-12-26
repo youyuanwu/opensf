@@ -69,8 +69,10 @@ to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
 The native build compiles libc++'s `std` interface,
 [opensf.common.formatting](../../opensf/modules/formatting.cppm),
-[opensf.common.strings](../../opensf/modules/strings.cppm) and
-[opensf.common.tracing](../../opensf/modules/tracing.cppm) once per build
+[opensf.common.strings](../../opensf/modules/strings.cppm),
+[opensf.common.tracing](../../opensf/modules/tracing.cppm),
+[opensf.common.serialization](../../opensf/modules/serialization.cppm) and
+[opensf.common.json](../../opensf/modules/json.cppm) once per build
 tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
 CMake's `CXX_MODULES` file sets rather than the version-specific experimental
 `import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
@@ -80,8 +82,9 @@ to the full path of the matching libc++ module source when configuring.
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. The module interfaces disable
-delayed template parsing and bypass the compiler launcher so Clang always
+callers use the same types and symbols. The standard, formatting, strings
+and tracing interfaces disable delayed template parsing. Module interfaces
+bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
 When migrating a writer, include its own header and any other direct
@@ -110,6 +113,16 @@ also supplies `BEGIN_ENUM_TO_TEXT` and `BEGIN_FLAGS_TO_TEXT` for explicit
 labels and flag combinations. See [ActivityType.cpp](../../src/prod/src/Common/ActivityType.cpp)
 and [RepairTaskFlags.cpp](../../src/prod/src/ServiceModel/management/RepairManager/RepairTaskFlags.cpp).
 Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
+
+Use `import opensf.common.serialization;` for `Common::FabricSerializer`.
+Include `Common/SizeEstimationMacros.h` for `INITIALIZE_SIZE_ESTIMATION`.
+Use `import opensf.common.json;` for `opensf::serialize_json` and
+`opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
+strings. These call the existing JSON serializer with the supplied flags.
+KTL still requires delayed template parsing, so these modules instantiate
+the serializer operations in their interfaces rather than making importers
+parse template bodies with missing declarations. See the
+[endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp).
 
 Use `import std;` in implementations, not in headers shared with unscanned
 sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
@@ -182,7 +195,16 @@ registration and the per-source exceptions once all its sources are converted.
 
 `ServiceModel` is partway through this migration. Its standalone enums,
 application and package identifiers, versions and Federation node values
-build without the PCH. Keep `ServiceModel/ServiceModel.h` out of converted
+build without the PCH. All production sources in `modelV2/` also skip the PCH.
+[opensf.servicemodel.modelv2](../../opensf/modules/modelv2.cppm) compiles
+the existing field declarations in its global module fragment. Import it
+instead of including individual model headers that depend on the declaration
+order in [ModelV2Types.h](../../src/prod/src/ServiceModel/modelV2/ModelV2Types.h).
+Seven implementations still include that header and import `std` or other
+Common modules: Clang 21 cannot instantiate some delayed `shared_ptr` and
+`unordered_set` operations from the model interface.
+
+Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
 For generated enum types, include

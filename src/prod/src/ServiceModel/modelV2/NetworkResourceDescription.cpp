@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
+
+using std::wstring;
+using std::move;
 
 using namespace Common;
 using namespace ServiceModel::ModelV2;

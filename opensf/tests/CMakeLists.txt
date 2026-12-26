@@ -1,5 +1,8 @@
 # Extend the upstream suites without changing their filters, fixtures or PCHs.
 target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp common/CommonPrimitives.Test.cpp common/TextTraceWriter.Test.cpp)
+target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
+set_source_files_properties(serialization/ModelV2RoundTrip.cpp TARGET_DIRECTORY ServiceModel.Test
+    PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
 target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 

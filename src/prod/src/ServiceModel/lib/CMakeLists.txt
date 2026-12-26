@@ -241,7 +241,6 @@ set( LINUX_SOURCES
     ../modelV2/ApplicationScopedVolume.cpp
     ../modelV2/VolumeQueryDescription.cpp
     ../modelV2/VolumeQueryResult.cpp
-    ../modelV2/SettingDescription.cpp
     ../modelV2/NetworkResourceDescription.cpp
     ../modelV2/GatewayResourceDescription.cpp
     ../modelV2/GatewayDestination.cpp
@@ -750,6 +749,16 @@ add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 
 if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
+    add_library(SfModelV2 OBJECT)
+    set_property(TARGET SfModelV2 PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfModelV2 PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm")
+    target_link_libraries(objects_servicemodel PRIVATE SfModelV2)
+    target_link_libraries(${lib_ServiceModel} PUBLIC SfModelV2)
+
+    set(model_v2_sources ${LINUX_SOURCES})
+    list(FILTER model_v2_sources INCLUDE REGEX "^\\.\\./modelV2/")
 
     set_source_files_properties(
         ../ApplicationIsolationPolicyType.cpp
@@ -763,10 +772,7 @@ if(BUILD_SF_NATIVE)
         ../DeploymentStatus.cpp
         ../DllHostIsolationPolicyType.cpp
         ../EntryPointStatus.cpp
-        ../modelV2/DiagnosticsSinkKind.cpp
-        ../modelV2/ApplicationScopedVolumeProvider.cpp
-        ../modelV2/HttpHeaderMatchType.cpp
-        ../modelV2/HttpPathMatchType.cpp
+        ${model_v2_sources}
         ../PackageSharingPolicyTypeScope.cpp
         ../PartitionSchemeDescription.cpp
         ../Priority.cpp

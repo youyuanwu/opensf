@@ -257,14 +257,17 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(SfFormatting PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
-    # Importers must be able to instantiate templates without reparsing their headers.
-    target_compile_options(SfFormatting PRIVATE -fno-delayed-template-parsing)
+    # KTL still requires delayed parsing; its modules instantiate the exported operations.
+    set(eager_modules "${OPENSF_LIBCXX_STD_MODULE}"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/strings.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/tracing.cppm")
+    set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${libcxx_module_dir}" "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${OPENSF_LIBCXX_STD_MODULE}"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/strings.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/tracing.cppm")
+        FILES ${eager_modules}
+            "${CMAKE_SOURCE_DIR}/opensf/modules/serialization.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/json.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     set_source_files_properties(

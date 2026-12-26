@@ -2,7 +2,12 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/SizeEstimationMacros.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
 
 using namespace std;
 using namespace Common;
