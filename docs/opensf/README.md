@@ -1875,7 +1875,10 @@ transport boundary for the existing epoch and operation metadata wire types.
 Do not include `Replication.h`, `Replication.Public.h` or `stdafx.h` in
 these consumers.
 
-`Replication.Test` runs all 204 registered Linux cases, covering role changes,
+`Replication.Test` scans all 17 sources without a PCH. Use
+`TestReplicatorTypes.h` for the COM factory and public API fixtures; the queue,
+transport and replica tests use the corresponding production type headers.
+The suite runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second
 unreachable-replica test. Legacy `Store` tests are not yet included.

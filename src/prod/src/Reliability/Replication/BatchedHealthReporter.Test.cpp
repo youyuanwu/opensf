@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "HealthTypes.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "ComTestOperation.h"
 #include "TestHealthClient.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace ReplicationUnitTest
 {

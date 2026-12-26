@@ -3,12 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TransportTypes.h"
+#include "SettingsTypes.h"
+#include "Common/Random.h"
+#include "Common/TestPortHelper.h"
+#include "OperationTypes.h"
+#include "ReplicationFromHeader.h"
 #include "ComTestOperation.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
  
+import std;
+import opensf.common.tracing;
+
 namespace ReplicationUnitTest
 {
     using namespace Common;

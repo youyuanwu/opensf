@@ -19,7 +19,7 @@ PCH_FREE = {
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
     "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
     "objects_LoadBalancingCommon", "objects_LoadBalancing", "LoadBalancing.Test",
-    "objects_replication",
+    "objects_replication", "Replication.Test",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",

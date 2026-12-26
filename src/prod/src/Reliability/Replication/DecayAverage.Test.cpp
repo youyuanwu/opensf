@@ -3,10 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/StopwatchTime.h"
+#include "DecayAverage.h"
+#include "standarddeviation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace ReplicationUnitTest
 {

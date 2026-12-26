@@ -3,15 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TestReplicatorTypes.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Common/TestPortHelper.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
  #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
 #include "ComProxyTestReplicator.h"
-#include "ComReplicatorFactory.h"
-#include "ComReplicator.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace ReplicationUnitTest
 {

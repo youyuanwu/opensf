@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "RuntimeTypes.h"
+#include "Common/TextTraceComponent.h"
+
 namespace ReplicationUnitTest
 {
     class ComTestOperation : public IFabricOperationData, private Common::ComUnknownBase,  public Common::TextTraceComponent<Common::TraceTaskCodes::Replication>
