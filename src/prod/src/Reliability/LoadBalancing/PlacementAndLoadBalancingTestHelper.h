@@ -125,19 +125,19 @@ namespace Reliability
                 int& sharedDisappearReplicaCount,
                 Federation::NodeId nodeId) const;
 
-            void GetReservedLoadNode(wstring const& metricName, int64 & reservedLoadUsed, Federation::NodeId) const;
+            void GetReservedLoadNode(std::wstring const& metricName, int64 & reservedLoadUsed, Federation::NodeId) const;
 
             // helper function for getting load - used to merge the logic for nonAppGroup and appGroup applications
             void GetApplicationSumLoadAndCapacityHelper(
                 ServiceDomain const& serviceDomain,
                 uint64 appId,
-                wstring const& metricName,
+                std::wstring const& metricName,
                 int64 & appSumLoad,
                 int64& size) const;
 
             void GetApplicationSumLoadAndCapacity(
-                wstring const& appName, 
-                wstring const& metricName, 
+                std::wstring const& appName,
+                std::wstring const& metricName,
                 int64 & reservedCapacity, 
                 int64& size) const;
 

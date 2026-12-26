@@ -45,7 +45,7 @@ namespace Management
 
             std::shared_ptr<NetworkDefinition> Clone()
             {
-                auto networkDefinition = make_shared<NetworkDefinition>(this->networkName_,
+                auto networkDefinition = std::make_shared<NetworkDefinition>(this->networkName_,
                     this->networkId_,
                     this->subnet_,
                     this->subnetPrefix_,

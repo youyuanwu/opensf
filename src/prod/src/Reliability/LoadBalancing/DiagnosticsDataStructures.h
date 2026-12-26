@@ -7,10 +7,7 @@
 
 #include "stdafx.h"
 #include "Common/StringUtility.h"
-#include "SchedulerStage.h"
-#include "IConstraint.h"
-#include "Common/StringUtility.h"
-#include "ServiceModel/federation/NodeId.h"
+#include "DecisionToken.h"
 
 namespace Reliability
 {
@@ -215,47 +212,6 @@ namespace Reliability
              bool changed_;
              std::vector<Node> const * plbNodesPtr_;
         };
-
-        class DecisionToken
-        {
-            DENY_COPY(DecisionToken);
-
-            Common::Guid decisionId_;
-
-            // 0th Bit ClientAPICall
-            // 1st Bit Skip
-            // 2nd Bit NoneExpired
-            // 3rd Bit Placement
-            // 4th Bit Balancing
-            // 9th Bit Constraint
-            // 10th Bit Onwards, which Constraints
-            int32 reasonToken_;
-
-        public:
-            DecisionToken() : decisionId_(Common::Guid::NewGuid()), reasonToken_(0) {};
-            DecisionToken(Common::Guid id, int32 reason) : decisionId_(id), reasonToken_(reason) {};
-            DecisionToken(DecisionToken && other) : decisionId_(std::move(other.decisionId_)), reasonToken_(std::move(other.reasonToken_)) {};
-
-            __declspec (property(get=get_DecisionId)) Common::Guid DecisionId;
-            Common::Guid get_DecisionId() const { return decisionId_; }
-
-            __declspec (property(get=get_ReasonToken)) int32 ReasonToken;
-            int32 get_ReasonToken() const { return reasonToken_; }
-
-            void WriteToEtw(uint16 contextSequenceId) const;
-
-            void SetToken(Common::Guid const & id, SchedulerStage::Stage stage, std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & data);
-
-            bool CheckToken(SchedulerStage::Stage stage) const;
-
-            bool CheckToken(SchedulerStage::Stage stage, IConstraint::Enum constraintType) const;
-
-            SchedulerStage::Stage GetStage() const;
-
-            std::wstring ToString() const;
-        };
-
-        void WriteToTextWriter(Common::TextWriter & w, DecisionToken const & val);
 
         class MetricBalancingDiagnosticInfo
         {

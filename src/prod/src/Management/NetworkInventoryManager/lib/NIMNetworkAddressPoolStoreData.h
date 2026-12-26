@@ -101,8 +101,8 @@ namespace Management
             IPv4AllocationPoolSPtr ipPool_;
         };
 
-        typedef shared_ptr<NIMNetworkMACAddressPoolStoreData> NIMNetworkMACAddressPoolStoreDataSPtr;
-        typedef shared_ptr<NIMNetworkIPv4AddressPoolStoreData> NIMNetworkIPv4AddressPoolStoreDataSPtr;
+        typedef std::shared_ptr<NIMNetworkMACAddressPoolStoreData> NIMNetworkMACAddressPoolStoreDataSPtr;
+        typedef std::shared_ptr<NIMNetworkIPv4AddressPoolStoreData> NIMNetworkIPv4AddressPoolStoreDataSPtr;
     }
 }
 

@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "UpgradeContextTypes.h"
+#include "FederationTypes.h"
+#include "MessageTypes.h"
+#include "CacheTypes.h"
+#include "StoreTypes.h"
+#include "HealthClientTypes.h"
+#include "QueueTypes.h"
+#include "Common/MoveUPtr.h"
+#include "Reliability/Failover/common/NodeActivateRequestMessageBody.h"
+#include "ServiceModel/federation/NodeIdGenerator.h"
+#include "Reliability/LoadBalancing/NodeDescription.h"
+#include "NodeCounts.h"
+#include "NodeCache.PeriodicTaskCounts.h"
+#include "TraceEnums.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace std;
 using namespace Common;

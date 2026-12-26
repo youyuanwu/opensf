@@ -3,7 +3,28 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ManagerTypes.h"
+#include "CacheTypes.h"
+#include "QueueTypes.h"
+#include "ApplicationTypes.h"
+#include "HealthClientTypes.h"
+#include "StoreTypes.h"
+#include "LoadTypes.h"
+#include "Common/Random.h"
+#include "Common/SequenceNumber.h"
+#include "ServiceModel/HealthAttributeNames.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "FailoverUnitCountsContext.h"
+#include "PendingTask.h"
+#include "PlacementTask.h"
+#include "ReconfigurationTask.h"
+#include "StateUpdateTask.h"
+#include "StatelessCheckTask.h"
+#include "TraceEnums.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace Common;
 using namespace std;

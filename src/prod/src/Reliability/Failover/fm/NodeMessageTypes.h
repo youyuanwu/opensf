@@ -1,0 +1,17 @@
+#pragma once
+
+#include "Reliability/Failover/common/UpgradeTypes.h"
+#include "Reliability/Failover/common/NodeDescription.h"
+#include "Reliability/Failover/common/ChangeNotificationChallenge.h"
+#include "Reliability/Failover/common/NodeUpMessageBody.h"
+#include "Reliability/Failover/common/NodeUpAckMessageBody.h"
+#include "Reliability/Failover/common/NodeActivateReplyMessageBody.h"
+#include "Reliability/Failover/common/NodeDeactivateReplyMessageBody.h"
+#include "Reliability/Failover/common/NodeUpdateServiceReplyMessageBody.h"
+#include "Reliability/Failover/common/NodeUpgradeReplyMessageBody.h"
+#include "Reliability/Failover/common/NodeFabricUpgradeReplyMessageBody.h"
+#include "Reliability/Failover/common/AvailableContainerImagesMessageBody.h"
+#include "Reliability/Failover/common/ServiceTypeNotificationRequestMessageBody.h"
+#include "Reliability/Failover/common/ServiceTypeNotificationReplyMessageBody.h"
+#include "Reliability/Failover/common/ServiceTypeUpdateMessageBody.h"
+#include "Reliability/Failover/common/ServiceTypeUpdateReplyMessageBody.h"

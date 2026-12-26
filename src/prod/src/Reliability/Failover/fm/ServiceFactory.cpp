@@ -3,7 +3,36 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceReplicaTypes.h"
+#include "ManagerTypes.h"
+#include "FederationTypes.h"
+#include "Common/Path.h"
+#include "Common/ProcessTerminationService.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+#include "Reliability/Failover/common/FailoverConfigTypes.h"
+#include "ServiceModel/reliability/replication/ReplicatorSettings.h"
+#include "Store/StoreConfig.h"
+#include "api/definitions/IEseLocalStoreSettingsResult.h"
+#include "api/definitions/IKeyValueStoreReplicaSettingsResult.h"
+#include "api/definitions/IClientFactory.h"
+#include "api/definitions/IStatefulServiceFactory.h"
+#include "Store/SecondaryNotificationMode.h"
+#include "Store/FullCopyMode.h"
+#include "Store/ReplicatedStoreSettings.h"
+#include "Store/EseLocalStoreSettings.h"
+#include "ktllogger/KtlLoggerPointers.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/Hosting.RuntimePointers.h"
+#include "Reliability/Failover/IFederationWrapper.h"
+
+namespace Transport { class IpcServer; }
+
+#include "Reliability/Failover/IReliabilitySubsystem.h"
+#include "ServiceFactory.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;
@@ -55,7 +84,7 @@ FailoverManagerServiceFactory::~FailoverManagerServiceFactory()
 ErrorCode FailoverManagerServiceFactory::CreateReplica(
     wstring const & serviceType,
     NamingUri const & serviceName,
-    vector<byte> const & initializationData, 
+    vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     __out IStatefulServiceReplicaPtr & replicaResult)

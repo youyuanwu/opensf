@@ -5,8 +5,6 @@
 
 #pragma once
 
-#include "stdafx.h"
-
 namespace Reliability
 {
     namespace LoadBalancingComponent

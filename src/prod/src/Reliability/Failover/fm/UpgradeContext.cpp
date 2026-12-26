@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FailoverUnitTypes.h"
+#include "ManagerTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
+import opensf.failover.fm.upgrades;
 
 using namespace std;
 using namespace Common;

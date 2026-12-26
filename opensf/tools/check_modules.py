@@ -17,7 +17,7 @@ PCH_FREE = {
     "objects_Transport", "Transport.Test", "objects_TcpServiceCommunication",
     "TcpServiceCommunication.Test", "Hosting2", "Hosting2.Test", "objects_ApiWrappers",
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
-    "objects_FailoverRA", "RA.Test",
+    "objects_FailoverFM", "objects_FailoverRA", "RA.Test",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",

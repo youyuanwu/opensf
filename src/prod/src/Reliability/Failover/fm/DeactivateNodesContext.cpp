@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "UpgradeContextTypes.h"
+#include "FederationTypes.h"
+#include "Federation/FederationConfig.h"
+#include "MessageTypes.h"
+#include "Reliability/Failover/common/NodeDeactivateRequestMessageBody.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace Common;
 using namespace Federation;

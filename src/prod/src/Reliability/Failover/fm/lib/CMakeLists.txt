@@ -95,7 +95,6 @@ set( LINUX_SOURCES
 )
 
 add_library(objects_FailoverFM OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_FailoverFM ../stdafx.h)
 if(BUILD_SF_NATIVE)
     set(fm_modules "${CMAKE_SOURCE_DIR}/opensf/modules/failover/fm")
     set(fm_interfaces
@@ -106,64 +105,19 @@ if(BUILD_SF_NATIVE)
         "${fm_modules}/manager.cppm"
         "${fm_modules}/nodes.cppm"
         "${fm_modules}/records.cppm"
+        "${fm_modules}/replicas.cppm"
         "${fm_modules}/services.cppm"
-        "${fm_modules}/state.cppm")
+        "${fm_modules}/state.cppm"
+        "${fm_modules}/upgrades.cppm")
     set_property(TARGET objects_FailoverFM PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(objects_FailoverFM PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${fm_interfaces})
     target_link_libraries(objects_FailoverFM PRIVATE SfFailoverModules)
     set_source_files_properties("${fm_modules}/diagnostics.cppm" "${fm_modules}/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
-    set_source_files_properties(${fm_interfaces}
-        ../AutoScalingTask.cpp
-        ../BackgroundThreadContext.cpp
-        ../ChangeNotificationMessageBody.cpp
-        ../CommitJobQueue.cpp
-        ../CommonJobQueue.cpp
-        ../DeleteServiceAction.cpp
-        ../DeleteServiceContext.cpp
-        ../EventSource.cpp
-        ../EventSource.FailoverUnit.cpp
-        ../FailoverThrottle.cpp
-        ../FailoverUnitCache.cpp
-        ../FailoverUnitCacheEntry.cpp
-        ../FailoverUnitConfiguration.cpp
-        ../FailoverUnitCountsContext.cpp
-        ../FailoverUnitHealthState.cpp
-        ../FailoverUnitJobQueue.cpp
-        ../FMServiceLookupTable.cpp
-        ../LoadCache.cpp
-        ../LoadInfo.cpp
-        ../LockedFailoverUnitPtr.cpp
-        ../NodeCache.PeriodicTaskCounts.cpp
-        ../NodeCounts.cpp
-        ../NodeDeactivationInfo.cpp
-        ../PerformanceCounters.cpp
-        ../PlacementTask.cpp
-        ../PlbApiCallName.cpp
-        ../QueueCounts.cpp
-        ../RepartitionInfo.cpp
-        ../RepartitionType.cpp
-        ../SaveLookupVersionAction.cpp
-        ../ServiceCache.ContextCounts.cpp
-        ../ServiceCache.PeriodicTaskCounts.cpp
-        ../ServiceCache.RemoveFromDisabledNodesAsyncOperation.cpp
-        ../ServiceCache.UpdateServiceTypesAsyncOperation.cpp
-        ../ServiceCounts.cpp
-        ../ServiceLookupTable.cpp
-        ../ServiceTableUpdateMessageBody.cpp
-        ../ServiceToPartitionMapContext.cpp
-        ../StateMachineAction.cpp
-        ../StateMachineTask.cpp
-        ../StatelessCheckTask.cpp
-        ../StoreData.cpp
-        ../TimedRequestReceiverContext.cpp
-        ../TraceAction.cpp
-        ../TraceEnums.cpp
-        ../UpdateServiceContext.cpp
-        ../UpgradeDomainSortPolicy.cpp
-        ../UpgradeDomains.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+    set_property(TARGET objects_FailoverFM PROPERTY CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_FailoverFM ../stdafx.h)
 endif()
 
 add_library(${lib_FailoverFM} STATIC $<TARGET_OBJECTS:objects_FailoverFM>)

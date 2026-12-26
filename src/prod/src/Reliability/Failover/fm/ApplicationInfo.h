@@ -94,9 +94,9 @@ namespace Reliability
 
             void AddThreadContext(std::vector<BackgroundThreadContextUPtr> & contexts, ApplicationInfoSPtr const & thisSPtr) const;
 
-            __declspec(property(get = get_Networks, put = put_Networks)) StringCollection & Networks;
-            StringCollection const & get_Networks() const { return networks_; }
-            void put_Networks(StringCollection const& networks) { networks_ = networks; }
+            __declspec(property(get = get_Networks, put = put_Networks)) Common::StringCollection & Networks;
+            Common::StringCollection const & get_Networks() const { return networks_; }
+            void put_Networks(Common::StringCollection const& networks) { networks_ = networks; }
 
             void PostRead(int64 version);
             void PostUpdate(Common::DateTime updateTime);
@@ -143,7 +143,7 @@ namespace Reliability
             ServiceModel::CodePackageContainersImagesMap codePackageContainersImages_;
 
             std::wstring idString_;
-            StringCollection networks_;
+            Common::StringCollection networks_;
         };
     }
 }

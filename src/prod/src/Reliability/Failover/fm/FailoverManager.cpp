@@ -3,7 +3,52 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include "ManagerTypes.h"
+#include "ApplicationTypes.h"
+#include "CacheTypes.h"
+#include "FederationTypes.h"
+#include "HealthClientTypes.h"
+#include "LoadTypes.h"
+#include "MessageTypes.h"
+#include "NetworkServiceTypes.h"
+#include "QueryTypes.h"
+#include "QueueTypes.h"
+#include "ReplicaUpdateTypes.h"
+#include "ReplicatedStoreTypes.h"
+#include "Common/MoveUPtr.h"
+#include "Common/SequenceNumber.h"
+#include "Common/TraceEventWriter.h"
+#include "Federation/FederationConfig.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/federation/NodeIdGenerator.h"
+#include "Reliability/LoadBalancing/ApplicationDescription.h"
+#include "Reliability/LoadBalancing/DecisionToken.h"
+#include "Reliability/LoadBalancing/FailoverUnitDescription.h"
+#include "Reliability/LoadBalancing/NodeDescription.h"
+#include "Reliability/LoadBalancing/ServiceDescription.h"
+#include "Reliability/LoadBalancing/ServiceTypeDescription.h"
+#include "Reliability/Failover/common/LoadReportTypes.h"
+#include "Reliability/Failover/common/LFUMMessageBody.h"
+#include "NodeMessageTypes.h"
+#include "RequestTypes.h"
+#include "AutoScalingTask.h"
+#include "ChangeNotificationMessageBody.h"
+#include "FauxLocalStore.h"
+#include "GFUMMessageBody.h"
+#include "InBuildFailoverUnit.h"
+#include "MovementTask.h"
+#include "QueueCounts.h"
+#include "RebuildContext.h"
+#include "ServiceCache.ProcessPLBSafetyCheckAsyncOperation.h"
+#include "ServiceCache.ProcessUpgradeAsyncOperation.h"
+#include "TimedRequestReceiverContext.h"
+#include "CommonJobQueue.h"
+#include "TraceEnums.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace Common;
 using namespace Client;

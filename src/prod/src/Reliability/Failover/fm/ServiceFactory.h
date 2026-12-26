@@ -70,7 +70,7 @@ namespace Reliability
             Common::ComponentRootSPtr fabricRoot_;
             Reliability::IReliabilitySubsystem & reliabilitySubsystem_;
             
-            void OnServiceChangeRole(::FABRIC_REPLICA_ROLE newRole, ComPointer<IFabricStatefulServicePartition> const & servicePartition);
+            void OnServiceChangeRole(::FABRIC_REPLICA_ROLE newRole, Common::ComPointer<IFabricStatefulServicePartition> const & servicePartition);
             void OnServiceCloseReplica();
 
             void OnFailoverManagerReady();

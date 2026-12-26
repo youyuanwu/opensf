@@ -1,0 +1,18 @@
+#pragma once
+
+#include "ServiceCacheTypes.h"
+#include "ServiceModel/FabricUpgradeSpecification.h"
+#include "ServiceModel/reliability/failover/ApplicationMetricDescription.h"
+#include "ServiceModel/reliability/failover/ApplicationCapacityDescription.h"
+#include "Transport/TransportFwd.h"
+#include "NodeCacheTypes.h"
+#include "PlacementTypes.h"
+#include "Reliability/Failover/common/PersistenceState.h"
+#include "StoreData.h"
+#include "UpgradeReplyMessageBody.h"
+#include "UpgradeFabricReplyMessageBody.h"
+#include "Reliability/Failover/common/NodeFabricUpgradeReplyMessageBody.h"
+#include "Upgrade.h"
+#include "FabricUpgradeManager.h"
+#include "ApplicationInfo.h"
+#include "ServiceType.h"
