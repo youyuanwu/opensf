@@ -63,8 +63,6 @@
 #include "Federation/JoinLock.h"
 #include "Federation/JoinLockManager.h"
 #include "Federation/VoteEntry.h"
-#include "Federation/RoutedOneWayReceiverContext.h"
-#include "Federation/RoutedRequestReceiverContext.h"
 #include "Federation/VoteManager.h"
 #include "Federation/JoinManager.h"
 #include "Federation/PingManager.h"
@@ -75,13 +73,10 @@
 #include "Federation/WindowsAzureProxy.h"
 
 #include "Federation/MulticastManager.h"
-#include "Federation/MulticastAckReceiverContext.h"
 #include "Federation/MulticastAckBody.h"
 
 #include "Federation/BroadcastManager.h"
 #include "Federation/RouteAsyncOperation.h"
-#include "Federation/BroadcastAckReceiverContext.h"
-#include "Federation/BroadcastRequestReceiverContext.h"
 
 #include "Federation/VoterStoreHeader.h"
 #include "Federation/VoterStore.h"

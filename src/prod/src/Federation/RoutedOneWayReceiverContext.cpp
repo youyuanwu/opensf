@@ -3,14 +3,49 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+module;
+
 #include "Federation/SiteNodeTypes.h"
 #include "Federation/FederationMessage.h"
 #include "Common/TimeoutHelper.h"
 #include "Federation/RoutingHeader.h"
 #include "Federation/RoutingManager.h"
-#include "Federation/RoutedOneWayReceiverContext.h"
+
+module opensf.federation.receivers;
 
 import std;
+
+namespace Federation
+{
+    class RoutedOneWayReceiverContext : public OneWayReceiverContext
+    {
+    public:
+        RoutedOneWayReceiverContext(
+            SiteNodeSPtr siteNode,
+            PartnerNodeSPtr const & from,
+            NodeInstance const & fromInstance,
+            Transport::MessageId const & relatesToId,
+            RequestReceiverContextUPtr && requestContext,
+            bool sendAckToPreviousHop,
+            bool isIdempotent);
+
+        ~RoutedOneWayReceiverContext();
+
+        virtual void Accept();
+
+        virtual void Reject(Common::ErrorCode const & error, Common::ActivityId const & activityId = Common::ActivityId::Empty);
+
+        virtual void Ignore();
+
+    private:
+        void SendReply(Transport::MessageUPtr && reply) const;
+
+        SiteNodeSPtr siteNode_;
+        RequestReceiverContextUPtr requestContext_;
+        bool sendAckToPreviousHop_;
+        bool isIdempotent_;
+    };
+}
 
 using namespace Transport;
 using namespace Common;
@@ -66,4 +101,17 @@ void RoutedOneWayReceiverContext::SendReply(Transport::MessageUPtr && reply) con
 void RoutedOneWayReceiverContext::Ignore()
 {
     siteNode_->GetRoutingManager().TryRemoveMessageIdFromProcessingSet(this->RelatesToId);
+}
+
+OneWayReceiverContextUPtr Federation::CreateRoutedOneWayReceiverContext(
+    SiteNodeSPtr const & siteNode,
+    PartnerNodeSPtr const & from,
+    NodeInstance const & fromInstance,
+    Transport::MessageId const & relatesToId,
+    RequestReceiverContextUPtr && requestContext,
+    bool sendAckToPreviousHop,
+    bool isIdempotent)
+{
+    return std::make_unique<RoutedOneWayReceiverContext>(
+        siteNode, from, fromInstance, relatesToId, std::move(requestContext), sendAckToPreviousHop, isIdempotent);
 }

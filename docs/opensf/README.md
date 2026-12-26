@@ -388,6 +388,12 @@ owns the site, arbitration, vote, broadcast and point-to-point trace sources.
 Keep the constructors in the implementation unit so the interface can
 forward-declare message, node and vote types and parse eagerly.
 
+The private [receiver module](../../opensf/modules/federationreceivers.cppm)
+returns existing one-way and request context pointers to the routing,
+broadcast and multicast managers. Keep the concrete receivers in their
+implementation units so the factory interface does not need the message
+serialization headers.
+
 [opensf.federation.ranges](../../opensf/modules/federationranges.cppm) owns
 the table of outstanding broadcast ranges. Include `NodeIdRange.h` with
 its `NodeId` prerequisite when using the table: the node and range wire
@@ -1662,8 +1668,10 @@ ctest --preset linux-dev -R '^TcpServiceCommunication\.Test$'
 `Federation.Test` covers node IDs, routing, configuration and the single-node
 lifecycle with the dummy lease driver. `FederationLoopback.Test` uses the Linux
 user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
-expiration times, exchange a routed request and reply, and close. No kernel
-driver or deployed cluster is needed. These tests, Transport,
+expiration times, exchange a routed request and reply, verify one-way,
+broadcast and multicast acknowledgments, and collect broadcast replies
+from both nodes before closing. No kernel driver or deployed cluster is
+needed. These tests, Transport,
 TcpServiceCommunication and Replication use the SF test port range
 (22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.
 

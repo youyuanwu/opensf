@@ -8,10 +8,10 @@
 #include "Federation/PointToPointTypes.h"
 #include "Federation/MulticastTargetsHeader.h"
 #include "Federation/MulticastAckBody.h"
-#include "Federation/MulticastAckReceiverContext.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.federation.receivers;
 
 using namespace Federation;
 using namespace Transport;
@@ -442,7 +442,7 @@ bool MulticastManager::DispatchMulticastMessage(
         return false;
     }
     
-    OneWayReceiverContextUPtr context = make_unique<MulticastAckReceiverContext>(*this, header.MulticastId, from, header.From);
+    auto context = CreateMulticastAckReceiverContext(*this, header.MulticastId, from, header.From);
 
     this->siteNode_.GetPointToPointManager().ActorDispatchOneWay(message, context);
 

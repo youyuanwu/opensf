@@ -3,13 +3,43 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+module;
+
 #include "Federation/SiteNodeTypes.h"
 #include "Common/TimeoutHelper.h"
 #include "Federation/RoutingHeader.h"
 #include "Federation/RoutingManager.h"
-#include "Federation/RoutedRequestReceiverContext.h"
+
+module opensf.federation.receivers;
 
 import std;
+
+namespace Federation
+{
+    class RoutedRequestReceiverContext : public RequestReceiverContext
+    {
+    public:
+        RoutedRequestReceiverContext(
+            SiteNodeSPtr siteNode,
+            PartnerNodeSPtr const & from,
+            NodeInstance const & fromInstance,
+            Transport::MessageId const & relatesToId,
+            RequestReceiverContextUPtr && requestContext,
+            bool sendAckToPreviousHop,
+            bool isIdempotent);
+
+        ~RoutedRequestReceiverContext();
+
+        virtual void Reply(Transport::MessageUPtr && reply);
+
+        virtual void Ignore();
+
+    private:
+        RequestReceiverContextUPtr requestContext_;
+        bool sendAckToPreviousHop_;
+        bool isIdempotent_;
+    };
+}
 
 using namespace Transport;
 using namespace Common;
@@ -44,4 +74,17 @@ void RoutedRequestReceiverContext::Reply(MessageUPtr && reply)
 void RoutedRequestReceiverContext::Ignore()
 {
     siteNode_->GetRoutingManager().TryRemoveMessageIdFromProcessingSet(this->RelatesToId);
+}
+
+RequestReceiverContextUPtr Federation::CreateRoutedRequestReceiverContext(
+    SiteNodeSPtr const & siteNode,
+    PartnerNodeSPtr const & from,
+    NodeInstance const & fromInstance,
+    Transport::MessageId const & relatesToId,
+    RequestReceiverContextUPtr && requestContext,
+    bool sendAckToPreviousHop,
+    bool isIdempotent)
+{
+    return std::make_unique<RoutedRequestReceiverContext>(
+        siteNode, from, fromInstance, relatesToId, std::move(requestContext), sendAckToPreviousHop, isIdempotent);
 }

@@ -3,12 +3,38 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+module;
+
 #include "Federation/PointToPointTypes.h"
 #include "Federation/BroadcastRangeHeader.h"
 #include "Federation/BroadcastRelatesToHeader.h"
-#include "Federation/BroadcastRequestReceiverContext.h"
+
+module opensf.federation.receivers;
 
 import std;
+
+namespace Federation
+{
+    class BroadcastRequestReceiverContext : public RequestReceiverContext
+    {
+    public:
+        BroadcastRequestReceiverContext(
+            SiteNodeSPtr const & siteNode,
+            RequestReceiverContextUPtr && routedRequestContext,
+            PartnerNodeSPtr const & from,
+            NodeInstance const & fromInstance,
+            Transport::MessageId const & relatesToId);
+
+        ~BroadcastRequestReceiverContext();
+
+        virtual void Reply(Transport::MessageUPtr && reply);
+
+        virtual void Ignore();
+
+    private:
+        RequestReceiverContextUPtr routedRequestContext_;
+    };
+}
 
 using namespace Transport;
 using namespace Common;
@@ -53,4 +79,15 @@ void BroadcastRequestReceiverContext::Ignore()
     {
         routedRequestContext_->Ignore();
     }
+}
+
+RequestReceiverContextUPtr Federation::CreateBroadcastRequestReceiverContext(
+    SiteNodeSPtr const & siteNode,
+    RequestReceiverContextUPtr && routedRequestContext,
+    PartnerNodeSPtr const & from,
+    NodeInstance const & fromInstance,
+    Transport::MessageId const & relatesToId)
+{
+    return std::make_unique<BroadcastRequestReceiverContext>(
+        siteNode, std::move(routedRequestContext), from, fromInstance, relatesToId);
 }

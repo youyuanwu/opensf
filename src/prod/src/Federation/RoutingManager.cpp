@@ -10,12 +10,11 @@
 #include "Federation/FederationMessage.h"
 #include "Common/TimeoutHelper.h"
 #include "Federation/RoutingManager.h"
-#include "Federation/RoutedOneWayReceiverContext.h"
-#include "Federation/RoutedRequestReceiverContext.h"
 #include "Federation/RouteAsyncOperation.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.federation.receivers;
 
 using namespace Federation;
 using namespace Transport;
@@ -199,7 +198,8 @@ void RoutingManager::DispatchRoutedOneWayAndRequestMessages(
     // Check if the routed message expects a reply or not, this is the application reply, not the routing ack
     if (routingHeader.ExpectsReply)
     {
-        RequestReceiverContextUPtr context = make_unique<RoutedRequestReceiverContext>(localSiteNodeSPtr, from, routingHeader.From, messageId, move(requestReceiverContext), sendRoutingAck, isIdempotent);
+        auto context = CreateRoutedRequestReceiverContext(
+            localSiteNodeSPtr, from, routingHeader.From, messageId, move(requestReceiverContext), sendRoutingAck, isIdempotent);
 
         // TODO: Remove this exception for broadcast during M1 refactoring
         BroadcastHeader broadcastHeader;
@@ -222,7 +222,8 @@ void RoutingManager::DispatchRoutedOneWayAndRequestMessages(
     }
     else
     {
-        OneWayReceiverContextUPtr context = make_unique<RoutedOneWayReceiverContext>(localSiteNodeSPtr, from, routingHeader.From, messageId, move(requestReceiverContext), sendRoutingAck, isIdempotent);
+        auto context = CreateRoutedOneWayReceiverContext(
+            localSiteNodeSPtr, from, routingHeader.From, messageId, move(requestReceiverContext), sendRoutingAck, isIdempotent);
         this->siteNode_.pointToPointManager_->ActorDispatchOneWay(message, context);
     }
 
