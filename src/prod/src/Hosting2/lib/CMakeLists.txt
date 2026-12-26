@@ -306,6 +306,13 @@ if(BUILD_SF_NATIVE)
         ../IPAddressProvider.cpp ../IPAMLinux.cpp ../NatIpAddressProvider.cpp
         ../NetworkPluginProcessManager.cpp ../OverlayNetworkPluginOperationsLinux.cpp
         ../OverlayNetworkPlugin.cpp ../OverlayNetworkDriver.cpp ../OverlayNetworkManager.cpp)
+    add_library(SfHostingGuest OBJECT)
+    set_property(TARGET SfHostingGuest PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfHostingGuest PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hostingguest.cppm")
+    target_compile_options(SfHostingGuest PRIVATE -fno-delayed-template-parsing)
+
     add_library(${lib_Hosting2} STATIC ${LINUX_SOURCES})
     target_sources(${lib_Hosting2} PRIVATE ../ProcessStartup.Linux.cpp)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
@@ -353,10 +360,16 @@ if(BUILD_SF_NATIVE)
         ../ComCodePackageActivationContext.cpp
         ../ComConfigPackage.cpp
         ../ComDataPackage.cpp
+        ../ComDummyReplicator.cpp
         ../ComFabricNodeContextResult.cpp
+        ../ComGuestServiceCodePackageActivationManager.cpp
+        ../ComGuestServiceInstance.cpp
+        ../ComGuestServiceReplica.cpp
         ../ComProxyCodePackageHost.cpp
         ../ComProxyStatefulServiceFactory.cpp
         ../ComProxyStatelessServiceFactory.cpp
+        ../ComStatefulGuestServiceTypeFactory.cpp
+        ../ComStatelessGuestServiceTypeFactory.cpp
         ../ConfigureCertificateACLsRequest.cpp
         ../ConfigureContainerCertificateExportReply.cpp
         ../ConfigureContainerCertificateExportRequest.cpp
@@ -471,7 +484,7 @@ if(BUILD_SF_NATIVE)
         PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/onebox")
     add_precompiled_header(${lib_Hosting2} ../stdafx.h)
     target_link_libraries(${lib_Hosting2} PUBLIC Federation Query ServiceGroup ImageStore
-        PRIVATE PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
+        PRIVATE SfHostingGuest PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
         NetworkInventoryManager SystemServices FileStoreService Testability Failover
         TransactionalReplicator LogicalLog KtlLoggerNode)
     set_target_properties(${lib_Hosting2} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

@@ -2,13 +2,16 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
+module;
+
 #include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/ComUtility.h"
 #include "Common/JsonReaderWriter.h"
 #include "Common/TextTraceComponent.h"
 #include "ServiceModel/ManifestTypes.h"
 #include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
-#include "Hosting2/HostingHelpers.h"
+
+module opensf.hosting.guest;
 
 import std;
 import opensf.common.tracing;

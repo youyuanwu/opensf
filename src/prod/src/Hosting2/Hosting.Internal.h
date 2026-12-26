@@ -48,7 +48,7 @@
 // Internal Hosting header files
 //
 
-#include "Hosting2/HostingHelpers.h"
+#include "Hosting2/GuestServiceTypeInfo.h"
 #include "Hosting2/ContainerInfoReply.h"
 #include "Hosting2/HostedServiceParameters.h"
 #include "Hosting2/Hosting.h"

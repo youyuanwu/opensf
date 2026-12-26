@@ -2,11 +2,16 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/GuestServiceTypes.h"
+#include "Hosting2/ComStatefulGuestServiceTypeFactory.h"
+#include "Hosting2/ComDummyReplicator.h"
+#include "Hosting2/ComGuestServiceReplica.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 StringLiteral const TraceType("ComStatefulGuestServiceTypeFactory");

@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/GuestActivationTypes.h"
+#include "Hosting2/ComGuestServiceInstance.h"
+#include "Common/ComStringResult.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.guest;
 
 using namespace std;
 using namespace Common;
@@ -55,7 +61,7 @@ HRESULT ComGuestServiceInstance::BeginOpen(
     {
         return typeHost_.ActivationManager->BeginActivateCodePackagesAndWaitForEvent(
             nullptr /* custom environment */,
-            HostingConfig::GetConfig().ActivationTimeout.Milliseconds,
+            HostingConfig::GetConfig().ActivationTimeout.get_Milliseconds(),
             callback,
             context);
     }
@@ -132,7 +138,7 @@ HRESULT ComGuestServiceInstance::BeginClose(
     }
 
     return typeHost_.ActivationManager->BeginDeactivateCodePackages(
-        HostingConfig::GetConfig().ActivationTimeout.Milliseconds,
+        HostingConfig::GetConfig().ActivationTimeout.get_Milliseconds(),
         callback,
         context);
 }

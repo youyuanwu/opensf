@@ -2,11 +2,19 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include <FabricRuntime.h>
+#include "Common/ComStringResult.h"
+#include "Common/Guid.h"
+#include "Common/TextTraceComponent.h"
+#include "Hosting2/ComDummyReplicator.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.guest;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 StringLiteral const TraceType("ComDummyReplicator");

@@ -20,6 +20,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.guest;
 
 using namespace std;
 using namespace Common;
@@ -674,6 +675,38 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     }
 }
 #endif
+
+BOOST_AUTO_TEST_CASE(GuestServiceEndpoints)
+{
+    wstring address;
+    BOOST_REQUIRE(EndpointsHelper::ConvertToJsonString(L"guest", {}, address).IsSuccess());
+    BOOST_CHECK(address.empty());
+
+    EndpointDescription tcp;
+    tcp.Name = L"Tcp";
+    tcp.IpAddressOrFqdn = L"127.0.0.1";
+    tcp.Port = 8000;
+    EndpointDescription http;
+    http.Name = L"Http";
+    http.IpAddressOrFqdn = L"localhost";
+    http.Port = 8080;
+    http.UriScheme = L"http";
+    http.PathSuffix = L"api";
+    BOOST_REQUIRE(EndpointsHelper::ConvertToJsonString(L"guest", {tcp, http}, address).IsSuccess());
+    BOOST_CHECK_MESSAGE(
+        address == LR"({"Endpoints":{"Http":"http:\/\/localhost:8080\/api","Tcp":"127.0.0.1:8000"}})",
+        StringUtility::Utf16ToUtf8(address));
+}
+
+BOOST_AUTO_TEST_CASE(GuestServiceCompletedOperation)
+{
+    ComPointer<IFabricAsyncOperationContext> context;
+    BOOST_REQUIRE_EQUAL(ComCompletedOperationHelper::BeginCompletedComOperation(
+        nullptr, context.InitializationAddress()), S_OK);
+    BOOST_REQUIRE(context->IsCompleted());
+    BOOST_CHECK(context->CompletedSynchronously());
+    BOOST_CHECK_EQUAL(ComCompletedOperationHelper::EndCompletedComOperation(context.GetRawPointer()), S_OK);
+}
 
 BOOST_AUTO_TEST_CASE(PackagesOutliveActivationContext)
 {

@@ -431,6 +431,13 @@ Their concrete classes, COM interface lists and heaps live in the module
 implementation units. Both `Hosting2.Test` sources use imports and direct
 prerequisites instead of runtime umbrellas.
 
+The [guest service module](../../opensf/modules/hostingguest.cppm) owns
+endpoint JSON generation, completed COM operations and secondary package
+event naming. Its interface is shared only with the Hosting tests. The
+instance, replica, dummy replicator and service factories use focused COM
+declarations. `GuestServiceTypeInfo` remains header-defined for legacy
+package and proxy callers.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
