@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/JobQueue.h"
+#include "ManagerTypes.h"
+#include "MessageTypes.h"
+#include "Federation/Types.h"
+#include "Federation/ReceiverContext.h"
+#include "Federation/OneWayReceiverContext.h"
+#include "Federation/RequestReceiverContext.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+#include "TimedRequestReceiverContext.h"
+#include "CommonJobQueue.h"
+#include "TraceEnums.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
+import opensf.failover.fm.events;
 
 using namespace Common;
 using namespace Federation;

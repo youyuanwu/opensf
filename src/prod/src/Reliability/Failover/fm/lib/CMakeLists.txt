@@ -99,6 +99,7 @@ add_precompiled_header(objects_FailoverFM ../stdafx.h)
 if(BUILD_SF_NATIVE)
     set(fm_modules "${CMAKE_SOURCE_DIR}/opensf/modules/failover/fm")
     set(fm_interfaces
+        "${fm_modules}/cache.cppm"
         "${fm_modules}/diagnostics.cppm"
         "${fm_modules}/events.cppm"
         "${fm_modules}/lookup.cppm"
@@ -117,12 +118,22 @@ if(BUILD_SF_NATIVE)
         ../AutoScalingTask.cpp
         ../BackgroundThreadContext.cpp
         ../ChangeNotificationMessageBody.cpp
+        ../CommitJobQueue.cpp
+        ../CommonJobQueue.cpp
+        ../DeleteServiceAction.cpp
         ../DeleteServiceContext.cpp
         ../EventSource.cpp
         ../EventSource.FailoverUnit.cpp
         ../FailoverThrottle.cpp
+        ../FailoverUnitCache.cpp
+        ../FailoverUnitCacheEntry.cpp
         ../FailoverUnitConfiguration.cpp
+        ../FailoverUnitCountsContext.cpp
         ../FailoverUnitHealthState.cpp
+        ../FailoverUnitJobQueue.cpp
+        ../FMServiceLookupTable.cpp
+        ../LoadCache.cpp
+        ../LoadInfo.cpp
         ../LockedFailoverUnitPtr.cpp
         ../NodeCache.PeriodicTaskCounts.cpp
         ../NodeCounts.cpp
@@ -133,6 +144,7 @@ if(BUILD_SF_NATIVE)
         ../QueueCounts.cpp
         ../RepartitionInfo.cpp
         ../RepartitionType.cpp
+        ../SaveLookupVersionAction.cpp
         ../ServiceCache.ContextCounts.cpp
         ../ServiceCache.PeriodicTaskCounts.cpp
         ../ServiceCache.RemoveFromDisabledNodesAsyncOperation.cpp

@@ -3,8 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include <random>
+#include "CacheTypes.h"
+#include "ManagerTypes.h"
+#include "QueueTypes.h"
+#include "NodeCacheTypes.h"
+#include "ServiceCacheTypes.h"
+#include "StoreTypes.h"
+#include "LoadTypes.h"
+#include "HealthClientTypes.h"
+#include "Common/Random.h"
+#include "Common/TraceEventWriter.h"
+#include "Reliability/LoadBalancing/FailoverUnitDescription.h"
+#include "TraceEnums.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace std;
 using namespace Common;

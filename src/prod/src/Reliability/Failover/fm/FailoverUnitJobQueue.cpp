@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "QueueTypes.h"
+#include "CacheTypes.h"
+#include "ManagerTypes.h"
+#include "MessageTypes.h"
+#include "PlacementTypes.h"
+#include "StoreTypes.h"
+#include "TraceEnums.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace std;
 using namespace Common;
