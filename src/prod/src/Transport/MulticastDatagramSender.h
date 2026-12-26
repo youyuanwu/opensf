@@ -33,7 +33,7 @@ namespace Transport
         {
             failedResolves = 0;
 
-            vector<ISendTarget::SPtr> targets;
+            std::vector<ISendTarget::SPtr> targets;
 
             for(TAddressIterator iter = begin; iter < end; iter++)
             {
@@ -47,7 +47,7 @@ namespace Transport
                 targets.push_back(std::move(target));
             }
 
-            return make_shared<MulticastSendTarget>(targets.begin(), targets.end());
+            return std::make_shared<MulticastSendTarget>(targets.begin(), targets.end());
         }
 
         //

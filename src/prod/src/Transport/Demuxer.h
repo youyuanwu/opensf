@@ -5,11 +5,13 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricComponentState.h"
 #include "Common/FabricComponent.h"
+#include "Common/MoveUPtr.h"
 #include "Common/Threadpool.h"
+#include "Common/TracePointer.h"
+#include "Common/Utility.h"
 #include "Transport/Message.h"
 #include "Transport/Constants.h"
 #include "Transport/RequestReply.h"

@@ -3,28 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
+
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/TimeSpan.h"
+#include "Transport/Actor.h"
+#include "Transport/MessageId.h"
+
+module opensf.transport.internal.events;
 
 namespace Transport
 {
 #define IPC_STRUCTURED_TRACE(trace_name, trace_id, trace_level, ...) \
     STRUCTURED_TRACE(trace_name, IPC, trace_id, trace_level, __VA_ARGS__)
 
-    class IpcEventSource
-    {
-    public:
-        DECLARE_STRUCTURED_TRACE(ServerFailedToSend, std::wstring, std::wstring, uint32);
-        DECLARE_STRUCTURED_TRACE(ServerCannotSendToUnknownClient, std::wstring, std::wstring, MessageId, Actor::Trace, std::wstring);
-        DECLARE_STRUCTURED_TRACE(ServerCreated, std::wstring, std::wstring);
-        DECLARE_STRUCTURED_TRACE(ServerReceivedReconnect, std::wstring, std::wstring, uint32, std::wstring);
-        DECLARE_STRUCTURED_TRACE(ServerReceivedBadReconnect, std::wstring, MessageId, std::wstring);
-        DECLARE_STRUCTURED_TRACE(ServerFailedToRemoveClient, std::wstring, std::wstring);
-        DECLARE_STRUCTURED_TRACE(ServerRemovedClient, std::wstring, std::wstring);
-
-        DECLARE_STRUCTURED_TRACE(ClientCreated, std::wstring, std::wstring);
-        DECLARE_STRUCTURED_TRACE(ClientReconnect, std::wstring, MessageId);
-
-        IpcEventSource()
+    IpcEventSource::IpcEventSource()
             : IPC_STRUCTURED_TRACE(
                 ServerFailedToSend,
                 4,
@@ -96,7 +90,20 @@ namespace Transport
                 "created for {1}",
                 "id",
                 "owner")
-        {
-        }
-    };
+    {
+    }
+
+    UnreliableTransportEventSource const UnreliableTransportEventSource::Trace;
+
+    UnreliableTransportEventSource::UnreliableTransportEventSource()
+        : STRUCTURED_TRACE(
+            Drop, UnreliableTransport, 4, Info,
+            "dropping message {1} {2}",
+            "id", "messageAction", "messageId")
+        , STRUCTURED_TRACE(
+            Delay, UnreliableTransport, 5, Info,
+            "delaying message {1} {2} by {3}",
+            "id", "messageAction", "messageId", "delay")
+    {
+    }
 }

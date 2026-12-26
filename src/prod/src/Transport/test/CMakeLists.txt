@@ -19,6 +19,8 @@ set(TRANSPORT_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(Transport.Test ${TRANSPORT_TEST_SOURCES})
     add_precompiled_header(Transport.Test ../stdafx.h)
+    set_source_files_properties(../MemoryTransport.Test.cpp ../Multicast.Test.cpp ../RequestTable.Test.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     # Avoid wildcard/non-loopback listeners and large queue/connection stress tests.
     set_tests_properties(Transport.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts
         ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!IpcTests/DualListener:!TcpSuite/ListenEndpointTest,SimpleTcpTestWithLocal*,Drain*,IncomingConnectionThrottle*")

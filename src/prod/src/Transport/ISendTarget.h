@@ -5,7 +5,10 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include "Common/EnumTrace.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TimeSpan.h"
 #include "Common/flags.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/TransportFlags.h"

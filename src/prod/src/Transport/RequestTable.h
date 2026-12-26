@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/TraceTaskCodes.h"
 #include "Common/SynchronizedMap.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageId.h"

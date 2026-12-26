@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/ErrorCodeDetails.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Transport/Message.h"
+#include "Transport/RejectFaultBody.h"
+#include "Transport/RequestTable.h"
+#include "Transport/RequestAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;

@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "Common/AssertWF.h"
+#include "Common/RwLock.h"
+#include "Transport/TransportFwd.h"
+
+module opensf.transport.memory;
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

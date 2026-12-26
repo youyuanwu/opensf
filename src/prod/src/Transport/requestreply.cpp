@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/Message.h"
+#include "Transport/RequestReply.h"
+#include "Transport/RequestAsyncOperation.h"
+#include "Transport/ListenInstance.h"
+#include "Transport/IConnection.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

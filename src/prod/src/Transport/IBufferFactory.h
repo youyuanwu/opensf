@@ -9,8 +9,13 @@
 
 #pragma once
 
+#include "Transport/TransportFwd.h"
+
 namespace Transport
 {
+    class SendBuffer;
+    class ReceiveBuffer;
+
     class IBufferFactory
     {
     public:

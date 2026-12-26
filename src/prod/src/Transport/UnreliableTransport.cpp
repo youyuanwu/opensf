@@ -3,13 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentRoot.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/MoveUPtr.h"
+#include "Common/RootedObject.h"
+#include "Common/Threadpool.h"
+#include "Common/TraceEventWriter.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/IBufferFactory.h"
+#include "Transport/Message.h"
+#include "Transport/Constants.h"
+#include "Transport/UnreliableTransport.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.transport.internal.events;
 
 using namespace Transport;
 using namespace Common;
 using namespace std;
-
-UnreliableTransportEventSource const UnreliableTransportEventSource::Trace;
 
 UnreliableTransport::UnreliableTransport(ComponentRoot const & root, shared_ptr<IDatagramTransport> innerTransport)
 : RootedObject(root),

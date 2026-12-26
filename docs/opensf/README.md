@@ -351,6 +351,15 @@ structured events outside those implementations. Keep explicit `extern`
 on the definitions of namespace-scope `const` globals exposed through
 module using-declarations so that header consumers can still link them.
 
+[opensf.transport.endpoints](../../opensf/modules/transportendpoints.cppm)
+provides the endpoint, listener and TCP address helpers. The in-memory
+transport and its address table belong to a
+[private module](../../opensf/modules/transportmemory.cppm); only its factory
+is exported. IPC and unreliable transport use
+[module-owned event sources](../../opensf/modules/transportinternalevents.cppm).
+Their constructors are defined in an implementation unit so the interface
+can forward-declare `MessageId` and parse eagerly without KTL.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.

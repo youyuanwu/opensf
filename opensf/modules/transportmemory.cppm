@@ -3,12 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
+
+#include <map>
+#include "Common/RwLock.h"
+#include "Transport/TransportFwd.h"
+
+export module opensf.transport.memory;
+
+export namespace Transport
+{
+    IDatagramTransportSPtr CreateMemoryTransport(std::wstring const & address, std::wstring const & id);
+}
 
 namespace Transport
 {
-    typedef std::map<std::wstring, std::weak_ptr<IDatagramTransport> > TransportLookupTable;
-
     class TransportTable
     {
     public:
@@ -30,6 +39,7 @@ namespace Transport
         }
 
     private:
+        using TransportLookupTable = std::map<std::wstring, std::weak_ptr<IDatagramTransport>>;
         TransportLookupTable transportTable_;
         Common::ExclusiveLock transportTableLock_;
     };

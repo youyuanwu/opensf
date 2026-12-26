@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/Message.h"
+#include "Transport/MessageHeadersCollection.h"
+#include "Transport/MulticastSendTarget.h"
+#include "Transport/MulticastDatagramSender.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Transport;
 using namespace std;

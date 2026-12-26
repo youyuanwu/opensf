@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Transport/TransportFwd.h"
+
+namespace Common { class ComponentRoot; }
+
 namespace Transport
 {
     class DatagramTransportFactory

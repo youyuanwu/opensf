@@ -12,19 +12,15 @@ module;
 #include "Common/ConfigEventSource.h"
 #include "Common/ConfigSettingsConfigStore.h"
 #include "Common/Directory.h"
-#include "Common/Endpoint.h"
 #include "Common/Environment.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
 #include "Common/FileConfigStore.h"
 #include "Common/Path.h"
 #include "Common/RwLock.h"
-#include "Common/Socket.h"
-#include "Common/TextTraceComponent.h"
 #include "Common/Utility.h"
 #include "Federation/Constants.h"
 #include "ServiceModel/federation/NodeId.h"
-#include "Transport/TcpTransportUtility.h"
 
 module opensf.fabriccommon.configloader;
 
@@ -33,6 +29,7 @@ import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.servicemodel.configstores;
 import opensf.servicemodel.federation;
+import opensf.transport.endpoints;
 
 using namespace std;
 using namespace Common;
