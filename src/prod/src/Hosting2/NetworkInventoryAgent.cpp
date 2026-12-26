@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Event.h"
-#include "Common/FabricNodeConfig.h"
 #include "Common/Path.h"
 #include "Common/ProcessTerminationService.h"
 #include "Common/TimeoutHelper.h"
@@ -15,46 +13,29 @@
 #include "Transport/FabricActivityHeader.h"
 #include "ServiceModel/modelV2/ModelV2Types.h"
 #include "ServiceModel/NetworkType.h"
-#include "api/definitions/InterfacePointers.h"
-#include "ktllogger/KtlLoggerPointers.h"
 #include "client/ClientServerTransport/NIMCreateNetworkMessageBody.h"
 #include "Management/NetworkInventoryManager/common/NIMCommon.h"
 #include "Management/NetworkInventoryManager/common/NIMMessage.h"
-#include "Hosting2/HostingPointers.h"
+#include "Hosting2/HostingInterfaceTypes.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Hosting2/HostingConfig.h"
 #include "Hosting2/ManageOverlayNetworkAction.h"
 #include "Hosting2/NetworkInventoryAgent.h"
 
 namespace Common { template <class R> class CommonTimedJobQueue; }
-namespace Reliability { class ServiceDescription; }
-namespace Transport { class IpcServer; }
 namespace ServiceModel
 {
-    class ApplicationUpgradeSpecification;
-    class FabricUpgradeSpecification;
-    class ServicePackageActivationContext;
-    class ServiceTypeIdentifier;
-    class VersionedServiceTypeIdentifier;
     struct ContainerCertificateDescription;
     struct PrincipalsDescription;
     struct ServicePackageResourceGovernanceDescription;
 }
 namespace Hosting2
 {
-    class ApplicationDownloadSpecification;
-    class ApplicationHostClosedEventArgs;
     class ContainerPodDescription;
     class HostedServiceParameters;
-    class RuntimeClosedEventArgs;
-    class SendAvailableContainerImagesEventArgs;
-    class ServiceTypeRegistrationEventArgs;
-    class ServiceTypeStatusEventArgs;
 }
 
-#include "Hosting2/HostingEvents.h"
 #include "Hosting2/IFabricActivatorClient.h"
-#include "Hosting2/IHostingSubsystem.h"
 #include "Reliability/Failover/FailoverPointers.h"
 #include "Reliability/Failover/IFederationWrapper.h"
 #include "Reliability/Failover/IReliabilitySubsystem.h"

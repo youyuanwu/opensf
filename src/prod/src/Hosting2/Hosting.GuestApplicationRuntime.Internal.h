@@ -18,11 +18,8 @@
 
 #include "Hosting2/GuestServiceTypeHost.h"
 #include "Hosting2/InProcessApplicationHost.h"
-#include "Hosting2/InProcessApplicationHostCodePackageActivator.h"
 #include "Hosting2/ComGuestServiceCodePackageActivationManager.h"
 
 #include "Hosting2/ComDummyReplicator.h"
 #include "Hosting2/ComGuestServiceInstance.h"
 #include "Hosting2/ComGuestServiceReplica.h"
-#include "Hosting2/ComStatelessGuestServiceTypeFactory.h"
-#include "Hosting2/ComStatefulGuestServiceTypeFactory.h"

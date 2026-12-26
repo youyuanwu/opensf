@@ -7,6 +7,9 @@
 #include "Hosting2/ComCodePackageActivationContext.h"
 #include "Hosting2/SecurityUserTypes.h"
 #include "Hosting2/EndpointProviderTypes.h"
+#include "Hosting2/GuestActivationTypes.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/SingleCodePackageApplicationHost.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"
 #include "Common/Environment.h"
@@ -748,6 +751,78 @@ BOOST_AUTO_TEST_CASE(GuestServiceEndpoints)
     BOOST_CHECK_MESSAGE(
         address == LR"({"Endpoints":{"Http":"http:\/\/localhost:8080\/api","Tcp":"127.0.0.1:8000"}})",
         StringUtility::Utf16ToUtf8(address));
+}
+
+BOOST_AUTO_TEST_CASE(SinglePackageActivatorSelection)
+{
+    for (bool enabled : {false, true})
+    {
+        ApplicationHostContext context(
+            L"single", ApplicationHostType::Activated_SingleCodePackage, false, enabled);
+        ApplicationHostSPtr host;
+        BOOST_REQUIRE(SingleCodePackageApplicationHost::Create(
+            context, L"127.0.0.1:0", nullptr, L"", CodePackageContext(), host).IsSuccess());
+        ApplicationHostCodePackageActivatorSPtr activator;
+        auto error = host->GetCodePackageActivator(activator);
+        if (enabled)
+        {
+            BOOST_REQUIRE(error.IsSuccess());
+            BOOST_REQUIRE(activator);
+            ApplicationHostCodePackageActivatorSPtr second;
+            BOOST_REQUIRE(host->GetCodePackageActivator(second).IsSuccess());
+            BOOST_CHECK(second == activator);
+        }
+        else
+        {
+            BOOST_CHECK(error.IsError(ErrorCodeValue::InvalidOperation));
+            BOOST_CHECK(!activator);
+        }
+    }
+}
+
+BOOST_AUTO_TEST_CASE(GuestServicesOutliveFactories)
+{
+    struct Host : IGuestServiceTypeHost
+    {
+        ApplicationHostContext host;
+        CodePackageContext code;
+        vector<EndpointDescription> endpoints;
+        vector<wstring> dependencies;
+        ComPointer<ComGuestServiceCodePackageActivationManager> manager;
+
+        ApplicationHostContext const & get_HostContext() override { return host; }
+        CodePackageContext const & get_CodeContext() override { return code; }
+        vector<EndpointDescription> const & get_Endpoints() override { return endpoints; }
+        vector<wstring> const & get_DependentCodePackages() override { return dependencies; }
+        ComPointer<ComGuestServiceCodePackageActivationManager> & get_ActivationManager() override { return manager; }
+        ErrorCode GetCodePackageActivator(ComPointer<IFabricCodePackageActivator> &) override
+        {
+            return ErrorCodeValue::NotImplemented;
+        }
+    } host;
+
+    ComPointer<IFabricStatelessServiceInstance> instance;
+    ComPointer<IFabricStatefulServiceReplica> replica;
+    {
+        auto stateless = CreateStatelessGuestServiceFactory(host);
+        auto stateful = CreateStatefulGuestServiceFactory(host);
+        FABRIC_PARTITION_ID partition = {};
+        BOOST_REQUIRE_EQUAL(stateless->CreateInstance(
+            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 1, instance.InitializationAddress()), S_OK);
+        BOOST_REQUIRE_EQUAL(stateful->CreateReplica(
+            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 2, replica.InitializationAddress()), S_OK);
+    }
+
+    auto close = [](auto const & service)
+    {
+        BOOST_REQUIRE(service.GetRawPointer());
+        ComPointer<IFabricAsyncOperationContext> context;
+        BOOST_REQUIRE_EQUAL(service->BeginClose(nullptr, context.InitializationAddress()), S_OK);
+        BOOST_REQUIRE(context->CompletedSynchronously());
+        BOOST_CHECK_EQUAL(service->EndClose(context.GetRawPointer()), S_OK);
+    };
+    close(instance);
+    close(replica);
 }
 
 BOOST_AUTO_TEST_CASE(GuestServiceCompletedOperation)

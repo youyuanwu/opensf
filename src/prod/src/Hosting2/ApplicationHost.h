@@ -5,6 +5,8 @@
 
 #pragma once
 
+namespace Data::Log { class LogManager; }
+
 namespace Hosting2
 {
     // NodeHost Closed
@@ -159,7 +161,7 @@ namespace Hosting2
             ApplicationHostContext const & hostContext,
             std::wstring const & runtimeServiceAddress,
             Common::PCCertContext certContext,
-            wstring const & serverThumbprint,
+            std::wstring const & serverThumbprint,
             bool useSystemServiceSharedLogSettings,
             KtlSystem *);
 
@@ -281,7 +283,7 @@ namespace Hosting2
 
         std::unique_ptr<KtlSystemWrapper> ktlSystemWrapper_;
 
-        Data::Log::LogManager::SPtr logManager_;
+        KSharedPtr<Data::Log::LogManager> logManager_;
         bool useSystemServiceSharedLogSettings_;
         KtlLogger::SharedLogSettingsSPtr applicationSharedLogSettings_;
         KtlLogger::SharedLogSettingsSPtr systemServicesSharedLogSettings_;

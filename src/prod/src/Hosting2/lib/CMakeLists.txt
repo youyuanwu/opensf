@@ -326,6 +326,7 @@ if(BUILD_SF_NATIVE)
     target_sources(${lib_Hosting2} PRIVATE ../ProcessStartup.Linux.cpp)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
     set(eager_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/activators.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/process.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/packages.cppm")
     set(delayed_modules
@@ -346,6 +347,7 @@ if(BUILD_SF_NATIVE)
         ../ActivateProcessRequest.cpp
         ../ActivatorRequestor.cpp
         ../ApplicationEnvironmentContext.cpp
+        ../ApplicationHostCodePackageActivator.cpp
         ../ApplicationHostCodePackageOperationReply.cpp
         ../ApplicationHostCodePackageOperationRequest.cpp
         ../ApplicationHostContext.cpp
@@ -369,6 +371,7 @@ if(BUILD_SF_NATIVE)
         ../CodePackageEventNotificationRequest.cpp
         ../CodePackageRuntimeInformation.cpp
         ../CodePackageTerminationNotificationRequest.cpp
+        ../ComApplicationHostCodePackageActivator.cpp
         ../ComCodePackage.cpp
         ../ComCodePackageActivationContext.cpp
         ../ComConfigPackage.cpp
@@ -427,10 +430,11 @@ if(BUILD_SF_NATIVE)
         ../FabricNodeContext.cpp
         ../FabricNodeContextResult.cpp
         ../FabricRuntimeContext.cpp
+        ../FabricRuntimeImpl.cpp
         ../FabricUpgradeRequest.cpp
-        ../FirewallSecurityProvider.cpp
         ../FinishRegisterApplicationHostReply.cpp
         ../FinishRegisterApplicationHostRequest.cpp
+        ../FirewallSecurityProvider.cpp
         ../FlatIPConfiguration.cpp
         ../GetContainerInfoReply.cpp
         ../GetContainerInfoRequest.cpp
@@ -440,11 +444,15 @@ if(BUILD_SF_NATIVE)
         ../GetImagesReply.cpp
         ../GetNetworkDeployedPackagesReply.cpp
         ../GetNetworkDeployedPackagesRequest.cpp
+        ../GuestServiceTypeHost.cpp
+        ../GuestServiceTypeHostManager.cpp
         ../HostedServiceParameters.cpp
         ../HostingConfig.cpp
         ../HostingHelpers.cpp
         ../IPAM.cpp
         ../IPHelper.cpp
+        ../InProcessApplicationHost.cpp
+        ../InProcessApplicationHostCodePackageActivator.cpp
         ../InvalidLeaseReplyBody.cpp
         ../InvokeContainerApiReply.cpp
         ../InvokeContainerApiRequest.cpp
@@ -465,6 +473,7 @@ if(BUILD_SF_NATIVE)
         ../NodeEnabledNotification.cpp
         ../NodeEnvironmentManager.cpp
         ../NodeHostClosedEventArgs.cpp
+        ../NonActivatedApplicationHost.cpp
         ../OperationStatus.cpp
         ../OperationStatusMap.cpp
         ../OverlayIPAM.cpp
@@ -512,6 +521,8 @@ if(BUILD_SF_NATIVE)
         ../ServiceTypeState.cpp
         ../ServiceTypeStatus.cpp
         ../SetupContainerGroupRequest.cpp
+        ../SingleCodePackageApplicationHost.cpp
+        ../SingleCodePackageApplicationHostCodePackageActivator.cpp
         ../StartRegisterApplicationHostReply.cpp
         ../StartRegisterApplicationHostRequest.cpp
         ../TokenSecurityAccount.cpp

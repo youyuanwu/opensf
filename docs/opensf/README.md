@@ -439,11 +439,20 @@ implementation units. The `Hosting2.Test` sources use imports and direct
 prerequisites instead of runtime umbrellas.
 
 The [guest service module](../../opensf/modules/hosting/guest.cppm) owns
-endpoint JSON generation, completed COM operations and secondary package
-event naming. Its interface is shared only with the Hosting tests. The
-instance, replica, dummy replicator and service factories use focused COM
-declarations. `GuestServiceTypeInfo` remains header-defined for legacy
-package and proxy callers.
+endpoint JSON generation, completed COM operations, secondary package
+event naming and the two guest service factories. Only their COM interfaces
+leave the factory implementation units. `GuestServicesOutliveFactories`
+checks that both services can close after the factories are released.
+The guest host must outlive the services, which borrow it.
+`GuestServiceTypeInfo` remains header-defined for package and proxy callers.
+
+The private [activator module](../../opensf/modules/hosting/activators.cppm)
+creates the in-process and single-package activators behind the existing
+shared base pointer. The in-process path still calls the host manager;
+the single-package path still sends IPC. `SinglePackageActivatorSelection`
+checks the activator-host flag and reuse of the selected activator. Use
+[Hosting.Protocol.h](../../src/prod/src/Hosting2/Hosting.Protocol.h) for
+IPC action names without pulling in the protocol payload umbrella.
 
 The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.

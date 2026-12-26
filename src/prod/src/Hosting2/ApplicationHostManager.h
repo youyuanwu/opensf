@@ -64,14 +64,14 @@ namespace Hosting2
         Common::AsyncOperationSPtr BeginGetContainerInfo(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
             CodePackageActivationId const & activationId,
-            wstring const & containerInfoType,
-            wstring const & containerInfoArgs,
+            std::wstring const & containerInfoType,
+            std::wstring const & containerInfoArgs,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out wstring & containerInfo);
+            __out std::wstring & containerInfo);
 
         void SendDependentCodePackageEvent(
             CodePackageEventDescription const & eventDescription,
@@ -131,7 +131,7 @@ namespace Hosting2
             __in Transport::IpcReceiverContextUPtr && context);
 
         void SendApplicationHostCodePackageOperationReply(
-            ErrorCode error,
+            Common::ErrorCode error,
             __in Transport::IpcReceiverContextUPtr && context);
 
         void ProcessGetFabricProcessSidRequest(

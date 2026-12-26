@@ -3,13 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/CodePackageActivatorTypes.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "Common/ComponentRoot.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/CodePackageActivationId.h"
+#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
+#include "Hosting2/ApplicationHostCodePackageOperationReply.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
-using namespace Transport;
 
 StringLiteral const TraceType("ApplicationHostCodePackageActivator");
 
@@ -127,7 +135,7 @@ protected:
             owner_.GetCodePackageContext(),
             codePackageNames_,
             environment_,
-            timeoutHelper_.GetRemainingTime().Ticks);
+            timeoutHelper_.GetRemainingTime().get_Ticks());
         
         return move(requestBody);
     }
@@ -248,7 +256,7 @@ protected:
             owner_.GetCodePackageContext(),
             codePackageNames_,
             EnvironmentMap(),
-            timeoutHelper_.GetRemainingTime().Ticks);
+            timeoutHelper_.GetRemainingTime().get_Ticks());
 
         return move(requestBody);
     }

@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/CodePackageActivatorTypes.h"
+#include "Hosting2/CodePackageActivationId.h"
+#include "Hosting2/SingleCodePackageApplicationHost.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.activators;
 
 using namespace std;
 using namespace Common;
@@ -34,8 +43,7 @@ SingleCodePackageApplicationHost::SingleCodePackageApplicationHost(
 {
     if (hostContext.IsCodePackageActivatorHost)
     {
-        auto cpActivator = make_shared<SingleCodePackageApplicationHostCodePackageActivator>(*this, *this);
-        codePackageActivator_ = move(cpActivator);
+        codePackageActivator_ = CreateCodePackageActivator(*this);
     }
 }
 
