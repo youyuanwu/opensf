@@ -3,11 +3,49 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/JobQueue.h"
+#include "ServiceModel/hosting2/HostingTypes.h"
+#include "Hosting2/HostingTraces.h"
+#include "Hosting2/EventDispatcher.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
+
+namespace
+{
+    template <class TEventArgs>
+    class EventContainerT : public Common::JobItem<HostingSubsystem>
+    {
+        DENY_COPY(EventContainerT);
+
+    public:
+        EventContainerT(
+            Common::EventT<TEventArgs> & hostingEvent,
+            TEventArgs const & eventArgs,
+            std::function<void()> const & onEventCompletion)
+            : hostingEvent_(hostingEvent),
+            eventArgs_(eventArgs),
+            onEventCompletion_(onEventCompletion)
+        {
+        }
+
+        void Process(HostingSubsystem &) override
+        {
+            hostingEvent_.Fire(eventArgs_, false);
+            onEventCompletion_();
+        }
+
+    private:
+        Common::EventT<TEventArgs> & hostingEvent_;
+        TEventArgs const eventArgs_;
+        std::function<void()> const onEventCompletion_;
+    };
+}
 
 StringLiteral const TraceType("EventDispatcher");
 

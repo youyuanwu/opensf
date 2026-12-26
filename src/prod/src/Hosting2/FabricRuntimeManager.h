@@ -7,6 +7,11 @@
 
 namespace Hosting2
 {
+    class FabricRuntimeContext;
+    class RegisterFabricRuntimeRequest;
+    class RegisterServiceTypeRequest;
+    class UnregisterFabricRuntimeRequest;
+
     class FabricRuntimeManager :
         public Common::RootedObject,
         public Common::FabricComponent,

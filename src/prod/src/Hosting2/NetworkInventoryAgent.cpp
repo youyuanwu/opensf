@@ -12,30 +12,16 @@
 #include "Federation/FederationSubsystem.h"
 #include "Transport/FabricActivityHeader.h"
 #include "ServiceModel/modelV2/ModelV2Types.h"
-#include "ServiceModel/NetworkType.h"
 #include "client/ClientServerTransport/NIMCreateNetworkMessageBody.h"
 #include "Management/NetworkInventoryManager/common/NIMCommon.h"
 #include "Management/NetworkInventoryManager/common/NIMMessage.h"
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Hosting2/HostingConfig.h"
-#include "Hosting2/ManageOverlayNetworkAction.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
 #include "Hosting2/NetworkInventoryAgent.h"
 
 namespace Common { template <class R> class CommonTimedJobQueue; }
-namespace ServiceModel
-{
-    struct ContainerCertificateDescription;
-    struct PrincipalsDescription;
-    struct ServicePackageResourceGovernanceDescription;
-}
-namespace Hosting2
-{
-    class ContainerPodDescription;
-    class HostedServiceParameters;
-}
-
-#include "Hosting2/IFabricActivatorClient.h"
 #include "Reliability/Failover/FailoverPointers.h"
 #include "Reliability/Failover/IFederationWrapper.h"
 #include "Reliability/Failover/IReliabilitySubsystem.h"

@@ -212,14 +212,14 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginGetContainerInfo(
             int64 instanceIdOfCodePackageInstance,
-            wstring const & containerInfoTypeArgument,
-            wstring const & containerInfoArgsArgument,
+            std::wstring const & containerInfoTypeArgument,
+            std::wstring const & containerInfoArgsArgument,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out wstring & containerInfo);
+            __out std::wstring & containerInfo);
 
         Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & request,
@@ -326,7 +326,7 @@ namespace Hosting2
         ProcessDebugParameters debugParameters_;
         std::map<std::wstring, std::wstring> portBindings_;
         bool isImplicitTypeHost_;
-        vector<GuestServiceTypeInfo> const guestServiceTypes_;
+        std::vector<GuestServiceTypeInfo> const guestServiceTypes_;
         Common::Random randomGenerator_;
         bool removeServiceFabricRuntimeAccess_;
 
@@ -335,7 +335,7 @@ namespace Hosting2
         CodePackageInstanceSPtr setupEntryPointCodePackageInstance_;
         CodePackageInstanceSPtr mainEntryPointCodePackageInstance_;
 
-        FileChangeMonitor2SPtr lockFileMonitor_;
+        Common::FileChangeMonitor2SPtr lockFileMonitor_;
         std::map<std::wstring, std::wstring> conifgPackagePoliciesBindMounts_;
         std::map<std::wstring, std::wstring> envVariblesMountPoints_;
 

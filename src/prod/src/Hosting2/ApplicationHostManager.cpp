@@ -3,7 +3,51 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostProxyTypes.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Common/Environment.h"
+#include "Common/ProcessUtility.h"
+#include "Common/ProcessWait.h"
+#include "ktllogger/SharedLogSettingsTypes.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
+#include "ServiceModel/management/HealthManager/GetSequenceStreamProgressMessageBody.h"
+#include "ServiceModel/management/HealthManager/ReportHealthMessageBody.h"
+#include "ServiceModel/management/ResourceMonitor/ApplicationHostEvent.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistration.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistrationResponse.h"
+#include "client/ClientServerTransport/ClientServerRequestMessage.h"
+#include "client/ClientServerTransport/HealthManagerTcpMessage.h"
+#include "Hosting2/Constants.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/HostingTraces.h"
+#include "Hosting2/ApplicationHostActivationTable.h"
+#include "Hosting2/ApplicationHostRegistrationStatus.h"
+#include "Hosting2/ApplicationHostRegistration.h"
+#include "Hosting2/ApplicationHostRegistrationTable.h"
+#include "Hosting2/ApplicationHostTerminatedEventArgs.h"
+#include "Hosting2/ContainerHealthCheckStatusChangeNotification.h"
+#include "Hosting2/ContainerHealthCheckStatusChangedEventArgs.h"
+#include "Hosting2/ContainerHelper.h"
+#include "Hosting2/FabricRuntimeManager.h"
+#include "Hosting2/GuestServiceTypeHostManager.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
+#include "Hosting2/ApplicationHostCodePackageOperationReply.h"
+#include "Hosting2/CodePackageTerminationNotificationRequest.h"
+#include "Hosting2/GetFabricProcessSidReply.h"
+#include "Hosting2/InvalidLeaseReplyBody.h"
+#include "Hosting2/StartRegisterApplicationHostRequest.h"
+#include "Hosting2/StartRegisterApplicationHostReply.h"
+#include "Hosting2/FinishRegisterApplicationHostRequest.h"
+#include "Hosting2/FinishRegisterApplicationHostReply.h"
+#include "Hosting2/UnregisterApplicationHostRequest.h"
+#include "Hosting2/UnregisterApplicationHostReply.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

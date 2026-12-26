@@ -463,6 +463,16 @@ Registration reply serialization uses
 [SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)
 on both sides to keep the KTL log ID and fixed-width path serializers visible.
 
+The [proxy module](../../opensf/modules/hosting/proxies.cppm) owns the
+in-process and multi-package host proxies. The single-package proxy stays
+header-defined because the activation table needs its concrete type for
+resource reporting. The host manager, activation table, proxies, code
+package instance and event dispatcher no longer use the Hosting PCH.
+DNS and ResourceMonitor config targets are also covered by the module
+boundary check. Hosting trace initialization lives in
+[HostingTraces.cpp](../../src/prod/src/Hosting2/HostingTraces.cpp);
+the declaration is still shared with header-based managers.
+
 The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
 The [NAT module](../../opensf/modules/hosting/nat.cppm) owns the three

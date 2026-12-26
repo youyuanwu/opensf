@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common/Atomics.h"
+#include "Common/Path.h"
 #include "Common/RootedObjectHolderT.h"
 #include "Federation/SiteNodeTypes.h"
 #include "Federation/SerializableWithActivation.h"

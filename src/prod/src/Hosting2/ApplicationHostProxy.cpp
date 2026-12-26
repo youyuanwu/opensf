@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostProxyTypes.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/SingleCodePackageApplicationHostProxy.h"
+#include "Hosting2/Constants.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/UpdateCodePackageContextRequest.h"
+#include "Hosting2/UpdateCodePackageContextReply.h"
+#include <FabricCommon_.h>
+#include "Common/ComProxyConfigStore.h"
+#include "Common/CryptoUtility.Linux.h"
+#include "Common/Environment.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.proxies;
 
 using namespace std;
 using namespace Common;
@@ -240,7 +255,7 @@ ErrorCode ApplicationHostProxy::Create(
     if (codePackageInstance->CodePackageObj.IsImplicitTypeHost && 
         HostingConfig::GetConfig().HostGuestServiceTypeInProc)
     {
-        applicationHostProxy = make_shared<InProcessApplicationHostProxy>(
+        applicationHostProxy = CreateInProcessHostProxy(
             hostingHolder,
             hostId,
             isolationContext,
@@ -271,13 +286,11 @@ ErrorCode ApplicationHostProxy::Create(
     }
     else
     {
-        applicationHostProxy = make_shared<MultiCodePackageApplicationHostProxy>(
+        applicationHostProxy = CreateMultiPackageHostProxy(
             hostingHolder,
             hostId,
             isolationContext,
-            codePackageInstance->RunAsId,
-            codePackageInstance->CodePackageInstanceId.ServicePackageInstanceId,
-            codePackageInstance->CodePackageObj.RemoveServiceFabricRuntimeAccess);
+            codePackageInstance);
 
         WriteNoise(
             TraceType,

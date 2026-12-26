@@ -87,15 +87,15 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation);
 
         virtual Common::AsyncOperationSPtr BeginGetContainerInfo(
-            wstring const & containerInfoType,
-            wstring const & containerInfoArgs,
+            std::wstring const & containerInfoType,
+            std::wstring const & containerInfoArgs,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) = 0;
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out wstring & containerInfo) = 0;
+            __out std::wstring & containerInfo) = 0;
 
         virtual Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & requestBody,
@@ -150,7 +150,7 @@ namespace Hosting2
         virtual void OnAbort() = 0;
 
     protected:
-        ErrorCode AddHostContextAndRuntimeConnection(Common::EnvironmentMap & envMap);
+        Common::ErrorCode AddHostContextAndRuntimeConnection(Common::EnvironmentMap & envMap);
 
         Common::ErrorCode GetCurrentProcessEnvironmentVariables(
             __in Common::EnvironmentMap &  envMap,
@@ -163,7 +163,7 @@ namespace Hosting2
         bool removeServiceFabricRuntimeAccess_;
     
     private:
-        ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(__inout Common::EnvironmentMap & envMap);
+        Common::ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(__inout Common::EnvironmentMap & envMap);
 
         std::wstring ApplicationHostProxy::GetWellKnownValue(std::wstring const &value);
 
@@ -177,6 +177,6 @@ namespace Hosting2
         ServicePackageInstanceIdentifier const servicePackageInstanceId_;
         ServiceModel::EntryPointType::Enum entryPointType_;
         bool isUpdateContextPending_;
-        RwLock lock_;
+        Common::RwLock lock_;
     };
 }

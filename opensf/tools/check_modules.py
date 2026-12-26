@@ -16,6 +16,7 @@ PCH_FREE = {
     "objects_Federation", "Federation.Test", "FederationLoopback.Test",
     "objects_Transport", "Transport.Test", "objects_TcpServiceCommunication",
     "TcpServiceCommunication.Test", "Hosting2.Test",
+    "objects_DnsServiceConfig", "objects_ResourceMonitorConfig",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",

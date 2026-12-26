@@ -327,6 +327,7 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/activators.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/proxies.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/process.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/packages.cppm")
     set(delayed_modules
@@ -348,12 +349,15 @@ if(BUILD_SF_NATIVE)
         ../ActivatorRequestor.cpp
         ../ApplicationEnvironmentContext.cpp
         ../ApplicationHost.cpp
+        ../ApplicationHostActivationTable.cpp
         ../ApplicationHostCodePackageActivator.cpp
         ../ApplicationHostCodePackageOperationReply.cpp
         ../ApplicationHostCodePackageOperationRequest.cpp
         ../ApplicationHostContainer.cpp
         ../ApplicationHostContext.cpp
         ../ApplicationHostIsolationContext.cpp
+        ../ApplicationHostManager.cpp
+        ../ApplicationHostProxy.cpp
         ../ApplicationHostRegistration.cpp
         ../ApplicationHostRegistrationStatus.cpp
         ../ApplicationHostRegistrationTable.cpp
@@ -371,6 +375,7 @@ if(BUILD_SF_NATIVE)
         ../CodePackageContext.cpp
         ../CodePackageEventNotificationReply.cpp
         ../CodePackageEventNotificationRequest.cpp
+        ../CodePackageInstance.cpp
         ../CodePackageRuntimeInformation.cpp
         ../CodePackageTerminationNotificationRequest.cpp
         ../ComApplicationHostCodePackageActivator.cpp
@@ -429,6 +434,7 @@ if(BUILD_SF_NATIVE)
         ../EndpointProvider.cpp
         ../EndpointResource.cpp
         ../EnvironmentResource.cpp
+        ../EventDispatcher.cpp
         ../FabricHostOperationReply.cpp
         ../FabricNodeContext.cpp
         ../FabricNodeContextResult.cpp
@@ -452,10 +458,12 @@ if(BUILD_SF_NATIVE)
         ../HostedServiceParameters.cpp
         ../HostingConfig.cpp
         ../HostingHelpers.cpp
+        ../HostingTraces.cpp
         ../IPAM.cpp
         ../IPHelper.cpp
         ../InProcessApplicationHost.cpp
         ../InProcessApplicationHostCodePackageActivator.cpp
+        ../InProcessApplicationHostProxy.cpp
         ../InvalidLeaseReplyBody.cpp
         ../InvokeContainerApiReply.cpp
         ../InvokeContainerApiRequest.cpp
@@ -467,6 +475,7 @@ if(BUILD_SF_NATIVE)
         ../ManageOverlayNetworkResourcesReply.cpp
         ../ManageOverlayNetworkResourcesRequest.cpp
         ../MultiCodePackageApplicationHost.cpp
+        ../MultiCodePackageApplicationHostProxy.cpp
         ../NatIPAM.cpp
         ../NetworkConfig.cpp
         ../NetworkContextType.cpp
@@ -529,6 +538,7 @@ if(BUILD_SF_NATIVE)
         ../SetupContainerGroupRequest.cpp
         ../SingleCodePackageApplicationHost.cpp
         ../SingleCodePackageApplicationHostCodePackageActivator.cpp
+        ../SingleCodePackageApplicationHostProxy.cpp
         ../StartRegisterApplicationHostReply.cpp
         ../StartRegisterApplicationHostRequest.cpp
         ../TokenSecurityAccount.cpp

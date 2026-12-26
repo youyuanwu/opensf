@@ -28,7 +28,7 @@ namespace Hosting2
 
             void StartReportingToRM(std::wstring const & hostIdRM);
             void TimerCallbackRM(Common::TimerSPtr const & timer);
-            void OnRequestSentToRM(AsyncOperationSPtr operation, bool expectedCompletedSynchronously, Common::TimerSPtr const & timer);
+            void OnRequestSentToRM(Common::AsyncOperationSPtr operation, bool expectedCompletedSynchronously, Common::TimerSPtr const & timer);
             void AddUpdateForRM(ApplicationHostProxySPtr const & appProxy, bool isUp);
             Transport::MessageUPtr CreateApplicationHostEventMessage(std::vector<Management::ResourceMonitor::ApplicationHostEvent> && updatesForRM);
             void Test_GetAllRMReports(std::vector<Management::ResourceMonitor::ApplicationHostEvent> & pending, std::vector<Management::ResourceMonitor::ApplicationHostEvent> & ongoing);

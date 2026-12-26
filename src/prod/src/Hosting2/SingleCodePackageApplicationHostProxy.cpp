@@ -3,7 +3,38 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostProxyTypes.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/SingleCodePackageApplicationHostProxy.h"
+#include <FabricCommon_.h>
+#include "Common/ComProxyConfigStore.h"
+#include "Common/ConfigSettings.h"
+#include "Common/Directory.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/File.h"
+#include "Common/IpUtility.h"
+#include "Common/StringResource.h"
+#include "Common/TraceEventWriter.h"
+#include "resources/Resources.h"
+#include "Management/DnsService/config/DnsServiceConfig.h"
+#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
+#include "Hosting2/CodePackageEventNotificationRequest.h"
+#include "Hosting2/CodePackageEventNotificationReply.h"
+#include "Hosting2/Constants.h"
+#include "Hosting2/ContainerHealthCheckStatusChangeNotification.h"
+#include "Hosting2/ContainerHelper.h"
+#include "Hosting2/ContainerLogDriverConfig.h"
+#include "Hosting2/EndpointProviderTypes.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/HostingHelper.h"
+#include "Hosting2/HostingTraces.h"
+#include "Hosting2/LocalResourceManager.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/VersionedServicePackage.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.transport.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -1189,8 +1220,8 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        if (owner_.Hosting.State.Value > FabricComponentState::Opened ||
-            owner_.State.Value > FabricComponentState::Opened ||
+        if (owner_.Hosting.State.get_Value() > FabricComponentState::Opened ||
+            owner_.State.get_Value() > FabricComponentState::Opened ||
             owner_.ShouldNotify() == false)
         {
             //
@@ -1630,7 +1661,7 @@ void SingleCodePackageApplicationHostProxy::OnApplicationHostTerminated(DWORD ex
 {
     this->exitCode_.store(exitCode);
 
-    if (this->State.Value < FabricComponentState::Closing)
+    if (this->State.get_Value() < FabricComponentState::Closing)
     {
         this->terminatedExternally_.store(true);
     }
@@ -1638,7 +1669,7 @@ void SingleCodePackageApplicationHostProxy::OnApplicationHostTerminated(DWORD ex
     //
     // Abort if we are not already closing.
     //
-    if (this->State.Value != FabricComponentState::Closing)
+    if (this->State.get_Value() != FabricComponentState::Closing)
     {
         this->Abort();
     }
@@ -1716,7 +1747,7 @@ void SingleCodePackageApplicationHostProxy::EmitDiagnosticTrace()
 
 void SingleCodePackageApplicationHostProxy::OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo)
 {
-    if (this->Hosting.State.Value > FabricComponentState::Opened)
+    if (this->Hosting.State.get_Value() > FabricComponentState::Opened)
     {
         // no need to notify if the Subsystem is closing down
         return;
@@ -2072,7 +2103,7 @@ bool SingleCodePackageApplicationHostProxy::ShouldNotify()
 
 void SingleCodePackageApplicationHostProxy::NotifyTermination()
 {
-    if (this->Hosting.State.Value > FabricComponentState::Opened)
+    if (this->Hosting.State.get_Value() > FabricComponentState::Opened)
     {
         // no need to notify if the Subsystem is closing down
         return;
