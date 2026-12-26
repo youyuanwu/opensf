@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.28)
 
 set(vcpkg_toolchain "${CMAKE_CURRENT_SOURCE_DIR}/third_party/vcpkg/scripts/buildsystems/vcpkg.cmake")
 set(CMAKE_TOOLCHAIN_FILE "${vcpkg_toolchain}" CACHE FILEPATH "OpenSF dependency toolchain")
@@ -30,6 +30,10 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_C_COMPILER_ID STREQUAL "C
     message(FATAL_ERROR "The native build requires Linux and Clang. Use the linux-release preset.")
 endif()
 
+if(NOT CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS)
+    message(FATAL_ERROR "C++20 modules require clang-scan-deps matching ${CMAKE_CXX_COMPILER}.")
+endif()
+
 option(OPENSF_USE_SCCACHE "Cache native C and C++ compilations with sccache" OFF)
 if(OPENSF_USE_SCCACHE)
     find_program(SCCACHE_EXECUTABLE sccache REQUIRED NO_CACHE)
@@ -49,6 +53,8 @@ set(LIBRARY_OUTPUT_DIR "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+# Only module interfaces and sources with imports need dependency scanning.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_compile_definitions(K_UseResumable)
 add_compile_options(-fshort-wchar -fms-extensions -fno-builtin -fstack-protector-all

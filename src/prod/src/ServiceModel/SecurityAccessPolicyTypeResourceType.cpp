@@ -7,8 +7,8 @@
 #include <string>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

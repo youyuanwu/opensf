@@ -5,10 +5,10 @@
 
 #include "ServiceModel/modelV2/DiagnosticsSinkKind.h"
 #include <string>
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

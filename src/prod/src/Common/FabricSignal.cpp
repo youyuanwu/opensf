@@ -9,7 +9,8 @@
 #include <signal.h>
 #include "Common/AssertWF.h"
 #include "Common/macro.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 using namespace Common;
 

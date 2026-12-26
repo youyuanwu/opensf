@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/management/ImageStore/CopyFlag.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/InternalFabricTypes.h"
+
+import opensf.common.formatting;
 
 namespace Management
 {

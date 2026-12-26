@@ -3,10 +3,9 @@
 //------------------------------------------------------------------------------
 
 #include "ServiceModel/SingleInstanceDeploymentUpgradeState.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 
-using namespace std;
+import opensf.common.formatting;
+
 using namespace Common;
 
 namespace ServiceModel

@@ -13,8 +13,9 @@ the `Fabric` executable, static `FabricCommonStatic` and `FabricRuntime`,
 the [native shared libraries](#native-shared-libraries),
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
-native tests with CMake 3.24 or newer, Clang, libc++ and C++20
-coroutines. It does not require Docker, the managed build, or the legacy
+native tests with CMake 3.28 or newer, Ninja 1.11 or newer, Clang with
+matching `clang-scan-deps`, libc++ and C++20 modules and coroutines.
+It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
 
 On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
@@ -62,6 +63,40 @@ For optional local compiler caching, install `sccache` and configure with
 `cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON`. This sets the C and C++
 compiler launchers without changing the linker. Use `sccache --show-stats`
 to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
+
+## C++20 formatting module
+
+The native build provides [opensf.common.formatting](../../opensf/modules/formatting.cppm)
+by default. The module exposes the existing Common writers, formatting
+options, argument conversions, `formatString` and `wformatString`. It includes
+their headers in the global module fragment so importers and header-based
+callers use the same types and symbols. Only the module interface disables
+delayed template parsing. It bypasses the compiler launcher so Clang always
+produces the compiled module interface (`.pcm`) alongside its object.
+
+When migrating a writer, include its own header and any other direct
+dependencies first, then replace the Common formatting includes with:
+
+```cpp
+import opensf.common.formatting;
+```
+
+Link the compiling target to `Common` and set `CXX_SCAN_FOR_MODULES ON`
+on the importing source in that target's CMake directory. For a target
+with a PCH, also set `SKIP_PRECOMPILE_HEADERS ON` on that source. See
+[ServiceModel](../../src/prod/src/ServiceModel/lib/CMakeLists.txt) and
+[ClientServerTransportType.cpp](../../src/prod/src/ServiceModel/ClientServerTransportType.cpp).
+CMake scans the module interface automatically; other sources are not
+scanned unless explicitly enabled. Imports do not supply preprocessor macros.
+Keep the direct headers for macros and check for indirect formatting
+includes that would defeat the parsing savings.
+
+The module also supplies `VariableArgument` for implicit conversions in
+formatted assertions. Keep `Common/AssertWF.h` for the assertion macros;
+see [AsyncOperationState.cpp](../../src/prod/src/Common/AsyncOperationState.cpp).
+When evaluating more consumers, compare the direct compile with the scan
+and compile together using an already built module. Sources that still
+parse most formatting dependencies through other headers may be slower.
 
 ## Reducing header dependencies
 
@@ -117,8 +152,9 @@ for literal views and `Common/StringCollection.h` for `StringCollection` and
 `StringMap`. These remain available through
 `Common/Types.h`, but including that header also pulls in the certificate
 types and OpenSSL. Enum headers that only declare `WriteToTextWriter` can
-forward-declare `Common::TextWriter`. Include `Common/TextWriter.h` and
-`Common/VariableArgument.h` in the implementation for `w << value`.
+forward-declare `Common::TextWriter`. Import `opensf.common.formatting`
+in migrated implementations for `w << value`. Header-based implementations
+need `Common/TextWriter.h` and `Common/VariableArgument.h`.
 
 For `formatString` and `wformatString`, include `Common/FormatHandler.h`
 without the tracing providers. `Common/TryParse.h` declares the non-throwing

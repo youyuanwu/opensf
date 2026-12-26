@@ -244,6 +244,27 @@ endif()
 #add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common>)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
+    add_library(SfFormatting OBJECT)
+    # The interface produces a compiler-specific .pcm alongside the object.
+    set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
+    # Importers must be able to instantiate templates without reparsing their headers.
+    target_compile_options(SfFormatting PRIVATE -fno-delayed-template-parsing)
+    target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm")
+    target_link_libraries(objects_Common PRIVATE SfFormatting)
+    target_link_libraries(${lib_Common} PUBLIC SfFormatting)
+    set_source_files_properties(
+        ../AsyncOperationState.cpp
+        ../FabricSignal.cpp
+        ../LogLevel.cpp
+        ../PerformanceCounterSetInstanceType.cpp
+        ../PerformanceCounterType.cpp
+        ../ServiceInfoUtility.cpp
+        ../StopwatchTime.cpp
+        ../TraceChannelType.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON)
+
     foreach(target objects_Common objects_Common_Threadpool)
         target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL
             LibXml2::LibXml2 PkgConfig::LIBSSH2)

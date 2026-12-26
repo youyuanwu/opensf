@@ -5,10 +5,9 @@
 
 #include "ServiceModel/PartitionSchemeDescription.h"
 #include "Common/AssertWF.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 
-using namespace std;
+import opensf.common.formatting;
+
 using namespace Common;
 using namespace ServiceModel;
 

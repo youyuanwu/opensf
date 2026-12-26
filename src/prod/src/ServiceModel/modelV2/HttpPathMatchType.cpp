@@ -3,8 +3,8 @@
 //------------------------------------------------------------------------------
 
 #include "ServiceModel/modelV2/HttpPathMatchType.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 namespace ServiceModel
 {

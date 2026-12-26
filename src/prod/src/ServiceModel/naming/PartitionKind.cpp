@@ -5,11 +5,10 @@
 
 #include "ServiceModel/naming/PartitionKind.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
 
-using namespace std;
+import opensf.common.formatting;
+
 using namespace Common;
 using namespace Naming;
 

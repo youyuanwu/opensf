@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/naming/UserServiceState.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 namespace Naming
 {

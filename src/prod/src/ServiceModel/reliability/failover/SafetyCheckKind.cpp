@@ -5,8 +5,8 @@
 
 #include "ServiceModel/reliability/failover/SafetyCheckKind.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 using namespace Common;
 

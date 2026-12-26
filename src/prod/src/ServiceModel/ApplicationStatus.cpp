@@ -5,9 +5,9 @@
 
 #include "ServiceModel/ApplicationStatus.h"
 #include <string>
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

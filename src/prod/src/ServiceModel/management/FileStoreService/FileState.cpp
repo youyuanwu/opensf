@@ -5,9 +5,8 @@
 
 #include "ServiceModel/management/FileStoreService/FileState.h"
 #include <string>
-#include "Common/FormatHandler.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

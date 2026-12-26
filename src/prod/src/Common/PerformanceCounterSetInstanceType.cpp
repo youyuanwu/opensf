@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/PerformanceCounterSetInstanceType.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 namespace Common
 {

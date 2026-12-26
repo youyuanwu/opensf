@@ -5,10 +5,9 @@
 
 #include "ServiceModel/management/FaultAnalysisService/TestCommandProgressState.h"
 #include "Common/AssertWF.h"
-#include "Common/FormatHandler.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import opensf.common.formatting;
 
 namespace Management
 {

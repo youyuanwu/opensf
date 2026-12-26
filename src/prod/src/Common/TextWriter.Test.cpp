@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TextWriter.h"
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
 #include "Common/TraceEventContext.h"
 
 #include <boost/test/unit_test.hpp>
 #include <cstring>
 #include <string>
 #include <vector>
+
+import opensf.common.formatting;
 
 int CopyCount = 0;
 
@@ -70,6 +70,14 @@ int CopyCount = 0;
         result = wformatString("{0} {1}", f);
         BOOST_REQUIRE(result == L"Foo: 123 >> 1 ** insert index too big <<");
         BOOST_REQUIRE(CopyCount == 0);
+    }
+
+    BOOST_AUTO_TEST_CASE(FormatEnumThroughImportedWriter)
+    {
+        std::string text;
+        StringWriterA writer(text);
+        writer.Write("{0}:{1}", LogLevel::Warning, 42);
+        BOOST_REQUIRE(text == "Warning :42");
     }
 
     BOOST_AUTO_TEST_CASE(TraceContextCorrelatesChildEvents)

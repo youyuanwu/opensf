@@ -4,12 +4,11 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/management/clustermanager/ApplicationTypeDefinitionKind.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
 
+import opensf.common.formatting;
+
 using namespace Common;
-using namespace std;
 
 namespace Management
 {

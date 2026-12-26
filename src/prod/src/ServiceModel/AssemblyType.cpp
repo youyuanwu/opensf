@@ -7,11 +7,10 @@
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
 
-using namespace std;
+import opensf.common.formatting;
+
 using namespace Common;
 using namespace ServiceModel;
 

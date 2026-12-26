@@ -3,8 +3,8 @@
 //------------------------------------------------------------------------------
 
 #include "ServiceModel/SingleInstanceDeploymentStatus.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 namespace ServiceModel
 {

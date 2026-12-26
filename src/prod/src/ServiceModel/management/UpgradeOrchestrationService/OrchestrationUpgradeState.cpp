@@ -6,10 +6,9 @@
 #include "ServiceModel/management/UpgradeOrchestrationService/OrchestrationUpgradeState.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import opensf.common.formatting;
 
 namespace Management
 {

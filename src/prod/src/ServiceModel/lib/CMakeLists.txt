@@ -752,53 +752,71 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
 
     set_source_files_properties(
-        ../ApplicationIdentifier.cpp
         ../ApplicationIsolationPolicyType.cpp
         ../ApplicationStatus.cpp
         ../ApplicationTypeStatus.cpp
-        ../ApplicationVersion.cpp
         ../AssemblyType.cpp
         ../ClientServerTransportType.cpp
-        ../CodePackageIdentifier.cpp
         ../ComposeDeploymentUpgradeState.cpp
-        ../Constants.cpp
         ../ComposeDeploymentStatus.cpp
         ../ContainerIsolationMode.cpp
-        ../ContainerInfoType.cpp
         ../DeploymentStatus.cpp
         ../DllHostIsolationPolicyType.cpp
-        ../EndpointType.cpp
         ../EntryPointStatus.cpp
+        ../modelV2/DiagnosticsSinkKind.cpp
+        ../modelV2/ApplicationScopedVolumeProvider.cpp
+        ../modelV2/HttpHeaderMatchType.cpp
+        ../modelV2/HttpPathMatchType.cpp
+        ../PackageSharingPolicyTypeScope.cpp
+        ../PartitionSchemeDescription.cpp
+        ../RunAsPolicyTypeEntryPointType.cpp
+        ../SecurityAccessPolicyTypeResourceType.cpp
+        ../ServicePackageSharingType.cpp
+        ../SingleInstanceDeploymentStatus.cpp
+        ../SingleInstanceDeploymentUpgradeState.cpp
+        ../management/FileStoreService/FileState.cpp
+        ../management/clustermanager/ApplicationTypeDefinitionKind.cpp
+        ../management/clustermanager/VolumeProvider.cpp
+        ../management/ImageStore/CopyFlag.cpp
+        ../management/FaultAnalysisService/TestCommandProgressState.cpp
+        ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
+        ../naming/NamePropertyOperationType.cpp
+        ../naming/PropertyBatchInfoType.cpp
+        ../naming/PartitionKind.cpp
+        ../naming/UserServiceState.cpp
+        ../reliability/failover/NodeUpgradePhase.cpp
+        ../reliability/failover/UpgradeSafetyCheckKind.cpp
+        ../reliability/failover/SafetyCheckKind.cpp
+        ../reliability/failover/ScalingTriggerKind.cpp
+        ../reliability/failover/ScalingMechanismKind.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+
+    set_source_files_properties(
+        ../ApplicationIdentifier.cpp
+        ../ApplicationVersion.cpp
+        ../CodePackageIdentifier.cpp
+        ../Constants.cpp
+        ../ContainerInfoType.cpp
+        ../EndpointType.cpp
         ../EntryPointType.cpp
         ../GrantAccessType.cpp
         ../HealthState.cpp
         ../HostType.cpp
         ../HostIsolationMode.cpp
-        ../modelV2/DiagnosticsSinkKind.cpp
-        ../modelV2/ApplicationScopedVolumeProvider.cpp
-        ../modelV2/HttpHeaderMatchType.cpp
-        ../modelV2/HttpPathMatchType.cpp
         ../MonitoredUpgradeFailureAction.cpp
         ../NetworkType.cpp
-        ../PackageSharingPolicyTypeScope.cpp
-        ../PartitionSchemeDescription.cpp
         ../Priority.cpp
         ../ProgressUnitType.cpp
         ../ProtocolType.cpp
         ../RollingUpgradeMode.cpp
         ../RolloutVersion.cpp
-        ../RunAsPolicyTypeEntryPointType.cpp
-        ../SecurityAccessPolicyTypeResourceType.cpp
         ../SecurityPrincipalAccountType.cpp
         ../ServiceCorrelationScheme.cpp
         ../ServicePackageActivationContext.cpp
         ../ServicePackageIdentifier.cpp
-        ../ServicePackageSharingType.cpp
         ../ServicePackageVersion.cpp
         ../ServicePackageVersionInstance.cpp
         ../ServiceTypeIdentifier.cpp
-        ../SingleInstanceDeploymentStatus.cpp
-        ../SingleInstanceDeploymentUpgradeState.cpp
         ../UpgradeType.cpp
         ../VersionedApplicationIdentifier.cpp
         ../VersionedServicePackageIdentifier.cpp
@@ -810,19 +828,15 @@ if(BUILD_SF_NATIVE)
         ../hosting2/ServicePackageInstanceIdentifier.cpp
         ../hosting2/ServiceTypeInstanceIdentifier.cpp
         ../hosting2/CodePackageInstanceIdentifier.cpp
-        ../management/FileStoreService/FileState.cpp
         ../management/FileStoreService/StoreFileVersion.cpp
         ../management/clustermanager/ApplicationDefinitionKind.cpp
         ../management/clustermanager/ApplicationPackageCleanupPolicy.cpp
-        ../management/clustermanager/ApplicationTypeDefinitionKind.cpp
         ../management/clustermanager/NodeTask.cpp
         ../management/clustermanager/ApplicationUpgradeState.cpp
         ../management/clustermanager/FabricUpgradeState.cpp
         ../management/clustermanager/InfrastructureTaskState.cpp
         ../management/clustermanager/UpgradeFailureReason.cpp
-        ../management/clustermanager/VolumeProvider.cpp
         ../management/HealthManager/EntityKind.cpp
-        ../management/ImageStore/CopyFlag.cpp
         ../management/RepairManager/RepairImpactKind.cpp
         ../management/RepairManager/RepairTargetKind.cpp
         ../management/RepairManager/RepairTaskHealthCheckState.cpp
@@ -835,30 +849,19 @@ if(BUILD_SF_NATIVE)
         ../management/FaultAnalysisService/QuorumLossMode.cpp
         ../management/FaultAnalysisService/RestartPartitionMode.cpp
         ../management/FaultAnalysisService/PartitionSelectorType.cpp
-        ../management/FaultAnalysisService/TestCommandProgressState.cpp
         ../management/FaultAnalysisService/Chaos/ChaosStatus.cpp
         ../management/FaultAnalysisService/Chaos/ChaosScheduleStatus.cpp
-        ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
-        ../naming/NamePropertyOperationType.cpp
-        ../naming/PropertyBatchInfoType.cpp
-        ../naming/PartitionKind.cpp
         ../naming/ServiceLocationVersion.cpp
-        ../naming/UserServiceState.cpp
         ../Query/QueryNames.cpp
         ../reliability/failover/NodeDeactivationIntent.cpp
         ../reliability/failover/ConsistencyUnitId.cpp
         ../reliability/failover/NodeDeactivationStatus.cpp
-        ../reliability/failover/NodeUpgradePhase.cpp
-        ../reliability/failover/UpgradeSafetyCheckKind.cpp
         ../reliability/failover/FaultType.cpp
-        ../reliability/failover/SafetyCheckKind.cpp
         ../reliability/failover/VersionedConsistencyUnitId.cpp
         ../reliability/failover/GenerationNumber.cpp
         ../reliability/failover/ServiceTypeUpdateKind.cpp
         ../reliability/failover/ReconfigurationResult.cpp
         ../reliability/failover/ReconfigurationType.cpp
-        ../reliability/failover/ScalingTriggerKind.cpp
-        ../reliability/failover/ScalingMechanismKind.cpp
         ../reliability/failover/ReplicaLifeCycleState.cpp
         ../transport/ProtectionLevel.cpp
         ../transport/RoleMask.cpp

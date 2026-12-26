@@ -6,10 +6,8 @@
 #include "ServiceModel/naming/PropertyBatchInfoType.h"
 #include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 
-using namespace std;
+import opensf.common.formatting;
 
 namespace Naming
 {
