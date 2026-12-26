@@ -14,7 +14,7 @@ namespace Common
     int const TraceTextFileSink::DefaultMaxFilesToKeep = 3;
     int64 const TraceTextFileSink::DefaultSizeCheckIntervalInMinutes = 5;
 
-    TraceTextFileSink* TraceTextFileSink::Singleton = new TraceTextFileSink();
+    Global<TraceTextFileSink> TraceTextFileSink::Singleton = make_global<TraceTextFileSink>();
 
     TraceTextFileSink::CleanupHelper::CleanupHelper()
     {

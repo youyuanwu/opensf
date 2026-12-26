@@ -73,6 +73,20 @@ int main()
         expect(result == &value);
     };
 
+    "BitScansSelectTheOuterSetBitsAndLeaveZeroAlone"_test = []
+    {
+        DWORD index = 99;
+        expect(!BitScanForward(&index, 0));
+        expect(!BitScanReverse(&index, 0));
+        expect(!BitScanForward64(&index, 0));
+        expect(!BitScanReverse64(&index, 0));
+        expect(eq(index, 99u));
+        expect(BitScanForward(&index, 0x80000004u) && index == 2);
+        expect(BitScanReverse(&index, 0x80000004u) && index == 31);
+        expect(BitScanForward64(&index, 0x8000000100000000ull) && index == 32);
+        expect(BitScanReverse64(&index, 0x8000000100000000ull) && index == 63);
+    };
+
     "CompoundArithmeticReturnsThePreviousValue"_test = []
     {
         Common::atomic_long count(4);

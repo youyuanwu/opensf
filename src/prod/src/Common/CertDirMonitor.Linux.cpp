@@ -13,20 +13,10 @@ using namespace std;
 
 static StringLiteral const CertDirMonitorTrace("CertDirMonitor");
 
-INIT_ONCE CertDirMonitor::initOnce_ = INIT_ONCE_STATIC_INIT;
-Global<CertDirMonitor> CertDirMonitor::singleton_;
-
-BOOL CertDirMonitor::InitFunction(PINIT_ONCE, PVOID, PVOID *)
-{
-    singleton_ = make_global<CertDirMonitor>();
-    return TRUE;
-}
-
 CertDirMonitor & CertDirMonitor::GetSingleton()
 {
-    PVOID lpContext = NULL;
-    Invariant(::InitOnceExecuteOnce(&initOnce_, InitFunction, NULL, &lpContext));
-    return *singleton_;
+    static auto singleton = make_global<CertDirMonitor>();
+    return *singleton;
 }
 
 const wchar_t  *CertDirMonitor::CertFileExtsW[] = { L"pem", L"PEM", L"crt", L"prv", L"pfx" };

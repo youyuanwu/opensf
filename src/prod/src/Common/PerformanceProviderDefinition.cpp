@@ -9,7 +9,7 @@ using namespace Common;
 
 Guid PerformanceProviderDefinition::identifier_(L"B8225977-FE30-42B6-A071-E8F591988F9C");
 
-PerformanceProviderDefinition* PerformanceProviderDefinition::singletonInstance_ = new PerformanceProviderDefinition();
+Global<PerformanceProviderDefinition> PerformanceProviderDefinition::singletonInstance_ = make_global<PerformanceProviderDefinition>();
 
 PerformanceProviderDefinition::PerformanceProviderDefinition(void)
 {

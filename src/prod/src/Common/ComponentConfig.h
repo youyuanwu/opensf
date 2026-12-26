@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <mutex>
 #include "Common/CommonCore.h"
 #include "Common/Atomics.h"
 #include "Common/Validator.h"
@@ -239,27 +240,18 @@ public: \
     static TConfig & GetConfig();   \
     static void Test_Reset();   \
 private:    \
-    static BOOL CALLBACK InitConfigFunction(PINIT_ONCE, PVOID, PVOID *);    \
-    static INIT_ONCE initOnceConfig_;   \
     static Common::Global<TConfig> singletonConfig_;
 
 #define DEFINE_SINGLETON_COMPONENT_CONFIG(TConfig)  \
-    INIT_ONCE TConfig::initOnceConfig_; \
-    Global<TConfig> TConfig::singletonConfig_;  \
-    BOOL CALLBACK TConfig::InitConfigFunction(PINIT_ONCE, PVOID, PVOID *)   \
-    {   \
-    singletonConfig_ = Common::make_global<TConfig>();  \
-    return TRUE;    \
-    }   \
+    Common::Global<TConfig> TConfig::singletonConfig_;  \
     TConfig & TConfig::GetConfig()  \
     {   \
-    PVOID lpContext = NULL; \
-    BOOL result = ::InitOnceExecuteOnce(&TConfig::initOnceConfig_, TConfig::InitConfigFunction, NULL, &lpContext);  \
-    ASSERT_IF(!result, "Failed to initialize {0} singleton", L ## #TConfig);    \
-    return *(TConfig::singletonConfig_);    \
+        static std::once_flag once; \
+        std::call_once(once, [] { singletonConfig_ = Common::make_global<TConfig>(); }); \
+        return *singletonConfig_; \
     }   \
     void TConfig::Test_Reset()  \
     {   \
-    singletonConfig_ = Common::make_global<TConfig>();  \
+        singletonConfig_ = Common::make_global<TConfig>();  \
     }
 }

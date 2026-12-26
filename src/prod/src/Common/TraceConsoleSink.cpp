@@ -9,7 +9,7 @@ using namespace std;
 
 namespace Common
 {
-    TraceConsoleSink* TraceConsoleSink::Singleton = new TraceConsoleSink();
+    Global<TraceConsoleSink> TraceConsoleSink::Singleton = make_global<TraceConsoleSink>();
 
     TraceConsoleSink::TraceConsoleSink()
         :   console_(),

@@ -454,19 +454,8 @@ void TimerQueue::SetTimer(TimeSpan dueTime)
     Invariant(retval == 0);
 }
 
-static INIT_ONCE initOnce;
-static Global<TimerQueue> singleton;
-
-static BOOL CALLBACK InitOnceFunc(PINIT_ONCE, PVOID, PVOID *)
-{
-    singleton = make_global<TimerQueue>();
-    return TRUE;
-}
-
 TimerQueue & TimerQueue::GetDefault()
 {
-    PVOID lpContext = NULL;
-    BOOL result = ::InitOnceExecuteOnce(&initOnce, InitOnceFunc, NULL, &lpContext);
-    Invariant(result);
+    static auto singleton = make_global<TimerQueue>();
     return *singleton;
 }

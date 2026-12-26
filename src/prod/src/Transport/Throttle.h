@@ -40,6 +40,7 @@ namespace Transport
             int64 total2_;
         };
 
+        friend Common::Global<Throttle> Common::make_global<Throttle>();
         Throttle();
         void EnableInternal();
         void TimerCallback();
@@ -55,11 +56,6 @@ namespace Transport
         void ReloadMemoryThrottleUpperLimit();
         void ReloadMonitorInterval();
         void ReloadMonitorTraceRatio();
-
-        static BOOL CALLBACK InitFunction(PINIT_ONCE, PVOID, PVOID *);
-        static INIT_ONCE initOnce_;
-
-        static Throttle* singleton_;
 
 #ifdef PLATFORM_UNIX
         Common::ProcessInfo& processInfo_;

@@ -1945,11 +1945,7 @@ PlacementAndLoadBalancing::TracingMovementsJobQueue::TracingMovementsJobQueue(
     bool forceEnqueue,
     int maxThreads,
     bool& tracingJobQueueFinished,
-#if !defined(PLATFORM_UNIX)
-    Common::ExclusiveLock& testTracingLock,
-#else
     Common::Mutex& testTracingLock,
-#endif
     Common::ConditionVariable& testTracingBarrier)
     : JobQueue(name, root, forceEnqueue, maxThreads),
     tracingJobQueueFinished_(tracingJobQueueFinished),
@@ -1960,11 +1956,7 @@ PlacementAndLoadBalancing::TracingMovementsJobQueue::TracingMovementsJobQueue(
 
 void PlacementAndLoadBalancing::TracingMovementsJobQueue::OnFinishItems()
 {
-#if !defined(PLATFORM_UNIX)
-    AcquireExclusiveLock lock(testTracingLock_);
-#else
     AcquireMutexLock lock(&testTracingLock_);
-#endif
     tracingJobQueueFinished_ = true;
     testTracingBarrier_.Wake();
 }
@@ -4677,11 +4669,7 @@ bool PlacementAndLoadBalancing::DoAllReplicasMatch(vector<ReplicaDescription> co
 
 void PlacementAndLoadBalancing::Test_WaitForTracingThreadToFinish()
 {
-#if !defined(PLATFORM_UNIX)
-    AcquireExclusiveLock lock(testTracingLock_);
-#else
     AcquireMutexLock lock(&testTracingLock_);
-#endif
 
     while (!tracingJobQueueFinished_)
     {

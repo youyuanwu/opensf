@@ -49,6 +49,9 @@ Abstract:
 #endif
 
 #ifdef  __cplusplus
+extern "C++" {
+#include <bit>
+}
 extern "C" {
 #endif
 
@@ -3236,15 +3239,7 @@ typedef EXCEPTION_DISPOSITION (PALAPI *PVECTORED_EXCEPTION_HANDLER)(
 
 #endif // FEATURE_PAL_SXS
 
-// Define BitScanForward64 and BitScanForward
-// Per MSDN, BitScanForward64 will search the mask data from LSB to MSB for a set bit.
-// If one is found, its bit position is returned in the out PDWORD argument and 1 is returned.
-// Otherwise, 0 is returned.
-//
-// On GCC, the equivalent function is __builtin_ffsl. It returns 1+index of the least
-// significant set bit, or 0 if if mask is zero.
-//
-// The same is true for BitScanForward, except that the GCC function is __builtin_ffs.
+// A zero mask leaves the caller's index untouched.
 EXTERN_C
 PALIMPORT
 inline
@@ -3254,16 +3249,13 @@ BitScanForward(
     IN OUT PDWORD Index,
     IN UINT qwMask)
 {
-    unsigned char bRet = FALSE;
-    int iIndex = __builtin_ffsl(qwMask);
-    if (iIndex != 0)
-    {
-        // Set the Index after deducting unity
-        *Index = (DWORD)(iIndex - 1);
-        bRet = TRUE;
-    }
-
-    return bRet;
+    if (!qwMask) return FALSE;
+#ifdef __cplusplus
+    *Index = std::countr_zero(qwMask);
+#else
+    *Index = __builtin_ctz(qwMask);
+#endif
+    return TRUE;
 }
 
 EXTERN_C
@@ -3275,26 +3267,15 @@ BitScanForward64(
     IN OUT PDWORD Index,
     IN UINT64 qwMask)
 {
-    unsigned char bRet = FALSE;
-    int iIndex = __builtin_ffsl(qwMask);
-    if (iIndex != 0)
-    {
-        // Set the Index after deducting unity
-        *Index = (DWORD)(iIndex - 1);
-        bRet = TRUE;
-    }
-
-    return bRet;
+    if (!qwMask) return FALSE;
+#ifdef __cplusplus
+    *Index = std::countr_zero(qwMask);
+#else
+    *Index = __builtin_ctzll(qwMask);
+#endif
+    return TRUE;
 }
 
-// Define BitScanReverse64 and BitScanReverse
-// Per MSDN, BitScanReverse64 or BitScanReverse will search the mask data from most significant bit (MSB) 
-// to least significant bit (LSB) for a set bit (1).
-// If one is found, its bit position is returned in the out PDWORD argument and 1 is returned.
-// Otherwise, 0 is returned.
-//
-// On GCC, the equivalent function is __builtin_clzll or __builtin_clz. It returns 1+index of the most
-// significant set bit, or undefined result if mask is zero.
 EXTERN_C
 PALIMPORT
 inline
@@ -3304,14 +3285,13 @@ BitScanReverse(
     IN OUT PDWORD Index,
     IN UINT qwMask)
 {
-    unsigned char bRet = FALSE;
-    if (qwMask != 0)
-    {
-        *Index = (UINT) (8 * sizeof (UINT) - __builtin_clz(qwMask) - 1);
-        bRet = TRUE;
-    }
-
-    return bRet;
+    if (!qwMask) return FALSE;
+#ifdef __cplusplus
+    *Index = std::bit_width(qwMask) - 1;
+#else
+    *Index = 31 - __builtin_clz(qwMask);
+#endif
+    return TRUE;
 }
 
 EXTERN_C
@@ -3323,14 +3303,13 @@ BitScanReverse64(
     IN OUT PDWORD Index,
     IN UINT64 qwMask)
 {
-    unsigned char bRet = FALSE;
-    if (qwMask != 0)
-    {
-        *Index = (UINT) (8 * sizeof (UINT64) - __builtin_clzll(qwMask) - 1);
-        bRet = TRUE;
-    }
-
-    return bRet;
+    if (!qwMask) return FALSE;
+#ifdef __cplusplus
+    *Index = std::bit_width(qwMask) - 1;
+#else
+    *Index = 63 - __builtin_clzll(qwMask);
+#endif
+    return TRUE;
 }
 
 /*++

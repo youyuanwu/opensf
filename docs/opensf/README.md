@@ -119,12 +119,32 @@ The Linux PAL keeps the `InitOnceExecuteOnce` interface and pointer-sized
 retry after failed initialization. [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
 use `std::atomic` internally but retain SF's `LONG` width and the original
 return values: `+=` and `-=` return the value **before** the operation.
-To check both layers without building the full SF test host:
+PAL bit scans use C++20 `<bit>` for C++ callers and leave the index unchanged
+for a zero mask. The process exit guard uses `std::atomic_flag`.
+
+Common's [lock wrappers](../../src/prod/src/Common/RwLock.h) own
+`std::shared_mutex`, `std::mutex` and `std::condition_variable` directly.
+Failover Manager and load balancing use the same mutex and condition-variable
+API on all platforms. Waits return with the caller's mutex held; callers must
+recheck their predicate. `TimeSpan::MaxValue` means an indefinite wait.
+Common's COM and intrusive reference counts use `std::atomic` throughout.
+For a lazy singleton that must remain alive through process shutdown, use
+`static auto instance = Common::make_global<T>(args...);` inside the getter.
+Return `*instance` for a reference or `instance.get()` for a borrowed pointer.
+The [Global wrapper](../../src/prod/src/Common/Utility.h) never deletes its
+pointee. Use ordinary objects or smart pointers when destruction is required.
+Resettable configuration and resource singletons use `std::call_once` for initialization.
+Rebuild consumers together after changing these internal class layouts.
+
+To check the PAL and atomic shims without building the full SF test host:
 
 ```sh
 cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
 ctest --preset linux-dev -R '^OpenSF\.Synchronization\.Test$'
 ```
+
+The `CommonPrimitivesTests` suite in `Common.Test` exercises the Common lock
+and reference-counting implementations.
 
 ## Native shared libraries
 

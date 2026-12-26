@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <condition_variable>
+#include <mutex>
+#include <shared_mutex>
 #include "Common/ScopedResourceOwner.h"
 
 #ifdef LOCKTRACE
@@ -66,22 +69,9 @@ namespace Common
         typedef AcquireSharedTraits<RWLockBase>        AcquireSharedTraitsT;
         typedef AcquireExclusiveTraits<RWLockBase>     AcquireExclusiveTraitsT;
 
-#ifdef DBG
-        RWLockBase() : owners_(), dtor_(false)
-#else
-        RWLockBase()
-#endif
-        { 
-            InitializeSRWLock(&lock_); 
-#ifdef DBG
-            InitializeSRWLock(&ownerSetLock_);
-#endif
-        }
+        RWLockBase() = default;
 
-        // SRWLOCK can not be moved or copied.
-        // We initialize it in copy and move constructor so that
-        // we can allow "default" copy and move constructor for classes using RWLockBase.
-        // This class(RWLockBase) should not be explictly copied or moved.
+        // Copies and moves of the containing object must start with a fresh lock.
         RWLockBase(RWLockBase const &) : RWLockBase() {}
 
         RWLockBase(RWLockBase &&) : RWLockBase() {}
@@ -107,9 +97,7 @@ namespace Common
 
     protected:
 
-        friend class ConditionVariable;
-
-        SRWLOCK lock_;
+        std::shared_mutex lock_;
 
     private:
 
@@ -119,8 +107,8 @@ namespace Common
         void RemoveOwner();
 
         std::set<int> owners_;
-        SRWLOCK ownerSetLock_;
-        bool dtor_;
+        std::mutex ownerSetLock_;
+        bool dtor_ = false;
 #else
     #define CheckOwners()
     #define AddOwner()
@@ -198,66 +186,32 @@ namespace Common
 
     typedef AcquireWriteLock AcquireExclusiveLock;
 
-#if !defined(PLATFORM_UNIX)
-    class ConditionVariable
-    {
-        DENY_COPY(ConditionVariable);
-
-    public:
-        ConditionVariable(RwLock & lock)
-            : lock_(lock)
-        {
-            InitializeConditionVariable(&conditionVariable_);
-        }
-
-        void Sleep(TimeSpan timeout)
-        {
-            SleepConditionVariableSRW(&conditionVariable_, &(lock_.lock_), timeout == TimeSpan::MaxValue ? INFINITE : static_cast<DWORD>(timeout.TotalMilliseconds()), 0);
-        }
-
-        void Wake()
-        {
-            WakeConditionVariable(&conditionVariable_);
-        }
-
-    private:
-        RwLock & lock_;
-        CONDITION_VARIABLE conditionVariable_;
-    };
-#else
     class Mutex
     {
         DENY_COPY(Mutex);
 
     public:
 
-        Mutex()
-        {
-            pthread_mutex_init(&mutex_, NULL);
-        };
-
-        ~Mutex()
-        {
-            pthread_mutex_destroy(&mutex_);
-        };
+        Mutex() = default;
 
         LOCKAPI Acquire()
         {
-            pthread_mutex_lock(&mutex_);
+            mutex_.lock();
         }
 
         LOCKAPI Release()
         {
-            pthread_mutex_unlock(&mutex_);
+            mutex_.unlock();
         }
 
-        pthread_mutex_t* GetRawPointer()
+        std::mutex::native_handle_type GetRawPointer()
         {
-            return &mutex_;
+            return mutex_.native_handle();
         }
 
     private:
-        pthread_mutex_t mutex_;
+        friend class ConditionVariable;
+        std::mutex mutex_;
     };
 
 #define MUTABLE_MUTEX(lockName, lockVar)   mutable Common::Mutex lockVar
@@ -266,41 +220,22 @@ namespace Common
 
     class ConditionVariable
     {
-    DENY_COPY(ConditionVariable);
+        DENY_COPY(ConditionVariable);
 
     public:
-        ConditionVariable(Mutex& lock)
-                : lock_(&lock)
-        {
-            pthread_cond_init(&condition_, NULL);
-        }
+        ConditionVariable(Mutex & lock) : lock_(lock.mutex_) {}
 
-        void Sleep(TimeSpan timeout)
-        {
-            int64 nanoseconds = timeout.get_Ticks() * (1000000 / TimeSpan::TicksPerMillisecond);
-
-            timespec ts;
-            clock_gettime(CLOCK_REALTIME, &ts);
-            ts.tv_sec += nanoseconds / 1000000000;
-            ts.tv_nsec += nanoseconds % 1000000000;
-            if (ts.tv_nsec > 1000000000) {
-                ts.tv_nsec -= 1000000000;
-                ts.tv_sec++;
-            }
-
-            pthread_cond_timedwait(&condition_, lock_->GetRawPointer(), &ts);
-        }
+        void Sleep(TimeSpan timeout);
 
         void Wake()
         {
-            pthread_cond_signal(&condition_);
+            condition_.notify_one();
         }
 
     private:
-        Mutex* lock_;
-        pthread_cond_t condition_;
+        std::mutex & lock_;
+        std::condition_variable condition_;
     };
 
-#endif
 } //namespace Common
 

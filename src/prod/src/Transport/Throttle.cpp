@@ -372,26 +372,8 @@ bool Throttle::IsMemoryThresholdExceeded()
     return (0 < memoryThrottle_ && memoryThrottle_ <= memorySize_);
 }
 
-INIT_ONCE Throttle::initOnce_ = INIT_ONCE_STATIC_INIT;
-Throttle* Throttle::singleton_ = nullptr;
-
-BOOL CALLBACK Throttle::InitFunction(PINIT_ONCE, PVOID, PVOID *)
-{
-    singleton_ = new Throttle();
-    return TRUE;
-}
-
 Throttle * Throttle::GetThrottle()
 {
-    PVOID lpContext = NULL;
-    BOOL  bStatus = FALSE; 
-
-    bStatus = ::InitOnceExecuteOnce(
-        &Throttle::initOnce_,
-        Throttle::InitFunction,
-        NULL,
-        &lpContext);
-
-    ASSERT_IF(!bStatus, "Failed to initialize Throttle singleton");
-    return Throttle::singleton_;
+    static auto singleton = make_global<Throttle>();
+    return singleton.get();
 }

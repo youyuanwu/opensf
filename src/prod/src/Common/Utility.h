@@ -298,22 +298,26 @@ namespace Common
 
 namespace Common
 {
+    // A process-lifetime allocation. Copies refer to the same object and never delete it.
     template <class T>
     class Global
     {
     public:
-        Global()
-            : data_(nullptr)
-        {
-        }
+        Global() = default;
 
         Global(T* data)
             : data_(data)
         {
         }
 
-        ~Global()
+        T const* get() const noexcept
         {
+            return data_;
+        }
+
+        T* get() noexcept
+        {
+            return data_;
         }
 
         T const* operator->() const
@@ -352,7 +356,7 @@ namespace Common
         }
 
     private:
-        T* data_;
+        T* data_ = nullptr;
     };
 
     typedef Global<std::string> GlobalString;
@@ -368,69 +372,9 @@ namespace Common
     using GlobalStringT = GlobalWString;
 #endif
 
-    template <class T>
-    Global<T> make_global()
+    template <class T, class... Args>
+    Global<T> make_global(Args &&... args)
     {
-        return Global<T>(new T());
-    }
-
-    template <class T, class t0>
-    Global<T> make_global(t0 && a0)
-    {
-        return Global<T>(new T(std::forward<t0>(a0)));
-    }
-
-    template <class T, class t0, class t1>
-    Global<T> make_global(t0 && a0, t1 && a1)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1)));
-    }
-
-    template <class T, class t0, class t1, class t2>
-    Global<T> make_global(t0 && a0, t1 && a1, t2 && a2)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2)));
-    }
-
-    template <class T, class t0, class t1, class t2, class t3>
-    Global<T> make_global(t0 && a0, t1 && a1, t2 && a2, t3 && a3)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3)));
-    }
-
-    template <class T, class t0, class t1, class t2, class t3, class t4>
-    Global<T> make_global(t0 && a0, t1 && a1, t2 && a2, t3 && a3, t4 && a4)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3), std::forward<t4>(a4)));
-    }
-
-    template <class T, class t0, class t1, class t2, class t3, class t4, class t5>
-    Global<T> make_global(t0 && a0, t1 && a1, t2 && a2, t3 && a3, t4 && a4, t5 && a5)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3), std::forward<t4>(a4), std::forward<t5>(a5)));
-    }
-
-    template <class T, class t0, class t1, class t2, class t3, class t4, class t5, class t6>
-    Global<T> make_global(t0 && a0, t1 && a1, t2 && a2, t3 && a3, t4 && a4, t5 && a5, t6 && a6)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3), std::forward<t4>(a4), std::forward<t5>(a5), std::forward<t6>(a6)));
-    }
-
-    template <class T, class t0, class t1, class t2, class t3, class t4, class t5, class t6, class t7>
-    Global<T> make_global(t0 && a0, t1 && a1, t2 && a2, t3 && a3, t4 && a4, t5 && a5, t6 && a6, t7 && a7)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3), std::forward<t4>(a4), std::forward<t5>(a5), std::forward<t6>(a6), std::forward<t7>(a7)));
-    }
-
-    template <class T, class t0, class t1, class t2, class t3, class t4, class t5, class t6, class t7, class t8>
-    Global<T> make_global(t0 && a0, t1 && a1, t2 && a2, t3 && a3, t4 && a4, t5 && a5, t6 && a6, t7 && a7, t8 && a8)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3), std::forward<t4>(a4), std::forward<t5>(a5), std::forward<t6>(a6), std::forward<t7>(a7), std::forward<t8>(a8)));
-    }
-
-    template <class T, class t0, class t1, class t2, class t3, class t4, class t5, class t6, class t7, class t8, class t9>
-    Global<T> make_global(t0 && a0, t1 && a1, t2 && a2, t3 && a3, t4 && a4, t5 && a5, t6 && a6, t7 && a7, t8 && a8, t9 && a9)
-    {
-        return Global<T>(new T(std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3), std::forward<t4>(a4), std::forward<t5>(a5), std::forward<t6>(a6), std::forward<t7>(a7), std::forward<t8>(a8), std::forward<t9>(a9)));
+        return Global<T>(new T(std::forward<Args>(args)...));
     }
 }

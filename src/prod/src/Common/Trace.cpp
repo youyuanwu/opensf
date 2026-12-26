@@ -794,7 +794,7 @@ namespace Common
 
     TraceProvider* TraceProvider::Create()
     {
-        TraceProvider * provider = new TraceProvider(
+        auto provider = make_global<TraceProvider>(
             "Microsoft-ServiceFabric",
             "Microsoft-Service Fabric",
             "Microsoft_ServiceFabric",
@@ -802,7 +802,7 @@ namespace Common
 
         provider->Initialize();
 
-        return provider;
+        return provider.get();
     }
 
     void TraceProvider::InitializeEtwHandle()

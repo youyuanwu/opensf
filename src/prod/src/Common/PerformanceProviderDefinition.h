@@ -22,7 +22,7 @@ namespace Common
 
         inline static PerformanceProviderDefinition* Singleton()
         {
-            return singletonInstance_;
+            return singletonInstance_.get();
         }
 
         __declspec(property(get=get_Identifier)) Guid const & Identifier;
@@ -32,7 +32,7 @@ namespace Common
 
         static Guid identifier_;
         
-        static PerformanceProviderDefinition* singletonInstance_;
+        static Global<PerformanceProviderDefinition> singletonInstance_;
 
         std::map<Guid, PerformanceCounterSetDefinition> counterSetDefinitions_;
 

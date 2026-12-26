@@ -34,11 +34,7 @@ namespace Reliability
         private:
             FailoverManager& fm_;
             FailoverUnitUPtr failoverUnit_;
-#if !defined(PLATFORM_UNIX)
-            MUTABLE_RWLOCK(FM.FailoverUnitCacheEntry, lock_);
-#else
             MUTABLE_MUTEX(FM.FailoverUnitCacheEntry, lock_);
-#endif
             Common::ConditionVariable wait_;
             std::vector<DynamicStateMachineTaskUPtr> pendingTasks_;
             std::vector<DynamicStateMachineTaskUPtr> executingTasks_; // This is owned by the LockedFailoverUnit, not the entry itself.

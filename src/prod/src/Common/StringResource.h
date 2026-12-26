@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <mutex>
+
 namespace Common
 {
 #define DECLARE_SINGLETON_RESOURCE( TComponent ) \
@@ -14,27 +16,18 @@ namespace Common
         static TComponent & GetResources(); \
         static void Test_Reset(); \
     private: \
-        static BOOL CALLBACK InitSingleton(PINIT_ONCE, PVOID, PVOID *); \
-        static INIT_ONCE InitOnce; \
         static Common::Global<TComponent> Singleton; \
         mutable Common::RwLock lock_; \
 
 #define DEFINE_SINGLETON_RESOURCE( TComponent ) \
-    INIT_ONCE TComponent::InitOnce; \
     Common::Global<TComponent> TComponent::Singleton; \
     TComponent::TComponent() { } \
     TComponent::~TComponent() { } \
     TComponent & TComponent::GetResources() \
     { \
-        PVOID lpContext = NULL; \
-        BOOL result = ::InitOnceExecuteOnce(&InitOnce, TComponent::InitSingleton, NULL, &lpContext); \
-        ASSERT_IF(!result, "Failed to initialize {0} singleton", L ## #TComponent); \
-        return *(Singleton); \
-    } \
-    BOOL CALLBACK TComponent::InitSingleton(PINIT_ONCE, PVOID, PVOID *) \
-    { \
-        Singleton = Common::make_global<TComponent>(); \
-        return TRUE; \
+        static std::once_flag once; \
+        std::call_once(once, [] { Singleton = Common::make_global<TComponent>(); }); \
+        return *Singleton; \
     } \
     void TComponent::Test_Reset() \
     { \

@@ -60,9 +60,5 @@ namespace Common
         Common::ConfigStoreSPtr store_;
         std::wstring storeEnvironmentVariableName_;
         std::wstring storeEnvironmentVariableValue_;
-
-        static ConfigLoader * singleton_;
-        static INIT_ONCE initOnceConfigLoader_;
-        static BOOL CALLBACK InitConfigLoaderFunction(PINIT_ONCE, PVOID, PVOID *);
     };
 }

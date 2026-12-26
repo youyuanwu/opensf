@@ -84,11 +84,7 @@ namespace Reliability
 
             std::shared_ptr<T> entry_;
             bool isLocked_;
-#if !defined(PLATFORM_UNIX)
-            mutable Common::ExclusiveLock lockObject_;
-#else
             mutable Common::Mutex lockObject_;
-#endif
             Common::ConditionVariable wait_;
             int waitCount_;
             bool isDeleted_;

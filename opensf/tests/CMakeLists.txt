@@ -1,5 +1,5 @@
 # Extend the upstream suites without changing their filters, fixtures or PCHs.
-target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp)
+target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp common/CommonPrimitives.Test.cpp)
 target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 

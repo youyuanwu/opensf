@@ -5,6 +5,7 @@
 
 #include "pal.h"
 #include "util/pal_string_util.h"
+#include <atomic>
 #include <limits.h>
 #include <pthread.h>
 #include <signal.h>
@@ -21,7 +22,7 @@ using namespace Pal;
 #define DUMMY_HEAP  0x01020304
 
 //LINUXTODO move exitProcessCalled to libFabricCommon.so to truly avoid racing calls to exit()
-static volatile bool exitProcessCalled = false;
+static std::atomic_flag exitProcessCalled{};
 
 typedef enum _TimeConversionConstants
 {
@@ -327,7 +328,7 @@ ExitProcess(
         IN UINT uExitCode)
 {
     //exit() uses a global variable that is not protected, so it is not thread-safe.
-    if (!__sync_val_compare_and_swap(&exitProcessCalled, false, true))
+    if (!exitProcessCalled.test_and_set())
     {
         exit(uExitCode);
     }

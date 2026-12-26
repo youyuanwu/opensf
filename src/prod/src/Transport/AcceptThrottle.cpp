@@ -350,30 +350,8 @@ void AcceptThrottle::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write(", incomingConnectionCount = {0}, dropCount = {1}, acceptSuspended = {2}]", CheckedIncomingConnectionCount_CallerHoldingLock(), connectionDropCount_, acceptSuspended_);
 }
 
-//
-// Singleton initilization routine
-//
-
-INIT_ONCE AcceptThrottle::initOnce_ = INIT_ONCE_STATIC_INIT;
-AcceptThrottle* AcceptThrottle::singleton_ = nullptr;
-
-BOOL CALLBACK AcceptThrottle::InitFunction(PINIT_ONCE, PVOID, PVOID *)
-{
-    singleton_ = new AcceptThrottle();
-    return TRUE;
-}
-
 AcceptThrottle * AcceptThrottle::GetThrottle()
 {
-    PVOID lpContext = NULL;
-    BOOL  bStatus = FALSE;
-
-    bStatus = ::InitOnceExecuteOnce(
-        &AcceptThrottle::initOnce_,
-        AcceptThrottle::InitFunction,
-        NULL,
-        &lpContext);
-
-    ASSERT_IF(!bStatus, "Failed to initialize AcceptThrottle singleton");
-    return AcceptThrottle::singleton_;
+    static auto singleton = make_global<AcceptThrottle>();
+    return singleton.get();
 }
