@@ -3,19 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <boost/iterator/filter_iterator.hpp>
+#include "Common/boost-taef.h"
 
+import std;
+import opensf.failover.ra.infrastructure;
+import opensf.failover.ra.testing;
 
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 struct Functor
 {

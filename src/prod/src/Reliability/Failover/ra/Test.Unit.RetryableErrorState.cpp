@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/boost-taef.h"
+#include "Common/EnumTrace.h"
+#include "RetryableErrorStateName.h"
+#include "RetryableErrorAction.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.config;
+import opensf.failover.ra.retry;
+import opensf.failover.ra.testing;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;

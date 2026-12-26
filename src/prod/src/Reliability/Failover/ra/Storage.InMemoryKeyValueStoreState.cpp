@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperation.h"
+#include "Common/EnumTrace.h"
+#include "Common/RwLock.h"
+#include "Common/TimeSpan.h"
+#include "Storage.Api.RowType.h"
+#include "Storage.Api.OperationType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.storage;
 
 using namespace std;
 using namespace Common;

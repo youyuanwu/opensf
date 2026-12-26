@@ -7,8 +7,7 @@
 #include "Common/RwLock.h"
 
 import opensf.common.tracing;
-
-#include "Test.Utility.TestLog.h"
+import opensf.failover.ra.testing;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 

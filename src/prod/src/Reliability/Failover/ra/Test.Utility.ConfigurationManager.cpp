@@ -3,14 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Config.h"
+#include "Common/FileConfigStore.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.ra.testing;
 
 using namespace std;
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
-using namespace ReliabilityUnitTest::StateManagement;
 using namespace ReliabilityUnitTest;
 
 namespace

@@ -3,19 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/boost-taef.h"
+#include "Common/Stopwatch.h"
+#include "Common/ConfigEntry.h"
 
+import std;
+import opensf.failover.ra.retry;
+import opensf.failover.ra.testing;
 
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 namespace
 {
@@ -139,23 +141,21 @@ protected:
         entity_->GeneratedData = data;
     }
 
+    TimeSpanConfigEntry interval_;
     unique_ptr<MyComponent> entity_;
-    ScenarioTestHolderUPtr holder_;
 };
 
 bool TestEntityRetryComponent::TestSetup()
 {
-	holder_ = ScenarioTestHolder::Create();
-
-	holder_->ScenarioTestObj.UTContext.Config.FMMessageRetryInterval = TimeSpan::FromSeconds(MinimumIntervalBetweenRetry);
-	entity_ = make_unique<MyComponent>(holder_->ScenarioTestObj.UTContext.Config.FMMessageRetryIntervalEntry);
+    interval_.Test_SetValue(TimeSpan::FromSeconds(MinimumIntervalBetweenRetry));
+    entity_ = make_unique<MyComponent>(interval_);
 
 	return true;
 }
 
 bool TestEntityRetryComponent::TestCleanup()
 {
-	holder_.reset();
+    entity_.reset();
 	return true;
 }
 

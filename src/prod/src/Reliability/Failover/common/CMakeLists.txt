@@ -60,13 +60,12 @@ if(BUILD_SF_NATIVE)
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfFailoverModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${failover_modules}/requests.cppm")
+        FILES "${failover_modules}/requests.cppm" "${failover_modules}/config.cppm")
     target_sources(objects_FailoverCommon PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES
             "${failover_modules}/replicas.cppm"
             "${failover_modules}/events.cppm"
-            "${failover_modules}/config.cppm"
             "${failover_modules}/operations.cppm"
             "${failover_modules}/reconfiguration.cppm"
             "${failover_modules}/nodes.cppm"

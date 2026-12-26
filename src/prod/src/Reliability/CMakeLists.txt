@@ -12,7 +12,7 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(LoadBalancing FailoverCommon Client)
     target_link_libraries(Replication PUBLIC Transport PRIVATE ApiWrappers FabricUUID InternalFabricUUID)
     target_link_libraries(FailoverFM PUBLIC FailoverCommon LoadBalancing PRIVATE Client ManagementRepairManager)
-    target_link_libraries(Failover PUBLIC Federation LoadBalancing Replication SfFailoverModules
+    target_link_libraries(Failover PUBLIC Federation LoadBalancing Replication SfFailoverModules SfRAModules
         PRIVATE Client Query Store ManagementRepairManager ResourceMonitorConfig FabricUUID InternalFabricUUID)
     if(BUILD_TESTING)
         add_subdirectory(Replication/test)

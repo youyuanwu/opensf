@@ -191,10 +191,23 @@ set( LINUX_SOURCES
 
 add_library(objects_FailoverRA OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
+    add_library(SfRAModules OBJECT)
+    set_property(TARGET SfRAModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_compile_options(SfRAModules PRIVATE -fno-delayed-template-parsing)
+    set(ra_modules "${CMAKE_SOURCE_DIR}/opensf/modules/failover/ra")
+    target_sources(SfRAModules PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES
+            "${ra_modules}/infrastructure.cppm"
+            "${ra_modules}/retry.cppm"
+            "${ra_modules}/diagnostics.cppm"
+            "${ra_modules}/storage.cppm")
+    target_link_libraries(objects_FailoverRA PRIVATE SfRAModules SfFailoverModules)
     add_precompiled_header(objects_FailoverRA Ra.Stdafx.h)
     set_source_files_properties(
         AccessStatus.cpp
         CatchupResult.cpp
+        Diagnostics.PerformanceCounters.cpp
         Diagnostics.TraceEventType.cpp
         FMMessageStage.cpp
         FailoverUnitProxyStates.cpp
@@ -203,8 +216,13 @@ if(BUILD_SF_NATIVE)
         FailoverUnitTraceEnumerations.cpp
         Hosting.HostingEventName.cpp
         Hosting.TerminateServiceHostReason.cpp
+        Infrastructure.EntityJobItemBase.cpp
+        Infrastructure.EntitySetIdentifier.cpp
         Infrastructure.EntitySetName.cpp
+        Infrastructure.JobItemDescription.cpp
         Infrastructure.JobItemName.cpp
+        Infrastructure.StateMachineAction.cpp
+        Infrastructure.StateMachineActionQueue.cpp
         Node.ServiceTypeUpdateResult.cpp
         ProxyActions.cpp
         ProxyActionsListTypes.cpp
@@ -219,9 +237,14 @@ if(BUILD_SF_NATIVE)
         ReplicaProxyStates.cpp
         ReplicaStates.cpp
         ReplicatorStates.cpp
+        RetryableErrorState.cpp
         RetryableErrorStateName.cpp
+        RetryableErrorStateThresholdCollection.cpp
         Storage.Api.OperationType.cpp
         Storage.Api.RowType.cpp
+        Storage.FaultInjectionAdapter.cpp
+        Storage.InMemoryKeyValueStoreState.cpp
+        Storage.KeyValueStoreFactory.cpp
         Upgrade.UpgradeStateName.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
 endif()
