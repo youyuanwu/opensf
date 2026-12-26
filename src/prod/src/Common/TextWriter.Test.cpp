@@ -91,7 +91,35 @@ int CopyCount = 0;
         auto text = std::format("{:>9} {:04x} {}", opensf::as_text(value), 42,
             opensf::as_text(L"\u03a9\U0001f30d"));
         BOOST_REQUIRE(text == "  Foo: 17 002a \u03a9\U0001f30d");
+        auto wide = std::format(L"{:>9} {:04x} {}", opensf::as_text(value), 42,
+            opensf::as_text(L"\u03a9\U0001f30d"));
+        BOOST_REQUIRE(wide == L"  Foo: 17 002a \u03a9\U0001f30d");
         BOOST_REQUIRE(CopyCount == copies);
+    }
+
+    BOOST_AUTO_TEST_CASE(WideAdapterPreservesAllUtf16CodeUnits)
+    {
+        std::wstring value = L"before";
+        value.push_back(L'\0');
+        value.append(L"after \U0001f30d");
+        BOOST_REQUIRE(std::format(L"[{}]", opensf::as_text(value)) == L"[" + value + L"]");
+    }
+
+    BOOST_AUTO_TEST_CASE(WideAdapterStreamsMixedBuffersAndHonorsStringSpecs)
+    {
+        struct Mixed
+        {
+            void WriteTo(TextWriter & writer, FormatOptions const &) const
+            {
+                writer.Write("n={0}", 42);
+                writer.WriteChar(L'\u03a9');
+                writer.WriteChar('!');
+            }
+        } value;
+
+        std::array<wchar_t, 64> buffer;
+        auto end = std::format_to(buffer.begin(), L"{0}|{0:}|{0:>6.4}|{0:?}", opensf::as_text(value));
+        BOOST_REQUIRE(std::wstring_view(buffer.begin(), end) == L"n=42\u03a9!|n=42\u03a9!|  n=42|\"n=42\u03a9!\"");
     }
 
     BOOST_AUTO_TEST_CASE(FormatOnlySuppliedArguments)

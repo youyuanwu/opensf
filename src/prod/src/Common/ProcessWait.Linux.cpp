@@ -249,9 +249,9 @@ void ProcessExitCache::PurgeOldEvents()
 
     while(!purgeQueue_.empty() && (purgeQueue_.top().Time + ageLimit) <= Stopwatch::Now())
     {
-        WriteInfo.Fmt(
+        WriteInfo.FmtWide(
             TraceType,
-            "remove process {} from ProcessExitCache, age limit = {}, exit time = {}",
+            L"remove process {} from ProcessExitCache, age limit = {}, exit time = {}",
             purgeQueue_.top().Pid, opensf::as_text(ageLimit), opensf::as_text(purgeQueue_.top().Time));
         PurgeEvent();
     }
@@ -265,7 +265,7 @@ void ProcessExitCache::ScheduleToPurgeOldEvents()
     if (exitEvents_.empty()) return;
 
     auto delay = CommonConfig::GetConfig().ProcessExitCacheAgeLimit;
-    WriteInfo.Fmt(TraceType, "schedule purging in {}", opensf::as_text(delay));
+    WriteInfo.FmtWide(TraceType, L"schedule purging in {}", opensf::as_text(delay));
     Threadpool::Post([this] { PurgeOldEvents(); }, delay);
 }
 

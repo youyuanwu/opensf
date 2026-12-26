@@ -57,6 +57,11 @@ namespace Common
 		WriteIfEnabled(type, id, [&] { return StringUtility::Utf8ToUtf16(std::vformat(format, args)); });
 	}
 
+	void TextTraceWriter::WriteFormatted(StringLiteral type, std::wstring const & id, std::wstring_view format, std::wformat_args args) const
+	{
+		WriteIfEnabled(type, id, [&] { return std::vformat(format, args); });
+	}
+
 	void TraceError(
 		TraceTaskCodes::Enum taskId,
 		StringLiteral type,

@@ -3,6 +3,7 @@
 #include "Common/FormatHandler.h"
 #include "Common/StdFormat.h"
 #include "Common/StringUtility.h"
+#include "Common/TimeSpan.h"
 #include "Common/TraceSinkFilter.h"
 #include <boost/test/unit_test.hpp>
 #include <chrono>
@@ -50,6 +51,7 @@ namespace Common
 
         write("Legacy", "{0}", value);
         write.Fmt("Modern", "{}", opensf::as_text(value));
+        write.FmtWide("Wide", L"{}", opensf::as_text(value));
         BOOST_REQUIRE_EQUAL(value.calls, 0);
 
         filter.SetDefaultLevel(LogLevel::Info);
@@ -58,6 +60,8 @@ namespace Common
         BOOST_REQUIRE_EQUAL(value.calls, 1);
         write.Fmt("Modern", L"id", "{} {:08X}", opensf::as_text(value), 42);
         BOOST_REQUIRE_EQUAL(value.calls, 2);
+        write.FmtWideWithId("Wide", L"id", L"{} {:08X}", opensf::as_text(value), 42);
+        BOOST_REQUIRE_EQUAL(value.calls, 3);
     }
 
     BOOST_AUTO_TEST_CASE(PerfTest)
@@ -85,6 +89,17 @@ namespace Common
             return StringUtility::Utf8ToUtf16(std::format("node={:08X}", i)).size();
         });
         BOOST_REQUIRE_EQUAL(legacy, modern);
+
+        auto const timeout = TimeSpan::FromMilliseconds(1250);
+        auto viaUtf8 = measure("SF adapter via UTF-8", [&](int i)
+        {
+            return StringUtility::Utf8ToUtf16(std::format("node={} timeout={}", i, opensf::as_text(timeout))).size();
+        });
+        auto direct = measure("SF adapter direct UTF-16", [&](int i)
+        {
+            return std::format(L"node={} timeout={}", i, opensf::as_text(timeout)).size();
+        });
+        BOOST_REQUIRE_EQUAL(viaUtf8, direct);
     }
 
     BOOST_AUTO_TEST_SUITE_END()

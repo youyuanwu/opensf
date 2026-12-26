@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <format>
 #include <limits>
 #include <span>
 #include <stddef.h>
@@ -255,7 +256,44 @@ namespace Common
     }
 }
 
+std::wstring opensf::text_argument::to_utf16() const
+{
+    return Common::wformatString(value);
+}
+
 std::string opensf::text_argument::to_utf8() const
 {
-    return Common::StringUtility::Utf16ToUtf8(Common::wformatString(value));
+    return Common::StringUtility::Utf16ToUtf8(to_utf16());
+}
+
+std::wformat_context::iterator std::formatter<opensf::text_argument, wchar_t>::format(
+    opensf::text_argument const & arg, std::wformat_context & context) const
+{
+    if (useString_)
+    {
+        return stringFormatter_.format(arg.to_utf16(), context);
+    }
+
+    class FormatWriter final : public Common::TextWriter
+    {
+    public:
+        explicit FormatWriter(std::wformat_context::iterator & out) : out_(out) {}
+        void Flush() override {}
+        void WriteAsciiBuffer(char const * buffer, size_t count) override
+        {
+            out_ = std::copy_n(buffer, count, out_);
+        }
+        void WriteUnicodeBuffer(wchar_t const * buffer, size_t count) override
+        {
+            out_ = std::copy_n(buffer, count, out_);
+        }
+
+    private:
+        std::wformat_context::iterator & out_;
+    };
+
+    auto out = context.out();
+    FormatWriter writer(out);
+    writer.Write(arg.value);
+    return out;
 }

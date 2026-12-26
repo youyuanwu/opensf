@@ -67,9 +67,23 @@ namespace Common
 			WriteFormatted(type, id, format.get(), std::make_format_args(args...));
 		}
 
+		// A wide literal can be either the ID or the format, so name the ID form explicitly.
+		template <class... Args>
+		void FmtWide(StringLiteral type, std::wformat_string<Args...> format, Args &&... args) const
+		{
+			WriteFormatted(type, {}, format.get(), std::make_wformat_args(args...));
+		}
+
+		template <class... Args>
+		void FmtWideWithId(StringLiteral type, std::wstring const & id, std::wformat_string<Args...> format, Args &&... args) const
+		{
+			WriteFormatted(type, id, format.get(), std::make_wformat_args(args...));
+		}
+
 	private:
 		void WriteLegacy(StringLiteral type, std::wstring const & id, StringLiteral format, std::span<VariableArgument const> args) const;
 		void WriteFormatted(StringLiteral type, std::wstring const & id, std::string_view format, std::format_args args) const;
+		void WriteFormatted(StringLiteral type, std::wstring const & id, std::wstring_view format, std::wformat_args args) const;
 
 		template <class Format>
 		void WriteIfEnabled(StringLiteral type, std::wstring const & id, Format format) const;
