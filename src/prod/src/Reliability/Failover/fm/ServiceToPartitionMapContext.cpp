@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Guid.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Utility.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.requests;
+import opensf.failover.fm.manager;
+import opensf.failover.fm.services;
+import opensf.failover.fm.state;
 
 using namespace std;
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 

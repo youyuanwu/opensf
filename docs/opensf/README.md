@@ -1778,6 +1778,15 @@ use `NodeUpOperationFactory`. Event registration lives in
 declarations for model types. Do not include `Common.Stdafx.h` or
 `Common.Internal.h` in module consumers.
 
+The private [FM interfaces](../../opensf/modules/failover/fm) separate
+partition state and placement from the live manager, node and service
+caches, lookup messages, persisted records and diagnostics. Keep the five
+event constructors in `fm/EventSource.cpp` so `opensf.failover.fm.events`
+can declare writers without pulling in their payload implementations.
+`objects_FailoverFM` and `FM.Test` still use PCHs for unconverted sources.
+Enable scanning and skip the PCH for each importer in its own CMake
+directory. Do not include `fm.public.h` or `FM.Internal.h` in importers.
+
 Native `objects_FailoverRA` and `RA.Test` also build without PCHs. Both
 scan target-wide except for the standalone Boost initialization function
 in `stdafx.cpp`. Do not include `Ra.Stdafx.h`, `stdafx.h`, `ra.public.h`,

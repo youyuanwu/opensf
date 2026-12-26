@@ -105,6 +105,7 @@ if(BUILD_SF_NATIVE)
         "${fm_modules}/manager.cppm"
         "${fm_modules}/nodes.cppm"
         "${fm_modules}/records.cppm"
+        "${fm_modules}/services.cppm"
         "${fm_modules}/state.cppm")
     set_property(TARGET objects_FailoverFM PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(objects_FailoverFM PRIVATE FILE_SET CXX_MODULES
@@ -116,6 +117,7 @@ if(BUILD_SF_NATIVE)
         ../AutoScalingTask.cpp
         ../BackgroundThreadContext.cpp
         ../ChangeNotificationMessageBody.cpp
+        ../DeleteServiceContext.cpp
         ../EventSource.cpp
         ../EventSource.FailoverUnit.cpp
         ../FailoverThrottle.cpp
@@ -133,15 +135,20 @@ if(BUILD_SF_NATIVE)
         ../RepartitionType.cpp
         ../ServiceCache.ContextCounts.cpp
         ../ServiceCache.PeriodicTaskCounts.cpp
+        ../ServiceCache.RemoveFromDisabledNodesAsyncOperation.cpp
+        ../ServiceCache.UpdateServiceTypesAsyncOperation.cpp
         ../ServiceCounts.cpp
         ../ServiceLookupTable.cpp
         ../ServiceTableUpdateMessageBody.cpp
+        ../ServiceToPartitionMapContext.cpp
         ../StateMachineAction.cpp
         ../StateMachineTask.cpp
         ../StatelessCheckTask.cpp
         ../StoreData.cpp
+        ../TimedRequestReceiverContext.cpp
         ../TraceAction.cpp
         ../TraceEnums.cpp
+        ../UpdateServiceContext.cpp
         ../UpgradeDomainSortPolicy.cpp
         ../UpgradeDomains.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)

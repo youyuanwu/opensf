@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/Stopwatch.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "Transport/MessageTypes.h"
+#include "Federation/FederationPointers.h"
+#include "Federation/Types.h"
+#include "Federation/ReceiverContext.h"
+#include "Federation/RequestReceiverContext.h"
+
+import std;
+import opensf.failover.config;
+import opensf.failover.fm.events;
+import opensf.failover.fm.manager;
 
 using namespace Common;
 using namespace Federation;
