@@ -19,6 +19,8 @@ if(BUILD_SF_NATIVE)
     add_sf_test(FM.Test ${FM_TEST_SOURCES} ../FailoverThrottle.Test.cpp
         RESCAN FailoverFM ${SF_FAILOVER_TEST_ARCHIVES})
     add_precompiled_header(FM.Test ../stdafx.h)
+    set_source_files_properties(../FailoverConfig.Test.cpp ../FailoverThrottle.Test.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     set_tests_properties(FM.Test PROPERTIES TIMEOUT 180)
     return()
 endif()

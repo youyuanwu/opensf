@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/ConfigEntry.h"
+#include "Common/Stopwatch.h"
+#include "FailoverThrottle.h"
 
-
+import std;
+import opensf.common.formatting;
+import opensf.failover.config;
 
 namespace FailoverManagerUnitTest
 {

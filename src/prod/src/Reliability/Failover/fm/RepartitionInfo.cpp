@@ -3,9 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/IntegerTypes.h"
 
-using namespace Common;
+import std;
+import opensf.failover.fm.records;
+
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace std;

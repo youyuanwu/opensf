@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
+#include "RepartitionType.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 //using namespace Reliability;

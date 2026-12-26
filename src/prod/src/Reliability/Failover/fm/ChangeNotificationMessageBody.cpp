@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <vector>
+
+import opensf.common.formatting;
+import opensf.failover.fm.lookup;
 
 using namespace Federation;
 using namespace Reliability;

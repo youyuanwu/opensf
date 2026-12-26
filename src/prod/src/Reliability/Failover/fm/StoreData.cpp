@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IntegerTypes.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import opensf.failover.fm.records;
 
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
