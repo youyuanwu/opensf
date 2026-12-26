@@ -6,6 +6,10 @@
 #pragma once
 
 #include "Common/ComUnknownBase.h"
+#include "Common/Guid.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 #include "Common/WaitHandle.h"
 #include "FabricCommon.h"
 #include "FabricRuntime.h"

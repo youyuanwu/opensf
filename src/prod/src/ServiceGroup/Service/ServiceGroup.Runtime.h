@@ -5,7 +5,12 @@
 
 #pragma once
 
+#include <map>
+#include <string>
 #include "Common/ComUnknownBase.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 #include "FabricCommon.h"
 #include "FabricRuntime.h"
 #include "FabricClient.h"

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ComFabricTransportDummyCallbackHandler.h"
+#include "Common/TimeSpan.h"
 
 using namespace Common;
 using namespace std;
