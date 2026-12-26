@@ -752,29 +752,29 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
     add_library(SfServiceModelModules OBJECT)
     set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/federation.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/configstores.cppm"
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/federation.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/configstores.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/configstores.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/events.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/failover.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/faultanalysis.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/federation.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/health.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/hosting.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/manifest.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/storage.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/management.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/query.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/upgrades.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/queryresults.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/replication.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/resourcemonitor.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/modelv2.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/chaos.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/configstores.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/events.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/failover.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/faultanalysis.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/federation.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/health.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/hosting.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/manifest.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/storage.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/management.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/query.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/upgrades.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/queryresults.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/replication.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/resourcemonitor.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/naming.cppm")
     target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
     target_link_libraries(${lib_ServiceModel} PUBLIC SfServiceModelModules)
 

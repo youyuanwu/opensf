@@ -67,13 +67,20 @@ to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
 ## C++23 standard library and Common modules
 
+Place OpenSF module interfaces under [opensf/modules](../../opensf/modules).
+Drop the `opensf.` prefix, replace each remaining dot with `/`, and append
+`.cppm`. For example, `opensf.hosting.ipc` maps to `hosting/ipc.cppm` and
+`opensf.imagemodel` maps to `imagemodel.cppm`. Keep implementation units
+with their component sources and register interfaces in the owning target's
+`CXX_MODULES` file set.
+
 The native build compiles libc++'s `std` interface,
-[opensf.common.formatting](../../opensf/modules/formatting.cppm),
-[opensf.common.strings](../../opensf/modules/strings.cppm),
-[opensf.common.tracing](../../opensf/modules/tracing.cppm),
-[opensf.common.xml](../../opensf/modules/xml.cppm),
-[opensf.common.serialization](../../opensf/modules/serialization.cppm) and
-[opensf.common.json](../../opensf/modules/json.cppm) once per build
+[opensf.common.formatting](../../opensf/modules/common/formatting.cppm),
+[opensf.common.strings](../../opensf/modules/common/strings.cppm),
+[opensf.common.tracing](../../opensf/modules/common/tracing.cppm),
+[opensf.common.xml](../../opensf/modules/common/xml.cppm),
+[opensf.common.serialization](../../opensf/modules/common/serialization.cppm) and
+[opensf.common.json](../../opensf/modules/common/json.cppm) once per build
 tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
 CMake's `CXX_MODULES` file sets rather than the version-specific experimental
 `import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
@@ -223,7 +230,7 @@ include `ServiceModel.h`. The Boost parser, serializer, size estimator and
 ModelV2 tests use focused model headers with Common imports because delayed
 module declarations can conflict with Boost's stream templates.
 
-[opensf.servicemodel.configstores](../../opensf/modules/configstores.cppm)
+[opensf.servicemodel.configstores](../../opensf/modules/servicemodel/configstores.cppm)
 owns `PackageConfigStore` and `FileXmlSettingsStore`. Their `.cpp` files are
 module implementation units, and FabricCommon imports the interface rather
 than including the ServiceModel umbrella. The package reader also imports
@@ -237,18 +244,18 @@ The native ImageModel library and tests also build without PCHs.
 [opensf.imagemodel](../../opensf/modules/imagemodel.cppm) exposes the layout
 types shared with legacy header users and six COM factories. The concrete
 COM classes live in the factory implementation units, not in the interface.
-The [file and folder naming rules](../../opensf/modules/imagenames.cppm) and
-[FabricCommon configuration loader](../../opensf/modules/configloader.cppm)
+The [file and folder naming rules](../../opensf/modules/imagemodel/names.cppm) and
+[FabricCommon configuration loader](../../opensf/modules/fabriccommon/configloader.cppm)
 are private modules of their respective targets. Both targets that compile
 `CommonRuntime.cpp` (FabricCommonStatic and SfTestHost) scan it for imports.
 
-Import [opensf.servicemodel.federation](../../opensf/modules/federation.cppm)
+Import [opensf.servicemodel.federation](../../opensf/modules/servicemodel/federation.cppm)
 for `NodeIdGenerator` and its configuration. This interface uses eager
 parsing and forward declares `NodeId` through the generator header; use
 `ServiceModel/federation/NodeId.h` or a model import for the value type.
 It does not include the Federation runtime.
 
-[opensf.servicemodel.modelv2](../../opensf/modules/modelv2.cppm) compiles
+[opensf.servicemodel.modelv2](../../opensf/modules/servicemodel/modelv2.cppm) compiles
 the existing field declarations in its global module fragment. Import it
 instead of including individual model headers that depend on the declaration
 order in [ModelV2Types.h](../../src/prod/src/ServiceModel/modelV2/ModelV2Types.h).
@@ -256,8 +263,8 @@ Seven implementations still include that header and import `std` or other
 Common modules: Clang 21 cannot instantiate some delayed `shared_ptr` and
 `unordered_set` operations from the model interface.
 
-The [Chaos](../../opensf/modules/chaos.cppm) and
-[Naming](../../opensf/modules/naming.cppm) modules use the same pattern.
+The [Chaos](../../opensf/modules/servicemodel/chaos.cppm) and
+[Naming](../../opensf/modules/servicemodel/naming.cppm) modules use the same pattern.
 Their declarations are shared with header consumers through
 [ChaosTypes.h](../../src/prod/src/ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h)
 and [NamingTypes.h](../../src/prod/src/ServiceModel/naming/NamingTypes.h).
@@ -270,9 +277,9 @@ parsing macros. `opensf.servicemodel.naming` also exposes `FabricSerializer`
 for size estimation without importing a second copy of the KTL declarations.
 
 For the other fault-analysis requests and results, import
-[opensf.servicemodel.faultanalysis](../../opensf/modules/faultanalysis.cppm).
-The [resource monitor](../../opensf/modules/resourcemonitor.cppm) and
-[hosting](../../opensf/modules/hosting.cppm) modules cover the ServiceModel
+[opensf.servicemodel.faultanalysis](../../opensf/modules/servicemodel/faultanalysis.cppm).
+The [resource monitor](../../opensf/modules/servicemodel/resourcemonitor.cppm) and
+[hosting](../../opensf/modules/servicemodel/hosting.cppm) modules cover the ServiceModel
 message types, not the hosting runtime. Their implementations also skip the
 PCH. Keep `Common/EnumTraceMacros.h` for structured hosting events and
 `<map>` in the two resource-report implementations that move maps; Clang
@@ -281,7 +288,7 @@ The legacy [ResourceMonitor public header](../../src/prod/src/ServiceModel/manag
 still supplies the aggregate headers to existing callers. The module uses
 only [ResourceMonitorTypes.h](../../src/prod/src/ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h).
 
-Use [opensf.servicemodel.health](../../opensf/modules/health.cppm) for health
+Use [opensf.servicemodel.health](../../opensf/modules/servicemodel/health.cppm) for health
 reports, entity health, queries, statistics, filters, chunks and evaluations.
 The aggregated state array serializers live in
 [HealthStateTypes.h](../../src/prod/src/ServiceModel/HealthStateTypes.h)
@@ -291,11 +298,11 @@ with their activator specializations in
 The JSON filter implementations use `opensf.common.json`. The cluster chunk
 query still includes [HealthFilterTypes.h](../../src/prod/src/ServiceModel/HealthFilterTypes.h)
 directly because Clang defers parsing its filter-list and `unordered_set`
-templates. Import [opensf.servicemodel.events](../../opensf/modules/events.cppm)
+templates. Import [opensf.servicemodel.events](../../opensf/modules/servicemodel/events.cppm)
 for `ServiceModelEventSource` outside Naming. Where Clang sees the same `__declspec(property)`
 in multiple module fragments, call its declared getter directly.
 
-Use [opensf.servicemodel.manifest](../../opensf/modules/manifest.cppm) for
+Use [opensf.servicemodel.manifest](../../opensf/modules/servicemodel/manifest.cppm) for
 application and service manifests, packages, policies, deployment descriptions,
 schema names, `Parser` and `Serializer`. Import `opensf.common.xml` for the
 reader, writer, owning pointers and `XmlException`. The legacy aggregate and
@@ -304,7 +311,7 @@ and [DeploymentTypes.h](../../src/prod/src/ServiceModel/DeploymentTypes.h).
 Keep the direct entry-point header in `ExeEntryPointDescription.cpp`: its
 working-folder helpers have internal linkage.
 
-[opensf.servicemodel.failover](../../opensf/modules/failover.cppm) covers
+[opensf.servicemodel.failover](../../opensf/modules/servicemodel/failover.cppm) covers
 the failover models, including service descriptions, scaling policies, safety
 checks and upgrade progress, not the Reliability runtime. It shares
 [ServiceDescriptionTypes.h](../../src/prod/src/ServiceModel/reliability/failover/ServiceDescriptionTypes.h)
@@ -312,23 +319,23 @@ with Naming and the event interface. Keep enum headers where a writer is
 found by argument-dependent lookup, even when the enum itself is reachable
 through an imported model.
 
-Use [opensf.servicemodel.query](../../opensf/modules/query.cppm) for query
+Use [opensf.servicemodel.query](../../opensf/modules/servicemodel/query.cppm) for query
 arguments, paging, network queries, load metrics and replicator status.
-[opensf.servicemodel.queryresults](../../opensf/modules/queryresults.cppm)
+[opensf.servicemodel.queryresults](../../opensf/modules/servicemodel/queryresults.cppm)
 provides application, service, node and deployment results. The
-[upgrades module](../../opensf/modules/upgrades.cppm) covers application
+[upgrades module](../../opensf/modules/servicemodel/upgrades.cppm) covers application
 and fabric upgrades, provisioning and the ClusterManager message types.
 `SingleInstanceApplicationUpgradeDescription.cpp` combines its imported
 upgrade base and ModelV2 payload with a direct header for the derived type.
 
-[opensf.servicemodel.storage](../../opensf/modules/storage.cppm) covers
+[opensf.servicemodel.storage](../../opensf/modules/servicemodel/storage.cppm) covers
 ImageStore and FileStoreService models. For resource, secret, token and
 orchestration messages use
-[opensf.servicemodel.management](../../opensf/modules/management.cppm).
+[opensf.servicemodel.management](../../opensf/modules/servicemodel/management.cppm).
 `Secret.cpp` and `SecretResourceMetadata.cpp` still use focused declarations
 for delayed regex templates and internal-linkage metadata names respectively.
 
-Use [opensf.servicemodel.replication](../../opensf/modules/replication.cppm)
+Use [opensf.servicemodel.replication](../../opensf/modules/servicemodel/replication.cppm)
 for the replication settings and their COM results. The query factory imports
 its payload modules before expanding the legacy wrapper registrations.
 `ListPager.cpp` and `ReplicatorSettings.cpp` retain
@@ -346,34 +353,34 @@ not require the socket implementation or the full security context.
 
 For Transport's serialized action, actor, ID, IPC, request instance and
 connection headers, import
-[opensf.transport.headers](../../opensf/modules/transportheaders.cppm).
+[opensf.transport.headers](../../opensf/modules/transport/headers.cppm).
 Use the matching enum header for its values and non-member text writer.
 Keep `<windef.h>` where the implementation spells `DWORD` or `__int64`:
 the PAL's LP64 definition of `__int64` is a macro, not an imported type.
-Use [opensf.transport.buffers](../../opensf/modules/transportbuffers.cppm)
+Use [opensf.transport.buffers](../../opensf/modules/transport/buffers.cppm)
 for byte ranges, chunk iterators and streams. It parses the Common Bique
 and byte serialization templates eagerly. The
-[message interface](../../opensf/modules/transportmessages.cppm) exposes
+[message interface](../../opensf/modules/transport/messages.cppm) exposes
 `Message`, `MessageHeaders` and the header types used with them; import it
 alone rather than also importing the buffer and header interfaces. Re-exporting
 the overlapping delayed templates can crash Clang 21. The implementations
 that instantiate KTL streams, property maps and header trace registrations
 still use focused declarations. Use
-[opensf.transport.events](../../opensf/modules/transportevents.cppm) for
+[opensf.transport.events](../../opensf/modules/transport/events.cppm) for
 structured events outside those implementations. Keep explicit `extern`
 on the definitions of namespace-scope `const` globals exposed through
 module using-declarations so that header consumers can still link them.
 
-[opensf.transport.endpoints](../../opensf/modules/transportendpoints.cppm)
+[opensf.transport.endpoints](../../opensf/modules/transport/endpoints.cppm)
 provides the endpoint, listener and TCP address helpers. The in-memory
 transport and its address table belong to a
-[private module](../../opensf/modules/transportmemory.cppm); only its factory
+[private module](../../opensf/modules/transport/memory.cppm); only its factory
 is exported. IPC and unreliable transport use
-[module-owned event sources](../../opensf/modules/transportinternalevents.cppm).
+[module-owned event sources](../../opensf/modules/transport/internal/events.cppm).
 Their constructors are defined in an implementation unit so the interface
 can forward-declare `MessageId` and parse eagerly without KTL.
 
-[opensf.communication.tcp.protocol](../../opensf/modules/tcpprotocol.cppm)
+[opensf.communication.tcp.protocol](../../opensf/modules/communication/tcp/protocol.cppm)
 owns the TCP service communication constants and reply helper. The concrete
 service location, client ID, error and async headers are private to
 [ServiceCommunicationHelper.cpp](../../src/prod/src/Communication/TcpServiceCommunication/ServiceCommunicationHelper.cpp).
@@ -383,32 +390,32 @@ KTL templates to clients and listeners. A missing client ID leaves the
 caller's fallback unchanged, and a missing async flag means one-way delivery.
 
 Native `LeaseAgent` uses direct Common and Transport dependencies instead
-of a PCH. Its private [event module](../../opensf/modules/leaseevents.cppm)
+of a PCH. Its private [event module](../../opensf/modules/lease/events.cppm)
 owns the TTL trace declaration; the implementation unit retains the
 process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
 
 Native `Federation`, `Federation.Test` and `FederationLoopback.Test` build
 without PCHs. Both test targets scan `SiteNodeHelper.cpp`. In the library,
 only `IMessageFilter.cpp` and `ReceiverContext.cpp` need no imports.
-The private [Federation event module](../../opensf/modules/federationevents.cppm)
+The private [Federation event module](../../opensf/modules/federation/events.cppm)
 owns the site, arbitration, vote, broadcast and point-to-point trace sources.
 Keep the constructors in the implementation unit so the interface can
 forward-declare message, node and vote types and parse eagerly.
 
-The private [receiver module](../../opensf/modules/federationreceivers.cppm)
+The private [receiver module](../../opensf/modules/federation/receivers.cppm)
 returns existing one-way and request context pointers to the routing,
 broadcast and multicast managers. Keep the concrete receivers in their
 implementation units so the factory interface does not need the message
 serialization headers.
 
-[opensf.federation.ranges](../../opensf/modules/federationranges.cppm) owns
+[opensf.federation.ranges](../../opensf/modules/federation/ranges.cppm) owns
 the table of outstanding broadcast ranges. Include `NodeIdRange.h` with
 its `NodeId` prerequisite when using the table: the node and range wire
 types remain shared with header-based callers. This is separate from
 `opensf.servicemodel.federation`, which provides node ID generation.
 
 Native process-only Hosting is migrating incrementally. Its private
-[process module](../../opensf/modules/hostingprocess.cppm) owns the Linux
+[process module](../../opensf/modules/hosting/process.cppm) owns the Linux
 startup worker, queue and fork/exec path. `StartProcess` waits for the
 worker to consume the borrowed arguments; the exit callback remains
 asynchronous. The activator, activation context, console redirector,
@@ -416,8 +423,8 @@ configuration helpers and Linux process tests build without the Hosting
 PCH. The four standalone configuration registrations and the COM hosting
 settings result need no imports.
 
-The [IPC](../../opensf/modules/hostingipc.cppm) and
-[registration](../../opensf/modules/hostingregistration.cppm) interfaces
+The [IPC](../../opensf/modules/hosting/ipc.cppm) and
+[registration](../../opensf/modules/hosting/registration.cppm) interfaces
 expose existing wire types to Hosting implementations without changing
 their linkage. The activation managers still use the same declarations
 through headers. Keep map-heavy payloads and the KTL shared-log reply on
@@ -425,13 +432,13 @@ direct prerequisites where delayed template parsing requires them.
 `ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout
 and the legacy three-field activation reply (no application service ID).
 
-The private [package module](../../opensf/modules/hostingpackages.cppm)
+The private [package module](../../opensf/modules/hosting/packages.cppm)
 returns the existing code, configuration and data package COM interfaces.
 Their concrete classes, COM interface lists and heaps live in the module
 implementation units. Both `Hosting2.Test` sources use imports and direct
 prerequisites instead of runtime umbrellas.
 
-The [guest service module](../../opensf/modules/hostingguest.cppm) owns
+The [guest service module](../../opensf/modules/hosting/guest.cppm) owns
 endpoint JSON generation, completed COM operations and secondary package
 event naming. Its interface is shared only with the Hosting tests. The
 instance, replica, dummy replicator and service factories use focused COM

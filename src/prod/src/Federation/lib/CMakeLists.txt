@@ -69,7 +69,7 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET SfFederationRanges PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(SfFederationRanges PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/federationranges.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/federation/ranges.cppm")
     target_compile_options(SfFederationRanges PRIVATE -fno-delayed-template-parsing)
     set_property(TARGET objects_Federation PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET objects_Federation PROPERTY CXX_SCAN_FOR_MODULES ON)
@@ -77,10 +77,10 @@ if(BUILD_SF_NATIVE)
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_sources(objects_Federation PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/federationevents.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/federationreceivers.cppm")
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/federationevents.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/federationreceivers.cppm"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/federation/events.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/federation/receivers.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/federation/events.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/federation/receivers.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_link_libraries(objects_Federation PRIVATE Transport SfFederationRanges)
     target_link_libraries(${lib_Federation} PUBLIC LeaseAgent SfFederationRanges PRIVATE Client)

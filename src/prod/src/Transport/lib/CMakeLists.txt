@@ -94,23 +94,23 @@ if(BUILD_SF_NATIVE)
     target_sources(objects_Transport PRIVATE ../InternalEvents.cpp)
     target_sources(objects_Transport PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transportmemory.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/transportinternalevents.cppm")
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/transportmemory.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/transportinternalevents.cppm"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transport/memory.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/internal/events.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/transport/memory.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/transport/internal/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     add_library(SfTransportModules OBJECT)
     set_property(TARGET SfTransportModules PROPERTY CXX_COMPILER_LAUNCHER "")
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/transportbuffers.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/transportendpoints.cppm"
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/transport/buffers.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/transport/endpoints.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfTransportModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transportheaders.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/transportbuffers.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/transportendpoints.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/transportevents.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/transportmessages.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transport/headers.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/buffers.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/endpoints.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/events.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/messages.cppm")
     target_link_libraries(objects_Transport PRIVATE ServiceModel SfTransportModules)
     target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules)
     set_property(TARGET objects_Transport PROPERTY CXX_SCAN_FOR_MODULES ON)

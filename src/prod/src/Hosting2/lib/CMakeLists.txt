@@ -310,18 +310,18 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET SfHostingGuest PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(SfHostingGuest PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hostingguest.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/guest.cppm")
     target_compile_options(SfHostingGuest PRIVATE -fno-delayed-template-parsing)
 
     add_library(${lib_Hosting2} STATIC ${LINUX_SOURCES})
     target_sources(${lib_Hosting2} PRIVATE ../ProcessStartup.Linux.cpp)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
     set(eager_modules
-        "${CMAKE_SOURCE_DIR}/opensf/modules/hostingprocess.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/hostingpackages.cppm")
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/process.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/packages.cppm")
     set(ipc_modules
-        "${CMAKE_SOURCE_DIR}/opensf/modules/hostingipc.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/hostingregistration.cppm")
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/ipc.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/registration.cppm")
     target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules} ${ipc_modules})
     set_source_files_properties(${eager_modules} ${ipc_modules} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

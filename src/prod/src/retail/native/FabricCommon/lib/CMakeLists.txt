@@ -19,8 +19,8 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET FabricCommonStatic PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(FabricCommonStatic PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/configloader.cppm")
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/configloader.cppm"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/fabriccommon/configloader.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/fabriccommon/configloader.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET FabricCommonStatic PROPERTY CXX_SCAN_FOR_MODULES ON)
     target_compile_definitions(FabricCommonStatic PRIVATE "$<$<COMPILE_LANGUAGE:C>:SF_USE_SYSTEM_LTTNG>")

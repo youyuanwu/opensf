@@ -30,8 +30,8 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel.cppm")
     target_sources(objects_ImageModel PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/imagenames.cppm")
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/imagenames.cppm"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel/names.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel/names.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_ImageModel PROPERTY CXX_SCAN_FOR_MODULES ON)
     target_link_libraries(objects_ImageModel PRIVATE SfImageModelModules)

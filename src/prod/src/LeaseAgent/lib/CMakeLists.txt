@@ -17,8 +17,8 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(../LeaseConfig.cpp PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_sources(objects_LeaseAgent PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/leaseevents.cppm")
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/leaseevents.cppm"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/lease/events.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/lease/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_link_libraries(objects_LeaseAgent PRIVATE Transport)
     target_link_libraries(${lib_LeaseAgent} PUBLIC Lease)
