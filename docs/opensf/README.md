@@ -233,12 +233,18 @@ import `opensf.common.formatting` or include `Common/StdFormat.h` for
 renders it as UTF-8 only when formatted. It also works with `std::format`.
 Use ordinary UTF-8 strings directly. `.Fmt` converts the completed UTF-8
 message to SF UTF-16 before dispatch; it does not change sink encodings.
-Keep runtime formats and SF-only specifiers on the legacy path.
+Keep runtime formats and SF-only specifiers on the legacy path. See the
+[process-exit cache](../../src/prod/src/Common/ProcessWait.Linux.cpp) for
+checked integer fields and adapters for `TimeSpan` and `StopwatchTime`.
 
-To compare disabled calls and formatting to UTF-16 without sink I/O:
+To compare disabled calls and formatting to UTF-16 without sink I/O, use
+an optimized build. The sample message is ASCII, so it measures direct
+widening rather than the general UTF-8 decoder.
 
 ```sh
-(cd out/build/linux-dev/src/prod/src/Common/test && \
+cmake --preset linux-release
+cmake --build --preset linux-release --target Common.Test
+(cd out/build/linux-release/src/prod/src/Common/test && \
     ../../../../../test/Common.Test --run_test=TextTraceWriterTests/PerfTest --log_level=message)
 ```
 
