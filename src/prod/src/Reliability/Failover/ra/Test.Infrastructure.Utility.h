@@ -94,7 +94,7 @@ namespace Reliability
                     {
                         Common::ManualResetEvent ev;
 
-                        std::vector<byte> v;
+                        std::vector<::byte> v;
 
                         if (data != nullptr)
                         {

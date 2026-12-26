@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Test.Utility.ContextTypes.h"
+#include "Test.Utility.ReaderTypes.h"
+#include "Test.Utility.FailoverUnitContainer.h"
+#include "LocalStorageInitializer.h"
+#include "Common/Directory.h"
+#include "Common/FabricComponent.h"
+#include "Store/IStoreBase.h"
+#include "ServiceModel/store/ProviderKind.h"
+#include "Store/StoreType.h"
+#include "Store/StoreFactoryParameters.h"
+#include "Store/IStoreFactory.h"
+#include "Store/StoreFactory.h"
+#include "Storage.LocalStoreAdapter.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

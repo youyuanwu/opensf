@@ -431,7 +431,7 @@ namespace Reliability
                     {
                         if ((*it).Action == expectedAction)
                         {
-                            Verify::Fail(wformatString("Found a message of type {0}", expectedAction));
+                            Verify::Fail(Common::wformatString("Found a message of type {0}", expectedAction));
                         }
                     }
                 }

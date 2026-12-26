@@ -212,7 +212,7 @@ namespace Reliability
                     StateItemHelpers.ResetAll();
                 }
 
-                shared_ptr<NodeUpOperationFactory> RestartRA();
+                std::shared_ptr<NodeUpOperationFactory> RestartRA();
 
 #pragma region Hosting
 
@@ -668,7 +668,7 @@ namespace Reliability
                         Verify::Fail(Common::wformatString("Unable to find ftShortName {0}", ftShortName));
                     }
 
-                    Reader r(body, *ftContext);
+                    StateManagement::Reader r(body, *ftContext);
                     T obj;
                     if (!r.Read(L'\0', obj))
                     {
@@ -760,7 +760,7 @@ namespace Reliability
                 template<StateManagement::MessageType::Enum T>
                 static Transport::MessageUPtr ReadMessage(std::wstring const & messageBody, StateManagement::ReadContext const & context)
                 {
-                    Reader r(messageBody, context);
+                    StateManagement::Reader r(messageBody, context);
 
                     Reliability::GenerationHeader genHeader = GetDefaultGenerationHeader();
 

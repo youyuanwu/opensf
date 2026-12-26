@@ -4,18 +4,21 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/boost-taef.h"
+#include "Common/ConfigEntry.h"
+#include "Common/FormatHandler.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.ra.scenarios;
 
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace Infrastructure;
 using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 class TestStateMachine_PartitionEnabledDisabled
 {

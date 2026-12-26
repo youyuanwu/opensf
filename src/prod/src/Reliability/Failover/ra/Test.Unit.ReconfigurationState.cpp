@@ -3,8 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include "Common/boost-taef.h"
+#include "FailoverUnitTypes.h"
+#include "Infrastructure.CommitTypeDescription.h"
+#include "Infrastructure.Clock.h"
+#include "Test.Utility.TestLog.h"
+#include "Test.Utility.Verify.h"
+#include "Test.Utility.ConfigurationManager.h"
+#include "Test.Utility.CommitTypeDescriptionUtility.h"
+#include "Test.Utility.StubUpdateContext.h"
+#include "Test.Utility.TestBase.h"
+#include "Test.Utility.Clock.h"
+#include "Test.Utility.FMMessageStateHolder.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
@@ -14,8 +27,6 @@ using namespace Infrastructure;
 using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 class ReconfigurationStateTest : public TestBase
 {

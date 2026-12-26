@@ -3,8 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Test.Utility.ContextTypes.h"
+#include "Test.Utility.h"
 
+import std;
+import opensf.common.tracing;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;

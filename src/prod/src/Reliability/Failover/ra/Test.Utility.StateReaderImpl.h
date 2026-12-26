@@ -11,7 +11,7 @@ This file contains specializations of all the template functions
 
 */
 
-#include "ServiceModel/management/ResourceMonitor/public.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h"
 
 namespace Reliability
 {
@@ -697,8 +697,8 @@ namespace Reliability
                     ServiceModel::ServicePackageVersionInstance SPVI;
                     int64 FirstAcknowledgedLSN;
                     int64 LastAcknowledgedLSN;
-                    wstring ReplicatorEndpoint;
-                    wstring ServiceEndpoint;
+                    std::wstring ReplicatorEndpoint;
+                    std::wstring ServiceEndpoint;
                 };
 
                 template<>
@@ -797,7 +797,7 @@ namespace Reliability
                     }
 
                     reader.ReadString(L'\\');
-                    wstring metricName = reader.ReadString(L'\\');
+                    std::wstring metricName = reader.ReadString(L'\\');
                     if (!reader.Read<uint64>(L'\\', load))
                     {
                         errLogger.Log(L"MetricLoad");
@@ -813,17 +813,17 @@ namespace Reliability
                         }
                     }
 
-                    Reliability::LoadBalancingComponent::LoadMetric loadObject(move(metricName), (uint32)load);
-                    vector<Reliability::LoadBalancingComponent::LoadMetric> loadVector;
-                    loadVector.push_back(move(loadObject));
+                    Reliability::LoadBalancingComponent::LoadMetric loadObject(std::move(metricName), (uint32)load);
+                    std::vector<Reliability::LoadBalancingComponent::LoadMetric> loadVector;
+                    loadVector.push_back(std::move(loadObject));
 
                     if (isPrimary)
                     {
-                        loadReports.MergeLoads(Reliability::LoadBalancingComponent::ReplicaRole::Primary, move(loadVector), Stopwatch::Now());
+                        loadReports.MergeLoads(Reliability::LoadBalancingComponent::ReplicaRole::Primary, std::move(loadVector), Common::Stopwatch::Now());
                     }
                     else
                     {
-                        loadReports.MergeLoads(Reliability::LoadBalancingComponent::ReplicaRole::Secondary, move(loadVector), Stopwatch::Now(), true, nodeId);
+                        loadReports.MergeLoads(Reliability::LoadBalancingComponent::ReplicaRole::Secondary, std::move(loadVector), Common::Stopwatch::Now(), true, nodeId);
                     }
 
                     return true;
@@ -838,7 +838,7 @@ namespace Reliability
                         ErrorLogger errLogger(L"Reliability::LoadBalancingComponent::LoadOrMoveCostDescription", value);
 
                         PartitionId partitionId = PartitionId(Common::Guid::Empty());
-                        wstring serviceName = L"";
+                        std::wstring serviceName = L"";
                         bool isStateful = false;
 
                         if (!reader.Read<Reliability::PartitionId>(L' ', partitionId))
@@ -854,7 +854,7 @@ namespace Reliability
                             return false;
                         }
 
-                        rv = Reliability::LoadBalancingComponent::LoadOrMoveCostDescription(partitionId.Guid, move(serviceName), isStateful);
+                        rv = Reliability::LoadBalancingComponent::LoadOrMoveCostDescription(partitionId.Guid, std::move(serviceName), isStateful);
 
                         reader.SkipDelimiters();
 
@@ -885,7 +885,7 @@ namespace Reliability
                             return false;
                         }
 
-                        rv = Reliability::ReportLoadMessageBody(move(loads), Stopwatch::Now());
+                        rv = Reliability::ReportLoadMessageBody(std::move(loads), Common::Stopwatch::Now());
 
                         return true;
                     }
@@ -934,7 +934,7 @@ namespace Reliability
                             return false;
                         }
 
-                        rv = Management::ResourceMonitor::ResourceUsageReport(move(reports));
+                        rv = Management::ResourceMonitor::ResourceUsageReport(std::move(reports));
 
                         return true;
                     }
@@ -1448,9 +1448,9 @@ namespace Reliability
                 };
 
                 template <>
-                struct ReaderImpl < FailoverUnitProxy::ConfigurationReplicaStore >
+                struct ReaderImpl < ReplicaConfiguration::ConfigurationReplicaStore >
                 {
-                    static bool Read(std::wstring const & value, ReadOption::Enum, ReadContext const & rawContext, FailoverUnitProxy::ConfigurationReplicaStore & rv)
+                    static bool Read(std::wstring const & value, ReadOption::Enum, ReadContext const & rawContext, ReplicaConfiguration::ConfigurationReplicaStore & rv)
                     {
                         ErrorLogger errLogger(L"FTInfo", value);
                         Reader reader(value, rawContext);
@@ -2928,7 +2928,7 @@ namespace Reliability
 
                         auto servicePackageActivationIdSPtr = std::make_shared<std::wstring>(L"");
                         int hostProcessId = 0;
-                        wstring codePackageName = L"";
+                        std::wstring codePackageName = L"";
                         FABRIC_RECONFIGURATION_PHASE reconfigPhase = FABRIC_RECONFIGURATION_PHASE_INVALID;
                         FABRIC_RECONFIGURATION_TYPE reconfigType = FABRIC_RECONFIGURATION_TYPE_INVALID;
                         auto entityEntries = singleFTContext->RA->LocalFailoverUnitMapObj.GetAllFailoverUnitEntries(false);
@@ -2982,7 +2982,7 @@ namespace Reliability
                                     Reliability::ReplicaRole::ConvertToPublicReplicaRole(previousConfigRole),
                                     reconfigPhase,
                                     reconfigType,
-									DateTime::Zero));
+									Common::DateTime::Zero));
                         }
                         else
                         {
@@ -3721,7 +3721,7 @@ namespace Reliability
 
                         SetServiceDescription(failoverUnit, specifiedUpdateVersion, readContext.STInfo.SD);
 
-                        vector<Replica> replicas;
+                        std::vector<Replica> replicas;
                         if (!reader.ReadVector(L'[', L']', replicas))
                         {
                             errLogger.Log(L"Replicas");

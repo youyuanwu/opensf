@@ -3,8 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include "Test.Utility.ReaderTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 class TestConfigurationUtility;
 
@@ -17,7 +19,6 @@ using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 namespace
 {
@@ -62,10 +63,10 @@ protected:
     void VerifyStore(
         std::wstring const & msg,
         std::wstring const & expectedStr,
-        FailoverUnitProxy::ConfigurationReplicaStore const & actual);
+        ReplicaConfiguration::ConfigurationReplicaStore const & actual);
     
     std::wstring ToString(
-        FailoverUnitProxy::ConfigurationReplicaStore const & actual);
+        ReplicaConfiguration::ConfigurationReplicaStore const & actual);
 
     std::wstring ToString(
         vector<FABRIC_REPLICA_INFORMATION> const & actual,
@@ -97,12 +98,12 @@ protected:
         wstring const & expected,
         vector<FABRIC_REPLICA_INFORMATION> const & actual);
 
-    FailoverUnitProxy::ConfigurationUtility utility_;
+    ReplicaConfiguration utility_;
 
 private:
     vector<ReplicaDescription> ReadReplicas(std::wstring const & str) const;
 
-    FailoverUnitProxy::ConfigurationReplicaStore ReadStore(std::wstring const & str) const;
+    ReplicaConfiguration::ConfigurationReplicaStore ReadStore(std::wstring const & str) const;
 };
 
 bool TestConfigurationUtility::TestSetup()
@@ -120,9 +121,9 @@ vector<ReplicaDescription> TestConfigurationUtility::ReadReplicas(wstring const&
     return Reader::ReadVector<ReplicaDescription>(L'[', L']', str);
 }
 
-FailoverUnitProxy::ConfigurationReplicaStore TestConfigurationUtility::ReadStore(std::wstring const & str) const
+ReplicaConfiguration::ConfigurationReplicaStore TestConfigurationUtility::ReadStore(std::wstring const & str) const
 {
-    return Reader::ReadHelper<FailoverUnitProxy::ConfigurationReplicaStore>(str);
+    return Reader::ReadHelper<ReplicaConfiguration::ConfigurationReplicaStore>(str);
 }    
 
 void TestConfigurationUtility::RunStalenessTest(
@@ -151,7 +152,7 @@ void TestConfigurationUtility::RunModifiedTest(
 void TestConfigurationUtility::VerifyStore(
     std::wstring const & msg,
     std::wstring const & expectedStr,
-    FailoverUnitProxy::ConfigurationReplicaStore const & actualStore)
+    ReplicaConfiguration::ConfigurationReplicaStore const & actualStore)
 {
     auto expected = ToString(ReadStore(expectedStr));
     auto actual = ToString(actualStore);
@@ -160,7 +161,7 @@ void TestConfigurationUtility::VerifyStore(
 }
 
 std::wstring TestConfigurationUtility::ToString(
-    FailoverUnitProxy::ConfigurationReplicaStore const & store)
+    ReplicaConfiguration::ConfigurationReplicaStore const & store)
 {
     if (store.empty())
     {

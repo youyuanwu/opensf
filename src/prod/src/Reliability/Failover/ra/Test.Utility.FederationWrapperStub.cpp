@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Test.Utility.ContextTypes.h"
 
-#include "Federation/PartnerNode.h"
-#include "Federation/SiteNode.h"
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

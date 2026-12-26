@@ -3,19 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/boost-taef.h"
+#include "Common/DateTime.h"
+#include "Common/Global.h"
+#include "Common/TextTraceWriter.h"
+#include "Test.Utility.TestLog.h"
+#include "Test.Utility.h"
 
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace ReliabilityUnitTest;
-using namespace ServiceModel;
-using namespace Transport;
-using namespace ReliabilityUnitTest::StateManagement;
 
 void ReliabilityUnitTest::BusyWaitUntil(
     std::function<bool ()> processor, 
@@ -65,7 +68,7 @@ wstring ReliabilityUnitTest::GetRandomString(wstring const & prefix, Random& ran
     wstring rv;
     for(int i = 0; i < length; i++)
     {
-        int index = random.Next(ARRAYSIZE(charTable));
+        int index = random.Next(std::size(charTable));
         rv += charTable[index];
     }
 

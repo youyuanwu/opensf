@@ -1768,7 +1768,7 @@ templates do not depend on KTL's delayed parsing. Include
 [FailoverUnitIdTypes.h](../../src/prod/src/ServiceModel/reliability/failover/FailoverUnitIdTypes.h)
 when a test needs the complete partition identifier.
 
-The private [failover modules](../../opensf/modules/failover) separate
+The [failover modules](../../opensf/modules/failover) separate
 replicas, reconfiguration bodies, node and upgrade messages, configuration,
 transport messages, events and operations. Keep wire types in the global
 module fragment while FM and RA still include their declarations. Only
@@ -1778,10 +1778,26 @@ use `NodeUpOperationFactory`. Event registration lives in
 declarations for model types. Do not include `Common.Stdafx.h` or
 `Common.Internal.h` in module consumers.
 
-RA and `RA.Test` still have PCHs. Their converted enum writers and
-standalone fixtures opt out per source. Preserve explicit state labels,
-especially `FailoverUnitType`, which is persisted in the local failover
-unit map.
+Native `objects_FailoverRA` and `RA.Test` also build without PCHs. Both
+scan target-wide except for the standalone Boost initialization function
+in `stdafx.cpp`. Do not include `Ra.Stdafx.h`, `stdafx.h`, `ra.public.h`,
+`RA.Internal.h` or `RATestHeaders.h` in these targets.
+
+The [RA interfaces](../../opensf/modules/failover/ra) share scheduling,
+retry, lifecycle, diagnostics and storage contracts with the tests. The
+agent and proxy implementations have separate private interfaces. The
+proxy COM operations and action compatibility table are private to their
+module fragments. Keep event registration in `Infrastructure.EventSource.cpp`
+and `ProxyEventSource.cpp`, and preserve the explicit state labels, especially
+`FailoverUnitType`, which is persisted in the local failover unit map.
+
+For tests, import `opensf.failover.ra.testing` for assertions, clocks and
+update fixtures, or `opensf.failover.ra.scenarios` for message-driven
+scenarios. The latter instantiates representative message and Boost.Test
+templates before import. For tests needing concrete types from delayed
+templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
+stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
+`Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).
 
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
 their default configuration using the shared Boost.Test host. Allow about two
