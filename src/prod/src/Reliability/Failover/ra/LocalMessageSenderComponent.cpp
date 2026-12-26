@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "ProxyTypes.h"
+#include "Transport/IpcTypes.h"
+#include "LocalMessageSenderComponent.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.ra.events;
 
 using namespace std;
 using namespace Common;

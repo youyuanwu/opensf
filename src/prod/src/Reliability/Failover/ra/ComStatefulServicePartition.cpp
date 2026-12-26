@@ -3,13 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComPointer.h"
+#include "Common/ComUtility.h"
+#include "Common/Guid.h"
+#include "Common/RwLock.h"
+#include "ServiceModel/reliability/failover/FaultType.h"
+#include "AccessStatus.h"
+#include "AccessStatusType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.events;
+import opensf.failover.ra.partitions;
 
 using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
-using namespace ReplicationComponent;
 using namespace ServiceModel;
 
 namespace

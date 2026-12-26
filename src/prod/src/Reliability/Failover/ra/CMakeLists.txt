@@ -209,6 +209,8 @@ if(BUILD_SF_NATIVE)
         "${ra_modules}/events.cppm"
         "${ra_modules}/health.cppm"
         "${ra_modules}/messages.cppm"
+        "${ra_modules}/partitions.cppm"
+        "${ra_modules}/proxy.cppm"
         "${ra_modules}/routing.cppm"
         "${ra_modules}/actions.cppm")
     set_source_files_properties("${ra_modules}/events.cppm"
@@ -238,12 +240,34 @@ if(BUILD_SF_NATIVE)
         ComProxyStatelessService.CloseAsyncOperation.cpp
         ComProxyStatelessService.OpenAsyncOperation.cpp
         ComProxyStatelessService.cpp
+        ComServicePartitionBase.cpp
+        ComServicePartitionInfo.cpp
+        ComStatefulServicePartition.cpp
+        ComStatelessServicePartition.cpp
         Communication.MessageMetadataTable.cpp
         Diagnostics.EventWriterImpl.cpp
         Diagnostics.PerformanceCounters.cpp
         Diagnostics.TraceEventType.cpp
         FMMessageStage.cpp
+        FailoverUnitProxy.ChangeReplicaRoleAsyncOperation.cpp
+        FailoverUnitProxy.ChangeReplicatorRoleAsyncOperation.cpp
+        FailoverUnitProxy.CloseAsyncOperation.cpp
+        FailoverUnitProxy.CloseInstanceAsyncOperation.cpp
+        FailoverUnitProxy.CloseReplicaAsyncOperation.cpp
+        FailoverUnitProxy.CloseReplicatorAsyncOperation.cpp
         FailoverUnitProxy.ConfigurationUtility.cpp
+        FailoverUnitProxy.OpenInstanceAsyncOperation.cpp
+        FailoverUnitProxy.OpenReplicaAsyncOperation.cpp
+        FailoverUnitProxy.OpenReplicatorAsyncOperation.cpp
+        FailoverUnitProxy.ReadWriteStatusCalculator.cpp
+        FailoverUnitProxy.ReplicatorBuildIdleReplicaAsyncOperation.cpp
+        FailoverUnitProxy.ReplicatorCatchupReplicaSetAsyncOperation.cpp
+        FailoverUnitProxy.ReplicatorOnDataLossAsyncOperation.cpp
+        FailoverUnitProxy.ReplicatorUpdateEpochAsyncOperation.cpp
+        FailoverUnitProxy.UserApiInvoker.cpp
+        FailoverUnitProxy.UserApiInvokerAsyncOperationBase.cpp
+        FailoverUnitProxy.cpp
+        FailoverUnitProxyOperationManagerBase.cpp
         FailoverUnitProxyStates.cpp
         FailoverUnitReconfigurationStage.cpp
         FailoverUnitStates.cpp
@@ -273,12 +297,18 @@ if(BUILD_SF_NATIVE)
         Infrastructure.StateMachineAction.cpp
         Infrastructure.StateMachineActionQueue.cpp
         Infrastructure.Threadpool.cpp
+        LocalFailoverUnitProxyMap.cpp
+        LocalHealthReportingComponent.cpp
+        LocalLoadReportingComponent.cpp
+        LocalMessageSenderComponent.cpp
+        LockedFailoverUnitProxyPtr.cpp
         Message.cpp
         Node.NodeDeactivationInfo.cpp
         Node.PendingReplicaUploadState.cpp
         Node.ServiceTypeUpdatePendingLists.cpp
         Node.ServiceTypeUpdateResult.cpp
         Node.ServiceTypeUpdateStalenessChecker.cpp
+        OperationManager.cpp
         PartitionHealthEventDescriptor.cpp
         ProxyActions.cpp
         ProxyActionsList.ConcurrentExecutionCompatibilityLookupTable.cpp
@@ -286,6 +316,7 @@ if(BUILD_SF_NATIVE)
         ProxyActionsListTypes.cpp
         ProxyConfigurationStage.cpp
         ProxyErrorCode.cpp
+        ProxyEventSource.cpp
         ProxyId.cpp
         ProxyMessageFlags.cpp
         ProxyMessageStage.cpp
@@ -294,6 +325,10 @@ if(BUILD_SF_NATIVE)
         ProxyUpdateServiceDescriptionReplyMessageBody.cpp
         RAReplicaOpenMode.cpp
         ReadWriteStatusState.cpp
+        ReconfigurationAgentProxy.ActionListExecutorAsyncOperation.cpp
+        ReconfigurationAgentProxy.ActionListExecutorReplicatorQueryAsyncOperation.cpp
+        ReconfigurationAgentProxy.CloseAsyncOperation.cpp
+        ReconfigurationAgentProxy.cpp
         ReconfigurationHealthState.cpp
         ReconfigurationProgressStages.cpp
         ReconfigurationStuckHealthReportDescriptor.cpp
@@ -306,17 +341,20 @@ if(BUILD_SF_NATIVE)
         ReplicaProxy.cpp
         ReplicaProxyStates.cpp
         ReplicaStates.cpp
+        ReplicatorOperationManager.cpp
         ReplicatorStates.cpp
         ReportFaultMessageBody.cpp
         RetryableErrorState.cpp
         RetryableErrorStateName.cpp
         RetryableErrorStateThresholdCollection.cpp
+        ServiceOperationManager.cpp
         Storage.Api.OperationType.cpp
         Storage.Api.RowType.cpp
         Storage.FaultInjectionAdapter.cpp
         Storage.InMemoryKeyValueStoreState.cpp
         Storage.KeyValueStoreFactory.cpp
         Storage.LocalStoreAdapter.cpp
+        TestApi.RAP.cpp
         TransitionErrorCode.cpp
         TransitionHealthReportDescriptor.cpp
         Upgrade.FabricCodeVersionClassifier.cpp

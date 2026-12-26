@@ -1,5 +1,6 @@
 module;
 
+#include "../../common/AsyncCallback.h"
 #include "Common/ComponentRoot.h"
 #include "Common/RootedObject.h"
 #include "ServiceModel/HealthReportTypes.h"
@@ -14,6 +15,8 @@ module;
 #include "client/ClientServerTransport/ClientServerRequestMessage.h"
 #include "client/ClientServerTransport/HealthManagerTcpMessage.h"
 #include "Reliability/Failover/common/RSMessage.h"
+#include "Reliability/Failover/common/ReplicaTypes.h"
+#include "Reliability/Failover/common/ReplicaMessageBody.h"
 #include "Reliability/Failover/common/IMessageMetadata.h"
 #include "Reliability/Failover/ra/Message.h"
 #include "Reliability/Failover/ra/Communication.MessageTarget.h"
@@ -22,6 +25,9 @@ module;
 #include "Reliability/Failover/ra/Communication.MessageMetadataTable.h"
 
 export module opensf.failover.ra.routing;
+
+template Transport::MessageUPtr Reliability::ReconfigurationAgentComponent::RAMessage::CreateMessage(
+    Reliability::ReplicaMessageBody const &, Common::Guid const &) const;
 
 export namespace ClientServerTransport { using ::ClientServerTransport::HealthManagerTcpMessage; }
 export namespace Transport
@@ -33,6 +39,7 @@ export namespace Transport
 export namespace Reliability
 {
     using ::Reliability::RSMessage;
+    using ::Reliability::ReplicaMessageBody;
     namespace ReconfigurationAgentComponent
     {
         using ::Reliability::ReconfigurationAgentComponent::RAMessage;

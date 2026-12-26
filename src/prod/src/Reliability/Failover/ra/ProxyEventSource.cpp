@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "ProxyTypes.h"
+#include "Common/ActivityDescription.h"
+#include "Common/Timer.h"
+#include "Common/TraceEventWriter.h"
+#include "LocalFailoverUnitProxyMap.h"
+#include "ProxyEventSource.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Reliability;

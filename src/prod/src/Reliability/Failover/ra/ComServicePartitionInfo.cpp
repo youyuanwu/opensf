@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/Guid.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import opensf.failover.ra.proxy;
 
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;

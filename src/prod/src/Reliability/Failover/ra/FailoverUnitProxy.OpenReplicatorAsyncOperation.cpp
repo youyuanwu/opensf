@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AsyncOperation.h"
+#include "Common/EnumTrace.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Reliability/Failover/common/ReplicaRole.h"
+#include "ReplicatorStates.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.events;
+import opensf.failover.ra.proxy;
 
 using namespace std;
 using namespace Common;
-using namespace Hosting2;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 

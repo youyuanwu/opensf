@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ComUtility.h"
+#include "Common/Guid.h"
+#include "Common/RwLock.h"
+#include "ServiceModel/reliability/failover/FaultType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.partitions;
 
 using namespace std;
 using namespace Common;

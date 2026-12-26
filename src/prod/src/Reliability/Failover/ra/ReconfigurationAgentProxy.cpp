@@ -3,7 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "ProxyMessageTypes.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "MessageQueueTypes.h"
+#include "LocalReportingTypes.h"
+#include "LocalLoadTypes.h"
+#include "LocalMessageSenderComponent.h"
+#include "ProxyQueryTypes.h"
+#include "ServiceModel/QueryResultHelpersEnum.h"
+#include "ServiceModel/QueryResultListWrapperBase.h"
+#include "ServiceModel/QueryResultListWrapper.h"
+#include "ServiceModel/QueryResultWrapperString.h"
+#include "ServiceModel/PagingStatus.h"
+#include "ServiceModel/ListPager.h"
+#include "ServiceModel/QueryResult.h"
+#include "ProxyQueryReplyMessageBody.h"
+#include "ReconfigurationAgentProxy.ActionListExecutorAsyncOperation.h"
+#include "ReconfigurationAgentProxy.ActionListExecutorReplicatorQueryAsyncOperation.h"
+#include "ReconfigurationAgentProxy.CloseAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

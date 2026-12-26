@@ -131,6 +131,7 @@ if(BUILD_SF_NATIVE)
         ../Test.Unit.Node.ServiceTypeUpdatePendingLists.cpp
         ../Test.Unit.Node.ServiceTypeUpdateStalenessChecker.cpp
         ../Test.Unit.NodeUpOperationFactory.cpp
+        ../Test.Unit.Proxy.OperationManager.cpp
         ../Test.Unit.ReadWriteStatusState.cpp
         ../Test.Unit.RetryableErrorState.cpp
         ../Test.Unit.RetryableErrorStateThresholdCollection.cpp
