@@ -244,14 +244,22 @@ endif()
 #add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common>)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
+    # Resolve the compiler symlink so libc++ and its module come from the same LLVM installation.
+    file(REAL_PATH "${CMAKE_CXX_COMPILER}" clang_path)
+    get_filename_component(clang_bin "${clang_path}" DIRECTORY)
+    find_file(OPENSF_LIBCXX_STD_MODULE std.cppm
+        PATHS "${clang_bin}/../share/libc++/v1"
+        NO_DEFAULT_PATH REQUIRED)
+    get_filename_component(libcxx_module_dir "${OPENSF_LIBCXX_STD_MODULE}" DIRECTORY)
+
     add_library(SfFormatting OBJECT)
     # The interface produces a compiler-specific .pcm alongside the object.
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
     # Importers must be able to instantiate templates without reparsing their headers.
     target_compile_options(SfFormatting PRIVATE -fno-delayed-template-parsing)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
-        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm")
+        BASE_DIRS "${libcxx_module_dir}" "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${OPENSF_LIBCXX_STD_MODULE}" "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     set_source_files_properties(

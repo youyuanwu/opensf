@@ -5,12 +5,12 @@
 
 #include "Common/StopwatchTime.h"
 
-#include <limits>
 #include "Common/DateTime.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimeSpan.h"
 
+import std;
 import opensf.common.formatting;
 
 namespace Common

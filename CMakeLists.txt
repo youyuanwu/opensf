@@ -31,7 +31,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_C_COMPILER_ID STREQUAL "C
 endif()
 
 if(NOT CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS)
-    message(FATAL_ERROR "C++20 modules require clang-scan-deps matching ${CMAKE_CXX_COMPILER}.")
+    message(FATAL_ERROR "C++23 modules require clang-scan-deps matching ${CMAKE_CXX_COMPILER}.")
 endif()
 
 option(OPENSF_USE_SCCACHE "Cache native C and C++ compilations with sccache" OFF)
@@ -50,7 +50,7 @@ include(CTest)
 set(BUILD_SF_NATIVE ON)
 set(OPENSF_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/opensf/tests")
 set(LIBRARY_OUTPUT_DIR "${CMAKE_BINARY_DIR}/lib")
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 # Only module interfaces and sources with imports need dependency scanning.

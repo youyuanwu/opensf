@@ -7,6 +7,7 @@
 //#define THREADPOOL_ENABLE_LIFO_SEMAPHORE  1
 
 #include <list>
+#include <memory>
 #include <errno.h>
 #include <semaphore.h>
 #include <pthread.h>

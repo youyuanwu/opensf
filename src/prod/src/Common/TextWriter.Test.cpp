@@ -8,10 +8,8 @@
 #include "Common/TraceEventContext.h"
 
 #include <boost/test/unit_test.hpp>
-#include <cstring>
-#include <string>
-#include <vector>
 
+import std;
 import opensf.common.formatting;
 
 int CopyCount = 0;
@@ -78,6 +76,12 @@ int CopyCount = 0;
         StringWriterA writer(text);
         writer.Write("{0}:{1}", LogLevel::Warning, 42);
         BOOST_REQUIRE(text == "Warning :42");
+    }
+
+    BOOST_AUTO_TEST_CASE(FormatImportedStandardContainer)
+    {
+        std::vector<std::wstring> values{L"one", L"two"};
+        BOOST_REQUIRE(wformatString("{0}", values) == L"(one two)");
     }
 
     BOOST_AUTO_TEST_CASE(TraceContextCorrelatesChildEvents)

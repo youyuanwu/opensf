@@ -24,6 +24,10 @@ Notes:
 
 #pragma once
 
+#if defined(PLATFORM_UNIX)
+#include <pthread.h>
+#endif
+
 class KEvent : public KObject<KEvent> {
 
     public:

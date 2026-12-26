@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/management/FileStoreService/FileState.h"
-#include <string>
 
+import std;
 import opensf.common.formatting;
 
 using namespace std;

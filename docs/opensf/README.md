@@ -14,7 +14,8 @@ the [native shared libraries](#native-shared-libraries),
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
 native tests with CMake 3.28 or newer, Ninja 1.11 or newer, Clang with
-matching `clang-scan-deps`, libc++ and C++20 modules and coroutines.
+matching `clang-scan-deps`, and libc++ with its C++23 `std.cppm` source.
+The native build uses C++23 by default, including for code that still uses headers.
 It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
 
@@ -64,29 +65,44 @@ For optional local compiler caching, install `sccache` and configure with
 compiler launchers without changing the linker. Use `sccache --show-stats`
 to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
-## C++20 formatting module
+## C++23 standard library and formatting modules
 
-The native build provides [opensf.common.formatting](../../opensf/modules/formatting.cppm)
-by default. The module exposes the existing Common writers, formatting
+The native build compiles libc++'s `std` interface and
+[opensf.common.formatting](../../opensf/modules/formatting.cppm) once per build
+tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
+CMake's `CXX_MODULES` file sets rather than the version-specific experimental
+`import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
+LLVM installation. For a different layout, set `OPENSF_LIBCXX_STD_MODULE`
+to the full path of the matching libc++ module source when configuring.
+
+The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. Only the module interface disables
-delayed template parsing. It bypasses the compiler launcher so Clang always
-produces the compiled module interface (`.pcm`) alongside its object.
+callers use the same types and symbols. Both module interfaces disable
+delayed template parsing and bypass the compiler launcher so Clang always
+produces the compiled module interface (`.pcm`) alongside each object.
 
 When migrating a writer, include its own header and any other direct
-dependencies first, then replace the Common formatting includes with:
+dependencies first. Replace direct STL and formatting includes as needed:
 
 ```cpp
+import std;
 import opensf.common.formatting;
 ```
+
+Use `import std;` in implementations, not in headers shared with unscanned
+sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
+uses `<iosfwd>` to declare a string return type, while
+[FileState.cpp](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.cpp)
+imports `std` for the definition. Keep headers that supply macros such as
+`<cerrno>` for `errno`.
 
 Link the compiling target to `Common` and set `CXX_SCAN_FOR_MODULES ON`
 on the importing source in that target's CMake directory. For a target
 with a PCH, also set `SKIP_PRECOMPILE_HEADERS ON` on that source. See
 [ServiceModel](../../src/prod/src/ServiceModel/lib/CMakeLists.txt) and
 [ClientServerTransportType.cpp](../../src/prod/src/ServiceModel/ClientServerTransportType.cpp).
-CMake scans the module interface automatically; other sources are not
+CMake scans module interfaces automatically; other sources are not
 scanned unless explicitly enabled. Imports do not supply preprocessor macros.
 Keep the direct headers for macros and check for indirect formatting
 includes that would defeat the parsing savings.

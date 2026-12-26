@@ -5,8 +5,7 @@
 
 #include "Common/TraceChannelType.h"
 
-#include <stdexcept>
-
+import std;
 import opensf.common.formatting;
 
 namespace Common
