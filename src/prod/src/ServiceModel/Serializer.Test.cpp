@@ -1920,6 +1920,45 @@ namespace ServiceModelTests
 
     BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
 
+    BOOST_AUTO_TEST_CASE(HealthStatisticsPreserveEntityCounts)
+    {
+        using namespace Management::HealthManager;
+        HealthStatistics stats;
+        stats.Add(EntityKind::Node, FABRIC_HEALTH_STATE_OK);
+        stats.Add(EntityKind::Service, FABRIC_HEALTH_STATE_WARNING);
+        stats.Add(EntityKind::Node, FABRIC_HEALTH_STATE_ERROR);
+
+        ScopedHeap heap;
+        FABRIC_HEALTH_STATISTICS value{};
+        BOOST_REQUIRE(stats.ToPublicApi(heap, value).IsSuccess());
+        HealthStatistics restored;
+        BOOST_REQUIRE(restored.FromPublicApi(&value).IsSuccess());
+        auto counts = restored.GetHealthCountMap();
+        BOOST_REQUIRE_EQUAL(counts.size(), 2u);
+        BOOST_CHECK_EQUAL(counts.at(EntityKind::Node).OkCount, 1u);
+        BOOST_CHECK_EQUAL(counts.at(EntityKind::Node).ErrorCount, 1u);
+        BOOST_CHECK_EQUAL(counts.at(EntityKind::Service).WarningCount, 1u);
+    }
+
+    BOOST_AUTO_TEST_CASE(UpgradeProgressJsonToPublicApi)
+    {
+        std::vector<Reliability::NodeUpgradeProgress> nodes;
+        nodes.emplace_back(Federation::NodeId::MinNodeId, L"node0", Reliability::NodeUpgradePhase::Upgrading);
+        Reliability::UpgradeDomainProgress progress(L"UD0", nodes);
+        std::wstring json;
+        BOOST_REQUIRE(JsonHelper::Serialize(progress, json).IsSuccess());
+        Reliability::UpgradeDomainProgress restored;
+        BOOST_REQUIRE(Reliability::UpgradeDomainProgress::FromString(json, restored).IsSuccess());
+        ScopedHeap heap;
+        FABRIC_UPGRADE_DOMAIN_PROGRESS value{};
+        restored.ToPublicApi(heap, value);
+        BOOST_CHECK(std::wstring(value.UpgradeDomainName) == L"UD0");
+        BOOST_REQUIRE(value.NodeProgressList != nullptr);
+        BOOST_REQUIRE_EQUAL(value.NodeProgressList->Count, 1u);
+        BOOST_CHECK(std::wstring(value.NodeProgressList->Items[0].NodeName) == L"node0");
+        BOOST_CHECK_EQUAL(value.NodeProgressList->Items[0].UpgradePhase, FABRIC_NODE_UPGRADE_PHASE_UPGRADING);
+    }
+
     BOOST_AUTO_TEST_CASE(ApplicationHealthPolicyJsonRoundTrip)
     {
         ApplicationHealthPolicy policy;

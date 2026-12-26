@@ -3,11 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <sal.h>
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/SizeEstimationMacros.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;
-using namespace Transport;
 using namespace std;
 
 INITIALIZE_SIZE_ESTIMATION(ServiceReplicaSet)

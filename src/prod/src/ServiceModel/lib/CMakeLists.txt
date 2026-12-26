@@ -756,6 +756,7 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/events.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/failover.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/faultanalysis.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/health.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/hosting.cppm"
@@ -766,8 +767,10 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(${lib_ServiceModel} PUBLIC SfServiceModelModules)
 
     set(module_sources ${LINUX_SOURCES})
-    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/(FaultAnalysisService|ResourceMonitor)|hosting2|naming)/")
-    list(REMOVE_ITEM module_sources ../management/FaultAnalysisService/FASResource.cpp)
+    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/(FaultAnalysisService|HealthManager|ResourceMonitor)|hosting2|naming|reliability/failover)/")
+    list(REMOVE_ITEM module_sources
+        ../management/FaultAnalysisService/FASResource.cpp
+        ../reliability/failover/VersionedConsistencyUnitId.cpp)
     set(health_sources ${LINUX_SOURCES})
     list(FILTER health_sources INCLUDE REGEX "^\\.\\./[^/]*(AggregatedHealthState|Health.*Filter|Health.*Chunk.*|HealthEvaluation.*)\\.cpp$")
 
@@ -892,6 +895,39 @@ if(BUILD_SF_NATIVE)
         ../WindowsFabricDeploymentDescription.cpp
         ../endpointbindingpolicydescription.cpp
         ../endpointcertificatedescription.cpp
+        ../ApplicationEntityHealthInformation.cpp
+        ../ApplicationHealth.cpp
+        ../ApplicationHealthQueryDescription.cpp
+        ../AttributeList.cpp
+        ../ClusterEntityHealthInformation.cpp
+        ../ClusterHealth.cpp
+        ../ClusterHealthQueryDescription.cpp
+        ../DeployedApplicationEntityHealthInformation.cpp
+        ../DeployedApplicationHealth.cpp
+        ../DeployedApplicationHealthQueryDescription.cpp
+        ../DeployedServicePackageEntityHealthInformation.cpp
+        ../DeployedServicePackageHealth.cpp
+        ../DeployedServicePackageHealthQueryDescription.cpp
+        ../EntityHealthBase.cpp
+        ../EntityHealthInformation.cpp
+        ../HealthAttributeNames.cpp
+        ../HealthEvent.cpp
+        ../HealthInformation.cpp
+        ../HealthReport.cpp
+        ../HealthReportSendOptions.cpp
+        ../NodeEntityHealthInformation.cpp
+        ../NodeHealth.cpp
+        ../NodeHealthQueryDescription.cpp
+        ../PartitionEntityHealthInformation.cpp
+        ../PartitionHealth.cpp
+        ../PartitionHealthQueryDescription.cpp
+        ../ReplicaHealth.cpp
+        ../ReplicaHealthQueryDescription.cpp
+        ../ServiceEntityHealthInformation.cpp
+        ../ServiceHealth.cpp
+        ../ServiceHealthQueryDescription.cpp
+        ../StatefulReplicaEntityHealthInformation.cpp
+        ../StatelessInstanceEntityHealthInformation.cpp
         ../ApplicationUnhealthyEvaluation.cpp
         ../applicationtypeapplicationshealthevaluation.cpp
         ../nodehealthstatechunklist.cpp
@@ -923,14 +959,6 @@ if(BUILD_SF_NATIVE)
         ../management/clustermanager/VolumeProvider.cpp
         ../management/ImageStore/CopyFlag.cpp
         ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
-        ../reliability/failover/NodeUpgradePhase.cpp
-        ../reliability/failover/ReconfigurationResult.cpp
-        ../reliability/failover/ReplicaLifeCycleState.cpp
-        ../reliability/failover/ServiceTypeUpdateKind.cpp
-        ../reliability/failover/UpgradeSafetyCheckKind.cpp
-        ../reliability/failover/SafetyCheckKind.cpp
-        ../reliability/failover/ScalingTriggerKind.cpp
-        ../reliability/failover/ScalingMechanismKind.cpp
         ../ApplicationIdentifier.cpp
         ../ApplicationVersion.cpp
         ../CodePackageIdentifier.cpp
@@ -969,7 +997,6 @@ if(BUILD_SF_NATIVE)
         ../management/clustermanager/NodeTask.cpp
         ../management/clustermanager/InfrastructureTaskState.cpp
         ../management/clustermanager/UpgradeFailureReason.cpp
-        ../management/HealthManager/EntityKind.cpp
         ../management/RepairManager/RepairImpactKind.cpp
         ../management/RepairManager/RepairTargetKind.cpp
         ../management/RepairManager/RepairTaskHealthCheckState.cpp
@@ -977,12 +1004,6 @@ if(BUILD_SF_NATIVE)
         ../management/RepairManager/RepairResourceIdentifierKind.cpp
         ../management/RepairManager/RepairTaskFlags.cpp
         ../management/RepairManager/RepairTaskState.cpp
-        ../reliability/failover/NodeDeactivationIntent.cpp
-        ../reliability/failover/ConsistencyUnitId.cpp
-        ../reliability/failover/NodeDeactivationStatus.cpp
-        ../reliability/failover/FaultType.cpp
-        ../reliability/failover/GenerationNumber.cpp
-        ../reliability/failover/ReconfigurationType.cpp
         ../transport/ProtectionLevel.cpp
         ../transport/RoleMask.cpp
         ../store/MigrationPhase.cpp
@@ -991,6 +1012,7 @@ if(BUILD_SF_NATIVE)
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
 
     set_source_files_properties(
+        ../HMResource.cpp
         ../management/FaultAnalysisService/FASResource.cpp
         ../reliability/failover/VersionedConsistencyUnitId.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/TraceEventWriter.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HMResource.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/management/HealthManager/EntityKind.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -115,7 +128,7 @@ void EntityHealthBase::WriteTo(__in Common::TextWriter& writer, Common::FormatOp
             "{0}, {1} events. UnhealthyEvaluations: {2}",
             aggregatedHealthState_,
             events_.size(),
-            *unhealthyEvaluations_[0].Evaluation);
+            *unhealthyEvaluations_[0].get_EvaluationReason());
     }
 }
 
@@ -135,7 +148,7 @@ void EntityHealthBase::WriteToEtw(uint16 contextSequenceId) const
             contextSequenceId,
             wformatString(aggregatedHealthState_),
             static_cast<uint64>(events_.size()),
-            *unhealthyEvaluations_[0].Evaluation);
+            *unhealthyEvaluations_[0].get_EvaluationReason());
     }
 }
 
@@ -150,7 +163,7 @@ wstring EntityHealthBase::GetUnhealthyEvaluationDescription() const
     StringWriter writer(ret);
     for (auto const & eval : unhealthyEvaluations_)
     {
-        writer.Write(eval.Evaluation->GetUnhealthyEvaluationDescription());
+        writer.Write(eval.get_EvaluationReason()->GetUnhealthyEvaluationDescription());
         writer.WriteLine();
     }
 

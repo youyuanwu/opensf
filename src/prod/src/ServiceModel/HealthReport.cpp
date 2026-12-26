@@ -3,7 +3,28 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/Global.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SequenceNumber.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HMResource.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/Priority.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -960,7 +981,7 @@ HealthReport HealthReport::CreateSystemHealthReport(
         removeWhenExpired,
         move(attributeList));
     auto error = report.TryAcceptUserOrSystemReport();
-    ASSERT_IFNOT(error.IsSuccess(), "CreateSystemHealthReport: error validating the error report: {0} {1}", error, error.Message);
+    ASSERT_IFNOT(error.IsSuccess(), "CreateSystemHealthReport: error validating the error report: {0} {1}", error, error.get_Message());
 
     return report;
 }
@@ -1184,13 +1205,13 @@ ErrorCode HealthReport::ToPublicApi(
     auto error = this->ToCommonPublicApi(heap, *commonHealthInformation);
     if (!error.IsSuccess())
     {
-        Trace.WriteInfo(TraceSource, "Error getting health information from ToPublicApi: {0}. {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "Error getting health information from ToPublicApi: {0}. {1}", error, error.get_Message());
         return error;
     }
 
     if (!entityInformation_)
     {
-        Trace.WriteInfo(TraceSource, "Error getting entity health information from ToPublicApi: {0}. {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "Error getting entity health information from ToPublicApi: {0}. {1}", error, error.get_Message());
         return ErrorCode(ErrorCodeValue::InvalidState);
     }
 
@@ -1206,7 +1227,7 @@ ErrorCode HealthReport::FromPublicApi(
     ErrorCode error = attributeListResult.FromPublicApi(attributeList);
     if (!error.IsSuccess())
     {
-        Trace.WriteInfo(TraceSource, "Error parsing attributes from PublicAPI: {0}. {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "Error parsing attributes from PublicAPI: {0}. {1}", error, error.get_Message());
         return error;
     }
 
@@ -1216,7 +1237,7 @@ ErrorCode HealthReport::FromPublicApi(
     error = FromPublicApi(healthReport);
     if (!error.IsSuccess())
     {
-        Trace.WriteInfo(TraceSource, "Error parsing health information from PublicAPI: {0}. {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "Error parsing health information from PublicAPI: {0}. {1}", error, error.get_Message());
         return error;
     }
 
@@ -1231,7 +1252,7 @@ ErrorCode HealthReport::FromPublicApi(FABRIC_HEALTH_REPORT const & healthReport)
     error = entityInformation_->FromPublicApi(healthReport, *this, attributeList_);
     if (!error.IsSuccess())
     {
-        Trace.WriteInfo(TraceSource, "Error parsing health entity information from PublicAPI: {0}. {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "Error parsing health entity information from PublicAPI: {0}. {1}", error, error.get_Message());
         return error;
     }
 

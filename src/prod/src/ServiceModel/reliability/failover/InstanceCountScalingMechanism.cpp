@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/Global.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/SchemaNames.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.common.xml;
+import opensf.servicemodel.failover;
 
 
 using namespace std;

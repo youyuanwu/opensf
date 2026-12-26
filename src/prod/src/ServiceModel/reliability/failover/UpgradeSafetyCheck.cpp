@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ntstatus.h>
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/reliability/failover/SafetyCheckKind.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;

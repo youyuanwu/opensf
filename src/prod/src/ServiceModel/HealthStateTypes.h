@@ -34,3 +34,12 @@
 #include "ServiceModel/ApplicationHealthStateChunk.h"
 #include "ServiceModel/ApplicationHealthStateChunkList.h"
 #include "ServiceModel/ClusterHealthChunk.h"
+
+// Entity health serializes these lists independently of the query result wrappers.
+DEFINE_USER_ARRAY_UTILITY(ServiceModel::ApplicationAggregatedHealthState)
+DEFINE_USER_ARRAY_UTILITY(ServiceModel::DeployedApplicationAggregatedHealthState)
+DEFINE_USER_ARRAY_UTILITY(ServiceModel::DeployedServicePackageAggregatedHealthState)
+DEFINE_USER_ARRAY_UTILITY(ServiceModel::NodeAggregatedHealthState)
+DEFINE_USER_ARRAY_UTILITY(ServiceModel::PartitionAggregatedHealthState)
+DEFINE_USER_ARRAY_UTILITY(ServiceModel::ReplicaAggregatedHealthState)
+DEFINE_USER_ARRAY_UTILITY(ServiceModel::ServiceAggregatedHealthState)

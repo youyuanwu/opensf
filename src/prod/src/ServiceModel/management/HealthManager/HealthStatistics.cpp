@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+#include "ServiceModel/management/HealthManager/EntityKind.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.servicemodel.health;
 
 using namespace Common;
 using namespace ServiceModel;

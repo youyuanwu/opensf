@@ -245,7 +245,10 @@ still supplies the aggregate headers to existing callers. The module uses
 only [ResourceMonitorTypes.h](../../src/prod/src/ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h).
 
 Use [opensf.servicemodel.health](../../opensf/modules/health.cppm) for health
-filters, aggregated states, chunks and evaluations. Keep derived evaluations
+reports, entity health, queries, statistics, filters, chunks and evaluations.
+The aggregated state array serializers live in
+[HealthStateTypes.h](../../src/prod/src/ServiceModel/HealthStateTypes.h)
+so entity health and query wrappers share the same definitions. Keep derived evaluations
 with their activator specializations in
 [HealthEvaluationTypes.h](../../src/prod/src/ServiceModel/HealthEvaluationTypes.h).
 The JSON filter implementations use `opensf.common.json`. The cluster chunk
@@ -263,6 +266,14 @@ module share [ManifestTypes.h](../../src/prod/src/ServiceModel/ManifestTypes.h)
 and [DeploymentTypes.h](../../src/prod/src/ServiceModel/DeploymentTypes.h).
 Keep the direct entry-point header in `ExeEntryPointDescription.cpp`: its
 working-folder helpers have internal linkage.
+
+[opensf.servicemodel.failover](../../opensf/modules/failover.cppm) covers
+the failover models, including service descriptions, scaling policies, safety
+checks and upgrade progress, not the Reliability runtime. It shares
+[ServiceDescriptionTypes.h](../../src/prod/src/ServiceModel/reliability/failover/ServiceDescriptionTypes.h)
+with Naming and the event interface. Keep enum headers where a writer is
+found by argument-dependent lookup, even when the enum itself is reachable
+through an imported model.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value

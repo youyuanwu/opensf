@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -180,7 +194,7 @@ void ServiceHealth::WriteTo(__in Common::TextWriter& writer, Common::FormatOptio
             events_.size(),
             partitionsAggregatedHealthStates_.size(),
             this->GetStatsString(),
-            *unhealthyEvaluations_[0].Evaluation);
+            *unhealthyEvaluations_[0].get_EvaluationReason());
     }
 }
 
@@ -203,6 +217,6 @@ void ServiceHealth::WriteToEtw(uint16 contextSequenceId) const
             static_cast<uint64>(events_.size()),
             static_cast<uint64>(partitionsAggregatedHealthStates_.size()),
             this->GetStatsString(),
-            *unhealthyEvaluations_[0].Evaluation);
+            *unhealthyEvaluations_[0].get_EvaluationReason());
     }
 }

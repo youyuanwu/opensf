@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
+import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace std;
@@ -25,15 +32,15 @@ namespace Reliability
 
     bool ConsistencyUnitDescription::CompareForSort(ConsistencyUnitDescription const & left, ConsistencyUnitDescription const & right)
     {
-        if (left.PartitionKind == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE && right.PartitionKind == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE)
+        if (left.get_PartitionKind() == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE && right.get_PartitionKind() == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE)
         {
             return left.highKeyInclusive_ < right.lowKeyInclusive_;
         }
-        else if (left.PartitionKind == FABRIC_SERVICE_PARTITION_KIND_NAMED && right.PartitionKind == FABRIC_SERVICE_PARTITION_KIND_NAMED)
+        else if (left.get_PartitionKind() == FABRIC_SERVICE_PARTITION_KIND_NAMED && right.get_PartitionKind() == FABRIC_SERVICE_PARTITION_KIND_NAMED)
         {
             return left.partitionName_ < right.partitionName_;
         }
-        else if (left.PartitionKind == FABRIC_SERVICE_PARTITION_KIND_SINGLETON && right.PartitionKind == FABRIC_SERVICE_PARTITION_KIND_SINGLETON)
+        else if (left.get_PartitionKind() == FABRIC_SERVICE_PARTITION_KIND_SINGLETON && right.get_PartitionKind() == FABRIC_SERVICE_PARTITION_KIND_SINGLETON)
         {
             return left.consistencyUnitId_ < right.consistencyUnitId_;
         }
@@ -41,8 +48,8 @@ namespace Reliability
         {
             Assert::CodingError(
                 "Cannot compare different partition kinds: {0}, {1}", 
-                static_cast<int>(left.PartitionKind), 
-                static_cast<int>(right.PartitionKind));
+                static_cast<int>(left.get_PartitionKind()),
+                static_cast<int>(right.get_PartitionKind()));
         }
     }
 
@@ -76,7 +83,7 @@ namespace Reliability
 
         ServiceModel::ServiceModelEventSource::Trace->ConsistencyUnitDescription(
             contextSequenceId,
-            consistencyUnitId_.Guid,
+            consistencyUnitId_.get_Guid(),
             static_cast<int>(partitionKind_),
             partitionKindDetails);
     }

@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
+import opensf.servicemodel.failover;
 
 using namespace std;
 using namespace Common;
@@ -62,12 +71,12 @@ ServiceCorrelationDescription & ServiceCorrelationDescription::operator = (Servi
 bool ServiceCorrelationDescription::operator == (ServiceCorrelationDescription const & other) const
 {
 
-    if (!StringUtility::AreEqualCaseInsensitive(this->ServiceName, other.ServiceName))
+    if (!StringUtility::AreEqualCaseInsensitive(this->get_ServiceName(), other.get_ServiceName()))
     {
         return false;
     }
 
-    if (this->Scheme != other.Scheme)
+    if (this->get_Scheme() != other.get_Scheme())
     {
         return false;
     }

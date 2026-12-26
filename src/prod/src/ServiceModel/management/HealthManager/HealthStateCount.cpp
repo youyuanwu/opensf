@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/TraceEvent.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
 
 using namespace Common;
 using namespace std;
