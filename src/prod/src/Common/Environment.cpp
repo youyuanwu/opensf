@@ -4,11 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/Environment.h"
-#include <algorithm>
 #include <cstring>
 #include <cwchar>
-#include <string>
-#include <utility>
 #include <intsafe.h>
 #include <limits.h>
 #include <stddef.h>
@@ -21,12 +18,10 @@
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/OperationFlags.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
 #include "Common/WinErrorCategory.h"
@@ -42,6 +37,10 @@
 extern char **environ;
 
 #endif
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 namespace
 {

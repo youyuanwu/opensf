@@ -4,16 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncWaitHandle.h"
-#include <memory>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Common
 {

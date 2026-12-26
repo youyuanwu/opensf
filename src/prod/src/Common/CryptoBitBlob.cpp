@@ -5,22 +5,20 @@
 
 
 #include "Common/CryptoBitBlob.h"
-#include <ios>
 #include <limits>
-#include <sstream>
 #include <ktl.h>
 #include <wincrypt.h>
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/Types.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

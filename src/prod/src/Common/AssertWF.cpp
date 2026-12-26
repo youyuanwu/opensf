@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include <system_error>
 #include <FabricCommon_.h>
 #include <stddef.h>
 #include <winbase.h>
@@ -13,9 +12,10 @@
 #include "Common/GeneralEventSource.h"
 #include "Common/StackTrace.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/WinErrorCategory.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

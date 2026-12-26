@@ -9,6 +9,8 @@
 #include "Common/boost-taef.h"
 #include "AssertWF.h"
 
+import opensf.common.formatting;
+
 #pragma warning (disable:4702)
 
 namespace Common

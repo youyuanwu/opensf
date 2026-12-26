@@ -14,6 +14,9 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
+import std;
+import opensf.common.formatting;
+
 using namespace std;
 using namespace Common;
 

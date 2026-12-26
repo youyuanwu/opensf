@@ -5,13 +5,12 @@
 
 #include "Common/IntrusiveList.h"
 #include <windows.h>
-#include "Common/Formatter.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import opensf.common.tracing;
 
 Common::StringLiteral const TraceType("IntrusiveListTest");
 

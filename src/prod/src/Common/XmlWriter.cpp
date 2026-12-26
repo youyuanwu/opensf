@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/XmlWriter.h"
-#include <string>
 #include <Unknwn.h>
 #include <windows.h>
 #include <xmllite.h>
@@ -17,6 +16,9 @@
 #include "Common/Utility.h"
 #include "Common/XmlException.h"
 #include "Common/XmlReader.h"
+
+import std;
+
 using namespace std;
 using namespace Common;
 

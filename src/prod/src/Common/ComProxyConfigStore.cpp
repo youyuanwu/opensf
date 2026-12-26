@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComProxyConfigStore.h"
-#include <memory>
 #include <FabricCommon.h>
 #include <FabricCommon_.h>
 #include <stddef.h>
@@ -18,6 +17,9 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace std;

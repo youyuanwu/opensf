@@ -19,7 +19,7 @@
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/TypeTraits.h"
 #include "Common/Validator.h"

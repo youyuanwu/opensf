@@ -12,13 +12,14 @@
 #include "Common/Guid.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include <sys/stat.h>
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityPrincipalHelper.h"
-#include <string>
 #include <lmaccess.h>
 #include <stddef.h>
 #include <windows.h>
@@ -12,6 +11,9 @@
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

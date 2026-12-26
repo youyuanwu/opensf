@@ -80,7 +80,58 @@ set(COMMON_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     find_package(OpenSSL 3 REQUIRED)
     add_sf_test(Common.Test ${COMMON_TEST_SOURCES})
-    set_source_files_properties(../TextWriter.Test.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(
+        ../AccountHelper.Test.cpp
+        ../Assert.Test.cpp
+        ../AsyncExclusiveLock.test.cpp
+        ../AsyncOperation.Test.cpp
+        ../AsyncWaitHandle.test.cpp
+        ../AsyncWorkJobQueue.Test.cpp
+        ../Bique.Test.cpp
+        ../CachedFile.Test.cpp
+        ../CertDirMonitor.Test.cpp
+        ../ComponentRoot.Test.cpp
+        ../Config.Test.cpp
+        ../CryptoUtility.Test.cpp
+        ../Directory.test.cpp
+        ../EmbeddedList.test.cpp
+        ../Endpoint.Test.cpp
+        ../Environment.Test.cpp
+        ../ErrorCode.Test.cpp
+        ../EventHandler.Test.cpp
+        ../Expression.cpp
+        ../FabricNodeConfig.Test.cpp
+        ../FabricSerializationHelper.test.cpp
+        ../File.test.cpp
+        ../FileChangeMonitor.Test.cpp
+        ../FileConfigStore.Test.cpp
+        ../FileLock.Test.cpp
+        ../IntrusiveList.Test.cpp
+        ../IntrusivePtr.Test.cpp
+        ../IpUtility.Test.cpp
+        ../JobQueue.Test.cpp
+        ../JsonSerialization.Test.cpp
+        ../LinkableAsyncOperation.Test.cpp
+        ../LongPath.Test.cpp
+        ../LruCache.test.cpp
+        ../LruCacheWaiterList.test.cpp
+        ../Math.Test.cpp
+        ../MutexHandle.test.cpp
+        ../NamingUri.Test.cpp
+        ../Parse.Test.cpp
+        ../ProcessInfo.test.cpp
+        ../ProcessWait.Test.cpp
+        ../ReaderQueue.Test.cpp
+        ../StackTrace.Test.cpp
+        ../StateMachine.Test.cpp
+        ../StringResource.Test.cpp
+        ../StringUtility.Test.cpp
+        ../TextWriter.Test.cpp
+        ../Threadpool.Test.cpp
+        ../Timer.Test.cpp
+        ../VersionRangeCollection.test.cpp
+        ../crc.test.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON)
     # backtrace_symbols needs the test frame, not the private UTF-16 runtime.
     target_link_options(Common.Test PRIVATE "LINKER:--export-dynamic-symbol=*StackTraceTests*")
     configure_sf_test_file(SupportedUris.txt SupportedUris.txt COPYONLY)

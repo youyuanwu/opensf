@@ -8,13 +8,15 @@
 #include <unistd.h>
 #include "Common/Guid.h"
 #include "Common/macro.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

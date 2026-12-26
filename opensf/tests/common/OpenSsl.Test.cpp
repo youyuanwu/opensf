@@ -1,14 +1,14 @@
-#include <string>
 #include "Common/CryptoUtility.Linux.h"
-#include <utility>
 #include <openssl/evp.h>
 #include <openssl/x509.h>
 #include "Common/ByteBuffer.h"
 #include "Common/CryptoBitBlob.h"
-#include "Common/FormatHandler.h"
 #include "Common/Types.h"
 #include "Common/X509PubKey.h"
 #include <boost/test/unit_test.hpp>
+
+import std;
+import opensf.common.formatting;
 
 namespace Common
 {

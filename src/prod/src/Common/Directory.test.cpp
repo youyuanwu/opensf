@@ -10,16 +10,17 @@
 #include "Common/Config.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
-#include "Common/FormatHandler.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

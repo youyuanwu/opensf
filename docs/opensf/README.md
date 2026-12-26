@@ -106,6 +106,14 @@ formatting module or `Common/VariableArgument.h`. Likewise, include
 
 Use `import opensf.common.tracing;` for `Trace`, the text writers,
 `TraceProvider`, `TraceEvent` and `TraceEventContext`. It re-exports formatting.
+Headers that only derive from `TextTraceComponent` can include
+[TextTraceComponent.h](../../src/prod/src/Common/TextTraceComponent.h)
+without the writer definitions. Import tracing in the implementation that
+calls `WriteInfo` or the other writers. Inline calls in shared headers still
+require `Common/TextTraceWriter.h`. Include
+[TracePointer.h](../../src/prod/src/Common/TracePointer.h) for `TextTraceThis`,
+`TextTracePtr` and the structured pointer macros.
+
 For structured enums and flags, keep `Common/EnumTrace.h` in the declaring header.
 In the implementation include `Common/EnumTraceMacros.h` and import `std`
 and `opensf.common.tracing` instead of including the full event writer. This
@@ -187,6 +195,12 @@ include the other headers the source uses directly. Do not include `stdafx.h`,
 remain available for legacy consumers in other components. The JSON integration
 test still pulls in `Common.h` indirectly through `ServiceModel/ServiceModel.h`
 for its query, health and placement types.
+
+`Common/boost-taef.h` provides the test macros but not the trace or formatting
+definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and
+`VERIFY_ARE_EQUAL2`, or tracing for `ENTER`, `LEAVE` and trace calls.
+When a source is compiled by two targets, enable module scanning in both
+CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.cpp).
 
 When converting a source in a target that still uses a PCH, remove `stdafx.h`
 and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake

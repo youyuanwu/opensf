@@ -14,7 +14,7 @@
 #include <openssl/x509.h>
 #include "Common/CryptoUtility.h"
 #include "Common/SecurityConfig.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/ThumbprintSet.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/Types.h"

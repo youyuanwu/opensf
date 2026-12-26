@@ -5,7 +5,6 @@
 
 #include "Common/TraceSession.h"
 #include <cstdlib>
-#include <string>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/ContainerEnvironment.h"
@@ -13,16 +12,18 @@
 #include "Common/ErrorCode.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
-#include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 
 #ifndef PLATFORM_UNIX
 #include "VersionHelpers.h"
 #include "Management/ImageModel/FabricDeploymentSpecification.h"
 #endif
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/MonitoredConfigSettingsConfigStore.h"
-#include <memory>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ConfigSettingsConfigStore.h"
@@ -13,11 +12,12 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/FabricComponent.h"
 #include "Common/FileChangeMonitor.h"
-#include "Common/FormatHandler.h"
 #include "Common/Random.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

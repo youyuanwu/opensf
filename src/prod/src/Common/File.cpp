@@ -4,17 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/File.h"
-#include <algorithm>
 #include <cerrno>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <map>
-#include <memory>
-#include <queue>
-#include <string>
-#include <system_error>
 #include <errno.h>
 #include <FabricTypes_.h>
 #include <fcntl.h>
@@ -37,7 +31,6 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
-#include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
@@ -46,12 +39,13 @@
 #include "Common/ProcessUtility.h"
 #include "Common/SecurityUtility.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
 #include "Common/WinErrorCategory.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 #if defined(PLATFORM_UNIX)
 #include <libgen.h>

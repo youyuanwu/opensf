@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
 #include "Common/Directory.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
@@ -14,6 +13,9 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.formatting;
 
 Common::StringLiteral const TraceType("FileLockTest");
 

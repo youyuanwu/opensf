@@ -6,9 +6,12 @@ module;
 
 export module opensf.servicemodel.naming;
 
-// Parse the size helper while the stream declarations are visible in this module.
+// Parse the delayed templates used by importers while their dependencies are visible.
 template Common::ErrorCode Common::FabricSerializer::EstimateSize(
     Naming::ServiceNotification const &, size_t &);
+template void Common::StringUtility::Split(
+    std::wstring const &, std::vector<std::wstring> &, std::wstring const &, bool);
+template void Common::TraceEventContext::Write(uint64 const &);
 
 export namespace Common
 {

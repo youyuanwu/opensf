@@ -21,7 +21,7 @@
 #include "Common/RwLock.h"
 #include "Common/SecureString.h"
 #include "Common/StopwatchTime.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/Thumbprint.h"
 #include "Common/TimeSpan.h"
 #include "Common/TraceTaskCodes.h"

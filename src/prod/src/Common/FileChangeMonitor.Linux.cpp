@@ -5,9 +5,6 @@
 
 #include "Common/FileChangeMonitor.h"
 #include <cerrno>
-#include <memory>
-#include <unordered_map>
-#include <utility>
 #include <aio.h>
 #include <signal.h>
 #include <strings.h>
@@ -20,14 +17,15 @@
 #include "Common/RwLock.h"
 #include "Common/StateMachine.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
-#include "Common/Trace.h"
 #include "Common/TraceTaskCodes.h"
 #include <sys/inotify.h>
+#include "Common/TracePointer.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

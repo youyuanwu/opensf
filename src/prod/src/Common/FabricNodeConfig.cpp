@@ -5,11 +5,12 @@
 
 #include "Common/FabricNodeConfig.h"
 #include "Common/AssertWF.h"
-#include "Common/Formatter.h"
 #include "Common/StringCollection.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/Uri.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace std;

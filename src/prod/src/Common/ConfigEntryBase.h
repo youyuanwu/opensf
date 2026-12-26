@@ -5,14 +5,17 @@
 
 #pragma once
 
+#include <initializer_list>
 #include <string>
 #include "Common/ConfigEntryUpgradePolicy.h"
 #include "Common/Event.h"
 #include "Common/macro.h"
+#include "Common/StringLiteral.h"
 
 namespace Common
 {
     class ComponentConfig;
+    class VariableArgument;
 
     class ConfigEntryBase
     {
@@ -46,6 +49,9 @@ namespace Common
         bool CheckUpdate(std::wstring const & value, bool isEncrypted);
 
     protected:
+        void TraceSetValue(StringLiteral format, std::initializer_list<VariableArgument> arguments) const;
+        void TraceValueUpdated(std::wstring const & value, bool isEncrypted) const;
+
         ComponentConfig* componentConfig_;
         std::wstring section_;
         std::wstring key_;

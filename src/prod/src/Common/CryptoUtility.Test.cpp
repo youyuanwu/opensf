@@ -5,7 +5,6 @@
 
 #include "Common/CryptoUtility.h"
 #include <cstdio>
-#include <string>
 #include <FabricCommon.h>
 #include <ktl.h>
 #include <pwd.h>
@@ -30,8 +29,6 @@
 #include "Common/Path.h"
 #include "Common/SecureString.h"
 #include "Common/SecurityConfig.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/Thumbprint.h"
 #include "Common/Types.h"
@@ -42,11 +39,13 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include <memory>
-#include <thread>
 #include "Common/TimeSpan.h"
 #include "Common/ExpiringSet.h"
 #include "Common/CryptoTest.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

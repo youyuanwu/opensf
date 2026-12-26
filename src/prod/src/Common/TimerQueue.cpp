@@ -6,8 +6,6 @@
 #include "Common/TimerQueue.h"
 #include <cerrno>
 #include <limits>
-#include <memory>
-#include <utility>
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
@@ -26,9 +24,12 @@
 #include "Common/Threadpool.h"
 #include "Common/Timer.h"
 #include "Common/TimeSpan.h"
-#include "Common/Trace.h"
 #include "Common/FabricSignal.h"
 #include "Common/TimerEventSource.h"
+#include "Common/TracePointer.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

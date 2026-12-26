@@ -4,10 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigEntryBase.h"
-#include <string>
 #include "Common/ComponentConfig.h"
 #include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/ConfigEventSource.h"
 #include "Common/Event.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -34,6 +37,16 @@ void ConfigEntryBase::Initialize(ComponentConfig const * componentConfig, std::w
 
         initialized_ = true;
     }
+}
+
+void ConfigEntryBase::TraceSetValue(StringLiteral format, std::initializer_list<VariableArgument> arguments) const
+{
+    ComponentConfig::WriteInfo.WriteLegacy(componentConfig_->Name, {}, format, arguments);
+}
+
+void ConfigEntryBase::TraceValueUpdated(wstring const & value, bool isEncrypted) const
+{
+    ConfigEventSource::Events.ValueUpdated(componentConfig_->Name, key_, value, isEncrypted);
 }
 
 bool ConfigEntryBase::OnUpdate()

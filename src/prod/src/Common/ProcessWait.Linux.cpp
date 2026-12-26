@@ -5,11 +5,6 @@
 
 #include "Common/ProcessWait.h"
 #include <cerrno>
-#include <map>
-#include <memory>
-#include <queue>
-#include <set>
-#include <utility>
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
@@ -33,14 +28,16 @@
 #include "Common/Stopwatch.h"
 #include "Common/StopwatchTime.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Common/TimeSpan.h"
-#include "Common/Trace.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/FabricSignal.h"
 #include <sys/syscall.h>
+#include "Common/TracePointer.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

@@ -19,7 +19,9 @@ include_directories("..")
 
 add_library(objects_TcpServiceCommunication OBJECT ${LINUX_SOURCES})
 
-if(NOT BUILD_SF_NATIVE)
+if(BUILD_SF_NATIVE)
+    set_source_files_properties(../servicecommunicationtransportsettings.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
+else()
     add_precompiled_header(objects_TcpServiceCommunication ../stdafx.h)
 endif()
 

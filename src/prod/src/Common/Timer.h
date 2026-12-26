@@ -16,7 +16,7 @@
 #include "Common/RwLock.h"
 #include "Common/StopwatchTime.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TimerQueue.h"
 #include "Common/TimeSpan.h"
 #include "Common/TraceTaskCodes.h"

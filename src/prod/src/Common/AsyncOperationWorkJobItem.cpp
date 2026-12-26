@@ -8,6 +8,9 @@
 #include "Common/AssertWF.h"
 #include "Common/AsyncWorkJobItem.h"
 
+import std;
+import opensf.common.formatting;
+
 using namespace std;
 using namespace Common;
 

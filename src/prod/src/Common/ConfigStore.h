@@ -16,7 +16,7 @@
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/ConfigStoreType.h"
 

@@ -4,18 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/CryptoUtility.Linux.h"
-#include <algorithm>
 #include <cerrno>
 #include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
-#include <map>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
 #include <fcntl.h>
 #include <ktl.h>
 #include <openssl/asn1.h>
@@ -48,7 +42,6 @@
 #include "Common/Directory.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
-#include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
@@ -57,8 +50,6 @@
 #include "Common/RwLock.h"
 #include "Common/SecurityConfig.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Thumbprint.h"
 #include "Common/ThumbprintSet.h"
 #include "Common/TimeSpan.h"
@@ -72,6 +63,11 @@
 #include <openssl/hmac.h>
 #include <openssl/opensslconf.h>
 #include <openssl/pkcs12.h>
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+
 #ifndef OPENSSL_THREADS
 static_assert(false, "OPENSSL_THREADS is not supported");
 #endif

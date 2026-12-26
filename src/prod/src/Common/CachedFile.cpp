@@ -4,9 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/CachedFile.h"
-#include <memory>
-#include <string>
-#include <utility>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
@@ -16,6 +13,9 @@
 #include "Common/Random.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -4,11 +4,6 @@
 // ------------------------------------------------------------
 
 #include <cwchar>
-#include <map>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -23,9 +18,6 @@
 #include "Common/JsonReaderWriter.h"
 #include "Common/JsonWriter.h"
 #include "Common/Serializable.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/Types.h"
 #include "Common/Uri.h"
@@ -34,6 +26,10 @@
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "ServiceModel/ServiceModel.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace ServiceModel;

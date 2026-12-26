@@ -9,6 +9,8 @@
 #include "Common/boost-taef.h"
 #include <stdlib.h>
 
+import opensf.common.formatting;
+
 namespace Common
 {
     BOOST_AUTO_TEST_SUITE2(MathTests)

@@ -4,9 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FileConfigStore.h"
-#include <algorithm>
-#include <string>
-#include <utility>
 #include <sal.h>
 #include <stddef.h>
 #include "Common/ConfigEventSource.h"
@@ -14,12 +11,14 @@
 #include "Common/IntegerTypes.h"
 #include "Common/Path.h"
 #include "Common/StringCollection.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/File.h"
 #include "Common/Parse.h"
 #include "Common/AssertWF.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 namespace 
 {

@@ -5,7 +5,6 @@
 
 #include "Common/AsyncWaitHandle.h"
 #include <cerrno>
-#include <deque>
 #include <ktl.h>
 #include <unistd.h>
 #include "Common/AssertWF.h"
@@ -18,9 +17,12 @@
 #include "Common/Threadpool.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Common/TimeSpan.h"
-#include "Common/Trace.h"
 #include "Common/WaitHandle.h"
 #include <sys/eventfd.h>
+#include "Common/TracePointer.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

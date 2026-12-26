@@ -6,8 +6,6 @@
 #include "Common/WaitHandle.h"
 #include <cerrno>
 #include <ctime>
-#include <string>
-#include <utility>
 #include <ktl.h>
 #include <pthread.h>
 #include <windows.h>
@@ -17,11 +15,14 @@
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
-#include "Common/Trace.h"
 
 #if defined(PLATFORM_UNIX)
 #include <sys/time.h>
 #endif
+#include "Common/TracePointer.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 

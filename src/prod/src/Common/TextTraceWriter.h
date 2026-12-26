@@ -15,6 +15,7 @@
 #include "Common/macro.h"
 #include "Common/StdFormat.h"
 #include "Common/StringLiteral.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/Trace.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceTaskCodes.h"
@@ -195,17 +196,6 @@ namespace Common
 
 
 #pragma region ( TextTraceComponent )
-	template <TraceTaskCodes::Enum id>
-	class TextTraceComponent
-	{
-	public:
-		static const TextTraceWriter WriteError;
-		static const TextTraceWriter WriteWarning;
-		static const TextTraceWriter WriteInfo;
-		static const TextTraceWriter WriteNoise;
-		static const TextLevelTraceWriter WriteTrace;
-	};
-
 	template <TraceTaskCodes::Enum id> const TextTraceWriter TextTraceComponent<id>::WriteError(id, LogLevel::Error);
 	template <TraceTaskCodes::Enum id> const TextTraceWriter TextTraceComponent<id>::WriteWarning(id, LogLevel::Warning);
 	template <TraceTaskCodes::Enum id> const TextTraceWriter TextTraceComponent<id>::WriteInfo(id, LogLevel::Info);

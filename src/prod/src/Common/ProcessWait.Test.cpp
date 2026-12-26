@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessWait.h"
-#include <atomic>
 #include <cerrno>
 #include <cstdlib>
-#include <memory>
 #include <ktl.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -19,18 +17,19 @@
 #include "Common/CommonConfig.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/Handle.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ProcessUtility.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 Common::StringLiteral const TraceType("ProcessWaitTest");
 

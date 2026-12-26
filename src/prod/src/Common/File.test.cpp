@@ -9,14 +9,16 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/RealConsole.Linux.h"
-#include "Common/StringUtility.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include <sys/stat.h>
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 namespace Common
 {

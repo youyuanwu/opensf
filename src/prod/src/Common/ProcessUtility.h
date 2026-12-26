@@ -11,7 +11,7 @@
 #include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/Handle.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 
 namespace Common

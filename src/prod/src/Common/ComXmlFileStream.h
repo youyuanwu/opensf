@@ -14,7 +14,7 @@
 #include "Common/ComUtility.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 
 namespace Common

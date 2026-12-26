@@ -4,10 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/TestPortHelper.h"
-#include <ios>
-#include <sstream>
-#include <string>
-#include <utility>
 #include <in6addr.h>
 #include <netinet/in.h>
 #include <stddef.h>
@@ -16,16 +12,17 @@
 #include "Common/ByteBuffer.h"
 #include "Common/Environment.h"
 #include "Common/ErrorCode.h"
-#include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/OperationFlags.h"
 #include "Common/Parse.h"
 #include "Common/ProcessUtility.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Types.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -254,7 +251,6 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
  
 #ifdef PLATFORM_UNIX
 
-#include <fstream>
 
 //
 // copied from iphlpapi.h {

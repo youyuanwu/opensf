@@ -8,10 +8,12 @@
 #include <stddef.h>
 #include "Common/CommonConfig.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

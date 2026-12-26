@@ -4,14 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/CabOperations.h"
-#include <string>
-#include <vector>
 #include <sal.h>
 #include <stddef.h>
-#include "Common/FormatHandler.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 #if !defined(PLATFORM_UNIX)
 #pragma comment(lib,"cabinet.lib")

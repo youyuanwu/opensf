@@ -4,20 +4,18 @@
 // ------------------------------------------------------------
 
 #include "Common/SubjectName.h"
-#include <memory>
-#include <string>
 #include <sal.h>
 #include "Common/CryptoUtility.Linux.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Formatter.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/X509FindType.h"
 #include "Common/X509FindValue.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

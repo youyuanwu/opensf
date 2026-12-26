@@ -4,13 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigSettingsConfigStore.h"
-#include <utility>
 #include <sal.h>
 #include "Common/ConfigSettings.h"
 #include "Common/ConfigStore.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
-#include "Common/StringUtility.h"
+
+import std;
+import opensf.common.strings;
 
 using namespace Common;
 using namespace std;

@@ -4,9 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Uri.h"
-#include <string>
-#include <utility>
-#include <vector>
 #include <stddef.h>
 #include <windows.h>
 #include <winuser.h>
@@ -15,10 +12,11 @@
 #include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/Uri.Parser.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 namespace Common
 {

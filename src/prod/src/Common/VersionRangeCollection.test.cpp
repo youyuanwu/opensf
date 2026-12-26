@@ -7,15 +7,16 @@
 #include <limits>
 #include <stddef.h>
 #include "Common/DateTime.h"
-#include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Common
 {

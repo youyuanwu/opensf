@@ -4,19 +4,19 @@
 // ------------------------------------------------------------
 
 #include "Common/IntrusivePtr.h"
-#include <vector>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "Throw.h"
-#include <memory>
+
+import std;
+import opensf.common.tracing;
 
 Common::StringLiteral const TraceType("IntrusivePtrTest");
 

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComProxyXmlLiteWriter.h"
-#include <string>
 #include <stddef.h>
 #include <Unknwn.h>
 #include <windows.h>
@@ -14,6 +13,9 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

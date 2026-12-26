@@ -14,10 +14,8 @@
 #include <pdhmsg.h>
 #include "Common/AssertWF.h"
 #include "Common/Config.h"
-#include "Common/FormatHandler.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 
 static Common::RwLock boostTaefBuffersLock;
 static Common::RwLock boostVerifyLock;

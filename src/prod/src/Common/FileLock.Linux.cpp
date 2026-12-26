@@ -5,21 +5,23 @@
 
 #include "Common/FileLock.h"
 #include <cerrno>
-#include <string>
 #include <fcntl.h>
 #include <unistd.h>
 #include <windows.h>
 #include "Common/Directory.h"
+#include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/macro.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/TimeoutHelper.h"
 #include "Common/TimeSpan.h"
-#include "Common/Trace.h"
 #include <sys/file.h>
+#include "Common/TracePointer.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 

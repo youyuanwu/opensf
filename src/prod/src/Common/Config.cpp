@@ -4,16 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/Config.h"
-#include <string>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ComProxyConfigStore.h"
 #include "Common/ConfigStore.h"
 #include "Common/Environment.h"
 #include "Common/StringCollection.h"
-#include "Common/StringUtility.h"
-#include "Common/Trace.h"
 #include "Common/FabricVersionInstance.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 namespace Common
 {
@@ -22,6 +23,27 @@ namespace Common
     using Common::StringUtility;
 
     volatile LONG Config::assertAndTracingConfigInitialized = 0;
+
+    template<>
+    bool Config::TryParse<std::string>(std::string & result, std::wstring const & value)
+    {
+        StringUtility::UnicodeToAnsi(value, result);
+        return true;
+    }
+
+    template<>
+    bool Config::TryParse<bool>(bool & result, std::wstring const & value)
+    {
+        result = StringUtility::AreEqualCaseInsensitive(value, L"true");
+        return true;
+    }
+
+    template<>
+    bool Config::TryParse<StringCollection>(StringCollection & result, std::wstring const & value)
+    {
+        StringUtility::Split<std::wstring>(value, result, L",");
+        return true;
+    }
 
     template<>
     bool Config::TryParse<FabricVersionInstance>(FabricVersionInstance & result, std::wstring const & value)

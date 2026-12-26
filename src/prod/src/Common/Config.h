@@ -16,7 +16,6 @@
 #include "Common/Parse.h"
 #include "Common/SecureString.h"
 #include "Common/StringCollection.h"
-#include "Common/StringUtility.h"
 #include "Common/TimeSpan.h"
 #include "Common/TryParse.h"
 #include "Common/X509StoreLocation.h"
@@ -55,13 +54,6 @@ namespace Common
         bool TryParse<std::wstring>(std::wstring & result, std::wstring const & value)
         {
             result = value;
-            return true;
-        }
-
-        template<>
-        bool TryParse<std::string>(std::string & result, std::wstring const & value)
-        {
-            StringUtility::UnicodeToAnsi(value, result);
             return true;
         }
 
@@ -127,20 +119,6 @@ namespace Common
             }
 
             result = TimeSpan::FromSeconds(seconds);
-            return true;
-        }
-
-        template<>
-        bool TryParse<bool>(bool & result, std::wstring const & value)
-        {
-            result = StringUtility::AreEqualCaseInsensitive(value, L"true");
-            return true;
-        }
-
-        template<>
-        bool TryParse<StringCollection>(StringCollection & result, std::wstring const & value)
-        {
-            StringUtility::Split<std::wstring>(value, result, L",");
             return true;
         }
 
@@ -220,6 +198,15 @@ namespace Common
 
         ConfigStoreSPtr store_;
     };
+
+    template<>
+    bool Config::TryParse<std::string>(std::string & result, std::wstring const & value);
+
+    template<>
+    bool Config::TryParse<bool>(bool & result, std::wstring const & value);
+
+    template<>
+    bool Config::TryParse<StringCollection>(StringCollection & result, std::wstring const & value);
 
     template<>
     bool Config::TryParse<FabricVersionInstance>(FabricVersionInstance & result, std::wstring const & value);

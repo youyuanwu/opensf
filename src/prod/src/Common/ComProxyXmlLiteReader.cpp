@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComProxyXmlLiteReader.h"
-#include <string>
 #include <objidl.h>
 #include <stddef.h>
 #include <windows.h>
@@ -15,6 +14,9 @@
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
 #include "Common/XmlLiteReader.Linux.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/LruCache.h"
-#include <memory>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AsyncOperation.h"
@@ -14,18 +13,19 @@
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 namespace Common
 {

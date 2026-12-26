@@ -4,13 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/ContainerEnvironment.h"
-#include <string>
 #include <windows.h>
 #include "Common/Environment.h"
 #include "Common/Global.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
-#include "Common/StringUtility.h"
+
+import std;
+import opensf.common.strings;
 
 using std::wstring;
 

@@ -4,25 +4,24 @@
 // ------------------------------------------------------------
 
 #include "Common/X509FindSubjectAltName.h"
-#include <memory>
 #include <ktl.h>
 #include <ntstatus.h>
 #include <wincrypt.h>
 #include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Formatter.h"
 #include "Common/macro.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ReferencePointer.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/X509FindType.h"
 #include "Common/X509FindValue.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
