@@ -3,10 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/Parse.h"
+#include "TestStoreTypes.h"
+#include "TestTypes.h"
+#include "ManagerTypes.h"
+#include "FailoverUnitTypes.h"
+#include "ApplicationTypes.h"
+#include "FederationTypes.h"
+#include "HealthClientTypes.h"
+#include "FauxLocalStore.h"
+#include "client/TestClientFactory.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Client;

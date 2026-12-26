@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StringLiteral.h"
+#include "TestConstants.h"
 
-using namespace std;
 using namespace FailoverManagerUnitTest;
 
 Common::StringLiteral const TestConstants::TestSource("ReliabilityTest");

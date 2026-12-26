@@ -12,6 +12,8 @@ if(BUILD_SF_NATIVE)
         RESCAN ${SF_QUERY_TEST_ARCHIVES}
             ImageStore ImageModel FileStoreService SystemServices ManagementCommon)
     add_precompiled_header(Client.Test ../stdafx.h)
+    set_source_files_properties(../MockFabricClientImpl.cpp ../TestClientFactory.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     set_tests_properties(Client.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)
     return()
 endif()

@@ -5,8 +5,8 @@
 
 #pragma once
 
-#include "stdafx.h"
 #include "MockFabricClientImpl.h"
+#include "api/definitions/IClientFactory.h"
 
 namespace ClientTest
 {

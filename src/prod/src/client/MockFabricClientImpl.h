@@ -5,7 +5,39 @@
 
 #pragma once
 
-#include "stdafx.h"
+#include "Common/ActivityId.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/NamingUri.h"
+#include "ServiceModel/reliability/failover/FaultType.h"
+#include "api/definitions/InterfacePointers.h"
+
+namespace Naming
+{
+    class PartitionKey;
+    class PartitionedServiceDescriptor;
+    class ResolvedServicePartition;
+    class ResolvedServicePartitionMetadata;
+    class ServiceResolutionRequestData;
+    class ServiceUpdateDescription;
+    using ResolvedServicePartitionSPtr = std::shared_ptr<ResolvedServicePartition>;
+    using ResolvedServicePartitionMetadataSPtr = std::shared_ptr<ResolvedServicePartitionMetadata>;
+}
+namespace Reliability
+{
+    class ServiceNotificationFilter;
+    using ServiceNotificationFilterSPtr = std::shared_ptr<ServiceNotificationFilter>;
+}
+namespace ServiceModel
+{
+    class DeleteServiceDescription;
+    class PartitionedServiceDescWrapper;
+    class ServiceFromTemplateDescription;
+    class ServicePackageVersion;
+}
+
+#include "api/definitions/IServiceManagementClient.h"
 
 namespace ClientTest
 {

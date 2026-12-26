@@ -1788,9 +1788,12 @@ concrete definitions, use `QueueTypes.h`, `StoreTypes.h` or
 `ReplicatedStoreTypes.h`. Use `DecisionToken.h` for PLB movement decisions
 and `FailoverQueryResultHelpers.h` for FM query result specializations.
 
-`FM.Test` still uses a PCH for unconverted sources. Enable scanning and
-skip the PCH for each importer in `fm/test/CMakeLists.txt`. Do not include
-`stdafx.h`, `fm.public.h` or `FM.Internal.h` in module consumers.
+`FM.Test` also builds without a PCH. Only the `TestConstants.cpp` string
+definition skips scanning. `TestTypes.h` provides the test helper and
+`TestStoreTypes.h` adds the store fixture dependencies. The two client
+mocks are compiled by both `FM.Test` and `Client.Test`; keep scanning on
+and PCH injection off for both compilations. Do not include `stdafx.h`,
+`fm.public.h` or `FM.Internal.h` in module consumers.
 
 Native `objects_FailoverRA` and `RA.Test` also build without PCHs. Both
 scan target-wide except for the standalone Boost initialization function
