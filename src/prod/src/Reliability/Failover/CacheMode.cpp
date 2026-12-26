@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include "Common/TextWriter.h"
+#include "CacheMode.h"
+
+import opensf.common.formatting;
 
 namespace Reliability
 {

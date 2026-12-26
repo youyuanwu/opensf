@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include "SubsystemTypes.h"
+#include "common/ChangeNotificationChallenge.h"
+#include "common/RSMessage.h"
+#include "fm/ChangeNotificationMessageBody.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
 
 using namespace Common;
 using namespace Transport;

@@ -1,0 +1,20 @@
+#pragma once
+
+#include <functional>
+#include <unordered_set>
+#include "Common/ActivityId.h"
+#include "Common/flags.h"
+#include "Common/NamingUri.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/VersionRangeCollection.h"
+#include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
+#include "ServiceModel/reliability/failover/ServiceNotificationFilterFlags.h"
+#include "ServiceModel/reliability/failover/ServiceNotificationFilter.h"
+#include "ServiceModel/reliability/failover/ServiceTableEntryNotification.h"
+#include "ServiceModel/reliability/failover/VersionedConsistencyUnitId.h"
+#include "FailoverPointers.h"
+#include "CachedServiceTableEntry.h"
+#include "MatchedServiceTableEntry.h"
+#include "IClientRegistration.h"
+#include "IServiceTableEntryCache.h"
+#include "NotificationCacheIndex.h"

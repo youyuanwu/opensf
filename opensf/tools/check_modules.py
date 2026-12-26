@@ -17,7 +17,7 @@ PCH_FREE = {
     "objects_Transport", "Transport.Test", "objects_TcpServiceCommunication",
     "TcpServiceCommunication.Test", "Hosting2", "Hosting2.Test", "objects_ApiWrappers",
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
-    "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
+    "objects_Failover", "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
     "objects_LoadBalancingCommon", "objects_LoadBalancing", "LoadBalancing.Test",
     "objects_replication", "Replication.Test",
 }
@@ -29,6 +29,8 @@ UMBRELLAS = (
     "/Hosting2/Hosting.Protocol.Internal.h", "/api/definitions/ApiDefinitions.h",
     "/api/wrappers/ApiWrappers.h", "/Reliability/Failover/common/Common.Stdafx.h",
     "/Reliability/Failover/common/Common.Internal.h",
+    "/Reliability/Failover/Failover.stdafx.h", "/Reliability/Failover/Failover.Internal.h",
+    "/Reliability/Failover/Failover.h",
     "/Reliability/Failover/fm/fm.public.h", "/Reliability/Failover/fm/FM.Internal.h",
     "/Reliability/Failover/ra/Ra.Stdafx.h",
     "/Reliability/Failover/ra/ra.public.h", "/Reliability/Failover/ra/RA.Internal.h",

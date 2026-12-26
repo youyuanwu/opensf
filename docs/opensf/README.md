@@ -1760,6 +1760,14 @@ Agent (RA), shared failover and subsystem sources. The build also produces
 `Store.RepairPolicy`, `FabricUUID` and `InternalFabricUUID`. No new external
 packages are needed.
 
+All native targets under `Reliability` build without a precompiled header.
+`objects_Failover` scans the 14 subsystem and resolver sources. Import
+`opensf.failover.notifications` for cached and matched service table
+entries. `ResolverTypes.h` provides the resolver and federation contracts;
+`ResolverCacheTypes.h` adds the concrete lookup table and notification
+index. Use `SubsystemTypes.h` for subsystem wiring rather than
+`Failover.stdafx.h`, `Failover.Internal.h` or `Failover.h`.
+
 Native `objects_FailoverCommon` scans all implementations for modules and
 uses no PCH. [opensf.failover.requests](../../opensf/modules/failover/requests.cppm)
 shares FM identity, node-up package selection and retry declarations with
