@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComPointer.h"
+#include <utility>
+#include <stddef.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include "Common/macro.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "Common/ComPointer.h"
 #include "Common/AssertWF.h"
 
 namespace Common

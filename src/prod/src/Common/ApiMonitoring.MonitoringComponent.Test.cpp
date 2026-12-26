@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ApiMonitoring.MonitoringComponent.h"
+#include <algorithm>
+#include <functional>
+#include <memory>
+#include <FabricTypes.h>
+#include <stddef.h>
+#include "Common/ApiMonitoring.MonitoringComponentMetadata.h"
+#include "Common/ApiMonitoring.Pointers.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Stopwatch.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
+#include "Common/Utility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

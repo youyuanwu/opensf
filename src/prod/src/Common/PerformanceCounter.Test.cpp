@@ -3,12 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/PerformanceCounter.h"
+#include <iterator>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/Guid.h"
+#include "Common/macro.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
-#include "Common/PerformanceCounter.h"
 #include "Common/PerformanceCounterSetInstanceType.h"
 #include "Common/PerformanceCounterType.h"
 #include "Common/PerformanceCounterData.h"

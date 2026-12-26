@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include <utility>
+#include "Common/OperationResult.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

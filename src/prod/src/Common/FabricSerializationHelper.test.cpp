@@ -3,8 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializationHelper.h"
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+#include <FabricSerializable.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricSerializer.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/Random.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
+#include "Common/Utility.h"
 #include <iostream>
+
+using std::vector;
+using std::wstring;
 
 
 #include <boost/test/unit_test.hpp>
@@ -20,8 +41,6 @@ using std::make_unique;
 using std::map;
 using std::pair;
 using std::unique_ptr;
-using std::vector;
-using std::wstring;
 
     class TestFabricSerializationHelper
     {

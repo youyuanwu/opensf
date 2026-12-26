@@ -3,8 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/ExclusiveFile.h"
+#include <memory>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/Atomics.h"
+#include "Common/macro.h"
+#include "Common/TimeSpan.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

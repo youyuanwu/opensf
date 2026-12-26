@@ -3,14 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncOperation.h"
+#include <utility>
+#include <FabricCommon.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeSpan.h"
+#include "Common/Utility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include <memory>
 #include <functional>
 #include "Common/WaitHandle.h"
-#include "AsyncOperation.h"
 #include "CompletedAsyncOperation.h"
 #include "ComponentRoot.h"
 #include "RootedObject.h"

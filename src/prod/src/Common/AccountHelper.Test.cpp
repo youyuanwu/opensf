@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AccountHelper.h"
+#include <algorithm>
+#include <map>
+#include "Common/CryptoUtility.h"
+#include "Common/FormatHandler.h"
+#include "Common/Guid.h"
+#include "Common/SecureString.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/Thumbprint.h"
+#include "Common/TimeSpan.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ProcessInfo.h"
+#include <cstdlib>
+#include <ktl.h>
+#include <stddef.h>
+#include <unistd.h>
+#include "Common/IntegerTypes.h"
+#include "Common/TextTraceWriter.h"
 #define BOOST_TEST_DYN_LINK
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

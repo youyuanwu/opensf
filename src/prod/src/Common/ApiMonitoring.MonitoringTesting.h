@@ -5,6 +5,21 @@
 
 #pragma once
 
+#include <memory>
+#include <utility>
+#include "Common/ApiMonitoring.ApiCallDescription.h"
+#include "Common/ApiMonitoring.ApiName.h"
+#include "Common/ApiMonitoring.ApiNameDescription.h"
+#include "Common/ApiMonitoring.InterfaceName.h"
+#include "Common/ApiMonitoring.MonitoringData.h"
+#include "Common/ApiMonitoring.MonitoringParameters.h"
+#include "Common/ApiMonitoring.Pointers.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/Stopwatch.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
     namespace ApiMonitoring

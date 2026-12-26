@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricNodeConfig.h"
+#include <memory>
+#include <sal.h>
+#include "Common/ConfigParameter.h"
+#include "Common/ConfigSection.h"
+#include "Common/ConfigSettings.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Common/DllConfig.h"
+#include "Common/EventArgs.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

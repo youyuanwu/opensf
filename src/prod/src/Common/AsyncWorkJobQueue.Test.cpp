@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncWorkJobQueue.h"
+#include <memory>
+#include <string>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncWorkJobItem.h"
+#include "Common/AsyncWorkJobItemState.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Config.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/JobQueueConfigSettingsHolder.h"
+#include "Common/JobQueueDequePolicyHelper.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeSpan.h"
+#include "Common/Utility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <utility>
+#include <Unknwn.h>
+#include <windows.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/macro.h"
+#include "Common/MoveCPtr.h"
+#include "Common/MoveUPtr.h"
+#include "Common/Threadpool.h"
+#include "Common/Utility.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

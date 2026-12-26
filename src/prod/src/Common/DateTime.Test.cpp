@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/DateTime.h"
+#include <string>
+#include "Common/IntegerTypes.h"
+#include "Common/TimeSpan.h"
 
 #include <boost/test/unit_test.hpp>
 #include <boost/test/unit_test_parameters.hpp>
 #include "Common/boost-taef.h"
-#include "Common/DateTime.h"
 #include "Common/Random.h"
 
 namespace Common

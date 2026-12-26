@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <system_error>
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

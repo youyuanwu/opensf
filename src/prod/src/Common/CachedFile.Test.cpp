@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CachedFile.h"
+#include <windows.h>
+#include "Common/CommonConfig.h"
+#include "Common/Directory.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/File.h"
+#include "Common/Guid.h"
+#include "Common/OperationFlags.h"
+#include "Common/Path.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/TimeSpan.h"
 
 
 #include <boost/test/unit_test.hpp>

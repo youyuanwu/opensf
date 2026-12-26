@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComUnknownBase.h"
+#include <stddef.h>
+#include <Unknwn.h>
+#include "Common/ComUtility.h"
 
 #include <windows.h>
 
 #include "Common/WaitHandle.h"
-#include "ComUnknownBase.h"
 #include "ComPointer.h"
 
 

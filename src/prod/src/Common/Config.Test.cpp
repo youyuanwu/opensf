@@ -3,9 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include <windns.h>
 #include "Common/Config.h"
+#include <memory>
+#include <FabricCommon_.h>
+#include <windows.h>
+#include "Common/ComConfigStore.h"
+#include "Common/ComPointer.h"
+#include "Common/ComponentConfig.h"
+#include "Common/ComProxyConfigStore.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/ConfigParameter.h"
+#include "Common/ConfigSection.h"
+#include "Common/ConfigSettings.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Common/ConfigStore.h"
+#include "Common/Environment.h"
+#include "Common/EventArgs.h"
+#include "Common/FabricVersionInstance.h"
+#include "Common/StringCollection.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/WaitHandle.h"
+#include <windns.h>
 
 
 #include <boost/test/unit_test.hpp>
@@ -54,6 +75,14 @@ private:
 };
 
 BOOST_AUTO_TEST_SUITE2(ConfigTests)
+
+BOOST_AUTO_TEST_CASE(ParseFabricVersionInstance)
+{
+    FabricVersionInstance version;
+    BOOST_REQUIRE(Config::TryParse(version, L"1.2.3.4:config:42"));
+    BOOST_REQUIRE(version.ToString() == L"1.2.3.4:config:42");
+    BOOST_REQUIRE(!Config::TryParse(version, L"1.2.3.4:config:invalid"));
+}
 
 BOOST_AUTO_TEST_CASE(UpdateTestWithSectionAddingAndRemoving)
 {

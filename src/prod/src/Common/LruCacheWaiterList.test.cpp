@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/LruCacheWaiterList.h"
+#include <functional>
+#include <memory>
+#include <windows.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/Atomics.h"
+#include "Common/Config.h"
+#include "Common/DateTime.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/Random.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

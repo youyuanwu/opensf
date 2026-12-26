@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncFabricComponent.h"
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/macro.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 #include "CompletedAsyncOperation.h"
 

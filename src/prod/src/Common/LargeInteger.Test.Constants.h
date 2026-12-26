@@ -5,7 +5,6 @@
 
 #pragma once
 #include "LargeInteger.h"
-#include "stdafx.h"
 
 namespace Common
 {

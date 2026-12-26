@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Directory.h"
+#include <stddef.h>
+#include <sys/types.h>
+#include <windows.h>
+#include "Common/Config.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/File.h"
+#include "Common/FormatHandler.h"
+#include "Common/Path.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
@@ -116,7 +126,7 @@ namespace Common
         VERIFY_IS_TRUE(error.IsSuccess(), wformatString("TryOpen {0} failed: {1}", zip2, error).c_str());
 
         size_t bufferSize = 64 * 1024;
-        vector<byte> buffer;
+        vector<::byte> buffer;
         buffer.resize(bufferSize);
 
         DWORD bytesRead = 0;

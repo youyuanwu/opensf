@@ -3,7 +3,33 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <cwchar>
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ByteBuffer.h"
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/DateTime.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/JsonReader.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonReaderWriter.h"
+#include "Common/JsonWriter.h"
+#include "Common/Serializable.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/Types.h"
+#include "Common/Uri.h"
+#include "Common/Utility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"

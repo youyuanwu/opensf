@@ -65,13 +65,19 @@ to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
 ## Reducing header dependencies
 
-`linux-dev` exports `out/build/linux-dev/compile_commands.json`. When migrating
-a Common source, include its matching header first, make that header compile
-on its own, and include the other headers the source uses directly. Remove
-`stdafx.h` and add the source to `SKIP_PRECOMPILE_HEADERS` in
-[Common/lib/CMakeLists.txt](../../src/prod/src/Common/lib/CMakeLists.txt).
-Otherwise CMake still injects the precompiled header (PCH). Leave the PCH
-enabled for sources that still rely on it.
+`linux-dev` exports `out/build/linux-dev/compile_commands.json`. Native
+`Common`, its threadpool and `Common.Test` build without a precompiled header
+(PCH). Include the matching header first, make it compile on its own, and
+include the other headers the source uses directly. Do not include `stdafx.h`,
+`Common/Common.h` or `Common/CommonCore.h` in these targets. The aggregates
+remain available for legacy consumers in other components. The JSON integration
+test still pulls in `Common.h` indirectly through `ServiceModel/ServiceModel.h`
+for its query, health and placement types.
+
+When converting a source in a target that still uses a PCH, remove `stdafx.h`
+and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
+directory. Otherwise CMake still injects the PCH. Remove the target's PCH
+registration and the per-source exceptions once all its sources are converted.
 
 Check one source without rebuilding the library. The `clang-tidy` step is
 optional and uses Ubuntu's `clang-tidy-21` package:
@@ -91,8 +97,9 @@ includes. To keep edits to a leaf header from rebuilding unrelated targets,
 move its include out of `Common.h` and into its actual callers, as for
 `Common/crc.h` and `Common/Math.h`. Rebuild the affected callers and tests.
 
-Use `Common/IntegerTypes.h` for the SF integer aliases and
-`Common/StringLiteral.h` for literal views. Both remain available through
+Use `Common/IntegerTypes.h` for the SF integer aliases, `Common/StringLiteral.h`
+for literal views and `Common/StringCollection.h` for `StringCollection` and
+`StringMap`. These remain available through
 `Common/Types.h`, but including that header also pulls in the certificate
 types and OpenSSL. Enum headers that only declare `WriteToTextWriter` can
 forward-declare `Common::TextWriter`. Include `Common/TextWriter.h` and
@@ -941,7 +948,7 @@ change.
 
 ## Header dependencies
 
-The native `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
+The native `Common`, `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
 `ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
 without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
 compile independently without loading tracing or configuration. The

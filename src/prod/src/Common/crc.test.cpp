@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 // CRC values are verified with http://www.sunshine2k.de/coding/javascript/crc/crc_js.html
 
-#include "stdafx.h"
+#include "Common/crc.h"
+#include "Common/TextTraceWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "Common/crc.h"
 
 using namespace std;
 

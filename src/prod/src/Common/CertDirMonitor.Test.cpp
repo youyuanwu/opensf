@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ktl.h>
+#include <windows.h>
+#include "Common/CertDirMonitor.Linux.h"
+#include "Common/Directory.h"
+#include "Common/ErrorCode.h"
+#include "Common/File.h"
+#include "Common/Guid.h"
+#include "Common/OperationFlags.h"
+#include "Common/Path.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
 #include <sys/stat.h>
 
 #include <boost/test/unit_test.hpp>
