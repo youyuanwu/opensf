@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/FabricSignal.h"
 #include <sys/syscall.h>
 
 using namespace Common;

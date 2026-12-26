@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <signal.h>
+
 #define FABRIC_SIGNO_TIMER       (SIGRTMAX - 5)
 #define FABRIC_SIGNO_LEASE_TIMER (SIGRTMAX - 6)
 

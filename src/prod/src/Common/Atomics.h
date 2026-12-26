@@ -7,6 +7,8 @@
 
 #include <atomic>
 #include <cstddef>
+#include <windef.h>
+#include "Common/IntegerTypes.h"
 
 namespace Common
 {

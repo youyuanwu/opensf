@@ -5,8 +5,12 @@
 
 #pragma once
 
+#include <perflib.h>
+
 namespace Common
 {
+    class TextWriter;
+
     namespace PerformanceCounterSetInstanceType
     {
         enum Enum

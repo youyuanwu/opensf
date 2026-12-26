@@ -244,8 +244,13 @@ add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJEC
 if(BUILD_SF_NATIVE)
     set_source_files_properties(
         ../crc.cpp
+        ../FabricSignal.cpp
+        ../LogLevel.cpp
         ../Math.cpp
         ../PAL.cpp
+        ../PerformanceCounterSetInstanceType.cpp
+        ../PerformanceCounterType.cpp
+        ../TraceChannelType.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
     foreach(target objects_Common objects_Common_Threadpool)

@@ -11,10 +11,10 @@
 #include <type_traits>
 #include <vector>
 
-typedef unsigned int        uint;
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
 
 #ifdef PLATFORM_UNIX
-#include <stdint.h>
 #include <windef.h>
 
 #include <openssl/ssl.h>
@@ -22,13 +22,6 @@ typedef unsigned int        uint;
 #include <openssl/err.h>
 #include <openssl/x509.h>
 #include <openssl/x509v3.h>
-
-typedef int32_t int32;
-typedef uint32_t uint32;
-typedef int64_t int64;
-typedef uint64_t uint64;
-typedef int16_t int16;
-typedef uint16_t uint16;
 
 typedef X509 CertContext;
 struct CERT_CHAIN_CONTEXT {};
@@ -38,12 +31,6 @@ typedef CERT_CHAIN_CONTEXT const * PCCERT_CHAIN_CONTEXT;
 #define CertFreeCertificateChain(context)
 
 #else
-typedef __int32             int32;
-typedef unsigned __int32    uint32;
-typedef __int64             int64;
-typedef unsigned __int64    uint64;
-typedef __int16             int16;
-typedef unsigned __int16    uint16;
 typedef CERT_CONTEXT CertContext;
 #endif
 
@@ -174,52 +161,6 @@ namespace Common
     };
 
     typedef std::unique_ptr<const CERT_CHAIN_CONTEXT, CertChainContextDeleter> CertChainContextUPtr;
-
-    template <class T> struct literal_holder
-    {
-        typedef T const * const_iterator;
-        static const bool is_string_literal = 
-            std::is_same<T, char>::value || std::is_same<T, wchar_t>::value ;
-        static const size_t adjustment =
-            is_string_literal ? 1 : 0;
-
-        literal_holder()
-            : begin_(nullptr), end_(nullptr)
-        {
-        }
-
-        literal_holder(T const * begin, T const * end)
-            : begin_(begin), end_(end)
-        {
-        }
-
-        template <size_t N> literal_holder(T const (&a)[N])
-            : begin_(a), end_(a + N - adjustment)
-        {}
-
-        T const * begin () const { return begin_; }
-        T const * cbegin() const { return begin_; }
-        T const * end() const { return end_; }
-        T const * cend() const { return end_; }
-        size_t size() const { return end() - begin(); }
-
-        void move( T const * begin, T const * end ) { begin_ = begin; end_ = end; }
-
-        explicit operator bool() const
-        {
-            return (begin_ != nullptr ? 1 : 0);
-        }
-
-    private:
-        T const * begin_;
-        T const * end_;
-    };
-
-    typedef literal_holder<char> StringLiteral;
-    typedef literal_holder<wchar_t> WStringLiteral;
-
-    template <class T> class is_literal_holder : public std::integral_constant<bool, false> {};
-    template <class T> class is_literal_holder<literal_holder<T>> : public std::integral_constant<bool, true> {};
 
     namespace detail
     {

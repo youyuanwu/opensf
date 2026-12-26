@@ -91,6 +91,13 @@ includes. To keep edits to a leaf header from rebuilding unrelated targets,
 move its include out of `Common.h` and into its actual callers, as for
 `Common/crc.h` and `Common/Math.h`. Rebuild the affected callers and tests.
 
+Use `Common/IntegerTypes.h` for the SF integer aliases and
+`Common/StringLiteral.h` for literal views. Both remain available through
+`Common/Types.h`, but including that header also pulls in the certificate
+types and OpenSSL. Enum headers that only declare `WriteToTextWriter` can
+forward-declare `Common::TextWriter`. Include `Common/TextWriter.h` and
+`Common/VariableArgument.h` in the implementation for `w << value`.
+
 ## Continuous integration
 
 The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds

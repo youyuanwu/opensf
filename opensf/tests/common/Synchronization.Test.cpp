@@ -6,7 +6,6 @@
 #include <stdexcept>
 #include <thread>
 #include <synchapi.h>
-#include "Common/Types.h"
 #include "Common/Atomics.h"
 
 namespace

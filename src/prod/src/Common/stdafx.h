@@ -24,6 +24,4 @@
 #define ObjectFolderDefault ".service.fabric"
 #define ObjectFolderDefaultW L".service.fabric"
 
-#include "FabricSignal.h"
-
 #endif

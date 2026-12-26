@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <utility>
+#include "Common/ITextWritable.h"
+#include "Common/TextWriter.h"
+
 namespace Common
 {
     template <typename T1, typename T2>
