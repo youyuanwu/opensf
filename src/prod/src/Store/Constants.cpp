@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/Global.h"
+#include "Common/StringLiteral.h"
+
+import std;
+import opensf.store.config;
 
 namespace Store
 {

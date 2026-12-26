@@ -3,8 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Store/StoreConfig.h"
+#include "Common/ComponentConfig.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.store.config;
 
 using namespace Common;
 using namespace Store;

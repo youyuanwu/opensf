@@ -3,7 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include <unordered_map>
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/FabricComponent.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/Timer.h"
+#include "api/definitions/ITransactionBase.h"
+#include "api/definitions/ITransaction.h"
+#include "IStoreBase.h"
+#include "PartitionedReplicaId.h"
+#include "PartitionedReplicaTraceComponent.h"
+#include "DeadlockDetector.h"
+#include "KeyValueStoreTransaction.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
 
 using namespace std;
 using namespace Common;

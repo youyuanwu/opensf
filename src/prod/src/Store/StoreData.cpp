@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/ActivityId.h"
+#include "Common/AssertWF.h"
+#include "Common/StringLiteral.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.records;
 
 using namespace Common;
 using namespace std;

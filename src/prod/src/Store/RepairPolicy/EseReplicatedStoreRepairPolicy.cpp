@@ -3,7 +3,39 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/EnumJsonSerializer.h"
+#include "Common/EnumTrace.h"
+#include "Common/ISizeEstimator.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/NamingUri.h"
+#include "Common/ScopedHeap.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/TimeoutHelper.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/IPageContinuationToken.h"
+#include "ServiceModel/PagingStatus.h"
+#include "ServiceModel/QueryResultMacroDefinitions.h"
+#include "ServiceModel/reliability/failover/Epoch.h"
+namespace Naming { class PartitionInfo; }
+#include "ServiceModel/ServicePartitionInformation.h"
+#include "ServiceModel/ServicePartitionQueryResult.h"
+#include "ServiceModel/ServiceReplicaQueryResult.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IClientFactory.h"
+#include "api/definitions/QueryClientTypes.h"
+#include "Store/PartitionedReplicaId.h"
+#include "Store/PartitionedReplicaTraceComponent.h"
+#include "RepairAction.h"
+#include "RepairCondition.h"
+#include "RepairDescription.h"
+#include "IRepairPolicy.h"
+#include "EseReplicatedStoreRepairPolicy.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Api;
 using namespace Common;

@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/ComponentRoot.h"
+#include "api/definitions/IKeyValueStoreItemMetadataResult.h"
+#include "KeyValueStoreItemMetadataResult.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

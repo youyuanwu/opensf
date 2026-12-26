@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializer.h"
+#include "Common/Guid.h"
+#include "Common/TimeSpan.h"
+#include "Common/X509StoreLocation.h"
+#include "ServiceModel/store/MigrationPhase.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.store.config;
+
+namespace Store { using ::byte; }
+#include "MigrationSettings.h"
+#include "MigrationInitData.h"
 
 using namespace Common;
 using namespace std;

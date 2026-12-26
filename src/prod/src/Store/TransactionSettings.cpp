@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/ErrorCode.h"
+#include "TransactionSettings.h"
+
+import std;
 
 using namespace Common;
-using namespace ServiceModel;
-using namespace std;
-
 using namespace Store;
 
 TransactionSettings::TransactionSettings()

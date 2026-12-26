@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StringLiteral.h"
+
+import opensf.common.formatting;
+import opensf.store.records;
 
 using namespace Store;
 

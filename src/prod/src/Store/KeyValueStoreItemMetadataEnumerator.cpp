@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "EnumerationTypes.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IKeyValueStoreItemMetadataEnumerator.h"
+#include "api/definitions/IKeyValueStoreItemMetadataResult.h"
+#include "KeyValueStoreItemMetadataEnumerator.h"
+#include "KeyValueStoreItemMetadataResult.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
