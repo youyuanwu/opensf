@@ -81,6 +81,7 @@ if(BUILD_SF_NATIVE)
     find_package(OpenSSL 3 REQUIRED)
     add_sf_test(Common.Test ${COMMON_TEST_SOURCES})
     add_precompiled_header(Common.Test ../stdafx.h)
+    set_source_files_properties(../TextWriter.Test.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     # backtrace_symbols needs the test frame, not the private UTF-16 runtime.
     target_link_options(Common.Test PRIVATE "LINKER:--export-dynamic-symbol=*StackTraceTests*")
     configure_sf_test_file(SupportedUris.txt SupportedUris.txt COPYONLY)

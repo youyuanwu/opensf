@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <memory>
 #include <utility>
+#include "Common/GlobalFwd.h"
 #include "Common/TextWriter.h"
 
 #ifdef PLATFORM_UNIX
@@ -358,9 +359,6 @@ namespace Common
     private:
         T* data_ = nullptr;
     };
-
-    typedef Global<std::string> GlobalString;
-    typedef Global<std::wstring> GlobalWString;
 
 #ifdef PLATFORM_UNIX
     using StringT = std::string;

@@ -243,14 +243,21 @@ add_precompiled_header(objects_Common ../stdafx.h)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
     set_source_files_properties(
+        ../ConfigEntryUpgradePolicy.cpp
         ../crc.cpp
         ../FabricSignal.cpp
+        ../Formatter.cpp
         ../LogLevel.cpp
         ../Math.cpp
         ../PAL.cpp
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
+        ../TextWriter.cpp
         ../TraceChannelType.cpp
+        ../TraceFilterDescription.cpp
+        ../TraceKeywords.cpp
+        ../TraceSinkFilter.cpp
+        ../WinErrorCategory.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
     foreach(target objects_Common objects_Common_Threadpool)

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <iosfwd>
 #include <stddef.h>
 #include <type_traits>
 
@@ -52,6 +53,20 @@ namespace Common
 
     typedef literal_holder<char> StringLiteral;
     typedef literal_holder<wchar_t> WStringLiteral;
+
+    bool operator==(StringLiteral const & lhs, StringLiteral const & rhs);
+    bool operator!=(StringLiteral const & lhs, StringLiteral const & rhs);
+    bool operator==(StringLiteral const & lhs, std::string const & rhs);
+    bool operator==(std::string const & lhs, StringLiteral const & rhs);
+    bool operator!=(StringLiteral const & lhs, std::string const & rhs);
+    bool operator!=(std::string const & lhs, StringLiteral const & rhs);
+
+    bool operator==(WStringLiteral const & lhs, WStringLiteral const & rhs);
+    bool operator!=(WStringLiteral const & lhs, WStringLiteral const & rhs);
+    bool operator==(WStringLiteral const & lhs, std::wstring const & rhs);
+    bool operator==(std::wstring const & lhs, WStringLiteral const & rhs);
+    bool operator!=(WStringLiteral const & lhs, std::wstring const & rhs);
+    bool operator!=(std::wstring const & lhs, WStringLiteral const & rhs);
 
     template <class T> class is_literal_holder : public std::integral_constant<bool, false> {};
     template <class T> class is_literal_holder<literal_holder<T>> : public std::integral_constant<bool, true> {};

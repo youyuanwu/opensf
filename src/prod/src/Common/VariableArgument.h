@@ -25,6 +25,7 @@
 #ifdef __clang__
 #pragma clang diagnostic pop
 #endif
+#include "Common/GlobalFwd.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/ITextWritable.h"
@@ -37,7 +38,6 @@ namespace Common
     class DateTime;
     class StopwatchTime;
     class TimeSpan;
-    template <class T> class Global;
     template <class T> class TextWritableCollection;
     template <class T> class TextWritableWrapper;
     template <class T1, class T2> class TextWritablePair;
@@ -196,7 +196,7 @@ namespace Common
         VariableArgument(std::wstring const & value);
         VariableArgument(literal_holder<char> const & value);
         VariableArgument(literal_holder<wchar_t> const & value);
-        VariableArgument(Global<std::wstring> const & value);
+        VariableArgument(GlobalWString const & value);
         VariableArgument(std::vector<std::wstring> const & value);
         VariableArgument(FABRIC_EPOCH const & value);
         VariableArgument(FABRIC_OPERATION_METADATA const & value);

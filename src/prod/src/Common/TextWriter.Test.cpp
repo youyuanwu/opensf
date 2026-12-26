@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-//#include "WexTestClass.h"
 #include "Common/TextWriter.h"
-
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
 
 #include <boost/test/unit_test.hpp>
+#include <string>
 
 int CopyCount = 0;
 

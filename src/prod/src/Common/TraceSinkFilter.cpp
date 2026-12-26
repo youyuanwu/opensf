@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceSinkFilter.h"
+
+#include <memory>
+#include <string>
+#include <utility>
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceFilterDescription.h"
+#include "Common/TraceTaskCodes.h"
 
 using namespace std;
 
@@ -17,18 +25,18 @@ namespace Common
 
     void TraceSinkFilter::AddFilter(TraceTaskCodes::Enum taskId, std::string const & eventName, LogLevel::Enum level, int samplingRatio)
     {
-        unique_ptr<TraceFilterDescription> filter = make_unique<TraceFilterDescription>(taskId, eventName, level, samplingRatio);
+        auto filter = std::make_unique<TraceFilterDescription>(taskId, eventName, level, samplingRatio);
 
         for (auto it = filters_.begin(); it != filters_.end(); ++it)
         {
             if ((*it)->Matches(taskId, eventName))
             {
-                *it = move(filter);
+                *it = std::move(filter);
                 return;
             }
         }
 
-        filters_.push_back(move(filter));
+        filters_.push_back(std::move(filter));
     }
 
     void TraceSinkFilter::ClearFilters()

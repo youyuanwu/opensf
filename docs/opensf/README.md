@@ -98,6 +98,21 @@ types and OpenSSL. Enum headers that only declare `WriteToTextWriter` can
 forward-declare `Common::TextWriter`. Include `Common/TextWriter.h` and
 `Common/VariableArgument.h` in the implementation for `w << value`.
 
+For `formatString` and `wformatString`, include `Common/FormatHandler.h`
+without the tracing providers. `Common/TryParse.h` declares the non-throwing
+numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
+`Common/GlobalFwd.h` suffices for declarations using references or pointers
+to process-lifetime globals.
+
+Clang 21 can suggest private PAL headers or Boost.Test implementation
+headers instead of their public interfaces. Keep the public includes.
+For those sources, add the following argument to the `clang-tidy-21`
+command to exclude these providers from include diagnostics:
+
+```sh
+-config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/internal/pal(_mstypes)?[.]h"}}'
+```
+
 ## Continuous integration
 
 The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds
