@@ -136,7 +136,7 @@ namespace Common
         pid_t pid;
     };
 #else
-    typedef byte SigChildInfo;
+    typedef BYTE SigChildInfo;
 #endif
 
     INIT_ONCE ProcessWaitImpl::initOnce_ = INIT_ONCE_STATIC_INIT;
