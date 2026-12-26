@@ -12,7 +12,7 @@ namespace Api
 
     class ComSecretsResult
         : public IFabricSecretsResult
-        , private ComUnknownBase
+        , private Common::ComUnknownBase
     {
         DENY_COPY(ComSecretsResult)
 

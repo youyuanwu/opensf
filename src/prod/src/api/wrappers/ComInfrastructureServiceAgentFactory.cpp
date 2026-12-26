@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricInfrastructureService_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IInfrastructureServiceAgentFactory.h"
+#include "api/wrappers/ComInfrastructureServiceAgentFactory.h"
+
+import std;
+import opensf.api.agents;
 
 using namespace std;
 using namespace Common;
@@ -38,7 +45,7 @@ HRESULT ComInfrastructureServiceAgentFactory::CreateFabricInfrastructureServiceA
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    ComPointer<IFabricInfrastructureServiceAgent> agentCPtr = WrapperFactory::create_com_wrapper(agentPtr);
+    ComPointer<IFabricInfrastructureServiceAgent> agentCPtr = CreateAgent(agentPtr);
 
     *fabricInfrastructureServiceAgent = agentCPtr.DetachNoRelease();
 

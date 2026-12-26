@@ -1,5 +1,6 @@
 module;
 
+#include "../common/AsyncCallback.h"
 #include "Common/CommonConfig.h"
 #include "Common/FabricSerializer.h"
 #include "Common/FormatHandler.h"
@@ -22,6 +23,7 @@ module;
 #include "ServiceModel/ApplicationHealthPolicyMap.h"
 #include "ServiceModel/ApplicationHealthQueryDescription.h"
 #include "ServiceModel/ClusterHealthQueryDescription.h"
+#include "ServiceModel/ClusterHealthChunkQueryDescription.h"
 #include "ServiceModel/DeployedApplicationHealthQueryDescription.h"
 #include "ServiceModel/DeployedServicePackageHealthQueryDescription.h"
 #include "ServiceModel/NodeHealthQueryDescription.h"
@@ -77,6 +79,7 @@ export namespace ServiceModel
     using ::ServiceModel::ClusterEntityHealthInformation;
     using ::ServiceModel::ClusterHealth;
     using ::ServiceModel::ClusterHealthChunk;
+    using ::ServiceModel::ClusterHealthChunkQueryDescription;
     using ::ServiceModel::ClusterHealthPolicy;
     using ::ServiceModel::ClusterHealthQueryDescription;
     using ::ServiceModel::ClusterHealthStatisticsFilter;
@@ -122,6 +125,7 @@ export namespace ServiceModel
     using ::ServiceModel::HealthInformation;
     using ::ServiceModel::HealthReport;
     using ::ServiceModel::HealthReportSendOptions;
+    using ::ServiceModel::HealthReportSendOptionsUPtr;
     using ::ServiceModel::HealthStateChunkList;
     using ::ServiceModel::HealthStateFilterHelper;
     using ::ServiceModel::HealthStatisticsFilter;

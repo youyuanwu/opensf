@@ -1,5 +1,6 @@
 module;
 
+#include "../common/AsyncCallback.h"
 #include "ServiceModel/naming/NamingTypes.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "ServiceModel/ServiceModelEventSource.h"

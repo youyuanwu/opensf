@@ -86,16 +86,7 @@ namespace Common
             ComAsyncOperationContextCPtr baseCPtr;
             baseCPtr.SetNoAddRef(operationCPtr.DetachNoRelease());
 
-            hr = baseCPtr->Initialize(rootSPtr, callback);
-            if (FAILED(hr)) { return hr; }
-
-            baseCPtr->state_.TransitionStarted();
-
-            auto proxySPtr = AsyncOperationRoot<ComAsyncOperationContextCPtr>::Create(baseCPtr);
-            baseCPtr->TryComplete(proxySPtr, error);
-
-            *context = baseCPtr.DetachNoRelease();
-            return S_OK;
+            return CompleteImmediately(error, baseCPtr, rootSPtr, callback, context);
         }
 
         template <class TOperation>
@@ -120,6 +111,13 @@ namespace Common
         ComAsyncOperationContextCPtr const & GetCPtr(AsyncOperationSPtr const & proxySPtr);
 
     private:
+        static HRESULT CompleteImmediately(
+            ErrorCode const & error,
+            ComAsyncOperationContextCPtr & operation,
+            ComponentRootSPtr const & root,
+            IFabricAsyncOperationCallback * callback,
+            IFabricAsyncOperationContext ** context);
+
         bool skipCompleteOnCancel_;
         AsyncOperationState state_;
         ComPointer<IFabricAsyncOperationCallback> callback_;

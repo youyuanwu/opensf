@@ -3,12 +3,53 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricTokenValidationService_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/TimeSpan.h"
+#include "api/definitions/ITokenValidationService.h"
+
+module opensf.api.agents;
+
+import std;
+import opensf.api.proxies;
+
+namespace Api
+{
+    class ComProxyTokenValidationService :
+        public Common::ComponentRoot,
+        public ITokenValidationService
+    {
+        DENY_COPY(ComProxyTokenValidationService);
+
+    public:
+        ComProxyTokenValidationService(Common::ComPointer<IFabricTokenValidationService> const & comImpl);
+        virtual ~ComProxyTokenValidationService();
+
+        virtual Common::AsyncOperationSPtr BeginValidateToken(
+            std::wstring const & authToken,
+            Common::TimeSpan const,
+            Common::AsyncCallback const &,
+            Common::AsyncOperationSPtr const &);
+        virtual Common::ErrorCode EndValidateToken(
+            Common::AsyncOperationSPtr const & asyncOperation,
+            IFabricTokenClaimResult ** result);
+
+        virtual Common::ErrorCode GetTokenServiceMetadata(IFabricTokenServiceMetadataResult ** result);
+
+    private:
+        class ValidateTokenAsyncOperation;
+
+        Common::ComPointer<IFabricTokenValidationService> const comImpl_;
+    };
+}
 
 using namespace std;
 using namespace Common;
 using namespace Api;
-using namespace ServiceModel;
 
 // ********************************************************************************************************************
 // ComProxyAsyncOperation Classes
@@ -37,11 +78,11 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation, IFabricTokenClaimResult ** claims)
     {
         auto thisPtr = AsyncOperation::End<ValidateTokenAsyncOperation>(operation);
-        if(thisPtr->Error.IsSuccess())
+        if(thisPtr->get_Error().IsSuccess())
         {
             *claims = move(thisPtr->result);
         }
-        return thisPtr->Error;
+        return thisPtr->get_Error();
     }
 
 protected:
@@ -109,4 +150,9 @@ ErrorCode ComProxyTokenValidationService::GetTokenServiceMetadata(IFabricTokenSe
 {
     HRESULT err = comImpl_->GetTokenServiceMetadata(result);
     return ErrorCode::FromHResult(err);
+}
+
+Api::ITokenValidationServicePtr Api::CreateServiceProxy(IFabricTokenValidationService * service)
+{
+    return CreateRootedProxy<ITokenValidationService, ComProxyTokenValidationService>(service);
 }

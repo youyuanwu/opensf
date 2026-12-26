@@ -3,12 +3,106 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricUpgradeOrchestrationService_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/TimeSpan.h"
+#include "Common/EnumJsonSerializer.h"
+#include "Common/FabricSerialization.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "Common/ScopedHeap.h"
+#include "Common/XmlWriter.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/ServiceTypeHealthPolicy.h"
+#include "ServiceModel/ApplicationHealthPolicy.h"
+#include "ServiceModel/ApplicationHealthPolicyMap.h"
+#include "ServiceModel/management/UpgradeOrchestrationService/StartUpgradeDescription.h"
+#include "api/definitions/IUpgradeOrchestrationService.h"
+
+module opensf.api.agents;
+
+import std;
+import opensf.api.proxies;
+import opensf.common.tracing;
+
+namespace Api
+{
+    class ComProxyUpgradeOrchestrationService :
+        public ComProxySystemServiceBase<IFabricUpgradeOrchestrationService>,
+        public IUpgradeOrchestrationService
+    {
+        DENY_COPY(ComProxyUpgradeOrchestrationService);
+
+    public:
+        ComProxyUpgradeOrchestrationService(Common::ComPointer<IFabricUpgradeOrchestrationService> const & comImpl);
+        virtual ~ComProxyUpgradeOrchestrationService();
+
+        virtual Common::AsyncOperationSPtr BeginUpgradeConfiguration(
+            FABRIC_START_UPGRADE_DESCRIPTION * startUpgradeDescription,
+            Common::TimeSpan const,
+            Common::AsyncCallback const &,
+            Common::AsyncOperationSPtr const &);
+        virtual Common::ErrorCode EndUpgradeConfiguration(
+            Common::AsyncOperationSPtr const & asyncOperation);
+
+        virtual Common::AsyncOperationSPtr BeginGetClusterConfigurationUpgradeStatus(
+            Common::TimeSpan const,
+            Common::AsyncCallback const &,
+            Common::AsyncOperationSPtr const &);
+        virtual Common::ErrorCode EndGetClusterConfigurationUpgradeStatus(
+            Common::AsyncOperationSPtr const & asyncOperation,
+            IFabricOrchestrationUpgradeStatusResult ** reply);
+
+        virtual Common::AsyncOperationSPtr BeginGetClusterConfiguration(
+            std::wstring const & apiVersion,
+            Common::TimeSpan const timeoutMilliseconds,
+            Common::AsyncCallback const &callback,
+            Common::AsyncOperationSPtr const &parent);
+        virtual Common::ErrorCode EndGetClusterConfiguration(
+            Common::AsyncOperationSPtr const &operation,
+            IFabricStringResult** result);
+
+        virtual Common::AsyncOperationSPtr BeginGetUpgradesPendingApproval(
+            Common::TimeSpan const,
+            Common::AsyncCallback const &,
+            Common::AsyncOperationSPtr const &);
+        virtual Common::ErrorCode EndGetUpgradesPendingApproval(
+            Common::AsyncOperationSPtr const & asyncOperation);
+
+        virtual Common::AsyncOperationSPtr BeginStartApprovedUpgrades(
+            Common::TimeSpan const,
+            Common::AsyncCallback const &,
+            Common::AsyncOperationSPtr const &);
+        virtual Common::ErrorCode EndStartApprovedUpgrades(
+            Common::AsyncOperationSPtr const & asyncOperation);
+
+        // SystemServiceCall
+        virtual Common::AsyncOperationSPtr BeginCallSystemService(
+            std::wstring const & action,
+            std::wstring const & inputBlob,
+            Common::TimeSpan const timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
+        virtual Common::ErrorCode EndCallSystemService(
+            Common::AsyncOperationSPtr const & asyncOperation,
+            __inout std::wstring & outputBlob);
+
+    private:
+        class StartClusterConfigurationUpgradeOperation;
+        class GetClusterConfigurationUpgradeStatusOperation;
+        class GetClusterConfigurationOperation;
+        class GetUpgradesPendingApprovalOperation;
+        class StartApprovedUpgradesOperation;
+    };
+}
 
 using namespace std;
 using namespace Common;
 using namespace Api;
-using namespace ServiceModel;
 using namespace Management::UpgradeOrchestrationService;
 
 StringLiteral const TraceComponent("ComFabricClient");
@@ -42,7 +136,7 @@ public:
     {
         auto casted = AsyncOperation::End<StartClusterConfigurationUpgradeOperation>(operation);
 
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -99,12 +193,12 @@ public:
     {
         auto casted = AsyncOperation::End<GetClusterConfigurationUpgradeStatusOperation>(operation);
 
-        if (casted->Error.IsSuccess())
+        if (casted->get_Error().IsSuccess())
         {
             *reply = move(casted->result);
         }
 
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -153,12 +247,12 @@ public:
     {
         auto casted = AsyncOperation::End<GetClusterConfigurationOperation>(operation);
 
-        if (casted->Error.IsSuccess())
+        if (casted->get_Error().IsSuccess())
         {
             *reply = move(casted->result);
         }
 
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -207,7 +301,7 @@ public:
     {
         auto casted = AsyncOperation::End<GetUpgradesPendingApprovalOperation>(operation);
 
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -253,7 +347,7 @@ public:
     {
         auto casted = AsyncOperation::End<StartApprovedUpgradesOperation>(operation);
 
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -426,3 +520,7 @@ ErrorCode ComProxyUpgradeOrchestrationService::EndCallSystemService(
 		outputBlob);
 }
 
+Api::IUpgradeOrchestrationServicePtr Api::CreateServiceProxy(IFabricUpgradeOrchestrationService * service)
+{
+    return CreateRootedProxy<IUpgradeOrchestrationService, ComProxyUpgradeOrchestrationService>(service);
+}

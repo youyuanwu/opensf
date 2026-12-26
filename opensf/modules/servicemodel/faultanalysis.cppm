@@ -1,5 +1,6 @@
 module;
 
+#include "../common/AsyncCallback.h"
 #include "ServiceModel/management/FaultAnalysisService/FaultAnalysisTypes.h"
 
 export module opensf.servicemodel.faultanalysis;

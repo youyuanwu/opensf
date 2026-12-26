@@ -1,5 +1,6 @@
 module;
 
+#include "../common/AsyncCallback.h"
 #include "Common/ConfigSettings.h"
 #include "Common/FormatHandler.h"
 #include "Common/StringCollection.h"

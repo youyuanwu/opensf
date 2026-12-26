@@ -3,7 +3,150 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/FabricClientTypes.h"
+#include "Common/ByteBuffer.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComStringResult.h"
+#include "Common/DateTime.h"
+#include "Common/ParameterValidator.h"
+#include "Common/SequenceNumber.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/TimeSpan.h"
+#include "resources/Resources.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "ServiceModel/ServicePackageSharingType.h"
+#include "ServiceModel/reliability/failover/FaultType.h"
+#include "ServiceModel/management/clustermanager/ApplicationUpgradeState.h"
+#include "ServiceModel/management/clustermanager/FabricUpgradeState.h"
+#include "ServiceModel/management/clustermanager/UpgradeFailureReason.h"
+
+import std;
+import opensf.api.client;
+import opensf.common.json;
+import opensf.common.tracing;
+import opensf.servicemodel.naming;
+import opensf.servicemodel.health;
+import opensf.servicemodel.query;
+import opensf.servicemodel.queryresults;
+import opensf.servicemodel.modelv2;
+import opensf.servicemodel.manifest;
+import opensf.servicemodel.upgrades;
+import opensf.servicemodel.faultanalysis;
+import opensf.servicemodel.chaos;
+import opensf.servicemodel.management;
+import opensf.servicemodel.federation;
+
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "api/definitions/IAccessControlClient.h"
+#include "api/definitions/IApplicationManagementClient.h"
+#include "api/definitions/IApplicationUpgradeProgressResult.h"
+#include "api/definitions/IClientFactory.h"
+#include "api/definitions/IClientSettings.h"
+#include "api/definitions/IClusterManagementClient.h"
+#include "api/definitions/IComposeManagementClient.h"
+#include "api/definitions/IFaultManagementClient.h"
+#include "api/definitions/IGatewayResourceManagerClient.h"
+#include "api/definitions/IHealthClient.h"
+#include "api/definitions/IImageStoreClient.h"
+#include "api/definitions/IInfrastructureServiceClient.h"
+#include "api/definitions/IInternalInfrastructureServiceClient.h"
+#include "api/definitions/INetworkManagementClient.h"
+#include "api/definitions/IPropertyBatchResult.h"
+#include "api/definitions/IPropertyManagementClient.h"
+#include "api/definitions/IQueryClient.h"
+#include "api/definitions/IRepairManagementClient.h"
+#include "api/definitions/IResolvedServicePartitionResult.h"
+#include "api/definitions/IResourceManagementClient.h"
+#include "api/definitions/ISecretStoreClient.h"
+#include "api/definitions/IServiceGroupManagementClient.h"
+#include "api/definitions/IServiceManagementClient.h"
+#include "api/definitions/ITestClient.h"
+#include "api/definitions/ITestManagementClient.h"
+#include "api/definitions/ITestManagementClientInternal.h"
+#include "api/definitions/IUpgradeProgressResult.h"
+
+#include "api/wrappers/Constants.h"
+#include "api/wrappers/ComGetAclResult.h"
+#include "api/wrappers/ComGetDeployedServiceReplicaDetailResult.h"
+#include "api/wrappers/ComQueryResult.h"
+#include "api/wrappers/ComClusterHealthResult.h"
+#include "api/wrappers/ComNodeHealthResult.h"
+#include "api/wrappers/ComApplicationHealthResult.h"
+#include "api/wrappers/ComServiceHealthResult.h"
+#include "api/wrappers/ComPartitionHealthResult.h"
+#include "api/wrappers/ComReplicaHealthResult.h"
+#include "api/wrappers/ComDeployedApplicationHealthResult.h"
+#include "api/wrappers/ComDeployedServicePackageHealthResult.h"
+#include "api/wrappers/ComGetClusterHealthChunkResult.h"
+#include "api/wrappers/ComClientSettingsResult.h"
+#include "api/wrappers/ComResolvedServicePartitionResult.h"
+#include "api/wrappers/ComServiceDescriptionResult.h"
+#include "api/wrappers/ComApplicationUpgradeProgressResult.h"
+#include "api/wrappers/ComComposeDeploymentUpgradeProgressResult.h"
+#include "api/wrappers/ComFabricUpgradeProgressResult.h"
+#include "api/wrappers/ComNameEnumerationResult.h"
+#include "api/wrappers/ComNamedPropertyMetadata.h"
+#include "api/wrappers/ComNamedProperty.h"
+#include "api/wrappers/ComEnumeratePropertiesResult.h"
+#include "api/wrappers/ComPropertyBatchResult.h"
+#include "api/wrappers/ComServiceGroupDescriptionResult.h"
+#include "api/wrappers/LocationChangeCallbackAdapter.h"
+#include "api/wrappers/ComGetApplicationListResult.h"
+#include "api/wrappers/ComGetApplicationNameResult.h"
+#include "api/wrappers/ComGetApplicationTypeListResult.h"
+#include "api/wrappers/ComGetApplicationTypePagedListResult.h"
+#include "api/wrappers/ComGetDeployedApplicationListResult.h"
+#include "api/wrappers/ComGetDeployedApplicationPagedListResult.h"
+#include "api/wrappers/ComGetDeployedCodePackageListResult.h"
+#include "api/wrappers/ComGetDeployedReplicaListResult.h"
+#include "api/wrappers/ComGetDeployedServiceManifestListResult.h"
+#include "api/wrappers/ComGetDeployedServiceTypeListResult.h"
+#include "api/wrappers/ComGetComposeDeploymentStatusListResult.h"
+#include "api/wrappers/ComGetNodeListResult.h"
+#include "api/wrappers/ComGetPartitionListResult.h"
+#include "api/wrappers/ComGetRepairListResult.h"
+#include "api/wrappers/ComGetReplicaListResult.h"
+#include "api/wrappers/ComGetServiceListResult.h"
+#include "api/wrappers/ComGetServiceGroupMemberListResult.h"
+#include "api/wrappers/ComGetServiceNameResult.h"
+#include "api/wrappers/ComGetServiceTypeListResult.h"
+#include "api/wrappers/ComGetServiceGroupMemberTypeListResult.h"
+#include "api/wrappers/ComGetClusterLoadInformationResult.h"
+#include "api/wrappers/ComGetPartitionLoadInformationResult.h"
+#include "api/wrappers/ComGetProvisionedFabricCodeVersionListResult.h"
+#include "api/wrappers/ComGetProvisionedFabricConfigVersionListResult.h"
+#include "api/wrappers/ComGetNodeLoadInformationResult.h"
+#include "api/wrappers/ComGetReplicaLoadInformationResult.h"
+#include "api/wrappers/ComGetUnplacedReplicaInformationResult.h"
+#include "api/wrappers/ComGetApplicationLoadInformationResult.h"
+#include "api/wrappers/ComFabricInvokeDataLossProgressResult.h"
+#include "api/wrappers/ComFabricInvokeQuorumLossProgressResult.h"
+#include "api/wrappers/ComFabricRestartPartitionProgressResult.h"
+#include "api/wrappers/ComFabricRestartNodeResult.h"
+#include "api/wrappers/ComFabricStartNodeResult.h"
+#include "api/wrappers/ComFabricStopNodeResult.h"
+#include "api/wrappers/ComFabricRestartDeployedCodePackageResult.h"
+#include "api/wrappers/ComFabricMovePrimaryResult.h"
+#include "api/wrappers/ComFabricMoveSecondaryResult.h"
+#include "api/wrappers/ComGetTestCommandStatusResult.h"
+#include "api/wrappers/ComFabricOrchestrationUpgradeStatusResult.h"
+#include "api/wrappers/ComFabricUpgradeOrchestrationServiceStateResult.h"
+#include "api/wrappers/ComFabricNodeTransitionProgressResult.h"
+#include "api/wrappers/ComGetNetworkListResult.h"
+#include "api/wrappers/ComGetNetworkApplicationListResult.h"
+#include "api/wrappers/ComGetNetworkNodeListResult.h"
+#include "api/wrappers/ComGetApplicationNetworkListResult.h"
+#include "api/wrappers/ComGetDeployedNetworkListResult.h"
+#include "api/wrappers/ComGetDeployedNetworkCodePackageListResult.h"
+#include "api/wrappers/ComFabricChaosReportResult.h"
+#include "api/wrappers/ComFabricChaosEventsSegmentResult.h"
+#include "api/wrappers/ComFabricClientFASResource.h"
+#include "api/wrappers/ComFabricChaosDescriptionResult.h"
+#include "api/wrappers/ComFabricChaosScheduleDescriptionResult.h"
+#include "api/wrappers/ComSecretsResult.h"
+#include "api/wrappers/ComSecretReferencesResult.h"
 
 using namespace std;
 using namespace Common;
@@ -57,7 +200,7 @@ public:
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, rootCPtr.VoidInitializationAddress());
         if (FAILED(hr)) { return hr; }
 
-        result = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+        result = CreateClientRoot(move(rootCPtr));
 
         return S_OK;
     }
@@ -1369,7 +1512,7 @@ public:
 
         PackageSharingPolicyList policyList(sharingPolicy);
 
-        auto error = JsonHelper::Serialize<PackageSharingPolicyList>(policyList, packageSharingPolicies_);
+        auto error = opensf::serialize_json(policyList, packageSharingPolicies_);
         if(!error.IsSuccess())
         {
             return error.ToHResult();
@@ -3257,7 +3400,7 @@ public:
 
         NamingUri serviceNameUri;
         hr = NamingUri::TryParse(serviceName, Constants::FabricClientTrace, serviceNameUri);
-        description_.ServiceName = serviceNameUri;
+        description_.put_ServiceName(serviceNameUri);
         if (FAILED(hr)) { return hr; }
 
         return S_OK;
@@ -4538,7 +4681,7 @@ public:
             return FABRIC_E_VALUE_TOO_LARGE;
         }
 
-        data_ = vector<byte>(data, data + dataLength);
+        data_ = vector<::byte>(data, data + dataLength);
         typeId_ = propertyType;
         return S_OK;
     }
@@ -4845,7 +4988,7 @@ public:
                 auto op = reinterpret_cast<FABRIC_PUT_PROPERTY_OPERATION*>(operation.Value);
                 if (op == NULL) { return E_POINTER; }
 
-                vector<byte> data;
+                vector<::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
@@ -4904,7 +5047,7 @@ public:
                     return E_INVALIDARG;
                 }
 
-                vector<byte> data;
+                vector<::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
@@ -4933,7 +5076,7 @@ public:
                     return E_INVALIDARG;
                 }
 
-                vector<byte> data;
+                vector<::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
@@ -4955,7 +5098,7 @@ public:
     static HRESULT GetOperationBytes(
         FABRIC_PROPERTY_TYPE_ID propertyTypeId,
         void * propertyValue,
-        __out vector<byte> & bytes)
+        __out vector<::byte> & bytes)
     {
         BYTE * data = NULL;
         ULONG dataLength = 0;
@@ -5000,7 +5143,7 @@ public:
             return E_INVALIDARG;
         }
 
-        bytes = vector<byte>(data, data + dataLength);
+        bytes = vector<::byte>(data, data + dataLength);
         return S_OK;
     }
 
@@ -5277,7 +5420,7 @@ public:
         if (FAILED(hr)) { return hr; }
 
         queryName_ = move(queryName);
-        queryArgs_ = move(queryArgs);
+        TakeQueryArguments(queryArgs_, move(queryArgs));
 
         return S_OK;
     }
@@ -13428,7 +13571,7 @@ class ComFabricClient::RegisterServiceNotificationFilterAsyncOperation :
 public:
     RegisterServiceNotificationFilterAsyncOperation(ComFabricClient& owner)
         : ClientAsyncOperation(owner)
-        , filter_(make_shared<Reliability::ServiceNotificationFilter>())
+        , filter_(CreateNotificationFilter())
     {
     }
 
@@ -16984,70 +17127,6 @@ HRESULT ComFabricClient::EndGetCachedServiceDescription(
     return ComUtility::OnPublicApiReturn(GetServiceDescriptionOperation::End(context, result));
 }
 
-HRESULT ComFabricClient::RegisterServicePartitionResolutionChangeHandler(
-    /* [in] */ FABRIC_URI name,
-    /* [in] */ FABRIC_PARTITION_KEY_TYPE keyType,
-    /* [in] */ const void *partitionKey,
-    /* [in] */ IFabricServicePartitionResolutionChangeHandler *callback,
-    /* [retval][out] */ LONGLONG *callbackHandle)
-{
-    if ((name == NULL) || (callback == NULL))
-    {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
-    }
-
-    NamingUri uri;
-    HRESULT hr = NamingUri::TryParse(name, Constants::FabricClientTrace, uri);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
-
-    Naming::PartitionKey key;
-    auto error = key.FromPublicApi(keyType, partitionKey);
-    if (!error.IsSuccess())
-    {
-        return ComUtility::OnPublicApiReturn(move(error));
-    }
-
-    ComPointer<IFabricServicePartitionResolutionChangeHandler> comCallback;
-    comCallback.SetAndAddRef(callback);
-
-    LocationChangeCallbackAdapterSPtr callbackAdapter = make_shared<LocationChangeCallbackAdapter>(
-        *this,
-        move(uri),
-        move(key),
-        move(comCallback));
-
-    error = callbackAdapter->Register(callbackHandle);
-    if (error.IsSuccess())
-    {
-        AcquireWriteLock lock(serviceLocationChangeTrackerLock_);
-        serviceLocationChangeHandlers_.insert(make_pair(*callbackHandle, callbackAdapter));
-    }
-
-    return ComUtility::OnPublicApiReturn(move(error));
-}
-
-HRESULT ComFabricClient::UnregisterServicePartitionResolutionChangeHandler(
-    /* [in] */ LONGLONG callbackHandle)
-{
-    LocationChangeCallbackAdapterSPtr adapter;
-    ErrorCode error = ErrorCodeValue::NotFound;
-    {
-        AcquireWriteLock lock(serviceLocationChangeTrackerLock_);
-        if (serviceLocationChangeHandlers_.find(callbackHandle) != serviceLocationChangeHandlers_.end())
-        {
-            adapter = move(serviceLocationChangeHandlers_[callbackHandle]);
-            serviceLocationChangeHandlers_.erase(callbackHandle);
-        }
-    }
-
-    if (adapter)
-    {
-        error = adapter->Unregister();
-    }
-
-    return ComUtility::OnPublicApiReturn(move(error));
-}
-
 HRESULT ComFabricClient::BeginResolveServicePartition(
     /* [in] */ FABRIC_URI name,
     /* [in] */ FABRIC_PARTITION_KEY_TYPE partitionKeyType,
@@ -18750,7 +18829,7 @@ HRESULT ComFabricClient::GetNthNamingPartitionId(
     auto error = testClient_->GetNthNamingPartitionId(n, cuid);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
 
-    *partitionId = cuid.Guid.AsGUID();
+    *partitionId = cuid.get_Guid().AsGUID();
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 

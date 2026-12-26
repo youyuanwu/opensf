@@ -107,7 +107,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetContainerCodePackageLogs(
             Common::AsyncOperationSPtr const & operation,
-            __inout wstring &containerInfo) = 0;
+            __inout std::wstring &containerInfo) = 0;
 
     };
 }

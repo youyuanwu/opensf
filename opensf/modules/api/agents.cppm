@@ -1,9 +1,73 @@
 // ------------------------------------------------------------
-// Copyright (c) Microsoft Corporation.  All rights reserved.
+// Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricContainerActivatorService_.h>
+#include <FabricFaultAnalysisService_.h>
+#include <FabricGatewayResourceManager_.h>
+#include <FabricInfrastructureService_.h>
+#include <FabricTokenValidationService_.h>
+#include <FabricUpgradeOrchestrationService_.h>
+#include <strsafe.h>
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/StringUtility.h"
+#include "Common/TimeSpan.h"
+#include "api/definitions/InterfacePointers.h"
+
+export module opensf.api.agents;
+
+export namespace Api
+{
+    Common::ComPointer<IFabricFaultAnalysisServiceAgent> CreateAgent(IFaultAnalysisServiceAgentPtr const & impl);
+    Common::ComPointer<IFabricGatewayResourceManagerAgent> CreateAgent(IGatewayResourceManagerAgentPtr const & impl);
+    Common::ComPointer<IFabricInfrastructureServiceAgent> CreateAgent(IInfrastructureServiceAgentPtr const & impl);
+    Common::ComPointer<IFabricTokenValidationServiceAgent> CreateAgent(ITokenValidationServiceAgentPtr const & impl);
+    Common::ComPointer<IFabricUpgradeOrchestrationServiceAgent> CreateAgent(IUpgradeOrchestrationServiceAgentPtr const & impl);
+    IContainerActivatorServicePtr CreateServiceProxy(IFabricContainerActivatorService2 * service);
+}
+
+namespace Api
+{
+    IFaultAnalysisServicePtr CreateServiceProxy(IFabricFaultAnalysisService * service);
+    IGatewayResourceManagerPtr CreateServiceProxy(IFabricGatewayResourceManager * service);
+    IInfrastructureServicePtr CreateServiceProxy(IFabricInfrastructureService * service);
+    ITokenValidationServicePtr CreateServiceProxy(IFabricTokenValidationService * service);
+    IUpgradeOrchestrationServicePtr CreateServiceProxy(IFabricUpgradeOrchestrationService * service);
+}
+
+namespace Api
+{
+    template<class TComInterface>
+    class ComProxySystemServiceBase : public Common::ComponentRoot
+    {
+        DENY_COPY(ComProxySystemServiceBase<TComInterface>);
+
+    protected:
+        ComProxySystemServiceBase(Common::ComPointer<TComInterface> const & comImpl);
+
+        virtual ~ComProxySystemServiceBase();
+
+        // SystemServiceCall
+        Common::AsyncOperationSPtr BeginCallSystemServiceInternal(
+            std::wstring const & action,
+            std::wstring const & inputBlob,
+            Common::TimeSpan const timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
+        Common::ErrorCode EndCallSystemServiceInternal(
+            Common::AsyncOperationSPtr const & asyncOperation,
+            __inout std::wstring & outputBlob);
+
+    private:
+        class CallSystemServiceOperation;
+
+    protected:
+        Common::ComPointer<TComInterface> const comImpl_;
+    };
+}
 
 using namespace Common;
 
@@ -22,9 +86,9 @@ public:
         __in TComInterface & comImpl,
         __in LPCWSTR action,
         __in LPCWSTR inputBlob,
-		TimeSpan const & timeout,
-		AsyncCallback const & callback,
-		AsyncOperationSPtr const & parent)
+        TimeSpan const & timeout,
+        AsyncCallback const & callback,
+        AsyncOperationSPtr const & parent)
         : ComProxyAsyncOperation(callback, parent)
         , comImpl_(comImpl)
         , action_(action)
@@ -39,12 +103,12 @@ public:
     {
         auto casted = AsyncOperation::End<CallSystemServiceOperation>(operation);
 
-        if (casted->Error.IsSuccess())
+        if (casted->get_Error().IsSuccess())
         {
             *reply = std::move(casted->result_);
         }
 
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -66,11 +130,11 @@ protected:
         return comImpl_.EndCallSystemService(context, (IFabricStringResult**)&result_);
     }
 
-	TComInterface & comImpl_;
+    TComInterface & comImpl_;
     LPCWSTR inputBlob_;
     LPCWSTR action_;
     IFabricStringResult * result_;
-	TimeSpan const timeout_;
+    TimeSpan const timeout_;
 };
 
 // ********************************************************************************************************************
@@ -79,8 +143,8 @@ protected:
 
 template<class TComInterface>
 Api::ComProxySystemServiceBase<TComInterface>::ComProxySystemServiceBase(
-	ComPointer<TComInterface> const & comImpl)
-	: comImpl_(comImpl)
+    ComPointer<TComInterface> const & comImpl)
+    : comImpl_(comImpl)
 {
 }
 
@@ -128,4 +192,3 @@ ErrorCode Api::ComProxySystemServiceBase<TComInterface>::EndCallSystemServiceInt
 
     return result;
 }
-

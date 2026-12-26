@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricFaultAnalysisService_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IFaultAnalysisServiceAgentFactory.h"
+#include "api/wrappers/ComFaultAnalysisServiceAgentFactory.h"
+
+import std;
+import opensf.api.agents;
 
 using namespace std;
 using namespace Common;
@@ -38,7 +45,7 @@ HRESULT ComFaultAnalysisServiceAgentFactory::CreateFabricFaultAnalysisServiceAge
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    ComPointer<IFabricFaultAnalysisServiceAgent> agentCPtr = WrapperFactory::create_com_wrapper(agentPtr);
+    ComPointer<IFabricFaultAnalysisServiceAgent> agentCPtr = CreateAgent(agentPtr);
 
     *fabricFaultAnalysisServiceAgent = agentCPtr.DetachNoRelease();
 

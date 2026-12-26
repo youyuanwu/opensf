@@ -3,7 +3,105 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricInfrastructureService_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComStringResult.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/ActivityId.h"
+#include "Common/TimeSpan.h"
+#include "Common/StringUtility.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/ListPager.h"
+#include "ServiceModel/QueryResultHelpersEnum.h"
+#include "ServiceModel/QueryResultListWrapperBase.h"
+#include "ServiceModel/QueryResultListWrapper.h"
+#include "ServiceModel/InfrastructureTaskQueryResultHelper.h"
+#include "ServiceModel/QueryResult.h"
+#include "api/definitions/IInfrastructureServiceAgent.h"
+
+module opensf.api.agents;
+
+import std;
+
+namespace Api
+{
+    // {70073d24-acee-47c5-b23b-bef845abd9bf}
+    static const GUID CLSID_ComInfrastructureServiceAgent =
+        {0x70073d24,0xacee,0x47c5,{0xb2,0x3b,0xbe,0xf8,0x45,0xab,0xd9,0xbf}};
+
+    class ComInfrastructureServiceAgent :
+        public IFabricInfrastructureServiceAgent,
+        private Common::ComUnknownBase
+    {
+        DENY_COPY(ComInfrastructureServiceAgent)
+
+        BEGIN_COM_INTERFACE_LIST(ComInfrastructureServiceAgent)
+            COM_INTERFACE_ITEM(IID_IUnknown, IFabricInfrastructureServiceAgent)
+            COM_INTERFACE_ITEM(IID_IFabricInfrastructureServiceAgent, IFabricInfrastructureServiceAgent)
+            COM_INTERFACE_ITEM(CLSID_ComInfrastructureServiceAgent, ComInfrastructureServiceAgent)
+        END_COM_INTERFACE_LIST()
+
+    public:
+        ComInfrastructureServiceAgent(IInfrastructureServiceAgentPtr const & impl);
+        virtual ~ComInfrastructureServiceAgent();
+
+        IInfrastructureServiceAgentPtr const & get_Impl() const { return impl_; }
+
+        //
+        // IFabricInfrastructureServiceAgent methods
+        //
+        HRESULT STDMETHODCALLTYPE RegisterInfrastructureServiceFactory(
+            /* [in] */ IFabricStatefulServiceFactory *);
+
+        HRESULT STDMETHODCALLTYPE RegisterInfrastructureService(
+            /* [in] */ FABRIC_PARTITION_ID,
+            /* [in] */ FABRIC_REPLICA_ID,
+            /* [in] */ IFabricInfrastructureService *,
+            /* [out, retval] */ IFabricStringResult ** serviceAddress);
+
+        HRESULT STDMETHODCALLTYPE UnregisterInfrastructureService(
+            /* [in] */ FABRIC_PARTITION_ID,
+            /* [in] */ FABRIC_REPLICA_ID);
+
+        HRESULT STDMETHODCALLTYPE BeginStartInfrastructureTask(
+            /* [in] */ FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION * taskDescription,
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out, retval] */ IFabricAsyncOperationContext ** context);
+        HRESULT STDMETHODCALLTYPE EndStartInfrastructureTask(
+            /* [in] */ IFabricAsyncOperationContext * context);
+
+        HRESULT STDMETHODCALLTYPE BeginFinishInfrastructureTask(
+            /* [in] */ LPCWSTR taskId,
+            /* [in] */ ULONGLONG instanceId,
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out, retval] */ IFabricAsyncOperationContext ** context);
+        HRESULT STDMETHODCALLTYPE EndFinishInfrastructureTask(
+            /* [in] */ IFabricAsyncOperationContext * context);
+
+        HRESULT STDMETHODCALLTYPE BeginQueryInfrastructureTask(
+            /* [in] */ DWORD timeoutMilliseconds,
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out, retval] */ IFabricAsyncOperationContext ** context);
+        HRESULT STDMETHODCALLTYPE EndQueryInfrastructureTask(
+            /* [in] */ IFabricAsyncOperationContext * context,
+            /* [out, retval] */ IFabricInfrastructureTaskQueryResult ** queryResult);
+
+    private:
+        class ComStartInfrastructureTaskAsyncOperation;
+        class ComFinishInfrastructureTaskAsyncOperation;
+        class ComQueryInfrastructureTaskAsyncOperation;
+        class ComQueryResult;
+
+        IInfrastructureServiceAgentPtr impl_;
+    };
+}
 
 using namespace std;
 using namespace Common;
@@ -67,11 +165,11 @@ protected:
 private:
     void OnStartInfrastructureTaskComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously) { return; }
 
         ErrorCode error = impl_.EndStartInfrastructureTask(operation);
 
-        this->TryComplete(operation->Parent, error.ToHResult());
+        this->TryComplete(operation->get_State(), error.ToHResult());
     }
 
     IInfrastructureServiceAgent & impl_;
@@ -135,11 +233,11 @@ protected:
 private:
     void OnFinishInfrastructureTaskComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously) { return; }
 
         ErrorCode error = impl_.EndFinishInfrastructureTask(operation);
 
-        this->TryComplete(operation->Parent, error.ToHResult());
+        this->TryComplete(operation->get_State(), error.ToHResult());
     }
 
     IInfrastructureServiceAgent & impl_;
@@ -231,11 +329,11 @@ protected:
 private:
     void OnQueryInfrastructureTaskComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously) { return; }
 
         auto error = impl_.EndQueryInfrastructureTask(operation, nativeResult_);
 
-        this->TryComplete(operation->Parent, error.ToHResult());
+        this->TryComplete(operation->get_State(), error.ToHResult());
     }
 
     IInfrastructureServiceAgent & impl_;
@@ -321,7 +419,7 @@ HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::RegisterInfrastructureS
     impl_->RegisterInfrastructureService(
         partitionId, 
         replicaId, 
-        WrapperFactory::create_rooted_com_proxy(comInterface),
+        CreateServiceProxy(comInterface),
         serviceAddressResult);
 
     auto result = make_com<ComStringResult, IFabricStringResult>(serviceAddressResult);
@@ -411,4 +509,9 @@ HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::EndQueryInfrastructureT
     /* [out, retval] */ IFabricInfrastructureTaskQueryResult ** result)
 {
     return ComUtility::OnPublicApiReturn(ComQueryInfrastructureTaskAsyncOperation::End(context, result));
+}
+
+ComPointer<IFabricInfrastructureServiceAgent> Api::CreateAgent(IInfrastructureServiceAgentPtr const & impl)
+{
+    return make_com<ComInfrastructureServiceAgent, IFabricInfrastructureServiceAgent>(impl);
 }

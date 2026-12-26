@@ -171,163 +171,25 @@ if(BUILD_SF_NATIVE)
     target_compile_options(SfApiTransactions PRIVATE -fno-delayed-template-parsing)
     target_link_libraries(objects_ApiWrappers PRIVATE SfApiTransactions)
     set(eager_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/api/agents.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/communication.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/proxies.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/store.cppm")
     target_sources(objects_ApiWrappers PRIVATE FILE_SET CXX_MODULES
-        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules})
-    set_source_files_properties(${eager_modules} PROPERTIES
-        SKIP_PRECOMPILE_HEADERS ON COMPILE_OPTIONS -fno-delayed-template-parsing)
-    set_source_files_properties(
-        ../ComApplicationHealthResult.cpp
-        ../ComApplicationUpgradeProgressResult.cpp
-        ../ComClientSettingsResult.cpp
-        ../ComClusterHealthResult.cpp
-        ../ComComposeDeploymentUpgradeProgressResult.cpp
-        ../ComDataLossHandler.cpp
-        ../ComDeployedApplicationHealthResult.cpp
-        ../ComDeployedServicePackageHealthResult.cpp
-        ../ComEnumeratePropertiesResult.cpp
-        ../ComEseLocalStoreSettingsResult.cpp
-        ../ComFabricChaosDescriptionResult.cpp
-        ../ComFabricChaosEventsSegmentResult.cpp
-        ../ComFabricChaosReportResult.cpp
-        ../ComFabricChaosScheduleDescriptionResult.cpp
-        ../ComFabricClientConnection.cpp
-        ../ComFabricInvokeDataLossProgressResult.cpp
-        ../ComFabricInvokeQuorumLossProgressResult.cpp
-        ../ComFabricMovePrimaryResult.cpp
-        ../ComFabricMoveSecondaryResult.cpp
-        ../ComFabricNodeTransitionProgressResult.cpp
-        ../ComFabricOrchestrationUpgradeStatusResult.cpp
-        ../ComFabricRestartDeployedCodePackageResult.cpp
-        ../ComFabricRestartNodeResult.cpp
-        ../ComFabricRestartPartitionProgressResult.cpp
-        ../ComFabricSendRequestAsyncOperation.cpp
-        ../ComFabricServiceCommunicationListener.cpp
-        ../ComFabricServiceCommunicationListenerFactory.cpp
-        ../ComFabricStartNodeResult.cpp
-        ../ComFabricStopNodeResult.cpp
-        ../ComFabricTransportClient.cpp
-        ../ComFabricTransportClientConnection.cpp
-        ../ComFabricTransportClientFactory.cpp
-        ../ComFabricTransportCloseAsyncOperation.cpp
-        ../ComFabricTransportListener.cpp
-        ../ComFabricTransportListenerFactory.cpp
-        ../ComFabricTransportMessage.cpp
-        ../ComFabricTransportOpenAsyncOperation.cpp
-        ../ComFabricTransportSendRequestAsyncOperation.cpp
-        ../ComFabricUpgradeOrchestrationServiceStateResult.cpp
-        ../ComFabricUpgradeProgressResult.cpp
-        ../ComGatewayInformationResult.cpp
-        ../ComGetAclResult.cpp
-        ../ComGetApplicationListResult.cpp
-        ../ComGetApplicationLoadInformationResult.cpp
-        ../ComGetApplicationNameResult.cpp
-        ../ComGetApplicationNetworkListResult.cpp
-        ../ComGetApplicationTypeListResult.cpp
-        ../ComGetApplicationTypePagedListResult.cpp
-        ../ComGetClusterHealthChunkResult.cpp
-        ../ComGetClusterLoadInformationResult.cpp
-        ../ComGetComposeDeploymentStatusListResult.cpp
-        ../ComGetDeployedApplicationListResult.cpp
-        ../ComGetDeployedApplicationPagedListResult.cpp
-        ../ComGetDeployedCodePackageListResult.cpp
-        ../ComGetDeployedNetworkCodePackageListResult.cpp
-        ../ComGetDeployedNetworkListResult.cpp
-        ../ComGetDeployedReplicaListResult.cpp
-        ../ComGetDeployedServiceManifestListResult.cpp
-        ../ComGetDeployedServiceReplicaDetailResult.cpp
-        ../ComGetDeployedServiceTypeListResult.cpp
-        ../ComGetNetworkApplicationListResult.cpp
-        ../ComGetNetworkListResult.cpp
-        ../ComGetNetworkNodeListResult.cpp
-        ../ComGetNodeListResult.cpp
-        ../ComGetNodeLoadInformationResult.cpp
-        ../ComGetPartitionListResult.cpp
-        ../ComGetPartitionLoadInformationResult.cpp
-        ../ComGetProvisionedFabricCodeVersionListResult.cpp
-        ../ComGetProvisionedFabricConfigVersionListResult.cpp
-        ../ComGetRepairListResult.cpp
-        ../ComGetReplicaListResult.cpp
-        ../ComGetReplicaLoadInformationResult.cpp
-        ../ComGetReplicatorStatusResult.cpp
-        ../ComGetRollingUpgradeMonitoringPolicyResult.cpp
-        ../ComGetServiceGroupMemberListResult.cpp
-        ../ComGetServiceGroupMemberTypeListResult.cpp
-        ../ComGetServiceListResult.cpp
-        ../ComGetServiceNameResult.cpp
-        ../ComGetServiceTypeListResult.cpp
-        ../ComGetTestCommandStatusResult.cpp
-        ../ComGetUnplacedReplicaInformationResult.cpp
-        ../ComKeyValueStoreEnumerator.cpp
-        ../ComKeyValueStoreItemEnumerator.cpp
-        ../ComKeyValueStoreItemMetadataEnumerator.cpp
-        ../ComKeyValueStoreItemMetadataResult.cpp
-        ../ComKeyValueStoreItemResult.cpp
-        ../ComKeyValueStoreNotification.cpp
-        ../ComKeyValueStoreNotificationEnumerator.cpp
-        ../ComKeyValueStoreReplica.cpp
-        ../ComKeyValueStoreReplicaFactory.cpp
-        ../ComKeyValueStoreReplicaSettingsResult.cpp
-        ../ComKeyValueStoreReplicaSettings_V2Result.cpp
-        ../ComNameEnumerationResult.cpp
-        ../ComNamedProperty.cpp
-        ../ComNamedPropertyMetadata.cpp
-        ../ComNativeImageStoreClient.cpp
-        ../ComNodeHealthResult.cpp
-        ../ComPartitionHealthResult.cpp
-        ../ComPropertyBatchResult.cpp
-        ../ComProxyClientConnectionEventHandler.cpp
-        ../ComProxyFabricTransportCallbackMessageHandler.cpp
-        ../ComProxyFabricTransportClientEventHandler.cpp
-        ../ComProxyFabricTransportConnectionHandler.cpp
-        ../ComProxyFabricTransportMessageHandler.cpp
-        ../ComProxyNativeImageStoreProgressEventHandler.cpp
-        ../ComProxySecondaryEventHandler.cpp
-        ../ComProxyServiceCommunicationMessageHandler.cpp
-        ../ComProxyServiceConnectionEventHandler.cpp
-        ../ComProxyServiceConnectionHandler.cpp
-        ../ComProxyServiceNotificationEventHandler.cpp
-        ../ComProxyStatelessServiceFactory.cpp
-        ../ComProxyStoreEventHandler.cpp
-        ../ComProxyStorePostBackupHandler.cpp
-        ../ComProxyTransaction.cpp
-        ../ComProxyTransactionBase.cpp
-        ../ComQueryResult.cpp
-        ../ComReplicaHealthResult.cpp
-        ../ComResolvedServicePartitionResult.cpp
-        ../ComServiceDescriptionResult.cpp
-        ../ComServiceEndpointsVersion.cpp
-        ../ComServiceGroupDescriptionResult.cpp
-        ../ComServiceHealthResult.cpp
-        ../ComServiceNotification.cpp
-        ../ComSharedLogSettingsResult.cpp
-        ../ComStateProvider.cpp
-        ../ComStatefulServiceFactory.cpp
-        ../ComStatefulServiceReplica.cpp
-        ../ComStatefulServiceReplicaStatusResult.cpp
-        ../ComStatelessServiceFactory.cpp
-        ../ComStatelessServiceInstance.cpp
-        ../ComStoreEventHandler.cpp
-        ../ComStoreItemEnumerator.cpp
-        ../ComStoreItemMetadataEnumerator.cpp
-        ../ComStringMapResult.cpp
-        ../ComTransaction.cpp
-        ../ComTransactionBase.cpp
-        ../Constants.cpp
-        ../comfabricservicecommunicationclient.cpp
-        ../comfabricservicecommunicationclientfactory.cpp
-        ../comfabricservicecommunicationmessage.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
-    set_source_files_properties(../ComFabricClientFASResource.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules}
+            "${CMAKE_SOURCE_DIR}/opensf/modules/api/client.cppm")
+    set_source_files_properties(${eager_modules} ../ComFabricClient.cpp
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_property(TARGET objects_ApiWrappers PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(../ComFabricClientFASResource.cpp PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_sources(objects_ApiWrappers PRIVATE
         ../ComUpgradeOrchestrationServiceAgentFactory.cpp
         ../comupgradeorchestrationserviceagent.cpp
         ../comproxyupgradeorchestrationservice.cpp)
+else()
+    add_precompiled_header(objects_ApiWrappers ../stdafx.h)
 endif()
-add_precompiled_header(objects_ApiWrappers ../stdafx.h)
 add_library(${lib_ApiWrappers} STATIC $<TARGET_OBJECTS:objects_ApiWrappers>)
 if(BUILD_SF_NATIVE)
     target_link_libraries(${lib_ApiWrappers} PRIVATE SfApiTransactions)

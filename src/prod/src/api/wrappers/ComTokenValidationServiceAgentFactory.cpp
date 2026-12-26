@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTokenValidationService_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/ITokenValidationServiceAgentFactory.h"
+#include "api/wrappers/ComTokenValidationServiceAgentFactory.h"
+
+import std;
+import opensf.api.agents;
 
 using namespace std;
 using namespace Common;
@@ -39,7 +46,7 @@ HRESULT ComTokenValidationServiceAgentFactory::CreateFabricTokenValidationServic
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    ComPointer<IFabricTokenValidationServiceAgent> agentCPtr = WrapperFactory::create_com_wrapper(agentPtr);
+    ComPointer<IFabricTokenValidationServiceAgent> agentCPtr = CreateAgent(agentPtr);
 
     *fabricTokenValidationServiceAgent = agentCPtr.DetachNoRelease();
 

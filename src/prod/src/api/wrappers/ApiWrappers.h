@@ -56,9 +56,7 @@
 #include "api/wrappers/ComKeyValueStoreItemResult.h"
 #include "api/wrappers/ComStoreEventHandler.h"
 #include "api/wrappers/ComKeyValueStoreReplicaFactory.h"
-#include "api/wrappers/ComInfrastructureServiceAgent.h"
 #include "api/wrappers/ComInfrastructureServiceAgentFactory.h"
-#include "api/wrappers/ComTokenValidationServiceAgent.h"
 #include "api/wrappers/ComTokenValidationServiceAgentFactory.h"
 #include "api/wrappers/ComResolvedServicePartitionResult.h"
 #include "api/wrappers/ComServiceEndpointsVersion.h"
@@ -116,7 +114,6 @@
 #include "api/wrappers/ComProxyClientConnectionEventHandler.h"
 #include "api/wrappers/ComProxyStatelessServiceFactory.h"
 #include "api/wrappers/ComProxySecondaryEventHandler.h"
-#include "api/wrappers/ComProxyInfrastructureService.h"
 #include "api/wrappers/ComFabricInvokeDataLossProgressResult.h"
 #include "api/wrappers/ComFabricInvokeQuorumLossProgressResult.h"
 #include "api/wrappers/ComFabricRestartPartitionProgressResult.h"
@@ -143,30 +140,25 @@
 #include "api/wrappers/ComFabricChaosEventsSegmentResult.h"
 #include "api/wrappers/ComFabricClientFASResource.h"
 
-#include "api/wrappers/ComFaultAnalysisServiceAgent.h"
 #include "api/wrappers/ComFaultAnalysisServiceAgentFactory.h"
 
-#include "api/wrappers/ComUpgradeOrchestrationServiceAgent.h"
 #include "api/wrappers/ComUpgradeOrchestrationServiceAgentFactory.h"
 
-#include "api/wrappers/ComProxySystemServiceBase.h"
+// Legacy PCH consumers relied on this directive from ComProxySystemServiceBase.cpp.
+using namespace Common;
 
 #include "api/wrappers/ComFabricChaosDescriptionResult.h"
 #include "api/wrappers/ComFabricChaosScheduleDescriptionResult.h"
 
 // GatewayResourceManager
-#include "api/wrappers/ComGatewayResourceManagerAgent.h"
 #include "api/wrappers/ComGatewayResourceManagerAgentFactory.h"
 
 // BackupRestore
 #include "api/wrappers/ComBackupRestoreServiceAgent.h"
 #include "api/wrappers/ComBackupRestoreServiceAgentFactory.h"
 
-#include "api/wrappers/ComProxyFaultAnalysisService.h"
-#include "api/wrappers/ComProxyUpgradeOrchestrationService.h"
 #include "api/wrappers/ComProxyBackupRestoreHandler.h"
 #include "api/wrappers/ComProxyBackupRestoreService.h"
-#include "api/wrappers/ComProxyTokenValidationService.h"
 #include "api/wrappers/ComFabricClientConnection.h"
 #include "api/wrappers/ComFabricServiceCommunicationListener.h"
 #include "api/wrappers/ComFabricServiceCommunicationListenerFactory.h"
@@ -181,8 +173,6 @@
 #include "api/wrappers/ComFabricTransportClientFactory.h"
 #include "api/wrappers/ComFabricTransportListenerFactory.h"
 #include "api/wrappers/ComContainerActivatorServiceAgent.h"
-#include "api/wrappers/ComProxyContainerActivatorService.h"
-#include "api/wrappers/ComProxyGatewayResourceManager.h"
 #include "api/wrappers/WrapperFactory.h"
 
 // Secret Store Service

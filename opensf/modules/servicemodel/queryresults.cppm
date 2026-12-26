@@ -1,5 +1,6 @@
 module;
 
+#include "../common/AsyncCallback.h"
 #include "ServiceModel/QueryResultTypes.h"
 
 export module opensf.servicemodel.queryresults;

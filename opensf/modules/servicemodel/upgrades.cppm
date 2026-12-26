@@ -1,5 +1,6 @@
 module;
 
+#include "../common/AsyncCallback.h"
 #include "Common/EnumJsonSerializer.h"
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"

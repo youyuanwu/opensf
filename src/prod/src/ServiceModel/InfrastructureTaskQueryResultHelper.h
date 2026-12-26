@@ -1,0 +1,3 @@
+#pragma once
+
+DEFINE_QUERY_RESULT_INTERNAL_LIST_ITEM(ServiceModel::InfrastructureTaskQueryResult, ServiceModel::QueryResultHelpers::InfrastructureTask)

@@ -1546,6 +1546,26 @@ uses aligned stores when constructing the KTL logger's async operation.
 
 ## Client and image storage
 
+Native `objects_ApiWrappers` scans for modules target-wide and has no PCH.
+Only the `ComFabricClientFASResource.cpp` registration skips scanning.
+The [client module](../../opensf/modules/api/client.cppm) isolates KTL-backed
+repair and access-control declarations, notification filters and query map
+transfer. This lets `ComFabricClient.cpp` use eager template parsing with
+ServiceModel imports. Partition-resolution callback registration lives with
+the [callback adapter](../../src/prod/src/api/wrappers/LocationChangeCallbackAdapter.cpp).
+
+Clang can select the delayed `std::function` constructor from any imported
+global fragment when compiling the client's completion lambdas. The affected
+interfaces include [AsyncCallback.h](../../opensf/modules/common/AsyncCallback.h)
+to parse that constructor in the provider. It is not a public callback API.
+
+The [agent module](../../opensf/modules/api/agents.cppm) owns the shared
+system-service proxy template, six concrete proxies and five agent wrappers.
+Factories return the generated COM interfaces. The container activator agent
+remains header-defined for its separate native entry point. `ApiWrappers.h`
+preserves the previous `Common` namespace visibility for legacy PCH consumers
+only; do not include it from migrated code.
+
 Native COM result wrappers import ServiceModel declarations while retaining
 their generated interfaces and existing class IDs. The private
 [conversion module](../../opensf/modules/api/conversion.cppm) owns the list

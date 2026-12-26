@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricContainerActivatorService_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComStringResult.h"
+#include "ServiceModel/hosting2/HostingTypes.h"
+#include "api/definitions/IContainerActivatorServiceAgent.h"
+#include "api/wrappers/ComContainerActivatorServiceAgent.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.api.agents;
 
 using namespace std;
 using namespace Common;
@@ -58,7 +68,7 @@ HRESULT STDMETHODCALLTYPE ComContainerActivatorServiceAgent::RegisterContainerAc
 HRESULT STDMETHODCALLTYPE ComContainerActivatorServiceAgent::RegisterContainerActivatorService(
     IFabricContainerActivatorService2 * activatorService)
 {
-    auto rootedPtr = WrapperFactory::create_rooted_com_proxy(activatorService);
+    auto rootedPtr = CreateServiceProxy(activatorService);
 
     auto error = impl_->RegisterContainerActivatorService(rootedPtr);
 

@@ -1,5 +1,6 @@
 module;
 
+#include "../common/AsyncCallback.h"
 #include "ServiceModel/modelV2/ModelV2Types.h"
 #include "Common/NamingUri.h"
 #include "ServiceModel/IPageContinuationToken.h"

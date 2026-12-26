@@ -209,6 +209,95 @@ namespace ClientTest
         BOOST_CHECK(borrowed.expired());
     }
 
+    BOOST_AUTO_TEST_CASE(ServiceAgentRetainsProxyUntilUnregister)
+    {
+        class Service final : public IFabricTokenValidationService, private ComUnknownBase
+        {
+            COM_INTERFACE_LIST1(Service, IID_IFabricTokenValidationService, IFabricTokenValidationService)
+
+        public:
+            explicit Service(bool & destroyed) : destroyed_(destroyed) {}
+            ~Service() override { destroyed_ = true; }
+            HRESULT STDMETHODCALLTYPE BeginValidateToken(
+                LPCWSTR, DWORD, IFabricAsyncOperationCallback *, IFabricAsyncOperationContext **) override
+            {
+                return E_NOTIMPL;
+            }
+            HRESULT STDMETHODCALLTYPE EndValidateToken(IFabricAsyncOperationContext *, void **) override
+            {
+                return E_NOTIMPL;
+            }
+            HRESULT STDMETHODCALLTYPE GetTokenServiceMetadata(IFabricTokenServiceMetadataResult **) override
+            {
+                return E_ABORT;
+            }
+
+        private:
+            bool & destroyed_;
+        };
+
+        class Agent final : public ComponentRoot, public ITokenValidationServiceAgentFactory, public ITokenValidationServiceAgent
+        {
+        public:
+            ErrorCode CreateTokenValidationServiceAgent(ITokenValidationServiceAgentPtr & result) override
+            {
+                result = ITokenValidationServiceAgentPtr(this, CreateComponentRoot());
+                return ErrorCodeValue::Success;
+            }
+            void RegisterTokenValidationService(
+                FABRIC_PARTITION_ID, FABRIC_REPLICA_ID id, ITokenValidationServicePtr const & handler, wstring & address) override
+            {
+                BOOST_CHECK_EQUAL(id, 0x100000007LL);
+                service = handler;
+                address = L"service-address";
+            }
+            void UnregisterTokenValidationService(FABRIC_PARTITION_ID, FABRIC_REPLICA_ID) override
+            {
+                service = ITokenValidationServicePtr();
+            }
+            void Release() override { ++releases; }
+
+            ITokenValidationServicePtr service;
+            int releases = 0;
+        };
+
+        bool destroyed = false;
+        auto native = make_shared<Agent>();
+        ComTokenValidationServiceAgentFactory factory(ITokenValidationServiceAgentFactoryPtr(native.get(), native));
+        ComPointer<IFabricTokenValidationServiceAgent> agent;
+        BOOST_REQUIRE_EQUAL(factory.CreateFabricTokenValidationServiceAgent(
+            IID_IFabricTokenValidationServiceAgent, agent.VoidInitializationAddress()), S_OK);
+        auto service = make_com<Service>(destroyed);
+        ComPointer<IFabricStringResult> address;
+        BOOST_REQUIRE_EQUAL(agent->RegisterTokenValidationService(
+            {}, 0x100000007LL, service.GetRawPointer(), address.InitializationAddress()), S_OK);
+        service.Release();
+        BOOST_REQUIRE(!destroyed);
+        BOOST_REQUIRE(native->service.get() != nullptr);
+        ComPointer<IFabricTokenServiceMetadataResult> metadata;
+        BOOST_CHECK_EQUAL(native->service->GetTokenServiceMetadata(metadata.InitializationAddress()).ToHResult(), E_ABORT);
+        BOOST_REQUIRE_EQUAL(agent->UnregisterTokenValidationService({}, 0x100000007LL), S_OK);
+        BOOST_CHECK(destroyed);
+        agent.Release();
+        BOOST_CHECK_EQUAL(native->releases, 1);
+        BOOST_CHECK(wstring(address->get_String()) == L"service-address");
+    }
+
+    BOOST_AUTO_TEST_CASE(InvalidNetworkCompletesWithoutDispatch)
+    {
+        auto client = make_com<ComFabricClient>(IClientFactoryPtr{});
+        auto callback = make_com<ComCallbackWaiter>();
+        ComPointer<IFabricAsyncOperationContext> context;
+        FABRIC_NETWORK_DESCRIPTION description{};
+        description.NetworkType = FABRIC_NETWORK_TYPE_LOCAL;
+        BOOST_REQUIRE_EQUAL(client->BeginCreateNetwork(L"test", &description, 1000,
+            callback.GetRawPointer(), context.InitializationAddress()), S_OK);
+        BOOST_REQUIRE(context.GetRawPointer() != nullptr);
+        BOOST_CHECK(context->IsCompleted());
+        BOOST_CHECK(callback->WaitOne(1000));
+        BOOST_CHECK_EQUAL(client->EndCreateNetwork(context.GetRawPointer()), E_INVALIDARG);
+    }
+
     BOOST_AUTO_TEST_CASE(RefCountTest)
     {
         FabricNodeConfigSPtr config = make_shared<FabricNodeConfig>();
