@@ -17,7 +17,6 @@
 #endif
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "Constants.h"
 #include "ServiceCommunicationListenerFactory.h"
 #include "Transport/Message.h"
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
@@ -26,6 +25,10 @@
 #include "api/wrappers/ComProxyFabricTransportMessageHandler.h"
 #include "api/wrappers/ComFabricTransportClientFactory.h"
 #include "api/wrappers/ComFabricTransportListenerFactory.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.communication.tcp.protocol;
 
 namespace Communication
 {

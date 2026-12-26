@@ -366,6 +366,15 @@ is exported. IPC and unreliable transport use
 Their constructors are defined in an implementation unit so the interface
 can forward-declare `MessageId` and parse eagerly without KTL.
 
+[opensf.communication.tcp.protocol](../../opensf/modules/tcpprotocol.cppm)
+owns the TCP service communication constants and reply helper. The concrete
+service location, client ID, error and async headers are private to
+[ServiceCommunicationHelper.cpp](../../src/prod/src/Communication/TcpServiceCommunication/ServiceCommunicationHelper.cpp).
+Use the `Protocol` operations for both shared streams and individual messages.
+Keeping the field macros in the implementation unit avoids exposing delayed
+KTL templates to clients and listeners. A missing client ID leaves the
+caller's fallback unchanged, and a missing async flag means one-way delivery.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.

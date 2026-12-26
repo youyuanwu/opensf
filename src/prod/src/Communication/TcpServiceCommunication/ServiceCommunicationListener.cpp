@@ -11,6 +11,9 @@
 #include "Common/AsyncOperationWaiter.h"
 #include "api/definitions/IServiceCommunicationTransport.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace Api;
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;

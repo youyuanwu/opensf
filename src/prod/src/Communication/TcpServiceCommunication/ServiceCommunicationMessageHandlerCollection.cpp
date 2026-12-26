@@ -6,6 +6,9 @@
 #include "ServiceCommunicationMessageHandlerCollection.h"
 #include "ServiceMethodCallDispatcher.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace Api;
 using namespace Common;
 using namespace Transport;

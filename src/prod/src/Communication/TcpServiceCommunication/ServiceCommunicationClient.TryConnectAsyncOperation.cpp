@@ -4,11 +4,6 @@
 // ------------------------------------------------------------
 
 #include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
-#include "ServiceCommunicationHelper.h"
-#include "Constants.h"
-#include "ServiceCommunicationErrorHeader.h"
-#include "ServiceLocationActorHeader.h"
-#include "TcpClientIdHeader.h"
 #include "Common/ActivityId.h"
 #include "Common/LinkableAsyncOperation.h"
 #include "Common/Threadpool.h"
@@ -19,6 +14,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.communication.tcp.protocol;
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
@@ -99,11 +95,8 @@ private:
 
         if (error.IsSuccess())
         {
-            ServiceCommunicationErrorHeader errorHeader;
-            if (reply->Headers.TryReadFirst(errorHeader))
+            if (Protocol::TryReadError(reply->Headers, error))
             {
-                error = ErrorCode(static_cast<Common::ErrorCodeValue::Enum>(errorHeader.ErrorCodeValue));
-
                 if (!isConnectSucceded(error))
                 {
                     error = DisconnectAndSetConnectError(error);
@@ -186,13 +179,12 @@ private:
         StringWriter(serviceLocation).Write(Constants::ConnectActorDelimiter);
         //Needed for old service to reject Request
         StringWriter(serviceLocation).Write(Constants::ConnectAction);
-        message->Headers.Add(ServiceLocationActorHeader(serviceLocation));
+        Protocol::AddServiceLocation(message->Headers, serviceLocation);
         message->Headers.Replace(TimeoutHeader(this->timeoutHelper_.GetRemainingTime()));
         message->Headers.Add(FabricActivityHeader(ActivityId()));
         message->Headers.Add(ActionHeader(Constants::ConnectAction));
 
-        TcpClientIdHeader header{ this->owner_.clientId_ };
-        message->Headers.Add(header);
+        Protocol::AddClientId(message->Headers, this->owner_.clientId_);
     }
 
     ServiceCommunicationClient& owner_;

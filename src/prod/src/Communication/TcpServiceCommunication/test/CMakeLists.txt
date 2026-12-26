@@ -13,6 +13,8 @@ set(TCP_SERVICE_COMMUNICATION_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(TcpServiceCommunication.Test ${TCP_SERVICE_COMMUNICATION_TEST_SOURCES}
         RESCAN TcpServiceCommunication ApiWrappers ApiDefinitions)
+    set_property(TARGET TcpServiceCommunication.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(../ComFabricTransportDummyCallbackHandler.cpp PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     set_tests_properties(TcpServiceCommunication.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)
     return()
 endif()

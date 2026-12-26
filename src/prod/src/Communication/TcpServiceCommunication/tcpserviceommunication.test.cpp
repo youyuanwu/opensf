@@ -24,6 +24,10 @@
 #include "api/definitions/IServiceConnectionHandler.h"
 #include "dummyservice.h"
 
+import std;
+import opensf.common.tracing;
+import opensf.communication.tcp.protocol;
+
 namespace Communication
 {
     namespace TcpServiceCommunication
@@ -186,6 +190,36 @@ namespace Communication
 
 
         BOOST_FIXTURE_TEST_SUITE(TcpServiceCommunicationTestsSuite, TcpServiceCommunicationTests)
+
+        BOOST_AUTO_TEST_CASE(ProtocolHeadersRoundTrip)
+        {
+            Message message;
+            wstring clientId = L"legacy-target";
+            BOOST_REQUIRE(!Protocol::TryReadClientId(message.Headers, clientId));
+            BOOST_CHECK(clientId == L"legacy-target");
+            BOOST_CHECK(!Protocol::IsAsyncOperation(message.Headers));
+
+            auto stream = FabricSerializer::CreateSerializableStream();
+            BOOST_REQUIRE(NT_SUCCESS(Protocol::SerializeServiceLocation(*stream, L"service,Connect")));
+            BOOST_REQUIRE(NT_SUCCESS(Protocol::SerializeClientId(*stream, L"worker")));
+            BOOST_REQUIRE(NT_SUCCESS(message.Headers.Add(*stream, false)));
+            BOOST_REQUIRE(NT_SUCCESS(Protocol::AddAsyncOperation(message.Headers, true)));
+            BOOST_REQUIRE(NT_SUCCESS(Protocol::AddError(message.Headers, ErrorCodeValue::ServiceTooBusy)));
+
+            BOOST_REQUIRE(message.Headers.Contains(MessageHeaderId::ServiceLocationActor));
+            BOOST_REQUIRE(message.Headers.Contains(MessageHeaderId::TcpClientIdHeader));
+            BOOST_REQUIRE(message.Headers.Contains(MessageHeaderId::IsAsyncOperationHeader));
+            BOOST_REQUIRE(message.Headers.Contains(MessageHeaderId::ServiceCommunicationError));
+            wstring location;
+            BOOST_REQUIRE(Protocol::TryReadServiceLocation(message.Headers, location));
+            BOOST_CHECK(location == L"service,Connect");
+            BOOST_REQUIRE(Protocol::TryReadClientId(message.Headers, clientId));
+            BOOST_CHECK(clientId == L"worker");
+            BOOST_CHECK(Protocol::IsAsyncOperation(message.Headers));
+            ErrorCode error;
+            BOOST_REQUIRE(Protocol::TryReadError(message.Headers, error));
+            BOOST_CHECK(error.IsError(ErrorCodeValue::ServiceTooBusy));
+        }
 
         BOOST_AUTO_TEST_CASE(OpenListenerWithSamePort)
         {

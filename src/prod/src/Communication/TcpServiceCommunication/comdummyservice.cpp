@@ -6,7 +6,9 @@
 #include "ComDummyservice.h"
 #include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/ParameterValidator.h"
-#include "Common/StringUtility.h"
+
+import std;
+import opensf.common.strings;
 
 using namespace Common;
 using namespace std;
