@@ -84,3 +84,5 @@ using ThreadpoolFactory = std::function<Reliability::ReconfigurationAgentCompone
 #include "GenerationStateManager.h"
 #include "MessageHandler.h"
 #include "ReconfigurationAgent.h"
+
+extern const std::wstring DefaultActivityId;

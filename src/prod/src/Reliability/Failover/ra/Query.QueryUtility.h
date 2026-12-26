@@ -17,10 +17,10 @@ namespace Reliability
             public:
                 QueryUtility();
 
-                vector<Infrastructure::EntityEntryBaseSPtr> GetAllEntityEntries(
+                std::vector<Infrastructure::EntityEntryBaseSPtr> GetAllEntityEntries(
                     ReconfigurationAgent & ra) const;
 
-                vector<Infrastructure::EntityEntryBaseSPtr> GetEntityEntriesByFailoverUnitId(
+                std::vector<Infrastructure::EntityEntryBaseSPtr> GetEntityEntriesByFailoverUnitId(
                     ReconfigurationAgent & ra,
                     FailoverUnitId const & ftId) const;
 

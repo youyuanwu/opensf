@@ -1,0 +1,18 @@
+#pragma once
+
+#include "Common/DateTime.h"
+#include "Common/JobQueuePerfCounters.h"
+#include "Common/Stopwatch.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Reliability/Failover/FailoverPointers.h"
+#include "Infrastructure.IClock.h"
+#include "Infrastructure.Clock.h"
+#include "Infrastructure.RAStopwatch.h"
+#include "Diagnostics.PerformanceCounters.h"
+#include "Diagnostics.ReconfigurationPerformanceData.h"
+#include "Diagnostics.FMMessageRetryPerformanceData.h"
+#include "Diagnostics.ScheduleEntityPerformanceData.h"
+#include "Diagnostics.ExecuteEntityJobItemListPerformanceData.h"
+#include "Diagnostics.CommitEntityPerformanceData.h"
+#include "Diagnostics.FilterEntityMapPerformanceData.h"

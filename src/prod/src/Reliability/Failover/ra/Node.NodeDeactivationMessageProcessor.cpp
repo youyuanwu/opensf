@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Node.StateTypes.h"
+#include "Infrastructure.MessageUtility.h"
+#include "Reliability/Failover/common/NodeActivateRequestMessageBody.h"
+#include "Reliability/Failover/common/NodeActivateReplyMessageBody.h"
+#include "Reliability/Failover/common/NodeDeactivateRequestMessageBody.h"
+#include "Reliability/Failover/common/NodeDeactivateReplyMessageBody.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

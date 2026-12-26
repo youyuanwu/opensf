@@ -1,21 +1,6 @@
 module;
 
-#include "Common/DateTime.h"
-#include "Common/JobQueuePerfCounters.h"
-#include "Common/Stopwatch.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "Reliability/Failover/FailoverPointers.h"
-#include "Reliability/Failover/ra/Infrastructure.IClock.h"
-#include "Reliability/Failover/ra/Infrastructure.Clock.h"
-#include "Reliability/Failover/ra/Infrastructure.RAStopwatch.h"
-#include "Reliability/Failover/ra/Diagnostics.PerformanceCounters.h"
-#include "Reliability/Failover/ra/Diagnostics.ReconfigurationPerformanceData.h"
-#include "Reliability/Failover/ra/Diagnostics.FMMessageRetryPerformanceData.h"
-#include "Reliability/Failover/ra/Diagnostics.ScheduleEntityPerformanceData.h"
-#include "Reliability/Failover/ra/Diagnostics.ExecuteEntityJobItemListPerformanceData.h"
-#include "Reliability/Failover/ra/Diagnostics.CommitEntityPerformanceData.h"
-#include "Reliability/Failover/ra/Diagnostics.FilterEntityMapPerformanceData.h"
+#include "Reliability/Failover/ra/Diagnostics.PerformanceTypes.h"
 
 export module opensf.failover.ra.diagnostics;
 

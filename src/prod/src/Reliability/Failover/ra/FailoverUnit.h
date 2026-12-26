@@ -496,7 +496,7 @@ namespace Reliability
 
 #pragma region FM Messages
             void ProcessNodeUpAck(
-                vector<UpgradeDescription> const & upgrades,
+                std::vector<UpgradeDescription> const & upgrades,
                 bool isActivated,
                 FailoverUnitEntityExecutionContext & context);
 

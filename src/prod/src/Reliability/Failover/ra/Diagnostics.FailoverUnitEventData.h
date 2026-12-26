@@ -116,7 +116,7 @@ namespace Reliability
                     Epoch const & ccEpoch,
                     ReplicaLifeCycleState::Enum replicaState,
                     ReplicaRole::Enum replicaRole,
-                    ActivityDescription const & activityDescription)
+                    Common::ActivityDescription const & activityDescription)
                     : ftId_(ftId),
                     nodeInstance_(nodeInstance),
                     replicaId_(replicaId),

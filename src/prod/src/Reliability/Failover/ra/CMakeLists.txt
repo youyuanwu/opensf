@@ -212,154 +212,15 @@ if(BUILD_SF_NATIVE)
         "${ra_modules}/partitions.cppm"
         "${ra_modules}/proxy.cppm"
         "${ra_modules}/routing.cppm"
+        "${ra_modules}/state.cppm"
         "${ra_modules}/actions.cppm")
     set_source_files_properties("${ra_modules}/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_FailoverRA PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(objects_FailoverRA PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${ra_private_modules})
-    set_source_files_properties(${ra_private_modules} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     target_link_libraries(objects_FailoverRA PRIVATE SfRAModules SfFailoverModules)
-    add_precompiled_header(objects_FailoverRA Ra.Stdafx.h)
-    set_source_files_properties(
-        AccessStatus.cpp
-        CatchupResult.cpp
-        ClearWarningErrorHealthReportDescriptor.cpp
-        ComProxyReplicator.BuildIdleReplicaAsyncOperation.cpp
-        ComProxyReplicator.CatchupReplicaSetAsyncOperation.cpp
-        ComProxyReplicator.ChangeRoleAsyncOperation.cpp
-        ComProxyReplicator.CloseAsyncOperation.cpp
-        ComProxyReplicator.OnDataLossAsyncOperation.cpp
-        ComProxyReplicator.OpenAsyncOperation.cpp
-        ComProxyReplicator.UpdateEpochAsyncOperation.cpp
-        ComProxyReplicator.cpp
-        ComProxyStatefulService.ChangeRoleAsyncOperation.cpp
-        ComProxyStatefulService.CloseAsyncOperation.cpp
-        ComProxyStatefulService.OpenAsyncOperation.cpp
-        ComProxyStatefulService.cpp
-        ComProxyStatelessService.CloseAsyncOperation.cpp
-        ComProxyStatelessService.OpenAsyncOperation.cpp
-        ComProxyStatelessService.cpp
-        ComServicePartitionBase.cpp
-        ComServicePartitionInfo.cpp
-        ComStatefulServicePartition.cpp
-        ComStatelessServicePartition.cpp
-        Communication.MessageMetadataTable.cpp
-        Diagnostics.EventWriterImpl.cpp
-        Diagnostics.PerformanceCounters.cpp
-        Diagnostics.TraceEventType.cpp
-        FMMessageStage.cpp
-        FailoverUnitProxy.ChangeReplicaRoleAsyncOperation.cpp
-        FailoverUnitProxy.ChangeReplicatorRoleAsyncOperation.cpp
-        FailoverUnitProxy.CloseAsyncOperation.cpp
-        FailoverUnitProxy.CloseInstanceAsyncOperation.cpp
-        FailoverUnitProxy.CloseReplicaAsyncOperation.cpp
-        FailoverUnitProxy.CloseReplicatorAsyncOperation.cpp
-        FailoverUnitProxy.ConfigurationUtility.cpp
-        FailoverUnitProxy.OpenInstanceAsyncOperation.cpp
-        FailoverUnitProxy.OpenReplicaAsyncOperation.cpp
-        FailoverUnitProxy.OpenReplicatorAsyncOperation.cpp
-        FailoverUnitProxy.ReadWriteStatusCalculator.cpp
-        FailoverUnitProxy.ReplicatorBuildIdleReplicaAsyncOperation.cpp
-        FailoverUnitProxy.ReplicatorCatchupReplicaSetAsyncOperation.cpp
-        FailoverUnitProxy.ReplicatorOnDataLossAsyncOperation.cpp
-        FailoverUnitProxy.ReplicatorUpdateEpochAsyncOperation.cpp
-        FailoverUnitProxy.UserApiInvoker.cpp
-        FailoverUnitProxy.UserApiInvokerAsyncOperationBase.cpp
-        FailoverUnitProxy.cpp
-        FailoverUnitProxyOperationManagerBase.cpp
-        FailoverUnitProxyStates.cpp
-        FailoverUnitReconfigurationStage.cpp
-        FailoverUnitStates.cpp
-        FailoverUnitTraceEnumerations.cpp
-        Health.ReportReplicaHealthStateMachineAction.cpp
-        HealthReportReplica.cpp
-        Hosting.FindServiceTypeRegistrationErrorList.cpp
-        Hosting.HostingEventName.cpp
-        Hosting.TerminateServiceHostReason.cpp
-        Infrastructure.AsyncJobQueue.cpp
-        Infrastructure.BackgroundWorkManager.cpp
-        Infrastructure.BackgroundWorkManagerWithRetry.cpp
-        Infrastructure.EntityExecutionContext.cpp
-        Infrastructure.EntityJobItemBase.cpp
-        Infrastructure.EntityJobItemTraceInformation.cpp
-        Infrastructure.EntitySet.cpp
-        Infrastructure.EntitySetIdentifier.cpp
-        Infrastructure.EntitySetName.cpp
-        Infrastructure.JobItemDescription.cpp
-        Infrastructure.JobItemName.cpp
-        Infrastructure.JobQueueManager.cpp
-        Infrastructure.MultipleEntityBackgroundWorkManager.cpp
-        Infrastructure.MultipleEntityWork.cpp
-        Infrastructure.MultipleEntityWorkManager.cpp
-        Infrastructure.RetryTimer.cpp
-        Infrastructure.SetMembershipFlag.cpp
-        Infrastructure.StateMachineAction.cpp
-        Infrastructure.StateMachineActionQueue.cpp
-        Infrastructure.Threadpool.cpp
-        LocalFailoverUnitProxyMap.cpp
-        LocalHealthReportingComponent.cpp
-        LocalLoadReportingComponent.cpp
-        LocalMessageSenderComponent.cpp
-        LockedFailoverUnitProxyPtr.cpp
-        Message.cpp
-        Node.NodeDeactivationInfo.cpp
-        Node.PendingReplicaUploadState.cpp
-        Node.ServiceTypeUpdatePendingLists.cpp
-        Node.ServiceTypeUpdateResult.cpp
-        Node.ServiceTypeUpdateStalenessChecker.cpp
-        OperationManager.cpp
-        PartitionHealthEventDescriptor.cpp
-        ProxyActions.cpp
-        ProxyActionsList.ConcurrentExecutionCompatibilityLookupTable.cpp
-        ProxyActionsList.cpp
-        ProxyActionsListTypes.cpp
-        ProxyConfigurationStage.cpp
-        ProxyErrorCode.cpp
-        ProxyEventSource.cpp
-        ProxyId.cpp
-        ProxyMessageFlags.cpp
-        ProxyMessageStage.cpp
-        ProxyReplyMessageBody.cpp
-        ProxyRequestMessageBody.cpp
-        ProxyUpdateServiceDescriptionReplyMessageBody.cpp
-        RAReplicaOpenMode.cpp
-        ReadWriteStatusState.cpp
-        ReconfigurationAgentProxy.ActionListExecutorAsyncOperation.cpp
-        ReconfigurationAgentProxy.ActionListExecutorReplicatorQueryAsyncOperation.cpp
-        ReconfigurationAgentProxy.CloseAsyncOperation.cpp
-        ReconfigurationAgentProxy.cpp
-        ReconfigurationHealthState.cpp
-        ReconfigurationProgressStages.cpp
-        ReconfigurationStuckHealthReportDescriptor.cpp
-        ReconfigurationStuckHealthReportDescriptorFactory.cpp
-        Replica.cpp
-        ReplicaCloseMode.cpp
-        ReplicaCloseModeName.cpp
-        ReplicaMessageStage.cpp
-        ReplicaOpenMode.cpp
-        ReplicaProxy.cpp
-        ReplicaProxyStates.cpp
-        ReplicaStates.cpp
-        ReplicatorOperationManager.cpp
-        ReplicatorStates.cpp
-        ReportFaultMessageBody.cpp
-        RetryableErrorState.cpp
-        RetryableErrorStateName.cpp
-        RetryableErrorStateThresholdCollection.cpp
-        ServiceOperationManager.cpp
-        Storage.Api.OperationType.cpp
-        Storage.Api.RowType.cpp
-        Storage.FaultInjectionAdapter.cpp
-        Storage.InMemoryKeyValueStoreState.cpp
-        Storage.KeyValueStoreFactory.cpp
-        Storage.LocalStoreAdapter.cpp
-        TestApi.RAP.cpp
-        TransitionErrorCode.cpp
-        TransitionHealthReportDescriptor.cpp
-        Upgrade.FabricCodeVersionClassifier.cpp
-        Upgrade.UpgradeStateName.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+    set_property(TARGET objects_FailoverRA PROPERTY CXX_SCAN_FOR_MODULES ON)
 endif()
 if(NOT BUILD_SF_NATIVE OR BUILD_TESTING)
     add_subdirectory(test)

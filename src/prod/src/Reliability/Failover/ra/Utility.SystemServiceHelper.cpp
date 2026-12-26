@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "FailoverUnitTypes.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "Utility.SystemServiceHelper.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

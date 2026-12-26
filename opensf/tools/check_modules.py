@@ -17,6 +17,7 @@ PCH_FREE = {
     "objects_Transport", "Transport.Test", "objects_TcpServiceCommunication",
     "TcpServiceCommunication.Test", "Hosting2", "Hosting2.Test", "objects_ApiWrappers",
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
+    "objects_FailoverRA",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",
@@ -26,7 +27,8 @@ UMBRELLAS = (
     "/Hosting2/Hosting.Protocol.Internal.h", "/api/definitions/ApiDefinitions.h",
     "/api/wrappers/ApiWrappers.h", "/Reliability/Failover/common/Common.Stdafx.h",
     "/Reliability/Failover/common/Common.Internal.h", "/Reliability/Failover/ra/Ra.Stdafx.h",
-    "/Reliability/Failover/ra/RA.Internal.h", "/Reliability/Failover/ra/RATestHeaders.h",
+    "/Reliability/Failover/ra/ra.public.h", "/Reliability/Failover/ra/RA.Internal.h",
+    "/Reliability/Failover/ra/RATestHeaders.h",
     "/cmake_pch.hxx", ".pch",
 )
 

@@ -1,0 +1,18 @@
+#pragma once
+
+#include "AgentTypes.h"
+#include "Common/AsyncOperation.h"
+#include "Reliability/Failover/common/FailoverConfigTypes.h"
+#include "ServiceModel/FabricUpgradeSpecification.h"
+#include "Upgrade.FabricUpgradeStalenessCheckResult.h"
+#include "Upgrade.FabricUpgradeStalenessChecker.h"
+#include "Upgrade.UpgradeStateCancelBehaviorType.h"
+#include "Upgrade.UpgradeCancelMode.h"
+#include "Upgrade.UpgradeCancelResult.h"
+#include "Upgrade.UpgradeStateName.h"
+#include "Upgrade.UpgradeStateDescription.h"
+#include "Upgrade.UpgradeRollbackSnapshot.h"
+#include "Upgrade.CancelUpgradeContext.h"
+#include "Upgrade.Upgrade.h"
+#include "Upgrade.UpgradeStateMachine.h"
+#include "Upgrade.UpgradeMessageProcessor.h"

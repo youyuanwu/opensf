@@ -3,10 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
-#include "Diagnostics.IEventData.h"
+#include "FailoverUnitTypes.h"
+#include "Diagnostics.PerformanceTypes.h"
 #include "Diagnostics.FailoverUnitEventData.h"
 #include "Diagnostics.ResourceUsageReportEventData.h"
+#include "Node.NodeDeactivationInfo.h"
+#include "Node.ServiceTypeUpdateResult.h"
+#include "Hosting.HostingEventName.h"
+#include "Upgrade.UpgradeStateName.h"
+#include "ServiceModel/FabricUpgradeSpecification.h"
+#include "ServiceModel/reliability/failover/ServiceTypeUpdateKind.h"
+#include "Reliability/Failover/common/NodeUpAckMessageBody.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Reliability;

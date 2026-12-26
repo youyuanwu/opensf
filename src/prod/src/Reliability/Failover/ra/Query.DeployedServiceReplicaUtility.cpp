@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Query.Types.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

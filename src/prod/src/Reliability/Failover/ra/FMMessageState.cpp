@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/EnumTrace.h"
+#include "FMMessageStage.h"
+#include "FailoverUnitReconfigurationStage.h"
+#include "Infrastructure.EntitySetName.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.ra.state;
 
 using namespace std;
 using namespace Common;

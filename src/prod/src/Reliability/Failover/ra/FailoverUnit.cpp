@@ -3,9 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "FailoverUnitTypes.h"
+#include "Message.h"
+#include "Transport/IpcTypes.h"
+#include "RAPTransport.h"
+#include "Infrastructure.SendMessageActions.h"
 #include "Diagnostics.FailoverUnitEventData.h"
 #include "Diagnostics.TraceEventStateMachineAction.h"
+#include "Utility.SystemServiceHelper.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.strings;
 
 using namespace std;
 

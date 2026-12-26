@@ -3,9 +3,40 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Upgrade.OperationTypes.h"
+#include "Query.Types.h"
+#include "MessageRetry.Types.h"
+#include "Infrastructure.ThreadpoolTypes.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "Transport/IpcTypes.h"
+#include "RAPTransport.h"
+#include "Message.h"
+#include "Infrastructure.SendMessageActions.h"
+#include "MessageBodyTypeTraits.h"
 #include "Diagnostics.EventWriterImpl.h"
-#include "Reliability/Failover/ra/ResourceMonitor.ResourceComponent.h"
+#include "ResourceMonitor.ResourceComponent.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h"
+#include "NodeUpAckProcessor.h"
+#include "Node.ServiceTypeUpdateTypes.h"
+#include "Node.ServiceTypeUpdateProcessor.h"
+#include "LocalStorageInitializer.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "IReliabilitySubsystemWrapper.h"
+#include "Health.HealthSubsystemWrapper.h"
+#include "Common/FabricComponent.h"
+#include "Store/IStoreBase.h"
+#include "Storage.LocalStoreAdapter.h"
+#include "Utility.SystemServiceHelper.h"
+#include "Reliability/Failover/common/GenerationUpdateMessageBody.h"
+#include "Reliability/Failover/common/NodeUpdateServiceRequestMessageBody.h"
+#include "Reliability/Failover/common/NodeUpdateServiceReplyMessageBody.h"
+#include "client/ClientServerTransport/ReportFaultReplymessageBody.h"
+#include "Reliability/Failover/common/LoadReportTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 
@@ -16,7 +47,6 @@ using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace ReconfigurationAgentComponent::Query;
 using namespace ServiceModel;
-using namespace ClientServerTransport;
 using namespace Infrastructure;
 using namespace ReconfigurationAgentComponent::Communication;
 using namespace MessageRetry;

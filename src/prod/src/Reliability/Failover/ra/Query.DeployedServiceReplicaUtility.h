@@ -17,13 +17,13 @@ namespace Reliability
             public:
                 DeployedServiceReplicaUtility();
 
-                ErrorCode GetReplicaQueryResult(
+                Common::ErrorCode GetReplicaQueryResult(
                     Infrastructure::EntityEntryBaseSPtr const & entityEntry,
                     std::wstring const & applicationName,
                     std::wstring const & serviceManifestName,
                     __out ServiceModel::DeployedServiceReplicaQueryResult & replicaQueryResult);
 
-                ErrorCode GetReplicaQueryResult(
+                Common::ErrorCode GetReplicaQueryResult(
                     Infrastructure::EntityEntryBaseSPtr const & entityEntry,
                     std::wstring const & serviceManifestName,
                     int64 const & replicaId,
@@ -37,10 +37,10 @@ namespace Reliability
                     ReconfigurationAgent & ra,
                     std::wstring const activityId,
                     Infrastructure::EntityEntryBaseSPtr const & entityEntry,
-                    wstring const & runtimeId,
+                    std::wstring const & runtimeId,
                     FailoverUnitDescription const & failoverUnitDescription,
                     ReplicaDescription const & replicaDescription,
-                    wstring const & hostId,
+                    std::wstring const & hostId,
                     Common::AsyncCallback const & callback,
                     Common::AsyncOperationSPtr const & parent);
 
@@ -49,7 +49,7 @@ namespace Reliability
                     __out ServiceModel::DeployedServiceReplicaDetailQueryResult & replicaDetailQueryResult);
 
             private:
-                ErrorCode GetDeployedServiceReplicaQueryResult(
+                Common::ErrorCode GetDeployedServiceReplicaQueryResult(
                     Infrastructure::ReadOnlyLockedFailoverUnitPtr & entityEntry,
                     std::wstring const & applicationName,
                     std::wstring const & serviceManifestName,
