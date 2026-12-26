@@ -24,7 +24,7 @@ namespace ServiceModel
         std::vector<T> const & get_Entries() const { return entries_; }
 
         __declspec(property(get = get_ContinuationToken)) std::wstring const & ContinuationToken;
-        std::wstring const & get_ContinuationToken() const { return pagingStatus_ ? pagingStatus_->ContinuationToken : *Constants::EmptyString; }
+        std::wstring const & get_ContinuationToken() const { return pagingStatus_ ? pagingStatus_->get_ContinuationToken() : *Constants::EmptyString; }
 
         std::vector<T> TakeEntries() { return std::move(entries_); }
 
@@ -38,7 +38,7 @@ namespace ServiceModel
 
         Common::ErrorCode TryAdd(T && entry);
 
-        void TraceErrorFromTryAdd(Common::ErrorCode const & error, Common::StringLiteral const & traceComponent, wstring const & traceId, wstring const & queryName);
+        void TraceErrorFromTryAdd(Common::ErrorCode const & error, Common::StringLiteral const & traceComponent, std::wstring const & traceId, std::wstring const & queryName);
 
         // Returns true if error is benign (expected as part of normal operations, such as max results reached)
         bool IsBenignError(Common::ErrorCode const & error);

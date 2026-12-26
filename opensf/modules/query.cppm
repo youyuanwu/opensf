@@ -1,5 +1,6 @@
 module;
 
+#include "Common/ActivityId.h"
 #include "Common/EnumJsonSerializer.h"
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
@@ -22,6 +23,13 @@ module;
 #include "ServiceModel/QueryArgumentMap.h"
 #include "ServiceModel/QueryPagingDescription.h"
 #include "ServiceModel/PagingStatus.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/ListPager.h"
+#include "ServiceModel/QueryResultHelpersEnum.h"
+#include "ServiceModel/QueryResultListWrapperBase.h"
+#include "ServiceModel/QueryResultListWrapper.h"
+#include "ServiceModel/QueryResultWrapperString.h"
+#include "ServiceModel/QueryResult.h"
 #include "ServiceModel/ApplicationTypeQueryContinuationToken.h"
 #include "ServiceModel/NetworkDescription.h"
 #include "ServiceModel/NetworkApplicationQueryResult.h"
@@ -96,6 +104,16 @@ export namespace Federation
 
 export namespace ServiceModel
 {
+    using ::ServiceModel::QueryResult;
+    using ::ServiceModel::QueryResultListWrapper;
+    using ::ServiceModel::QueryResultListWrapperBase;
+    using ::ServiceModel::QueryResultSerializationTypeActivator;
+    namespace QueryResultHelpers
+    {
+        using ::ServiceModel::QueryResultHelpers::CreateNew;
+        using ::ServiceModel::QueryResultHelpers::Enum;
+        using ::ServiceModel::QueryResultHelpers::String;
+    }
     using ::ServiceModel::ApplicationLoadInformationQueryResult;
     using ::ServiceModel::ApplicationLoadMetricInformation;
     using ::ServiceModel::ApplicationNetworkQueryDescription;

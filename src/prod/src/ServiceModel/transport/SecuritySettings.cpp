@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <security.h>
+#include <schannel.h>
+#include "Common/AssertWF.h"
+#include "Common/CryptoUtility.h"
+#include "Common/ScopedHeap.h"
+#include "Common/TracePointer.h"
+#include "Common/FabricSerialization.h"
+#include "ServiceModel/Claim.h"
+#include "ServiceModel/transport/ServicePrincipalName.h"
+#include "Common/SecurityConfig.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;

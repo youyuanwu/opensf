@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ntstatus.h>
+#include "Common/AssertWF.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/Sid.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/EnumJsonSerializer.h"
+#include "Common/FabricSerialization.h"
+#include "Common/Global.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/Constants.h"
+#include "Common/SecurityConfig.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "ServiceModel/AccessControl/SecurityPrincipal.h"
+#include "Common/CommonEventSource.h"
+#include "ServiceModel/AccessControl/FabricAcl.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace AccessControl;
 using namespace Common;

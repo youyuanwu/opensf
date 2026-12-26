@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/ScopedHeap.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/SecurityConfig.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "ServiceModel/transport/ComSecurityCredentialsResult.h"
+
+#include "ServiceModel/Parser.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

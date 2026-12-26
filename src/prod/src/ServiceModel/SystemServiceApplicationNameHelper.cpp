@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Global.h"
+#include "Common/NamingUri.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

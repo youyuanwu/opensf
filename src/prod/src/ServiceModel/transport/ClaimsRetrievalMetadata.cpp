@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/SecurityConfig.h"
+#include "Common/EnumJsonSerializer.h"
+#include "Common/FabricSerialization.h"
+#include "Common/Global.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/transport/ClaimsRetrievalMetadata.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace std;

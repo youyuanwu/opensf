@@ -1,11 +1,6 @@
 module;
 
-#include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
-#include "ServiceModel/naming/NamePropertyOperationType.h"
-#include "ServiceModel/naming/NamePropertyOperation.h"
-#include "ServiceModel/naming/PartitionKind.h"
-#include "ServiceModel/naming/RepartitionDescription.h"
-#include "ServiceModel/ServiceModelEventSource.h"
+#include "ServiceModel/EventTypes.h"
 
 export module opensf.servicemodel.events;
 

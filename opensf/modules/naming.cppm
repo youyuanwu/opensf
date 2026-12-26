@@ -74,6 +74,7 @@ export namespace Reliability
     using ::Reliability::ServiceReplicaSet;
     using ::Reliability::ServiceScalingPolicyDescription;
     using ::Reliability::ServiceTableEntry;
+    using ::Reliability::ServiceTableEntrySPtr;
     using ::Reliability::ServiceTableEntryNotificationSPtr;
 }
 

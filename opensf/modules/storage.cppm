@@ -1,5 +1,6 @@
 module;
 
+#include "Common/Atomics.h"
 #include "Common/EnumJsonSerializer.h"
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
@@ -13,6 +14,9 @@ module;
 #include "Common/CommonConfig.h"
 #include "Common/FormatHandler.h"
 #include "ServiceModel/ServiceModelConfig.h"
+#include "ServiceModel/ProgressUnitType.h"
+#include "ServiceModel/ProgressUnit.h"
+#include "ServiceModel/store/RestoreSettings.h"
 #include "ServiceModel/StringList.h"
 #include "ServiceModel/management/ImageStore/Constants.h"
 #include "ServiceModel/management/ImageStore/CopyFlag.h"
@@ -44,8 +48,15 @@ export namespace Common
 
 export namespace ServiceModel
 {
+    using ::ServiceModel::ProgressUnit;
+    using ::ServiceModel::ProgressUnitSPtr;
     using ::ServiceModel::ServiceModelConfig;
     using ::ServiceModel::StringList;
+}
+
+export namespace Store
+{
+    using ::Store::RestoreSettings;
 }
 
 export namespace Management::ImageStore

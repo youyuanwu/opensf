@@ -6,6 +6,26 @@
 
 namespace Management
 {
+    BOOST_AUTO_TEST_CASE(QueryResultActivatesApplicationTypeList)
+    {
+        std::vector<ServiceModel::ApplicationTypeQueryResult> items;
+        items.emplace_back(L"Worker", L"2.1", std::map<std::wstring, std::wstring>{},
+            ServiceModel::ApplicationTypeStatus::Available, L"");
+        ServiceModel::QueryResult input(std::move(items), std::make_unique<ServiceModel::PagingStatus>(L"next"));
+        std::vector<::byte> buffer;
+        BOOST_REQUIRE(Common::FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        ServiceModel::QueryResult restored;
+        BOOST_REQUIRE(Common::FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        auto paging = restored.MovePagingStatus();
+        BOOST_REQUIRE(paging != nullptr);
+        BOOST_CHECK(paging->ContinuationToken == L"next");
+        std::vector<ServiceModel::ApplicationTypeQueryResult> result;
+        BOOST_REQUIRE(restored.MoveList(result).IsSuccess());
+        BOOST_REQUIRE_EQUAL(result.size(), 1u);
+        BOOST_CHECK(result.front().ApplicationTypeName == L"Worker");
+        BOOST_CHECK(result.front().ApplicationTypeVersion == L"2.1");
+    }
+
     BOOST_AUTO_TEST_CASE(ClusterManagerServiceFromConfiguration)
     {
         auto service = ManagementSubsystem::CreateClusterManagerServiceDescription();

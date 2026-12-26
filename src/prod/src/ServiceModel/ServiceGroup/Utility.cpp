@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/Global.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/ServiceGroup/ServiceGroupConstants.h"
+#include "Common/StringUtility.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.naming;
+
+#include "ServiceModel/ServiceGroup/Utility.h"
 
 using namespace std;
 using namespace Common;

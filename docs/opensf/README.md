@@ -208,9 +208,10 @@ and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
 directory. Otherwise CMake still injects the PCH. Remove the target's PCH
 registration and the per-source exceptions once all its sources are converted.
 
-`ServiceModel` is partway through this migration. Its standalone enums,
-application and package identifiers, versions and Federation node values
-build without the PCH. All production sources in `modelV2/` also skip the PCH.
+The native `ServiceModel` library builds without a PCH. Module scanning is
+on for the target, except for six configuration, resource and registration
+sources that need only headers. New implementation files should import
+the relevant domain modules rather than include `ServiceModel.h`.
 [opensf.servicemodel.modelv2](../../opensf/modules/modelv2.cppm) compiles
 the existing field declarations in its global module fragment. Import it
 instead of including individual model headers that depend on the declaration
@@ -290,6 +291,16 @@ orchestration messages use
 [opensf.servicemodel.management](../../opensf/modules/management.cppm).
 `Secret.cpp` and `SecretResourceMetadata.cpp` still use focused declarations
 for delayed regex templates and internal-linkage metadata names respectively.
+
+Use [opensf.servicemodel.replication](../../opensf/modules/replication.cppm)
+for the replication settings and their COM results. The query factory imports
+its payload modules before expanding the legacy wrapper registrations.
+`ListPager.cpp` and `ReplicatorSettings.cpp` retain
+[QueryResultTypes.h](../../src/prod/src/ServiceModel/QueryResultTypes.h) and
+[EventTypes.h](../../src/prod/src/ServiceModel/EventTypes.h), respectively,
+because Clang otherwise selects delayed libc++ tree templates. The query
+activation round trip runs in `ClusterManager.SingleNode.Test`, which links
+the RepairManager factory required by `QueryResultHelpers::CreateNew`.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
