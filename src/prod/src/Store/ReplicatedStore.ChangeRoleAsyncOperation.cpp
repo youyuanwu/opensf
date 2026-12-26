@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+
+import std;
+import opensf.store.lifecycle;
 
 using namespace Common;
 

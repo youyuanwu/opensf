@@ -1,0 +1,16 @@
+#pragma once
+
+#include "Common/EnumJsonSerializer.h"
+#include "Common/FabricSerializer.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/ServiceModelPointers.h"
+#include "ServiceModel/store/ProviderKind.h"
+#include "ServiceModel/store/MigrationPhase.h"
+#include "ServiceModel/store/MigrationState.h"
+#include "ServiceModel/store/MigrationQueryResult.h"
+#include "ServiceModel/ReplicaStatusQueryResult.h"
+#include "ServiceModel/KeyValueStoreQueryResult.h"
+#include "api/definitions/IStatefulServiceReplicaStatusResult.h"
+#include "KeyValueStoreQueryResultWrapper.h"

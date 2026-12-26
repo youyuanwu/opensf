@@ -3,7 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatedStoreTypes.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/File.h"
+#include "Common/Global.h"
+#include "Common/Stopwatch.h"
+#include "Common/StringUtility.h"
+#include "Common/Threadpool.h"
+#include "ReplicaActivityId.h"
+#include "ReplicaActivityTraceComponent.h"
+#include "CounterTypes.h"
+#include "CopyTypes.h"
+#include "CopyContextData.h"
+#include "ComReplicatedOperationData.h"
+#include "FileStreamFullCopyContext.h"
+#include "FileStreamFullCopyManager.h"
+#include "ComCopyOperationEnumerator.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
+
+#include "DataSerializer.h"
 
 using namespace Common;
 using namespace std;

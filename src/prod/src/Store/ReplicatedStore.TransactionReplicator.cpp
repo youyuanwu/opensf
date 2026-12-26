@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TransactionTypes.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/ComUtility.h"
+#include "Common/FabricSerializer.h"
+#include "Common/JobQueue.h"
+#include "Common/Stopwatch.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
+#include "AtomicOperation.h"
+#include "ComReplicatedOperationData.h"
+#include "CounterTypes.h"
+#include "ReplicatedStoreEvent.h"
+#include "ReplicatedStore.StateMachine.h"
+#include "ReplicatedStore.Transaction.h"
+#include "ReplicatedStore.SimpleTransactionGroup.h"
+#include "ReplicatedStore.SimpleTransaction.h"
+#include "ReplicatedStore.TransactionReplicator.ThrottleState.h"
+#include "ReplicatedStore.TransactionReplicator.ThrottleStateMachine.h"
+#include "ScopedActiveFlag.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
+import opensf.store.events;
 
 using namespace Common;
 using namespace std;

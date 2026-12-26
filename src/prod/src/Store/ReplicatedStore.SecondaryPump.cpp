@@ -3,7 +3,35 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <queue>
+#include <unordered_map>
+#include "ReplicatedStoreTypes.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/ComUtility.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/ReaderQueue.h"
+#include "Common/Stopwatch.h"
+#include "Common/StringUtility.h"
+#include "Common/Threadpool.h"
+#include "Common/TracePointer.h"
+#include "../../test/TestHooks/FaultInjector.h"
+#include "CopyTypes.h"
+#include "CounterTypes.h"
+#include "AtomicOperation.h"
+#include "ReplicaActivityId.h"
+#include "ReplicaActivityTraceComponent.h"
+#include "StoreData.h"
+#include "StoreResources.h"
+#include "TombstoneData.h"
+#include "ReplicatedStore.NotificationManager.h"
+#include "ReplicatedStore.SecondaryPump.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
+import opensf.store.events;
 
 using namespace Common;
 using namespace std;

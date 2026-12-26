@@ -13,7 +13,7 @@ namespace Store
     // (building a new replica), does not have to deal with LSN "holes".
     //
     class ReplicatedStore::TransactionReplicator 
-        : public ComponentRoot
+        : public Common::ComponentRoot
         , public PartitionedReplicaTraceComponent<Common::TraceTaskCodes::ReplicatedStore>
     {
         using PartitionedReplicaTraceComponent<Common::TraceTaskCodes::ReplicatedStore>::TraceId;

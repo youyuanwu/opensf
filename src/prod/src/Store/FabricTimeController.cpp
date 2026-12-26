@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatedStoreTypes.h"
+#include "Common/FabricSerializer.h"
+#include "Common/Stopwatch.h"
+#include "Common/StringUtility.h"
+#include "ReplicaActivityId.h"
+#include "ReplicaActivityTraceComponent.h"
+#include "StoreData.h"
+#include "StoreTransactionTemplate.h"
+#include "ScopedActiveFlag.h"
+#include "FabricTimeData.h"
+#include "FabricTimeController.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
 
 using namespace std;
 using namespace Common;

@@ -3,10 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/ActivityId.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/File.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/Utility.h"
+#include "PartitionedReplicaId.h"
+#include "ReplicaActivityId.h"
+#include "ReplicaActivityTraceComponent.h"
+#include "FileStreamCopyOperationData.h"
+#include "FileStreamFullCopyContext.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
-using namespace ServiceModel;
 using namespace std;
 using namespace Store;
 
@@ -57,7 +70,7 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
         return error;
     }
 
-    vector<byte> buffer;
+    vector<::byte> buffer;
     buffer.resize(targetCopyOperationSize);
     DWORD bytesRead = 0;
 

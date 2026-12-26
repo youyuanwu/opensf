@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatedStoreTypes.h"
+#include "Common/FabricSerializer.h"
+#include "Common/Global.h"
+#include "Common/RetailSerialization.h"
+#include "CurrentEpochData.h"
+#include "ProgressVectorData.h"
+#include "ReplicatedStore.UpdateEpochAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
+
+#include "DataSerializer.h"
 
 using namespace Common;
 using namespace std;

@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/PerformanceCounterSet.h"
-#include "Common/PerformanceProviderDefinition.h"
-#include "StoreCounters.h"
+#include "CounterTypes.h"
 
 import std;
 import opensf.common.formatting;

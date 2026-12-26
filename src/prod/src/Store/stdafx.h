@@ -14,8 +14,7 @@
 
 #endif
 
-#define GET_STORE_RC( ResourceName ) \
-    Common::StringResource::Get( IDS_STORE_##ResourceName )
+#include "Store/StoreResources.h"
 
 #if defined(UNICODE) || defined(_UNICODE)
     // Turn on unicode support for esent.h.

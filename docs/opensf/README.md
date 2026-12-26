@@ -1902,15 +1902,21 @@ Native `Store.RepairPolicy` scans all three sources without a PCH. Use
 `api/definitions/QueryClientTypes.h` for the query client declarations and
 include only the result types the policy inspects.
 
-In `objects_store`, 37 of 77 sources build without the PCH. Import
+In `objects_store`, 65 of 77 sources build without the PCH. Import
 `opensf.store.config` for `StoreConfig` and store constants,
 `opensf.store.diagnostics` for replica IDs and copy statistics, and
 `opensf.store.records` for persisted store data, progress vectors, tombstones
 and incremental backup metadata. The records interface includes
 `Common/RetailSerialization.h` for the existing `FABRIC_EPOCH` wire format.
-Use `Store/EnumerationTypes.h` for the key-value enumerator bases. Keep the
-per-source scan and PCH exceptions until the replicated store engine,
-copy operations, replica factories and TStore adapters are converted.
+Use `Store/EnumerationTypes.h` for the key-value enumerator bases.
+
+`opensf.store.lifecycle` supplies the replicated store's open, change-role,
+data-loss and restore operations. Use `Store/ReplicatedStoreTypes.h` when
+defining other nested operations, `Store/TransactionTypes.h` for transactions
+and `Store/CopyTypes.h` for copy records. Import `opensf.store.events` for
+the state machine and replication trace writers. `ReplicatedStoreEventSource.cpp`
+owns all 31 registrations. The nine `TS*` adapters, `KeyValueStoreReplica`,
+`KeyValueStoreReplicaFactory` and `StoreFactory` still use the native PCH.
 
 The native build includes `KtlLoggerUser`, both Linux logger shims,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,

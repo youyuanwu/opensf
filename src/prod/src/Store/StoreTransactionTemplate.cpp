@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <cstdlib>
+#include "TransactionTypes.h"
+#include "Common/FabricSerializer.h"
+#include "Common/TimeoutHelper.h"
+#include "ReplicatedStore.Transaction.h"
+#include "StoreData.h"
+#include "StoreTransactionTemplate.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

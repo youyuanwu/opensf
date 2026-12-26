@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include "Common/ActivityId.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/FabricSerializer.h"
+#include "Common/RetailSerialization.h"
+#include "Common/TextTraceComponent.h"
+#include "PartitionedReplicaId.h"
+#include "ReplicaActivityId.h"
+#include "ReplicaActivityTraceComponent.h"
+#include "CopyContextData.h"
+#include "ComReplicatedOperationData.h"
+#include "ComCopyContextEnumerator.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
