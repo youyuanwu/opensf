@@ -755,9 +755,11 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/events.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/faultanalysis.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/health.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/hosting.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/manifest.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/resourcemonitor.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
     target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
@@ -772,6 +774,124 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(
         ${module_sources}
         ${health_sources}
+        ../ServiceModelEventSource.cpp
+        ../ApplicationDefaultServiceDescription.cpp
+        ../ApplicationHealthPolicy.cpp
+        ../ApplicationHealthPolicyMap.cpp
+        ../ApplicationInstanceDescription.cpp
+        ../ApplicationManifestDescription.cpp
+        ../ApplicationPackageDescription.cpp
+        ../ApplicationPackageReference.cpp
+        ../ApplicationPoliciesDescription.cpp
+        ../ApplicationServiceDescription.cpp
+        ../ApplicationServiceTemplateDescription.cpp
+        ../AzureBlobDescription.cpp
+        ../AzureBlobETWDescription.cpp
+        ../AzureStoreBaseDescription.cpp
+        ../ClusterHealthPolicies.cpp
+        ../ClusterHealthPolicy.cpp
+        ../ClusterUpgradeHealthPolicy.cpp
+        ../CodePackageContainersImagesDescription.cpp
+        ../CodePackageDescription.cpp
+        ../ConfigPackageDescription.cpp
+        ../ConfigPackagePoliciesDescription.cpp
+        ../ConfigPackageSettingDescription.cpp
+        ../ContainerCertificateDescription.cpp
+        ../ContainerEntryPointDescription.cpp
+        ../ContainerHealthConfigDescription.cpp
+        ../ContainerLabelDescription.cpp
+        ../ContainerNetworkPolicyDescription.cpp
+        ../ContainerNetworkPolicyEndpointBindingDescription.cpp
+        ../ContainerPoliciesDescription.cpp
+        ../ContainerVolumeDescription.cpp
+        ../CrashDumpSourceDescription.cpp
+        ../CrashDumpSourceDestinationsDescription.cpp
+        ../DataPackageDescription.cpp
+        ../DebugParametersDescription.cpp
+        ../DefaultRunAsPolicyDescription.cpp
+        ../DefaultServiceDescription.cpp
+        ../DeleteApplicationDescription.cpp
+        ../DeleteServiceDescription.cpp
+        ../DeleteSingleInstanceDeploymentDescription.cpp
+        ../DescriptionExtension.cpp
+        ../DiagnosticsDescription.cpp
+        ../DigestedCertificateDescription.cpp
+        ../DigestedCodePackageDescription.cpp
+        ../DigestedConfigPackageDescription.cpp
+        ../DigestedDataPackageDescription.cpp
+        ../DigestedEndpointDescription.cpp
+        ../DigestedEnvironmentDescription.cpp
+        ../DigestedResourcesDescription.cpp
+        ../DigestedServiceTypesDescription.cpp
+        ../DllHostEntryPointDescription.cpp
+        ../DriverOptionDescription.cpp
+        ../ETWDescription.cpp
+        ../ETWSourceDescription.cpp
+        ../ETWSourceDestinationsDescription.cpp
+        ../EndpointDescription.cpp
+        ../EndpointOverrideDescription.cpp
+        ../EntryPointDescription.cpp
+        ../EnvironmentOverrideDescription.cpp
+        ../EnvironmentVariableDescription.cpp
+        ../EnvironmentVariableOverrideDescription.cpp
+        ../EnvironmentVariablesDescription.cpp
+        ../ExeEntryPointDescription.cpp
+        ../FileStoreDescription.cpp
+        ../FileStoreETWDescription.cpp
+        ../FolderSourceDescription.cpp
+        ../FolderSourceDestinationsDescription.cpp
+        ../ImageOverridesDescription.cpp
+        ../ImageTypeDescription.cpp
+        ../InfrastructureDescription.cpp
+        ../InfrastructureNodeDescription.cpp
+        ../LocalStoreDescription.cpp
+        ../LocalStoreETWDescription.cpp
+        ../LogCollectionPolicyDescription.cpp
+        ../LogConfigDescription.cpp
+        ../NTLMAuthenticationPolicyDescription.cpp
+        ../NetworkConfigDescription.cpp
+        ../NetworkPoliciesDescription.cpp
+        ../PackageSharingPolicyDescription.cpp
+        ../ParameterDescription.cpp
+        ../ParametersDescription.cpp
+        ../Parser.cpp
+        ../PartitionDescription.cpp
+        ../PortBindingDescription.cpp
+        ../PrincipalsDescription.cpp
+        ../RepositoryCredentialsDescription.cpp
+        ../ResourceGovernancePolicyDescription.cpp
+        ../ResourceOverridesDescription.cpp
+        ../ResourcesDescription.cpp
+        ../RunAsPolicyDescription.cpp
+        ../SchemaNames.cpp
+        ../SecretsCertificateDescription.cpp
+        ../SecurityAccessPolicyDescription.cpp
+        ../SecurityGroupDescription.cpp
+        ../SecurityOptionsDescription.cpp
+        ../SecurityUserDescription.cpp
+        ../Serializer.cpp
+        ../ServiceCorrelationDescription.cpp
+        ../ServiceDiagnosticsDescription.cpp
+        ../ServiceFabricRuntimeAccessDescription.cpp
+        ../ServiceGroupMemberDescription.cpp
+        ../ServiceGroupTypeDescription.cpp
+        ../ServiceLoadMetricDescription.cpp
+        ../ServiceManifestDescription.cpp
+        ../ServiceManifestImportDescription.cpp
+        ../ServiceManifestReference.cpp
+        ../ServicePackageContainerPolicyDescription.cpp
+        ../ServicePackageDescription.cpp
+        ../ServicePackagePoliciesDescription.cpp
+        ../ServicePackageReference.cpp
+        ../ServicePackageResourceGovernanceDescription.cpp
+        ../ServicePartitionDescription.cpp
+        ../ServicePlacementPolicyDescription.cpp
+        ../ServiceTypeDescription.cpp
+        ../ServiceTypeHealthPolicy.cpp
+        ../TargetInformationFileDescription.cpp
+        ../WindowsFabricDeploymentDescription.cpp
+        ../endpointbindingpolicydescription.cpp
+        ../endpointcertificatedescription.cpp
         ../ApplicationUnhealthyEvaluation.cpp
         ../applicationtypeapplicationshealthevaluation.cpp
         ../nodehealthstatechunklist.cpp

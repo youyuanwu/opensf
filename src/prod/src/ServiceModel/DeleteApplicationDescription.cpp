@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -57,7 +65,7 @@ Common::ErrorCode DeleteApplicationDescription::FromPublicApi(FABRIC_DELETE_APPL
 
     if (!err.IsSuccess())
     {
-        Trace.WriteWarning(TraceComponent, "DeleteApplicationDescription::FromPublicApi failed to parse ApplicationName = {0}, error = {1} errormessage = {2}.", appDeleteDesc.ApplicationName, err, err.Message);
+        Trace.WriteWarning(TraceComponent, "DeleteApplicationDescription::FromPublicApi failed to parse ApplicationName = {0}, error = {1} errormessage = {2}.", appDeleteDesc.ApplicationName, err, err.get_Message());
         return err;
     }
 

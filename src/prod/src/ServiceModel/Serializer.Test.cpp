@@ -1920,6 +1920,21 @@ namespace ServiceModelTests
 
     BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
 
+    BOOST_AUTO_TEST_CASE(ApplicationHealthPolicyJsonRoundTrip)
+    {
+        ApplicationHealthPolicy policy;
+        policy.ConsiderWarningAsError = true;
+        policy.DefaultServiceTypeHealthPolicy = ServiceTypeHealthPolicy(11, 12, 13);
+        policy.ServiceTypeHealthPolicies.emplace(L"Worker", ServiceTypeHealthPolicy(21, 22, 23));
+
+        ApplicationHealthPolicy restored;
+        BOOST_REQUIRE(ApplicationHealthPolicy::FromString(policy.ToString(), restored).IsSuccess());
+        BOOST_CHECK(restored.ConsiderWarningAsError);
+        BOOST_CHECK(restored.GetServiceTypeHealthPolicy(L"Other") == policy.DefaultServiceTypeHealthPolicy);
+        BOOST_CHECK(restored.GetServiceTypeHealthPolicy(L"Worker") == ServiceTypeHealthPolicy(21, 22, 23));
+        BOOST_CHECK(!ApplicationHealthPolicy::FromString(L"{", restored).IsSuccess());
+    }
+
     BOOST_AUTO_TEST_CASE(NestedHealthFiltersPreserveDefaultSelection)
     {
         ApplicationHealthStatesFilter query;

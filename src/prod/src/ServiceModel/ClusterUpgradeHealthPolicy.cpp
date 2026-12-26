@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -54,7 +64,7 @@ bool ClusterUpgradeHealthPolicy::operator != (ClusterUpgradeHealthPolicy const &
 std::wstring ClusterUpgradeHealthPolicy::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ClusterUpgradeHealthPolicy&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ClusterUpgradeHealthPolicy&>(*this), objectString);
     if (!error.IsSuccess())
     {
         Trace.WriteInfo(TraceSource, "Error serializing ClusterUpgradeHealthPolicy to JSON: {0}", error);
@@ -68,7 +78,7 @@ ErrorCode ClusterUpgradeHealthPolicy::FromString(
     std::wstring const & clusterHealthPolicyStr, 
     __inout ClusterUpgradeHealthPolicy & clusterHealthPolicy)
 {
-    return JsonHelper::Deserialize(clusterHealthPolicy, clusterHealthPolicyStr);
+    return opensf::deserialize_json(clusterHealthPolicy, clusterHealthPolicyStr);
 }
 
 void ClusterUpgradeHealthPolicy::WriteTo(__in TextWriter & w, FormatOptions const &) const

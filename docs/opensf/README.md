@@ -71,6 +71,7 @@ The native build compiles libc++'s `std` interface,
 [opensf.common.formatting](../../opensf/modules/formatting.cppm),
 [opensf.common.strings](../../opensf/modules/strings.cppm),
 [opensf.common.tracing](../../opensf/modules/tracing.cppm),
+[opensf.common.xml](../../opensf/modules/xml.cppm),
 [opensf.common.serialization](../../opensf/modules/serialization.cppm) and
 [opensf.common.json](../../opensf/modules/json.cppm) once per build
 tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
@@ -82,7 +83,7 @@ to the full path of the matching libc++ module source when configuring.
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. The standard, formatting, strings
+callers use the same types and symbols. The standard, formatting, strings, XML
 and tracing interfaces disable delayed template parsing. Module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
@@ -250,9 +251,18 @@ with their activator specializations in
 The JSON filter implementations use `opensf.common.json`. The cluster chunk
 query still includes [HealthFilterTypes.h](../../src/prod/src/ServiceModel/HealthFilterTypes.h)
 directly because Clang defers parsing its filter-list and `unordered_set`
-templates. Four evaluation implementations also import the Naming module for
-`ServiceModelEventSource`. Where Clang sees the same `__declspec(property)`
+templates. Import [opensf.servicemodel.events](../../opensf/modules/events.cppm)
+for `ServiceModelEventSource` outside Naming. Where Clang sees the same `__declspec(property)`
 in multiple module fragments, call its declared getter directly.
+
+Use [opensf.servicemodel.manifest](../../opensf/modules/manifest.cppm) for
+application and service manifests, packages, policies, deployment descriptions,
+schema names, `Parser` and `Serializer`. Import `opensf.common.xml` for the
+reader, writer, owning pointers and `XmlException`. The legacy aggregate and
+module share [ManifestTypes.h](../../src/prod/src/ServiceModel/ManifestTypes.h)
+and [DeploymentTypes.h](../../src/prod/src/ServiceModel/DeploymentTypes.h).
+Keep the direct entry-point header in `ExeEntryPointDescription.cpp`: its
+working-folder helpers have internal linkage.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value

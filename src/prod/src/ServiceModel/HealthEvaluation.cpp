@@ -16,7 +16,7 @@ import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
 import opensf.servicemodel.health;
-import opensf.servicemodel.naming;
+import opensf.servicemodel.events;
 
 using namespace std;
 using namespace Common;

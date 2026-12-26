@@ -261,6 +261,7 @@ if(BUILD_SF_NATIVE)
     set(eager_modules "${OPENSF_LIBCXX_STD_MODULE}"
         "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/strings.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/xml.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/tracing.cppm")
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES

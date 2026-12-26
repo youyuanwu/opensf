@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ComPointer.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "FabricRuntime.h"
+#include "resources/Resources.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.common.xml;
+import opensf.servicemodel.events;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -106,7 +122,7 @@ void Parser::ThrowInvalidContent(
         "Invalid content, expected {0}, found {1}. Input={2}, Line={3}, Position={4}",
         expectedContent,
         actualContent,
-        xmlReader->FileName,
+        xmlReader->get_FileName(),
         lineNo,
         linePos);
 
@@ -127,7 +143,7 @@ void Parser::ThrowInvalidContent(
         "Invalid content, expected {0}, found {1}. Reason={5}, Input={2}, Line={3}, Position={4}",
         expectedContent,
         actualContent,
-        xmlReader->FileName,
+        xmlReader->get_FileName(),
         lineNo,
         linePos,
         reason);
@@ -456,7 +472,7 @@ Common::ErrorCode Parser::ParseContinuationToken(
     // Try to parse as a JSON
     // The deserializer does not require that all fields be present. Thus, we need to check validity manually
     // to make sure that we don't have a continuation token with no parts or only one part.
-    error = Common::JsonHelper::Deserialize(continuationTokenObj, continuationTokenDecoded);
+    error = opensf::deserialize_json(continuationTokenObj, continuationTokenDecoded);
 
     if (!continuationTokenObj.IsValid() || error.IsError(Common::ErrorCodeValue::SerializationError))
     {
@@ -498,7 +514,7 @@ ErrorCode Parser::ParseContinuationToken<ApplicationTypeQueryContinuationToken>(
     // Try to parse as a JSON
     // The deserializer does not require that all fields be present. Thus, we need to check validity manually
     // to make sure that we don't have a continuation token with no parts or only one part.
-    error = JsonHelper::Deserialize(continuationTokenObj, continuationTokenDecoded);
+    error = opensf::deserialize_json(continuationTokenObj, continuationTokenDecoded);
 
     if (error.IsError(ErrorCodeValue::SerializationError))
     {

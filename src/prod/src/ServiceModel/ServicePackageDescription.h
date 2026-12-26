@@ -29,9 +29,9 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         Common::ErrorCode FromXml(std::wstring const & fileName);
 
-        std::map<std::wstring, std::wstring> GetEndpointNetworkMap(wstring const & networkTypeStr) const;
+        std::map<std::wstring, std::wstring> GetEndpointNetworkMap(std::wstring const & networkTypeStr) const;
 
-        std::vector<std::wstring> GetNetworks(wstring const & networkTypeStr) const;
+        std::vector<std::wstring> GetNetworks(std::wstring const & networkTypeStr) const;
 
     public:
         std::wstring PackageName;

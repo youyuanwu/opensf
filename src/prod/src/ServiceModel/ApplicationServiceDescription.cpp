@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ServicePlacementPolicyHelper.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PartitionSchemeDescription.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.common.xml;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -533,7 +543,7 @@ void ApplicationServiceDescription::PlacementPoliciesToPlacementConstraints(
         typePolicies[it->Type].push_back(*it);
     }
 
-    for (auto itMap = typePolicies.begin(); itMap != typePolicies.end(); itMap++)
+    for (auto itMap = typePolicies.begin(); itMap != typePolicies.end(); ++itMap)
     {
         if (!Common::ServicePlacementPolicyHelper::IsValidPlacementPolicyType(itMap->first))
         {

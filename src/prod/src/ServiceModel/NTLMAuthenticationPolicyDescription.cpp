@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/CryptoUtility.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+#include "Common/X509StoreLocation.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.common.xml;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
