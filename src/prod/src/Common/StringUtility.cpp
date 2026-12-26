@@ -106,6 +106,12 @@ namespace Common
 
     void StringUtility::Utf8ToUtf16(std::string const & utf8String, std::wstring & utf16String)
     {
+        if (all_of(utf8String.begin(), utf8String.end(), [](unsigned char c) { return c < 0x80; }))
+        {
+            utf16String.assign(utf8String.begin(), utf8String.end());
+            return;
+        }
+
 #ifdef PLATFORM_UNIX
         wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> convertor;
 #else
