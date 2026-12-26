@@ -31,7 +31,7 @@ namespace Hosting2
         bool get_IsHealthy() const { return isHealthy_; }
 
         Common::DateTime GetTimeStampAsUtc() const;
-        wstring GetDockerHealthStatusString() const;
+        std::wstring GetDockerHealthStatusString() const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

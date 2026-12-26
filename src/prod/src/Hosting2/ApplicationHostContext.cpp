@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ContainerEnvironment.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerialization.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Hosting2/ApplicationHostType.h"
+#include "Hosting2/ApplicationHostContext.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

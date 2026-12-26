@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "ServiceModel/ServicePackageVersionInstance.h"
+#include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
+#include "Hosting2/CodePackageContext.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

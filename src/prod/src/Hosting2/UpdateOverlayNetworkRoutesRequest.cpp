@@ -3,13 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerialization.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "Management/NetworkInventoryManager/common/NIMNetworkAllocationEntry.h"
+#include "Hosting2/UpdateOverlayNetworkRoutesRequest.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
-using namespace Reliability;
 
 UpdateOverlayNetworkRoutesRequest::UpdateOverlayNetworkRoutesRequest(
     std::wstring networkName,

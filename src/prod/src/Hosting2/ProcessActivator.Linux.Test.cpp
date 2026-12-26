@@ -6,6 +6,7 @@
 #include "Common/ComponentConfig.h"
 #include "Common/Directory.h"
 #include "Common/Environment.h"
+#include "Common/FabricSerializer.h"
 #include "Common/File.h"
 #include "Common/Path.h"
 #include "Common/WaitHandle.h"
@@ -15,6 +16,9 @@
 #include "ServiceModel/ImageTypeDescription.h"
 #include "ServiceModel/ImageOverridesDescription.h"
 #include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/ActivateProcessRequest.h"
+#include "Hosting2/ActivateProcessReply.h"
+#include "Hosting2/DeactivateProcessRequest.h"
 #include "Hosting2/HostingConfig.h"
 #include "Hosting2/ContainerHelper.h"
 
@@ -370,6 +374,46 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
 }
 
 BOOST_FIXTURE_TEST_SUITE(ProcessActivatorTestSuite,ProcessActivatorTest)
+
+BOOST_AUTO_TEST_CASE(ProcessActivationMessagesRoundTrip)
+{
+    constexpr DWORD processId = 0x80000003u;
+    constexpr int64 timeout = 0x100000009LL;
+    ProcessDescription process(
+        L"/app/bin", L"--arg", L"/app", EnvironmentMap(), L"log", L"work", L"temp", L"data",
+        false, false, false, false);
+    ActivateProcessRequest start(processId, L"node", L"app", L"service", process, L"user", timeout, L"/fabric");
+    vector<::byte> bytes;
+    BOOST_REQUIRE(FabricSerializer::Serialize(&start, bytes).IsSuccess());
+    ActivateProcessRequest request;
+    BOOST_REQUIRE(FabricSerializer::Deserialize(request, bytes).IsSuccess());
+    BOOST_CHECK_EQUAL(request.ParentProcessId, processId);
+    BOOST_CHECK_EQUAL(request.TimeoutInTicks, timeout);
+    BOOST_CHECK(request.ProcDescription.ExePath == L"/app/bin");
+    BOOST_CHECK(request.ApplicationServiceId == L"service");
+    BOOST_CHECK(request.SecurityUserId == L"user");
+    BOOST_CHECK(!request.IsContainerHost);
+
+    ActivateProcessReply reply(L"service", processId, ErrorCodeValue::OperationFailed, L"failed");
+    bytes.clear();
+    BOOST_REQUIRE(FabricSerializer::Serialize(&reply, bytes).IsSuccess());
+    ActivateProcessReply result;
+    BOOST_REQUIRE(FabricSerializer::Deserialize(result, bytes).IsSuccess());
+    BOOST_CHECK_EQUAL(result.ProcessId, processId);
+    BOOST_CHECK(result.Error.IsError(ErrorCodeValue::OperationFailed));
+    BOOST_CHECK(result.ErrorMessage == L"failed");
+    // The legacy reply serializes only the process ID, error and message.
+    BOOST_CHECK(result.get_AppServiceId().empty());
+
+    DeactivateProcessRequest stop(L"parent", request.ApplicationServiceId, timeout);
+    bytes.clear();
+    BOOST_REQUIRE(FabricSerializer::Serialize(&stop, bytes).IsSuccess());
+    DeactivateProcessRequest deactivation;
+    BOOST_REQUIRE(FabricSerializer::Deserialize(deactivation, bytes).IsSuccess());
+    BOOST_CHECK_EQUAL(deactivation.TimeoutInTicks, timeout);
+    BOOST_CHECK(deactivation.ParentId == L"parent");
+    BOOST_CHECK(deactivation.ApplicationServiceId == L"service");
+}
 
 #ifdef SF_PROCESS_ONLY_HOSTING
 BOOST_AUTO_TEST_CASE(RejectContainerImageBeforeDownload)

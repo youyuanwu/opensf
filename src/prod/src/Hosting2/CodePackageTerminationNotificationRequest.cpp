@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+import std;
+import opensf.common.formatting;
+import opensf.hosting.registration;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace ServiceModel;
 
 CodePackageTerminationNotificationRequest::CodePackageTerminationNotificationRequest()
     : codePackageInstanceId_(),

@@ -3,7 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/TraceEventContext.h"
+#include "Common/Environment.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerialization.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Global.h"
+#include "ServiceModel/hosting2/HostingTypes.h"
+#include "Hosting2/ApplicationHostType.h"
+#include "Hosting2/ApplicationHostContext.h"
+#include "Hosting2/CodePackageActivationId.h"
+#include "Hosting2/CodePackageContext.h"
+#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

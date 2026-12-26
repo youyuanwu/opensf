@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerialization.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "Hosting2/ManageOverlayNetworkAction.h"
+#include "Hosting2/ManageOverlayNetworkResourcesReply.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 ManageOverlayNetworkResourcesReply::ManageOverlayNetworkResourcesReply() :

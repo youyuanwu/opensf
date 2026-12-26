@@ -4,7 +4,16 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/CommonConfig.h"
+#include "Common/ComponentConfig.h"
+#include "Common/FabricSerialization.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "Hosting2/GetContainerInfoReply.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

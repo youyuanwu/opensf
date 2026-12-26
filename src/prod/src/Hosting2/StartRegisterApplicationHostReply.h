@@ -25,8 +25,8 @@ namespace Hosting2
             Common::TimeSpan const & nodeLeaseDuration,
             Common::ErrorCode const & errorCode,
             std::wstring const &nodeWorkFolder,
-            std::map<wstring, wstring> const& logicalApplicationDirectories,
-            std::map<wstring, wstring> const& logicalNodeDirectories,
+            std::map<std::wstring, std::wstring> const& logicalApplicationDirectories,
+            std::map<std::wstring, std::wstring> const& logicalNodeDirectories,
             KtlLogger::SharedLogSettingsSPtr applicationSharedLogSettings,
             KtlLogger::SharedLogSettingsSPtr systemServicesSharedLogSettings);
 
@@ -66,11 +66,11 @@ namespace Hosting2
         __declspec(property(get = get_NodeWorkFolder)) std::wstring const & NodeWorkFolder;
         std::wstring const & get_NodeWorkFolder() const { return nodeWorkFolder_; }
 
-        __declspec(property(get = get_LogicalApplicationDirectories)) std::map<wstring, wstring> LogicalApplicationDirectories;
-        inline std::map<wstring, wstring> const & get_LogicalApplicationDirectories() const { return logicalApplicationDirectories_; };
+        __declspec(property(get = get_LogicalApplicationDirectories)) std::map<std::wstring, std::wstring> LogicalApplicationDirectories;
+        inline std::map<std::wstring, std::wstring> const & get_LogicalApplicationDirectories() const { return logicalApplicationDirectories_; };
 
-        __declspec(property(get = get_LogicalNodeDirectories)) std::map<wstring, wstring> LogicalNodeDirectories;
-        inline std::map<wstring, wstring> const & get_LogicalNodeDirectories() const { return logicalNodeDirectories_; };
+        __declspec(property(get = get_LogicalNodeDirectories)) std::map<std::wstring, std::wstring> LogicalNodeDirectories;
+        inline std::map<std::wstring, std::wstring> const & get_LogicalNodeDirectories() const { return logicalNodeDirectories_; };
 
         Common::TimeSpan InitialLeaseTTL() const { return initialLeaseTTL_; }
 
@@ -120,7 +120,7 @@ namespace Hosting2
         std::wstring sharedLogFilePath_;
         std::wstring sharedLogFileId_;
         int sharedLogFileSizeInMB_;
-        std::map<wstring, wstring> logicalApplicationDirectories_;
-        std::map<wstring, wstring> logicalNodeDirectories_;
+        std::map<std::wstring, std::wstring> logicalApplicationDirectories_;
+        std::map<std::wstring, std::wstring> logicalNodeDirectories_;
     };
 }

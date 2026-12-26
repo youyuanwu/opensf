@@ -3,11 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TimeSpan.h"
+#include "Common/DateTime.h"
+#include "Common/Global.h"
+#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.hosting.ipc;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 DateTime ContainerHealthStatusInfo::OffsetTimeStamp = DateTime(L"1970-01-01T00:00:00.000Z");

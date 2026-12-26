@@ -408,6 +408,15 @@ asynchronous. The activator, activation context, console redirector,
 configuration helpers and Linux process tests build without the Hosting
 PCH. The four standalone configuration registrations need no imports.
 
+The [IPC](../../opensf/modules/hostingipc.cppm) and
+[registration](../../opensf/modules/hostingregistration.cppm) interfaces
+expose existing wire types to Hosting implementations without changing
+their linkage. The activation managers still use the same declarations
+through headers. Keep map-heavy payloads and the KTL shared-log reply on
+direct prerequisites where delayed template parsing requires them.
+`ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout
+and the legacy three-field activation reply (no application service ID).
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
@@ -1579,8 +1588,8 @@ requiring the FabricHost activation daemon are not enabled.
 
 The static and shared runtime targets reuse the same entry points and link
 the reliable collection API tables, including the concurrent queue factory.
-The large Hosting2 and interop production targets use PCHs; the process and
-activation tests do not.
+Hosting2 still uses a PCH outside the converted process and IPC sources.
+The process and activation tests do not use a PCH.
 
 ### Run a native stateless service
 
