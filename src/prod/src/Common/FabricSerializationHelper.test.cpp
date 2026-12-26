@@ -457,6 +457,28 @@ using std::wstring;
 
     BOOST_FIXTURE_TEST_SUITE(FabricSerializationHelperSuite, TestFabricSerializationHelper)
 
+    BOOST_AUTO_TEST_CASE(TimePrimitivesUseSignedTicks)
+    {
+        auto checkTicks = [](auto value)
+        {
+            TestObjV1<decltype(value)> input(value);
+            TestObjV1<int64> ticks(value.Ticks);
+            vector<byte> encoded;
+            vector<byte> expected;
+            BOOST_REQUIRE(FabricSerializer::Serialize(&input, encoded).IsSuccess());
+            BOOST_REQUIRE(FabricSerializer::Serialize(&ticks, expected).IsSuccess());
+            BOOST_REQUIRE(encoded == expected);
+
+            TestObjV1<decltype(value)> output;
+            BOOST_REQUIRE(FabricSerializer::Deserialize(output, expected).IsSuccess());
+            BOOST_REQUIRE(output.Field1 == value);
+        };
+
+        checkTicks(TimeSpan::FromTicks(-12345678901LL));
+        checkTicks(DateTime(132537600000000000LL));
+        checkTicks(StopwatchTime::MaxValue);
+    }
+
     //void TestFabricSerializationHelper::MapTest()
     BOOST_AUTO_TEST_CASE(MapTest)
     {

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <sal.h>
+
 namespace Common 
 {
 

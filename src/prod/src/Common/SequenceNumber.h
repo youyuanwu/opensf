@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Common
 {
     // This class can be used to get unique, increasing value at each call
@@ -15,6 +17,6 @@ namespace Common
         static int64 GetNext();
 
     private:
-        static __volatile __int64 LastTimeStamp;
+        static __volatile int64 LastTimeStamp;
     };
 }

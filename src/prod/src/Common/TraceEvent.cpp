@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/TimeSpan.h"
 #if defined(PLATFORM_UNIX)
 #include "retail/native/FabricCommon/TraceWrapper.Linux.h"
 #endif
@@ -20,6 +21,17 @@ namespace Common
     ULONGLONG TraceEvent::OperationalChannelKeywordMask = 0x4000000000000000;
     ULONGLONG TraceEvent::AnalyticChannelKeywordMask = 0x2000000000000000;
     ULONGLONG TraceEvent::DebugChannelKeywordMask = 0x1000000000000000;
+
+    std::string TimeSpan::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+    {
+        traceEvent.AddField<int64>(name + ".timespan");
+        return "{0}ms";
+    }
+
+    void TimeSpan::FillEventData(Common::TraceEventContext & context) const
+    {
+        context.WriteCopy<int64>(TotalMilliseconds());
+    }
 
     ULONGLONG TraceEvent::InitializeTestKeyword()
     {

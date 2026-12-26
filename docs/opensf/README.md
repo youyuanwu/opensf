@@ -104,13 +104,19 @@ numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
 `Common/GlobalFwd.h` suffices for declarations using references or pointers
 to process-lifetime globals.
 
-Clang 21 can suggest private PAL headers or Boost.Test implementation
-headers instead of their public interfaces. Keep the public includes.
-For those sources, add the following argument to the `clang-tidy-21`
-command to exclude these providers from include diagnostics:
+Include `Common/TimeSpan.h`, `Common/DateTime.h` or `Common/StopwatchTime.h`
+directly for the corresponding time value. Their signed 64-bit tick encoding
+is implemented in `FabricSerializer.cpp` so time arithmetic does not pull
+in the serialization framework. `Common/RwLock.h` only forward-declares
+`TimeSpan`; include its definition when passing a timeout.
+
+Clang 21 can suggest private PAL, glibc and Boost.Test headers instead of
+their public interfaces, or flag `windows.h` as unused when PAL supplies its
+declarations indirectly. Keep the public includes. For those sources, add
+the following argument to the `clang-tidy-21` command:
 
 ```sh
--config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/internal/pal(_mstypes)?[.]h"}}'
+-config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/(windows|internal/(pal(rt|_mstypes|_assert)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
 ```
 
 ## Continuous integration

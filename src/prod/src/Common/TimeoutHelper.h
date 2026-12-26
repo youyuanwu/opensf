@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/macro.h"
+#include "Common/Stopwatch.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
     class TimeoutHelper

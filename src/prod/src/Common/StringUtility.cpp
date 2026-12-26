@@ -6,7 +6,6 @@
 #include "stdafx.h"
 #include <codecvt>
 #include <pdhmsg.h>
-#include <regex>
 
 using namespace std;
 

@@ -5,11 +5,17 @@
 
 #pragma once
 
-#include "Common/DateTime.h"
+#include <ntdef.h>
+#include "Common/IntegerTypes.h"
+
+struct FabricSerializationHelper;
 
 namespace Common
 {
+    class DateTime;
+    class FormatOptions;
     class TextWriter;
+    class TimeSpan;
 
     class StopwatchTime
     {
@@ -48,7 +54,8 @@ namespace Common
 
         static DateTime ToDateTime(StopwatchTime value);
 
-        FABRIC_PRIMITIVE_FIELDS_01(ticks_);
+        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
+        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
 
         static StopwatchTime GetLowerBound(StopwatchTime value, TimeSpan delta);
         static StopwatchTime GetUpperBound(StopwatchTime value, StopwatchTime baseTime);

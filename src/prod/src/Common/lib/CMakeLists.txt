@@ -245,14 +245,24 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(
         ../ConfigEntryUpgradePolicy.cpp
         ../crc.cpp
+        ../DateTime.cpp
         ../FabricSignal.cpp
         ../Formatter.cpp
         ../LogLevel.cpp
         ../Math.cpp
         ../PAL.cpp
+        ../PerformanceCounterAverageTimerData.cpp
+        ../PerformanceCounterDefinition.cpp
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
+        ../Random.cpp
+        ../SequenceNumber.cpp
+        ../Stopwatch.cpp
+        ../StopwatchTime.cpp
         ../TextWriter.cpp
+        ../ThreadErrorMessages.cpp
+        ../TimeoutHelper.cpp
+        ../TimeSpan.cpp
         ../TraceChannelType.cpp
         ../TraceFilterDescription.cpp
         ../TraceKeywords.cpp

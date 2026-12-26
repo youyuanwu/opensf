@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <regex>
 #if defined(PLATFORM_UNIX)
 #include <ifaddrs.h>
 #include <resolv.h>

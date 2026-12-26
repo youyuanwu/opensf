@@ -6,7 +6,6 @@
 #pragma once
 #include <codecvt>
 #include <pdhmsg.h>
-#include <regex>
 
 static Common::RwLock boostTaefBuffersLock;
 static Common::RwLock boostVerifyLock;

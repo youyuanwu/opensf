@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/PerformanceCounterDefinition.h"
+
+#include <string>
+#include <utility>
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterType.h"
 
 using namespace Common;
 

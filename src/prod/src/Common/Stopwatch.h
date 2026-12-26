@@ -5,8 +5,10 @@
 
 #pragma once
 
-#include "Common/DateTime.h"
+#include <ntdef.h>
+#include "Common/IntegerTypes.h"
 #include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
 
 namespace Common
 {

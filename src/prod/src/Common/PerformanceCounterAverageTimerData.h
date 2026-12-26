@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterData.h"
+
 namespace Common
 {
     class PerformanceCounterAverageTimerData

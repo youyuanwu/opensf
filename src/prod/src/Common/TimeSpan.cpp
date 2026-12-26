@@ -3,9 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/TimeSpan.h"
 
+#include <cctype>
+#include <limits>
+#include <locale>
+#include <regex>
+#include <sstream>
+#include <string>
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 namespace Common
 {
@@ -185,18 +195,6 @@ namespace Common
         }
         w.Write("{0:02d}.{1,03:d}", Seconds, Milliseconds);
     }
-
-    std::string TimeSpan::AddField(Common::TraceEvent & traceEvent, std::string const & name)
-    {   
-        traceEvent.AddField<int64>(name + ".timespan");
-        return "{0}ms";
-    }
-
-    void TimeSpan::FillEventData(Common::TraceEventContext & context) const
-    {
-        context.WriteCopy<int64>(TotalMilliseconds());
-    }
-
 
     TimeSpan TimeSpan::CreateTimespanWithRangeCheck(double value, int64 scale) 
     {

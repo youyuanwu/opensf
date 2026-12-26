@@ -5,8 +5,17 @@
 
 #pragma once
 
+#include <iosfwd>
+#include <time.h>
+#include <windows.h>
+#include "Common/IntegerTypes.h"
+#include "Common/TimeSpan.h"
+
+struct FabricSerializationHelper;
+
 namespace Common
 {
+    class FormatOptions;
     class TextWriter;
 
     class DateTime
@@ -74,7 +83,8 @@ namespace Common
         static DateTime const Zero;
         static DateTime const MaxValue;
 
-        FABRIC_PRIMITIVE_FIELDS_01(ticks_);
+        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
+        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
 
     private:
 #if defined(PLATFORM_UNIX)

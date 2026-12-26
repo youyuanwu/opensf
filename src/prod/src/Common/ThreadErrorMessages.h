@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <map>
+#include <string>
+#include <windef.h>
+#include "Common/RwLock.h"
+
 namespace Common
 {
     class ThreadErrorMessages
