@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/management/clustermanager/ApplicationPackageCleanupPolicy.h"
+#include "Common/AssertWF.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 
 namespace Management
 {

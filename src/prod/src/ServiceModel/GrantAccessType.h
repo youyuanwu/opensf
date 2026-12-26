@@ -5,6 +5,14 @@
 
 #pragma once 
 
+#include <sal.h>
+#include <string>
+
+namespace Common
+{
+    class TextWriter;
+}
+
 namespace ServiceModel
 {
     namespace GrantAccessType

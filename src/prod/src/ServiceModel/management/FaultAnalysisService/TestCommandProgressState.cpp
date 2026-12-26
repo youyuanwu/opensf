@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/management/FaultAnalysisService/TestCommandProgressState.h"
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 namespace Management
 {

@@ -79,6 +79,13 @@ and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
 directory. Otherwise CMake still injects the PCH. Remove the target's PCH
 registration and the per-source exceptions once all its sources are converted.
 
+`ServiceModel` is partway through this migration. Its standalone enums and
+fault analysis resources build without the PCH. Keep `ServiceModel/ServiceModel.h`
+out of converted files. For generated enum types, include
+`ServiceModel/PublicFabricTypes.h` for `FabricTypes.h` or
+`ServiceModel/InternalFabricTypes.h` for `FabricTypes_.h`. These wrappers
+limit Clang's ignored-attribute suppression to the generated headers.
+
 Check one source without rebuilding the library. The `clang-tidy` step is
 optional and uses Ubuntu's `clang-tidy-21` package:
 
@@ -134,6 +141,10 @@ the following argument to the `clang-tidy-21` command:
 ```sh
 -config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
 ```
+
+If Clang attributes a SAL annotation to a private PAL header, keep the public
+`<sal.h>` include. For the affected source only, replace `rt/sal` above with
+`rt/(sal|no_sal2)` or `rt/(sal|strsafe)` according to the reported provider.
 
 ## Continuous integration
 

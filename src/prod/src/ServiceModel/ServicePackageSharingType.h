@@ -5,6 +5,16 @@
 
 #pragma once 
 
+#include <sal.h>
+#include <string>
+#include "ServiceModel/PublicFabricTypes.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class TextWriter;
+}
+
 namespace ServiceModel
 {
     namespace ServicePackageSharingType

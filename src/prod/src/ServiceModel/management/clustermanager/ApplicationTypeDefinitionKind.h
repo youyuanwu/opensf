@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include "ServiceModel/PublicFabricTypes.h"
+
+namespace Common
+{
+    class TextWriter;
+}
+
 namespace Management
 {
     namespace ClusterManager

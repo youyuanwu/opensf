@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/naming/PartitionKind.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 using namespace std;
 using namespace Common;

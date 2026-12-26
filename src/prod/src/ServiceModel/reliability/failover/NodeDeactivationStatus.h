@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/EnumTrace.h"
+#include "Common/FabricSerialization.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
 namespace Reliability
 {
     namespace NodeDeactivationStatus

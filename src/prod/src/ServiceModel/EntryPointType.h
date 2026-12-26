@@ -5,6 +5,16 @@
 
 #pragma once 
 
+#include <sal.h>
+#include <string>
+#include "Common/EnumTrace.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+namespace Common
+{
+    class ErrorCode;
+}
+
 namespace ServiceModel
 {
     namespace EntryPointType

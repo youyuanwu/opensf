@@ -5,6 +5,16 @@
 
 #pragma once
 
+#include <sal.h>
+#include "Common/EnumTrace.h"
+#include "Common/FabricSerialization.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+namespace Common
+{
+    class ErrorCode;
+}
+
 namespace Reliability
 {
     namespace NodeDeactivationIntent

@@ -5,6 +5,9 @@
 
 #pragma once 
 
+#include <sal.h>
+#include "Common/EnumTrace.h"
+
 namespace ServiceModel
 {
     namespace Priority

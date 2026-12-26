@@ -2,7 +2,15 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosScheduleStatus.h"
+#include <string>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/management/FaultAnalysisService/FASResource.h"
 
 namespace Management
 {
@@ -73,7 +81,7 @@ namespace Management
                 }
             }
 
-            wstring ChaosScheduleStatus::ToString(ChaosScheduleStatus::Enum const & val)
+            std::wstring ChaosScheduleStatus::ToString(ChaosScheduleStatus::Enum const & val)
             {
                 switch (val)
                 {

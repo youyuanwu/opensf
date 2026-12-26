@@ -3,10 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 using namespace Common;
-using namespace ServiceModel;
 using namespace std;
 
 namespace Management

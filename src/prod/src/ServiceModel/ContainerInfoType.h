@@ -5,6 +5,10 @@
 
 #pragma once 
 
+#include <sal.h>
+#include <string>
+#include "Common/EnumTrace.h"
+
 namespace ServiceModel
 {
     namespace ContainerInfoType

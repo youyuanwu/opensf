@@ -5,6 +5,15 @@
 
 #pragma once 
 
+#include <sal.h>
+#include <string>
+#include "ServiceModel/PublicFabricTypes.h"
+
+namespace Common
+{
+    class TextWriter;
+}
+
 namespace ServiceModel
 {
     namespace ServiceCorrelationScheme

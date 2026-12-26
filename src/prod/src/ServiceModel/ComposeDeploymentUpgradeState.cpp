@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ComposeDeploymentUpgradeState.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 using namespace Common;

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+
 namespace Management
 {
     namespace FaultAnalysisService

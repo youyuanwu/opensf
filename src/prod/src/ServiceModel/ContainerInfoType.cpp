@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ContainerInfoType.h"
+#include <string>
+#include "Common/FormatHandler.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 using namespace Common;
 using namespace ServiceModel;

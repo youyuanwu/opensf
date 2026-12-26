@@ -2,7 +2,9 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/SingleInstanceDeploymentUpgradeState.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 using namespace Common;

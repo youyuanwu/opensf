@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include <sal.h>
+#include "ServiceModel/PublicFabricTypes.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class TextWriter;
+}
+
 namespace Management
 {
     namespace UpgradeOrchestrationService

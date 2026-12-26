@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/management/FaultAnalysisService/FASResource.h"
+#include "Common/StringResource.h"
 
-using namespace ServiceModel;
 using namespace Management::FaultAnalysisService;
 
 DEFINE_SINGLETON_RESOURCE(FASResource)

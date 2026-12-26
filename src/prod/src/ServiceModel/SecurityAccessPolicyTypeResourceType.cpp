@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/SecurityAccessPolicyTypeResourceType.h"
+#include <string>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 using namespace Common;

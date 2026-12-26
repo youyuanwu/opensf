@@ -5,6 +5,13 @@
 
 #pragma once 
 
+#include <sal.h>
+#include "Common/EnumTrace.h"
+#include "Common/Serializable.h"
+#include "Common/macro.h"
+#include "ServiceModel/EntryPointType.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
 namespace ServiceModel
 {
     namespace HostType
