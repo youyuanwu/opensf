@@ -242,6 +242,12 @@ add_precompiled_header(objects_Common ../stdafx.h)
 #add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common>)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
+    set_source_files_properties(
+        ../crc.cpp
+        ../Math.cpp
+        ../PAL.cpp
+        PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+
     foreach(target objects_Common objects_Common_Threadpool)
         target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL
             LibXml2::LibXml2 PkgConfig::LIBSSH2)

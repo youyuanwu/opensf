@@ -45,4 +45,6 @@ SetConsoleCtrlHandler(
 
 #ifdef __cplusplus
 }
+
+BOOL DefaultCtrlHandler(DWORD fdwCtrlType);
 #endif

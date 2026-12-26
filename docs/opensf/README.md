@@ -63,6 +63,34 @@ For optional local compiler caching, install `sccache` and configure with
 compiler launchers without changing the linker. Use `sccache --show-stats`
 to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
+## Reducing header dependencies
+
+`linux-dev` exports `out/build/linux-dev/compile_commands.json`. When migrating
+a Common source, include its matching header first, make that header compile
+on its own, and include the other headers the source uses directly. Remove
+`stdafx.h` and add the source to `SKIP_PRECOMPILE_HEADERS` in
+[Common/lib/CMakeLists.txt](../../src/prod/src/Common/lib/CMakeLists.txt).
+Otherwise CMake still injects the precompiled header (PCH). Leave the PCH
+enabled for sources that still rely on it.
+
+Check one source without rebuilding the library. The `clang-tidy` step is
+optional and uses Ubuntu's `clang-tidy-21` package:
+
+```sh
+cmake --preset linux-dev
+build=out/build/linux-dev
+obj=src/prod/src/Common/lib/CMakeFiles/objects_Common.dir/__/crc.cpp.o
+cmake --build --preset linux-dev --target "$obj"
+ninja -C "$build" -t deps "$obj"
+clang-tidy-21 -p "$build" -checks='-*,misc-include-cleaner' \
+    -warnings-as-errors=misc-include-cleaner src/prod/src/Common/crc.cpp
+```
+
+Check the dependency list for `cmake_pch`, `stdafx.h` and indirect umbrella
+includes. To keep edits to a leaf header from rebuilding unrelated targets,
+move its include out of `Common.h` and into its actual callers, as for
+`Common/crc.h` and `Common/Math.h`. Rebuild the affected callers and tests.
+
 ## Continuous integration
 
 The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds

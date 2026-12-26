@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/Math.h"
 #include <SfStatus.h>
 
 using namespace ktl;

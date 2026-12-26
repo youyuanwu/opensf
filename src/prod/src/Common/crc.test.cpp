@@ -8,6 +8,7 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/crc.h"
 
 using namespace std;
 

@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "PAL.h"
-#include <signal.h>
-#include <sys/time.h>
-#include <sys/resource.h>
+#include "retail/native/FabricCommon/TraceWrapper.Linux.h"
 
-extern BOOL DefaultCtrlHandler(DWORD fdwCtrlType);
+#include <signal.h>
+#include <sys/resource.h>
+#include <wincon.h>
 
 void __attribute__((constructor)) common_ctor()
 {
-    SetConsoleCtrlHandler((PHANDLER_ROUTINE)DefaultCtrlHandler, true);
+    SetConsoleCtrlHandler(DefaultCtrlHandler, true);
 
     struct rlimit rl;
     getrlimit(RLIMIT_NOFILE, &rl);
@@ -23,13 +22,6 @@ void __attribute__((constructor)) common_ctor()
 }
 
 // For KTL linkage: resolve LttngTraceWrapper into TraceWrapper in ServiceFabric
-extern "C" extern void TraceWrapper(
-        const char * taskName,
-        const char * eventName,
-        int level,
-        const char * id,
-        const char * data);
-
 extern "C" void LttngTraceWrapper(
         const char * taskName,
         const char * eventName,

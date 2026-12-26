@@ -16,6 +16,7 @@
       "inherits": "linux-release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "CMAKE_C_FLAGS_DEBUG": "-O0 -gline-tables-only",
         "CMAKE_CXX_FLAGS_DEBUG": "-O0 -gline-tables-only"
       }
