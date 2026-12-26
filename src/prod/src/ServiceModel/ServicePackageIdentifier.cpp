@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ServicePackageIdentifier.h"
+#include <cstddef>
+#include <string>
+#include <utility>
+#include "Common/AssertWF.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricSerializer.h" // IWYU pragma: keep
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/GlobalFwd.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ApplicationIdentifier.h"
 
 using namespace std;
 using namespace Common;
@@ -217,4 +236,19 @@ wstring ServicePackageIdentifier::GetServicePackageIdentifierString(wstring cons
 wstring ServicePackageIdentifier::GetServicePackageIdentifierString(ApplicationIdentifier const & applicationId, wstring const & servicePackageName)
 {
     return GetServicePackageIdentifierString(applicationId.ToString(), servicePackageName);
+}
+
+std::string ServicePackageIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    std::string format = "{0}";
+    size_t index = 0;
+
+    traceEvent.AddEventField<std::wstring>(format, name + ".id", index);
+
+    return format;
+}
+
+void ServicePackageIdentifier::FillEventData(Common::TraceEventContext & context) const
+{
+    context.WriteCopy<std::wstring>(GetServicePackageIdentifierString(applicationIdentifier_, servicePackageName_));
 }

@@ -9,11 +9,14 @@
 #include <string>
 #include "Common/FabricSerializationHelper.h"
 #include "Common/LargeInteger.h"
-#include "Common/TraceEvent.h"
 
 namespace Common
 {
     class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
 }
 
 namespace Federation
@@ -177,7 +180,7 @@ namespace Federation
         // Exceptions: (optional)
         //       none (this must be guaranteed)
         //
-        bool NodeId::Precedes(const NodeId& id) const;
+        bool Precedes(const NodeId& id) const;
 
         /// Calculate the middle point between this node and other node on the
         /// successor side.
@@ -224,15 +227,7 @@ namespace Federation
 
         Common::LargeInteger const & getIdValue() const;
 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {
-            std::string format = "{0}";
-            size_t index = 0;
-
-            traceEvent.AddEventField<Common::LargeInteger>(format, name, index);
-            
-            return format;
-        }
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
         void FillEventData(Common::TraceEventContext & context) const
         {

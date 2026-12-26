@@ -5,6 +5,19 @@
 
 #pragma once 
 
+#include <string>
+#include "Common/FabricSerialization.h"
+#include "ServiceModel/ServicePackageVersionInstance.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+
+namespace Common
+{
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace ServiceModel
 {
     class VersionedServiceTypeIdentifier : public Serialization::FabricSerializable
@@ -35,22 +48,9 @@ namespace ServiceModel
         
         FABRIC_FIELDS_02(id_, servicePackageVersionInstance_);
 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {   
-            std::string format = "{{0},{1}}";
-            size_t index = 0;
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
-            traceEvent.AddEventField<ServiceModel::ServiceTypeIdentifier>(format, name + ".serviceTypeId", index);
-            traceEvent.AddEventField<ServiceModel::ServicePackageVersionInstance>(format, name + ".servicePkgVersionInstance", index);
-
-            return format;
-        }
-
-        void FillEventData(Common::TraceEventContext & context) const
-        {
-            context.Write<ServiceModel::ServiceTypeIdentifier>(id_);
-            context.Write<ServiceModel::ServicePackageVersionInstance>(servicePackageVersionInstance_);
-        }
+        void FillEventData(Common::TraceEventContext & context) const;
 
     private:
         ServiceTypeIdentifier id_;

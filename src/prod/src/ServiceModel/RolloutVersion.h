@@ -5,6 +5,20 @@
 
 #pragma once
 
+#include <sal.h>
+#include <string>
+#include <windows.h>
+#include "Common/FabricSerialization.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace ServiceModel
 {
     class RolloutVersion : public Serialization::FabricSerializable
@@ -45,18 +59,9 @@ namespace ServiceModel
 
         const static RolloutVersion Invalid;
                 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {            
-            traceEvent.AddField<uint32>(name + ".major");
-            traceEvent.AddField<uint32>(name + ".minor");
-            return "{0}:{1}";
-        }
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
-        void FillEventData(Common::TraceEventContext & context) const
-        {
-            context.WriteCopy<uint32>(static_cast<uint32>(major_));
-            context.WriteCopy<uint32>(static_cast<uint32>(minor_));
-        }
+        void FillEventData(Common::TraceEventContext & context) const;
 
     private:
         ULONG major_;

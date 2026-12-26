@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include "Common/Serializable.h"
+#include "Common/macro.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+namespace Common
+{
+    class TextWriter;
+}
+
 namespace Management
 {
     namespace ImageStore

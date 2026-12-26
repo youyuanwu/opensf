@@ -5,6 +5,18 @@
 
 #pragma once 
 
+#include <sal.h>
+#include <string>
+#include <windows.h>
+#include "Common/EnumTrace.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "Common/Guid.h"
+#include "Common/Serializable.h"
+#include "Common/macro.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
 namespace ServiceModel
 {
     namespace ServicePackageActivationMode

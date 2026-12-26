@@ -5,6 +5,15 @@
 
 #pragma once 
 
+#include <sal.h>
+#include <string>
+
+namespace Common
+{
+    class ErrorCode;
+    class TextWriter;
+}
+
 namespace ServiceModel
 {
     namespace SecurityPrincipalAccountType

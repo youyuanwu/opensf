@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/modelV2/DiagnosticsSinkKind.h"
+#include <string>
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

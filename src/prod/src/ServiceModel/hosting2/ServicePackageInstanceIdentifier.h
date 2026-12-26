@@ -5,6 +5,26 @@
 
 #pragma once
 
+#include <memory>
+#include <sal.h>
+#include <string>
+#include "Common/EnvironmentMap.h"
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "ServiceModel/ApplicationIdentifier.h"
+#include "ServiceModel/ServicePackageActivationContext.h"
+#include "ServiceModel/ServicePackageIdentifier.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace Hosting2
 {
     class ServicePackageInstanceIdentifier;
@@ -57,16 +77,9 @@ namespace Hosting2
         
         bool IsActivationOf(ServiceModel::ServicePackageIdentifier servicePackageId) const;
 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {
-            traceEvent.AddField<std::wstring>(name + ".servicePackageInstanceIdentifier");
-            return "[{0}:{1}]";
-        }
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
-        void FillEventData(Common::TraceEventContext & context) const
-        {
-            context.WriteCopy<std::wstring>(this->ToString());
-        }
+        void FillEventData(Common::TraceEventContext & context) const;
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
         static Common::ErrorCode FromEnvironmentMap(

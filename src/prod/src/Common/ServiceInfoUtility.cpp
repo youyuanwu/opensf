@@ -7,9 +7,9 @@
 #include <FabricTypes.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
-#include "Common/VariableArgument.h"
 
-using namespace std;
+import opensf.common.formatting;
+
 using namespace Common;
 
 

@@ -1128,6 +1128,7 @@ private:
 #include <KResumable.h>
 #include <kevent.h>
 #include <algorithm>
+#include <exception>
 
 namespace ktl
 {

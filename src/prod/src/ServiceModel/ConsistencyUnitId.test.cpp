@@ -3,15 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-
+#include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
 #include <boost/test/unit_test.hpp>
+#include <functional>
+#include <string>
+#include "Common/AssertWF.h"
 #include "Common/boost-taef.h"
+#include "Common/VariableArgument.h"
 
 using namespace Common;
 using namespace Reliability;
-using namespace ServiceModel;
 using namespace std;
 
 namespace ServiceModelTests

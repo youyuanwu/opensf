@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/EnumTrace.h"
+
 namespace Reliability
 {
     namespace ReplicaLifeCycleState

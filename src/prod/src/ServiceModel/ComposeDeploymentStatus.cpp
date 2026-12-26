@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ComposeDeploymentStatus.h"
+#include <string>
+#include "ServiceModel/InternalFabricTypes.h"
+
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

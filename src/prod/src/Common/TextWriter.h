@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <array>
+#include <span>
 #include <stddef.h>
 #include <string>
-#include <type_traits>
 #include <utility>
-#include <vector>
 #include <sal.h>
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
@@ -44,30 +44,24 @@ namespace Common
         void WriteElementBegin(int & itemCount) { if ( itemCount++ > 0 ) WriteChar(' '); }
         void WriteElementEnd(int &)             {}
         void WriteString(std::string const & value);
-		void Write(VariableArgument const & arg);
-		template <class ...Args>
-		typename std::enable_if<sizeof...(Args) != 0, void>::type
-		Write(StringLiteral format, Args&& ...args)
-		{
-			const int n = sizeof...(Args);
+        void Write(VariableArgument const & arg);
 
-			std::vector<VariableArgument> vec{ std::forward<Args>(args)... };
-			VariableArgument const * _args[n];
-			for (auto i = 0; i < n; ++i)
-			{
-				_args[i] = &vec[i];
-			}
-			TextWriter::InternalWrite(format, n, _args);
-		}
-		void WriteLine(VariableArgument const & arg);
-		void WriteLine();
-    	template <class ...Args>
-		typename std::enable_if<sizeof...(Args) != 0, void>::type
-		WriteLine(StringLiteral format, Args&& ...args)
-		{
-			Write(format, std::forward<Args>(args)...);
-			WriteLine();
-		}
+        template <class... Args> requires (sizeof...(Args) > 0)
+        void Write(StringLiteral format, Args&&... args)
+        {
+            std::array<VariableArgument, sizeof...(Args)> arguments{std::forward<Args>(args)...};
+            InternalWrite(format, arguments);
+        }
+
+        void WriteLine(VariableArgument const & arg);
+        void WriteLine();
+
+        template <class... Args> requires (sizeof...(Args) > 0)
+        void WriteLine(StringLiteral format, Args&&... args)
+        {
+            Write(format, std::forward<Args>(args)...);
+            WriteLine();
+        }
         
     protected:
         virtual ~TextWriter() {}
@@ -75,7 +69,7 @@ namespace Common
         virtual void WriteUnicodeBuffer(wchar_t const * buf, size_t ccLen) = 0;
 
     private:
-        void InternalWrite(StringLiteral format, int argCount, VariableArgument const ** args);
+        void InternalWrite(StringLiteral format, std::span<VariableArgument const> args);
     };
 
     class StringWriter : public TextWriter

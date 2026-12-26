@@ -5,6 +5,10 @@
 
 #pragma once 
 
+#include <sal.h>
+#include "Common/EnumTrace.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
 namespace ServiceModel
 {
     namespace ProgressUnitType

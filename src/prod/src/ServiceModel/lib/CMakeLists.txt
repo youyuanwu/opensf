@@ -750,6 +750,126 @@ add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 
 if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
+
+    set_source_files_properties(
+        ../ApplicationIsolationPolicyType.cpp
+        ../ApplicationStatus.cpp
+        ../ApplicationTypeStatus.cpp
+        ../AssemblyType.cpp
+        ../ClientServerTransportType.cpp
+        ../ComposeDeploymentUpgradeState.cpp
+        ../ComposeDeploymentStatus.cpp
+        ../ContainerIsolationMode.cpp
+        ../DeploymentStatus.cpp
+        ../DllHostIsolationPolicyType.cpp
+        ../EntryPointStatus.cpp
+        ../modelV2/DiagnosticsSinkKind.cpp
+        ../modelV2/ApplicationScopedVolumeProvider.cpp
+        ../modelV2/HttpHeaderMatchType.cpp
+        ../modelV2/HttpPathMatchType.cpp
+        ../PackageSharingPolicyTypeScope.cpp
+        ../PartitionSchemeDescription.cpp
+        ../RunAsPolicyTypeEntryPointType.cpp
+        ../SecurityAccessPolicyTypeResourceType.cpp
+        ../ServicePackageSharingType.cpp
+        ../SingleInstanceDeploymentStatus.cpp
+        ../SingleInstanceDeploymentUpgradeState.cpp
+        ../management/FileStoreService/FileState.cpp
+        ../management/clustermanager/ApplicationTypeDefinitionKind.cpp
+        ../management/clustermanager/VolumeProvider.cpp
+        ../management/ImageStore/CopyFlag.cpp
+        ../management/FaultAnalysisService/TestCommandProgressState.cpp
+        ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
+        ../naming/NamePropertyOperationType.cpp
+        ../naming/PropertyBatchInfoType.cpp
+        ../naming/PartitionKind.cpp
+        ../naming/UserServiceState.cpp
+        ../reliability/failover/NodeUpgradePhase.cpp
+        ../reliability/failover/UpgradeSafetyCheckKind.cpp
+        ../reliability/failover/SafetyCheckKind.cpp
+        ../reliability/failover/ScalingTriggerKind.cpp
+        ../reliability/failover/ScalingMechanismKind.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+
+    set_source_files_properties(
+        ../ApplicationIdentifier.cpp
+        ../ApplicationVersion.cpp
+        ../CodePackageIdentifier.cpp
+        ../Constants.cpp
+        ../ContainerInfoType.cpp
+        ../EndpointType.cpp
+        ../EntryPointType.cpp
+        ../GrantAccessType.cpp
+        ../HealthState.cpp
+        ../HostType.cpp
+        ../HostIsolationMode.cpp
+        ../MonitoredUpgradeFailureAction.cpp
+        ../NetworkType.cpp
+        ../Priority.cpp
+        ../ProgressUnitType.cpp
+        ../ProtocolType.cpp
+        ../RollingUpgradeMode.cpp
+        ../RolloutVersion.cpp
+        ../SecurityPrincipalAccountType.cpp
+        ../ServiceCorrelationScheme.cpp
+        ../ServicePackageActivationContext.cpp
+        ../ServicePackageIdentifier.cpp
+        ../ServicePackageVersion.cpp
+        ../ServicePackageVersionInstance.cpp
+        ../ServiceTypeIdentifier.cpp
+        ../UpgradeType.cpp
+        ../VersionedApplicationIdentifier.cpp
+        ../VersionedServicePackageIdentifier.cpp
+        ../VersionedServiceTypeIdentifier.cpp
+        ../WeightType.cpp
+        ../AccessControl/ResourceType.cpp
+        ../federation/NodeId.cpp
+        ../federation/NodeInstance.cpp
+        ../hosting2/ServicePackageInstanceIdentifier.cpp
+        ../hosting2/ServiceTypeInstanceIdentifier.cpp
+        ../hosting2/CodePackageInstanceIdentifier.cpp
+        ../management/FileStoreService/StoreFileVersion.cpp
+        ../management/clustermanager/ApplicationDefinitionKind.cpp
+        ../management/clustermanager/ApplicationPackageCleanupPolicy.cpp
+        ../management/clustermanager/NodeTask.cpp
+        ../management/clustermanager/ApplicationUpgradeState.cpp
+        ../management/clustermanager/FabricUpgradeState.cpp
+        ../management/clustermanager/InfrastructureTaskState.cpp
+        ../management/clustermanager/UpgradeFailureReason.cpp
+        ../management/HealthManager/EntityKind.cpp
+        ../management/RepairManager/RepairImpactKind.cpp
+        ../management/RepairManager/RepairTargetKind.cpp
+        ../management/RepairManager/RepairTaskHealthCheckState.cpp
+        ../management/RepairManager/RepairTaskResult.cpp
+        ../management/RepairManager/RepairResourceIdentifierKind.cpp
+        ../management/RepairManager/RepairTaskFlags.cpp
+        ../management/RepairManager/RepairTaskState.cpp
+        ../management/FaultAnalysisService/DataLossMode.cpp
+        ../management/FaultAnalysisService/FASResource.cpp
+        ../management/FaultAnalysisService/QuorumLossMode.cpp
+        ../management/FaultAnalysisService/RestartPartitionMode.cpp
+        ../management/FaultAnalysisService/PartitionSelectorType.cpp
+        ../management/FaultAnalysisService/Chaos/ChaosStatus.cpp
+        ../management/FaultAnalysisService/Chaos/ChaosScheduleStatus.cpp
+        ../naming/ServiceLocationVersion.cpp
+        ../Query/QueryNames.cpp
+        ../reliability/failover/NodeDeactivationIntent.cpp
+        ../reliability/failover/ConsistencyUnitId.cpp
+        ../reliability/failover/NodeDeactivationStatus.cpp
+        ../reliability/failover/FaultType.cpp
+        ../reliability/failover/VersionedConsistencyUnitId.cpp
+        ../reliability/failover/GenerationNumber.cpp
+        ../reliability/failover/ServiceTypeUpdateKind.cpp
+        ../reliability/failover/ReconfigurationResult.cpp
+        ../reliability/failover/ReconfigurationType.cpp
+        ../reliability/failover/ReplicaLifeCycleState.cpp
+        ../transport/ProtectionLevel.cpp
+        ../transport/RoleMask.cpp
+        ../store/MigrationPhase.cpp
+        ../store/MigrationState.cpp
+        ../store/ProviderKind.cpp
+        PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+
     target_link_libraries(${lib_ServiceModel} PUBLIC Common)
 endif()
 

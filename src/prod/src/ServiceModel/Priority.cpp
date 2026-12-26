@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/Priority.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 using namespace Common;

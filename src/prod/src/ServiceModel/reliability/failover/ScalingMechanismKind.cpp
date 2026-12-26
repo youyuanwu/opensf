@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "ScalingMechanismKind.h"
+#include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
 
-using namespace std;
+import opensf.common.formatting;
+
 using namespace Common;
 using namespace Reliability;
 

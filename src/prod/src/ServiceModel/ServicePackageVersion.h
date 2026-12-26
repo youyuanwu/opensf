@@ -5,6 +5,23 @@
 
 #pragma once
 
+#include <sal.h>
+#include <string>
+#include "Common/EnvironmentMap.h"
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "ServiceModel/ApplicationVersion.h"
+#include "ServiceModel/RolloutVersion.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace ServiceModel
 {
     class ServicePackageVersion : public Serialization::FabricSerializable

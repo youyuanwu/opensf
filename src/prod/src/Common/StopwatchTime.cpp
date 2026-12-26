@@ -5,14 +5,13 @@
 
 #include "Common/StopwatchTime.h"
 
-#include <limits>
 #include "Common/DateTime.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
-#include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
 
 namespace Common
 {

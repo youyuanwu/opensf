@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/naming/ServiceLocationVersion.h"
+#include <string>
+#include <windows.h>
+#include "Common/FabricSerializer.h" // IWYU pragma: keep
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
  
 namespace Naming
 {

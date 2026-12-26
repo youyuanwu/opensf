@@ -1,6 +1,7 @@
 {
   "name": "opensf",
   "dependencies": [
+    "magic-enum",
     {
       "name": "stdexec",
       "features": ["standalone-asio"]

@@ -5,6 +5,11 @@
 
 #pragma once
 
+namespace Common
+{
+    class TextWriter;
+}
+
 namespace Naming
 {
     namespace UserServiceState

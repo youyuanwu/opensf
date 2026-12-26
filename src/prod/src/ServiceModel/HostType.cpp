@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/HostType.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/EntryPointType.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 using namespace std;
 using namespace Common;

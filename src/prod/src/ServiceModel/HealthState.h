@@ -4,6 +4,10 @@
 
 #pragma once
 
+#include <string>
+#include "Common/EnumTrace.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
 namespace ServiceModel
 {
     namespace HealthState

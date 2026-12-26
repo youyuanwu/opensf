@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
+#include "Common/IntegerTypes.h"
+
+import opensf.common.formatting;
 
 using namespace Common;
 

@@ -5,8 +5,13 @@
 
 #include "Common/TextWriter.h"
 
+#include <algorithm>
+#include <charconv>
+#include <limits>
+#include <span>
 #include <stddef.h>
 #include <string>
+#include <system_error>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Formatter.h"
@@ -50,100 +55,48 @@ namespace Common
         buffer_.append(buf, ccLen);
     }
 
-    // refactor: get rid of the pragma warning 4146
-
     void TextWriter::WriteNumber(uint64 val, const FormatOptions& formatOpt, bool negative)
     {
-        static char HexSmall[] = "0123456789abcdef";
-        static char HexCapitals[] = "0123456789ABCDEF";
+        constexpr int maxWidth = 32;
+        constexpr int maxDigits = std::numeric_limits<uint64>::digits;
+        ASSERT_IFNOT(formatOpt.width >= -1 && formatOpt.width <= maxWidth, "formatOpt width out of range", formatOpt.width);
 
-        int base = 10;
-        bool lowerCase = true;
-        bool prefix = false;
-        int pad = formatOpt.width;
+        char const spec = formatOpt.formatString.empty() ? '\0' : formatOpt.formatString.front();
+        bool const hex = spec == 'x' || spec == 'X';
+        int const base = hex ? 16 : (spec == 'b' || spec == 'B' ? 2 : 10);
+        negative = negative && !hex;
 
-        if(!formatOpt.formatString.empty())
+        // Leave room before the digits for SF padding and b', and after them for the closing quote.
+        char buffer[2 + maxWidth + maxDigits + 1];
+        char * first = buffer + 2 + maxWidth;
+        auto [last, error] = std::to_chars(first, first + maxDigits, negative ? 0 - val : val, base);
+        ASSERT_IFNOT(error == std::errc{}, "Integer conversion failed");
+
+        if (spec == 'X')
         {
-            switch (formatOpt.formatString[0])
+            for (auto p = first; p != last; ++p)
             {
-                case 'x': base = 16; lowerCase = true; negative = false; break;
-                case 'X': base = 16; lowerCase = false; negative = false; break;
-                case 'b': base = 2; break;
-                case 'B': base = 2; prefix = true; break;
+                if (*p >= 'a' && *p <= 'f') *p -= 'a' - 'A';
             }
         }
 
-        const char* hex = lowerCase ? HexSmall : HexCapitals;
-        const int N = 64;
-        ASSERT_IFNOT((base == 2) || (base == 10) || (base == 16), "invalid base", base);
-        ASSERT_IFNOT(pad >= -1 && pad < 33, "formatOpt width out of range", pad);
-
-        char buf[N];
-        int i = N;
-
-        if (negative) 
+        if (negative) *--first = '-';
+        if (formatOpt.width > last - first)
         {
-    #pragma warning(disable: 4146) // unary minus operator applied to unsigned type
-            val = -val;
-    #pragma warning(error: 4146)
+            auto padded = last - formatOpt.width;
+            std::fill(padded, first, formatOpt.leadingZero ? '0' : ' ');
+            first = padded;
+        }
+        if (spec == 'B')
+        {
+            *--first = '\'';
+            *--first = 'b';
+            *last++ = '\'';
         }
 
-        if (2 == base && prefix) {
-            buf[--i] = '\'';
-            ++pad; // to compensate for the trailing '
-        }
-
-        for(;;) 
-        {
-            buf[--i] = hex[val % base];
-            val /= base;
-            if (0 == val) 
-            {
-                break;
-            }
-        }
-        if (negative) 
-        {
-            buf[--i] = '-';
-        }
-
-        if (formatOpt.leadingZero)
-        {
-            for (int j = N - pad; j < i; ++j)
-                buf[j] = '0';
-        }
-        else
-        {
-            for (int j = N - pad; j < i; ++j)
-                buf[j] = ' ';
-        }
-
-        if (N - pad < i) 
-            i = N - pad;
-
-        if (16 == base) 
-        {
-            //buf[--i] = 'x';
-            //buf[--i] = '0';
-        }
-        else if (2 == base && prefix)
-        {
-            buf[--i] = '\'';
-            buf[--i] = 'b';
-        }
-
-        WriteAsciiBuffer(buf + i, 64 - i);
-
-        if (formatOpt.formatString[0] == 'r')
-        {
-            switch(val % 10)
-            {
-            case 1: WriteAsciiBuffer("st",2); break;
-            case 2: WriteAsciiBuffer("nd",2); break;
-            case 3: WriteAsciiBuffer("rd",2); break;
-            default: WriteAsciiBuffer("th",2); break;
-            }
-        }
+        WriteAsciiBuffer(first, last - first);
+        // The legacy digit loop consumed the value before selecting the suffix.
+        if (spec == 'r') WriteAsciiBuffer("th", 2);
     }
 
 	void TextWriter::Write(VariableArgument const & arg)
@@ -172,7 +125,7 @@ namespace Common
     // - A string cannot end on "{"
     // - "{" must be followed by a number
     // - Others
-    void TextWriter::InternalWrite(StringLiteral format, int argCount, VariableArgument const ** args)
+    void TextWriter::InternalWrite(StringLiteral format, std::span<VariableArgument const> args)
     {
         const char* chunk_beg = format.begin();
         const char* p = chunk_beg;
@@ -272,9 +225,9 @@ namespace Common
                     return;
                 }
 
-                if (index < argCount && args[index]->IsValid())
+                if (static_cast<size_t>(index) < args.size() && args[index].IsValid())
                 {
-                    args[index]->WriteTo(*this, formatOpt);
+                    args[index].WriteTo(*this, formatOpt);
                 }
                 else
                 {
@@ -295,79 +248,8 @@ namespace Common
         return w;
     }
 
-	namespace detail
-	{
-		std::string format_handler::operator () (
-			StringLiteral format,
-			VariableArgument const & arg0,
-			VariableArgument const & arg1,
-			VariableArgument const & arg2,
-			VariableArgument const & arg3,
-			VariableArgument const & arg4,
-			VariableArgument const & arg5,
-			VariableArgument const & arg6,
-			VariableArgument const & arg7,
-			VariableArgument const & arg8,
-			VariableArgument const & arg9,
-			VariableArgument const & arg10,
-			VariableArgument const & arg11,
-			VariableArgument const & arg12,
-			VariableArgument const & arg13) const
-		{
-			std::string result;
-			result.reserve(64);
-			StringWriterA(result).Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
-			return result;
-		}
-
-		std::wstring wformat_handler::operator () (
-			StringLiteral format,
-			VariableArgument const & arg0,
-			VariableArgument const & arg1,
-			VariableArgument const & arg2,
-			VariableArgument const & arg3,
-			VariableArgument const & arg4,
-			VariableArgument const & arg5,
-			VariableArgument const & arg6,
-			VariableArgument const & arg7,
-			VariableArgument const & arg8,
-			VariableArgument const & arg9,
-			VariableArgument const & arg10,
-			VariableArgument const & arg11,
-			VariableArgument const & arg12,
-			VariableArgument const & arg13) const
-		{
-			std::wstring result;
-			result.reserve(64);
-			StringWriter(result).Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
-			return result;
-		}
-
-		std::wstring wformat_handler::operator () (
-			std::wstring const & wformat,
-			VariableArgument const & arg0,
-			VariableArgument const & arg1,
-			VariableArgument const & arg2,
-			VariableArgument const & arg3,
-			VariableArgument const & arg4,
-			VariableArgument const & arg5,
-			VariableArgument const & arg6,
-			VariableArgument const & arg7,
-			VariableArgument const & arg8,
-			VariableArgument const & arg9,
-			VariableArgument const & arg10,
-			VariableArgument const & arg11,
-			VariableArgument const & arg12,
-			VariableArgument const & arg13) const
-		{
-			std::string format;
-			StringUtility::Utf16ToUtf8(wformat, format);
-			StringLiteral lformat(format.c_str(), format.c_str() + format.size());
-
-			std::wstring result;
-			result.reserve(64);
-			StringWriter(result).Write(lformat, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
-			return result;
-		}
-	}
+    std::string detail::wformat_handler::ToUtf8(std::wstring const & format)
+    {
+        return StringUtility::Utf16ToUtf8(format);
+    }
 }

@@ -5,9 +5,8 @@
 
 #include "Common/TraceChannelType.h"
 
-#include <stdexcept>
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+import std;
+import opensf.common.formatting;
 
 namespace Common
 {

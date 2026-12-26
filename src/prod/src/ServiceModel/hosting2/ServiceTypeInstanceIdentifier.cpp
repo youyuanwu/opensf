@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/hosting2/ServiceTypeInstanceIdentifier.h"
+#include <string>
+#include <utility>
+#include "Common/FabricSerializer.h" // IWYU pragma: keep
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/GlobalFwd.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ServicePackageActivationContext.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
 
 using namespace std;
 using namespace Common;
@@ -129,4 +145,15 @@ wstring ServiceTypeInstanceIdentifier::ToString() const
     {
         return wformatString("{0}{1}{2}", packageInstanceIdentifier_.ToString(), Delimiter, serviceTypeName_);
     }
+}
+
+std::string ServiceTypeInstanceIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    traceEvent.AddField<std::wstring>(name + ".identifier");
+    return "{0}";
+}
+
+void ServiceTypeInstanceIdentifier::FillEventData(Common::TraceEventContext & context) const
+{
+    context.WriteCopy<std::wstring>(ToString());
 }

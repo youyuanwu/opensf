@@ -23,8 +23,11 @@ Revision History:
 --*/
 
 #include <ktl.h>
+#if defined(PLATFORM_UNIX)
+#include <pthread.h>
+#endif
 
-
+
 KSpinLock::KSpinLock()
 /*++
 

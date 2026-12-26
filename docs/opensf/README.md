@@ -13,8 +13,10 @@ the `Fabric` executable, static `FabricCommonStatic` and `FabricRuntime`,
 the [native shared libraries](#native-shared-libraries),
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
-native tests with CMake 3.24 or newer, Clang, libc++ and C++20
-coroutines. It does not require Docker, the managed build, or the legacy
+native tests with CMake 3.28 or newer, Ninja 1.11 or newer, Clang with
+matching `clang-scan-deps`, and libc++ with its C++23 `std.cppm` source.
+The native build uses C++23 by default, including for code that still uses headers.
+It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
 
 On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
@@ -63,6 +65,67 @@ For optional local compiler caching, install `sccache` and configure with
 compiler launchers without changing the linker. Use `sccache --show-stats`
 to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
+## C++23 standard library and formatting modules
+
+The native build compiles libc++'s `std` interface and
+[opensf.common.formatting](../../opensf/modules/formatting.cppm) once per build
+tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
+CMake's `CXX_MODULES` file sets rather than the version-specific experimental
+`import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
+LLVM installation. For a different layout, set `OPENSF_LIBCXX_STD_MODULE`
+to the full path of the matching libc++ module source when configuring.
+
+The formatting module exposes the existing Common writers, formatting
+options, argument conversions, `formatString` and `wformatString`. It includes
+their headers in the global module fragment so importers and header-based
+callers use the same types and symbols. Both module interfaces disable
+delayed template parsing and bypass the compiler launcher so Clang always
+produces the compiled module interface (`.pcm`) alongside each object.
+
+When migrating a writer, include its own header and any other direct
+dependencies first. Replace direct STL and formatting includes as needed:
+
+```cpp
+import std;
+import opensf.common.formatting;
+```
+
+Use `import std;` in implementations, not in headers shared with unscanned
+sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
+uses `<iosfwd>` to declare a string return type, while
+[FileState.cpp](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.cpp)
+imports `std` for the definition. Keep headers that supply macros such as
+`<cerrno>` for `errno`.
+
+Link the compiling target to `Common` and set `CXX_SCAN_FOR_MODULES ON`
+on the importing source in that target's CMake directory. For a target
+with a PCH, also set `SKIP_PRECOMPILE_HEADERS ON` on that source. See
+[ServiceModel](../../src/prod/src/ServiceModel/lib/CMakeLists.txt) and
+[ClientServerTransportType.cpp](../../src/prod/src/ServiceModel/ClientServerTransportType.cpp).
+CMake scans module interfaces automatically; other sources are not
+scanned unless explicitly enabled. Imports do not supply preprocessor macros.
+Keep the direct headers for macros and check for indirect formatting
+includes that would defeat the parsing savings.
+
+The module also supplies `VariableArgument` for implicit conversions in
+formatted assertions. Keep `Common/AssertWF.h` for the assertion macros;
+see [AsyncOperationState.cpp](../../src/prod/src/Common/AsyncOperationState.cpp).
+When evaluating more consumers, compare the direct compile with the scan
+and compile together using an already built module. Sources that still
+parse most formatting dependencies through other headers may be slower.
+
+### Enum diagnostics
+
+For ordinary enums, implement the existing `WriteToTextWriter` hook with
+`Common::WriteEnum(writer, value)` from `opensf.common.formatting`.
+The module uses `magic_enum` to write the declared name or, if no name is
+found, the decimal underlying value. For example, the DLL-host kind now
+prints `Managed` instead of `ManagedAssembly`, and the upgrade phase prints
+`Upgrading` instead of `InProgress`. These are diagnostic labels, not stable
+serialization names. Keep manifest, public API and JSON conversions separate.
+Keep explicit writers for flag combinations, special aliases and values
+outside the default reflection range (-128 through 127).
+
 ## Reducing header dependencies
 
 `linux-dev` exports `out/build/linux-dev/compile_commands.json`. Native
@@ -78,6 +141,16 @@ When converting a source in a target that still uses a PCH, remove `stdafx.h`
 and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
 directory. Otherwise CMake still injects the PCH. Remove the target's PCH
 registration and the per-source exceptions once all its sources are converted.
+
+`ServiceModel` is partway through this migration. Its standalone enums,
+application and package identifiers, versions and Federation node values
+build without the PCH. Keep `ServiceModel/ServiceModel.h` out of converted
+files. Define trace field registration in the implementation so value
+headers need only declare `TraceEvent` and `TraceEventContext`.
+For generated enum types, include
+`ServiceModel/PublicFabricTypes.h` for `FabricTypes.h` or
+`ServiceModel/InternalFabricTypes.h` for `FabricTypes_.h`. These wrappers
+limit Clang's ignored-attribute suppression to the generated headers.
 
 Check one source without rebuilding the library. The `clang-tidy` step is
 optional and uses Ubuntu's `clang-tidy-21` package:
@@ -97,16 +170,30 @@ includes. To keep edits to a leaf header from rebuilding unrelated targets,
 move its include out of `Common.h` and into its actual callers, as for
 `Common/crc.h` and `Common/Math.h`. Rebuild the affected callers and tests.
 
+Use `Common/EnvironmentMap.h` for the case-insensitive environment map
+without pulling in the environment APIs and text tracing. Use
+`Common/PlatformString.h` for `StringT`, `StringLiteralT` and `GlobalStringT`
+without the rest of `Common/Utility.h`.
+
 Use `Common/IntegerTypes.h` for the SF integer aliases, `Common/StringLiteral.h`
 for literal views and `Common/StringCollection.h` for `StringCollection` and
 `StringMap`. These remain available through
 `Common/Types.h`, but including that header also pulls in the certificate
 types and OpenSSL. Enum headers that only declare `WriteToTextWriter` can
-forward-declare `Common::TextWriter`. Include `Common/TextWriter.h` and
-`Common/VariableArgument.h` in the implementation for `w << value`.
+forward-declare `Common::TextWriter`. Import `opensf.common.formatting`
+in migrated implementations for `w << value`. Header-based implementations
+need `Common/TextWriter.h` and `Common/VariableArgument.h`.
 
-For `formatString` and `wformatString`, include `Common/FormatHandler.h`
-without the tracing providers. `Common/TryParse.h` declares the non-throwing
+For `formatString` and `wformatString`, import `opensf.common.formatting` or
+include `Common/FormatHandler.h` without the tracing providers. The helpers
+accept variadic arguments, including more than 14 values. `TextWriter::Write`
+packs only the supplied arguments into a stack array and formats the span
+synchronously. Do not retain the span or the borrowed values. The packing
+step does not allocate; output strings and UTF-16 conversion can still allocate.
+Integer conversion uses `std::to_chars` with SF-specific padding, prefixes
+and format syntax (for example `{0,08:x}`).
+
+`Common/TryParse.h` declares the non-throwing
 numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
 Use `Common/Global.h` for `Global<T>` and `make_global`, or just
 `Common/GlobalFwd.h` for references and pointers to process-lifetime globals.
@@ -134,6 +221,10 @@ the following argument to the `clang-tidy-21` command:
 ```sh
 -config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
 ```
+
+If Clang attributes a SAL annotation to a private PAL header, keep the public
+`<sal.h>` include. For the affected source only, replace `rt/sal` above with
+`rt/(sal|no_sal2)` or `rt/(sal|strsafe)` according to the reported provider.
 
 ## Continuous integration
 

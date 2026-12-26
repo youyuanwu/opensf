@@ -4,6 +4,17 @@
 
 #pragma once
 
+#include <sal.h>
+#include <string>
+#include "Common/Serializable.h"
+#include "Common/macro.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+namespace Common
+{
+    class TextWriter;
+}
+
 namespace Management
 {
     namespace FaultAnalysisService

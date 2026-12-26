@@ -2,7 +2,9 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/modelV2/HttpHeaderMatchType.h"
+
+import opensf.common.formatting;
 
 namespace ServiceModel
 {

@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <iosfwd>
+
+namespace Common
+{
+    class TextWriter;
+}
+
 namespace Management
 {
     namespace FileStoreService

@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/VersionedServicePackageIdentifier.h"
+#include <string>
+#include <utility>
+#include "Common/Formatter.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ServicePackageIdentifier.h"
+#include "ServiceModel/ServicePackageVersion.h"
 
 using namespace std;
 using namespace Common;

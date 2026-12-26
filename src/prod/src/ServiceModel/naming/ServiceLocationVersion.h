@@ -5,6 +5,23 @@
 
 #pragma once
 
+#include <sal.h>
+#include <string>
+#include <windows.h>
+#include "Common/FabricSerialization.h"
+#include "Common/ISizeEstimator.h"
+#include "Common/IntegerTypes.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "ServiceModel/reliability/failover/GenerationNumber.h"
+
+namespace Common
+{
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace Naming
 {
     class ServiceLocationVersion 
@@ -34,7 +51,7 @@ namespace Naming
         {
         }
 
-        ServiceLocationVersion & ServiceLocationVersion::operator = (ServiceLocationVersion const & other)
+        ServiceLocationVersion & operator = (ServiceLocationVersion const & other)
         {
             if (this != &other)
             {

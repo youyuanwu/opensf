@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/CodePackageIdentifier.h"
+#include <cstddef>
+#include <string>
+#include <utility>
+#include "Common/AssertWF.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/GlobalFwd.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ServicePackageIdentifier.h"
 
 using namespace std;
 using namespace Common;
@@ -138,4 +154,21 @@ void CodePackageIdentifier::ToEnvironmentMap(EnvironmentMap & envMap) const
 {
     envMap[CodePackageIdentifier::EnvVarName_CodePackageName] = codePackageName_;
     servicePackageId_.ToEnvironmentMap(envMap);
+}
+
+std::string CodePackageIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    std::string format = "CodePackageIdentifier {ServicePackageId = {0}, CodePackageName = {1}}";
+    size_t index = 0;
+
+    traceEvent.AddEventField<ServiceModel::ServicePackageIdentifier>(format, name + ".servicePackageId", index);
+    traceEvent.AddEventField<std::wstring>(format, name + ".codePackageName", index);
+
+    return format;
+}
+
+void CodePackageIdentifier::FillEventData(Common::TraceEventContext & context) const
+{
+    context.Write<ServiceModel::ServicePackageIdentifier>(servicePackageId_);
+    context.Write<std::wstring>(codePackageName_);
 }

@@ -5,23 +5,20 @@
 
 #pragma once // intellisense workaround
 
-#include <map>
 #include <string>
 #include <vector>
 #include <winbase.h>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
+#include "Common/EnvironmentMap.h"
 #include "Common/ErrorCode.h"
 #include "Common/OperationFlags.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
 
 namespace Common
 {
-    typedef std::map<std::wstring, std::wstring, Common::IsLessCaseInsensitiveComparer<std::wstring>> EnvironmentMap;
-
     class Environment :
         Common::TextTraceComponent<Common::TraceTaskCodes::Common>
     {

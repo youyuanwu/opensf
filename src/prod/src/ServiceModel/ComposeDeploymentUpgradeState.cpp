@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ComposeDeploymentUpgradeState.h"
 
-using namespace std;
+import opensf.common.formatting;
+
 using namespace Common;
 
 namespace ServiceModel

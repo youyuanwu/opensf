@@ -12,6 +12,7 @@
 #include "Common/Stopwatch.h"
 #include "Common/StringUtility.h"
 #include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
 
 using namespace std;
@@ -412,6 +413,14 @@ wstring LargeInteger::ToString() const
 void LargeInteger::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     WriteLargeInteger_To(high_, low_, writer);
+}
+
+std::string LargeInteger::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+{
+    traceEvent.AddField<uint64>(name + "._type:LargeInteger_high");
+    traceEvent.AddField<uint64>(name + ".low");
+
+    return "{0:x}{1:x}";
 }
 
 void LargeInteger::FillEventData(TraceEventContext & context) const

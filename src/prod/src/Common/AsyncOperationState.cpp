@@ -6,8 +6,9 @@
 #include "Common/AsyncOperationState.h"
 #include <windows.h>
 #include "Common/AssertWF.h"
-#include "Common/VariableArgument.h"
 #include "Common/Atomics.h"
+
+import opensf.common.formatting;
 
 namespace Common
 {

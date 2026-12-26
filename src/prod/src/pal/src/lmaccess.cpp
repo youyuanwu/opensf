@@ -10,6 +10,7 @@
 #include "rpc.h"
 #include "winperf.h"
 #include <grp.h>
+#include <memory>
 #include <string>
 #include <unistd.h>
 #include <vector>

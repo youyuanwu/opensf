@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/management/RepairManager/RepairTaskState.h"
+#include <string>
+#include <vector>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 using namespace std;
 using namespace Common;
@@ -22,7 +29,7 @@ namespace Management
                 ADD_FLAGS_TO_TEXT_VALUE( Executing )
                 ADD_FLAGS_TO_TEXT_VALUE( Restoring )
                 ADD_FLAGS_TO_TEXT_VALUE( Completed )
-            END_FLAGS_TO_TEXT( RepairTaskFlags )
+            END_FLAGS_TO_TEXT( RepairTaskState )
 
             FLAGS_STRUCTURED_TRACE( RepairTaskState, Invalid, Created, Completed );
 

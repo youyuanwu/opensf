@@ -14,6 +14,8 @@
 #pragma once
 
 #include <ktl.h>
+#include <mutex>
+#include <string>
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>

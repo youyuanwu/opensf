@@ -5,6 +5,24 @@
 
 #pragma once
 
+#include <cstddef>
+#include <string>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/FabricSerialization.h"
+#include "Common/GlobalFwd.h"
+#include "Common/Guid.h"
+#include "Common/ISizeEstimator.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+
+namespace Common
+{
+    class FormatOptions;
+}
+
 namespace Reliability
 {
     struct ConsistencyUnitId 

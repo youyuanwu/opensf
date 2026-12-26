@@ -4,6 +4,11 @@
 
 #pragma once
 
+namespace Common
+{
+    class TextWriter;
+}
+
 namespace ServiceModel
 {
     namespace SingleInstanceDeploymentUpgradeState

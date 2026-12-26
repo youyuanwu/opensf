@@ -98,15 +98,13 @@ ErrorCode DeleteEtcConfigValue(const wstring & name)
 	}
 	try
 	{
+		// FileWriter opens in create mode, truncating the existing setting.
 		FileWriter fileWriter;
 		auto error = fileWriter.TryOpen(pathToConfigSetting);
 		if (!error.IsSuccess())
 		{
 			return ErrorCodeValue::OperationFailed;
 		}
-
-		std::string result = NULL; //replace with null
-		fileWriter << result;
 	}
 	catch (std::exception const& e)
 	{

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/EnumTrace.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
 namespace Management
 {
     namespace ClusterManager

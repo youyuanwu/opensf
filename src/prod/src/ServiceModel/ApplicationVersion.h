@@ -5,6 +5,20 @@
 
 #pragma once
 
+#include <sal.h>
+#include <string>
+#include "Common/FabricSerialization.h"
+#include "ServiceModel/RolloutVersion.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+}
+
 namespace ServiceModel
 {
     class ApplicationVersion : public Serialization::FabricSerializable
@@ -39,19 +53,9 @@ namespace ServiceModel
 
         const static ApplicationVersion Invalid;
 
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {   
-            std::string format = "{0}";
-            size_t index = 0;
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
-            traceEvent.AddEventField<ServiceModel::RolloutVersion>(format, name + ".rolloutVersion", index);
-            return format;
-        }
-
-        void FillEventData(Common::TraceEventContext & context) const
-        {
-            context.Write<ServiceModel::RolloutVersion>(value_);
-        }
+        void FillEventData(Common::TraceEventContext & context) const;
 
     private:
         RolloutVersion value_;
