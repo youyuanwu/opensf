@@ -18,15 +18,7 @@ namespace ServiceModel
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e)
         {
-            switch (e)
-            {
-                case UnknownTransport: w << L"UnknownTransport"; return;
-                case TcpTransport: w << L"TcpTransport"; return;
-                case HttpTransport: w << L"HttpTransport"; return;
-                case PassThroughTransport: w << L"PassThroughTransport"; return;
-            }
-
-            w << "InvalidTransportType(" << static_cast<int>(e) << ')';
+            Common::WriteEnum(w, e);
         }
     }
 }

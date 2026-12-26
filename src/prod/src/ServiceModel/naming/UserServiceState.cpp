@@ -18,18 +18,7 @@ namespace Naming
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e)
         {
-            switch (e)
-            {
-            case Invalid: w << "Invalid"; return;
-            case None: w << "None"; return;
-            case Creating: w << "Creating"; return;
-            case Deleting: w << "Deleting"; return;
-            case Created: w << "Created"; return;
-            case Updating: w << "Updating"; return;
-            case ForceDeleting: w << "ForceDeleting"; return;
-            }
-
-            w << "UserServiceStatus(" << static_cast<int>(e) << ')';
+            Common::WriteEnum(w, e);
         }
     }
 }

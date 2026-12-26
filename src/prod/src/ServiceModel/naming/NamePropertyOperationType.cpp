@@ -13,19 +13,7 @@ namespace Naming
     {
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e)
         {
-            switch (e)
-            {
-            case CheckExistence: w << "CheckExistence"; return;
-            case CheckSequence: w << "CheckSequence"; return;
-            case GetProperty: w << "GetProperty"; return;
-            case PutProperty: w << "PutProperty"; return;
-            case DeleteProperty: w << "DeleteProperty"; return;
-            case EnumerateProperties: w << "EnumerateProperties"; return;
-            case PutCustomProperty: w << "PutCustomProperty"; return;
-            case CheckValue: w << "CheckValue"; return;
-            }
-
-            w << "NamePropertyOperationType(" << static_cast<int>(e) << ')';
+            Common::WriteEnum(w, e);
         }
     }
 }

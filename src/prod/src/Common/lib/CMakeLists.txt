@@ -252,7 +252,9 @@ if(BUILD_SF_NATIVE)
         NO_DEFAULT_PATH REQUIRED)
     get_filename_component(libcxx_module_dir "${OPENSF_LIBCXX_STD_MODULE}" DIRECTORY)
 
+    find_package(magic_enum CONFIG REQUIRED)
     add_library(SfFormatting OBJECT)
+    target_link_libraries(SfFormatting PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
     # Importers must be able to instantiate templates without reparsing their headers.

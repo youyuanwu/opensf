@@ -114,6 +114,18 @@ When evaluating more consumers, compare the direct compile with the scan
 and compile together using an already built module. Sources that still
 parse most formatting dependencies through other headers may be slower.
 
+### Enum diagnostics
+
+For ordinary enums, implement the existing `WriteToTextWriter` hook with
+`Common::WriteEnum(writer, value)` from `opensf.common.formatting`.
+The module uses `magic_enum` to write the declared name or, if no name is
+found, the decimal underlying value. For example, the DLL-host kind now
+prints `Managed` instead of `ManagedAssembly`, and the upgrade phase prints
+`Upgrading` instead of `InProgress`. These are diagnostic labels, not stable
+serialization names. Keep manifest, public API and JSON conversions separate.
+Keep explicit writers for flag combinations, special aliases and values
+outside the default reflection range (-128 through 127).
+
 ## Reducing header dependencies
 
 `linux-dev` exports `out/build/linux-dev/compile_commands.json`. Native

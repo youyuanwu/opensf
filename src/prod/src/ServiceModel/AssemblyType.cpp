@@ -16,20 +16,7 @@ using namespace ServiceModel;
 
 void DllHostHostedDllKind::WriteToTextWriter(TextWriter & w, Enum const & val)
 {
-    switch (val)
-    {
-   case DllHostHostedDllKind::Invalid:
-        w << L"Invalid";
-        return;
-    case DllHostHostedDllKind::Unmanaged:
-        w << L"UnmanagedDll";
-        return;
-    case DllHostHostedDllKind::Managed:
-        w << L"ManagedAssembly";
-        return;
-    default:
-        Assert::CodingError("Unknown DllHostHostedDllKind value {0}", (int)val);
-    }
+    WriteEnum(w, val);
 }
 
 ErrorCode DllHostHostedDllKind::FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_KIND const & publicVal, __out Enum & val)
@@ -64,18 +51,5 @@ FABRIC_DLLHOST_HOSTED_DLL_KIND DllHostHostedDllKind::ToPublicApi(Enum const & va
 
 void WriteToTextWriter(__in Common::TextWriter & w, ::FABRIC_DLLHOST_HOSTED_DLL_KIND const & val)
 {
-    switch (val)
-    {
-    case ::FABRIC_DLLHOST_HOSTED_DLL_KIND_INVALID:
-            w << "FABRIC_DLLHOST_HOSTED_DLL_KIND_INVALID";
-            return;
-    case ::FABRIC_DLLHOST_HOSTED_DLL_KIND_UNMANAGED:
-            w << "FABRIC_DLLHOST_HOSTED_DLL_KIND_UNMANAGED";
-            return;
-    case ::FABRIC_DLLHOST_HOSTED_DLL_KIND_MANAGED:
-            w << "FABRIC_DLLHOST_HOSTED_DLL_KIND_MANAGED";
-            return;
-    default:
-            Assert::CodingError("Unknown FABRIC_DLLHOST_HOSTED_DLL_KIND value {0}", (int)val);
-    }
+    WriteEnum(w, val);
 }
