@@ -17,6 +17,7 @@ module;
 module opensf.api.communication;
 
 import std;
+import opensf.api.proxies;
 
 namespace Api
 {
@@ -225,5 +226,5 @@ ErrorCode ComProxyFabricTransportConnectionHandler::EndProcessDisconnect(
 
 IServiceConnectionHandlerPtr Api::CreateConnectionHandler(IFabricTransportConnectionHandler * handler)
 {
-    return CreateHandlerProxy<IServiceConnectionHandler, ComProxyFabricTransportConnectionHandler>(handler);
+    return CreateRootedProxy<IServiceConnectionHandler, ComProxyFabricTransportConnectionHandler>(handler);
 }

@@ -163,10 +163,17 @@ include_directories("..")
 
 add_library(objects_ApiWrappers OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
-    set_property(TARGET objects_ApiWrappers PROPERTY CXX_COMPILER_LAUNCHER "")
+    add_library(SfApiTransactions OBJECT)
+    set_property(TARGET objects_ApiWrappers SfApiTransactions PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfApiTransactions PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/api/transactions.cppm")
+    target_compile_options(SfApiTransactions PRIVATE -fno-delayed-template-parsing)
+    target_link_libraries(objects_ApiWrappers PRIVATE SfApiTransactions)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/communication.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/api/proxies.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/store.cppm")
     target_sources(objects_ApiWrappers PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules})
@@ -178,6 +185,7 @@ if(BUILD_SF_NATIVE)
         ../ComClientSettingsResult.cpp
         ../ComClusterHealthResult.cpp
         ../ComComposeDeploymentUpgradeProgressResult.cpp
+        ../ComDataLossHandler.cpp
         ../ComDeployedApplicationHealthResult.cpp
         ../ComDeployedServicePackageHealthResult.cpp
         ../ComEnumeratePropertiesResult.cpp
@@ -260,6 +268,8 @@ if(BUILD_SF_NATIVE)
         ../ComKeyValueStoreItemResult.cpp
         ../ComKeyValueStoreNotification.cpp
         ../ComKeyValueStoreNotificationEnumerator.cpp
+        ../ComKeyValueStoreReplica.cpp
+        ../ComKeyValueStoreReplicaFactory.cpp
         ../ComKeyValueStoreReplicaSettingsResult.cpp
         ../ComKeyValueStoreReplicaSettings_V2Result.cpp
         ../ComNameEnumerationResult.cpp
@@ -269,6 +279,7 @@ if(BUILD_SF_NATIVE)
         ../ComNodeHealthResult.cpp
         ../ComPartitionHealthResult.cpp
         ../ComPropertyBatchResult.cpp
+        ../ComProxyClientConnectionEventHandler.cpp
         ../ComProxyFabricTransportCallbackMessageHandler.cpp
         ../ComProxyFabricTransportClientEventHandler.cpp
         ../ComProxyFabricTransportConnectionHandler.cpp
@@ -278,6 +289,12 @@ if(BUILD_SF_NATIVE)
         ../ComProxyServiceCommunicationMessageHandler.cpp
         ../ComProxyServiceConnectionEventHandler.cpp
         ../ComProxyServiceConnectionHandler.cpp
+        ../ComProxyServiceNotificationEventHandler.cpp
+        ../ComProxyStatelessServiceFactory.cpp
+        ../ComProxyStoreEventHandler.cpp
+        ../ComProxyStorePostBackupHandler.cpp
+        ../ComProxyTransaction.cpp
+        ../ComProxyTransactionBase.cpp
         ../ComQueryResult.cpp
         ../ComReplicaHealthResult.cpp
         ../ComResolvedServicePartitionResult.cpp
@@ -285,15 +302,26 @@ if(BUILD_SF_NATIVE)
         ../ComServiceEndpointsVersion.cpp
         ../ComServiceGroupDescriptionResult.cpp
         ../ComServiceHealthResult.cpp
+        ../ComServiceNotification.cpp
         ../ComSharedLogSettingsResult.cpp
+        ../ComStateProvider.cpp
+        ../ComStatefulServiceFactory.cpp
+        ../ComStatefulServiceReplica.cpp
         ../ComStatefulServiceReplicaStatusResult.cpp
+        ../ComStatelessServiceFactory.cpp
+        ../ComStatelessServiceInstance.cpp
+        ../ComStoreEventHandler.cpp
         ../ComStoreItemEnumerator.cpp
         ../ComStoreItemMetadataEnumerator.cpp
         ../ComStringMapResult.cpp
+        ../ComTransaction.cpp
+        ../ComTransactionBase.cpp
+        ../Constants.cpp
         ../comfabricservicecommunicationclient.cpp
         ../comfabricservicecommunicationclientfactory.cpp
         ../comfabricservicecommunicationmessage.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+    set_source_files_properties(../ComFabricClientFASResource.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     target_sources(objects_ApiWrappers PRIVATE
         ../ComUpgradeOrchestrationServiceAgentFactory.cpp
         ../comupgradeorchestrationserviceagent.cpp
@@ -301,6 +329,9 @@ if(BUILD_SF_NATIVE)
 endif()
 add_precompiled_header(objects_ApiWrappers ../stdafx.h)
 add_library(${lib_ApiWrappers} STATIC $<TARGET_OBJECTS:objects_ApiWrappers>)
+if(BUILD_SF_NATIVE)
+    target_link_libraries(${lib_ApiWrappers} PRIVATE SfApiTransactions)
+endif()
 
 set_target_properties(${lib_ApiWrappers} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

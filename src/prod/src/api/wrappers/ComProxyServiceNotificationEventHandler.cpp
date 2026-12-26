@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IServiceNotificationEventHandler.h"
+#include "api/wrappers/ComServiceNotification.h"
+#include "api/wrappers/ComProxyServiceNotificationEventHandler.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
@@ -26,6 +32,6 @@ ComProxyServiceNotificationEventHandler::~ComProxyServiceNotificationEventHandle
 
 ErrorCode ComProxyServiceNotificationEventHandler::OnNotification(IServiceNotificationPtr const & ptr)
 {
-    auto comPtr = WrapperFactory::create_com_wrapper(ptr);
+    auto comPtr = make_com<ComServiceNotification, IFabricServiceNotification>(ptr);
     return ErrorCode::FromHResult(comImpl_->OnNotification(comPtr.GetRawPointer()));
 }

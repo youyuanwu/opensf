@@ -1554,11 +1554,19 @@ public items and nested strings in its own scoped heap. Empty lists have
 zero items and a null buffer.
 
 The private [store module](../../opensf/modules/api/store.cppm) owns the
-copy, item, metadata and notification enumerators and the notification
-wrapper used in secondary callbacks. Only the existing COM interfaces cross
-the callback boundary. The store result interfaces remain compatible with
-the header-based replica and runtime factories. The native module check
-rejects both API umbrellas in migrated sources.
+replica, copy, item, metadata and notification enumerators, notification
+wrapper and backup and data-loss proxies. Only the existing COM interfaces
+cross the callback boundary. The [proxy helpers](../../opensf/modules/api/proxies.cppm)
+retain the COM reference and return a rooted native interface. Where a
+native wrapper can round-trip, check its class ID before creating a proxy.
+
+The [transaction module](../../opensf/modules/api/transactions.cppm) keeps
+the concrete wrappers private. The replica and
+[transaction regression](../../opensf/tests/common/ComTransaction.Test.cpp)
+use the same factory and unwrapping operations. `Cancel` on a pending commit
+does not cancel replication or roll back the transaction; callers must still
+call `EndCommit`. The native module check rejects both API umbrellas in
+migrated sources.
 
 `Client.Test` checks COM lifetime, settings updates and file-backed upload and
 delete. It also checks paged list ownership, progress callbacks after release

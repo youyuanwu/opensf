@@ -3,7 +3,55 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "api/definitions/IStoreEventHandler.h"
+#include "api/wrappers/ComStoreEventHandler.h"
+
+module opensf.api.store;
+
+import std;
+import opensf.api.proxies;
+
+namespace Api
+{
+    class ComProxyStoreEventHandler  :
+        public Common::ComponentRoot,
+        public IStoreEventHandler
+    {
+        DENY_COPY(ComProxyStoreEventHandler );
+
+    public:
+        ComProxyStoreEventHandler(Common::ComPointer<IFabricStoreEventHandler> const & comImpl);
+        ComProxyStoreEventHandler(Common::ComPointer<IFabricStoreEventHandler2> const & comImpl2);
+        virtual ~ComProxyStoreEventHandler();
+
+        //
+        // IStoreEventHandler methods
+        //
+        void OnDataLoss(void);
+
+        Common::AsyncOperationSPtr BeginOnDataLoss(
+            __in Common::AsyncCallback const & callback,
+            __in Common::AsyncOperationSPtr const & state);
+
+        Common::ErrorCode EndOnDataLoss(
+            __in Common::AsyncOperationSPtr const & asyncOperation,
+            __out bool & isStateChanged);
+
+    private:
+        class OnDataLossAsyncOperation;
+
+        Common::ComPointer<IFabricStoreEventHandler> const comImpl_;
+        Common::ComPointer<IFabricStoreEventHandler2> const comImpl2_;
+    };
+}
 
 using namespace std;
 using namespace Common;
@@ -152,4 +200,16 @@ namespace Api
             return error;
         }
     }
+}
+
+Api::IStoreEventHandlerPtr Api::GetStoreEventHandler(IFabricStoreEventHandler * handler)
+{
+    return UnwrapOrCreateProxy<IStoreEventHandler, ComStoreEventHandler, ComProxyStoreEventHandler>(
+        handler, CLSID_ComStoreEventHandler);
+}
+
+Api::IStoreEventHandlerPtr Api::GetStoreEventHandler(IFabricStoreEventHandler2 * handler)
+{
+    return UnwrapOrCreateProxy<IStoreEventHandler, ComStoreEventHandler, ComProxyStoreEventHandler>(
+        handler, CLSID_ComStoreEventHandler);
 }

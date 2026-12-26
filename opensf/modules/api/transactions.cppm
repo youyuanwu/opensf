@@ -3,12 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
+
+#include <FabricRuntime.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/Guid.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/ITransactionBase.h"
+
+export module opensf.api.transactions;
+
+export namespace Api
+{
+    Common::ComPointer<IFabricTransaction> CreateTransaction(ITransactionPtr const & transaction);
+    ITransactionBasePtr GetTransactionBase(IFabricTransactionBase * transaction);
+}
 
 namespace Api
 {
     // {9B833CE9-5DDE-461F-9674-ADEB1BE77F45}
-    static const GUID CLSID_ComTransactionBase = 
+    inline constexpr GUID CLSID_ComTransactionBase =
         { 0x9b833ce9, 0x5dde, 0x461f, { 0x96, 0x74, 0xad, 0xeb, 0x1b, 0xe7, 0x7f, 0x45 } };
 
     class ComTransactionBase :
@@ -29,15 +43,33 @@ namespace Api
 
         ITransactionBasePtr const & get_Impl() const { return impl_; }
 
-        // 
+        //
         // IFabricTransactionBase methods
-        // 
+        //
         const FABRIC_TRANSACTION_ID *STDMETHODCALLTYPE get_Id( void);
-        
+
         FABRIC_TRANSACTION_ISOLATION_LEVEL STDMETHODCALLTYPE get_IsolationLevel( void);
 
     private:
         ITransactionBasePtr impl_;
         FABRIC_TRANSACTION_ID id_;
+    };
+
+    class ComProxyTransactionBase :
+        public Common::ComponentRoot,
+        public ITransactionBase
+    {
+        DENY_COPY(ComProxyTransactionBase);
+
+    public:
+        ComProxyTransactionBase(Common::ComPointer<IFabricTransactionBase> const & comImpl);
+        virtual ~ComProxyTransactionBase();
+
+        Common::Guid get_Id();
+
+        FABRIC_TRANSACTION_ISOLATION_LEVEL get_IsolationLevel();
+
+    private:
+        Common::ComPointer<IFabricTransactionBase> const comImpl_;
     };
 }

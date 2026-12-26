@@ -54,17 +54,3 @@ export namespace Api
         disposer->Dispose(static_cast<ULONG>(messages.size()), messages.data());
     }
 }
-
-namespace Api
-{
-    template<class Interface, class Proxy, class Handler>
-    Common::RootedObjectPointer<Interface> CreateHandlerProxy(Handler * handler)
-    {
-        if (!handler) { return {}; }
-
-        Common::ComPointer<Handler> reference;
-        reference.SetAndAddRef(handler);
-        auto proxy = std::make_shared<Proxy>(reference);
-        return {proxy.get(), proxy->CreateComponentRoot()};
-    }
-}

@@ -18,6 +18,7 @@ module;
 module opensf.api.communication;
 
 import std;
+import opensf.api.proxies;
 
 namespace Api
 {
@@ -115,5 +116,5 @@ ErrorCode ComProxyFabricTransportCallbackMessageHandler::HandleOneWay(
 
 IServiceCommunicationMessageHandlerPtr Api::CreateMessageHandler(IFabricTransportCallbackMessageHandler * handler)
 {
-    return CreateHandlerProxy<IServiceCommunicationMessageHandler, ComProxyFabricTransportCallbackMessageHandler>(handler);
+    return CreateRootedProxy<IServiceCommunicationMessageHandler, ComProxyFabricTransportCallbackMessageHandler>(handler);
 }

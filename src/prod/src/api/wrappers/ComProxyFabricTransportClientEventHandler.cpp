@@ -13,6 +13,7 @@ module;
 module opensf.api.communication;
 
 import std;
+import opensf.api.proxies;
 
 namespace Api
 {
@@ -72,5 +73,5 @@ void ComProxyFabricTransportClientEventHandler::OnDisconnected(wstring const & a
 
 IServiceConnectionEventHandlerPtr Api::CreateConnectionEvents(IFabricTransportClientEventHandler * handler)
 {
-    return CreateHandlerProxy<IServiceConnectionEventHandler, ComProxyFabricTransportClientEventHandler>(handler);
+    return CreateRootedProxy<IServiceConnectionEventHandler, ComProxyFabricTransportClientEventHandler>(handler);
 }

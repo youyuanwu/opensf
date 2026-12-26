@@ -59,19 +59,14 @@ namespace Api
         //
         // COM wrapper creation methods
         //
-        DEFINE_CREATE_COM_WRAPPER(IKeyValueStoreItemEnumerator, IFabricKeyValueStoreItemEnumerator, ComKeyValueStoreItemEnumerator)
-        DEFINE_CREATE_COM_WRAPPER(IKeyValueStoreItemMetadataEnumerator, IFabricKeyValueStoreItemMetadataEnumerator, ComKeyValueStoreItemMetadataEnumerator)
         DEFINE_CREATE_COM_WRAPPER(IKeyValueStoreItemMetadataResult, IFabricKeyValueStoreItemMetadataResult, ComKeyValueStoreItemMetadataResult)
         DEFINE_CREATE_COM_WRAPPER(IKeyValueStoreItemResult, IFabricKeyValueStoreItemResult, ComKeyValueStoreItemResult)
         DEFINE_CREATE_COM_WRAPPER(IStoreEventHandler, IFabricStoreEventHandler, ComStoreEventHandler )
-        DEFINE_CREATE_COM_WRAPPER(IKeyValueStoreReplica, IFabricKeyValueStoreReplica, ComKeyValueStoreReplica)
         DEFINE_CREATE_COM_WRAPPER(IStateProvider, IFabricStateProvider, ComStateProvider)
         DEFINE_CREATE_COM_WRAPPER(IStatefulServiceFactory, IFabricStatefulServiceFactory, ComStatefulServiceFactory)
         DEFINE_CREATE_COM_WRAPPER(IStatefulServiceReplica, IFabricStatefulServiceReplica, ComStatefulServiceReplica)
         DEFINE_CREATE_COM_WRAPPER(IStatelessServiceFactory, IFabricStatelessServiceFactory, ComStatelessServiceFactory)
         DEFINE_CREATE_COM_WRAPPER(IStatelessServiceInstance, IFabricStatelessServiceInstance, ComStatelessServiceInstance)
-        DEFINE_CREATE_COM_WRAPPER(ITransaction, IFabricTransaction, ComTransaction)
-        DEFINE_CREATE_COM_WRAPPER(ITransactionBase, IFabricTransactionBase, ComTransactionBase)
         DEFINE_CREATE_COM_WRAPPER(IInfrastructureServiceAgent, IFabricInfrastructureServiceAgent, ComInfrastructureServiceAgent)
         DEFINE_CREATE_COM_WRAPPER(IFaultAnalysisServiceAgent, IFabricFaultAnalysisServiceAgent, ComFaultAnalysisServiceAgent)
         DEFINE_CREATE_COM_WRAPPER(IBackupRestoreServiceAgent, IFabricBackupRestoreServiceAgent, ComBackupRestoreServiceAgent)
@@ -92,10 +87,6 @@ namespace Api
         // COM proxy wrapper creation methods
         //
         DEFINE_CREATE_COM_PROXY_WRAPPER(IFabricStatelessServiceFactory, ComStatelessServiceFactory, IStatelessServiceFactory, ComProxyStatelessServiceFactory)
-        DEFINE_CREATE_COM_PROXY_WRAPPER(IFabricTransactionBase, ComTransactionBase, ITransactionBase, ComProxyTransactionBase)
-        DEFINE_CREATE_COM_PROXY_WRAPPER(IFabricTransaction, ComTransaction, ITransaction, ComProxyTransaction)
-        DEFINE_CREATE_COM_PROXY_WRAPPER(IFabricStoreEventHandler, ComStoreEventHandler, IStoreEventHandler, ComProxyStoreEventHandler)
-        DEFINE_CREATE_COM_PROXY_WRAPPER(IFabricStoreEventHandler2, ComStoreEventHandler , IStoreEventHandler, ComProxyStoreEventHandler)
 
         DEFINE_CREATE_ROOTED_COM_PROXY(IFabricInfrastructureService, IInfrastructureService, ComProxyInfrastructureService)
         DEFINE_CREATE_ROOTED_COM_PROXY(IFabricFaultAnalysisService, IFaultAnalysisService, ComProxyFaultAnalysisService)
@@ -105,7 +96,6 @@ namespace Api
         DEFINE_CREATE_ROOTED_COM_PROXY(IFabricSecondaryEventHandler, ISecondaryEventHandler, ComProxySecondaryEventHandler)
         DEFINE_CREATE_ROOTED_COM_PROXY(IFabricServiceNotificationEventHandler, IServiceNotificationEventHandler, ComProxyServiceNotificationEventHandler)
         DEFINE_CREATE_ROOTED_COM_PROXY(IFabricClientConnectionEventHandler, IClientConnectionEventHandler, ComProxyClientConnectionEventHandler)
-        DEFINE_CREATE_ROOTED_COM_PROXY(IFabricStorePostBackupHandler, IStorePostBackupHandler, ComProxyStorePostBackupHandler)
         DEFINE_CREATE_ROOTED_COM_PROXY(IFabricUpgradeOrchestrationService, IUpgradeOrchestrationService, ComProxyUpgradeOrchestrationService)
         DEFINE_CREATE_ROOTED_COM_PROXY(IFabricContainerActivatorService2, IContainerActivatorService, ComProxyContainerActivatorService)
         DEFINE_CREATE_ROOTED_COM_PROXY(IFabricGatewayResourceManager, IGatewayResourceManager, ComProxyGatewayResourceManager)

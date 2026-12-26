@@ -3,7 +3,47 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "api/definitions/IStorePostBackupHandler.h"
+
+module opensf.api.store;
+
+import std;
+import opensf.api.proxies;
+
+namespace Api
+{
+    class ComProxyStorePostBackupHandler
+        : public Common::ComponentRoot
+        , public IStorePostBackupHandler
+    {
+        DENY_COPY(ComProxyStorePostBackupHandler);
+
+    public:
+        ComProxyStorePostBackupHandler(Common::ComPointer<IFabricStorePostBackupHandler> const & comImpl);
+        virtual ~ComProxyStorePostBackupHandler();
+
+        virtual Common::AsyncOperationSPtr BeginPostBackup(
+            __in FABRIC_STORE_BACKUP_INFO const & info,
+            __in Common::AsyncCallback const & callback,
+            __in Common::AsyncOperationSPtr const & parent);
+
+        virtual Common::ErrorCode EndPostBackup(
+            __in Common::AsyncOperationSPtr const & operation,
+            __out bool & status);
+
+    private:
+        class PostBackupAsyncOperation;
+
+        Common::ComPointer<IFabricStorePostBackupHandler> const comImpl_;
+    };
+}
 
 namespace Api
 {
@@ -106,4 +146,9 @@ namespace Api
         auto error = PostBackupAsyncOperation::End(operation, status);
         return error;
     }
+}
+
+Api::IStorePostBackupHandlerPtr Api::CreatePostBackupHandler(IFabricStorePostBackupHandler * handler)
+{
+    return CreateRootedProxy<IStorePostBackupHandler, ComProxyStorePostBackupHandler>(handler);
 }

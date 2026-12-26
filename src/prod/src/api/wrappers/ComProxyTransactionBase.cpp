@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/Guid.h"
+#include "Common/TimeSpan.h"
+#include "Common/AsyncOperationFwd.h"
+#include "api/definitions/ITransactionBase.h"
+
+module opensf.api.transactions;
+
+import std;
+import opensf.api.proxies;
 
 using namespace std;
 using namespace Common;
@@ -32,4 +46,10 @@ Guid ComProxyTransactionBase::get_Id()
 FABRIC_TRANSACTION_ISOLATION_LEVEL ComProxyTransactionBase::get_IsolationLevel()
 {
     return comImpl_->get_IsolationLevel();
+}
+
+ITransactionBasePtr Api::GetTransactionBase(IFabricTransactionBase * transaction)
+{
+    return UnwrapOrCreateProxy<ITransactionBase, ComTransactionBase, ComProxyTransactionBase>(
+        transaction, CLSID_ComTransactionBase);
 }

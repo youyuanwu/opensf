@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/Guid.h"
+#include "Common/TimeSpan.h"
+#include "Common/AsyncOperationFwd.h"
+#include "api/definitions/ITransactionBase.h"
+
+module opensf.api.transactions;
+
+import std;
 
 using namespace std;
 using namespace Common;

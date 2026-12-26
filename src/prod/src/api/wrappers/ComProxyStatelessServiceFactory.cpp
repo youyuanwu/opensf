@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/NamingUri.h"
+#include "api/definitions/IStatelessServiceFactory.h"
+#include "api/wrappers/ComProxyStatelessServiceFactory.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
@@ -27,7 +35,7 @@ ComProxyStatelessServiceFactory::~ComProxyStatelessServiceFactory()
 ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
     wstring const & serviceType, 
     wstring const & serviceName, 
-    vector<byte> const & initializationData,
+    vector<::byte> const & initializationData,
     Guid const & partitionId,
     const FABRIC_INSTANCE_ID instanceId, 
     __out IStatelessServiceInstancePtr & )

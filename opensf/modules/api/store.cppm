@@ -43,6 +43,9 @@ export namespace Api
         IStoreEnumeratorPtr const & impl);
     Common::ComPointer<IFabricKeyValueStoreNotificationEnumerator> CreateNotificationEnumerator(
         IStoreNotificationEnumeratorPtr const & impl);
+    Common::ComPointer<IFabricKeyValueStoreReplica> CreateStoreReplica(IKeyValueStoreReplicaPtr const & impl);
+    IStoreEventHandlerPtr GetStoreEventHandler(IFabricStoreEventHandler * handler);
+    IStoreEventHandlerPtr GetStoreEventHandler(IFabricStoreEventHandler2 * handler);
 }
 
 namespace Api
@@ -53,4 +56,9 @@ namespace Api
         IStoreItemMetadataEnumeratorPtr const & impl);
     Common::ComPointer<IFabricKeyValueStoreNotification> CreateNotification(
         IStoreItemPtr const & impl);
+    Common::ComPointer<IFabricKeyValueStoreItemEnumerator> CreateItemEnumerator(
+        IKeyValueStoreItemEnumeratorPtr const & impl);
+    Common::ComPointer<IFabricKeyValueStoreItemMetadataEnumerator> CreateItemEnumerator(
+        IKeyValueStoreItemMetadataEnumeratorPtr const & impl);
+    IStorePostBackupHandlerPtr CreatePostBackupHandler(IFabricStorePostBackupHandler * handler);
 }

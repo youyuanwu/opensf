@@ -3,7 +3,63 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/Guid.h"
+#include "Common/TimeSpan.h"
+#include "Common/AsyncOperationFwd.h"
+#include "api/definitions/ITransactionBase.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "api/definitions/ITransaction.h"
+
+module opensf.api.transactions;
+
+import std;
+
+namespace Api
+{
+    class ComProxyTransaction :
+        public ITransaction,
+        public ComProxyTransactionBase
+    {
+        DENY_COPY(ComProxyTransaction);
+
+    public:
+        ComProxyTransaction(Common::ComPointer<IFabricTransaction> const & comImpl);
+        virtual ~ComProxyTransaction();
+
+        //
+        // ITransactionBase methods
+        //
+        Common::Guid get_Id();
+
+        FABRIC_TRANSACTION_ISOLATION_LEVEL get_IsolationLevel();
+
+        //
+        // ITransaction methods
+        //
+        Common::AsyncOperationSPtr BeginCommit(
+            Common::TimeSpan const & timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
+
+        Common::ErrorCode EndCommit(
+            Common::AsyncOperationSPtr const & asyncOperation,
+            __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
+
+        void Rollback();
+
+    private:
+        class CommitAsyncOperation;
+
+    private:
+        Common::ComPointer<IFabricTransaction> const comImpl_;
+    };
+}
 
 using namespace std;
 using namespace Common;
