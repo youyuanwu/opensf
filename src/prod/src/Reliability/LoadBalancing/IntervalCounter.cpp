@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "IntervalCounter.h"
+#include <deque>
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.counters;
 
 using namespace std;
 using namespace Common;

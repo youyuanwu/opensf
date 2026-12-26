@@ -4,7 +4,9 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "stdafx.h"
+
+#include <map>
+#include "ServiceModel/federation/NodeId.h"
 
 namespace Reliability
 {

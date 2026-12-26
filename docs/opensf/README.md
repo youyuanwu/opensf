@@ -1823,6 +1823,12 @@ reports. Keep the existing serialization declarations in their headers;
 do not include `common/Public.h` or `PlacementAndLoadBalancingPublic.h`
 in module consumers.
 
+`objects_LoadBalancing` still uses a PCH for unconverted sources. Its
+private `opensf.loadbalancing.counters` interface supplies accumulators,
+time types and windowed counters. `opensf.loadbalancing.metrics` supplies
+load entries, dynamic bit sets and service and balancing metrics. Keep
+the module interfaces and their importers out of the PCH.
+
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
 their default configuration using the shared Boost.Test host. Allow about two
 minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers

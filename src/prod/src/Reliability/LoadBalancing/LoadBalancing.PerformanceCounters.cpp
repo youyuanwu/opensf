@@ -3,8 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Reliability/LoadBalancing/LoadBalancing.PerformanceCounters.h"
+#include "Common/EnumTrace.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "LoadBalancing.PerformanceCounters.h"
+
+import std;
 
 using namespace Reliability::LoadBalancingComponent;
 

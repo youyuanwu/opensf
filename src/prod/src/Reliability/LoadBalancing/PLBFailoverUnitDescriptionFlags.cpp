@@ -3,8 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TextWriter.h"
 #include "PLBFailoverUnitDescriptionFlags.h"
+
+import opensf.common.formatting;
 
 Reliability::LoadBalancingComponent::PLBFailoverUnitDescriptionFlags::Flags::Flags(
     bool deleted,
