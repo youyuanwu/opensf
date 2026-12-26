@@ -1851,8 +1851,12 @@ intact. `GetPLBTrace()` returns the existing process-wide PLB trace; use
 the instance's trace for master and CRM-specific events. Only the health
 reporting implementation needs `client/HealthReportingTypes.h`.
 
-`LoadBalancing.Test` runs the original Linux placement and balancing tests in
-their default configuration using the shared Boost.Test host. Allow about two
+Native `LoadBalancing.Test` scans all 19 sources without a PCH. Use
+`TestUtility.h` for description builders and query helpers, `TestFM.h` for
+the mock Failover Manager and `PLBConfigScope.h` for scoped PLB settings.
+Import `opensf.failover.config` when a test adjusts failover settings.
+The suite runs the original Linux placement and balancing tests in their
+default configuration using the shared Boost.Test host. Allow about two
 minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers
 configuration, throttling, rebuild, state transitions and service and failover
 unit caches. `RA.Test` exercises reconfiguration, replica lifecycle, queries,

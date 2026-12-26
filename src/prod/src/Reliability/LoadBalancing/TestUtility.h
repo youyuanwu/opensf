@@ -4,8 +4,12 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "PlacementAndLoadBalancingPublic.h"
-#include "PlacementAndLoadBalancing.h"
+#include "PlacementEntryTypes.h"
+#include "NodeTypes.h"
+#include "LoadQueryTypes.h"
+#include "FailoverUnitMovement.h"
+#include "LoadMetric.h"
+#include "LoadOrMoveCostDescription.h"
 #include "PLBConfigScope.h"
 
 namespace PlacementAndLoadBalancingUnitTest
@@ -86,7 +90,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     bool OneOfMatch(std::wstring const& expected, std::wstring const& actual);
 
-    std::vector<Reliability::LoadBalancingComponent::ReplicaDescription> CreateReplicas(wstring replicas, std::vector<bool>& isReplicaUp);
+    std::vector<Reliability::LoadBalancingComponent::ReplicaDescription> CreateReplicas(std::wstring replicas, std::vector<bool>& isReplicaUp);
     
     std::vector<Reliability::LoadBalancingComponent::ReplicaDescription> CreateReplicas(std::wstring replicas, bool isUp = true);
 
@@ -184,7 +188,7 @@ namespace PlacementAndLoadBalancingUnitTest
         ServiceModel::ServicePackageIdentifier & servicePackageIdentifier,
         std::vector<Reliability::LoadBalancingComponent::ServiceMetric> && metrics = std::vector<Reliability::LoadBalancingComponent::ServiceMetric>(),
         bool isSharedServicePackage = true,
-        wstring appName = L"",
+        std::wstring appName = L"",
         std::wstring placementConstraint = L"");
 
     Reliability::LoadBalancingComponent::ServiceDescription CreateServiceDescription(
@@ -267,8 +271,8 @@ namespace PlacementAndLoadBalancingUnitTest
         bool isStateful,
         std::vector<Reliability::LoadBalancingComponent::ServiceMetric> && metrics = std::vector<Reliability::LoadBalancingComponent::ServiceMetric>());
 
-    vector<Reliability::ServiceScalingPolicyDescription> CreateAutoScalingPolicyForPartition(
-        wstring metricName,
+    std::vector<Reliability::ServiceScalingPolicyDescription> CreateAutoScalingPolicyForPartition(
+        std::wstring metricName,
         double lowerLoadThreshold,
         double upperLoadThreshold,
         uint scaleIntervalInSeconds,
@@ -276,8 +280,8 @@ namespace PlacementAndLoadBalancingUnitTest
         long maxInstanceCount,
         long scaleIncrement);
 
-    vector<Reliability::ServiceScalingPolicyDescription> CreateAutoScalingPolicyForService(
-        wstring metricName,
+    std::vector<Reliability::ServiceScalingPolicyDescription> CreateAutoScalingPolicyForService(
+        std::wstring metricName,
         double lowerLoadThreshold,
         double upperLoadThreshold,
         uint scaleIntervalInSeconds,
@@ -291,7 +295,7 @@ namespace PlacementAndLoadBalancingUnitTest
         std::wstring serviceTypeName,
         bool isStateful,
         int targetReplicaSetSize,
-        vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies,
+        std::vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies,
         std::vector<Reliability::LoadBalancingComponent::ServiceMetric> && metrics = std::vector<Reliability::LoadBalancingComponent::ServiceMetric>(),
         int partitionCount = 1);
 

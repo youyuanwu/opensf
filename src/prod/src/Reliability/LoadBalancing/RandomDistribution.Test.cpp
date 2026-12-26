@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RandomDistribution.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "RandomDistribution.h"
+
+import std;
+import opensf.common.formatting;
 
 namespace PlacementAndLoadBalancingUnitTest
 {

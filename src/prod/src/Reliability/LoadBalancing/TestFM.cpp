@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "TestFM.h"
-#include "Reliability/Failover/common/FailoverConfig.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "client/HealthReportingTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
 
 using namespace std;
 using namespace Common;
