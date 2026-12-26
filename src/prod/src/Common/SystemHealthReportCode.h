@@ -7,10 +7,6 @@
 
 #include <sal.h>
 #include "Common/EnumTrace.h"
-#include "Common/Formatter.h"
-#include "Common/GlobalFwd.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
 #include "ServiceModel/federation/Lease.h"
 
 namespace Common

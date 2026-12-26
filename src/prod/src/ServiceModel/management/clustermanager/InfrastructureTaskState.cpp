@@ -4,10 +4,11 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/management/clustermanager/InfrastructureTaskState.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/VariableArgument.h"
+#include "Common/EnumTraceMacros.h"
 #include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Management
 {

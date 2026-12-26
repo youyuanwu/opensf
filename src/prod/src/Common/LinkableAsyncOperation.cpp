@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/LinkableAsyncOperation.h"
-#include <memory>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
@@ -12,7 +11,9 @@
 #include "Common/RwLock.h"
 #include "Common/Threadpool.h"
 #include "Common/Utility.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 

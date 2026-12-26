@@ -5,10 +5,7 @@
 
 #include "Common/PerformanceCounterSetInstance.h"
 
-#include <iterator>
 #include <stddef.h>
-#include <string>
-#include <utility>
 #include <perflib.h>
 #include <winerror.h> // IWYU pragma: keep
 #include "Common/AssertWF.h"
@@ -16,7 +13,9 @@
 #include "Common/PerformanceCounter.h"
 #include "Common/PerformanceCounterData.h"
 #include "Common/PerformanceCounterSet.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 

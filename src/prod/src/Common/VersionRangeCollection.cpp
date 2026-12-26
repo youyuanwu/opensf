@@ -4,21 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/VersionRangeCollection.h"
-#include <algorithm>
-#include <limits>
-#include <memory>
-#include <string>
-#include <vector>
 #include <sal.h>
 #include <stddef.h>
 #include "Common/FabricSerializer.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
 #include "Common/Utility.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

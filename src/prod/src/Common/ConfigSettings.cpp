@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigSettings.h"
-#include <utility>
 #include <FabricTypes.h>
 #include <stddef.h>
 #include <windows.h>
@@ -13,14 +12,14 @@
 #include "Common/ConfigSettingsOverride.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Formatter.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/XmlException.h"
 #include "Common/XmlReader.h"
 #include "ServiceModel/SchemaNames.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

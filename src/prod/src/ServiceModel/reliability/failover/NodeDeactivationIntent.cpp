@@ -7,10 +7,11 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/VariableArgument.h"
+#include "Common/EnumTraceMacros.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Reliability::NodeDeactivationIntent;

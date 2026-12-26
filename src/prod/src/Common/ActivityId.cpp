@@ -4,14 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/ActivityId.h"
-#include <string>
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Common
 {

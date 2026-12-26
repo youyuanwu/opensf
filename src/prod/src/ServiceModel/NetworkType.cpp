@@ -4,15 +4,13 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/NetworkType.h"
-#include <string>
-#include <vector>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

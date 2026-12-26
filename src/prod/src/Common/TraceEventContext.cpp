@@ -8,7 +8,8 @@
 #include <stddef.h>
 #include <strsafe.h>
 #include "Common/IntegerTypes.h"
-#include "Common/TraceEvent.h"
+
+import opensf.common.tracing;
 
 using namespace Common;
 

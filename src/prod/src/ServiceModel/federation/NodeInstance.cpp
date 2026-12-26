@@ -4,17 +4,12 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/federation/NodeInstance.h"
-#include <cstddef>
-#include <string>
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "Common/VariableArgument.h" // IWYU pragma: keep
 #include "ServiceModel/federation/NodeId.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

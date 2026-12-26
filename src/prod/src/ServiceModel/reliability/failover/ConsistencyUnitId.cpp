@@ -4,18 +4,16 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
-#include <cstddef>
 #include <cstring>
-#include <string>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/FabricSerializer.h" // IWYU pragma: keep
-#include "Common/Formatter.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
 #include "Common/SizeEstimatorHelper.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
 
 #define DEFINE_RESERVED_ID_RANGE(name, low, high) Common::Global<ConsistencyUnitId::ReservedIdRange> ConsistencyUnitId::name = Common::make_global<ConsistencyUnitId::ReservedIdRange>(low, high)
 

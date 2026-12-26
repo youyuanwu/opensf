@@ -3,16 +3,13 @@
 //-----------------------------------------------------------------------------
 
 #include "Common/ActivityDescription.h"
-#include <string>
 #include <stddef.h>
 #include "Common/ActivityId.h"
 #include "Common/ActivityType.h"
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Common
 {

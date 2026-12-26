@@ -4,11 +4,10 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/ContainerInfoType.h"
-#include <string>
-#include "Common/FormatHandler.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace ServiceModel;

@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/ProtocolType.h"
-#include <string>
 #include "Common/AssertWF.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

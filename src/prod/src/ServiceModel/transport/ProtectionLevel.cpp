@@ -4,14 +4,14 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/transport/ProtectionLevel.h"
-#include <string>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

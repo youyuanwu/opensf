@@ -6,8 +6,10 @@
 #include "Common/SystemHealthReportCode.h"
 #include <sal.h>
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEventWriter.h"
+#include "Common/EnumTraceMacros.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Common
 {

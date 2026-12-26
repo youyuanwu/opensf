@@ -111,44 +111,6 @@ namespace Common
 #define OperationalUpgradeCategory L"Upgrade"
 #define OperationalHealthCategory L"Health"
 
-#define BEGIN_ENUM_TO_TEXT( enumClassName ) \
-    void WriteToTextWriter(Common::TextWriter & w, Enum const & e) \
-    { \
-        switch (e) \
-        { \
-
-#define ADD_ENUM_TO_TEXT_VALUE( enumValue ) \
-        case enumValue: w << #enumValue; return; \
-
-#define END_ENUM_TO_TEXT( enumClassName ) \
-        }; \
-        static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
-        w.Write("0x{0:x}", static_cast<uint>(e)); \
-    } \
-
-#define BEGIN_FLAGS_TO_TEXT( enumClassName, noneValueName ) \
-    void WriteToTextWriter(Common::TextWriter & w, Enum const & e) \
-    { \
-        if (e == noneValueName) { w << #noneValueName; return; } \
-        Enum flags = e; \
-        bool isAnyFlagSet = false; \
-
-#define ADD_FLAGS_TO_TEXT_VALUE( enumValue ) \
-        if (flags & enumValue) { \
-            if (isAnyFlagSet) { w << '|'; } \
-            w << #enumValue; \
-            flags &= ~enumValue; \
-            isAnyFlagSet = true; \
-        } \
-
-#define END_FLAGS_TO_TEXT( enumClassName ) \
-    static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
-        if (flags != 0) { \
-            if (isAnyFlagSet) { w << '|'; } \
-            w.Write("0x{0:x}", static_cast<uint>(flags)); \
-        } \
-    } \
-
     template <typename _Arg0 = detail::NilType, typename _Arg1 = detail::NilType, typename _Arg2 = detail::NilType, typename _Arg3 = detail::NilType, typename _Arg4 = detail::NilType, typename _Arg5 = detail::NilType, typename _Arg6 = detail::NilType, typename _Arg7 = detail::NilType, typename _Arg8 = detail::NilType, typename _Arg9 = detail::NilType, typename _Arg10 = detail::NilType, typename _Arg11 = detail::NilType, typename _Arg12 = detail::NilType, typename _Arg13 = detail::NilType>
     class TraceEventWriter
     {

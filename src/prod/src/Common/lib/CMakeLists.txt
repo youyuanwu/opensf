@@ -268,32 +268,79 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_Common PRIVATE SfFormatting)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     set_source_files_properties(
+        ../ActivityDescription.cpp
+        ../ActivityId.cpp
         ../ActivityType.cpp
         ../ApiMonitoring.ApiName.cpp
+        ../ApiMonitoring.ApiNameDescription.cpp
         ../ApiMonitoring.InterfaceName.cpp
+        ../AsyncFabricComponent.cpp
+        ../AsyncOperation.cpp
         ../AsyncOperationState.cpp
         ../AsyncWorkJobItemState.cpp
+        ../AsyncWorkJobQueuePerfCounters.cpp
+        ../ComAsyncOperationContext.cpp
+        ../ComConfigStore.cpp
         ../ComUtility.cpp
+        ../CommonName.cpp
         ../ConfigEntryUpgradePolicy.cpp
+        ../ConfigSection.cpp
+        ../ConfigSectionOverride.cpp
+        ../ConfigSettings.cpp
+        ../ConfigSettingsOverride.cpp
         ../DateTime.cpp
+        ../ErrorCode.cpp
+        ../ErrorCodeValue.cpp
         ../ExtendedEventMetadata.cpp
+        ../FabricCodeVersion.cpp
+        ../FabricComponent.cpp
         ../FabricComponentState.cpp
+        ../FabricConfigVersion.cpp
         ../FabricConstants.cpp
+        ../FabricSerializer.cpp
         ../FabricSignal.cpp
+        ../FabricVersion.cpp
+        ../FabricVersionInstance.cpp
+        ../FailPointList.cpp
+        ../FileReaderWriterLock.Linux.cpp
+        ../Guid.cpp
+        ../IpAddressPrefix.cpp
+        ../JobQueuePerfCounters.cpp
+        ../LargeInteger.cpp
+        ../LinkableAsyncOperation.cpp
         ../LinuxPackageManagerType.cpp
         ../LogLevel.cpp
+        ../ParameterValidator.cpp
+        ../Parse.cpp
+        ../PerformanceCounterSetInstance.cpp
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
+        ../ProcessInfo.cpp
         ../RealConsole.Linux.cpp
         ../SecureString.cpp
         ../ServiceInfoUtility.cpp
         ../ServicePlacementPolicyHelper.cpp
+        ../Sid.Linux.cpp
         ../Socket.cpp
+        ../StackTrace.Linux.cpp
+        ../StateMachine.cpp
         ../StopwatchTime.cpp
+        ../SystemHealthReportCode.cpp
+        ../Throw.cpp
+        ../ThumbprintSet.cpp
         ../TimeSpan.cpp
+        ../TokenHandle.cpp
         ../TraceChannelType.cpp
+        ../TraceEvent.cpp
+        ../TraceEventContext.cpp
         ../TraceKeywords.cpp
+        ../TraceManifestGenerator.cpp
+        ../VersionRangeCollection.cpp
         ../X509FindType.cpp
+        ../X509FindValue.cpp
+        ../X509Identity.cpp
+        ../X509PubKey.cpp
+        ../X509StoreLocation.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
 
     foreach(target objects_Common objects_Common_Threadpool)

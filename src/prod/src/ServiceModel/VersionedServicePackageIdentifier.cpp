@@ -4,13 +4,11 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/VersionedServicePackageIdentifier.h"
-#include <string>
-#include <utility>
-#include "Common/Formatter.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/ServicePackageIdentifier.h"
 #include "ServiceModel/ServicePackageVersion.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

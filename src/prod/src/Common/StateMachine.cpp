@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StateMachine.h"
-#include <utility>
 #include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
@@ -12,17 +11,17 @@
 #include "Common/AsyncOperationWaiter.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Common/TimeSpan.h"
 #include "Common/TraceTaskCodes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

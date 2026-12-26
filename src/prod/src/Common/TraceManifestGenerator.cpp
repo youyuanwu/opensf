@@ -5,17 +5,15 @@
 
 #include "Common/TraceManifestGenerator.h"
 
-#include <map>
 #include <stddef.h>
-#include <string>
 #include "Common/FileWriter.h"
-#include "Common/FormatHandler.h"
 #include "Common/Guid.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/TraceChannelType.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 

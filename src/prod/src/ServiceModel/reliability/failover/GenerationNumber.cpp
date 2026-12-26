@@ -5,15 +5,11 @@
 
 
 #include "ServiceModel/reliability/failover/GenerationNumber.h"
-#include <cstddef>
-#include <string>
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "Common/VariableArgument.h" // IWYU pragma: keep
 #include "ServiceModel/federation/NodeId.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Reliability;
 using namespace Federation;

@@ -69,3 +69,41 @@
     BEGIN_ENUM_STRUCTURED_TRACE( enumClassName ) \
     ADD_FLAGS_MAP_VALUE_RANGE( enumClassName, enumZeroValue, enumStart, enumEnd ) \
     END_ENUM_STRUCTURED_TRACE( enumClassName )
+
+#define BEGIN_ENUM_TO_TEXT( enumClassName ) \
+    void WriteToTextWriter(Common::TextWriter & w, Enum const & e) \
+    { \
+        switch (e) \
+        { \
+
+#define ADD_ENUM_TO_TEXT_VALUE( enumValue ) \
+        case enumValue: w << #enumValue; return; \
+
+#define END_ENUM_TO_TEXT( enumClassName ) \
+        }; \
+        static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
+        w.Write("0x{0:x}", static_cast<uint>(e)); \
+    } \
+
+#define BEGIN_FLAGS_TO_TEXT( enumClassName, noneValueName ) \
+    void WriteToTextWriter(Common::TextWriter & w, Enum const & e) \
+    { \
+        if (e == noneValueName) { w << #noneValueName; return; } \
+        Enum flags = e; \
+        bool isAnyFlagSet = false; \
+
+#define ADD_FLAGS_TO_TEXT_VALUE( enumValue ) \
+        if (flags & enumValue) { \
+            if (isAnyFlagSet) { w << '|'; } \
+            w << #enumValue; \
+            flags &= ~enumValue; \
+            isAnyFlagSet = true; \
+        } \
+
+#define END_FLAGS_TO_TEXT( enumClassName ) \
+    static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
+        if (flags != 0) { \
+            if (isAnyFlagSet) { w << '|'; } \
+            w.Write("0x{0:x}", static_cast<uint>(flags)); \
+        } \
+    }

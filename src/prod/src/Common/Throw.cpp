@@ -5,19 +5,17 @@
 
 #include "Common/Throw.h"
 #include <exception>
-#include <string>
-#include <system_error>
 #include <windows.h>
 #include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "Common/WinErrorCategory.h"
-#include "Common/StringUtility.h"
 
 #include "Common/StackTrace.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 namespace Common
 {

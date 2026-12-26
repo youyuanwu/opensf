@@ -4,16 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/CommonName.h"
-#include <memory>
-#include <string>
 #include <wincrypt.h>
 #include <windows.h>
 #include "Common/ErrorCode.h"
-#include "Common/Formatter.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/X509FindType.h"
 #include "Common/X509FindValue.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace std;

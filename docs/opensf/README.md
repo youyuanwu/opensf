@@ -103,12 +103,13 @@ formatting module or `Common/VariableArgument.h`. Likewise, include
 
 Use `import opensf.common.tracing;` for `Trace`, the text writers,
 `TraceProvider`, `TraceEvent` and `TraceEventContext`. It re-exports formatting.
-For structured enums, keep `Common/EnumTrace.h` in the declaring header.
+For structured enums and flags, keep `Common/EnumTrace.h` in the declaring header.
 In the implementation include `Common/EnumTraceMacros.h` and import `std`
-and `opensf.common.tracing` instead of including the full event writer.
-See [ActivityType.cpp](../../src/prod/src/Common/ActivityType.cpp) and
-[Priority.cpp](../../src/prod/src/ServiceModel/Priority.cpp). Header-only
-consumers still get these macros from `Common/TraceEventWriter.h`.
+and `opensf.common.tracing` instead of including the full event writer. This
+also supplies `BEGIN_ENUM_TO_TEXT` and `BEGIN_FLAGS_TO_TEXT` for explicit
+labels and flag combinations. See [ActivityType.cpp](../../src/prod/src/Common/ActivityType.cpp)
+and [RepairTaskFlags.cpp](../../src/prod/src/ServiceModel/management/RepairManager/RepairTaskFlags.cpp).
+Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
 
 Use `import std;` in implementations, not in headers shared with unscanned
 sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)

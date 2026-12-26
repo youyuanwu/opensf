@@ -796,9 +796,6 @@ if(BUILD_SF_NATIVE)
         ../reliability/failover/SafetyCheckKind.cpp
         ../reliability/failover/ScalingTriggerKind.cpp
         ../reliability/failover/ScalingMechanismKind.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
-
-    set_source_files_properties(
         ../ApplicationIdentifier.cpp
         ../ApplicationVersion.cpp
         ../CodePackageIdentifier.cpp
@@ -849,7 +846,6 @@ if(BUILD_SF_NATIVE)
         ../management/RepairManager/RepairTaskFlags.cpp
         ../management/RepairManager/RepairTaskState.cpp
         ../management/FaultAnalysisService/DataLossMode.cpp
-        ../management/FaultAnalysisService/FASResource.cpp
         ../management/FaultAnalysisService/QuorumLossMode.cpp
         ../management/FaultAnalysisService/RestartPartitionMode.cpp
         ../management/FaultAnalysisService/PartitionSelectorType.cpp
@@ -860,7 +856,6 @@ if(BUILD_SF_NATIVE)
         ../reliability/failover/ConsistencyUnitId.cpp
         ../reliability/failover/NodeDeactivationStatus.cpp
         ../reliability/failover/FaultType.cpp
-        ../reliability/failover/VersionedConsistencyUnitId.cpp
         ../reliability/failover/GenerationNumber.cpp
         ../reliability/failover/ReconfigurationType.cpp
         ../transport/ProtectionLevel.cpp
@@ -868,6 +863,11 @@ if(BUILD_SF_NATIVE)
         ../store/MigrationPhase.cpp
         ../store/MigrationState.cpp
         ../store/ProviderKind.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+
+    set_source_files_properties(
+        ../management/FaultAnalysisService/FASResource.cpp
+        ../reliability/failover/VersionedConsistencyUnitId.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
     target_link_libraries(${lib_ServiceModel} PUBLIC Common)

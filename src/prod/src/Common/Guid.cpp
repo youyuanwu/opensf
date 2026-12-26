@@ -4,20 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/Guid.h"
-#include <string>
-#include <vector>
 #include <ktl.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
-#include "Common/FormatHandler.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Throw.h"
 #include <ctype.h>
 #include <rpc.h>
 
-
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 namespace Common
 {

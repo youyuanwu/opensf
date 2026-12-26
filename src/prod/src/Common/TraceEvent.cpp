@@ -6,32 +6,29 @@
 #include "Common/TraceEvent.h"
 
 #include <stddef.h>
-#include <stdexcept>
-#include <string>
 #include <evntprov.h>
 #include "Common/ErrorCode.h"
 #include "Common/FabricEnvironment.h"
-#include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/Trace.h"
 #include "Common/TraceChannelType.h"
 #include "Common/TraceConsoleSink.h"
-#include "Common/TraceEventContext.h"
 #include "Common/TraceKeywords.h"
 #include "Common/TraceManifestGenerator.h"
 #include "Common/TraceSinkFilter.h"
 #include "Common/TraceSinkType.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/TraceTextFileSink.h"
-#include "Common/VariableArgument.h"
 #if defined(PLATFORM_UNIX)
 #include "retail/native/FabricCommon/TraceWrapper.Linux.h"
 #endif
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 
