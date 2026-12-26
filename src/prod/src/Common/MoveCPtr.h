@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <utility>
+#include "Common/ComPointer.h"
+
 namespace Common
 {
     template<typename T>

@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <utility>
+#include "Common/ComPointer.h"
+#include "Common/ComponentRoot.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     template <class TComInterface>
@@ -19,7 +24,7 @@ namespace Common
         }
     
         ComComponentRoot(ComPointer<TComInterface> && root)
-            : root_(move(root))
+            : root_(std::move(root))
         {
         }
     

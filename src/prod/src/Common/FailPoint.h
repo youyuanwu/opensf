@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include "Common/IFailPointAction.h"
+#include "Common/IFailPointCriteria.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     typedef std::shared_ptr<IFailPointCriteria> FailPointCriteriaSPtr;

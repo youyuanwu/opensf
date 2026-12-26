@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include <stddef.h>
+#include <string>
+#include "Common/FabricSerializationHelper.h"
+#include "Common/LargeInteger.h"
+#include "Common/TraceEvent.h"
+
+namespace Common
+{
+    class ErrorCode;
+}
+
 namespace Federation
 {
     //
@@ -215,7 +226,7 @@ namespace Federation
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
         {
-            string format = "{0}";
+            std::string format = "{0}";
             size_t index = 0;
 
             traceEvent.AddEventField<Common::LargeInteger>(format, name, index);

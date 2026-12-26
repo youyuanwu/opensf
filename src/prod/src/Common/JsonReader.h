@@ -5,6 +5,24 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include <ctype.h>
+#include <intsafe.h>
+#include <stdmacros.h>
+#include <string.h>
+#include <wchar.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/JsonInterface.h"
+#include "Common/JsonWriter.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/VariableArgument.h"
+
 #define JSON_E_MISSING_CLOSING_QUOTE                _HRESULT_TYPEDEF_(0x803F0001)
 #define JSON_E_NOT_FIELDNAME_TOKEN                  _HRESULT_TYPEDEF_(0x803F0002)
 #define JSON_E_INVALID_PARAMETER                    _HRESULT_TYPEDEF_(0x803F0003)

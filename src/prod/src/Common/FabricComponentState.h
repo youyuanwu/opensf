@@ -5,8 +5,17 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class AsyncFabricComponent;
     class FabricComponent;
 

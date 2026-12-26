@@ -5,6 +5,19 @@
 
 #pragma once
 
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+#include <sal.h>
+#include "Common/GlobalFwd.h"
+#include "Common/IConfigUpdateSink.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 #include "Common/ConfigStoreType.h"
 
 namespace Common

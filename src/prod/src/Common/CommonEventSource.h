@@ -5,6 +5,16 @@
 
 #pragma once
 
+#include "Common/ErrorCode.h"
+#include <string>
+#include <stddef.h>
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     #define DECLARE_COMMON_STRUCTURED_TRACE(trace_name, ...) Common::TraceEventWriter<__VA_ARGS__> trace_name

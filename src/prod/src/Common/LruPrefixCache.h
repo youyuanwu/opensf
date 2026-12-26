@@ -5,8 +5,20 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <sal.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/LruCache.h"
+#include "Common/LruCacheWaiterTable.h"
+#include "Common/NamingUri.h"
+
 namespace Common
 {
+    class TimeSpan;
+
     // LruPrefixCache is a wrapper around LruCache and shares the same
     // underlying entry cache, but maintains its own list of waiters
     // for the purpose of de-duplicating requests. Prefix resolution

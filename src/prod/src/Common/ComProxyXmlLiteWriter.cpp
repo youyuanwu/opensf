@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComProxyXmlLiteWriter.h"
+#include <string>
+#include <stddef.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include <xmllite.h>
+#include "Common/ComPointer.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/StringLiteral.h"
+#include "Common/Utility.h"
 
 using namespace std;
 using namespace Common;

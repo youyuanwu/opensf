@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComStringResult.h"
+#include <string>
+#include <FabricCommon.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/SecureString.h"
+#include "Common/StringCollection.h"
 
 namespace Common 
 {

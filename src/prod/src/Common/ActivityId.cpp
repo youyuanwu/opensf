@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ActivityId.h"
+#include <string>
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
 
 namespace Common
 {

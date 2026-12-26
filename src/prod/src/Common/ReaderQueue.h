@@ -5,6 +5,20 @@
 
 #pragma once
 
+#include <list>
+#include <memory>
+#include <utility>
+#include <stddef.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/RwLock.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
     template <class TUserItem>
@@ -138,7 +152,7 @@ namespace Common
 
     template <class TUserItem>
     ReaderQueue<TUserItem>::ReaderQueue() : 
-        enable_shared_from_this<ReaderQueue<TUserItem>>(),
+        std::enable_shared_from_this<ReaderQueue<TUserItem>>(),
         state_(Opened), 
         items_(), 
         readers_(), 

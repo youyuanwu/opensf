@@ -5,9 +5,23 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <wincrypt.h>
+#include <windows.h>
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/Types.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+#include "Common/X509Identity.h"
+
 #define HASH_SIZE_DEFAULT 20 // default to SHA1
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class Thumbprint : public X509FindValue, public X509Identity
     {
     public:

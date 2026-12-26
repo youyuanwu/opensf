@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <libxml/tree.h>
+#include <objidl.h>
+#include <rpc.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include <xmllite.h>
+
 #define U_HAVE_INT64_T  1
 #define U_HAVE_UINT64_T 1
 #include <libxml/xmlwriter.h>

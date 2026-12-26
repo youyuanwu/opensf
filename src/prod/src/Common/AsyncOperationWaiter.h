@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <memory>
+#include <utility>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/macro.h"
+#include "Common/WaitHandle.h"
+
 namespace Common
 {
     class AsyncOperationWaiter : public Common::ManualResetEvent

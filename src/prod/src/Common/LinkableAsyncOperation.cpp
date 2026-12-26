@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/LinkableAsyncOperation.h"
+#include <memory>
+#include <stddef.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/RwLock.h"
+#include "Common/Threadpool.h"
+#include "Common/Utility.h"
 
 using namespace std;
 

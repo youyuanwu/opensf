@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Throw.h"
+#include <exception>
+#include <string>
+#include <system_error>
+#include <windows.h>
+#include <winerror.h>
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/WinErrorCategory.h"
 #include "Common/StringUtility.h"
 
 #include "Common/StackTrace.h"
-#include "Common/Throw.h"
 
 namespace Common
 {

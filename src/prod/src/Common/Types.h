@@ -5,12 +5,13 @@
 
 #pragma once
 
-#include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Common/IntegerTypes.h"
+#include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
 #include "Common/TypeTraits.h"
 
@@ -43,9 +44,6 @@ typedef std::vector<char> cbuffer;
 namespace Common
 {
     using ::byte;
-
-    typedef std::vector<std::wstring> StringCollection;
-    typedef std::map<std::wstring, std::wstring> StringMap;
 
     typedef std::vector<BYTE> ByteBuffer;
     typedef std::unique_ptr<std::vector<BYTE>> ByteBufferUPtr;
@@ -84,7 +82,7 @@ namespace Common
         void reset();
 
         std::string const & FilePath() const { return filePath_; }
-        void SetFilePath(std::string const & filePath) { filePath_ = move(filePath); }
+        void SetFilePath(std::string const & filePath) { filePath_ = std::move(filePath); }
         
         std::string const & PrivateKeyFilePath() const { return privateKeyFilePath_; }
         void SetPrivateKeyFilePath(std::string const & privateKeyFilePath) { privateKeyFilePath_ = privateKeyFilePath; }

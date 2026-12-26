@@ -5,10 +5,22 @@
 
 #pragma once
 
+#include <map>
+#include <string>
+#include <sal.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 #include "Common/AsyncOperation.h"
 
 namespace Common
 {
+    class TimeSpan;
+
     class StateMachine :
         protected Common::TextTraceComponent<Common::TraceTaskCodes::Common>
     {

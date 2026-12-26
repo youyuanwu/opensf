@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncWaitHandle.h"
+#include <cerrno>
+#include <deque>
+#include <ktl.h>
+#include <unistd.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/TimeSpan.h"
+#include "Common/Trace.h"
+#include "Common/WaitHandle.h"
 #include <sys/eventfd.h>
 
 using namespace std;

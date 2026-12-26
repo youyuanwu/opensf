@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
     namespace ApiMonitoring

@@ -5,6 +5,20 @@
 
 #pragma once
 
+#include <string>
+#include <netinet/in.h>
+#include <stddef.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <windows.h>
+#include <winsock2.h>
+#include <ws2def.h>
+#include <ws2tcpip.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/Throw.h"
 #include <ws2ipdef.h>
 #include <mstcpip.h>
 
@@ -15,6 +29,9 @@
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     namespace SocketType {
         enum Enum {
             Udp = 0,

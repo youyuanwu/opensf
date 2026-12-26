@@ -5,6 +5,15 @@
 
 #pragma once 
 
+#include <memory>
+#include <string>
+#include <sal.h>
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class CachedFile;

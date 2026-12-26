@@ -237,60 +237,13 @@ include_directories("..")
 
 add_library(objects_Common OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_Common ../stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    add_precompiled_header(objects_Common ../stdafx.h)
+endif()
 
 #add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common>)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
-    set_source_files_properties(
-        ../ActivityType.cpp
-        ../ApiMonitoring.ApiName.cpp
-        ../ApiMonitoring.InterfaceName.cpp
-        ../AsyncWorkJobItemState.cpp
-        ../ConfigEntryUpgradePolicy.cpp
-        ../crc.cpp
-        ../DateTime.cpp
-        ../ExtendedEventMetadata.cpp
-        ../FabricSignal.cpp
-        ../FileWriter.cpp
-        ../Formatter.cpp
-        ../LinuxPackageManagerType.cpp
-        ../LogLevel.cpp
-        ../ManagedPerformanceCounterSetWrapper.cpp
-        ../Math.cpp
-        ../PAL.cpp
-        ../Parse.cpp
-        ../PerformanceCounterApi.cpp
-        ../PerformanceCounterAverageTimerData.cpp
-        ../PerformanceCounterDefinition.cpp
-        ../PerformanceCounterSet.cpp
-        ../PerformanceCounterSetDefinition.cpp
-        ../PerformanceCounterSetInstance.cpp
-        ../PerformanceCounterSetInstanceType.cpp
-        ../PerformanceCounterType.cpp
-        ../PerformanceProvider.cpp
-        ../PerformanceProviderCollection.cpp
-        ../PerformanceProviderDefinition.cpp
-        ../Random.cpp
-        ../RealConsole.Linux.cpp
-        ../SequenceNumber.cpp
-        ../Stopwatch.cpp
-        ../StopwatchTime.cpp
-        ../TextWriter.cpp
-        ../ThreadErrorMessages.cpp
-        ../TimeoutHelper.cpp
-        ../TimeSpan.cpp
-        ../TraceChannelType.cpp
-        ../TraceConsoleSink.cpp
-        ../TraceEvent.cpp
-        ../TraceEventContext.cpp
-        ../TraceFilterDescription.cpp
-        ../TraceKeywords.cpp
-        ../TraceManifestGenerator.cpp
-        ../TraceSinkFilter.cpp
-        ../WinErrorCategory.cpp
-        PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
-
     foreach(target objects_Common objects_Common_Threadpool)
         target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL
             LibXml2::LibXml2 PkgConfig::LIBSSH2)

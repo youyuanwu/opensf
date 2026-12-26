@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ApiMonitoring.ApiNameDescription.h"
+#include <string>
+#include <stddef.h>
+#include "Common/ApiMonitoring.ApiName.h"
+#include "Common/ApiMonitoring.InterfaceName.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
 
 using namespace std;
 using namespace Common;

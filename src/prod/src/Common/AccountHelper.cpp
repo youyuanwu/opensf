@@ -3,7 +3,35 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AccountHelper.h"
+#include <cstring>
+#include <map>
+#include <string>
+#include <utility>
+#include <stddef.h>
+#include <winbase.h>
+#include "Common/AssertWF.h"
+#include "Common/ByteBuffer.h"
+#include "Common/CryptoUtility.h"
+#include "Common/CryptoUtility.Linux.h"
+#include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ResourceHolder.h"
+#include "Common/SecureString.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Thumbprint.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Types.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+#include "Common/X509StoreLocation.h"
 
 using namespace std;
 using namespace Common;

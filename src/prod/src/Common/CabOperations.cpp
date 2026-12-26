@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CabOperations.h"
+#include <string>
+#include <vector>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/FormatHandler.h"
+#include "Common/Path.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 #if !defined(PLATFORM_UNIX)
 #pragma comment(lib,"cabinet.lib")

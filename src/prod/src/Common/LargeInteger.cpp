@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/LargeInteger.h"
+#include <random>
+#include <FabricTypes.h>
+#include <stddef.h>
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/Stopwatch.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceEventContext.h"
 
 using namespace std;
 using namespace Common;

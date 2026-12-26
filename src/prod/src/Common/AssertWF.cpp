@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include <system_error>
+#include <FabricCommon_.h>
+#include <stddef.h>
+#include <winbase.h>
+#include <winerror.h>
+#include "Common/Config.h"
+#include "Common/GeneralEventSource.h"
+#include "Common/StackTrace.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/WinErrorCategory.h"
 
 using namespace std;
 using namespace Common;

@@ -5,6 +5,20 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include <sys/types.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ImpersonationContext.h"
+#include "Common/macro.h"
+#include "Common/ProfileHandle.h"
+#include "Common/SecureString.h"
+#include "Common/SecurityDescriptor.h"
+#include "Common/Sid.h"
+#include "Common/TokenHandle.h"
+
 namespace Common
 {
     class AccessToken;
@@ -130,18 +144,18 @@ namespace Common
 
 #if defined(PLATFORM_UNIX)
         uid_t uid_;
-        wstring accountName_;
-        wstring password_;
+        std::wstring accountName_;
+        std::wstring password_;
 
     public:
         __declspec(property(get = get_Uid)) uid_t const Uid;
         uid_t const get_Uid() const { return this->uid_; }
 
-        __declspec(property(get = get_AccountName)) wstring const AccountName;
-        wstring const get_AccountName() const { return this->accountName_; }
+        __declspec(property(get = get_AccountName)) std::wstring const AccountName;
+        std::wstring const get_AccountName() const { return this->accountName_; }
 
-        __declspec(property(get = get_Password)) wstring const Password;
-        wstring const get_Password() const { return this->password_; }
+        __declspec(property(get = get_Password)) std::wstring const Password;
+        std::wstring const get_Password() const { return this->password_; }
 
 #endif
     };

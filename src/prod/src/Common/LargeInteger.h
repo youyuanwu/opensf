@@ -5,11 +5,21 @@
 
 #pragma once
 
+#include <string>
+#include <FabricTypes.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/FabricSerializationHelper.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TraceEvent.h"
 #include <random>
-#include "Common/CommonCore.h"
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class TraceEventContext;
+
     // The value type is used to represent a large integer (128 bit unsigned int) that  
     // is required to represent a Node ID. It supports the primitive mathematical
     // and boolean operations that can be performed on it.

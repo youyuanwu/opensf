@@ -5,6 +5,30 @@
 
 #pragma once
 
+#include <limits>
+#include <map>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+#include <FabricTypes.h>
+#include <windows.h>
+#include "Common/Config.h"
+#include "Common/ConfigEntry.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/ConfigGroup.h"
+#include "Common/ConfigStore.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TimeSpan.h"
+#include "Common/TypeTraits.h"
+#include "Common/Validator.h"
 #include "Common/ComponentConfig.h"
 #include "Common/SingletonConfig.h"
 #include "Common/ReferencePointer.h"
@@ -18,6 +42,9 @@
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class SecurityConfig : public ComponentConfig
     {
         DECLARE_SINGLETON_COMPONENT_CONFIG(SecurityConfig, "Security")
@@ -110,7 +137,7 @@ namespace Common
             }
         };
 
-        class IssuerStoreKeyValueMap : std::map<std::wstring, std::set<wstring, X509IssuerStoreNameIsLess>, X509NameIsLess>
+        class IssuerStoreKeyValueMap : std::map<std::wstring, std::set<std::wstring, X509IssuerStoreNameIsLess>, X509NameIsLess>
         {
           public:
             static IssuerStoreKeyValueMap Parse(Common::StringMap const & entries);

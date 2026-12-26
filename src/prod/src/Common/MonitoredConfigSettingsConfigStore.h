@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <sal.h>
+#include "Common/ConfigSettings.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class MonitoredConfigSettingsConfigStore : public ConfigSettingsConfigStore

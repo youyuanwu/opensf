@@ -5,8 +5,18 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include "Common/Handle.h"
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
+    class ErrorCode;
+
     class ThreadpoolWait;
     typedef std::shared_ptr<ThreadpoolWait> ThreadpoolWaitSPtr;
 

@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <memory>
+#include <utility>
+#include <vector>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     // This class is used by the LruCache to maintain an LRU list

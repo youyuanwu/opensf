@@ -4,8 +4,10 @@
 // ------------------------------------------------------------
 
 // Copyright (c) 2009 Microsoft Corporation
-#include "stdafx.h"
 #include "Common/VectorStream.h"
+#include <stddef.h>
+#include "Common/AssertWF.h"
+#include "Common/Utility.h"
 
 namespace Common
 {

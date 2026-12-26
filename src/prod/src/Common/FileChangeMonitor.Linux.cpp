@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FileChangeMonitor.h"
+#include <cerrno>
+#include <memory>
+#include <unordered_map>
+#include <utility>
+#include <aio.h>
+#include <signal.h>
+#include <strings.h>
+#include "Common/AssertWF.h"
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Global.h"
+#include "Common/Random.h"
+#include "Common/RwLock.h"
+#include "Common/StateMachine.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeSpan.h"
+#include "Common/Trace.h"
+#include "Common/TraceTaskCodes.h"
 #include <sys/inotify.h>
 
 using namespace Common;

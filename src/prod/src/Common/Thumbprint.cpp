@@ -4,7 +4,30 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/Thumbprint.h"
+#include "Common/CryptoUtility.Linux.h"
+#include <cstring>
+#include <ios>
+#include <limits>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <openssl/types.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Types.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+#include "Common/X509Identity.h"
 
 using namespace Common;
 using namespace std;

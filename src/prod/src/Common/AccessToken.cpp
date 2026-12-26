@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AccessToken.h"
+#include <cstdio>
+#include <memory>
+#include <sstream>
+#include <fcntl.h>
+#include <stddef.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include <winbase.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/ImpersonationContext.h"
+#include "Common/Sid.h"
+#include "Common/StringLiteral.h"
+#include "Common/Utility.h"
 
 using namespace std;
 using namespace Common;

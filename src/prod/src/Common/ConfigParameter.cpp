@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ConfigParameter.h"
+#include <FabricTypes.h>
+#include <sal.h>
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/XmlReader.h"
+#include "ServiceModel/SchemaNames.h"
 
 using namespace std;
 using namespace Common;

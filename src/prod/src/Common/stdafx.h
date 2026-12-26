@@ -19,7 +19,4 @@
 #include "CryptoUtility.Linux.h"
 #include <stdlib.h>
 
-#define ObjectFolderDefault ".service.fabric"
-#define ObjectFolderDefaultW L".service.fabric"
-
 #endif

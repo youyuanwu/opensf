@@ -5,8 +5,11 @@
 
 #pragma once
 
+#include <utility>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/macro.h"
 #include <atomic>
-#include "Common/CommonCore.h"
 #include "Common/ComUtility.h"
 #include "Common/ComPointer.h"
 

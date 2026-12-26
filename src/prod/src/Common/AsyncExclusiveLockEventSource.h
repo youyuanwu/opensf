@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class AsyncExclusiveLockEventSource

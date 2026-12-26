@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <rpcndr.h>
+#include <algorithm>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+#include <stddef.h>
+#include "Common/macro.h"
 #include "Common/Utility.h"
 #include "Common/StringUtility.h"
 #include "Common/TypeTraits.h"
@@ -13,6 +21,8 @@
 
 namespace Common
 {
+    using ::byte;
+
     struct StreamBase {};
 
     template < class T > struct is_serializing_stream : public std::integral_constant< bool, 

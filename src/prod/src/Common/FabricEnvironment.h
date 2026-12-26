@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
 #include <iosfwd>
 #include <windef.h>
 #include "Common/ConfigStoreType.h"

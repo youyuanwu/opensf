@@ -5,6 +5,16 @@
 
 #pragma once
 
+#include "Common/ComponentConfig.h"
+#include "Common/Config.h"
+#include "Common/ConfigEntry.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/ConfigStore.h"
+#include "Common/GlobalFwd.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/TypeTraits.h"
+
 namespace Common
 {
     class DiagnosticsConfig : ComponentConfig

@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include <set>
+#include <utility>
+#include <sal.h>
+#include <stddef.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     template <class TKey>

@@ -5,6 +5,17 @@
 
 #pragma once 
 
+#include <map>
+#include <string>
+#include <FabricTypes.h>
+#include <sal.h>
+#include "Common/ConfigParameter.h"
+#include "Common/ConfigSection.h"
+#include "Common/ConfigSettingsOverride.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringUtility.h"
+#include "Common/XmlReader.h"
+
 namespace ServiceModel
 {
     struct Parser;
@@ -12,6 +23,9 @@ namespace ServiceModel
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     // <Settings>
     struct ConfigSettings
     {

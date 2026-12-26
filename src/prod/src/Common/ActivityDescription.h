@@ -4,8 +4,20 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
+#include "Common/ActivityId.h"
+#include "Common/ActivityType.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/macro.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class TraceEvent;
+    class TraceEventContext;
+
     class ActivityDescription
         : public Serialization::FabricSerializable
     {

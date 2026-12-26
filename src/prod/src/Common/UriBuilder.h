@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <string>
+#include "Common/Uri.h"
+
 namespace Common
 {
     class UriBuilder

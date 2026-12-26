@@ -5,8 +5,21 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <sal.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/AsyncWaitHandle.h"
+#include "Common/AsyncWorkJobItemState.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
+    class ErrorCode;
+
     // Called by job item to let the caller know that the async work is ready to complete and EndWork must be scheduled
     using AsyncWorkReadyToCompleteCallback = std::function<void(uint64 sequenceNumber)>;
 

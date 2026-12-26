@@ -5,8 +5,17 @@
 
 #pragma once 
 
+#include <string>
+#include <FabricTypes.h>
+#include <sal.h>
+#include "Common/ScopedHeap.h"
+#include "Common/XmlReader.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     // <Settings><Section ..><Parameter .../>
     struct ConfigSection;
     struct ConfigParameter

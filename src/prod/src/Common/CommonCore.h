@@ -26,11 +26,7 @@
 #undef max
 #undef min
 
-namespace Common
-{
-    struct NOTHROW {};
-    struct NOCLEAR {};
-}
+#include "Common/OperationFlags.h"
 
 #include <wincrypt.h>
 

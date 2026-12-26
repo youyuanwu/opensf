@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Config.h"
+#include <string>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ComProxyConfigStore.h"
+#include "Common/ConfigStore.h"
+#include "Common/Environment.h"
+#include "Common/StringCollection.h"
+#include "Common/StringUtility.h"
+#include "Common/Trace.h"
+#include "Common/FabricVersionInstance.h"
 
 namespace Common
 {
@@ -12,6 +22,13 @@ namespace Common
     using Common::StringUtility;
 
     volatile LONG Config::assertAndTracingConfigInitialized = 0;
+
+    template<>
+    bool Config::TryParse<FabricVersionInstance>(FabricVersionInstance & result, std::wstring const & value)
+    {
+        auto error = FabricVersionInstance::FromString(value, result);
+        return error.IsSuccess();
+    }
 
     shared_ptr<Config> Config::Create(HMODULE dllModule)
     {

@@ -5,6 +5,16 @@
 
 #pragma once
 
+#include <algorithm>
+#include <iterator>
+#include <utility>
+#include <intsafe.h>
+#include <stddef.h>
+#include <winnt.h>
+#include "Common/AssertWF.h"
+#include "Common/StringLiteral.h"
+#include "Common/Throw.h"
+#include "Common/Utility.h"
 #include "Common/IntrusiveList.h"
 #include "Common/IntrusivePtr.h"
 #include "Common/HeapAllocAllocator.h"
@@ -14,6 +24,9 @@
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     typedef size_t sequence_t;
     typedef ptrdiff_t seq_diff_t;
 

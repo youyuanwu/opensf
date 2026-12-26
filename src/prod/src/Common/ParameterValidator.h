@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <string>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/StringLiteral.h"
+
 namespace Common
 {
     struct ParameterValidator

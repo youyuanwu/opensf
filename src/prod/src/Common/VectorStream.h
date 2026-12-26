@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <vector>
+#include <stddef.h>
+#include "Common/macro.h"
 #include "Common/Serialization.h"
 
 namespace Common

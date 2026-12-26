@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CachedFile.h"
+#include <memory>
+#include <string>
+#include <utility>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricComponent.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/Random.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
 
 using namespace std;
 using namespace Common;

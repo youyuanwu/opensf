@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <Unknwn.h>
+#include <windows.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ComUtility.h"
+#include "Common/macro.h"
+#include "Common/TimeSpan.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/ComUnknownBase.h"

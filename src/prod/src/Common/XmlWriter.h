@@ -5,6 +5,21 @@
 
 #pragma once 
 
+#include <memory>
+#include <sstream>
+#include <string>
+#include <sal.h>
+#include <Unknwn.h>
+#include <xmllite.h>
+#include "Common/ComPointer.h"
+#include "Common/ComProxyXmlLiteWriter.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/XmlReader.h"
+
 namespace Common
 {
     class XmlWriter;

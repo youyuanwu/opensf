@@ -3,7 +3,32 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EventLoop.h"
+#include <atomic>
+#include <cerrno>
+#include <memory>
+#include <utility>
+#include <pthread.h>
+#include <sched.h>
+#include <sys/epoll.h>
+#include <unistd.h>
+#include "Common/AssertWF.h"
+#include "Common/CommonConfig.h"
+#include "Common/Environment.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/TimerQueue.h"
+#include "Common/Trace.h"
+#include "Common/Utility.h"
+#include "Common/WaitHandle.h"
 
 using namespace Common;
 using namespace std;

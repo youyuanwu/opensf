@@ -4,7 +4,15 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/ThumbprintSet.h"
+#include <set>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/Thumbprint.h"
 
 using namespace Common;
 using namespace std;

@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CertDirMonitor.Linux.h"
+#include <cerrno>
+#include <cstring>
+#include <aio.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <strings.h>
+#include <unistd.h>
+#include "Common/AssertWF.h"
+#include "Common/Directory.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/File.h"
+#include "Common/Global.h"
+#include "Common/Path.h"
+#include "Common/Random.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeSpan.h"
 #include <sys/inotify.h>
 #include <sys/stat.h>
 #include <sys/mman.h>

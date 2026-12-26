@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ConfigSectionOverride.h"
+#include <utility>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Formatter.h"
+#include "Common/Global.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/XmlException.h"
+#include "Common/XmlReader.h"
+#include "Common/XmlWriter.h"
+#include "ServiceModel/SchemaNames.h"
 
 using namespace std;
 using namespace Common;

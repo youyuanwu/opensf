@@ -3,13 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Guid.h"
+#include <string>
+#include <vector>
+#include <ktl.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Throw.h"
 #include <ctype.h>
 #include <rpc.h>
 
 
-#include "Common/Guid.h"
-#include <KGuid.h>
 
 namespace Common
 {

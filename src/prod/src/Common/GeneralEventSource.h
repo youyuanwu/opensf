@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <string>
+#include "Common/AssertWF.h"
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class GeneralEventSource

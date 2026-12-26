@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <utility>
+#include <stddef.h>
+#include <synchapi.h>
 #include <windef.h>
 
 namespace Common

@@ -5,6 +5,12 @@
 
 #pragma once 
 
+#include <string>
+#include "Common/ConfigSettingsOverride.h"
+#include "Common/ErrorCode.h"
+#include "Common/XmlReader.h"
+#include "Common/XmlWriter.h"
+
 namespace ServiceModel
 {
     struct DigestedConfigPackageDescription;
@@ -13,6 +19,9 @@ namespace ServiceModel
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     // ServicePackageConfigOverrides/ConfigOverride digested from 
     // ApplicationManifest/ServiceManifestImport/ConfigOverrides/ConfigOverride
     struct ConfigOverrideDescription

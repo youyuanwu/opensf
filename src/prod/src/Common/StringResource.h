@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <string>
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
 #include <mutex>
 
 namespace Common

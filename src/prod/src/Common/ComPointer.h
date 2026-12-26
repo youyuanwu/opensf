@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <utility>
+#include <stddef.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+
 namespace Common
 {
     template <class TComInterface>

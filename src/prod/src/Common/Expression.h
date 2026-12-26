@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <map>
+#include <stack>
+#include <string>
+#include <vector>
+#include <stddef.h>
+#include "Common/OperationResult.h"
+#include "Common/Operators.h"
+
 namespace Common
 {
     class Expression

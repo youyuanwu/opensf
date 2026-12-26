@@ -5,6 +5,16 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
+#include <utility>
+#include <stddef.h>
+#include "Common/macro.h"
+#include "Common/Stopwatch.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
+#include "Common/TypeTraits.h"
+
 namespace Common
 {
     template <typename T1, typename T2 = detail::NilType>

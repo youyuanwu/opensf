@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncWorkJobItem.h"
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/AsyncWaitHandle.h"
+#include "Common/AsyncWorkJobItemState.h"
+#include "Common/IntegerTypes.h"
+#include "Common/Stopwatch.h"
+#include "Common/TimeSpan.h"
+#include "Common/Utility.h"
 
 using namespace std;
 using namespace Common;

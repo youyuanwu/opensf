@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include "Common/DateTime.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common 
 {
 #define TIMER_STRUCTURED_TRACE(trace_name, trace_id, trace_level, ...) \

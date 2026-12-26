@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <memory>
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/TokenHandle.h"
+
 namespace Common
 {         
     class ImpersonationContext;

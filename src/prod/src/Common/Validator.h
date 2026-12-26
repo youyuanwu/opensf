@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <string>
+#include "Common/IntegerTypes.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
     template<typename T>

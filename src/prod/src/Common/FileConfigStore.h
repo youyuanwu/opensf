@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
+#include <string>
+#include <sal.h>
+#include "Common/macro.h"
+#include "Common/StringCollection.h"
 #include "Common/ConfigStore.h"
 #include "Common/StringUtility.h"
 

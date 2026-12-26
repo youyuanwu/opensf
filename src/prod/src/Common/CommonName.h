@@ -5,8 +5,20 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <wincrypt.h>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+
 namespace Common 
 {
+    class FormatOptions;
+    class TextWriter;
+
     class CommonName : public Common::X509FindValue
     {
         DENY_COPY(CommonName);

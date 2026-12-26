@@ -5,11 +5,22 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/FabricSerializationHelper.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
 #include "Common/ISizeEstimator.h"
 #include "Common/SizeEstimatorHelper.h"
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     // We do not support URI-reference, so NoScheme is not included.
     namespace UriType 
     { 

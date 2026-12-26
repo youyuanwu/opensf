@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceCorrelatedEvent.h"
+#include "Common/CommonEventSource.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
 
 using namespace Common;
 

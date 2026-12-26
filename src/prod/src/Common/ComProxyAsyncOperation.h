@@ -4,6 +4,12 @@
 // ------------------------------------------------------------
 
 #pragma once 
+
+#include <memory>
+#include <windows.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/AsyncOperation.h"

@@ -5,6 +5,16 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/Sid.h"
+
 namespace Common
 {
     class Dacl;

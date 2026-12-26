@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <memory>
+#include <wtypes.h>
+#include "Common/HandleBase.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class WorkstationHandle;

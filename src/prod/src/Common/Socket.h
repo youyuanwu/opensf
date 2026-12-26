@@ -5,8 +5,19 @@
 
 #pragma once
 
+#include <sal.h>
+#include <sys/socket.h>
+#include <winsock2.h>
+#include <ws2def.h>
+#include "Common/Endpoint.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class Sockets
     {
     public:

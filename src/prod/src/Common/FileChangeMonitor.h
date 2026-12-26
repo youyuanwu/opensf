@@ -5,6 +5,16 @@
 
 #pragma once 
 
+#include <functional>
+#include <memory>
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/Event.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/StateMachine.h"
+
 namespace Common
 {
     class FileChangeMonitor2;

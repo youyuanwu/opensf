@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <functional>
+#include <sal.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/AsyncWorkJobItem.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     // Used by job item to execute work

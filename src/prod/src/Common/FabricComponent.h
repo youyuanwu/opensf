@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/ErrorCode.h"
+#include "Common/FabricComponentState.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     class FabricComponent

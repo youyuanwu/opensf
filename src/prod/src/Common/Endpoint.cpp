@@ -3,7 +3,31 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Endpoint.h"
+#include <cstring>
+#include <functional>
+#include <string>
+#include <ktl.h>
+#include <netinet/in.h>
+#include <stddef.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <windows.h>
+#include <winerror.h>
+#include <winsock2.h>
+#include <ws2def.h>
+#include <ws2ipdef.h>
+#include <ws2tcpip.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/Socket.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/Throw.h"
 
 #ifdef PLATFORM_UNIX
 
@@ -426,9 +450,9 @@ namespace Common
             //
             // Next compare the last byte with the half prefix
             //
-            byte mask = 0xff << ( 8 - static_cast<byte>( prefixLength % 8 ) );
-            byte const * lhsSin6Addr = (byte const *)(&as_sockaddr_in6()->sin6_addr);
-            byte const * rhsSin6Addr = (byte const *)(&rhs.as_sockaddr_in6()->sin6_addr);
+            ::byte mask = 0xff << ( 8 - static_cast<::byte>( prefixLength % 8 ) );
+            ::byte const * lhsSin6Addr = (::byte const *)(&as_sockaddr_in6()->sin6_addr);
+            ::byte const * rhsSin6Addr = (::byte const *)(&rhs.as_sockaddr_in6()->sin6_addr);
 
             //
             // Try not to cause a buffer overflow
@@ -514,9 +538,9 @@ namespace Common
             //
             // Next compare the last byte with the half prefix
             //
-            byte mask = 0xff << ( 8 - static_cast<byte>( prefixLength % 8 ) );
-            byte const * lhsSin6Addr = (byte const *)(&as_sockaddr_in6()->sin6_addr);
-            byte const * rhsSin6Addr = (byte const *)(&rhs.as_sockaddr_in6()->sin6_addr);
+            ::byte mask = 0xff << ( 8 - static_cast<::byte>( prefixLength % 8 ) );
+            ::byte const * lhsSin6Addr = (::byte const *)(&as_sockaddr_in6()->sin6_addr);
+            ::byte const * rhsSin6Addr = (::byte const *)(&rhs.as_sockaddr_in6()->sin6_addr);
 
             //
             // Try not to cause a buffer overflow

@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 namespace Common
 {
 #ifndef PLATFORM_UNIX

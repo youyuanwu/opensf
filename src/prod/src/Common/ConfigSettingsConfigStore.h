@@ -5,6 +5,19 @@
 
 #pragma once
 
+#include <functional>
+#include <string>
+#include <utility>
+#include <vector>
+#include <sal.h>
+#include "Common/ConfigParameter.h"
+#include "Common/ConfigSection.h"
+#include "Common/ConfigSettings.h"
+#include "Common/ConfigStore.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
+
 namespace Common
 {
     class ConfigSettingsConfigStore : public ConfigStore

@@ -5,8 +5,19 @@
 
 #pragma once
 
+#include <memory>
+#include <unordered_map>
+#include <utility>
+#include <stddef.h>
+#include "Common/AsyncOperationFwd.h"
+#include "Common/LruCacheWaiterList.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
+    class TimeSpan;
+
     // This class maintains a table of waiter lists, used by
     // LruCache to track a waiter list for each cache entry key.
     //

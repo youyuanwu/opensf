@@ -5,8 +5,23 @@
 
 #pragma once
 
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+#include <stddef.h>
+#include "Common/ErrorCode.h"
+#include "Common/RwLock.h"
+#include "Common/Stopwatch.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class TimeSpan;
+
     class DbgHelper
     {
     public:

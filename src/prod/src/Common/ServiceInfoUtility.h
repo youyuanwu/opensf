@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <FabricTypes.h>
+
 namespace Common
 {
     class ServiceInfoUtility

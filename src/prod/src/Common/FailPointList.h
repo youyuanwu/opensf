@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include "Common/FailPoint.h"
+#include "Common/FailPointContext.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     class FailPointList

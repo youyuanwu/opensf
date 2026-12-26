@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <map>
+#include <string>
+#include <vector>
+#include <windows.h>
+#include <ws2def.h>
+#include "Common/ErrorCode.h"
+#include "Common/IpAddressPrefix.h"
+
 namespace Common
 {
     namespace IpUtility
@@ -39,7 +47,7 @@ namespace Common
 
         ErrorCode GetFirstNonLoopbackAddress(
             std::map<std::wstring, std::vector<Common::IPPrefix>> addressesPerAdapter,
-            __out wstring &nonLoopbackIp
+            __out std::wstring &nonLoopbackIp
             );
     }
 }

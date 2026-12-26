@@ -5,7 +5,19 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+#include <ktl.h>
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/DateTime.h"
+#include "Common/Guid.h"
+#include "Common/TimeSpan.h"
+#include "ServiceModel/federation/NodeId.h"
 #include "Common/LargeInteger.h"
 
 namespace Federation { struct NodeId; }

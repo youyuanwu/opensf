@@ -5,8 +5,20 @@
 
 #pragma once 
 
+#include <map>
+#include <string>
+#include <FabricTypes.h>
+#include <sal.h>
+#include "Common/ConfigParameter.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringUtility.h"
+#include "Common/XmlReader.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     // <Settings><Section ...>
     struct ConfigSettings;
     struct ConfigSection

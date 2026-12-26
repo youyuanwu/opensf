@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <stdafx.h>
+#include "Common/FailPointList.h"
+#include <memory>
+#include <string>
+#include "Common/FailPoint.h"
+#include "Common/FailPointContext.h"
+#include "Common/RwLock.h"
+#include "Common/StringUtility.h"
+#include "Common/Utility.h"
 
 using namespace std;
 

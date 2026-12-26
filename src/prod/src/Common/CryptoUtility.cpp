@@ -3,7 +3,60 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CryptoUtility.h"
+#include "Common/CryptoUtility.Linux.h"
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <cstring>
+#include <limits>
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+#include <FabricTypes.h>
+#include <ktl.h>
+#include <openssl/types.h>
+#include <openssl/x509_vfy.h>
+#include <stddef.h>
+#include <wincrypt.h>
+#include <winbase.h>
+#include "Common/ByteBuffer.h"
+#include "Common/CommonName.h"
+#include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/File.h"
+#include "Common/FileWriter.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/Path.h"
+#include "Common/Random.h"
+#include "Common/RwLock.h"
+#include "Common/SecureString.h"
+#include "Common/SecurityConfig.h"
+#include "Common/SecurityUtility.h"
+#include "Common/Sid.h"
+#include "Common/Stopwatch.h"
+#include "Common/StopwatchTime.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/SubjectName.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/Thumbprint.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Types.h"
+#include "Common/X509FindSubjectAltName.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+#include "Common/X509StoreLocation.h"
 
 #define AZURE_SERVICE_FABRIC_KEY_CONTAINER_DEFAULT L"AzureServiceFabricDefault"
 #define AZURE_SERVICE_FABRIC_CRYPT_RPOVIDER_TYPE PROV_RSA_FULL

@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TextTraceWriter.h"
+#include <string>
+#include <windows.h>
+#include "Common/CommonConfig.h"
+#include "Common/FormatHandler.h"
+#include "Common/LogLevel.h"
+#include "Common/ParameterValidator.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 

@@ -5,6 +5,18 @@
 
 #pragma once
 
+#include <string>
+#include "Common/ApiMonitoring.ApiNameDescription.h"
+#include "Common/ApiMonitoring.MonitoringComponent.h"
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceChannelType.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/TraceKeywords.h"
+#include "Common/TraceTaskCodes.h"
+
 #define DECLARE_API_STRUCTURED_TRACE(trace_name, ...) Common::TraceEventWriter<__VA_ARGS__> trace_name
 #define API_STRUCTURED_TRACE(trace_name, trace_id, trace_type, trace_level, ...) \
             trace_name( \
@@ -27,6 +39,10 @@
 
 namespace Common
 {
+    class DateTime;
+    class ErrorCode;
+    struct Guid;
+
     class ApiEventSource
     {
     public:

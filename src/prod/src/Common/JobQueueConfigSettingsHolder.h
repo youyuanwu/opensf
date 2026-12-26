@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <memory>
+#include <limits.h>
+#include "Common/macro.h"
+
 namespace Common
 {
     // Class used to wrap configuration settings for job queue.

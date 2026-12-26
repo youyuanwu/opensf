@@ -3,7 +3,42 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ProcessWait.h"
+#include <cerrno>
+#include <map>
+#include <memory>
+#include <queue>
+#include <set>
+#include <utility>
+#include <fcntl.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stddef.h>
+#include <synchapi.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/CommonConfig.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/EventLoop.h"
+#include "Common/Global.h"
+#include "Common/Handle.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/Stopwatch.h"
+#include "Common/StopwatchTime.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/TimeSpan.h"
+#include "Common/Trace.h"
+#include "Common/TraceTaskCodes.h"
 #include "Common/FabricSignal.h"
 #include <sys/syscall.h>
 

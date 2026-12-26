@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include <utility>
+#include <sal.h>
+#include "Common/ConfigSettings.h"
+#include "Common/ConfigStore.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
+#include "Common/StringUtility.h"
 
 using namespace Common;
 using namespace std;

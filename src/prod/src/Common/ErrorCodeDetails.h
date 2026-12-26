@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/FabricSerializationHelper.h"
+
 namespace Common
 {
     class ErrorCodeDetails : public Serialization::FabricSerializable

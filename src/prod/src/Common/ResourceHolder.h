@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <functional>
+#include <utility>
+#include "Common/AssertWF.h"
+
 namespace Common
 {
     // holds a resource so that it can be cleaned up automatically when it goes out of scope

@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <string>
+#include "Common/ErrorCode.h"
+#include "Common/FileLock.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
 #ifdef PLATFORM_UNIX

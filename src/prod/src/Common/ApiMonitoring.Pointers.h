@@ -5,8 +5,17 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <FabricTypes.h>
+
 namespace Common
 {
+    class ErrorCode;
+    class TimeSpan;
+
     namespace ApiMonitoring
     {
         class MonitoringData;

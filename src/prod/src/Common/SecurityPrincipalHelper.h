@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/MutexHandle.h"
+#include "Common/Sid.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class SecurityPrincipalHelper : protected Common::TextTraceComponent<Common::TraceTaskCodes::Hosting>

@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Win32ThreadpoolConfig.h"
+#include <cstring>
+#include "Common/AssertWF.h"
+#include "Common/ComponentConfig.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
 #include "../../Transport/TransportConfig.h"
 #include "Tracer.h"
 
@@ -20,7 +25,7 @@ namespace Threadpool {
         return static_cast<int>(config.ThreadThrottle);
     }
 
-    void TraceThreadpoolMsg(int level, const string &msg)
+    void TraceThreadpoolMsg(int level, const std::string &msg)
     {
         switch(level)
         {

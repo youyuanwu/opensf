@@ -5,6 +5,18 @@
 
 #pragma once
 
+#include <string>
+#include <objidl.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     // Implements IStream interface for reading XML files using XmlLite

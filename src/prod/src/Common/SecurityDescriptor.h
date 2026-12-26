@@ -5,8 +5,20 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/Sid.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     class SecurityDescriptor;
     typedef std::shared_ptr<SecurityDescriptor> SecurityDescriptorSPtr;    
 

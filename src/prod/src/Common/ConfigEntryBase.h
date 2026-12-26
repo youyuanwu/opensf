@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <string>
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/Event.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class ComponentConfig;

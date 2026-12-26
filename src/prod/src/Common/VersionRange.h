@@ -5,8 +5,20 @@
 
 #pragma once
 
+#include <stddef.h>
+#include <windows.h>
+#include "Common/AssertWF.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ISizeEstimator.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "Common/StringLiteral.h"
+
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+
     //
     // This class represents the range of lookup version for the service location transfer.
     //

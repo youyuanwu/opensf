@@ -3,8 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/ContainerEnvironment.h"
+#include <string>
+#include <windows.h>
+#include "Common/Environment.h"
+#include "Common/Global.h"
+#include "Common/OperationFlags.h"
+#include "Common/Path.h"
+#include "Common/StringUtility.h"
+
+using std::wstring;
 
 Common::GlobalWString Common::ContainerEnvironment::IsContainerHostEnvironmentVariableName = make_global<wstring>(L"Fabric_IsContainerHost");
 Common::GlobalWString Common::ContainerEnvironment::ContainertracePathEnvironmentVariableName = make_global<wstring>(L"FabricLogRoot");

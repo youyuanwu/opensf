@@ -3,7 +3,28 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentRoot.h"
+#include "Common/StackTrace.h"
+#include <functional>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+#include <stddef.h>
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/CommonConfig.h"
+#include "Common/DateTime.h"
+#include "Common/Formatter.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TextWriter.h"
+#include "Common/Timer.h"
+#include "Common/TimeSpan.h"
+#include "Common/Utility.h"
 
 namespace Common
 {

@@ -4,11 +4,17 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <utility>
+#include <stddef.h>
+#include <windows.h>
 #include <limits>
 #undef max
 
 namespace Common
 {
+    class TextWriter;
+
     // trivial std::allocator wrapper around HeapAlloc 
     // (following the template from The C++ Standard Library - A Tutorial and Reference )
     // TODO: add support for HeapAlloc options, such as ZERO_INIT

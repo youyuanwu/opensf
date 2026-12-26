@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ProcessUtility.h"
+#include <cstdlib>
+#include <ktl.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include <windows.h>
+#include "Common/ComProxyConfigStore.h"
+#include "Common/Environment.h"
+#include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Handle.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/Utility.h"
 
 using namespace std;
 using namespace Common;

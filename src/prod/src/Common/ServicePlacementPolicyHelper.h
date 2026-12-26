@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <string>
+#include <FabricTypes.h>
+#include <windows.h>
+
 namespace Common
 {
     struct ServicePlacementPolicyHelper

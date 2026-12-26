@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <string>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+
 namespace Common
 {
     class ComUtility

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <windows.h>
+#include "Common/LargeInteger.h"
+
 namespace Common
 {
     // An arbitrarily large unsigned integer

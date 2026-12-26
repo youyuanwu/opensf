@@ -5,8 +5,21 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+
 namespace Common 
 {
+    class FormatOptions;
+    class TextWriter;
+
     class SubjectName : public Common::X509FindValue
     {
         DENY_COPY(SubjectName);

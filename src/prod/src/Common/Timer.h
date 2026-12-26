@@ -5,6 +5,23 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <pthread.h>
+#include <signal.h>
+#include <time.h>
+#include <synchapi.h>
+#include "Common/Atomics.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StopwatchTime.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimerQueue.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/WaitHandle.h"
+
 #ifdef PLATFORM_UNIX
 #define TimerTagDefault __PRETTY_FUNCTION__
 #else

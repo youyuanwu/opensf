@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/StackTrace.h"
+#include <string>
+#include <windows.h>
+#include "Common/DbgHelper.h"
+#include "Common/Formatter.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 #include <execinfo.h>
 #include <cxxabi.h>

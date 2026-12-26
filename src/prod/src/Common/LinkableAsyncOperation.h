@@ -5,8 +5,18 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
+    class ErrorCode;
+
     class LinkableAsyncOperation;
     typedef std::shared_ptr<LinkableAsyncOperation> LinkableAsyncOperationSPtr;
 

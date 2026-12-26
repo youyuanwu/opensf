@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <utility>
+#include <FabricTypes.h>
+#include "Common/ApiMonitoring.MonitoringData.h"
+#include "Common/ApiMonitoring.MonitoringParameters.h"
+#include "Common/ApiMonitoring.Pointers.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TimeSpan.h"
+
 namespace Common
 {
     namespace ApiMonitoring

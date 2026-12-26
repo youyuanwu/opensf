@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/XmlLiteReader.Linux.h"
+#include <algorithm>
+#include <cstring>
+#include <locale>
+#include <string>
+#include <libxml/xmlreader.h>
+#include <libxml/xmlstring.h>
+#include <objidl.h>
+#include <rpc.h>
+#include <stddef.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include <xmllite.h>
 #include <codecvt>
 #include <pdhmsg.h>
 

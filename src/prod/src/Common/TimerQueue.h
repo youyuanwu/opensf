@@ -5,6 +5,19 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <vector>
+#include <signal.h>
+#include <stddef.h>
+#include <time.h>
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common 
 {
     class TimerQueue : public TextTraceComponent<TraceTaskCodes::Timer>

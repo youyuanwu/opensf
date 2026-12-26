@@ -5,7 +5,15 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include <functional>
+#include <list>
+#include <memory>
+#include <string>
+#include <utility>
+#include <stddef.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/RwLock.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/Atomics.h"
 #include "Common/MoveUPtr.h"

@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <FabricTypes.h>
+#include <FabricTypes_.h>
+#include "Common/Serializable.h"
+
 namespace Common
 {
     //

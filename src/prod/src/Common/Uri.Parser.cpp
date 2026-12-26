@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Uri.Parser.h"
+#include <string>
+#include <utility>
+#include <stddef.h>
+#include <windows.h>
+#include <winnls.h>
+#include <winuser.h>
+#include "Common/TextTraceWriter.h"
+#include "Common/Uri.h"
 
 namespace Common
 {

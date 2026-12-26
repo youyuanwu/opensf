@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include <memory>
+#include <rpc.h>
+#include <Unknwn.h>
+#include <windows.h>
+#include <xmllite.h>
+
 #define U_HAVE_INT64_T  1
 #define U_HAVE_UINT64_T 1
 #include <libxml/xmlreader.h>
@@ -109,7 +117,7 @@ namespace Common
 
     private:
         xmlTextReaderPtr reader_;
-        vector<wstring> wstrbuf_;
+        std::vector<std::wstring> wstrbuf_;
         LONG refCount_;
     };
 }

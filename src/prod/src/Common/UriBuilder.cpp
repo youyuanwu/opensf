@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/UriBuilder.h"
+#include "Common/Uri.h"
 
 #include <string>
 #include <sstream>

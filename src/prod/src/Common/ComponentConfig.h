@@ -5,17 +5,24 @@
 
 #pragma once
 
+#include <memory>
 #include <mutex>
-#include "Common/CommonCore.h"
-#include "Common/Atomics.h"
-#include "Common/Validator.h"
-#include "Common/EventArgs.h"
-#include "Common/Event.h"
-#include "Common/ConfigEntryUpgradePolicy.h"
+#include <string>
+#include <vector>
+#include "Common/Config.h"
 #include "Common/ConfigEntryBase.h"
-#include "Common/ConfigEventSource.h"
-#include "Common/ConfigEntry.h"
-#include "Common/ConfigGroup.h"
+#include "Common/ConfigEntryUpgradePolicy.h"
+#include "Common/ConfigStore.h"
+#include "Common/Global.h"
+#include "Common/IConfigUpdateSink.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringCollection.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/TypeTraits.h"
+#include "Common/Validator.h"
 
 namespace Common
 {
@@ -97,6 +104,11 @@ namespace Common
         StringLiteral name_;
         mutable std::vector<ComponentConfigSectionUPtr> sections_;
     };
+}
+
+// The entry templates call ComponentConfig methods and are used by the macros below.
+#include "Common/ConfigEntry.h"
+#include "Common/ConfigGroup.h"
 
 // Clang doesn't concatenate as MSVC does, 
 // so L#property_name becomes L "PropertyName", not L"PropertyName"
@@ -254,4 +266,3 @@ private:    \
     {   \
         singletonConfig_ = Common::make_global<TConfig>();  \
     }
-}

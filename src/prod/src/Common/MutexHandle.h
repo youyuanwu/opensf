@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include "Common/ErrorCode.h"
+#include "Common/ExclusiveFile.h"
+#include "Common/macro.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
+
 namespace Common
 {
     class MutexHandle;

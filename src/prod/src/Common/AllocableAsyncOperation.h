@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <memory>
+#include <utility>
+#include <ktl.h>
+#include "Common/AllocableObject.h"
+#include "Common/AsyncOperation.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/macro.h"
+
 namespace Common
 {
     class AllocableAsyncOperation : public AsyncOperation, public AllocableObject

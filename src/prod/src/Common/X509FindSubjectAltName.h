@@ -5,8 +5,22 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <sal.h>
+#include <wincrypt.h>
+#include "Common/ByteBuffer.h"
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Common/ScopedHeap.h"
+#include "Common/X509FindType.h"
+#include "Common/X509FindValue.h"
+
 namespace Common 
 {
+    class FormatOptions;
+    class TextWriter;
+
     class X509FindSubjectAltName : public Common::X509FindValue
     {
         DENY_COPY(X509FindSubjectAltName);

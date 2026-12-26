@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <string>
+#include <utility>
+#include "Common/macro.h"
+#include "Common/SizeEstimatorHelper.h"
+#include "ServiceModel/federation/NodeInstance.h"
+
 namespace Common
 {
     namespace ApiMonitoring

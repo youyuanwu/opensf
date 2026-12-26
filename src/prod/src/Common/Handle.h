@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include <memory>
+#include <windows.h>
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/VariableArgument.h"
+
 namespace Common
 {
     // A simple wrapper type to Windows HANDLE type to support RAII and 
