@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "api/wrappers/TransportCallbacks.h"
+
 namespace Api
 {
 
@@ -64,7 +66,7 @@ namespace Api
 
     private:
         
-        void DisposeCallack(ComPointer<IFabricTransportMessage> message);
+        void DisposeCallack(Common::ComPointer<IFabricTransportMessage> message);
 
         IServiceCommunicationClientPtr impl_;
         DeleteCallback  deleteCallBack_;

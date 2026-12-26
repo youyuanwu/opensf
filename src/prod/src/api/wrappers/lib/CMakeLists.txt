@@ -165,6 +165,7 @@ add_library(objects_ApiWrappers OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_ApiWrappers PROPERTY CXX_COMPILER_LAUNCHER "")
     set(eager_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/api/communication.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/store.cppm")
     target_sources(objects_ApiWrappers PRIVATE FILE_SET CXX_MODULES
@@ -185,6 +186,7 @@ if(BUILD_SF_NATIVE)
         ../ComFabricChaosEventsSegmentResult.cpp
         ../ComFabricChaosReportResult.cpp
         ../ComFabricChaosScheduleDescriptionResult.cpp
+        ../ComFabricClientConnection.cpp
         ../ComFabricInvokeDataLossProgressResult.cpp
         ../ComFabricInvokeQuorumLossProgressResult.cpp
         ../ComFabricMovePrimaryResult.cpp
@@ -194,8 +196,20 @@ if(BUILD_SF_NATIVE)
         ../ComFabricRestartDeployedCodePackageResult.cpp
         ../ComFabricRestartNodeResult.cpp
         ../ComFabricRestartPartitionProgressResult.cpp
+        ../ComFabricSendRequestAsyncOperation.cpp
+        ../ComFabricServiceCommunicationListener.cpp
+        ../ComFabricServiceCommunicationListenerFactory.cpp
         ../ComFabricStartNodeResult.cpp
         ../ComFabricStopNodeResult.cpp
+        ../ComFabricTransportClient.cpp
+        ../ComFabricTransportClientConnection.cpp
+        ../ComFabricTransportClientFactory.cpp
+        ../ComFabricTransportCloseAsyncOperation.cpp
+        ../ComFabricTransportListener.cpp
+        ../ComFabricTransportListenerFactory.cpp
+        ../ComFabricTransportMessage.cpp
+        ../ComFabricTransportOpenAsyncOperation.cpp
+        ../ComFabricTransportSendRequestAsyncOperation.cpp
         ../ComFabricUpgradeOrchestrationServiceStateResult.cpp
         ../ComFabricUpgradeProgressResult.cpp
         ../ComGatewayInformationResult.cpp
@@ -255,8 +269,15 @@ if(BUILD_SF_NATIVE)
         ../ComNodeHealthResult.cpp
         ../ComPartitionHealthResult.cpp
         ../ComPropertyBatchResult.cpp
+        ../ComProxyFabricTransportCallbackMessageHandler.cpp
+        ../ComProxyFabricTransportClientEventHandler.cpp
+        ../ComProxyFabricTransportConnectionHandler.cpp
+        ../ComProxyFabricTransportMessageHandler.cpp
         ../ComProxyNativeImageStoreProgressEventHandler.cpp
         ../ComProxySecondaryEventHandler.cpp
+        ../ComProxyServiceCommunicationMessageHandler.cpp
+        ../ComProxyServiceConnectionEventHandler.cpp
+        ../ComProxyServiceConnectionHandler.cpp
         ../ComQueryResult.cpp
         ../ComReplicaHealthResult.cpp
         ../ComResolvedServicePartitionResult.cpp
@@ -269,6 +290,9 @@ if(BUILD_SF_NATIVE)
         ../ComStoreItemEnumerator.cpp
         ../ComStoreItemMetadataEnumerator.cpp
         ../ComStringMapResult.cpp
+        ../comfabricservicecommunicationclient.cpp
+        ../comfabricservicecommunicationclientfactory.cpp
+        ../comfabricservicecommunicationmessage.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     target_sources(objects_ApiWrappers PRIVATE
         ../ComUpgradeOrchestrationServiceAgentFactory.cpp

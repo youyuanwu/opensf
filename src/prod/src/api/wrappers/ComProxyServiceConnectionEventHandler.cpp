@@ -3,7 +3,42 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricServiceCommunication_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IServiceConnectionEventHandler.h"
+
+module opensf.api.communication;
+
+import std;
+
+namespace Api
+{
+    class ComProxyServiceConnectionEventHandler :
+        public Common::ComponentRoot,
+        public IServiceConnectionEventHandler
+    {
+        DENY_COPY(ComProxyServiceConnectionEventHandler);
+
+    public:
+        ComProxyServiceConnectionEventHandler(Common::ComPointer<IFabricServiceConnectionEventHandler> const & comImpl);
+
+        virtual ~ComProxyServiceConnectionEventHandler();
+
+        //
+        // IServiceConnectionEventHandler
+        virtual void OnConnected(std::wstring const & connectionAddress) ;
+
+        virtual void OnDisconnected(
+            std::wstring const & connectionAddress,
+            Common::ErrorCode const &) ;
+
+    private:
+        Common::ComPointer<IFabricServiceConnectionEventHandler> const comImpl_;
+    };
+}
 
 using namespace std;
 using namespace Common;
@@ -33,4 +68,9 @@ void ComProxyServiceConnectionEventHandler::OnDisconnected(wstring const & addre
                                                            ErrorCode const & error)
 {
     comImpl_->OnDisconnected(address.c_str(), error.ToHResult());
+}
+
+IServiceConnectionEventHandlerPtr Api::CreateConnectionEvents(IFabricServiceConnectionEventHandler * handler)
+{
+    return CreateHandlerProxy<IServiceConnectionEventHandler, ComProxyServiceConnectionEventHandler>(handler);
 }

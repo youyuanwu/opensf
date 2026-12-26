@@ -269,6 +269,52 @@ namespace Communication
 
         BOOST_FIXTURE_TEST_SUITE(ComFabricTransportTestSuite, ComFabricTransportTest)
 
+        BOOST_AUTO_TEST_CASE(FragmentedHeaderAndSharedBodyLifetime)
+        {
+            BYTE first[] = {1, 2};
+            BYTE second[] = {3, 4, 5, 6};
+            BYTE third[] = {7, 8};
+            vector<const_buffer> buffers{{first, sizeof(first)}, {second, sizeof(second)}, {third, sizeof(third)}};
+            int released = 0;
+            int disposed = 0;
+            auto source = Common::make_unique<Message>(
+                buffers, [&released](vector<const_buffer> const &, void *) { ++released; }, nullptr);
+            source->Headers.Add(FabricTransportMessageHeader{4});
+            auto wrapper = make_com<ComFabricTransportMessage, IFabricTransportMessage>(move(source));
+            auto original = wrapper.GetRawPointer();
+
+            MessageUPtr native;
+            BOOST_REQUIRE_EQUAL(ComFabricTransportMessage::ToNativeTransportMessage(
+                original, [&](ComPointer<IFabricTransportMessage> message)
+                {
+                    BOOST_CHECK(message.GetRawPointer() == original);
+                    ++disposed;
+                }, native), S_OK);
+            wrapper.Release();
+            auto clone = native->Clone();
+            native.reset();
+            BOOST_CHECK_EQUAL(released, 0);
+            BOOST_CHECK_EQUAL(disposed, 0);
+
+            auto reply = make_com<ComFabricTransportMessage, IFabricTransportMessage>(move(clone));
+            FABRIC_TRANSPORT_MESSAGE_BUFFER const * header = nullptr;
+            FABRIC_TRANSPORT_MESSAGE_BUFFER const * body = nullptr;
+            ULONG count = 0;
+            reply->GetHeaderAndBodyBuffer(&header, &count, &body);
+            BOOST_REQUIRE(header != nullptr);
+            BOOST_REQUIRE_EQUAL(header->BufferSize, 4u);
+            BYTE expected[] = {1, 2, 3, 4};
+            BOOST_CHECK_EQUAL_COLLECTIONS(header->Buffer, header->Buffer + 4, expected, expected + 4);
+            BOOST_REQUIRE_EQUAL(count, 2u);
+            BOOST_CHECK(body[0].Buffer == second + 2);
+            BOOST_CHECK_EQUAL(body[0].BufferSize, 2u);
+            BOOST_CHECK(body[1].Buffer == third);
+            BOOST_CHECK_EQUAL(body[1].BufferSize, 2u);
+            reply.Release();
+            BOOST_CHECK_EQUAL(disposed, 1);
+            BOOST_CHECK_EQUAL(released, 1);
+        }
+
             BOOST_AUTO_TEST_CASE(ClientServiceUnSecuredCommunicationTest)
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);

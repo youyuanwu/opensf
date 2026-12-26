@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricServiceCommunication_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComComponentRoot.h"
+#include "api/definitions/IClientConnection.h"
+#include "Common/ScopedHeap.h"
+#include "Transport/Message.h"
+#include "api/wrappers/TcpServiceMessageHeaders.h"
+#include "api/wrappers/ComFabricServiceCommunicationMessage.h"
+#include "api/wrappers/ComFabricClientConnection.h"
+
+import std;
+import opensf.api.communication;
 
 using namespace std;
 using namespace Common;
@@ -31,27 +43,15 @@ HRESULT  ComFabricClientConnection::BeginRequest(
     auto rootSPtr = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
     auto senderImpl = RootedObjectPointer<ICommunicationMessageSender>(impl_.get(), impl_.get_Root());
-    ComPointer<ComFabricSendRequestAsyncOperation> operation = make_com<ComFabricSendRequestAsyncOperation>(senderImpl);
-
-    hr = operation->Initialize(
-        message,
-        timeoutMilliseconds,
-        callback,
-        rootSPtr);
-
-    if (FAILED(hr)) 
-    {
-        return ComUtility::OnPublicApiReturn(hr);
-    }
-
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(BeginSendRequest(
+        senderImpl, message, timeoutMilliseconds, callback, rootSPtr, context));
 }
 
 HRESULT  ComFabricClientConnection::EndRequest(
     /* [in] */ IFabricAsyncOperationContext *context,
     /* [retval][out] */ IFabricServiceCommunicationMessage **reply)
 {
-    return ComUtility::OnPublicApiReturn(ComFabricSendRequestAsyncOperation::End(context, reply));
+    return ComUtility::OnPublicApiReturn(EndSendRequest(context, reply));
 }
 
 HRESULT  ComFabricClientConnection::SendMessage(

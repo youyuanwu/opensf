@@ -5,9 +5,10 @@
 
 #pragma once
 
+#include "api/wrappers/TransportCallbacks.h"
+
 namespace Api
 {
-    typedef Common::ComPointer<IFabricTransportMessage> ComFabricTransportMessageCPtr;
 
     class ComProxyFabricTransportMessageHandler :
         public Common::ComponentRoot,

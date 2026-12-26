@@ -389,6 +389,14 @@ Keeping the field macros in the implementation unit avoids exposing delayed
 KTL templates to clients and listeners. A missing client ID leaves the
 caller's fallback unchanged, and a missing async flag means one-way delivery.
 
+The COM adapters for both stacks use
+[opensf.api.communication](../../opensf/modules/api/communication.cppm).
+It owns the request, open and close contexts, six callback proxies and the
+batch disposal operation. The message wrappers keep their existing wire
+headers and COM identities. `FragmentedHeaderAndSharedBodyLifetime` checks
+that a split header is reassembled without copying the remaining body and
+that disposal waits for the last shared transport message.
+
 Native `LeaseAgent` uses direct Common and Transport dependencies instead
 of a PCH. Its private [event module](../../opensf/modules/lease/events.cppm)
 owns the TTL trace declaration; the implementation unit retains the

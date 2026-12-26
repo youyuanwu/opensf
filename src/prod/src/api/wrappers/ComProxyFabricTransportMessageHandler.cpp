@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTransport_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
+#include "Common/BatchJobQueue.h"
+#include "Common/ScopedHeap.h"
+#include "Transport/Message.h"
+#include "api/wrappers/FabricTransportMessageHeader.h"
+#include "api/wrappers/ComFabricTransportMessage.h"
+#include "api/wrappers/ComProxyFabricTransportMessageHandler.h"
+
+import std;
+import opensf.api.communication;
 
 using namespace std;
 using namespace Common;
@@ -101,9 +114,8 @@ void ComProxyFabricTransportMessageHandler::Initialize() {
     this->disposeQueue_ = make_unique<BatchJobQueue<ComFabricTransportMessageCPtr,
         ComponentRoot>>(
         L"DisposeQueue",
-        [this](vector<ComFabricTransportMessageCPtr> & items , ComponentRoot & root) {
-        ComProxyFabricTransportDisposer disposer(this->comDisposerImpl_);
-        disposer.ProcessJob(items, root);
+        [this](vector<ComFabricTransportMessageCPtr> & items, ComponentRoot &) {
+        DisposeMessages(comDisposerImpl_, items);
         },
         *this,
         false,

@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTransport_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/StringUtility.h"
+#include "Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h"
+#include "api/definitions/IServiceCommunicationClientFactory.h"
+#include <synchapi.h>
+#include "Common/BatchJobQueue.h"
+#include "Common/Global.h"
+#include "Communication/TcpServiceCommunication/ServiceCommunicationClientFactory.h"
+#include "api/wrappers/ComFabricTransportClient.h"
+#include "api/wrappers/ComFabricTransportClientFactory.h"
+
+import std;
+import opensf.api.communication;
 
 using namespace std;
 using namespace Common;
@@ -22,10 +36,9 @@ ComFabricTransportClientFactory::ComFabricTransportClientFactory( /* [in] */ __R
     this->disposeQueue_ = make_unique<BatchJobQueue<ComFabricTransportMessageCPtr,
         ComponentRoot>>(
             L"DisposeQueue",
-            [this](vector<ComFabricTransportMessageCPtr> & items, ComponentRoot & root)
+            [this](vector<ComFabricTransportMessageCPtr> & items, ComponentRoot &)
     {
-        ComProxyFabricTransportDisposer disposer(this->comDisposerImpl_);
-        disposer.ProcessJob(items, root);
+        DisposeMessages(comDisposerImpl_, items);
     },
         *root,
         false,
@@ -98,8 +111,8 @@ ComFabricTransportClientFactory& ComFabricTransportClientFactory::GetComFabricTr
     error = impl_->CreateServiceCommunicationClient(
         address,
         transportsettings,
-        WrapperFactory::create_rooted_com_proxy(notificationHandler),
-        WrapperFactory::create_rooted_com_proxy(connectionEventHandler),
+        CreateMessageHandler(notificationHandler),
+        CreateConnectionEvents(connectionEventHandler),
         clientPtr,
         true);
 
