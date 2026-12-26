@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringCollection.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/StringList.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.common.strings;
+import opensf.servicemodel.query;
 
 using namespace std;
 using namespace Common;
@@ -111,7 +121,7 @@ void UnplacedReplicaInformationQueryResult::WriteTo(Common::TextWriter& w, Commo
 std::wstring UnplacedReplicaInformationQueryResult::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<UnplacedReplicaInformationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<UnplacedReplicaInformationQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();

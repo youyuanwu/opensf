@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <functional>
+#include <sal.h>
+#include <string>
+#include "Common/Global.h"
+#include "Common/macro.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace Serialization;

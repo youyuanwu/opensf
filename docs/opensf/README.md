@@ -275,6 +275,15 @@ with Naming and the event interface. Keep enum headers where a writer is
 found by argument-dependent lookup, even when the enum itself is reachable
 through an imported model.
 
+Use [opensf.servicemodel.query](../../opensf/modules/query.cppm) for query
+arguments, paging, network queries, load metrics and replicator status.
+[opensf.servicemodel.storage](../../opensf/modules/storage.cppm) covers
+ImageStore and FileStoreService models. For resource, secret, token and
+orchestration messages use
+[opensf.servicemodel.management](../../opensf/modules/management.cppm).
+`Secret.cpp` and `SecretResourceMetadata.cpp` still use focused declarations
+for delayed regex templates and internal-linkage metadata names respectively.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
@@ -1555,3 +1564,5 @@ The native build uses 16-bit `wchar_t` (`-fshort-wchar`) for SF's UTF-16
 layout. `SfWideString` provides local `std::wstring` instantiations from the
 installed libc++ headers. This does not make system wide streams or other
 32-bit `wchar_t` APIs compatible. Convert at those boundaries instead.
+Use `Common::StringUtility::ToWString` rather than libc++'s out-of-line
+`std::to_wstring` for decimal UTF-16 values such as ImageStore file sizes.

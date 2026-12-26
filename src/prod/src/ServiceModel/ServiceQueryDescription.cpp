@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ParameterValidator.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/ServiceModelMacros.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.query;
 
 using namespace std;
 using namespace Common;
@@ -41,7 +53,7 @@ ErrorCode ServiceQueryDescription::FromPublicApi(FABRIC_SERVICE_QUERY_DESCRIPTIO
 
     if (!err.IsSuccess())
     {
-        Trace.WriteWarning(TraceComponent, "ServiceQueryDescription::FromPublicApi failed to parse ApplicationName = {0} error = {1} errormessage = {2}.", svcQueryDesc.ApplicationName, err, err.Message);
+        Trace.WriteWarning(TraceComponent, "ServiceQueryDescription::FromPublicApi failed to parse ApplicationName = {0} error = {1} errormessage = {2}.", svcQueryDesc.ApplicationName, err, err.get_Message());
         return err;
     }
 
@@ -52,7 +64,7 @@ ErrorCode ServiceQueryDescription::FromPublicApi(FABRIC_SERVICE_QUERY_DESCRIPTIO
 
     if (!err.IsSuccess())
     {
-        Trace.WriteWarning(TraceComponent, "ServiceQueryDescription::FromPublicApi failed to parse ServiceNameFilter = {0} error = {1}. errormessage = {2}", svcQueryDesc.ServiceNameFilter, err, err.Message);
+        Trace.WriteWarning(TraceComponent, "ServiceQueryDescription::FromPublicApi failed to parse ServiceNameFilter = {0} error = {1}. errormessage = {2}", svcQueryDesc.ServiceNameFilter, err, err.get_Message());
         return err;
     }
 

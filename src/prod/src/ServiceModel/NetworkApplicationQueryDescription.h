@@ -20,12 +20,12 @@ namespace ServiceModel
         __declspec(property(get = get_NetworkName, put = set_NetworkName)) std::wstring const & NetworkName;
 
         std::wstring const& get_NetworkName() const { return networkName_; }
-        void set_NetworkName(std::wstring && value) { networkName_ = move(value); }
+        void set_NetworkName(std::wstring && value) { networkName_ = std::move(value); }
 
         __declspec(property(get = get_ApplicationNameFilter, put = set_ApplicationNameFilter)) Common::NamingUri const & ApplicationNameFilter;
 
         Common::NamingUri const & get_ApplicationNameFilter() const { return applicationNameFilter_; }
-        void set_ApplicationNameFilter(Common::NamingUri && value) { applicationNameFilter_ = move(value); }
+        void set_ApplicationNameFilter(Common::NamingUri && value) { applicationNameFilter_ = std::move(value); }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) std::unique_ptr<QueryPagingDescription> const & QueryPagingDescriptionObject;
 

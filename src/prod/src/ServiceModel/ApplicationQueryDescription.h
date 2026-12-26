@@ -35,8 +35,8 @@ namespace ServiceModel
 
         // Set
         void set_ExcludeApplicationParameter(bool const value) { excludeApplicationParameters_ = value; }
-        void set_ApplicationTypeNameFilter(std::wstring && value) { applicationTypeNameFilter_ = move(value); }
-        void set_ApplicationNameFilter(Common::NamingUri && value) { applicationNameFilter_ = move(value); }
+        void set_ApplicationTypeNameFilter(std::wstring && value) { applicationTypeNameFilter_ = std::move(value); }
+        void set_ApplicationNameFilter(Common::NamingUri && value) { applicationNameFilter_ = std::move(value); }
         void set_ApplicationDefinitionKindFilter(DWORD const value) { applicationDefinitionKindFilter_ = value; }
         void set_QueryPagingDescription(QueryPagingDescriptionUPtr && queryPagingDescription) { queryPagingDescription_ = std::move(queryPagingDescription); }
 

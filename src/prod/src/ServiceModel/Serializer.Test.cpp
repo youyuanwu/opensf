@@ -1920,6 +1920,46 @@ namespace ServiceModelTests
 
     BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
 
+    BOOST_AUTO_TEST_CASE(PagingArgumentsPreserveLimitsAndContinuation)
+    {
+        FABRIC_QUERY_PAGING_DESCRIPTION input{};
+        input.ContinuationToken = L"node+partition";
+        input.MaxResults = 27;
+        QueryPagingDescription paging;
+        BOOST_REQUIRE(paging.FromPublicApi(input).IsSuccess());
+        QueryArgumentMap arguments;
+        paging.SetQueryArguments(arguments);
+        QueryPagingDescription restored;
+        BOOST_REQUIRE(restored.GetFromArgumentMap(arguments).IsSuccess());
+        BOOST_CHECK(restored.ContinuationToken == input.ContinuationToken);
+        BOOST_CHECK_EQUAL(restored.MaxResults, input.MaxResults);
+
+        QueryArgumentMap invalid;
+        invalid.Insert(Query::QueryResourceProperties::QueryMetadata::MaxResults, L"0");
+        BOOST_CHECK(restored.GetFromArgumentMap(invalid).IsError(ErrorCodeValue::InvalidArgument));
+    }
+
+    BOOST_AUTO_TEST_CASE(ImageStorePreservesLargeCountsAndSizes)
+    {
+        Management::FileStoreService::StoreFolderInfo folder(L"app/packages", 4294967297ULL);
+        std::wstring json;
+        BOOST_REQUIRE(JsonHelper::Serialize(folder, json).IsSuccess());
+        Management::FileStoreService::StoreFolderInfo restored;
+        BOOST_REQUIRE(JsonHelper::Deserialize(restored, json).IsSuccess());
+        BOOST_REQUIRE_EQUAL(restored.get_StoreFolderFileCount(), 4294967297ULL);
+        ScopedHeap heap;
+        FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM value{};
+        restored.ToPublicApi(heap, value);
+        BOOST_CHECK(std::wstring(value.StoreRelativePath) == L"app/packages");
+        BOOST_CHECK(std::wstring(value.FileCount) == L"4294967297");
+
+        Management::FileStoreService::StoreFileInfo file(
+            L"app/packages/data", Management::FileStoreService::StoreFileVersion(), 8589934593ULL, DateTime::Now());
+        FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM fileValue{};
+        file.ToPublicApi(heap, fileValue);
+        BOOST_CHECK(std::wstring(fileValue.FileSize) == L"8589934593");
+    }
+
     BOOST_AUTO_TEST_CASE(HealthStatisticsPreserveEntityCounts)
     {
         using namespace Management::HealthManager;

@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/EnumJsonSerializer.h"
+#include "Common/Global.h"
+#include "Common/JsonWriter.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/management/CentralSecretService/Secret.h"
+#include "ServiceModel/management/ResourceManager/ResourceMetadata.h"
+#include "ServiceModel/management/ResourceManager/ResourceTypes.h"
+#include "ServiceModel/management/CentralSecretService/SecretResourceMetadata.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

@@ -761,15 +761,20 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/health.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/hosting.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/manifest.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/storage.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/management.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/query.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/resourcemonitor.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
     target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
     target_link_libraries(${lib_ServiceModel} PUBLIC SfServiceModelModules)
 
     set(module_sources ${LINUX_SOURCES})
-    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/(FaultAnalysisService|HealthManager|ResourceMonitor)|hosting2|naming|reliability/failover)/")
+    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management|hosting2|naming|reliability/failover)/")
+    list(FILTER module_sources EXCLUDE REGEX "^\\.\\./management/clustermanager/")
     list(REMOVE_ITEM module_sources
         ../management/FaultAnalysisService/FASResource.cpp
+        ../management/ResourceManager/ResourceTypes.cpp
         ../reliability/failover/VersionedConsistencyUnitId.cpp)
     set(health_sources ${LINUX_SOURCES})
     list(FILTER health_sources INCLUDE REGEX "^\\.\\./[^/]*(AggregatedHealthState|Health.*Filter|Health.*Chunk.*|HealthEvaluation.*)\\.cpp$")
@@ -928,6 +933,58 @@ if(BUILD_SF_NATIVE)
         ../ServiceHealthQueryDescription.cpp
         ../StatefulReplicaEntityHealthInformation.cpp
         ../StatelessInstanceEntityHealthInformation.cpp
+        ../StringList.cpp
+        ../Claim.cpp
+        ../ClaimsCollection.cpp
+        ../Query/QueryResourceProperties.cpp
+        ../ApplicationNetworkQueryDescription.cpp
+        ../ApplicationNetworkQueryResult.cpp
+        ../ApplicationQueryDescription.cpp
+        ../ApplicationTypeQueryContinuationToken.cpp
+        ../ApplicationTypeQueryDescription.cpp
+        ../ClusterLoadInformationQueryResult.cpp
+        ../ComposeDeploymentStatusQueryDescription.cpp
+        ../ContainerInfoArgMap.cpp
+        ../ContainerInfoArgs.cpp
+        ../DeleteNetworkDescription.cpp
+        ../DeployedApplicationQueryDescription.cpp
+        ../DeployedNetworkCodePackageQueryDescription.cpp
+        ../DeployedNetworkCodePackageQueryResult.cpp
+        ../DeployedNetworkQueryDescription.cpp
+        ../DeployedNetworkQueryResult.cpp
+        ../KeyValueStoreQueryResult.cpp
+        ../LoadMetricInformation.cpp
+        ../LoadMetricReport.cpp
+        ../NetworkApplicationQueryDescription.cpp
+        ../NetworkApplicationQueryResult.cpp
+        ../NetworkDescription.cpp
+        ../NetworkInformation.cpp
+        ../NetworkNodeQueryDescription.cpp
+        ../NetworkNodeQueryResult.cpp
+        ../NetworkQueryDescription.cpp
+        ../NodeLoadInformationQueryResult.cpp
+        ../NodeLoadMetricInformation.cpp
+        ../NodeQueryDescription.cpp
+        ../PagingStatus.cpp
+        ../PartitionLoadInformationQueryResult.cpp
+        ../PrimaryReplicatorStatusQueryResult.cpp
+        ../QueryArgumentMap.cpp
+        ../QueryPagingDescription.cpp
+        ../RemoteReplicatorStatus.cpp
+        ../ReplicaLoadInformationQueryResult.cpp
+        ../ReplicaStatusQueryResult.cpp
+        ../ReplicasResourceQueryDescription.cpp
+        ../ReplicatorQueueStatus.cpp
+        ../ReplicatorStatusQueryResult.cpp
+        ../SecondaryReplicatorStatusQueryResult.cpp
+        ../ServiceQueryDescription.cpp
+        ../SingleInstanceDeploymentQueryDescription.cpp
+        ../UnplacedReplicaInformationQueryResult.cpp
+        ../applicationloadinformationqueryresult.cpp
+        ../applicationloadmetricinformation.cpp
+        ../remotereplicatoracknowledgementdetail.cpp
+        ../remotereplicatoracknowledgementstatus.cpp
+        ../store/MigrationQueryResult.cpp
         ../ApplicationUnhealthyEvaluation.cpp
         ../applicationtypeapplicationshealthevaluation.cpp
         ../nodehealthstatechunklist.cpp
@@ -952,13 +1009,10 @@ if(BUILD_SF_NATIVE)
         ../ServicePackageSharingType.cpp
         ../SingleInstanceDeploymentStatus.cpp
         ../SingleInstanceDeploymentUpgradeState.cpp
-        ../management/FileStoreService/FileState.cpp
         ../management/clustermanager/ApplicationTypeDefinitionKind.cpp
         ../management/clustermanager/ApplicationUpgradeState.cpp
         ../management/clustermanager/FabricUpgradeState.cpp
         ../management/clustermanager/VolumeProvider.cpp
-        ../management/ImageStore/CopyFlag.cpp
-        ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
         ../ApplicationIdentifier.cpp
         ../ApplicationVersion.cpp
         ../CodePackageIdentifier.cpp
@@ -991,19 +1045,11 @@ if(BUILD_SF_NATIVE)
         ../AccessControl/ResourceType.cpp
         ../federation/NodeId.cpp
         ../federation/NodeInstance.cpp
-        ../management/FileStoreService/StoreFileVersion.cpp
         ../management/clustermanager/ApplicationDefinitionKind.cpp
         ../management/clustermanager/ApplicationPackageCleanupPolicy.cpp
         ../management/clustermanager/NodeTask.cpp
         ../management/clustermanager/InfrastructureTaskState.cpp
         ../management/clustermanager/UpgradeFailureReason.cpp
-        ../management/RepairManager/RepairImpactKind.cpp
-        ../management/RepairManager/RepairTargetKind.cpp
-        ../management/RepairManager/RepairTaskHealthCheckState.cpp
-        ../management/RepairManager/RepairTaskResult.cpp
-        ../management/RepairManager/RepairResourceIdentifierKind.cpp
-        ../management/RepairManager/RepairTaskFlags.cpp
-        ../management/RepairManager/RepairTaskState.cpp
         ../transport/ProtectionLevel.cpp
         ../transport/RoleMask.cpp
         ../store/MigrationPhase.cpp
@@ -1013,6 +1059,7 @@ if(BUILD_SF_NATIVE)
 
     set_source_files_properties(
         ../HMResource.cpp
+        ../management/ResourceManager/ResourceTypes.cpp
         ../management/FaultAnalysisService/FASResource.cpp
         ../reliability/failover/VersionedConsistencyUnitId.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

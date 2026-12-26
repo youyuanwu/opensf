@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/ParameterValidator.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.query;
 
 using namespace ServiceModel;
 using namespace std;
@@ -35,7 +48,7 @@ ErrorCode DeployedNetworkCodePackageQueryDescription::FromPublicApi(FABRIC_DEPLO
 
     if (!error.IsSuccess())
     {
-        Trace.WriteWarning(TraceComponent, "DeployedNetworkCodePackageQueryDescription::FromPublicApi failed to parse ApplicationNameFilter = {0} error = {1}. errormessage = {2}", deployedNetworkCodePackageQueryDescription.ApplicationNameFilter, error, error.Message);
+        Trace.WriteWarning(TraceComponent, "DeployedNetworkCodePackageQueryDescription::FromPublicApi failed to parse ApplicationNameFilter = {0} error = {1}. errormessage = {2}", deployedNetworkCodePackageQueryDescription.ApplicationNameFilter, error, error.get_Message());
         return error;
     }
 

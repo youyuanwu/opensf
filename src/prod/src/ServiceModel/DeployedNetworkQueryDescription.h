@@ -20,7 +20,7 @@ namespace ServiceModel
         __declspec(property(get = get_NodeName, put = set_NodeName)) std::wstring const &NodeName;
 
         std::wstring const& get_NodeName() const { return nodeName_; }
-        void set_NodeName(std::wstring && value) { nodeName_ = move(value); }
+        void set_NodeName(std::wstring && value) { nodeName_ = std::move(value); }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) std::unique_ptr<QueryPagingDescription> const & QueryPagingDescriptionObject;
 
