@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EnumTrace.h"
+#include "Common/ErrorCode.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/transport/SecurityProvider.h"
+
+import opensf.common.formatting;
+import opensf.transport.headers;
 
 namespace Transport
 {

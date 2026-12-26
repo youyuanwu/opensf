@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/flags.h"
+#include "Common/Global.h"
+#include "Common/TraceEvent.h"
+#include "Transport/TransportFlags.h"
+
+import opensf.common.tracing;
 
 namespace Transport
 {

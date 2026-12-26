@@ -312,6 +312,14 @@ because Clang otherwise selects delayed libc++ tree templates. The query
 activation round trip runs in `ClusterManager.SingleNode.Test`, which links
 the RepairManager factory required by `QueryResultHelpers::CreateNew`.
 
+For Transport's serialized action, actor, ID, IPC, request instance and
+connection headers, import
+[opensf.transport.headers](../../opensf/modules/transportheaders.cppm).
+Use the matching enum header for its values and non-member text writer.
+Keep `<windef.h>` where the implementation spells `DWORD` or `__int64`:
+the PAL's LP64 definition of `__int64` is a macro, not an imported type.
+The remaining Transport sources still use a PCH.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.

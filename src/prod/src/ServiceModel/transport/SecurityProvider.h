@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Transport
 {
     namespace SecurityProvider

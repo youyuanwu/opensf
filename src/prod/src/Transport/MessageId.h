@@ -5,8 +5,16 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include <string>
 #include "Common/Atomics.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/Guid.h"
+
+namespace Common
+{
+    class TraceEvent;
+    class TraceEventContext;
+}
 
 namespace Transport
 {

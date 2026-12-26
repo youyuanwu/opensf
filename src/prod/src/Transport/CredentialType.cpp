@@ -4,7 +4,15 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/EnumTrace.h"
+#include "Common/ErrorCode.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/transport/SecurityProvider.h"
+#include "Transport/CredentialType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 namespace Transport
 {

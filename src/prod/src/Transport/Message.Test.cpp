@@ -1047,6 +1047,23 @@ namespace Transport
         LEAVE;
     }
 
+    BOOST_AUTO_TEST_CASE(RequestInstanceAndIpcHeaderRoundTrip)
+    {
+        Message message;
+        constexpr int64 instance = 0x100000005LL;
+        constexpr DWORD process = 0x80000007u;
+        BOOST_REQUIRE_EQUAL(message.Headers.Add(RequestInstanceHeader(instance)), STATUS_SUCCESS);
+        BOOST_REQUIRE_EQUAL(message.Headers.Add(IpcHeader(L"worker", process)), STATUS_SUCCESS);
+
+        RequestInstanceHeader request;
+        IpcHeader ipc;
+        BOOST_REQUIRE(message.Headers.TryReadFirst(ipc));
+        BOOST_REQUIRE(message.Headers.TryReadFirst(request));
+        BOOST_CHECK_EQUAL(request.Instance, instance);
+        BOOST_CHECK(ipc.From == L"worker");
+        BOOST_CHECK_EQUAL(ipc.FromProcessId, process);
+    }
+
     BOOST_AUTO_TEST_CASE(CommonHeaders)
     {
         ENTER;
