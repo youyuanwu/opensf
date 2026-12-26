@@ -15,10 +15,6 @@ using namespace SystemServices;
 
 StringLiteral const TraceComponent("ServiceRoutingAgentProxy");
 
-ServiceRoutingAgentProxy::~ServiceRoutingAgentProxy()
-{
-}
-
 class ServiceRoutingAgentProxy::Impl 
     : public RootedObject
     , public NodeTraceComponent<TraceTaskCodes::SystemServices>
@@ -213,6 +209,8 @@ ServiceRoutingAgentProxy::ServiceRoutingAgentProxy(
         root))
 {
 }
+
+ServiceRoutingAgentProxy::~ServiceRoutingAgentProxy() = default;
 
 ServiceRoutingAgentProxyUPtr ServiceRoutingAgentProxy::Create(
     Federation::NodeInstance const & nodeInstance,

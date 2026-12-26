@@ -45,7 +45,7 @@ ApplicationUpdateContext::ApplicationUpdateContext(
     Common::NamingUri const & appName)
     : RolloutContext(ApplicationUpdateContextType)
     , applicationName_(appName)
-    , applicationId_(0)
+    , applicationId_()
     , currentCapacities_()
     , updatedCapacities_()
 {

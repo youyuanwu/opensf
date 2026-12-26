@@ -831,7 +831,7 @@ class MockNotificationClient : public MockClientBase
 {
 private:
 
-    static const int WaitOneTimeoutInMilliseconds = 30000;
+    static constexpr int WaitOneTimeoutInMilliseconds = 30000;
 
 public:
     MockNotificationClient(

@@ -38,10 +38,7 @@ namespace Reliability
 
         struct ConstraintCheckResult
         {
-            ConstraintCheckResult(ISubspaceUPtr && subspace, PlacementReplicaSet && invalidReplicas)
-                : Subspace(move(subspace)), InvalidReplicas(move(invalidReplicas))
-            {
-            }
+            ConstraintCheckResult(ISubspaceUPtr && subspace, PlacementReplicaSet && invalidReplicas);
 
             __declspec (property(get=get_IsValid)) bool IsValid;
             bool get_IsValid() const { return InvalidReplicas.empty(); }
@@ -199,6 +196,11 @@ namespace Reliability
 
             virtual ~ISubspace() = 0 {}
         };
+
+        inline ConstraintCheckResult::ConstraintCheckResult(ISubspaceUPtr && subspace, PlacementReplicaSet && invalidReplicas)
+            : Subspace(std::move(subspace)), InvalidReplicas(std::move(invalidReplicas))
+        {
+        }
 
         void WriteToTextWriter(Common::TextWriter & w, IConstraint::Enum const & val);
 
