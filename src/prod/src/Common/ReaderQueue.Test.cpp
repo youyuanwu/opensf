@@ -4,13 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/ReaderQueue.h"
-#include <memory>
 #include <windows.h>
 #include "Common/AsyncOperation.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
@@ -19,6 +17,9 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.formatting;
 
 namespace Common
 {

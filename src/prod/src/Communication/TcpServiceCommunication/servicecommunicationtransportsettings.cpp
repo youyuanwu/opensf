@@ -7,6 +7,9 @@
 #include "FabricServiceCommunication_.h"
 #include "FabricTransport_.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace std;
 using namespace Common;
 using namespace Transport;

@@ -4,17 +4,12 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/ApplicationVersion.h"
-#include <cstddef>
-#include <string>
-#include <utility>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Formatter.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/RolloutVersion.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace ServiceModel;

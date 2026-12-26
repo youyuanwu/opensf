@@ -2,7 +2,16 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/modelV2/ModelV2Types.h"
+#include "Common/FabricSerializer.h"
+#include "Common/StringCollection.h"
+#include <unordered_set>
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
+
+using std::wstring;
 
 using namespace ServiceModel::ModelV2;
 using namespace Common;

@@ -12,7 +12,7 @@
 #include <windows.h>
 #include "Common/Handle.h"
 #include "Common/macro.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TimeSpan.h"
 #include "Common/TraceTaskCodes.h"
 

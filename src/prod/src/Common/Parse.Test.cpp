@@ -7,19 +7,19 @@
 #include <cstdio>
 #include <cstdlib>
 #include <limits>
-#include <sstream>
-#include <string>
-#include <system_error>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Random.h"
-#include "Common/StringUtility.h"
 #include "Common/TryParse.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include <stdlib.h>
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 namespace Common
 {

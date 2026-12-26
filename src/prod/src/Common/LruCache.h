@@ -20,7 +20,7 @@
 #include "Common/LruCacheWaiterTable.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 
 namespace Common

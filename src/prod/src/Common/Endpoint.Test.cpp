@@ -4,17 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/Endpoint.h"
-#include <string>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <ws2ipdef.h>
-#include "Common/FormatHandler.h"
 #include "Common/StringLiteral.h"
 #include "Common/TestPortHelper.h"
-#include "Common/TextTraceWriter.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

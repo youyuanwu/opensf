@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncWorkJobQueue.h"
-#include <memory>
-#include <string>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -18,14 +16,15 @@
 #include "Common/IntegerTypes.h"
 #include "Common/JobQueueConfigSettingsHolder.h"
 #include "Common/JobQueueDequePolicyHelper.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

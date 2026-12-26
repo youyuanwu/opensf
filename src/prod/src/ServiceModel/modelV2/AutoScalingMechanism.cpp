@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <memory>
+#include "Common/ErrorCode.h"
+#include "Common/SizeEstimationMacros.h"
+#include <ntstatus.h>
+
+import std;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
 
 using namespace std;
 using namespace Common;

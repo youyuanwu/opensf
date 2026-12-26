@@ -17,9 +17,11 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/Handle.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/Utility.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

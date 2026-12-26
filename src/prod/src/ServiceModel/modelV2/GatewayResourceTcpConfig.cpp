@@ -2,7 +2,22 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.strings;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
+
+using std::wstring;
 
 using namespace Common;
 using namespace ServiceModel::ModelV2;

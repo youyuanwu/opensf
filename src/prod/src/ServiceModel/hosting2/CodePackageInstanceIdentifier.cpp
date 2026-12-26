@@ -4,24 +4,17 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
-#include <cstddef>
-#include <string>
-#include <utility>
-#include <vector>
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

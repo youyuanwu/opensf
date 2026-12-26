@@ -1,0 +1,127 @@
+module;
+
+#include "ServiceModel/modelV2/ModelV2Types.h"
+#include "Common/NamingUri.h"
+#include "ServiceModel/IPageContinuationToken.h"
+#include "ServiceModel/SingleInstanceDeploymentStatus.h"
+#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/QueryPagingDescription.h"
+#include "ServiceModel/SingleInstanceDeploymentQueryResult.h"
+#include "ServiceModel/modelV2/ApplicationDescriptionQueryResult.h"
+#include "ServiceModel/modelV2/ContainerServiceQueryResult.h"
+#include "ServiceModel/modelV2/NetworkResourceDescriptionQueryResult.h"
+#include "ServiceModel/modelV2/VolumeQueryDescription.h"
+#include "ServiceModel/modelV2/VolumeQueryResult.h"
+#include "ServiceModel/modelV2/GatewayResourceQueryDescription.h"
+
+export module opensf.servicemodel.modelv2;
+
+export namespace Common
+{
+    using ::Common::NamingUri;
+}
+
+export namespace ServiceModel
+{
+    using ::ServiceModel::NetworkDescription;
+    using ::ServiceModel::QueryArgumentMap;
+    using ::ServiceModel::QueryPagingDescription;
+    using ::ServiceModel::SingleInstanceDeploymentQueryResult;
+}
+
+export namespace Management::ClusterManager
+{
+    using ::Management::ClusterManager::VolumeDescriptionSPtr;
+}
+
+export namespace ServiceModel::ModelV2
+{
+    namespace AutoScalingMechanismKind
+    {
+        using ::ServiceModel::ModelV2::AutoScalingMechanismKind::Enum;
+        using ::ServiceModel::ModelV2::AutoScalingMechanismKind::AddRemoveReplica;
+    }
+    namespace AutoScalingMetricKind
+    {
+        using ::ServiceModel::ModelV2::AutoScalingMetricKind::Enum;
+        using ::ServiceModel::ModelV2::AutoScalingMetricKind::Resource;
+    }
+    namespace AutoScalingTriggerKind
+    {
+        using ::ServiceModel::ModelV2::AutoScalingTriggerKind::Enum;
+        using ::ServiceModel::ModelV2::AutoScalingTriggerKind::AverageLoad;
+    }
+    namespace DiagnosticsSinkKind
+    {
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::Enum;
+    }
+    namespace ApplicationScopedVolumeProvider
+    {
+        using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
+    }
+    namespace PathMatchType
+    {
+        using ::ServiceModel::ModelV2::PathMatchType::Enum;
+    }
+
+    using ::ServiceModel::ModelV2::AddRemoveReplicaScalingMechanism;
+    using ::ServiceModel::ModelV2::ApplicationDescription;
+    using ::ServiceModel::ModelV2::ApplicationDescriptionQueryResult;
+    using ::ServiceModel::ModelV2::ApplicationProperties;
+    using ::ServiceModel::ModelV2::ApplicationScopedVolume;
+    using ::ServiceModel::ModelV2::ApplicationScopedVolumeCreationParameters;
+    using ::ServiceModel::ModelV2::ApplicationScopedVolumeCreationParametersSPtr;
+    using ::ServiceModel::ModelV2::ApplicationScopedVolumeCreationParametersVolumeDisk;
+    using ::ServiceModel::ModelV2::ApplicationScopedVolumeCreationParametersVolumeDiskBase;
+    using ::ServiceModel::ModelV2::AutoScalingMechanism;
+    using ::ServiceModel::ModelV2::AutoScalingMechanismSPtr;
+    using ::ServiceModel::ModelV2::AutoScalingMetric;
+    using ::ServiceModel::ModelV2::AutoScalingMetricSPtr;
+    using ::ServiceModel::ModelV2::AutoScalingPolicy;
+    using ::ServiceModel::ModelV2::AutoScalingResourceMetric;
+    using ::ServiceModel::ModelV2::AutoScalingTrigger;
+    using ::ServiceModel::ModelV2::AutoScalingTriggerSPtr;
+    using ::ServiceModel::ModelV2::AverageLoadScalingTrigger;
+    using ::ServiceModel::ModelV2::AzureInternalMonitoringPipelineSink;
+    using ::ServiceModel::ModelV2::CodePackageInstanceView;
+    using ::ServiceModel::ModelV2::CodePackageResourceDescription;
+    using ::ServiceModel::ModelV2::CodePackageResources;
+    using ::ServiceModel::ModelV2::ContainerCodePackageDescription;
+    using ::ServiceModel::ModelV2::ContainerEndpointDescription;
+    using ::ServiceModel::ModelV2::ContainerLabel;
+    using ::ServiceModel::ModelV2::ContainerServiceDescription;
+    using ::ServiceModel::ModelV2::ContainerServiceProperties;
+    using ::ServiceModel::ModelV2::ContainerServiceQueryResult;
+    using ::ServiceModel::ModelV2::ContainerVolumeRef;
+    using ::ServiceModel::ModelV2::DiagnosticsDescription2;
+    using ::ServiceModel::ModelV2::DiagnosticsRef;
+    using ::ServiceModel::ModelV2::DiagnosticsSinkBase;
+    using ::ServiceModel::ModelV2::DiagnosticsSinkBaseSPtr;
+    using ::ServiceModel::ModelV2::EndpointRef;
+    using ::ServiceModel::ModelV2::GatewayDestination;
+    using ::ServiceModel::ModelV2::GatewayProperties;
+    using ::ServiceModel::ModelV2::GatewayResourceDescription;
+    using ::ServiceModel::ModelV2::GatewayResourceQueryDescription;
+    using ::ServiceModel::ModelV2::HttpConfig;
+    using ::ServiceModel::ModelV2::HttpHostNameConfig;
+    using ::ServiceModel::ModelV2::HttpRouteConfig;
+    using ::ServiceModel::ModelV2::HttpRouteMatchHeader;
+    using ::ServiceModel::ModelV2::HttpRouteMatchPath;
+    using ::ServiceModel::ModelV2::HttpRouteMatchRule;
+    using ::ServiceModel::ModelV2::ImageRegistryCredential;
+    using ::ServiceModel::ModelV2::IndependentVolumeRef;
+    using ::ServiceModel::ModelV2::InstanceState;
+    using ::ServiceModel::ModelV2::ModelType;
+    using ::ServiceModel::ModelV2::NetworkProperties;
+    using ::ServiceModel::ModelV2::NetworkRef;
+    using ::ServiceModel::ModelV2::NetworkResourceDescription;
+    using ::ServiceModel::ModelV2::NetworkResourceDescriptionQueryResult;
+    using ::ServiceModel::ModelV2::ReliableCollectionsRef;
+    using ::ServiceModel::ModelV2::ResourceDescription;
+    using ::ServiceModel::ModelV2::ServicePropertiesBase;
+    using ::ServiceModel::ModelV2::ServiceReplicaDescription;
+    using ::ServiceModel::ModelV2::SettingDescription;
+    using ::ServiceModel::ModelV2::TcpConfig;
+    using ::ServiceModel::ModelV2::VolumeQueryDescription;
+    using ::ServiceModel::ModelV2::VolumeQueryResult;
+}

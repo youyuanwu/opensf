@@ -4,18 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/FileConfigStore.h"
-#include <string>
-#include <system_error>
 #include "Common/AssertWF.h"
 #include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 //#include "WexTestClass.h"
-#include <algorithm>
 #include "Common/Config.h"
 
 
 #include <boost/test/unit_test.hpp>
+
+import std;
+import opensf.common.tracing;
 
 Common::StringLiteral const TraceType("FileConfigStoreTest");
 

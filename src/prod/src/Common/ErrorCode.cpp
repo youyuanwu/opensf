@@ -5,7 +5,6 @@
 
 #include "Common/ErrorCode.h"
 #include <cerrno>
-#include <string>
 #include <FabricCommon.h>
 #include <FabricCommon_.h>
 #include <stddef.h>
@@ -14,16 +13,14 @@
 #include "Common/CommonEventSource.h"
 #include "Common/ComPointer.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
 #include "Common/TraceTaskCodes.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

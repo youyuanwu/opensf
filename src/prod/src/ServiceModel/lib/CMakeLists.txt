@@ -241,7 +241,6 @@ set( LINUX_SOURCES
     ../modelV2/ApplicationScopedVolume.cpp
     ../modelV2/VolumeQueryDescription.cpp
     ../modelV2/VolumeQueryResult.cpp
-    ../modelV2/SettingDescription.cpp
     ../modelV2/NetworkResourceDescription.cpp
     ../modelV2/GatewayResourceDescription.cpp
     ../modelV2/GatewayDestination.cpp
@@ -750,8 +749,21 @@ add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 
 if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
+    add_library(SfServiceModelModules OBJECT)
+    set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
+    target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
+    target_link_libraries(${lib_ServiceModel} PUBLIC SfServiceModelModules)
+
+    set(module_sources ${LINUX_SOURCES})
+    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/FaultAnalysisService/Chaos|naming)/")
 
     set_source_files_properties(
+        ${module_sources}
         ../ApplicationIsolationPolicyType.cpp
         ../ApplicationStatus.cpp
         ../ApplicationTypeStatus.cpp
@@ -763,12 +775,10 @@ if(BUILD_SF_NATIVE)
         ../DeploymentStatus.cpp
         ../DllHostIsolationPolicyType.cpp
         ../EntryPointStatus.cpp
-        ../modelV2/DiagnosticsSinkKind.cpp
-        ../modelV2/ApplicationScopedVolumeProvider.cpp
-        ../modelV2/HttpHeaderMatchType.cpp
-        ../modelV2/HttpPathMatchType.cpp
         ../PackageSharingPolicyTypeScope.cpp
         ../PartitionSchemeDescription.cpp
+        ../Priority.cpp
+        ../Query/QueryNames.cpp
         ../RunAsPolicyTypeEntryPointType.cpp
         ../SecurityAccessPolicyTypeResourceType.cpp
         ../ServicePackageSharingType.cpp
@@ -776,22 +786,20 @@ if(BUILD_SF_NATIVE)
         ../SingleInstanceDeploymentUpgradeState.cpp
         ../management/FileStoreService/FileState.cpp
         ../management/clustermanager/ApplicationTypeDefinitionKind.cpp
+        ../management/clustermanager/ApplicationUpgradeState.cpp
+        ../management/clustermanager/FabricUpgradeState.cpp
         ../management/clustermanager/VolumeProvider.cpp
         ../management/ImageStore/CopyFlag.cpp
         ../management/FaultAnalysisService/TestCommandProgressState.cpp
         ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
-        ../naming/NamePropertyOperationType.cpp
-        ../naming/PropertyBatchInfoType.cpp
-        ../naming/PartitionKind.cpp
-        ../naming/UserServiceState.cpp
         ../reliability/failover/NodeUpgradePhase.cpp
+        ../reliability/failover/ReconfigurationResult.cpp
+        ../reliability/failover/ReplicaLifeCycleState.cpp
+        ../reliability/failover/ServiceTypeUpdateKind.cpp
         ../reliability/failover/UpgradeSafetyCheckKind.cpp
         ../reliability/failover/SafetyCheckKind.cpp
         ../reliability/failover/ScalingTriggerKind.cpp
         ../reliability/failover/ScalingMechanismKind.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
-
-    set_source_files_properties(
         ../ApplicationIdentifier.cpp
         ../ApplicationVersion.cpp
         ../CodePackageIdentifier.cpp
@@ -805,7 +813,6 @@ if(BUILD_SF_NATIVE)
         ../HostIsolationMode.cpp
         ../MonitoredUpgradeFailureAction.cpp
         ../NetworkType.cpp
-        ../Priority.cpp
         ../ProgressUnitType.cpp
         ../ProtocolType.cpp
         ../RollingUpgradeMode.cpp
@@ -832,8 +839,6 @@ if(BUILD_SF_NATIVE)
         ../management/clustermanager/ApplicationDefinitionKind.cpp
         ../management/clustermanager/ApplicationPackageCleanupPolicy.cpp
         ../management/clustermanager/NodeTask.cpp
-        ../management/clustermanager/ApplicationUpgradeState.cpp
-        ../management/clustermanager/FabricUpgradeState.cpp
         ../management/clustermanager/InfrastructureTaskState.cpp
         ../management/clustermanager/UpgradeFailureReason.cpp
         ../management/HealthManager/EntityKind.cpp
@@ -845,29 +850,25 @@ if(BUILD_SF_NATIVE)
         ../management/RepairManager/RepairTaskFlags.cpp
         ../management/RepairManager/RepairTaskState.cpp
         ../management/FaultAnalysisService/DataLossMode.cpp
-        ../management/FaultAnalysisService/FASResource.cpp
         ../management/FaultAnalysisService/QuorumLossMode.cpp
         ../management/FaultAnalysisService/RestartPartitionMode.cpp
         ../management/FaultAnalysisService/PartitionSelectorType.cpp
-        ../management/FaultAnalysisService/Chaos/ChaosStatus.cpp
-        ../management/FaultAnalysisService/Chaos/ChaosScheduleStatus.cpp
-        ../naming/ServiceLocationVersion.cpp
-        ../Query/QueryNames.cpp
         ../reliability/failover/NodeDeactivationIntent.cpp
         ../reliability/failover/ConsistencyUnitId.cpp
         ../reliability/failover/NodeDeactivationStatus.cpp
         ../reliability/failover/FaultType.cpp
-        ../reliability/failover/VersionedConsistencyUnitId.cpp
         ../reliability/failover/GenerationNumber.cpp
-        ../reliability/failover/ServiceTypeUpdateKind.cpp
-        ../reliability/failover/ReconfigurationResult.cpp
         ../reliability/failover/ReconfigurationType.cpp
-        ../reliability/failover/ReplicaLifeCycleState.cpp
         ../transport/ProtectionLevel.cpp
         ../transport/RoleMask.cpp
         ../store/MigrationPhase.cpp
         ../store/MigrationState.cpp
         ../store/ProviderKind.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+
+    set_source_files_properties(
+        ../management/FaultAnalysisService/FASResource.cpp
+        ../reliability/failover/VersionedConsistencyUnitId.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
     target_link_libraries(${lib_ServiceModel} PUBLIC Common)

@@ -9,11 +9,13 @@
 #include <stddef.h>
 #include <unistd.h>
 #include "Common/IntegerTypes.h"
-#include "Common/TextTraceWriter.h"
 #define BOOST_TEST_DYN_LINK
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include <malloc.h>
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

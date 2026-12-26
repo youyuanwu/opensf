@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <memory>
+#include "Common/ErrorCode.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.servicemodel.naming;
 
 namespace Naming
 {

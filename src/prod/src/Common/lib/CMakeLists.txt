@@ -257,22 +257,160 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(SfFormatting PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
-    # Importers must be able to instantiate templates without reparsing their headers.
-    target_compile_options(SfFormatting PRIVATE -fno-delayed-template-parsing)
+    # KTL still requires delayed parsing; its modules instantiate the exported operations.
+    set(eager_modules "${OPENSF_LIBCXX_STD_MODULE}"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/strings.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/tracing.cppm")
+    set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${libcxx_module_dir}" "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${OPENSF_LIBCXX_STD_MODULE}" "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm")
+        FILES ${eager_modules}
+            "${CMAKE_SOURCE_DIR}/opensf/modules/serialization.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/json.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     set_source_files_properties(
+        ../AccountHelper.cpp
+        ../ActivityDescription.cpp
+        ../ActivityId.cpp
+        ../ActivityType.cpp
+        ../ApiMonitoring.ApiName.cpp
+        ../ApiMonitoring.ApiNameDescription.cpp
+        ../ApiMonitoring.InterfaceName.cpp
+        ../AssertWF.cpp
+        ../AsyncFabricComponent.cpp
+        ../AsyncOperation.cpp
         ../AsyncOperationState.cpp
+        ../AsyncOperationWorkJobItem.cpp
+        ../AsyncWaitHandle.Linux.cpp
+        ../AsyncWorkJobItem.cpp
+        ../AsyncWorkJobItemState.cpp
+        ../AsyncWorkJobQueuePerfCounters.cpp
+        ../CabOperations.cpp
+        ../CachedFile.cpp
+        ../CertDirMonitor.Linux.cpp
+        ../ComAsyncOperationContext.cpp
+        ../ComConfigStore.cpp
+        ../ComProxyConfigStore.cpp
+        ../ComProxyXmlLiteReader.cpp
+        ../ComProxyXmlLiteWriter.cpp
+        ../ComUtility.cpp
+        ../ComXmlFileStream.cpp
+        ../CommonName.cpp
+        ../Config.cpp
+        ../ConfigEntryBase.cpp
+        ../ConfigEntryUpgradePolicy.cpp
+        ../ConfigOverrideDescription.cpp
+        ../ConfigParameter.cpp
+        ../ConfigParameterOverride.cpp
+        ../ConfigSection.cpp
+        ../ConfigSectionOverride.cpp
+        ../ConfigSettings.cpp
+        ../ConfigSettingsConfigStore.cpp
+        ../ConfigSettingsOverride.cpp
+        ../ConfigStore.cpp
+        ../ContainerEnvironment.cpp
+        ../CryptoBitBlob.cpp
+        ../CryptoUtility.Linux.cpp
+        ../CryptoUtility.cpp
+        ../DateTime.cpp
+        ../DbgHelper.cpp
+        ../Directory.cpp
+        ../Endpoint.cpp
+        ../Environment.cpp
+        ../ErrorCode.cpp
+        ../ErrorCodeValue.cpp
+        ../EventLoop.cpp
+        ../Expression.cpp
+        ../ExtendedEventMetadata.cpp
+        ../FabricCodeVersion.cpp
+        ../FabricComponent.cpp
+        ../FabricComponentState.cpp
+        ../FabricConfigVersion.cpp
+        ../FabricConstants.cpp
+        ../FabricEnvironment.cpp
+        ../FabricNodeConfig.cpp
+        ../FabricSerializer.cpp
         ../FabricSignal.cpp
+        ../FabricVersion.cpp
+        ../FabricVersionInstance.cpp
+        ../FailPointList.cpp
+        ../File.cpp
+        ../FileChangeMonitor.Linux.cpp
+        ../FileConfigStore.cpp
+        ../FileLock.Linux.cpp
+        ../FileReaderWriterLock.Linux.cpp
+        ../Guid.cpp
+        ../IpAddressPrefix.cpp
+        ../IpUtility.cpp
+        ../JobQueuePerfCounters.cpp
+        ../LargeInteger.cpp
+        ../LinkableAsyncOperation.cpp
+        ../LinuxPackageManagerType.cpp
         ../LogLevel.cpp
+        ../MonitoredConfigSettingsConfigStore.cpp
+        ../MutexHandle.cpp
+        ../NamingUri.cpp
+        ../Operators.cpp
+        ../ParameterValidator.cpp
+        ../Parse.cpp
+        ../Path.cpp
+        ../PerformanceCounterSetInstance.cpp
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
+        ../ProcessInfo.cpp
+        ../ProcessUtility.cpp
+        ../ProcessWait.Linux.cpp
+        ../RealConsole.Linux.cpp
+        ../RegistryKeyLinux.cpp
+        ../RwLock.cpp
+        ../SecureString.cpp
+        ../SecurityConfig.cpp
+        ../SecurityPrincipalHelper.cpp
+        ../SecurityUtility.cpp
         ../ServiceInfoUtility.cpp
+        ../ServicePlacementPolicyHelper.cpp
+        ../Sid.Linux.cpp
+        ../Socket.cpp
+        ../StackTrace.Linux.cpp
+        ../StateMachine.cpp
         ../StopwatchTime.cpp
+        ../StringResource.cpp
+        ../SubjectName.cpp
+        ../SystemHealthReportCode.cpp
+        ../TestPortHelper.cpp
+        ../Threadpool.cpp
+        ../Throw.cpp
+        ../Thumbprint.cpp
+        ../ThumbprintSet.cpp
+        ../TimeSpan.cpp
+        ../Timer.Linux.cpp
+        ../TimerQueue.cpp
+        ../TokenHandle.cpp
         ../TraceChannelType.cpp
+        ../TraceEvent.cpp
+        ../TraceEventContext.cpp
+        ../TraceKeywords.cpp
+        ../TraceManifestGenerator.cpp
+        ../TraceSession.cpp
+        ../TraceTextFileSink.cpp
+        ../Types.cpp
+        ../Uri.Parser.cpp
+        ../Uri.cpp
+        ../VersionRange.cpp
+        ../VersionRangeCollection.cpp
+        ../WaitHandle.cpp
+        ../X509FindSubjectAltName.cpp
+        ../X509FindType.cpp
+        ../X509FindValue.cpp
+        ../X509Identity.cpp
+        ../X509PubKey.cpp
+        ../X509StoreLocation.cpp
+        ../XmlReader.cpp
+        ../XmlWriter.cpp
+        ../Zip/Zip_Linux.cpp
+        ../componentroot.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
 
     foreach(target objects_Common objects_Common_Threadpool)

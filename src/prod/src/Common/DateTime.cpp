@@ -5,24 +5,20 @@
 
 #include "Common/DateTime.h"
 
-#include <limits>
-#include <stdexcept>
-#include <string>
 #include <time.h>
 #include <winbase.h>
 #include "Common/AssertWF.h"
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Parse.h"
-#include "Common/TextWriter.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
-#include "Common/VariableArgument.h"
 
 #if defined(PLATFORM_UNIX)
 #include <sys/time.h>
 #endif
+
+import std;
+import opensf.common.formatting;
 
 namespace Common
 {

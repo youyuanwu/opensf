@@ -9,9 +9,8 @@
 #include <stddef.h>
 #include <string>
 #include "Common/StringLiteral.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+
+import opensf.common.tracing;
 
 namespace Common
 {

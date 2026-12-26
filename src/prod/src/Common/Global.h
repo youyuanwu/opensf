@@ -1,13 +1,15 @@
 #pragma once
 
 #include <utility>
-#include "Common/Formatter.h"
 #include "Common/GlobalFwd.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 
 namespace Common
 {
+    class FormatOptions;
+    class TextWriter;
+    class VariableArgument;
+    TextWriter & operator << (TextWriter & w, VariableArgument const & value);
+
     // A process-lifetime allocation. Copies refer to the same object and never delete it.
     template <class T>
     class Global
@@ -62,7 +64,7 @@ namespace Common
 
         void WriteTo(TextWriter& w, FormatOptions const &) const
         {
-            w.Write(*data_);
+            Common::operator<<(w, *data_);
         }
 
     private:

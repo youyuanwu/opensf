@@ -1,0 +1,55 @@
+module;
+
+#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h"
+
+export module opensf.servicemodel.chaos;
+
+export namespace Common
+{
+    using ::Common::DateTime;
+}
+
+export namespace ServiceModel
+{
+    using ::ServiceModel::ClusterHealthPolicy;
+    using ::ServiceModel::QueryPagingDescription;
+    using ::ServiceModel::ServiceModelConfig;
+    using ::ServiceModel::StringList;
+}
+
+export namespace Management::FaultAnalysisService
+{
+    using ::Management::FaultAnalysisService::ChaosDescription;
+    using ::Management::FaultAnalysisService::ChaosEvent;
+    using ::Management::FaultAnalysisService::ChaosEventBase;
+    using ::Management::FaultAnalysisService::ChaosEventBaseSPtr;
+    using ::Management::FaultAnalysisService::ChaosEventSerializationTypeActivator;
+    using ::Management::FaultAnalysisService::ChaosEventsFilter;
+    using ::Management::FaultAnalysisService::ChaosEventsSegment;
+    using ::Management::FaultAnalysisService::ChaosParameters;
+    using ::Management::FaultAnalysisService::ChaosReport;
+    using ::Management::FaultAnalysisService::ChaosReportFilter;
+    using ::Management::FaultAnalysisService::ChaosSchedule;
+    using ::Management::FaultAnalysisService::ChaosScheduleDescription;
+    using ::Management::FaultAnalysisService::ChaosScheduleJob;
+    using ::Management::FaultAnalysisService::ChaosScheduleJobActiveDays;
+    using ::Management::FaultAnalysisService::ChaosScheduleTimeRangeUtc;
+    using ::Management::FaultAnalysisService::ChaosScheduleTimeUtc;
+    using ::Management::FaultAnalysisService::ChaosTargetFilter;
+    using ::Management::FaultAnalysisService::EventContextMap;
+    using ::Management::FaultAnalysisService::ExecutingFaultsEvent;
+    using ::Management::FaultAnalysisService::GetChaosEventsDescription;
+    using ::Management::FaultAnalysisService::GetChaosEventsMessageBody;
+    using ::Management::FaultAnalysisService::GetChaosReportDescription;
+    using ::Management::FaultAnalysisService::GetChaosReportMessageBody;
+    using ::Management::FaultAnalysisService::GetChaosReportReplyMessageBody;
+    using ::Management::FaultAnalysisService::SetChaosScheduleDescription;
+    using ::Management::FaultAnalysisService::StartChaosDescription;
+    using ::Management::FaultAnalysisService::StartChaosMessageBody;
+    using ::Management::FaultAnalysisService::StartedEvent;
+    using ::Management::FaultAnalysisService::StopChaosMessageBody;
+    using ::Management::FaultAnalysisService::StoppedEvent;
+    using ::Management::FaultAnalysisService::TestErrorEvent;
+    using ::Management::FaultAnalysisService::ValidationFailedEvent;
+    using ::Management::FaultAnalysisService::WaitingEvent;
+}

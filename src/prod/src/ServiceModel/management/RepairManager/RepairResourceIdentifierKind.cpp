@@ -6,8 +6,11 @@
 #include "ServiceModel/management/RepairManager/RepairResourceIdentifierKind.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/TraceEventWriter.h"
+#include "Common/EnumTraceMacros.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 

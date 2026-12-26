@@ -5,12 +5,9 @@
 
 #if defined(PLATFORM_UNIX)
 #include "Common/Zip/Zip_Linux.h"
-#include <algorithm>
 #include <cstring>
 #include <ctime>
 #include <cwchar>
-#include <ios>
-#include <istream>
 #include <minizip/ioapi.h>
 #include <minizip/unzip.h>
 #include <minizip/zip.h>
@@ -21,14 +18,15 @@
 #include "Common/Directory.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
-#include "Common/FormatHandler.h"
 #include "Common/Path.h"
 #include "Common/StringResource.h"
-#include "Common/StringUtility.h"
 #include "resources/Resources.h"
 
 #include <utime.h>
-#include <fstream>
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 #define WRITEBUFFERSIZE 8192
 

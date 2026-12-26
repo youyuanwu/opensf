@@ -5,11 +5,11 @@
 
 #include "Common/ConfigEntryUpgradePolicy.h"
 
-#include <string>
 #include "Common/AssertWF.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

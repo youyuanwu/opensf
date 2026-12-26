@@ -5,6 +5,14 @@
 
 #pragma once
 
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/HealthInformation.h"
+#include "ServiceModel/HealthEvent.h"
+#include "ServiceModel/HealthEvaluationBase.h"
+#include "ServiceModel/HealthEvaluation.h"
+#include "ServiceModel/management/clustermanager/NodeTask.h"
+#include "ServiceModel/reliability/failover/FaultType.h"
+
 namespace ServiceModel
 {
 

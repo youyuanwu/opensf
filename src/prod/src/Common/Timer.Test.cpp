@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Timer.h"
-#include <memory>
 #include <ktl.h>
 #include <windows.h>
 #include "Common/Atomics.h"
@@ -12,12 +11,14 @@
 #include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 
 using namespace std;

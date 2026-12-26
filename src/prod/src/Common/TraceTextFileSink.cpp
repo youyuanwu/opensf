@@ -4,15 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/TraceTextFileSink.h"
-#include <stdexcept>
-#include <string>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/Environment.h"
 #include "Common/File.h"
-#include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
@@ -22,10 +19,12 @@
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/TraceConsoleSink.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 

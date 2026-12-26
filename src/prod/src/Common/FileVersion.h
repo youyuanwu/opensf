@@ -7,7 +7,7 @@
 
 #include <string>
 #include <windows.h>
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 
 namespace Common

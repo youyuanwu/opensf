@@ -5,8 +5,6 @@
 
 #include "Common/Endpoint.h"
 #include <cstring>
-#include <functional>
-#include <string>
 #include <ktl.h>
 #include <netinet/in.h>
 #include <stddef.h>
@@ -21,13 +19,13 @@
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Socket.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/Throw.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 #ifdef PLATFORM_UNIX
 

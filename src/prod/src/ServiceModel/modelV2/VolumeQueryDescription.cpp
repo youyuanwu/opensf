@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/Global.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+
+import std;
+import opensf.servicemodel.modelv2;
 
 using namespace ServiceModel;
 using namespace ServiceModel::ModelV2;

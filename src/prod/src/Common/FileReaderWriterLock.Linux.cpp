@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
 #include "Common/Environment.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -13,8 +12,11 @@
 #include "Common/FileWriterLock.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/TimeSpan.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -109,10 +111,10 @@ ErrorCode FileWriterLock::DeleteMarkerIfNeeded()
     {
         shouldDeleteMarker_ = false;
         markerDeleted = File::Delete2(WriteOngoingMarkerPath(path_));
-        WriteTrace(
+        WriteTrace.FmtWide(
                 markerDeleted.ToLogLevel(),
                 WTrace,
-                "Delete writer file {0}: {1}",
+                L"Delete writer file {}: {}",
                 WriteOngoingMarkerPath(path_),
                 markerDeleted);
     }

@@ -5,16 +5,10 @@
 
 #include "Common/CryptoUtility.h"
 #include "Common/CryptoUtility.Linux.h"
-#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
-#include <map>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
 #include <FabricTypes.h>
 #include <ktl.h>
 #include <openssl/types.h>
@@ -44,10 +38,7 @@
 #include "Common/Stopwatch.h"
 #include "Common/StopwatchTime.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/SubjectName.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/Thumbprint.h"
 #include "Common/TimeSpan.h"
@@ -57,6 +48,10 @@
 #include "Common/X509FindType.h"
 #include "Common/X509FindValue.h"
 #include "Common/X509StoreLocation.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 #define AZURE_SERVICE_FABRIC_KEY_CONTAINER_DEFAULT L"AzureServiceFabricDefault"
 #define AZURE_SERVICE_FABRIC_CRYPT_RPOVIDER_TYPE PROV_RSA_FULL

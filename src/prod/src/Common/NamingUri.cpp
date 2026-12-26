@@ -4,24 +4,21 @@
 // ------------------------------------------------------------
 
 #include "Common/NamingUri.h"
-#include <ios>
-#include <sstream>
-#include <string>
-#include <utility>
 #include <FabricTypes.h>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/CommonConfig.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringResource.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Uri.h"
 #include "resources/Resources.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 

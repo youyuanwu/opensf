@@ -5,7 +5,6 @@
 
 #include "Common/FileChangeMonitor.h"
 #include "Common/WaitHandle.h"
-#include <memory>
 #include <ktl.h>
 #include <windows.h>
 #include "Common/CommonConfig.h"
@@ -16,13 +15,14 @@
 #include "Common/macro.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
 
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

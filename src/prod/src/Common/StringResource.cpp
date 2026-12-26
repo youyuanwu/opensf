@@ -9,8 +9,10 @@
 #include "Common/CommonConfig.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "resources/Resources.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

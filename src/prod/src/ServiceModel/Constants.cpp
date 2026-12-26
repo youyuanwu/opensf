@@ -4,16 +4,14 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/Constants.h"
-#include <cstddef>
-#include <string>
-#include <vector>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextWriter.h" // IWYU pragma: keep
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting; // DEFINE_TEST_MUTABLE_CONSTANT generates a WriteTo overload.
 
 using namespace Common;
 using namespace std;

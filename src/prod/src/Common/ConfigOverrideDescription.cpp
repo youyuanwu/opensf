@@ -5,13 +5,14 @@
 
 #include "Common/ConfigOverrideDescription.h"
 #include "Common/ErrorCode.h"
-#include "Common/Formatter.h"
 #include "Common/Global.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/XmlReader.h"
 #include "Common/XmlWriter.h"
 #include "ServiceModel/SchemaNames.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

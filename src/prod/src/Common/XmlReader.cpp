@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/XmlReader.h"
-#include <utility>
 #include <objidl.h>
 #include <Shlwapi.h>
 #include <stddef.h>
@@ -17,10 +16,13 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/Utility.h"
 #include "Common/XmlException.h"
 #include "Common/XmlWriter.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

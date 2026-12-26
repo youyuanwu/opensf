@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -298,6 +299,19 @@ BOOST_AUTO_TEST_CASE(Utf16StringGrowth)
     auto utf8 = StringUtility::Utf16ToUtf8(text);
     BOOST_REQUIRE_EQUAL(utf8, "SF: \xF0\x9F\x8C\x8D service fabric");
     BOOST_REQUIRE(StringUtility::Utf8ToUtf16(utf8) == text);
+}
+
+BOOST_AUTO_TEST_CASE(Utf8ToUtf16ReusesOutputAcrossAsciiAndUnicode)
+{
+    wstring output = L"previous contents";
+    StringUtility::Utf8ToUtf16(string("A\0\x7f", 3), output);
+    BOOST_REQUIRE(output == wstring(L"A\0\x7f", 3));
+
+    StringUtility::Utf8ToUtf16("node=\xc2\x80\xf0\x9f\x8c\x8d", output);
+    BOOST_REQUIRE(output == L"node=\x80\U0001F30D");
+
+    StringUtility::Utf8ToUtf16("", output);
+    BOOST_REQUIRE(output.empty());
 }
 
 BOOST_AUTO_TEST_CASE(CompareDigitsAsNumbers)

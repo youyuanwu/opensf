@@ -12,27 +12,13 @@
 #include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
+#include "Common/SizeEstimationMacros.h"
 
 namespace Common
 {
 
 const NTSTATUS K_STATUS_NULL_REF_POINTER = KtlStatusCode(STATUS_SEVERITY_ERROR, FacilityKtl, 39);
 const NTSTATUS K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERITY_ERROR, FacilityKtl, 40);
-
-#define DECLARE_SERIALIZATION_OVERHEAD_ESTIMATE( ) \
-    public: \
-    static Common::ErrorCode InitializeSerializationOverheadEstimate(); \
-    static size_t SerializationOverheadEstimate; \
-
-#define DEFINE_SERIALIZATION_OVERHEAD_ESTIMATE( CLASS ) \
-    size_t CLASS::SerializationOverheadEstimate = 0; \
-    Common::ErrorCode CLASS::InitializeSerializationOverheadEstimate() \
-    { \
-        CLASS temp; \
-        return Common::FabricSerializer::EstimateSize(temp, SerializationOverheadEstimate); \
-    } \
-
-
 
     struct FabricSerializer
     {

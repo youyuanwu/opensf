@@ -17,6 +17,7 @@ set(SERVICE_MODEL_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(ServiceModel.Test ${SERVICE_MODEL_TEST_SOURCES})
     add_precompiled_header(ServiceModel.Test ../pch/stdafx.h)
+    set_source_files_properties(../ServiceModel.Test.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
     set_source_files_properties(
         ../ApplicationIdentifier.Test.cpp
         ../ServiceModel.Test.cpp

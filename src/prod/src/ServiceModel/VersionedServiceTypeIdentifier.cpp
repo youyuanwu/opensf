@@ -4,16 +4,11 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/VersionedServiceTypeIdentifier.h"
-#include <cstddef>
-#include <string>
-#include <utility>
-#include "Common/Formatter.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/ServicePackageVersionInstance.h"
 #include "ServiceModel/ServiceTypeIdentifier.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

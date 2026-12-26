@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/FailPointList.h"
-#include <memory>
-#include <string>
 #include "Common/FailPoint.h"
 #include "Common/FailPointContext.h"
 #include "Common/RwLock.h"
-#include "Common/StringUtility.h"
 #include "Common/Utility.h"
+
+import std;
+import opensf.common.strings;
 
 using namespace std;
 

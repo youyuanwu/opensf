@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncOperation.h"
-#include <utility>
 #include <FabricCommon.h>
 #include <stddef.h>
 #include <windows.h>
@@ -16,19 +15,19 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include <memory>
-#include <functional>
 #include "Common/WaitHandle.h"
 #include "CompletedAsyncOperation.h"
 #include "ComponentRoot.h"
 #include "RootedObject.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

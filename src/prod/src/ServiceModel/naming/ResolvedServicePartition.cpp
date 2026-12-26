@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.common.json;
+import opensf.servicemodel.naming;
  
 namespace Naming
 {
@@ -315,7 +325,7 @@ namespace Naming
             storeVersion_,
             generation_);
         wstring version;
-        JsonHelper::Serialize(rspMetadata, version);
+        opensf::serialize_json(rspMetadata, version);
         servicePartitionInfo.FromPartitionInfo(Locations.ConsistencyUnitId.Guid, PartitionData);
 
         ResolvedServicePartitionWrapper rsp(

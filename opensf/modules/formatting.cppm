@@ -8,8 +8,14 @@ module;
 #include "Common/TextWriter.h"
 #include "Common/Formatter.h"
 #include "Common/FormatHandler.h"
+#include "Common/StdFormat.h"
 
 export module opensf.common.formatting;
+
+export namespace opensf
+{
+    using ::opensf::as_text;
+}
 
 // Keep the same declarations and linkage as callers using the Common headers.
 export namespace Common

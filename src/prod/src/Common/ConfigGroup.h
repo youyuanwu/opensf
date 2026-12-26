@@ -99,9 +99,7 @@ namespace Common
             value_ = value;
             hasValue_ = true;
 
-            ComponentConfig::WriteInfo(componentConfig_->Name,
-                "Set property {0} with value {1}",
-                section_, value);
+            TraceSetValue("Set property {0} with value {1}", {section_, value});
         }
 
     private:

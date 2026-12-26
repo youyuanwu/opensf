@@ -4,25 +4,23 @@
 // ------------------------------------------------------------
 
 #include "Common/DbgHelper.h"
-#include <algorithm>
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
-#include <map>
 #include <ktl.h>
 #include <stddef.h>
 #include <stdio.h>
+#include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
 #include <execinfo.h>
 #include <cxxabi.h>
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

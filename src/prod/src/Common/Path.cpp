@@ -4,13 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/Path.h"
-#include <algorithm>
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
-#include <sstream>
-#include <string>
-#include <vector>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -20,14 +16,15 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
 #include "Common/Global.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/Throw.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using std::string;
 using std::vector;
 using std::wstring;
-
-#include "Common/Throw.h"
 
 #define ROOT_SEPARATOR_CHAR  ':'
 #define ROOT_ESCAPE_PATH     '\"'

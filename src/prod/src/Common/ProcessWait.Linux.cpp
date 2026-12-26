@@ -5,11 +5,6 @@
 
 #include "Common/ProcessWait.h"
 #include <cerrno>
-#include <map>
-#include <memory>
-#include <queue>
-#include <set>
-#include <utility>
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
@@ -33,14 +28,16 @@
 #include "Common/Stopwatch.h"
 #include "Common/StopwatchTime.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Common/TimeSpan.h"
-#include "Common/Trace.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/FabricSignal.h"
 #include <sys/syscall.h>
+#include "Common/TracePointer.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -136,7 +133,7 @@ namespace Common
         pid_t pid;
     };
 #else
-    typedef byte SigChildInfo;
+    typedef BYTE SigChildInfo;
 #endif
 
     INIT_ONCE ProcessWaitImpl::initOnce_ = INIT_ONCE_STATIC_INIT;
@@ -176,12 +173,12 @@ void ProcessExitCache::PurgeEvent()
     auto iter = exitEvents_.find(pid);
     ASSERT_IF(iter == exitEvents_.cend(), "purgeQueue_.size() = {0}, exitEvents_.size() = {1}", purgeQueue_.size(), exitEvents_.size());
     exitEvents_.erase(iter);
-    WriteNoise(TraceType, "PurgeEvent: remove process {0}", pid);
+    WriteNoise.Fmt(TraceType, "PurgeEvent: remove process {}", pid);
 }
 
 void ProcessExitCache::AddEvent(pid_t pid, int status)
 {
-    WriteNoise(TraceType, "AddEvent: pid = {0}, status = {1}", pid, status);
+    WriteNoise.Fmt(TraceType, "AddEvent: pid = {}, status = {}", pid, status);
 
     bool wasEmpty = exitEvents_.empty();
 
@@ -189,7 +186,7 @@ void ProcessExitCache::AddEvent(pid_t pid, int status)
     auto added = exitEvents_.emplace(pid, evt);
     if(!added.second)
     {
-        WriteInfo(TraceType, "AddEvent: found duplicate of pid {0}, replacing status {1} with {2}", pid, added.first->second.Status, status);
+        WriteInfo.Fmt(TraceType, "AddEvent: found duplicate of pid {}, replacing status {} with {}", pid, added.first->second.Status, status);
         added.first->second = evt; 
 
         // Need to reconstruct purgeQueue_ as the event time changed for existing pid
@@ -211,7 +208,7 @@ void ProcessExitCache::AddEvent(pid_t pid, int status)
 
 void ProcessExitCache::RemoveEvent(pid_t pid)
 {
-    WriteInfo(TraceType, "RemoveEvent: pid = {0}");
+    WriteInfo.Fmt(TraceType, "RemoveEvent: pid = {}", pid);
     auto erased = exitEvents_.erase(pid);
     Invariant(erased == 1);
     ReconstructPurgeQueue();
@@ -233,8 +230,8 @@ void ProcessExitCache::PurgeIfOverSizeLimit()
     auto sizeLimit = CommonConfig::GetConfig().ProcessExitCacheSizeLimit;
     while (exitEvents_.size() > sizeLimit)
     {
-        WriteInfo(
-            TraceType, "remove process {0} from ProcessExitCache, cacheSize = {1}, limit = {2}",
+        WriteInfo.Fmt(
+            TraceType, "remove process {} from ProcessExitCache, cacheSize = {}, limit = {}",
             purgeQueue_.top().Pid, exitEvents_.size(), sizeLimit);
 
         PurgeEvent();
@@ -248,9 +245,9 @@ void ProcessExitCache::PurgeOldEvents()
 
     while(!purgeQueue_.empty() && (purgeQueue_.top().Time + ageLimit) <= Stopwatch::Now())
     {
-        WriteInfo(
+        WriteInfo.FmtWide(
             TraceType,
-            "remove process {0} from ProcessExitCache, age limit = {1}, exit time = {2}",
+            L"remove process {} from ProcessExitCache, age limit = {}, exit time = {}",
             purgeQueue_.top().Pid, ageLimit, purgeQueue_.top().Time);
         PurgeEvent();
     }
@@ -264,7 +261,7 @@ void ProcessExitCache::ScheduleToPurgeOldEvents()
     if (exitEvents_.empty()) return;
 
     auto delay = CommonConfig::GetConfig().ProcessExitCacheAgeLimit;
-    WriteInfo(TraceType, "schedule purging in {0}", delay);
+    WriteInfo.FmtWide(TraceType, L"schedule purging in {}", delay);
     Threadpool::Post([this] { PurgeOldEvents(); }, delay);
 }
 

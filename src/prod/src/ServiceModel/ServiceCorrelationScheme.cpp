@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/ServiceCorrelationScheme.h"
-#include <string>
 #include "Common/AssertWF.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

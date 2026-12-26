@@ -5,10 +5,11 @@
 
 #include "ServiceModel/reliability/failover/ReconfigurationType.h"
 #include "Common/AssertWF.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/VariableArgument.h"
+#include "Common/EnumTraceMacros.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 

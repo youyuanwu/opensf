@@ -6,7 +6,6 @@
 #include "Common/Types.h"
 #include "Common/CryptoUtility.Linux.h"
 #include <ctime>
-#include <string>
 #include <ktl.h>
 #include <openssl/bio.h>
 #include <openssl/evp.h>
@@ -17,13 +16,12 @@
 #include "Common/AssertWF.h"
 #include "Common/Atomics.h"
 #include "Common/ByteBuffer.h"
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/IoBuffers.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
-#include "Common/Trace.h"
+#include "Common/TracePointer.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

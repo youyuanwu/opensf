@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComXmlFileStream.h"
-#include <string>
 #include <ktl.h>
 #include <objidl.h>
 #include <stddef.h>
@@ -16,6 +15,9 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -4,24 +4,21 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/ServicePackageActivationContext.h"
-#include <string>
-#include <utility>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Formatter.h"
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "Common/Guid.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/VariableArgument.h"
+#include "Common/EnumTraceMacros.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

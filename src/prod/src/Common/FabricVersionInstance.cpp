@@ -10,14 +10,12 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/FabricCodeVersion.h"
 #include "Common/FabricConfigVersion.h"
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

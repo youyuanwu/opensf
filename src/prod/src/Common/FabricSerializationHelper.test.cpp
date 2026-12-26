@@ -4,11 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricSerializationHelper.h"
-#include <map>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
 #include <FabricSerializable.h>
 #include <stddef.h>
 #include <windows.h>
@@ -22,13 +17,13 @@
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
-#include <iostream>
+
+#include <boost/test/unit_test.hpp>
+
+import std;
 
 using std::vector;
 using std::wstring;
-
-
-#include <boost/test/unit_test.hpp>
 
 #define VERIFY_IS_TRUE BOOST_REQUIRE
 #define VERIFY_ARE_EQUAL(a,b) BOOST_REQUIRE((a) == (b))

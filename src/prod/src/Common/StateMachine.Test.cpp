@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StateMachine.h"
-#include <memory>
 #include <sal.h>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
@@ -17,12 +16,14 @@
 #include "Common/macro.h"
 #include "Common/Random.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/Timer.h"
 #include "Common/TimeSpan.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

@@ -65,10 +65,14 @@ For optional local compiler caching, install `sccache` and configure with
 compiler launchers without changing the linker. Use `sccache --show-stats`
 to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
-## C++23 standard library and formatting modules
+## C++23 standard library and Common modules
 
-The native build compiles libc++'s `std` interface and
-[opensf.common.formatting](../../opensf/modules/formatting.cppm) once per build
+The native build compiles libc++'s `std` interface,
+[opensf.common.formatting](../../opensf/modules/formatting.cppm),
+[opensf.common.strings](../../opensf/modules/strings.cppm),
+[opensf.common.tracing](../../opensf/modules/tracing.cppm),
+[opensf.common.serialization](../../opensf/modules/serialization.cppm) and
+[opensf.common.json](../../opensf/modules/json.cppm) once per build
 tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
 CMake's `CXX_MODULES` file sets rather than the version-specific experimental
 `import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
@@ -78,8 +82,9 @@ to the full path of the matching libc++ module source when configuring.
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. Both module interfaces disable
-delayed template parsing and bypass the compiler launcher so Clang always
+callers use the same types and symbols. The standard, formatting, strings
+and tracing interfaces disable delayed template parsing. Module interfaces
+bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
 When migrating a writer, include its own header and any other direct
@@ -89,6 +94,43 @@ dependencies first. Replace direct STL and formatting includes as needed:
 import std;
 import opensf.common.formatting;
 ```
+
+Use `import opensf.common.strings;` for `Common::StringUtility` without
+parsing its headers. For example, [TraceKeywords.cpp](../../src/prod/src/Common/TraceKeywords.cpp)
+only needs strings and `std`, while [TimeSpan.cpp](../../src/prod/src/Common/TimeSpan.cpp)
+also imports formatting. Keep `Common/StringUtility.h` for its parsing macros.
+`StringUtility::ToWString` needs the implicit argument conversions from the
+formatting module or `Common/VariableArgument.h`. Likewise, include
+`Common/Throw.h` for the error macros and import formatting or include
+`Common/FormatHandler.h` when using the formatted (`*_FMT`) versions.
+
+Use `import opensf.common.tracing;` for `Trace`, the text writers,
+`TraceProvider`, `TraceEvent` and `TraceEventContext`. It re-exports formatting.
+Headers that only derive from `TextTraceComponent` can include
+[TextTraceComponent.h](../../src/prod/src/Common/TextTraceComponent.h)
+without the writer definitions. Import tracing in the implementation that
+calls `WriteInfo` or the other writers. Inline calls in shared headers still
+require `Common/TextTraceWriter.h`. Include
+[TracePointer.h](../../src/prod/src/Common/TracePointer.h) for `TextTraceThis`,
+`TextTracePtr` and the structured pointer macros.
+
+For structured enums and flags, keep `Common/EnumTrace.h` in the declaring header.
+In the implementation include `Common/EnumTraceMacros.h` and import `std`
+and `opensf.common.tracing` instead of including the full event writer. This
+also supplies `BEGIN_ENUM_TO_TEXT` and `BEGIN_FLAGS_TO_TEXT` for explicit
+labels and flag combinations. See [ActivityType.cpp](../../src/prod/src/Common/ActivityType.cpp)
+and [RepairTaskFlags.cpp](../../src/prod/src/ServiceModel/management/RepairManager/RepairTaskFlags.cpp).
+Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
+
+Use `import opensf.common.serialization;` for `Common::FabricSerializer`.
+Include `Common/SizeEstimationMacros.h` for `INITIALIZE_SIZE_ESTIMATION`.
+Use `import opensf.common.json;` for `opensf::serialize_json` and
+`opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
+strings. These call the existing JSON serializer with the supplied flags.
+KTL still requires delayed template parsing, so these modules instantiate
+the serializer operations in their interfaces rather than making importers
+parse template bodies with missing declarations. See the
+[endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp).
 
 Use `import std;` in implementations, not in headers shared with unscanned
 sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
@@ -107,12 +149,29 @@ scanned unless explicitly enabled. Imports do not supply preprocessor macros.
 Keep the direct headers for macros and check for indirect formatting
 includes that would defeat the parsing savings.
 
-The module also supplies `VariableArgument` for implicit conversions in
+The formatting module also supplies `VariableArgument` for implicit conversions in
 formatted assertions. Keep `Common/AssertWF.h` for the assertion macros;
 see [AsyncOperationState.cpp](../../src/prod/src/Common/AsyncOperationState.cpp).
-When evaluating more consumers, compare the direct compile with the scan
-and compile together using an already built module. Sources that still
-parse most formatting dependencies through other headers may be slower.
+
+### Measuring a module migration
+
+Build the target first so its module files and compiler response files are
+current. Run the [timing tool](../../opensf/tools/compile_time.py) from the
+repository root before and after a change:
+
+```sh
+cmake --preset linux-dev
+cmake --build --preset linux-dev --target objects_Common
+python3 opensf/tools/compile_time.py src/prod/src/Common/DateTime.cpp src/prod/src/Common/TimeSpan.cpp
+```
+
+The tool replays one compile database entry per `.cpp` into a temporary
+directory, without replacing Ninja's objects. It reports the median of
+three sequential runs (`--runs N`), including the Clang dependency scan for
+module consumers. Compare the **total** column. This measures individual
+warm compilations, not clean build time, linking or module generation.
+Check `ninja -t deps` for indirect includes before converting more files:
+sources that still parse most formatting dependencies may be slower.
 
 ### Enum diagnostics
 
@@ -137,6 +196,12 @@ remain available for legacy consumers in other components. The JSON integration
 test still pulls in `Common.h` indirectly through `ServiceModel/ServiceModel.h`
 for its query, health and placement types.
 
+`Common/boost-taef.h` provides the test macros but not the trace or formatting
+definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and
+`VERIFY_ARE_EQUAL2`, or tracing for `ENTER`, `LEAVE` and trace calls.
+When a source is compiled by two targets, enable module scanning in both
+CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.cpp).
+
 When converting a source in a target that still uses a PCH, remove `stdafx.h`
 and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
 directory. Otherwise CMake still injects the PCH. Remove the target's PCH
@@ -144,7 +209,29 @@ registration and the per-source exceptions once all its sources are converted.
 
 `ServiceModel` is partway through this migration. Its standalone enums,
 application and package identifiers, versions and Federation node values
-build without the PCH. Keep `ServiceModel/ServiceModel.h` out of converted
+build without the PCH. All production sources in `modelV2/` also skip the PCH.
+[opensf.servicemodel.modelv2](../../opensf/modules/modelv2.cppm) compiles
+the existing field declarations in its global module fragment. Import it
+instead of including individual model headers that depend on the declaration
+order in [ModelV2Types.h](../../src/prod/src/ServiceModel/modelV2/ModelV2Types.h).
+Seven implementations still include that header and import `std` or other
+Common modules: Clang 21 cannot instantiate some delayed `shared_ptr` and
+`unordered_set` operations from the model interface.
+
+The [Chaos](../../opensf/modules/chaos.cppm) and
+[Naming](../../opensf/modules/naming.cppm) modules use the same pattern.
+Their declarations are shared with header consumers through
+[ChaosTypes.h](../../src/prod/src/ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h)
+and [NamingTypes.h](../../src/prod/src/ServiceModel/naming/NamingTypes.h).
+All production sources in these two ServiceModel directories skip the PCH.
+`PartitionedServiceDescriptor.cpp` still includes `NamingTypes.h` for
+template definitions. Keep direct `Common/TraceEventWriter.h` includes
+where structured events instantiate the writer, and `Common/FormatHandler.h`
+where delayed formatting templates require it, including in public string
+parsing macros. `opensf.servicemodel.naming` also exposes `FabricSerializer`
+for size estimation without importing a second copy of the KTL declarations.
+
+Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
 For generated enum types, include
@@ -197,6 +284,8 @@ and format syntax (for example `{0,08:x}`).
 numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
 Use `Common/Global.h` for `Global<T>` and `make_global`, or just
 `Common/GlobalFwd.h` for references and pointers to process-lifetime globals.
+`Global.h` no longer includes the writer definitions. Import formatting or
+include `Common/VariableArgument.h` where a global's value is formatted.
 Include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
 Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
 checking an error does not require the serialization framework.
@@ -212,6 +301,62 @@ Use `Common/TraceEventContext.h` to populate event descriptors,
 `Common/TextTraceWriter.h` for text tracing. The descriptor header does not
 need the provider, sinks or serializer. Code generating trace manifests
 must include `Common/TraceManifestGenerator.h` directly.
+
+### Migrating text traces
+
+Existing `WriteInfo`, `WriteWarning`, `WriteError`, `WriteNoise` and dynamic
+`WriteTrace` calls keep SF formatting. They and the global `TraceInfo`,
+`TraceWarning`, `TraceError` and `TraceNoise` helpers accept variadic
+arguments with or without a `std::wstring` trace ID. Use `.Fmt` or `.FmtWide`
+on a writer for compile-time checked standard format strings. All paths check
+the same sinks before rendering and use the existing SF text event.
+
+```cpp
+Trace.WriteInfo("Worker", "node={0,08:X}", node);
+Trace.WriteInfo.Fmt("Worker", "node={:08X}", node);
+Trace.WriteInfo.FmtWide("Worker", L"timeout={}", timeout);
+Trace.WriteTrace.Fmt(level, "Worker", "node={} started", node);
+Trace.WriteTrace.FmtWideWithId(level, "Worker", traceId, L"node={} failed: {}", node, error);
+```
+
+Pass `Common::Guid`, `Common::ErrorCode`, `Common::TimeSpan`, `Common::DateTime`,
+`Common::StopwatchTime`, `Common::NamingUri` and `Federation::NodeId` directly.
+Their standard formatters preserve SF text. For other types with `WriteTo`
+or `WriteToTextWriter`, use `opensf::as_text(value)` to borrow the value for
+the current call. These formatters also work with `std::format` outside
+tracing: import `opensf.common.formatting` or include `Common/StdFormat.h`
+alongside the type's own header. Passing `ErrorCode` to a trace writer
+still marks it read even when tracing is disabled.
+
+Use `.Fmt` for UTF-8 strings. It converts the completed message to SF UTF-16
+before dispatch. Prefer `.FmtWide` for SF values and `std::wstring` arguments:
+it formats directly in UTF-16, so adapted values never need to pass through
+UTF-8. Pass wide strings directly on this path. Use `.FmtWideWithId` when
+passing a trace ID so wide literals cannot be mistaken for format strings.
+None of these methods changes sink encodings.
+
+Plain wide fields such as `{}` and `{0}` stream SF text directly
+into the format destination without an intermediate `std::wstring`. Explicit
+string specifications such as `{:>12}` or `{:.4}` use a temporary string so
+the standard formatter can measure and format the complete field. The final
+message and the value's own `WriteTo` implementation can still allocate.
+
+Keep runtime formats and SF-only specifiers on the legacy path. See the
+[process-exit cache](../../src/prod/src/Common/ProcessWait.Linux.cpp) for
+checked integer fields and direct `TimeSpan` and `StopwatchTime` formatting.
+
+To compare disabled calls and formatting to UTF-16 without sink I/O, use
+an optimized build. The numeric case measures ASCII widening. The `TimeSpan`
+case compares formatting the same SF value via UTF-8 and directly in UTF-16.
+
+```sh
+cmake --preset linux-release
+cmake --build --preset linux-release --target Common.Test
+(cd out/build/linux-release/src/prod/src/Common/test && \
+    ../../../../../test/Common.Test --run_test=TextTraceWriterTests/PerfTest --log_level=message)
+```
+
+### Header diagnostics
 
 Clang 21 can suggest private PAL, glibc and Boost.Test headers instead of
 their public interfaces, or flag `windows.h` as unused when PAL supplies its

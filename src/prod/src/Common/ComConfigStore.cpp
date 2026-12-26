@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComConfigStore.h"
-#include <memory>
-#include <string>
 #include <FabricCommon.h>
 #include <FabricCommon_.h>
 #include <stddef.h>
@@ -18,7 +16,9 @@
 #include "Common/IConfigUpdateSink.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
-#include "Common/TextTraceWriter.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

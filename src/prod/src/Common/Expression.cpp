@@ -4,14 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/Expression.h"
-#include <map>
-#include <memory>
-#include <stack>
 #include <stddef.h>
 #include "Common/OperationResult.h"
 #include "Common/Operators.h"
-#include "Common/StringUtility.h"
 #include <stdio.h>
+
+import std;
+import opensf.common.strings;
 
 using namespace Common;
 using namespace std;

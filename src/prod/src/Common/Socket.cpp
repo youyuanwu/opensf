@@ -17,9 +17,9 @@
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Formatter.h"
-#include "Common/TextWriter.h"
 #include "Common/Throw.h"
+
+import opensf.common.formatting;
 
 using namespace Common;
 using std::swap;

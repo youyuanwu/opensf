@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricSerializer.h"
-#include <memory>
-#include <vector>
 #include <FabricTypes.h>
 #include <ktl.h>
 #include <ntdef.h>
@@ -23,6 +21,9 @@
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 #include "KtlSF.Common.h"
+
+import std;
+import opensf.common.formatting;
 
 namespace Common
 {

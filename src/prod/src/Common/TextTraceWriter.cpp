@@ -4,7 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/TextTraceWriter.h"
+#include <format>
+#include <span>
 #include <string>
+#include <string_view>
 #include <windows.h>
 #include "Common/CommonConfig.h"
 #include "Common/FormatHandler.h"
@@ -12,6 +15,7 @@
 #include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/VariableArgument.h"
 
@@ -19,502 +23,53 @@ using namespace std;
 
 namespace Common
 {
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format) const
+	template <class Format>
+	void TextTraceWriter::WriteIfEnabled(StringLiteral type, std::wstring const & id, Format format) const
 	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
+		bool const useETW = event_.IsETWSinkEnabled();
+		bool const useFile = event_.IsFileSinkEnabled();
+		bool const useConsole = event_.IsConsoleSinkEnabled();
 		if (useETW || useFile || useConsole)
 		{
-			std::wstring text = wformatString(format);
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
+			event_.WriteTextEvent(type, id, format(), useETW, useFile, useConsole);
 		}
 	}
 
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0) const
+	void TextTraceWriter::operator()(StringLiteral type, std::wstring const & id, StringLiteral text) const
 	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
+		WriteIfEnabled(type, id, [&] { return wformatString(text); });
+	}
 
-		if (useETW || useFile || useConsole)
+	void TextTraceWriter::WriteLegacy(StringLiteral type, std::wstring const & id, StringLiteral format, std::span<VariableArgument const> args) const
+	{
+		WriteIfEnabled(type, id, [&]
 		{
-			std::wstring text = wformatString(format, a0);
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
+			std::wstring text;
+			StringWriter(text).WriteFormat(format, args);
+			return text;
+		});
 	}
 
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1) const
+	void TextTraceWriter::WriteFormatted(StringLiteral type, std::wstring const & id, std::string_view format, std::format_args args) const
 	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
+		WriteIfEnabled(type, id, [&] { return StringUtility::Utf8ToUtf16(std::vformat(format, args)); });
+	}
 
-		if (useETW || useFile || useConsole)
+	void TextTraceWriter::WriteFormatted(StringLiteral type, std::wstring const & id, std::wstring_view format, std::wformat_args args) const
+	{
+		WriteIfEnabled(type, id, [&] { return std::vformat(format, args); });
+	}
+
+	TextTraceWriter const * TextLevelTraceWriter::Select(LogLevel::Enum level) const
+	{
+		switch (level)
 		{
-			std::wstring text = wformatString(format, a0, a1);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
+		case LogLevel::Error: return &errorEvent_;
+		case LogLevel::Warning: return &warningEvent_;
+		case LogLevel::Info: return &infoEvent_;
+		case LogLevel::Noise: return &noiseEvent_;
+		default: return nullptr;
 		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5, a6);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5, a6, a7);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8,
-		VariableArgument const & a9) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8,
-		VariableArgument const & a9,
-		VariableArgument const & a10) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8,
-		VariableArgument const & a9,
-		VariableArgument const & a10,
-		VariableArgument const & a11) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8,
-		VariableArgument const & a9,
-		VariableArgument const & a10,
-		VariableArgument const & a11,
-		VariableArgument const & a12) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TextTraceWriter::operator()(
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8,
-		VariableArgument const & a9,
-		VariableArgument const & a10,
-		VariableArgument const & a11,
-		VariableArgument const & a12,
-		VariableArgument const & a13) const
-	{
-		bool useETW = event_.IsETWSinkEnabled();
-		bool useFile = event_.IsFileSinkEnabled();
-		bool useConsole = event_.IsConsoleSinkEnabled();
-
-		if (useETW || useFile || useConsole)
-		{
-			std::wstring text = wformatString(format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13);
-
-			event_.WriteTextEvent(type, id, text, useETW, useFile, useConsole);
-		}
-	}
-
-	void TraceError(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Error)(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceError(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Error)(type, id, format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceWarning(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Warning)(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceWarning(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Warning)(type, id, format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceInfo(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Info)(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceInfo(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Info)(type, id, format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceNoise(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Noise)(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceNoise(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Noise)(type, id, format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
 	}
 
 	//

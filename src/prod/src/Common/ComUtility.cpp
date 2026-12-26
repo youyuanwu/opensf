@@ -13,7 +13,8 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
+
+import opensf.common.tracing;
 
 using std::wstring;
 

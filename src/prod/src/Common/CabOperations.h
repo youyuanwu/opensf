@@ -9,7 +9,7 @@
 #include <vector>
 #include <sal.h>
 #include "Common/macro.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 
 namespace Common

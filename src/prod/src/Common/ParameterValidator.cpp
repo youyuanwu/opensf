@@ -9,12 +9,12 @@
 #include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "Common/TextTraceWriter.h"
 #include "resources/Resources.h"
+
+import opensf.common.tracing;
 
 using namespace std;
 

@@ -6,12 +6,14 @@
 #include <windows.h>
 #include "Common/EventArgs.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "Common/Event.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

@@ -4,22 +4,17 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/hosting2/ServiceTypeInstanceIdentifier.h"
-#include <string>
-#include <utility>
 #include "Common/FabricSerializer.h" // IWYU pragma: keep
-#include "Common/FormatHandler.h"
-#include "Common/Formatter.h"
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "Common/SizeEstimatorHelper.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/ServicePackageActivationContext.h"
 #include "ServiceModel/ServiceTypeIdentifier.h"
 #include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

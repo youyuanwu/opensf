@@ -6,13 +6,14 @@
 #include "Common/ConfigParameter.h"
 #include <FabricTypes.h>
 #include <sal.h>
-#include "Common/Formatter.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
 #include "Common/XmlReader.h"
 #include "ServiceModel/SchemaNames.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

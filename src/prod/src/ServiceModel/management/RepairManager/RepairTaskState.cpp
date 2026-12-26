@@ -4,13 +4,14 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/management/RepairManager/RepairTaskState.h"
-#include <string>
-#include <vector>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/StringUtility.h"
-#include "Common/TraceEventWriter.h"
+#include "Common/EnumTraceMacros.h"
 #include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

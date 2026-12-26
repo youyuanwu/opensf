@@ -6,10 +6,11 @@
 #include "Common/VersionRange.h"
 #include "Common/CommonEventSource.h"
 #include "Common/FabricSerializer.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
-#include "Common/TextWriter.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

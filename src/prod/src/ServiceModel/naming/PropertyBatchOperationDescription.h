@@ -8,7 +8,7 @@
 namespace Naming
 {
     class PropertyBatchOperationDescription;
-    using PropertyBatchOperationDescriptionSPtr = shared_ptr<PropertyBatchOperationDescription>;
+    using PropertyBatchOperationDescriptionSPtr = std::shared_ptr<PropertyBatchOperationDescription>;
 
     class PropertyBatchOperationDescription : public Common::IFabricJsonSerializable
     {

@@ -4,13 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/TokenHandle.h"
-#include <memory>
 #include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/HandleBase.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/Utility.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

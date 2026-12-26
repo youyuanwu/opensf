@@ -6,15 +6,12 @@
 #include "Common/Environment.h"
 #include <cstdio>
 #include <cstdlib>
-#include <memory>
-#include <string>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "Common/DateTime.h"
 #include "Common/File.h"
 #include "Common/Path.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
 
 #include <boost/test/unit_test.hpp>
@@ -24,6 +21,9 @@
 #include "fabricruntime_.h"
 #include "fabricclient_.h"
 #endif
+
+import std;
+import opensf.common.tracing;
 
 namespace Common
 {

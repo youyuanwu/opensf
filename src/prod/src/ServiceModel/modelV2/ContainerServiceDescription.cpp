@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/modelV2/ModelV2Types.h"
+#include "Common/FabricSerializer.h"
+#include <unordered_set>
+
+import std;
+import opensf.common.formatting;
+
+using std::wstring;
+using std::move;
 
 using namespace Common;
 using namespace ServiceModel::ModelV2;

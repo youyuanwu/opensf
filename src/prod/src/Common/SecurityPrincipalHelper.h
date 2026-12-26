@@ -11,7 +11,7 @@
 #include "Common/ErrorCode.h"
 #include "Common/MutexHandle.h"
 #include "Common/Sid.h"
-#include "Common/TextTraceWriter.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 
 namespace Common

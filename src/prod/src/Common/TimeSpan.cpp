@@ -6,16 +6,11 @@
 #include "Common/TimeSpan.h"
 
 #include <cctype>
-#include <limits>
-#include <locale>
-#include <regex>
-#include <sstream>
-#include <string>
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 namespace Common
 {

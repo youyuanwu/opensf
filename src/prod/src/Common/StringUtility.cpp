@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstring>
 #include <locale>
+#include <sstream>
 #include <string>
 #include <vector>
 #include <stddef.h>
@@ -18,8 +19,10 @@
 #include "Common/ParameterValidator.h"
 #include "Common/Random.h"
 #include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
 #include "Common/Throw.h"
 #include "Common/Types.h"
+#include "Common/VariableArgument.h"
 #include "Common/WinErrorCategory.h"
 #include <codecvt>
 #include <pdhmsg.h>
@@ -28,6 +31,31 @@ using namespace std;
 
 namespace Common
 {
+    std::wstring StringUtility::FormatValue(VariableArgument const & item)
+    {
+        std::wstring result;
+        StringWriter(result).Write(item);
+        return result;
+    }
+
+    template <>
+    bool StringUtility::TryFromWString<bool>(std::wstring const & string, __out bool & parsed)
+    {
+        if (AreEqualCaseInsensitive(string, L"true"))
+        {
+            parsed = true;
+            return true;
+        }
+        if (AreEqualCaseInsensitive(string, L"false"))
+        {
+            parsed = false;
+            return true;
+        }
+
+        std::wstringstream inputStream(string);
+        return TraceParseReturn(!(inputStream >> parsed).fail(), __FUNCTION__, string, "bool");
+    }
+
     void StringUtility::ToUpper(string & str)
     {
         transform(str.begin(), str.end(), str.begin(), ToUpperChar);
@@ -106,6 +134,12 @@ namespace Common
 
     void StringUtility::Utf8ToUtf16(std::string const & utf8String, std::wstring & utf16String)
     {
+        if (all_of(utf8String.begin(), utf8String.end(), [](unsigned char c) { return c < 0x80; }))
+        {
+            utf16String.assign(utf8String.begin(), utf8String.end());
+            return;
+        }
+
 #ifdef PLATFORM_UNIX
         wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> convertor;
 #else

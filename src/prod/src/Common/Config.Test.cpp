@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Config.h"
-#include <memory>
 #include <FabricCommon_.h>
 #include <windows.h>
 #include "Common/ComConfigStore.h"
@@ -23,7 +22,6 @@
 #include "Common/EventArgs.h"
 #include "Common/FabricVersionInstance.h"
 #include "Common/StringCollection.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 #include <windns.h>
@@ -31,6 +29,9 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using Common::Environment;
@@ -75,6 +76,23 @@ private:
 };
 
 BOOST_AUTO_TEST_SUITE2(ConfigTests)
+
+BOOST_AUTO_TEST_CASE(ParseStringBackedValues)
+{
+    string text;
+    BOOST_REQUIRE(Config::TryParse(text, L"local"));
+    BOOST_CHECK_EQUAL(text, "local");
+
+    bool enabled = false;
+    BOOST_REQUIRE(Config::TryParse(enabled, L"TrUe"));
+    BOOST_CHECK(enabled);
+    BOOST_REQUIRE(Config::TryParse(enabled, L"1"));
+    BOOST_CHECK(!enabled);
+
+    StringCollection values;
+    BOOST_REQUIRE(Config::TryParse(values, L"one,,two,"));
+    BOOST_CHECK((values == StringCollection{L"one", L"two"}));
+}
 
 BOOST_AUTO_TEST_CASE(ParseFabricVersionInstance)
 {

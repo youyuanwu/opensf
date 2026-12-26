@@ -6,8 +6,6 @@
 #include "Common/FabricEnvironment.h"
 #include <cstdlib>
 #include <cwchar>
-#include <exception>
-#include <string>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -25,7 +23,10 @@
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
 #include "Common/RegistryKey.h"
-#include "Common/StringUtility.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace Common;
 using namespace std;

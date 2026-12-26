@@ -5,14 +5,14 @@
 
 #include "Common/Operators.h"
 #include <cwchar>
-#include <map>
-#include <string>
 #include <stddef.h>
 #include "Common/Expression.h"
-#include "Common/FormatHandler.h"
 #include "Common/OperationResult.h"
-#include "Common/StringUtility.h"
 #include "Common/Uri.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

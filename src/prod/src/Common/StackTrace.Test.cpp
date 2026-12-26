@@ -4,16 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/StackTrace.h"
-#include <iostream>
-#include <ostream>
 #include "Common/DbgHelper.h"
-#include "Common/FormatHandler.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
 
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 

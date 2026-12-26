@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/StackTrace.h"
-#include <string>
 #include <windows.h>
 #include "Common/DbgHelper.h"
-#include "Common/Formatter.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 
 #include <execinfo.h>
 #include <cxxabi.h>
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 

@@ -6,11 +6,10 @@
 #include "ServiceModel/management/FaultAnalysisService/RestartPartitionMode.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FormatHandler.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/management/FaultAnalysisService/FASResource.h"
+
+import opensf.common.formatting;
 
 namespace Management
 {

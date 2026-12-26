@@ -10,8 +10,6 @@
 #include <cwchar>
 #include <cwctype>
 #include <limits>
-#include <locale>
-#include <sstream>
 #include <string>
 #include <type_traits>
 #include <typeinfo>
@@ -22,13 +20,12 @@
 #include "Common/GlobalFwd.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextWriter.h"
 #include "Common/TryParse.h"
-#include "Common/VariableArgument.h"
 
 namespace Common
 {
     class ErrorCode;
+    class VariableArgument;
 
 //
 // Use TRY_COM_PARSE_PUBLIC_* macros to parse public strings from COM wrapper classes
@@ -521,9 +518,7 @@ namespace Common
         template <typename T>
         static std::wstring ToWString(T item)
         {
-            std::wstring result;
-            StringWriter(result).Write(item);
-            return result;
+            return FormatValue(item);
         }
 
         static HRESULT LpcwstrToWstring(LPCWSTR ptr, bool acceptNull, __inout std::wstring & output);
@@ -549,32 +544,6 @@ namespace Common
             __out T & parsed)
         {
             return TryFromWString(string, parsed, 0);
-        }
-
-        template <>
-        bool TryFromWString<bool>(
-            std::wstring const & string,
-            __out bool & parsed)
-        {
-            if (StringUtility::AreEqualCaseInsensitive(string, L"true"))
-            {
-                parsed = true;
-                return true;
-            }
-            else if (StringUtility::AreEqualCaseInsensitive(string, L"false"))
-            {
-                parsed = false;
-                return true;
-            }
-            else
-            {
-                std::wstringstream inputStream(string);
-                return TraceParseReturn(
-                    !(inputStream >> parsed).fail(),
-                    __FUNCTION__,
-                    string,
-                    "bool");
-            }
         }
 
         template <>
@@ -701,8 +670,11 @@ namespace Common
             return a == b ? 0 : (a > b ? 1 : -1);
         }
 
-        static Common::Global<std::locale> USLocale;
+        static std::wstring FormatValue(VariableArgument const & item);
     };
+
+    template <>
+    bool StringUtility::TryFromWString<bool>(std::wstring const & string, __out bool & parsed);
 
     template<class StringType>
     struct IsLessCaseInsensitiveComparer

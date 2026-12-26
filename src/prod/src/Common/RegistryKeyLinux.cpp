@@ -5,8 +5,6 @@
 
 #include "Common/RegistryKey.h"
 #include <cwchar>
-#include <exception>
-#include <string>
 #include <ktl.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
@@ -19,9 +17,12 @@
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Path.h"
-#include "Common/StringUtility.h"
 #include "windows.h"
 #include <string.h>
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 #define MAX_VALUE_NAME 16383
 

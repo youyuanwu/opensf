@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/IpAddressPrefix.h"
-#include <algorithm>
-#include <string>
 #include <ktl.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -13,11 +11,11 @@
 #include <ws2ipdef.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
-#include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
 #include "Common/Throw.h"
-#include <iterator>
+
+import std;
+import opensf.common.formatting;
 
 namespace Common 
 {

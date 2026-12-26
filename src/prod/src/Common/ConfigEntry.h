@@ -13,10 +13,10 @@
 #include "Common/Config.h"
 #include "Common/ConfigEntryBase.h"
 #include "Common/ConfigEntryUpgradePolicy.h"
-#include "Common/ConfigEventSource.h"
 #include "Common/FormatHandler.h"
 #include "Common/StringLiteral.h"
 #include "Common/Validator.h"
+#include "Common/VariableArgument.h"
 
 namespace Common
 {
@@ -92,7 +92,7 @@ namespace Common
             bool updated = (!loaded_ || (isEncrypted_ != isEncrypted) || (isEncrypted ? (newValue != DecryptValue(section_, key_, encryptedValue_)) : (value_ != newValue)));
             if (updated)
             {
-                ConfigEventSource::Events.ValueUpdated(componentConfig_->Name, key_, stringValue, isEncrypted);
+                TraceValueUpdated(stringValue, isEncrypted);
             }
 
             if (!isCheckOnly)
@@ -218,9 +218,7 @@ namespace Common
         {
             SetValueInternal(value);
 
-            ComponentConfig::WriteInfo(componentConfig_->Name,
-                "Set property {0}.{1} with value {2}",
-                section_, key_, value);
+            TraceSetValue("Set property {0}.{1} with value {2}", {section_, key_, value});
         }
     };
 }

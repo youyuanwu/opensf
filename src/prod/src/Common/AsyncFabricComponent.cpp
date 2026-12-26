@@ -10,7 +10,8 @@
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
 #include "Common/TimeSpan.h"
-#include "Common/VariableArgument.h"
+
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace std;
