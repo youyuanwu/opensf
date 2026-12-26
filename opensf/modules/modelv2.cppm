@@ -7,6 +7,7 @@ module;
 #include "ServiceModel/QueryArgumentMap.h"
 #include "ServiceModel/QueryPagingDescription.h"
 #include "ServiceModel/SingleInstanceDeploymentQueryResult.h"
+#include "ServiceModel/ReplicaResourceQueryResult.h"
 #include "ServiceModel/modelV2/ApplicationDescriptionQueryResult.h"
 #include "ServiceModel/modelV2/ContainerServiceQueryResult.h"
 #include "ServiceModel/modelV2/NetworkResourceDescriptionQueryResult.h"
@@ -26,6 +27,7 @@ export namespace ServiceModel
     using ::ServiceModel::NetworkDescription;
     using ::ServiceModel::QueryArgumentMap;
     using ::ServiceModel::QueryPagingDescription;
+    using ::ServiceModel::ReplicaResourceQueryResult;
     using ::ServiceModel::SingleInstanceDeploymentQueryResult;
 }
 

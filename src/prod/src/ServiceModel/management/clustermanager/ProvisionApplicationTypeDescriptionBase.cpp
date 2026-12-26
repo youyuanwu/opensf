@@ -3,10 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
-using namespace Naming;
 using namespace ServiceModel;
 using namespace std;
 

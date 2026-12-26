@@ -1920,6 +1920,16 @@ namespace ServiceModelTests
 
     BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
 
+    BOOST_AUTO_TEST_CASE(ApplicationTypeContinuationTokenRoundTrip)
+    {
+        ApplicationTypeQueryResult result(
+            L"App+Type", L"1.0+build", {}, ApplicationTypeStatus::Available, L"");
+        ApplicationTypeQueryContinuationToken token;
+        BOOST_REQUIRE(Parser::ParseContinuationToken(result.CreateContinuationToken(), token).IsSuccess());
+        BOOST_CHECK(token.ApplicationTypeName == L"App+Type");
+        BOOST_CHECK(token.ApplicationTypeVersion == L"1.0+build");
+    }
+
     BOOST_AUTO_TEST_CASE(PagingArgumentsPreserveLimitsAndContinuation)
     {
         FABRIC_QUERY_PAGING_DESCRIPTION input{};

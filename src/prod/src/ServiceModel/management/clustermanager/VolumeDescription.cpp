@@ -2,7 +2,19 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include <ntstatus.h>
+#include "resources/Resources.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/management/clustermanager/VolumeProvider.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;

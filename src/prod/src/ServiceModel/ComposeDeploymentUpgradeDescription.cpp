@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/File.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/RollingUpgradeMode.h"
+#include "ServiceModel/UpgradeType.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;

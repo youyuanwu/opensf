@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/RollingUpgradeMode.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/UpgradeType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;
@@ -74,7 +84,7 @@ bool ModifyUpgradeHelper::TryModifyUpgrade(
     {
         if (update.HealthPolicy)
         {
-            upgrade.healthPolicy_ = *update.HealthPolicy;
+            upgrade.healthPolicy_ = *update.get_HealthPolicy();
 
             upgrade.isHealthPolicyValid_ = true;
         }
@@ -89,12 +99,12 @@ bool ModifyUpgradeHelper::TryModifyUpgrade(
         {
             if (update.EnableDeltaHealthEvaluation)
             {
-                upgrade.enableDeltaHealthEvaluation_ = *update.EnableDeltaHealthEvaluation;
+                upgrade.enableDeltaHealthEvaluation_ = *update.get_EnableDeltaHealthEvaluation();
             }
 
             if (update.UpgradeHealthPolicy)
             {
-                upgrade.upgradeHealthPolicy_ = *update.UpgradeHealthPolicy;
+                upgrade.upgradeHealthPolicy_ = *update.get_UpgradeHealthPolicy();
 
                 upgrade.isUpgradeHealthPolicyValid_ = true;
             }

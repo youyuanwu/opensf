@@ -2,7 +2,14 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/RollingUpgradeMode.h"
+#include "ServiceModel/UpgradeType.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;

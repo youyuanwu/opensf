@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/DeploymentStatus.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;

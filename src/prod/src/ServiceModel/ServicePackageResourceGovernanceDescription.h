@@ -7,6 +7,8 @@
 
 namespace ServiceModel
 {
+    struct DigestedCodePackageDescription;
+
     struct ServicePackageResourceGovernanceDescription : public Serialization::FabricSerializable
     {
     public:

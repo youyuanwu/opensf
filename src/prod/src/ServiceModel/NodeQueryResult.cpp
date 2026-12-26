@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
@@ -177,8 +187,8 @@ void NodeQueryResult::ToPublicApi(
     publicNodeQueryResultEx5->NodeDownTimeInSeconds = nodeDownTimeInSeconds_;
 
     auto publicNodeQueryResultEx6 = heap.AddItem<FABRIC_NODE_QUERY_RESULT_ITEM_EX6>();
-    publicNodeQueryResultEx6->NodeUpAt = nodeUpAt_.AsFileTime;
-    publicNodeQueryResultEx6->NodeDownAt = nodeDownAt_.AsFileTime;
+    publicNodeQueryResultEx6->NodeUpAt = nodeUpAt_.get_AsFileTime();
+    publicNodeQueryResultEx6->NodeDownAt = nodeDownAt_.get_AsFileTime();
     publicNodeQueryResultEx6->Reserved = NULL;
 
     publicNodeQueryResultEx5->Reserved = publicNodeQueryResultEx6.GetRawPointer();
@@ -255,7 +265,7 @@ std::wstring NodeQueryResult::ToString() const
 {
     // TODO: ToString needs to be changed since JSON doesnt serialize the clusterconnectionport
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<NodeQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<NodeQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();

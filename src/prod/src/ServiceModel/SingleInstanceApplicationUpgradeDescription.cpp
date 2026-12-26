@@ -2,11 +2,19 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerialization.h"
+#include "Common/macro.h"
+#include "ServiceModel/RollingUpgradeMode.h"
+#include "ServiceModel/UpgradeType.h"
+
+import std;
+import opensf.servicemodel.modelv2;
+import opensf.servicemodel.upgrades;
+
+#include "ServiceModel/SingleInstanceApplicationUpgradeDescription.h"
 
 using namespace std;
 using namespace Common;
-using namespace Management::ClusterManager;
 using namespace ServiceModel;
 
 SingleInstanceApplicationUpgradeDescription::SingleInstanceApplicationUpgradeDescription(

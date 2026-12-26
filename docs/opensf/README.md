@@ -277,6 +277,13 @@ through an imported model.
 
 Use [opensf.servicemodel.query](../../opensf/modules/query.cppm) for query
 arguments, paging, network queries, load metrics and replicator status.
+[opensf.servicemodel.queryresults](../../opensf/modules/queryresults.cppm)
+provides application, service, node and deployment results. The
+[upgrades module](../../opensf/modules/upgrades.cppm) covers application
+and fabric upgrades, provisioning and the ClusterManager message types.
+`SingleInstanceApplicationUpgradeDescription.cpp` combines its imported
+upgrade base and ModelV2 payload with a direct header for the derived type.
+
 [opensf.servicemodel.storage](../../opensf/modules/storage.cppm) covers
 ImageStore and FileStoreService models. For resource, secret, token and
 orchestration messages use

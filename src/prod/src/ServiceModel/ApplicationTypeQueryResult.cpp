@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FormatHandler.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/ApplicationTypeStatus.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/management/clustermanager/ApplicationTypeDefinitionKind.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
@@ -123,7 +135,7 @@ std::wstring ApplicationTypeQueryResult::CreateContinuationToken() const
 {
     auto tokenObject = ApplicationTypeQueryContinuationToken(applicationTypeName_, applicationTypeVersion_);
     wstring jsonContinuationToken;
-    auto error = JsonHelper::Serialize<ApplicationTypeQueryContinuationToken>(tokenObject, jsonContinuationToken);
+    auto error = opensf::serialize_json(tokenObject, jsonContinuationToken);
 
     if (!error.IsSuccess())
     {

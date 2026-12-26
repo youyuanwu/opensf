@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+#include "ServiceModel/RollingUpgradeMode.h"
+#include "ServiceModel/management/clustermanager/FabricUpgradeState.h"
+#include "ServiceModel/management/clustermanager/UpgradeFailureReason.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;

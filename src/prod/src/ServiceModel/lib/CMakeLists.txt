@@ -764,6 +764,8 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/storage.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/management.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/query.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/upgrades.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/queryresults.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/resourcemonitor.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
     target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
@@ -782,6 +784,8 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(
         ${module_sources}
         ${health_sources}
+        ../ReplicaResourceQueryResult.cpp
+        ../SingleInstanceApplicationUpgradeDescription.cpp
         ../ServiceModelEventSource.cpp
         ../ApplicationDefaultServiceDescription.cpp
         ../ApplicationHealthPolicy.cpp
@@ -985,6 +989,75 @@ if(BUILD_SF_NATIVE)
         ../remotereplicatoracknowledgementdetail.cpp
         ../remotereplicatoracknowledgementstatus.cpp
         ../store/MigrationQueryResult.cpp
+        ../ApplicationDescriptionWrapper.cpp
+        ../ApplicationUpdateDescriptionWrapper.cpp
+        ../ApplicationUpgradeDescriptionWrapper.cpp
+        ../ApplicationUpgradeSpecification.cpp
+        ../ComposeDeploymentUpgradeDescription.cpp
+        ../ComposeDeploymentUpgradeProgress.cpp
+        ../ContainerGroupDeploymentUtility.cpp
+        ../FabricUpgradeDescriptionWrapper.cpp
+        ../FabricUpgradeSpecification.cpp
+        ../RollingUpgradeMonitoringPolicy.cpp
+        ../RollingUpgradeUpdateDescription.cpp
+        ../ServiceFromTemplateDescription.cpp
+        ../ServiceGroupFromTemplateDescription.cpp
+        ../ServicePackageUpgradeSpecification.cpp
+        ../ServiceTypeRemovalSpecification.cpp
+        ../SingleInstanceDeploymentUpgradeDescription.cpp
+        ../UpgradeHelper.cpp
+        ../management/clustermanager/ApplicationUpgradeDescription.cpp
+        ../management/clustermanager/ApplicationUpgradeStatusDescription.cpp
+        ../management/clustermanager/ApplicationUpgradeUpdateDescription.cpp
+        ../management/clustermanager/ClusterManifestQueryDescription.cpp
+        ../management/clustermanager/CommonUpgradeContextData.cpp
+        ../management/clustermanager/ExternalStoreProvisionApplicationTypeDescription.cpp
+        ../management/clustermanager/FabricUpgradeDescription.cpp
+        ../management/clustermanager/FabricUpgradeStatusDescription.cpp
+        ../management/clustermanager/FabricUpgradeUpdateDescription.cpp
+        ../management/clustermanager/ImageStoreProvisionApplicationTypeDescription.cpp
+        ../management/clustermanager/InfrastructureTaskDescription.cpp
+        ../management/clustermanager/ModifyUpgradeHelper.cpp
+        ../management/clustermanager/NodeTaskDescription.cpp
+        ../management/clustermanager/ProvisionApplicationTypeDescription.cpp
+        ../management/clustermanager/ProvisionApplicationTypeDescriptionBase.cpp
+        ../management/clustermanager/UnprovisionApplicationTypeDescription.cpp
+        ../management/clustermanager/VolumeDescription.cpp
+        ../ApplicationNameQueryResult.cpp
+        ../ApplicationQueryResult.cpp
+        ../ApplicationTypeQueryResult.cpp
+        ../CodePackageEntryPoint.cpp
+        ../CodePackageEntryPointStatistics.cpp
+        ../ComposeDeploymentStatusQueryResult.cpp
+        ../DeployServicePackageToNodeMessage.cpp
+        ../DeployedApplicationQueryResult.cpp
+        ../DeployedCodePackageQueryResult.cpp
+        ../DeployedServiceManifestQueryResult.cpp
+        ../DeployedServiceReplicaDetailQueryResult.cpp
+        ../DeployedServiceReplicaQueryResult.cpp
+        ../DeployedServiceTypeQueryResult.cpp
+        ../InfrastructureTaskQueryResult.cpp
+        ../InternalDeletedApplicationsQueryObject.cpp
+        ../InternalProvisionedApplicationTypeQueryResult.cpp
+        ../NodeDeactivationQueryResult.cpp
+        ../NodeQueryResult.cpp
+        ../PackageSharingPolicyList.cpp
+        ../PackageSharingPolicyQueryObject.cpp
+        ../ProvisionedFabricCodeVersionQueryResultItem.cpp
+        ../ProvisionedFabricConfigVersionQueryResultItem.cpp
+        ../QueryMetadataQueryResult.cpp
+        ../ReconfigurationInformation.cpp
+        ../ReplicasByServiceQueryResult.cpp
+        ../ServiceGroupMemberQueryResult.cpp
+        ../ServiceGroupMemberTypeQueryResult.cpp
+        ../ServiceNameQueryResult.cpp
+        ../ServicePartitionInformation.cpp
+        ../ServicePartitionQueryResult.cpp
+        ../ServiceQueryResult.cpp
+        ../ServiceReplicaQueryResult.cpp
+        ../ServiceTypeQueryResult.cpp
+        ../SingleInstanceDeploymentQueryResult.cpp
+        ../TestCommandListQueryResult.cpp
         ../ApplicationUnhealthyEvaluation.cpp
         ../applicationtypeapplicationshealthevaluation.cpp
         ../nodehealthstatechunklist.cpp

@@ -44,3 +44,5 @@ namespace ServiceModel
     };
  /*   DEFINE_USER_ARRAY_UTILITY(PackageSharingPolicyQueryObject);*/
 }
+
+DEFINE_USER_ARRAY_UTILITY(ServiceModel::PackageSharingPolicyQueryObject)
