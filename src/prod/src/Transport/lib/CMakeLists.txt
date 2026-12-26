@@ -94,32 +94,52 @@ add_library(${lib_Transport} STATIC $<TARGET_OBJECTS:objects_Transport>)
 if(BUILD_SF_NATIVE)
     add_library(SfTransportModules OBJECT)
     set_property(TARGET SfTransportModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/transportbuffers.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfTransportModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transportheaders.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transportheaders.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transportbuffers.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transportevents.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transportmessages.cppm")
     target_link_libraries(objects_Transport PRIVATE ServiceModel SfTransportModules)
     target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules)
     set_source_files_properties(
         ../ActionHeader.cpp
         ../Actor.cpp
         ../ActorHeader.cpp
+        ../BiqueChunkIterator.cpp
+        ../BiqueRangeStream.cpp
+        ../BiqueWriteStream.cpp
+        ../ByteBique.cpp
+        ../ClaimsMessage.cpp
         ../ClientAuthHeader.cpp
         ../ClientRoleHeader.cpp
         ../Constants.cpp
         ../CredentialType.cpp
+        ../FabricActivityHeader.cpp
         ../IdempotentHeader.cpp
         ../IpcHeader.cpp
         ../ListenInstance.cpp
+        ../Message.cpp
+        ../MessageHeaders.cpp
+        ../MessageHeadersCollection.cpp
         ../MessageHeaderId.cpp
+        ../MessageHeaderTrace.cpp
         ../MessageId.cpp
         ../MessageIdHeader.cpp
         ../RequestInstanceHeader.cpp
         ../SecurityNegotiationHeader.cpp
         ../ServerAuthHeader.cpp
         ../TcpConnectionState.cpp
+        ../TcpFrameHeader.cpp
+        ../TimeoutHeader.cpp
+        ../Trace.cpp
         ../TransportFlags.cpp
         ../TransportPriority.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+    set_source_files_properties(../TransportConfig.cpp ../PerfCounters.cpp
+        PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 endif()
 
 set_target_properties(${lib_Transport} PROPERTIES 

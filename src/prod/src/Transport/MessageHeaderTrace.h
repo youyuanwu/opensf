@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <functional>
+#include <unordered_map>
+#include "Common/Global.h"
+#include "Common/RwLock.h"
+#include "Transport/MessageHeaders.h"
+
 namespace Transport
 {
     typedef std::function<void (MessageHeaders::HeaderReference&, Common::TextWriter & w)> MessageHeaderTraceFunc;

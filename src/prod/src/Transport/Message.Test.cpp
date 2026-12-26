@@ -1064,6 +1064,18 @@ namespace Transport
         BOOST_CHECK_EQUAL(ipc.FromProcessId, process);
     }
 
+    BOOST_AUTO_TEST_CASE(ActivityAndTimeoutFromMessage)
+    {
+        Message message;
+        ActivityId const activity(ActivityId(Guid::NewGuid()), 0x100000005ULL);
+        auto timeout = TimeSpan::FromSeconds(30);
+        BOOST_REQUIRE_EQUAL(STATUS_SUCCESS, message.Headers.Add(FabricActivityHeader(activity)));
+        BOOST_REQUIRE_EQUAL(STATUS_SUCCESS, message.Headers.Add(TimeoutHeader(timeout)));
+
+        BOOST_REQUIRE(FabricActivityHeader::FromMessage(message).ActivityId == activity);
+        BOOST_REQUIRE(TimeoutHeader::FromMessage(message).GetRemainingTime() == timeout);
+    }
+
     BOOST_AUTO_TEST_CASE(CommonHeaders)
     {
         ENTER;

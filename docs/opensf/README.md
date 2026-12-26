@@ -337,7 +337,19 @@ connection headers, import
 Use the matching enum header for its values and non-member text writer.
 Keep `<windef.h>` where the implementation spells `DWORD` or `__int64`:
 the PAL's LP64 definition of `__int64` is a macro, not an imported type.
-The remaining Transport sources still use a PCH.
+Use [opensf.transport.buffers](../../opensf/modules/transportbuffers.cppm)
+for byte ranges, chunk iterators and streams. It parses the Common Bique
+and byte serialization templates eagerly. The
+[message interface](../../opensf/modules/transportmessages.cppm) exposes
+`Message`, `MessageHeaders` and the header types used with them; import it
+alone rather than also importing the buffer and header interfaces. Re-exporting
+the overlapping delayed templates can crash Clang 21. The implementations
+that instantiate KTL streams, property maps and header trace registrations
+still use focused declarations. Use
+[opensf.transport.events](../../opensf/modules/transportevents.cppm) for
+structured events outside those implementations. Keep explicit `extern`
+on the definitions of namespace-scope `const` globals exposed through
+module using-declarations so that header consumers can still link them.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value

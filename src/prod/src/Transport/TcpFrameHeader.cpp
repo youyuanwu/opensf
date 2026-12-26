@@ -3,8 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <intsafe.h>
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/AssertWF.h"
 #include "Common/crc.h"
+#include "Common/EnumTrace.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceEventContext.h"
+#include "ServiceModel/transport/SecurityProvider.h"
+
+import std;
+import opensf.transport.events;
+import opensf.transport.messages;
 
 #define TRACE_FMT "length={0:x},SecurityProviderMask={1:x},r2={2:x},header={3:x},r3={4:x}"
 
