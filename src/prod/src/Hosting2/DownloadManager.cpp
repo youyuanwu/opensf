@@ -3,10 +3,65 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/RuntimeManagerTypes.h"
+#include "Common/StringResource.h"
+#include "Common/Timer.h"
+#include "Common/SequenceNumber.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/FileWriterLock.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "Hosting2/OperationStatus.h"
+#include "Hosting2/OperationStatusMap.h"
+#include "Hosting2/PendingOperationMap.h"
+#include "ServiceModel/management/ImageStore/CopyFlag.h"
+#include "Management/ImageStore/IImageStore.h"
+#include "Hosting2/ImageCacheManager.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Common/SecurityUtility.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "ServiceModel/Parser.h"
+#include "ServiceModel/DeploymentStatus.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "Common/AccessToken.h"
+#include "Common/ConfigSettings.h"
+#include "ServiceModel/management/ImageStore/Constants.h"
+#include "ServiceModel/ServicePackageSharingType.h"
+#include "ServiceModel/PackageSharingPolicyQueryObject.h"
+#include "ServiceModel/PackageSharingPolicyList.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
+#include "Hosting2/SecurityPrincipalInformation.h"
+#include "Hosting2/PrincipalsProviderContext.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "Hosting2/ApplicationQueryClientTypes.h"
+#include "Management/ImageStore/ImageStoreFactory.h"
+#include "Management/ImageStore/ImageStoreServiceConfig.h"
+#include "ServiceModel/ServiceModelPointers.h"
+#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
+#include "Management/FileStoreService/Utility.h"
+#include "Management/Common/ManagementConfig.h"
+#include "Management/CentralSecretService/CentralSecretServiceConfig.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "Hosting2/CertificateAccessDescription.h"
+#include "Hosting2/ContainerHelper.h"
+#include "Hosting2/HostingHelper.h"
+#include "Hosting2/ApplicationManager.h"
+#include "Hosting2/EnvironmentManager.h"
+#include "Hosting2/DownloadManager.h"
+#include "resources/Resources.h"
+#include "Hosting2/Constants.h"
 #ifdef SF_PROCESS_ONLY_HOSTING
 #include "OneboxHostingConfig.h"
 #endif
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;

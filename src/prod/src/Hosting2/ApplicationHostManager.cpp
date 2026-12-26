@@ -22,7 +22,6 @@
 #include "client/ClientServerTransport/HealthManagerTcpMessage.h"
 #include "Hosting2/Constants.h"
 #include "Hosting2/Hosting.Protocol.h"
-#include "Hosting2/HostingTraces.h"
 #include "Hosting2/ApplicationHostActivationTable.h"
 #include "Hosting2/ApplicationHostRegistrationStatus.h"
 #include "Hosting2/ApplicationHostRegistration.h"
@@ -48,6 +47,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;

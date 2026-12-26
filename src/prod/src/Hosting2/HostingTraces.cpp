@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingTraces.h"
+module;
+
+#include "Common/ActivityDescription.h"
+#include "Common/FabricVersionInstance.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/EntryPointType.h"
+
+module opensf.hosting.events;
 
 import std;
 import opensf.common.tracing;

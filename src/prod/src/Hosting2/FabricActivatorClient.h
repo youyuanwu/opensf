@@ -138,7 +138,7 @@ namespace Hosting2
             std::vector<std::wstring> const & sids,
             DWORD accessMask,
             std::vector<CertificateAccessDescription> const & certificateAccessDescriptions,
-            std::vector<wstring> const & applicationFolders,
+            std::vector<std::wstring> const & applicationFolders,
             ULONG applicationCounter,
             std::wstring const & nodeId,
             Common::TimeSpan,
@@ -262,14 +262,14 @@ namespace Hosting2
             std::wstring const & nodeName,
             std::wstring const & nodeIpAddress,
             std::wstring const & servicePackageId,
-            std::map<wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
+            std::map<std::wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
             ManageOverlayNetworkAction::Enum action,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndManageOverlayNetworkResources(
             Common::AsyncOperationSPtr const &,
-            __out std::map<wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) override;
+            __out std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) override;
 
         Common::AsyncOperationSPtr BeginUpdateRoutes(
             Management::NetworkInventoryManager::PublishNetworkTablesRequestMessage const & networkTables,
@@ -297,7 +297,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const &,
-            __out wstring & containerInfo) override;
+            __out std::wstring & containerInfo) override;
 
         Common::AsyncOperationSPtr BeginGetImages(
             Common::TimeSpan,
@@ -305,7 +305,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndGetImages(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<wstring> & images) override;
+            __out std::vector<std::wstring> & images) override;
 
        Common::AsyncOperationSPtr BeginConfigureContainerCertificateExport(
             std::map<std::wstring, std::vector<ServiceModel::ContainerCertificateDescription>> const & certificateRef,
@@ -485,17 +485,17 @@ namespace Hosting2
         {
         public: 
             AppInfo(
-                wstring appFolder, 
-                wstring appId,
-                wstring appName)
+                std::wstring appFolder,
+                std::wstring appId,
+                std::wstring appName)
                 : appFolder_(appFolder),
                 appId_(appId),
                 appName_(appName)
             {}
 
-            wstring appFolder_;
-            wstring appId_;
-            wstring appName_;
+            std::wstring appFolder_;
+            std::wstring appId_;
+            std::wstring appName_;
         };
     };
 }

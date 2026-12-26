@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/SequenceNumber.h"
+#include "Common/ResourceHolder.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/HostContextTypes.h"
+#include "ServiceModel/UpgradeType.h"
+#include "ServiceModel/FabricUpgradeSpecification.h"
+#include "Hosting2/IFabricUpgradeImpl.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "Hosting2/OperationStatus.h"
+#include "Hosting2/OperationStatusMap.h"
+#include "Hosting2/PendingOperationMap.h"
+#include "client/ClientConfig.h"
+#include "Common/StateMachine.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "Management/ImageModel/WinFabRunLayoutSpecification.h"
+#include "Reliability/Failover/common/FailoverConfig.h"
+#include "Hosting2/FabricUpgradeImpl.h"
+#include "Hosting2/FabricUpgradeManager.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;

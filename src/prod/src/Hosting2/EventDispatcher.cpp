@@ -6,11 +6,11 @@
 #include "Hosting2/HostingSubsystemTypes.h"
 #include "Common/JobQueue.h"
 #include "ServiceModel/hosting2/HostingTypes.h"
-#include "Hosting2/HostingTraces.h"
 #include "Hosting2/EventDispatcher.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;

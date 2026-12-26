@@ -37,18 +37,18 @@ namespace Hosting2
             std::wstring const & findValue,
             std::wstring const & findType,
             std::wstring const & storeName,
-            std::vector<SidSPtr> const & targetSids);
+            std::vector<Common::SidSPtr> const & targetSids);
         Common::ErrorCode SetCertificateAcls(
             std::wstring const & findValue,
             Common::X509FindType::Enum findType,
             std::wstring const & storeName,
-            std::vector<SidSPtr> const & targetSids);
+            std::vector<Common::SidSPtr> const & targetSids);
         bool TrySetCertificateAcls(
             std::wstring const & certificateName,
             std::wstring const & findValue,
             std::wstring const & findType,
             std::wstring const & storeName,
-            std::vector<SidSPtr> const & targetSids,
+            std::vector<Common::SidSPtr> const & targetSids,
             bool& errorsFound);
         Common::ErrorCode AclConfiguredCertificates(std::vector<Common::SidSPtr> const & targetSids);
         Common::ErrorCode AclAnonymousCertificate(std::vector<Common::SidSPtr> const & targetSids);

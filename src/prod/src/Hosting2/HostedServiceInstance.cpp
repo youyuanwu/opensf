@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostedServiceTypes.h"
+#include "Common/ProcessWait.h"
+#include "Common/Timer.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/HostedServiceInstance.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;

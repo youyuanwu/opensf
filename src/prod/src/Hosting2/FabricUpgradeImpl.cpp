@@ -3,7 +3,34 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/StringResource.h"
+#include "Common/ProcessUtility.h"
+#include "Common/ProcessWait.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/Environment.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/HostContextTypes.h"
+#include "ServiceModel/UpgradeType.h"
+#include "ServiceModel/FabricUpgradeSpecification.h"
+#include "Hosting2/IFabricUpgradeImpl.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Common/CabOperations.h"
+#include "Common/ComProxyConfigStore.h"
+#include "Common/LinuxPackageManagerType.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/DownloadManager.h"
+#include "Management/ImageModel/FabricDeploymentSpecification.h"
+#include "Management/ImageModel/WinFabRunLayoutSpecification.h"
+#include "Common/FileWriter.h"
+#include "Hosting2/FabricUpgradeImpl.h"
+#include "resources/Resources.h"
+#include "Hosting2/Constants.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

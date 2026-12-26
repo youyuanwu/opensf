@@ -21,23 +21,23 @@ namespace Hosting2
         virtual ~DnsServiceEnvironmentManager();
 
         Common::AsyncOperationSPtr BeginSetupDnsEnvAndStartMonitor(
-            TimeSpan timeout,
-            AsyncCallback const & callback,
-            AsyncOperationSPtr const & parent);
-        Common::ErrorCode EndSetupDnsEnvAndStartMonitor(AsyncOperationSPtr const & operation);
+            Common::TimeSpan timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
+        Common::ErrorCode EndSetupDnsEnvAndStartMonitor(Common::AsyncOperationSPtr const & operation);
 
         Common::AsyncOperationSPtr BeginRemoveDnsFromEnvAndStopMonitor(
-            TimeSpan timeout,
-            AsyncCallback const & callback,
-            AsyncOperationSPtr const & parent);
-        Common::ErrorCode EndRemoveDnsFromEnvAndStopMonitor(AsyncOperationSPtr const & operation);
+            Common::TimeSpan timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
+        Common::ErrorCode EndRemoveDnsFromEnvAndStopMonitor(Common::AsyncOperationSPtr const & operation);
 
         Common::ErrorCode RemoveDnsFromEnvAndStopMonitorAndWait();
 
         void StopMonitor();
 
     private:
-        void OnConfigureNodeForDnsServiceComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously);
+        void OnConfigureNodeForDnsServiceComplete(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously);
         void OnTimer();
         bool IsDnsEnvironmentHealthy();
         void StopMonitorUnsafe();
@@ -45,7 +45,7 @@ namespace Hosting2
     private:
         HostingSubsystem & hosting_;
         Common::TimerSPtr timer_;
-        RwLock lock_;
+        Common::RwLock lock_;
 #if !defined(PLATFORM_UNIX)
         std::vector<std::wstring> adapters_;
         std::vector<HANDLE> adapterChangedEvents_;

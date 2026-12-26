@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/RuntimeManagerTypes.h"
+#include "Common/Timer.h"
+#include "Common/SequenceNumber.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "ServiceModel/DeployedServiceTypeQueryResult.h"
+#include "Hosting2/ApplicationManager.h"
+#include "Hosting2/EventDispatcher.h"
+#include "Hosting2/FabricRuntimeContext.h"
+#include "Hosting2/ServiceTypeRegistrationHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

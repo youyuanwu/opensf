@@ -176,7 +176,6 @@
 #include "Hosting2/FabricUpgradeImpl.h"
 #include "Hosting2/FabricUpgradeManager.h"
 #include "Hosting2/HostingQueryManager.h"
-#include "Hosting2/HostingTraces.h"
 #include "Hosting2/EventDispatcher.h"
 #include "Hosting2/HostingHealthManager.h"
 #include "Hosting2/ServiceTypeRegistrationHelper.h"

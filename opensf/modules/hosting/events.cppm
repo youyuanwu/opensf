@@ -3,16 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
 
-#include "Common/ActivityDescription.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
-#include "Common/FabricVersionInstance.h"
 #include "Common/TraceEventWriter.h"
 #include "ServiceModel/EntryPointType.h"
 
-namespace Hosting2
+namespace Common
+{
+    class ActivityDescription;
+    class FabricVersionInstance;
+}
+
+export module opensf.hosting.events;
+
+export namespace Hosting2
 {
     class HostingTraces
     {

@@ -3,14 +3,34 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/Timer.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Hosting2/HostContextTypes.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "ServiceModel/Parser.h"
+#include "Management/ImageStore/ImageCacheConstants.h"
+#include "Common/ExclusiveFile.h"
+#include "Common/FileWriterLock.h"
+#include "Hosting2/ApplicationQueryClientTypes.h"
+#include "Management/ImageModel/ImageModelUtility.h"
+#include "Hosting2/ApplicationManager.h"
+#include "Hosting2/DeletionManager.h"
+#include "Hosting2/Constants.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management;
 using namespace ImageModel;
-using namespace ImageStore;
 using namespace ImageCache;
 using namespace ServiceModel;
 using namespace Api;

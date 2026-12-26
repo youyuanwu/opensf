@@ -3,7 +3,52 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/Timer.h"
+#include "Common/Environment.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/HostContextTypes.h"
+#include "Common/SecurityConfig.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/management/RepairManager/RepairImpactKind.h"
+#include "ServiceModel/management/RepairManager/RepairResourceIdentifierKind.h"
+#include "ServiceModel/management/RepairManager/RepairTargetKind.h"
+#include "ServiceModel/management/RepairManager/RepairTaskResult.h"
+#include "ServiceModel/management/RepairManager/RepairTaskState.h"
+#include "ServiceModel/management/RepairManager/RepairTaskFlags.h"
+#include "ServiceModel/management/RepairManager/RepairTaskHealthCheckState.h"
+#include "Management/RepairManager/NodeImpactLevel.h"
+#include "Management/RepairManager/NodeImpact.h"
+#include "Management/RepairManager/RepairImpactDescriptionBase.h"
+#include "Management/RepairManager/RepairTargetDescriptionBase.h"
+#include "Management/RepairManager/RepairResourceIdentifierBase.h"
+#include "Management/RepairManager/NodeRepairImpactDescription.h"
+#include "Management/RepairManager/NodeRepairTargetDescription.h"
+#include "Management/RepairManager/ClusterRepairResourceIdentifier.h"
+#include "Management/RepairManager/RepairTaskHistory.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "ServiceModel/QueryResultMacroDefinitions.h"
+#include "ServiceModel/QueryResultHelpersEnum.h"
+#include "ServiceModel/QueryResultListWrapperBase.h"
+#include "ServiceModel/QueryResultListWrapper.h"
+#include "Management/RepairManager/RepairTask.h"
+#include "Management/RepairManager/ApproveRepairTaskMessageBody.h"
+#include "Management/RepairManager/CancelRepairTaskMessageBody.h"
+#include "Management/RepairManager/DeleteRepairTaskMessageBody.h"
+#include "Management/RepairManager/UpdateRepairTaskHealthPolicyMessageBody.h"
+#include "api/definitions/IRepairManagementClient.h"
+#include "Hosting2/DisableNodeRequest.h"
+#include "Hosting2/EnableNodeRequest.h"
+#include "Hosting2/NodeDisabledNotification.h"
+#include "Hosting2/NodeEnabledNotification.h"
+#include "Hosting2/RegisterFabricActivatorClientRequest.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/NodeRestartManagerClient.h"
+#include "Hosting2/Constants.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

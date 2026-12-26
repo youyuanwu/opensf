@@ -27,13 +27,13 @@
 #include "Hosting2/EndpointProviderTypes.h"
 #include "Hosting2/Hosting.Protocol.h"
 #include "Hosting2/HostingHelper.h"
-#include "Hosting2/HostingTraces.h"
 #include "Hosting2/LocalResourceManager.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/VersionedServicePackage.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.events;
 import opensf.transport.endpoints;
 
 using namespace std;

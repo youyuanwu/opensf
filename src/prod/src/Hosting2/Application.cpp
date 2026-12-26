@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationTypes.h"
+#include "Common/File.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "ServiceModel/Parser.h"
+#include "ServiceModel/DeploymentStatus.h"
+#include "ServiceModel/IPageContinuationToken.h"
+#include "ServiceModel/QueryResultMacroDefinitions.h"
+#include "ServiceModel/ServicePackageUpgradeSpecification.h"
+#include "ServiceModel/ServiceTypeRemovalSpecification.h"
+#include "ServiceModel/ApplicationUpgradeSpecification.h"
+#include "ServiceModel/DeployedApplicationQueryResult.h"
+#include "Hosting2/VersionedApplication.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;

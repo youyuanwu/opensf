@@ -3,7 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/RuntimeManagerTypes.h"
+#include "Common/SequenceNumber.h"
+#include "Hosting2/ApplicationHostManagerTypes.h"
+#include "Hosting2/ApplicationManager.h"
+#include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
+#include "Hosting2/FabricRuntimeContext.h"
+#include "Hosting2/RuntimeRegistrationTable.h"
+#include "Hosting2/RuntimeRegistration.h"
+#include "Hosting2/RegisterFabricRuntimeRequest.h"
+#include "Hosting2/RegisterFabricRuntimeReply.h"
+#include "Hosting2/RegisterServiceTypeRequest.h"
+#include "Hosting2/RegisterServiceTypeReply.h"
+#include "Hosting2/UnregisterFabricRuntimeRequest.h"
+#include "Hosting2/UnregisterFabricRuntimeReply.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/ServiceTypeRegistrationHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

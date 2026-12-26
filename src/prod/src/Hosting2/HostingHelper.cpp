@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/StringResource.h"
+#include "Common/File.h"
+#include "Hosting2/HostContextTypes.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/management/CentralSecretService/SecretReference.h"
+#include "ServiceModel/management/CentralSecretService/SecretReferencesDescription.h"
+#include "ServiceModel/management/CentralSecretService/GetSecretsDescription.h"
+#include "ServiceModel/management/CentralSecretService/Secret.h"
+#include "ServiceModel/management/CentralSecretService/SecretsDescription.h"
+#include "Hosting2/LocalSecretServiceManager.h"
+#include "Common/ConfigSettings.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "ServiceModel/Parser.h"
+#include "Common/FileWriter.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "Management/CentralSecretService/CentralSecretServiceConfig.h"
+#include "Hosting2/ContainerConfigHelper.h"
+#include "Hosting2/HostingHelper.h"
+#include "resources/Resources.h"
+#include "Hosting2/Constants.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

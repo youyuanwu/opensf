@@ -15,7 +15,7 @@ PCH_FREE = {
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
     "objects_Federation", "Federation.Test", "FederationLoopback.Test",
     "objects_Transport", "Transport.Test", "objects_TcpServiceCommunication",
-    "TcpServiceCommunication.Test", "Hosting2.Test",
+    "TcpServiceCommunication.Test", "Hosting2", "Hosting2.Test",
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig",
 }
 UMBRELLAS = (

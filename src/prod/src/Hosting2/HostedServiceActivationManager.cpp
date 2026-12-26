@@ -3,14 +3,36 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostedServiceTypes.h"
+#include "Common/Timer.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/Environment.h"
+#include "Common/File.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Common/SecurityUtility.h"
+#include "Common/FabricConstants.h"
+#include "ServiceModel/federation/NodeIdGenerator.h"
+#include "Hosting2/DomainUser.h"
+#include "Hosting2/HostedServiceMap.h"
+#include "Hosting2/ProcessActivationManager.h"
+#include "Hosting2/ActivateHostedServiceRequest.h"
+#include "Hosting2/DeactivateHostedServiceRequest.h"
+#include "Hosting2/FabricHostOperationReply.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/Constants.h"
+#include "Common/ResourceHolder.h"
+#include "Hosting2/HttpEndpointSecurityProvider.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 using namespace Transport;
-using namespace Management::ImageModel;
 
 StringLiteral const TraceType_ActivationManager("HostedServiceActivationManager");
 

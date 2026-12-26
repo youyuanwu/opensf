@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationTypes.h"
+#include "Common/File.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/RuntimeManagerTypes.h"
+#include "Hosting2/OperationStatus.h"
+#include "Hosting2/OperationStatusMap.h"
+#include "Hosting2/PendingOperationMap.h"
+#include "Hosting2/ServicePackageTypes.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/ApplicationMap.h"
+#include "Hosting2/VersionedApplication.h"
+#include "ServiceModel/ServiceTypeRemovalSpecification.h"
+#include "Hosting2/Activator.h"
+#include "Hosting2/Deactivator.h"
+#include "Hosting2/EnvironmentManager.h"
+#include "Hosting2/DownloadManager.h"
+#include "Hosting2/ApplicationHostTerminatedEventArgs.h"
+#include "ServiceModel/Parser.h"
+#include "ServiceModel/ServicePackageUpgradeSpecification.h"
+#include "ServiceModel/ApplicationUpgradeSpecification.h"
+#include "Hosting2/ApplicationManager.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

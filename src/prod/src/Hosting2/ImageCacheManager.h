@@ -20,7 +20,7 @@ namespace Hosting2
 
     public:
 
-        AsyncOperationSPtr BeginDownload(
+        Common::AsyncOperationSPtr BeginDownload(
             std::wstring const & remoteSourcePath,
             std::wstring const & localDestinationPath,
             std::wstring const & remoteChecksumObject,
@@ -33,12 +33,12 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndDownload(Common::AsyncOperationSPtr const &);
 
-        AsyncOperationSPtr BeginGetChecksum(
+        Common::AsyncOperationSPtr BeginGetChecksum(
             std::wstring const & storeManifestChechsumFilePath,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetChecksum(
-            AsyncOperationSPtr const &,
+            Common::AsyncOperationSPtr const &,
             __out std::wstring & expectedChecksum);
 
         Common::ErrorCode GetStoreChecksumValue(

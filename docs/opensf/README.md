@@ -467,11 +467,12 @@ The [proxy module](../../opensf/modules/hosting/proxies.cppm) owns the
 in-process and multi-package host proxies. The single-package proxy stays
 header-defined because the activation table needs its concrete type for
 resource reporting. The host manager, activation table, proxies, code
-package instance and event dispatcher no longer use the Hosting PCH.
-DNS and ResourceMonitor config targets are also covered by the module
-boundary check. Hosting trace initialization lives in
-[HostingTraces.cpp](../../src/prod/src/Hosting2/HostingTraces.cpp);
-the declaration is still shared with header-based managers.
+package instance and event dispatcher use direct prerequisites and imports.
+The private [Hosting events module](../../opensf/modules/hosting/events.cppm)
+owns the structured trace writers and the single `hostingTrace` registration.
+The [implementation](../../src/prod/src/Hosting2/HostingTraces.cpp) supplies
+the complete activity and version types so the interface can be parsed
+eagerly without KTL serialization headers.
 
 The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
@@ -1666,14 +1667,15 @@ requiring the FabricHost activation daemon are not enabled.
 
 The static and shared runtime targets reuse the same entry points and link
 the reliable collection API tables, including the concurrent queue factory.
-Hosting2 still uses a PCH for some managers. Host, runtime and service factory
-registrations, pending operation maps, package operations, endpoint resources
-and the COM service factory proxies now use direct prerequisites and imports.
-The lease monitor, endpoint provider, service package environment context,
-log collection factory, crash dump configuration, firewall and DNS providers
-also build without the PCH. The crash dump manager includes its request and
-reply declarations directly to avoid delayed map template instantiation
-through the IPC module.
+The native `Hosting2` library and tests build without a PCH. Module scanning
+is enabled target-wide except for six standalone sources. The module boundary
+check covers those sources too, along with the DNS and ResourceMonitor
+configuration targets. The activator client and process activation manager
+share [process activation messages](../../src/prod/src/Hosting2/ProcessActivationMessages.h)
+directly because importing the IPC module here triggers delayed map template
+instantiation errors. Hosting queries and the ServiceModel query factory
+use the same [result specializations](../../src/prod/src/ServiceModel/HostingQueryResultHelpers.h)
+for deployed resources and cleanup requests.
 
 ### Run a native stateless service
 
