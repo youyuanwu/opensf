@@ -1826,8 +1826,10 @@ in module consumers.
 `objects_LoadBalancing` still uses a PCH for unconverted sources. Its
 private `opensf.loadbalancing.counters` interface supplies accumulators,
 time types and windowed counters. `opensf.loadbalancing.metrics` supplies
-load entries, dynamic bit sets and service and balancing metrics. Keep
-the module interfaces and their importers out of the PCH.
+load entries, dynamic bit sets and service and balancing metrics. Import
+`opensf.loadbalancing.descriptions` for `WritePLBDump` and upgrade-domain
+formatting rather than including `PlacementAndLoadBalancing.h` just to
+trace a description. Keep the interfaces and their importers out of the PCH.
 
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
 their default configuration using the shared Boost.Test host. Allow about two

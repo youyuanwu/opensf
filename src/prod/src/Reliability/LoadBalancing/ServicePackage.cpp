@@ -3,8 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <set>
+#include "Common/Global.h"
+#include "ServiceModel/ServicePackageIdentifier.h"
 #include "ServicePackage.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "NodeDescription.h"
-#include "PlacementAndLoadBalancing.h"
+#include "NodeTypes.h"
+#include "ServiceModel/Constants.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -109,7 +113,7 @@ void NodeDescription::WriteTo(TextWriter& writer, FormatOptions const&) const
 
 void NodeDescription::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 void Reliability::LoadBalancingComponent::NodeDescription::CorrectCpuCapacity()

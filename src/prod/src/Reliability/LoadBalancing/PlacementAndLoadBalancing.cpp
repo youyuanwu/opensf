@@ -5,6 +5,7 @@
 
 #include "stdafx.h"
 #include "PlacementAndLoadBalancing.h"
+#include "PLBTrace.h"
 #include "PLBConfig.h"
 #include "PLBDiagnostics.h"
 #include "Placement.h"
@@ -74,6 +75,16 @@ Global<PLBEventSource> const PlacementAndLoadBalancing::PLBTrace = make_global<P
 Global<PLBEventSource> const PlacementAndLoadBalancing::PLBMTrace = make_global<PLBEventSource>(TraceTaskCodes::PLBM);
 Global<PLBEventSource> const PlacementAndLoadBalancing::CRMTrace = make_global<PLBEventSource>(TraceTaskCodes::CRM);
 Global<PLBEventSource> const PlacementAndLoadBalancing::MCRMTrace = make_global<PLBEventSource>(TraceTaskCodes::MCRM);
+
+void Reliability::LoadBalancingComponent::WritePLBDump(uint16 contextSequenceId, std::wstring const & text)
+{
+    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, text);
+}
+
+std::wstring Reliability::LoadBalancingComponent::FormatUpgradeDomains(std::set<std::wstring> const & domains)
+{
+    return PlacementAndLoadBalancing::UDsToString(domains);
+}
 
 PlacementAndLoadBalancing::PlacementAndLoadBalancing(
     IFailoverManager & failoverManager,

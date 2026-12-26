@@ -3,9 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <functional>
+#include "Common/Guid.h"
+#include "Common/macro.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "Reliability/Failover/common/FailoverUnitFlags.h"
+#include "Reliability/Failover/common/ReplicaFlags.h"
+#include "Reliability/Failover/common/ReplicaStates.h"
 #include "FailoverUnitDescription.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -224,5 +233,5 @@ void FailoverUnitDescription::WriteTo(Common::TextWriter& writer, Common::Format
 
 void FailoverUnitDescription::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

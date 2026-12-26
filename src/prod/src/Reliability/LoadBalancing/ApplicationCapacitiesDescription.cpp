@@ -3,10 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Constants.h"
-#include "ApplicationCapacitiesDescription.h"
-#include "PlacementAndLoadBalancing.h"
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -79,5 +81,5 @@ void ApplicationCapacitiesDescription::WriteTo(TextWriter& writer, FormatOptions
 
 void ApplicationCapacitiesDescription::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

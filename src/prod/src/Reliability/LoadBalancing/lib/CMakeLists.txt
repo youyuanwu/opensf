@@ -107,6 +107,7 @@ if(BUILD_SF_NATIVE)
     set(plb_modules "${CMAKE_SOURCE_DIR}/opensf/modules/loadbalancing")
     set(plb_interfaces
         "${plb_modules}/counters.cppm"
+        "${plb_modules}/descriptions.cppm"
         "${plb_modules}/metrics.cppm")
     set_property(TARGET objects_LoadBalancing PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(objects_LoadBalancing PRIVATE FILE_SET CXX_MODULES
@@ -115,18 +116,32 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(${plb_interfaces}
         ../Accumulator.cpp
         ../AccumulatorWithMinMax.cpp
+        ../Application.cpp
+        ../ApplicationCapacitiesDescription.cpp
+        ../ApplicationDescription.cpp
         ../DynamicBitSet.cpp
+        ../FailoverUnitDescription.cpp
+        ../FailoverUnitMovement.cpp
         ../FailoverUnitMovementType.cpp
         ../IntervalCounter.cpp
         ../LoadBalancing.PerformanceCounters.cpp
         ../LoadEntry.cpp
         ../Metric.cpp
+        ../Node.cpp
+        ../NodeDescription.cpp
         ../PLBFailoverUnitDescriptionFlags.cpp
+        ../PLBSchedulerAction.cpp
         ../PLBSchedulerActionType.cpp
         ../RandomDistribution.cpp
         ../ReservationLoad.cpp
+        ../ServiceDescription.cpp
         ../ServiceDomainLocalMetric.cpp
         ../ServiceMetric.cpp
+        ../ServicePackage.cpp
+        ../ServicePackageDescription.cpp
+        ../ServicePackageNode.cpp
+        ../ServiceType.cpp
+        ../ServiceTypeDescription.cpp
         ../TimedCounter.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     set_source_files_properties(${plb_interfaces}
