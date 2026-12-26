@@ -128,6 +128,7 @@ if(BUILD_SF_NATIVE)
         ../Test.Unit.Infrastructure.RAStopwatch.cpp
         ../Test.Unit.Infrastructure.RetryState.cpp
         ../Test.Unit.NodeUpOperationFactory.cpp
+        ../Test.Unit.ReadWriteStatusState.cpp
         ../Test.Unit.RetryableErrorState.cpp
         ../Test.Unit.RetryableErrorStateThresholdCollection.cpp
         ../Test.Unit.SendReceiveToFMOperation.cpp

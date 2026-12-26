@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "ProxyId.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

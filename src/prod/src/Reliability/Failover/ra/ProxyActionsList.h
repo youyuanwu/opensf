@@ -9,6 +9,14 @@ namespace Reliability
 {
     namespace ReconfigurationAgentComponent
     {
+        struct ActionListInfo
+        {
+            ProxyActionsListTypes::Enum Name;
+            bool ImpactsServiceAvailability;
+
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        };
+
         class ProxyActionsList : public Serialization::FabricSerializable
         {
         public:
