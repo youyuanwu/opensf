@@ -40,7 +40,7 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        std::vector<byte> bytes_;
+        std::vector<::byte> bytes_;
         FABRIC_NAMED_PROPERTY * property_;
     };
 

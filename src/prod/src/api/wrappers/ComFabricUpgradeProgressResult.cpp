@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+#include "ServiceModel/RollingUpgradeMode.h"
+#include "ServiceModel/management/clustermanager/FabricUpgradeState.h"
+#include "ServiceModel/management/clustermanager/UpgradeFailureReason.h"
+
+import std;
+import opensf.servicemodel.upgrades;
+
+#include "api/definitions/IUpgradeProgressResult.h"
+#include "api/wrappers/ComFabricUpgradeProgressResult.h"
 
 using Common::ComUtility;
 

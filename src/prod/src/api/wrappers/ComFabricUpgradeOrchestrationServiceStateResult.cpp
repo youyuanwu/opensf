@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+
+import std;
+import opensf.servicemodel.management;
+
+#include "api/definitions/IUpgradeOrchestrationServiceStateResult.h"
+#include "api/wrappers/ComFabricUpgradeOrchestrationServiceStateResult.h"
 
 using Common::ComUtility;
 

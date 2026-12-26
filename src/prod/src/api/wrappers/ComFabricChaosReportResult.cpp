@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+
+import std;
+import opensf.servicemodel.chaos;
+
+#include "api/definitions/IChaosReportResult.h"
+#include "api/wrappers/ComFabricChaosReportResult.h"
 
 using Common::ComUtility;
 

@@ -3,13 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+
+import opensf.servicemodel.management;
+
+#include "api/wrappers/ComClientSettingsResult.h"
 
 using namespace Api;
 using namespace Common;
 using namespace ServiceModel;
-
-using namespace std;
 
 ComClientSettingsResult::ComClientSettingsResult(
     FabricClientSettings const & settings)

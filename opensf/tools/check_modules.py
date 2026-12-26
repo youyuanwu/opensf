@@ -23,7 +23,8 @@ UMBRELLAS = (
     "/ServiceModel/ServiceModel.h", "/Management/ImageModel/ImageModel.h",
     "/Transport/Transport.h", "/Federation/Federation.h", "/Hosting2/Hosting.h",
     "/Hosting2/Hosting.Internal.h", "/Hosting2/Hosting.Runtime.h",
-    "/Hosting2/Hosting.Protocol.Internal.h", "/cmake_pch.hxx", ".pch",
+    "/Hosting2/Hosting.Protocol.Internal.h", "/api/definitions/ApiDefinitions.h",
+    "/api/wrappers/ApiWrappers.h", "/cmake_pch.hxx", ".pch",
 )
 
 

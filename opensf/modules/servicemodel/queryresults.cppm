@@ -53,6 +53,7 @@ export namespace ServiceModel
     using ::ServiceModel::PackageSharingPolicyList;
     using ::ServiceModel::PackageSharingPolicyQueryObject;
     using ::ServiceModel::PagingStatus;
+    using ::ServiceModel::PagingStatusUPtr;
     using ::ServiceModel::ProvisionedFabricCodeVersionQueryResultItem;
     using ::ServiceModel::ProvisionedFabricConfigVersionQueryResultItem;
     using ::ServiceModel::QueryMetadataQueryResult;

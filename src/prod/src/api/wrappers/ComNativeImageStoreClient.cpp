@@ -3,7 +3,37 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricImageStore_.h>
+#include "Common/AsyncOperation.h"
+#include "Common/ComStringResult.h"
+#include "Common/ComponentRoot.h"
+#include "Common/FabricSerialization.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/ProgressUnitType.h"
+#include "ServiceModel/StringList.h"
+#include "ServiceModel/management/ImageStore/CopyFlag.h"
+#include "ServiceModel/management/ImageStore/ImageStoreListDescription.h"
+#include "ServiceModel/management/FileStoreService/FileState.h"
+#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
+#include "ServiceModel/management/FileStoreService/StoreFileInfo.h"
+#include "ServiceModel/management/FileStoreService/StoreFolderInfo.h"
+#include "ServiceModel/management/FileStoreService/storecontentinfo.h"
+#include "ServiceModel/management/FileStoreService/StorePagedContentInfo.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "api/definitions/InterfacePointers.h"
+
+namespace Management::FileStoreService { class UploadSession; }
+
+#include "api/definitions/INativeImageStoreProgressEventHandler.h"
+#include "api/definitions/INativeImageStoreClient.h"
+#include "api/wrappers/ComProxyNativeImageStoreProgressEventHandler.h"
+#include "api/wrappers/ComNativeImageStoreClient.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.api.conversion;
 
 using namespace std;
 using namespace Common;
@@ -24,7 +54,7 @@ ComNativeImageStoreClient::~ComNativeImageStoreClient()
 ComPointer<IFabricNativeImageStoreClient> ComNativeImageStoreClient::CreateComNativeImageStoreClient(
     INativeImageStoreClientPtr const & ptr)
 {
-    return WrapperFactory::create_com_wrapper(ptr);
+    return make_com<ComNativeImageStoreClient, IFabricNativeImageStoreClient>(ptr);
 }
 
 HRESULT ComNativeImageStoreClient::SetSecurityCredentials(
@@ -61,7 +91,7 @@ HRESULT ComNativeImageStoreClient::UploadContent2(
     auto error = client_->UploadContent(
         dest,
         src,
-        WrapperFactory::create_rooted_com_proxy(const_cast<IFabricNativeImageStoreProgressEventHandler*>(progressHandler)),
+        ComProxyNativeImageStoreProgressEventHandler::Create(progressHandler),
         this->GetTimeSpan(timeoutMilliseconds),
         Management::ImageStore::CopyFlag::FromPublicApi(copyFlag));
     return ComUtility::OnPublicApiReturn(move(error));
@@ -199,7 +229,7 @@ HRESULT ComNativeImageStoreClient::DownloadContent2(
     auto error = client_->DownloadContent(
         src,
         dest,
-        WrapperFactory::create_rooted_com_proxy(const_cast<IFabricNativeImageStoreProgressEventHandler*>(progressHandler)),
+        ComProxyNativeImageStoreProgressEventHandler::Create(progressHandler),
         this->GetTimeSpan(timeoutMilliseconds),
         Management::ImageStore::CopyFlag::FromPublicApi(copyFlag));
     return ComUtility::OnPublicApiReturn(move(error));

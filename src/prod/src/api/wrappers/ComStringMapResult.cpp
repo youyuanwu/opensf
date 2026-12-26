@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricCommon_.h>
+#include <map>
+#include "Common/ComUnknownBase.h"
+#include "Common/ScopedHeap.h"
+#include "api/wrappers/ComStringMapResult.h"
+
+import std;
 
 using namespace Api;
 using namespace Common;

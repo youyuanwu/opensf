@@ -38,6 +38,177 @@ namespace ClientTest
     //
     BOOST_FIXTURE_TEST_SUITE(ComFabricClientTestSuite,ComFabricClientTest)
 
+    BOOST_AUTO_TEST_CASE(PagedApplicationTypesOwnPublicItems)
+    {
+        ComPointer<IFabricGetApplicationTypePagedListResult> result;
+        {
+            vector<ApplicationTypeQueryResult> types;
+            types.emplace_back(L"Worker", L"2.1", map<wstring, wstring>{{L"Port", L"8080"}},
+                ApplicationTypeStatus::Available, L"");
+            types.emplace_back(L"Gateway", L"3.0", map<wstring, wstring>{},
+                ApplicationTypeStatus::Available, L"");
+            auto paging = make_unique<PagingStatus>(L"page+2");
+            auto wrapper = make_com<ComGetApplicationTypePagedListResult>(move(types), move(paging));
+            BOOST_REQUIRE_EQUAL(wrapper->QueryInterface(
+                IID_IFabricGetApplicationTypePagedListResult, result.VoidInitializationAddress()), S_OK);
+        }
+
+        auto list = result->get_ApplicationTypePagedList();
+        BOOST_REQUIRE(list != nullptr);
+        BOOST_REQUIRE_EQUAL(list->Count, 2u);
+        BOOST_REQUIRE(list->Items != nullptr);
+        BOOST_CHECK(wstring(list->Items[0].ApplicationTypeName) == L"Worker");
+        BOOST_CHECK(wstring(list->Items[1].ApplicationTypeVersion) == L"3.0");
+        auto parameters = list->Items[0].DefaultParameters;
+        BOOST_REQUIRE(parameters != nullptr);
+        BOOST_REQUIRE_EQUAL(parameters->Count, 1u);
+        BOOST_CHECK(wstring(parameters->Items[0].Value) == L"8080");
+        BOOST_REQUIRE(result->get_PagingStatus() != nullptr);
+        BOOST_CHECK(wstring(result->get_PagingStatus()->ContinuationToken) == L"page+2");
+
+        auto empty = make_com<ComGetApplicationTypePagedListResult>(
+            vector<ApplicationTypeQueryResult>{}, PagingStatusUPtr{});
+        BOOST_REQUIRE(empty->get_ApplicationTypePagedList() != nullptr);
+        BOOST_CHECK_EQUAL(empty->get_ApplicationTypePagedList()->Count, 0u);
+        BOOST_CHECK(empty->get_ApplicationTypePagedList()->Items == nullptr);
+        BOOST_CHECK(empty->get_PagingStatus() == nullptr);
+    }
+
+    BOOST_AUTO_TEST_CASE(ImageStoreProgressProxyRetainsHandler)
+    {
+        class ProgressHandler final : public IFabricNativeImageStoreProgressEventHandler, private ComUnknownBase
+        {
+            COM_INTERFACE_LIST1(ProgressHandler, IID_IFabricNativeImageStoreProgressEventHandler,
+                IFabricNativeImageStoreProgressEventHandler)
+
+        public:
+            explicit ProgressHandler(bool & destroyed) : destroyed_(destroyed) {}
+            ~ProgressHandler() override { destroyed_ = true; }
+
+            HRESULT STDMETHODCALLTYPE GetUpdateInterval(DWORD * milliseconds) override
+            {
+                *milliseconds = 125;
+                return S_OK;
+            }
+
+            HRESULT STDMETHODCALLTYPE OnUpdateProgress(
+                ULONGLONG completed, ULONGLONG total, FABRIC_PROGRESS_UNIT_TYPE unit) override
+            {
+                BOOST_CHECK_EQUAL(completed, 0x100000001ULL);
+                BOOST_CHECK_EQUAL(total, 0x200000002ULL);
+                BOOST_CHECK(unit == FABRIC_PROGRESS_UNIT_TYPE_BYTES);
+                return E_ABORT;
+            }
+
+        private:
+            bool & destroyed_;
+        };
+
+        BOOST_CHECK(ComProxyNativeImageStoreProgressEventHandler::Create(nullptr).get() == nullptr);
+        bool destroyed = false;
+        {
+            auto handler = make_com<ProgressHandler>(destroyed);
+            auto proxy = ComProxyNativeImageStoreProgressEventHandler::Create(handler.GetRawPointer());
+            handler.Release();
+            BOOST_REQUIRE(!destroyed);
+            TimeSpan interval;
+            BOOST_REQUIRE(proxy->GetUpdateInterval(interval).IsSuccess());
+            BOOST_CHECK(interval == TimeSpan::FromMilliseconds(125));
+            BOOST_CHECK_EQUAL(proxy->OnUpdateProgress(
+                0x100000001ULL, 0x200000002ULL, ProgressUnitType::Bytes).ToHResult(), E_ABORT);
+        }
+        BOOST_CHECK(destroyed);
+    }
+
+    BOOST_AUTO_TEST_CASE(SecondaryCallbackRetainsEnumerators)
+    {
+        class EmptyStore final : public ComponentRoot, public IStoreEnumerator, public IStoreNotificationEnumerator
+        {
+        public:
+            ErrorCode Enumerate(wstring const &, wstring const &, bool, IStoreItemEnumeratorPtr &) override
+            {
+                return ErrorCodeValue::NotImplemented;
+            }
+            ErrorCode EnumerateMetadata(wstring const &, wstring const &, bool, IStoreItemMetadataEnumeratorPtr &) override
+            {
+                return ErrorCodeValue::NotImplemented;
+            }
+            ErrorCode EnumerateKeyValueStore(wstring const & prefix, bool strict, IStoreItemEnumeratorPtr & items) override
+            {
+                BOOST_CHECK(prefix == L"orders");
+                BOOST_CHECK(!strict);
+                items = IStoreItemEnumeratorPtr(this, CreateComponentRoot());
+                return ErrorCodeValue::Success;
+            }
+            ErrorCode EnumerateKeyValueStoreMetadata(
+                wstring const & prefix, bool strict, IStoreItemMetadataEnumeratorPtr & items) override
+            {
+                BOOST_CHECK(prefix == L"stock");
+                BOOST_CHECK(strict);
+                items = IStoreItemMetadataEnumeratorPtr(this, CreateComponentRoot());
+                return ErrorCodeValue::Success;
+            }
+            ErrorCode MoveNext() override { return ErrorCodeValue::EnumerationCompleted; }
+            ErrorCode TryMoveNext(bool & success) override
+            {
+                success = false;
+                return ErrorCodeValue::Success;
+            }
+            IStoreItemMetadataPtr GetCurrentItemMetadata() override { return {}; }
+            IStoreItemPtr GetCurrentItem() override { return {}; }
+            void Reset() override { ++resets; }
+            int resets = 0;
+        };
+
+        class Secondary final : public IFabricSecondaryEventHandler, private ComUnknownBase
+        {
+            COM_INTERFACE_LIST1(Secondary, IID_IFabricSecondaryEventHandler, IFabricSecondaryEventHandler)
+
+        public:
+            HRESULT STDMETHODCALLTYPE OnCopyComplete(IFabricKeyValueStoreEnumerator * items) override
+            {
+                return items->QueryInterface(IID_IFabricKeyValueStoreEnumerator2, copy.VoidInitializationAddress());
+            }
+            HRESULT STDMETHODCALLTYPE OnReplicationOperation(IFabricKeyValueStoreNotificationEnumerator * items) override
+            {
+                return items->QueryInterface(IID_IFabricKeyValueStoreNotificationEnumerator2,
+                    notifications.VoidInitializationAddress());
+            }
+            ComPointer<IFabricKeyValueStoreEnumerator2> copy;
+            ComPointer<IFabricKeyValueStoreNotificationEnumerator2> notifications;
+        };
+
+        auto handler = make_com<Secondary>();
+        weak_ptr<EmptyStore> borrowed;
+        {
+            auto store = make_shared<EmptyStore>();
+            borrowed = store;
+            auto proxy = WrapperFactory::create_rooted_com_proxy(static_cast<IFabricSecondaryEventHandler *>(handler.GetRawPointer()));
+            BOOST_REQUIRE(proxy->OnCopyComplete(IStoreEnumeratorPtr(store.get(), store)).IsSuccess());
+            BOOST_REQUIRE(proxy->OnReplicationOperation(IStoreNotificationEnumeratorPtr(store.get(), store)).IsSuccess());
+        }
+
+        BOOST_REQUIRE(!borrowed.expired());
+        BOOLEAN more = TRUE;
+        BOOST_REQUIRE_EQUAL(handler->notifications->TryMoveNext(&more), S_OK);
+        BOOST_CHECK(!more);
+        handler->notifications->Reset();
+        BOOST_CHECK_EQUAL(borrowed.lock()->resets, 1);
+        handler->notifications.Release();
+
+        ComPointer<IFabricKeyValueStoreItemEnumerator> items;
+        ComPointer<IFabricKeyValueStoreItemMetadataEnumerator> metadata;
+        BOOST_REQUIRE_EQUAL(handler->copy->EnumerateByKey2(L"orders", FALSE, items.InitializationAddress()), S_OK);
+        BOOST_REQUIRE_EQUAL(handler->copy->EnumerateMetadataByKey(L"stock", metadata.InitializationAddress()), S_OK);
+        handler->copy.Release();
+        BOOST_CHECK_EQUAL(items->MoveNext(), FABRIC_E_ENUMERATION_COMPLETED);
+        BOOST_CHECK_EQUAL(metadata->MoveNext(), FABRIC_E_ENUMERATION_COMPLETED);
+        items.Release();
+        BOOST_CHECK(!borrowed.expired());
+        metadata.Release();
+        BOOST_CHECK(borrowed.expired());
+    }
+
     BOOST_AUTO_TEST_CASE(RefCountTest)
     {
         FabricNodeConfigSPtr config = make_shared<FabricNodeConfig>();

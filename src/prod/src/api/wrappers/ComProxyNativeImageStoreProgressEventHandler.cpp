@@ -3,11 +3,35 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricImageStore_.h>
+#include "Common/ComPointer.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ErrorCode.h"
+#include "Common/TimeSpan.h"
+#include "ServiceModel/ProgressUnitType.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/INativeImageStoreProgressEventHandler.h"
+#include "api/wrappers/ComProxyNativeImageStoreProgressEventHandler.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
 using namespace Api;
+
+INativeImageStoreProgressEventHandlerPtr ComProxyNativeImageStoreProgressEventHandler::Create(
+    IFabricNativeImageStoreProgressEventHandler const * handler)
+{
+    if (handler == nullptr)
+    {
+        return INativeImageStoreProgressEventHandlerPtr();
+    }
+
+    ComPointer<IFabricNativeImageStoreProgressEventHandler> comHandler;
+    comHandler.SetAndAddRef(const_cast<IFabricNativeImageStoreProgressEventHandler *>(handler));
+    auto proxy = make_shared<ComProxyNativeImageStoreProgressEventHandler>(comHandler);
+    return INativeImageStoreProgressEventHandlerPtr(proxy.get(), proxy->CreateComponentRoot());
+}
 
 // ********************************************************************************************************************
 // ComProxyNativeImageStoreProgressEventHandler Implementation

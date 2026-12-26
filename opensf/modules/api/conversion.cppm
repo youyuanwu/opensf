@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
 
-namespace Api
+#include "Common/ScopedHeap.h"
+
+export module opensf.api.conversion;
+
+export namespace Api
 {
     class ComConversionUtility
     {
@@ -22,7 +26,7 @@ namespace Api
             if (itemCount > 0)
             {
                 auto items = heap.AddArray<PublicType>(itemCount);
-                for(size_t i =0; i < items.GetCount(); ++i)
+                for (size_t i = 0; i < items.GetCount(); ++i)
                 {
                     list[i].ToPublicApi(heap, items[i]);
                 }

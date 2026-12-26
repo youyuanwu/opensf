@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+
+import std;
+import opensf.servicemodel.naming;
+
+#include "api/definitions/IPropertyBatchResult.h"
+#include "api/wrappers/ComNamedProperty.h"
+#include "api/wrappers/ComPropertyBatchResult.h"
 
 using namespace std;
 using namespace Common;

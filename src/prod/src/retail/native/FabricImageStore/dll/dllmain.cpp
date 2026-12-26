@@ -118,7 +118,7 @@ HRESULT ArchiveApplicationPackage(
 
     auto error = Management::ImageStore::ImageStoreUtility::ArchiveApplicationPackage(
         parsed_appPackageRootDirectory,
-        WrapperFactory::create_rooted_com_proxy(const_cast<IFabricNativeImageStoreProgressEventHandler*>(progressHandler)));
+        ComProxyNativeImageStoreProgressEventHandler::Create(progressHandler));
     return Common::ComUtility::OnPublicApiReturn(move(error));
 }
 
@@ -137,7 +137,7 @@ HRESULT TryExtractApplicationPackage(
     bool result = false;
     auto error = Management::ImageStore::ImageStoreUtility::TryExtractApplicationPackage(
         parsed_appPackageRootDirectory, 
-        WrapperFactory::create_rooted_com_proxy(const_cast<IFabricNativeImageStoreProgressEventHandler*>(progressHandler)),
+        ComProxyNativeImageStoreProgressEventHandler::Create(progressHandler),
         result);
 
     if (error.IsSuccess())

@@ -3,9 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IKeyValueStoreItemEnumerator.h"
+#include "api/wrappers/ComKeyValueStoreItemEnumerator.h"
 
-using namespace std;
+import opensf.api.store;
+
 using namespace Common;
 using namespace Api;
 
@@ -44,6 +49,6 @@ HRESULT ComKeyValueStoreItemEnumerator::TryMoveNext(BOOLEAN * success)
         
 IFabricKeyValueStoreItemResult * ComKeyValueStoreItemEnumerator::get_Current(void)
 {
-    auto resultWrapper = WrapperFactory::create_com_wrapper(impl_->get_Current());
+    auto resultWrapper = CreateItemResult(impl_->get_Current());
     return resultWrapper.DetachNoRelease();
 }

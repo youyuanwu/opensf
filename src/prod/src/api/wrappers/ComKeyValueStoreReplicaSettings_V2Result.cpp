@@ -3,12 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ScopedHeap.h"
+
+import opensf.api.store;
+
+#include "api/wrappers/ComKeyValueStoreReplicaSettings_V2Result.h"
 
 using namespace Api;
 using namespace Common;
-using namespace ServiceModel;
-using namespace std;
 
 ComKeyValueStoreReplicaSettings_V2Result::ComKeyValueStoreReplicaSettings_V2Result(IKeyValueStoreReplicaSettings_V2ResultPtr const & impl)
     : impl_(impl)

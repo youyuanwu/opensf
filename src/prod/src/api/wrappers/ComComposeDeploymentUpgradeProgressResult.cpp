@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include <FabricClient_.h>
+
+import std;
+import opensf.servicemodel.upgrades;
+
+#include "api/wrappers/ComComposeDeploymentUpgradeProgressResult.h"
 
 using Common::ComUtility;
 

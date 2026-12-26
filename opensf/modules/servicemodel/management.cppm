@@ -9,7 +9,9 @@ module;
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
+#include "Common/TextTraceComponent.h"
 #include "ServiceModel/Constants.h"
+#include "ServiceModel/FabricClientSettings.h"
 #include "Common/CommonConfig.h"
 #include "Common/FormatHandler.h"
 #include "Common/XmlWriter.h"
@@ -54,6 +56,7 @@ export namespace ServiceModel
     using ::ServiceModel::Claim;
     using ::ServiceModel::ClaimsCollection;
     using ::ServiceModel::Constants;
+    using ::ServiceModel::FabricClientSettings;
     using ::ServiceModel::TokenValidationServiceMetadata;
 }
 

@@ -1538,8 +1538,24 @@ uses aligned stores when constructing the KTL logger's async operation.
 
 ## Client and image storage
 
+Native COM result wrappers import ServiceModel declarations while retaining
+their generated interfaces and existing class IDs. The private
+[conversion module](../../opensf/modules/api/conversion.cppm) owns the list
+converter shared with the native image store client. Each result keeps its
+public items and nested strings in its own scoped heap. Empty lists have
+zero items and a null buffer.
+
+The private [store module](../../opensf/modules/api/store.cppm) owns the
+copy, item, metadata and notification enumerators and the notification
+wrapper used in secondary callbacks. Only the existing COM interfaces cross
+the callback boundary. The store result interfaces remain compatible with
+the header-based replica and runtime factories. The native module check
+rejects both API umbrellas in migrated sources.
+
 `Client.Test` checks COM lifetime, settings updates and file-backed upload and
-delete. `ImageModel.Test` checks deployment and package paths. `ImageStore.Test`
+delete. It also checks paged list ownership, progress callbacks after release
+of the original handler, and secondary enumerators retained past the callback.
+`ImageModel.Test` checks deployment and package paths. `ImageStore.Test`
 uses local directories and staged manifests to exercise copying, caching,
 archive downloads and `.sfpkg` creation and expansion. These tests do not
 require a cluster or an Azure account.

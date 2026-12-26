@@ -163,6 +163,113 @@ include_directories("..")
 
 add_library(objects_ApiWrappers OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_ApiWrappers PROPERTY CXX_COMPILER_LAUNCHER "")
+    set(eager_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/api/store.cppm")
+    target_sources(objects_ApiWrappers PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules})
+    set_source_files_properties(${eager_modules} PROPERTIES
+        SKIP_PRECOMPILE_HEADERS ON COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_source_files_properties(
+        ../ComApplicationHealthResult.cpp
+        ../ComApplicationUpgradeProgressResult.cpp
+        ../ComClientSettingsResult.cpp
+        ../ComClusterHealthResult.cpp
+        ../ComComposeDeploymentUpgradeProgressResult.cpp
+        ../ComDeployedApplicationHealthResult.cpp
+        ../ComDeployedServicePackageHealthResult.cpp
+        ../ComEnumeratePropertiesResult.cpp
+        ../ComEseLocalStoreSettingsResult.cpp
+        ../ComFabricChaosDescriptionResult.cpp
+        ../ComFabricChaosEventsSegmentResult.cpp
+        ../ComFabricChaosReportResult.cpp
+        ../ComFabricChaosScheduleDescriptionResult.cpp
+        ../ComFabricInvokeDataLossProgressResult.cpp
+        ../ComFabricInvokeQuorumLossProgressResult.cpp
+        ../ComFabricMovePrimaryResult.cpp
+        ../ComFabricMoveSecondaryResult.cpp
+        ../ComFabricNodeTransitionProgressResult.cpp
+        ../ComFabricOrchestrationUpgradeStatusResult.cpp
+        ../ComFabricRestartDeployedCodePackageResult.cpp
+        ../ComFabricRestartNodeResult.cpp
+        ../ComFabricRestartPartitionProgressResult.cpp
+        ../ComFabricStartNodeResult.cpp
+        ../ComFabricStopNodeResult.cpp
+        ../ComFabricUpgradeOrchestrationServiceStateResult.cpp
+        ../ComFabricUpgradeProgressResult.cpp
+        ../ComGatewayInformationResult.cpp
+        ../ComGetAclResult.cpp
+        ../ComGetApplicationListResult.cpp
+        ../ComGetApplicationLoadInformationResult.cpp
+        ../ComGetApplicationNameResult.cpp
+        ../ComGetApplicationNetworkListResult.cpp
+        ../ComGetApplicationTypeListResult.cpp
+        ../ComGetApplicationTypePagedListResult.cpp
+        ../ComGetClusterHealthChunkResult.cpp
+        ../ComGetClusterLoadInformationResult.cpp
+        ../ComGetComposeDeploymentStatusListResult.cpp
+        ../ComGetDeployedApplicationListResult.cpp
+        ../ComGetDeployedApplicationPagedListResult.cpp
+        ../ComGetDeployedCodePackageListResult.cpp
+        ../ComGetDeployedNetworkCodePackageListResult.cpp
+        ../ComGetDeployedNetworkListResult.cpp
+        ../ComGetDeployedReplicaListResult.cpp
+        ../ComGetDeployedServiceManifestListResult.cpp
+        ../ComGetDeployedServiceReplicaDetailResult.cpp
+        ../ComGetDeployedServiceTypeListResult.cpp
+        ../ComGetNetworkApplicationListResult.cpp
+        ../ComGetNetworkListResult.cpp
+        ../ComGetNetworkNodeListResult.cpp
+        ../ComGetNodeListResult.cpp
+        ../ComGetNodeLoadInformationResult.cpp
+        ../ComGetPartitionListResult.cpp
+        ../ComGetPartitionLoadInformationResult.cpp
+        ../ComGetProvisionedFabricCodeVersionListResult.cpp
+        ../ComGetProvisionedFabricConfigVersionListResult.cpp
+        ../ComGetRepairListResult.cpp
+        ../ComGetReplicaListResult.cpp
+        ../ComGetReplicaLoadInformationResult.cpp
+        ../ComGetReplicatorStatusResult.cpp
+        ../ComGetRollingUpgradeMonitoringPolicyResult.cpp
+        ../ComGetServiceGroupMemberListResult.cpp
+        ../ComGetServiceGroupMemberTypeListResult.cpp
+        ../ComGetServiceListResult.cpp
+        ../ComGetServiceNameResult.cpp
+        ../ComGetServiceTypeListResult.cpp
+        ../ComGetTestCommandStatusResult.cpp
+        ../ComGetUnplacedReplicaInformationResult.cpp
+        ../ComKeyValueStoreEnumerator.cpp
+        ../ComKeyValueStoreItemEnumerator.cpp
+        ../ComKeyValueStoreItemMetadataEnumerator.cpp
+        ../ComKeyValueStoreItemMetadataResult.cpp
+        ../ComKeyValueStoreItemResult.cpp
+        ../ComKeyValueStoreNotification.cpp
+        ../ComKeyValueStoreNotificationEnumerator.cpp
+        ../ComKeyValueStoreReplicaSettingsResult.cpp
+        ../ComKeyValueStoreReplicaSettings_V2Result.cpp
+        ../ComNameEnumerationResult.cpp
+        ../ComNamedProperty.cpp
+        ../ComNamedPropertyMetadata.cpp
+        ../ComNativeImageStoreClient.cpp
+        ../ComNodeHealthResult.cpp
+        ../ComPartitionHealthResult.cpp
+        ../ComPropertyBatchResult.cpp
+        ../ComProxyNativeImageStoreProgressEventHandler.cpp
+        ../ComProxySecondaryEventHandler.cpp
+        ../ComQueryResult.cpp
+        ../ComReplicaHealthResult.cpp
+        ../ComResolvedServicePartitionResult.cpp
+        ../ComServiceDescriptionResult.cpp
+        ../ComServiceEndpointsVersion.cpp
+        ../ComServiceGroupDescriptionResult.cpp
+        ../ComServiceHealthResult.cpp
+        ../ComSharedLogSettingsResult.cpp
+        ../ComStatefulServiceReplicaStatusResult.cpp
+        ../ComStoreItemEnumerator.cpp
+        ../ComStoreItemMetadataEnumerator.cpp
+        ../ComStringMapResult.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     target_sources(objects_ApiWrappers PRIVATE
         ../ComUpgradeOrchestrationServiceAgentFactory.cpp
         ../comupgradeorchestrationserviceagent.cpp

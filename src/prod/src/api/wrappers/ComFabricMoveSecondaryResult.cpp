@@ -3,13 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+
+import std;
+import opensf.servicemodel.faultanalysis;
+
+#include "api/definitions/IMoveSecondaryResult.h"
+#include "api/wrappers/ComFabricMoveSecondaryResult.h"
 
 using Common::ComUtility;
 
 using namespace Common;
 using namespace Api;
-using namespace ServiceModel;
 using namespace std;
 
 using namespace Management::FaultAnalysisService;

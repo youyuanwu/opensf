@@ -4,7 +4,13 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+
+import std;
+import opensf.api.conversion;
+import opensf.servicemodel.queryresults;
+
+#include "api/wrappers/ComGetTestCommandStatusResult.h"
 
 using Common::ComUtility;
 
@@ -13,7 +19,6 @@ using namespace Api;
 using namespace ServiceModel;
 using namespace std;
 
-using namespace Management::FaultAnalysisService;
 
 ComGetTestCommandStatusResult::ComGetTestCommandStatusResult(
     vector<TestCommandListQueryResult> && result)
