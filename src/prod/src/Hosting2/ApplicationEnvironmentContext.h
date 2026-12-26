@@ -33,7 +33,7 @@ namespace Hosting2
 
         inline void SetPrincipalsProviderContext(PrincipalsProviderContextUPtr && context)
         {
-            this->principalsContext_ = move(context);
+            this->principalsContext_ = std::move(context);
         }
 
         Common::ErrorCode SetDefaultRunAsUser(std::wstring const & defaultRunAsUserName);

@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+#include "Hosting2/Hosting.RuntimePointers.h"
+#include "Common/LinkableAsyncOperation.h"
+#include "Common/RwLock.h"
+#include "Common/Threadpool.h"
+#include "Hosting2/ServiceFactoryRegistration.h"
+#include "Hosting2/ServiceFactoryRegistrationTable.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

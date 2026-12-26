@@ -320,9 +320,6 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(${eager_modules} ${ipc_modules} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_source_files_properties(
-        ../CodePackageActivationContext.cpp ../ComCodePackageActivationContext.cpp
-        ../ComCodePackage.cpp ../ComConfigPackage.cpp ../ComDataPackage.cpp
-        ../FabricNodeContext.cpp ../FabricNodeContextResult.cpp ../ComFabricNodeContextResult.cpp
         ../ActivateCodePackageReply.cpp
         ../ActivateCodePackageRequest.cpp
         ../ActivateContainerReply.cpp
@@ -330,9 +327,14 @@ if(BUILD_SF_NATIVE)
         ../ActivateHostedServiceRequest.cpp
         ../ActivateProcessReply.cpp
         ../ActivateProcessRequest.cpp
+        ../ApplicationEnvironmentContext.cpp
         ../ApplicationHostCodePackageOperationReply.cpp
         ../ApplicationHostCodePackageOperationRequest.cpp
         ../ApplicationHostContext.cpp
+        ../ApplicationHostIsolationContext.cpp
+        ../ApplicationHostRegistration.cpp
+        ../ApplicationHostRegistrationStatus.cpp
+        ../ApplicationHostRegistrationTable.cpp
         ../ApplicationHostType.cpp
         ../AssignIpAddressesReply.cpp
         ../AssignIpAddressesRequest.cpp
@@ -340,11 +342,21 @@ if(BUILD_SF_NATIVE)
         ../CleanupApplicationPrincipalsReply.cpp
         ../CleanupContainerCertificateExportRequest.cpp
         ../CleanupSecurityPrincipalRequest.cpp
+        ../CodePackageActivationContext.cpp
         ../CodePackageActivationId.cpp
         ../CodePackageContext.cpp
         ../CodePackageEventNotificationReply.cpp
         ../CodePackageEventNotificationRequest.cpp
+        ../CodePackageRuntimeInformation.cpp
         ../CodePackageTerminationNotificationRequest.cpp
+        ../ComCodePackage.cpp
+        ../ComCodePackageActivationContext.cpp
+        ../ComConfigPackage.cpp
+        ../ComDataPackage.cpp
+        ../ComFabricNodeContextResult.cpp
+        ../ComProxyCodePackageHost.cpp
+        ../ComProxyStatefulServiceFactory.cpp
+        ../ComProxyStatelessServiceFactory.cpp
         ../ConfigureCertificateACLsRequest.cpp
         ../ConfigureContainerCertificateExportReply.cpp
         ../ConfigureContainerCertificateExportRequest.cpp
@@ -357,7 +369,10 @@ if(BUILD_SF_NATIVE)
         ../ConfigureSecurityPrincipalReply.cpp
         ../ConfigureSecurityPrincipalRequest.cpp
         ../ConfigureSharedFolderACLRequest.cpp
+        ../Constants.cpp
+        ../ContainerConfigHelper.cpp
         ../ContainerHealthCheckStatusChangeNotification.cpp
+        ../ContainerHelper.cpp
         ../ContainerInfoReply.cpp
         ../ContainerOperationReply.cpp
         ../CreateSymbolicLinkRequest.cpp
@@ -375,7 +390,11 @@ if(BUILD_SF_NATIVE)
         ../DownloadContainerImagesRequest.cpp
         ../EnableNodeRequest.cpp
         ../EndpointCertificateBinding.cpp
+        ../EndpointResource.cpp
+        ../EnvironmentResource.cpp
         ../FabricHostOperationReply.cpp
+        ../FabricNodeContext.cpp
+        ../FabricNodeContextResult.cpp
         ../FabricRuntimeContext.cpp
         ../FabricUpgradeRequest.cpp
         ../FinishRegisterApplicationHostReply.cpp
@@ -389,14 +408,28 @@ if(BUILD_SF_NATIVE)
         ../GetNetworkDeployedPackagesReply.cpp
         ../GetNetworkDeployedPackagesRequest.cpp
         ../HostedServiceParameters.cpp
+        ../HostingConfig.cpp
+        ../HostingHelpers.cpp
         ../InvalidLeaseReplyBody.cpp
         ../InvokeContainerApiReply.cpp
         ../InvokeContainerApiRequest.cpp
         ../ManageOverlayNetworkAction.cpp
         ../ManageOverlayNetworkResourcesReply.cpp
         ../ManageOverlayNetworkResourcesRequest.cpp
+        ../NetworkContextType.cpp
         ../NodeDisabledNotification.cpp
         ../NodeEnabledNotification.cpp
+        ../NodeHostClosedEventArgs.cpp
+        ../OperationStatus.cpp
+        ../OperationStatusMap.cpp
+        ../PendingOperationMap.cpp
+        ../PortAclMap.cpp
+        ../PortAclRef.cpp
+        ../PrincipalsProviderContext.cpp
+        ../ProcessActivationContext.Linux.cpp
+        ../ProcessActivator.Linux.cpp
+        ../ProcessConsoleRedirector.Linux.cpp
+        ../ProcessStartup.Linux.cpp
         ../RegisterContainerActivatorServiceReply.cpp
         ../RegisterContainerActivatorServiceRequest.cpp
         ../RegisterFabricActivatorClientReply.cpp
@@ -405,8 +438,17 @@ if(BUILD_SF_NATIVE)
         ../RegisterFabricRuntimeRequest.cpp
         ../RegisterServiceTypeReply.cpp
         ../RegisterServiceTypeRequest.cpp
+        ../RuntimeRegistration.cpp
+        ../RuntimeRegistrationTable.cpp
         ../SecurityPrincipalInformation.cpp
+        ../ServiceFactoryRegistration.cpp
+        ../ServiceFactoryRegistrationTable.cpp
+        ../ServicePackageContext.cpp
+        ../ServicePackageInstanceOperation.cpp
+        ../ServicePackageOperation.cpp
         ../ServiceTerminatedNotification.cpp
+        ../ServiceTypeState.cpp
+        ../ServiceTypeStatus.cpp
         ../SetupContainerGroupRequest.cpp
         ../StartRegisterApplicationHostReply.cpp
         ../StartRegisterApplicationHostRequest.cpp
@@ -418,12 +460,10 @@ if(BUILD_SF_NATIVE)
         ../UpdateCodePackageContextRequest.cpp
         ../UpdateOverlayNetworkRoutesReply.cpp
         ../UpdateOverlayNetworkRoutesRequest.cpp
-        ../Constants.cpp ../ContainerConfigHelper.cpp ../ContainerHelper.cpp ../HostingConfig.cpp
-        ../ProcessActivationContext.Linux.cpp ../ProcessActivator.Linux.cpp
-        ../ProcessConsoleRedirector.Linux.cpp ../ProcessStartup.Linux.cpp
+        ../portcertref.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     set_source_files_properties(
-        ../ContainerActivatorServiceConfig.cpp ../ContainerLogDriverConfig.cpp
+        ../ComHostingSettingsResult.cpp ../ContainerActivatorServiceConfig.cpp ../ContainerLogDriverConfig.cpp
         ../RunAsConfig.cpp ../SetupConfig.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     target_compile_definitions(${lib_Hosting2} PRIVATE SF_PROCESS_ONLY_HOSTING)

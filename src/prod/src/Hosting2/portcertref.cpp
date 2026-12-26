@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceComponent.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/portcertref.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

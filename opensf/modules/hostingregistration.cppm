@@ -14,6 +14,7 @@ module;
 #include "Hosting2/CodePackageActivationId.h"
 #include "Hosting2/CodePackageContext.h"
 #include "Hosting2/FabricRuntimeContext.h"
+#include "Hosting2/RuntimeRegistration.h"
 #include "Hosting2/ActivateCodePackageRequest.h"
 #include "Hosting2/CodePackageTerminationNotificationRequest.h"
 #include "Hosting2/DeactivateCodePackageRequest.h"
@@ -48,6 +49,7 @@ export namespace Hosting2
     using ::Hosting2::FabricRuntimeContext;
     using ::Hosting2::RegisterFabricRuntimeRequest;
     using ::Hosting2::RegisterServiceTypeRequest;
+    using ::Hosting2::RuntimeRegistration;
     using ::Hosting2::ServiceTypeInstanceIdentifier;
     using ::Hosting2::StartRegisterApplicationHostRequest;
     using ::Hosting2::UpdateCodePackageContextRequest;

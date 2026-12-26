@@ -413,7 +413,8 @@ startup worker, queue and fork/exec path. `StartProcess` waits for the
 worker to consume the borrowed arguments; the exit callback remains
 asynchronous. The activator, activation context, console redirector,
 configuration helpers and Linux process tests build without the Hosting
-PCH. The four standalone configuration registrations need no imports.
+PCH. The four standalone configuration registrations and the COM hosting
+settings result need no imports.
 
 The [IPC](../../opensf/modules/hostingipc.cppm) and
 [registration](../../opensf/modules/hostingregistration.cppm) interfaces
@@ -1602,7 +1603,9 @@ requiring the FabricHost activation daemon are not enabled.
 
 The static and shared runtime targets reuse the same entry points and link
 the reliable collection API tables, including the concurrent queue factory.
-Hosting2 still uses a PCH outside the converted process, IPC and package sources.
+Hosting2 still uses a PCH for some managers. Host, runtime and service factory
+registrations, pending operation maps, package operations, endpoint resources
+and the COM service factory proxies now use direct prerequisites and imports.
 The process and activation tests do not use a PCH.
 
 ### Run a native stateless service

@@ -54,7 +54,7 @@ namespace Hosting2
         bool get_IsStatefulGuestServiceType() const { return this->isStateful_; }
 
     private:
-        wstring serviceTypeName_;
+        std::wstring serviceTypeName_;
         bool isStateful_;
     };
 

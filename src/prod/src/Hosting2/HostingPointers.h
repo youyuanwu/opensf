@@ -5,7 +5,25 @@
 
 #pragma once
 
+#include <functional>
+#include <map>
+#include <set>
+#include <vector>
+#include "Common/IntegerTypes.h"
+#include "Common/StringUtility.h"
+#include "Common/X509FindType.h"
 #include "Hosting2/ProcessPointers.h"
+
+namespace Common
+{
+    class DateTime;
+    class ErrorCode;
+    class TimeSpan;
+    template <typename T> class JobItem;
+    template <typename T, typename R> class JobQueue;
+    template <class T> class RootedObjectHolder;
+    template <class T> class RootedObjectWeakHolder;
+}
 
 namespace Hosting2
 { 

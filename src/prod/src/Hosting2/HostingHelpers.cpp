@@ -2,7 +2,16 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/ComUtility.h"
+#include "Common/JsonReaderWriter.h"
+#include "Common/TextTraceComponent.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+#include "Hosting2/HostingHelpers.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

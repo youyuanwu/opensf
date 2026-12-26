@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Global.h"
+#include "Common/RootedObject.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceComponent.h"
+#include "ServiceModel/ServicePackageVersionInstance.h"
+#include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/ApplicationHostType.h"
+#include "Hosting2/ApplicationHostContext.h"
+#include "Hosting2/CodePackageContext.h"
+#include "Hosting2/FabricRuntimeContext.h"
+#include "Hosting2/RuntimeRegistration.h"
+#include "Hosting2/RuntimeRegistrationTable.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

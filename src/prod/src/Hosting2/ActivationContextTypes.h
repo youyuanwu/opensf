@@ -12,12 +12,12 @@
 #include "ServiceModel/HealthReportSendOptions.h"
 #include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
 #include "client/ClientPointers.h"
+#include "Hosting2/HostingPointers.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Hosting2/FabricNodeContext.h"
 #include "Hosting2/ITentativeCodePackageActivationContext.h"
 #include "Hosting2/PackageChangeHandler.h"
 
 namespace ServiceModel { class HealthInformation; }
-namespace Hosting2 { using FabricNodeContextSPtr = std::shared_ptr<FabricNodeContext>; }
 
 #include "Hosting2/CodePackageActivationContext.h"

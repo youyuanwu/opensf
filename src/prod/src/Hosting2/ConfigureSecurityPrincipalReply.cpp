@@ -8,7 +8,7 @@
 #include "Common/TextWriter.h"
 #include "Common/VariableArgument.h"
 #include "Hosting2/SecurityPrincipalInformation.h"
-namespace Hosting2 { using SecurityPrincipalInformationSPtr = std::shared_ptr<SecurityPrincipalInformation>; }
+#include "Hosting2/HostingPointers.h"
 #include "Hosting2/ConfigureSecurityPrincipalReply.h"
 
 import std;

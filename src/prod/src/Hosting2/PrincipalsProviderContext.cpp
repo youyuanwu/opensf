@@ -3,13 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerialization.h"
+#include "Common/RwLock.h"
+#include "Common/Sid.h"
+#include "Common/TextTraceComponent.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/SecurityPrincipalInformation.h"
+#include "Hosting2/PrincipalsProviderContext.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace Management;
-using namespace ServiceModel;
 
 StringLiteral const TracePrincipalsProviderContext("PrincipalsProviderContext");
 
