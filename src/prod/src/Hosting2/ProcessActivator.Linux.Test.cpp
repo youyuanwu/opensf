@@ -3,19 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServiceModel.h"
-#include "Hosting2/HostingPointers.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Directory.h"
+#include "Common/Environment.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/WaitHandle.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/hosting2/HostingTypes.h"
+#include "ServiceModel/ImageTypeDescription.h"
+#include "ServiceModel/ImageOverridesDescription.h"
+#include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/HostingConfig.h"
 #include "Hosting2/ContainerHelper.h"
-#include "Hosting2/IProcessActivationContext.h"
-#include "Hosting2/ProcessActivator.Linux.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include <atomic>
-#include <fstream>
 #include <poll.h>
 #include <sys/eventfd.h>
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

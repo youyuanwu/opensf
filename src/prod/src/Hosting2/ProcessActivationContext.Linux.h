@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/DesktopHandle.h"
+#include "Common/JobHandle.h"
+#include "Common/ProcessHandle.h"
+#include "Common/WorkstationHandle.h"
+
 namespace Hosting2
 {
     class ProcessActivationContext : public IProcessActivationContext,
@@ -43,8 +48,8 @@ namespace Hosting2
         __declspec(property(get=get_ProcessId)) DWORD ProcessId;
         inline DWORD get_ProcessId() const { return processId_; };
 
-        __declspec(property(get = get_ContainerId)) wstring ContainerId;
-        inline wstring get_ContainerId() const { return containerId_; };
+        __declspec(property(get = get_ContainerId)) std::wstring ContainerId;
+        inline std::wstring get_ContainerId() const { return containerId_; };
 
         __declspec(property(get = get_DebuggerProcessId)) DWORD DebuggerProcessId;
         inline DWORD get_DebuggerProcessId() const { return debuggerProcId_; };
@@ -75,7 +80,7 @@ namespace Hosting2
         Common::HandleUPtr const threadHandle_;
         Common::WorkstationHandleUPtr const workstationHandle_;
         Common::DesktopHandleUPtr const desktopHandle_;
-        wstring containerId_;
+        std::wstring containerId_;
         DWORD processId_;
         DWORD debuggerProcId_;
         Common::ProcessHandleUPtr const debuggerProcessHandle_;

@@ -307,6 +307,22 @@ if(BUILD_SF_NATIVE)
         ../NetworkPluginProcessManager.cpp ../OverlayNetworkPluginOperationsLinux.cpp
         ../OverlayNetworkPlugin.cpp ../OverlayNetworkDriver.cpp ../OverlayNetworkManager.cpp)
     add_library(${lib_Hosting2} STATIC ${LINUX_SOURCES})
+    target_sources(${lib_Hosting2} PRIVATE ../ProcessStartup.Linux.cpp)
+    set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
+    set(process_module "${CMAKE_SOURCE_DIR}/opensf/modules/hostingprocess.cppm")
+    target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES "${process_module}")
+    set_source_files_properties("${process_module}" PROPERTIES
+        SKIP_PRECOMPILE_HEADERS ON COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_source_files_properties(
+        ../Constants.cpp ../ContainerConfigHelper.cpp ../ContainerHelper.cpp ../HostingConfig.cpp
+        ../ProcessActivationContext.Linux.cpp ../ProcessActivator.Linux.cpp
+        ../ProcessConsoleRedirector.Linux.cpp ../ProcessStartup.Linux.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+    set_source_files_properties(
+        ../ContainerActivatorServiceConfig.cpp ../ContainerLogDriverConfig.cpp
+        ../RunAsConfig.cpp ../SetupConfig.cpp
+        PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     target_compile_definitions(${lib_Hosting2} PRIVATE SF_PROCESS_ONLY_HOSTING)
     set_source_files_properties(../DownloadManager.cpp ../VersionedApplication.cpp ../ProcessActivationManager.cpp
         PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/onebox")

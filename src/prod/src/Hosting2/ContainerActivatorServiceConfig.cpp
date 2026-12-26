@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Global.h"
+#include "Hosting2/ContainerActivatorServiceConfig.h"
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 DEFINE_SINGLETON_COMPONENT_CONFIG(ContainerActivatorServiceConfig)

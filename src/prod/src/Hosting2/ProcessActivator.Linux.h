@@ -5,6 +5,20 @@
 
 #pragma once
 
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ProcessWait.h"
+#include "Common/RootedObject.h"
+#include "Common/RwLock.h"
+#include "Hosting2/ProcessPointers.h"
+#include "Hosting2/IProcessActivationContext.h"
+
+namespace ServiceModel
+{
+    struct ResourceGovernancePolicyDescription;
+    struct ServicePackageResourceGovernanceDescription;
+}
+
 struct cgroup;
 
 namespace Hosting2

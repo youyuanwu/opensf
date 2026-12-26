@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Hosting2/ProcessPointers.h"
+
 namespace Hosting2
 { 
     class IHostingSubsystem;
@@ -98,9 +100,6 @@ namespace Hosting2
     class ISecurityPrincipal;
     typedef std::shared_ptr<ISecurityPrincipal> ISecurityPrincipalSPtr;
 
-    class SecurityUser;
-    typedef std::shared_ptr<SecurityUser> SecurityUserSPtr;
-
     class SecurityGroup;
     typedef std::shared_ptr<SecurityGroup> SecurityGroupSPtr;
 
@@ -154,20 +153,11 @@ namespace Hosting2
     class ApplicationHostActivationTable;
     typedef std::unique_ptr<ApplicationHostActivationTable> ApplicationHostActivationTableUPtr;
 
-    class ProcessConsoleRedirector;
-    typedef std::shared_ptr<ProcessConsoleRedirector> ProcessConsoleRedirectorSPtr;
-
     class ApplicationHostProxy;
     typedef std::shared_ptr<ApplicationHostProxy> ApplicationHostProxySPtr;
 
     class ProcessActivator;
     typedef std::unique_ptr<ProcessActivator> ProcessActivatorUPtr;
-
-    class IProcessActivationContext;
-    typedef std::shared_ptr<IProcessActivationContext> IProcessActivationContextSPtr;
-
-    class ProcessActivationContext;
-    typedef std::shared_ptr<ProcessActivationContext> ProcessActivationContextSPtr;
 
     class IContainerActivator;
     typedef std::unique_ptr<IContainerActivator> IContainerActivatorUPtr;
@@ -189,9 +179,6 @@ namespace Hosting2
     typedef std::shared_ptr<FabricRestartManager> FabricRestartManagerSPtr;
 
     class ProcessDebugParameters;
-
-    class ProcessDescription;
-    typedef std::unique_ptr<ProcessDescription> ProcessDescriptionUPtr;
 
     class CodePackageActivationId;
     typedef std::unique_ptr<CodePackageActivationId> CodePackageActivationIdUPtr;

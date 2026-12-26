@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CryptoUtility.h"
+#include "Common/StringResource.h"
+#include "Common/TextTraceWriter.h"
+#include "resources/Resources.h"
+
+namespace ServiceModel { struct DriverOptionDescription; }
+#include "Hosting2/ContainerConfigHelper.h"
+
+import std;
+import opensf.common.strings;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;

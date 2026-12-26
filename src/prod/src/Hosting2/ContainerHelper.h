@@ -23,7 +23,7 @@ namespace Hosting2
 
     private:
         ContainerHelper();
-        Common::ErrorCode GetContainerLogRoot(_Out_ wstring & containerLogRoot);
+        Common::ErrorCode GetContainerLogRoot(_Out_ std::wstring & containerLogRoot);
 
     private:
         std::wstring osBuildNumber_;

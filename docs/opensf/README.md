@@ -400,6 +400,14 @@ its `NodeId` prerequisite when using the table: the node and range wire
 types remain shared with header-based callers. This is separate from
 `opensf.servicemodel.federation`, which provides node ID generation.
 
+Native process-only Hosting is migrating incrementally. Its private
+[process module](../../opensf/modules/hostingprocess.cppm) owns the Linux
+startup worker, queue and fork/exec path. `StartProcess` waits for the
+worker to consume the borrowed arguments; the exit callback remains
+asynchronous. The activator, activation context, console redirector,
+configuration helpers and Linux process tests build without the Hosting
+PCH. The four standalone configuration registrations need no imports.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
