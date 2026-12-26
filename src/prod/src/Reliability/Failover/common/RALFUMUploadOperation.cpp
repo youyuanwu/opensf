@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
+import opensf.failover.messages;
+import opensf.failover.operations;
+import opensf.transport.messages;
 
 using namespace Common;
 using namespace Transport;

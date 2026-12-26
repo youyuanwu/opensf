@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/ActivityId.h"
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "Transport/Actor.h"
+
+import std;
+import opensf.failover.messages;
 
 using namespace Common;
 using namespace Reliability;

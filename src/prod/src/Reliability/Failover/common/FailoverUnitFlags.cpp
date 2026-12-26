@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+import std;
+import opensf.common.formatting;
+import opensf.failover.replicas;
 
 using namespace Common;
 using namespace Reliability::FailoverUnitFlags;

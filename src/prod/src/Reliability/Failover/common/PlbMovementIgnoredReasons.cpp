@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.replicas;
 
 using namespace Common;
 using namespace Reliability;

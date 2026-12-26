@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.replicas;
+import opensf.failover.requests;
 
 using namespace std;
 using namespace Common;

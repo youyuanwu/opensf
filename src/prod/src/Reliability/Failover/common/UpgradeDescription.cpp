@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/IntegerTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.events;
+import opensf.failover.nodes;
 
 using namespace std;
 using namespace Common;

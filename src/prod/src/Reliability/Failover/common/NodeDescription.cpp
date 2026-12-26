@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include <map>
+#include <windows.h>
+#include "Common/IntegerTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.nodes;
+import opensf.servicemodel.failover;
+import opensf.servicemodel.federation;
 
 using namespace Reliability;
 

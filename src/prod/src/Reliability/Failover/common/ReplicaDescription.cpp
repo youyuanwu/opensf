@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/EnumTrace.h"
+#include "Common/IntegerTypes.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "ServiceModel/ServicePackageVersionInstance.h"
+#include "ReplicaRole.h"
+#include "ReplicaStates.h"
+#include "ReplicaStatus.h"
+#include "ReplicaDescription.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.events;
+import opensf.failover.requests;
 
 using namespace std;
 using namespace Common;

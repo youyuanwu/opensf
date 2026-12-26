@@ -3,12 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Threadpool.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
+import opensf.failover.operations;
 
 using namespace Common;
-using namespace Transport;
 using namespace Reliability;
-using namespace Federation;
 using namespace std;
 
 StringLiteral const TraceFMRequest("FMRequest");

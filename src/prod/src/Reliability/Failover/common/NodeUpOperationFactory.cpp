@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/RwLock.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.operations;
+import opensf.failover.requests;
 
 using namespace std;
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace ServiceModel;
 
@@ -108,8 +112,7 @@ void NodeUpOperationFactory::CreateAndSendNodeUp(bool isFmm, NodeUpData const & 
         packages, 
         anyReplicaFound);
 
-    NodeUpOperationSPtr nodeUp = NodeUpOperation::Create(reliability, move(packages), isFmm, anyReplicaFound);
-    nodeUp->Send();
+    SendNodeUp(reliability, move(packages), isFmm, anyReplicaFound);
 }
 
 NodeUpOperationFactory::NodeUpData::NodeUpData()
