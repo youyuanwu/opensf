@@ -627,7 +627,7 @@ void VariableArgument::WriteTo(TextWriter& w, FormatOptions const & format) cons
         }
         break;
     case TypeSignedNumber:
-        w.WriteNumber(value_.valueUInt64_, format, value_.valueInt64_ < 0);
+        w.WriteNumber(static_cast<uint64>(value_.valueInt64_), format, value_.valueInt64_ < 0);
         break;
     case TypeUnsignedNumber:
         w.WriteNumber(value_.valueUInt64_, format, false);

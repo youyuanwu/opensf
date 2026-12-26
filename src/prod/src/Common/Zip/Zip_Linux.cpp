@@ -268,8 +268,7 @@ namespace Common
         }
 
         string filenameStr = Path::Combine(StringUtility::Utf16ToUtf8(destDirectoryPath), filename_inzip);
-        char filename[filenameStr.length() + 1];
-        strncpy(filename, filenameStr.c_str(), filenameStr.length()+1);
+        char * filename = filenameStr.data();
         // Is a directory
         if (filename[strlen(filename) - 1] == '/')
         {

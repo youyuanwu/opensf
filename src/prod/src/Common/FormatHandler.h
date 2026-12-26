@@ -12,83 +12,49 @@
 
 namespace Common
 {
-	namespace detail
-	{
-		struct format_handler
-		{
-			template <typename T>
-			std::string operator () (T const & t) const
-			{
-				std::string result;
-				StringWriterA w(result);
-				w.Write(t);
-				return result;
-			}
+    namespace detail
+    {
+        struct format_handler
+        {
+            template <typename T, typename... Args>
+            std::string operator()(T const & value, Args const &... args) const
+            {
+                std::string result;
+                StringWriterA(result).Write(value, args...);
+                return result;
+            }
+        };
 
-			std::string operator () (
-				StringLiteral format,
-				VariableArgument const & arg0,
-				VariableArgument const & arg1 = VariableArgument(),
-				VariableArgument const & arg2 = VariableArgument(),
-				VariableArgument const & arg3 = VariableArgument(),
-				VariableArgument const & arg4 = VariableArgument(),
-				VariableArgument const & arg5 = VariableArgument(),
-				VariableArgument const & arg6 = VariableArgument(),
-				VariableArgument const & arg7 = VariableArgument(),
-				VariableArgument const & arg8 = VariableArgument(),
-				VariableArgument const & arg9 = VariableArgument(),
-				VariableArgument const & arg10 = VariableArgument(),
-				VariableArgument const & arg11 = VariableArgument(),
-				VariableArgument const & arg12 = VariableArgument(),
-				VariableArgument const & arg13 = VariableArgument()) const;
-		};
+        struct wformat_handler
+        {
+            template <typename T>
+            std::wstring operator()(T const & value) const
+            {
+                std::wstring result;
+                StringWriter(result).Write(value);
+                return result;
+            }
 
-		struct wformat_handler
-		{
-			template <typename T>
-			std::wstring operator () (T const & t) const
-			{
-				std::wstring result;
-				StringWriter w(result);
-				w.Write(t);
-				return result;
-			}
+            template <typename... Args> requires (sizeof...(Args) > 0)
+            std::wstring operator()(StringLiteral format, Args const &... args) const
+            {
+                std::wstring result;
+                StringWriter(result).Write(format, args...);
+                return result;
+            }
 
-			std::wstring operator () (
-				StringLiteral format,
-				VariableArgument const & arg0,
-				VariableArgument const & arg1 = VariableArgument(),
-				VariableArgument const & arg2 = VariableArgument(),
-				VariableArgument const & arg3 = VariableArgument(),
-				VariableArgument const & arg4 = VariableArgument(),
-				VariableArgument const & arg5 = VariableArgument(),
-				VariableArgument const & arg6 = VariableArgument(),
-				VariableArgument const & arg7 = VariableArgument(),
-				VariableArgument const & arg8 = VariableArgument(),
-				VariableArgument const & arg9 = VariableArgument(),
-				VariableArgument const & arg10 = VariableArgument(),
-				VariableArgument const & arg11 = VariableArgument(),
-				VariableArgument const & arg12 = VariableArgument(),
-				VariableArgument const & arg13 = VariableArgument()) const;
+            template <typename... Args> requires (sizeof...(Args) > 0)
+            std::wstring operator()(std::wstring const & format, Args const &... args) const
+            {
+                auto utf8 = ToUtf8(format);
+                return (*this)(StringLiteral(utf8.data(), utf8.data() + utf8.size()), args...);
+            }
 
-			std::wstring operator () (
-				std::wstring const & wformat,
-				VariableArgument const & arg0,
-				VariableArgument const & arg1 = VariableArgument(),
-				VariableArgument const & arg2 = VariableArgument(),
-				VariableArgument const & arg3 = VariableArgument(),
-				VariableArgument const & arg4 = VariableArgument(),
-				VariableArgument const & arg5 = VariableArgument(),
-				VariableArgument const & arg6 = VariableArgument(),
-				VariableArgument const & arg7 = VariableArgument(),
-				VariableArgument const & arg8 = VariableArgument(),
-				VariableArgument const & arg9 = VariableArgument(),
-				VariableArgument const & arg10 = VariableArgument(),
-				VariableArgument const & arg11 = VariableArgument(),
-				VariableArgument const & arg12 = VariableArgument(),
-				VariableArgument const & arg13 = VariableArgument()) const;
-		};
-	}
-	extern detail::format_handler & formatString;
-	extern detail::wformat_handler & wformatString;
+        private:
+            static std::string ToUtf8(std::wstring const & format);
+        };
+    }
+
+    extern detail::format_handler & formatString;
+    extern detail::wformat_handler & wformatString;
 }

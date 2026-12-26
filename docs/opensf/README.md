@@ -184,8 +184,16 @@ forward-declare `Common::TextWriter`. Import `opensf.common.formatting`
 in migrated implementations for `w << value`. Header-based implementations
 need `Common/TextWriter.h` and `Common/VariableArgument.h`.
 
-For `formatString` and `wformatString`, include `Common/FormatHandler.h`
-without the tracing providers. `Common/TryParse.h` declares the non-throwing
+For `formatString` and `wformatString`, import `opensf.common.formatting` or
+include `Common/FormatHandler.h` without the tracing providers. The helpers
+accept variadic arguments, including more than 14 values. `TextWriter::Write`
+packs only the supplied arguments into a stack array and formats the span
+synchronously. Do not retain the span or the borrowed values. The packing
+step does not allocate; output strings and UTF-16 conversion can still allocate.
+Integer conversion uses `std::to_chars` with SF-specific padding, prefixes
+and format syntax (for example `{0,08:x}`).
+
+`Common/TryParse.h` declares the non-throwing
 numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
 Use `Common/Global.h` for `Global<T>` and `make_global`, or just
 `Common/GlobalFwd.h` for references and pointers to process-lifetime globals.
