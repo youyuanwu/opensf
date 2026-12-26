@@ -5,6 +5,8 @@
 
 #pragma once
 
+import opensf.federation.ranges;
+
 namespace Federation
 {
     class BroadcastManager;
@@ -50,5 +52,4 @@ namespace Federation
         bool closed_;
     };
 
-    typedef std::shared_ptr<BroadcastReplyContext> BroadcastReplyContextSPtr;
 }

@@ -3,11 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StopwatchTime.h"
+#include "Common/RwLock.h"
+#include "Common/TimeSpan.h"
+#include "Common/TextTraceComponent.h"
+#include "Transport/Message.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "Federation/Types.h"
+#include "LeaseAgent/LeaseAgentInstance.h"
+#include "Federation/ArbitrationType.h"
+#include "Federation/ArbitrationRequestBody.h"
+#include "Federation/ArbitrationTable.h"
+#include "Federation/ArbitrationReplyBody.h"
+
+import opensf.common.formatting;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
 
     int const ArbitrationReplyBody::Extended = 1;

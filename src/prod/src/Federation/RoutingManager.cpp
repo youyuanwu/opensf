@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/MulticastTypes.h"
+#include "Federation/BroadcastTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Common/TimeoutHelper.h"
+#include "Federation/RoutingManager.h"
+#include "Federation/RoutedOneWayReceiverContext.h"
+#include "Federation/RoutedRequestReceiverContext.h"
+#include "Federation/RouteAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Federation;
 using namespace Transport;

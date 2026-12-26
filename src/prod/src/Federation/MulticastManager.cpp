@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/MulticastTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/MulticastTargetsHeader.h"
+#include "Federation/MulticastAckBody.h"
+#include "Federation/MulticastAckReceiverContext.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Federation;
 using namespace Transport;

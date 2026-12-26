@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Common/TimeoutHelper.h"
+#include "Federation/JoinLock.h"
+#include "Federation/JoinLockManager.h"
+#include "Federation/JoinManager.h"
+#include "Federation/SendMessageAction.h"
+#include "Federation/NeighborhoodQueryRequestBody.h"
+#include "Federation/LockIdBody.h"
+#include "Federation/FabricCodeVersionHeader.h"
+#include "Federation/JoinThrottleHeader.h"
+#include "Common/Threadpool.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -96,7 +112,7 @@ void JoinLockInfo::GenerateActions(JoiningPhase::Enum phase, StateMachineActionC
     FederationConfig & config = FederationConfig::GetConfig();
     StopwatchTime now = Stopwatch::Now();
     TimeSpan duration = now - lastSent_;
-    TimeSpan renewDuration = TimeSpan::FromTicks(config.JoinLockDuration.Ticks * 2 / 3); 
+    TimeSpan renewDuration = TimeSpan::FromTicks(config.JoinLockDuration.get_Ticks() * 2 / 3);
     MessageUPtr message = nullptr;
 
     if (phase == JoiningPhase::Locking)
@@ -266,7 +282,7 @@ bool JoinManager::IsSafeToCompleteJoinQuery()
     int routingNodes = site_.Table.GetRoutingNodeCount();
     if (routingNodes >= config.Votes.size() / 2 + 1 || 
         routingNodes >= config.NeighborhoodSize * 2 ||
-        config.NeighborhoodQueryRetryInterval.Ticks * waitRoutingNodeCount_ >= config.NonSeedNodeJoinWaitInterval.Ticks)
+        config.NeighborhoodQueryRetryInterval.get_Ticks() * waitRoutingNodeCount_ >= config.NonSeedNodeJoinWaitInterval.get_Ticks())
     {
         return true;
     }

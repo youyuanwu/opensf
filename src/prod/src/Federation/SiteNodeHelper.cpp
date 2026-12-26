@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/SiteNodeTypes.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/TestPortHelper.h"
+#include "Federation/SiteNodeHelper.h"
 
-#include "SiteNodeHelper.h"
+import std;
+import opensf.common.formatting;
 
 using namespace Federation;
 using namespace Transport;

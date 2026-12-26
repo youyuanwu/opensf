@@ -1,6 +1,10 @@
-#include "Federation/stdafx.h"
+#include "Common/WaitHandle.h"
+#include "Federation/SiteNodeTypes.h"
+#include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
 #include <boost/test/unit_test.hpp>
+
+import std;
 
 namespace FederationUnitTests
 {

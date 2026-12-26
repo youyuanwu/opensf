@@ -7,6 +7,7 @@
 
 #include "Common/FabricSerialization.h"
 #include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 namespace LeaseWrapper
 {

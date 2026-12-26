@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Federation/GlobalStoreProvider.h"
+#include "Federation/GlobalStore.h"
+#include "Federation/FederationSubsystem.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Transport;

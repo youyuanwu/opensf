@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Federation/GlobalStoreProvider.h"
+#include "Federation/GlobalStore.h"
+#include "Federation/UpdateRequestBody.h"
+#include "Federation/UpdateReplyBody.h"
+#include "Federation/UpdateManager.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
@@ -163,7 +175,7 @@ bool UpdateManager::TryGetNonExponentialTarget(NodeIdRange const & neighborhoodR
         if (ranges_.size() > 0)
         {
             TimeSpan interval = now - ranges_[0].ReceiveTime;
-            StopwatchTime expireTime = now - TimeSpan::FromTicks(interval.Ticks / 2);
+            StopwatchTime expireTime = now - TimeSpan::FromTicks(interval.get_Ticks() / 2);
 
             size_t i;
             for (i = 0; i < ranges_.size() && ranges_[i].ReceiveTime < expireTime; i++);

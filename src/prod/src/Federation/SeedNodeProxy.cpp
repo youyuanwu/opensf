@@ -3,8 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/FederationConfig.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/CompletedAsyncOperation.h"
 #include "Federation/SeedNodeProxy.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

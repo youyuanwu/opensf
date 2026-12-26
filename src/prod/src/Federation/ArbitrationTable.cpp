@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Federation/ArbitrationTable.h"
-#include "Federation/VoteRequest.h"
+#include "Federation/VoteTypes.h"
+#include "Common/TimeoutHelper.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/FederationConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/SiteNodeTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Common/TimeoutHelper.h"
+#include "Federation/RoutingHeader.h"
+#include "Federation/RoutingManager.h"
+#include "Federation/RoutedOneWayReceiverContext.h"
+
+import std;
 
 using namespace Transport;
 using namespace Common;

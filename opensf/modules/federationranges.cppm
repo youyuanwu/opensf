@@ -3,9 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
 
-namespace Federation
+#include <vector>
+
+namespace Common { class TextWriter; class FormatOptions; }
+namespace Federation { struct NodeId; struct NodeIdRange; }
+
+export module opensf.federation.ranges;
+
+export namespace Federation
 {
     class NodeIdRangeTable
     {
@@ -20,15 +27,8 @@ namespace Federation
 
         bool get_AreAllRangesReceived() const;
 
-        std::vector<NodeIdRange>::const_iterator begin() const
-        {
-            return this->rangesNotReceived_.begin();
-        }
-
-        std::vector<NodeIdRange>::const_iterator end() const
-        {
-            return this->rangesNotReceived_.end();
-        }
+        std::vector<NodeIdRange>::const_iterator begin() const;
+        std::vector<NodeIdRange>::const_iterator end() const;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 

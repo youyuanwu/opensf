@@ -380,6 +380,20 @@ of a PCH. Its private [event module](../../opensf/modules/leaseevents.cppm)
 owns the TTL trace declaration; the implementation unit retains the
 process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
 
+Native `Federation`, `Federation.Test` and `FederationLoopback.Test` build
+without PCHs. Both test targets scan `SiteNodeHelper.cpp`. In the library,
+only `IMessageFilter.cpp` and `ReceiverContext.cpp` need no imports.
+The private [Federation event module](../../opensf/modules/federationevents.cppm)
+owns the site, arbitration, vote, broadcast and point-to-point trace sources.
+Keep the constructors in the implementation unit so the interface can
+forward-declare message, node and vote types and parse eagerly.
+
+[opensf.federation.ranges](../../opensf/modules/federationranges.cppm) owns
+the table of outstanding broadcast ranges. Include `NodeIdRange.h` with
+its `NodeId` prerequisite when using the table: the node and range wire
+types remain shared with header-based callers. This is separate from
+`opensf.servicemodel.federation`, which provides node ID generation.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
@@ -1333,7 +1347,8 @@ change.
 
 ## Header dependencies
 
-The native `Common`, `ServiceModel`, `Transport`, `ImageModel`, `ManagementCommon`,
+The native `Common`, `ServiceModel`, `Transport`, `LeaseAgent`, `Federation`,
+`ImageModel`, `ManagementCommon`,
 `Communication`, `TcpServiceCommunication`,
 `ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
 without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers

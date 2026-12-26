@@ -60,15 +60,31 @@ set( LINUX_SOURCES
 )
 
 include_directories("..")
-include_directories("../pch")
 
 add_library(objects_Federation OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_Federation ../stdafx.h)
 add_library(${lib_Federation} STATIC $<TARGET_OBJECTS:objects_Federation>)
 
 if(BUILD_SF_NATIVE)
-    target_link_libraries(objects_Federation PRIVATE Transport)
-    target_link_libraries(${lib_Federation} PUBLIC LeaseAgent PRIVATE Client)
+    add_library(SfFederationRanges OBJECT)
+    set_property(TARGET SfFederationRanges PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfFederationRanges PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/federationranges.cppm")
+    target_compile_options(SfFederationRanges PRIVATE -fno-delayed-template-parsing)
+    set_property(TARGET objects_Federation PROPERTY CXX_COMPILER_LAUNCHER "")
+    set_property(TARGET objects_Federation PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(../IMessageFilter.cpp ../ReceiverContext.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES OFF)
+    target_sources(objects_Federation PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/federationevents.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/federationevents.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    target_link_libraries(objects_Federation PRIVATE Transport SfFederationRanges)
+    target_link_libraries(${lib_Federation} PUBLIC LeaseAgent SfFederationRanges PRIVATE Client)
+else()
+    include_directories("../pch")
+    add_precompiled_header(objects_Federation ../stdafx.h)
 endif()
 
 set_target_properties(${lib_Federation} PROPERTIES 

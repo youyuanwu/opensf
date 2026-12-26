@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/NodeTypes.h"
+#include "Transport/MessageHeader.h"
+#include "Federation/FederationRoutingTokenHeader.h"
+
+import opensf.common.formatting;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
 
     bool RoutingToken::IsMergeSafe(uint64 version) const

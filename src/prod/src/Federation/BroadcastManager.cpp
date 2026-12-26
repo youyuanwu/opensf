@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/BroadcastTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/BroadcastRangeHeader.h"
+#include "Federation/BroadcastRelatesToHeader.h"
+#include "Federation/BroadcastStepHeader.h"
+#include "Common/ReaderQueue.h"
+#include "Federation/BroadcastReplyContext.h"
+#include "Federation/BroadcastAckReceiverContext.h"
+#include "Federation/BroadcastRequestReceiverContext.h"
+
+import std;
+import opensf.federation.events;
+import opensf.common.tracing;
 
 using namespace Federation;
 using namespace Transport;

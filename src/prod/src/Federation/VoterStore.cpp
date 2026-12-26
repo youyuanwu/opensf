@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Federation/SerializableActivationFactory.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Federation/VoterStoreHeader.h"
+#include "Federation/VoterStore.h"
+#include "Common/Threadpool.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

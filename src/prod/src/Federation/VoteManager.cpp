@@ -3,14 +3,32 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Federation/VoteProxy.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Federation/VoterStoreHeader.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Federation/VoterStore.h"
+#include "Federation/SendMessageAction.h"
+#include "Common/Threadpool.h"
+#include "Common/File.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "ktllogger/KtlLoggerPointers.h"
+#include "Store/StoreType.h"
+#include "Store/StoreFactoryParameters.h"
+#include "Store/ILocalStore.h"
+namespace ServiceModel { class HealthReport; }
+#include "Store/IStoreFactory.h"
 #include "Federation/SeedNodeProxy.h"
 #include "Federation/SharableProxy.h"
-#include "Federation/VoteEntry.h"
-#include "Federation/VoteManager.h"
+#include "Federation/WindowsAzureProxy.h"
 #include "Federation/ArbitrationOperation.h"
 #include "Federation/TicketGapRequest.h"
+
+import std;
+import opensf.federation.events;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -1005,7 +1023,7 @@ void VoteManager::Arbitrate(
         StopwatchTime now = Stopwatch::Now();
         if (type == ArbitrationType::KeepAlive)
         {
-            if (now < lastArbitrationTime_ + config.LeaseDuration - TimeSpan::FromTicks(config.LeaseSuspendTimeout.Ticks * 3 / 2))
+            if (now < lastArbitrationTime_ + config.LeaseDuration - TimeSpan::FromTicks(config.LeaseSuspendTimeout.get_Ticks() * 3 / 2))
             {
                 WriteInfo("Arbitration", siteNode_.IdString,
                     "Ignore keep alive request, last arbitration {0}",
@@ -1032,7 +1050,7 @@ void VoteManager::Arbitrate(
             }
             else if (continousArbitrations_ == 2)
             {
-                delay = TimeSpan::FromTicks(config.LeaseSuspendTimeout.Ticks / 2);
+                delay = TimeSpan::FromTicks(config.LeaseSuspendTimeout.get_Ticks() / 2);
             }
             else if (continousArbitrations_ == 3)
             {
@@ -1040,7 +1058,7 @@ void VoteManager::Arbitrate(
             }
             else
             {
-                delay = min(config.LeaseSuspendTimeout + TimeSpan::FromTicks(config.ArbitrationRequestDelay.Ticks * (continousArbitrations_ - 3)), config.ArbitrationTimeout - config.ArbitrationRequestDelay);
+                delay = min(config.LeaseSuspendTimeout + TimeSpan::FromTicks(config.ArbitrationRequestDelay.get_Ticks() * (continousArbitrations_ - 3)), config.ArbitrationTimeout - config.ArbitrationRequestDelay);
             }
         }
 

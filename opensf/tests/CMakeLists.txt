@@ -59,8 +59,8 @@ add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRE
 
 add_sf_test(FederationLoopback.Test federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)
-target_link_libraries(FederationLoopback.Test PRIVATE Federation)
-target_precompile_headers(FederationLoopback.Test REUSE_FROM Federation.Test)
+target_link_libraries(FederationLoopback.Test PRIVATE Federation Transport)
+set_property(TARGET FederationLoopback.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Federation/test")
 
 add_sf_test(FabricGateway.Test gateway/FabricGateway.Test.cpp

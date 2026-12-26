@@ -3,8 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PointToPointEventSource.h"
+#include "Federation/BroadcastTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/NodeDoesNotMatchFaultBody.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/TimeoutHelper.h"
+#include "Transport/MulticastDatagramSender.h"
+#include "Transport/RequestAsyncOperation.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
+#include "Federation/RoutingHeader.h"
+#include "Federation/RoutingManager.h"
+#include "Common/Threadpool.h"
+
+import std;
+import opensf.federation.events;
+import opensf.common.tracing;
 
 using namespace Federation;
 using namespace Transport;

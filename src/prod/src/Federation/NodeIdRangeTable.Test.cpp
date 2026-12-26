@@ -3,10 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
+#include "ServiceModel/federation/NodeId.h"
+#include "Federation/NodeIdRange.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.federation.ranges;
+import opensf.common.tracing;
 
 namespace FederationUnitTests
 {
@@ -71,10 +75,10 @@ namespace FederationUnitTests
 
         VERIFY_IS_FALSE(table.AreAllRangesReceived);
 
-        for (auto range : table)
-        {
-            VERIFY_IS_TRUE(range == first || range == third);
-        }
+        auto snapshot = table;
+        BOOST_REQUIRE_EQUAL(std::distance(snapshot.begin(), snapshot.end()), 2);
+        VERIFY_IS_TRUE(*snapshot.begin() == first);
+        VERIFY_IS_TRUE(*std::next(snapshot.begin()) == third);
 
         table.AddRange(first);
 
@@ -88,6 +92,8 @@ namespace FederationUnitTests
         table.AddRange(third);
 
         VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        VERIFY_IS_TRUE(table.begin() == table.end());
+        VERIFY_ARE_EQUAL(2, std::distance(snapshot.begin(), snapshot.end()));
     }
 
     BOOST_AUTO_TEST_CASE(DuplicateTest)
