@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ConfigEntry.h"
+#include "Common/PerformanceCounterData.h"
+#include "Common/Stopwatch.h"
+#include "Common/Timer.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.infrastructure;
+import opensf.failover.ra.retry;
+import opensf.failover.requests;
 
 using namespace std;
 using namespace Common;
@@ -147,7 +159,7 @@ PendingReplicaUploadState::Action PendingReplicaUploadState::CreateNoOpAction(St
     return result;
 }
 
-std::string PendingReplicaUploadState::TraceData::AddField(Common::TraceEvent& traceEvent, std::string const& name)
+std::string PendingReplicaUploadTraceData::AddField(Common::TraceEvent& traceEvent, std::string const& name)
 {
     string format = "LastReplicaUpState {0}. Pending Count = {1}. IsComplete = {2}. Elapsed = {3}. Random Pending Entity Id = {4}";
     size_t index = 0;
@@ -161,7 +173,7 @@ std::string PendingReplicaUploadState::TraceData::AddField(Common::TraceEvent& t
     return format;
 }
 
-void PendingReplicaUploadState::TraceData::FillEventData(Common::TraceEventContext& context) const
+void PendingReplicaUploadTraceData::FillEventData(Common::TraceEventContext& context) const
 {
     context.Write(Owner);
     context.Write(PendingReplicaCount);
@@ -170,7 +182,7 @@ void PendingReplicaUploadState::TraceData::FillEventData(Common::TraceEventConte
     context.Write(RandomPendingEntityTraceId);
 }
 
-void PendingReplicaUploadState::TraceData::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
+void PendingReplicaUploadTraceData::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
 {
     w << wformatString("LastReplicaUpState {0}. Pending Count = {1}. IsComplete = {2}. Elapsed = {3}. Random Pending Entity Id = {4}", Owner, PendingReplicaCount, IsComplete, Elapsed, RandomPendingEntityTraceId);
 }

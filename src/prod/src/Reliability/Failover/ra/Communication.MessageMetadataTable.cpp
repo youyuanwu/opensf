@@ -3,12 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/Global.h"
+#include "Common/StringUtility.h"
+#include "Communication.MessageTarget.h"
+#include "Communication.StalenessCheckType.h"
 
-#include "ServiceModel/management/ResourceMonitor/public.h"
+import std;
+import opensf.failover.ra.routing;
+import opensf.servicemodel.resourcemonitor;
 
 using namespace std;
 using namespace Common;
+using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::Communication;
 using namespace Reliability::ReconfigurationAgentComponent::Communication::StalenessCheckType;

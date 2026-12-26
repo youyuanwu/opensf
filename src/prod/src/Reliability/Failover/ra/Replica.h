@@ -9,6 +9,23 @@ namespace Reliability
 {
     namespace ReconfigurationAgentComponent
     {
+        class Replica;
+
+        class ReplicaTraceWriter
+        {
+            DENY_COPY(ReplicaTraceWriter);
+        public:
+            ReplicaTraceWriter(Replica const & replica);
+
+            static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
+
+            void FillEventData(Common::TraceEventContext & context) const;
+            void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+
+        private:
+            Replica const & replica_;
+        };
+
         // Represents a replica within RA
         class Replica : public Serialization::FabricSerializable
         {
@@ -205,20 +222,8 @@ namespace Reliability
                 state_,
                 lastUpdated_);
 
-            class TraceWriter
-            {
-                DENY_COPY(TraceWriter);
-            public:
-                TraceWriter(Replica const & replica);
-
-                static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
-
-                void FillEventData(Common::TraceEventContext & context) const;
-                void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-
-            private:
-                Replica const & replica_;
-            };
+            friend class ReplicaTraceWriter;
+            using TraceWriter = ReplicaTraceWriter;
 
         private:
             void Initialize();

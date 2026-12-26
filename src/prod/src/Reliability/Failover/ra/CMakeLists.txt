@@ -204,8 +204,14 @@ if(BUILD_SF_NATIVE)
             "${ra_modules}/diagnostics.cppm"
             "${ra_modules}/storage.cppm")
     set(ra_private_modules
+        "${ra_modules}/agent.cppm"
         "${ra_modules}/com.cppm"
+        "${ra_modules}/events.cppm"
+        "${ra_modules}/messages.cppm"
+        "${ra_modules}/routing.cppm"
         "${ra_modules}/actions.cppm")
+    set_source_files_properties("${ra_modules}/events.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_FailoverRA PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(objects_FailoverRA PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${ra_private_modules})
@@ -219,17 +225,19 @@ if(BUILD_SF_NATIVE)
         ComProxyReplicator.CatchupReplicaSetAsyncOperation.cpp
         ComProxyReplicator.ChangeRoleAsyncOperation.cpp
         ComProxyReplicator.CloseAsyncOperation.cpp
-        ComProxyReplicator.cpp
         ComProxyReplicator.OnDataLossAsyncOperation.cpp
         ComProxyReplicator.OpenAsyncOperation.cpp
         ComProxyReplicator.UpdateEpochAsyncOperation.cpp
+        ComProxyReplicator.cpp
         ComProxyStatefulService.ChangeRoleAsyncOperation.cpp
         ComProxyStatefulService.CloseAsyncOperation.cpp
-        ComProxyStatefulService.cpp
         ComProxyStatefulService.OpenAsyncOperation.cpp
+        ComProxyStatefulService.cpp
         ComProxyStatelessService.CloseAsyncOperation.cpp
-        ComProxyStatelessService.cpp
         ComProxyStatelessService.OpenAsyncOperation.cpp
+        ComProxyStatelessService.cpp
+        Communication.MessageMetadataTable.cpp
+        Diagnostics.EventWriterImpl.cpp
         Diagnostics.PerformanceCounters.cpp
         Diagnostics.TraceEventType.cpp
         FMMessageStage.cpp
@@ -240,33 +248,55 @@ if(BUILD_SF_NATIVE)
         FailoverUnitTraceEnumerations.cpp
         Hosting.HostingEventName.cpp
         Hosting.TerminateServiceHostReason.cpp
+        Infrastructure.AsyncJobQueue.cpp
+        Infrastructure.BackgroundWorkManager.cpp
         Infrastructure.BackgroundWorkManagerWithRetry.cpp
+        Infrastructure.EntityExecutionContext.cpp
         Infrastructure.EntityJobItemBase.cpp
+        Infrastructure.EntityJobItemTraceInformation.cpp
+        Infrastructure.EntitySet.cpp
         Infrastructure.EntitySetIdentifier.cpp
         Infrastructure.EntitySetName.cpp
         Infrastructure.JobItemDescription.cpp
         Infrastructure.JobItemName.cpp
+        Infrastructure.JobQueueManager.cpp
+        Infrastructure.MultipleEntityBackgroundWorkManager.cpp
+        Infrastructure.MultipleEntityWork.cpp
+        Infrastructure.MultipleEntityWorkManager.cpp
+        Infrastructure.RetryTimer.cpp
+        Infrastructure.SetMembershipFlag.cpp
         Infrastructure.StateMachineAction.cpp
         Infrastructure.StateMachineActionQueue.cpp
+        Infrastructure.Threadpool.cpp
+        Message.cpp
+        Node.NodeDeactivationInfo.cpp
+        Node.PendingReplicaUploadState.cpp
         Node.ServiceTypeUpdateResult.cpp
+        ProxyActions.cpp
         ProxyActionsList.ConcurrentExecutionCompatibilityLookupTable.cpp
         ProxyActionsList.cpp
-        ProxyActions.cpp
         ProxyActionsListTypes.cpp
         ProxyConfigurationStage.cpp
+        ProxyErrorCode.cpp
         ProxyId.cpp
         ProxyMessageFlags.cpp
         ProxyMessageStage.cpp
+        ProxyReplyMessageBody.cpp
+        ProxyRequestMessageBody.cpp
+        ProxyUpdateServiceDescriptionReplyMessageBody.cpp
         RAReplicaOpenMode.cpp
         ReadWriteStatusState.cpp
         ReconfigurationProgressStages.cpp
+        Replica.cpp
         ReplicaCloseMode.cpp
         ReplicaCloseModeName.cpp
         ReplicaMessageStage.cpp
         ReplicaOpenMode.cpp
+        ReplicaProxy.cpp
         ReplicaProxyStates.cpp
         ReplicaStates.cpp
         ReplicatorStates.cpp
+        ReportFaultMessageBody.cpp
         RetryableErrorState.cpp
         RetryableErrorStateName.cpp
         RetryableErrorStateThresholdCollection.cpp
@@ -275,6 +305,7 @@ if(BUILD_SF_NATIVE)
         Storage.FaultInjectionAdapter.cpp
         Storage.InMemoryKeyValueStoreState.cpp
         Storage.KeyValueStoreFactory.cpp
+        Storage.LocalStoreAdapter.cpp
         Upgrade.FabricCodeVersionClassifier.cpp
         Upgrade.UpgradeStateName.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)

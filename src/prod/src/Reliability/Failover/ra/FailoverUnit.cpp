@@ -6053,21 +6053,21 @@ void FailoverUnit::WriteToEtw(uint16 contextSequenceId) const
         replicas_);
 }
 
-FailoverUnit::TraceWriter::TraceWriter(FailoverUnit const & ft)
+FailoverUnitTraceWriter::FailoverUnitTraceWriter(FailoverUnit const & ft)
 : ft_(ft)
 {
     Initialize();
 }
 
-FailoverUnit::TraceWriter::TraceWriter(FailoverUnit const & ft, TraceWriter const &) : ft_(ft)
+FailoverUnitTraceWriter::FailoverUnitTraceWriter(FailoverUnit const & ft, FailoverUnitTraceWriter const &) : ft_(ft)
 {
 }
 
-void FailoverUnit::TraceWriter::Initialize()
+void FailoverUnitTraceWriter::Initialize()
 {
 }
 
-string FailoverUnit::TraceWriter::AddField(Common::TraceEvent & traceEvent, string const & name)
+string FailoverUnitTraceWriter::AddField(Common::TraceEvent & traceEvent, string const & name)
 {
     string format = "{0} {1} {2} {3}/{4}/{5} {6} {7}:{8} {9} {10} {11} | [{12} {13} {14} {15}] {16} {17} {18} {19}";
     size_t index = 0;
@@ -6099,7 +6099,7 @@ string FailoverUnit::TraceWriter::AddField(Common::TraceEvent & traceEvent, stri
     return format;
 }
 
-void FailoverUnit::TraceWriter::FillEventData(Common::TraceEventContext & context) const
+void FailoverUnitTraceWriter::FillEventData(Common::TraceEventContext & context) const
 {
     auto lifeCycleState = GetLifeCycleTraceState();
 
@@ -6134,7 +6134,7 @@ void FailoverUnit::TraceWriter::FillEventData(Common::TraceEventContext & contex
     context.Write(ft_.lastUpdated_);
 }
 
-void FailoverUnit::TraceWriter::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void FailoverUnitTraceWriter::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("{0} {1} {2} {3}/{4}/{5} {6}",
         ft_.FailoverUnitId.Guid,
@@ -6165,7 +6165,7 @@ void FailoverUnit::TraceWriter::WriteTo(Common::TextWriter& writer, Common::Form
         ft_.LastUpdatedTime);
 }
 
-FailoverUnitLifeCycleTraceState::Enum FailoverUnit::TraceWriter::GetLifeCycleTraceState() const
+FailoverUnitLifeCycleTraceState::Enum FailoverUnitTraceWriter::GetLifeCycleTraceState() const
 {
     if (ft_.IsClosed)
     {

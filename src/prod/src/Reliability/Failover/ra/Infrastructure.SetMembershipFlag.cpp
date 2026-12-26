@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.infrastructure;
 
 using namespace std;
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Infrastructure;
@@ -31,5 +34,5 @@ void SetMembershipFlag::SetValue(bool value, StateMachineActionQueue & queue)
     }
 
     isSet_ = value;
-    queue.Enqueue(make_unique<EntitySet::ChangeSetMembershipAction>(id_, value));
+    queue.Enqueue(std::make_unique<EntitySet::ChangeSetMembershipAction>(id_, value));
 }       

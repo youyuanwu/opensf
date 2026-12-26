@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/DateTime.h"
+#include "Reliability/Failover/FailoverPointers.h"
+#include "Reliability/Failover/common/ReplicaTypes.h"
+#include "ReplicaMessageStage.h"
+#include "ReplicaStates.h"
+#include "Replica.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.ra.events;
 
 using namespace std;
 using namespace Common;
@@ -453,12 +462,12 @@ void Replica::WriteToEtw(uint16 contextSequenceId) const
     RAEventSource::Events->RAReplica(contextSequenceId, traceWriter);
 }
 
-Replica::TraceWriter::TraceWriter(Replica const & replica)
+ReplicaTraceWriter::ReplicaTraceWriter(Replica const & replica)
 : replica_(replica)
 {
 }
 
-string Replica::TraceWriter::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+string ReplicaTraceWriter::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
     std::string format = "{0}/{1}/{2} {3} {4} {5} {6} {7} {8} {9} {10} {11}:{12} {13} {14} {15} {16}";
     size_t index = 0;
@@ -488,7 +497,7 @@ string Replica::TraceWriter::AddField(Common::TraceEvent & traceEvent, std::stri
     return format;
 }
 
-void Replica::TraceWriter::FillEventData(Common::TraceEventContext & context) const
+void ReplicaTraceWriter::FillEventData(Common::TraceEventContext & context) const
 {
     context.WriteCopy<uint>(static_cast<uint>(replica_.PreviousConfigurationRole));
     context.WriteCopy<uint>(static_cast<uint>(replica_.IntermediateConfigurationRole));
@@ -511,7 +520,7 @@ void Replica::TraceWriter::FillEventData(Common::TraceEventContext & context) co
     context.Write(replica_.deactivationInfo_);
 }
 
-void Replica::TraceWriter::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ReplicaTraceWriter::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("{0}/{1}/{2} {3} {4} {5} {6} {7} {8} {9}",
         replica_.desc_.PreviousConfigurationRole,

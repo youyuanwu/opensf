@@ -3,14 +3,36 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/FabricComponent.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/FabricSerializer.h"
+#include "Common/Path.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "Store/StorePointers.h"
+#include "Store/StoreConfig.h"
+#include "Store/StoreType.h"
+#include "Store/ILocalStore.h"
+#include "ktllogger/KtlLoggerPointers.h"
+#include "Store/StoreFactoryParameters.h"
+#include "Store/IStoreFactory.h"
+#include "Storage.Api.RowType.h"
+#include "Storage.Api.OperationType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.config;
+import opensf.failover.ra.agent;
+import opensf.failover.ra.diagnostics;
+import opensf.failover.ra.infrastructure;
+import opensf.failover.ra.storage;
 
 using namespace std;
 
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Common;
-using namespace Transport;
 using namespace Store;
 using namespace Federation;
 using namespace Infrastructure;

@@ -11,6 +11,26 @@ namespace Reliability
     {
         namespace Node
         {
+            struct PendingReplicaUploadTraceData
+            {
+                explicit PendingReplicaUploadTraceData(Reliability::FailoverManagerId const & owner) :
+                    PendingReplicaCount(0),
+                    IsComplete(false),
+                    Owner(owner)
+                {
+                }
+
+                uint64 PendingReplicaCount;
+                bool IsComplete;
+                Reliability::FailoverManagerId Owner;
+                Common::TimeSpan Elapsed;
+                std::string RandomPendingEntityTraceId;
+
+                static std::string AddField(Common::TraceEvent& traceEvent, std::string const& name);
+                void FillEventData(Common::TraceEventContext& context) const;
+                void WriteTo(Common::TextWriter&, Common::FormatOptions const&) const;
+            };
+
             // This class manages all the pending replica upload state
             // Pending replica upload is started after node up ack
             // and completes after the last replica up reply is received
@@ -18,25 +38,7 @@ namespace Reliability
             class PendingReplicaUploadState
             {
             public:
-                struct TraceData
-                {
-                    explicit TraceData(Reliability::FailoverManagerId const & owner) :
-                        PendingReplicaCount(0),
-                        IsComplete(false),
-                        Owner(owner)
-                    {
-                    }
-
-                    uint64 PendingReplicaCount;
-                    bool IsComplete;
-                    Reliability::FailoverManagerId Owner;
-                    Common::TimeSpan Elapsed;
-                    std::string RandomPendingEntityTraceId;
-
-                    static std::string AddField(Common::TraceEvent& traceEvent, std::string const& name);
-                    void FillEventData(Common::TraceEventContext& context) const;
-                    void WriteTo(Common::TextWriter&, Common::FormatOptions const&) const;
-                };
+                using TraceData = PendingReplicaUploadTraceData;
 
                 struct Action
                 {

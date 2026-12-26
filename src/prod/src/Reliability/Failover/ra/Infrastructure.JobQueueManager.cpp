@@ -3,11 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.agent;
+import opensf.failover.ra.infrastructure;
 
 using namespace std;
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Infrastructure;

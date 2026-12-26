@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ConfigEntry.h"
+#include "Common/PerformanceCounterData.h"
+#include "Common/Stopwatch.h"
+#include "Common/Timer.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.agent;
+import opensf.failover.ra.events;
+import opensf.failover.ra.infrastructure;
+import opensf.failover.ra.retry;
 
 using namespace std;
 using namespace Common;
