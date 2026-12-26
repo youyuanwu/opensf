@@ -454,6 +454,15 @@ checks the activator-host flag and reuse of the selected activator. Use
 [Hosting.Protocol.h](../../src/prod/src/Hosting2/Hosting.Protocol.h) for
 IPC action names without pulling in the protocol payload umbrella.
 
+The application host, its container, the in-process, single-package,
+multi-package and non-activated hosts, and the COM runtime build without
+the Hosting PCH. The host stores the log manager through its underlying
+`KSharedPtr` so only the implementation needs
+[LogManagerTypes.h](../../src/prod/src/data/logicallog/LogManagerTypes.h).
+Registration reply serialization uses
+[SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)
+on both sides to keep the KTL log ID and fixed-width path serializers visible.
+
 The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
 The [NAT module](../../opensf/modules/hosting/nat.cppm) owns the three

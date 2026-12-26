@@ -4,7 +4,21 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include <FabricRuntime_.h>
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComAsyncOperationWaiter.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/ComUtility.h"
+#include "Common/ParameterValidator.h"
+#include "Common/TimeoutHelper.h"
+#include "ServiceGroup/Service/ServiceGroup.InternalPublic.h"
+#include "Hosting2/ServiceFactoryManager.h"
+#include "Hosting2/ApplicationHostContainer.h"
+#include "Hosting2/ComFabricRuntime.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -347,9 +347,11 @@ if(BUILD_SF_NATIVE)
         ../ActivateProcessRequest.cpp
         ../ActivatorRequestor.cpp
         ../ApplicationEnvironmentContext.cpp
+        ../ApplicationHost.cpp
         ../ApplicationHostCodePackageActivator.cpp
         ../ApplicationHostCodePackageOperationReply.cpp
         ../ApplicationHostCodePackageOperationRequest.cpp
+        ../ApplicationHostContainer.cpp
         ../ApplicationHostContext.cpp
         ../ApplicationHostIsolationContext.cpp
         ../ApplicationHostRegistration.cpp
@@ -378,6 +380,7 @@ if(BUILD_SF_NATIVE)
         ../ComDataPackage.cpp
         ../ComDummyReplicator.cpp
         ../ComFabricNodeContextResult.cpp
+        ../ComFabricRuntime.cpp
         ../ComGuestServiceCodePackageActivationManager.cpp
         ../ComGuestServiceInstance.cpp
         ../ComGuestServiceReplica.cpp
@@ -463,6 +466,7 @@ if(BUILD_SF_NATIVE)
         ../ManageOverlayNetworkAction.cpp
         ../ManageOverlayNetworkResourcesReply.cpp
         ../ManageOverlayNetworkResourcesRequest.cpp
+        ../MultiCodePackageApplicationHost.cpp
         ../NatIPAM.cpp
         ../NetworkConfig.cpp
         ../NetworkContextType.cpp
@@ -504,6 +508,7 @@ if(BUILD_SF_NATIVE)
         ../ReservationManager.cpp
         ../RuntimeRegistration.cpp
         ../RuntimeRegistrationTable.cpp
+        ../RuntimeSharingHelper.cpp
         ../SecurityGroup.cpp
         ../SecurityIdentityMap.cpp
         ../SecurityPrincipalHelper.cpp
@@ -511,6 +516,7 @@ if(BUILD_SF_NATIVE)
         ../SecurityPrincipalsProvider.cpp
         ../SecurityUser.cpp
         ../ServiceAccount.cpp
+        ../ServiceFactoryManager.cpp
         ../ServiceFactoryRegistration.cpp
         ../ServiceFactoryRegistrationTable.cpp
         ../ServicePackageContext.cpp
