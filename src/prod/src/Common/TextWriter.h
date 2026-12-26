@@ -45,12 +45,13 @@ namespace Common
         void WriteElementEnd(int &)             {}
         void WriteString(std::string const & value);
         void Write(VariableArgument const & arg);
+        void WriteFormat(StringLiteral format, std::span<VariableArgument const> args);
 
         template <class... Args> requires (sizeof...(Args) > 0)
         void Write(StringLiteral format, Args&&... args)
         {
             std::array<VariableArgument, sizeof...(Args)> arguments{std::forward<Args>(args)...};
-            InternalWrite(format, arguments);
+            WriteFormat(format, arguments);
         }
 
         void WriteLine(VariableArgument const & arg);
@@ -67,9 +68,6 @@ namespace Common
         virtual ~TextWriter() {}
         virtual void WriteAsciiBuffer(char const * buf, size_t ccLen) = 0;
         virtual void WriteUnicodeBuffer(wchar_t const * buf, size_t ccLen) = 0;
-
-    private:
-        void InternalWrite(StringLiteral format, std::span<VariableArgument const> args);
     };
 
     class StringWriter : public TextWriter

@@ -84,6 +84,16 @@ int CopyCount = 0;
         BOOST_REQUIRE(wformatString("{0}", values) == L"(one two)");
     }
 
+    BOOST_AUTO_TEST_CASE(FormatBorrowedTextWithStandardArguments)
+    {
+        Foo value(17);
+        int const copies = CopyCount;
+        auto text = std::format("{:>9} {:04x} {}", opensf::as_text(value), 42,
+            opensf::as_text(L"\u03a9\U0001f30d"));
+        BOOST_REQUIRE(text == "  Foo: 17 002a \u03a9\U0001f30d");
+        BOOST_REQUIRE(CopyCount == copies);
+    }
+
     BOOST_AUTO_TEST_CASE(FormatOnlySuppliedArguments)
     {
         BOOST_REQUIRE(formatString("{14}/{0}/{14}", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)

@@ -5,8 +5,11 @@
 
 #pragma once
 
+#include <array>
+#include <format>
+#include <span>
 #include <string>
-#include "Common/FormatHandler.h"
+#include <string_view>
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
@@ -32,406 +35,45 @@ namespace Common
 		{
 		}
 
-		void operator()(
-			StringLiteral type,
-			StringLiteral format) const
+		void operator()(StringLiteral type, StringLiteral format) const
 		{
-			operator()(type, format, std::wstring());
+			// The no-id overload historically supplies an empty first insertion.
+			operator()(type, std::wstring(), format, std::wstring());
 		}
 
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0) const
+		template <class... Args>
+		void operator()(StringLiteral type, StringLiteral format, Args const &... args) const
 		{
-			bool useETW = event_.IsETWSinkEnabled();
-			bool useFile = event_.IsFileSinkEnabled();
-			bool useConsole = event_.IsConsoleSinkEnabled();
-
-			if (useETW || useFile || useConsole)
-			{
-				std::wstring text = wformatString(format, a0);
-
-				event_.WriteTextEvent(type, std::wstring(), text, useETW, useFile, useConsole);
-			}
+			operator()(type, std::wstring(), format, args...);
 		}
 
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1) const
+		template <class... Args>
+		void operator()(StringLiteral type, std::wstring const & id, StringLiteral format, Args const &... args) const
 		{
-			operator()(type, std::wstring(), format, a0, a1);
+			// Legacy conversions (notably ErrorCode::ReadValue) precede sink filtering.
+			std::array<VariableArgument, sizeof...(Args)> arguments{args...};
+			WriteLegacy(type, id, format, arguments);
 		}
 
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2) const
+		template <class... Args>
+		void Fmt(StringLiteral type, std::format_string<Args...> format, Args &&... args) const
 		{
-			operator()(type, std::wstring(), format, a0, a1, a2);
+			WriteFormatted(type, {}, format.get(), std::make_format_args(args...));
 		}
 
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3) const
+		template <class... Args>
+		void Fmt(StringLiteral type, std::wstring const & id, std::format_string<Args...> format, Args &&... args) const
 		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3);
+			WriteFormatted(type, id, format.get(), std::make_format_args(args...));
 		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9,
-			VariableArgument const & a10) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9,
-			VariableArgument const & a10,
-			VariableArgument const & a11) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9,
-			VariableArgument const & a10,
-			VariableArgument const & a11,
-			VariableArgument const & a12) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12);
-		}
-
-		void operator()(
-			StringLiteral type,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9,
-			VariableArgument const & a10,
-			VariableArgument const & a11,
-			VariableArgument const & a12,
-			VariableArgument const & a13) const
-		{
-			operator()(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13);
-		}
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9,
-			VariableArgument const & a10) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9,
-			VariableArgument const & a10,
-			VariableArgument const & a11) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9,
-			VariableArgument const & a10,
-			VariableArgument const & a11,
-			VariableArgument const & a12) const;
-
-		void operator()(
-			StringLiteral type,
-			std::wstring const & id,
-			StringLiteral format,
-			VariableArgument const & a0,
-			VariableArgument const & a1,
-			VariableArgument const & a2,
-			VariableArgument const & a3,
-			VariableArgument const & a4,
-			VariableArgument const & a5,
-			VariableArgument const & a6,
-			VariableArgument const & a7,
-			VariableArgument const & a8,
-			VariableArgument const & a9,
-			VariableArgument const & a10,
-			VariableArgument const & a11,
-			VariableArgument const & a12,
-			VariableArgument const & a13) const;
 
 	private:
+		void WriteLegacy(StringLiteral type, std::wstring const & id, StringLiteral format, std::span<VariableArgument const> args) const;
+		void WriteFormatted(StringLiteral type, std::wstring const & id, std::string_view format, std::format_args args) const;
+
+		template <class Format>
+		void WriteIfEnabled(StringLiteral type, std::wstring const & id, Format format) const;
+
 		TraceEvent & event_;
 	};
 

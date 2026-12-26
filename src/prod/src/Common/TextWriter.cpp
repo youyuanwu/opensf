@@ -17,6 +17,7 @@
 #include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
+#include "Common/StdFormat.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
 #include "Common/VariableArgument.h"
@@ -125,7 +126,7 @@ namespace Common
     // - A string cannot end on "{"
     // - "{" must be followed by a number
     // - Others
-    void TextWriter::InternalWrite(StringLiteral format, std::span<VariableArgument const> args)
+    void TextWriter::WriteFormat(StringLiteral format, std::span<VariableArgument const> args)
     {
         const char* chunk_beg = format.begin();
         const char* p = chunk_beg;
@@ -252,4 +253,9 @@ namespace Common
     {
         return StringUtility::Utf16ToUtf8(format);
     }
+}
+
+std::string opensf::text_argument::to_utf8() const
+{
+    return Common::StringUtility::Utf16ToUtf8(Common::wformatString(value));
 }

@@ -213,6 +213,37 @@ Use `Common/TraceEventContext.h` to populate event descriptors,
 need the provider, sinks or serializer. Code generating trace manifests
 must include `Common/TraceManifestGenerator.h` directly.
 
+### Migrating text traces
+
+Existing `WriteInfo`, `WriteWarning`, `WriteError` and `WriteNoise` calls keep
+SF formatting. Their `TextTraceWriter` overloads are variadic, including the
+forms with a `std::wstring` trace ID. Use `.Fmt` explicitly for compile-time
+checked standard format strings. Both paths check the same sinks before
+rendering and pass the result to the existing SF text event.
+
+```cpp
+Trace.WriteInfo("Worker", "node={0,08:X}", node);
+Trace.WriteInfo.Fmt("Worker", "node={:08X}", node);
+Trace.WriteWarning.Fmt("Worker", traceId, "node={} failed: {}", node, opensf::as_text(error));
+```
+
+For SF values with `WriteTo` or `WriteToTextWriter`, and for SF wide strings,
+import `opensf.common.formatting` or include `Common/StdFormat.h` for
+`opensf::as_text`. The adapter borrows its input for the current call and
+renders it as UTF-8 only when formatted. It also works with `std::format`.
+Use ordinary UTF-8 strings directly. `.Fmt` converts the completed UTF-8
+message to SF UTF-16 before dispatch; it does not change sink encodings.
+Keep runtime formats and SF-only specifiers on the legacy path.
+
+To compare disabled calls and formatting to UTF-16 without sink I/O:
+
+```sh
+(cd out/build/linux-dev/src/prod/src/Common/test && \
+    ../../../../../test/Common.Test --run_test=TextTraceWriterTests/PerfTest --log_level=message)
+```
+
+### Header diagnostics
+
 Clang 21 can suggest private PAL, glibc and Boost.Test headers instead of
 their public interfaces, or flag `windows.h` as unused when PAL supplies its
 declarations indirectly. Keep the public includes. For those sources, add
