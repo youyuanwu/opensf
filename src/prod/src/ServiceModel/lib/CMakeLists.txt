@@ -749,18 +749,21 @@ add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 
 if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
-    add_library(SfModelV2 OBJECT)
-    set_property(TARGET SfModelV2 PROPERTY CXX_COMPILER_LAUNCHER "")
-    target_sources(SfModelV2 PUBLIC FILE_SET CXX_MODULES
+    add_library(SfServiceModelModules OBJECT)
+    set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm")
-    target_link_libraries(objects_servicemodel PRIVATE SfModelV2)
-    target_link_libraries(${lib_ServiceModel} PUBLIC SfModelV2)
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
+    target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
+    target_link_libraries(${lib_ServiceModel} PUBLIC SfServiceModelModules)
 
-    set(model_v2_sources ${LINUX_SOURCES})
-    list(FILTER model_v2_sources INCLUDE REGEX "^\\.\\./modelV2/")
+    set(module_sources ${LINUX_SOURCES})
+    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/FaultAnalysisService/Chaos|naming)/")
 
     set_source_files_properties(
+        ${module_sources}
         ../ApplicationIsolationPolicyType.cpp
         ../ApplicationStatus.cpp
         ../ApplicationTypeStatus.cpp
@@ -772,7 +775,6 @@ if(BUILD_SF_NATIVE)
         ../DeploymentStatus.cpp
         ../DllHostIsolationPolicyType.cpp
         ../EntryPointStatus.cpp
-        ${model_v2_sources}
         ../PackageSharingPolicyTypeScope.cpp
         ../PartitionSchemeDescription.cpp
         ../Priority.cpp
@@ -790,10 +792,6 @@ if(BUILD_SF_NATIVE)
         ../management/ImageStore/CopyFlag.cpp
         ../management/FaultAnalysisService/TestCommandProgressState.cpp
         ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
-        ../naming/NamePropertyOperationType.cpp
-        ../naming/PropertyBatchInfoType.cpp
-        ../naming/PartitionKind.cpp
-        ../naming/UserServiceState.cpp
         ../reliability/failover/NodeUpgradePhase.cpp
         ../reliability/failover/ReconfigurationResult.cpp
         ../reliability/failover/ReplicaLifeCycleState.cpp
@@ -855,9 +853,6 @@ if(BUILD_SF_NATIVE)
         ../management/FaultAnalysisService/QuorumLossMode.cpp
         ../management/FaultAnalysisService/RestartPartitionMode.cpp
         ../management/FaultAnalysisService/PartitionSelectorType.cpp
-        ../management/FaultAnalysisService/Chaos/ChaosStatus.cpp
-        ../management/FaultAnalysisService/Chaos/ChaosScheduleStatus.cpp
-        ../naming/ServiceLocationVersion.cpp
         ../reliability/failover/NodeDeactivationIntent.cpp
         ../reliability/failover/ConsistencyUnitId.cpp
         ../reliability/failover/NodeDeactivationStatus.cpp

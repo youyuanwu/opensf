@@ -3,8 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include <cstddef>
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/management/FaultAnalysisService/FASResource.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.strings;
+import opensf.servicemodel.chaos;
 
 using namespace std;
 using namespace Common;

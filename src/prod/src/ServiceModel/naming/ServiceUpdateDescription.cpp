@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <memory>
+#include "Common/ErrorCode.h"
+#include "Common/ServicePlacementPolicyHelper.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/naming/PartitionKind.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.strings;
+import opensf.servicemodel.naming;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/SizeEstimatorHelper.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.servicemodel.naming;
 
 using namespace Common;
 using namespace std;

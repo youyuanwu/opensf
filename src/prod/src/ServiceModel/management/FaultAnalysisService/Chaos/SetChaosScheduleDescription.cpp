@@ -3,10 +3,17 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include <memory>
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.chaos;
 
 using namespace Common;
-using namespace Naming;
 using namespace ServiceModel;
 using namespace std;
 

@@ -1919,6 +1919,31 @@ namespace ServiceModelTests
 
     BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
 
+    BOOST_AUTO_TEST_CASE(ChaosStoppedEventRoundTrip)
+    {
+        using Management::FaultAnalysisService::ChaosEvent;
+        FABRIC_STOPPED_EVENT stopped{};
+        stopped.TimeStampUtc = DateTime::Now().AsFileTime;
+        stopped.Reason = L"schedule finished";
+        FABRIC_CHAOS_EVENT input{FABRIC_CHAOS_EVENT_KIND_STOPPED, &stopped};
+        ChaosEvent event;
+        BOOST_REQUIRE(event.FromPublicApi(input).IsSuccess());
+
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&event, buffer).IsSuccess());
+        ChaosEvent restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+
+        ScopedHeap heap;
+        FABRIC_CHAOS_EVENT output{};
+        BOOST_REQUIRE(restored.ToPublicApi(heap, output).IsSuccess());
+        BOOST_REQUIRE(output.Kind == input.Kind && output.Value != nullptr);
+        auto result = static_cast<FABRIC_STOPPED_EVENT const *>(output.Value);
+        BOOST_REQUIRE(result->Reason != nullptr);
+        BOOST_CHECK(wstring(result->Reason) == stopped.Reason);
+        BOOST_CHECK(DateTime(result->TimeStampUtc) == DateTime(stopped.TimeStampUtc));
+    }
+
     BOOST_AUTO_TEST_CASE(ServiceManifestSanity)
     {
         ServiceManifestDescription inputManifest;

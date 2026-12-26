@@ -7,6 +7,19 @@
 
 #include <stddef.h>
 
+#define DECLARE_SERIALIZATION_OVERHEAD_ESTIMATE( ) \
+    public: \
+    static Common::ErrorCode InitializeSerializationOverheadEstimate(); \
+    static size_t SerializationOverheadEstimate;
+
+#define DEFINE_SERIALIZATION_OVERHEAD_ESTIMATE( CLASS ) \
+    size_t CLASS::SerializationOverheadEstimate = 0; \
+    Common::ErrorCode CLASS::InitializeSerializationOverheadEstimate() \
+    { \
+        CLASS temp; \
+        return Common::FabricSerializer::EstimateSize(temp, SerializationOverheadEstimate); \
+    }
+
 #define INITIALIZE_SIZE_ESTIMATION( CLASS ) \
     size_t CLASS::SerializationOverheadEstimate(0); \
     volatile bool CLASS::IsSerializationOverheadInitialized(false); \

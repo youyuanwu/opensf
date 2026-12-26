@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.servicemodel.naming;
 
 using namespace std;
 using namespace ServiceModel;

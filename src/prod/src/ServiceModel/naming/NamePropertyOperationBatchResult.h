@@ -46,7 +46,7 @@ namespace Naming
             // Convert here since the Naming Gateway will just forward the batch result
             // without looking at its contents
             // 
-            error_ = NamingErrorCategories::ToClientError(move(error)); 
+            error_ = NamingErrorCategories::ToClientError(std::move(error));
             failedOperationIndex_ = static_cast<ULONG>(index); 
         }
         inline void AddMetadata(NamePropertyMetadataResult && item) { metadata_.push_back(std::move(item)); }

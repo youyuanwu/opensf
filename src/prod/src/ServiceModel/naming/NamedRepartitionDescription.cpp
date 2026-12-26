@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/naming/PartitionKind.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.servicemodel.naming;
 
 using namespace Common;
 using namespace Naming;

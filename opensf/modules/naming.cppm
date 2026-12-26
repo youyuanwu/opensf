@@ -1,0 +1,157 @@
+module;
+
+#include "ServiceModel/naming/NamingTypes.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/ServiceModelEventSource.h"
+
+export module opensf.servicemodel.naming;
+
+// Parse the size helper while the stream declarations are visible in this module.
+template Common::ErrorCode Common::FabricSerializer::EstimateSize(
+    Naming::ServiceNotification const &, size_t &);
+
+export namespace Common
+{
+    using ::Common::ActivityId;
+    using ::Common::CommonConfig;
+    using ::Common::DateTime;
+    using ::Common::FabricSerializer;
+    using ::Common::Guid;
+    using ::Common::NamingUri;
+    using ::Common::TimeSpan;
+    using ::Common::Uri;
+    using ::Common::VersionRangeCollectionSPtr;
+}
+
+export namespace ServiceModel
+{
+    using ::byte;
+    using ::ServiceModel::Constants;
+    using ::ServiceModel::CServiceGroupDescription;
+    using ::ServiceModel::CServiceGroupMemberDescription;
+    using ::ServiceModel::CServiceGroupMemberLoadMetricDescription;
+    using ::ServiceModel::NamingUriWrapper;
+    using ::ServiceModel::PartitionedServiceDescWrapper;
+    using ::ServiceModel::ServiceGroupDescriptionAdaptor;
+    using ::ServiceModel::ServiceGroupMemberDescriptionAdaptor;
+    using ::ServiceModel::ServiceModelConfig;
+    using ::ServiceModel::ServiceModelEventSource;
+    using ::ServiceModel::ServicePartitionInformation;
+    using ::ServiceModel::ServicePlacementPolicyDescription;
+    using ::ServiceModel::ServiceTypeIdentifier;
+    using ::ServiceModel::SystemServiceApplicationNameHelper;
+    namespace ServicePackageActivationMode
+    {
+        using ::ServiceModel::ServicePackageActivationMode::Enum;
+        using ::ServiceModel::ServicePackageActivationMode::FromPublicApi;
+        using ::ServiceModel::ServicePackageActivationMode::ToPublicApi;
+        using ::ServiceModel::ServicePackageActivationMode::SharedProcess;
+    }
+}
+
+export namespace AccessControl
+{
+    using ::AccessControl::FabricAcl;
+}
+
+export namespace Federation
+{
+    using ::Federation::NodeId;
+    using ::Federation::NodeInstance;
+}
+
+export namespace Reliability
+{
+    using ::Reliability::ConsistencyUnitDescription;
+    using ::Reliability::ConsistencyUnitId;
+    using ::Reliability::GenerationNumber;
+    using ::Reliability::ServiceCorrelationDescription;
+    using ::Reliability::ServiceDescription;
+    using ::Reliability::ServiceLoadMetricDescription;
+    using ::Reliability::ServiceReplicaSet;
+    using ::Reliability::ServiceScalingPolicyDescription;
+    using ::Reliability::ServiceTableEntry;
+    using ::Reliability::ServiceTableEntryNotificationSPtr;
+}
+
+export namespace Naming
+{
+    using ::byte;
+    using ::Naming::AddressDetectionFailure;
+    using ::Naming::AddressDetectionFailureSPtr;
+    using ::Naming::BinaryPropertyValueDescription;
+    using ::Naming::CheckExistsPropertyBatchOperationDescription;
+    using ::Naming::CheckExistsPropertyBatchOperationDescriptionSPtr;
+    using ::Naming::CheckSequencePropertyBatchOperationDescription;
+    using ::Naming::CheckSequencePropertyBatchOperationDescriptionSPtr;
+    using ::Naming::CheckValuePropertyBatchOperationDescription;
+    using ::Naming::CheckValuePropertyBatchOperationDescriptionSPtr;
+    using ::Naming::CreateServiceMessageBody;
+    using ::Naming::DoublePropertyValueDescription;
+    using ::Naming::EnumeratePropertiesRequest;
+    using ::Naming::EnumeratePropertiesResult;
+    using ::Naming::EnumeratePropertiesToken;
+    using ::Naming::EnumerateSubNamesRequest;
+    using ::Naming::EnumerateSubNamesResult;
+    using ::Naming::EnumerateSubNamesToken;
+    using ::Naming::GatewayDescription;
+    using ::Naming::GatewayDescriptionSPtr;
+    using ::Naming::GetAclRequest;
+    using ::Naming::GetPropertyBatchOperationDescription;
+    using ::Naming::GetPropertyBatchOperationDescriptionSPtr;
+    using ::Naming::GuidPropertyValueDescription;
+    using ::Naming::Int64PropertyValueDescription;
+    using ::Naming::NameDescription;
+    using ::Naming::NameProperty;
+    using ::Naming::NamePropertyMetadata;
+    using ::Naming::NamePropertyMetadataResult;
+    using ::Naming::NamePropertyOperation;
+    using ::Naming::NamePropertyOperationBatch;
+    using ::Naming::NamePropertyOperationBatchResult;
+    using ::Naming::NamePropertyResult;
+    using ::Naming::NamePropertyStoreData;
+    using ::Naming::NameRangeTuple;
+    using ::Naming::NameRangeTupleUPtr;
+    using ::Naming::NamedRepartitionDescription;
+    using ::Naming::NamingErrorCategories;
+    using ::Naming::PagedPropertyInfoList;
+    using ::Naming::PagedSubNameInfoList;
+    using ::Naming::PartitionInfo;
+    using ::Naming::PartitionKey;
+    using ::Naming::PartitionVersionMap;
+    using ::Naming::PartitionedServiceDescriptor;
+    using ::Naming::PartitionedServiceDescriptorSPtr;
+    using ::Naming::PropertyBatchDescription;
+    using ::Naming::PropertyBatchInfo;
+    using ::Naming::PropertyBatchOperationTypeActivator;
+    using ::Naming::PropertyValueTypeActivator;
+    using ::Naming::PropertyBatchOperationDescription;
+    using ::Naming::PropertyBatchOperationDescriptionSPtr;
+    using ::Naming::PropertyDescription;
+    using ::Naming::PropertyInfo;
+    using ::Naming::PropertyValueDescription;
+    using ::Naming::PropertyValueDescriptionSPtr;
+    using ::Naming::PropertyValueDescriptionUPtr;
+    using ::Naming::PutPropertyBatchOperationDescription;
+    using ::Naming::PutPropertyBatchOperationDescriptionSPtr;
+    using ::Naming::RepartitionDescription;
+    using ::Naming::ResolvedServicePartition;
+    using ::Naming::ResolvedServicePartitionMetadata;
+    using ::Naming::ResolvedServicePartitionMetadataSPtr;
+    using ::Naming::ResolvedServicePartitionSPtr;
+    using ::Naming::ResolvedServicePartitionWrapper;
+    using ::Naming::ServiceEndpointInformationWrapper;
+    using ::Naming::ServiceEndpointsUtility;
+    using ::Naming::ServiceGroupDescriptor;
+    using ::Naming::ServiceGroupServiceDescription;
+    using ::Naming::ServiceLocationNotificationRequestData;
+    using ::Naming::ServiceLocationVersion;
+    using ::Naming::ServiceNotification;
+    using ::Naming::ServiceNotificationPageId;
+    using ::Naming::ServiceNotificationSPtr;
+    using ::Naming::ServiceNotificationUPtr;
+    using ::Naming::ServiceResolutionRequestData;
+    using ::Naming::ServiceUpdateDescription;
+    using ::Naming::SetAclRequest;
+    using ::Naming::StringPropertyValueDescription;
+}

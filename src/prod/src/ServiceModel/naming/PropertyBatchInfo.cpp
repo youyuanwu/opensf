@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/ErrorCode.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/naming/PropertyBatchInfoType.h"
+
+import std;
+import opensf.common.strings;
+import opensf.servicemodel.naming;
 
 namespace Naming
 {

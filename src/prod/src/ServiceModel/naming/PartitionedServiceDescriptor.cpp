@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "Common/Expression.h"
+#include "Common/ServicePlacementPolicyHelper.h"
+#include "Common/TryParse.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/ServiceModelEventSource.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;
@@ -15,6 +24,7 @@ StringLiteral const TraceComponent("PartitionedServiceDescriptor");
 
 namespace Naming
 {
+    using ::byte;
     INITIALIZE_SIZE_ESTIMATION(PartitionedServiceDescriptor)
 
     PartitionedServiceDescriptor::PartitionedServiceDescriptor()

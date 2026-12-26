@@ -4,10 +4,21 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include <memory>
+#include "Common/ErrorCode.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosStatus.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.strings;
+import opensf.servicemodel.chaos;
 
 using namespace Common;
-using namespace Naming;
 using namespace ServiceModel;
 using namespace std;
 

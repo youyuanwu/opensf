@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <memory>
+#include <ntstatus.h>
+#include "Common/AssertWF.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/naming/PartitionKind.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.serialization;
+import opensf.servicemodel.naming;
 
 using namespace Common;
 using namespace Naming;

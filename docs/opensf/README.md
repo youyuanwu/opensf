@@ -204,6 +204,19 @@ Seven implementations still include that header and import `std` or other
 Common modules: Clang 21 cannot instantiate some delayed `shared_ptr` and
 `unordered_set` operations from the model interface.
 
+The [Chaos](../../opensf/modules/chaos.cppm) and
+[Naming](../../opensf/modules/naming.cppm) modules use the same pattern.
+Their declarations are shared with header consumers through
+[ChaosTypes.h](../../src/prod/src/ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h)
+and [NamingTypes.h](../../src/prod/src/ServiceModel/naming/NamingTypes.h).
+All production sources in these two ServiceModel directories skip the PCH.
+`PartitionedServiceDescriptor.cpp` still includes `NamingTypes.h` for
+template definitions. Keep direct `Common/TraceEventWriter.h` includes
+where structured events instantiate the writer, and `Common/FormatHandler.h`
+where delayed formatting templates require it, including in public string
+parsing macros. `opensf.servicemodel.naming` also exposes `FabricSerializer`
+for size estimation without importing a second copy of the KTL declarations.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
