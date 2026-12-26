@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <optional>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -63,7 +65,7 @@ namespace Reliability
 
                 bool isClosed_;
 
-                Common::StopwatchTime lastExecutionStartTimeStamp_;
+                std::optional<Common::StopwatchTime> lastExecutionStartTimeStamp_;
 
                 Common::TimerSPtr timer_;
                 std::wstring pendingActivityId_;

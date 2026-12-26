@@ -1126,6 +1126,9 @@ configuration, throttling, rebuild, state transitions and service and failover
 unit caches. `RA.Test` exercises reconfiguration, replica lifecycle, queries,
 upgrades and in-memory storage with the original scenario harness. The
 Windows-only ESENT store fixtures are not registered on Linux.
+Both suites can start immediately on a fresh runner. RA retry intervals start
+with the first actual attempt, and PLB node-change delays apply only after
+a corresponding node event, not from the machine's boot time.
 `Replication.Test` runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second

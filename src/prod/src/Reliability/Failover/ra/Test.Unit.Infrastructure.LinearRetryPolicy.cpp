@@ -50,15 +50,14 @@ protected:
 
     StopwatchTime GetTime(int seconds) const
     {
-        return start_ + TimeSpan::FromSeconds(seconds);
+        return StopwatchTime::Zero + TimeSpan::FromSeconds(seconds);
     }
 
-    LinearRetryPolicy policy_;
     TimeSpanConfigEntry config_;
-    Common::StopwatchTime start_;
+    LinearRetryPolicy policy_;
 };
 
-TestLinearRetryPolicy::TestLinearRetryPolicy() : start_(Stopwatch::Now()), policy_(config_)
+TestLinearRetryPolicy::TestLinearRetryPolicy() : policy_(config_)
 {
     config_.Test_SetValue(TimeSpan::FromSeconds(Interval));
 }
@@ -70,6 +69,14 @@ BOOST_FIXTURE_TEST_SUITE(TestLinearRetryPolicySuite, TestLinearRetryPolicy)
 BOOST_AUTO_TEST_CASE(FirstRetryWithTimeLessThanInterval)
 {
     VerifyShouldRetry(1, true);
+}
+
+BOOST_AUTO_TEST_CASE(RetryAtClockOriginStillStartsTheInterval)
+{
+    VerifyShouldRetry(0, true);
+    OnRetry(0);
+    VerifyShouldRetry(Interval - 1, false);
+    VerifyShouldRetry(Interval, true);
 }
 
 BOOST_AUTO_TEST_CASE(FirstRetryWithTimeEqualToInterval)
@@ -98,11 +105,9 @@ BOOST_AUTO_TEST_CASE(OnRetryWithGreaterThanInterval)
 
 BOOST_AUTO_TEST_CASE(ClearShouldResetTheState)
 {
-    OnRetry(4);
-
+    OnRetry(1);
     Clear();
-
-    VerifyShouldRetry(5, true);
+    VerifyShouldRetry(2, true);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

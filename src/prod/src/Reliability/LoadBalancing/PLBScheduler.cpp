@@ -18,6 +18,15 @@ using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
+namespace
+{
+    bool IsWithinNodeChangeDelay(StopwatchTime now, StopwatchTime lastChange, TimeSpan delay)
+    {
+        // New service domains use zero for node events that have never occurred.
+        return lastChange != StopwatchTime::Zero && now < lastChange + delay;
+    }
+}
+
 PLBScheduler::PLBScheduler(
     wstring const& serviceDomainId,
     PLBEventSource const & trace,
@@ -581,12 +590,12 @@ bool  PLBScheduler::IsConstraintCheckThrottled(StopwatchTime timeStamp)
 {
     PLBConfig const & config = PLBConfig::GetConfig();
 
-    if (timeStamp < lastNodeDown_ + config.ConstraintFixPartialDelayAfterNodeDown)
+    if (IsWithinNodeChangeDelay(timeStamp, lastNodeDown_, config.ConstraintFixPartialDelayAfterNodeDown))
     {
         trace_.SchedulerActionSkip(serviceDomainId_, L"ConstraintCheckPartial", L"it has not been long enough since the last node down event");
         return true;
     }
-    else if (timeStamp < lastNewNode_ + config.ConstraintFixPartialDelayAfterNewNode)
+    else if (IsWithinNodeChangeDelay(timeStamp, lastNewNode_, config.ConstraintFixPartialDelayAfterNewNode))
     {
         trace_.SchedulerActionSkip(serviceDomainId_, L"ConstraintCheckPartial", L"it has not been long enough since the last new node event");
         return true;
@@ -599,12 +608,12 @@ bool PLBScheduler::IsBalancingThrottled(StopwatchTime timeStamp, ISystemState co
 {
     PLBConfig const & config = PLBConfig::GetConfig();
 
-    if (timeStamp < lastNodeDown_ + config.BalancingDelayAfterNodeDown)
+    if (IsWithinNodeChangeDelay(timeStamp, lastNodeDown_, config.BalancingDelayAfterNodeDown))
     {
         trace_.SchedulerActionSkip(serviceDomainId_, L"Balancing", L"it has not been long enough since the last node down event");
         return true;
     }
-    else if (timeStamp < lastNewNode_ + config.BalancingDelayAfterNewNode)
+    else if (IsWithinNodeChangeDelay(timeStamp, lastNewNode_, config.BalancingDelayAfterNewNode))
     {
         trace_.SchedulerActionSkip(serviceDomainId_, L"Balancing", L"it has not been long enough since the last new node event");
         return true;

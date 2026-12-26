@@ -24,7 +24,6 @@ BackgroundWorkManager::BackgroundWorkManager(
     ReconfigurationAgent & ra) 
     : workFunction_(workFunction),
       minIntervalBetweenWork_(minIntervalBetweenWork),
-      lastExecutionStartTimeStamp_(StopwatchTime::Zero),
       isExecuting_(false),
       isPending_(false),
       id_(id),
@@ -180,9 +179,9 @@ void BackgroundWorkManager::OnWorkComplete()
 
 void BackgroundWorkManager::ProcessQueuedExecution_UnderLock(wstring && activityId)
 {
-    StopwatchTime currentTime = Stopwatch::Now();
-    TimeSpan timeElapsedSinceLastExecution = currentTime - lastExecutionStartTimeStamp_;
-    if (timeElapsedSinceLastExecution >= minIntervalBetweenWork_.GetValue())
+    auto const currentTime = Stopwatch::Now();
+    auto const interval = minIntervalBetweenWork_.GetValue();
+    if (!lastExecutionStartTimeStamp_ || currentTime - *lastExecutionStartTimeStamp_ >= interval)
     {
         // Execute immediately 
         isExecuting_ = true;   
@@ -191,19 +190,11 @@ void BackgroundWorkManager::ProcessQueuedExecution_UnderLock(wstring && activity
     }
     else
     {
-        // Mark is pending and arm timer
-        // When the timer fires in the minIntervalBetweenWork we will run again
-        // The in the future at which we need to execute this again is computed first
-        StopwatchTime futureTimeAtWhichTaskShouldBeRun = lastExecutionStartTimeStamp_ + minIntervalBetweenWork_.GetValue();
-
-        // The time between the future time at which we should run the task and now is the time for which we set the timer
-        TimeSpan timerInterval = futureTimeAtWhichTaskShouldBeRun - currentTime;
-
         pendingActivityId_ = move(activityId);
         isExecuting_ = false;
         isPending_ = true;
 
-        timer_->Change(timerInterval);                
+        timer_->Change((*lastExecutionStartTimeStamp_ + interval) - currentTime);
     }
 }
 
