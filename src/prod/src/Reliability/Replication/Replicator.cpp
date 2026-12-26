@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PrimaryTypes.h"
+#include "SecondaryTypes.h"
+#include "TransportTypes.h"
+#include "QueryTypes.h"
+#include "ReplicationFromHeader.h"
+#include "Replicator.BuildIdleAsyncOperation.h"
+#include "Replicator.CatchupReplicaSetAsyncOperation.h"
+#include "Replicator.ChangeRoleAsyncOperation.h"
+#include "Replicator.CloseAsyncOperation.h"
+#include "Replicator.OnDatalossAsyncOperation.h"
+#include "Replicator.OpenAsyncOperation.h"
+#include "Replicator.ReplicateAsyncOperation.h"
+#include "Replicator.UpdateEpochAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Reliability {
 namespace ReplicationComponent {

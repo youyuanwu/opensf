@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/DateTime.h"
+#include "Common/Timer.h"
+
 namespace Reliability
 {
     namespace ReplicationComponent

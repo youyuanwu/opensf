@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PrimaryTypes.h"
+#include "SecondaryTypes.h"
+#include "Replicator.ChangeRoleAsyncOperation.h"
+#include "Replicator.UpdateEpochAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.events;
 
 namespace Reliability {
 namespace ReplicationComponent {

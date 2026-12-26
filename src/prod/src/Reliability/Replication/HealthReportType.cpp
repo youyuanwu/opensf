@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/ApiMonitoring.ApiName.h"
+#include "Common/AssertWF.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Common/TimeSpan.h"
+#include "HealthReportType.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Reliability {
 namespace ReplicationComponent {

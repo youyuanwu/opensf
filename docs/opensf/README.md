@@ -1865,6 +1865,16 @@ Windows-only ESENT store fixtures are not registered on Linux.
 Both suites can start immediately on a fresh runner. RA retry intervals start
 with the first actual attempt, and PLB node-change delays apply only after
 a corresponding node event, not from the machine's boot time.
+Native `objects_replication` scans all 74 sources without a PCH. Import
+`opensf.replication.engine` for the replicator behind the asynchronous COM
+operations, `opensf.replication.diagnostics` for state, replica information,
+statistics and secondary trace records, and `opensf.replication.events` for
+the queue and replicator event writers. The two event source `.cpp` files
+own their registrations. Keep `Common/RetailSerialization.h` in the
+transport boundary for the existing epoch and operation metadata wire types.
+Do not include `Replication.h`, `Replication.Public.h` or `stdafx.h` in
+these consumers.
+
 `Replication.Test` runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second

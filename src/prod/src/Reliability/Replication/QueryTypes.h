@@ -1,0 +1,17 @@
+#pragma once
+
+#include "Common/DateTime.h"
+#include "Common/EnumJsonSerializer.h"
+#include "Common/FabricSerializer.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/ServiceModelPointers.h"
+#include "ServiceModel/ReplicatorStatusQueryResult.h"
+#include "ServiceModel/RemoteReplicatorAcknowledgementDetail.h"
+#include "ServiceModel/RemoteReplicatorAcknowledgementStatus.h"
+#include "ServiceModel/RemoteReplicatorStatus.h"
+#include "ServiceModel/ReplicatorQueueStatus.h"
+#include "ServiceModel/PrimaryReplicatorStatusQueryResult.h"
+#include "ServiceModel/SecondaryReplicatorStatusQueryResult.h"

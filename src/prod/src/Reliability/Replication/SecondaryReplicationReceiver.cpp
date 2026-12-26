@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SecondaryTypes.h"
+#include "QueryTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.events;
 
 namespace Reliability {
 namespace ReplicationComponent {

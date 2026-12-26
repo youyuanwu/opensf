@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatorTypes.h"
+#include "HealthTypes.h"
+#include "QueueTypes.h"
+#include "Replicator.OpenAsyncOperation.h"
+#include "TransportTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Reliability {
 namespace ReplicationComponent {

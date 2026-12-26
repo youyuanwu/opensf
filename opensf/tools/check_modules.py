@@ -19,6 +19,7 @@ PCH_FREE = {
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
     "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
     "objects_LoadBalancingCommon", "objects_LoadBalancing", "LoadBalancing.Test",
+    "objects_replication",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",
@@ -34,6 +35,8 @@ UMBRELLAS = (
     "/Reliability/Failover/ra/RATestHeaders.h",
     "/Reliability/LoadBalancing/common/Public.h",
     "/Reliability/LoadBalancing/PlacementAndLoadBalancingPublic.h",
+    "/Reliability/Replication/Replication.h",
+    "/Reliability/Replication/Replication.Public.h",
     "/cmake_pch.hxx", ".pch",
 )
 

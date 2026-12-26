@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ComReplicatorTypes.h"
+#include "ComReplicator.OnDatalossOperation.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.engine;
 
 namespace Reliability
 {
@@ -44,7 +49,7 @@ namespace Reliability
             [this](AsyncOperationSPtr const & asyncOperation) { this->OnDataLossCallback(asyncOperation); },
             proxySPtr);
 
-        if (inner->CompletedSynchronously)
+        if (inner->get_CompletedSynchronously())
         {
             this->FinishOnDataLoss(inner);
         }
@@ -53,7 +58,7 @@ namespace Reliability
     void ComReplicator::OnDataLossOperation::OnDataLossCallback(
         AsyncOperationSPtr const & asyncOperation)
     {
-        if (!asyncOperation->CompletedSynchronously)
+        if (!asyncOperation->get_CompletedSynchronously())
         {
             this->FinishOnDataLoss(asyncOperation);
         }
@@ -63,7 +68,7 @@ namespace Reliability
         AsyncOperationSPtr const & asyncOperation)
     {
         auto error = this->ReplicatorEngine.EndOnDataLoss(asyncOperation, isStateChanged_);
-        this->TryComplete(asyncOperation->Parent, error.ToHResult());
+        this->TryComplete(asyncOperation->get_State(), error.ToHResult());
     }
 
     } // end namespace ReplicationComponent

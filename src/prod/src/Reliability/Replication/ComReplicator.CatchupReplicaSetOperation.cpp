@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ComReplicatorTypes.h"
+#include "ComReplicator.CatchupReplicaSetOperation.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.engine;
 
 namespace Reliability
 {
@@ -39,7 +44,7 @@ namespace Reliability
             [this](AsyncOperationSPtr const & asyncOperation) { this->CatchupReplicaSetCallback(asyncOperation); },
             proxySPtr);
 
-        if (inner->CompletedSynchronously)
+        if (inner->get_CompletedSynchronously())
         {
             this->FinishCatchupReplicaSet(inner);
         }
@@ -48,7 +53,7 @@ namespace Reliability
     void ComReplicator::CatchupReplicaSetOperation::CatchupReplicaSetCallback(
         AsyncOperationSPtr const & asyncOperation)
     {
-        if (!asyncOperation->CompletedSynchronously)
+        if (!asyncOperation->get_CompletedSynchronously())
         {
             this->FinishCatchupReplicaSet(asyncOperation);
         }
@@ -58,7 +63,7 @@ namespace Reliability
         AsyncOperationSPtr const & asyncOperation)
     {
         auto error = this->ReplicatorEngine.EndWaitForCatchUpQuorum(asyncOperation);
-        this->TryComplete(asyncOperation->Parent, error.ToHResult());
+        this->TryComplete(asyncOperation->get_State(), error.ToHResult());
     }
 
     } // end namespace ReplicationComponent

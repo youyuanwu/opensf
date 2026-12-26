@@ -3,9 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/DateTime.h"
+#include "Common/Global.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.diagnostics;
+import opensf.replication.events;
 
 using namespace Reliability::ReplicationComponent;
+using Common::DateTime;
 
 SecondaryReplicatorTraceInfo::SecondaryReplicatorTraceInfo(SecondaryReplicatorTraceInfo && other)
     : lowLSN_(other.lowLSN_)

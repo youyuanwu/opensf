@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.diagnostics;
 
 namespace Reliability {
 namespace ReplicationComponent {

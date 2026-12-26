@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RuntimeTypes.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "Common/SequenceNumber.h"
+#include "REPerformanceCounters.h"
+
+import std;
+import opensf.common.formatting;
 
 namespace Reliability {
 namespace ReplicationComponent {
