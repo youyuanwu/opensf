@@ -7,55 +7,36 @@
 
 namespace Common
 {
-    ComUnknownBase::ComUnknownBase()
-        : refCount_(1), isShared_(false)
-    {
-    }
+    ComUnknownBase::ComUnknownBase() = default;
 
     ComUnknownBase::~ComUnknownBase()
     {
-        ASSERT_IF(refCount_ != 0, "ComUnknownBase: Destructed with non-zero ref-count.");
+        ASSERT_IF(refCount_.load() != 0, "ComUnknownBase: Destructed with non-zero ref-count.");
     }
 
     ULONG ComUnknownBase::BaseAddRef(void)
     {
-        isShared_ = true;
-        ULONG result = InterlockedIncrement(&refCount_);
+        ULONG result = ++refCount_;
         ASSERT_IF(result == 1, "Cannot AddRef() on a released object");
         return result;
     }
 
     ULONG ComUnknownBase::BaseTryAddRef(void)
     {
-        LONG current;
-        LONG updated;
-
-        do
+        ULONG current = refCount_.load();
+        while (current != 0)
         {
-            current = refCount_;
-            if (current == 0u)
+            if (refCount_.compare_exchange_weak(current, current + 1))
             {
-                return 0u;
+                return current + 1;
             }
-            updated = current + 1;
         }
-        while (InterlockedCompareExchange(&refCount_, updated, current) != current);
-
-        return updated;
+        return 0;
     }
 
     ULONG ComUnknownBase::BaseRelease(void)
     {
-        ULONG refCount;
-
-        if (isShared_)
-        {
-            refCount = InterlockedDecrement(&refCount_);
-        }
-        else
-        {
-            refCount = --refCount_;
-        }
+        ULONG const refCount = --refCount_;
 
         // Ensure we do not decrement a 0 ref count.
         const ULONG MinusOneULONG = static_cast<ULONG>(0) - static_cast<ULONG>(1);

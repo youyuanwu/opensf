@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <chrono>
 
 namespace Common
 {
@@ -14,29 +15,22 @@ namespace Common
     StringLiteral const TraceAcquireShared("RwLock.AcquireShared");
     StringLiteral const TraceReleaseShared("RwLock.ReleaseShared");
 
-    volatile bool Inited = false;
-    Global<RwLock> InitLock = make_global<RwLock>();
-    Global<vector<string>> LockPrefixList = make_global<vector<string>>();
-
     void RwLockTracer::TraceLock(StringLiteral type, void* address, char const* lockName)
     {
-        if (!Inited)
+        static auto const prefixes = []
         {
-            AcquireWriteLock grab(*InitLock);
-            if (!Inited)
-            {
-                StringUtility::Split<string>(CommonConfig::GetConfig().LockTraceNamePrefix, *LockPrefixList, ",");
-                Inited = true;
-            }
-        }
+            auto result = make_global<vector<string>>();
+            StringUtility::Split<string>(CommonConfig::GetConfig().LockTraceNamePrefix, *result, ",");
+            return result;
+        }();
 
-        if (LockPrefixList->size() == 0)
+        if (prefixes->empty())
         {
             Trace.WriteInfo(type, "{0}:{1}", address, lockName);
             return;
         }
 
-        for (string const & prefix : *LockPrefixList)
+        for (string const & prefix : *prefixes)
         {
             char const* p1 = lockName;
             char const* p2 = prefix.c_str();
@@ -56,7 +50,7 @@ namespace Common
     LOCKAPI RWLockBase::AcquireExclusive()
     {
         CheckOwners();
-        AcquireSRWLockExclusive(&lock_);
+        lock_.lock();
         AddOwner();
     }
 
@@ -64,14 +58,14 @@ namespace Common
     LOCKAPI RWLockBase::ReleaseExclusive()
     {
         RemoveOwner();
-        ReleaseSRWLockExclusive(&lock_);
+        lock_.unlock();
     }
 
     _Acquires_shared_lock_(lock_)
     LOCKAPI RWLockBase::AcquireShared()
     {
         CheckOwners();
-        AcquireSRWLockShared(&lock_);
+        lock_.lock_shared();
         AddOwner();
     }
 
@@ -79,38 +73,50 @@ namespace Common
     LOCKAPI RWLockBase::ReleaseShared()
     {
         RemoveOwner();
-        ReleaseSRWLockShared(&lock_);
+        lock_.unlock_shared();
     }
 
+    void ConditionVariable::Sleep(TimeSpan timeout)
+    {
+        // The caller's AcquireMutexLock still owns the mutex after the wait.
+        std::unique_lock lock(lock_, std::adopt_lock);
+        KFinally([&lock] { lock.release(); });
+        if (timeout == TimeSpan::MaxValue)
+        {
+            condition_.wait(lock);
+        }
+        else
+        {
+            using Ticks = std::chrono::duration<int64, std::ratio<1, TimeSpan::TicksPerSecond>>;
+            condition_.wait_for(lock, Ticks(timeout.Ticks));
+        }
+    }
 #ifdef DBG
 
     void RWLockBase::CheckOwners()
     {
-        AcquireSRWLockShared(&ownerSetLock_);
+        std::lock_guard<std::mutex> guard(ownerSetLock_);
         auto iter = owners_.find(GetCurrentThreadId());
         if (iter != owners_.end())
         {
             Common::Assert::CodingError("Trying to recursively acquire a RWLock");
         }
-        ReleaseSRWLockShared(&ownerSetLock_);
     }
 
     void RWLockBase::AddOwner()
     {
-        AcquireSRWLockExclusive(&ownerSetLock_);
+        std::lock_guard<std::mutex> guard(ownerSetLock_);
         owners_.insert(GetCurrentThreadId());
-        ReleaseSRWLockExclusive(&ownerSetLock_);
     }
 
     void RWLockBase::RemoveOwner()
     {
-        AcquireSRWLockExclusive(&ownerSetLock_);
+        std::lock_guard<std::mutex> guard(ownerSetLock_);
         auto count = owners_.erase(GetCurrentThreadId());
         if ( count != 1)
         {
             Common::Assert::CodingError("Trying to release a RWLock not acquired on this thread");
         }
-        ReleaseSRWLockExclusive(&ownerSetLock_);
     }
 
 #endif

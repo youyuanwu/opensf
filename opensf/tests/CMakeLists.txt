@@ -1,10 +1,16 @@
 # Extend the upstream suites without changing their filters, fixtures or PCHs.
-target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp)
+target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp common/CommonPrimitives.Test.cpp)
 target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 
 find_package(ut 2.3.1 CONFIG REQUIRED)
 find_package(CLI11 CONFIG REQUIRED)
+
+add_executable(OpenSF.Synchronization.Test common/Synchronization.Test.cpp)
+target_link_libraries(OpenSF.Synchronization.Test PRIVATE Pal Boost::ut Threads::Threads)
+set_target_properties(OpenSF.Synchronization.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+add_test(NAME OpenSF.Synchronization.Test COMMAND OpenSF.Synchronization.Test)
+set_tests_properties(OpenSF.Synchronization.Test PROPERTIES TIMEOUT 30)
 
 add_executable(OpenSF.Com.Test common/Com.Test.cpp)
 target_link_libraries(OpenSF.Com.Test PRIVATE opensf::com Boost::ut FabricUUID)
@@ -65,3 +71,21 @@ set_tests_properties(FederationLoopback.Test FabricGateway.Test Testability.Test
     PROPERTIES RESOURCE_LOCK FederationTestPorts)
 
 add_subdirectory(cluster)
+
+# Tests in this directory use their executable target names as CTest names.
+get_property(local_tests DIRECTORY PROPERTY TESTS)
+get_property(test_targets GLOBAL PROPERTY SF_TEST_TARGETS)
+list(APPEND test_targets ${local_tests})
+list(REMOVE_DUPLICATES test_targets)
+get_property(test_programs GLOBAL PROPERTY SF_TEST_PROGRAMS)
+get_property(test_files GLOBAL PROPERTY SF_TEST_FILES)
+foreach(target IN LISTS test_targets)
+    list(APPEND test_programs "$<TARGET_FILE:${target}>")
+endforeach()
+add_custom_target(package-tests
+    COMMAND "${CMAKE_COMMAND}" "-Dprograms=${test_programs}" "-Dfixtures=${test_files}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/PackageTests.cmake"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    BYPRODUCTS "${CMAKE_BINARY_DIR}/native-tests.tar.zst"
+    COMMENT "Packaging native CTest programs, shared libraries and fixtures"
+    VERBATIM)

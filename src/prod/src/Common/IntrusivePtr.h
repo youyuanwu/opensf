@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 namespace Common
 {
     // interface based on http://www.boost.org/doc/libs/1_38_0/libs/smart_ptr/intrusive_ptr.html
@@ -165,12 +167,8 @@ namespace Common
         basic_ref_counted & operator = (basic_ref_counted const&);
         basic_ref_counted (basic_ref_counted const&);
     public:
-        basic_ref_counted () : ref_count_(1), unique_(true) {}
-
-        virtual ~basic_ref_counted () 
-        {
-            //FN_ENTER();
-        }
+        basic_ref_counted() = default;
+        virtual ~basic_ref_counted() = default;
 
         void NonInterlockedAddRef(size_t increment) const
         {
@@ -183,44 +181,30 @@ namespace Common
                 return;
 
             debug_assert(p);
-            debug_assert(p->unique_);
-            debug_assert(increment > 0);
-
-            p->unique_ = false;
-
-            p->ref_count_ += (LONG)increment;
+            debug_assert(p->ref_count_.load() == 1);
+            p->ref_count_.fetch_add(static_cast<LONG>(increment));
         }
 
         friend void intrusive_ptr_add_ref( basic_ref_counted const * p )
         {
             debug_assert(p);
-            p->unique_ = false;
-            LONG result = InterlockedIncrement( &p->ref_count_ );
-            result; // debug_assert expression is not present in free build
-            debug_assert(result > 1);
+            [[maybe_unused]] LONG const previous = p->ref_count_.fetch_add(1);
+            debug_assert(previous > 0);
         }
 
         friend void intrusive_ptr_release( basic_ref_counted const * p )
         {
             debug_assert(p);
 
-            if (p->unique_)
+            LONG const previous = p->ref_count_.fetch_sub(1);
+            debug_assert(previous > 0);
+            if (previous == 1)
             {
-                --p->ref_count_;
-                debug_assert(p->ref_count_ == 0);
                 delete p;
-            }
-            else
-            {
-                LONG result = InterlockedDecrement( &p->ref_count_ );
-                debug_assert(result >= 0);
-                if (result == 0)
-                    delete p;
             }
         }
     private:
-        mutable volatile bool unique_;
-        mutable LONG ref_count_;
+        mutable std::atomic<LONG> ref_count_{1};
     };
     typedef basic_ref_counted intrusive_ptr_base;
 

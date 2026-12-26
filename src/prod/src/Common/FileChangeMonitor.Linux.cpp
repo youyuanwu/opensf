@@ -33,26 +33,12 @@ private:
     RwLock lock_;
     struct aiocb aiocb_;
     ByteBuffer eventBuffer_;
-
-	static BOOL InitFunction(PINIT_ONCE, PVOID, PVOID *); 
-	static INIT_ONCE initOnce_;
-	static Global<INotify> singleton_;
 };
-
-INIT_ONCE FileChangeMonitor2::INotify::initOnce_ = INIT_ONCE_STATIC_INIT;
-Global<FileChangeMonitor2::INotify> FileChangeMonitor2::INotify::singleton_;
-
-BOOL FileChangeMonitor2::INotify::InitFunction(PINIT_ONCE, PVOID, PVOID *)
-{
-	singleton_ = make_global<FileChangeMonitor2::INotify>();
-	return TRUE;
-}
 
 FileChangeMonitor2::INotify & FileChangeMonitor2::INotify::GetSingleton()
 {
-	PVOID lpContext = NULL;
-	Invariant(::InitOnceExecuteOnce(&initOnce_, InitFunction, NULL, &lpContext));
-	return *singleton_;
+    static auto singleton = make_global<INotify>();
+    return *singleton;
 }
 
 FileChangeMonitor2::INotify::INotify() : inotifyFd_(inotify_init1(IN_CLOEXEC))

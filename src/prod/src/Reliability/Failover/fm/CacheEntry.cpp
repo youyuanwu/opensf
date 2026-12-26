@@ -24,11 +24,7 @@ CacheEntry<T>::CacheEntry(shared_ptr<T> && entry)
 template <class T>
 shared_ptr<T> CacheEntry<T>::Get()
 {
-#if !defined(PLATFORM_UNIX)
-    AcquireExclusiveLock lock(lockObject_);
-#else
     AcquireMutexLock lock(&lockObject_);
-#endif
 
     return entry_;
 }
@@ -36,11 +32,7 @@ shared_ptr<T> CacheEntry<T>::Get()
 template <class T>
 ErrorCode CacheEntry<T>::Lock(shared_ptr<CacheEntry<T>> const & thisSPtr, LockedCacheEntry<T> & lockedEntry, TimeSpan timeout)
 {
-#if !defined(PLATFORM_UNIX)
-    AcquireExclusiveLock lock(lockObject_);
-#else
     AcquireMutexLock lock(&lockObject_);
-#endif
 
     if (isLocked_)
     {
@@ -82,11 +74,7 @@ void CacheEntry<T>::Commit(shared_ptr<T> && entry)
     bool waiting = false;
 
     {
-#if !defined(PLATFORM_UNIX)
-        AcquireExclusiveLock lock(lockObject_);
-#else
         AcquireMutexLock lock(&lockObject_);
-#endif
 
         ASSERT_IFNOT(isLocked_, "Update called on an entry that is not getting updated: {0}", *entry_);
         ASSERT_IFNOT(entry.get() != entry_.get(), "Update called on the same entry: {0}", *entry_);
@@ -119,11 +107,7 @@ void CacheEntry<T>::Unlock()
     bool waiting = false;
 
     {
-#if !defined(PLATFORM_UNIX)
-        AcquireExclusiveLock lock(lockObject_);
-#else
         AcquireMutexLock lock(&lockObject_);
-#endif
 
         ASSERT_IFNOT(isLocked_, "Unlock called on an entry that is not getting updated: {0}", *entry_);
 

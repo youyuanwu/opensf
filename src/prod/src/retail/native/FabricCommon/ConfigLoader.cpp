@@ -11,9 +11,6 @@ using namespace ServiceModel;
 using namespace Federation;
 using namespace Transport;
 
-ConfigLoader * ConfigLoader::singleton_;
-INIT_ONCE ConfigLoader::initOnceConfigLoader_;
-
 ConfigLoader::ConfigLoader()
     : store_(),
     lock_(),
@@ -464,21 +461,6 @@ wstring ConfigLoader::GetIPAddressOrFQDN(ConfigSettings & configSettings)
 
 ConfigLoader & ConfigLoader::GetConfigLoader()
 {
-    PVOID lpContext = NULL;
-    BOOL  bStatus = FALSE;
-
-    bStatus = ::InitOnceExecuteOnce(
-        &ConfigLoader::initOnceConfigLoader_,
-        ConfigLoader::InitConfigLoaderFunction,
-        NULL,
-        &lpContext);
-
-    ASSERT_IF(!bStatus, "Failed to initialize ConfigLoader singleton");
-    return *(ConfigLoader::singleton_);
-}
-
-BOOL CALLBACK ConfigLoader::InitConfigLoaderFunction(PINIT_ONCE, PVOID, PVOID *)
-{
-    singleton_ = new ConfigLoader();
-    return TRUE;
+    static auto singleton = make_global<ConfigLoader>();
+    return *singleton;
 }

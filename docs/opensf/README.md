@@ -20,19 +20,19 @@ Service Fabric binary packages. The full Service Fabric runtime is not yet built
 On Ubuntu 26.04 x86-64, install the build prerequisites and run from the repository root:
 
 ```sh
-sudo apt install git curl zip unzip tar build-essential pkg-config cmake ninja-build clang libc++-dev libc++abi-dev \
+sudo apt install git curl zip unzip tar build-essential pkg-config cmake ninja-build clang lld libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
     libboost-dev libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
-ctest --preset linux-dev -j2
+ctest --preset linux-dev --parallel
 ```
 
 For day-to-day development, `linux-dev` uses CMake's `Debug` configuration
 and enables SF's `DBG` code paths. It disables optimization and emits file
 and line information for backtraces (`-O0 -gline-tables-only`) instead of
-full debug symbols. It uses two build jobs and a
-separate `out/build/linux-dev/` directory, so the first build recompiles the
+full debug symbols. It uses a separate `out/build/linux-dev/` directory,
+so the first build recompiles the
 selected targets without replacing the optimized build. For a quick check
 instead of the full build and test run:
 
@@ -45,14 +45,59 @@ ctest --preset linux-dev -R '^KNodeTable$'
 Use `linux-release` in place of `linux-dev` to check for optimization-sensitive
 regressions.
 
+## Build parallelism
+
+Ninja chooses how many build jobs to run, and LLVM LLD chooses its own
+thread count. On machines with limited memory, cap concurrent build jobs
+with the standard CMake option:
+
+```sh
+cmake --build --preset linux-dev -j2
+```
+
+With CTest older than 3.29, specify a number after `--parallel` or omit
+the option to run serially.
+
+For optional local compiler caching, install `sccache` and configure with
+`cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON`. This sets the C and C++
+compiler launchers without changing the linker. Use `sccache --show-stats`
+to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
+
 ## Continuous integration
 
 The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds
-the full `linux-dev` preset and runs all default CTest suites on Ubuntu 26.04
-with Clang 21. It runs on pull requests, pushes to `master` and manual dispatch.
-It caches vcpkg binary packages, not the build tree. Download `native-linux-tests`
-for JUnit results and `native-linux-diagnostics` for logs on failure. The live
-onebox checks below are separate from CTest.
+the full `linux-dev` preset once on Ubuntu 26.04 with Clang 21, using Ninja
+and LLD defaults. It runs on pull requests, pushes to `master` and manual dispatch.
+It uses [Mozilla's sccache action](https://github.com/mozilla-actions/sccache-action)
+with the GitHub Actions cache for compiler outputs and reports cache statistics
+at the end of the job. Only builds on `master` write compiler cache entries.
+Pull requests and manual runs on other branches can reuse matching entries
+from `master` but compile misses without saving them. The vcpkg binary cache
+is separate.
+
+Four independent runners download `native-linux-bundle` and each run every
+fourth CTest registration, starting at indices 1 through 4. CTest retains
+the original filters, timeouts and resource locks within each shard. Download
+`native-linux-tests-<shard>` for JUnit results, `native-linux-diagnostics-<shard>`
+for failure logs or `native-linux-build-diagnostics` for build failures.
+The live onebox checks below are separate from CTest.
+
+To create `out/build/linux-dev/native-tests.tar.zst` and reproduce the first
+shard locally after configuration:
+
+```sh
+cmake --build --preset linux-dev --target package-tests
+ctest --test-dir out/build/linux-dev -I 1,,4 --parallel --output-on-failure --no-tests=error
+```
+
+The archive preserves executable permissions and includes CTest metadata,
+test programs, helpers, fixtures and their non-system shared libraries. Restore
+it into an empty directory at the **same absolute build path** on another
+Ubuntu 26.04 runner. CTest commands and some cluster helper paths are absolute.
+Install the runtime packages listed in the workflow and set `LD_LIBRARY_PATH`
+to the restored `lib` directory. No checkout or compiler is needed there.
+When adding fixtures, use `configure_sf_test_file` to include only declared
+inputs, not logs or node data left by earlier runs.
 
 ## Test layout
 
@@ -72,6 +117,38 @@ timer test uses the KTL build settings. Upstream test sources and changes
 to existing cases stay alongside their components in `src/prod/`.
 Use `ctest --preset linux-dev -N` to list the test names.
 
+The Linux PAL keeps the `InitOnceExecuteOnce` interface and pointer-sized
+`INIT_ONCE` storage. Contending callers use C++20 atomic wait/notify and
+retry after failed initialization. [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
+use `std::atomic` internally but retain SF's `LONG` width and the original
+return values: `+=` and `-=` return the value **before** the operation.
+PAL bit scans use C++20 `<bit>` for C++ callers and leave the index unchanged
+for a zero mask. The process exit guard uses `std::atomic_flag`.
+
+Common's [lock wrappers](../../src/prod/src/Common/RwLock.h) own
+`std::shared_mutex`, `std::mutex` and `std::condition_variable` directly.
+Failover Manager and load balancing use the same mutex and condition-variable
+API on all platforms. Waits return with the caller's mutex held; callers must
+recheck their predicate. `TimeSpan::MaxValue` means an indefinite wait.
+Common's COM and intrusive reference counts use `std::atomic` throughout.
+For a lazy singleton that must remain alive through process shutdown, use
+`static auto instance = Common::make_global<T>(args...);` inside the getter.
+Return `*instance` for a reference or `instance.get()` for a borrowed pointer.
+The [Global wrapper](../../src/prod/src/Common/Utility.h) never deletes its
+pointee. Use ordinary objects or smart pointers when destruction is required.
+Resettable configuration and resource singletons use `std::call_once` for initialization.
+Rebuild consumers together after changing these internal class layouts.
+
+To check the PAL and atomic shims without building the full SF test host:
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
+ctest --preset linux-dev -R '^OpenSF\.Synchronization\.Test$'
+```
+
+The `CommonPrimitivesTests` suite in `Common.Test` exercises the Common lock
+and reference-counting implementations.
+
 ## Native shared libraries
 
 Build just the six native API libraries and their dependencies:
@@ -85,7 +162,7 @@ The outputs are in `out/build/linux-dev/lib/`. `FabricRuntimeShared` produces
 `libFabricRuntime.so`; the existing `FabricRuntime` target still produces
 `libFabricRuntime.a`. The other shared targets produce `lib<target>.so`.
 All five consumers link against `libFabricCommon.so`. These targets do not
-require `BUILD_TESTING`. Ninja serializes large links and uses LLD if available.
+require `BUILD_TESTING`. All native executables and shared libraries use LLD.
 
 The linker checks the `V1.0` exports against the Linux `.def` lists and
 rejects unresolved references. The native build keeps the 16-bit wide CRT
@@ -741,8 +818,8 @@ delete a name. The restart case launches `Fabric` twice with the same
 isolated data and ports and verifies the name written by the first process
 from a new client after restart. Allow several minutes. This exercises clean
 shutdown, not crash recovery. The invalid-log-size case intentionally logs
-`STATUS_INVALID_PARAMETER` during KTL initialization. Ninja serializes the
-two full node links and uses `ld.lld` when available to limit peak memory.
+`STATUS_INVALID_PARAMETER` during KTL initialization. If linking the node and
+its test host together exceeds available memory, [limit build parallelism](#build-parallelism).
 
 ## Three-node Naming failover
 
@@ -849,7 +926,7 @@ once (or substitute your preset) to refresh the cached toolchain and triplet.
 This keeps the Ninja object files. `linux-release-vcpkg` remains a compatibility
 alias with its own build directory.
 
-The release preset uses two build jobs and writes the static libraries to
+The release preset writes the static libraries to
 `out/build/linux-release/lib/`. Use `cmake --build --preset linux-release --target ktlcore`
 to build only the core library. The native tests compile the original Linux
 Common, ServiceModel, Transport, Lease, Federation, Client, ImageModel,
@@ -1052,6 +1129,9 @@ configuration, throttling, rebuild, state transitions and service and failover
 unit caches. `RA.Test` exercises reconfiguration, replica lifecycle, queries,
 upgrades and in-memory storage with the original scenario harness. The
 Windows-only ESENT store fixtures are not registered on Linux.
+Both suites can start immediately on a fresh runner. RA retry intervals start
+with the first actual attempt, and PLB node-change delays apply only after
+a corresponding node event, not from the machine's boot time.
 `Replication.Test` runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second

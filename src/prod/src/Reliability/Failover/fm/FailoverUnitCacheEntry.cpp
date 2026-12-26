@@ -25,11 +25,7 @@ void FailoverUnitCacheEntry::ProcessTaskAsync(DynamicStateMachineTaskUPtr && tas
 {
     if (task)
     {
-#if !defined(PLATFORM_UNIX)
-        AcquireWriteLock grab(lock_);
-#else
         AcquireMutexLock grab(&lock_);
-#endif
 
         pendingTasks_.push_back(move(task));
     }
@@ -48,11 +44,7 @@ bool FailoverUnitCacheEntry::Lock(
     bool executeStateMachine,
     bool & isDeleted)
 {
-#if !defined(PLATFORM_UNIX)
-    AcquireWriteLock grab(lock_);
-#else
     AcquireMutexLock grab(&lock_);
-#endif
 
     isDeleted = false;
 
@@ -106,11 +98,7 @@ bool FailoverUnitCacheEntry::Release(bool restoreExecutingTask, bool processPend
 {
     bool waiting;
     {
-#if !defined(PLATFORM_UNIX)
-        AcquireWriteLock grab(lock_);
-#else
         AcquireMutexLock grab(&lock_);
-#endif
 
         ASSERT_IF(isFree_,
             "lock is free when released: {0}",

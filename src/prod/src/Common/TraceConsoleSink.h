@@ -17,8 +17,9 @@ namespace Common
         static void Write(DWORD color, std::wstring const & data);
 
     private:
-        static TraceConsoleSink* Singleton;
+        static Global<TraceConsoleSink> Singleton;
 
+        friend Global<TraceConsoleSink> make_global<TraceConsoleSink>();
         TraceConsoleSink();
 
         void PrivateWrite(std::wstring const & data);

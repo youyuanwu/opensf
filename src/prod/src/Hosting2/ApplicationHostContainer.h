@@ -129,6 +129,7 @@ namespace Hosting2
         void Test_CloseApplicationHost();
 
     private:
+        friend Common::Global<ApplicationHostContainer> Common::make_global<ApplicationHostContainer>();
         ApplicationHostContainer();
 
         // ensures a valid application host by either getting an already created and opened
@@ -211,9 +212,5 @@ namespace Hosting2
         Common::RwLock lock_;
         ApplicationHostSPtr host_;
         Common::AsyncOperationSPtr pendingHostCreateOperation_;
-
-        static ApplicationHostContainer * singleton_;
-        static INIT_ONCE initOnceAppHostContainer_;
-        static BOOL CALLBACK InitAppHostContainerFunction(PINIT_ONCE, PVOID, PVOID *);
     };
 }

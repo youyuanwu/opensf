@@ -844,6 +844,26 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NoActionNeeded);
     }
 
+    BOOST_AUTO_TEST_CASE(NodeChangeDelaysDoNotApplyBeforeTheFirstNodeEvent)
+    {
+        PLBConfigScopeChange(MinLoadBalancingInterval, TimeSpan, TimeSpan::Zero);
+        PLBConfigScopeChange(BalancingDelayAfterNewNode, TimeSpan, TimeSpan::FromMinutes(2));
+        PLBConfigScopeChange(BalancingDelayAfterNodeDown, TimeSpan, TimeSpan::FromMinutes(2));
+        PLBConfigScopeChange(ConstraintFixPartialDelayAfterNewNode, TimeSpan, TimeSpan::FromMinutes(2));
+        PLBConfigScopeChange(ConstraintFixPartialDelayAfterNodeDown, TimeSpan, TimeSpan::FromMinutes(2));
+
+        auto now = StopwatchTime::Zero + TimeSpan::FromSeconds(1);
+        systemState_.SetIsBalanced(false);
+        plbScheduler_->OnLoadChanged(now);
+        plbScheduler_->RefreshAction(systemState_, now);
+        VerifyScheduler(PLBSchedulerActionType::QuickLoadBalancing);
+
+        systemState_.SetIsConstraintSatisfied(false);
+        plbScheduler_->RefreshAction(systemState_, now + TimeSpan::FromSeconds(1));
+        VerifyScheduler(PLBSchedulerActionType::ConstraintCheck);
+        VERIFY_IS_FALSE(plbScheduler_->CurrentAction.IsConstraintCheckLight);
+    }
+
     BOOST_AUTO_TEST_CASE(BalancingNodeUpThrottle)
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting BalancingNodeUpThrottle");

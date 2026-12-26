@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include "Common/CommonCore.h"
 #include "Common/ComUtility.h"
 #include "Common/ComPointer.h"
@@ -40,8 +41,7 @@ namespace Common
         ULONG STDMETHODCALLTYPE BaseTryAddRef(void);
 
     private:
-        bool isShared_;
-        LONG refCount_;
+        std::atomic<ULONG> refCount_{1};
     };
 
     //

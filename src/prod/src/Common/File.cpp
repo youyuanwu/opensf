@@ -2080,6 +2080,7 @@ namespace Common
         };
 
     private:
+        friend Global<ScpSessionManagerSingleton> make_global<ScpSessionManagerSingleton>();
         ScpSessionManagerSingleton()
         {
             pthread_mutex_init(&apiLock_, NULL);
@@ -2088,11 +2089,11 @@ namespace Common
     public:
         static ScpSessionManagerSingleton* GetSingleton()
         {
-            static ScpSessionManagerSingleton* pSingleton = new ScpSessionManagerSingleton();
+            static auto singleton = make_global<ScpSessionManagerSingleton>();
             static int rc = libssh2_init(0);
             _ASSERTE(rc == 0);
 
-            return pSingleton;
+            return singleton.get();
         }
 
         ScpRequest* QueueWork(const string & peer, const string & acct, const string &passwd, const string & src, const string & dest, bool write)

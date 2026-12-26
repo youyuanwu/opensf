@@ -42,8 +42,8 @@ private:
 
 FactoryCollection* StaticInit_Singleton()
 {
-    static FactoryCollection* result = new FactoryCollection();
-    return result;
+    static auto result = make_global<FactoryCollection>();
+    return result.get();
 }
 
 FactoryCollection* Singleton = StaticInit_Singleton();

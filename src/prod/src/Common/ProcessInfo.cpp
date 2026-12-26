@@ -13,27 +13,12 @@ using namespace std;
 namespace
 {
     const StringLiteral TraceType("ProcessInfo");
-
-    INIT_ONCE initOnce = INIT_ONCE_STATIC_INIT;
-    ProcessInfo* singleton = nullptr;
-
-    BOOL CALLBACK InitFunction(PINIT_ONCE, PVOID, PVOID *)
-    {
-        singleton = new ProcessInfo();
-        return TRUE;
-    }
 }
 
 ProcessInfo* ProcessInfo::GetSingleton()
 {
-    BOOL  bStatus = ::InitOnceExecuteOnce(
-        &initOnce,
-        InitFunction,
-        nullptr,
-        nullptr);
-
-    ASSERT_IF(!bStatus, "Failed to initialize ProcessInfo singleton");
-    return singleton;
+    static auto singleton = make_global<ProcessInfo>();
+    return singleton.get();
 }
 
 ProcessInfo::ProcessInfo()

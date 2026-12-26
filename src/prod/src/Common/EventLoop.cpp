@@ -14,29 +14,13 @@ namespace
     StringLiteral const TracePool("EventLoopPool");
 
     const int eventListCapacity = 64;
-    const uint defaultEventMask = EPOLLONESHOT; 
-
-    EventLoopPool* defaultPool = nullptr;
-    INIT_ONCE initDefaultPoolOnce = INIT_ONCE_STATIC_INIT;
-
-    BOOL CALLBACK InitDefaultPool(PINIT_ONCE, PVOID, PVOID*)
-    {
-        defaultPool = new EventLoopPool(L"Default");
-        return TRUE;
-    }
+    const uint defaultEventMask = EPOLLONESHOT;
 }
 
 EventLoopPool* EventLoopPool::GetDefault()
 {
-    PVOID lpContext = NULL;
-    BOOL  bStatus = ::InitOnceExecuteOnce(
-        &initDefaultPoolOnce,
-        InitDefaultPool,
-        nullptr,
-        nullptr);
-
-    ASSERT_IF(!bStatus, "Failed to initialize default EventLoopPool");
-    return defaultPool; 
+    static auto defaultPool = make_global<EventLoopPool>(L"Default");
+    return defaultPool.get();
 }
 
 EventLoopPool::EventLoopPool(wstring const & tag, uint concurrency)

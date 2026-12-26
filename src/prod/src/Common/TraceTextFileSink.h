@@ -46,11 +46,12 @@ namespace Common
             ~CleanupHelper();
         };
 
-        static TraceTextFileSink* Singleton;
+        static Global<TraceTextFileSink> Singleton;
 
         static int64 const DefaultSizeCheckIntervalInMinutes;
         static int const DefaultMaxFilesToKeep;
 
+        friend Global<TraceTextFileSink> make_global<TraceTextFileSink>();
         TraceTextFileSink();
 
         DateTime CalculateCheckTime(DateTime now, int64 minutes);

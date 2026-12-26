@@ -186,6 +186,7 @@ BOOST_FIXTURE_TEST_SUITE(TestBackgroundWorkManagerSuite,TestBackgroundWorkManage
 
 BOOST_AUTO_TEST_CASE(FirstRequestCausesEnqueueFunctionToBeCalledImmediately)
 {
+    GetConfigEntry().Test_SetValue(TimeSpan::MaxValue);
     StopwatchTime start = Stopwatch::Now();
     bgm_->Request(L"id1");
 

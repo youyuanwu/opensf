@@ -295,11 +295,7 @@ namespace Reliability
                     bool forceEnqueue,
                     int maxThreads,
                     bool& tracingJobQueueFinished,
-#if !defined(PLATFORM_UNIX)
-                    Common::ExclusiveLock& testTracingLock,
-#else
                     Common::Mutex& testTracingLock,
-#endif
                     Common::ConditionVariable& testTracingBarrier);
 
             protected:
@@ -309,11 +305,7 @@ namespace Reliability
             private:
 
                 bool& tracingJobQueueFinished_;
-#if !defined(PLATFORM_UNIX)
-                Common::ExclusiveLock& testTracingLock_;
-#else
                 Common::Mutex& testTracingLock_;
-#endif
                 Common::ConditionVariable& testTracingBarrier_;
             };
 
@@ -650,11 +642,7 @@ namespace Reliability
             // In other scenarios, there is no need to cache services.
             std::set<uint64> quorumBasedServicesCache_;
 
-#if !defined(PLATFORM_UNIX)
-            Common::ExclusiveLock testTracingLock_;
-#else
             Common::Mutex testTracingLock_;
-#endif
             Common::ConditionVariable testTracingBarrier_;
 
             //

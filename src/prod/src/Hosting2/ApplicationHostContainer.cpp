@@ -1455,9 +1455,6 @@ private:
 // ApplicationHostContainer Implementation
 //
 
-ApplicationHostContainer * ApplicationHostContainer::singleton_;
-INIT_ONCE ApplicationHostContainer::initOnceAppHostContainer_;
-     
 ApplicationHostContainer::ApplicationHostContainer()
     : lock_(),
     host_(),
@@ -1471,23 +1468,8 @@ ApplicationHostContainer::~ApplicationHostContainer()
 
 ApplicationHostContainer & ApplicationHostContainer::GetApplicationHostContainer()
 {
-    PVOID lpContext = NULL;
-    BOOL  bStatus = FALSE;
-
-    bStatus = ::InitOnceExecuteOnce(
-        &ApplicationHostContainer::initOnceAppHostContainer_,
-        ApplicationHostContainer::InitAppHostContainerFunction,
-        NULL,
-        &lpContext);
-
-    ASSERT_IF(!bStatus, "Failed to initialize ApplicationHostContainrt singleton");
-    return *(ApplicationHostContainer::singleton_);
-}
-
-BOOL CALLBACK ApplicationHostContainer::InitAppHostContainerFunction(PINIT_ONCE, PVOID, PVOID *)
-{
-    singleton_ = new ApplicationHostContainer();
-    return TRUE;
+    static auto singleton = make_global<ApplicationHostContainer>();
+    return *singleton;
 }
 
 AsyncOperationSPtr ApplicationHostContainer::BeginCreateComFabricRuntime(

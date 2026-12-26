@@ -38,9 +38,5 @@ namespace Common
         int inotifyFd_;
         struct aiocb aiocb_;
         ByteBuffer eventBuffer_;
-
-        static BOOL InitFunction(PINIT_ONCE, PVOID, PVOID *);
-        static INIT_ONCE initOnce_;
-        static Global<CertDirMonitor> singleton_;
     };
 }

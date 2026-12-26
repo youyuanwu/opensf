@@ -45,6 +45,7 @@ namespace Transport
         static size_t Test_IncomingConnectionUpperBound();
 
     private:
+        friend Common::Global<AcceptThrottle> Common::make_global<AcceptThrottle>();
         AcceptThrottle();
 
         bool ShouldSuspendAccept_CallerHoldingLock() const;
@@ -68,11 +69,6 @@ namespace Transport
         {
             return throttle + (throttle >> 3); // throttle + throttle/8
         }
-
-        static BOOL CALLBACK InitFunction(PINIT_ONCE, PVOID, PVOID *);
-
-        static INIT_ONCE initOnce_;
-        static AcceptThrottle* singleton_;
 
         MUTABLE_RWLOCK(AcceptThrottle, lock_);
 

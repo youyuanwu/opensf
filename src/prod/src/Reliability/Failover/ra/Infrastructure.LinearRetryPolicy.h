@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <optional>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -16,14 +18,13 @@ namespace Reliability
             {
             public:
                 LinearRetryPolicy(TimeSpanConfigEntry const & interval) :
-                interval_(&interval),
-                lastRetry_(Common::StopwatchTime::Zero)
+                    interval_(&interval)
                 {
                 }
 
                 void Clear() override
                 {           
-                    lastRetry_ = Common::StopwatchTime::Zero;
+                    lastRetry_.reset();
                 }
 
                 void OnRetry(Common::StopwatchTime now) override
@@ -33,11 +34,11 @@ namespace Reliability
 
                 bool ShouldRetry(Common::StopwatchTime now) const override
                 {
-                    return (now - lastRetry_) >= interval_->GetValue();
+                    return !lastRetry_ || (now - *lastRetry_) >= interval_->GetValue();
                 }
 
             private:
-                Common::StopwatchTime lastRetry_;
+                std::optional<Common::StopwatchTime> lastRetry_;
                 TimeSpanConfigEntry const * interval_;
             };
         }
