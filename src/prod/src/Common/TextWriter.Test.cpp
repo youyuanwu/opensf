@@ -5,6 +5,7 @@
 
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
+#include "Common/TimeSpan.h"
 #include "Common/TraceEventContext.h"
 
 #include <boost/test/unit_test.hpp>
@@ -95,6 +96,13 @@ int CopyCount = 0;
             opensf::as_text(L"\u03a9\U0001f30d"));
         BOOST_REQUIRE(wide == L"  Foo: 17 002a \u03a9\U0001f30d");
         BOOST_REQUIRE(CopyCount == copies);
+    }
+
+    BOOST_AUTO_TEST_CASE(FormatTimeSpanThroughImportedFormatter)
+    {
+        auto timeout = TimeSpan::FromMilliseconds(1250);
+        BOOST_REQUIRE(std::format("timeout={:>8}", timeout) == "timeout=  01.250");
+        BOOST_REQUIRE(std::format(L"timeout={}", timeout) == L"timeout=01.250");
     }
 
     BOOST_AUTO_TEST_CASE(WideAdapterPreservesAllUtf16CodeUnits)

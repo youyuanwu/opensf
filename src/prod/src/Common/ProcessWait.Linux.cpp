@@ -30,7 +30,6 @@
 #include "Common/Handle.h"
 #include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
-#include "Common/StdFormat.h"
 #include "Common/Stopwatch.h"
 #include "Common/StopwatchTime.h"
 #include "Common/StringLiteral.h"
@@ -252,7 +251,7 @@ void ProcessExitCache::PurgeOldEvents()
         WriteInfo.FmtWide(
             TraceType,
             L"remove process {} from ProcessExitCache, age limit = {}, exit time = {}",
-            purgeQueue_.top().Pid, opensf::as_text(ageLimit), opensf::as_text(purgeQueue_.top().Time));
+            purgeQueue_.top().Pid, ageLimit, purgeQueue_.top().Time);
         PurgeEvent();
     }
 
@@ -265,7 +264,7 @@ void ProcessExitCache::ScheduleToPurgeOldEvents()
     if (exitEvents_.empty()) return;
 
     auto delay = CommonConfig::GetConfig().ProcessExitCacheAgeLimit;
-    WriteInfo.FmtWide(TraceType, L"schedule purging in {}", opensf::as_text(delay));
+    WriteInfo.FmtWide(TraceType, L"schedule purging in {}", delay);
     Threadpool::Post([this] { PurgeOldEvents(); }, delay);
 }
 

@@ -10,6 +10,7 @@
 #include <string_view>
 #include <windows.h>
 #include "Common/CommonConfig.h"
+#include "Common/FormatHandler.h"
 #include "Common/LogLevel.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
@@ -34,20 +35,17 @@ namespace Common
 		}
 	}
 
+	void TextTraceWriter::operator()(StringLiteral type, std::wstring const & id, StringLiteral text) const
+	{
+		WriteIfEnabled(type, id, [&] { return wformatString(text); });
+	}
+
 	void TextTraceWriter::WriteLegacy(StringLiteral type, std::wstring const & id, StringLiteral format, std::span<VariableArgument const> args) const
 	{
 		WriteIfEnabled(type, id, [&]
 		{
 			std::wstring text;
-			StringWriter writer(text);
-			if (args.empty())
-			{
-				writer.Write(format);
-			}
-			else
-			{
-				writer.WriteFormat(format, args);
-			}
+			StringWriter(text).WriteFormat(format, args);
 			return text;
 		});
 	}
@@ -62,144 +60,16 @@ namespace Common
 		WriteIfEnabled(type, id, [&] { return std::vformat(format, args); });
 	}
 
-	void TraceError(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
+	TextTraceWriter const * TextLevelTraceWriter::Select(LogLevel::Enum level) const
 	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Error)(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceError(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Error)(type, id, format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceWarning(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Warning)(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceWarning(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Warning)(type, id, format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceInfo(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Info)(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceInfo(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Info)(type, id, format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceNoise(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Noise)(type, std::wstring(), format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
-	}
-
-	void TraceNoise(
-		TraceTaskCodes::Enum taskId,
-		StringLiteral type,
-		std::wstring const & id,
-		StringLiteral format,
-		VariableArgument const & a0,
-		VariableArgument const & a1,
-		VariableArgument const & a2,
-		VariableArgument const & a3,
-		VariableArgument const & a4,
-		VariableArgument const & a5,
-		VariableArgument const & a6,
-		VariableArgument const & a7,
-		VariableArgument const & a8)
-	{
-		TraceProvider::GetSingleton()->GetTextEventWriter(taskId, LogLevel::Noise)(type, id, format, a0, a1, a2, a3, a4, a5, a6, a7, a8);
+		switch (level)
+		{
+		case LogLevel::Error: return &errorEvent_;
+		case LogLevel::Warning: return &warningEvent_;
+		case LogLevel::Info: return &infoEvent_;
+		case LogLevel::Noise: return &noiseEvent_;
+		default: return nullptr;
+		}
 	}
 
 	//

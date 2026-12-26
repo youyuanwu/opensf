@@ -14,6 +14,7 @@
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
 #include "Common/TimeSpan.h"
 
 using namespace Common;
@@ -109,10 +110,10 @@ ErrorCode FileWriterLock::DeleteMarkerIfNeeded()
     {
         shouldDeleteMarker_ = false;
         markerDeleted = File::Delete2(WriteOngoingMarkerPath(path_));
-        WriteTrace(
+        WriteTrace.FmtWide(
                 markerDeleted.ToLogLevel(),
                 WTrace,
-                "Delete writer file {0}: {1}",
+                L"Delete writer file {}: {}",
                 WriteOngoingMarkerPath(path_),
                 markerDeleted);
     }

@@ -1,10 +1,15 @@
 #include "Common/TextTraceWriter.h"
+#include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
+#include "Common/Guid.h"
+#include "Common/NamingUri.h"
 #include "Common/StdFormat.h"
+#include "Common/StopwatchTime.h"
 #include "Common/StringUtility.h"
 #include "Common/TimeSpan.h"
 #include "Common/TraceSinkFilter.h"
+#include "ServiceModel/federation/NodeId.h"
 #include <boost/test/unit_test.hpp>
 #include <chrono>
 #include <format>
@@ -29,11 +34,49 @@ namespace Common
 
     BOOST_FIXTURE_TEST_SUITE(TextTraceWriterTests, TextTraceFixture)
 
-    BOOST_AUTO_TEST_CASE(DisabledLegacyTraceStillReadsError)
+    BOOST_AUTO_TEST_CASE(DisabledTracesStillReadErrors)
     {
         ErrorCode error;
         error = ErrorCodeValue::Timeout;
         write("Legacy", "failed: {0}", error);
+        error = ErrorCodeValue::Timeout;
+        write.Fmt("Modern", "failed: {}", error);
+        error = ErrorCodeValue::Timeout;
+        write.FmtWide("Wide", L"failed: {}", error);
+        error = ErrorCodeValue::Timeout;
+        Trace.WriteTrace.Fmt(LogLevel::Silent, "Silent", "failed: {}", error);
+        error = ErrorCodeValue::Success;
+        BOOST_REQUIRE(error.IsSuccess());
+    }
+
+    BOOST_AUTO_TEST_CASE(NativeFormattersMatchSfText)
+    {
+        auto check = [](auto const & value)
+        {
+            auto expected = wformatString(value);
+            BOOST_REQUIRE(std::format(L"{}", value) == expected);
+            BOOST_REQUIRE(std::format("{}", value) == StringUtility::Utf16ToUtf8(expected));
+        };
+        check(Guid::Empty());
+        check(ErrorCode(ErrorCodeValue::Timeout));
+        check(TimeSpan::FromMilliseconds(1250));
+        check(DateTime::Zero);
+        check(StopwatchTime::Zero);
+        check(NamingUri(L"/service"));
+        check(Federation::NodeId());
+    }
+
+    BOOST_AUTO_TEST_CASE(VariadicTraceHelpersAcceptMoreThanNineArguments)
+    {
+        ErrorCode error;
+        error = ErrorCodeValue::Timeout;
+        TraceNoise(TraceTaskCodes::General, "Global", L"id", "{9}", 0, 1, 2, 3, 4, 5, 6, 7, 8, error);
+        error = ErrorCodeValue::Timeout;
+        Trace.WriteTrace(LogLevel::Noise, "Level", "{9}", 0, 1, 2, 3, 4, 5, 6, 7, 8, error);
+        error = ErrorCodeValue::Timeout;
+        Trace.WriteTrace.Fmt(LogLevel::Noise, "Level", L"id", "failed: {}", error);
+        error = ErrorCodeValue::Timeout;
+        Trace.WriteTrace.FmtWideWithId(LogLevel::Noise, "Level", L"id", L"failed: {}", error);
         error = ErrorCodeValue::Success;
         BOOST_REQUIRE(error.IsSuccess());
     }
@@ -93,11 +136,11 @@ namespace Common
         auto const timeout = TimeSpan::FromMilliseconds(1250);
         auto viaUtf8 = measure("SF adapter via UTF-8", [&](int i)
         {
-            return StringUtility::Utf8ToUtf16(std::format("node={} timeout={}", i, opensf::as_text(timeout))).size();
+            return StringUtility::Utf8ToUtf16(std::format("node={} timeout={}", i, timeout)).size();
         });
         auto direct = measure("SF adapter direct UTF-16", [&](int i)
         {
-            return std::format(L"node={} timeout={}", i, opensf::as_text(timeout)).size();
+            return std::format(L"node={} timeout={}", i, timeout).size();
         });
         BOOST_REQUIRE_EQUAL(viaUtf8, direct);
     }

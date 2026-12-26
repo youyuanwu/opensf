@@ -215,23 +215,29 @@ must include `Common/TraceManifestGenerator.h` directly.
 
 ### Migrating text traces
 
-Existing `WriteInfo`, `WriteWarning`, `WriteError` and `WriteNoise` calls keep
-SF formatting. Their `TextTraceWriter` overloads are variadic, including the
-forms with a `std::wstring` trace ID. Use `.Fmt` explicitly for compile-time
-checked standard format strings. All paths check the same sinks before
-rendering and pass the result to the existing SF text event.
+Existing `WriteInfo`, `WriteWarning`, `WriteError`, `WriteNoise` and dynamic
+`WriteTrace` calls keep SF formatting. They and the global `TraceInfo`,
+`TraceWarning`, `TraceError` and `TraceNoise` helpers accept variadic
+arguments with or without a `std::wstring` trace ID. Use `.Fmt` or `.FmtWide`
+on a writer for compile-time checked standard format strings. All paths check
+the same sinks before rendering and use the existing SF text event.
 
 ```cpp
 Trace.WriteInfo("Worker", "node={0,08:X}", node);
 Trace.WriteInfo.Fmt("Worker", "node={:08X}", node);
-Trace.WriteInfo.FmtWide("Worker", L"timeout={}", opensf::as_text(timeout));
-Trace.WriteWarning.FmtWideWithId("Worker", traceId, L"node={} failed: {}", node, opensf::as_text(error));
+Trace.WriteInfo.FmtWide("Worker", L"timeout={}", timeout);
+Trace.WriteTrace.Fmt(level, "Worker", "node={} started", node);
+Trace.WriteTrace.FmtWideWithId(level, "Worker", traceId, L"node={} failed: {}", node, error);
 ```
 
-For SF values with `WriteTo` or `WriteToTextWriter`, import
-`opensf.common.formatting` or include `Common/StdFormat.h` for `opensf::as_text`.
-The adapter borrows its input for the current call. It also works with
-`std::format` for both narrow and wide format strings.
+Pass `Common::Guid`, `Common::ErrorCode`, `Common::TimeSpan`, `Common::DateTime`,
+`Common::StopwatchTime`, `Common::NamingUri` and `Federation::NodeId` directly.
+Their standard formatters preserve SF text. For other types with `WriteTo`
+or `WriteToTextWriter`, use `opensf::as_text(value)` to borrow the value for
+the current call. These formatters also work with `std::format` outside
+tracing: import `opensf.common.formatting` or include `Common/StdFormat.h`
+alongside the type's own header. Passing `ErrorCode` to a trace writer
+still marks it read even when tracing is disabled.
 
 Use `.Fmt` for UTF-8 strings. It converts the completed message to SF UTF-16
 before dispatch. Prefer `.FmtWide` for SF values and `std::wstring` arguments:
@@ -240,7 +246,7 @@ UTF-8. Pass wide strings directly on this path. Use `.FmtWideWithId` when
 passing a trace ID so wide literals cannot be mistaken for format strings.
 None of these methods changes sink encodings.
 
-Plain wide fields such as `{}` and `{0}` stream `as_text` output directly
+Plain wide fields such as `{}` and `{0}` stream SF text directly
 into the format destination without an intermediate `std::wstring`. Explicit
 string specifications such as `{:>12}` or `{:.4}` use a temporary string so
 the standard formatter can measure and format the complete field. The final
@@ -248,7 +254,7 @@ message and the value's own `WriteTo` implementation can still allocate.
 
 Keep runtime formats and SF-only specifiers on the legacy path. See the
 [process-exit cache](../../src/prod/src/Common/ProcessWait.Linux.cpp) for
-checked integer fields and adapters for `TimeSpan` and `StopwatchTime`.
+checked integer fields and direct `TimeSpan` and `StopwatchTime` formatting.
 
 To compare disabled calls and formatting to UTF-16 without sink I/O, use
 an optimized build. The numeric case measures ASCII widening. The `TimeSpan`
