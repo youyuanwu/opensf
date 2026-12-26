@@ -390,6 +390,7 @@ if(BUILD_SF_NATIVE)
         ../ConfigureCrashDumpRequest.cpp
         ../ConfigureEndpointBindingAndFirewallPolicyRequest.cpp
         ../ConfigureEndpointSecurityRequest.cpp
+        ../ConfigureNodeForDnsService.cpp
         ../ConfigureNodeForDnsServiceRequest.cpp
         ../ConfigureSMBShareRequest.cpp
         ../ConfigureSecurityPrincipalReply.cpp
@@ -402,6 +403,7 @@ if(BUILD_SF_NATIVE)
         ../ContainerHelper.cpp
         ../ContainerInfoReply.cpp
         ../ContainerOperationReply.cpp
+        ../CrashDumpConfigurationManager.cpp
         ../CreateSymbolicLinkRequest.cpp
         ../DeactivateCodePackageReply.cpp
         ../DeactivateCodePackageRequest.cpp
@@ -418,6 +420,7 @@ if(BUILD_SF_NATIVE)
         ../DownloadContainerImagesRequest.cpp
         ../EnableNodeRequest.cpp
         ../EndpointCertificateBinding.cpp
+        ../EndpointProvider.cpp
         ../EndpointResource.cpp
         ../EnvironmentResource.cpp
         ../FabricHostOperationReply.cpp
@@ -425,6 +428,7 @@ if(BUILD_SF_NATIVE)
         ../FabricNodeContextResult.cpp
         ../FabricRuntimeContext.cpp
         ../FabricUpgradeRequest.cpp
+        ../FirewallSecurityProvider.cpp
         ../FinishRegisterApplicationHostReply.cpp
         ../FinishRegisterApplicationHostRequest.cpp
         ../FlatIPConfiguration.cpp
@@ -444,7 +448,9 @@ if(BUILD_SF_NATIVE)
         ../InvalidLeaseReplyBody.cpp
         ../InvokeContainerApiReply.cpp
         ../InvokeContainerApiRequest.cpp
+        ../LeaseMonitor.cpp
         ../LocalUser.cpp
+        ../LogCollectionProviderFactory.cpp
         ../MACHelper.cpp
         ../ManageOverlayNetworkAction.cpp
         ../ManageOverlayNetworkResourcesReply.cpp
@@ -499,6 +505,7 @@ if(BUILD_SF_NATIVE)
         ../ServiceFactoryRegistration.cpp
         ../ServiceFactoryRegistrationTable.cpp
         ../ServicePackageContext.cpp
+        ../ServicePackageEnvironmentContext.cpp
         ../ServicePackageInstanceOperation.cpp
         ../ServicePackageOperation.cpp
         ../ServiceTerminatedNotification.cpp

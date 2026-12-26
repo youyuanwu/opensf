@@ -1631,7 +1631,8 @@ lifetime after releasing the activation context, and X.509 settings via
 `FabricLoadSecurityCredentials`. The network tests cover flat network XML,
 address conversion, NAT JSON and reservation conflicts in memory, without
 enabling container networking. `SecurityUserFactory` exercises both account
-factory overloads without creating OS accounts. These tests need no root
+factory overloads without creating OS accounts. `EndpointReservationLifecycle`
+checks port exhaustion and reuse without binding sockets. These tests need no root
 privileges and do not configure cgroups. The inherited Hosting tests
 requiring the FabricHost activation daemon are not enabled.
 
@@ -1640,7 +1641,11 @@ the reliable collection API tables, including the concurrent queue factory.
 Hosting2 still uses a PCH for some managers. Host, runtime and service factory
 registrations, pending operation maps, package operations, endpoint resources
 and the COM service factory proxies now use direct prerequisites and imports.
-The process and activation tests do not use a PCH.
+The lease monitor, endpoint provider, service package environment context,
+log collection factory, crash dump configuration, firewall and DNS providers
+also build without the PCH. The crash dump manager includes its request and
+reply declarations directly to avoid delayed map template instantiation
+through the IPC module.
 
 ### Run a native stateless service
 

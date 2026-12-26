@@ -3,8 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Stopwatch.h"
+#include "Common/Timer.h"
+#include "LeaseAgent/LeaseAgent.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "Transport/IpcTypes.h"
 #include "Federation/FederationConfig.h"
+#include "Hosting2/LeaseMonitor.h"
+#include "Hosting2/LeaseReply.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

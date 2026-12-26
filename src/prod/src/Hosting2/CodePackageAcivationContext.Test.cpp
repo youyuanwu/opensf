@@ -6,6 +6,7 @@
 #include "Hosting2/ActivationContextTypes.h"
 #include "Hosting2/ComCodePackageActivationContext.h"
 #include "Hosting2/SecurityUserTypes.h"
+#include "Hosting2/EndpointProviderTypes.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"
 #include "Common/Environment.h"
@@ -676,6 +677,31 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     }
 }
 #endif
+
+BOOST_AUTO_TEST_CASE(EndpointReservationLifecycle)
+{
+    auto root = make_shared<ComponentRoot>();
+    EndpointProvider provider(*root, L"node", 8100, 8101);
+    EndpointDescription description;
+    description.Protocol = ProtocolType::Https;
+    auto first = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+    auto second = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+    auto third = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+
+    BOOST_CHECK(provider.AddEndpoint(first).IsError(ErrorCodeValue::OperationFailed));
+    BOOST_REQUIRE(provider.Open().IsSuccess());
+    BOOST_CHECK(EndpointProvider::IsHttpEndpoint(first));
+    BOOST_REQUIRE(provider.AddEndpoint(first).IsSuccess());
+    BOOST_REQUIRE(provider.AddEndpoint(second).IsSuccess());
+    BOOST_CHECK_EQUAL(first->Port, 8100);
+    BOOST_CHECK_EQUAL(second->Port, 8101);
+    BOOST_CHECK(provider.AddEndpoint(third).IsError(ErrorCodeValue::EndpointProviderPortRangeExhausted));
+    BOOST_REQUIRE(provider.RemoveEndpoint(first).IsSuccess());
+    BOOST_REQUIRE(provider.AddEndpoint(third).IsSuccess());
+    BOOST_CHECK_EQUAL(third->Port, 8100);
+    BOOST_REQUIRE(provider.Close().IsSuccess());
+    BOOST_CHECK(provider.RemoveEndpoint(third).IsError(ErrorCodeValue::OperationFailed));
+}
 
 BOOST_AUTO_TEST_CASE(SecurityUserFactory)
 {

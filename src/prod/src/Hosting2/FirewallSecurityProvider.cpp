@@ -3,13 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <icftypes.h>
+#include <unistd.h>
+#include "Common/ComponentRoot.h"
+#include "Common/FabricComponent.h"
+#include "Common/RootedObject.h"
+#include "Common/SecurityConfig.h"
+#include "Common/StringUtility.h"
+#include "Hosting2/FirewallSecurityProvider.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace Management;
-using namespace ServiceModel;
 #ifndef PLATFORM_UNIX
 using namespace Microsoft::WRL;
 #endif
