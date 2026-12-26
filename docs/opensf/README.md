@@ -375,6 +375,11 @@ Keeping the field macros in the implementation unit avoids exposing delayed
 KTL templates to clients and listeners. A missing client ID leaves the
 caller's fallback unchanged, and a missing async flag means one-way delivery.
 
+Native `LeaseAgent` uses direct Common and Transport dependencies instead
+of a PCH. Its private [event module](../../opensf/modules/leaseevents.cppm)
+owns the TTL trace declaration; the implementation unit retains the
+process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.

@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
 
-namespace LeaseWrapper
+#include "Common/TraceEventWriter.h"
+
+export module opensf.lease.events;
+
+export namespace LeaseWrapper
 {
     class LeaseAgentEventSource
     {

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/FabricSerialization.h"
+#include "Common/TextWriter.h"
+
 namespace LeaseWrapper
 {
     // Structure represents information about a particular instance of a node.

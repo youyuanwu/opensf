@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "LeaseAgent/LeaseAgent.h"
+#include "Common/AsyncFile.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/Path.h"
+#include "Common/SecurityConfig.h"
+#include "Common/Stopwatch.h"
+#include "Common/Threadpool.h"
+#include "Lease/inc/public/leaselayerpublic.h"
+#include "LeaseAgent/DummyLeaseDriver.h"
+#include "LeaseAgent/LeaseConfig.h"
+#include "LeaseAgent/LeasePartner.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "Federation/FederationConfig.h"
+#include "Transport/SecurityUtil.h"
+#include "Transport/TransportConfig.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.lease.events;
 
 using namespace Transport;
 using namespace std;

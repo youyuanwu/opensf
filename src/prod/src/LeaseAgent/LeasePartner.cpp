@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "LeaseAgent/LeaseAgent.h"
+#include "LeaseAgent/LeasePartner.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Lease/inc/public/leaselayerpublic.h"
+#include "LeaseAgent/DummyLeaseDriver.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

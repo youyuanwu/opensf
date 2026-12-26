@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "LeaseAgent.h" // list the public header file first to make sure it contains all its dependencies
-#include "LeaseAgentEventSource.h"
 #include "LeaseConfig.h"
 #include "Lease/inc/public/leaselayerpublic.h"
 #include "LeasePartner.h"

@@ -6,7 +6,18 @@
 // TestLeaseAgent.cpp : Defines the entry point for the console application.
 //
 
-#include "stdafx.h"
+#include <winerror.h>
+#include "Common/AssertWF.h"
+#include "Common/WaitHandle.h"
+#include "Common/RwLock.h"
+#include "Common/Stopwatch.h"
+#include "Common/Threadpool.h"
+#include "Transport/TransportFwd.h"
+#include "Lease/inc/public/leaselayerpublic.h"
+#include "LeaseAgent/DummyLeaseDriver.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
