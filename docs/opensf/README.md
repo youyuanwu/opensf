@@ -70,7 +70,10 @@ the full `linux-dev` preset once on Ubuntu 26.04 with Clang 21, using Ninja
 and LLD defaults. It runs on pull requests, pushes to `master` and manual dispatch.
 It uses [Mozilla's sccache action](https://github.com/mozilla-actions/sccache-action)
 with the GitHub Actions cache for compiler outputs and reports cache statistics
-at the end of the job. The vcpkg binary cache is separate.
+at the end of the job. Only builds on `master` write compiler cache entries.
+Pull requests and manual runs on other branches can reuse matching entries
+from `master` but compile misses without saving them. The vcpkg binary cache
+is separate.
 
 Four independent runners download `native-linux-bundle` and each run every
 fourth CTest registration, starting at indices 1 through 4. CTest retains

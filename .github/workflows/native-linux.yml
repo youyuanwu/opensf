@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 180
     env:
       SCCACHE_GHA_ENABLED: "true"
+      SCCACHE_GHA_RW_MODE: ${{ github.ref == 'refs/heads/master' && 'READ_WRITE' || 'READ_ONLY' }}
     steps:
       # The Debug build alone needs about 19 GiB, mostly precompiled headers.
       - name: Reclaim space from unused runner SDKs
