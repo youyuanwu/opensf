@@ -194,8 +194,15 @@ outside the default reflection range (-128 through 127).
 include the other headers the source uses directly. Do not include `stdafx.h`,
 `Common/Common.h` or `Common/CommonCore.h` in these targets. The aggregates
 remain available for legacy consumers in other components. The JSON integration
-test still pulls in `Common.h` indirectly through `ServiceModel/ServiceModel.h`
-for its query, health and placement types.
+test uses focused query, health and placement declarations.
+
+After the full `linux-dev` build, run `python3 opensf/tools/check_modules.py`
+from the repository root. Native CI runs this [check](../../opensf/tools/check_modules.py)
+before packaging tests. It checks each scanned object and each C++ source
+in a completed PCH-free target, including separate compilations of shared
+sources. It compares Clang's scan requirements with CMake's module maps
+and checks Ninja dependencies for PCHs and umbrella headers. Add completed
+targets to `PCH_FREE` to keep their unscanned sources covered too.
 
 `Common/boost-taef.h` provides the test macros but not the trace or formatting
 definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and

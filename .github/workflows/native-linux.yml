@@ -69,6 +69,9 @@ jobs:
             tee "$RUNNER_TEMP/build.log" |
             awk '/^\[|^FAILED:|: (fatal )?error:|^ld.lld:|^ninja:/ { print; fflush() }'
 
+      - name: Check native module boundaries
+        run: python3 opensf/tools/check_modules.py
+
       - name: Package native tests
         run: cmake --build --preset linux-dev --target package-tests
 
