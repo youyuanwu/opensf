@@ -261,18 +261,28 @@ if(BUILD_SF_NATIVE)
     target_compile_options(SfFormatting PRIVATE -fno-delayed-template-parsing)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${libcxx_module_dir}" "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${OPENSF_LIBCXX_STD_MODULE}" "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm")
+        FILES "${OPENSF_LIBCXX_STD_MODULE}"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/strings.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     set_source_files_properties(
         ../AsyncOperationState.cpp
+        ../ConfigEntryUpgradePolicy.cpp
+        ../DateTime.cpp
+        ../FabricComponentState.cpp
         ../FabricSignal.cpp
         ../LogLevel.cpp
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
         ../ServiceInfoUtility.cpp
+        ../ServicePlacementPolicyHelper.cpp
+        ../Socket.cpp
         ../StopwatchTime.cpp
+        ../TimeSpan.cpp
         ../TraceChannelType.cpp
+        ../TraceKeywords.cpp
+        ../X509FindType.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
 
     foreach(target objects_Common objects_Common_Threadpool)

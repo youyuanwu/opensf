@@ -9,9 +9,11 @@
 #include <system_error>
 #include <windows.h>
 #include <winerror.h>
+#include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 #include "Common/WinErrorCategory.h"
 #include "Common/StringUtility.h"
 
@@ -20,6 +22,11 @@
 namespace Common
 {
     StringLiteral TraceType = "throw";
+
+    void detail::FailCheckHandle(char const * message)
+    {
+        Assert::CodingError("{0} : Last error {1}", message, microsoft::GetLastErrorCode());
+    }
 
     __declspec(nothrow) DWORD __stdcall DebugThread(void *p) 
     {

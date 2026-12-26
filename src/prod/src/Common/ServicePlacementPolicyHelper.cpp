@@ -7,7 +7,8 @@
 #include <string>
 #include <FabricTypes.h>
 #include <windows.h>
-#include "Common/StringUtility.h"
+
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

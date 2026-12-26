@@ -11,8 +11,9 @@
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
+
+import opensf.common.formatting;
+import opensf.common.strings;
 
 namespace Common
 {

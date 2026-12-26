@@ -7,10 +7,7 @@
 
 #include <string>
 #include <system_error>
-#include "Common/AssertWF.h"
 #include "Common/macro.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "Common/WinErrorCategory.h"
 
 namespace Common
@@ -35,11 +32,16 @@ namespace Common
 
     __declspec(nothrow) void log_system_error(char const *message, std::error_code error);
 
+    namespace detail
+    {
+        __declspec(noreturn) void FailCheckHandle(char const * message);
+    }
+
     template <class Handle> Handle CheckHandle(Handle badVal, Handle val,  char const * message)
     {
         if ( val == badVal )
         {
-            Common::Assert::CodingError("{0} : Last error {1}", message, microsoft::GetLastErrorCode());
+            detail::FailCheckHandle(message);
         }
 
         return val;

@@ -12,6 +12,7 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.common.strings;
 
 int CopyCount = 0;
 
@@ -83,6 +84,15 @@ int CopyCount = 0;
     {
         std::vector<std::wstring> values{L"one", L"two"};
         BOOST_REQUIRE(wformatString("{0}", values) == L"(one two)");
+    }
+
+    BOOST_AUTO_TEST_CASE(ImportedStringUtilityUsesSfFormattingAndBoolParsing)
+    {
+        BOOST_REQUIRE(StringUtility::ToWString(Foo(17)) == L"Foo: 17");
+        BOOST_REQUIRE(StringUtility::ToWString<int>(-42) == L"-42");
+        bool value = false;
+        BOOST_REQUIRE(StringUtility::TryFromWString(L"TrUe", value) && value);
+        BOOST_REQUIRE(StringUtility::TryFromWString(L"false", value) && !value);
     }
 
     BOOST_AUTO_TEST_CASE(FormatBorrowedTextWithStandardArguments)

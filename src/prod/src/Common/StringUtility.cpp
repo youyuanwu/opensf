@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstring>
 #include <locale>
+#include <sstream>
 #include <string>
 #include <vector>
 #include <stddef.h>
@@ -18,8 +19,10 @@
 #include "Common/ParameterValidator.h"
 #include "Common/Random.h"
 #include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
 #include "Common/Throw.h"
 #include "Common/Types.h"
+#include "Common/VariableArgument.h"
 #include "Common/WinErrorCategory.h"
 #include <codecvt>
 #include <pdhmsg.h>
@@ -28,6 +31,31 @@ using namespace std;
 
 namespace Common
 {
+    std::wstring StringUtility::FormatValue(VariableArgument const & item)
+    {
+        std::wstring result;
+        StringWriter(result).Write(item);
+        return result;
+    }
+
+    template <>
+    bool StringUtility::TryFromWString<bool>(std::wstring const & string, __out bool & parsed)
+    {
+        if (AreEqualCaseInsensitive(string, L"true"))
+        {
+            parsed = true;
+            return true;
+        }
+        if (AreEqualCaseInsensitive(string, L"false"))
+        {
+            parsed = false;
+            return true;
+        }
+
+        std::wstringstream inputStream(string);
+        return TraceParseReturn(!(inputStream >> parsed).fail(), __FUNCTION__, string, "bool");
+    }
+
     void StringUtility::ToUpper(string & str)
     {
         transform(str.begin(), str.end(), str.begin(), ToUpperChar);

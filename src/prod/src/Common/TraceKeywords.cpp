@@ -5,8 +5,8 @@
 
 #include "Common/TraceKeywords.h"
 
-#include <string>
-#include "Common/StringUtility.h"
+import std;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

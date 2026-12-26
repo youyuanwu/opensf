@@ -65,10 +65,11 @@ For optional local compiler caching, install `sccache` and configure with
 compiler launchers without changing the linker. Use `sccache --show-stats`
 to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
-## C++23 standard library and formatting modules
+## C++23 standard library and Common modules
 
-The native build compiles libc++'s `std` interface and
-[opensf.common.formatting](../../opensf/modules/formatting.cppm) once per build
+The native build compiles libc++'s `std` interface,
+[opensf.common.formatting](../../opensf/modules/formatting.cppm) and
+[opensf.common.strings](../../opensf/modules/strings.cppm) once per build
 tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
 CMake's `CXX_MODULES` file sets rather than the version-specific experimental
 `import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
@@ -78,7 +79,7 @@ to the full path of the matching libc++ module source when configuring.
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. Both module interfaces disable
+callers use the same types and symbols. All three module interfaces disable
 delayed template parsing and bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
@@ -89,6 +90,15 @@ dependencies first. Replace direct STL and formatting includes as needed:
 import std;
 import opensf.common.formatting;
 ```
+
+Use `import opensf.common.strings;` for `Common::StringUtility` without
+parsing its headers. For example, [TraceKeywords.cpp](../../src/prod/src/Common/TraceKeywords.cpp)
+only needs strings and `std`, while [TimeSpan.cpp](../../src/prod/src/Common/TimeSpan.cpp)
+also imports formatting. Keep `Common/StringUtility.h` for its parsing macros.
+`StringUtility::ToWString` needs the implicit argument conversions from the
+formatting module or `Common/VariableArgument.h`. Likewise, include
+`Common/Throw.h` for the error macros and import formatting or include
+`Common/FormatHandler.h` when using the formatted (`*_FMT`) versions.
 
 Use `import std;` in implementations, not in headers shared with unscanned
 sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
@@ -110,9 +120,25 @@ includes that would defeat the parsing savings.
 The module also supplies `VariableArgument` for implicit conversions in
 formatted assertions. Keep `Common/AssertWF.h` for the assertion macros;
 see [AsyncOperationState.cpp](../../src/prod/src/Common/AsyncOperationState.cpp).
-When evaluating more consumers, compare the direct compile with the scan
-and compile together using an already built module. Sources that still
-parse most formatting dependencies through other headers may be slower.
+### Measuring a module migration
+
+Build the target first so its module files and compiler response files are
+current. Run the [timing tool](../../opensf/tools/compile_time.py) from the
+repository root before and after a change:
+
+```sh
+cmake --preset linux-dev
+cmake --build --preset linux-dev --target objects_Common
+python3 opensf/tools/compile_time.py src/prod/src/Common/DateTime.cpp src/prod/src/Common/TimeSpan.cpp
+```
+
+The tool replays one compile database entry per `.cpp` into a temporary
+directory, without replacing Ninja's objects. It reports the median of
+three sequential runs (`--runs N`), including the Clang dependency scan for
+module consumers. Compare the **total** column. This measures individual
+warm compilations, not clean build time, linking or module generation.
+Check `ninja -t deps` for indirect includes before converting more files:
+sources that still parse most formatting dependencies may be slower.
 
 ### Enum diagnostics
 
