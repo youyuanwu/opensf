@@ -1,6 +1,10 @@
 #include <future>
-#include "stdafx.h"
 #include <boost/test/unit_test.hpp>
+#include "ServiceModel/ApplicationIdentifier.h"
+#include "Transport/Message.h"
+#include "Transport/TcpTransportTypes.h"
+
+import std;
 
 namespace Transport
 {

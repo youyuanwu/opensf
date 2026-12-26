@@ -3,22 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <openssl/ssl.h>
-#include "ServiceModel/PublicFabricTypes.h"
-#include "Common/ByteBuffer.h"
-#include "Common/CryptoUtility.Linux.h"
-#include "Common/DateTime.h"
 #include "Common/KtlSF.Common.h"
 #include "Common/Threadpool.h"
-#include "Common/Timer.h"
 #include "Common/TracePointer.h"
 #include "Transport/EventTypes.h"
-#include "Transport/Message.h"
+#include "Transport/SecurityContextTypes.h"
 #include "Transport/ClientRoleHeader.h"
-#include "Transport/TransportSecurity.Linux.h"
-#include "Transport/TransportSecurity.h"
-#include "Transport/SecurityNegotiationHeader.h"
-#include "Transport/SecurityContext.h"
 
 import std;
 import opensf.common.tracing;

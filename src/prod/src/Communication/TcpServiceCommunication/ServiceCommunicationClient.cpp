@@ -22,6 +22,9 @@
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
 #include "api/definitions/IServiceConnectionEventHandler.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
 using namespace std;

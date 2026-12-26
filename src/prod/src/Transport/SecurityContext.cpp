@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Random.h"
+#include "Common/Stopwatch.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/EventTypes.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextSsl.h"
+#include "Transport/Constants.h"
+#include "Transport/IConnection.h"
+#include "Transport/ClaimsTypes.h"
+#include "Transport/ServerAuthHeader.h"
+#include "Transport/ClientAuthHeader.h"
+#include "Transport/ClientRoleHeader.h"
+#include "Transport/ClaimsMessage.h"
+#include "Transport/TransportConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
@@ -163,7 +179,7 @@ SecurityContext::~SecurityContext()
 _Use_decl_annotations_
 ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessage)
 {
-    vector<byte> merged;
+    vector<::byte> merged;
     if (!inputMessage)
     {
         return merged;
@@ -466,7 +482,7 @@ void SecurityContext::FreeSecurityBuffers(vector<Common::const_buffer> const & b
 
 void SecurityContext::FreeEncryptedBuffer(std::vector<Common::const_buffer> const &, void * state)
 {
-    std::unique_ptr<std::vector<byte>> poi(static_cast<std::vector<byte> *>(state));
+    std::unique_ptr<std::vector<::byte>> poi(static_cast<std::vector<::byte> *>(state));
 }
 
 void SecurityContext::FreeByteBuffer(std::vector<Common::const_buffer> const &, void * state)

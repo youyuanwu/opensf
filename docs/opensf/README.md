@@ -84,7 +84,7 @@ The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
 callers use the same types and symbols. The standard, formatting, strings, XML
-and tracing interfaces disable delayed template parsing. Module interfaces
+and tracing interfaces disable delayed template parsing. Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
@@ -330,6 +330,12 @@ its payload modules before expanding the legacy wrapper registrations.
 because Clang otherwise selects delayed libc++ tree templates. The query
 activation round trip runs in `ClusterManager.SingleNode.Test`, which links
 the RepairManager factory required by `QueryResultHelpers::CreateNew`.
+
+The native `Transport` library and `Transport.Test` use target-wide module
+scanning and no PCH. Only `PerfCounters.cpp` and `TransportConfig.cpp`
+skip scanning: both instantiate registration macros. Keep the focused
+connection, buffer and security declarations separate; packet framing does
+not require the socket implementation or the full security context.
 
 For Transport's serialized action, actor, ID, IPC, request instance and
 connection headers, import
@@ -1313,7 +1319,8 @@ change.
 
 ## Header dependencies
 
-The native `Common`, `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
+The native `Common`, `ServiceModel`, `Transport`, `ImageModel`, `ManagementCommon`,
+`Communication`, `TcpServiceCommunication`,
 `ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
 without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
 compile independently without loading tracing or configuration. The

@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include"stdafx.h"
+#include "Transport/ConnectionTypes.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Transport;
 using namespace Common;
@@ -31,7 +34,7 @@ ReceiveBuffer::Buffers const & ReceiveBuffer::GetBuffers(size_t count)
 
     size_t len = 0;
 
-    Common::bique<byte>::iterator walker = receiveQueue_.end();
+    Common::bique<::byte>::iterator walker = receiveQueue_.end();
 
     while (walker < receiveQueue_.uninitialized_end())
     {

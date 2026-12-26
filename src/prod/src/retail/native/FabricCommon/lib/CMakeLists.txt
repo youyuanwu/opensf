@@ -16,6 +16,7 @@ if(BUILD_SF_NATIVE)
     # PAL provides the short-wide CRT implementation.
     list(REMOVE_ITEM LINUX_SOURCES ../stdafx.cpp ../../../../pal/wc16.c)
     add_library(FabricCommonStatic STATIC ${LINUX_SOURCES} ${LINUX_SOURCES2})
+    set_property(TARGET FabricCommonStatic PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(FabricCommonStatic PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/configloader.cppm")

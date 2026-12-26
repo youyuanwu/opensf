@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricCommon_.h>
+#include "Common/CommonConfig.h"
+#include "Common/PerfMonitorEventSource.h"
+#include "Common/ProcessInfo.h"
+#include "Common/Stopwatch.h"
+#include "Common/Threadpool.h"
+#include "Common/Timer.h"
+#include "Transport/EventTypes.h"
+#include "Transport/Message.h"
+#include "Transport/TransportConfig.h"
+#include "Transport/Throttle.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "Transport/PerfCounters.h"
+
+import std;
+import opensf.common.tracing;
 
 #define PERF_COUNTER_OBJECT_PROCESS L"Process"
 #define PERF_COUNTER_THREAD_COUNT L"Thread Count"
@@ -126,8 +143,8 @@ void Throttle::EnableInternal()
     memoryThrottleUpperLimit_ = static_cast<int64>(config.MemoryThrottleUpperLimitInMB) * 1024 * 1024;
     memoryThrottleIncrementRatio_ = config.MemoryThrottleIncrementRatio;
 
-    shortMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryThrottleInterval.Ticks / sampleInterval.Ticks));
-    longMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryStableInterval.Ticks / sampleInterval.Ticks));
+    shortMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryThrottleInterval.get_Ticks() / sampleInterval.get_Ticks()));
+    longMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryStableInterval.get_Ticks() / sampleInterval.get_Ticks()));
 
     LONG threadTestLimit = static_cast<LONG>(config.ThreadTestLimit);
     if (threadTestLimit > 0)

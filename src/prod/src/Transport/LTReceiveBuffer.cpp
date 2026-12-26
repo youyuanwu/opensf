@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include"stdafx.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/LTFrameHeader.h"
+#include "Transport/LTReceiveBuffer.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
@@ -94,12 +100,12 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
 
             // copy frame header
             auto iter = msgBuffers_->begin();
-            byte * dest = static_cast<byte*>(static_cast<void*>(&currentFrame_));
+            ::byte * dest = static_cast<::byte*>(static_cast<void*>(&currentFrame_));
             size_t toCopy = sizeof(LTFrameHeader);
             while (toCopy > 0)
             {
                 size_t copyFromCurrentFragment = (iter.fragment_size() <= toCopy) ? iter.fragment_size() : toCopy;
-                auto destLimit = static_cast<byte*>(static_cast<void*>(&currentFrame_)) + sizeof(currentFrame_)-dest;
+                auto destLimit = static_cast<::byte*>(static_cast<void*>(&currentFrame_)) + sizeof(currentFrame_)-dest;
 
                 Invariant(destLimit >= 0);
                 KMemCpySafe(dest, static_cast<size_t>(destLimit), &(*iter),  copyFromCurrentFragment);

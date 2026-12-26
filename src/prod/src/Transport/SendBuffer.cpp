@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include"stdafx.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/TcpSendTarget.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "Transport/PerfCounters.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;

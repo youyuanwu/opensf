@@ -3,12 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/Stopwatch.h"
+#include "Transport/MessageTypes.h"
+#include "Transport/TcpTransportTypes.h"
 #include "TestCommon.h"
 #include <stdint.h>
+
+import std;
+import opensf.common.tracing;
 
 namespace Transport
 {
@@ -185,7 +189,7 @@ namespace Transport
 
         size_t beforeSize = biqueStream.Size();
 
-        std::vector<byte> bytes;
+        std::vector<::byte> bytes;
 
         Serialization::IFabricSerializable * serializable = const_cast<T*>(&header);
 
@@ -941,7 +945,7 @@ namespace Transport
         for (LONG i=0; i<10; i++) { samples.push_back(i); }
 
         ExampleHeader header(std::move(name), std::move(samples));
-        std::vector<byte> buffer;
+        std::vector<::byte> buffer;
 
         VERIFY_IS_TRUE(FabricSerializer::Serialize(&header, buffer).IsSuccess());
 
@@ -1311,7 +1315,7 @@ namespace Transport
             ByteBique bodyBytes;
             BiqueWriteStream bodyStream(bodyBytes);
 
-            std::vector<byte> messageBytes;
+            std::vector<::byte> messageBytes;
             VERIFY_IS_TRUE(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess());
             bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
@@ -1337,7 +1341,7 @@ namespace Transport
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
-        vector<byte> messageBytes;
+        vector<::byte> messageBytes;
         VERIFY_IS_TRUE(FabricSerializer::Serialize(&msgBody, messageBytes).IsSuccess());
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
@@ -1503,7 +1507,7 @@ namespace Transport
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
-        std::vector<byte> messageBytes;
+        std::vector<::byte> messageBytes;
         VERIFY_IS_TRUE(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess());
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
@@ -1545,7 +1549,7 @@ namespace Transport
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
-        std::vector<byte> messageBytes;
+        std::vector<::byte> messageBytes;
         VERIFY_IS_TRUE(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess());
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
@@ -2031,7 +2035,7 @@ namespace Transport
         VERIFY_IS_TRUE(message.Actor == actor);
 
         // The below code is simply to copy the bytes to a new buffer and construct a message from them
-        bique<byte> headersBique(1024);
+        bique<::byte> headersBique(1024);
         BiqueWriteStream headersWriteStream(headersBique);
 
         for (BiqueChunkIterator chunk = message.BeginHeaderChunks(); !(chunk == message.EndHeaderChunks()); ++chunk)
@@ -2041,7 +2045,7 @@ namespace Transport
             headersWriteStream.WriteBytes(buffer.buf, buffer.len);
         }
 
-        bique<byte> bodyBique(1024);
+        bique<::byte> bodyBique(1024);
         BiqueWriteStream bodyWriteStream(bodyBique);
 
         for (BufferIterator chunk = message.BeginBodyChunks(); !(chunk == message.EndBodyChunks()); ++chunk)
@@ -2067,12 +2071,12 @@ namespace Transport
     struct LargeHeader : public MessageHeader<MessageHeaderId::Example>, public Serialization::FabricSerializable
     {
         LargeHeader() {}
-        LargeHeader(std::vector<byte> && samples) : samples_(std::move(samples)) {}
+        LargeHeader(std::vector<::byte> && samples) : samples_(std::move(samples)) {}
 
         FABRIC_FIELDS_01(samples_);
 
     private:
-        std::vector<byte> samples_;
+        std::vector<::byte> samples_;
     };
 
     BOOST_AUTO_TEST_CASE(HeaderAddFailure)
@@ -2081,7 +2085,7 @@ namespace Transport
 
         Assert::DisableTestAssertInThisScope disableTestAssert;
 
-        vector<byte> v(48*1024); // two such headers will exceed 64KB header limit
+        vector<::byte> v(48*1024); // two such headers will exceed 64KB header limit
         for(auto & e : v)
         {
             e = 0xff; // choose a value that avoids integer compression in serialization 

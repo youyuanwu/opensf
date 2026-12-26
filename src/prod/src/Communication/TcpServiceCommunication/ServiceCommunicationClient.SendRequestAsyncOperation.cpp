@@ -8,6 +8,9 @@
 #include "ServiceCommunicationHelper.h"
 #include "ServiceCommunicationErrorHeader.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
 using namespace std;

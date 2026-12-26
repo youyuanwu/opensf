@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Random.h"
+#include "Common/Stopwatch.h"
+#include "Common/TimeoutHelper.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/TcpSendTarget.h"
+#include "Transport/ListenSocket.h"
+#include "Transport/AcceptThrottle.h"
+#include "Common/ProcessInfo.h"
+#include "Transport/Throttle.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "Transport/PerfCounters.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;

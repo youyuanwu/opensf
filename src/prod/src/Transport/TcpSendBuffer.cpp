@@ -3,8 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include "Common/crc.h"
+#include "Common/Stopwatch.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextSsl.h"
+#include "Transport/TcpSendBuffer.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "Transport/PerfCounters.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
@@ -22,7 +32,7 @@ namespace
 
 TcpSendBuffer::Frame::Frame(
     MessageUPtr && message,
-    byte securityProviderMask,
+    ::byte securityProviderMask,
     TimeSpan expiration,
     bool shouldEncrypt)
 : header_(message, securityProviderMask)

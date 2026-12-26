@@ -3,12 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/Environment.h"
+#include "Common/Random.h"
+#include "Common/Stopwatch.h"
+#include "Common/TestPortHelper.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/TcpSendTarget.h"
+#include "Transport/AcceptThrottle.h"
+#include "Transport/LTBufferFactory.h"
+#include "Transport/Demuxer.h"
 #include "TestCommon.h"
 #include <thread>
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -1571,7 +1583,7 @@ namespace Transport
                 VERIFY_IS_TRUE(message->SerializedBodySize() == bufferSizeTotal);
 
                 size_t offset = 0;
-                byte* stringBuffer = (byte*)myString.c_str();
+                auto stringBuffer = reinterpret_cast<::byte const *>(myString.c_str());
                 for (int i = 0; i < buffers.size(); ++ i)
                 {
                     VERIFY_IS_TRUE(memcmp(stringBuffer + offset, buffers[i].buf, buffers[i].len) == 0);
