@@ -122,14 +122,14 @@ namespace Hosting2
         // Outbound NAT network policy requested
         bool outboundNAT_;
 
-        static WStringLiteral const ContainerIdParameter;
-        static WStringLiteral const NetworkNameParameter;
-        static WStringLiteral const MacAddressParameter;
-        static WStringLiteral const IPV4AddressParameter;
-        static WStringLiteral const GatewayAddressParameter;
-        static WStringLiteral const DNSServerListParameter;
-        static WStringLiteral const NodeIpAddressParameter;
-        static WStringLiteral const OutboundNATParameter;
-        static WStringLiteral const NetworkDefinitionParameter;
+        static Common::WStringLiteral const ContainerIdParameter;
+        static Common::WStringLiteral const NetworkNameParameter;
+        static Common::WStringLiteral const MacAddressParameter;
+        static Common::WStringLiteral const IPV4AddressParameter;
+        static Common::WStringLiteral const GatewayAddressParameter;
+        static Common::WStringLiteral const DNSServerListParameter;
+        static Common::WStringLiteral const NodeIpAddressParameter;
+        static Common::WStringLiteral const OutboundNATParameter;
+        static Common::WStringLiteral const NetworkDefinitionParameter;
     };
 }

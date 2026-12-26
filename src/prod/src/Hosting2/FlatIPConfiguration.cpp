@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/FlatIPConfiguration.h"
+#include "Common/XmlException.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.common.strings;
+import opensf.hosting.addresses;
 
 using namespace std;
 using namespace Common;

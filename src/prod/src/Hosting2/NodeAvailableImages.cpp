@@ -2,8 +2,8 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //----------------------------------------------------------------------------------------------------------------------
 
-#include "stdafx.h"
-#include "NodeAvailableImages.h"
+#include "Common/JsonReaderHelper.h"
+#include "Hosting2/NodeAvailableImages.h"
 
 using namespace Hosting2;
 

@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ReservationManager.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace ServiceModel;
-using namespace Management;
-using namespace ImageModel;
 
 const StringLiteral TraceType("ReservationManagerTest");
 

@@ -36,8 +36,8 @@ namespace Hosting2
         std::wstring macAddress_;
         std::wstring nodeIpAddress_;
 
-        static WStringLiteral const IPV4Address;
-        static WStringLiteral const MacAddress;
-        static WStringLiteral const NodeIpAddress;
+        static Common::WStringLiteral const IPV4Address;
+        static Common::WStringLiteral const MacAddress;
+        static Common::WStringLiteral const NodeIpAddress;
     };
 }

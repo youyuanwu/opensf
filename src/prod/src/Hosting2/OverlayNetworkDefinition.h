@@ -19,18 +19,18 @@ namespace Hosting2
         OverlayNetworkDefinition::OverlayNetworkDefinition() {}
 
         OverlayNetworkDefinition(
-            wstring networkName,
-            wstring networkId,
-            wstring networkType,
-            wstring subnet,
-            wstring gateway,
+            std::wstring networkName,
+            std::wstring networkId,
+            std::wstring networkType,
+            std::wstring subnet,
+            std::wstring gateway,
             int mask,
             int vxlanId,
-            wstring startMacPoolAddress,
-            wstring endMacPoolAddress,
-            wstring nodeIpAddress,
-            wstring nodeId,
-            wstring nodeName,
+            std::wstring startMacPoolAddress,
+            std::wstring endMacPoolAddress,
+            std::wstring nodeIpAddress,
+            std::wstring nodeId,
+            std::wstring nodeName,
             std::map<std::wstring, std::wstring> const & ipMacAddressMapToBeAdded,
             std::map<std::wstring, std::wstring> const & ipMacAddressMapToBeRemoved);
 
@@ -173,14 +173,14 @@ namespace Hosting2
         // Passed in from the network inventory manager
         std::map<std::wstring, std::wstring> ipMacAddressMapToBeRemoved_;
 
-        static WStringLiteral const NetworkNameParameter;
-        static WStringLiteral const NetworkTypeParameter;
-        static WStringLiteral const NetworkAdapterNameParameter;
-        static WStringLiteral const StartMacPoolAddressParameter;
-        static WStringLiteral const EndMacPoolAddressParameter;
-        static WStringLiteral const SubnetParameter;
-        static WStringLiteral const GatewayAddressParameter;
-        static WStringLiteral const VxlanIdParameter;
-        static WStringLiteral const NodeIpAddressParameter;
+        static Common::WStringLiteral const NetworkNameParameter;
+        static Common::WStringLiteral const NetworkTypeParameter;
+        static Common::WStringLiteral const NetworkAdapterNameParameter;
+        static Common::WStringLiteral const StartMacPoolAddressParameter;
+        static Common::WStringLiteral const EndMacPoolAddressParameter;
+        static Common::WStringLiteral const SubnetParameter;
+        static Common::WStringLiteral const GatewayAddressParameter;
+        static Common::WStringLiteral const VxlanIdParameter;
+        static Common::WStringLiteral const NodeIpAddressParameter;
     };
 }

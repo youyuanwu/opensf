@@ -103,7 +103,7 @@ namespace Hosting2
             // reservedCodePackages: Updated with a reference to a copy of the internal reservedCodePackages map.
             // reservationIdCodePackageMap: Updated with a reference to a copy of the internal reservationIdCodePackageMap map.
             //
-            void GetReservedCodePackages(std::map<std::wstring, std::map<std::wstring, vector<std::wstring>>> & reservedCodePackages,
+            void GetReservedCodePackages(std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> & reservedCodePackages,
                                          std::map<std::wstring, std::wstring> & reservationIdCodePackageMap);
 
             // OnNewIpamData: This method is called when network resource data has been 
@@ -145,7 +145,7 @@ namespace Hosting2
             IOverlayIPAMSPtr ipam_;
 
             // Mapping of node id, service package id and code packages.
-            std::map<std::wstring, std::map<std::wstring, vector<std::wstring>>> reservedCodePackages_;
+            std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> reservedCodePackages_;
 
             // Mapping of reservation id and code package
             std::map<std::wstring, std::wstring> reservationIdCodePackageMap_;

@@ -112,7 +112,7 @@ namespace Hosting2
             std::vector<std::wstring> const & sids,
             DWORD accessMask,
             std::vector<CertificateAccessDescription> const & certificateAccessDescriptions,
-            std::vector<wstring> const & applicationFolders,
+            std::vector<std::wstring> const & applicationFolders,
             ULONG applicationCounter,
             std::wstring const & nodeId,
             Common::TimeSpan,
@@ -214,14 +214,14 @@ namespace Hosting2
             std::wstring const & nodeName,
             std::wstring const & nodeIpAddress,
             std::wstring const & servicePackageId,
-            std::map<wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
+            std::map<std::wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
             ManageOverlayNetworkAction::Enum action,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndManageOverlayNetworkResources(
             Common::AsyncOperationSPtr const &,
-            __out std::map<wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) = 0;
+            __out std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpdateRoutes(
             Management::NetworkInventoryManager::PublishNetworkTablesRequestMessage const & networkTables,
@@ -316,7 +316,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const &,
-            __out wstring & containerInfo) = 0;
+            __out std::wstring & containerInfo) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetImages(
             Common::TimeSpan,
@@ -324,7 +324,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetImages(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<wstring> & images) = 0;
+            __out std::vector<std::wstring> & images) = 0;
 
         virtual void AbortApplicationEnvironment(std::wstring const & applicationId) = 0;
 

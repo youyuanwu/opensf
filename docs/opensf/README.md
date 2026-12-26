@@ -435,7 +435,7 @@ and the legacy three-field activation reply (no application service ID).
 The private [package module](../../opensf/modules/hosting/packages.cppm)
 returns the existing code, configuration and data package COM interfaces.
 Their concrete classes, COM interface lists and heaps live in the module
-implementation units. Both `Hosting2.Test` sources use imports and direct
+implementation units. The `Hosting2.Test` sources use imports and direct
 prerequisites instead of runtime umbrellas.
 
 The [guest service module](../../opensf/modules/hosting/guest.cppm) owns
@@ -444,6 +444,15 @@ event naming. Its interface is shared only with the Hosting tests. The
 instance, replica, dummy replicator and service factories use focused COM
 declarations. `GuestServiceTypeInfo` remains header-defined for legacy
 package and proxy callers.
+
+The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
+IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
+The [NAT module](../../opensf/modules/hosting/nat.cppm) owns the three
+nested network configuration types and their JSON fields. Hosting and its
+tests share these interfaces. Only the address module uses eager parsing;
+the JSON visitors still require delayed parsing. The network inventory
+agent uses the existing Federation and failover interfaces without their
+component umbrellas.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
@@ -1611,7 +1620,9 @@ ctest --preset linux-dev -R '^Hosting2\.Test$'
 shutdown, exit callbacks and environment handling. It also stages the original
 code package fixtures to test activation errors, logical directories, package
 lifetime after releasing the activation context, and X.509 settings via
-`FabricLoadSecurityCredentials`. These tests need no root
+`FabricLoadSecurityCredentials`. The network tests cover flat network XML,
+address conversion, NAT JSON and reservation conflicts in memory, without
+enabling container networking. These tests need no root
 privileges and do not configure cgroups. The inherited Hosting tests
 requiring the FabricHost activation daemon are not enabled.
 

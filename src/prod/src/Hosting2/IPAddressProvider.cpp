@@ -5,6 +5,8 @@
 
 #include "stdafx.h"
 
+import opensf.hosting.addresses;
+
 using namespace std;
 using namespace Common;
 using namespace Hosting2;

@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/JsonReaderHelper.h"
+#include "Hosting2/OverlayIPAMTypes.h"
+#include "Hosting2/OverlayNetworkDefinition.h"
+#include "Hosting2/OverlayNetworkResourceProvider.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.addresses;
 
 using namespace std;
 using namespace Common;

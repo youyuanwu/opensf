@@ -2,7 +2,13 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/TextTraceComponent.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/OverlayNetworkDefinition.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

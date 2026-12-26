@@ -151,7 +151,7 @@ namespace Hosting2
         // The arguments are:
         //  reservationId: the reservation key to remove.
         //
-        void RemoveGhostIf(wstring const &reservationId);
+        void RemoveGhostIf(std::wstring const &reservationId);
 
         // FormatSetAsWString: This helper method returns the entries in the
         // incoming set into a new line separated string.

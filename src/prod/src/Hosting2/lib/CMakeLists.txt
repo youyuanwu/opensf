@@ -313,6 +313,15 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/guest.cppm")
     target_compile_options(SfHostingGuest PRIVATE -fno-delayed-template-parsing)
 
+    add_library(SfHostingNetwork OBJECT)
+    set_property(TARGET SfHostingNetwork PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfHostingNetwork PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/addresses.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/nat.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/hosting/addresses.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+
     add_library(${lib_Hosting2} STATIC ${LINUX_SOURCES})
     target_sources(${lib_Hosting2} PRIVATE ../ProcessStartup.Linux.cpp)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
@@ -383,6 +392,7 @@ if(BUILD_SF_NATIVE)
         ../ConfigureSecurityPrincipalRequest.cpp
         ../ConfigureSharedFolderACLRequest.cpp
         ../Constants.cpp
+        ../ContainerApiResult.cpp
         ../ContainerConfigHelper.cpp
         ../ContainerHealthCheckStatusChangeNotification.cpp
         ../ContainerHelper.cpp
@@ -412,6 +422,7 @@ if(BUILD_SF_NATIVE)
         ../FabricUpgradeRequest.cpp
         ../FinishRegisterApplicationHostReply.cpp
         ../FinishRegisterApplicationHostRequest.cpp
+        ../FlatIPConfiguration.cpp
         ../GetContainerInfoReply.cpp
         ../GetContainerInfoRequest.cpp
         ../GetDeployedNetworksReply.cpp
@@ -423,18 +434,34 @@ if(BUILD_SF_NATIVE)
         ../HostedServiceParameters.cpp
         ../HostingConfig.cpp
         ../HostingHelpers.cpp
+        ../IPAM.cpp
+        ../IPHelper.cpp
         ../InvalidLeaseReplyBody.cpp
         ../InvokeContainerApiReply.cpp
         ../InvokeContainerApiRequest.cpp
+        ../MACHelper.cpp
         ../ManageOverlayNetworkAction.cpp
         ../ManageOverlayNetworkResourcesReply.cpp
         ../ManageOverlayNetworkResourcesRequest.cpp
+        ../NatIPAM.cpp
+        ../NetworkConfig.cpp
         ../NetworkContextType.cpp
+        ../NetworkIPAM.cpp
+        ../NetworkIPAMConfig.cpp
+        ../NetworkInventoryAgent.cpp
         ../NodeDisabledNotification.cpp
         ../NodeEnabledNotification.cpp
         ../NodeHostClosedEventArgs.cpp
         ../OperationStatus.cpp
         ../OperationStatusMap.cpp
+        ../OverlayIPAM.cpp
+        ../OverlayNetworkContainerParameters.cpp
+        ../OverlayNetworkDefinition.cpp
+        ../OverlayNetworkReservationManager.cpp
+        ../OverlayNetworkResource.cpp
+        ../OverlayNetworkResourceProvider.cpp
+        ../OverlayNetworkRoute.cpp
+        ../OverlayNetworkRoutingInformation.cpp
         ../PendingOperationMap.cpp
         ../PortAclMap.cpp
         ../PortAclRef.cpp
@@ -451,6 +478,7 @@ if(BUILD_SF_NATIVE)
         ../RegisterFabricRuntimeRequest.cpp
         ../RegisterServiceTypeReply.cpp
         ../RegisterServiceTypeRequest.cpp
+        ../ReservationManager.cpp
         ../RuntimeRegistration.cpp
         ../RuntimeRegistrationTable.cpp
         ../SecurityPrincipalInformation.cpp
@@ -477,14 +505,14 @@ if(BUILD_SF_NATIVE)
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     set_source_files_properties(
         ../ComHostingSettingsResult.cpp ../ContainerActivatorServiceConfig.cpp ../ContainerLogDriverConfig.cpp
-        ../RunAsConfig.cpp ../SetupConfig.cpp
+        ../NodeAvailableImages.cpp ../RunAsConfig.cpp ../SetupConfig.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     target_compile_definitions(${lib_Hosting2} PRIVATE SF_PROCESS_ONLY_HOSTING)
     set_source_files_properties(../DownloadManager.cpp ../VersionedApplication.cpp ../ProcessActivationManager.cpp
         PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/onebox")
     add_precompiled_header(${lib_Hosting2} ../stdafx.h)
     target_link_libraries(${lib_Hosting2} PUBLIC Federation Query ServiceGroup ImageStore
-        PRIVATE SfHostingGuest PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
+        PRIVATE SfHostingGuest SfHostingNetwork PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
         NetworkInventoryManager SystemServices FileStoreService Testability Failover
         TransactionalReplicator LogicalLog KtlLoggerNode)
     set_target_properties(${lib_Hosting2} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

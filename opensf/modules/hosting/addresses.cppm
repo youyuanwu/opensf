@@ -3,9 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
 
-namespace Hosting2
+#include <string>
+#include "Common/IntegerTypes.h"
+
+export module opensf.hosting.addresses;
+
+export namespace Hosting2
 {
     class IPHelper
     {
@@ -14,5 +19,12 @@ namespace Hosting2
         static std::wstring Format(uint ip);
         static bool TryParseCIDR(const std::wstring &cidr, uint &baseIp, int &maskNum);
         static std::wstring FormatCIDR(uint ip, int maskNum);
+    };
+
+    class MACHelper
+    {
+    public:
+        static bool TryParse(const std::wstring & macString, uint64 & mac);
+        static std::wstring Format(uint64 mac);
     };
 }

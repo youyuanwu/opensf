@@ -227,7 +227,6 @@
 #include "Hosting2/ReservationManager.h"
 #include "Hosting2/FlatIPConfiguration.h"
 #include "Hosting2/IPAddressProvider.h"
-#include "Hosting2/IPHelper.h"
 #include "Hosting2/IIPAM.h"
 #include "Hosting2/IPAM.h"
 
@@ -248,14 +247,10 @@
 #include "Hosting2/NatIpAddressProvider.h"
 #include "Hosting2/INatIPAM.h"
 #include "Hosting2/NatIPAM.h"
-#include "Hosting2/NetworkIPAMConfig.h"
-#include "Hosting2/NetworkIPAM.h"
-#include "Hosting2/NetworkConfig.h"
 
 // 
 // Header files required by isolated network implementation
 //
-#include "MACHelper.h"
 #include "Hosting2/OverlayNetworkDefinition.h"
 #include "Hosting2/OverlayNetworkContainerParameters.h"
 #include "Hosting2/OverlayNetworkRoute.h"
