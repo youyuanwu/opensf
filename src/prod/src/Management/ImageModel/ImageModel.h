@@ -22,10 +22,4 @@
 #include "Management/ImageModel/WinFabLayoutSpecification.h"
 #include "Management/ImageModel/WinFabRunLayoutSpecification.h"
 #include "Management/ImageModel/FabricDeploymentSpecification.h"
-#include "Management/ImageModel/ComBuildLayoutSpecification.h"
-#include "Management/ImageModel/ComStoreLayoutSpecification.h"
-#include "Management/ImageModel/ComRunLayoutSpecification.h"
-#include "Management/ImageModel/ComWinFabLayoutSpecification.h"
-#include "Management/ImageModel/ComWinFabRunLayoutSpecification.h"
-#include "Management/ImageModel/ComFabricDeploymentSpecification.h"
 

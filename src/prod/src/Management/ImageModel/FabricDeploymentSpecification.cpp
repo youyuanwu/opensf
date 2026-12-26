@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/DateTime.h"
+#include "Common/Path.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.imagemodel;
 
 using namespace std;
 using namespace Common;

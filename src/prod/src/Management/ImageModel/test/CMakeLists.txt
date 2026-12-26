@@ -8,7 +8,7 @@ set(IMAGE_MODEL_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(ImageModel.Test ${IMAGE_MODEL_TEST_SOURCES})
     target_link_libraries(ImageModel.Test PRIVATE ImageModel)
-    add_precompiled_header(ImageModel.Test ../stdafx.h)
+    set_property(TARGET ImageModel.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     return()
 endif()
 

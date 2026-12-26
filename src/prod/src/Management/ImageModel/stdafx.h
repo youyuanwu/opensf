@@ -4,4 +4,3 @@
 // ------------------------------------------------------------
 
 #include "Management/ImageModel/ImageModel.h"
-#include "Management/ImageModel/NamePatterns.h"

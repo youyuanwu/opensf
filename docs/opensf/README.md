@@ -226,6 +226,15 @@ only when all callers can migrate together: module ownership changes C++
 symbol names. Keep generated COM declarations and public C entry points
 outside the named module.
 
+The native ImageModel library and tests also build without PCHs.
+[opensf.imagemodel](../../opensf/modules/imagemodel.cppm) exposes the layout
+types shared with legacy header users and six COM factories. The concrete
+COM classes live in the factory implementation units, not in the interface.
+The [file and folder naming rules](../../opensf/modules/imagenames.cppm) and
+[FabricCommon configuration loader](../../opensf/modules/configloader.cppm)
+are private modules of their respective targets. Both targets that compile
+`CommonRuntime.cpp` (FabricCommonStatic and SfTestHost) scan it for imports.
+
 Import [opensf.servicemodel.federation](../../opensf/modules/federation.cppm)
 for `NodeIdGenerator` and its configuration. This interface uses eager
 parsing and forward declares `NodeId` through the generator header; use

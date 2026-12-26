@@ -3,7 +3,65 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricCommon_.h>
+#include "Common/ComStringResult.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/StringUtility.h"
+
+module opensf.imagemodel;
+
+import std;
+import opensf.common.tracing;
+
+namespace Management
+{
+    namespace ImageModel
+    {
+        class ComWinFabRunLayoutSpecification :
+            public IFabricWinFabRunLayoutSpecification,
+            private Common::ComUnknownBase
+        {
+            DENY_COPY(ComWinFabRunLayoutSpecification)
+
+                COM_INTERFACE_LIST1(
+                ComWinFabRunLayoutSpecification,
+                IID_IFabricWinFabRunLayoutSpecification,
+                IFabricWinFabRunLayoutSpecification)
+
+        public:
+            ComWinFabRunLayoutSpecification();
+            ~ComWinFabRunLayoutSpecification();
+
+            HRESULT STDMETHODCALLTYPE SetRoot(
+                /* [in] */ LPCWSTR value);
+
+            HRESULT STDMETHODCALLTYPE GetRoot(
+                /* [retval][out] */ IFabricStringResult **value);
+
+            HRESULT STDMETHODCALLTYPE GetPatchFile(
+                /* [in] */ LPCWSTR codeVersion,
+                /* [retval][out] */ IFabricStringResult **result);
+
+            HRESULT STDMETHODCALLTYPE GetCabPatchFile(
+                /* [in] */ LPCWSTR codeVersion,
+                /* [retval][out] */ IFabricStringResult **result);
+
+            HRESULT STDMETHODCALLTYPE GetCodePackageFolder(
+                /* [in] */ LPCWSTR codeVersion,
+                /* [retval][out] */ IFabricStringResult **result);
+
+            HRESULT STDMETHODCALLTYPE GetClusterManifestFile(
+                /* [in] */ LPCWSTR clusterManifestVersion,
+                /* [retval][out] */ IFabricStringResult **result);
+
+        private:
+            WinFabRunLayoutSpecification winFabRunLayout_;
+        };
+    }
+}
 
 using namespace std;
 using namespace Common;
@@ -11,7 +69,7 @@ using namespace Management;
 using namespace ImageModel;
 
 
-HRESULT ComWinFabRunLayoutSpecification::FabricCreateWinFabRunLayoutSpecification( 
+HRESULT Management::ImageModel::CreateWinFabRunLayoutSpecification(
     /* [in] */ REFIID riid,
     /* [retval][out] */ void **fabricLayoutSpecification)
 {

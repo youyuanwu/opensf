@@ -3,9 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+module;
 
-namespace Common
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricCommon_.h>
+#include "Common/ConfigSettings.h"
+#include "Common/ConfigStore.h"
+#include "Common/RwLock.h"
+
+export module opensf.fabriccommon.configloader;
+
+export namespace Common
 {
     class ConfigLoader
     {
@@ -23,7 +31,7 @@ namespace Common
             /* [in] */ __RPC__in_opt IFabricConfigStoreUpdateHandler *updateHandler,
             /* [out, retval] */ void ** configStore);
 
-        static HRESULT FabricGetConfigStoreEnvironmentVariable( 
+        static HRESULT FabricGetConfigStoreEnvironmentVariable(
             /* [out] */ __RPC__deref_out_opt IFabricStringResult **envVariableName,
             /* [out] */ __RPC__deref_out_opt IFabricStringResult **envVariableValue);
 
@@ -32,20 +40,16 @@ namespace Common
         ErrorCode CreateConfigStore_CallerHoldsLock(HMODULE dllModule);
         void FabricGetConfigStoreEnvironmentVariable(__out std::wstring & envVariableName, __out std::wstring & envVariableValue);
 
-        static Common::ErrorCode GetStoreTypeAndLocation(HMODULE dllModule,
-            __out ConfigStoreType::Enum & storeType, 
-            __out std::wstring & storeLocation);
         static void MakeAbsolute(std::wstring & storeLocation);
-        
+
         static void ProcessFabricConfigSettings(Common::ConfigSettings & settings);
         static void GetNodeIdGeneratorConfig(Common::ConfigSettings & settings, std::wstring & rolesForWhichToUseV1NodeIdGenerator, bool & useV2NodeIdGenerator, std::wstring & nodeIdGeneratorVersion);
         static Common::ErrorCode GenerateNodeIds(Common::ConfigSettings & configSettings);
-        static std::wstring GenerateNodeId(std::wstring const & instanceName);
         static Common::ErrorCode ReplaceIPAddresses(Common::ConfigSettings & configSettings);
         static Common::ErrorCode ReplaceIPAddress(
             __inout std::wstring & ipv4Address, 
             __inout std::wstring & ipv6Address,
-            std::wstring const & input, 
+            std::wstring const & input,
             __out std::wstring & output);
         static void ReplaceSpecifiedAddressOrFQDN(
             std::wstring const & ipAddressOrFQDN,

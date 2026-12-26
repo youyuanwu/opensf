@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+module;
+
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/AssertWF.h"
 #include "Common/ComConfigStore.h"
@@ -23,7 +25,8 @@
 #include "Federation/Constants.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Transport/TcpTransportUtility.h"
-#include "ConfigLoader.h"
+
+module opensf.fabriccommon.configloader;
 
 import std;
 import opensf.common.strings;

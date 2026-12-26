@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+module;
 
-namespace Management
+#include "Common/Global.h"
+
+export module opensf.imagemodel.names;
+
+export namespace Management
 {
     namespace ImageModel
     {
@@ -24,7 +28,7 @@ namespace Management
 
             static std::wstring GetServicePackageFileName(
                 std::wstring const & servicePackageName,
-                std::wstring const & servicePackageRolloutVersion);            
+                std::wstring const & servicePackageRolloutVersion);
 
             static std::wstring GetServicePackageContextFileName(
                 std::wstring const & servicePackageName,
