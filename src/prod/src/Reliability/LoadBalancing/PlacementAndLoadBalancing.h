@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <queue>
 #include "Constants.h"
 #include "IPlacementAndLoadBalancing.h"
 #include "PLBSchedulerAction.h"
@@ -232,8 +233,8 @@ namespace Reliability
             __declspec (property(get = getRefreshTimers)) PLBRefreshTimers const& RefreshTimers;
             PLBRefreshTimers const& getRefreshTimers() const { return plbRefreshTimers_; }
 
-            void PassMovementsToFM(vector<ServiceDomain::DomainData> & searcherDataList);
-            void UpdatePartitionsWithCreation(vector<ServiceDomain::DomainData> & searcherDataList);
+            void PassMovementsToFM(std::vector<ServiceDomain::DomainData> & searcherDataList);
+            void UpdatePartitionsWithCreation(std::vector<ServiceDomain::DomainData> & searcherDataList);
 
             std::vector<ServiceDomainData> GetServiceDomains();
 
@@ -328,7 +329,7 @@ namespace Reliability
             bool AddApplicationToDomain(
                 ApplicationDescription const& applicationDescription,
                 ServiceDomainTable::iterator itDomain,
-                vector<wstring> const& metrics,
+                std::vector<std::wstring> const& metrics,
                 bool changedAppMetrics = false);
 
             ServiceDomainTable::iterator MergeDomains(std::set<ServiceDomain::DomainId> const& domains);
@@ -348,7 +349,7 @@ namespace Reliability
             void ProcessUpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMoveCostDescription, Common::StopwatchTime timeStamp);
 
             void ProcessUpdateNode(NodeDescription && nodeDescription, Common::StopwatchTime timeStamp);
-            void ProcessUpdateNodeImages(Federation::NodeId const& nodeId, vector<wstring>&& nodeImages);
+            void ProcessUpdateNodeImages(Federation::NodeId const& nodeId, std::vector<std::wstring>&& nodeImages);
 
             void BeginRefresh(std::vector<ServiceDomain::DomainData> & dataList, ServiceDomainStats & stats, Common::StopwatchTime refreshTime);
             void RunSearcher(ServiceDomain::DomainData * searcherDomainData,

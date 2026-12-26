@@ -1,6 +1,10 @@
 #pragma once
 
+#include "Common/ActivityId.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ComponentRoot.h"
 #include "Common/FabricComponent.h"
+#include "Common/FabricSerializer.h"
 #include "Common/ReferencePointer.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/Timer.h"

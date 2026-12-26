@@ -8,7 +8,7 @@
 #include "ApplicationTypes.h"
 #include "CacheTypes.h"
 #include "FederationTypes.h"
-#include "HealthClientTypes.h"
+#include "client/HealthReportingTypes.h"
 #include "LoadTypes.h"
 #include "MessageTypes.h"
 #include "NetworkServiceTypes.h"

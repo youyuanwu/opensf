@@ -8,7 +8,7 @@
 #include "MessageTypes.h"
 #include "CacheTypes.h"
 #include "StoreTypes.h"
-#include "HealthClientTypes.h"
+#include "client/HealthReportingTypes.h"
 #include "QueueTypes.h"
 #include "Common/MoveUPtr.h"
 #include "Reliability/Failover/common/NodeActivateRequestMessageBody.h"

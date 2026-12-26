@@ -3,15 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "AccumulatorWithMinMax.h"
-#include "Service.h"
-#include "BalanceChecker.h"
+#include "PlacementEntryTypes.h"
 #include "CandidateSolution.h"
-#include "PLBConfig.h"
-#include "PlacementAndLoadBalancing.h"
-#include "DiagnosticsDataStructures.h"
-#include "SearcherSettings.h"
+#include "TraceHelpers.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.events;
 
 using namespace std;
 using namespace Common;
@@ -514,11 +512,11 @@ void BalanceChecker::CalculateMetricStatisticsForTracing(bool isBegin, const Sco
 
             if (isBegin)
             {
-                PlacementAndLoadBalancing::PLBTrace->DefragMetricInfoStart(defragMetricInfo);
+                GetPLBTrace().DefragMetricInfoStart(defragMetricInfo);
             }
             else
             {
-                PlacementAndLoadBalancing::PLBTrace->DefragMetricInfoEnd(defragMetricInfo);
+                GetPLBTrace().DefragMetricInfoEnd(defragMetricInfo);
             }
         }
         else
@@ -537,11 +535,11 @@ void BalanceChecker::CalculateMetricStatisticsForTracing(bool isBegin, const Sco
     {
         if (isBegin)
         {
-            PlacementAndLoadBalancing::PLBTrace->BalancingMetricInfoStart(balancingMetricInfo);
+            GetPLBTrace().BalancingMetricInfoStart(balancingMetricInfo);
         }
         else
         {
-            PlacementAndLoadBalancing::PLBTrace->BalancingMetricInfoEnd(balancingMetricInfo);
+            GetPLBTrace().BalancingMetricInfoEnd(balancingMetricInfo);
         }
     }
 }

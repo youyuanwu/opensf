@@ -3,14 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DiagnosticTypes.h"
 #include "Checker.h"
-#include "Placement.h"
-#include "PLBConfig.h"
 #include "TempSolution.h"
 #include "ViolationList.h"
-
-#include "DiagnosticSubspace.h"
 #include "ReplicaExclusionConstraint.h"
 #include "NodeBlockListConstraint.h"
 #include "PreferredLocationConstraint.h"
@@ -21,8 +17,8 @@
 #include "ApplicationCapacityConstraint.h"
 #include "ThrottlingConstraint.h"
 
-#include "PLBDiagnostics.h"
-
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

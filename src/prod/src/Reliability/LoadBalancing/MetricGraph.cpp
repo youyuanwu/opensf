@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "ServiceDomain.h"
-#include "PLBConfig.h"
-#include "PlacementAndLoadBalancing.h"
-#include "ServiceMetric.h"
-#include "MetricGraph.h"
+#include "EngineTypes.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

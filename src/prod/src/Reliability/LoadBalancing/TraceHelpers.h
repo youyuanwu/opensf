@@ -4,21 +4,19 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "stdafx.h"
+#include <functional>
+#include "TraceHelperFwd.h"
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/macro.h"
 #include "Metric.h"
 
 namespace Reliability
 {
     namespace LoadBalancingComponent
     {
-        class Node;
-        class ServiceDomainMetric;
-
-        template <typename Identifier,
-            typename Item,
-            typename ItemStatus,
-            typename ItemMapType = std::map<Identifier, Item>,
-            typename ItemStatusMapType = std::map<std::wstring, ItemStatus>>
+        template <typename Identifier, typename Item, typename ItemStatus, typename ItemMapType, typename ItemStatusMapType>
         class TraceLoads
         {
             DENY_COPY(TraceLoads);
@@ -52,11 +50,7 @@ namespace Reliability
             bool statusHeader_;
         };
 
-        template <typename Identifier,
-            typename Item,
-            typename ItemStatus,
-            typename ItemMapType = std::vector<Item>,
-            typename ItemStatusMapType = std::map<std::wstring, ItemStatus >>
+        template <typename Identifier, typename Item, typename ItemStatus, typename ItemMapType, typename ItemStatusMapType>
         class TraceLoadsVector
         {
             DENY_COPY(TraceLoadsVector);
@@ -90,11 +84,7 @@ namespace Reliability
             bool statusHeader_;
         };
 
-        template <typename Identifier,
-            typename Item,
-            typename Description,
-            typename ItemMapType = std::map<Identifier, Item>,
-            typename ItemVectorType = std::vector<int>>
+        template <typename Identifier, typename Item, typename Description, typename ItemMapType, typename ItemVectorType>
         class TraceDescriptions
         {
             DENY_COPY(TraceDescriptions);
@@ -158,9 +148,9 @@ namespace Reliability
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
             void WriteToEtw(uint16 contextSequenceId) const;
 
-            wstring metricName;
-            std::map<std::vector<wstring>, std::pair<size_t, double>> faultDomainItems_;
-            std::map<wstring, std::pair<size_t, double>> upgradeDomainItems_;
+            std::wstring metricName;
+            std::map<std::vector<std::wstring>, std::pair<size_t, double>> faultDomainItems_;
+            std::map<std::wstring, std::pair<size_t, double>> upgradeDomainItems_;
             double avgStdDev_;
             double avgStdDevFaultDomain_;
             double avgStdDevUpgradeDomain_;
@@ -171,7 +161,7 @@ namespace Reliability
             double nonEmptyNodeLoad_;
             double totalClusterLoad_;
 
-            wstring type_;
+            std::wstring type_;
             int32 targetEmptyNodeCount_;
 
             Metric::DefragDistributionType emptyNodesDistribution_;
@@ -221,7 +211,7 @@ namespace Reliability
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
             void WriteToEtw(uint16 contextSequenceId) const;
 
-            std::map<wstring, BalancingMetricData> items_;
+            std::map<std::wstring, BalancingMetricData> items_;
         };
     }
 }

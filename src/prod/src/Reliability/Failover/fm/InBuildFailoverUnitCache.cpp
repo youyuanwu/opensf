@@ -8,7 +8,7 @@
 #include "NodeCacheTypes.h"
 #include "ServiceCacheTypes.h"
 #include "StoreTypes.h"
-#include "HealthClientTypes.h"
+#include "client/HealthReportingTypes.h"
 #include "InBuildFailoverUnit.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 

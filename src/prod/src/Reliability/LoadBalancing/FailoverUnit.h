@@ -5,7 +5,7 @@
 
 #pragma once
 #include "FailoverUnitDescription.h"
-#include "Common/Common.h"
+#include "Common/StopwatchTime.h"
 
 namespace Reliability
 {
@@ -109,7 +109,7 @@ namespace Reliability
                 Federation::NodeId const& nodeId = Federation::NodeId(),
                 bool isReset = false,
                 bool isSingletonReplicaService = false);
-            bool UpdateResourceLoad(wstring const& metricName, int value, Federation::NodeId const& nodeId);
+            bool UpdateResourceLoad(std::wstring const& metricName, int value, Federation::NodeId const& nodeId);
             bool UpdateMoveCost(ReplicaRole::Enum role, uint value, bool isMoveCostReported = true);
             bool IsMoveCostValid(uint moveCost) const;
             bool IsMoveCostReported(ReplicaRole::Enum role) const;

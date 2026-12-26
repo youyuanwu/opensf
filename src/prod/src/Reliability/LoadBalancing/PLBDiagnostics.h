@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <queue>
 #include "PlacementReplica.h"
-#include "stdafx.h"
 #include "client/ClientPointers.h"
 #include "IConstraint.h"
 #include "Node.h"

@@ -45,7 +45,7 @@ namespace Reliability
                 }
 
                 DomainData(std::wstring && segment, size_t nodeCount)
-                    : Segment(move(segment)), NodeCount(nodeCount)
+                    : Segment(std::move(segment)), NodeCount(nodeCount)
                 {
                 }
 

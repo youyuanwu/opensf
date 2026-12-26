@@ -256,7 +256,7 @@ namespace Reliability
             // This will update the load only for services that have SHARED service package activation mode
             void UpdateServicePackageLoad(uint64 serviceId, bool isAdd);
 
-            uint GetServicePackageRgReservation(uint64 servicePackageId, wstring const & metricName) const;
+            uint GetServicePackageRgReservation(uint64 servicePackageId, std::wstring const & metricName) const;
 
             void UpdateApplicationNodeCounts(uint64 applicationId, std::vector<ReplicaDescription> const& replicas, bool isAdd);
             void UpdateServicePackagePlacement(Service const & service, std::vector<ReplicaDescription> const& replicas, bool isAdd);
@@ -328,14 +328,14 @@ namespace Reliability
             std::pair<int, int> GetSharedServicePackageNodeCount(uint64 servicePackageId, Federation::NodeId nodeId) const;
 
             // Application reservation check
-            bool CheckReservationViolation(Node const& node, FailoverUnit const& currentFUnit, wstring const& metricName, 
+            bool CheckReservationViolation(Node const& node, FailoverUnit const& currentFUnit, std::wstring const& metricName,
                 int64 loadChange, int64 currentNodeLoad, uint currentNodeCapacity) const;
 
             ReservationLoad & GetReservationLoad(std::wstring const& metricName);
 
             void UpdateReservationsServicesNoMetric(uint64 appId,
                 std::set<std::wstring>& checkedMetrics,
-                vector<ReplicaDescription> const& replicas,
+                std::vector<ReplicaDescription> const& replicas,
                 bool isAdd,
                 bool decrementNodeCounts);
 

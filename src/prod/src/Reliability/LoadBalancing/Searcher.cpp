@@ -3,15 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Placement.h"
-#include "PLBEventSource.h"
+#include "DiagnosticTypes.h"
 #include "Searcher.h"
-#include "PLBDiagnostics.h"
-#include "PLBConfig.h"
 #include "TempSolution.h"
 #include "ViolationList.h"
-#include "SearchInsight.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

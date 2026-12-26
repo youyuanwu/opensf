@@ -12,7 +12,7 @@
 #include "FailoverUnitTypes.h"
 #include "ApplicationTypes.h"
 #include "FederationTypes.h"
-#include "HealthClientTypes.h"
+#include "client/HealthReportingTypes.h"
 #include "FauxLocalStore.h"
 #include "client/TestClientFactory.h"
 

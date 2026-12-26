@@ -1823,13 +1823,13 @@ reports. Keep the existing serialization declarations in their headers;
 do not include `common/Public.h` or `PlacementAndLoadBalancingPublic.h`
 in module consumers.
 
-`objects_LoadBalancing` still uses a PCH for unconverted sources. Its
+Native `objects_LoadBalancing` scans all production sources without a PCH. Its
 private `opensf.loadbalancing.counters` interface supplies accumulators,
 time types and windowed counters. `opensf.loadbalancing.metrics` supplies
 load entries, dynamic bit sets and service and balancing metrics. Import
 `opensf.loadbalancing.descriptions` for `WritePLBDump` and upgrade-domain
 formatting rather than including `PlacementAndLoadBalancing.h` just to
-trace a description. Keep the interfaces and their importers out of the PCH.
+trace a description.
 
 Placement maps import `opensf.loadbalancing.entries` for movements, entries
 and load maps. `PlacementMapTypes.h` keeps the `LazyMap` template visible
@@ -1843,6 +1843,13 @@ without the placement engine or its event source. `ConstraintTypes.h`
 provides the concrete solution, node and violation types used by the
 algorithms. The fault-domain and preferred-location algorithms also include
 `FaultDomainConstraint.h` for the domain trees.
+
+`opensf.loadbalancing.events` exposes the event writers without the placement
+engine or concrete trace payloads. `PLBEventSource.cpp` registers all 141
+events. Keep the task code, event IDs, levels, keywords and payload order
+intact. `GetPLBTrace()` returns the existing process-wide PLB trace; use
+the instance's trace for master and CRM-specific events. Only the health
+reporting implementation needs `client/HealthReportingTypes.h`.
 
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
 their default configuration using the shared Boost.Test host. Allow about two

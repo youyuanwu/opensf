@@ -3,14 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DomainTypes.h"
 #include "DefragStatistics.h"
-#include "PLBConfig.h"
-#include "ServicePackageDescription.h"
-#include "NodeDescription.h"
-#include "ServiceDescription.h"
 #include "Snapshot.h"
-#include "Metric.h"
+
+import std;
+import opensf.common.tracing;
 
 
 using namespace std;

@@ -3,14 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Constants.h"
-#include "Service.h"
-#include "FailoverUnit.h"
-#include "PlacementAndLoadBalancing.h"
-#include "ReplicaDescription.h"
-#include "SearcherSettings.h"
-#include "ServiceDomain.h"
+#include "EngineTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

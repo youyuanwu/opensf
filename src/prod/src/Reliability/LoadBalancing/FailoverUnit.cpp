@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PlacementEntryTypes.h"
+#include "Reliability/Failover/common/FailoverUnitFlags.h"
 #include "FailoverUnit.h"
-#include "PLBConfig.h"
-#include "SearcherSettings.h"
-#include "Service.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

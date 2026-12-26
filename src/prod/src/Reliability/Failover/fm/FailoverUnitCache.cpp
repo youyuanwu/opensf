@@ -11,7 +11,7 @@
 #include "ServiceCacheTypes.h"
 #include "StoreTypes.h"
 #include "LoadTypes.h"
-#include "HealthClientTypes.h"
+#include "client/HealthReportingTypes.h"
 #include "Common/Random.h"
 #include "Common/TraceEventWriter.h"
 #include "Reliability/LoadBalancing/FailoverUnitDescription.h"

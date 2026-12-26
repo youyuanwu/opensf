@@ -3,9 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <functional>
+#include "Common/AssertWF.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ApplicationTypes.h"
+#include "ServiceModel/federation/NodeId.h"
 #include "ApplicationLoad.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.events;
 
 using namespace std;
 using namespace Common;
@@ -156,7 +164,7 @@ void ApplicationLoad::Merge(ApplicationLoad& other)
         }
         else
         {
-            PlacementAndLoadBalancing::PLBTrace->MergingApplicationLoad(L"loadTable", applicationId_, itOtherLoad->first);
+            GetPLBTrace().MergingApplicationLoad(L"loadTable", applicationId_, itOtherLoad->first);
             TESTASSERT_IF(itLoad != loadTable_.end(), 
                 "Merging loadTable while merging ApplicationLoad for metric {0} which is contained in both domains. Domains weren't merged well.", 
                 itOtherLoad->first);
@@ -187,7 +195,7 @@ void ApplicationLoad::Merge(ApplicationLoad& other)
         }
         else
         {
-            PlacementAndLoadBalancing::PLBTrace->MergingApplicationLoad(L"metricLoads", applicationId_, itOtherMetricLoad->first);
+            GetPLBTrace().MergingApplicationLoad(L"metricLoads", applicationId_, itOtherMetricLoad->first);
             TESTASSERT_IF(itMetricLoad != metricLoads_.end(),
                 "Merging metricTable while merging ApplicationLoad for metric {0} which is contained in both domains. Domains weren't merged well.",
                 itOtherMetricLoad->first);

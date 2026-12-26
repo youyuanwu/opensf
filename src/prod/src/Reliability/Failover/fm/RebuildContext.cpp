@@ -8,7 +8,7 @@
 #include "ApplicationTypes.h"
 #include "MessageTypes.h"
 #include "FederationTypes.h"
-#include "HealthClientTypes.h"
+#include "client/HealthReportingTypes.h"
 #include "Reliability/Failover/common/GenerationProposalReplyMessageBody.h"
 #include "Reliability/Failover/common/GenerationUpdateMessageBody.h"
 #include "Reliability/Failover/common/LFUMMessageBody.h"

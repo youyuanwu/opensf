@@ -7,7 +7,7 @@
 #include "CacheTypes.h"
 #include "QueueTypes.h"
 #include "ApplicationTypes.h"
-#include "HealthClientTypes.h"
+#include "client/HealthReportingTypes.h"
 #include "StoreTypes.h"
 #include "LoadTypes.h"
 #include "Common/Random.h"

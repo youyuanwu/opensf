@@ -3,18 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PLBDiagnostics.h"
-#include "PLBConfig.h"
-#include "PartitionEntry.h"
-#include "ServiceEntry.h"
-#include "NodeEntry.h"
+#include "DiagnosticTypes.h"
+#include "Common/SequenceNumber.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HealthAttributeNames.h"
+#include "ServiceModel/HMResource.h"
+#include "ServiceModel/NodeLoadMetricInformation.h"
+#include "ServiceModel/NodeLoadInformationQueryResult.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
-#include "client/INotificationClientSettings.h"
-#include "client/FabricClientInternalSettingsHolder.h"
-#include "client/HealthReportingComponent.h"
-#include "client/HealthReportingTransport.h"
+#include "client/HealthReportingTypes.h"
 
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -3,16 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "SystemState.h"
-#include "PLBDiagnostics.h"
-#include "Placement.h"
+#include "EngineTypes.h"
+#include "DiagnosticTypes.h"
 #include "Checker.h"
-#include "PLBConfig.h"
-#include "ServiceDomain.h"
-#include "BalanceChecker.h"
 #include "TempSolution.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
