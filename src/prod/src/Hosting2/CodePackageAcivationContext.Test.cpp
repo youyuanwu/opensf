@@ -3,14 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/Hosting.Runtime.h"
+#include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/ComCodePackageActivationContext.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Directory.h"
+#include "Common/Environment.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/SecurityConfig.h"
+#include "Common/X509PubKey.h"
+#include "ServiceModel/transport/SecuritySettings.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
-#include "FabricRuntime.h"
-#include "Common/Common.h"
-
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -665,6 +674,34 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     }
 }
 #endif
+
+BOOST_AUTO_TEST_CASE(PackagesOutliveActivationContext)
+{
+    ComPointer<IFabricCodePackage> code;
+    ComPointer<IFabricConfigurationPackage> config;
+    ComPointer<IFabricDataPackage> data;
+    {
+        auto context = TestGetComActivationContext();
+        BOOST_REQUIRE_EQUAL(context->GetCodePackage(L"CodeA", code.InitializationAddress()), S_OK);
+        BOOST_REQUIRE_EQUAL(context->GetConfigurationPackage(L"ConfigA", config.InitializationAddress()), S_OK);
+        BOOST_REQUIRE_EQUAL(context->GetDataPackage(L"DataA", data.InitializationAddress()), S_OK);
+    }
+
+    BOOST_CHECK(wstring(code->get_Description()->Name) == L"CodeA");
+    ComPointer<IFabricCodePackage2> code2;
+    BOOST_REQUIRE_EQUAL(code->QueryInterface(IID_IFabricCodePackage2, code2.VoidInitializationAddress()), S_OK);
+    auto policy = code2->get_EntryPointRunAsPolicy();
+    BOOST_REQUIRE(policy != nullptr);
+    BOOST_CHECK(wstring(policy->UserName) == L"UserA");
+
+    BOOLEAN encrypted = TRUE;
+    LPCWSTR value = nullptr;
+    BOOST_REQUIRE_EQUAL(config->GetValue(L"SectionA", L"Param1", &encrypted, &value), S_OK);
+    BOOST_CHECK(!encrypted);
+    BOOST_CHECK(wstring(value) == L"Override_1000");
+    BOOST_CHECK(wstring(data->get_Description()->Name) == L"DataA");
+    BOOST_CHECK(wstring(data->get_Description()->Version) == L"1.0");
+}
 
 BOOST_AUTO_TEST_CASE(TestActivationContextErrors)
 {

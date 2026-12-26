@@ -309,18 +309,20 @@ if(BUILD_SF_NATIVE)
     add_library(${lib_Hosting2} STATIC ${LINUX_SOURCES})
     target_sources(${lib_Hosting2} PRIVATE ../ProcessStartup.Linux.cpp)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
-    set(process_module "${CMAKE_SOURCE_DIR}/opensf/modules/hostingprocess.cppm")
-    target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES
-        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES "${process_module}")
+    set(eager_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hostingprocess.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hostingpackages.cppm")
     set(ipc_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/hostingipc.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hostingregistration.cppm")
     target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES
-        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${ipc_modules})
-    set_source_files_properties(${ipc_modules} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
-    set_source_files_properties("${process_module}" PROPERTIES
-        SKIP_PRECOMPILE_HEADERS ON COMPILE_OPTIONS -fno-delayed-template-parsing)
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules} ${ipc_modules})
+    set_source_files_properties(${eager_modules} ${ipc_modules} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_source_files_properties(
+        ../CodePackageActivationContext.cpp ../ComCodePackageActivationContext.cpp
+        ../ComCodePackage.cpp ../ComConfigPackage.cpp ../ComDataPackage.cpp
+        ../FabricNodeContext.cpp ../FabricNodeContextResult.cpp ../ComFabricNodeContextResult.cpp
         ../ActivateCodePackageReply.cpp
         ../ActivateCodePackageRequest.cpp
         ../ActivateContainerReply.cpp

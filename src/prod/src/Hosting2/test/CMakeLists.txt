@@ -7,7 +7,7 @@ if(BUILD_SF_NATIVE)
         RESCAN FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue
             ${SF_HOSTING_TEST_ARCHIVES})
     add_dependencies(Hosting2.Test Hosting2.TestProcess)
-    set_source_files_properties(../ProcessActivator.Linux.Test.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
+    set_property(TARGET Hosting2.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     target_link_libraries(Hosting2.Test PRIVATE ServiceModel)
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS Hosting2.TestProcess)
     target_compile_definitions(Hosting2.Test PRIVATE SF_PROCESS_ONLY_HOSTING)

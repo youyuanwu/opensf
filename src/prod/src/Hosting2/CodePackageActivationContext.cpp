@@ -3,7 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/Constants.h"
+#include "Common/ContainerEnvironment.h"
+#include "Common/Environment.h"
+#include "Common/FabricComponent.h"
+#include "Common/FabricSerializer.h"
+#include "Common/IpUtility.h"
+#include "Common/Path.h"
+#include "Common/RootedObject.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/Parser.h"
+#include "Transport/Actor.h"
+#include "Transport/TransportFwd.h"
+#include "client/HealthReportingTransport.h"
+
+namespace Transport { class IpcClient; }
+#include "client/IpcHealthReportingClient.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.packages;
 
 using namespace std;
 using namespace Common;
@@ -799,13 +819,7 @@ Common::ComPointer<IFabricCodePackage> CodePackageActivationContext::CreateComPa
         packageDescription.CodePackage.Version,
         packageDescription.IsShared);
 
-    return Common::make_com<Hosting2::ComCodePackage, IFabricCodePackage>(
-        packageDescription.CodePackage,
-        ServicePackageName,
-        serviceManifestVersion,
-        packageFolder,
-        packageDescription.SetupRunAsPolicy,
-        packageDescription.RunAsPolicy);
+    return CreateCodePackage(packageDescription, ServicePackageName, serviceManifestVersion, packageFolder);
 }
 
 template <>
@@ -839,7 +853,7 @@ Common::ComPointer<IFabricConfigurationPackage> CodePackageActivationContext::Cr
             packageDescription.ConfigPackage.Version);
     }
 
-    return Common::make_com<ComConfigPackage, IFabricConfigurationPackage>(
+    return CreateConfigPackage(
         packageDescription.ConfigPackage,
         ServicePackageName,
         serviceManifestVersion,
@@ -864,7 +878,7 @@ Common::ComPointer<IFabricDataPackage> CodePackageActivationContext::CreateComPa
         packageDescription.DataPackage.Version,
         packageDescription.IsShared);
 
-    return Common::make_com<ComDataPackage, IFabricDataPackage>(
+    return CreateDataPackage(
         packageDescription.DataPackage,
         ServicePackageName,
         serviceManifestVersion,

@@ -19,7 +19,7 @@ namespace Hosting2
             std::wstring const &nodeName,
             std::wstring const & nodeType,
             std::wstring const & ipAddressOrFQDN,
-            std::map<wstring, wstring> const& logicalNodeDirectories);
+            std::map<std::wstring, std::wstring> const& logicalNodeDirectories);
         virtual ~FabricNodeContextResult();
 
          // 
@@ -39,6 +39,6 @@ namespace Hosting2
         std::wstring nodeName_;
         std::wstring nodeType_;
         std::wstring ipAddressOrFQDN_;
-        std::map<wstring, wstring> logicalNodeDirectories_;
+        std::map<std::wstring, std::wstring> logicalNodeDirectories_;
     };
 }

@@ -417,6 +417,12 @@ direct prerequisites where delayed template parsing requires them.
 `ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout
 and the legacy three-field activation reply (no application service ID).
 
+The private [package module](../../opensf/modules/hostingpackages.cppm)
+returns the existing code, configuration and data package COM interfaces.
+Their concrete classes, COM interface lists and heaps live in the module
+implementation units. Both `Hosting2.Test` sources use imports and direct
+prerequisites instead of runtime umbrellas.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
@@ -1581,14 +1587,15 @@ ctest --preset linux-dev -R '^Hosting2\.Test$'
 
 `Hosting2.Test` launches a child process and checks graceful and forced
 shutdown, exit callbacks and environment handling. It also stages the original
-code package fixtures to test activation errors, logical directories and
-X.509 settings via `FabricLoadSecurityCredentials`. These tests need no root
+code package fixtures to test activation errors, logical directories, package
+lifetime after releasing the activation context, and X.509 settings via
+`FabricLoadSecurityCredentials`. These tests need no root
 privileges and do not configure cgroups. The inherited Hosting tests
 requiring the FabricHost activation daemon are not enabled.
 
 The static and shared runtime targets reuse the same entry points and link
 the reliable collection API tables, including the concurrent queue factory.
-Hosting2 still uses a PCH outside the converted process and IPC sources.
+Hosting2 still uses a PCH outside the converted process, IPC and package sources.
 The process and activation tests do not use a PCH.
 
 ### Run a native stateless service

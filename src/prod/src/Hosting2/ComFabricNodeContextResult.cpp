@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include <FabricRuntime.h>
+#include "Common/ComStringResult.h"
+#include "Common/ComponentRoot.h"
+#include "Hosting2/Hosting.RuntimePointers.h"
+#include "Hosting2/FabricNodeContextResult.h"
+#include "Hosting2/ComFabricNodeContextResult.h"
+
+import std;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;
