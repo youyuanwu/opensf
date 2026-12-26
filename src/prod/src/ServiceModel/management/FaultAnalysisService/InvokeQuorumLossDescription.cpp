@@ -4,11 +4,18 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/management/FaultAnalysisService/QuorumLossMode.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace Naming;
-using namespace ServiceModel;
 using namespace std;
 
 using namespace Management::FaultAnalysisService;

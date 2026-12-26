@@ -755,12 +755,16 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/faultanalysis.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/hosting.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/resourcemonitor.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
     target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
     target_link_libraries(${lib_ServiceModel} PUBLIC SfServiceModelModules)
 
     set(module_sources ${LINUX_SOURCES})
-    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/FaultAnalysisService/Chaos|naming)/")
+    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/(FaultAnalysisService|ResourceMonitor)|hosting2|naming)/")
+    list(REMOVE_ITEM module_sources ../management/FaultAnalysisService/FASResource.cpp)
 
     set_source_files_properties(
         ${module_sources}
@@ -790,7 +794,6 @@ if(BUILD_SF_NATIVE)
         ../management/clustermanager/FabricUpgradeState.cpp
         ../management/clustermanager/VolumeProvider.cpp
         ../management/ImageStore/CopyFlag.cpp
-        ../management/FaultAnalysisService/TestCommandProgressState.cpp
         ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
         ../reliability/failover/NodeUpgradePhase.cpp
         ../reliability/failover/ReconfigurationResult.cpp
@@ -832,9 +835,6 @@ if(BUILD_SF_NATIVE)
         ../AccessControl/ResourceType.cpp
         ../federation/NodeId.cpp
         ../federation/NodeInstance.cpp
-        ../hosting2/ServicePackageInstanceIdentifier.cpp
-        ../hosting2/ServiceTypeInstanceIdentifier.cpp
-        ../hosting2/CodePackageInstanceIdentifier.cpp
         ../management/FileStoreService/StoreFileVersion.cpp
         ../management/clustermanager/ApplicationDefinitionKind.cpp
         ../management/clustermanager/ApplicationPackageCleanupPolicy.cpp
@@ -849,10 +849,6 @@ if(BUILD_SF_NATIVE)
         ../management/RepairManager/RepairResourceIdentifierKind.cpp
         ../management/RepairManager/RepairTaskFlags.cpp
         ../management/RepairManager/RepairTaskState.cpp
-        ../management/FaultAnalysisService/DataLossMode.cpp
-        ../management/FaultAnalysisService/QuorumLossMode.cpp
-        ../management/FaultAnalysisService/RestartPartitionMode.cpp
-        ../management/FaultAnalysisService/PartitionSelectorType.cpp
         ../reliability/failover/NodeDeactivationIntent.cpp
         ../reliability/failover/ConsistencyUnitId.cpp
         ../reliability/failover/NodeDeactivationStatus.cpp

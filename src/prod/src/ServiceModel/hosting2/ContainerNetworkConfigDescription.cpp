@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ContainerEnvironment.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+#include "ServiceModel/NetworkType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;

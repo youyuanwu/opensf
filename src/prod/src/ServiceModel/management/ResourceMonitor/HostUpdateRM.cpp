@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Global.h"
 
-#include "ApplicationHostEvent.h"
-#include "HostUpdateRM.h"
+import std;
+import opensf.servicemodel.resourcemonitor;
 
 using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
-using namespace ServiceModel;
 
 GlobalWString HostUpdateRM::HostUpdateRMAction = make_global<wstring>(L"HostUpdateRMAction");
 

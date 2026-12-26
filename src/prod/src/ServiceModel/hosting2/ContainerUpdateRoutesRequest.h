@@ -26,17 +26,17 @@ namespace Hosting2
         __declspec(property(get = get_TimeoutTicks)) int64 TimeoutInTicks;
         int64 get_TimeoutTicks() const { return timeoutTicks_; }
 
-        __declspec(property(get = get_ContainerId)) wstring const & ContainerId;
-        wstring const & get_ContainerId() const { return containerId_; }
+        __declspec(property(get = get_ContainerId)) std::wstring const & ContainerId;
+        std::wstring const & get_ContainerId() const { return containerId_; }
 
-        __declspec(property(get = get_ContainerName)) wstring const & ContainerName;
-        wstring const & get_ContainerName() const { return containerName_; }
+        __declspec(property(get = get_ContainerName)) std::wstring const & ContainerName;
+        std::wstring const & get_ContainerName() const { return containerName_; }
 
-        __declspec(property(get = get_ApplicationId)) wstring const & ApplicationId;
-        wstring const & get_ApplicationId() const { return applicationId_; }
+        __declspec(property(get = get_ApplicationId)) std::wstring const & ApplicationId;
+        std::wstring const & get_ApplicationId() const { return applicationId_; }
 
-        __declspec(property(get = get_ApplicationName)) wstring const & ApplicationName;
-        wstring const & get_ApplicationName() const { return applicationName_; }
+        __declspec(property(get = get_ApplicationName)) std::wstring const & ApplicationName;
+        std::wstring const & get_ApplicationName() const { return applicationName_; }
         
         __declspec(property(get = get_NetworkType)) ServiceModel::NetworkType::Enum NetworkType;
         ServiceModel::NetworkType::Enum get_NetworkType() const { return networkType_; }
@@ -50,8 +50,8 @@ namespace Hosting2
         __declspec(property(get = get_IsContainerRoot)) bool IsContainerRoot;
         bool get_IsContainerRoot() const { return isContainerRoot_; }
 
-        __declspec(property(get = get_CgroupName)) wstring const & CgroupName;
-        wstring const & get_CgroupName() const { return cgroupName_; }
+        __declspec(property(get = get_CgroupName)) std::wstring const & CgroupName;
+        std::wstring const & get_CgroupName() const { return cgroupName_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         

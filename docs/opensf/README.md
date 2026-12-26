@@ -231,6 +231,18 @@ where delayed formatting templates require it, including in public string
 parsing macros. `opensf.servicemodel.naming` also exposes `FabricSerializer`
 for size estimation without importing a second copy of the KTL declarations.
 
+For the other fault-analysis requests and results, import
+[opensf.servicemodel.faultanalysis](../../opensf/modules/faultanalysis.cppm).
+The [resource monitor](../../opensf/modules/resourcemonitor.cppm) and
+[hosting](../../opensf/modules/hosting.cppm) modules cover the ServiceModel
+message types, not the hosting runtime. Their implementations also skip the
+PCH. Keep `Common/EnumTraceMacros.h` for structured hosting events and
+`<map>` in the two resource-report implementations that move maps; Clang
+otherwise tries to parse delayed tree templates in the importer.
+The legacy [ResourceMonitor public header](../../src/prod/src/ServiceModel/management/ResourceMonitor/public.h)
+still supplies the aggregate headers to existing callers. The module uses
+only [ResourceMonitorTypes.h](../../src/prod/src/ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h).
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.

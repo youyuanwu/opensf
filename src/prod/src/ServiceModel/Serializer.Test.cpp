@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h"
 
 
 #include <boost/test/unit_test.hpp>
@@ -1918,6 +1919,73 @@ namespace ServiceModelTests
     }
 
     BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
+
+    BOOST_AUTO_TEST_CASE(FaultAnalysisNamedPartitionRoundTrip)
+    {
+        using Management::FaultAnalysisService::InvokeDataLossDescription;
+        FABRIC_PARTITION_SELECTOR selector{};
+        selector.ServiceName = L"fabric:/app/service";
+        selector.PartitionSelectorType = FABRIC_PARTITION_SELECTOR_TYPE_NAMED;
+        selector.PartitionKey = L"blue";
+        FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION input{};
+        input.OperationId = Guid::NewGuid().AsGUID();
+        input.PartitionSelector = &selector;
+        input.DataLossMode = FABRIC_DATA_LOSS_MODE_PARTIAL;
+
+        InvokeDataLossDescription description;
+        BOOST_REQUIRE(description.FromPublicApi(input).IsSuccess());
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&description, buffer).IsSuccess());
+        InvokeDataLossDescription restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        BOOST_REQUIRE(restored.Selector);
+
+        ScopedHeap heap;
+        FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION output{};
+        restored.ToPublicApi(heap, output);
+        BOOST_CHECK(Guid(output.OperationId) == Guid(input.OperationId));
+        BOOST_CHECK(output.DataLossMode == input.DataLossMode);
+        BOOST_REQUIRE(output.PartitionSelector != nullptr);
+        BOOST_CHECK(output.PartitionSelector->PartitionSelectorType == selector.PartitionSelectorType);
+        BOOST_REQUIRE(output.PartitionSelector->ServiceName != nullptr);
+        BOOST_REQUIRE(output.PartitionSelector->PartitionKey != nullptr);
+        BOOST_CHECK(wstring(output.PartitionSelector->ServiceName) == selector.ServiceName);
+        BOOST_CHECK(wstring(output.PartitionSelector->PartitionKey) == selector.PartitionKey);
+    }
+
+    BOOST_AUTO_TEST_CASE(ResourceMeasurementMapRoundTrip)
+    {
+        using namespace Management::ResourceMonitor;
+        auto now = DateTime::Now();
+        ResourceMeasurementResponse input({{L"host", ResourceMeasurement(4096, 12345, now)}});
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        ResourceMeasurementResponse restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        auto entry = restored.Measurements.find(L"host");
+        BOOST_REQUIRE(entry != restored.Measurements.end());
+        BOOST_CHECK_EQUAL(entry->second.MemoryUsage, 4096u);
+        BOOST_CHECK_EQUAL(entry->second.TotalCpuTime, 12345u);
+        BOOST_CHECK(entry->second.TimeRead == now);
+    }
+
+    BOOST_AUTO_TEST_CASE(ContainerHealthEventRoundTrip)
+    {
+        FABRIC_CONTAINER_EVENT_DESCRIPTION input{};
+        input.EventType = FABRIC_CONTAINER_EVENT_TYPE_HEALTH;
+        input.ContainerId = L"container-id";
+        input.ContainerName = L"web";
+        input.IsHealthy = TRUE;
+        Hosting2::ContainerEventDescription event;
+        BOOST_REQUIRE(event.FromPublicApi(input).IsSuccess());
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&event, buffer).IsSuccess());
+        Hosting2::ContainerEventDescription restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        BOOST_CHECK(restored.IsHealthEvent && restored.IsHealthy);
+        BOOST_CHECK(restored.ContainerName == input.ContainerName);
+        BOOST_CHECK(restored.ContainerId == input.ContainerId);
+    }
 
     BOOST_AUTO_TEST_CASE(ChaosStoppedEventRoundTrip)
     {

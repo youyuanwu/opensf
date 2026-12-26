@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "ResourceMonitorServiceRegistrationResponse.h"
+import std;
+import opensf.common.formatting;
+import opensf.servicemodel.resourcemonitor;
 
 using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
-using namespace ServiceModel;
 
 
 ResourceMonitorServiceRegistrationResponse::ResourceMonitorServiceRegistrationResponse(std::wstring const & fabricHostAddress)

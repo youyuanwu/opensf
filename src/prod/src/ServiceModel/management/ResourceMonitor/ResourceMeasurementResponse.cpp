@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
 
-#include "ResourceMeasurement.h"
-#include "ResourceMeasurementResponse.h"
+import std;
+import opensf.servicemodel.resourcemonitor;
 
 using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
-using namespace ServiceModel;
 
 ResourceMeasurementResponse::ResourceMeasurementResponse(std::map<std::wstring, ResourceMeasurement> && resourceMeasurementResponse)
     : resourceMeasurementResponse_(move(resourceMeasurementResponse))
