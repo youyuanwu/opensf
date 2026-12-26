@@ -48,7 +48,6 @@
 #include "Common/ExclusiveFile.h"
 
 #include "Common/TraceSinkType.h"
-#include "Common/TraceManifestGenerator.h"
 
 #include "Common/IntrusiveList.h"
 #include "Common/IoBuffers.h"

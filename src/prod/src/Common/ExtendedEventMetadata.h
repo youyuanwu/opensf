@@ -3,10 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <memory>
+#include <stddef.h>
+#include <string>
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
 
 namespace Common
 {
+    class StringWriter;
+    class TraceEvent;
+    class TraceEventContext;
+
     class ExtendedEventMetadata
     {
         DENY_COPY(ExtendedEventMetadata);

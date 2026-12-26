@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Parse.h"
+
+#include <iterator>
+#include <limits>
+#include <string>
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TryParse.h"
 
 using namespace std;
 
@@ -100,7 +109,7 @@ namespace
         static const double powerConstants[] =
             {1e1, 1e2, 1e4, 1e8, 1e16, 1e32, 1e64, 1e128, 1e256 }; //1e512 > 1e308, 308 == max_exponent10
 
-        Invariant(i < ARRAYSIZE(powerConstants));
+        Invariant(i < std::size(powerConstants));
         return powerConstants[i];
     }
 

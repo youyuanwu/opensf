@@ -3,8 +3,32 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceEvent.h"
+
+#include <stddef.h>
+#include <stdexcept>
+#include <string>
+#include <evntprov.h>
+#include "Common/ErrorCode.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
+#include "Common/Trace.h"
+#include "Common/TraceChannelType.h"
+#include "Common/TraceConsoleSink.h"
+#include "Common/TraceEventContext.h"
+#include "Common/TraceKeywords.h"
+#include "Common/TraceManifestGenerator.h"
+#include "Common/TraceSinkFilter.h"
+#include "Common/TraceSinkType.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/TraceTextFileSink.h"
+#include "Common/VariableArgument.h"
 #if defined(PLATFORM_UNIX)
 #include "retail/native/FabricCommon/TraceWrapper.Linux.h"
 #endif
@@ -21,6 +45,11 @@ namespace Common
     ULONGLONG TraceEvent::OperationalChannelKeywordMask = 0x4000000000000000;
     ULONGLONG TraceEvent::AnalyticChannelKeywordMask = 0x2000000000000000;
     ULONGLONG TraceEvent::DebugChannelKeywordMask = 0x1000000000000000;
+
+    bool TraceEvent::IsFileSinkEnabled() const
+    {
+        return filterStates_[TraceSinkType::TextFile] && TraceTextFileSink::IsEnabled();
+    }
 
     std::string TimeSpan::AddField(Common::TraceEvent & traceEvent, std::string const & name)
     {

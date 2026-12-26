@@ -8,11 +8,11 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <type_traits>
 #include <vector>
 
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
+#include "Common/TypeTraits.h"
 
 #ifdef PLATFORM_UNIX
 #include <windef.h>
@@ -161,36 +161,4 @@ namespace Common
     };
 
     typedef std::unique_ptr<const CERT_CHAIN_CONTEXT, CertChainContextDeleter> CertChainContextUPtr;
-
-    namespace detail
-    {
-        struct NilType
-        {
-        };
-
-        template <typename T>
-        struct IsNilType
-        {
-            static const bool value = false;
-        };
-
-        template <>
-        struct IsNilType<NilType>
-        {
-            static const bool value = true;
-            typedef void True;
-        };
-    }
-        
-    template <typename T, class Enable = void>
-    struct TestExists
-    {
-        typedef T Type;
-    };
-        
-    template <typename T>
-    struct TestExists<T, typename std::enable_if<!std::is_class<T>::value >::type>
-    {
-        typedef detail::NilType Type;
-    };
 }

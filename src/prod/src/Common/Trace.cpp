@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/TraceManifestGenerator.h"
 
 using namespace std;
 
@@ -245,6 +246,8 @@ namespace Common
         std::string mapName_;
         std::map<uint, std::string> mapValues_;
     };
+
+    TraceProvider::~TraceProvider() = default;
 
     Guid TraceProvider::GetTraceGuid()
     {

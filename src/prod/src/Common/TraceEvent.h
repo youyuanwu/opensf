@@ -5,8 +5,31 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
+#include <stddef.h>
+#include <string>
+#include <vector>
+#include <evntprov.h>
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceChannelType.h"
+#include "Common/TraceKeywords.h"
+#include "Common/TraceSinkType.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/TypeTraits.h"
+
 namespace Common
 {
+    class DateTime;
+    class TraceManifestGenerator;
+    class TraceSinkFilter;
+
     class TraceEvent
     {
         DENY_COPY(TraceEvent);
@@ -102,10 +125,7 @@ namespace Common
                     EventEnabled(etwHandle_, &descriptor_));
         }
 
-        bool IsFileSinkEnabled() const
-        {
-            return (filterStates_[TraceSinkType::TextFile] && TraceTextFileSink::IsEnabled());
-        }
+        bool IsFileSinkEnabled() const;
 
         bool IsConsoleSinkEnabled() const
         {

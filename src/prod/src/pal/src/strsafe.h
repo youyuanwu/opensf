@@ -7,7 +7,7 @@
 
 #include "internal/pal_common.h"
 
-#include "internal/rt/strsafe.h"
+#include "internal/rt/strsafe.h" // IWYU pragma: export
 
 #ifdef __cplusplus
 extern "C" {

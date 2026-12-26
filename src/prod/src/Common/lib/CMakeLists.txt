@@ -243,15 +243,23 @@ add_precompiled_header(objects_Common ../stdafx.h)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
     set_source_files_properties(
+        ../ActivityType.cpp
+        ../ApiMonitoring.ApiName.cpp
+        ../ApiMonitoring.InterfaceName.cpp
+        ../AsyncWorkJobItemState.cpp
         ../ConfigEntryUpgradePolicy.cpp
         ../crc.cpp
         ../DateTime.cpp
+        ../ExtendedEventMetadata.cpp
         ../FabricSignal.cpp
+        ../FileWriter.cpp
         ../Formatter.cpp
+        ../LinuxPackageManagerType.cpp
         ../LogLevel.cpp
         ../ManagedPerformanceCounterSetWrapper.cpp
         ../Math.cpp
         ../PAL.cpp
+        ../Parse.cpp
         ../PerformanceCounterApi.cpp
         ../PerformanceCounterAverageTimerData.cpp
         ../PerformanceCounterDefinition.cpp
@@ -264,6 +272,7 @@ if(BUILD_SF_NATIVE)
         ../PerformanceProviderCollection.cpp
         ../PerformanceProviderDefinition.cpp
         ../Random.cpp
+        ../RealConsole.Linux.cpp
         ../SequenceNumber.cpp
         ../Stopwatch.cpp
         ../StopwatchTime.cpp
@@ -272,8 +281,12 @@ if(BUILD_SF_NATIVE)
         ../TimeoutHelper.cpp
         ../TimeSpan.cpp
         ../TraceChannelType.cpp
+        ../TraceConsoleSink.cpp
+        ../TraceEvent.cpp
+        ../TraceEventContext.cpp
         ../TraceFilterDescription.cpp
         ../TraceKeywords.cpp
+        ../TraceManifestGenerator.cpp
         ../TraceSinkFilter.cpp
         ../WinErrorCategory.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

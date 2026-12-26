@@ -113,6 +113,12 @@ is implemented in `FabricSerializer.cpp` so time arithmetic does not pull
 in the serialization framework. `Common/RwLock.h` only forward-declares
 `TimeSpan`; include its definition when passing a timeout.
 
+Use `Common/TraceEventContext.h` to populate event descriptors,
+`Common/TraceEventWriter.h` to declare structured events, and
+`Common/TextTraceWriter.h` for text tracing. The descriptor header does not
+need the provider, sinks or serializer. Code generating trace manifests
+must include `Common/TraceManifestGenerator.h` directly.
+
 Clang 21 can suggest private PAL, glibc and Boost.Test headers instead of
 their public interfaces, or flag `windows.h` as unused when PAL supplies its
 declarations indirectly. Keep the public includes. For those sources, add

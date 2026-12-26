@@ -5,7 +5,22 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <winbase.h>
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/Throw.h"
+#include "Common/TimeSpan.h"
+
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wignored-attributes"
+#endif
 #include "FabricTypes_.h"
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 #if defined(PLATFORM_UNIX)
 extern DWORD FileGetLastErrorFromErrno(void);
@@ -16,7 +31,9 @@ extern bool GlobMatch(const char *str, const char *pat);
 
 namespace Common
 {
+    class DateTime;
     class ErrorCode;
+    struct NOTHROW;
 
     namespace SeekOrigin
     {
@@ -152,8 +169,8 @@ namespace Common
             FileShare::Enum share = FileShare::None,
             FileAttributes::Enum attributes = FileAttributes::None);
 
-        ErrorCode File::TryRead2(__out_bcount_part(count, bytesRead) void* buffer, int count, DWORD &bytesRead);
-        ErrorCode File::TryWrite2(__in_bcount(count) const void* buffer, int count, DWORD & bytesWritten);
+        ErrorCode TryRead2(__out_bcount_part(count, bytesRead) void* buffer, int count, DWORD &bytesRead);
+        ErrorCode TryWrite2(__in_bcount(count) const void* buffer, int count, DWORD & bytesWritten);
 
         __declspec(property(get=get_FileName)) std::wstring const & FileName;
         std::wstring const & get_FileName() const { return fileName_; }

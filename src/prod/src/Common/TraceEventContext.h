@@ -5,6 +5,19 @@
 
 #pragma once
 
+#include <map>
+#include <stddef.h>
+#include <stdexcept>
+#include <string>
+#include <string.h>
+#include <vector>
+#include <evntprov.h>
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/TimeSpan.h"
+#include "Common/TypeTraits.h"
+
 namespace Common
 {
     class TraceEventContext
@@ -89,7 +102,7 @@ namespace Common
                 {
                     __if_exists (IMPLEMENTS(T, WriteToEtw))
                     {
-                        uint16 id = TraceEvent::GenerateContextSequenceId(1);
+                        uint16 id = GenerateContextSequenceId(1);
                         t.WriteToEtw(id);
                         context.WriteCopy(id);
                     }
@@ -107,7 +120,7 @@ namespace Common
         {
             static void Write(TraceEventContext & context, std::vector<ChildT> const & t)
             {
-                uint16 id = TraceEvent::GenerateContextSequenceId(t.size());
+                uint16 id = GenerateContextSequenceId(t.size());
 
                 for (ChildT const & child : t)
                 {
@@ -131,7 +144,7 @@ namespace Common
         {
             static void Write(TraceEventContext & context, std::map<keyT, valueT> const & t)
             {
-                uint16 id = TraceEvent::GenerateContextSequenceId(t.size());
+                uint16 id = GenerateContextSequenceId(t.size());
 
                 for(auto it = t.cbegin(); it != t.cend(); ++it)
                 {
@@ -179,15 +192,7 @@ namespace Common
         template <>
         struct WriteTraits<LPCWSTR>
         {
-            static void Write(TraceEventContext & context, LPCWSTR t)
-            {
-                size_t cb = 0;
-                HRESULT hr = ::StringCbLength(t, STRSAFE_MAX_CCH * sizeof(WCHAR), &cb);
-                if (SUCCEEDED(hr)) // can't assert since assert itself writes
-                {
-                    context.SetEventData(t, cb + sizeof(WCHAR));
-                }
-            }
+            static void Write(TraceEventContext & context, LPCWSTR t);
         };
 
         template <>
@@ -261,6 +266,7 @@ namespace Common
 #pragma endregion
 
     private:
+        static uint16 GenerateContextSequenceId(size_t count);
         void* GetExternalBuffer(size_t size);
 
         size_t eventCount_;

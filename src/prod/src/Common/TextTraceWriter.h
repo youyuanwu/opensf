@@ -5,7 +5,15 @@
 
 #pragma once
 
+#include <string>
 #include "Common/FormatHandler.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/Trace.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/VariableArgument.h"
 
 namespace Common
 {

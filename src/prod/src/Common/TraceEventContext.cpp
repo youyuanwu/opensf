@@ -3,10 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceEventContext.h"
 
-using namespace std;
+#include <stddef.h>
+#include <strsafe.h>
+#include "Common/IntegerTypes.h"
+#include "Common/TraceEvent.h"
+
 using namespace Common;
+
+uint16 TraceEventContext::GenerateContextSequenceId(size_t count)
+{
+    return TraceEvent::GenerateContextSequenceId(count);
+}
+
+void TraceEventContext::WriteTraits<LPCWSTR>::Write(TraceEventContext & context, LPCWSTR t)
+{
+    // Skip invalid strings without asserting: assertions themselves emit traces.
+    size_t length = 0;
+    if (t && SUCCEEDED(::StringCchLengthW(t, STRSAFE_MAX_CCH, &length)))
+    {
+        context.SetEventData(t, (length + 1) * sizeof(WCHAR));
+    }
+}
 
 void* TraceEventContext::GetExternalBuffer(size_t size)
 {

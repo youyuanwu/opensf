@@ -5,6 +5,17 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include "Common/DateTime.h"
+#include "Common/File.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+
 namespace Common
 {
     class TraceTextFileSink

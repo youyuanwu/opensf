@@ -146,7 +146,6 @@ using std::wstring;
 #include "Common/Throw.h"
 #include "Common/File.h"
 #include "Common/FileWriter.h"
-#include "Common/TraceManifestGenerator.h"
 #include "Common/RwLock.h"
 #include "Common/Trace.h"
 #include "Common/TraceTextFileSink.h"

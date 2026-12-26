@@ -5,15 +5,10 @@
 
 #pragma once
 
-#include "Common/Throw.h"
-#include "Common/Formatter.h"
+#include <iosfwd>
+#include <stddef.h>
+#include <wincon.h>
 #include "Common/TextWriter.h"
-#include "Common/RwLock.h"
-#include "Common/StringUtility.h"
-#include "Common/LogLevel.h"
-
-#include <unistd.h>
-#define NULL 0
 
 namespace Common
 {
