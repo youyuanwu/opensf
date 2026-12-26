@@ -4,7 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "stdafx.h"
+
+#include <windef.h>
 
 namespace ManagedPerformanceCounter
 {

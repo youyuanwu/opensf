@@ -6,7 +6,7 @@
 #pragma once
 
 #include <iosfwd>
-#include "Common/macro.h"
+#include "Common/macro.h" // IWYU pragma: export
 #include "Common/StringLiteral.h"
 
 namespace Common

@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PerformanceProvider.h"
+#include "Common/PerformanceProvider.h"
+
+#include <stddef.h>
+#include <perflib.h>
+#include <winerror.h> // IWYU pragma: keep
+#include "Common/AssertWF.h"
+#include "Common/Guid.h"
 
 using namespace Common;
 

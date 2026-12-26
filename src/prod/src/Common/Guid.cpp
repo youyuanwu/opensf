@@ -9,9 +9,12 @@
 
 
 #include "Common/Guid.h"
+#include <KGuid.h>
 
 namespace Common
 {
+    static_assert(sizeof(Guid) == sizeof(KGuid), "KGuid and Common::Guid sizes mismatch");
+
     StringLiteral Guid::TraceCategory("Guid");
 
     Guid Guid::empty_ = Guid();

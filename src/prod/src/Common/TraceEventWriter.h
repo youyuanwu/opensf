@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/EnumTrace.h"
+
 namespace Common
 {
 
@@ -87,24 +89,6 @@ namespace Common
 #define OperationalLifeCycleCategory L"LifeCycle"
 #define OperationalUpgradeCategory L"Upgrade"
 #define OperationalHealthCategory L"Health"
-
-#define DECLARE_ENUM_STRUCTURED_TRACE( enumClassName ) \
-    class Trace \
-    { \
-    public: \
-        Trace(Enum e) : enum_(e) { } \
-        void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const; \
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name); \
-        void FillEventData(Common::TraceEventContext & context) const; \
-    private: \
-        class Initializer \
-        { \
-        public: \
-            Initializer(); \
-        }; \
-        static Common::Global<Initializer> GlobalInitializer; \
-        Enum enum_; \
-    }; \
 
 #define BEGIN_ENUM_STRUCTURED_TRACE( enumClassName ) \
     void Trace::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const \

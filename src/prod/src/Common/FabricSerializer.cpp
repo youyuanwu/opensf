@@ -5,14 +5,36 @@
 
 #include "stdafx.h"
 #include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
+#include "Common/Guid.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 #include "KtlSF.Common.h"
 
 namespace Common
 {
-    // Keep the primitive tick encoding without requiring the serializer in time headers.
+    // Keep primitive encodings without requiring the serializer in the value headers.
+    NTSTATUS Guid::FabricSerialize(FabricSerializationHelper * helper)
+    {
+        return helper->Write(guid);
+    }
+
+    NTSTATUS Guid::FabricDeserialize(FabricSerializationHelper * helper)
+    {
+        return helper->Read(guid);
+    }
+
+    NTSTATUS ErrorCode::FabricSerialize(FabricSerializationHelper * helper)
+    {
+        return helper->Write(value_);
+    }
+
+    NTSTATUS ErrorCode::FabricDeserialize(FabricSerializationHelper * helper)
+    {
+        return helper->Read(value_);
+    }
+
     NTSTATUS TimeSpan::FabricSerialize(FabricSerializationHelper * helper)
     {
         return helper->Write(ticks_);

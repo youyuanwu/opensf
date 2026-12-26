@@ -101,8 +101,11 @@ forward-declare `Common::TextWriter`. Include `Common/TextWriter.h` and
 For `formatString` and `wformatString`, include `Common/FormatHandler.h`
 without the tracing providers. `Common/TryParse.h` declares the non-throwing
 numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
-`Common/GlobalFwd.h` suffices for declarations using references or pointers
-to process-lifetime globals.
+Use `Common/Global.h` for `Global<T>` and `make_global`, or just
+`Common/GlobalFwd.h` for references and pointers to process-lifetime globals.
+Include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
+Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
+checking an error does not require the serialization framework.
 
 Include `Common/TimeSpan.h`, `Common/DateTime.h` or `Common/StopwatchTime.h`
 directly for the corresponding time value. Their signed 64-bit tick encoding
@@ -116,7 +119,7 @@ declarations indirectly. Keep the public includes. For those sources, add
 the following argument to the `clang-tidy-21` command:
 
 ```sh
--config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/(windows|internal/(pal(rt|_mstypes|_assert)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
+-config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
 ```
 
 ## Continuous integration
@@ -190,7 +193,7 @@ Common's COM and intrusive reference counts use `std::atomic` throughout.
 For a lazy singleton that must remain alive through process shutdown, use
 `static auto instance = Common::make_global<T>(args...);` inside the getter.
 Return `*instance` for a reference or `instance.get()` for a borrowed pointer.
-The [Global wrapper](../../src/prod/src/Common/Utility.h) never deletes its
+The [Global wrapper](../../src/prod/src/Common/Global.h) never deletes its
 pointee. Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.

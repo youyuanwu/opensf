@@ -249,12 +249,20 @@ if(BUILD_SF_NATIVE)
         ../FabricSignal.cpp
         ../Formatter.cpp
         ../LogLevel.cpp
+        ../ManagedPerformanceCounterSetWrapper.cpp
         ../Math.cpp
         ../PAL.cpp
+        ../PerformanceCounterApi.cpp
         ../PerformanceCounterAverageTimerData.cpp
         ../PerformanceCounterDefinition.cpp
+        ../PerformanceCounterSet.cpp
+        ../PerformanceCounterSetDefinition.cpp
+        ../PerformanceCounterSetInstance.cpp
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
+        ../PerformanceProvider.cpp
+        ../PerformanceProviderCollection.cpp
+        ../PerformanceProviderDefinition.cpp
         ../Random.cpp
         ../SequenceNumber.cpp
         ../Stopwatch.cpp

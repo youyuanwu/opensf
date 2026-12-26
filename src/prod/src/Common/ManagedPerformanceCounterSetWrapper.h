@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <memory>
+#include "Common/macro.h"
+
 namespace Common
 {
+    class PerformanceCounterSet;
+
     //This class holds the reference of shared_ptr<PerformanceCounterSet> object to prevent its premature memory release. Managed performance counter setup 
     //apis create the PerformanceCounterSet object and later uses it to create counter set instance. Since this object doesn't have any reference in the 
     //native code, it can get freed up and managed code might end up having dangling pointer. This class holds the reference to PerformanceCounterSet 

@@ -5,8 +5,20 @@
 
 #pragma once
 
+#include "Common/EnumTrace.h"
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wignored-attributes"
+#endif
+#include <FabricTypes.h>
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
+
 namespace Common
-{ 
+{
+    class TextWriter;
+
     namespace ErrorCodeValue
     {
         // Without casting FABRIC_E_ error codes to int, Clang will use consider them unsigned,
@@ -562,7 +574,6 @@ namespace Common
             // of this list. Do not add new error codes here.
         };
 
-        class TextWriter;
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
         DECLARE_ENUM_STRUCTURED_TRACE( ErrorCodeValue )

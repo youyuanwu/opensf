@@ -12,11 +12,15 @@
 
 namespace Common
 {
+    struct Guid;
+
     template < class T > struct is_blittable : public std::integral_constant< bool,
         (std::is_trivial< T >::value || 
             (std::is_trivially_copy_constructible<T>::value && 
             std::is_trivially_copy_assignable<T>::value && std::is_trivially_destructible<T>::value))
         && !( std::is_pointer< T >::value || std::is_member_pointer< T >::value ) > {};
+
+    template<> struct is_blittable<Guid> : public std::true_type {};
 
     struct StreamBase {};
 

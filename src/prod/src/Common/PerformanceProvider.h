@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <memory>
+#include <windef.h>
+#include "Common/Guid.h"
+
 namespace Common
 {
     class PerformanceProvider

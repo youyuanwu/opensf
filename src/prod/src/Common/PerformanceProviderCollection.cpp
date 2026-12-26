@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PerformanceProviderCollection.h"
+#include "Common/PerformanceProviderCollection.h"
+
+#include <map>
+#include <memory>
+#include "Common/Guid.h"
+#include "Common/PerformanceProvider.h"
+#include "Common/RwLock.h"
 
 using namespace Common;
 
@@ -26,7 +31,7 @@ std::shared_ptr<PerformanceProvider> PerformanceProviderCollection::GetOrCreateP
 
     auto it = providers_.find(providerId);
 
-    if (end(providers_) != it)
+    if (providers_.end() != it)
     {
         auto cached = it->second.lock();
         if (nullptr != cached)

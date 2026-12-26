@@ -455,28 +455,45 @@ using std::wstring;
         VERIFY_AND_BREAK(success);
     }
 
+    template <class TValue, class TPrimitive>
+    static TValue CheckPrimitiveEncoding(TValue const & value, TPrimitive primitive)
+    {
+        TestObjV1<TValue> input(value);
+        TestObjV1<TPrimitive> raw(primitive);
+        vector<byte> encoded;
+        vector<byte> expected;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&input, encoded).IsSuccess());
+        BOOST_REQUIRE(FabricSerializer::Serialize(&raw, expected).IsSuccess());
+        BOOST_REQUIRE(encoded == expected);
+
+        TestObjV1<TValue> output;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(output, expected).IsSuccess());
+        return output.Field1;
+    }
+
     BOOST_FIXTURE_TEST_SUITE(FabricSerializationHelperSuite, TestFabricSerializationHelper)
 
     BOOST_AUTO_TEST_CASE(TimePrimitivesUseSignedTicks)
     {
         auto checkTicks = [](auto value)
         {
-            TestObjV1<decltype(value)> input(value);
-            TestObjV1<int64> ticks(value.Ticks);
-            vector<byte> encoded;
-            vector<byte> expected;
-            BOOST_REQUIRE(FabricSerializer::Serialize(&input, encoded).IsSuccess());
-            BOOST_REQUIRE(FabricSerializer::Serialize(&ticks, expected).IsSuccess());
-            BOOST_REQUIRE(encoded == expected);
-
-            TestObjV1<decltype(value)> output;
-            BOOST_REQUIRE(FabricSerializer::Deserialize(output, expected).IsSuccess());
-            BOOST_REQUIRE(output.Field1 == value);
+            BOOST_REQUIRE(CheckPrimitiveEncoding(value, value.Ticks) == value);
         };
 
         checkTicks(TimeSpan::FromTicks(-12345678901LL));
         checkTicks(DateTime(132537600000000000LL));
         checkTicks(StopwatchTime::MaxValue);
+    }
+
+    BOOST_AUTO_TEST_CASE(GuidAndErrorCodeUsePrimitiveFields)
+    {
+        Guid id(L"12345678-90ab-cdef-0123-456789abcdef");
+        BOOST_REQUIRE(CheckPrimitiveEncoding(id, id.AsGUID()) == id);
+
+        ErrorCode error(ErrorCodeValue::InvalidArgument, L"local detail");
+        auto decoded = CheckPrimitiveEncoding(error, error.ReadValue());
+        BOOST_REQUIRE(decoded.IsError(ErrorCodeValue::InvalidArgument));
+        BOOST_REQUIRE(decoded.Message.empty());
     }
 
     //void TestFabricSerializationHelper::MapTest()

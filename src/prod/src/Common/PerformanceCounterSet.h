@@ -5,6 +5,19 @@
 
 #pragma once
 
+#include <iosfwd>
+#include <map>
+#include <memory>
+#include <windef.h>
+#include "Common/Guid.h"
+#include "Common/macro.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterSetInstance.h"
+#include "Common/PerformanceCounterSetInstanceType.h"
+#include "Common/PerformanceCounterType.h"
+#include "Common/PerformanceProvider.h"
+#include "Common/RwLock.h"
+
 namespace Common
 {
     typedef std::map<PerformanceCounterId, PerformanceCounterType::Enum> CounterIdToType;

@@ -3,9 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PerformanceCounterApi.h"
-#include "ManagedPerformanceCounterSetWrapper.h"
+#include "Common/PerformanceCounterApi.h"
+
+#include <climits>
+#include <iterator>
+#include <memory>
+#include <utility>
+#include <rpcsal.h> // IWYU pragma: keep
+#include "Common/Guid.h"
+#include "Common/ManagedPerformanceCounterSetWrapper.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/PerformanceCounterDefinition.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceCounterSetDefinition.h"
+#include "Common/PerformanceCounterSetInstance.h"
+#include "Common/PerformanceCounterSetInstanceType.h"
+#include "Common/PerformanceCounterType.h"
+#include "Common/PerformanceProviderDefinition.h"
 
 using namespace ManagedPerformanceCounter;
 using namespace Common;

@@ -141,6 +141,7 @@ using std::wstring;
 #include "Common/StringUtility.h"
 #include "Common/IConfigUpdateSink.h"
 #include "Common/TraceSinkType.h"
+#include "Common/Serialization.h"
 #include "Common/Guid.h"
 #include "Common/Throw.h"
 #include "Common/File.h"
