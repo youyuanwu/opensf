@@ -106,6 +106,7 @@ add_precompiled_header(objects_LoadBalancing ../stdafx.h)
 if(BUILD_SF_NATIVE)
     set(plb_modules "${CMAKE_SOURCE_DIR}/opensf/modules/loadbalancing")
     set(plb_interfaces
+        "${plb_modules}/constraints.cppm"
         "${plb_modules}/counters.cppm"
         "${plb_modules}/descriptions.cppm"
         "${plb_modules}/entries.cppm"
@@ -141,7 +142,23 @@ if(BUILD_SF_NATIVE)
         ../ServiceDomainMetric.cpp
         ../ServiceEntry.cpp
         ../ServicePackageEntry.cpp)
-    set_source_files_properties(${plb_interfaces} ${plb_maps} ${plb_entries}
+    set(plb_constraints
+        ../AffinityConstraint.cpp
+        ../ApplicationCapacityConstraint.cpp
+        ../CandidateSolution.cpp
+        ../FaultDomainConstraint.cpp
+        ../IConstraint.cpp
+        ../NodeBlockListConstraint.cpp
+        ../NodeCapacityConstraint.cpp
+        ../NodeSet.cpp
+        ../PreferredLocationConstraint.cpp
+        ../ReplicaExclusionConstraint.cpp
+        ../ScaleoutCountConstraint.cpp
+        ../Score.cpp
+        ../TempSolution.cpp
+        ../ThrottlingConstraint.cpp
+        ../ViolationList.cpp)
+    set_source_files_properties(${plb_interfaces} ${plb_maps} ${plb_entries} ${plb_constraints}
         ../Accumulator.cpp
         ../AccumulatorWithMinMax.cpp
         ../Application.cpp
@@ -172,7 +189,7 @@ if(BUILD_SF_NATIVE)
         ../ServiceTypeDescription.cpp
         ../TimedCounter.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
-    set_source_files_properties("${plb_modules}/counters.cppm"
+    set_source_files_properties("${plb_modules}/constraints.cppm" "${plb_modules}/counters.cppm"
         "${plb_modules}/descriptions.cppm" "${plb_modules}/metrics.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
 endif()

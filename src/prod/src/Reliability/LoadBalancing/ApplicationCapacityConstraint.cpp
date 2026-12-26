@@ -3,17 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Checker.h"
-#include "ApplicationCapacityConstraint.h"
-#include "NodeCapacityConstraint.h"
-#include "NodeBlockListConstraint.h"
-#include "TempSolution.h"
-#include "NodeEntry.h"
-#include "NodeSet.h"
-#include "IViolation.h"
-#include "PlacementReplicaSet.h"
-#include "Node.h"
+#include "ConstraintTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.constraints;
 
 using namespace std;
 using namespace Common;
@@ -379,7 +373,7 @@ void ApplicationCapacityConstraint::CorrectViolations(TempSolution & solution, s
 
     ConstraintCheckResult result = CheckSolutionAndGenerateSubspace(solution, false, false, false, random);
 
-    if (!result.IsValid)
+    if (!result.get_IsValid())
     {
         ApplicationCapacitySubspace const& subspace = dynamic_cast<ApplicationCapacitySubspace const&>(*(result.Subspace));
         NodeSet candidateNodes(solution.OriginalPlacement, false);

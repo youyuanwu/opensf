@@ -3,17 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Checker.h"
-#include "NodeCapacityConstraint.h"
-#include "NodeBlockListConstraint.h"
-#include "SearcherSettings.h"
-#include "TempSolution.h"
-#include "NodeEntry.h"
-#include "NodeSet.h"
-#include "IViolation.h"
-#include "DiagnosticsDataStructures.h"
-#include "Node.h"
+#include "ConstraintTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.constraints;
 
 
 using namespace std;
@@ -355,7 +349,7 @@ void NodeCapacityConstraint::CorrectViolations(TempSolution & solution, std::vec
 
     ConstraintCheckResult result = CheckSolutionAndGenerateSubspace(solution, false, false, false, random);
 
-    if (!result.IsValid)
+    if (!result.get_IsValid())
     {
         NodeCapacitySubspace const& subspace = dynamic_cast<NodeCapacitySubspace const&>(*(result.Subspace));
         NodeSet candidateNodes(solution.OriginalPlacement, false);

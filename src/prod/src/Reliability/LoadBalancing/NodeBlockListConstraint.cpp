@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PlacementReplica.h"
-#include "PartitionEntry.h"
-#include "ServiceEntry.h"
-#include "NodeBlockListConstraint.h"
-#include "TempSolution.h"
-#include "NodeSet.h"
+#include "ConstraintTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.constraints;
 
 using namespace std;
 using namespace Common;

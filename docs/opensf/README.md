@@ -1831,6 +1831,19 @@ load entries, dynamic bit sets and service and balancing metrics. Import
 formatting rather than including `PlacementAndLoadBalancing.h` just to
 trace a description. Keep the interfaces and their importers out of the PCH.
 
+Placement maps import `opensf.loadbalancing.entries` for movements, entries
+and load maps. `PlacementMapTypes.h` keeps the `LazyMap` template visible
+at the point of use. The interface instantiates the tree and callback
+operations needed by Clang's delayed template parsing. Use
+`PlacementEntryTypes.h` for implementations that need the full entry
+definitions.
+
+`opensf.loadbalancing.constraints` exposes constraint and subspace classes
+without the placement engine or its event source. `ConstraintTypes.h`
+provides the concrete solution, node and violation types used by the
+algorithms. The fault-domain and preferred-location algorithms also include
+`FaultDomainConstraint.h` for the domain trees.
+
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
 their default configuration using the shared Boost.Test host. Allow about two
 minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers

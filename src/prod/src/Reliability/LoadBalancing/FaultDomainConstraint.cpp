@@ -3,19 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Checker.h"
-#include "PartitionPlacement.h"
-#include "PlacementReplica.h"
-#include "PlacementReplicaSet.h"
-#include "PartitionEntry.h"
-#include "TempSolution.h"
-#include "Placement.h"
+#include "ConstraintTypes.h"
 #include "FaultDomainConstraint.h"
-#include "PLBConfig.h"
-#include "IViolation.h"
-#include "math.h"
-#include "Node.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
