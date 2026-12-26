@@ -3,19 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include "Common/boost-taef.h"
+#include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.requests;
 
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
-using namespace Reliability::ReconfigurationAgentComponent;
-using namespace Infrastructure;
 using namespace std;
-
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 class TestFailoverManagerId
 {
@@ -48,8 +45,8 @@ bool TestFailoverManagerId::TestCleanup()
 
 void RunTest(FailoverManagerId const & fmId, Guid const & g, bool expected, wstring const & tag)
 {
-    Verify::AreEqual(expected, fmId.IsOwnerOf(g), tag);
-    Verify::AreEqual(expected, fmId.IsOwnerOf(FailoverUnitId(g)), L"FTId Test: " + tag);
+    BOOST_REQUIRE_MESSAGE(expected == fmId.IsOwnerOf(g), formatString(tag));
+    BOOST_REQUIRE_MESSAGE(expected == fmId.IsOwnerOf(FailoverUnitId(g)), formatString("FTId Test: {0}", tag));
 }
 
 BOOST_AUTO_TEST_SUITE(Unit)

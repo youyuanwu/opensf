@@ -3,12 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include "Common/boost-taef.h"
+#include "Common/FabricVersionInstance.h"
+#include "Common/Uri.h"
+#include "ServiceModel/ServicePackageIdentifier.h"
+#include "ServiceModel/ServicePackageVersionInstance.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
+#include "Reliability/Failover/common/NodeDescription.h"
+#include "Reliability/Failover/common/NodeUpMessageBody.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.requests;
 
 using namespace Reliability;
-using namespace Reliability::ReconfigurationAgentComponent;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Common;
 using namespace ServiceModel;
 using namespace std;
@@ -108,7 +117,7 @@ void NodeUpOperationFactoryTest::ValidatePackageList(
     }
 
     auto packages = data.GetServicePackages();
-    Verify::AreEqual(count, packages.size(), L"Count");
+    BOOST_REQUIRE_EQUAL(count, packages.size());
 
     if (e1 != ServicePackageName::Invalid)
     {
@@ -141,8 +150,8 @@ void NodeUpOperationFactoryTest::ValidatePackage(ServicePackageName::Enum e, Ser
     ServicePackageIdentifier * spId = rv.first;
     ServicePackageVersionInstance * spInstance = rv.second;
 
-	Verify::AreEqual(wformatString(*spId), wformatString(package.PackageId), L"PackageId");
-    Verify::AreEqual(wformatString(*spInstance), wformatString(package.VersionInstance), L"VersionInstance");
+    BOOST_REQUIRE_MESSAGE(wformatString(*spId) == wformatString(package.PackageId), "PackageId");
+    BOOST_REQUIRE_MESSAGE(wformatString(*spInstance) == wformatString(package.VersionInstance), "VersionInstance");
 }
 
 void NodeUpOperationFactoryTest::ValidateAnyReplicaFound(bool fmm, bool fm)

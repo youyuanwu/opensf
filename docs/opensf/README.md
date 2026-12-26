@@ -1760,6 +1760,29 @@ Agent (RA), shared failover and subsystem sources. The build also produces
 `Store.RepairPolicy`, `FabricUUID` and `InternalFabricUUID`. No new external
 packages are needed.
 
+Native `objects_FailoverCommon` scans all implementations for modules and
+uses no PCH. [opensf.failover.requests](../../opensf/modules/failover/requests.cppm)
+shares FM identity, node-up package selection and retry declarations with
+RA tests. It forward declares the serialized values so Boost's stream
+templates do not depend on KTL's delayed parsing. Include
+[FailoverUnitIdTypes.h](../../src/prod/src/ServiceModel/reliability/failover/FailoverUnitIdTypes.h)
+when a test needs the complete partition identifier.
+
+The private [failover modules](../../opensf/modules/failover) separate
+replicas, reconfiguration bodies, node and upgrade messages, configuration,
+transport messages, events and operations. Keep wire types in the global
+module fragment while FM and RA still include their declarations. Only
+`opensf.failover.operations` owns the concrete `NodeUpOperation`; callers
+use `NodeUpOperationFactory`. Event registration lives in
+`ReliabilityEventSource.cpp` so the events interface needs only forward
+declarations for model types. Do not include `Common.Stdafx.h` or
+`Common.Internal.h` in module consumers.
+
+RA and `RA.Test` still have PCHs. Their converted enum writers and
+standalone fixtures opt out per source. Preserve explicit state labels,
+especially `FailoverUnitType`, which is persisted in the local failover
+unit map.
+
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
 their default configuration using the shared Boost.Test host. Allow about two
 minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers

@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <boost/test/unit_test.hpp>
+#include "Common/Random.h"
+#include "Common/TimeSpan.h"
 
+import opensf.failover.requests;
 
 using namespace Reliability;
-using namespace Reliability::ReconfigurationAgentComponent;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Common;
-using namespace std;
 
 class TestSendReceiveToFMOperation
 {
@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(DelayCalculatorWithJitterTest)
     auto expectedDelay = baseInterval + TimeSpan::FromSeconds(maxJitterInterval.TotalSeconds() * r.NextDouble());
     auto actualDelay = delayCalculator.GetDelay();
 
-    Verify::AreEqual(expectedDelay, actualDelay, L"Jitter: Delay");
+    BOOST_REQUIRE_MESSAGE(expectedDelay == actualDelay, "Jitter: Delay");
 }
 
 BOOST_AUTO_TEST_CASE(DelayCalculatorWithIntervalLessThanOneDoesNotUseJitter)
@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(DelayCalculatorWithIntervalLessThanOneDoesNotUseJitter)
     auto expectedDelay = baseInterval;
     auto actualDelay = delayCalculator.GetDelay();
 
-    Verify::AreEqual(expectedDelay, actualDelay, L"Jitter: Delay");
+    BOOST_REQUIRE_MESSAGE(expectedDelay == actualDelay, "Jitter: Delay");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

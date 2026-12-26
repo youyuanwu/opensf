@@ -111,6 +111,13 @@ if(BUILD_SF_NATIVE)
     add_sf_test(RA.Test ${RA_TEST_SOURCES} CONFIG ../RA.Test.exe.cfg
         RESCAN Failover FailoverFM ResourceMonitorConfig ${SF_FAILOVER_TEST_ARCHIVES})
     add_precompiled_header(RA.Test ../stdafx.h)
+    set_source_files_properties(
+        ../Test.Unit.FailoverManagerId.cpp
+        ../Test.Unit.NodeUpOperationFactory.cpp
+        ../Test.Unit.SendReceiveToFMOperation.cpp
+        ../Test.Unit.Storage.Api.RowType.cpp
+        ../Test.Utility.TestLog.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
     set_tests_properties(RA.Test PROPERTIES TIMEOUT 300)
     return()
 endif()

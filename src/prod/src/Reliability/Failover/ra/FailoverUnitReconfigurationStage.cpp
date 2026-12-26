@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "FailoverUnitReconfigurationStage.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent;

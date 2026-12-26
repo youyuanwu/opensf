@@ -3,19 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include <boost/test/unit_test.hpp>
+#include "Common/EnumTrace.h"
+#include "Storage.Api.RowType.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
-using namespace Federation;
-using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace Infrastructure;
-using namespace std;
-
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
   
 class TestRowType 
 {
@@ -29,7 +25,7 @@ BOOST_AUTO_TEST_CASE(RowTypeToString)
 {
 	// The tostring of a RowType is persisted in the lfum
     // Changing this will break backward compatibility
-    Verify::AreEqual(L"FailoverUnitType", wformatString(Storage::Api::RowType::FailoverUnit), L"FT type");
+    BOOST_REQUIRE(wformatString(Storage::Api::RowType::FailoverUnit) == L"FailoverUnitType");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

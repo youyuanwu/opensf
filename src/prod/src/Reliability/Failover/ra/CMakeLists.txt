@@ -192,6 +192,38 @@ set( LINUX_SOURCES
 add_library(objects_FailoverRA OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     add_precompiled_header(objects_FailoverRA Ra.Stdafx.h)
+    set_source_files_properties(
+        AccessStatus.cpp
+        CatchupResult.cpp
+        Diagnostics.TraceEventType.cpp
+        FMMessageStage.cpp
+        FailoverUnitProxyStates.cpp
+        FailoverUnitReconfigurationStage.cpp
+        FailoverUnitStates.cpp
+        FailoverUnitTraceEnumerations.cpp
+        Hosting.HostingEventName.cpp
+        Hosting.TerminateServiceHostReason.cpp
+        Infrastructure.EntitySetName.cpp
+        Infrastructure.JobItemName.cpp
+        Node.ServiceTypeUpdateResult.cpp
+        ProxyActions.cpp
+        ProxyActionsListTypes.cpp
+        ProxyConfigurationStage.cpp
+        ProxyMessageFlags.cpp
+        ProxyMessageStage.cpp
+        RAReplicaOpenMode.cpp
+        ReconfigurationProgressStages.cpp
+        ReplicaCloseModeName.cpp
+        ReplicaMessageStage.cpp
+        ReplicaOpenMode.cpp
+        ReplicaProxyStates.cpp
+        ReplicaStates.cpp
+        ReplicatorStates.cpp
+        RetryableErrorStateName.cpp
+        Storage.Api.OperationType.cpp
+        Storage.Api.RowType.cpp
+        Upgrade.UpgradeStateName.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
 endif()
 if(NOT BUILD_SF_NATIVE OR BUILD_TESTING)
     add_subdirectory(test)
