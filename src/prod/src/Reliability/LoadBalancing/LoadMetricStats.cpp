@@ -3,10 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "LoadMetricStats.h"
-#include "PLBConfig.h"
-#include "Constants.h"
+#include "Common/AssertWF.h"
+#include "Common/StopwatchTime.h"
+#include "Common/TextWriter.h"
+#include "Common/TimeSpan.h"
+#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.config;
+import opensf.loadbalancing.loads;
 
 using namespace std;
 using namespace Common;

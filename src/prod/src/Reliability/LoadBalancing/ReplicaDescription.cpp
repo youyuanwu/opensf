@@ -3,8 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "ReplicaDescription.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "Reliability/Failover/common/ReplicaFlags.h"
+#include "Reliability/Failover/common/ReplicaStates.h"
+#include "ReplicaRole.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.loads;
 
 using namespace std;
 using namespace Common;

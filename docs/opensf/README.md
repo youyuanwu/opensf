@@ -1816,6 +1816,13 @@ templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
 stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
 `Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).
 
+Native `objects_LoadBalancingCommon` scans all seven sources without a PCH.
+Use `opensf.loadbalancing.config` for PLB settings and constants, and
+`opensf.loadbalancing.loads` for replica descriptions, metrics and load
+reports. Keep the existing serialization declarations in their headers;
+do not include `common/Public.h` or `PlacementAndLoadBalancingPublic.h`
+in module consumers.
+
 `LoadBalancing.Test` runs the original Linux placement and balancing tests in
 their default configuration using the shared Boost.Test host. Allow about two
 minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers

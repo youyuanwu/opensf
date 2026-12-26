@@ -18,6 +18,7 @@ PCH_FREE = {
     "TcpServiceCommunication.Test", "Hosting2", "Hosting2.Test", "objects_ApiWrappers",
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
     "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
+    "objects_LoadBalancingCommon",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",
@@ -31,6 +32,8 @@ UMBRELLAS = (
     "/Reliability/Failover/ra/Ra.Stdafx.h",
     "/Reliability/Failover/ra/ra.public.h", "/Reliability/Failover/ra/RA.Internal.h",
     "/Reliability/Failover/ra/RATestHeaders.h",
+    "/Reliability/LoadBalancing/common/Public.h",
+    "/Reliability/LoadBalancing/PlacementAndLoadBalancingPublic.h",
     "/cmake_pch.hxx", ".pch",
 )
 

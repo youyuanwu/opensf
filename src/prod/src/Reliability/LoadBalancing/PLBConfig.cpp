@@ -3,8 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PLBConfig.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Global.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.config;
 
 using namespace std;
 using namespace Common;
