@@ -5,8 +5,10 @@
 
 #pragma once
 
-#include "stdafx.h"
+#include "Common/FormatHandler.h"
 #include "Common/StringUtility.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 #include "DecisionToken.h"
 
 namespace Reliability

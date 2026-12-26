@@ -3,9 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Movement.h"
+#include "PlacementMapTypes.h"
 #include "InBuildCountPerNode.h"
+
+import std;
+import opensf.loadbalancing.entries;
 
 using namespace std;
 using namespace Common;

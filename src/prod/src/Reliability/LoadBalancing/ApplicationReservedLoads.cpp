@@ -3,13 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "ApplicationNodeCount.h"
-#include "ApplicationNodeLoads.h"
-#include "ApplicationReservedLoads.h"
-#include "Movement.h"
-#include "ServiceEntry.h"
-#include "ApplicationEntry.h"
+#include "PlacementMapTypes.h"
+
+import std;
+import opensf.loadbalancing.entries;
 
 using namespace Reliability::LoadBalancingComponent;
 
@@ -20,7 +17,7 @@ ApplicationReservedLoad::ApplicationReservedLoad(size_t globalMetricCount)
 }
 
 ApplicationReservedLoad::ApplicationReservedLoad(ApplicationReservedLoad && other)
-    : LazyMap<NodeEntry const*, LoadEntry>(move(other)),
+    : LazyMap<NodeEntry const*, LoadEntry>(std::move(other)),
     globalMetricCount_(other.globalMetricCount_)
 {
 }
@@ -33,7 +30,7 @@ ApplicationReservedLoad::ApplicationReservedLoad(ApplicationReservedLoad const* 
 
 ApplicationReservedLoad & ApplicationReservedLoad::operator = (ApplicationReservedLoad && other)
 {
-    return (ApplicationReservedLoad &)LazyMap<NodeEntry const*, LoadEntry>::operator = (move(other));
+    return (ApplicationReservedLoad &)LazyMap<NodeEntry const*, LoadEntry>::operator = (std::move(other));
 }
 
 void ApplicationReservedLoad::ChangeMovement(Movement const& oldMovement,
@@ -115,7 +112,7 @@ void ApplicationReservedLoad::Set(NodeEntry const* node, LoadEntry && reservedLo
     TESTASSERT_IF(baseMap_ != nullptr || data_.find(node) != data_.end(),
         "Adding reserved load for node {0} when it already exists",
         node->NodeId);
-    data_.insert(std::make_pair(node, move(reservedLoad)));
+    data_.insert(std::make_pair(node, std::move(reservedLoad)));
 }
 
 void ApplicationReservedLoad::UpdateReservedLoad(std::set<NodeEntry const*> nodes,

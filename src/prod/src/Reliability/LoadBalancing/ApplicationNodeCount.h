@@ -5,12 +5,12 @@
 
 #pragma once
 #include "LazyMap.h"
-#include "Movement.h"
 
 namespace Reliability
 {
     namespace LoadBalancingComponent
     {
+        class Movement;
         class PlacementReplica;
         class ApplicationEntry;
         class NodeEntry;

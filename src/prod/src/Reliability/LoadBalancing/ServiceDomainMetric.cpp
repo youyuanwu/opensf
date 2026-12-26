@@ -3,10 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <functional>
+#include "Common/AssertWF.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "NodeTypes.h"
 #include "Node.h"
 #include "ServiceDomainMetric.h"
 #include "ServiceDomainLocalMetric.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

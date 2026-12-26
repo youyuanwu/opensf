@@ -92,7 +92,7 @@ namespace Reliability
             std::vector<PlacementReplica const*> const& get_CorelatedSingletonReplicasInUpgrade() const { return corelatedSingletonReplicasInUpgrade_; }
 
             void SetRelaxedScaleoutReplicaSet(Placement const* placement);
-            bool IsInSingletonReplicaUpgrade(PlacementAndLoadBalancing const& plb, vector<PlacementReplica *>& replicas) const;
+            bool IsInSingletonReplicaUpgrade(PlacementAndLoadBalancing const& plb, std::vector<PlacementReplica *>& replicas) const;
 
             // return the actual reservation.
             // If actual node load is greater than reservation capacity, the effective reservation is 0;

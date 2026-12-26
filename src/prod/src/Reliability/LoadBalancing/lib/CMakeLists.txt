@@ -108,12 +108,40 @@ if(BUILD_SF_NATIVE)
     set(plb_interfaces
         "${plb_modules}/counters.cppm"
         "${plb_modules}/descriptions.cppm"
+        "${plb_modules}/entries.cppm"
         "${plb_modules}/metrics.cppm")
     set_property(TARGET objects_LoadBalancing PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(objects_LoadBalancing PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${plb_interfaces})
     target_link_libraries(objects_LoadBalancing PRIVATE SfLoadBalancingModules)
-    set_source_files_properties(${plb_interfaces}
+    set(plb_maps
+        ../ApplicationNodeCount.cpp
+        ../ApplicationNodeLoads.cpp
+        ../ApplicationPlacement.cpp
+        ../ApplicationReservedLoads.cpp
+        ../ApplicationTotalLoad.cpp
+        ../InBuildCountPerNode.cpp
+        ../NodeMetrics.cpp
+        ../PartitionDomainStructure.cpp
+        ../PartitionPlacement.cpp
+        ../ReplicaPlacement.cpp
+        ../ReplicaSet.cpp
+        ../ServicePackagePlacement.cpp)
+    set(plb_entries
+        ../BoundedSet.cpp
+        ../DiagnosticSubspace.cpp
+        ../DynamicNodeLoadSet.cpp
+        ../IViolation.cpp
+        ../LoadBalancingDomainEntry.cpp
+        ../Movement.cpp
+        ../NodeEntry.cpp
+        ../PartitionEntry.cpp
+        ../PlacementReplica.cpp
+        ../SearchInsight.cpp
+        ../ServiceDomainMetric.cpp
+        ../ServiceEntry.cpp
+        ../ServicePackageEntry.cpp)
+    set_source_files_properties(${plb_interfaces} ${plb_maps} ${plb_entries}
         ../Accumulator.cpp
         ../AccumulatorWithMinMax.cpp
         ../Application.cpp
@@ -144,7 +172,8 @@ if(BUILD_SF_NATIVE)
         ../ServiceTypeDescription.cpp
         ../TimedCounter.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
-    set_source_files_properties(${plb_interfaces}
+    set_source_files_properties("${plb_modules}/counters.cppm"
+        "${plb_modules}/descriptions.cppm" "${plb_modules}/metrics.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
 endif()
 

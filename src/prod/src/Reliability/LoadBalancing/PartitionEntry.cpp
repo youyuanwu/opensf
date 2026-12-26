@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PlacementReplica.h"
-#include "PartitionEntry.h"
-#include "NodeEntry.h"
-#include "ServiceEntry.h"
-#include "PlacementAndLoadBalancing.h"
-#include "SearcherSettings.h"
+#include "PlacementEntryTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -650,5 +648,5 @@ void PartitionEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
 
 void PartitionEntry::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

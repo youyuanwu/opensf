@@ -3,9 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PlacementMapTypes.h"
 #include "ReplicaPlacement.h"
-#include "PlacementReplica.h"
+
+import std;
+import opensf.loadbalancing.entries;
 
 using namespace std;
 using namespace Common;

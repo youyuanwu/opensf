@@ -5,12 +5,12 @@
 
 #pragma once
 #include "LazyMap.h"
-#include "Movement.h"
 
 namespace Reliability
 {
     namespace LoadBalancingComponent
     {
+        class Movement;
         class NodeEntry;
 
         // Tracks the number of InBuild replicas per node for each node that is throttled.

@@ -5,7 +5,9 @@
 
 #pragma once
 
-#include "stdafx.h"
+#include <map>
+#include <set>
+#include "Common/Tree.h"
 #include "LoadEntry.h"
 #include "NodeEntry.h"
 #include "Metric.h"
@@ -24,7 +26,7 @@ namespace Reliability
             } Order;
 
             DynamicNodeLoadSet();
-            DynamicNodeLoadSet(vector<NodeEntry> const& nodeEntries, vector<LoadBalancingDomainEntry> const& lbDomainEntries, bool overlapping);
+            DynamicNodeLoadSet(std::vector<NodeEntry> const& nodeEntries, std::vector<LoadBalancingDomainEntry> const& lbDomainEntries, bool overlapping);
             DynamicNodeLoadSet(DynamicNodeLoadSet const& other);
             DynamicNodeLoadSet(DynamicNodeLoadSet && other);
             DynamicNodeLoadSet& operator=(DynamicNodeLoadSet& other);
