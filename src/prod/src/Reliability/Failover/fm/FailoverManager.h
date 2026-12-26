@@ -30,7 +30,7 @@ namespace Reliability
                 Api::IClientFactoryPtr const & clientFactory,
                 Common::FabricNodeConfigSPtr const& nodeConfig,
                 FailoverManagerStoreUPtr && fmStore,
-                ComPointer<IFabricStatefulServicePartition> const& servicePartition,
+                Common::ComPointer<IFabricStatefulServicePartition> const& servicePartition,
                 Common::Guid const& partitionId,
                 int64 replicaId);
 
@@ -41,7 +41,7 @@ namespace Reliability
                 Common::FabricNodeConfigSPtr const& nodeConfig,
                 bool isMaster,
                 FailoverManagerStoreUPtr && fmStore,
-                ComPointer<IFabricStatefulServicePartition> const& servicePartition,
+                Common::ComPointer<IFabricStatefulServicePartition> const& servicePartition,
                 std::wstring const& fmId,
                 std::wstring const& performanceCounterInstanceName);
 

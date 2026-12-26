@@ -3,10 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <windows.h>
+
+import std;
+import opensf.failover.fm.manager;
+import opensf.failover.fm.nodes;
+import opensf.failover.fm.state;
 
 using namespace std;
-using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 

@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FormatHandler.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
+#include "ServiceModel/reliability/failover/Epoch.h"
+#include "Reliability/LoadBalancing/FailoverUnitMovement.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.fm.events;
+import opensf.failover.fm.manager;
+import opensf.failover.fm.state;
 
 using namespace Common;
 using namespace std;

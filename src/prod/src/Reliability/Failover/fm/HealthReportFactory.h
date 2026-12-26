@@ -18,7 +18,7 @@ namespace Reliability
 
             //Rebuild
             ServiceModel::HealthReport GenerateRebuildStuckHealthReport(Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime);
-            ServiceModel::HealthReport GenerateRebuildStuckHealthReport(vector<Federation::NodeInstance> & stuckNodes, Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime);
+            ServiceModel::HealthReport GenerateRebuildStuckHealthReport(std::vector<Federation::NodeInstance> & stuckNodes, Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime);
             ServiceModel::HealthReport GenerateClearRebuildStuckHealthReport();
 
             //NodeInfo
@@ -34,9 +34,9 @@ namespace Reliability
 
 
         private:
-            ServiceModel::HealthReport GenerateRebuildStuckHealthReport(const wstring & description);
+            ServiceModel::HealthReport GenerateRebuildStuckHealthReport(const std::wstring & description);
             std::wstring GenerateRebuildBroadcastStuckDescription(Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime);
-            std::wstring GenerateRebuildWaitingForNodesDescription(vector<Federation::NodeInstance> & stuckNodes, Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime);
+            std::wstring GenerateRebuildWaitingForNodesDescription(std::vector<Federation::NodeInstance> & stuckNodes, Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime);
             void PopulateNodeAttributeList(ServiceModel::AttributeList & attributes, const NodeInfoSPtr & nodeInfo);
             static bool ShouldIncludeDocumentationUrl(Common::SystemHealthReportCode::Enum reportCode);
 

@@ -1,0 +1,17 @@
+#pragma once
+
+#include "Common/DateTime.h"
+#include "Common/FormatHandler.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
+#include "ServiceModel/reliability/failover/NodeDeactivationIntent.h"
+#include "ServiceModel/reliability/failover/NodeDeactivationStatus.h"
+#include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheck.h"
+#include "ServiceModel/reliability/failover/UpgradeProgress.h"
+#include "ServiceModel/reliability/failover/SafetyCheckKind.h"
+#include "ServiceModel/reliability/failover/SafetyCheck.h"
+#include "ServiceModel/NodeDeactivationQueryResult.h"
+#include "Reliability/Failover/FailoverPointers.h"
+#include "NodeDeactivationInfo.h"

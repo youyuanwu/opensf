@@ -165,35 +165,35 @@ namespace Reliability
                 NodePeriodicTaskCounts & taskCounts,
                 NodeInfoSPtr const& nodeInfo,
                 CacheEntrySPtr const& cacheEntry,
-                vector<LockedNodeInfo>& nodesToRemove) const;
+                std::vector<LockedNodeInfo>& nodesToRemove) const;
             void RemoveNodesAsync(
                 NodePeriodicTaskCounts & taskCounts,
-                vector<LockedNodeInfo> & nodesToRemove);
+                std::vector<LockedNodeInfo> & nodesToRemove);
 
             void ProcessNodeForActivation(NodeInfoSPtr const& nodeInfo) const;
 
             void ProcessNodeForCounts(
                 NodeInfoSPtr const& nodeInfo,
                 NodeCounts& counts,
-                vector<Federation::NodeInstance>& upNodes) const;
+                std::vector<Federation::NodeInstance>& upNodes) const;
             void TraceNodeCounts(
                 NodeCounts const& counts,
-                vector<Federation::NodeInstance> const& upNodes) const;
+                std::vector<Federation::NodeInstance> const& upNodes) const;
 
             void ProcessNodeForHealthReporting(
                 NodeInfoSPtr const& nodeInfo,
                 CacheEntrySPtr const& cacheEntry,
                 bool shouldReportFabricUpgradeHealth,
                 Common::DateTime const& upgradeStartTime,
-                vector<CacheEntrySPtr>& nodesToReportFabricUpgradeHealth,
-                vector<CacheEntrySPtr>& nodesToReportDeactivationStuck,
-                vector<CacheEntrySPtr>& nodesToReportDeactivationComplete) const;
+                std::vector<CacheEntrySPtr>& nodesToReportFabricUpgradeHealth,
+                std::vector<CacheEntrySPtr>& nodesToReportDeactivationStuck,
+                std::vector<CacheEntrySPtr>& nodesToReportDeactivationComplete) const;
             void ReportHealthForNodes(
                 NodePeriodicTaskCounts & taskCounts,
                 bool shouldReportFabricUpgradeHealth,
-                vector<CacheEntrySPtr>& nodesToReportFabricUpgradeHealth,
-                vector<CacheEntrySPtr>& nodesToReportDeactivationStuck,
-                vector<CacheEntrySPtr>& nodesToReportDeactivationComplete);
+                std::vector<CacheEntrySPtr>& nodesToReportFabricUpgradeHealth,
+                std::vector<CacheEntrySPtr>& nodesToReportDeactivationStuck,
+                std::vector<CacheEntrySPtr>& nodesToReportDeactivationComplete);
             void ReportNodeDeactivationHealth(
                 NodePeriodicTaskCounts & taskCounts,
                 CacheEntrySPtr & cacheEntry,

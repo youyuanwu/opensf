@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <set>
+#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.fm.nodes;
 
 using namespace Common;
 using namespace Reliability;
