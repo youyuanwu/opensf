@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "Hosting2/SecurityUserTypes.h"
+#include "Common/AccountHelper.h"
+#include <lmaccess.h>
+
+module opensf.hosting.accounts;
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -96,7 +105,7 @@ ErrorCode ServiceAccount::LoadAccount(wstring const& accountName)
     {
         WriteWarning(TraceServiceAccount,
             "LoadAccount failed for account {0} with error {1}.",
-            AccountName,
+            get_AccountName(),
             error);
     }
     return error;
@@ -112,10 +121,10 @@ ErrorCode ServiceAccount::CreateLogonToken(__out AccessTokenSPtr & userToken)
             TraceServiceAccount,
             "{0}: Creating user token: Account={1}, AccountType {2}",
             applicationId_,
-            AccountName,
-            AccountType);
+            get_AccountName(),
+            get_AccountType());
 
-        auto error = AccessToken::CreateServiceAccountToken(serviceAccountName_, domain_, password_, this->LoadProfile, this->SidToAdd, userToken_);
+        auto error = AccessToken::CreateServiceAccountToken(serviceAccountName_, domain_, password_, this->get_LoadProfile(), this->get_SidToAdd(), userToken_);
 
         if (!error.IsSuccess())
         {
@@ -124,8 +133,8 @@ ErrorCode ServiceAccount::CreateLogonToken(__out AccessTokenSPtr & userToken)
                 TraceServiceAccount,
                 "{0}: Create user token: Account={1}, AccountType {2} error = {3}",
                 applicationId_,
-                AccountName,
-                AccountType,
+                get_AccountName(),
+                get_AccountType(),
                 error);
             return error;
         }

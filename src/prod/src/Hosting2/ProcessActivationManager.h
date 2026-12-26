@@ -41,7 +41,7 @@ namespace Hosting2
             std::wstring const & nodeId,
             DWORD exitCode);
 
-        void OnContainerHealthCheckStatusEvent(wstring const & nodeId, vector<ContainerHealthStatusInfo> const & healthStatusInfoList);
+        void OnContainerHealthCheckStatusEvent(std::wstring const & nodeId, std::vector<ContainerHealthStatusInfo> const & healthStatusInfoList);
 
         void OnContainerActivatorServiceTerminated();
 
@@ -281,11 +281,11 @@ namespace Hosting2
             __in Transport::IpcReceiverContextUPtr & context);
 
         Common::ErrorCode CopyAndACLPEMFromStore(
-             wstring const & x509FindValue,
-             wstring const & x509StoreName,
-             wstring const & destinationPath,
-             vector<wstring> const & machineAccountNameForACL,
-             __out wstring & privateKeyPath);
+             std::wstring const & x509FindValue,
+             std::wstring const & x509StoreName,
+             std::wstring const & destinationPath,
+             std::vector<std::wstring> const & machineAccountNameForACL,
+             __out std::wstring & privateKeyPath);
 #endif
        void FinishFabricUpgradeRequest(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously);
 
@@ -299,11 +299,11 @@ namespace Hosting2
        void OnGetImagesCompleted(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously);
        void OnContainerEngineTerminated(DWORD exitCode, ULONG continuousFailureCount, Common::TimeSpan const& nextStartTime);
        Common::ErrorCode CopyAndACLCertificateFromDataPackage(
-           wstring const & dataPackageName,
-           wstring const & dataPackageVersion,
-           wstring const & relativePath,
-           wstring const & destinationPath,
-           std::vector<wstring> const & machineAccountNamesForACL);
+           std::wstring const & dataPackageName,
+           std::wstring const & dataPackageVersion,
+           std::wstring const & relativePath,
+           std::wstring const & destinationPath,
+           std::vector<std::wstring> const & machineAccountNamesForACL);
 
        Common::ErrorCode ConfigureFolderACLs(
            std::vector<std::wstring> const & applicationFolders,

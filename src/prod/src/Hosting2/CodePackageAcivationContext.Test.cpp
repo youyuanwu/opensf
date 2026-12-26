@@ -5,6 +5,7 @@
 
 #include "Hosting2/ActivationContextTypes.h"
 #include "Hosting2/ComCodePackageActivationContext.h"
+#include "Hosting2/SecurityUserTypes.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"
 #include "Common/Environment.h"
@@ -675,6 +676,31 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     }
 }
 #endif
+
+BOOST_AUTO_TEST_CASE(SecurityUserFactory)
+{
+    SecurityUserDescription description;
+    description.Name = L"RunAs";
+    description.AccountName = L"local";
+    description.AccountType = SecurityPrincipalAccountType::LocalUser;
+    description.LoadProfile = true;
+    description.PerformInteractiveLogon = true;
+    auto user = SecurityUser::CreateSecurityUser(ApplicationId, description);
+    auto principal = dynamic_pointer_cast<ISecurityPrincipal>(user);
+    BOOST_REQUIRE(principal);
+    user.reset();
+    VERIFY_ARE_EQUAL(principal->AccountName, L"local");
+    auto local = dynamic_pointer_cast<SecurityUser>(principal);
+    BOOST_REQUIRE(local);
+    BOOST_CHECK(local->LoadProfile);
+    BOOST_CHECK(local->PerformInteractiveLogon);
+
+    auto managed = SecurityUser::CreateSecurityUser(
+        ApplicationId, L"Managed", L"worker@example", L"", false, false, false,
+        NTLMAuthenticationPolicyDescription(), SecurityPrincipalAccountType::ManagedServiceAccount);
+    VERIFY_ARE_EQUAL(managed->AccountName, L"example\\worker$");
+    BOOST_CHECK(!dynamic_pointer_cast<ISecurityPrincipal>(managed));
+}
 
 BOOST_AUTO_TEST_CASE(GuestServiceEndpoints)
 {

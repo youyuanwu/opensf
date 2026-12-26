@@ -454,6 +454,14 @@ the JSON visitors still require delayed parsing. The network inventory
 agent uses the existing Federation and failover interfaces without their
 component umbrellas.
 
+The private [account module](../../opensf/modules/hosting/accounts.cppm)
+owns local, managed service and token accounts. `SecurityUser` and
+`ISecurityPrincipal` keep their shared identities so existing activation
+managers can use the factory results and cross-cast local users. Domain
+and built-in accounts still have concrete callers outside the factory.
+Use `Common/SecurityPrincipalHelper.h` for the principal operations,
+including those implemented in Hosting.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
@@ -1622,7 +1630,8 @@ code package fixtures to test activation errors, logical directories, package
 lifetime after releasing the activation context, and X.509 settings via
 `FabricLoadSecurityCredentials`. The network tests cover flat network XML,
 address conversion, NAT JSON and reservation conflicts in memory, without
-enabling container networking. These tests need no root
+enabling container networking. `SecurityUserFactory` exercises both account
+factory overloads without creating OS accounts. These tests need no root
 privileges and do not configure cgroups. The inherited Hosting tests
 requiring the FabricHost activation daemon are not enabled.
 

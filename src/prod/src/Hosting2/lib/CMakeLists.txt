@@ -328,12 +328,13 @@ if(BUILD_SF_NATIVE)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/process.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/packages.cppm")
-    set(ipc_modules
+    set(delayed_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/accounts.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/ipc.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/registration.cppm")
     target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES
-        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules} ${ipc_modules})
-    set_source_files_properties(${eager_modules} ${ipc_modules} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules} ${delayed_modules})
+    set_source_files_properties(${eager_modules} ${delayed_modules} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_source_files_properties(
         ../ActivateCodePackageReply.cpp
@@ -343,6 +344,7 @@ if(BUILD_SF_NATIVE)
         ../ActivateHostedServiceRequest.cpp
         ../ActivateProcessReply.cpp
         ../ActivateProcessRequest.cpp
+        ../ActivatorRequestor.cpp
         ../ApplicationEnvironmentContext.cpp
         ../ApplicationHostCodePackageOperationReply.cpp
         ../ApplicationHostCodePackageOperationRequest.cpp
@@ -352,8 +354,10 @@ if(BUILD_SF_NATIVE)
         ../ApplicationHostRegistrationStatus.cpp
         ../ApplicationHostRegistrationTable.cpp
         ../ApplicationHostType.cpp
+        ../ApplicationPrincipals.cpp
         ../AssignIpAddressesReply.cpp
         ../AssignIpAddressesRequest.cpp
+        ../BuiltinServiceAccount.cpp
         ../CertificateAccessDescription.cpp
         ../CleanupApplicationPrincipalsReply.cpp
         ../CleanupContainerCertificateExportRequest.cpp
@@ -410,6 +414,7 @@ if(BUILD_SF_NATIVE)
         ../DeleteFolderRequest.cpp
         ../DisableNodeRequest.cpp
         ../DockerProcessTerminatedNotification.cpp
+        ../DomainUser.cpp
         ../DownloadContainerImagesRequest.cpp
         ../EnableNodeRequest.cpp
         ../EndpointCertificateBinding.cpp
@@ -439,6 +444,7 @@ if(BUILD_SF_NATIVE)
         ../InvalidLeaseReplyBody.cpp
         ../InvokeContainerApiReply.cpp
         ../InvokeContainerApiRequest.cpp
+        ../LocalUser.cpp
         ../MACHelper.cpp
         ../ManageOverlayNetworkAction.cpp
         ../ManageOverlayNetworkResourcesReply.cpp
@@ -451,6 +457,7 @@ if(BUILD_SF_NATIVE)
         ../NetworkInventoryAgent.cpp
         ../NodeDisabledNotification.cpp
         ../NodeEnabledNotification.cpp
+        ../NodeEnvironmentManager.cpp
         ../NodeHostClosedEventArgs.cpp
         ../OperationStatus.cpp
         ../OperationStatusMap.cpp
@@ -465,6 +472,7 @@ if(BUILD_SF_NATIVE)
         ../PendingOperationMap.cpp
         ../PortAclMap.cpp
         ../PortAclRef.cpp
+        ../PrincipalsProvider.cpp
         ../PrincipalsProviderContext.cpp
         ../ProcessActivationContext.Linux.cpp
         ../ProcessActivator.Linux.cpp
@@ -481,7 +489,13 @@ if(BUILD_SF_NATIVE)
         ../ReservationManager.cpp
         ../RuntimeRegistration.cpp
         ../RuntimeRegistrationTable.cpp
+        ../SecurityGroup.cpp
+        ../SecurityIdentityMap.cpp
+        ../SecurityPrincipalHelper.cpp
         ../SecurityPrincipalInformation.cpp
+        ../SecurityPrincipalsProvider.cpp
+        ../SecurityUser.cpp
+        ../ServiceAccount.cpp
         ../ServiceFactoryRegistration.cpp
         ../ServiceFactoryRegistrationTable.cpp
         ../ServicePackageContext.cpp
@@ -493,6 +507,7 @@ if(BUILD_SF_NATIVE)
         ../SetupContainerGroupRequest.cpp
         ../StartRegisterApplicationHostReply.cpp
         ../StartRegisterApplicationHostRequest.cpp
+        ../TokenSecurityAccount.cpp
         ../UnregisterApplicationHostReply.cpp
         ../UnregisterApplicationHostRequest.cpp
         ../UnregisterFabricRuntimeReply.cpp

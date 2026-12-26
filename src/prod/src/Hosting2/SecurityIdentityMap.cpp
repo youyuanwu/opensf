@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/RwLock.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/SecurityIdentityMap.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 template SecurityIdentityMap<SecurityGroupSPtr>::SecurityIdentityMap();

@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
+#include "Common/FabricComponent.h"
+#include "Common/RootedObject.h"
+#include "Common/AccountHelper.h"
+#include "ServiceModel/ApplicationIdentifier.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Path.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "Hosting2/HostingConfig.h"
+#include "Common/SecurityPrincipalHelper.h"
+#include "Hosting2/PrincipalsProvider.h"
+#include "Hosting2/SecurityGroup.h"
+#include "Hosting2/SecurityPrincipalInformation.h"
+#include <lmaccess.h>
+#include <lmapibuf.h>
+#include <lmerr.h>
+#include <winerror.h>
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
