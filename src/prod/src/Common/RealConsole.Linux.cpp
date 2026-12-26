@@ -13,8 +13,9 @@
 #include <windows.h>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
-#include "Common/StringUtility.h"
 #include "Common/Throw.h"
+
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

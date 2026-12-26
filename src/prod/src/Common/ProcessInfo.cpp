@@ -18,6 +18,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 #include <malloc.h>
 #include <sys/stat.h>
 

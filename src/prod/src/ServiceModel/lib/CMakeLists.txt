@@ -769,6 +769,8 @@ if(BUILD_SF_NATIVE)
         ../modelV2/HttpPathMatchType.cpp
         ../PackageSharingPolicyTypeScope.cpp
         ../PartitionSchemeDescription.cpp
+        ../Priority.cpp
+        ../Query/QueryNames.cpp
         ../RunAsPolicyTypeEntryPointType.cpp
         ../SecurityAccessPolicyTypeResourceType.cpp
         ../ServicePackageSharingType.cpp
@@ -776,6 +778,8 @@ if(BUILD_SF_NATIVE)
         ../SingleInstanceDeploymentUpgradeState.cpp
         ../management/FileStoreService/FileState.cpp
         ../management/clustermanager/ApplicationTypeDefinitionKind.cpp
+        ../management/clustermanager/ApplicationUpgradeState.cpp
+        ../management/clustermanager/FabricUpgradeState.cpp
         ../management/clustermanager/VolumeProvider.cpp
         ../management/ImageStore/CopyFlag.cpp
         ../management/FaultAnalysisService/TestCommandProgressState.cpp
@@ -785,6 +789,9 @@ if(BUILD_SF_NATIVE)
         ../naming/PartitionKind.cpp
         ../naming/UserServiceState.cpp
         ../reliability/failover/NodeUpgradePhase.cpp
+        ../reliability/failover/ReconfigurationResult.cpp
+        ../reliability/failover/ReplicaLifeCycleState.cpp
+        ../reliability/failover/ServiceTypeUpdateKind.cpp
         ../reliability/failover/UpgradeSafetyCheckKind.cpp
         ../reliability/failover/SafetyCheckKind.cpp
         ../reliability/failover/ScalingTriggerKind.cpp
@@ -805,7 +812,6 @@ if(BUILD_SF_NATIVE)
         ../HostIsolationMode.cpp
         ../MonitoredUpgradeFailureAction.cpp
         ../NetworkType.cpp
-        ../Priority.cpp
         ../ProgressUnitType.cpp
         ../ProtocolType.cpp
         ../RollingUpgradeMode.cpp
@@ -832,8 +838,6 @@ if(BUILD_SF_NATIVE)
         ../management/clustermanager/ApplicationDefinitionKind.cpp
         ../management/clustermanager/ApplicationPackageCleanupPolicy.cpp
         ../management/clustermanager/NodeTask.cpp
-        ../management/clustermanager/ApplicationUpgradeState.cpp
-        ../management/clustermanager/FabricUpgradeState.cpp
         ../management/clustermanager/InfrastructureTaskState.cpp
         ../management/clustermanager/UpgradeFailureReason.cpp
         ../management/HealthManager/EntityKind.cpp
@@ -852,17 +856,13 @@ if(BUILD_SF_NATIVE)
         ../management/FaultAnalysisService/Chaos/ChaosStatus.cpp
         ../management/FaultAnalysisService/Chaos/ChaosScheduleStatus.cpp
         ../naming/ServiceLocationVersion.cpp
-        ../Query/QueryNames.cpp
         ../reliability/failover/NodeDeactivationIntent.cpp
         ../reliability/failover/ConsistencyUnitId.cpp
         ../reliability/failover/NodeDeactivationStatus.cpp
         ../reliability/failover/FaultType.cpp
         ../reliability/failover/VersionedConsistencyUnitId.cpp
         ../reliability/failover/GenerationNumber.cpp
-        ../reliability/failover/ServiceTypeUpdateKind.cpp
-        ../reliability/failover/ReconfigurationResult.cpp
         ../reliability/failover/ReconfigurationType.cpp
-        ../reliability/failover/ReplicaLifeCycleState.cpp
         ../transport/ProtectionLevel.cpp
         ../transport/RoleMask.cpp
         ../store/MigrationPhase.cpp

@@ -22,6 +22,7 @@
 #include "Common/Guid.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
+#include "Common/VariableArgument.h"
 #include "KtlSF.Common.h"
 
 namespace Common

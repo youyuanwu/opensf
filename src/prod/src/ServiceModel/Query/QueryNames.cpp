@@ -5,10 +5,10 @@
 
 #include "ServiceModel/Query/QueryNames.h"
 #include <string>
-#include "Common/FormatHandler.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/VariableArgument.h"
+#include "Common/EnumTraceMacros.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

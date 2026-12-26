@@ -12,6 +12,7 @@
 #include "Common/RwLock.h"
 #include "Common/Threadpool.h"
 #include "Common/Utility.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 

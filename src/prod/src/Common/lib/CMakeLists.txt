@@ -263,18 +263,29 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${libcxx_module_dir}" "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${OPENSF_LIBCXX_STD_MODULE}"
             "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/strings.cppm")
+            "${CMAKE_SOURCE_DIR}/opensf/modules/strings.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/tracing.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     set_source_files_properties(
+        ../ActivityType.cpp
+        ../ApiMonitoring.ApiName.cpp
+        ../ApiMonitoring.InterfaceName.cpp
         ../AsyncOperationState.cpp
+        ../AsyncWorkJobItemState.cpp
+        ../ComUtility.cpp
         ../ConfigEntryUpgradePolicy.cpp
         ../DateTime.cpp
+        ../ExtendedEventMetadata.cpp
         ../FabricComponentState.cpp
+        ../FabricConstants.cpp
         ../FabricSignal.cpp
+        ../LinuxPackageManagerType.cpp
         ../LogLevel.cpp
         ../PerformanceCounterSetInstanceType.cpp
         ../PerformanceCounterType.cpp
+        ../RealConsole.Linux.cpp
+        ../SecureString.cpp
         ../ServiceInfoUtility.cpp
         ../ServicePlacementPolicyHelper.cpp
         ../Socket.cpp

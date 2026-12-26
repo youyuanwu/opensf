@@ -3,16 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ActivityType.h"
+#include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/TimeSpan.h"
-#include "Common/TraceEventContext.h"
 
 #include <boost/test/unit_test.hpp>
 
 import std;
-import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.common.tracing;
 
 int CopyCount = 0;
 
@@ -160,6 +161,20 @@ int CopyCount = 0;
         BOOST_REQUIRE(formatString("{0:B}", min) == "b'-1" + std::string(63, '0') + "'");
         BOOST_REQUIRE(formatString("{0,08:X} {1:04x} {2:x}", 0xabcd, 0, -1) == "0000ABCD 0000 ffffffffffffffff");
         BOOST_REQUIRE(formatString("{0:05B} {1:4d} {1:04d}", 5, -7) == "b'00101'   -7 00-7");
+    }
+
+    BOOST_AUTO_TEST_CASE(ImportedEnumTracePreservesTextAndFieldValue)
+    {
+        auto activity = make_global<ActivityType::Trace>(ActivityType::ReplicaEvent);
+        BOOST_REQUIRE(wformatString(activity) == L"ReplicaEvent");
+
+        TraceEventContext context(1);
+        context.Write(*activity);
+        auto const & field = context.GetEvents()[0];
+        uint value;
+        BOOST_REQUIRE_EQUAL(field.Size, sizeof(value));
+        std::memcpy(&value, reinterpret_cast<void const *>(field.Ptr), sizeof(value));
+        BOOST_REQUIRE_EQUAL(value, static_cast<uint>(ActivityType::ReplicaEvent));
     }
 
     BOOST_AUTO_TEST_CASE(TraceContextCorrelatesChildEvents)

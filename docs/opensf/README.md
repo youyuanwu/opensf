@@ -68,8 +68,9 @@ to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 ## C++23 standard library and Common modules
 
 The native build compiles libc++'s `std` interface,
-[opensf.common.formatting](../../opensf/modules/formatting.cppm) and
-[opensf.common.strings](../../opensf/modules/strings.cppm) once per build
+[opensf.common.formatting](../../opensf/modules/formatting.cppm),
+[opensf.common.strings](../../opensf/modules/strings.cppm) and
+[opensf.common.tracing](../../opensf/modules/tracing.cppm) once per build
 tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
 CMake's `CXX_MODULES` file sets rather than the version-specific experimental
 `import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
@@ -79,7 +80,7 @@ to the full path of the matching libc++ module source when configuring.
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. All three module interfaces disable
+callers use the same types and symbols. The module interfaces disable
 delayed template parsing and bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
@@ -100,6 +101,15 @@ formatting module or `Common/VariableArgument.h`. Likewise, include
 `Common/Throw.h` for the error macros and import formatting or include
 `Common/FormatHandler.h` when using the formatted (`*_FMT`) versions.
 
+Use `import opensf.common.tracing;` for `Trace`, the text writers,
+`TraceProvider`, `TraceEvent` and `TraceEventContext`. It re-exports formatting.
+For structured enums, keep `Common/EnumTrace.h` in the declaring header.
+In the implementation include `Common/EnumTraceMacros.h` and import `std`
+and `opensf.common.tracing` instead of including the full event writer.
+See [ActivityType.cpp](../../src/prod/src/Common/ActivityType.cpp) and
+[Priority.cpp](../../src/prod/src/ServiceModel/Priority.cpp). Header-only
+consumers still get these macros from `Common/TraceEventWriter.h`.
+
 Use `import std;` in implementations, not in headers shared with unscanned
 sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
 uses `<iosfwd>` to declare a string return type, while
@@ -117,9 +127,10 @@ scanned unless explicitly enabled. Imports do not supply preprocessor macros.
 Keep the direct headers for macros and check for indirect formatting
 includes that would defeat the parsing savings.
 
-The module also supplies `VariableArgument` for implicit conversions in
+The formatting module also supplies `VariableArgument` for implicit conversions in
 formatted assertions. Keep `Common/AssertWF.h` for the assertion macros;
 see [AsyncOperationState.cpp](../../src/prod/src/Common/AsyncOperationState.cpp).
+
 ### Measuring a module migration
 
 Build the target first so its module files and compiler response files are
@@ -223,6 +234,8 @@ and format syntax (for example `{0,08:x}`).
 numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
 Use `Common/Global.h` for `Global<T>` and `make_global`, or just
 `Common/GlobalFwd.h` for references and pointers to process-lifetime globals.
+`Global.h` no longer includes the writer definitions. Import formatting or
+include `Common/VariableArgument.h` where a global's value is formatted.
 Include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
 Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
 checking an error does not require the serialization framework.

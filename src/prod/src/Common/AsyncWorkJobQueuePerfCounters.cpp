@@ -11,6 +11,7 @@
 #include "Common/StopwatchTime.h"
 #include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 

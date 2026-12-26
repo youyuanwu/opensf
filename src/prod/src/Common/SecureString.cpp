@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/SecureString.h"
-#include <string>
 #include <winbase.h>
-#include "Common/Formatter.h"
 #include "Common/Global.h"
-#include "Common/StringUtility.h"
-#include "Common/TextWriter.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

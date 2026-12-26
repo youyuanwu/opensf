@@ -7,6 +7,8 @@
 #include <windows.h>
 #include "Common/Global.h"
 
+import std;
+
 using namespace Common;
 using namespace std;
 

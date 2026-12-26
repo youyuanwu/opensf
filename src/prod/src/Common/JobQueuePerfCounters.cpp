@@ -8,6 +8,7 @@
 #include "Common/PerformanceCounter.h"
 #include "Common/SequenceNumber.h"
 #include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 

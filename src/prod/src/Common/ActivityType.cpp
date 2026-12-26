@@ -4,9 +4,10 @@
 
 #include "Common/ActivityType.h"
 #include "Common/AssertWF.h"
-#include "Common/TextWriter.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/VariableArgument.h"
+#include "Common/EnumTraceMacros.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Common
 {
