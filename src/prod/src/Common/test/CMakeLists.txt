@@ -73,13 +73,12 @@ set(COMMON_TEST_SOURCES
 #Not yet migrated
 # ../Directory.test.cpp
 # ../FabricEnvironment.Test.cpp
-# ../KtlProxyAsyncOperation.Test.cpp
 # ../asyncfile.test.cpp
   )
 
 if(BUILD_SF_NATIVE)
     find_package(OpenSSL 3 REQUIRED)
-    add_sf_test(Common.Test ${COMMON_TEST_SOURCES})
+    add_sf_test(Common.Test ${COMMON_TEST_SOURCES} ../KtlProxyAsyncOperation.Test.cpp)
     set_source_files_properties(
         ../AccountHelper.Test.cpp
         ../Assert.Test.cpp
@@ -111,6 +110,7 @@ if(BUILD_SF_NATIVE)
         ../IpUtility.Test.cpp
         ../JobQueue.Test.cpp
         ../JsonSerialization.Test.cpp
+        ../KtlProxyAsyncOperation.Test.cpp
         ../LinkableAsyncOperation.Test.cpp
         ../LongPath.Test.cpp
         ../LruCache.test.cpp

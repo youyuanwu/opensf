@@ -1447,7 +1447,11 @@ corresponding working directory, for example:
     ../../../../../test/Common.Test --run_test=TimerTests/ScaleTest)
 ```
 
-KTL coverage remains selective.
+KTL coverage remains selective. `Common.Test` runs `KtlProxyTestSuite` to
+check callback completion and allocation alignment. The allocator header
+in [AllocableObject.h](../../src/prod/src/Common/AllocableObject.h) must
+preserve the alignment of the following object: optimized node startup
+uses aligned stores when constructing the KTL logger's async operation.
 
 ## Client and image storage
 
