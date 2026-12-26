@@ -3,10 +3,46 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "KeyValueReplicaTypes.h"
+#include "TSReplicaTypes.h"
+#include "Common/Path.h"
+#include "Common/StringUtility.h"
+#include "Common/X509StoreLocation.h"
+#include "ServiceModel/store/MigrationPhase.h"
+#include "ServiceModel/store/MigrationState.h"
+#include "api/definitions/IKeyValueStoreItemEnumerator.h"
+#include "api/definitions/IKeyValueStoreItemMetadataEnumerator.h"
+#include "api/definitions/IKeyValueStoreItemMetadataResult.h"
+#include "api/definitions/IKeyValueStoreItemResult.h"
+#include "api/definitions/ITransactionBase.h"
+#include "api/definitions/ITransaction.h"
+#include "Constants.h"
+#include "DeadlockDetector.h"
+#include "EnumerationTypes.h"
+#include "KeyValueStoreItemEnumerator.h"
+#include "KeyValueStoreItemMetadataEnumerator.h"
+#include "KeyValueStoreTransaction.h"
+#include "MigrationSettings.h"
+#include "MigrationInitData.h"
+
+namespace Store
+{
+    class TSLocalStore;
+    using Common::CompletedAsyncOperation;
+}
+
+#if defined(PLATFORM_UNIX)
+#include "KeyValueStoreMigrator_Linux.h"
+#else
+#include "KeyValueStoreMigrator.h"
 #include "Naming/MockOperationContext.h"
 #include "Naming/MockReplicator.h"
 #include "Naming/MockStatefulServicePartition.h"
+#endif
+#include "TSUnitTestStore.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -406,7 +442,7 @@ ErrorCode KeyValueStoreReplica::InitializeForSystemServices(
     EseLocalStoreSettings const & eseSettings,
     IClientFactoryPtr const & clientFactory,
     NamingUri const & serviceName,
-    vector<byte> const & initData,
+    vector<::byte> const & initData,
     bool allowRepairUpToQuorum)
 {
     if (sharedLogGuid == Guid::Empty())
@@ -579,7 +615,7 @@ ErrorCode KeyValueStoreReplica::InitializeForTestServices(
         eseSettings,
         clientFactory,
         serviceName,
-        vector<byte>(), // initialization data
+        vector<::byte>(), // initialization data
         allowRepairUpToQuorum);
 }
 
@@ -789,7 +825,7 @@ void KeyValueStoreReplica::Abort()
     this->OnAbort();
 }
 
-ErrorCode KeyValueStoreReplica::UpdateInitializationData(vector<byte> && initData)
+ErrorCode KeyValueStoreReplica::UpdateInitializationData(vector<::byte> && initData)
 {
     auto migrationData = this->TryDeserializeMigrationInitData(initData);
     
@@ -951,7 +987,7 @@ void KeyValueStoreReplica::OnMigrationComplete(AsyncOperationSPtr const & operat
     }
 }
 
-unique_ptr<MigrationInitData> KeyValueStoreReplica::TryDeserializeMigrationInitData(vector<byte> const & initData)
+unique_ptr<MigrationInitData> KeyValueStoreReplica::TryDeserializeMigrationInitData(vector<::byte> const & initData)
 {
     unique_ptr<MigrationInitData> migrationData;
 

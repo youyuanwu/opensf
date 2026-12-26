@@ -3,7 +3,33 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TSReplicaTypes.h"
+#include "TSLocalStoreTypes.h"
+#include <kstream.h>
+#include "Common/Directory.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Reliability/Replication/SettingsTypes.h"
+#include "Reliability/Replication/IReplicatorFactory.h"
+#include "ktllogger/KtlLoggerConfig.h"
+
+namespace Data::Log { using ::_delete; }
+namespace Data::Utilities { class PartitionedReplicaId; }
+namespace LogTests { class LogicalLogTest; }
+
+#include "data/logicallog/KtlLoggerMode.h"
+#include "data/logicallog/LogCreationFlags.h"
+#include "data/logicallog/ILogicalLogReadStream.h"
+#include "data/logicallog/ILogicalLog.h"
+#include "data/logicallog/IPhysicalLogHandle.h"
+#include "data/logicallog/ILogManagerHandle.h"
+#include "data/logicallog/LogManager.h"
+#include "data/txnreplicator/TransactionalReplicatorPointers.h"
+#include "data/txnreplicator/ITransactionalReplicatorFactory.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Api;
 using namespace Common;
@@ -1244,7 +1270,7 @@ Guid TSLocalStore::ToGuid(Federation::NodeId const & nodeId)
     USHORT data2 = (value.High >> (sizeof(data3) * 8)) & 0xFFFF;
     int data1 = (value.High >> ((sizeof(data2)+sizeof(data3)) * 8)) & 0xFFFFFFFF;
 
-    byte data4[8];
+    ::byte data4[8];
     for (auto ix=0; ix<8; ++ix)
     {
         data4[ix] = (value.Low >> ((7-ix) * 8)) & 0xFF;

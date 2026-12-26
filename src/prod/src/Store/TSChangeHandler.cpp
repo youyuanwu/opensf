@@ -3,14 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TSReplicaTypes.h"
+#include "Common/Threadpool.h"
+#include "api/definitions/IKeyValueStoreItemMetadataResult.h"
+#include "api/definitions/IKeyValueStoreItemResult.h"
+#include "api/definitions/ISecondaryEventHandler.h"
+#include "api/definitions/IStoreEnumerator.h"
+#include "api/definitions/IStoreItemMetadata.h"
+#include "api/definitions/IStoreItem.h"
+#include "api/definitions/IStoreItemMetadataEnumerator.h"
+#include "api/definitions/IStoreItemEnumerator.h"
+#include "api/definitions/IStoreNotificationEnumerator.h"
+#include "Constants.h"
+#include "KeyValueStoreItemMetadataResult.h"
+#include "KeyValueStoreItemResult.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Api;
 using namespace Common;
 using namespace Data::TStore;
 using namespace Data::Utilities;
 using namespace ktl;
-using namespace ServiceModel;
 using namespace std;
 using namespace Store;
 
@@ -121,7 +136,7 @@ class TSChangeHandler::StoreItem
 private:
     StoreItem(
         IStoreItemMetadataPtr const & metadata,
-        vector<byte> && value,
+        vector<::byte> && value,
         bool isDelete)
         : metadata_(metadata)
         , value_(move(value))
@@ -135,7 +150,7 @@ public:
 
     static IStoreItemPtr Create(
         IStoreItemMetadataPtr const & metadata,
-        vector<byte> && value,
+        vector<::byte> && value,
         bool isDelete)
     {
         auto item = shared_ptr<StoreItem>(new StoreItem(
@@ -168,8 +183,8 @@ public:
     // IStoreItem
     //
 
-    virtual std::vector<byte> const & GetValue() const override { return value_; }
-    virtual std::vector<byte> TakeValue() override { return move(value_); }
+    virtual std::vector<::byte> const & GetValue() const override { return value_; }
+    virtual std::vector<::byte> TakeValue() override { return move(value_); }
     virtual bool IsDelete() const override { return isDelete_; }
     virtual Api::IKeyValueStoreItemResultPtr ToKeyValueItem()
     {
@@ -184,7 +199,7 @@ public:
 
 private:
     IStoreItemMetadataPtr metadata_;
-    vector<byte> value_;
+    vector<::byte> value_;
     bool isDelete_;
 };
 
@@ -597,7 +612,7 @@ public:
 
         return StoreItem::Create(
             this->GetCurrentItemMetadata(),
-            item->IsDelete ? vector<byte>() : this->ToByteVector(item->Value),
+            item->IsDelete ? vector<::byte>() : this->ToByteVector(item->Value),
             item->IsDelete);
     }
 

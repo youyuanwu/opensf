@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TSLocalStoreTypes.h"
+#include "Common/Directory.h"
+#include "Common/FabricSerializer.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/StringResource.h"
+#include "ServiceModel/HealthAttributeNames.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "ServiceModel/store/ProviderKind.h"
+#include "inc/resourceids.h"
+#include "StoreType.h"
+#include "StoreFactoryParameters.h"
+#include "IStoreFactory.h"
+#include "StoreFactory.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

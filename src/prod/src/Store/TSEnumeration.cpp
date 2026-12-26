@@ -3,13 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TSTransactionTypes.h"
+#include "TSEnumeration.h"
 
-using namespace Api;
+import std;
+import opensf.common.tracing;
+
 using namespace Common;
 using namespace Data;
 using namespace ktl;
-using namespace ServiceModel;
 using namespace std;
 using namespace Store;
 
@@ -127,7 +129,7 @@ ErrorCode TSEnumeration::CurrentKey(__inout std::wstring & key)
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentValue(__inout std::vector<byte> & value)
+ErrorCode TSEnumeration::CurrentValue(__inout std::vector<::byte> & value)
 {
     value.clear();
 

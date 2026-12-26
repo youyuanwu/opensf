@@ -1902,7 +1902,7 @@ Native `Store.RepairPolicy` scans all three sources without a PCH. Use
 `api/definitions/QueryClientTypes.h` for the query client declarations and
 include only the result types the policy inspects.
 
-In `objects_store`, 65 of 77 sources build without the PCH. Import
+Native `objects_store` scans all 77 sources without a PCH. Import
 `opensf.store.config` for `StoreConfig` and store constants,
 `opensf.store.diagnostics` for replica IDs and copy statistics, and
 `opensf.store.records` for persisted store data, progress vectors, tombstones
@@ -1915,8 +1915,17 @@ data-loss and restore operations. Use `Store/ReplicatedStoreTypes.h` when
 defining other nested operations, `Store/TransactionTypes.h` for transactions
 and `Store/CopyTypes.h` for copy records. Import `opensf.store.events` for
 the state machine and replication trace writers. `ReplicatedStoreEventSource.cpp`
-owns all 31 registrations. The nine `TS*` adapters, `KeyValueStoreReplica`,
-`KeyValueStoreReplicaFactory` and `StoreFactory` still use the native PCH.
+owns all 31 registrations.
+
+`Store/StoreInterfaceTypes.h` provides the local and replicated store contracts
+without either concrete engine. For TStore adapters use `TSComponentTypes.h`
+for KTL conversions, `TSSettingsTypes.h` for shared-log and replicator settings,
+`TSStoreTypes.h` for enumeration and `TSTransactionTypes.h` for transactions.
+`TSReplicaTypes.h` adds the state provider and change handler interfaces;
+`TSLocalStoreTypes.h` supplies the node logger and local store declarations.
+Keep `FabricAsyncContextBase.h` and `KUnknown.h` separate: `KComAdapter.h`
+pulls in `Common.h`. Do not include `data/tstore/stdafx.h` or
+`TransactionalReplicator.Public.h` in Store importers.
 
 The native build includes `KtlLoggerUser`, both Linux logger shims,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,

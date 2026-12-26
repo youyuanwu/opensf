@@ -81,7 +81,6 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_store OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_store ../stdafx.h)
 if(BUILD_SF_NATIVE)
     set(store_modules "${CMAKE_SOURCE_DIR}/opensf/modules/store")
     set(store_interfaces
@@ -97,22 +96,9 @@ if(BUILD_SF_NATIVE)
         FILES ${store_interfaces})
     set_source_files_properties("${store_modules}/config.cppm" "${store_modules}/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
-    set(store_module_sources ${LINUX_SOURCES})
-    list(REMOVE_ITEM store_module_sources
-        ../KeyValueStoreReplica.cpp
-        ../KeyValueStoreReplicaFactory.cpp
-        ../StoreFactory.cpp
-        ../TSChangeHandler.cpp
-        ../TSComponent.cpp
-        ../TSEnumeration.cpp
-        ../TSEnumerationBase.cpp
-        ../TSLocalStore.cpp
-        ../TSReplicatedStore.cpp
-        ../TSReplicatedStoreSettings.cpp
-        ../TSTransaction.cpp
-        ../TSUnitTestStore.cpp)
-    set_source_files_properties(${store_interfaces} ${store_module_sources}
-        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+    set_property(TARGET objects_store PROPERTY CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_store ../stdafx.h)
 endif()
 add_library(${lib_Store} STATIC $<TARGET_OBJECTS:objects_store>)
 
