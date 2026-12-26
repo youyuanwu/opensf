@@ -3,8 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include "Common/boost-taef.h"
+#include "ReplicaStateTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.testing;
 
 using namespace Common;
 using namespace Federation;
@@ -13,8 +17,6 @@ using namespace Reliability::ReconfigurationAgentComponent;
 using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 class TestHealthReportReplica : public TestBase
 {
@@ -35,7 +37,7 @@ protected:
         int64 replicaId,
         int64 nodeId)
     {
-        auto nodeInstance = CreateNodeInstanceEx(nodeId, 1);
+        NodeInstance nodeInstance(NodeId(LargeInteger(0, nodeId)), 1);
         auto rv = Replica(nodeInstance, replicaId, 1);
         rv.PreviousConfigurationRole = previousRole;
         rv.CurrentConfigurationRole = currentRole;

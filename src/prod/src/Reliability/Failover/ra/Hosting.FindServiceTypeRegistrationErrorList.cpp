@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include <map>
+#include "Common/ErrorCode.h"
+#include "Common/macro.h"
+#include "Hosting.FindServiceTypeRegistrationErrorCode.h"
+#include "Hosting.FindServiceTypeRegistrationErrorList.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

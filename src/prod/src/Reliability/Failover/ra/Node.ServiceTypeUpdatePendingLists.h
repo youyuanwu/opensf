@@ -31,8 +31,8 @@ namespace Reliability
 
                     ServiceTypeUpdateKind::Enum UpdateEvent;
                     uint64 SequenceNumber;
-                    vector<ServiceModel::ServiceTypeIdentifier> ServiceTypes;
-                    vector<PartitionId> Partitions;
+                    std::vector<ServiceModel::ServiceTypeIdentifier> ServiceTypes;
+                    std::vector<PartitionId> Partitions;
                 };
 
                 bool TryGetMessage(__out MessageDescription & description);
@@ -70,10 +70,10 @@ namespace Reliability
 
                 void GetPendingServiceTypes(
                     ServiceTypeUpdateKind::Enum updateEvent,
-                    __out vector<ServiceModel::ServiceTypeIdentifier> & serviceTypes,
+                    __out std::vector<ServiceModel::ServiceTypeIdentifier> & serviceTypes,
                     __out uint64 & sequenceNumber);
                 void GetPendingPartitions(
-                    __out vector<PartitionId> & partitions,
+                    __out std::vector<PartitionId> & partitions,
                     __out uint64 & sequenceNumber);
 
                 // Message sequence number for service type disabled/enabled processing

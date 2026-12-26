@@ -3,12 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/DateTime.h"
-#include "Reliability/Failover/FailoverPointers.h"
-#include "Reliability/Failover/common/ReplicaTypes.h"
-#include "ReplicaMessageStage.h"
-#include "ReplicaStates.h"
-#include "Replica.h"
+#include "ReplicaStateTypes.h"
 
 import std;
 import opensf.common.tracing;

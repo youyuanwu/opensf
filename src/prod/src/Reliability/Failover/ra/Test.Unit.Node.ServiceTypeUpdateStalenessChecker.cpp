@@ -3,20 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include "Common/boost-taef.h"
+#include "Node.ServiceTypeUpdateTypes.h"
+
+import std;
+import opensf.failover.ra.testing;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::Node;
-using namespace Infrastructure;
 using namespace ServiceModel;
 using namespace Common;
 using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 class TestServiceTypeUpdateStalenessChecker
 {
@@ -37,8 +37,9 @@ protected:
 
     void PerformCleanup();
 
+    TestClock clock_;
+    TimeSpanConfigEntry keepDuration_;
     unique_ptr<ServiceTypeUpdateStalenessChecker> stalenessChecker_;
-    unique_ptr<UnitTestContext> testContext_;
 
     int KeepDuration;
 
@@ -47,33 +48,18 @@ protected:
     PartitionId SP1_FUID;
     PartitionId SL1_FUID;
 
-    TimeSpanConfigEntry & GetConfigEntry() const;
 };
-
-TimeSpanConfigEntry & TestServiceTypeUpdateStalenessChecker::GetConfigEntry() const
-{
-    return testContext_->Config.ServiceTypeUpdateStalenessEntryKeepDurationEntry;
-}
 
 bool TestServiceTypeUpdateStalenessChecker::TestSetup()
 {
-    testContext_ = UnitTestContext::Create();
-
-    // Constants
+    ConfigurationManager().InitializeAssertConfig(false);
     KeepDuration = 10;
-    SP1 = Default::GetInstance().SP1_FTContext.STInfo.ServiceTypeId;
-    SL1 = Default::GetInstance().SL1_FTContext.STInfo.ServiceTypeId;
-    SP1_FUID = Default::GetInstance().SP1_FTContext.FUID;
-    SL1_FUID = Default::GetInstance().SL1_FTContext.FUID;
-
-    // Config
-    testContext_->Clock.SetManualMode();
-    GetConfigEntry().Test_SetValue(TimeSpan::FromSeconds(KeepDuration));
-
-    // Initialize
-    stalenessChecker_ = make_unique<ServiceTypeUpdateStalenessChecker>(
-        testContext_->Clock,
-        GetConfigEntry());
+    ServicePackageIdentifier package(ApplicationIdentifier(L"AppType", 0), L"SP1");
+    SP1 = ServiceTypeIdentifier(package, L"SP1_ST");
+    SL1 = ServiceTypeIdentifier(package, L"SL1_ST");
+    clock_.SetManualMode();
+    keepDuration_.Test_SetValue(TimeSpan::FromSeconds(KeepDuration));
+    stalenessChecker_ = make_unique<ServiceTypeUpdateStalenessChecker>(clock_, keepDuration_);
 
     return true;
 }
@@ -94,7 +80,7 @@ bool TestServiceTypeUpdateStalenessChecker::TryUpdateSeqNum(
 
 void TestServiceTypeUpdateStalenessChecker::AdvanceClock(int seconds)
 {
-    testContext_->Clock.AdvanceTimeBySeconds(seconds);
+    clock_.AdvanceTimeBySeconds(seconds);
 }
 
 void TestServiceTypeUpdateStalenessChecker::PerformCleanup()
@@ -104,7 +90,7 @@ void TestServiceTypeUpdateStalenessChecker::PerformCleanup()
 
 bool TestServiceTypeUpdateStalenessChecker::TestCleanup()
 {
-    testContext_->Cleanup();
+    stalenessChecker_.reset();
     return true;
 }
 

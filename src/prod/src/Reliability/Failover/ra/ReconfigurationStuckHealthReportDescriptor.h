@@ -32,8 +32,8 @@ namespace Reliability
 			__declspec(property(get = get_ReconfigurationPhaseStartTime)) Common::StopwatchTime const & ReconfigurationPhaseStartTime;
 			Common::StopwatchTime const & get_ReconfigurationPhaseStartTime() const { return reconfigurationPhaseStartTime_; }
 
-            __declspec(property(get = get_Replicas)) vector<HealthReportReplica> const & Replicas;
-            vector<HealthReportReplica> const & get_Replicas() { return replicas_; }
+            __declspec(property(get = get_Replicas)) std::vector<HealthReportReplica> const & Replicas;
+            std::vector<HealthReportReplica> const & get_Replicas() { return replicas_; }
 
             __declspec(property(get = get_ReconfigurationStuckReason)) ReconfigurationProgressStages::Enum ReconfigurationStuckReason;
             ReconfigurationProgressStages::Enum  get_ReconfigurationStuckReason() const { return reconfigurationStuckReason_; }
@@ -45,7 +45,7 @@ namespace Reliability
 
         private:            
             std::wstring GetReasonDescription(size_t replicas) const;
-            void TestAndWriteReplicaVector(const std::vector<HealthReportReplica> & v, Common::StringWriter & writer, wstring vectorName) const;
+            void TestAndWriteReplicaVector(const std::vector<HealthReportReplica> & v, Common::StringWriter & writer, std::wstring vectorName) const;
 			bool CompareHealthReportReplicaVectors(std::vector<HealthReportReplica> const & lhs, std::vector<HealthReportReplica> const & rhs);
 
             const std::wstring documentationUrl_ = L"http://aka.ms/sfhealth";

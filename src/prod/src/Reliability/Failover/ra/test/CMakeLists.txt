@@ -120,6 +120,7 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(
         ../Test.Unit.Diagnostics.ReconfigurationPerformanceData.cpp
         ../Test.Unit.FailoverManagerId.cpp
+        ../Test.Unit.HealthReportReplicaTest.cpp
         ../Test.Unit.Infrastructure.EntityRetryComponent.cpp
         ../Test.Unit.Infrastructure.ExpiringMap.cpp
         ../Test.Unit.Infrastructure.FilteredVector.cpp
@@ -127,12 +128,15 @@ if(BUILD_SF_NATIVE)
         ../Test.Unit.Infrastructure.LookupTable.cpp
         ../Test.Unit.Infrastructure.RAStopwatch.cpp
         ../Test.Unit.Infrastructure.RetryState.cpp
+        ../Test.Unit.Node.ServiceTypeUpdatePendingLists.cpp
+        ../Test.Unit.Node.ServiceTypeUpdateStalenessChecker.cpp
         ../Test.Unit.NodeUpOperationFactory.cpp
         ../Test.Unit.ReadWriteStatusState.cpp
         ../Test.Unit.RetryableErrorState.cpp
         ../Test.Unit.RetryableErrorStateThresholdCollection.cpp
         ../Test.Unit.SendReceiveToFMOperation.cpp
         ../Test.Unit.Storage.Api.RowType.cpp
+        ../Test.Unit.Upgrade.FabricCodeVersionClassifier.cpp
         ../Test.Utility.ConfigurationManager.cpp
         ../Test.Utility.TestLog.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)

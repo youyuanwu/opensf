@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include <boost/iterator/filter_iterator.hpp>
+#include "Health.ReportTypes.h"
+#include "Infrastructure.FilteredVector.h"
+#include "ReplicaStore.h"
+#include "ReconfigurationStuckHealthReportDescriptorFactory.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 

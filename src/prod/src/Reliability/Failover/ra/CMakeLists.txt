@@ -207,6 +207,7 @@ if(BUILD_SF_NATIVE)
         "${ra_modules}/agent.cppm"
         "${ra_modules}/com.cppm"
         "${ra_modules}/events.cppm"
+        "${ra_modules}/health.cppm"
         "${ra_modules}/messages.cppm"
         "${ra_modules}/routing.cppm"
         "${ra_modules}/actions.cppm")
@@ -221,6 +222,7 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(
         AccessStatus.cpp
         CatchupResult.cpp
+        ClearWarningErrorHealthReportDescriptor.cpp
         ComProxyReplicator.BuildIdleReplicaAsyncOperation.cpp
         ComProxyReplicator.CatchupReplicaSetAsyncOperation.cpp
         ComProxyReplicator.ChangeRoleAsyncOperation.cpp
@@ -246,6 +248,9 @@ if(BUILD_SF_NATIVE)
         FailoverUnitReconfigurationStage.cpp
         FailoverUnitStates.cpp
         FailoverUnitTraceEnumerations.cpp
+        Health.ReportReplicaHealthStateMachineAction.cpp
+        HealthReportReplica.cpp
+        Hosting.FindServiceTypeRegistrationErrorList.cpp
         Hosting.HostingEventName.cpp
         Hosting.TerminateServiceHostReason.cpp
         Infrastructure.AsyncJobQueue.cpp
@@ -271,7 +276,10 @@ if(BUILD_SF_NATIVE)
         Message.cpp
         Node.NodeDeactivationInfo.cpp
         Node.PendingReplicaUploadState.cpp
+        Node.ServiceTypeUpdatePendingLists.cpp
         Node.ServiceTypeUpdateResult.cpp
+        Node.ServiceTypeUpdateStalenessChecker.cpp
+        PartitionHealthEventDescriptor.cpp
         ProxyActions.cpp
         ProxyActionsList.ConcurrentExecutionCompatibilityLookupTable.cpp
         ProxyActionsList.cpp
@@ -286,7 +294,10 @@ if(BUILD_SF_NATIVE)
         ProxyUpdateServiceDescriptionReplyMessageBody.cpp
         RAReplicaOpenMode.cpp
         ReadWriteStatusState.cpp
+        ReconfigurationHealthState.cpp
         ReconfigurationProgressStages.cpp
+        ReconfigurationStuckHealthReportDescriptor.cpp
+        ReconfigurationStuckHealthReportDescriptorFactory.cpp
         Replica.cpp
         ReplicaCloseMode.cpp
         ReplicaCloseModeName.cpp
@@ -306,6 +317,8 @@ if(BUILD_SF_NATIVE)
         Storage.InMemoryKeyValueStoreState.cpp
         Storage.KeyValueStoreFactory.cpp
         Storage.LocalStoreAdapter.cpp
+        TransitionErrorCode.cpp
+        TransitionHealthReportDescriptor.cpp
         Upgrade.FabricCodeVersionClassifier.cpp
         Upgrade.UpgradeStateName.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)

@@ -17,7 +17,7 @@ namespace Reliability
 
             bool operator == (HealthReportReplica const & rhs) const;
             bool operator != (HealthReportReplica const & rhs) const;
-            wstring GetStringRepresentation() const;
+            std::wstring GetStringRepresentation() const;
             int64 Test_GetReplicaID() const { return replicaId_; }
 
         private:

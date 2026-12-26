@@ -3,11 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Node.ServiceTypeUpdateTypes.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
-using namespace Transport;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Node;

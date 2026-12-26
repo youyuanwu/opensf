@@ -21,7 +21,7 @@ namespace Reliability
 			ProxyErrorCode const & get_ProxyErrorCode() const { return proxyErrorCode_; }
 
 			__declspec(property(get = get_ErrorCode)) Common::ErrorCode const & EC;
-			ErrorCode const & get_ErrorCode() const { return errorCode_; }
+			Common::ErrorCode const & get_ErrorCode() const { return errorCode_; }
 
             bool IsError(Common::ErrorCodeValue::Enum value) const
             {
