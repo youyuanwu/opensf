@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+module;
+
 #include "Common/AssertWF.h"
 #include "Common/ConfigEventSource.h"
 #include "Common/MonitoredConfigSettingsConfigStore.h"
-#include "ServiceModel/FileXmlSettingsStore.h"
-
 #include "ServiceModel/Parser.h"
+
+module opensf.servicemodel.configstores;
 
 import std;
 import opensf.common.tracing;

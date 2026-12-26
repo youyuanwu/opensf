@@ -216,6 +216,16 @@ include `ServiceModel.h`. The Boost parser, serializer, size estimator and
 ModelV2 tests use focused model headers with Common imports because delayed
 module declarations can conflict with Boost's stream templates.
 
+[opensf.servicemodel.configstores](../../opensf/modules/configstores.cppm)
+owns `PackageConfigStore` and `FileXmlSettingsStore`. Their `.cpp` files are
+module implementation units, and FabricCommon imports the interface rather
+than including the ServiceModel umbrella. The package reader also imports
+the manifest module, which instantiates the weak-pointer assignment needed
+by `make_shared` under Clang's delayed parsing. Move declarations this way
+only when all callers can migrate together: module ownership changes C++
+symbol names. Keep generated COM declarations and public C entry points
+outside the named module.
+
 Import [opensf.servicemodel.federation](../../opensf/modules/federation.cppm)
 for `NodeIdGenerator` and its configuration. This interface uses eager
 parsing and forward declares `NodeId` through the generator header; use

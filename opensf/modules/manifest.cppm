@@ -24,6 +24,9 @@ template std::wstring Common::detail::wformat_handler::operator()(
     std::wstring const &, std::wstring const &) const;
 template Common::VariableArgument::VariableArgument(
     std::vector<ServiceModel::ParameterDescription> const &);
+template std::weak_ptr<ServiceModel::ServicePackageDescription> &
+    std::weak_ptr<ServiceModel::ServicePackageDescription>::operator=(
+        std::shared_ptr<ServiceModel::ServicePackageDescription> const &) noexcept;
 template std::vector<ServiceModel::ServicePlacementPolicyDescription> &
     std::map<FABRIC_PLACEMENT_POLICY_TYPE, std::vector<ServiceModel::ServicePlacementPolicyDescription>>
         ::operator[](FABRIC_PLACEMENT_POLICY_TYPE &&);

@@ -16,6 +16,7 @@ if(BUILD_SF_NATIVE)
     # PAL provides the short-wide CRT implementation.
     list(REMOVE_ITEM LINUX_SOURCES ../stdafx.cpp ../../../../pal/wc16.c)
     add_library(FabricCommonStatic STATIC ${LINUX_SOURCES} ${LINUX_SOURCES2})
+    set_source_files_properties(../ConfigLoader.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
     target_compile_definitions(FabricCommonStatic PRIVATE "$<$<COMPILE_LANGUAGE:C>:SF_USE_SYSTEM_LTTNG>")
     target_link_libraries(FabricCommonStatic PUBLIC Federation ImageModel)
     set_target_properties(FabricCommonStatic PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

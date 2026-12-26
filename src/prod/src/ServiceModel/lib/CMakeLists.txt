@@ -753,11 +753,13 @@ if(BUILD_SF_NATIVE)
     add_library(SfServiceModelModules OBJECT)
     set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/federation.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/configstores.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/configstores.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/events.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/failover.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/faultanalysis.cppm"
