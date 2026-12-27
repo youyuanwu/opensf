@@ -44,6 +44,12 @@ function(opensf_sdk_module name)
 endfunction()
 
 opensf_sdk_module(stdexec STDEXEC::stdexec)
+
+add_library(OpenSFWorkerPool STATIC threadpool/WorkerPool.cpp)
+set_property(TARGET OpenSFWorkerPool PROPERTY CXX_SCAN_FOR_MODULES ON)
+target_compile_options(OpenSFWorkerPool PRIVATE -fno-delayed-template-parsing)
+target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::Threads)
+
 opensf_sdk_module(asio asio::asio)
 opensf_sdk_module(com opensf::com)
 opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)

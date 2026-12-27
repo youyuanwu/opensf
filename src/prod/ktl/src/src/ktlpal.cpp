@@ -106,9 +106,29 @@ public:
             _tlsSlotValues[ix] = nullptr;
         }
     }
+
+    ~KPalThreadInfo()
+    {
+        if (_kxmHandle != INVALID_HANDLE_VALUE)
+        {
+            if (_kxmIocpHandle != INVALID_HANDLE_VALUE)
+            {
+                KXMUnregisterCompletionThread(_kxmHandle, _kxmIocpHandle);
+            }
+            ReleaseKxmHandle();
+        }
+        _tls_CurrentThreadInfo = nullptr;
+    }
 };
 __thread KPalThreadInfo* KPalThreadInfo::_tls_CurrentThreadInfo = nullptr;
 static __thread DWORD                    tls_Win32LastError = 0;
+
+void KtlAttachThreadpoolWorker()
+{
+    // stdexec owns these threads, so they do not pass through KPalThreadEntry.
+    thread_local KPalThreadInfo info;
+    KPalThreadInfo::_tls_CurrentThreadInfo = &info;
+}
 
 IHandleObject::IHandleObject() {}
 
@@ -746,18 +766,7 @@ static DWORD WINAPI KPalThreadEntry(LPVOID lpThreadParameter)
     LPTHREAD_START_ROUTINE  lpStartAddress = thisThreadsStartupHandState->_lpStartAddress;
     //thisThreadsStartupHandState = nullptr;
 
-    DWORD result = lpStartAddress(lpThreadParameter);
-    if (thisThreadInfo._kxmHandle != INVALID_HANDLE_VALUE)
-    {
-        if(thisThreadInfo._kxmIocpHandle != INVALID_HANDLE_VALUE)
-        {
-            KXMUnregisterCompletionThread(thisThreadInfo._kxmHandle, thisThreadInfo._kxmIocpHandle);
-            thisThreadInfo._kxmIocpHandle = INVALID_HANDLE_VALUE;
-        }
-        ReleaseKxmHandle();
-        thisThreadInfo._kxmHandle = INVALID_HANDLE_VALUE;
-    }
-    return result;
+    return lpStartAddress(lpThreadParameter);
 }
 
 #define CREATE_THREAD_DETACHED 0x80000000

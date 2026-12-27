@@ -767,8 +767,25 @@ cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
 ctest --preset linux-dev -R '^OpenSF\.Synchronization\.Test$'
 ```
 
-`OpenSF.CommonPrimitives.Test` exercises the Common lock
-and reference-counting implementations.
+`OpenSF.CommonPrimitives.Test` exercises the Common lock, reference-counting
+and threadpool implementations.
+
+## Native worker pools
+
+Linux `Common::Threadpool` and KTL system work use separate process-lifetime
+[stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). The same
+[work adapter](../../opensf/threadpool/Work.cpp) builds against each PAL.
+KTL retains its own I/O threads, per-thread queues and work-item limits.
+Common still handles delayed posts through SF timers and honors `allowSyncCall`.
+Lease maintenance runs on a dedicated `std::jthread` with an interruptible wait.
+
+Each pool starts with 4 to 16 workers based on hardware concurrency, subject
+to its limit. If queued work makes no progress for 100 ms, the pool adds
+another group of workers to unblock callbacks waiting on queued completions.
+Extra groups retire after 30 seconds idle. Common follows the dynamic
+`Transport.ThreadThrottle` setting (zero disables the cap); KTL retains its
+400-worker ceiling. Lowering the limit does not interrupt running callbacks.
+Scoped pools drain accepted work before joining their workers.
 
 ## Native shared libraries
 

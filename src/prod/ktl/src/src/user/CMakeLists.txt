@@ -89,19 +89,25 @@ set( FULL_SOURCES
 
     ../kthreadpool.cpp
 
-    # Threadpool
-    ../Threadpool/Win32ThreadpoolWrapper.cpp
-    ../Threadpool/Win32ThreadpoolConfig.cpp
-    ../Threadpool/Threadpool.cpp
-    ../Threadpool/ThreadpoolRequest.cpp
-    ../Threadpool/HillClimbing.cpp
-    ../Threadpool/MinPal.cpp
-    ../Threadpool/UnfairSemaphore.cpp
-
     ../knetworkendpoint.cpp
     ../kregistry.cpp
     ../palio.cpp
 )
+
+if(BUILD_SF_NATIVE)
+    set(work "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
+    set_source_files_properties("${work}" PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
+    list(APPEND FULL_SOURCES "${work}")
+else()
+    list(APPEND FULL_SOURCES
+        ../Threadpool/Win32ThreadpoolWrapper.cpp
+        ../Threadpool/Win32ThreadpoolConfig.cpp
+        ../Threadpool/Threadpool.cpp
+        ../Threadpool/ThreadpoolRequest.cpp
+        ../Threadpool/HillClimbing.cpp
+        ../Threadpool/MinPal.cpp
+        ../Threadpool/UnfairSemaphore.cpp)
+endif()
 
 set( SOURCES
     ../kwebsocket.cpp
@@ -150,7 +156,7 @@ if (BUILD_SF_NATIVE)
     foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
         target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
     endforeach()
-    target_link_libraries(${lib_ktlfull} PRIVATE rt ${lib_KtlLttng})
+    target_link_libraries(${lib_ktlfull} PRIVATE OpenSFWorkerPool rt ${lib_KtlLttng})
 else()
     target_link_libraries(${lib_ktlfull} rt uuid)
 endif()

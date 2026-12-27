@@ -221,15 +221,18 @@ set( LINUX_SOURCES
 # ../SMBShareUtility.cpp
 )
 
-set (LINUX_SOURCES_THREADPOOL
-  ../Threadpool/Win32ThreadpoolWrapper.cpp
-  ../Threadpool/Win32ThreadpoolConfig.cpp
-  ../Threadpool/Threadpool.cpp
-  ../Threadpool/ThreadpoolRequest.cpp
-  ../Threadpool/HillClimbing.cpp
-  ../Threadpool/MinPal.cpp
-  ../Threadpool/UnfairSemaphore.cpp
-)
+if(BUILD_SF_NATIVE)
+    set(LINUX_SOURCES_THREADPOOL "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
+else()
+    set(LINUX_SOURCES_THREADPOOL
+        ../Threadpool/Win32ThreadpoolWrapper.cpp
+        ../Threadpool/Win32ThreadpoolConfig.cpp
+        ../Threadpool/Threadpool.cpp
+        ../Threadpool/ThreadpoolRequest.cpp
+        ../Threadpool/HillClimbing.cpp
+        ../Threadpool/MinPal.cpp
+        ../Threadpool/UnfairSemaphore.cpp)
+endif()
 
 add_library(objects_Common_Threadpool OBJECT ${LINUX_SOURCES_THREADPOOL})
 
@@ -412,7 +415,7 @@ if(BUILD_SF_NATIVE)
     endforeach()
     target_link_libraries(${lib_Common}
         PUBLIC PkgConfig::MINIZIP OpenSSL::SSL LibXml2::LibXml2
-        PRIVATE ZLIB::ZLIB PkgConfig::LIBSSH2 ${Ktlfull} ${lib_Pal} ${lib_Serialization})
+        PRIVATE OpenSFWorkerPool ZLIB::ZLIB PkgConfig::LIBSSH2 ${Ktlfull} ${lib_Pal} ${lib_Serialization})
 else()
     target_link_libraries(${lib_Common} ${Ktlfull} ${lib_Pal} minizip z)
 endif()

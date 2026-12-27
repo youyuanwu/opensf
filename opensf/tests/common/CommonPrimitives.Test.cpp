@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <winbase.h>
 #include "Common/Bique.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ErrorCode.h"
@@ -9,6 +10,7 @@
 #include "Common/SequenceNumber.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
+#include "../../threadpool/WorkerPool.h"
 
 import boost.ut;
 
@@ -16,6 +18,72 @@ int main()
 {
     using namespace boost::ut;
     using namespace Common;
+    using namespace std::chrono_literals;
+
+    "BlockedWorkerCanWaitForAQueuedCompletion"_test = []
+    {
+        std::binary_semaphore done(0);
+        std::promise<bool> completed;
+        opensf::worker_pool pool(2, 1);
+        pool.post([&]
+        {
+            pool.post([&] { done.release(); });
+            completed.set_value(done.try_acquire_for(5s));
+        });
+        expect(completed.get_future().get()) << fatal;
+    };
+
+    "ThreadLimitChangesUnblockQueuedWork"_test = []
+    {
+        std::binary_semaphore release(0);
+        std::promise<void> started;
+        auto second = started.get_future();
+        opensf::worker_pool pool(1, 2);
+        pool.post([&] { release.try_acquire_for(5s); });
+        pool.post([&] { started.set_value(); });
+        expect(second.wait_for(200ms) == std::future_status::timeout);
+        pool.set_limit(2);
+        expect(second.wait_for(3s) == std::future_status::ready);
+        release.release();
+    };
+
+    "PoolShutdownDrainsQueuedWork"_test = []
+    {
+        std::atomic<int> completed = 0;
+        {
+            opensf::worker_pool pool(2);
+            for (int i = 0; i < 100; ++i) { pool.post([&] { ++completed; }); }
+        }
+        expect(eq(completed.load(), 100));
+    };
+
+    "WorkHandleCanBeResubmittedAndDrained"_test = []
+    {
+        std::atomic<int> completed = 0;
+        auto work = CreateThreadpoolWork([](PTP_CALLBACK_INSTANCE, void * state, PTP_WORK)
+        {
+            ++*static_cast<std::atomic<int> *>(state);
+        }, &completed, nullptr);
+        for (int i = 0; i < 100; ++i) { SubmitThreadpoolWork(work); }
+        WaitForThreadpoolWorkCallbacks(work, FALSE);
+        expect(eq(completed.load(), 100));
+        SubmitThreadpoolWork(work);
+        WaitForThreadpoolWorkCallbacks(work, FALSE);
+        CloseThreadpoolWork(work);
+        expect(eq(completed.load(), 101));
+    };
+
+    "InlinePostDoesNotCountAnotherWorker"_test = []
+    {
+        auto const caller = std::this_thread::get_id();
+        auto const before = Threadpool::ActiveCallbackCount();
+        bool ranInline = false;
+        Threadpool::Post([&]
+        {
+            ranInline = caller == std::this_thread::get_id() && Threadpool::ActiveCallbackCount() == before;
+        }, TimeSpan::Zero, true);
+        expect(ranInline);
+    };
 
     "CallbackCountIsRestoredOnUnwind"_test = []
     {

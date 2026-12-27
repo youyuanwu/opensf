@@ -128,49 +128,6 @@ Return Value:
 //    }
 }
 
-VOID
-TerminateSystemThread(
-    __in PDRIVER_CONTEXT DriverContext
-    )
-
-/*++
-
-Routine Description:
-
-    Terminates the system maintenance thread created by DriverEntry.
-
-Parameters Description:
-
-    DriverContext - driver context area.
-
-Return Value:
-
-    n/a
-
---*/
-
-{
-    //
-    // Make the system thread exit.
-    //
-    KeSetEvent(
-        &DriverContext->MaintenanceWorkerThreadContext.Shutdown,
-        0,
-        FALSE
-        );
-    KeWaitForSingleObject(
-        DriverContext->MaintenanceWorkerThreadContext.WorkerThreadHandle,
-        Executive,
-        KernelMode,
-        FALSE,
-        NULL 
-        );
-    //
-    // Release the ref count on the thread handle.
-    //
-    ObDereferenceObject(DriverContext->MaintenanceWorkerThreadContext.WorkerThreadHandle);
-}
-
 //__drv_dispatchType(IRP_MJ_CLEANUP)
 DRIVER_DISPATCH LeaseLayerEvtCleanup;
 
@@ -531,7 +488,7 @@ CheckAndTraceDurationList(PLEASE_CONFIG_DURATIONS LeaseConfigDurations)
 
     return STATUS_SUCCESS;
 }
-VOID MaintenanceWorkerThread();
+static void MaintenanceWorkerThread(std::stop_token stop);
 
 NTSTATUS
 CreateLeaseAgent(
@@ -953,8 +910,7 @@ Return Value:
 End:
     Request->outputLength = BytesTransferred;
 
-    static std::once_flag maintenanceOnce;
-    std::call_once(maintenanceOnce, [] { Common::Threadpool::Post(MaintenanceWorkerThread); });
+    static std::jthread maintenance(MaintenanceWorkerThread);
     return Status;
 }
 
@@ -6306,82 +6262,18 @@ DoMaintenance(
     ExReleaseFastMutex(&DriverContext->LeaseAgentContextHashTableAccessMutex);
 }
 
-VOID
-MaintenanceWorkerThread(
-  //  __in PVOID Context
-    )
-/*++
-
-Routine Description:
-
-     Performs one task: regularly cleans up failed lease agents and remote lease agents.
-
-Parameters Description:
-
-    Context - execution control context.
-
-Return Value:
-
-    n/a.
-
---*/
-
+static void MaintenanceWorkerThread(std::stop_token stop)
 {
-    NTSTATUS Status = STATUS_SUCCESS;
-    BOOLEAN StopThread = FALSE;
-    LARGE_INTEGER Timeout;
-   // PWORKER_THREAD_CONTEXT WorkerThreadContext = (PWORKER_THREAD_CONTEXT)Context;
-
-    // 
-    // Retrieve driver context area.
-    //
-    PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
-
-    //
-    // This thread will wake up every 15s to perform cleanup.
-    //
-    Timeout.QuadPart = -MAINTENANCE_INTERVAL * 1000 * MILLISECOND_TO_NANOSECOND_FACTOR;
-
-    EventWriteWorkerThread1(
-        NULL
-        ); 
-
-    while (!StopThread) {
-        std::this_thread::sleep_for(std::chrono::seconds(MAINTENANCE_INTERVAL));
-        //
-        // Wait for the shutdown event to be signaled.
-        //
-        //TODO shuxu
-//        Status = KeWaitForSingleObject(
-//            &WorkerThreadContext->Shutdown,
-//            Executive,
-//            KernelMode,
-//            FALSE,
-//            &Timeout
-//            );
-
-//        if (STATUS_SUCCESS == Status) {
-//
-//            EventWriteWorkerThread2(
-//                NULL
-//                );
-//
-//            //
-//            // The driver is unloading.
-//            //
-//            StopThread = TRUE;
-//
-//        } else {
-//            DoMaintenance(DriverContext);
-//        }
-
-        DoMaintenance(DriverContext);
-        //
-        // Go back to wait/sleep.
-        //
+    EventWriteWorkerThread1(NULL);
+    std::mutex mutex;
+    std::condition_variable_any wake;
+    std::unique_lock lock(mutex);
+    while (!stop.stop_requested())
+    {
+        wake.wait_for(lock, stop, std::chrono::seconds(MAINTENANCE_INTERVAL), [] { return false; });
+        if (stop.stop_requested()) { break; }
+        DoMaintenance(LeaseLayerDriverGetContext());
     }
-
-    PsTerminateSystemThread(STATUS_SUCCESS);
 }
 
 LARGE_INTEGER
