@@ -27,8 +27,7 @@ include_directories("..")
 add_library(objects_ServiceGroup OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_ServiceGroup PROPERTY CXX_SCAN_FOR_MODULES ON)
-    set_source_files_properties(../ServiceGroup.Public.cpp ../ServiceGroup.ServiceBaseUnit.cpp
-        ../ServiceGroup.OperationExtendedBuffer.cpp ../ServiceGroup.PerformanceCounters.cpp
+    set_source_files_properties(../ServiceGroup.PerformanceCounters.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 else()
     add_precompiled_header(objects_ServiceGroup ../stdafx.h)

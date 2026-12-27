@@ -6,13 +6,12 @@
 #include "ServiceModel/CodePackageIdentifier.h"
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "ServiceModel/ServicePackageIdentifier.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 

@@ -1,5 +1,6 @@
 module;
 
+#include <Unknwn.h>
 #include "ServiceModel/InternalFabricTypes.h"
 
 export module opensf.fabrictypes.internal;

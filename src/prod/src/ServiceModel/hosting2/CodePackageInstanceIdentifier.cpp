@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+// Parse COM UUIDs before the identifier header imports serialization.
+#include "Common/ErrorCode.h"
 #include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"

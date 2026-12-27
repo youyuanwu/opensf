@@ -341,10 +341,6 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(../ApplicationHostContext.cpp ../ApplicationHostIsolationContext.cpp)
-    set_source_files_properties(
-        ../ComHostingSettingsResult.cpp ../ContainerActivatorServiceConfig.cpp ../ContainerLogDriverConfig.cpp
-        ../NodeAvailableImages.cpp ../RunAsConfig.cpp ../SetupConfig.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_compile_definitions(${lib_Hosting2} PRIVATE SF_PROCESS_ONLY_HOSTING)
     set_source_files_properties(../DownloadManager.cpp ../VersionedApplication.cpp ../ProcessActivationManager.cpp
         PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/onebox")

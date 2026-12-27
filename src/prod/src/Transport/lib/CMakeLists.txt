@@ -115,7 +115,7 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules)
     set_property(TARGET objects_Transport PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(../FabricActivityHeader.cpp)
-    set_source_files_properties(../TransportConfig.cpp ../PerfCounters.cpp
+    set_source_files_properties(../PerfCounters.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 else()
     target_sources(objects_Transport PRIVATE ../stdafx.cpp)

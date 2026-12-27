@@ -5,7 +5,6 @@
 
 #include "Common/ComponentConfig.h"
 
-import std;
 import opensf.client.config;
 
 using namespace Common;

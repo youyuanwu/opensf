@@ -30,8 +30,6 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_TcpServiceCommunication PRIVATE SfTcpProtocol)
     target_link_libraries(${lib_TcpServiceCommunication} PUBLIC SfTcpProtocol)
     set_property(TARGET objects_TcpServiceCommunication PROPERTY CXX_SCAN_FOR_MODULES ON)
-    set_source_files_properties(../ServiceCommunicationClient.DisconnectAsyncOperation.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 else()
     add_precompiled_header(objects_TcpServiceCommunication ../stdafx.h)
 endif()

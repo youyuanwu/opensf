@@ -788,11 +788,8 @@ if(BUILD_SF_NATIVE)
         ../reliability/failover/ServiceDescription.cpp)
     set_source_files_properties(
         ../HMResource.cpp
-        ../ServiceModelConfig.cpp
-        ../data/txnreplicator/KvsSystemServiceConfig.cpp
         ../management/FaultAnalysisService/FASResource.cpp
         ../management/ResourceManager/ResourceTypes.cpp
-        ../reliability/failover/VersionedConsistencyUnitId.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
     target_link_libraries(${lib_ServiceModel} PUBLIC Common)

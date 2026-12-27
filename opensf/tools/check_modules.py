@@ -16,6 +16,7 @@ PAL_BASELINE = Path(__file__).with_name("pal_headers.txt")
 
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
+    "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module",
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
@@ -93,9 +94,14 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS
+SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
+SDK_IMPORTS = {
+    "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h"),
+    "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
+}
 
 
-def check_map(build, obj):
+def check_map(build, obj, sdk_imports):
     # Use Clang's actual requirements, including imports from headers and the
     # implicit primary interface dependency of a module implementation unit.
     scan_path = build / (obj + ".ddi")
@@ -110,6 +116,8 @@ def check_map(build, obj):
     for rule in scan["rules"]:
         for requirement in rule.get("requires", []):
             name = requirement["logical-name"]
+            if name in SDK_IMPORTS:
+                sdk_imports[name].add(obj)
             if name not in files or not (build / files[name]).is_file():
                 yield f"{obj}: missing compiled module mapping for {name}"
         for provider in rule.get("provides", []):
@@ -158,6 +166,7 @@ def main():
     scanned = 0
     errors = []
     seen = set()
+    sdk_imports = {name: set() for name in SDK_IMPORTS}
     for entry in commands:
         # PCHs are forbidden even on new targets and sources without module scans.
         obj = str((Path(entry["directory"]) / entry["output"]).relative_to(entry["directory"]))
@@ -177,12 +186,21 @@ def main():
         seen.add(target)
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
-        # PAL's own audit-only sources are not consumers of its headers.
-        source = Path(entry["directory"]) / entry["file"]
-        objects[obj] = (None if source.is_relative_to(PAL_ROOT) else target, forbidden)
         if ".modmap" in command:
             scanned += 1
-            errors.extend(check_map(build, obj))
+            errors.extend(check_map(build, obj, sdk_imports))
+        # PAL's own audit-only sources are not consumers of its headers.
+        source = Path(entry["directory"]) / entry["file"]
+        if source.is_relative_to(PAL_ROOT):
+            target = None
+        elif target == "opensf_fabrictypes_module":
+            forbidden += ("/prebuilt/internal/FabricTypes_.h",)
+        elif target != "opensf_fabrictypes_internal_module":
+            forbidden += SDK_HEADERS
+            for name, wrappers in SDK_IMPORTS.items():
+                if obj not in sdk_imports[name]:
+                    forbidden += wrappers
+        objects[obj] = (target, forbidden)
 
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")
@@ -204,8 +222,10 @@ def main():
         for target, count in sorted(pal_counts.items()):
             print(target, count)
         return 0
-    print(f"Checked {len(objects)} native objects for PCHs and umbrella headers, "
+    print(f"Checked {len(objects)} native objects for PCHs, umbrella and generated SDK headers, "
           f"and {scanned} module maps.")
+    for name, consumers in sdk_imports.items():
+        print(f"{len(consumers)} objects import {name}.")
     print(f"{sum(pal_counts.values())} objects in {len(pal_counts)} targets include PAL headers.")
     return 0
 

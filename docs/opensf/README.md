@@ -264,6 +264,8 @@ from the repository root. Native CI runs this [check](../../opensf/tools/check_m
 before packaging tests. It rejects PCHs and the listed umbrella headers for
 every native object, including unscanned sources and each compilation of
 shared sources. No target registration is needed for these checks.
+Only the SDK module providers and the audit-only PAL sources may read the
+generated `FabricTypes.h` and `FabricTypes_.h` directly.
 For scanned objects it also compares Clang's import requirements with
 CMake's module maps. Leave standalone registrations, PAL sources and other
 header-only consumers unscanned when they do not import modules.
@@ -275,8 +277,8 @@ When a source is compiled by two targets, enable module scanning in both
 CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.cpp).
 
 The native `ServiceModel` library and `ServiceModel.Test` build without
-PCHs. Module scanning is on for both targets, except for six configuration,
-resource and registration sources in the library that need only headers.
+PCHs. Module scanning is on for both targets, except for three resource and
+registration sources in the library that need only headers.
 New implementations should import the relevant domain modules rather than
 include `ServiceModel.h`. The parser, serializer, size estimator and
 ModelV2 tests use focused model headers with Common imports.
@@ -598,10 +600,16 @@ files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
 In module-enabled implementations, prefer `import opensf.fabrictypes;`
 for the [exported SDK declarations](../../opensf/modules/fabrictypes.cppm).
-For headers, macros or generated types not exported there, include
-`ServiceModel/PublicFabricTypes.h` for `FabricTypes.h` or
-`ServiceModel/InternalFabricTypes.h` for `FabricTypes_.h`. These wrappers
-limit Clang's ignored-attribute suppression to the generated headers.
+For shared headers, use `ServiceModel/PublicFabricTypes.h` or
+`ServiceModel/InternalFabricTypes.h`. On native targets these import the SDK
+modules and retain `<Unknwn.h>` and `<wtypes.h>` for legacy COM, Win32 and
+SAL users. Parse `IUnknown` before the imports so Clang sees its UUID. In the SDK
+providers and non-module builds they include the original MIDL headers.
+
+Generated COM headers use quoted sibling includes. The native build links
+those headers into `opensf/sdk-imports` in the build tree alongside the two
+wrappers under the SDK filenames. This directory comes first for C++ only.
+Enable module scanning even if a source imports the SDK only through a header.
 
 For `ToPublicApi` adapters, include `Common/ScopedHeap.h` and import
 `opensf.fabrictypes` for the SDK result structures. The heap header does
@@ -2216,8 +2224,8 @@ requiring the FabricHost activation daemon are not enabled.
 The static and shared runtime targets reuse the same entry points and link
 the reliable collection API tables, including the concurrent queue factory.
 The native `Hosting2` library and tests build without a PCH. Module scanning
-is enabled target-wide except for six standalone sources. The module boundary
-check covers those sources too, along with the DNS and ResourceMonitor
+is enabled target-wide. The module boundary
+check covers these sources along with the DNS and ResourceMonitor
 configuration targets. The activator client and process activation manager
 share [process activation messages](../../src/prod/src/Hosting2/ProcessActivationMessages.h)
 directly because importing the IPC module here triggers delayed map template
