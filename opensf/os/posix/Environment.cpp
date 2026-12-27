@@ -1,6 +1,5 @@
 module;
 
-#include <cerrno>
 #include <cstdlib>
 #include <unistd.h>
 #if defined(__APPLE__)
@@ -9,13 +8,14 @@ module;
 
 module opensf.os.environment;
 import std;
+import opensf.os.error;
 
 namespace opensf::os
 {
     std::error_code detail::write_variable(std::string const & name, std::string const * value)
     {
         int rc = value ? ::setenv(name.c_str(), value->c_str(), 1) : ::unsetenv(name.c_str());
-        if (rc != 0) return {errno, std::generic_category()};
+        if (rc != 0) return errno_code();
         return {};
     }
 

@@ -11,7 +11,7 @@ set(LEASE_TEST_SOURCES
 
 if(BUILD_SF_NATIVE)
     add_sf_test(Lease.Test ${LEASE_TEST_SOURCES} CONFIG "${OPENSF_TEST_DIR}/lease/Lease.Test.exe.cfg")
-    target_link_libraries(Lease.Test PRIVATE Lease opensf::asio_module)
+    target_link_libraries(Lease.Test PRIVATE Lease opensf::asio_module opensf::os_module)
     # Duration negotiation alone waits 49 seconds per address family.
     set_tests_properties(Lease.Test PROPERTIES TIMEOUT 180)
     return()

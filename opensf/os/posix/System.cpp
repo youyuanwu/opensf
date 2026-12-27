@@ -1,6 +1,5 @@
 module;
 
-#include <cerrno>
 #include <netdb.h>
 #include <string.h>
 #include <time.h>
@@ -8,6 +7,7 @@ module;
 
 module opensf.os.system;
 import std;
+import opensf.os.error;
 
 namespace opensf::os
 {
@@ -54,7 +54,7 @@ namespace opensf::os
         constexpr auto clock = CLOCK_BOOTTIME;
 #endif
         if (::clock_gettime(clock, &elapsed) != 0)
-            return std::unexpected(std::error_code(errno, std::generic_category()));
+            return std::unexpected(errno_code());
         return duration_cast<milliseconds>(seconds(elapsed.tv_sec) + nanoseconds(elapsed.tv_nsec));
     }
 }

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "LeaseAgent/LeaseAgent.h"
-#include "LeaseAgent/LeaseDriverError.h"
 #include "Common/ByteBuffer.h"
 #include "Common/AsyncFile.h"
 #include "Common/ComponentConfig.h"
@@ -52,11 +51,6 @@ namespace
         ByteBuffer buffer;
         std::shared_ptr<ProbeFile> cachedFile;
     };
-}
-
-void LeaseWrapper::SetLeaseDriverError(DWORD error) noexcept
-{
-    ::SetLastError(error);
 }
 
 void LeaseAgent::StopHeartbeat()

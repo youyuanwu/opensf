@@ -7,7 +7,6 @@
 #include "Common/ComponentConfig.h"
 #include "Common/Stopwatch.h"
 #include "Common/Timer.h"
-#include "Common/WinErrorCategory.h"
 #include "LeaseAgent/LeaseAgent.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Transport/IpcTypes.h"
@@ -16,6 +15,7 @@
 #include "Hosting2/LeaseReply.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.tracing;
 
 using namespace std;
@@ -172,7 +172,7 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
     LONGLONG kernelNow = 0;
     if (!LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle_, &ttlInMilliseconds, &kernelNow))
     {
-        auto error = microsoft::GetLastErrorCode().value();
+        auto error = opensf::os::last_error();
         WriteWarning(
             TraceType,
             traceId_,

@@ -17,9 +17,12 @@
 #include "Common/StringLiteral.h"
 #include "Common/Threadpool.h"
 #include "Common/WaitHandle.h"
+#include "Common/WinErrorCategory.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -254,6 +257,16 @@ namespace Common
     {
         using boost::ut::operator""_test;
         "ErrorCodeTests/BasicErrorCodeTest"_test = [] { Cases().BasicErrorCodeTest(); };
+        "ErrorCodeTests/LastErrorUsesTheSameCategoryAcrossHeadersAndModules"_test = []
+        {
+            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+            auto legacy = microsoft::GetLastErrorCode();
+            auto error = ErrorCode::FromWin32Error();
+            expect(error.IsWin32Error(ERROR_INVALID_PARAMETER));
+            expect(legacy == opensf::os::windows_error_code(ERROR_INVALID_PARAMETER));
+            expect(microsoft::MakeErrorCodeIntoDword(legacy) == ERROR_INVALID_PARAMETER);
+            expect(microsoft::MakeErrorCodeIntoDword(std::make_error_code(std::errc::invalid_argument)) == ERROR_GEN_FAILURE);
+        };
         "ErrorCodeTests/TransferErrorCodeTest"_test = [] { Cases().TransferErrorCodeTest(); };
         "ErrorCodeTests/UnreadErrorCodeTest"_test = [] { Cases().UnreadErrorCodeTest(); };
         "ErrorCodeTests/InternalErrorCodePositionTest"_test = [] { Cases().InternalErrorCodePositionTest(); };

@@ -8,11 +8,9 @@
 #include "Common/SecurityConfig.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
-#include "Common/WinErrorCategory.h"
 #include "Lease/inc/public/leaselayerpublic.h"
 #include "LeaseAgent/DummyLeaseDriver.h"
 #include "LeaseAgent/LeaseConfig.h"
-#include "LeaseAgent/LeaseDriverError.h"
 #include "LeaseAgent/LeasePartner.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Federation/FederationConfig.h"
@@ -20,6 +18,7 @@
 #include "Transport/TransportConfig.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.tracing;
 import opensf.lease.events;
 
@@ -274,7 +273,7 @@ void LeaseAgent::UnregisterLeasingApplication(HANDLE handle, wstring const & lea
     {
         if (!::UnregisterLeasingApplication(handle, isDelayed))
         {
-            DWORD errorCode = microsoft::GetLastErrorCode().value();
+            DWORD errorCode = opensf::os::last_error();
             WriteWarning(TraceState,
                 "{0}@{1} failed to unregister handle {2} with error: {3}",
                 leasingApplicationId, leaseAgentConfig_.localLeaseAddress_,
@@ -452,7 +451,7 @@ BOOL LeaseAgent::CompleteRemoteCertificateVerification(
     }
     else
     {
-        DWORD errorCode = microsoft::GetLastErrorCode().value();
+        DWORD errorCode = opensf::os::last_error();
 
         WriteWarning(TraceState, "lease agent complete remote cert verify failed: operation {0}, verify result {1}, error code {2}", 
             RemoteCertVerifyCallbackOperation, verifyResult, errorCode);
@@ -592,7 +591,7 @@ bool LeaseAgent::InitializeListenEndpoint(
     WriteInfo(TraceState, "Resolve ListenEndPoint for lease agent: {0}", LeaseAgentAddress);
     if (LeaseAgentAddress.contains(L'\0'))
     {
-        SetLeaseDriverError(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return false;
     }
 
@@ -606,7 +605,7 @@ bool LeaseAgent::InitializeListenEndpoint(
         if (!ResolveOptions::TryParse(transportConfig.ResolveOption, resolveType))
         {
             WriteError(TraceState, "InitializeResolveType failed as parse the resolve options {0} failed", transportConfig.ResolveOption);
-            SetLeaseDriverError(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
             listenEndPoint.ResolveType = AF_UNSPEC;
             return false;
         }
@@ -636,7 +635,7 @@ bool LeaseAgent::InitializeListenEndpoint(
                 "Failed to parse {0} as lease agent address string",
                 LeaseAgentAddress);
 
-            SetLeaseDriverError(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
             return false;
         }
 
@@ -645,14 +644,14 @@ bool LeaseAgent::InitializeListenEndpoint(
         if (!CopyEndpointField(listenEndPoint.Address, hostname))
         {
             WriteError(TraceState, "Invalid lease hostname: {0}", hostname);
-            SetLeaseDriverError(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
             return false;
         }
     }
     else
     {
         WriteError(TraceState, "Encountered unexpected error {0} when parsing {1}", error, LeaseAgentAddress);
-        SetLeaseDriverError(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return false;
     }
 
@@ -664,7 +663,7 @@ bool LeaseAgent::InitializeListenEndpoint(
             if (!CopyEndpointField(listenEndPoint.SspiTarget, SecurityConfig::GetConfig().ClusterSpn))
             {
                 WriteError(TraceState, "Invalid ClusterSpn: {0}", SecurityConfig::GetConfig().ClusterSpn);
-                SetLeaseDriverError(ERROR_INVALID_PARAMETER);
+                opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
                 return false;
             }
         }
@@ -756,7 +755,7 @@ ErrorCode LeaseAgent::OnOpen()
     {
         if (!SetSecurityDescriptor())
         {
-            DWORD winErrorCode = microsoft::GetLastErrorCode().value();
+            DWORD winErrorCode = opensf::os::last_error();
             WriteError(TraceSecSettings, "Lease agent could not be opened because SetSecurityDescriptor failed with error code {0}", winErrorCode);
             return Common::ErrorCode::FromWin32Error(winErrorCode);
         }        
@@ -764,7 +763,7 @@ ErrorCode LeaseAgent::OnOpen()
 
     if (appHandle_ == NULL)
     {
-        DWORD errorCode = microsoft::GetLastErrorCode().value();
+        DWORD errorCode = opensf::os::last_error();
 
         if (errorCode == ERROR_ACCESS_DENIED)
         {
@@ -1028,7 +1027,7 @@ bool LeaseAgent::getIsLeaseExpired()
     LONGLONG kernelNow = 0;
     if (!GetLeasingApplicationExpirationTime(&milliseconds, &kernelNow))
     {
-        DWORD errorCode = microsoft::GetLastErrorCode().value();
+        DWORD errorCode = opensf::os::last_error();
         ASSERT_IF( errorCode != ERROR_INVALID_HANDLE &&
             errorCode != ERROR_INVALID_PARAMETER &&
             errorCode != STATUS_INVALID_PARAMETER,
@@ -1178,7 +1177,7 @@ void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, __
     
     if (!CompleteArbitrationSuccessProcessing(appHandle_, localInstance, remoteLeaseAddress, remoteInstance, ConvertTimeSpanToMilliseconds(localTTL), ConvertTimeSpanToMilliseconds(remoteTTL), isDelayed))
     {
-        DWORD errorCode = microsoft::GetLastErrorCode().value();
+        DWORD errorCode = opensf::os::last_error();
         ASSERT_IF(errorCode != ERROR_INVALID_HANDLE && errorCode != ERROR_INVALID_PARAMETER,
             "{0} got invalid error code {1} from CompleteArbitrationSuccessProcessing",
             *this, errorCode);
@@ -1236,7 +1235,7 @@ DWORD LeaseAgent::LoadRemoteCertificate(
 
     if (hCertStore == NULL)  
     {
-        dwError = GetLastError();
+        dwError = opensf::os::last_error();
         WriteWarning(TraceState, "Failed to open in memory cert store : {0}", dwError);
         return dwError;
     }
@@ -1252,7 +1251,7 @@ DWORD LeaseAgent::LoadRemoteCertificate(
         //
         if (cbCurrentRaw < sizeof(DWORD))  
         {
-            dwError = GetLastError();
+            dwError = opensf::os::last_error();
             WriteWarning(TraceState, "cbCurrentRaw is less than DWORD");
             goto Cleanup;  
         }  
@@ -1264,7 +1263,7 @@ DWORD LeaseAgent::LoadRemoteCertificate(
   
         if (cbCertificate > cbCurrentRaw)  
         {
-            dwError = GetLastError();
+            dwError = opensf::os::last_error();
             WriteWarning(TraceState, "cbCertificate is greater than cbCurrentRaw");
             goto Cleanup;  
         }  
@@ -1280,7 +1279,7 @@ DWORD LeaseAgent::LoadRemoteCertificate(
                 CERT_STORE_ADD_USE_EXISTING,  
                 &pCertContext))  
         {
-            dwError = GetLastError();
+            dwError = opensf::os::last_error();
             WriteWarning(TraceState, "Failed to add certificate to store");
             goto Cleanup;  
         }  
@@ -1342,7 +1341,7 @@ void LeaseAgent::OnCompleteRemoteCertificateVerification(
     PCCERT_CONTEXT pCertContext = NULL;
     if (LoadRemoteCertificate(cbCertificate, pbCertificate, &pCertContext))
     {
-        WriteWarning(TraceState, "failed to LoadRemoteCertificate, error {0}", GetLastError());
+        WriteWarning(TraceState, "failed to LoadRemoteCertificate, error {0}", opensf::os::last_error());
         return;
     }
 
@@ -1401,7 +1400,7 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
     {
         if(::UpdateSecuritySettings(appHandle_, &(leaseSecurity_->Settings())) == FALSE)
         {
-            winErrorCode = microsoft::GetLastErrorCode().value();
+            winErrorCode = opensf::os::last_error();
             WriteError(TraceSecSettings, "Update Certificate failed with error code {0}", winErrorCode);
             return Common::ErrorCode::FromWin32Error(winErrorCode);
         }
@@ -1413,7 +1412,7 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
 
         if (!InitializeCertHashStore(securitySettings))
         {
-            winErrorCode = GetLastError();
+            winErrorCode = opensf::os::last_error();
             WriteError(TraceSecSettings, "InitializeCertHashStore failed with error code {0}", winErrorCode);
             return Common::ErrorCode::FromWin32Error(winErrorCode);
         }
@@ -1424,7 +1423,7 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
         {
             if (!UpdateCertificate())
             {
-                winErrorCode = GetLastError();
+                winErrorCode = opensf::os::last_error();
                 WriteError(TraceSecSettings, "Update Certificate failed with error code {0}", winErrorCode);
                 return Common::ErrorCode::FromWin32Error(winErrorCode);
             }
@@ -1434,7 +1433,7 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
     {
         if (!SetSecurityDescriptor())
         {
-            winErrorCode = GetLastError();
+            winErrorCode = opensf::os::last_error();
             WriteError(TraceSecSettings, "SetSecurityDescriptor failed with error code {0}", winErrorCode);
             return Common::ErrorCode::FromWin32Error(winErrorCode);
         }        

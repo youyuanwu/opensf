@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Socket.h"
-#include <utility>
 #include <fcntl.h>
 #include <stddef.h>
 #include <synchapi.h>
@@ -19,6 +18,8 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/Throw.h"
 
+import std;
+import opensf.os.error;
 import opensf.common.formatting;
 
 using namespace Common;
@@ -61,7 +62,7 @@ bool Sockets::IsAFSupported (AddressFamily::Enum af)
 bool Sockets::IsIPv4Supported()
 {
     SOCKET sock = socket( AF_INET, SOCK_DGRAM, 0 );
-    bool supported = (sock != INVALID_SOCKET) || (microsoft::GetLastErrorCode().value() != WSAEAFNOSUPPORT);
+    bool supported = (sock != INVALID_SOCKET) || (opensf::os::last_error() != WSAEAFNOSUPPORT);
     ::closesocket( sock );
 
     return supported;
@@ -70,7 +71,7 @@ bool Sockets::IsIPv4Supported()
 bool Sockets::IsIPv6Supported()
 {
     SOCKET sock = socket( AF_INET6, SOCK_DGRAM, 0 );
-    bool supported = (sock != INVALID_SOCKET) || (microsoft::GetLastErrorCode().value() != WSAEAFNOSUPPORT);
+    bool supported = (sock != INVALID_SOCKET) || (opensf::os::last_error() != WSAEAFNOSUPPORT);
     ::closesocket( sock );
 
     return supported;

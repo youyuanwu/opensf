@@ -3,6 +3,7 @@
 
 import std;
 import boost.ut;
+import opensf.os.error;
 
 namespace
 {
@@ -17,9 +18,10 @@ namespace
             errno = ERROR_IO_PENDING;
             auto app = RegisterLeasingApplication(&endpoint, L"invalid", nullptr, 2000, 10000, 3, 2,
                 nullptr, 1000, [](PVOID) {}, [](LPCWSTR, PVOID) {}, nullptr, nullptr, nullptr, nullptr, &agent);
-            int error = errno;
+            auto error = opensf::os::last_error();
+            auto raw = errno;
             expect(app == nullptr && agent == nullptr);
-            expect(error == ERROR_INVALID_PARAMETER);
+            expect(error == ERROR_INVALID_PARAMETER && raw == ERROR_INVALID_PARAMETER);
         };
 
         "LeaseWire/EndpointKeepsItsUtf16TerminatorAndPort"_test = []

@@ -188,7 +188,7 @@ set( LINUX_SOURCES
   ../VersionRange.cpp
   ../VersionRangeCollection.cpp
   ../WaitHandle.cpp
-  ../WinErrorCategory.cpp  #Remove or rename
+  ../WinErrorCategory.cpp
   ../X509FindSubjectAltName.cpp
   ../X509FindType.cpp
   ../X509FindValue.cpp
@@ -386,6 +386,7 @@ if(BUILD_SF_NATIVE)
         ../StateMachine.cpp
         ../StopwatchTime.cpp
         ../StringResource.cpp
+        ../StringUtility.cpp
         ../SubjectName.cpp
         ../SystemHealthReportCode.cpp
         ../TestPortHelper.cpp
@@ -410,6 +411,7 @@ if(BUILD_SF_NATIVE)
         ../VersionRange.cpp
         ../VersionRangeCollection.cpp
         ../WaitHandle.cpp
+        ../WinErrorCategory.cpp
         ../X509FindSubjectAltName.cpp
         ../X509FindType.cpp
         ../X509FindValue.cpp

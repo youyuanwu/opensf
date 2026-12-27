@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
-#include <cerrno>
 
 import std;
+import opensf.os.error;
 import opensf.common.tracing;
 
 #define LEASE_APP_DIRECTORY "/dev/shm/"
@@ -63,7 +63,7 @@ TTLFile::~TTLFile()
     auto retval = munmap(addr_, FileSize);
     if (retval < 0)
     {
-        LeaseTrace::WriteError(TraceType, "dtor: munmap failed: {0}", errno);
+        LeaseTrace::WriteError(TraceType, "dtor: munmap failed: {0}", opensf::os::errno_code().value());
     }
 }
 
@@ -108,7 +108,7 @@ void RemoveLeasingAppDueTimeFile(string const & fileName)
 {
     if (shm_unlink(fileName.c_str()) < 0)
     {
-        auto errNo = errno;
+        auto errNo = opensf::os::errno_code().value();
         LeaseTrace::WriteInfo(TraceType, "shm_unlink({0}) failed: {1}", fileName, errNo); 
         return;
     }
@@ -122,7 +122,7 @@ void RemoveLeasingAppDueTimeFileIfNeeded(string const & fileName)
     KFinally([fd] { if (fd >= 0) close(fd); });
     if (fd < 0)
     {
-        auto err = errno;
+        auto err = opensf::os::errno_code().value();
         LeaseTrace::WriteInfo(TraceType, "RemoveLeasingAppDueTimeFileIfNeeded: shm_open({0}) failed: {1}", fileName, err); 
         return;
     }
@@ -131,7 +131,7 @@ void RemoveLeasingAppDueTimeFileIfNeeded(string const & fileName)
     auto retval = read(fd, &dueTime, sizeof(dueTime));
     if (retval < 0)
     {
-        auto err = errno;
+        auto err = opensf::os::errno_code().value();
         LeaseTrace::WriteInfo(TraceType, "RemoveLeasingAppDueTimeFileIfNeeded: read({0}) failed: {1}", fileName, err); 
         return;
     }
@@ -152,7 +152,7 @@ void RemoveLeasingAppDueTimeFileIfNeeded(string const & fileName)
         retval = fstat(fd, &statBuf);
         if (retval < 0)
         {
-            auto err = errno;
+            auto err = opensf::os::errno_code().value();
             LeaseTrace::WriteWarning(TraceType, "RemoveLeasingAppDueTimeFileIfNeeded: fstat({0}) failed: {1}", fileName, err); 
             return;
         }
@@ -562,7 +562,7 @@ Return Value:
     if (NULL == LeasingApplicationHandle || 
         INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
 
-        errno = ERROR_INVALID_HANDLE;
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
         
         return RetVal;
     }
@@ -820,7 +820,7 @@ Return Value:
     //
     if (NULL == SocketAddress || NULL == LeaseConfigDurations) {
 
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
 
         return NULL;
     }
@@ -860,7 +860,7 @@ Return Value:
         if (BytesReturned != 0 && DeviceIoctlOutputBuffer.KernelModeVersion != LEASE_DRIVER_VERSION)
         {
             LeaseLayerEvents.UserKernelVersionMismatch(LEASE_DRIVER_VERSION, DeviceIoctlOutputBuffer.KernelModeVersion);
-            errno = ERROR_REVISION_MISMATCH;
+            opensf::os::set_last_error(ERROR_REVISION_MISMATCH);
         }
 
         ASSERT_IFNOT(NULL == DeviceIoctlOutputBuffer.LeaseAgentHandle, "CreateLeaseAgent LeaseAgentHandle is not NULL ");
@@ -927,7 +927,7 @@ Return Value:
     //
     if (NULL == SocketAddress) {
 
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
 
         return FALSE;
     }
@@ -1186,7 +1186,7 @@ Return Value:
             &WcharLength
             ))
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return NULL;
     }
 
@@ -1360,7 +1360,7 @@ Return Value:
     if (NULL == LeasingApplicationHandle || 
         INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
 
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
 
         return FALSE;
     }
@@ -1370,7 +1370,7 @@ Return Value:
     //
     if (!UnregisterLeasingApplicationWaitForZeroRefCount(LeasingApplicationHandle)) {
 
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
 
         return FALSE;
     }
@@ -1465,7 +1465,7 @@ Return Value:
             )
         ) {
 
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
 
         return NULL;
     }
@@ -1574,7 +1574,7 @@ Return Value:
             &WcharLength)
         )
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
 
@@ -1671,7 +1671,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeasingApplication
         ) {
 
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
 
         return FALSE;
     }
@@ -1764,7 +1764,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeasingApplication
         ) {
 
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
 
         return FALSE;
     }
@@ -1890,7 +1890,7 @@ Return Value:
         0 > remoteTTL ||
         NULL == remoteSocketAddress) {
 
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
 
         return FALSE;
     }
@@ -1962,7 +1962,7 @@ Return Value:
     //
     if (NULL == RemoteCertVerifyCallbackOperation)
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
 
@@ -2011,7 +2011,7 @@ UpdateSecuritySettings(
     //
     if (NULL == LeasingApplication || INVALID_HANDLE_VALUE == LeasingApplication)
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
 
@@ -2065,7 +2065,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeaseAgentHandle || 
         IsValidSecurityDescriptor(selfRelativeSecurityDescriptor) == FALSE) // lease driver code will verify if the input is in self-relative format
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return ret;
     }
 
@@ -2078,7 +2078,7 @@ Return Value:
     PBYTE inputBuffer = new BYTE[inputBufferSize];
     if (NULL == inputBuffer)
     {
-        errno = ERROR_NO_SYSTEM_RESOURCES;
+        opensf::os::set_last_error(ERROR_NO_SYSTEM_RESOURCES);
         return ret;
     }
 
@@ -2154,7 +2154,7 @@ Return Value:
     //
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
 
@@ -2214,7 +2214,7 @@ Return Value:
     if (NULL == LeaseAgentHandle || 
         INVALID_HANDLE_VALUE == LeaseAgentHandle)
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return ret;
     }
 
@@ -2264,7 +2264,7 @@ Routine Description: Retrieve the existing lease relationship duration from driv
 
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
 
@@ -2340,7 +2340,7 @@ Call GetLastError to retrieve the actual error that occured.
     //
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
 
@@ -2349,7 +2349,7 @@ Call GetLastError to retrieve the actual error that occured.
     //
     if (alias.size() >= std::size(DeviceIoctlInputBuffer.Alias))
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
     DeviceIoctlInputBuffer.LocalSocketAddress = *LocalSocketAddress;
@@ -2398,7 +2398,7 @@ Call GetLastError to retrieve the actual error that occured.
 
     if (alias.size() >= std::size(DeviceIoctlInputBuffer.Alias))
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
     std::ranges::copy(alias, DeviceIoctlInputBuffer.Alias);

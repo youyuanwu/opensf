@@ -83,8 +83,8 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/federation/events.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/federation/receivers.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
-    target_link_libraries(objects_Federation PRIVATE Transport SfFederationRanges)
-    target_link_libraries(${lib_Federation} PUBLIC LeaseAgent SfFederationRanges PRIVATE Client)
+    target_link_libraries(objects_Federation PRIVATE Transport SfFederationRanges opensf::os_module)
+    target_link_libraries(${lib_Federation} PUBLIC LeaseAgent SfFederationRanges PRIVATE Client opensf::os_module)
 else()
     include_directories("../pch")
     add_precompiled_header(objects_Federation ../stdafx.h)

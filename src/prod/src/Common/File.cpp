@@ -10,7 +10,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <errno.h>
 #include <FabricTypes_.h>
 #include <fcntl.h>
 #include <grp.h>
@@ -40,9 +39,9 @@
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
-#include "Common/WinErrorCategory.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 
@@ -118,20 +117,14 @@ bool GlobMatch(const char *str, const char *pat)
 
 DWORD FileGetLastErrorFromErrno(void)
 {
-    uint32_t ret = ERROR_GEN_FAILURE;
-    if (ErrnoToWindowsError->find(errno) != ErrnoToWindowsError->end())
-    {
-        ret = (*ErrnoToWindowsError)[errno];
-    }
-    return ret;
+    auto error = opensf::os::errno_code().value();
+    auto it = ErrnoToWindowsError->find(error);
+    return it == ErrnoToWindowsError->end() ? ERROR_GEN_FAILURE : it->second;
 }
 
 DWORD DirGetLastErrorFromErrno()
 {
-    if (errno == ENOENT)
-        return ERROR_PATH_NOT_FOUND;
-    else
-        return FileGetLastErrorFromErrno();
+    return FileGetLastErrorFromErrno();
 }
 
 static string FileNormalizePath(LPCWSTR pathW)
@@ -139,7 +132,7 @@ static string FileNormalizePath(LPCWSTR pathW)
     string pathA;
     if (!pathW)
     {
-        errno = ERROR_INVALID_NAME;
+        opensf::os::set_last_error(ERROR_INVALID_NAME);
         return pathA;
     }
 
@@ -177,7 +170,7 @@ static int mkdir_r(string const & path)
             {
                 closedir(dir);
             }
-            else if (ENOENT == errno)
+            else if (opensf::os::errno_code() == std::errc::no_such_file_or_directory)
             {
                 mkdir(tmp, S_IRWXU);
             }
@@ -196,7 +189,7 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
     DWORD attr = 0;
     if (lpFileName == NULL)
     {
-        errno = ERROR_PATH_NOT_FOUND;
+        opensf::os::set_last_error(ERROR_PATH_NOT_FOUND);
         return INVALID_FILE_ATTRIBUTES;
     }
     struct stat stat_data, lstat_data;
@@ -204,7 +197,7 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
 
     if (stat(pathA.c_str(), &stat_data) != 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return INVALID_FILE_ATTRIBUTES;
     }
 
@@ -219,7 +212,7 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
     }
     else if ((stat_data.st_mode & S_IFMT) != S_IFREG)
     {
-        errno = ERROR_ACCESS_DENIED;
+        opensf::os::set_last_error(ERROR_ACCESS_DENIED);
         return INVALID_FILE_ATTRIBUTES;
     }
 
@@ -240,7 +233,7 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, IN DWORD dwFileAttributes)
 {
     if (lpFileName == NULL)
     {
-        errno = ERROR_PATH_NOT_FOUND;
+        opensf::os::set_last_error(ERROR_PATH_NOT_FOUND);
         return FALSE;
     }
     struct stat stat_data;
@@ -248,14 +241,14 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, IN DWORD dwFileAttributes)
 
     if (stat(pathA.c_str(), &stat_data) != 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
 
     int mode = stat_data.st_mode;
     if (!(mode & S_IFREG) && !(mode & S_IFDIR))
     {
-        errno = ERROR_ACCESS_DENIED;
+        opensf::os::set_last_error(ERROR_ACCESS_DENIED);
         return FALSE;
     }
 
@@ -272,7 +265,7 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, IN DWORD dwFileAttributes)
     {
         if (chmod(pathA.c_str(), mode) != 0)
         {
-            errno = FileGetLastErrorFromErrno();
+            opensf::os::set_last_error(FileGetLastErrorFromErrno());
             return FALSE;
         }
     }
@@ -288,7 +281,7 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
     int srcfd = open(srcA.c_str(), O_RDONLY | O_CLOEXEC);
     if (srcfd == -1)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
     struct stat src_stat;
@@ -296,23 +289,25 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
     {
         DWORD error = FileGetLastErrorFromErrno();
         close(srcfd);
-        errno = error;
+        opensf::os::set_last_error(error);
         return FALSE;
     }
 
     int destfd = open(destA.c_str(), oflags, 0);
     if (destfd == -1)
     {
+        DWORD error = FileGetLastErrorFromErrno();
         close(srcfd);
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(error);
         return FALSE;
     }
 
     if (flock(destfd, LOCK_EX | LOCK_NB) != 0 || fcntl(destfd, F_SETFD, 1) != 0)
     {
+        DWORD error = FileGetLastErrorFromErrno();
         close(srcfd);
         close(destfd);
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(error);
         return FALSE;
     }
 
@@ -325,9 +320,10 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
         {
             int written = write(destfd, sbuf + offset, left);
             if (written == -1) {
+                DWORD error = FileGetLastErrorFromErrno();
                 close(srcfd);
                 close(destfd);
-                errno = FileGetLastErrorFromErrno();
+                opensf::os::set_last_error(error);
                 return FALSE;
             }
             else
@@ -349,7 +345,7 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
     {
         DWORD error = FileGetLastErrorFromErrno();
         close(destfd);
-        errno = error;
+        opensf::os::set_last_error(error);
         return FALSE;
     }
     close(destfd);
@@ -365,7 +361,7 @@ BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlag
     struct stat lstat_data;
     if (lstat(srcA.c_str(), &lstat_data) == 0 && S_ISLNK(lstat_data.st_mode))
     {
-        errno = ERROR_PATH_NOT_FOUND;
+        opensf::os::set_last_error(ERROR_PATH_NOT_FOUND);
         return FALSE;
     }
 
@@ -373,27 +369,23 @@ BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlag
     {
         if (srcA.compare(destA) != 0 && access(destA.c_str(), F_OK) == 0)
         {
-            errno = ERROR_ALREADY_EXISTS;
+            opensf::os::set_last_error(ERROR_ALREADY_EXISTS);
             return FALSE;
         }
     }
     int result = rename(srcA.c_str(), destA.c_str());
-    if ((result != 0) && (dwFlags & MOVEFILE_REPLACE_EXISTING) && ((errno == ENOTDIR) || (errno == EEXIST)))
+    if ((result != 0) && (dwFlags & MOVEFILE_REPLACE_EXISTING))
     {
-        if (unlink(destA.c_str()) == 0)
+        auto error = opensf::os::errno_code();
+        if ((error == std::errc::not_a_directory || error == std::errc::file_exists) && unlink(destA.c_str()) == 0)
         {
             result = rename(srcA.c_str(), destA.c_str());
-        }
-        else
-        {
-            errno = FileGetLastErrorFromErrno();
-            return FALSE;
         }
     }
 
     if (result != 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
     return TRUE;
@@ -405,7 +397,7 @@ BOOL DeleteFileW(LPCWSTR lpFileName)
     int result = unlink(fileA.c_str());
     if (result != 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
     }
     return (result == 0);
 }
@@ -414,7 +406,7 @@ BOOL GetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelI
 {
     if (lpFileName == NULL)
     {
-        errno = ERROR_PATH_NOT_FOUND;
+        opensf::os::set_last_error(ERROR_PATH_NOT_FOUND);
         return FALSE;
     }
     LPWIN32_FILE_ATTRIBUTE_DATA attr_data = (LPWIN32_FILE_ATTRIBUTE_DATA)lpFileInformation;;
@@ -427,7 +419,7 @@ BOOL GetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelI
     }
     if (stat(pathA.c_str(), &stat_data) != 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
     attr_data->ftCreationTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
@@ -444,7 +436,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
 {
     if (lpFileName == NULL)
     {
-        errno = ERROR_PATH_NOT_FOUND;
+        opensf::os::set_last_error(ERROR_PATH_NOT_FOUND);
         return INVALID_HANDLE_VALUE;
     }
     string pathA = FileNormalizePath(lpFileName);
@@ -464,7 +456,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
     };
     if (FlagMap.find(dwDesiredAccess) == FlagMap.end() || FlagMapEx.find(dwCreationDisposition) == FlagMapEx.end())
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return INVALID_HANDLE_VALUE;
     }
     int oflags = FlagMap[dwDesiredAccess] | FlagMapEx[dwCreationDisposition] | O_CLOEXEC;
@@ -477,7 +469,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
     struct stat stat_data;
     if (stat(pathA.c_str(), &stat_data) == 0 && (stat_data.st_mode & S_IFDIR))
     {
-        errno = ERROR_ACCESS_DENIED;
+        opensf::os::set_last_error(ERROR_ACCESS_DENIED);
         return INVALID_HANDLE_VALUE;
     }
 
@@ -486,28 +478,24 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
 
     if (fd < 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return INVALID_HANDLE_VALUE;
     }
 
     int lock_mode = (dwShareMode == 0) ? LOCK_EX : LOCK_SH;
     if (flock(fd, lock_mode | LOCK_NB) != 0)
     {
-        if (errno == EWOULDBLOCK)
-        {
-            errno = ERROR_SHARING_VIOLATION;
-        }
-        else
-        {
-            errno = FileGetLastErrorFromErrno();
-        }
+        DWORD error = opensf::os::errno_code() == std::errc::operation_would_block
+            ? ERROR_SHARING_VIOLATION : FileGetLastErrorFromErrno();
         close(fd);
+        opensf::os::set_last_error(error);
         return INVALID_HANDLE_VALUE;
     }
     if (fcntl(fd, F_SETFD, 1) != 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        DWORD error = FileGetLastErrorFromErrno();
         close(fd);
+        opensf::os::set_last_error(error);
         return INVALID_HANDLE_VALUE;
     }
     return (HANDLE)fd;
@@ -521,18 +509,18 @@ BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD
     }
     else
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
 
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        errno = ERROR_INVALID_HANDLE;
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
         return FALSE;
     }
     else if (NULL == lpBuffer)
     {
-        errno = ERROR_NOACCESS;
+        opensf::os::set_last_error(ERROR_NOACCESS);
         return FALSE;
     }
 
@@ -546,9 +534,9 @@ BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD
             readSucceeded = 1;
             break;
         }
-        else if (errno != EINTR)
+        else if (opensf::os::errno_code() != std::errc::interrupted)
         {
-            errno = FileGetLastErrorFromErrno();
+            opensf::os::set_last_error(FileGetLastErrorFromErrno());
             break;
         }
     }
@@ -561,11 +549,11 @@ BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDW
         *lpNumberOfBytesWritten = 0;
     }
     else {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
     if (hFile == INVALID_HANDLE_VALUE || hFile == 0) {
-        errno = ERROR_INVALID_HANDLE;
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
         return FALSE;
     }
 
@@ -577,8 +565,8 @@ BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDW
             writeSucceeded = 1;
             break;
         }
-        else if (errno != EINTR) {
-            errno = FileGetLastErrorFromErrno();
+        else if (opensf::os::errno_code() != std::errc::interrupted) {
+            opensf::os::set_last_error(FileGetLastErrorFromErrno());
             break;
         }
     }
@@ -597,7 +585,7 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     };
     if (WhenceMap.find(dwMoveMethod) == WhenceMap.end())
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
     int seek_whence = WhenceMap[dwMoveMethod];
@@ -608,12 +596,12 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     off_t old_offset = lseek((int)hFile, 0, SEEK_CUR);
     if (old_offset == -1)
     {
-        errno = ERROR_ACCESS_DENIED;
+        opensf::os::set_last_error(ERROR_ACCESS_DENIED);
         return FALSE;
     }
     if ((seek_whence == SEEK_SET && seek_offset < 0) || (seek_whence == SEEK_CUR && seek_offset + old_offset < 0))
     {
-        errno = ERROR_NEGATIVE_SEEK;
+        opensf::os::set_last_error(ERROR_NEGATIVE_SEEK);
         return FALSE;
     }
     else if (seek_whence == SEEK_END && seek_offset < 0)
@@ -621,12 +609,12 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
         struct stat fileData;
         if (fstat((int)hFile, &fileData) == -1)
         {
-            errno = ERROR_ACCESS_DENIED;
+            opensf::os::set_last_error(ERROR_ACCESS_DENIED);
             return FALSE;
         }
         if (fileData.st_size < -seek_offset)
         {
-            errno = ERROR_NEGATIVE_SEEK;
+            opensf::os::set_last_error(ERROR_NEGATIVE_SEEK);
             return FALSE;
         }
     }
@@ -634,7 +622,7 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     if ( seek_res < 0 )
     {
         lseek((int)hFile, old_offset, SEEK_SET);
-        errno = ERROR_ACCESS_DENIED;
+        opensf::os::set_last_error(ERROR_ACCESS_DENIED);
         return FALSE;
     }
     else
@@ -649,23 +637,23 @@ BOOL GetFileSizeEx(HANDLE hFile,PLARGE_INTEGER lpFileSize)
 {
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        errno = ERROR_INVALID_HANDLE;
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
         return FALSE;
     }
     if (NULL == lpFileSize)
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
     struct stat stat_data;
     if (fstat((int)hFile, &stat_data) != 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
     lpFileSize->HighPart = (DWORD) (stat_data.st_size >> 32);
     lpFileSize->LowPart = (DWORD)stat_data.st_size;
-    errno = 0;
+    opensf::os::set_last_error(0);
     return TRUE;
 }
 
@@ -673,18 +661,18 @@ BOOL SetEndOfFile(HANDLE hFile)
 {
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        errno = ERROR_INVALID_HANDLE;
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
         return FALSE;
     }
     off_t curr = lseek((int)hFile, 0, SEEK_CUR);
     if (curr < 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
     if (ftruncate((int)hFile, curr) != 0)
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
     return TRUE;
@@ -694,13 +682,13 @@ BOOL GetFileTime(HANDLE hFile, LPFILETIME lpCreationTime, LPFILETIME lpLastAcces
 {
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        errno = ERROR_INVALID_HANDLE;
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
         return FALSE;
     }
     struct stat stat_data;
     if ( fstat((int)hFile, &stat_data) != 0 )
     {
-        errno = FileGetLastErrorFromErrno();
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
 
@@ -723,7 +711,7 @@ BOOL FlushFileBuffers(HANDLE hFile)
 {
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        errno = ERROR_INVALID_HANDLE;
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
         return FALSE;
     }
     BOOL succ = FALSE;
@@ -733,9 +721,9 @@ BOOL FlushFileBuffers(HANDLE hFile)
         {
             succ = TRUE; break;
         }
-        if (errno != EINTR)
+        if (opensf::os::errno_code() != std::errc::interrupted)
         {
-            errno = FileGetLastErrorFromErrno();
+            opensf::os::set_last_error(FileGetLastErrorFromErrno());
         }
     };
     return succ;
@@ -794,7 +782,7 @@ namespace Common
                 }
             }
 
-            return ErrorCode::FromWin32Error(::GetLastError());
+            return ErrorCode::FromWin32Error();
         }
 
         WIN32_FIND_DATA const & GetCurrent() override { return data_; }
@@ -1000,7 +988,7 @@ namespace Common
         DWORD win32Error = ERROR_SUCCESS;
         if (handle_ == INVALID_HANDLE_VALUE)
         {
-            win32Error = microsoft::GetLastErrorCode().value();
+            win32Error = opensf::os::last_error();
         }
 
         return ErrorCode::FromWin32Error(win32Error);
@@ -1027,7 +1015,7 @@ namespace Common
 #if !defined(PLATFORM_UNIX)
             if (!::CloseHandle(handle_))
             {
-                return ErrorCode::FromWin32Error(::GetLastError());
+                return ErrorCode::FromWin32Error();
             }
 #else
             close((int)handle_);
@@ -1054,12 +1042,13 @@ namespace Common
         auto ntPath = Path::ConvertToNtPath(path);
         if (!::GetFileAttributesEx(ntPath.c_str(), GET_FILEEX_INFO_LEVELS::GetFileExInfoStandard, &fileAttributes))
         {
+            auto error = opensf::os::last_error();
             Trace.WriteError(
                 TraceSource,
                 L"File.GetLastWriteTime",
                 "GetFileAttributesEx failed with the following error {0}",
-                microsoft::GetLastErrorCode().value());
-            return ErrorCode::FromWin32Error();
+                error);
+            return ErrorCode::FromWin32Error(error);
         }
         lastWriteTime = DateTime(fileAttributes.ftLastWriteTime);
         Trace.WriteInfo(
@@ -1170,7 +1159,7 @@ namespace Common
                 "AllowAccessToAll Failed. Error:FileNotFound, path:{0}, ntPath:{1}",
                 path,
                 ntPath);
-            errno = ERROR_PATH_NOT_FOUND;
+            opensf::os::set_last_error(ERROR_PATH_NOT_FOUND);
             return ErrorCode::FromWin32Error();
         }
 
@@ -1178,6 +1167,7 @@ namespace Common
         int result = chmod(pathA.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
         if (result != 0)
         {
+            auto error = FileGetLastErrorFromErrno();
             Trace.WriteError(
                 TraceSource,
                 L"File.AllowAccessToAll",
@@ -1185,8 +1175,8 @@ namespace Common
                 result,
                 path,
                 lpFileName);
-            errno = FileGetLastErrorFromErrno();
-            return ErrorCode::FromWin32Error();
+            opensf::os::set_last_error(error);
+            return ErrorCode::FromWin32Error(error);
         }
 
         return ErrorCodeValue::Success;
@@ -1223,7 +1213,7 @@ namespace Common
         bool success = File::Delete(path, NOTHROW());
         if (!success)
         {
-            ::DWORD status = microsoft::GetLastErrorCode().value();
+            ::DWORD status = opensf::os::last_error();
 
             if ((status != ERROR_FILE_NOT_FOUND &&
                 status != ERROR_PATH_NOT_FOUND &&
@@ -1337,7 +1327,7 @@ namespace Common
 
         if (!success)
         {
-            return ErrorCode::FromWin32Error(GetLastError());
+            return ErrorCode::FromWin32Error();
         }
 #endif
 
@@ -1354,7 +1344,7 @@ namespace Common
         auto retval = link(existingFileNameUtf8.c_str(), fileNameUtf8.c_str());
         if (retval < 0)
         {
-            auto err = errno;
+            auto err = opensf::os::errno_code().value();
             Trace.WriteWarning(
                 TraceSource,
                 "{0}: link({1}, {2}) failed: {3}",
@@ -1504,7 +1494,7 @@ namespace Common
 
         if (volumeHandle == INVALID_HANDLE_VALUE)
         {
-            error = ErrorCode::FromWin32Error(GetLastError());
+            error = ErrorCode::FromWin32Error();
             if (error.IsError(ErrorCodeValue::AccessDenied))
             {
                 Trace.WriteError(
@@ -1528,7 +1518,7 @@ namespace Common
         BOOL result = ::FlushFileBuffers(volumeHandle);
         if (!result)
         {
-            error = ErrorCode::FromWin32Error(GetLastError());
+            error = ErrorCode::FromWin32Error();
             Trace.WriteError(
                 TraceSource,
                 "FlushVolume failed to execute FlushFileBuffers on volume '{0}' handle '{1}' error {2}. This may be the result of a permissions issue.",
@@ -1539,7 +1529,7 @@ namespace Common
 
         if (!::CloseHandle(volumeHandle)) 
         {
-            ErrorCode handleCloseError = ErrorCode::FromWin32Error(GetLastError());
+            ErrorCode handleCloseError = ErrorCode::FromWin32Error();
             Trace.WriteError(
                 TraceSource,
                 "FlushVolume failed to CloseHandle on volume '{0}' handle '{1}' error {2}.",
@@ -1645,7 +1635,7 @@ namespace Common
         auto ntPath = Path::ConvertToNtPath(fileName);
         file_handle_
             = CreateFile(ntPath.c_str(), GENERIC_ALL, Common::FileShare::ReadWriteDelete, NULL, Common::FileMode::OpenOrCreate, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
-        std::error_code err = microsoft::GetLastErrorCode();
+        std::error_code err = opensf::os::last_error_code();
         system_error_if(file_handle_ == INVALID_HANDLE_VALUE, err, "Cannot create temporary file at {0}", fileName);
     }
 
@@ -1656,13 +1646,14 @@ namespace Common
 #if !defined(PLATFORM_UNIX)
             if (!CloseHandle(file_handle_))
             {
-                std::error_code err = microsoft::GetLastErrorCode();
+                std::error_code err = opensf::os::last_error_code();
                 FAIL_CODING_ERROR_FMT("Cannot close file handle of temp file at {0} because of {1}", file_name_, err);
             }
 #else
             if (0 != close((int)file_handle_))
             {
-                FAIL_CODING_ERROR_FMT("Cannot close file handle of temp file at {0} because of {1}", file_name_, errno);
+                auto error = opensf::os::errno_code();
+                FAIL_CODING_ERROR_FMT("Cannot close file handle of temp file at {0} because of {1}", file_name_, error.value());
             }
 #endif
         }
@@ -1806,7 +1797,7 @@ namespace Common
                 int ret = getaddrinfo(worker->peerAddr_.c_str(), "ssh", &hints, &peer);
                 if(0 != ret)
                 {
-                    worker->errno_ = errno;
+                    worker->errno_ = opensf::os::errno_code().value();
                     ScpWorkerThreadCleanup(worker, 0, 0);
                     Trace.WriteInfo(TraceSource, L"SCPCopy", "ScpCopy worker to {0}: getaddrinfo failed with error: {1}.", worker->peerAddr_, gai_strerror(ret));
                     return;
@@ -1814,9 +1805,9 @@ namespace Common
                 int sock = socket(AF_INET, SOCK_STREAM, 0);
                 if(-1 == sock)
                 {
-                    worker->errno_ = errno;
+                    worker->errno_ = opensf::os::errno_code().value();
                     ScpWorkerThreadCleanup(worker, 0, 0);
-                    Trace.WriteInfo(TraceSource, L"SCPCopy", "ScpCopy worker to {0}: socket failed with errno {1}.", worker->peerAddr_, errno);
+                    Trace.WriteInfo(TraceSource, L"SCPCopy", "ScpCopy worker to {0}: socket failed with errno {1}.", worker->peerAddr_, worker->errno_);
                     return;
                 }
 
@@ -1836,9 +1827,9 @@ namespace Common
 
                 if (!connected)
                 {
-                    Trace.WriteInfo(TraceSource, L"SCPCopy", "ScpCopy worker to {0}: connect failed with errno {1}.", worker->peerAddr_, errno);
+                    worker->errno_ = opensf::os::errno_code().value();
+                    Trace.WriteInfo(TraceSource, L"SCPCopy", "ScpCopy worker to {0}: connect failed with errno {1}.", worker->peerAddr_, worker->errno_);
                     freeaddrinfo(peer);
-                    worker->errno_ = errno;
                     ScpWorkerThreadCleanup(worker, 0, 0);
                     return;
                 }
@@ -1922,7 +1913,7 @@ namespace Common
                         {
                             ssize_t nread = read(srcfile, buf, sizeof(buf));
                             if (nread <= 0) {
-                                if (nread < 0 && errno == EINTR) continue;
+                                if (nread < 0 && opensf::os::errno_code() == std::errc::interrupted) continue;
                                 break;
                             }
                             char* ptr = buf;
@@ -1970,8 +1961,9 @@ namespace Common
                         string tmpdest = pRequest->dest_ + ScpTmpFileSuffix;
                         int destfile = open(tmpdest.c_str(), O_CREAT | O_WRONLY | O_TRUNC | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
                         if (destfile < 0) {
-                            Trace.WriteInfo(TraceSource, L"SCPCopy", "Failed to create tmp target file {0}. {1}", tmpdest, errno);
-                            pRequest->error_.Overwrite(ErrorCode::FromErrno(errno));
+                            auto error = opensf::os::errno_code();
+                            Trace.WriteInfo(TraceSource, L"SCPCopy", "Failed to create tmp target file {0}. {1}", tmpdest, error.value());
+                            pRequest->error_.Overwrite(ErrorCode::FromErrno(error.value()));
                             pRequest->SetCompleted();
                             continue;
                         }
@@ -2011,9 +2003,10 @@ namespace Common
                                     ssize_t nwrite = write(destfile, ptr, remaining);
                                     if (nwrite < 0)
                                     {
-                                        if (errno == EINTR) continue;
+                                        auto error = opensf::os::errno_code();
+                                        if (error == std::errc::interrupted) continue;
                                         Trace.WriteInfo(TraceSource, L"SCPCopy", "Failed to write file content");
-                                        pRequest->error_.Overwrite(ErrorCode::FromErrno(errno));
+                                        pRequest->error_.Overwrite(ErrorCode::FromErrno(error.value()));
                                         break;
                                     }
                                     else
@@ -2026,8 +2019,9 @@ namespace Common
                             }
                             else if(rc < 0)
                             {
+                                auto error = ErrorCode::FromErrno();
                                 Trace.WriteInfo(TraceSource, L"SCPCopy", "Failed to read from scp channel {0}", libssh2_session_last_errno(session));
-                                pRequest->error_.Overwrite(ErrorCode::FromErrno(errno));
+                                pRequest->error_.Overwrite(error);
                                 break;
                             }
                             got += rc;
@@ -2036,7 +2030,7 @@ namespace Common
                         close(destfile);
                         if (rename(tmpdest.c_str(), pRequest->dest_.c_str()) != 0)
                         {
-                            pRequest->error_.Overwrite(ErrorCode::FromErrno(errno));
+                            pRequest->error_.Overwrite(ErrorCode::FromErrno());
                         }
 
                         libssh2_channel_send_eof(channel);

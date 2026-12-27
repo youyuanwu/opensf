@@ -4,14 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StringUtility.h"
-#include <algorithm>
-#include <cstring>
-#include <iterator>
-#include <locale>
-#include <sstream>
-#include <string>
-#include <string_view>
-#include <vector>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -25,9 +17,10 @@
 #include "Common/Throw.h"
 #include "Common/Types.h"
 #include "Common/VariableArgument.h"
-#include "Common/WinErrorCategory.h"
-#include <codecvt>
 #include <pdhmsg.h>
+
+import std;
+import opensf.os.error;
 
 using namespace std;
 
@@ -168,10 +161,10 @@ namespace Common
 #else
         wchar_t const *str = uniString.c_str();
         DWORD size = WideCharToMultiByte(CP_ACP, 0, str, -1, NULL, 0, NULL, NULL);
-        system_error_if_not(size, microsoft::GetLastErrorCode(), "Size of UnicodeToAnsi string would have been 0.");
+        system_error_if_not(size, opensf::os::last_error_code(), "Size of UnicodeToAnsi string would have been 0.");
         cbuffer buffer(size + 2, '\0');
         size = ::WideCharToMultiByte(CP_ACP, 0, str, -1, &buffer[0], size + 1, NULL, NULL);
-        system_error_if_not(size, microsoft::GetLastErrorCode(), "Size of UnicodeToAnsi string would have been 0.");
+        system_error_if_not(size, opensf::os::last_error_code(), "Size of UnicodeToAnsi string would have been 0.");
         dst = &buffer[0];
 #endif
     }

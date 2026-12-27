@@ -1,3 +1,5 @@
+#include <cerrno>
+
 import std;
 import boost.ut;
 import opensf.os;
@@ -23,6 +25,23 @@ int main(int argc, char ** argv)
     }
 
     using namespace boost::ut;
+
+    "LastErrorPreservesWin32BitsAndCategory"_test = []
+    {
+        os::set_last_error(0x80070005u);
+        auto error = os::last_error_code();
+        os::set_last_error(0);
+        auto cleared = os::last_error_code();
+        expect(static_cast<std::uint32_t>(error.value()) == 0x80070005u);
+        expect(error == os::windows_error_code(error.value()));
+        expect(std::string_view(error.category().name()) == "windows_error");
+        expect(!cleared && !error.message().empty());
+
+        errno = EACCES;
+        auto native = os::errno_code();
+        expect(native == std::errc::permission_denied);
+        expect(native != os::windows_error_code(EACCES));
+    };
 
     "SecureEraseClearsOnlyTheRequestedBytes"_test = []
     {

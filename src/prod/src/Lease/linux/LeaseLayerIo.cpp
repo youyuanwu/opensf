@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
-#include <cerrno>
 
 import std;
+import opensf.os.error;
 import opensf.common.tracing;
 
 NTSTATUS WdfRequestRetrieveInputBuffer(
@@ -76,10 +76,10 @@ NTSTATUS DeviceIoControl(
         switch (status)
         {
         case STATUS_INVALID_PARAMETER:
-            errno = ERROR_INVALID_PARAMETER;
+            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
             break;
         case (NTSTATUS)STATUS_INVALID_HANDLE:
-            errno = ERROR_INVALID_HANDLE;
+            opensf::os::set_last_error(ERROR_INVALID_HANDLE);
             break;
         }
     }

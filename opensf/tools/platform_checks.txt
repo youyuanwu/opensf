@@ -62,7 +62,6 @@ src/prod/src/Common/Directory.test.cpp 3
 src/prod/src/Common/Endpoint.Test.cpp 2
 src/prod/src/Common/Endpoint.cpp 4
 src/prod/src/Common/Environment.Test.cpp 5
-src/prod/src/Common/ErrorCode.cpp 2
 src/prod/src/Common/FabricConstants.cpp 1
 src/prod/src/Common/FabricEnvironment.cpp 14
 src/prod/src/Common/File.cpp 15
@@ -107,7 +106,6 @@ src/prod/src/Common/Uri.Parser.cpp 2
 src/prod/src/Common/Uri.cpp 2
 src/prod/src/Common/VariableArgument.cpp 1
 src/prod/src/Common/WaitHandle.cpp 1
-src/prod/src/Common/WinErrorCategory.cpp 1
 src/prod/src/Common/X509FindValue.cpp 2
 src/prod/src/Common/X509PubKey.cpp 1
 src/prod/src/Common/X509StoreLocation.cpp 1

@@ -26,9 +26,9 @@ endif()
 add_library(${lib_Lease} STATIC $<TARGET_OBJECTS:objects_Lease>)
 
 if(BUILD_SF_NATIVE)
-    target_link_libraries(objects_Lease PRIVATE Transport)
+    target_link_libraries(objects_Lease PRIVATE Transport opensf::os_module)
     # Lease transport reads FederationConfig, creating a static archive cycle.
-    target_link_libraries(${lib_Lease} PUBLIC Transport PRIVATE Federation)
+    target_link_libraries(${lib_Lease} PUBLIC Transport PRIVATE Federation opensf::os_module)
 endif()
 
 set_target_properties(${lib_Lease} PROPERTIES 

@@ -448,7 +448,7 @@ the probe file until `AsyncFile::EndWriteFile` completes.
 The Linux `Lease` driver uses `LeaseTypes.h` for shared driver declarations
 and `Transport/BufferTypes.h` only in its transport implementation. Its
 public API reports Win32 error values in `errno`, not POSIX error numbers.
-Capture failures immediately with `microsoft::GetLastErrorCode()` in shared
+Capture failures immediately with `opensf::os::last_error()` in shared
 code. Internal registration checks the returned `NTSTATUS` directly:
 `STATUS_PENDING` is successful.
 
@@ -814,9 +814,19 @@ and SF's UTF-16 strings at the Common boundary.
 | --- | --- |
 | `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime, processor count and secure buffer erasure |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
+| `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
+
+After a failed SF file or Lease call, use `opensf::os::last_error()` for
+the 32-bit value or `last_error_code()` for a `std::error_code` in SF's
+`windows_error` category. `windows_error_code(value)` wraps a saved value.
+Capture the error before logging or cleanup. `set_last_error(value)` writes
+the same thread-local slot: `SetLastError` on Windows, `errno` on POSIX.
+For a failed C runtime call use `errno_code()` instead: it captures `errno`
+in `std::generic_category()` without translating it. The legacy
+`Common/WinErrorCategory.h` helpers forward to the module for header callers.
 
 Use `opensf::os::secure_erase(std::as_writable_bytes(std::span(value)))` to
 wipe a mutable string's contents, including embedded nulls, before releasing

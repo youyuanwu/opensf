@@ -36,10 +36,11 @@ target_sources(opensf_os_module
         "${modules}/os.cppm"
         "${modules}/os/diagnostics.cppm"
         "${modules}/os/environment.cppm"
+        "${modules}/os/error.cppm"
         "${modules}/os/identity.cppm"
         "${modules}/os/process.cppm"
         "${modules}/os/system.cppm"
-    PRIVATE Environment.cpp RunProcess.cpp System.cpp)
+    PRIVATE Environment.cpp Error.cpp RunProcess.cpp System.cpp)
 target_link_libraries(opensf_os_module PRIVATE asio::asio reproc++ unofficial::whereami::whereami)
 if(WIN32)
     set(backend windows)
@@ -51,7 +52,7 @@ else()
     message(FATAL_ERROR "No opensf.os backend for ${CMAKE_SYSTEM_NAME}")
 endif()
 target_sources(opensf_os_module PRIVATE
-    ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/Identity.cpp
+    ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/Error.cpp ${backend}/Identity.cpp
     ${backend}/Process.cpp ${backend}/System.cpp)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND BUILD_TESTING)

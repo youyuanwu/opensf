@@ -24,13 +24,13 @@
 #include "Common/Throw.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.formatting;
 
 #ifdef PLATFORM_UNIX
 
 #include <arpa/inet.h>
-#include <cerrno>
 #endif
 
 namespace Common 
@@ -95,8 +95,8 @@ namespace Common
         }
         else
         {
-            errno = WSAEINVAL;
-            return ErrorCode::FromErrno();
+            opensf::os::set_last_error(WSAEINVAL);
+            return ErrorCode::FromWin32Error(WSAEINVAL);
         }
 #else
         int size = sizeof( ep.address );
@@ -125,7 +125,7 @@ namespace Common
 
         if (0 != wsaError)
         {
-            SetLastError(WSAGetLastError());
+            opensf::os::set_last_error(WSAGetLastError());
             return ErrorCode::FromWin32Error();
         }
 #endif
@@ -145,7 +145,10 @@ namespace Common
         )
     {
         if ( !TryParse(str, *this).IsSuccess() )
-            THROW(microsoft::GetLastErrorCode(), "failed to parse string as ip address");
+        {
+            auto error = opensf::os::last_error_code();
+            THROW(error, "failed to parse string as ip address");
+        }
 
         //
         // Set the port

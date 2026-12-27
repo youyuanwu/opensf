@@ -1,7 +1,7 @@
 #include "LeaseAgent/LeaseAgent.h"
-#include "Common/WinErrorCategory.h"
 
 import std;
+import opensf.os.error;
 import boost.ut;
 
 namespace
@@ -21,8 +21,10 @@ namespace
             expect(endpoint.Address[host.size()] == 0) << fatal;
             expect(host == endpoint.Address);
 
-            expect(!LeaseAgent::InitializeListenEndpoint(nullptr, host + L"b:20018", endpoint));
-            expect(microsoft::GetLastErrorCode().value() == ERROR_INVALID_PARAMETER);
+            auto address = host + L"b:20018";
+            bool ok = LeaseAgent::InitializeListenEndpoint(nullptr, address, endpoint);
+            auto error = opensf::os::last_error();
+            expect(!ok && error == ERROR_INVALID_PARAMETER);
         };
 
         "LeaseEndpoint/RejectsInvalidPortAndEmbeddedNull"_test = []
@@ -31,7 +33,7 @@ namespace
             for (auto const & address : {std::wstring(L"host:invalid"), std::wstring(L"127.0.0.1") + L'\0' + L"x:80"})
             {
                 bool ok = LeaseAgent::InitializeListenEndpoint(nullptr, address, endpoint);
-                auto error = microsoft::GetLastErrorCode();
+                auto error = opensf::os::last_error_code();
                 expect(!ok && error.value() == ERROR_INVALID_PARAMETER);
             }
         };

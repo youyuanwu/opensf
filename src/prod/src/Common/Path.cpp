@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Path.h"
-#include <cerrno>
 #include <cstdlib>
 #include <cstring>
 #include <stddef.h>
@@ -19,6 +18,7 @@
 #include "Common/Throw.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 
@@ -56,7 +56,7 @@ DWORD GetTempPathW(DWORD nBufferLength, LPWSTR lpBuffer)
 {
     if (!lpBuffer)
     {
-        errno = ERROR_INVALID_PARAMETER;
+        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return 0;
     }
     char buf[nBufferLength > 0 ? nBufferLength : 1];
@@ -72,7 +72,7 @@ DWORD GetTempPathW(DWORD nBufferLength, LPWSTR lpBuffer)
     }
     if (tmpdirW.length() >= nBufferLength)
     {
-        errno = ERROR_INSUFFICIENT_BUFFER;
+        opensf::os::set_last_error(ERROR_INSUFFICIENT_BUFFER);
         return tmpdirW.length() + 1;
     }
     else
@@ -682,7 +682,7 @@ namespace Common
         auto retval = stat(path.c_str(), &buf);
         if (retval < 0)
         {
-            auto errNo = errno;
+            auto errNo = opensf::os::errno_code().value();
             Trace.WriteWarning("Path", "stat('{0}') failed: {1}", path, errNo); 
             return false;
         }

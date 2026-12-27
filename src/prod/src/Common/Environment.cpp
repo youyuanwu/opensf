@@ -15,7 +15,6 @@
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
-#include "Common/WinErrorCategory.h"
 #include "Common/Path.h"
 
 import std;

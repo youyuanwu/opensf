@@ -10,11 +10,11 @@
 #include "Common/AssertWF.h"
 #include "Common/ProcessTerminationService.h"
 #include "Common/StringLiteral.h"
-#include "Common/WinErrorCategory.h"
 
 #include "Common/StackTrace.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 
@@ -24,7 +24,7 @@ namespace Common
 
     void detail::FailCheckHandle(char const * message)
     {
-        Assert::CodingError("{0} : Last error {1}", message, microsoft::GetLastErrorCode());
+        Assert::CodingError("{0} : Last error {1}", message, opensf::os::last_error_code());
     }
 
     __declspec(nothrow) DWORD __stdcall DebugThread(void *p) 
@@ -65,7 +65,7 @@ namespace Common
         {
             // silently swallowing exceptions to ensure nothing interferes with final behavior
         }
-        throw std::system_error(microsoft::MakeWindowsErrorCode(ERROR_ASSERTION_FAILURE), message);
+        throw std::system_error(opensf::os::windows_error_code(ERROR_ASSERTION_FAILURE), message);
     }
 
     __declspec(noreturn) void fail_coding_error(std::string const & message)

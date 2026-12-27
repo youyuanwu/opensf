@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/Endpoint.h"
-#include "Common/WinErrorCategory.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 #include "LeaseLayerTestCommon.h"
 #include "leaselayerpublic.h"
 
 import std;
+import opensf.os.error;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -198,7 +198,7 @@ namespace LeaseLayerApiTest
         template <typename T>
         T ProcessResult(T result, T errorValue, wchar_t const * comment)
         {
-            lastError = result == errorValue ? microsoft::GetLastErrorCode().value() : ERROR_SUCCESS;
+            lastError = result == errorValue ? opensf::os::last_error() : ERROR_SUCCESS;
             if (result == errorValue)
             {
                 Trace.WriteInfo(TraceType, "{0} failed with {1}", comment, lastError);

@@ -14,6 +14,7 @@
 #include "Common/X509FindValue.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 
@@ -80,7 +81,7 @@ ErrorCode SubjectName::Initialize()
     nameBlob_.pbData = nameBuffer_.data();
     if (!CertStrToName(X509_ASN_ENCODING, name_.c_str(), CERT_X500_NAME_STR, nullptr, nameBlob_.pbData, &nameBlob_.cbData, nullptr))
     {
-        auto error = microsoft::GetLastErrorCode();
+        auto error = opensf::os::last_error_code();
         TraceInfo(
             TraceTaskCodes::Common,
             TraceType, 

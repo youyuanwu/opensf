@@ -2,6 +2,7 @@
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(Federation.Test PRIVATE lease/LeaseEndpoint.Test.cpp)
+target_link_libraries(Federation.Test PRIVATE opensf::os_module)
 target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/BufferOperations.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")

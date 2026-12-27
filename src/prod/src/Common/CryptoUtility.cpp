@@ -5,7 +5,6 @@
 
 #include "Common/CryptoUtility.h"
 #include "Common/CryptoUtility.Linux.h"
-#include "Common/WinErrorCategory.h"
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
@@ -51,6 +50,7 @@
 #include "Common/X509StoreLocation.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 
@@ -431,7 +431,7 @@ void CrlOfflineErrCache::RecheckCrl(Thumbprint const & thumbprint, ErrorRecord c
         nullptr,
         &certChainContextPtr))
     {
-        DWORD lastError = ::GetLastError();
+        DWORD lastError = opensf::os::last_error();
         Trace.WriteWarning(CrlOffline::Trace, "RecheckCrl: CertGetCertificateChain failed: 0x{0:x}", lastError);
         return;
     }
@@ -2870,7 +2870,6 @@ bool CheckMachineModeAndRegKeys()
 ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
 {
     LONG lStatus;
-    DWORD dwLastError;
 
     // Initialize the WINTRUST_FILE_INFO structure.
     WINTRUST_FILE_INFO FileData;
@@ -2919,6 +2918,7 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
     // WinVerifyTrust verifies signatures as specified by the GUID 
     // and Wintrust_Data.
     lStatus = ::WinVerifyTrust(NULL, &WVTPolicyGUID, &WinTrustData);
+    DWORD const dwLastError = opensf::os::last_error();
 
     ErrorCode error = ErrorCodeValue::Success;
     switch (lStatus)
@@ -2937,7 +2937,6 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
         // that was not valid.
 
         // Get the reason for no signature.
-        dwLastError = ::GetLastError();
         if (TRUST_E_NOSIGNATURE == dwLastError ||
             TRUST_E_SUBJECT_FORM_UNKNOWN == dwLastError ||
             TRUST_E_PROVIDER_UNKNOWN == dwLastError)
@@ -2960,14 +2959,12 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
         // The hash that represents the subject or the publisher 
         // is not allowed by the admin or user.
         TraceError(TraceTaskCodes::Common, TraceType_CryptoUtility, "The signature is present, but specifically disallowed.\n");
-        dwLastError = ::GetLastError();
         error = ErrorCode::FromWin32Error(dwLastError);
         break;
 
     case TRUST_E_SUBJECT_NOT_TRUSTED:
         // The user clicked "No" when asked to install and run.
         TraceError(TraceTaskCodes::Common, TraceType_CryptoUtility, "The signature is present, but not trusted.\n");
-        dwLastError = ::GetLastError();
         error = ErrorCode::FromWin32Error(dwLastError);
         break;
 
@@ -2979,13 +2976,11 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
         publisher or time stamp errors.
         */
         TraceError(TraceTaskCodes::Common, TraceType_CryptoUtility, "CRYPT_E_SECURITY_SETTINGS - The hash representing the subject or the publisher wasn't explicitly trusted by the admin and admin policy has disabled user trust. No signature, publisher or timestamp errors.\n");
-        dwLastError = ::GetLastError();
         error = ErrorCode::FromWin32Error(dwLastError);
         break;
 
     case TRUST_E_SUBJECT_FORM_UNKNOWN:
         //The subject contains an unknown form
-        dwLastError = ::GetLastError();
         if (CheckMachineModeAndRegKeys())
         {
             error = ErrorCodeValue::Success;
@@ -2997,7 +2992,6 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
 
     case CRYPT_E_FILE_ERROR:
         //The file cannot be read.
-        dwLastError = ::GetLastError();
         if (CheckMachineModeAndRegKeys())
         {
             error = ErrorCodeValue::Success;
@@ -3012,7 +3006,6 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
         // has disabled user trust. lStatus contains the 
         // publisher or time stamp chain error.
         TraceError(TraceTaskCodes::Common, TraceType_CryptoUtility, "Error is : \"{0}\".\n",lStatus);
-        dwLastError = ::GetLastError();
         error = ErrorCode::FromWin32Error(dwLastError);
         break;
     }
@@ -3034,25 +3027,27 @@ ErrorCode CryptoUtility::GenerateRandomString(_Out_ SecureString & password)
 
     if (!CryptAcquireContext(&hCryptProv, NULL, MS_DEF_PROV, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT | CRYPT_SILENT))
     {
+        auto error = opensf::os::last_error();
         TraceError(
             TraceTaskCodes::Common,
             TraceType_CryptoUtility,
             "CryptAcquireContext failed with {0}",
-            ::GetLastError());
-        return ErrorCode::FromWin32Error(::GetLastError());
+            error);
+        return ErrorCode::FromWin32Error(error);
     }
 
     BYTE pwdByte[RANDOM_STRING_LENGTH]{};
 
     if (!::CryptGenRandom(hCryptProv, RANDOM_STRING_LENGTH, pwdByte))
     {
+        auto error = opensf::os::last_error();
         TraceError(
             TraceTaskCodes::Common,
             TraceType_CryptoUtility,
             "CryptGenRandom failed with {0}",
-            ::GetLastError());
+            error);
 
-        return ErrorCode::FromWin32Error(::GetLastError());
+        return ErrorCode::FromWin32Error(error);
     }
 
     wstring pass;
@@ -3303,10 +3298,10 @@ ErrorCode CryptoUtility::CreateAndACLPasswordFile(wstring const & passwordFilePa
             TraceTaskCodes::Common,
             TraceType_CryptoUtility,
             "Error while opening file to save password: error={0}",
-            microsoft::GetLastErrorCode().value());
+            error);
 
         passwordFile.Close();
-        return ErrorCode::FromWin32Error();
+        return error;
     }
 
     passwordFile.WriteUnicodeBuffer(password.GetPlaintext().c_str(), password.GetPlaintext().size());
