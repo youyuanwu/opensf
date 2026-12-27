@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -55,10 +55,10 @@ Common::ErrorCode ChaosReportFilter::FromPublicApi(
 }
 
 void ChaosReportFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_REPORT_FILTER & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_REPORT_FILTER & result) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     result.StartTimeUtc = startTimeUtc_.AsFileTime;
     result.EndTimeUtc = endTimeUtc_.AsFileTime;
 }
@@ -73,10 +73,10 @@ Common::ErrorCode ChaosReportFilter::FromPublicApi(
 }
 
 void ChaosReportFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENTS_SEGMENT_FILTER & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENTS_SEGMENT_FILTER & result) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     result.StartTimeUtc = startTimeUtc_.AsFileTime;
     result.EndTimeUtc = endTimeUtc_.AsFileTime;
 }

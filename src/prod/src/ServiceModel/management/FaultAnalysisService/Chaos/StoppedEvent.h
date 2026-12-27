@@ -28,7 +28,7 @@ namespace Management
             std::wstring const & get_Reason() const { return reason_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_EVENT const &) override;
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CHAOS_EVENT &) const override;
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_EVENT &) const override;
 
             FABRIC_FIELDS_03(
                 kind_,

@@ -5,13 +5,13 @@
 
 
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -19,6 +19,7 @@ using namespace ServiceModel;
 using namespace std;
 
 using namespace Management::FaultAnalysisService;
+using enum FABRIC_CHAOS_EVENT_KIND;
 
 StringLiteral const TraceComponent("StartedEvent");
 
@@ -51,7 +52,7 @@ ErrorCode StartedEvent::FromPublicApi(
 {
     FABRIC_STARTED_EVENT * publicStartedEvent = reinterpret_cast<FABRIC_STARTED_EVENT *>(publicEvent.Value);
 
-    if (publicStartedEvent == NULL)
+    if (publicStartedEvent == nullptr)
     {
         return ErrorCodeValue::ArgumentNull;
     }
@@ -73,8 +74,8 @@ ErrorCode StartedEvent::FromPublicApi(
 }
 
 ErrorCode StartedEvent::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENT & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENT & result) const
 {
     auto startedEventResult = heap.AddItem<FABRIC_STARTED_EVENT>();
     startedEventResult->TimeStampUtc = timeStampUtc_.AsFileTime;

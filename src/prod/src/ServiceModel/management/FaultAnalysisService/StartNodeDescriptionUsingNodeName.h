@@ -29,7 +29,7 @@ namespace Management
             ULONG get_ClusterConnectionPort() const { return clusterConnectionPort_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_START_NODE_DESCRIPTION_USING_NODE_NAME const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_START_NODE_DESCRIPTION_USING_NODE_NAME &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_NODE_DESCRIPTION_USING_NODE_NAME &) const;
 
             FABRIC_FIELDS_04(
                 nodeName_,

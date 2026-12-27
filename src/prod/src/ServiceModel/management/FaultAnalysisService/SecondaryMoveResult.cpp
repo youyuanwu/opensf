@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -38,22 +38,22 @@ SecondaryMoveResult::SecondaryMoveResult(SecondaryMoveResult && other)
 
 ErrorCode SecondaryMoveResult::FromPublicApi(FABRIC_MOVE_SECONDARY_RESULT const & publicResult)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicResult.CurrentNodeName, true, currentSecondaryNodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicResult.CurrentNodeName, true, currentSecondaryNodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "SecondaryMoveResult::FromPublicApi/Failed to parse NodeName");
         return ErrorCode::FromHResult(hr);
     }
 
     hr = StringUtility::LpcwstrToWstring(publicResult.NewNodeName, true, newSecondaryNodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "SecondaryMoveResult::FromPublicApi/Failed to parse NodeName");
         return ErrorCode::FromHResult(hr);
     }
 
     hr = NamingUri::TryParse(publicResult.ServiceName, L"TraceId", serviceName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "SecondaryMoveResult::FromPublicApi/Failed to parse ApplicationName");
         return ErrorCodeValue::InvalidNameUri;
@@ -64,7 +64,7 @@ ErrorCode SecondaryMoveResult::FromPublicApi(FABRIC_MOVE_SECONDARY_RESULT const 
     return ErrorCodeValue::Success;
 }
 
-void SecondaryMoveResult::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_MOVE_SECONDARY_RESULT & publicResult) const
+void SecondaryMoveResult::ToPublicApi(ScopedHeap & heap, FABRIC_MOVE_SECONDARY_RESULT & publicResult) const
 {
     publicResult.CurrentNodeName = heap.AddString(currentSecondaryNodeName_);
 

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -46,7 +46,7 @@ ErrorCode InvokeQuorumLossResult::FromPublicApi(FABRIC_PARTITION_QUORUM_LOSS_RES
     return ErrorCodeValue::Success;
 }
 
-void InvokeQuorumLossResult::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_PARTITION_QUORUM_LOSS_RESULT & publicResult) const
+void InvokeQuorumLossResult::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_QUORUM_LOSS_RESULT & publicResult) const
 {
     publicResult.ErrorCode = errorCode_;
     auto publicSelectedPartitionPtr = heap.AddItem<FABRIC_SELECTED_PARTITION>();

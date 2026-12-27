@@ -2,12 +2,12 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -42,10 +42,10 @@ Common::ErrorCode ChaosEventsFilter::FromPublicApi(
 }
 
 void ChaosEventsFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENTS_SEGMENT_FILTER & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENTS_SEGMENT_FILTER & result) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     result.StartTimeUtc = startTimeUtc_.AsFileTime;
     result.EndTimeUtc = endTimeUtc_.AsFileTime;
 }

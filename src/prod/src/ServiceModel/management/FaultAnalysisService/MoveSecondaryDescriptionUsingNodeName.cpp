@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -52,15 +51,15 @@ MoveSecondaryDescriptionUsingNodeName::MoveSecondaryDescriptionUsingNodeName(Mov
 Common::ErrorCode MoveSecondaryDescriptionUsingNodeName::FromPublicApi(
     FABRIC_MOVE_SECONDARY_DESCRIPTION_USING_NODE_NAME const & publicDescription)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.CurrentNodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, currentSecondaryNodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicDescription.CurrentNodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, currentSecondaryNodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "Failed parsing current secondary nodename");
         return ErrorCodeValue::InvalidNameUri;
     }
 
     hr = StringUtility::LpcwstrToWstring(publicDescription.NewNodeName, true, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, newSecondaryNodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "Failed parsing new secondary nodename");
         return ErrorCodeValue::InvalidNameUri;
@@ -69,7 +68,7 @@ Common::ErrorCode MoveSecondaryDescriptionUsingNodeName::FromPublicApi(
     // ServiceName
     {
         hr = NamingUri::TryParse(publicDescription.ServiceName, L"TraceId", serviceName_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             Trace.WriteWarning(TraceComponent, "MoveSecondaryDescriptionUsingNodeName::FromPublicApi/Failed to parse ServiceName");
             return ErrorCodeValue::InvalidNameUri;
@@ -84,8 +83,8 @@ Common::ErrorCode MoveSecondaryDescriptionUsingNodeName::FromPublicApi(
 }
 
 void MoveSecondaryDescriptionUsingNodeName::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_MOVE_SECONDARY_DESCRIPTION_USING_NODE_NAME & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_MOVE_SECONDARY_DESCRIPTION_USING_NODE_NAME & result) const
 {
     result.CurrentNodeName = heap.AddString(currentSecondaryNodeName_);
 
@@ -95,5 +94,5 @@ void MoveSecondaryDescriptionUsingNodeName::ToPublicApi(
 
     result.PartitionId = partitionId_;
 
-    result.IgnoreConstraints = ignoreConstraints_ ? TRUE : FALSE;
+    result.IgnoreConstraints = ignoreConstraints_;
 }

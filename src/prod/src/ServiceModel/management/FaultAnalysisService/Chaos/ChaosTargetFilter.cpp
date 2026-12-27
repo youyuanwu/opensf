@@ -3,15 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/management/FaultAnalysisService/FASResource.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -47,8 +44,8 @@ ErrorCode ChaosTargetFilter::FromPublicApi(
 }
 
 ErrorCode ChaosTargetFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_TARGET_FILTER & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_TARGET_FILTER & result) const
 {
     auto publicNodeTypeInclusionList = heap.AddItem<FABRIC_STRING_LIST>();
     StringList::ToPublicAPI(heap, nodeTypeInclusionList_, publicNodeTypeInclusionList);
@@ -65,21 +62,21 @@ ErrorCode ChaosTargetFilter::Validate() const
 {
     if (nodeTypeInclusionList_.empty() && applicationInclusionList_.empty())
     {
-        return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0}", FASResource::GetResources().ChaosTargetFilterSpecificationNotFound));
+        return ErrorCode(ErrorCodeValue::InvalidArgument, std::wstring(FASResource::GetResources().ChaosTargetFilterSpecificationNotFound));
     }
 
     int maximumNumberOfNodeTypesInChaosTargetFilter = ServiceModelConfig::GetConfig().MaxNumberOfNodeTypesInChaosTargetFilter;
 
     if (!nodeTypeInclusionList_.empty() && nodeTypeInclusionList_.size() > maximumNumberOfNodeTypesInChaosTargetFilter)
     {
-        return ErrorCode(ErrorCodeValue::EntryTooLarge, wformatString("{0}", FASResource::GetResources().ChaosNodeTypeInclusionListTooLong));
+        return ErrorCode(ErrorCodeValue::EntryTooLarge, std::wstring(FASResource::GetResources().ChaosNodeTypeInclusionListTooLong));
     }
 
     int maximumNumberOfApplicationsInChaosTargetFilter = ServiceModelConfig::GetConfig().MaxNumberOfApplicationsInChaosTargetFilter;
 
     if (!applicationInclusionList_.empty() && applicationInclusionList_.size() > maximumNumberOfApplicationsInChaosTargetFilter)
     {
-        return ErrorCode(ErrorCodeValue::EntryTooLarge, wformatString("{0}", FASResource::GetResources().ChaosApplicationInclusionListTooLong));
+        return ErrorCode(ErrorCodeValue::EntryTooLarge, std::wstring(FASResource::GetResources().ChaosApplicationInclusionListTooLong));
     }
 
     return ErrorCode::Success();

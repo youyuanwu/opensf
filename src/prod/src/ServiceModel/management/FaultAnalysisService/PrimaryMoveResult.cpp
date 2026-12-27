@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -36,15 +36,15 @@ PrimaryMoveResult::PrimaryMoveResult(PrimaryMoveResult && other)
 
 ErrorCode PrimaryMoveResult::FromPublicApi(FABRIC_MOVE_PRIMARY_RESULT const & publicResult)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicResult.NodeName, true, nodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicResult.NodeName, true, nodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "PrimaryMoveResult::FromPublicApi/Failed to parse NodeName");
         return ErrorCode::FromHResult(hr);
     }
 
     hr = NamingUri::TryParse(publicResult.ServiceName, L"TraceId", serviceName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "PrimaryMoveResult::FromPublicApi/Failed to parse ApplicationName");
         return ErrorCodeValue::InvalidNameUri;
@@ -55,7 +55,7 @@ ErrorCode PrimaryMoveResult::FromPublicApi(FABRIC_MOVE_PRIMARY_RESULT const & pu
     return ErrorCodeValue::Success;
 }
 
-void PrimaryMoveResult::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_MOVE_PRIMARY_RESULT & publicResult) const
+void PrimaryMoveResult::ToPublicApi(ScopedHeap & heap, FABRIC_MOVE_PRIMARY_RESULT & publicResult) const
 {
     publicResult.NodeName = heap.AddString(nodeName_);
 

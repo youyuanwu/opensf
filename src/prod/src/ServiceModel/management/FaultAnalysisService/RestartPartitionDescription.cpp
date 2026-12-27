@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/management/FaultAnalysisService/RestartPartitionMode.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -116,7 +115,7 @@ Common::ErrorCode RestartPartitionDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void RestartPartitionDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_START_PARTITION_RESTART_DESCRIPTION & result) const
+void RestartPartitionDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_PARTITION_RESTART_DESCRIPTION & result) const
 {
     result.OperationId = operationId_.AsGUID();
 

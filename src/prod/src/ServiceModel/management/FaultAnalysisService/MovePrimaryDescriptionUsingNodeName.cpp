@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -49,8 +48,8 @@ MovePrimaryDescriptionUsingNodeName::MovePrimaryDescriptionUsingNodeName(MovePri
 Common::ErrorCode MovePrimaryDescriptionUsingNodeName::FromPublicApi(
     FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME const & publicDescription)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, true, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, newPrimaryNodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, true, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, newPrimaryNodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "Failed parsing nodename");
         return ErrorCodeValue::InvalidNameUri;
@@ -59,7 +58,7 @@ Common::ErrorCode MovePrimaryDescriptionUsingNodeName::FromPublicApi(
     // ServiceName
     {
         hr = NamingUri::TryParse(publicDescription.ServiceName, L"TraceId", serviceName_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             Trace.WriteWarning(TraceComponent, "MovePrimaryDescriptionUsingNodeName::FromPublicApi/Failed to parse ServiceName");
             return ErrorCodeValue::InvalidNameUri;
@@ -74,8 +73,8 @@ Common::ErrorCode MovePrimaryDescriptionUsingNodeName::FromPublicApi(
 }
 
 void MovePrimaryDescriptionUsingNodeName::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME & result) const
 {
     result.NodeName = heap.AddString(newPrimaryNodeName_);
 
@@ -83,5 +82,5 @@ void MovePrimaryDescriptionUsingNodeName::ToPublicApi(
 
     result.PartitionId = partitionId_;
 
-    result.IgnoreConstraints = ignoreConstraints_ ? TRUE : FALSE;
+    result.IgnoreConstraints = ignoreConstraints_;
 }

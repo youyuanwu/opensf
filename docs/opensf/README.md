@@ -146,7 +146,8 @@ formatting module or `Common/VariableArgument.h`. Likewise, include
 `Common/FormatHandler.h` when using the formatted (`*_FMT`) versions.
 
 Use `import opensf.common.error;` for `Common::ErrorCode`,
-`Common::FirstErrorTracker` and `Common::ErrorCodeValue` enumerators such as
+`Common::FirstErrorTracker`, `Common::ParameterValidator` and
+`Common::ErrorCodeValue` enumerators such as
 `ErrorCodeValue::Timeout`. This exposes the original declarations without
 bringing SDK headers or Windows macros into the implementation. For public
 SDK errors, `import opensf.fabrictypes;` and qualify enumerators such as
@@ -328,6 +329,11 @@ for size estimation without importing a second copy of the KTL declarations.
 
 For the other fault-analysis requests and results, import
 [opensf.servicemodel.faultanalysis](../../opensf/modules/servicemodel/faultanalysis.cppm).
+Fault Analysis and Chaos adapters import `opensf.fabrictypes` for public SDK
+structures and enums, and use their ServiceModel modules for mode, progress
+and status conversions. `EventContextMap.cpp` keeps `<map>` for Clang's
+delayed template parsing.
+
 The [resource monitor](../../opensf/modules/servicemodel/resourcemonitor.cppm) and
 [hosting](../../opensf/modules/servicemodel/hosting.cppm) modules cover the ServiceModel
 message types, not the hosting runtime. Their implementations also skip the

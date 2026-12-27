@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -71,29 +70,29 @@ RestartDeployedCodePackageDescriptionUsingNodeName::RestartDeployedCodePackageDe
 Common::ErrorCode RestartDeployedCodePackageDescriptionUsingNodeName::FromPublicApi(
     FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME const & publicDescription)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "Failed parsing nodename");
         return ErrorCodeValue::InvalidNameUri;
     }
 
     hr = NamingUri::TryParse(publicDescription.ApplicationName, L"TraceId", applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "RestartDeployedCodePackageDescriptionUsingNodeName::FromPublicApi/Failed to parse ApplicationName");
         return ErrorCodeValue::InvalidNameUri;
     }
 
     hr = StringUtility::LpcwstrToWstring(publicDescription.ServiceManifestName, true, serviceManifestName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "RestartDeployedCodePackageDescriptionUsingNodeName::FromPublicApi/Failed to parse ServiceManifestName");
         return ErrorCode::FromHResult(hr);
     }
 
     hr = StringUtility::LpcwstrToWstring(publicDescription.CodePackageName, true, codePackageName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "RestartDeployedCodePackageDescriptionUsingNodeName::FromPublicApi/Failed to parse CodePackageName");
         return ErrorCode::FromHResult(hr);
@@ -106,7 +105,7 @@ Common::ErrorCode RestartDeployedCodePackageDescriptionUsingNodeName::FromPublic
         auto ex1 = (FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME_EX1*)publicDescription.Reserved;
 
         hr = StringUtility::LpcwstrToWstring(ex1->ServicePackageActivationId, true, servicePackageActivationId_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             Trace.WriteWarning(TraceComponent, "RestartDeployedCodePackageDescriptionUsingNodeName::FromPublicApi/Failed to parse ServicePackageActivationId.");
             return ErrorCode::FromHResult(hr);
@@ -117,8 +116,8 @@ Common::ErrorCode RestartDeployedCodePackageDescriptionUsingNodeName::FromPublic
 }
 
 void RestartDeployedCodePackageDescriptionUsingNodeName::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME & result) const
 {
     result.NodeName = heap.AddString(nodeName_);
 

@@ -30,8 +30,8 @@ namespace Management
             std::shared_ptr<Management::FaultAnalysisService::InvokeQuorumLossResult> const & get_Result() const { return result_; }
 
 
-            Common::ErrorCode FromPublicApi(__in FABRIC_PARTITION_QUORUM_LOSS_PROGRESS const &);
-            void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_PARTITION_QUORUM_LOSS_PROGRESS &) const;
+            Common::ErrorCode FromPublicApi(FABRIC_PARTITION_QUORUM_LOSS_PROGRESS const &);
+            void ToPublicApi(Common::ScopedHeap &, FABRIC_PARTITION_QUORUM_LOSS_PROGRESS &) const;
 
             FABRIC_FIELDS_02(
                 state_,

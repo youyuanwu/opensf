@@ -1962,6 +1962,8 @@ namespace ServiceModelTests
         void HealthSequenceStreamRoundTrip();
         void NodeHealthEvaluationRoundTrip();
         void FaultAnalysisNamedPartitionRoundTrip();
+        void NodeStopTransitionPublicRoundTrip();
+        void ChaosContextPublicRoundTrip();
         void ResourceMeasurementMapRoundTrip();
         void ContainerHealthEventRoundTrip();
         void ChaosStoppedEventRoundTrip();
@@ -2265,6 +2267,54 @@ namespace ServiceModelTests
         expect(output.PartitionSelector->PartitionKey != nullptr) << fatal;
         expect(wstring(output.PartitionSelector->ServiceName) == selector.ServiceName);
         expect(wstring(output.PartitionSelector->PartitionKey) == selector.PartitionKey);
+    }
+
+    void Cases::NodeStopTransitionPublicRoundTrip()
+    {
+        using Management::FaultAnalysisService::StartNodeTransitionDescription;
+        FABRIC_NODE_STOP_DESCRIPTION stop{};
+        stop.OperationId = Guid::NewGuid().AsGUID();
+        stop.NodeInstanceId = 0x100000001ULL;
+        stop.StopDurationInSeconds = 0x80000001u;
+        FABRIC_NODE_TRANSITION_DESCRIPTION input{FABRIC_NODE_TRANSITION_TYPE_STOP, &stop};
+        StartNodeTransitionDescription transition;
+        expect(transition.FromPublicApi(input).IsError(ErrorCodeValue::InvalidNameUri));
+
+        stop.NodeName = L"node-1";
+        expect(transition.FromPublicApi(input).IsSuccess()) << fatal;
+        ScopedHeap heap;
+        FABRIC_NODE_TRANSITION_DESCRIPTION output{};
+        transition.ToPublicApi(heap, output);
+        expect(output.NodeTransitionType == input.NodeTransitionType && output.Value != nullptr) << fatal;
+        auto restored = static_cast<FABRIC_NODE_STOP_DESCRIPTION const *>(output.Value);
+        expect(Guid(restored->OperationId) == Guid(stop.OperationId));
+        expect(restored->NodeName != nullptr) << fatal;
+        expect(wstring(restored->NodeName) == stop.NodeName);
+        expect(restored->NodeInstanceId == stop.NodeInstanceId);
+        expect(restored->StopDurationInSeconds == stop.StopDurationInSeconds);
+    }
+
+    void Cases::ChaosContextPublicRoundTrip()
+    {
+        using Management::FaultAnalysisService::EventContextMap;
+        using Management::FaultAnalysisService::FASResource;
+        FABRIC_EVENT_CONTEXT_MAP_ITEM item{};
+        item.Key = L"run";
+        FABRIC_EVENT_CONTEXT_MAP input{1, &item};
+        EventContextMap context;
+        auto error = context.FromPublicApi(input);
+        expect(error.IsError(ErrorCodeValue::InvalidArgument));
+        expect(error.Message == FASResource::GetResources().ChaosContextNullKeyOrValue);
+
+        item.Value = L"nightly";
+        expect(context.FromPublicApi(input).IsSuccess()) << fatal;
+        ScopedHeap heap;
+        FABRIC_EVENT_CONTEXT_MAP output{};
+        expect(context.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.Count == 1u && output.Items != nullptr) << fatal;
+        expect(output.Items[0].Key != nullptr && output.Items[0].Value != nullptr) << fatal;
+        expect(wstring(output.Items[0].Key) == item.Key);
+        expect(wstring(output.Items[0].Value) == item.Value);
     }
 
     void Cases::ResourceMeasurementMapRoundTrip()
@@ -2586,6 +2636,8 @@ namespace ServiceModelTests
         "ServiceModelSerializerTestSuite/HealthSequenceStreamRoundTrip"_test = [] { Cases().HealthSequenceStreamRoundTrip(); };
         "ServiceModelSerializerTestSuite/NodeHealthEvaluationRoundTrip"_test = [] { Cases().NodeHealthEvaluationRoundTrip(); };
         "ServiceModelSerializerTestSuite/FaultAnalysisNamedPartitionRoundTrip"_test = [] { Cases().FaultAnalysisNamedPartitionRoundTrip(); };
+        "ServiceModelSerializerTestSuite/NodeStopTransitionPublicRoundTrip"_test = [] { Cases().NodeStopTransitionPublicRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ChaosContextPublicRoundTrip"_test = [] { Cases().ChaosContextPublicRoundTrip(); };
         "ServiceModelSerializerTestSuite/ResourceMeasurementMapRoundTrip"_test = [] { Cases().ResourceMeasurementMapRoundTrip(); };
         "ServiceModelSerializerTestSuite/ContainerHealthEventRoundTrip"_test = [] { Cases().ContainerHealthEventRoundTrip(); };
         "ServiceModelSerializerTestSuite/ChaosStoppedEventRoundTrip"_test = [] { Cases().ChaosStoppedEventRoundTrip(); };

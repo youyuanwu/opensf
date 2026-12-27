@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace std;
@@ -82,7 +82,7 @@ Common::ErrorCode SelectedPartition::FromPublicApi(
     // ServiceName
     {
         auto hr = NamingUri::TryParse(publicSelectedPartition.ServiceName, L"TraceId", serviceName_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             return ErrorCodeValue::InvalidNameUri;
         }
@@ -91,7 +91,7 @@ Common::ErrorCode SelectedPartition::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void SelectedPartition::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SELECTED_PARTITION & result) const
+void SelectedPartition::ToPublicApi(ScopedHeap & heap, FABRIC_SELECTED_PARTITION & result) const
 {
     result.ServiceName = heap.AddString(serviceName_.Name);
     result.PartitionId = partitionId_.AsGUID();

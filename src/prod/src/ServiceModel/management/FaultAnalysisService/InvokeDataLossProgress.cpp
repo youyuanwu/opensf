@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/management/FaultAnalysisService/TestCommandProgressState.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -50,7 +49,7 @@ InvokeDataLossProgress::InvokeDataLossProgress(
 { 
 }
 
-Common::ErrorCode InvokeDataLossProgress::FromPublicApi(__in FABRIC_PARTITION_DATA_LOSS_PROGRESS const & publicProgress)
+Common::ErrorCode InvokeDataLossProgress::FromPublicApi(FABRIC_PARTITION_DATA_LOSS_PROGRESS const & publicProgress)
 {
     state_ = TestCommandProgressState::FromPublicApi(publicProgress.State);
 
@@ -68,8 +67,8 @@ Common::ErrorCode InvokeDataLossProgress::FromPublicApi(__in FABRIC_PARTITION_DA
 }
 
 void InvokeDataLossProgress::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_PARTITION_DATA_LOSS_PROGRESS & progress) const
+    ScopedHeap & heap,
+    FABRIC_PARTITION_DATA_LOSS_PROGRESS & progress) const
 {
     if (result_)
     {

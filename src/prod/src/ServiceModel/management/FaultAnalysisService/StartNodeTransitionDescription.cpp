@@ -4,22 +4,22 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
 using namespace std;
 
 using namespace Management::FaultAnalysisService;
+using enum FABRIC_NODE_TRANSITION_TYPE;
 
 StringLiteral const TraceComponent("StartNodeTransitionDescription");
 
@@ -69,7 +69,7 @@ StartNodeTransitionDescription::StartNodeTransitionDescription(
     Common::Guid const & operationId,
     std::wstring const & nodeName,
     uint64 nodeInstanceId,
-    DWORD stopDurationInSeconds)
+    Common::Win32ULong stopDurationInSeconds)
 : nodeTransitionType_(nodeTransitionType)
 , operationId_(operationId)
 , nodeName_(nodeName)
@@ -93,8 +93,8 @@ Common::ErrorCode StartNodeTransitionDescription::FromPublicApi(
         
         nodeTransitionType_ = FABRIC_NODE_TRANSITION_TYPE_START;
         operationId_ = Guid(startDescription->OperationId);
-        HRESULT hr = StringUtility::LpcwstrToWstring(startDescription->NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-        if (FAILED(hr))
+        auto hr = StringUtility::LpcwstrToWstring(startDescription->NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
+        if (hr < 0)
         {
             Trace.WriteWarning(TraceComponent, "Failed parsing nodename");
             return ErrorCodeValue::InvalidNameUri;
@@ -120,8 +120,8 @@ Common::ErrorCode StartNodeTransitionDescription::FromPublicApi(
         
         nodeTransitionType_ = FABRIC_NODE_TRANSITION_TYPE_STOP;
         operationId_ = Guid(stopDescription->OperationId);     
-        HRESULT hr = StringUtility::LpcwstrToWstring(stopDescription->NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-        if (FAILED(hr))
+        auto hr = StringUtility::LpcwstrToWstring(stopDescription->NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
+        if (hr < 0)
         {
             Trace.WriteWarning(TraceComponent, "Failed parsing nodename");
             return ErrorCodeValue::InvalidNameUri;
@@ -144,7 +144,7 @@ Common::ErrorCode StartNodeTransitionDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void StartNodeTransitionDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_NODE_TRANSITION_DESCRIPTION & result) const
+void StartNodeTransitionDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_TRANSITION_DESCRIPTION & result) const
 {
     if (nodeTransitionType_ == FABRIC_NODE_TRANSITION_TYPE_START)
     {
@@ -155,7 +155,7 @@ void StartNodeTransitionDescription::ToPublicApi(__in Common::ScopedHeap & heap,
         startDescription->OperationId = operationId_.AsGUID();
         startDescription->NodeName = heap.AddString(nodeName_);
         startDescription->NodeInstanceId = instanceId_;
-        startDescription->Reserved = NULL;
+        startDescription->Reserved = nullptr;
     }
     else if (nodeTransitionType_ == FABRIC_NODE_TRANSITION_TYPE_STOP)
     {
@@ -167,7 +167,7 @@ void StartNodeTransitionDescription::ToPublicApi(__in Common::ScopedHeap & heap,
         stopDescription->NodeName = heap.AddString(nodeName_);
         stopDescription->NodeInstanceId = instanceId_;
         stopDescription->StopDurationInSeconds = stopDurationInSeconds_;
-        stopDescription->Reserved = NULL;
+        stopDescription->Reserved = nullptr;
     }
     else
     {

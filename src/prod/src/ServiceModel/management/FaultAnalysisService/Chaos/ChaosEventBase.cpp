@@ -4,19 +4,20 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include <ntstatus.h>
-#include "Common/ErrorCode.h"
+#include "Common/Win32Types.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::FaultAnalysisService;
+using enum FABRIC_CHAOS_EVENT_KIND;
 
 ChaosEventBase::ChaosEventBase()
 : kind_(FABRIC_CHAOS_EVENT_KIND_INVALID)
@@ -60,19 +61,19 @@ ChaosEventBase::~ChaosEventBase()
 }
 
 ErrorCode ChaosEventBase::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENT & publicChaosEvent) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENT & publicChaosEvent) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     publicChaosEvent.Kind = FABRIC_CHAOS_EVENT_KIND_INVALID;
-    publicChaosEvent.Value = NULL;
+    publicChaosEvent.Value = nullptr;
     return ErrorCode::Success();
 }
 
 ErrorCode ChaosEventBase::FromPublicApi(
     FABRIC_CHAOS_EVENT const & publicChaosEvent)
 {
-    UNREFERENCED_PARAMETER(publicChaosEvent);
+    (void)publicChaosEvent;
     kind_ = FABRIC_CHAOS_EVENT_KIND_INVALID;
     return ErrorCode(ErrorCodeValue::InvalidArgument);
 }
@@ -134,10 +135,10 @@ ChaosEventBaseSPtr ChaosEventBase::CreateSPtr(FABRIC_CHAOS_EVENT_KIND kind)
     }
 }
 
-NTSTATUS ChaosEventBase::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Common::NtStatus ChaosEventBase::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return 0;
 }

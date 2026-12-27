@@ -27,7 +27,7 @@ namespace Management
             ULONG const & get_Minute() const { return minute_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_TIME_UTC const &);
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CHAOS_SCHEDULE_TIME_UTC &) const;
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_SCHEDULE_TIME_UTC &) const;
 
             FABRIC_FIELDS_02(
                 hour_,

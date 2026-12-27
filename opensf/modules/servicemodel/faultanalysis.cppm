@@ -45,4 +45,42 @@ export namespace Management::FaultAnalysisService
     using ::Management::FaultAnalysisService::StopNodeDescriptionInternal;
     using ::Management::FaultAnalysisService::StopNodeDescriptionUsingNodeName;
     using ::Management::FaultAnalysisService::StopNodeStatus;
+
+    namespace DataLossMode
+    {
+        using ::Management::FaultAnalysisService::DataLossMode::Enum;
+        using ::Management::FaultAnalysisService::DataLossMode::FromPublicApi;
+        using ::Management::FaultAnalysisService::DataLossMode::ToPublicApi;
+        using ::Management::FaultAnalysisService::DataLossMode::WriteToTextWriter;
+    }
+
+    namespace PartitionSelectorType
+    {
+        using ::Management::FaultAnalysisService::PartitionSelectorType::Enum;
+        using ::Management::FaultAnalysisService::PartitionSelectorType::WriteToTextWriter;
+    }
+
+    namespace QuorumLossMode
+    {
+        using ::Management::FaultAnalysisService::QuorumLossMode::Enum;
+        using ::Management::FaultAnalysisService::QuorumLossMode::FromPublicApi;
+        using ::Management::FaultAnalysisService::QuorumLossMode::ToPublicApi;
+        using ::Management::FaultAnalysisService::QuorumLossMode::WriteToTextWriter;
+    }
+
+    namespace RestartPartitionMode
+    {
+        using ::Management::FaultAnalysisService::RestartPartitionMode::Enum;
+        using ::Management::FaultAnalysisService::RestartPartitionMode::FromPublicApi;
+        using ::Management::FaultAnalysisService::RestartPartitionMode::ToPublicApi;
+        using ::Management::FaultAnalysisService::RestartPartitionMode::WriteToTextWriter;
+    }
+
+    namespace TestCommandProgressState
+    {
+        using ::Management::FaultAnalysisService::TestCommandProgressState::Enum;
+        using ::Management::FaultAnalysisService::TestCommandProgressState::Invalid;
+        using ::Management::FaultAnalysisService::TestCommandProgressState::FromPublicApi;
+        using ::Management::FaultAnalysisService::TestCommandProgressState::ToPublicApi;
+    }
 }

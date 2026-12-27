@@ -2,6 +2,7 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h"
+#include "ServiceModel/management/FaultAnalysisService/FASResource.h"
 
 export module opensf.servicemodel.chaos;
 
@@ -39,6 +40,7 @@ export namespace Management::FaultAnalysisService
     using ::Management::FaultAnalysisService::ChaosTargetFilter;
     using ::Management::FaultAnalysisService::EventContextMap;
     using ::Management::FaultAnalysisService::ExecutingFaultsEvent;
+    using ::Management::FaultAnalysisService::FASResource;
     using ::Management::FaultAnalysisService::GetChaosEventsDescription;
     using ::Management::FaultAnalysisService::GetChaosEventsMessageBody;
     using ::Management::FaultAnalysisService::GetChaosReportDescription;
@@ -53,4 +55,16 @@ export namespace Management::FaultAnalysisService
     using ::Management::FaultAnalysisService::TestErrorEvent;
     using ::Management::FaultAnalysisService::ValidationFailedEvent;
     using ::Management::FaultAnalysisService::WaitingEvent;
+
+    namespace ChaosScheduleStatus
+    {
+        using ::Management::FaultAnalysisService::ChaosScheduleStatus::FromPublicApi;
+        using ::Management::FaultAnalysisService::ChaosScheduleStatus::ToPublicApi;
+    }
+
+    namespace ChaosStatus
+    {
+        using ::Management::FaultAnalysisService::ChaosStatus::FromPublicApi;
+        using ::Management::FaultAnalysisService::ChaosStatus::ToPublicApi;
+    }
 }

@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -52,7 +52,7 @@ ErrorCode InvokeDataLossResult::FromPublicApi(FABRIC_PARTITION_DATA_LOSS_RESULT 
     return ErrorCodeValue::Success;
 }
 
-void InvokeDataLossResult::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_PARTITION_DATA_LOSS_RESULT & publicResult) const
+void InvokeDataLossResult::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_DATA_LOSS_RESULT & publicResult) const
 {   
     auto publicSelectedPartitionPtr = heap.AddItem<FABRIC_SELECTED_PARTITION>();
     selectedPartition_->ToPublicApi(heap, *publicSelectedPartitionPtr);

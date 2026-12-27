@@ -3,13 +3,13 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -49,8 +49,8 @@ ErrorCode ChaosScheduleTimeRangeUtc::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleTimeRangeUtc::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC & result) const
 {
     auto publicStartTimePtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE_TIME_UTC>();
     auto publicEndTimePtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE_TIME_UTC>();

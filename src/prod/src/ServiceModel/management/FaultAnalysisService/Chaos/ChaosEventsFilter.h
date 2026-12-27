@@ -28,7 +28,7 @@ namespace Management
             Common::DateTime const & get_EndTimeUtc() const { return endTimeUtc_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_EVENTS_SEGMENT_FILTER const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CHAOS_EVENTS_SEGMENT_FILTER &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_EVENTS_SEGMENT_FILTER &) const;
 
             FABRIC_FIELDS_02(
                 startTimeUtc_,

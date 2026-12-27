@@ -29,7 +29,7 @@ namespace Management
             bool const & get_IgnoreConstraints() const { return this->ignoreConstraints_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME &) const;
 
             FABRIC_FIELDS_04(
                 newPrimaryNodeName_,

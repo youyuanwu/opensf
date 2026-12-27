@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -55,10 +55,8 @@ ErrorCode NodeTransitionResult::FromPublicApi(FABRIC_NODE_TRANSITION_RESULT cons
     return ErrorCodeValue::Success;
 }
 
-ErrorCode NodeTransitionResult::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_NODE_TRANSITION_RESULT & publicResult)
+ErrorCode NodeTransitionResult::ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_TRANSITION_RESULT & publicResult)
 {
-    UNREFERENCED_PARAMETER(heap);
-
     Trace.WriteInfo(TraceComponent, "Inside NodeTransitionResult::ToPublicApi");
 
     

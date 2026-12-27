@@ -28,8 +28,8 @@ namespace Management
             ChaosEventBaseSPtr const & get_ChaosEvent() const { return chaosEvent_; }
 
             Common::ErrorCode ToPublicApi(
-                __in Common::ScopedHeap & heap,
-                __out FABRIC_CHAOS_EVENT & publicChaosEVent) const;
+                Common::ScopedHeap & heap,
+                FABRIC_CHAOS_EVENT & publicChaosEVent) const;
 
             Common::ErrorCode FromPublicApi(
                 FABRIC_CHAOS_EVENT const & publicChaosEVent);

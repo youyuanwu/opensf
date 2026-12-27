@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -34,8 +34,8 @@ NodeResult::NodeResult(NodeResult && other)
 
 ErrorCode NodeResult::FromPublicApi(FABRIC_NODE_RESULT const & publicResult)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicResult.NodeName, true, nodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicResult.NodeName, true, nodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "NodeResult::FromPublicApi/Failed to parse NodeName");
         return ErrorCode::FromHResult(hr);
@@ -46,7 +46,7 @@ ErrorCode NodeResult::FromPublicApi(FABRIC_NODE_RESULT const & publicResult)
     return ErrorCodeValue::Success;
 }
 
-void NodeResult::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_NODE_RESULT & publicResult) const
+void NodeResult::ToPublicApi(ScopedHeap & heap, FABRIC_NODE_RESULT & publicResult) const
 {
     publicResult.NodeName = heap.AddString(nodeName_);
 

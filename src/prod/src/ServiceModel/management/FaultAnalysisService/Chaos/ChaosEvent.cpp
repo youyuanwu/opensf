@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace std;
@@ -63,8 +63,8 @@ ChaosEvent & ChaosEvent::operator = (ChaosEvent const & other)
 }
 
 ErrorCode ChaosEvent::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENT & publicChaosEvent) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENT & publicChaosEvent) const
 {
     if (chaosEvent_)
     {

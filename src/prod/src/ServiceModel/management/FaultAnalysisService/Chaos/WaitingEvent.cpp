@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -20,6 +19,7 @@ using namespace ServiceModel;
 using namespace std;
 
 using namespace Management::FaultAnalysisService;
+using enum FABRIC_CHAOS_EVENT_KIND;
 
 StringLiteral const TraceComponent("WaitingEvent");
 
@@ -62,13 +62,13 @@ ErrorCode WaitingEvent::FromPublicApi(
 
     timeStampUtc_ = DateTime(publicWaitingEvent->TimeStampUtc);
 
-    HRESULT hr = StringUtility::LpcwstrToWstring(
+    auto hr = StringUtility::LpcwstrToWstring(
         publicWaitingEvent->Reason,
         false,
         ParameterValidator::MinStringSize,
         ParameterValidator::MaxStringSize,
         reason_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteError(TraceComponent, "WaitingEvent::FromPublicApi/Failed to parse Reason: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -78,8 +78,8 @@ ErrorCode WaitingEvent::FromPublicApi(
 }
 
 ErrorCode WaitingEvent::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENT & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENT & result) const
 {
     auto publicWaitingEvent = heap.AddItem<FABRIC_WAITING_EVENT>();
     publicWaitingEvent->TimeStampUtc = timeStampUtc_.AsFileTime;

@@ -3,12 +3,12 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -45,10 +45,10 @@ ErrorCode ChaosScheduleJobActiveDays::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleJobActiveDays::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_SCHEDULE_JOB_ACTIVE_DAYS & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_SCHEDULE_JOB_ACTIVE_DAYS & result) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
 
     result.Sunday = sunday_;
     result.Monday = monday_;

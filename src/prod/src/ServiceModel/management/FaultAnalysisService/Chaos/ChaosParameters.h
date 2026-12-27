@@ -47,7 +47,7 @@ namespace Management
             std::shared_ptr<ChaosTargetFilter> const & get_ChaosTargetFilter() const { return chaosTargetFilter_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_PARAMETERS const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CHAOS_PARAMETERS &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_PARAMETERS &) const;
 
             Common::ErrorCode Validate() const;
 

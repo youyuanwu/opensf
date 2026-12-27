@@ -4,17 +4,15 @@
 // ------------------------------------------------------------
 
 #include <cstddef>
-#include "Common/ErrorCode.h"
-#include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
+#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/management/FaultAnalysisService/FASResource.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace std;
@@ -37,7 +35,7 @@ ErrorCode EventContextMap::FromPublicApi(FABRIC_EVENT_CONTEXT_MAP const & public
 
 Common::ErrorCode EventContextMap::FromPublicApiMap(
     FABRIC_EVENT_CONTEXT_MAP const & publicEventContextMap,
-    __inout std::map<wstring, wstring> & map)
+    std::map<wstring, wstring> & map)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -45,9 +43,9 @@ Common::ErrorCode EventContextMap::FromPublicApiMap(
     {
         auto publicEventContextMapItem = publicEventContextMap.Items[i];
 
-        if (publicEventContextMapItem.Key == NULL || publicEventContextMapItem.Value == NULL)
+        if (publicEventContextMapItem.Key == nullptr || publicEventContextMapItem.Value == nullptr)
         {
-            return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0}", FASResource::GetResources().ChaosContextNullKeyOrValue));
+            return ErrorCode(ErrorCodeValue::InvalidArgument, std::wstring(FASResource::GetResources().ChaosContextNullKeyOrValue));
         }
 
         // Key
@@ -85,8 +83,8 @@ Common::ErrorCode EventContextMap::FromPublicApiMap(
 }
 
 ErrorCode EventContextMap::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_EVENT_CONTEXT_MAP & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_EVENT_CONTEXT_MAP & result) const
 {
     result.Count = 0;
 
@@ -102,7 +100,7 @@ ErrorCode EventContextMap::ToPublicApi(
             i++;
         }
 
-        result.Count = static_cast<ULONG>(map_.size());
+        result.Count = static_cast<decltype(result.Count)>(map_.size());
         result.Items = itemsArray.GetRawArray();
     }
 
