@@ -25,14 +25,14 @@ namespace ServiceModel
         std::wstring const& get_EntityId() const;
         
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-            __out FABRIC_HEALTH_REPORT & healthReport) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+            FABRIC_HEALTH_REPORT & healthReport) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_REPORT const & healthReport,
-            __inout HealthInformation & commonHealthInformation,
-            __out AttributeList & attributes);
+            HealthInformation & commonHealthInformation,
+            AttributeList & attributes);
 
         FABRIC_FIELDS_02(kind_, partitionId_);
 

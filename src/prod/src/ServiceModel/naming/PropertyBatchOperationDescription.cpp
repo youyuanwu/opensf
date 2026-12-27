@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 namespace Naming

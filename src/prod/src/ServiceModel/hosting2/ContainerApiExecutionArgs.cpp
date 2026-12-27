@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
 using namespace std;
@@ -40,8 +40,8 @@ ContainerApiExecutionArgs::ContainerApiExecutionArgs(
 }
 
 ErrorCode ContainerApiExecutionArgs::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_API_EXECUTION_ARGS & apiExecutionArgs) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_API_EXECUTION_ARGS & apiExecutionArgs) const
 {
     apiExecutionArgs.ContainerName = heap.AddString(this->ContainerName);
     apiExecutionArgs.HttpVerb = heap.AddString(this->HttpVerb);

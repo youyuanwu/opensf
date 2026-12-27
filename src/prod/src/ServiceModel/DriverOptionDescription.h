@@ -28,8 +28,8 @@ namespace ServiceModel
         void clear();
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_CONTAINER_DRIVER_OPTION_DESCRIPTION & fabricDriverOptionDesc) const;
+            Common::ScopedHeap & heap,
+            FABRIC_CONTAINER_DRIVER_OPTION_DESCRIPTION & fabricDriverOptionDesc) const;
 
         FABRIC_FIELDS_03(Name, Value, IsEncrypted);
 

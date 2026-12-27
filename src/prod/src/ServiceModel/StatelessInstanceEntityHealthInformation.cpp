@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -22,7 +22,7 @@ INITIALIZE_SIZE_ESTIMATION(StatelessInstanceEntityHealthInformation)
 StatelessInstanceEntityHealthInformation::StatelessInstanceEntityHealthInformation()
     : EntityHealthInformation(FABRIC_HEALTH_REPORT_KIND_STATELESS_SERVICE_INSTANCE)
     , partitionId_(Guid::Empty())
-    , replicaId_(FABRIC_INVALID_REPLICA_ID)
+    , replicaId_(opensf::invalid_replica_id)
 {
 }
 
@@ -36,9 +36,9 @@ StatelessInstanceEntityHealthInformation::StatelessInstanceEntityHealthInformati
 }
 
 ErrorCode StatelessInstanceEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto instanceHealthReport = heap.AddItem<FABRIC_STATELESS_SERVICE_INSTANCE_HEALTH_REPORT>();
     instanceHealthReport->PartitionId = partitionId_.AsGUID();
@@ -52,10 +52,10 @@ ErrorCode StatelessInstanceEntityHealthInformation::ToPublicApi(
 
 ErrorCode StatelessInstanceEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
-    UNREFERENCED_PARAMETER(attributes);
+    (void)attributes;
 
     kind_ = healthReport.Kind;
     auto instanceHealthReport = reinterpret_cast<FABRIC_STATELESS_SERVICE_INSTANCE_HEALTH_REPORT *>(healthReport.Value);

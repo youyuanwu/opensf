@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.servicemodel.health;
 
@@ -25,7 +25,7 @@ UnhealthyState::UnhealthyState()
 {
 }
 
-UnhealthyState::UnhealthyState(ULONG errorCount, ULONG totalCount)
+UnhealthyState::UnhealthyState(Common::Win32ULong errorCount, Common::Win32ULong totalCount)
     : ErrorCount(errorCount)
     , TotalCount(totalCount)
 {
@@ -46,7 +46,7 @@ float UnhealthyState::GetUnhealthyPercent() const
     return GetUnhealthyPercent(ErrorCount, TotalCount);
 }
 
-float UnhealthyState::GetUnhealthyPercent(ULONG errorCount, ULONG totalCount)
+float UnhealthyState::GetUnhealthyPercent(Common::Win32ULong errorCount, Common::Win32ULong totalCount)
 {
     if (totalCount == 0) 
     {
@@ -83,7 +83,7 @@ ClusterUpgradeStateSnapshot & ClusterUpgradeStateSnapshot::operator = (ClusterUp
     return *this;
 }
 
-void ClusterUpgradeStateSnapshot::SetGlobalState(ULONG errorCount, ULONG totalCount)
+void ClusterUpgradeStateSnapshot::SetGlobalState(Common::Win32ULong errorCount, Common::Win32ULong totalCount)
 {
     globalUnhealthyState_.ErrorCount = errorCount;
     globalUnhealthyState_.TotalCount = totalCount;
@@ -96,8 +96,8 @@ bool ClusterUpgradeStateSnapshot::IsValid() const
 
 void ClusterUpgradeStateSnapshot::AddUpgradeDomainEntry(
     std::wstring const & upgradeDomainName,
-    ULONG errorCount,
-    ULONG totalCount)
+    Common::Win32ULong errorCount,
+    Common::Win32ULong totalCount)
 {
     auto result = upgradeDomainUnhealthyStates_.insert(
         UpgradeDomainStatusPair(upgradeDomainName, UnhealthyState(errorCount, totalCount)));
@@ -116,8 +116,8 @@ bool ClusterUpgradeStateSnapshot::HasUpgradeDomainEntry(std::wstring const & upg
 
 Common::ErrorCode ClusterUpgradeStateSnapshot::TryGetUpgradeDomainEntry(
     std::wstring const & upgradeDomainName,
-    __inout ULONG & errorCount,
-    __inout ULONG & totalCount) const
+    Common::Win32ULong & errorCount,
+    Common::Win32ULong & totalCount) const
 {
     auto it = upgradeDomainUnhealthyStates_.find(upgradeDomainName);
     if (it == upgradeDomainUnhealthyStates_.end())
@@ -131,9 +131,9 @@ Common::ErrorCode ClusterUpgradeStateSnapshot::TryGetUpgradeDomainEntry(
 }
 
 bool ClusterUpgradeStateSnapshot::IsGlobalDeltaRespected(
-    ULONG errorCount,
-    ULONG totalCount,
-    BYTE maxPercentDelta) const
+    Common::Win32ULong errorCount,
+    Common::Win32ULong totalCount,
+    unsigned char maxPercentDelta) const
 {
     return IsDeltaRespected(
         GlobalUnhealthyState.ErrorCount, 
@@ -144,18 +144,18 @@ bool ClusterUpgradeStateSnapshot::IsGlobalDeltaRespected(
 }
 
 bool ClusterUpgradeStateSnapshot::IsDeltaRespected(
-    ULONG baselineErrorCount,
-    ULONG baselineTotalCount,
-    ULONG errorCount,
-    ULONG totalCount,
-    BYTE maxPercentDelta) 
+    Common::Win32ULong baselineErrorCount,
+    Common::Win32ULong baselineTotalCount,
+    Common::Win32ULong errorCount,
+    Common::Win32ULong totalCount,
+    unsigned char maxPercentDelta)
 {
     float baseUnhealthyPercent = UnhealthyState::GetUnhealthyPercent(baselineErrorCount, baselineTotalCount);
     float newUnhealthyPercent = UnhealthyState::GetUnhealthyPercent(errorCount, totalCount);
     return newUnhealthyPercent - baseUnhealthyPercent <= static_cast<float>(maxPercentDelta);
 }
 
-void ClusterUpgradeStateSnapshot::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ClusterUpgradeStateSnapshot::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     if (!IsValid())
     {

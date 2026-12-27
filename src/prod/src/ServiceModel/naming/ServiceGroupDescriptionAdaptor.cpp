@@ -3,17 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 using namespace std;
 using namespace ServiceModel;
 using namespace Common;
 
-HRESULT ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper()
+Common::Win32Long ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper()
 {
     CServiceGroupDescription cServiceGroupDescription;
 
@@ -21,16 +23,16 @@ HRESULT ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper()
     {
     case FABRIC_SERVICE_KIND_STATELESS:
         {
-            cServiceGroupDescription.HasPersistedState = FALSE;
+            cServiceGroupDescription.HasPersistedState = false;
             break;
         }
     case FABRIC_SERVICE_KIND_STATEFUL:
         {
-            cServiceGroupDescription.HasPersistedState = TRUE;
+            cServiceGroupDescription.HasPersistedState = true;
             break;
         }
     default:
-        return E_INVALIDARG;
+        return ErrorCodeValue::InvalidArgument;
     }
 
     if (initializationData_.size() != 0)
@@ -45,8 +47,8 @@ HRESULT ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper()
     cServiceGroupDescription.ServiceGroupMemberData.resize(serviceGroupMemberDescriptions_.size());
     for (size_t i = 0; i < serviceGroupMemberDescriptions_.size(); i++)
     {
-        HRESULT hr = MemberDescriptionToPartitionedServiceDescWrapper(cServiceGroupDescription.ServiceGroupMemberData[i], i);
-        if (FAILED(hr))
+        auto hr = MemberDescriptionToPartitionedServiceDescWrapper(cServiceGroupDescription.ServiceGroupMemberData[i], i);
+        if (hr < 0)
         {
             return hr;
         }
@@ -58,10 +60,10 @@ HRESULT ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper()
 
     isServiceGroup_ = true;
 
-    return S_OK;
+    return ErrorCodeValue::Success;
 }
 
-HRESULT ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDescWrapper(__in CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index)
+Common::Win32Long ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDescWrapper(CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index)
 {
     cServiceGroupMemberDescription.Identifier = Common::Guid::NewGuid().AsGUID();
 
@@ -78,7 +80,7 @@ HRESULT ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDes
             break;
         }
     default:
-        return E_INVALIDARG;
+        return ErrorCodeValue::InvalidArgument;
     }
 
     cServiceGroupMemberDescription.ServiceType = serviceGroupMemberDescriptions_[index].getServiceTypeName();
@@ -92,7 +94,7 @@ HRESULT ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDes
                 serviceGroupMemberDescriptions_[index].getInitializationData().begin() + serviceGroupMemberDescriptions_[index].getInitializationData().size());
     }
 
-    for (ULONG i = 0; i < serviceGroupMemberDescriptions_[index].getMetrics().size(); i++)
+    for (Common::Win32ULong i = 0; i < serviceGroupMemberDescriptions_[index].getMetrics().size(); i++)
     {
 
         CServiceGroupMemberLoadMetricDescription cServiceGroupMemberLoadMetricDescription;
@@ -105,10 +107,10 @@ HRESULT ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDes
         cServiceGroupMemberDescription.Metrics.push_back(cServiceGroupMemberLoadMetricDescription);
     }
 
-    return S_OK;
+    return ErrorCodeValue::Success;
 }
 
-HRESULT ServiceGroupDescriptionAdaptor::FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription)
+Common::Win32Long ServiceGroupDescriptionAdaptor::FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription)
 {
     serviceGroupMemberDescriptions_.resize(cServiceGroupDescription.ServiceGroupMemberData.size());
 
@@ -131,5 +133,5 @@ HRESULT ServiceGroupDescriptionAdaptor::FromPartitionedServiceDescWrapper(CServi
         serviceGroupMemberDescriptions_[i].setMetrics(serviceLoadMetricDescriptions);
     }
 
-    return S_OK;
+    return ErrorCodeValue::Success;
 }

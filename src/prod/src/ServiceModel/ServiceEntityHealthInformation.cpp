@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -27,7 +26,7 @@ INITIALIZE_SIZE_ESTIMATION(ServiceEntityHealthInformation)
 ServiceEntityHealthInformation::ServiceEntityHealthInformation()
     : EntityHealthInformation(FABRIC_HEALTH_REPORT_KIND_SERVICE)
     , serviceName_()
-    , instanceId_(FABRIC_INVALID_INSTANCE_ID)
+    , instanceId_(opensf::invalid_instance_id)
 {
 }
 
@@ -41,9 +40,9 @@ ServiceEntityHealthInformation::ServiceEntityHealthInformation(
 }
 
 ErrorCode ServiceEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto serviceHealthReport = heap.AddItem<FABRIC_SERVICE_HEALTH_REPORT>();
 
@@ -57,21 +56,21 @@ ErrorCode ServiceEntityHealthInformation::ToPublicApi(
 
 ErrorCode ServiceEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
-    UNREFERENCED_PARAMETER(attributes);
+    (void)attributes;
 
     kind_ = healthReport.Kind;
 
     auto serviceHealthReport = reinterpret_cast<FABRIC_SERVICE_HEALTH_REPORT *>(healthReport.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(serviceHealthReport->ServiceName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, serviceName_);
-    if (!SUCCEEDED(hr))
+    if (hr < 0)
     {
         return ErrorCode::FromHResult(hr);
     }
 
-    instanceId_ = FABRIC_INVALID_INSTANCE_ID;
+    instanceId_ = opensf::invalid_instance_id;
     return commonHealthInformation.FromCommonPublicApi(*serviceHealthReport->HealthInformation);
 }

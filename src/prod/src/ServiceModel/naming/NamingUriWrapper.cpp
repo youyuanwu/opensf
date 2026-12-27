@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 using namespace std;
@@ -19,14 +19,14 @@ NamingUriWrapper::NamingUriWrapper(wstring const &uri)
 {
 }
 
-ErrorCode NamingUriWrapper::FromPublicApi(__in FABRIC_URI const & uriString)
+ErrorCode NamingUriWrapper::FromPublicApi(FABRIC_URI const & uriString)
 {
     if (uriString == nullptr) { return ErrorCodeValue::InvalidArgument; }
     uriString_ = uriString;
     return ErrorCode::Success();
 }
 
-void NamingUriWrapper::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_URI & uriString) const
+void NamingUriWrapper::ToPublicApi(Common::ScopedHeap & heap, FABRIC_URI & uriString) const
 {
     uriString = heap.AddString(uriString_);
 }

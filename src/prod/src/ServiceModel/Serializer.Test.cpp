@@ -1967,6 +1967,7 @@ namespace ServiceModelTests
         void NodeStopTransitionPublicRoundTrip();
         void ChaosContextPublicRoundTrip();
         void ResourceMeasurementMapRoundTrip();
+        void ResourcePolicyPreservesUnsignedLimits();
         void ContainerHealthEventRoundTrip();
         void ChaosStoppedEventRoundTrip();
         void ServiceManifestSanity();
@@ -2362,6 +2363,26 @@ namespace ServiceModelTests
         expect(wstring(output.Items[0].Value) == item.Value);
     }
 
+    void Cases::ResourcePolicyPreservesUnsignedLimits()
+    {
+        ResourceGovernancePolicyDescription policy;
+        policy.MemoryInMB = 0x80000001u;
+        policy.NanoCpus = 0x100000002ULL;
+        policy.DiskQuotaInMB = 0x80000003u;
+        policy.KernelMemoryInMB = 0x80000004u;
+        policy.ShmSizeInMB = 0x80000005u;
+        ScopedHeap heap;
+        FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION output{};
+        expect(policy.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.MemoryInMB == policy.MemoryInMB);
+        expect(output.NanoCpus == policy.NanoCpus);
+        expect(output.Reserved != nullptr) << fatal;
+        auto extension = static_cast<FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION_EX1 const *>(output.Reserved);
+        expect(extension->DiskQuotaInMB == policy.DiskQuotaInMB);
+        expect(extension->KernelMemoryInMB == policy.KernelMemoryInMB);
+        expect(extension->ShmSizeInMB == policy.ShmSizeInMB);
+    }
+
     void Cases::ResourceMeasurementMapRoundTrip()
     {
         using namespace Management::ResourceMonitor;
@@ -2685,6 +2706,7 @@ namespace ServiceModelTests
         "ServiceModelSerializerTestSuite/NodeStopTransitionPublicRoundTrip"_test = [] { Cases().NodeStopTransitionPublicRoundTrip(); };
         "ServiceModelSerializerTestSuite/ChaosContextPublicRoundTrip"_test = [] { Cases().ChaosContextPublicRoundTrip(); };
         "ServiceModelSerializerTestSuite/ResourceMeasurementMapRoundTrip"_test = [] { Cases().ResourceMeasurementMapRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ResourcePolicyPreservesUnsignedLimits"_test = [] { Cases().ResourcePolicyPreservesUnsignedLimits(); };
         "ServiceModelSerializerTestSuite/ContainerHealthEventRoundTrip"_test = [] { Cases().ContainerHealthEventRoundTrip(); };
         "ServiceModelSerializerTestSuite/ChaosStoppedEventRoundTrip"_test = [] { Cases().ChaosStoppedEventRoundTrip(); };
         "ServiceModelSerializerTestSuite/ServiceManifestSanity"_test = [] { Cases().ServiceManifestSanity(); };

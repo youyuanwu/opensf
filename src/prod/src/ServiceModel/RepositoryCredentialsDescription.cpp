@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -137,8 +137,8 @@ void RepositoryCredentialsDescription::clear()
 }
 
 ErrorCode RepositoryCredentialsDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_REPOSITORY_CREDENTIAL_DESCRIPTION & fabricCredential) const
+    ScopedHeap & heap,
+    FABRIC_REPOSITORY_CREDENTIAL_DESCRIPTION & fabricCredential) const
 {
     fabricCredential.AccountName = heap.AddString(this->AccountName);
     fabricCredential.Password = heap.AddString(this->Password);

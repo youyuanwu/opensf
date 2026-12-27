@@ -5,12 +5,12 @@
 
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
 using namespace std;
@@ -75,8 +75,8 @@ void StoreFolderInfo::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 void StoreFolderInfo::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM & publicImageStoreFolderInfo) const
+    Common::ScopedHeap & heap,
+    FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM & publicImageStoreFolderInfo) const
 {
     publicImageStoreFolderInfo.StoreRelativePath = heap.AddString(this->storeRelativePath_);
     publicImageStoreFolderInfo.FileCount = heap.AddString(StringUtility::ToWString(fileCount_));

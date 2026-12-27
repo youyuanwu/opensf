@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -32,9 +32,9 @@ PartitionEntityHealthInformation::PartitionEntityHealthInformation(Guid const& p
 }
 
 ErrorCode PartitionEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto partitionHealthReport = heap.AddItem<FABRIC_PARTITION_HEALTH_REPORT>();
     partitionHealthReport->PartitionId = partitionId_.AsGUID();
@@ -47,10 +47,10 @@ ErrorCode PartitionEntityHealthInformation::ToPublicApi(
 
 ErrorCode PartitionEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
-    UNREFERENCED_PARAMETER(attributes);
+    (void)attributes;
 
     kind_ = healthReport.Kind;
     auto partitionHealthReport = reinterpret_cast<FABRIC_PARTITION_HEALTH_REPORT *>(healthReport.Value);

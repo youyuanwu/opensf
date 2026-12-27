@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.failover;
 
 using namespace std;
@@ -86,10 +87,10 @@ bool ApplicationMetricDescription::operator != (ApplicationMetricDescription con
     return !(*this == other);
 }
 
-Common::ErrorCode ApplicationMetricDescription::FromPublicApi(__in FABRIC_APPLICATION_METRIC_DESCRIPTION const & nativeDescription)
+Common::ErrorCode ApplicationMetricDescription::FromPublicApi(FABRIC_APPLICATION_METRIC_DESCRIPTION const & nativeDescription)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(nativeDescription.Name, false, name_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    auto hr = StringUtility::LpcwstrToWstring(nativeDescription.Name, false, name_);
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     reservationNodeCapacity_ = (uint)nativeDescription.NodeReservationCapacity;
     maximumNodeCapacity_ = (uint)nativeDescription.MaximumNodeCapacity;
@@ -98,7 +99,7 @@ Common::ErrorCode ApplicationMetricDescription::FromPublicApi(__in FABRIC_APPLIC
     return ErrorCode::Success();
 }
 
-bool ApplicationMetricDescription::TryValidate(__out wstring & validationErrorMessage, uint maximumNodes) const
+bool ApplicationMetricDescription::TryValidate(wstring & validationErrorMessage, uint maximumNodes) const
 {
     if (name_.size() == 0)
     {

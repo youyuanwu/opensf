@@ -5,10 +5,10 @@
 
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.management;
 
 using namespace Common;
@@ -65,7 +65,7 @@ UpgradeOrchestrationServiceState::UpgradeOrchestrationServiceState(
 { 
 }
 
-void UpgradeOrchestrationServiceState::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_UPGRADE_ORCHESTRATION_SERVICE_STATE & state) const
+void UpgradeOrchestrationServiceState::ToPublicApi(Common::ScopedHeap & heap, FABRIC_UPGRADE_ORCHESTRATION_SERVICE_STATE & state) const
 {
 	state.CurrentCodeVersion = heap.AddString(currentCodeVersion_);
 	state.CurrentManifestVersion = heap.AddString(currentManifestVersion_);

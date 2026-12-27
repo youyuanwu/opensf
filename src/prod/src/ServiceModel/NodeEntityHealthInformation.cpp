@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.federation;
 import opensf.servicemodel.health;
 
@@ -45,9 +44,9 @@ NodeEntityHealthInformation::NodeEntityHealthInformation(
 }
 
 ErrorCode NodeEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * healthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * healthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto nodeHealthInformation = heap.AddItem<FABRIC_NODE_HEALTH_REPORT>();
     nodeHealthInformation->NodeName = heap.AddString(nodeName_);
@@ -60,14 +59,14 @@ ErrorCode NodeEntityHealthInformation::ToPublicApi(
 
 ErrorCode NodeEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
     kind_ = healthReport.Kind;
 
     auto nodeHealthInformation = reinterpret_cast<FABRIC_NODE_HEALTH_REPORT *>(healthReport.Value);
     auto hr = StringUtility::LpcwstrToWstring(nodeHealthInformation->NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (!SUCCEEDED(hr))
+    if (hr < 0)
     {
         return ErrorCode(ErrorCodeValue::InvalidArgument);
     }

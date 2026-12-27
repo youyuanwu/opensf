@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -32,28 +32,28 @@ FabricUpgradeDescriptionWrapper::FabricUpgradeDescriptionWrapper()
 
 ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPTION const & publicDescription)
 {
-    if (publicDescription.CodeVersion == NULL && publicDescription.ConfigVersion == NULL)
+    if (publicDescription.CodeVersion == nullptr && publicDescription.ConfigVersion == nullptr)
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    if (publicDescription.CodeVersion != NULL)
+    if (publicDescription.CodeVersion != nullptr)
     {
-        HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.CodeVersion, false, codeVersion_);
-        if (!SUCCEEDED(hr)) { return ErrorCode::FromHResult(hr); }
+        auto hr = StringUtility::LpcwstrToWstring(publicDescription.CodeVersion, false, codeVersion_);
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
     }
 
-    if (publicDescription.ConfigVersion != NULL)
+    if (publicDescription.ConfigVersion != nullptr)
     {
-        HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.ConfigVersion, false, configVersion_);
-        if (!SUCCEEDED(hr)) { return ErrorCode::FromHResult(hr); }
+        auto hr = StringUtility::LpcwstrToWstring(publicDescription.ConfigVersion, false, configVersion_);
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
     }
 
     if (publicDescription.UpgradeKind == FABRIC_UPGRADE_KIND_ROLLING)
     {
         upgradeType_ = publicDescription.UpgradeKind;
 
-        if (publicDescription.UpgradePolicyDescription == NULL)
+        if (publicDescription.UpgradePolicyDescription == nullptr)
         {
             return ErrorCodeValue::ArgumentNull;
         }
@@ -69,18 +69,18 @@ ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPT
             case FABRIC_ROLLING_UPGRADE_MODE_MONITORED:
                 rollingUpgradeMode_ = policyDescription->RollingUpgradeMode;
 
-                if (policyDescription->Reserved != NULL)
+                if (policyDescription->Reserved != nullptr)
                 {
                     auto policyDescriptionEx = reinterpret_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX1*>(policyDescription->Reserved);
 
-                    if (policyDescriptionEx != NULL)
+                    if (policyDescriptionEx != nullptr)
                     {
-                        if (policyDescriptionEx->MonitoringPolicy != NULL)
+                        if (policyDescriptionEx->MonitoringPolicy != nullptr)
                         {
                             monitoringPolicy_.FromPublicApi(*policyDescriptionEx->MonitoringPolicy);
                         }
 
-                        if (policyDescriptionEx->HealthPolicy != NULL)
+                        if (policyDescriptionEx->HealthPolicy != nullptr)
                         {
                             healthPolicy_ = make_shared<ClusterHealthPolicy>();
                             healthPolicy_->FromPublicApi(*reinterpret_cast<FABRIC_CLUSTER_HEALTH_POLICY*>(policyDescriptionEx->HealthPolicy));
@@ -88,23 +88,23 @@ ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPT
 
                         auto policyDescriptionEx2 = reinterpret_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX2*>(policyDescriptionEx->Reserved);
 
-                        if (policyDescriptionEx2 != NULL)
+                        if (policyDescriptionEx2 != nullptr)
                         {
-                            if (policyDescriptionEx2->EnableDeltaHealthEvaluation == TRUE)
+                            if (policyDescriptionEx2->EnableDeltaHealthEvaluation == 1)
                             {
                                 enableDeltaHealthEvaluation_ = true;
                             }
                             
-                            if (policyDescriptionEx2->UpgradeHealthPolicy != NULL)
+                            if (policyDescriptionEx2->UpgradeHealthPolicy != nullptr)
                             {
                                 upgradeHealthPolicy_ = make_shared<ClusterUpgradeHealthPolicy>();
                                 upgradeHealthPolicy_->FromPublicApi(*reinterpret_cast<FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY*>(policyDescriptionEx2->UpgradeHealthPolicy));
                             }
 
-                            if (policyDescriptionEx2->Reserved != NULL)
+                            if (policyDescriptionEx2->Reserved != nullptr)
                             {
                                 auto policyDescriptionEx3 = static_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX3*>(policyDescriptionEx2->Reserved);
-                                if (policyDescriptionEx3->ApplicationHealthPolicyMap != NULL)
+                                if (policyDescriptionEx3->ApplicationHealthPolicyMap != nullptr)
                                 {
                                     applicationHealthPolicies_ = make_shared<ApplicationHealthPolicyMap>();
                                     auto error = applicationHealthPolicies_->FromPublicApi(*policyDescriptionEx3->ApplicationHealthPolicyMap);
@@ -124,7 +124,7 @@ ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPT
                 return ErrorCodeValue::InvalidArgument;
         }
 
-        if (policyDescription->ForceRestart == TRUE)
+        if (policyDescription->ForceRestart == 1)
         {
             forceRestart_ = true;
         }
@@ -135,7 +135,7 @@ ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPT
     return ErrorCodeValue::Success;
 }
 
-void FabricUpgradeDescriptionWrapper::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_UPGRADE_DESCRIPTION & publicDescription) const
+void FabricUpgradeDescriptionWrapper::ToPublicApi(ScopedHeap & heap, FABRIC_UPGRADE_DESCRIPTION & publicDescription) const
 {
     publicDescription.CodeVersion = heap.AddString(codeVersion_);
     publicDescription.ConfigVersion = heap.AddString(configVersion_);
@@ -171,12 +171,12 @@ void FabricUpgradeDescriptionWrapper::ToPublicApi(__in ScopedHeap & heap, __out 
                 }
                 else
                 {
-                    policyDescriptionEx->HealthPolicy = NULL;
+                    policyDescriptionEx->HealthPolicy = nullptr;
                 }
                 
                 auto policyDescriptionEx2 = heap.AddItem<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX2>();
 
-                policyDescriptionEx2->EnableDeltaHealthEvaluation = enableDeltaHealthEvaluation_ ? TRUE : FALSE;
+                policyDescriptionEx2->EnableDeltaHealthEvaluation = enableDeltaHealthEvaluation_;
 
                 if (upgradeHealthPolicy_)
                 {
@@ -207,7 +207,7 @@ void FabricUpgradeDescriptionWrapper::ToPublicApi(__in ScopedHeap & heap, __out 
                 policyDescription->RollingUpgradeMode = FABRIC_ROLLING_UPGRADE_MODE_INVALID;
         }
 
-        policyDescription->ForceRestart = (forceRestart_ ? TRUE : FALSE);
+        policyDescription->ForceRestart = forceRestart_;
 
         policyDescription->UpgradeReplicaSetCheckTimeoutInSeconds = replicaSetCheckTimeoutInSeconds_;
 
@@ -216,7 +216,7 @@ void FabricUpgradeDescriptionWrapper::ToPublicApi(__in ScopedHeap & heap, __out 
     else
     {
         publicDescription.UpgradeKind = FABRIC_UPGRADE_KIND_INVALID;
-        publicDescription.UpgradePolicyDescription = NULL;
+        publicDescription.UpgradePolicyDescription = nullptr;
     }
 }
 

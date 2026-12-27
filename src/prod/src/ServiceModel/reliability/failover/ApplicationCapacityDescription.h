@@ -42,9 +42,9 @@ namespace Reliability
         std::vector<Reliability::ApplicationMetricDescription> const& get_Metrics() const { return metrics_; };
         void put_Metrics(std::vector<Reliability::ApplicationMetricDescription> const& metrics) { metrics_ = metrics; }
 
-        Common::ErrorCode FromPublicApi(__in const FABRIC_APPLICATION_CAPACITY_DESCRIPTION * nativeDescription);
+        Common::ErrorCode FromPublicApi(const FABRIC_APPLICATION_CAPACITY_DESCRIPTION * nativeDescription);
 
-        bool TryValidate(__out std::wstring & validationErrorMessage) const;
+        bool TryValidate(std::wstring & validationErrorMessage) const;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 

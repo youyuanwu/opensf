@@ -26,7 +26,7 @@ namespace ServiceModel
 
         ~ApplicationDescriptionWrapper() {};
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_APPLICATION_DESCRIPTION const &appDesc);
+        Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_DESCRIPTION const &appDesc);
 
         __declspec(property(get = get_AppName)) std::wstring const &ApplicationName;
         __declspec(property(get = get_AppTypeName)) std::wstring const &ApplicationTypeName;

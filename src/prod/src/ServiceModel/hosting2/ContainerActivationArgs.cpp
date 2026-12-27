@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
 using namespace std;
@@ -49,8 +49,8 @@ ContainerActivationArgs::ContainerActivationArgs(
 }
 
 ErrorCode ContainerActivationArgs::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_ACTIVATION_ARGS & fabricActivationArgs) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_ACTIVATION_ARGS & fabricActivationArgs) const
 {
     fabricActivationArgs.IsUserLocalSystem = this->IsUserLocalSystem;
     fabricActivationArgs.AppHostId = heap.AddString(this->AppHostId);

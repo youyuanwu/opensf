@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -22,8 +22,8 @@ INITIALIZE_SIZE_ESTIMATION(StatefulReplicaEntityHealthInformation)
 StatefulReplicaEntityHealthInformation::StatefulReplicaEntityHealthInformation()
     : EntityHealthInformation(FABRIC_HEALTH_REPORT_KIND_STATEFUL_SERVICE_REPLICA)
     , partitionId_(Guid::Empty())
-    , replicaId_(FABRIC_INVALID_REPLICA_ID)
-    , replicaInstanceId_(FABRIC_INVALID_INSTANCE_ID)
+    , replicaId_(opensf::invalid_replica_id)
+    , replicaInstanceId_(opensf::invalid_instance_id)
 {
 }
 
@@ -39,9 +39,9 @@ StatefulReplicaEntityHealthInformation::StatefulReplicaEntityHealthInformation(
 }
 
 ErrorCode StatefulReplicaEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto replicaHealthInformation = heap.AddItem<FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH_REPORT>();
     replicaHealthInformation->PartitionId = partitionId_.AsGUID();
@@ -55,10 +55,10 @@ ErrorCode StatefulReplicaEntityHealthInformation::ToPublicApi(
 
 ErrorCode StatefulReplicaEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
-    UNREFERENCED_PARAMETER(attributes);
+    (void)attributes;
 
     kind_ = healthReport.Kind;
     auto replicaHealthInformation = reinterpret_cast<FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH_REPORT *>(healthReport.Value);

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
 using namespace std;
@@ -36,7 +36,7 @@ ContainerImageDescription::ContainerImageDescription(
 {
 }
 
-void ContainerImageDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ContainerImageDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("ContainerImageDescription { ");
     w.Write("imageName = {0}, ", imageName_);
@@ -46,8 +46,8 @@ void ContainerImageDescription::WriteTo(__in TextWriter & w, FormatOptions const
 }
 
 ErrorCode ContainerImageDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_IMAGE_DESCRIPTION & fabricContainerImageDesc) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_IMAGE_DESCRIPTION & fabricContainerImageDesc) const
 {
     fabricContainerImageDesc.ImageName = heap.AddString(this->ImageName);
 

@@ -28,8 +28,8 @@ namespace ServiceModel
         void clear();
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_CONTAINER_HEALTH_CONFIG_DESCRIPTION & fabricHealthConfig) const;
+            Common::ScopedHeap & heap,
+            FABRIC_CONTAINER_HEALTH_CONFIG_DESCRIPTION & fabricHealthConfig) const;
 
         FABRIC_FIELDS_02(IncludeDockerHealthStatusInSystemHealthReport, RestartContainerOnUnhealthyDockerHealthStatus);
 

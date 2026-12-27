@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.management;
 
 using namespace Common;
@@ -29,13 +28,13 @@ GetSecretsDescription::~GetSecretsDescription()
 {
 }
 
-Common::ErrorCode GetSecretsDescription::FromPublicApi(__in FABRIC_SECRET_REFERENCE_LIST const * secretReferenceList, __in BOOLEAN includeValue)
+Common::ErrorCode GetSecretsDescription::FromPublicApi(FABRIC_SECRET_REFERENCE_LIST const * secretReferenceList, unsigned char includeValue)
 {
     this->includeValue_ = includeValue == 0 ? false : true;
     return SecretReferencesDescription::FromPublicApi(secretReferenceList);
 }
 
-Common::ErrorCode GetSecretsDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SECRET_REFERENCE_LIST & secretReferenceList, __out BOOLEAN & includeValue) const
+Common::ErrorCode GetSecretsDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECRET_REFERENCE_LIST & secretReferenceList, unsigned char & includeValue) const
 {
     includeValue = this->includeValue_ ? 1 : 0;
     return SecretReferencesDescription::ToPublicApi(heap, secretReferenceList);

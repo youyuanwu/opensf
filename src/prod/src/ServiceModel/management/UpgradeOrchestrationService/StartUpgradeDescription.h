@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Management
 {
     namespace UpgradeOrchestrationService
@@ -23,10 +25,10 @@ namespace Management
                 Common::TimeSpan const &,
                 Common::TimeSpan const &,
                 Common::TimeSpan const &,
-                BYTE &,
-                BYTE &,
-                BYTE &,
-                BYTE &,
+                unsigned char &,
+                unsigned char &,
+                unsigned char &,
+                unsigned char &,
                 ServiceModel::ApplicationHealthPolicyMap &&);
 
             StartUpgradeDescription & operator = (StartUpgradeDescription const & other) = default;
@@ -39,14 +41,14 @@ namespace Management
             __declspec(property(get = get_HealthCheckStableDurationInSeconds)) Common::TimeSpan const HealthCheckStableDurationInSeconds;
             __declspec(property(get = get_UpgradeDomainTimeoutInSeconds)) Common::TimeSpan const UpgradeDomainTimeoutInSeconds;
             __declspec(property(get = get_UpgradeTimeoutInSeconds)) Common::TimeSpan const UpgradeTimeoutInSeconds;
-            __declspec(property(get = get_MaxPercentUnhealthyApplications)) BYTE MaxPercentUnhealthyApplications;
-            inline BYTE get_MaxPercentUnhealthyApplications() const { return maxPercentUnhealthyApplications_; }
-            __declspec(property(get = get_MaxPercentUnhealthyNodes)) BYTE MaxPercentUnhealthyNodes;
-            inline BYTE get_MaxPercentUnhealthyNodes() const { return maxPercentUnhealthyNodes_; }
-            __declspec(property(get = get_MaxPercentDeltaUnhealthyNodes)) BYTE MaxPercentDeltaUnhealthyNodes;
-            inline BYTE get_MaxPercentDeltaUnhealthyNodes() const { return maxPercentDeltaUnhealthyNodes_; }
-            __declspec(property(get = get_MaxPercentUpgradeDomainDeltaUnhealthyNodes)) BYTE MaxPercentUpgradeDomainDeltaUnhealthyNodes;
-            inline BYTE get_MaxPercentUpgradeDomainDeltaUnhealthyNodes() const { return maxPercentUpgradeDomainDeltaUnhealthyNodes_; }
+            __declspec(property(get = get_MaxPercentUnhealthyApplications)) unsigned char MaxPercentUnhealthyApplications;
+            inline unsigned char get_MaxPercentUnhealthyApplications() const { return maxPercentUnhealthyApplications_; }
+            __declspec(property(get = get_MaxPercentUnhealthyNodes)) unsigned char MaxPercentUnhealthyNodes;
+            inline unsigned char get_MaxPercentUnhealthyNodes() const { return maxPercentUnhealthyNodes_; }
+            __declspec(property(get = get_MaxPercentDeltaUnhealthyNodes)) unsigned char MaxPercentDeltaUnhealthyNodes;
+            inline unsigned char get_MaxPercentDeltaUnhealthyNodes() const { return maxPercentDeltaUnhealthyNodes_; }
+            __declspec(property(get = get_MaxPercentUpgradeDomainDeltaUnhealthyNodes)) unsigned char MaxPercentUpgradeDomainDeltaUnhealthyNodes;
+            inline unsigned char get_MaxPercentUpgradeDomainDeltaUnhealthyNodes() const { return maxPercentUpgradeDomainDeltaUnhealthyNodes_; }
             __declspec(property(get = get_ApplicationHealthPolicies)) ServiceModel::ApplicationHealthPolicyMap ApplicationHealthPolicies;
             inline ServiceModel::ApplicationHealthPolicyMap get_ApplicationHealthPolicies() const { return applicationHealthPolicies_; }
 
@@ -63,7 +65,7 @@ namespace Management
             void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
             Common::ErrorCode FromPublicApi(FABRIC_START_UPGRADE_DESCRIPTION const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_START_UPGRADE_DESCRIPTION &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_UPGRADE_DESCRIPTION &) const;
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterConfig, clusterConfig_)
@@ -99,13 +101,13 @@ namespace Management
             Common::TimeSpan healthCheckStableDuration_;
             Common::TimeSpan upgradeDomainTimeout_;
             Common::TimeSpan upgradeTimeout_;
-            BYTE maxPercentUnhealthyApplications_;
-            BYTE maxPercentUnhealthyNodes_;
-            BYTE maxPercentDeltaUnhealthyNodes_;
-            BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes_;
+            unsigned char maxPercentUnhealthyApplications_;
+            unsigned char maxPercentUnhealthyNodes_;
+            unsigned char maxPercentDeltaUnhealthyNodes_;
+            unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes_;
 
-            Common::TimeSpan FromPublicTimeInSeconds(DWORD time);
-            DWORD ToPublicTimeInSeconds(Common::TimeSpan const & time) const;
+            Common::TimeSpan FromPublicTimeInSeconds(Common::Win32ULong time);
+            Common::Win32ULong ToPublicTimeInSeconds(Common::TimeSpan const & time) const;
 
             ServiceModel::ApplicationHealthPolicyMap applicationHealthPolicies_;
         };

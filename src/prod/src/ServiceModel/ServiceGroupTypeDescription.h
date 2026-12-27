@@ -23,7 +23,7 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION & publicDescription) const;
         
         void clear();
 
@@ -64,11 +64,11 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION & publicDescription) const;
         static void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __in std::vector<ServiceGroupTypeDescription> const & serviceGroupTypes,
-            __out FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST & publicServiceGroupTypes);
+            Common::ScopedHeap & heap,
+            std::vector<ServiceGroupTypeDescription> const & serviceGroupTypes,
+            FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST & publicServiceGroupTypes);
 
         void clear();
 

@@ -4,12 +4,13 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -47,7 +48,7 @@ std::shared_ptr<ApplicationHealthPolicy> ApplicationHealthPolicyMap::GetApplicat
     }
 }
 
-bool ApplicationHealthPolicyMap::TryValidate(__inout wstring & validationErrorMessage) const
+bool ApplicationHealthPolicyMap::TryValidate(wstring & validationErrorMessage) const
 {
     for (auto const & entry : map_)
     {
@@ -97,7 +98,7 @@ wstring ApplicationHealthPolicyMap::ToString() const
     return objectString;
 }
 
-ErrorCode ApplicationHealthPolicyMap::FromString(wstring const & applicationHealthPolicyStr, __out ApplicationHealthPolicyMap & ApplicationHealthPolicyMap)
+ErrorCode ApplicationHealthPolicyMap::FromString(wstring const & applicationHealthPolicyStr, ApplicationHealthPolicyMap & ApplicationHealthPolicyMap)
 {
     return opensf::deserialize_json(ApplicationHealthPolicyMap, applicationHealthPolicyStr);
 }
@@ -108,10 +109,10 @@ ErrorCode ApplicationHealthPolicyMap::FromPublicApi(FABRIC_APPLICATION_HEALTH_PO
 }
 
 void ApplicationHealthPolicyMap::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_APPLICATION_HEALTH_POLICY_MAP & publicAppHealthPolicyMap) const
+    ScopedHeap & heap,
+    FABRIC_APPLICATION_HEALTH_POLICY_MAP & publicAppHealthPolicyMap) const
 {
-    publicAppHealthPolicyMap.Count = static_cast<ULONG>(map_.size());
+    publicAppHealthPolicyMap.Count = static_cast<Common::Win32ULong>(map_.size());
 
     if (publicAppHealthPolicyMap.Count > 0)
     {
@@ -126,19 +127,19 @@ void ApplicationHealthPolicyMap::ToPublicApi(
     }
     else
     {
-        publicAppHealthPolicyMap.Items = NULL;
+        publicAppHealthPolicyMap.Items = nullptr;
     }
 }
 
 Common::ErrorCode ApplicationHealthPolicyMap::FromPublicApiMap(
     FABRIC_APPLICATION_HEALTH_POLICY_MAP const & publicAppHealthPolicyMap,
-    __inout std::map<std::wstring, ApplicationHealthPolicy> & map)
+    std::map<std::wstring, ApplicationHealthPolicy> & map)
 {
     ErrorCode error(ErrorCodeValue::Success);
     for (size_t i = 0; i < publicAppHealthPolicyMap.Count; ++i)
     {
         auto publicApplicationHealthPolicyItem = publicAppHealthPolicyMap.Items[i];
-        if (publicApplicationHealthPolicyItem.HealthPolicy == NULL)
+        if (publicApplicationHealthPolicyItem.HealthPolicy == nullptr)
         {
             return ErrorCode(ErrorCodeValue::ArgumentNull);
         }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Naming
 {
     class NamePropertyMetadataResult : public NamePropertyMetadata
@@ -21,20 +23,20 @@ namespace Naming
             Common::NamingUri const & name,
             NamePropertyMetadata && metadata,
             Common::DateTime lastModifiedUtc,
-            _int64 sequenceNumber,
+            FABRIC_SEQUENCE_NUMBER sequenceNumber,
             size_t operationIndex);
 
         __declspec(property(get=get_LastModifiedUtc)) Common::DateTime LastModifiedUtc;
-        __declspec(property(get=get_SequenceNumber)) _int64 SequenceNumber;
+        __declspec(property(get=get_SequenceNumber)) FABRIC_SEQUENCE_NUMBER SequenceNumber;
         __declspec(property(get=get_Name)) Common::NamingUri const & Name;
-        __declspec(property(get=get_OperationIndex)) ULONG OperationIndex;
+        __declspec(property(get=get_OperationIndex)) Common::Win32ULong OperationIndex;
 
         inline Common::DateTime get_LastModifiedUtc() const { return lastModifiedUtc_; }
-        inline _int64 get_SequenceNumber() const { return sequenceNumber_; }
+        inline FABRIC_SEQUENCE_NUMBER get_SequenceNumber() const { return sequenceNumber_; }
         inline Common::NamingUri const & get_Name() const { return name_; }
-        inline ULONG get_OperationIndex() const { return operationIndex_; }
+        inline Common::Win32ULong get_OperationIndex() const { return operationIndex_; }
 
-        void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_NAMED_PROPERTY_METADATA &) const;
+        void ToPublicApi(Common::ScopedHeap &, FABRIC_NAMED_PROPERTY_METADATA &) const;
 
         FABRIC_FIELDS_04(lastModifiedUtc_, sequenceNumber_, operationIndex_, name_);
 
@@ -53,8 +55,8 @@ namespace Naming
         
     private:
         Common::DateTime lastModifiedUtc_;
-        _int64 sequenceNumber_;
-        ULONG operationIndex_;
+        FABRIC_SEQUENCE_NUMBER sequenceNumber_;
+        Common::Win32ULong operationIndex_;
         Common::NamingUri name_;
     };
 }

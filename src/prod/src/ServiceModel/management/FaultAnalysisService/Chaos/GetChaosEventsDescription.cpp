@@ -4,15 +4,14 @@
 //------------------------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -113,8 +112,8 @@ Common::ErrorCode GetChaosEventsDescription::FromPublicApi(
 }
 
 void GetChaosEventsDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION & result) const
 {
     auto publicEventsSegmentFilterPtr = heap.AddItem<FABRIC_CHAOS_EVENTS_SEGMENT_FILTER>();
     filterSPtr_->ToPublicApi(heap, *publicEventsSegmentFilterPtr);

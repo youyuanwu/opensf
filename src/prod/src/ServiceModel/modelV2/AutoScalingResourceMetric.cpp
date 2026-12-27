@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 

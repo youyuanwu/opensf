@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Management
 {
     namespace HealthManager
@@ -14,18 +16,18 @@ namespace Management
         {
         public:
             UnhealthyState();
-            UnhealthyState(ULONG errorCount, ULONG totalCount);
+            UnhealthyState(Common::Win32ULong errorCount, Common::Win32ULong totalCount);
 
             bool operator == (UnhealthyState const & other) const;
             bool operator != (UnhealthyState const & other) const;
 
             float GetUnhealthyPercent() const;
-            static float GetUnhealthyPercent(ULONG errorCount, ULONG totalCount);
+            static float GetUnhealthyPercent(Common::Win32ULong errorCount, Common::Win32ULong totalCount);
 
             FABRIC_FIELDS_02(ErrorCount, TotalCount)
 
-            ULONG ErrorCount;
-            ULONG TotalCount;
+            Common::Win32ULong ErrorCount;
+            Common::Win32ULong TotalCount;
         };
 
         class ClusterUpgradeStateSnapshot
@@ -52,12 +54,12 @@ namespace Management
 
             bool IsValid() const;
 
-            void SetGlobalState(ULONG errorCount, ULONG totalCount);
+            void SetGlobalState(Common::Win32ULong errorCount, Common::Win32ULong totalCount);
 
             void AddUpgradeDomainEntry(
                 std::wstring const & upgradeDomainName,
-                ULONG errorCount,
-                ULONG totalCount);
+                Common::Win32ULong errorCount,
+                Common::Win32ULong totalCount);
 
             bool HasUpgradeDomainEntry(std::wstring const & upgradeDomainName) const;
 
@@ -65,24 +67,24 @@ namespace Management
             // or error otherwise
             Common::ErrorCode TryGetUpgradeDomainEntry(
                 std::wstring const & upgradeDomainName,
-                __inout ULONG & errorCount,
-                __inout ULONG & totalCount) const;
+                Common::Win32ULong & errorCount,
+                Common::Win32ULong & totalCount) const;
 
             bool IsGlobalDeltaRespected(
-                ULONG errorCount,
-                ULONG totalCount,
-                BYTE maxPercentDelta) const;
+                Common::Win32ULong errorCount,
+                Common::Win32ULong totalCount,
+                unsigned char maxPercentDelta) const;
             
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
                         
             FABRIC_FIELDS_02(globalUnhealthyState_, upgradeDomainUnhealthyStates_)
 
             static bool IsDeltaRespected(
-                ULONG baselineErrorCount,
-                ULONG baselineTotalCount,
-                ULONG errorCount,
-                ULONG totalCount,
-                BYTE maxPercentDelta);
+                Common::Win32ULong baselineErrorCount,
+                Common::Win32ULong baselineTotalCount,
+                Common::Win32ULong errorCount,
+                Common::Win32ULong totalCount,
+                unsigned char maxPercentDelta);
 
         private:
             UnhealthyState globalUnhealthyState_;

@@ -29,8 +29,8 @@ namespace ServiceModel
         void clear();
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_CONTAINER_LABEL_DESCRIPTION & fabricLabelDesc) const;
+            Common::ScopedHeap & heap,
+            FABRIC_CONTAINER_LABEL_DESCRIPTION & fabricLabelDesc) const;
 
         FABRIC_FIELDS_02(Name, Value);
 

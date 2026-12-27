@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.federation;
 import opensf.servicemodel.health;
 
@@ -31,7 +31,7 @@ DeployedServicePackageEntityHealthInformation::DeployedServicePackageEntityHealt
     , servicePackageActivationId_()
     , nodeId_()
     , nodeName_()
-    , servicePackageInstanceId_(FABRIC_INVALID_INSTANCE_ID)
+    , servicePackageInstanceId_(opensf::invalid_instance_id)
 {
 }
 
@@ -84,9 +84,9 @@ std::wstring const & DeployedServicePackageEntityHealthInformation::get_EntityId
 }
 
 ErrorCode DeployedServicePackageEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto deployedServicePackageHealthReport = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_REPORT>();
     deployedServicePackageHealthReport->ApplicationName = heap.AddString(applicationName_);
@@ -108,8 +108,8 @@ ErrorCode DeployedServicePackageEntityHealthInformation::ToPublicApi(
 
 ErrorCode DeployedServicePackageEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
     kind_ = healthReport.Kind;
 
