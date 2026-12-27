@@ -13,10 +13,6 @@ env:
   CMAKE_VERSION: '4.2.3'
   NINJA_VERSION: '1.13.2'
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
-
 jobs:
   build:
     runs-on: ubuntu-26.04
