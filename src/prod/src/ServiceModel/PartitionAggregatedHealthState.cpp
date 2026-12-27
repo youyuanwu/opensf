@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -24,7 +24,7 @@ StringLiteral const TraceSource("PartitionAggregatedHealthState");
 
 PartitionAggregatedHealthState::PartitionAggregatedHealthState()
     : partitionId_(Guid::Empty())
-    , aggregatedHealthState_(FABRIC_HEALTH_STATE_INVALID)
+    , aggregatedHealthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -41,11 +41,9 @@ PartitionAggregatedHealthState::~PartitionAggregatedHealthState()
 }
 
 Common::ErrorCode PartitionAggregatedHealthState::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_PARTITION_HEALTH_STATE & publicPartitionAggregatedHealthState) const 
+    Common::ScopedHeap &,
+    FABRIC_PARTITION_HEALTH_STATE & publicPartitionAggregatedHealthState) const
 {
-    UNREFERENCED_PARAMETER(heap);
-
     // Entity information
     publicPartitionAggregatedHealthState.PartitionId = partitionId_.AsGUID();
 
@@ -67,7 +65,7 @@ Common::ErrorCode PartitionAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void PartitionAggregatedHealthState::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void PartitionAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("PartitionAggregatedHealthState({0}: {1})", partitionId_, aggregatedHealthState_);
 }

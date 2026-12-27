@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -20,8 +19,6 @@ using namespace ServiceModel;
 
 INITIALIZE_SIZE_ESTIMATION(ServiceHealthStateChunkList)
 
-StringLiteral const TraceSource("ServiceHealthStateChunkList");
-
 ServiceHealthStateChunkList::ServiceHealthStateChunkList()
     : HealthStateChunkList()
     , items_()
@@ -29,7 +26,7 @@ ServiceHealthStateChunkList::ServiceHealthStateChunkList()
 }
 
 ServiceHealthStateChunkList::ServiceHealthStateChunkList(
-    ULONG totalCount,
+    Common::Win32ULong totalCount,
     std::vector<ServiceHealthStateChunk> && items)
     : HealthStateChunkList(totalCount)
     , items_(move(items))
@@ -41,8 +38,8 @@ ServiceHealthStateChunkList::~ServiceHealthStateChunkList()
 }
 
 ErrorCode ServiceHealthStateChunkList::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_SERVICE_HEALTH_STATE_CHUNK_LIST & publicServiceHealthStateChunkList) const
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_HEALTH_STATE_CHUNK_LIST & publicServiceHealthStateChunkList) const
 {
     publicServiceHealthStateChunkList.TotalCount = this->TotalCount;
     auto error = PublicApiHelper::ToPublicApiList<ServiceHealthStateChunk, FABRIC_SERVICE_HEALTH_STATE_CHUNK, FABRIC_SERVICE_HEALTH_STATE_CHUNK_LIST>(
@@ -56,7 +53,7 @@ ErrorCode ServiceHealthStateChunkList::ToPublicApi(
 
 Common::ErrorCode ServiceHealthStateChunkList::FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_CHUNK_LIST const * publicServiceHealthStateChunkList)
 {
-    if (publicServiceHealthStateChunkList == NULL)
+    if (publicServiceHealthStateChunkList == nullptr)
     {
         return ErrorCode::Success();
     }

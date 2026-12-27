@@ -3,20 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
+using enum FABRIC_SERVICE_KIND;
 
 INITIALIZE_SIZE_ESTIMATION(ReplicaAggregatedHealthState)
 
@@ -25,8 +26,8 @@ StringLiteral const TraceSource("ReplicaAggregatedHealthState");
 ReplicaAggregatedHealthState::ReplicaAggregatedHealthState()
     : kind_(FABRIC_SERVICE_KIND_INVALID)
     , partitionId_(Guid::Empty())
-    , replicaId_(FABRIC_INVALID_REPLICA_ID)
-    , aggregatedHealthState_(FABRIC_HEALTH_STATE_INVALID)
+    , replicaId_(opensf::invalid_replica_id)
+    , aggregatedHealthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -47,8 +48,8 @@ ReplicaAggregatedHealthState::~ReplicaAggregatedHealthState()
 }
 
 Common::ErrorCode ReplicaAggregatedHealthState::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_REPLICA_HEALTH_STATE & publicReplicaHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_REPLICA_HEALTH_STATE & publicReplicaHealth) const
 {
     switch (kind_)
     {
@@ -88,7 +89,7 @@ Common::ErrorCode ReplicaAggregatedHealthState::FromPublicApi(
     {
     case FABRIC_SERVICE_KIND_STATEFUL:
         {
-            auto replica = reinterpret_cast<FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH*>(publicReplicaHealth.Value);
+            auto replica = static_cast<FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH_STATE const *>(publicReplicaHealth.Value);
 
             partitionId_ = Guid(replica->PartitionId);
             replicaId_= replica->ReplicaId;
@@ -97,7 +98,7 @@ Common::ErrorCode ReplicaAggregatedHealthState::FromPublicApi(
         }
     case FABRIC_SERVICE_KIND_STATELESS:
         {
-            auto instance = reinterpret_cast<FABRIC_STATELESS_SERVICE_INSTANCE_HEALTH*>(publicReplicaHealth.Value);
+            auto instance = static_cast<FABRIC_STATELESS_SERVICE_INSTANCE_HEALTH_STATE const *>(publicReplicaHealth.Value);
 
             partitionId_ = Guid(instance->PartitionId);
             replicaId_= instance->InstanceId;
@@ -109,10 +110,11 @@ Common::ErrorCode ReplicaAggregatedHealthState::FromPublicApi(
         return ErrorCode(ErrorCodeValue::InvalidArgument);
     }
 
+    kind_ = publicReplicaHealth.Kind;
     return ErrorCode::Success();
 }
 
-void ReplicaAggregatedHealthState::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ReplicaAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ReplicaAggregatedHealthState({0}+{1}: {2})", partitionId_, replicaId_, aggregatedHealthState_);
 }

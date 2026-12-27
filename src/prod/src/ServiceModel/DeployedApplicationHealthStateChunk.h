@@ -36,11 +36,11 @@ namespace ServiceModel
         __declspec(property(get=get_DeployedServicePackageHealthStateChunks)) DeployedServicePackageHealthStateChunkList const & DeployedServicePackageHealthStateChunks;
         DeployedServicePackageHealthStateChunkList const & get_DeployedServicePackageHealthStateChunks() const { return deployedServicePackageHealthStateChunks_; }
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_CHUNK const & publicDeployedApplicationHealthStateChunk);
 
-        Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __inout FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_CHUNK & publicDeployedApplicationHealthStateChunk) const;
+        Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_CHUNK & publicDeployedApplicationHealthStateChunk) const;
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(nodeName_)

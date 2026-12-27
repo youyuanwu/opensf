@@ -1,6 +1,7 @@
 module;
 
 #include "../common/AsyncCallback.h"
+#include "Common/ParameterValidator.h"
 #include "ServiceModel/HealthQueryTypes.h"
 
 export module opensf.servicemodel.health;
@@ -8,6 +9,14 @@ export module opensf.servicemodel.health;
 // Parse both narrow and wide resource formatting paths before exporting the health types.
 template std::wstring Common::detail::wformat_handler::operator()(
     std::wstring const &, std::wstring const &) const;
+
+// Parse both list conversion templates while their SDK prerequisites are visible.
+template Common::ErrorCode ServiceModel::PublicApiHelper::ToPublicApiList<
+    ServiceModel::NodeHealthStateChunk, FABRIC_NODE_HEALTH_STATE_CHUNK>(
+        Common::ScopedHeap &, std::vector<ServiceModel::NodeHealthStateChunk> const &,
+        FABRIC_NODE_HEALTH_STATE_CHUNK_LIST &);
+template Common::ErrorCode ServiceModel::PublicApiHelper::FromPublicApiList(
+    FABRIC_NODE_HEALTH_STATE_CHUNK_LIST const *, std::vector<ServiceModel::NodeHealthStateChunk> &);
 
 export namespace Common
 {
@@ -18,6 +27,7 @@ export namespace Common
     using ::Common::ISizeEstimator;
     using ::Common::LargeInteger;
     using ::Common::NamingUri;
+    using ::Common::ParameterValidator;
     using ::Common::StringCollection;
     using ::Common::TimeSpan;
     using ::Common::Uri;
@@ -126,6 +136,7 @@ export namespace ServiceModel
     using ::ServiceModel::PartitionHealthStatesFilter;
     using ::ServiceModel::PartitionHealthStatisticsFilter;
     using ::ServiceModel::PartitionsHealthEvaluation;
+    using ::ServiceModel::PublicApiHelper;
     using ::ServiceModel::QueryArgumentMap;
     using ::ServiceModel::ReplicaAggregatedHealthState;
     using ::ServiceModel::ReplicaHealth;

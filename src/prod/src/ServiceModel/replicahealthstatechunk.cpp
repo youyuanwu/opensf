@@ -3,17 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -28,8 +28,8 @@ ReplicaHealthStateChunk::ReplicaHealthStateChunk()
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , Common::ISizeEstimator()
-    , replicaOrInstanceId_(FABRIC_INVALID_REPLICA_ID)
-    , healthState_(FABRIC_HEALTH_STATE_INVALID)
+    , replicaOrInstanceId_(opensf::invalid_replica_id)
+    , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -49,11 +49,9 @@ ReplicaHealthStateChunk::~ReplicaHealthStateChunk()
 }
 
 ErrorCode ReplicaHealthStateChunk::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_REPLICA_HEALTH_STATE_CHUNK & publicReplicaHealthStateChunk) const
+    ScopedHeap &,
+    FABRIC_REPLICA_HEALTH_STATE_CHUNK & publicReplicaHealthStateChunk) const
 {
-    UNREFERENCED_PARAMETER(heap);
-
     publicReplicaHealthStateChunk.HealthState = healthState_;
     publicReplicaHealthStateChunk.ReplicaOrInstanceId = replicaOrInstanceId_;
    
@@ -69,7 +67,7 @@ ErrorCode ReplicaHealthStateChunk::FromPublicApi(FABRIC_REPLICA_HEALTH_STATE_CHU
     return ErrorCode::Success();
 }
 
-void ReplicaHealthStateChunk::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ReplicaHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ReplicaHealthStateChunk({0}: {1})", replicaOrInstanceId_, healthState_);
 }

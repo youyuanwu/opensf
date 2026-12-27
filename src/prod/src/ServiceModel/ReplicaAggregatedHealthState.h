@@ -43,8 +43,8 @@ namespace ServiceModel
         FABRIC_HEALTH_STATE get_AggregatedHealthState() const { return aggregatedHealthState_; }
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_REPLICA_HEALTH_STATE & publicReplicaHealth) const;
+            Common::ScopedHeap & heap,
+            FABRIC_REPLICA_HEALTH_STATE & publicReplicaHealth) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_REPLICA_HEALTH_STATE const & publicReplicaHealth);
@@ -53,7 +53,7 @@ namespace ServiceModel
             FABRIC_REPLICA_HEALTH_STATE_LIST const & publicReplicaHealthList,
             __out std::vector<ReplicaAggregatedHealthState> & replicasAggregatedHealthStates);
         
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         //

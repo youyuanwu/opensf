@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <utility>
+
 namespace ServiceModel
 {
     class PublicApiHelper
@@ -55,7 +57,7 @@ namespace ServiceModel
                     return error;
                 }
 
-                list.push_back(move(listEntry));
+                list.push_back(std::move(listEntry));
             }
 
             return Common::ErrorCode::Success();

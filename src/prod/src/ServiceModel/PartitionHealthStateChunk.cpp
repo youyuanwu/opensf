@@ -3,17 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -29,7 +29,7 @@ PartitionHealthStateChunk::PartitionHealthStateChunk()
     , Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , partitionId_(Guid::Empty())
-    , healthState_(FABRIC_HEALTH_STATE_INVALID)
+    , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
     , replicaHealthStateChunks_()
 {
 }
@@ -52,8 +52,8 @@ PartitionHealthStateChunk::~PartitionHealthStateChunk()
 }
 
 ErrorCode PartitionHealthStateChunk::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_PARTITION_HEALTH_STATE_CHUNK & publicPartitionHealthStateChunk) const
+    ScopedHeap & heap,
+    FABRIC_PARTITION_HEALTH_STATE_CHUNK & publicPartitionHealthStateChunk) const
 {
     publicPartitionHealthStateChunk.PartitionId = partitionId_.AsGUID();
 
@@ -90,7 +90,7 @@ ErrorCode PartitionHealthStateChunk::FromPublicApi(FABRIC_PARTITION_HEALTH_STATE
     return ErrorCode::Success();
 }
 
-void PartitionHealthStateChunk::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void PartitionHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("PartitionHealthStateChunk({0}: {1}, {2} replicas)", partitionId_, healthState_, replicaHealthStateChunks_.Count);
 }

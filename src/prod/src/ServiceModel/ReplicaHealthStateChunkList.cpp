@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -20,8 +19,6 @@ using namespace ServiceModel;
 
 INITIALIZE_SIZE_ESTIMATION(ReplicaHealthStateChunkList)
 
-StringLiteral const TraceSource("ReplicaHealthStateChunkList");
-
 ReplicaHealthStateChunkList::ReplicaHealthStateChunkList()
     : HealthStateChunkList()
     , items_()
@@ -29,7 +26,7 @@ ReplicaHealthStateChunkList::ReplicaHealthStateChunkList()
 }
 
 ReplicaHealthStateChunkList::ReplicaHealthStateChunkList(
-    ULONG totalCount,
+    Common::Win32ULong totalCount,
     std::vector<ReplicaHealthStateChunk> && items)
     : HealthStateChunkList(totalCount)
     , items_(move(items))
@@ -41,8 +38,8 @@ ReplicaHealthStateChunkList::~ReplicaHealthStateChunkList()
 }
 
 ErrorCode ReplicaHealthStateChunkList::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_REPLICA_HEALTH_STATE_CHUNK_LIST & publicReplicaHealthStateChunkList) const
+    Common::ScopedHeap & heap,
+    FABRIC_REPLICA_HEALTH_STATE_CHUNK_LIST & publicReplicaHealthStateChunkList) const
 {
     publicReplicaHealthStateChunkList.TotalCount = this->TotalCount;
     auto error = PublicApiHelper::ToPublicApiList<ReplicaHealthStateChunk, FABRIC_REPLICA_HEALTH_STATE_CHUNK, FABRIC_REPLICA_HEALTH_STATE_CHUNK_LIST>(
@@ -56,7 +53,7 @@ ErrorCode ReplicaHealthStateChunkList::ToPublicApi(
 
 Common::ErrorCode ReplicaHealthStateChunkList::FromPublicApi(FABRIC_REPLICA_HEALTH_STATE_CHUNK_LIST const * publicReplicaHealthStateChunkList)
 {
-    if (publicReplicaHealthStateChunkList == NULL)
+    if (publicReplicaHealthStateChunkList == nullptr)
     {
         return ErrorCode::Success();
     }

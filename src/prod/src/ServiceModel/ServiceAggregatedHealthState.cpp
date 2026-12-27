@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -26,7 +25,7 @@ StringLiteral const TraceSource("ServiceAggregatedHealthState");
 
 ServiceAggregatedHealthState::ServiceAggregatedHealthState()
     : serviceName_()
-    , aggregatedHealthState_(FABRIC_HEALTH_STATE_INVALID)
+    , aggregatedHealthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -51,8 +50,8 @@ ServiceAggregatedHealthState::~ServiceAggregatedHealthState()
 }
 
 Common::ErrorCode ServiceAggregatedHealthState::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_SERVICE_HEALTH_STATE & publicServiceAggregatedHealthState) const
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_HEALTH_STATE & publicServiceAggregatedHealthState) const
 {
     // Entity information
     publicServiceAggregatedHealthState.ServiceName = heap.AddString(serviceName_);
@@ -68,7 +67,7 @@ Common::ErrorCode ServiceAggregatedHealthState::FromPublicApi(
 {
     // Entity information
     auto hr = StringUtility::LpcwstrToWstring(publicServiceAggregatedHealthState.ServiceName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, serviceName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing service name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -80,7 +79,7 @@ Common::ErrorCode ServiceAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void ServiceAggregatedHealthState::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ServiceAggregatedHealthState({0}: {1})", serviceName_, aggregatedHealthState_);
 }

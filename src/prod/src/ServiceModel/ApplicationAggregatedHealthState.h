@@ -35,13 +35,13 @@ namespace ServiceModel
         FABRIC_HEALTH_STATE get_AggregatedHealthState() const { return aggregatedHealthState_; }
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_APPLICATION_HEALTH_STATE & publicApplicationAggregatedHealthState) const;
+            Common::ScopedHeap & heap,
+            FABRIC_APPLICATION_HEALTH_STATE & publicApplicationAggregatedHealthState) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_APPLICATION_HEALTH_STATE const & publicApplicationAggregatedHealthState);
         
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
         
         //

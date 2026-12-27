@@ -3,17 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -28,7 +28,7 @@ ClusterHealthChunk::ClusterHealthChunk()
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , Common::ISizeEstimator()
-    , healthState_(FABRIC_HEALTH_STATE_INVALID)
+    , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
     , nodeHealthStateChunks_()
     , applicationHealthStateChunks_()
 {
@@ -52,8 +52,8 @@ ClusterHealthChunk::~ClusterHealthChunk()
 }
 
 ErrorCode ClusterHealthChunk::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_CLUSTER_HEALTH_CHUNK & publicClusterStateChunk) const
+    ScopedHeap & heap,
+    FABRIC_CLUSTER_HEALTH_CHUNK & publicClusterStateChunk) const
 {
     publicClusterStateChunk.HealthState = healthState_;
 
@@ -105,7 +105,7 @@ ErrorCode ClusterHealthChunk::FromPublicApi(FABRIC_CLUSTER_HEALTH_CHUNK const & 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void ClusterHealthChunk::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ClusterHealthChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ClusterHealthChunk({0}, {1} apps, {2} nodes)", healthState_, applicationHealthStateChunks_.Count, nodeHealthStateChunks_.Count);
 }

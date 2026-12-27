@@ -1958,6 +1958,7 @@ namespace ServiceModelTests
         void ClusterHealthQueryPreservesPublicFilters();
         void NodeHealthQueryRequiresName();
         void HealthChunkPreservesTotalCount();
+        void ReplicaHealthStatePublicRoundTrip();
         void HealthSequenceStreamRoundTrip();
         void NodeHealthEvaluationRoundTrip();
         void FaultAnalysisNamedPartitionRoundTrip();
@@ -2154,6 +2155,46 @@ namespace ServiceModelTests
         expect(restored.Count == 1u) << fatal;
         expect(restored.Items.front().NodeName == L"node-1");
         expect(restored.Items.front().HealthState == FABRIC_HEALTH_STATE_WARNING);
+
+        vector<ApplicationHealthStateChunk> apps;
+        apps.emplace_back(L"fabric:/app", L"AppType", FABRIC_HEALTH_STATE_OK,
+            ServiceHealthStateChunkList{}, DeployedApplicationHealthStateChunkList{});
+        ClusterHealthChunk cluster(FABRIC_HEALTH_STATE_WARNING, move(restored),
+            ApplicationHealthStateChunkList(1, move(apps)));
+        ScopedHeap heap;
+        FABRIC_CLUSTER_HEALTH_CHUNK output{};
+        expect(cluster.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.NodeHealthStateChunks != nullptr) << fatal;
+        expect(output.NodeHealthStateChunks->Count == 1u);
+        expect(output.NodeHealthStateChunks->TotalCount == 3u);
+
+        ClusterHealthChunk roundTrip;
+        expect(roundTrip.FromPublicApi(output).IsSuccess()) << fatal;
+        expect(roundTrip.NodeHealthStateChunks.TotalCount == 3u);
+        expect(roundTrip.NodeHealthStateChunks.Count == 1u) << fatal;
+        expect(roundTrip.NodeHealthStateChunks.Items.front().NodeName == L"node-1");
+        expect(roundTrip.ApplicationHealthStateChunks.Count == 1u) << fatal;
+        expect(roundTrip.ApplicationHealthStateChunks.Items.front().ApplicationTypeName == L"AppType");
+    }
+
+    void Cases::ReplicaHealthStatePublicRoundTrip()
+    {
+        auto partition = Guid::NewGuid();
+        constexpr FABRIC_REPLICA_ID id = 0x100000001LL;
+        for (auto kind : {FABRIC_SERVICE_KIND_STATEFUL, FABRIC_SERVICE_KIND_STATELESS})
+        {
+            ReplicaAggregatedHealthState input(kind, partition, id, FABRIC_HEALTH_STATE_ERROR);
+            ScopedHeap heap;
+            FABRIC_REPLICA_HEALTH_STATE output{};
+            expect(input.ToPublicApi(heap, output).IsSuccess()) << fatal;
+            expect(output.Value != nullptr) << fatal;
+            ReplicaAggregatedHealthState restored;
+            expect(restored.FromPublicApi(output).IsSuccess()) << fatal;
+            expect(restored.Kind == kind);
+            expect(restored.PartitionId == partition);
+            expect(restored.ReplicaId == id);
+            expect(restored.AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
+        }
     }
 
     void Cases::HealthSequenceStreamRoundTrip()
@@ -2541,6 +2582,7 @@ namespace ServiceModelTests
         "ServiceModelSerializerTestSuite/ClusterHealthQueryPreservesPublicFilters"_test = [] { Cases().ClusterHealthQueryPreservesPublicFilters(); };
         "ServiceModelSerializerTestSuite/NodeHealthQueryRequiresName"_test = [] { Cases().NodeHealthQueryRequiresName(); };
         "ServiceModelSerializerTestSuite/HealthChunkPreservesTotalCount"_test = [] { Cases().HealthChunkPreservesTotalCount(); };
+        "ServiceModelSerializerTestSuite/ReplicaHealthStatePublicRoundTrip"_test = [] { Cases().ReplicaHealthStatePublicRoundTrip(); };
         "ServiceModelSerializerTestSuite/HealthSequenceStreamRoundTrip"_test = [] { Cases().HealthSequenceStreamRoundTrip(); };
         "ServiceModelSerializerTestSuite/NodeHealthEvaluationRoundTrip"_test = [] { Cases().NodeHealthEvaluationRoundTrip(); };
         "ServiceModelSerializerTestSuite/FaultAnalysisNamedPartitionRoundTrip"_test = [] { Cases().FaultAnalysisNamedPartitionRoundTrip(); };

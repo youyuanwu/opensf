@@ -3,19 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -30,7 +29,7 @@ NodeHealthStateChunk::NodeHealthStateChunk()
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , nodeName_()
-    , healthState_(FABRIC_HEALTH_STATE_INVALID)
+    , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -49,8 +48,8 @@ NodeHealthStateChunk::~NodeHealthStateChunk()
 }
 
 ErrorCode NodeHealthStateChunk::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_NODE_HEALTH_STATE_CHUNK & publicNodeHealthStateChunk) const
+    ScopedHeap & heap,
+    FABRIC_NODE_HEALTH_STATE_CHUNK & publicNodeHealthStateChunk) const
 {
     publicNodeHealthStateChunk.NodeName = heap.AddString(nodeName_);
 
@@ -62,7 +61,7 @@ ErrorCode NodeHealthStateChunk::ToPublicApi(
 ErrorCode NodeHealthStateChunk::FromPublicApi(FABRIC_NODE_HEALTH_STATE_CHUNK const & publicNodeHealthStateChunk)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicNodeHealthStateChunk.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -73,7 +72,7 @@ ErrorCode NodeHealthStateChunk::FromPublicApi(FABRIC_NODE_HEALTH_STATE_CHUNK con
     return ErrorCode::Success();
 }
 
-void NodeHealthStateChunk::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void NodeHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("NodeHealthStateChunk({0} : {1})", nodeName_, healthState_);
 }

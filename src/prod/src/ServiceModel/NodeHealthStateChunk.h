@@ -34,9 +34,9 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_NODE_HEALTH_STATE_CHUNK const & publicNodeHealthStateChunk);
 
-        Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __inout FABRIC_NODE_HEALTH_STATE_CHUNK & publicNodeHealthStateChunk) const;
+        Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_HEALTH_STATE_CHUNK & publicNodeHealthStateChunk) const;
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_02(nodeName_, healthState_);
 

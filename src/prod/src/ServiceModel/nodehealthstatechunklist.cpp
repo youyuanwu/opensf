@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -20,8 +19,6 @@ using namespace ServiceModel;
 
 INITIALIZE_SIZE_ESTIMATION(NodeHealthStateChunkList)
 
-StringLiteral const TraceSource("NodeHealthStateChunkList");
-
 NodeHealthStateChunkList::NodeHealthStateChunkList()
     : HealthStateChunkList()
     , items_()
@@ -29,7 +26,7 @@ NodeHealthStateChunkList::NodeHealthStateChunkList()
 }
 
 NodeHealthStateChunkList::NodeHealthStateChunkList(
-    ULONG totalCount,
+    Common::Win32ULong totalCount,
     std::vector<NodeHealthStateChunk> && items)
     : HealthStateChunkList(totalCount)
     , items_(move(items))
@@ -41,8 +38,8 @@ NodeHealthStateChunkList::~NodeHealthStateChunkList()
 }
 
 ErrorCode NodeHealthStateChunkList::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __inout FABRIC_NODE_HEALTH_STATE_CHUNK_LIST & publicNodeHealthStateChunkList) const
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_HEALTH_STATE_CHUNK_LIST & publicNodeHealthStateChunkList) const
 {
     publicNodeHealthStateChunkList.TotalCount = this->TotalCount;
     auto error = PublicApiHelper::ToPublicApiList<NodeHealthStateChunk, FABRIC_NODE_HEALTH_STATE_CHUNK, FABRIC_NODE_HEALTH_STATE_CHUNK_LIST>(
@@ -56,7 +53,7 @@ ErrorCode NodeHealthStateChunkList::ToPublicApi(
 
 Common::ErrorCode NodeHealthStateChunkList::FromPublicApi(FABRIC_NODE_HEALTH_STATE_CHUNK_LIST const * publicNodeHealthStateChunkList)
 {
-    if (publicNodeHealthStateChunkList == NULL)
+    if (publicNodeHealthStateChunkList == nullptr)
     {
         return ErrorCode::Success();
     }

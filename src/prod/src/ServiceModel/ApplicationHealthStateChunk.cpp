@@ -3,19 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -32,7 +31,7 @@ ApplicationHealthStateChunk::ApplicationHealthStateChunk()
     , Common::ISizeEstimator()
     , applicationName_()
     , applicationTypeName_()
-    , healthState_(FABRIC_HEALTH_STATE_INVALID)
+    , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
     , serviceHealthStateChunks_()
     , deployedApplicationHealthStateChunks_()
 {
@@ -60,8 +59,8 @@ ApplicationHealthStateChunk::~ApplicationHealthStateChunk()
 }
 
 ErrorCode ApplicationHealthStateChunk::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_APPLICATION_HEALTH_STATE_CHUNK & publicApplicationHealthStateChunk) const
+    ScopedHeap & heap,
+    FABRIC_APPLICATION_HEALTH_STATE_CHUNK & publicApplicationHealthStateChunk) const
 {
     publicApplicationHealthStateChunk.ApplicationName = heap.AddString(applicationName_);
 
@@ -103,7 +102,7 @@ ErrorCode ApplicationHealthStateChunk::ToPublicApi(
 ErrorCode ApplicationHealthStateChunk::FromPublicApi(FABRIC_APPLICATION_HEALTH_STATE_CHUNK const & publicApplicationHealthStateChunk)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicApplicationHealthStateChunk.ApplicationName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -123,11 +122,11 @@ ErrorCode ApplicationHealthStateChunk::FromPublicApi(FABRIC_APPLICATION_HEALTH_S
         return error;
     }
 
-    if (publicApplicationHealthStateChunk.Reserved != NULL)
+    if (publicApplicationHealthStateChunk.Reserved != nullptr)
     {
         auto ex1 = static_cast<FABRIC_APPLICATION_HEALTH_STATE_CHUNK_EX1*>(publicApplicationHealthStateChunk.Reserved);
         hr = StringUtility::LpcwstrToWstring(ex1->ApplicationTypeName, true, 0, ParameterValidator::MaxStringSize, applicationTypeName_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             Trace.WriteInfo(TraceSource, "Error parsing application type name in FromPublicAPI: {0}", hr);
             return ErrorCode::FromHResult(hr);
@@ -137,7 +136,7 @@ ErrorCode ApplicationHealthStateChunk::FromPublicApi(FABRIC_APPLICATION_HEALTH_S
     return ErrorCode::Success();
 }
 
-void ApplicationHealthStateChunk::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ApplicationHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ApplicationHealthStateChunk({0}: app type {1}, {2}, {3} services, {4} deployed apps)", applicationName_, applicationTypeName_, healthState_, serviceHealthStateChunks_.Count, deployedApplicationHealthStateChunks_.Count);
 }
