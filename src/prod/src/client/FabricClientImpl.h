@@ -552,7 +552,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const &,
-            __inout wstring &containerInfo);
+            __inout std::wstring &containerInfo);
 
         Common::AsyncOperationSPtr BeginInvokeContainerApi(
             std::wstring const & nodeName,
@@ -566,7 +566,7 @@ namespace Client
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndInvokeContainerApi(
             Common::AsyncOperationSPtr const &,
-            __inout wstring & result) override;
+            __inout std::wstring & result) override;
 
         //
         // IComposeManagementClient methods
@@ -756,7 +756,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndGetContainerCodePackageLogs(
             Common::AsyncOperationSPtr const & operation,
-            __inout wstring &containerInfo);
+            __inout std::wstring &containerInfo);
 
         //
         // INetworkManagementClient methods

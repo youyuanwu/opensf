@@ -3,15 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include <random>
-
+#include "Common/FabricSerializer.h"
+#include "ServiceModel/naming/NamingTypes.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
+import std;
+import opensf.common.tracing;
+
 namespace Naming
 {
+    using ::byte;
     using namespace std;
     using namespace Common;
     using namespace Reliability;

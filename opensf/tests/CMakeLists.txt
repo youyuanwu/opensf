@@ -4,9 +4,7 @@ set_source_files_properties(common/OpenSsl.Test.cpp common/TextTraceWriter.Test.
     TARGET_DIRECTORY Common.Test PROPERTIES CXX_SCAN_FOR_MODULES ON)
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
 target_sources(Client.Test PRIVATE common/ComTransaction.Test.cpp)
-set_source_files_properties(common/ComTransaction.Test.cpp TARGET_DIRECTORY Client.Test
-    PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
-target_link_libraries(Client.Test PRIVATE SfApiTransactions)
+target_link_libraries(Client.Test PRIVATE SfApiModules)
 target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 

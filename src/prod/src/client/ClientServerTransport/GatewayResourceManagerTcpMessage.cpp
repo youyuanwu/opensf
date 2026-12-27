@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SystemMessageTypes.h"
+#include "ServiceTargetHeader.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "HealthSequenceTypes.h"
+#include "Transport/IpcTypes.h"
+#include "api/definitions/InterfacePointers.h"
+#include "IpcHealthReportingClient.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;
 using namespace Client;
 using namespace Common;
-using namespace Reliability;
 using namespace ServiceModel;
 using namespace Transport;
 

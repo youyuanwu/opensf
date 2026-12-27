@@ -3,16 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "NamingTestTypes.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
 #include "MockServiceTableEntryCache.h"
-#include "client/Client.Internal.h"
 #include "Transport/TransportConfig.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Reliability/Failover/ResolverTypes.h"
+#include "MessageTypes.h"
+
 #include "TestNodeWrapper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Transport;

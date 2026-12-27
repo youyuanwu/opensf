@@ -5,7 +5,7 @@
 
 #include "GatewayRequestTypes.h"
 #include "ServiceAdminTypes.h"
-#include "GatewayQueryMessageTypes.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
 #include "EntreeService.AdminRequestAsyncOperationBase.h"
 #include "EntreeService.FMQueryAsyncOperation.h"
 

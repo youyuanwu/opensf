@@ -16,7 +16,7 @@ namespace Management
             CreateApplicationResourceMessageBody() = default;
 
             CreateApplicationResourceMessageBody(ServiceModel::ModelV2::ApplicationDescription && description)
-                : description_(move(description))
+                : description_(std::move(description))
             {
             }
 

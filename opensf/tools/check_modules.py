@@ -20,7 +20,8 @@ PCH_FREE = {
     "objects_Failover", "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
     "objects_LoadBalancingCommon", "objects_LoadBalancing", "LoadBalancing.Test",
     "objects_replication", "Replication.Test", "objects_store", "objects_store_repairpolicy",
-    "objects_NamingCommon", "objects_StoreService", "objects_EntreeService",
+    "objects_NamingCommon", "objects_StoreService", "objects_EntreeService", "Naming.Test",
+    "objects_ClientServerTransport", "objects_Client", "Client.Test",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",
@@ -42,6 +43,7 @@ UMBRELLAS = (
     "/Reliability/Replication/Replication.Public.h",
     "/Store/store.h", "/Store/RepairPolicy/RepairPolicy.h",
     "/Naming/naming.h", "/Naming/namingmessages.h",
+    "/client/client.h", "/client/Client.Internal.h",
     "/client/ClientServerTransport/ClientServerTransport.external.h",
     "/cmake_pch.hxx", ".pch",
 )

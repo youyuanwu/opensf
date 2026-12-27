@@ -1,0 +1,17 @@
+#pragma once
+
+#include "Common/WaitHandle.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/SequenceNumber.h"
+#include "Common/TestPortHelper.h"
+#include "Common/Threadpool.h"
+#include "GatewayRequestTypes.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceAdminTypes.h"
+#include "GatewayProxyTypes.h"
+#include "INamingStoreServiceRouter.h"
+#include "client/FabricClientTypes.h"
+#include "api/definitions/IClientFactory.h"
+#include "client/ClientFactory.h"

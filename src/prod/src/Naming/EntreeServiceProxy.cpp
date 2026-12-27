@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "GatewayProxyTypes.h"
-#include "GatewayQueryMessageTypes.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "ServiceModel/management/TokenValidationService/ValidateTokenMessageBody.h"

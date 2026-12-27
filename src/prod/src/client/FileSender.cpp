@@ -3,8 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include <numeric>
+#include "FileTransferTypes.h"
+#include "Common/Random.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;
@@ -12,6 +15,7 @@ using namespace Common;
 using namespace Transport;
 using namespace Client;
 using namespace ClientServerTransport;
+using namespace Naming;
 
 StringLiteral const TraceComponent("FileSender");
 StringLiteral const RetryChunkSendTimerTag("FileSender.RetryChunkTimer");

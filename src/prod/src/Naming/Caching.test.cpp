@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
+#include "NamingTestTypes.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
@@ -13,11 +12,13 @@
 #include "FauxFM.h"
 #include "RouterTestHelper.h"
 #include "TestNodeWrapper.h"
-#include "client/client.h"
-#include "client/Client.Internal.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {
+    using ::byte;
     using namespace std;
     using namespace Common;
     using namespace Client;

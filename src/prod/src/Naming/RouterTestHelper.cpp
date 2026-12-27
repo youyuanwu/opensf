@@ -3,12 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
+#include "Common/Environment.h"
+#include "Constants.h"
+#include "MessageTypes.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "RouterTestHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;

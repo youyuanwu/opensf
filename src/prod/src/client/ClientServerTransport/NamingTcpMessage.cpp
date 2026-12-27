@@ -3,8 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "NamingTcpMessageTypes.h"
+#include "ClusterMessageTypes.h"
+#include "SystemMessageTypes.h"
+#include "FaultMessageTypes.h"
+#include "HealthMessageTypes.h"
+#include "FileStoreMessageTypes.h"
 #include "GatewayActions.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace ClientServerTransport::GatewayActions
 {

@@ -163,18 +163,18 @@ include_directories("..")
 
 add_library(objects_ApiWrappers OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
-    add_library(SfApiTransactions OBJECT)
-    set_property(TARGET objects_ApiWrappers SfApiTransactions PROPERTY CXX_COMPILER_LAUNCHER "")
-    target_sources(SfApiTransactions PUBLIC FILE_SET CXX_MODULES
+    add_library(SfApiModules OBJECT)
+    set_property(TARGET objects_ApiWrappers SfApiModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfApiModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/api/transactions.cppm")
-    target_compile_options(SfApiTransactions PRIVATE -fno-delayed-template-parsing)
-    target_link_libraries(objects_ApiWrappers PRIVATE SfApiTransactions)
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/api/transactions.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/api/proxies.cppm")
+    target_compile_options(SfApiModules PRIVATE -fno-delayed-template-parsing)
+    target_link_libraries(objects_ApiWrappers PRIVATE SfApiModules)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/agents.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/communication.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/api/proxies.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/store.cppm")
     target_sources(objects_ApiWrappers PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules}
@@ -192,7 +192,7 @@ else()
 endif()
 add_library(${lib_ApiWrappers} STATIC $<TARGET_OBJECTS:objects_ApiWrappers>)
 if(BUILD_SF_NATIVE)
-    target_link_libraries(${lib_ApiWrappers} PRIVATE SfApiTransactions)
+    target_link_libraries(${lib_ApiWrappers} PRIVATE SfApiModules)
 endif()
 
 set_target_properties(${lib_ApiWrappers} PROPERTIES

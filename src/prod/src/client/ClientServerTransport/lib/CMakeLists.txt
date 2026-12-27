@@ -45,12 +45,18 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_ClientServerTransport OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_ClientServerTransport ../stdafx.h)
 add_library(${lib_ClientServerTransport} STATIC $<TARGET_OBJECTS:objects_ClientServerTransport>)
 
 if(BUILD_SF_NATIVE)
+    set_target_properties(objects_ClientServerTransport PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_sources(objects_ClientServerTransport PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/client/protocol.cppm")
     target_link_libraries(objects_ClientServerTransport PRIVATE Transport)
     target_link_libraries(${lib_ClientServerTransport} PUBLIC Transport)
+else()
+    add_precompiled_header(objects_ClientServerTransport ../stdafx.h)
 endif()
 
 set_target_properties(${lib_ClientServerTransport} PROPERTIES

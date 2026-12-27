@@ -1,0 +1,16 @@
+#pragma once
+
+#include "ConnectionTypes.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/JobQueue.h"
+#include "Common/Path.h"
+#include "Common/SynchronizedMap.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IFileStoreServiceClientProgressEventHandler.h"
+#include "ClientServerTransport/FileTransferMessageTypes.h"
+#include "Utility.h"
+#include "FileSender.h"
+#include "FileReceiver.h"
+#include "FileTransferClient.h"

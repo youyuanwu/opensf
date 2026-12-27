@@ -3,14 +3,37 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentConfig.h"
+#include "client/ClientConfig.h"
+#include "Common/WaitHandle.h"
+#include "api/wrappers/FabricClientTypes.h"
+#include <FabricRuntime.h>
+#include <FabricImageStore_.h>
+#include <FabricTokenValidationService_.h>
+#include "ServiceModel/ProgressUnitType.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "api/definitions/INativeImageStoreProgressEventHandler.h"
+#include "api/definitions/ISecondaryEventHandler.h"
+#include "api/definitions/IStoreEnumerator.h"
+#include "api/definitions/IStoreItemMetadataEnumerator.h"
+#include "api/definitions/IStoreItemEnumerator.h"
+#include "api/definitions/IStoreNotificationEnumerator.h"
+#include "api/definitions/ITokenValidationService.h"
+#include "api/definitions/ITokenValidationServiceAgent.h"
+#include "api/definitions/ITokenValidationServiceAgentFactory.h"
+#include "api/wrappers/ComGetApplicationTypePagedListResult.h"
+#include "api/wrappers/ComProxyNativeImageStoreProgressEventHandler.h"
+#include "api/wrappers/ComProxySecondaryEventHandler.h"
+#include "api/wrappers/ComTokenValidationServiceAgentFactory.h"
+
 #include "TestClientFactory.h"
 #include "Naming/ComCallbackWaiter.h"
-#include "api/wrappers/ApiWrappers.h"
-
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.api.proxies;
+import opensf.common.tracing;
 
 namespace ClientTest
 {
@@ -183,7 +206,8 @@ namespace ClientTest
         {
             auto store = make_shared<EmptyStore>();
             borrowed = store;
-            auto proxy = WrapperFactory::create_rooted_com_proxy(static_cast<IFabricSecondaryEventHandler *>(handler.GetRawPointer()));
+            auto proxy = CreateRootedProxy<ISecondaryEventHandler, ComProxySecondaryEventHandler>(
+                static_cast<IFabricSecondaryEventHandler *>(handler.GetRawPointer()));
             BOOST_REQUIRE(proxy->OnCopyComplete(IStoreEnumeratorPtr(store.get(), store)).IsSuccess());
             BOOST_REQUIRE(proxy->OnReplicationOperation(IStoreNotificationEnumeratorPtr(store.get(), store)).IsSuccess());
         }

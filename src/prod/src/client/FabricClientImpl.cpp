@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ClientImplementationTypes.h"
+#include "Common/CryptoUtility.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Client
 {

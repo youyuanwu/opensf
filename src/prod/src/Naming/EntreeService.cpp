@@ -5,7 +5,7 @@
 
 #include "GatewayRequestTypes.h"
 #include "ServiceAdminTypes.h"
-#include "GatewayQueryMessageTypes.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
 #include "GatewayQueryTypes.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"

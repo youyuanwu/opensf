@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentRoot.h"
+#include "api/definitions/InterfacePointers.h"
+#include "ClientPointers.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "api/definitions/IServiceEndpointsVersion.h"
+#include "api/definitions/IServiceNotification.h"
+#include "ServiceNotificationResult.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;

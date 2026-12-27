@@ -1475,9 +1475,8 @@ without pulling in the full Common library. It is still expensive to parse:
 removing a PCH saves disk space and limits rebuilds after header edits, but
 can slow down a clean build.
 
-Other components still use PCHs. The two Naming libraries share one with
-CMake's `REUSE_FROM` because their compiler settings match. Tests with
-different preprocessor definitions must not reuse the production PCH.
+Other components still use PCHs. Tests with different preprocessor
+definitions must not reuse the production PCH.
 
 ## Presets and test configuration
 
@@ -1545,6 +1544,22 @@ preserve the alignment of the following object: optimized node startup
 uses aligned stores when constructing the KTL logger's async operation.
 
 ## Client and image storage
+
+Native `ClientServerTransport` (41 sources), `Client` (63 sources) and
+`Client.Test` build without PCHs. The transport owns
+[`opensf.client.protocol`](../../opensf/modules/client/protocol.cppm) for
+client version and file-upload headers. Its `*MessageTypes.h` headers group
+the concrete payloads needed by each family of inline message factories.
+The client owns [`opensf.client.config`](../../opensf/modules/client/config.cppm)
+for client settings and constants. Fault, chaos and orchestration results
+import their ServiceModel modules directly.
+
+Use `client/ConnectionTypes.h` for connection settings and transport types,
+`client/CacheTypes.h` for cache entries, and `client/FabricClientTypes.h`
+for the concrete client. Keep `client/client.h`, `client/Client.Internal.h`
+and `ClientServerTransport.external.h` out of migrated sources.
+`SfApiModules` provides `opensf.api.proxies` and `opensf.api.transactions`
+to both the API wrappers and `Client.Test`.
 
 Native `objects_ApiWrappers` scans for modules target-wide and has no PCH.
 Only the `ComFabricClientFASResource.cpp` registration skips scanning.
@@ -1624,10 +1639,11 @@ Use `Naming/NamingStoreTypes.h` for store transactions and write helpers,
 `Naming/MessageTypes.h` for the naming protocol. The inline TCP factories
 need the concrete payloads in `client/ClientServerTransport/NamingTcpMessageTypes.h`.
 Keep `Naming/naming.h`, `Naming/namingmessages.h` and
-`ClientServerTransport.external.h` out of module consumers. Only the 13
-`Naming.Test` sources still use the Naming PCH.
+`ClientServerTransport.external.h` out of module consumers.
 
-`Naming.Test` exercises the client, gateway proxy and naming service over
+All 13 `Naming.Test` sources build without a PCH. `NamingTestTypes.h` shares
+the client and gateway dependencies of the loopback fixtures. The suite
+exercises the client, gateway proxy and naming service over
 loopback, using the original test router, store and failover manager. It covers
 partition resolution, caching, property requests, service groups and
 notifications. Allow about five minutes. CTest serializes this suite with
