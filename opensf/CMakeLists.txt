@@ -23,7 +23,7 @@ set_source_files_properties(modules/samples/tcpserver.cppm PROPERTIES COMPILE_OP
 target_sources(OpenSFTcpServer PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
     FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/samples/tcpserver.cppm")
-target_link_libraries(OpenSFTcpServer PUBLIC opensf::net SfStd)
+target_link_libraries(OpenSFTcpServer PUBLIC opensf::net)
 
 add_library(opensf_client INTERFACE)
 add_library(opensf::client ALIAS opensf_client)

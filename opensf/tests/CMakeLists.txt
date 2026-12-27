@@ -21,7 +21,6 @@ set_property(TARGET OpenSFTestModules PROPERTY CXX_COMPILER_LAUNCHER "")
 target_compile_options(OpenSFTestModules PRIVATE -fno-delayed-template-parsing)
 target_sources(OpenSFTestModules PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS ${ut_includes} FILES "${ut_module}")
-target_link_libraries(OpenSFTestModules PUBLIC SfStd)
 
 function(add_opensf_test name timeout)
     set(target "OpenSF.${name}.Test")

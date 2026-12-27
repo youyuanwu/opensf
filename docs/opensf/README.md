@@ -13,8 +13,9 @@ the `Fabric` executable, static `FabricCommonStatic` and `FabricRuntime`,
 the [native shared libraries](#native-shared-libraries),
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
-native tests with CMake 3.28 or newer, Ninja 1.11 or newer, Clang with
-matching `clang-scan-deps`, and libc++ with its C++23 `std.cppm` source.
+native tests with CMake 4.2.x, Ninja 1.11 or newer, Clang with
+matching `clang-scan-deps`, and libc++ with its C++23 module sources and
+`libc++.modules.json` manifest.
 The native build uses C++23 by default, including for code that still uses headers.
 It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
@@ -29,6 +30,10 @@ cmake --preset linux-dev
 cmake --build --preset linux-dev
 ctest --preset linux-dev --parallel
 ```
+
+When upgrading an existing build from the manual `std` provider, run
+`cmake --fresh --preset linux-dev` once (or use `linux-release` for that
+build tree). CMake detects standard library modules during compiler setup.
 
 For day-to-day development, `linux-dev` uses CMake's `Debug` configuration
 and enables SF's `DBG` code paths. It disables optimization and emits file
@@ -81,11 +86,13 @@ The native build compiles libc++'s `std` interface,
 [opensf.common.xml](../../opensf/modules/common/xml.cppm),
 [opensf.common.serialization](../../opensf/modules/common/serialization.cppm) and
 [opensf.common.json](../../opensf/modules/common/json.cppm) once per build
-tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
-CMake's `CXX_MODULES` file sets rather than the version-specific experimental
-`import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
-LLVM installation. For a different layout, set `OPENSF_LIBCXX_STD_MODULE`
-to the full path of the matching libc++ module source when configuring.
+tree with the same two-byte `wchar_t` ABI as the consumers.
+`CMAKE_CXX_MODULE_STD` is enabled by default. CMake builds `std` and
+`std.compat` from LLVM's `lib/libc++.modules.json`; OpenSF's own modules
+use `CXX_MODULES` file sets. The [experimental import std gate](../../opensf/cmake/ImportStd.cmake)
+is specific to CMake 4.2.x, so the native build requires that version series.
+For a nonstandard LLVM layout, pass
+`-DCMAKE_CXX_STDLIB_MODULES_JSON=/path/to/libc++.modules.json` on fresh configuration.
 
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes

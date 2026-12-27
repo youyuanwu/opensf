@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  CMAKE_VERSION: '4.2.3'
+  NINJA_VERSION: '1.13.2'
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
@@ -42,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            git curl zip unzip tar build-essential pkg-config cmake ninja-build \
+            git curl zip unzip tar build-essential pkg-config \
             clang-21 lld-21 libc++-21-dev libc++abi-21-dev \
             liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev \
             libssh2-1-dev libxml2-dev libboost-dev libcgroup-dev libicu-dev perl
@@ -59,17 +63,22 @@ jobs:
       - name: Set up sccache
         uses: mozilla-actions/sccache-action@v0.0.11
 
-      # Use Ubuntu's CMake 4.2. The runner's CMake 4.5 adds a libstdc++ std
-      # module alongside the libc++ std.cppm provided by SfFormatting.
+      - name: Set up CMake and Ninja
+        uses: lukka/get-cmake@v4.5.2
+        with:
+          cmakeVersion: ${{ env.CMAKE_VERSION }}
+          ninjaVersion: ${{ env.NINJA_VERSION }}
+
       - name: Configure
         run: |
-          /usr/bin/cmake --version
-          /usr/bin/cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON
+          cmake --version
+          ninja --version
+          cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON
 
       - name: Build
         shell: bash
         run: |
-          /usr/bin/cmake --build --preset linux-dev 2>&1 |
+          cmake --build --preset linux-dev 2>&1 |
             tee "$RUNNER_TEMP/build.log" |
             awk '/^\[|^FAILED:|: (fatal )?error:|^ld.lld:|^ninja:/ { print; fflush() }'
 
@@ -77,7 +86,7 @@ jobs:
         run: python3 opensf/tools/check_modules.py
 
       - name: Package native tests
-        run: /usr/bin/cmake --build --preset linux-dev --target package-tests
+        run: cmake --build --preset linux-dev --target package-tests
 
       - name: Upload native test bundle
         uses: actions/upload-artifact@v7
@@ -111,8 +120,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake tar zstd libc++1 libc++abi1 liblttng-ust1t64 libuuid1 libssl3t64 \
+            tar zstd libc++1 libc++abi1 liblttng-ust1t64 libuuid1 libssl3t64 \
             zlib1g libminizip1t64 libssh2-1t64 libxml2-16 libcgroup3 libicu78
+
+      - name: Set up CMake and Ninja
+        uses: lukka/get-cmake@v4.5.2
+        with:
+          cmakeVersion: ${{ env.CMAKE_VERSION }}
+          ninjaVersion: ${{ env.NINJA_VERSION }}
 
       - uses: actions/download-artifact@v8
         with:

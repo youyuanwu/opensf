@@ -244,38 +244,25 @@ endif()
 #add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common>)
 add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJECTS:objects_Common_Threadpool>)
 if(BUILD_SF_NATIVE)
-    # Resolve the compiler symlink so libc++ and its module come from the same LLVM installation.
-    file(REAL_PATH "${CMAKE_CXX_COMPILER}" clang_path)
-    get_filename_component(clang_bin "${clang_path}" DIRECTORY)
-    find_file(OPENSF_LIBCXX_STD_MODULE std.cppm
-        PATHS "${clang_bin}/../share/libc++/v1"
-        NO_DEFAULT_PATH REQUIRED)
-    get_filename_component(libcxx_module_dir "${OPENSF_LIBCXX_STD_MODULE}" DIRECTORY)
-
-    # Standalone SDK tests also import std without linking Common's modules.
-    add_library(SfStd OBJECT)
-    target_sources(SfStd PUBLIC FILE_SET CXX_MODULES
-        BASE_DIRS "${libcxx_module_dir}" FILES "${OPENSF_LIBCXX_STD_MODULE}")
     find_package(magic_enum CONFIG REQUIRED)
     add_library(SfFormatting OBJECT)
-    target_link_libraries(SfFormatting PUBLIC SfStd PRIVATE magic_enum::magic_enum)
+    target_link_libraries(SfFormatting PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
-    set_property(TARGET SfStd SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
+    set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
     # KTL still requires delayed parsing; its modules instantiate the exported operations.
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/formatting.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/strings.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/xml.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/tracing.cppm")
-    set_source_files_properties("${OPENSF_LIBCXX_STD_MODULE}" ${eager_modules}
-        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${eager_modules}
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting)
-    target_link_libraries(${lib_Common} PUBLIC SfFormatting SfStd)
+    target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     opensf_import_serialization(../ActivityId.cpp ../ActivityDescription.cpp)
     set_source_files_properties(
         ../AccountHelper.cpp
