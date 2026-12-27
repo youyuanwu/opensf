@@ -355,7 +355,10 @@ in multiple module fragments, call its declared getter directly.
 Use [opensf.servicemodel.manifest](../../opensf/modules/servicemodel/manifest.cppm) for
 application and service manifests, packages, policies, deployment descriptions,
 schema names, `Parser` and `Serializer`. Import `opensf.common.xml` for the
-reader, writer, owning pointers and `XmlException`. The legacy aggregate and
+reader, writer, owning pointers and `XmlException`, and `opensf.common.error`
+for the returned `ErrorCode`. Keep `Common/TextWriter.h` in
+`ContainerNetworkPolicyDescription.cpp` and `NetworkPoliciesDescription.cpp`
+for Clang's delayed writer templates. The legacy aggregate and
 module share [ManifestTypes.h](../../src/prod/src/ServiceModel/ManifestTypes.h)
 and [DeploymentTypes.h](../../src/prod/src/ServiceModel/DeploymentTypes.h).
 Keep the direct entry-point header in `ExeEntryPointDescription.cpp`: its
@@ -493,8 +496,9 @@ settings result need no imports.
 The [IPC](../../opensf/modules/hosting/ipc.cppm) and
 [registration](../../opensf/modules/hosting/registration.cppm) interfaces
 expose existing wire types to Hosting implementations without changing
-their linkage. The activation managers still use the same declarations
-through headers. Keep map-heavy payloads and the KTL shared-log reply on
+their linkage. Import `opensf.common.error` in reply implementations instead
+of including `Common/ErrorCode.h`. The activation managers still use the
+same declarations through headers. Keep map-heavy payloads and the KTL shared-log reply on
 direct prerequisites where delayed template parsing requires them.
 `ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout
 and the legacy three-field activation reply (no application service ID).

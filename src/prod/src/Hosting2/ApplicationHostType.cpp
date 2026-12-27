@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.hosting.registration;
@@ -37,7 +37,7 @@ wstring ApplicationHostType::ToString(Enum const & val)
     }
 }
 
-ErrorCode ApplicationHostType::FromString(wstring const & str, __out Enum & val)
+ErrorCode ApplicationHostType::FromString(wstring const & str, Enum & val)
 {
     if (StringUtility::AreEqualCaseInsensitive(str, L"NonActivated"))
     {
@@ -57,7 +57,7 @@ ErrorCode ApplicationHostType::FromString(wstring const & str, __out Enum & val)
     }
     else 
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCodeValue::InvalidArgument;
     }
 
     return ErrorCode(ErrorCodeValue::Success);

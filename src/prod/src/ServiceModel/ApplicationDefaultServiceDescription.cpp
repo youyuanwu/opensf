@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
@@ -88,7 +88,7 @@ bool ApplicationDefaultServiceDescription::operator != (ApplicationDefaultServic
 	return !(*this == other);
 }
 
-void ApplicationDefaultServiceDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ApplicationDefaultServiceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
 	w.Write("ApplicationDefaultServiceDescription { ");
 	w.Write("Name = {0}, ", Name);

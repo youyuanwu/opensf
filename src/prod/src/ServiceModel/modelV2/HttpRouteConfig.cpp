@@ -2,10 +2,10 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
@@ -28,7 +28,7 @@ ErrorCode HttpRouteConfig::TryValidate(wstring const &traceId) const
     return this->routeMatchRule_.TryValidate(GetNextTraceId(traceId, Name));
 }
 
-void HttpRouteConfig::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void HttpRouteConfig::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",
