@@ -3,11 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include <FabricRuntime.h>
+#include "SubsystemTypes.h"
+#include "common/FailoverConfigTypes.h"
+#include "common/ReplicaTypes.h"
+#include "fm/NodeDeactivationTypes.h"
 #include "TestApi.Failover.Internal.h"
 #include "Reliability/Failover/fm/TestApi.FM.h"
 #include "Reliability/Failover/ra/TestApi.RA.h"
 #include "TestApi.Reliability.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

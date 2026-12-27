@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include <FabricRuntime.h>
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/ScopedHeap.h"
+#include "Common/EnumTrace.h"
+#include "Reliability/Failover/common/ReplicaRole.h"
+
+import std;
+import opensf.failover.ra.com;
 
 using namespace Common;
 using namespace Reliability;
@@ -26,7 +33,7 @@ HRESULT ComProxyReplicator::BuildIdleReplicaAsyncOperation::BeginComAsyncOperati
     
     ScopedHeap heap;
 
-    FABRIC_REPLICA_INFORMATION replicaInfo = FailoverUnitProxy::ConfigurationUtility().CreateReplicaInformation(
+    FABRIC_REPLICA_INFORMATION replicaInfo = ReplicaConfiguration().CreateReplicaInformation(
         heap,
         idleReplicaDescription_,
         ReplicaRole::Idle,

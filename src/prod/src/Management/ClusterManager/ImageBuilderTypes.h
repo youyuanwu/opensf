@@ -1,0 +1,15 @@
+#pragma once
+
+#include "RolloutTypes.h"
+#include "Common/JobQueue.h"
+#include "Common/AsyncWorkJobQueue.h"
+#include "Common/CachedFile.h"
+#include "Common/File.h"
+#include "Common/TimeoutHelper.h"
+#include "Federation/NodeTraceComponent.h"
+#include "Management/ImageModel/WinFabLayoutSpecification.h"
+#include "Management/ImageModel/FabricDeploymentSpecification.h"
+#include "DigestedApplicationDescription.h"
+#include "IImageBuilder.h"
+#include "ImageBuilderProxy.h"
+#include "TestDockerComposeImageBuilderProxy.h"

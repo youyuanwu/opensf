@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RepairRequestTypes.h"
+#include "api/definitions/QueryClientTypes.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace ClientServerTransport;

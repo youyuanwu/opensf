@@ -3,11 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/SequenceNumber.h"
 #include "NodeLevelHealthReportHelper.h"
-#include "ServiceModel/ServiceModel.h"
+#include "client/HealthReportingTypes.h"
+#include "ServiceModel/HealthAttributeNames.h"
 #include "client/INotificationClientSettings.h"
 #include "client/FabricClientInternalSettingsHolder.h"
 #include "client/HealthReportingComponent.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace ServiceModel;

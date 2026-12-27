@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricServiceCommunication_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComComponentRoot.h"
+#include "api/definitions/IServiceCommunicationClient.h"
+#include "Common/ScopedHeap.h"
+#include "Transport/Message.h"
+#include "api/wrappers/TcpServiceMessageHeaders.h"
+#include "api/wrappers/ComFabricServiceCommunicationMessage.h"
+#include "api/wrappers/ComFabricServiceCommunicationClient.h"
+
+import std;
+import opensf.api.communication;
 
 using namespace std;
 using namespace Common;
@@ -39,20 +51,8 @@ HRESULT ComFabricServiceCommunicationClient::BeginRequest(
     auto rootSPtr = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
     auto senderImpl = RootedObjectPointer<ICommunicationMessageSender>(impl_.get(), impl_.get_Root());
-    ComPointer<ComFabricSendRequestAsyncOperation> operation = make_com<ComFabricSendRequestAsyncOperation>(senderImpl);
-
-    hr = operation->Initialize(
-        message,
-        timeoutMilliseconds,
-        callback,
-        rootSPtr);
-
-    if (FAILED(hr))
-    {
-        return ComUtility::OnPublicApiReturn(hr);
-    }
-
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(BeginSendRequest(
+        senderImpl, message, timeoutMilliseconds, callback, rootSPtr, context));
 }
 
 
@@ -60,7 +60,7 @@ HRESULT ComFabricServiceCommunicationClient::EndRequest(
     /* [in] */ IFabricAsyncOperationContext * context,
     /* [out, retval] */ IFabricServiceCommunicationMessage **message)
 {
-    return ComUtility::OnPublicApiReturn(ComFabricSendRequestAsyncOperation::End(context, message));
+    return ComUtility::OnPublicApiReturn(EndSendRequest(context, message));
 }
 
 HRESULT ComFabricServiceCommunicationClient::SendMessage(

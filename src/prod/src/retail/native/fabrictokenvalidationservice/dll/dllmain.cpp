@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTokenValidationService_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/SecurityConfig.h"
+#include "Common/ScopedHeap.h"
+#include "api/wrappers/ComStringMapResult.h"
+#include "Common/ComUtility.h"
+#include "Common/DllConfig.h"
+#include "Common/TraceTextFileSink.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/ITokenValidationServiceAgentFactory.h"
+#include "api/wrappers/ComTokenValidationServiceAgentFactory.h"
+#include "Management/TokenValidationService/TokenValidationServiceAgentFactory.h"
 
 BOOL APIENTRY DllMain(
     HMODULE module,
@@ -49,7 +60,7 @@ BOOL APIENTRY DllMain(
 {
     auto configs = Common::SecurityConfig::GetConfig().GetDefaultAzureActiveDirectoryConfigurations();
 
-    auto comResult = Common::make_com<Api::ComStringMapResult>(move(configs));
+    auto comResult = Common::make_com<Api::ComStringMapResult>(std::move(configs));
 
     *result = comResult.DetachNoRelease();
 

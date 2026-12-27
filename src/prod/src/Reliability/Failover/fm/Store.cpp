@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializer.h"
+#include "ManagerTypes.h"
+#include "FailoverUnitTypes.h"
+#include "ApplicationTypes.h"
+#include "ReplicatedStoreTypes.h"
+#include "InBuildFailoverUnit.h"
+#include "LoadTypes.h"
+#include "NetworkStoreTypes.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace Reliability;
@@ -792,7 +802,7 @@ ErrorCode FailoverManagerStore::InternalGetData(
     if (!error.IsSuccess()) { return error; }
     auto rootedStore = *rootedStoreSPtr;
 
-    vector<byte> buffer;
+    vector<::byte> buffer;
     _int64 operationLsn;
     error = rootedStore->ReadExact(tx, type, key, buffer, operationLsn);
 
@@ -830,7 +840,7 @@ ErrorCode FailoverManagerStore::TryInsertData(
     auto rootedStore = *rootedStoreSPtr;
 
     // TODO: Consider creating a buffer pool for performance
-    vector<byte> buffer;
+    vector<::byte> buffer;
     buffer.reserve(StoreDataBufferSize);
 
     error = FabricSerializer::Serialize(&data, buffer);
@@ -861,7 +871,7 @@ ErrorCode FailoverManagerStore::TryUpdateData(
     auto rootedStore = *rootedStoreSPtr;
 
     // TODO: Consider creating a buffer pool for performance
-    vector<byte> buffer;
+    vector<::byte> buffer;
     buffer.reserve(StoreDataBufferSize);
 
     error = FabricSerializer::Serialize(&data, buffer);
@@ -900,7 +910,7 @@ ErrorCode FailoverManagerStore::TryDeleteData(
 template <class T>
 ErrorCode FailoverManagerStore::ReadCurrentData(IStoreBase::EnumerationSPtr const & enumeration, __out T & result)
 {
-    vector<byte> bytes;
+    vector<::byte> bytes;
     bytes.reserve(StoreDataBufferSize);
     ErrorCode error;
     if (!(error = enumeration->CurrentValue(bytes)).IsSuccess())

@@ -5,11 +5,11 @@
 
 #include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
 #include <boost/test/unit_test.hpp>
-#include <functional>
-#include <string>
 #include "Common/AssertWF.h"
 #include "Common/boost-taef.h"
-#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace Reliability;

@@ -23,11 +23,11 @@ namespace Hosting2
         OverlayNetworkResource(
             uint ipAddress,
             uint64 macAddress,
-            wstring reservationId);
+            std::wstring reservationId);
 
         OverlayNetworkResource(
-            wstring ipAddress,
-            wstring macAddress);
+            std::wstring ipAddress,
+            std::wstring macAddress);
 
         virtual ~OverlayNetworkResource() {};
 
@@ -46,7 +46,7 @@ namespace Hosting2
         {
             std::size_t operator()(const OverlayNetworkResourceSPtr & k) const
             {
-                return StringUtility::GetHash(wformatString("{0}:{1}", k->get_IPV4Address(), k->get_MacAddress()));
+                return Common::StringUtility::GetHash(Common::wformatString("{0}:{1}", k->get_IPV4Address(), k->get_MacAddress()));
             }
         };
 

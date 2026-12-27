@@ -3,10 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsServiceTypes.h"
 #include "NetIoManager.h"
 #include "UdpOverlap.h"
 #include "UdpListener.h"
+
+import std;
+
+using namespace DNS;
 
 void DNS::CreateNetIoManager(
     __out INetIoManager::SPtr& spManager,

@@ -120,15 +120,20 @@ include_directories("..")
 add_library(objects_ClusterManager OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
+    set_target_properties(objects_ClusterManager PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_sources(objects_ClusterManager PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/clustermanager/names.cppm")
     set_source_files_properties(../ClusterManagerReplica.cpp ../ImageBuilderProxy.cpp
         PROPERTIES COMPILE_DEFINITIONS SF_NATIVE_IMAGE_BUILDER
         INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/imagebuilder")
     target_sources(objects_ClusterManager PRIVATE
         "${CMAKE_SOURCE_DIR}/opensf/imagebuilder/NativeImageBuilder.cpp"
         "${CMAKE_SOURCE_DIR}/opensf/imagebuilder/InstanceWriter.cpp")
+else()
+    add_precompiled_header(objects_ClusterManager ../stdafx.h)
 endif()
-
-add_precompiled_header(objects_ClusterManager ../stdafx.h)
 
 add_library(${lib_ClusterManager} STATIC $<TARGET_OBJECTS:objects_ClusterManager>)
 

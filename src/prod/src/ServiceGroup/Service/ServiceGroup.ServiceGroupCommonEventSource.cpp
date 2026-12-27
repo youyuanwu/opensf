@@ -5,6 +5,9 @@
 
 #include "ServiceGroup.ServiceGroupCommonEventSource.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace ServiceGroup;
 
 // Define statics in anonymous namespace

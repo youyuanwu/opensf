@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.messages;
 
 using namespace std;
 using namespace Common;

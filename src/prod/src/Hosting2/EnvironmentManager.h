@@ -59,7 +59,7 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginSetupServicePackageInstanceEnvironment(
             ApplicationEnvironmentContextSPtr const & appEnvironmentContext,
-            wstring const & applicationName,
+            std::wstring const & applicationName,
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
             int64 instanceId,
             ServiceModel::ServicePackageDescription const & servicePackageDescription,

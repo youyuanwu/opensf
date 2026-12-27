@@ -3,7 +3,39 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/CodePackageActivatorTypes.h"
+#include <FabricRuntime_.h>
+#include "Common/AsyncOperationWaiter.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComAsyncOperationWaiter.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/ComUtility.h"
+#include "Common/ContainerEnvironment.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Environment.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/IpUtility.h"
+#include "Common/LinkableAsyncOperation.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/TraceSession.h"
+#include "Hosting2/ApplicationHostContainer.h"
+#include "Hosting2/ComApplicationHostCodePackageActivator.h"
+#include "Hosting2/ComCodePackageActivationContext.h"
+#include "Hosting2/ComFabricRuntime.h"
+#include "Hosting2/ComProxyCodePackageHost.h"
+#include "Hosting2/Constants.h"
+#include "Hosting2/FabricNodeContextResult.h"
+#include "Hosting2/ComFabricNodeContextResult.h"
+#include "Hosting2/MultiCodePackageApplicationHost.h"
+#include "Hosting2/NonActivatedApplicationHost.h"
+#include "Hosting2/SingleCodePackageApplicationHost.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.transport.endpoints;
+
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
@@ -1585,7 +1617,7 @@ bool ApplicationHostContainer::ClearApplicationHost(wstring const & hostId)
         AcquireWriteLock lock(lock_);
         if (host_ && StringUtility::AreEqualCaseInsensitive(host_->Id, hostId))
         {
-            auto hostState = host_->State.Value;
+            auto hostState = host_->State.get_Value();
             if ((hostState != FabricComponentState::Aborted) && 
                 (hostState != FabricComponentState::Closing) &&
                 (hostState != FabricComponentState::Closed)) 

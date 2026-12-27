@@ -3,10 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <security.h>
+#include <schannel.h>
+#include "Common/AssertWF.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/SecurityConfig.h"
+#include "ServiceModel/transport/SecurityProvider.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Transport
 {
+    using ::byte;
     using namespace Common;
     using namespace std;
 

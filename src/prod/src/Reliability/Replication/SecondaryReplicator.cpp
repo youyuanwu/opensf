@@ -3,11 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SecondaryTypes.h"
+#include "PrimaryTypes.h"
+#include "TransportTypes.h"
+#include "QueryTypes.h"
+#include "OperationQueueEventSource.h"
+#include "ReplicationFromHeader.h"
+#include "SecondaryReplicator.CloseAsyncOperation2.h"
+#include "SecondaryReplicator.CloseAsyncOperation.h"
+#include "SecondaryReplicator.DrainQueueAsyncOperation.h"
+#include "SecondaryReplicator.UpdateEpochAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Reliability {
 namespace ReplicationComponent {
 
+using Common::AcquireExclusiveLock;
 using Common::AcquireReadLock;
 using Common::AcquireWriteLock;
 using Common::Assert;
@@ -1915,7 +1928,7 @@ AsyncOperationSPtr SecondaryReplicator::BeginUpdateStateProviderEpochPrivate(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & state)
 {
-    ErrorCode ec = ErrorCodeValue::Success;
+    ErrorCode ec = Common::ErrorCodeValue::Success;
 
     {
         AcquireExclusiveLock grab(queuesLock_);
@@ -1923,7 +1936,7 @@ AsyncOperationSPtr SecondaryReplicator::BeginUpdateStateProviderEpochPrivate(
         // If close has already completed, fail this call with an error code that is identified by the operation stream
         if (doNotInvokeUEOnStateProvider_)
         {
-            ec = ErrorCodeValue::ReplicatorInternalError;
+            ec = Common::ErrorCodeValue::ReplicatorInternalError;
         }
 
         finishedStateProviderUpdateEpoch_->Reset();

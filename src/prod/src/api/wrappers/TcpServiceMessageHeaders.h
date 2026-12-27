@@ -24,8 +24,8 @@ namespace Api
             }
         }
 
-        __declspec(property(get = get_Headers))std::vector<byte>  Headers;
-        std::vector<byte> const &  get_Headers() const
+        __declspec(property(get = get_Headers))std::vector<::byte>  Headers;
+        std::vector<::byte> const &  get_Headers() const
         {
             return headers_;
         }
@@ -33,6 +33,6 @@ namespace Api
         FABRIC_FIELDS_01(headers_);
 
     private:
-        std::vector<byte>  headers_;
+        std::vector<::byte>  headers_;
     };
 }

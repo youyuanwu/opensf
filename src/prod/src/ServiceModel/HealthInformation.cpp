@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <intsafe.h>
+#include "Common/ErrorCode.h"
+#include "Common/Global.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SequenceNumber.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HMResource.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -120,7 +137,7 @@ ErrorCode HealthInformation::FromCommonPublicApi(
     if (FAILED(hr)) 
     {
         auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}", HMResource::GetResources().HealthReportInvalidProperty, ParameterValidator::MaxStringSize));
-        Trace.WriteInfo(TraceSource, "HealthInformation::FromCommonPublicApi {0}: {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::FromCommonPublicApi {0}: {1}", error, error.get_Message());
         return error;
     }
     
@@ -128,7 +145,7 @@ ErrorCode HealthInformation::FromCommonPublicApi(
     if (!error.IsSuccess()) 
     { 
         auto innerError = ErrorCode::FromHResult(hr, wformatString("{0} {1}", HMResource::GetResources().HealthReportInvalidDescription, ParameterValidator::MaxStringSize));
-        Trace.WriteInfo(TraceSource, "HealthInformation::FromCommonPublicApi {0}: {1}", innerError, innerError.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::FromCommonPublicApi {0}: {1}", innerError, innerError.get_Message());
         return innerError;
     }
 
@@ -136,7 +153,7 @@ ErrorCode HealthInformation::FromCommonPublicApi(
     if (FAILED(hr)) 
     { 
         error = ErrorCode::FromHResult(hr, wformatString("{0} {1}", HMResource::GetResources().HealthReportInvalidSourceId, ParameterValidator::MaxStringSize));
-        Trace.WriteInfo(TraceSource, "HealthInformation::FromCommonPublicApi {0}: {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::FromCommonPublicApi {0}: {1}", error, error.get_Message());
         return error;
     }
             
@@ -188,7 +205,7 @@ Common::ErrorCode HealthInformation::ValidateNonSystemReport() const
         auto error = ErrorCode(
             ErrorCodeValue::InvalidArgument, 
             wformatString("{0} {1}", HMResource::GetResources().HealthReportReservedSourceId, sourceId_));
-        Trace.WriteInfo(TraceSource, "HealthInformation::ValidateNonSystemReport {0}: {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::ValidateNonSystemReport {0}: {1}", error, error.get_Message());
         return error;
     }
 
@@ -197,7 +214,7 @@ Common::ErrorCode HealthInformation::ValidateNonSystemReport() const
         auto error = ErrorCode(
             ErrorCodeValue::InvalidArgument,
             wformatString("{0} {1}", HMResource::GetResources().HealthReportReservedProperty, property_));
-        Trace.WriteInfo(TraceSource, "HealthInformation::ValidateNonSystemReport {0}: {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::ValidateNonSystemReport {0}: {1}", error, error.get_Message());
         return error;
     }
 
@@ -235,14 +252,14 @@ Common::ErrorCode HealthInformation::TryAcceptUserOrSystemReport()
     if (sourceId_.empty())
     {
         auto error = ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0} SourceId", HMResource::GetResources().HealthReportInvalidEmptyInput));
-        Trace.WriteInfo(TraceSource, "HealthInformation::TryAccept: {0}: {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::TryAccept: {0}: {1}", error, error.get_Message());
         return error;
     }
 
     if (property_.empty())
     {
         auto error = ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0} Property", HMResource::GetResources().HealthReportInvalidEmptyInput));
-        Trace.WriteInfo(TraceSource, "HealthInformation::TryAccept: {0}: {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::TryAccept: {0}: {1}", error, error.get_Message());
         return error;
     }
 
@@ -260,7 +277,7 @@ Common::ErrorCode HealthInformation::TryAcceptUserOrSystemReport()
         auto error = ErrorCode(
             ErrorCodeValue::InvalidArgument, 
             wformatString("{0} {1}", HMResource::GetResources().HealthReportInvalidHealthState, state_));
-        Trace.WriteInfo(TraceSource, "HealthInformation::TryAccept: {0}: {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::TryAccept: {0}: {1}", error, error.get_Message());
         return error;
     }
 
@@ -269,7 +286,7 @@ Common::ErrorCode HealthInformation::TryAcceptUserOrSystemReport()
         auto error = ErrorCode(
             ErrorCodeValue::InvalidArgument,
             wformatString(HMResource::GetResources().HealthReportInvalidSequenceNumber, sequenceNumber_));
-        Trace.WriteInfo(TraceSource, "HealthInformation::TryAccept: {0}: {1}", error, error.Message);
+        Trace.WriteInfo(TraceSource, "HealthInformation::TryAccept: {0}: {1}", error, error.get_Message());
         return error;
     }
 

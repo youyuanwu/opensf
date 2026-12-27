@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RuntimeTypes.h"
+#include "EndpointTypes.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "OperationStream.h"
+#include "ComOperationStream.h"
+#include "ComOperationStream.GetOperationOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Reliability {
 namespace ReplicationComponent {

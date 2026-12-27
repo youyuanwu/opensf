@@ -3,14 +3,55 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "Hosting2/GuestServiceTypes.h"
+#include "Hosting2/ComGuestServiceInstance.h"
+
+module opensf.hosting.guest;
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
-StringLiteral const TraceType("ComStatelessGuestServiceTypeFactory");
+namespace Hosting2
+{
+    class ComStatelessGuestServiceTypeFactory :
+        public IFabricStatelessServiceFactory,
+        protected Common::ComUnknownBase,
+        Common::TextTraceComponent<Common::TraceTaskCodes::Hosting>
+    {
+        DENY_COPY(ComStatelessGuestServiceTypeFactory)
+
+        COM_INTERFACE_LIST1(
+            ComStatelessGuestServiceTypeFactory,
+            IID_IFabricStatelessServiceFactory,
+            IFabricStatelessServiceFactory)
+
+    public:
+        ComStatelessGuestServiceTypeFactory(IGuestServiceTypeHost & typeHost);
+
+        virtual ~ComStatelessGuestServiceTypeFactory();
+
+        HRESULT STDMETHODCALLTYPE CreateInstance(
+            /* [in] */ LPCWSTR serviceType,
+            /* [in] */ FABRIC_URI serviceName,
+            /* [in] */ ULONG initializationDataLength,
+            /* [size_is][in] */ const ::byte *initializationData,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_INSTANCE_ID instanceId,
+            /* [retval][out] */ IFabricStatelessServiceInstance **serviceInstance) override;
+
+    private:
+        std::wstring traceId_;
+        IGuestServiceTypeHost & typeHost_;
+    };
+}
+
+static StringLiteral const TraceType("ComStatelessGuestServiceTypeFactory");
 
 ComStatelessGuestServiceTypeFactory::ComStatelessGuestServiceTypeFactory(
     IGuestServiceTypeHost & typeHost)
@@ -62,4 +103,9 @@ HRESULT ComStatelessGuestServiceTypeFactory::CreateInstance(
     *serviceInstance = comServiceInstance.DetachNoRelease();
     
     return S_OK;
+}
+
+ComPointer<IFabricStatelessServiceFactory> Hosting2::CreateStatelessGuestServiceFactory(IGuestServiceTypeHost & host)
+{
+    return make_com<ComStatelessGuestServiceTypeFactory, IFabricStatelessServiceFactory>(host);
 }

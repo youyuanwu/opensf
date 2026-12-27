@@ -3,9 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ntstatus.h>
+#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/ScopedHeap.h"
 
-using namespace std;
+import std;
+import opensf.common.serialization;
+import opensf.servicemodel.query;
+
 using namespace Common;
 using namespace ServiceModel;
 

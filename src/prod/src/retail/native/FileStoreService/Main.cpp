@@ -3,10 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Management/FileStoreService/FileReplicaTypes.h"
+#include "Management/Common/ServiceFactoryTypes.h"
+#include <FabricRuntime_.h>
+#include "Hosting2/ApplicationHostContainer.h"
+#include "Common/TraceTextFileSink.h"
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/FabricSerializer.h"
+#include "ComReplicatedOperationData.h"
+
+import std;
 
 using Common::ComUtility;
 using Common::ErrorCode;

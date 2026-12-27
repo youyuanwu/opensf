@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationServiceTypes.h"
+#include "Hosting2/ApplicationServiceMap.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

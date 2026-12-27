@@ -1,5 +1,11 @@
+#include "Common/ConfigSettings.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/TestPortHelper.h"
 #include "FabricGateway/FabricGateway.h"
-#include "client/ClientServerTransport/ClientServerTransport.external.h"
+#include "Naming/GatewayProxyTypes.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
 #include "Naming/BroadcastRequestEntry.h"
 #include "Naming/GatewayEventSource.h"
 #include "Naming/EntreeServiceIpcChannelBase.h"
@@ -7,6 +13,9 @@
 #include "Naming/IGatewayManager.h"
 #include "Naming/TestGatewayManager.h"
 #include <boost/test/unit_test.hpp>
+
+import std;
+import opensf.common.tracing;
 
 namespace FabricGatewayTests
 {

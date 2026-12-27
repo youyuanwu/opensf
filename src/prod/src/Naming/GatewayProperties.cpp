@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayTypes.h"
+#include "Common/Path.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/VersionRangeCollection.h"
+#include "GatewayEventSource.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

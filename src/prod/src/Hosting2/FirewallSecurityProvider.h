@@ -52,7 +52,7 @@ namespace Hosting2
             LONG port,
             bool outgoing);
 
-        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, vector<LONG> const& ports, uint64 nodeInstanceId);
+        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, std::vector<LONG> const& ports, uint64 nodeInstanceId);
 #else
         HRESULT AddRule(
             Microsoft::WRL::ComPtr<INetFwRules> rules,

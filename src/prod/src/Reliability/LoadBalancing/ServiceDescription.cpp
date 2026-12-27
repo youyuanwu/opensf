@@ -3,10 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Constants.h"
+#include "Common/AssertWF.h"
+#include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
 #include "ServiceDescription.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.loadbalancing.config;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -284,5 +289,5 @@ void ServiceDescription::WriteTo(TextWriter& writer, FormatOptions const&) const
 
 void ServiceDescription::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

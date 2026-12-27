@@ -4,6 +4,12 @@
 
 #pragma once
 
+namespace Management::CentralSecretService
+{
+    class GetSecretsDescription;
+    class SecretsDescription;
+}
+
 namespace Hosting2
 {
     // downloads and removes secrets for applications from LocalSecretStore
@@ -29,11 +35,11 @@ namespace Hosting2
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetSecrets(
-            AsyncOperationSPtr const & operation,
+            Common::AsyncOperationSPtr const & operation,
             __out Management::CentralSecretService::SecretsDescription & secretValues);
 
         Common::ErrorCode ParseSecretStoreRef(
-            std::vector<wstring> const & secretStoreRefs,
+            std::vector<std::wstring> const & secretStoreRefs,
             __out Management::CentralSecretService::GetSecretsDescription & getSecretsDescription);
         
     protected:

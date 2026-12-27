@@ -20,7 +20,7 @@ namespace ServiceModel
                 ULONG replicaSetCheckTimeoutInSeconds,
                 RollingUpgradeMonitoringPolicy const & monitoringPolicy,
                 std::shared_ptr<ApplicationHealthPolicy> healthPolicy,
-                wstring const & targetAppTypeVersion,
+                std::wstring const & targetAppTypeVersion,
                 ComposeDeploymentUpgradeState::Enum upgradeState,
                 std::wstring && statusDetails);
         

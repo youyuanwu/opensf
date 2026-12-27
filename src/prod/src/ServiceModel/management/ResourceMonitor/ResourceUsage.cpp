@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IntegerTypes.h"
 
-#include "ResourceUsage.h"
+import std;
+import opensf.common.formatting;
+import opensf.servicemodel.resourcemonitor;
 
 using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
-using namespace ServiceModel;
 
 ResourceUsage::ResourceUsage(double cpuUsage, uint64 memoryUsage, double cpuUsageRaw, uint64 memoryUsageRaw)
     : cpuUsage_(cpuUsage),

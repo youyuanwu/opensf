@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceEventWriter.h"
+
+import opensf.failover.events;
+import opensf.failover.fm.lookup;
 
 using namespace std;
 using namespace Common;

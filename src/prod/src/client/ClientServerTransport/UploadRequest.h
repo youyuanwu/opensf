@@ -29,7 +29,7 @@ namespace Management
             inline std::wstring const & get_StoreRelativePath() const { return storeRelativePath_; }
 
 #if defined(PLATFORM_UNIX)
-            inline void set_StoreRelativePath(wstring &val){ storeRelativePath_ = val; }
+            inline void set_StoreRelativePath(std::wstring &val){ storeRelativePath_ = val; }
 #endif
 
             __declspec(property(get=get_ShouldOverwrite)) bool const ShouldOverwrite;

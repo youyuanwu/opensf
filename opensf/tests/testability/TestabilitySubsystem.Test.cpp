@@ -1,8 +1,20 @@
+#include "Common/TestPortHelper.h"
+#include "Reliability/Failover/fm/FederationTypes.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/Path.h"
+#include "Common/File.h"
+#include "Common/Directory.h"
+#include "Common/FileLock.h"
+#include "Common/FileWriterLock.h"
+#include "Common/FileReaderLock.h"
 #include "Testability/Testability.Public.h"
 #include "Federation/FederationConfig.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
 #include <boost/test/unit_test.hpp>
+
+import std;
+import opensf.common.tracing;
 
 namespace TestabilityTests
 {

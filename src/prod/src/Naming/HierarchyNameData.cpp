@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <windows.h>
+#include "Common/StringLiteral.h"
+#include "ServiceModel/naming/UserServiceState.h"
+#include "HierarchyNameState.h"
+
+import opensf.common.formatting;
+import opensf.naming.hierarchy;
 
 namespace Naming
 {

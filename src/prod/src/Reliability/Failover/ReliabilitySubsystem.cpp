@@ -3,7 +3,40 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include <FabricRuntime.h>
+#include "SubsystemTypes.h"
+#include "Common/ActivityDescription.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/Endpoint.h"
+#include "Hosting2/HostingInterfaceTypes.h"
+#include "Hosting2/IRuntimeSharingHelper.h"
+#include "Transport/IpcTypes.h"
+#include "Transport/MessageHeaderTrace.h"
+#include "Transport/TcpTransportUtility.h"
+#include "ServiceModel/hosting2/ApplicationHostClosedEventArgs.h"
+#include "ServiceModel/hosting2/RuntimeClosedEventArgs.h"
+#include "ServiceModel/hosting2/SendAvailableContainerImagesEventArgs.h"
+#include "ServiceModel/hosting2/ServiceTypeRegistrationEventArgs.h"
+#include "ServiceModel/hosting2/ServiceTypeStatusEventArgs.h"
+#include "api/definitions/IStatefulServiceFactory.h"
+#include "api/wrappers/ComStatefulServiceFactory.h"
+#include "client/HealthReportingTypes.h"
+#include "client/HealthReportingTransport.h"
+#include "common/ReplicaTypes.h"
+#include "common/AvailableContainerImagesMessageBody.h"
+#include "common/NodeUpMessageBody.h"
+#include "common/LFUMMessageBody.h"
+#include "common/RALFUMUploadOperation.h"
+#include "common/RSMessage.h"
+#include "fm/IFailoverManager.h"
+#include "fm/ServiceFactory.h"
+#include "ra/IReconfigurationAgent.h"
+#include "ra/IReliabilitySubsystemWrapper.h"
+#include "ReliabilitySubsystemWrapper.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.loadbalancing.config;
 
 using namespace Transport;
 using namespace Common;

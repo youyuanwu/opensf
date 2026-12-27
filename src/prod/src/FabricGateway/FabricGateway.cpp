@@ -4,16 +4,21 @@
 // ------------------------------------------------------------
 
 #include "FabricGateway.h"
-#include "Common/Common.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/SecurityConfig.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Environment.h"
 #include "FabricClient.h"
-#include "Transport/Transport.h"
+#include "Naming/GatewayProxyTypes.h"
 #include "Federation/NodeTraceComponent.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "client/ClientPointers.h"
 #include "client/INotificationClientSettings.h"
 #include "client/FabricClientInternalSettingsHolder.h"
 #include "client/HealthReportingTransport.h"
-#include "client/HealthReportingComponent.h"
+#include "client/HealthReportingTypes.h"
+#include "ServiceModel/HealthAttributeNames.h"
+#include "Transport/SecurityUtil.h"
 #include "api/definitions/IClaimsAuthenticator.h"
 #include "Naming/NamingConfig.h"
 #include "Naming/NamingPointers.h"
@@ -28,6 +33,9 @@
 #ifndef SF_TCP_ONLY_GATEWAY
 #include "httpgateway/HttpGateway.h"
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace FabricGateway;

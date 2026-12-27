@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/wrappers/ComServiceEndpointsVersion.h"
+
+import std;
+import opensf.servicemodel.failover;
+
+#include "api/definitions/IServiceNotification.h"
+#include "api/wrappers/ComServiceNotification.h"
     
 using namespace std;
 using namespace Common;
@@ -56,7 +64,7 @@ HRESULT STDMETHODCALLTYPE ComServiceNotification::GetVersion(
 {
     if (result == NULL) { return E_POINTER; }
 
-    *result = WrapperFactory::create_com_wrapper(impl_->GetVersion()).DetachNoRelease();
+    *result = make_com<ComServiceEndpointsVersion, IFabricServiceEndpointsVersion>(impl_->GetVersion()).DetachNoRelease();
 
     return S_OK;
 }

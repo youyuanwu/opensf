@@ -5,7 +5,8 @@
 
 #pragma once 
 
-#include "Common/CommonCore.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceComponent.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Threadpool.h"
 #include "Common/EventArgs.h"

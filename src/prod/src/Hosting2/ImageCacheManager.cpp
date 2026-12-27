@@ -2,7 +2,17 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Hosting2/HostContextTypes.h"
+#include "Common/LinkableAsyncOperation.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "ServiceModel/management/ImageStore/CopyFlag.h"
+#include "Common/TimeoutHelper.h"
+#include "Management/ImageStore/IImageStore.h"
+#include "Hosting2/ImageCacheManager.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -11,7 +21,6 @@ using namespace Management;
 using namespace ImageModel;
 using namespace ImageStore;
 using namespace ServiceModel;
-using namespace Query;
 
 StringLiteral const Trace_ImageCacheManager("ImageCacheManager");
 

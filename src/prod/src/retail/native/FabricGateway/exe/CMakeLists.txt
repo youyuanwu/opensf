@@ -2,6 +2,7 @@ include_directories("..")
 
 if(BUILD_SF_NATIVE)
     add_executable(FabricGatewayExe ../FabricGatewayResource.cpp ../Main.cpp)
+    set_source_files_properties(../Main.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
     configure_sf_service_executable(FabricGatewayExe FabricGateway ${SF_NAMING_TEST_ARCHIVES})
     return()
 endif()

@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/DeploymentStatus.h"
+#include "ServiceModel/HostIsolationMode.h"
+#include "ServiceModel/HostType.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.common.strings;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
@@ -97,7 +108,7 @@ void DeployedCodePackageQueryResult::WriteTo(Common::TextWriter& w, Common::Form
 std::wstring DeployedCodePackageQueryResult::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<DeployedCodePackageQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<DeployedCodePackageQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();

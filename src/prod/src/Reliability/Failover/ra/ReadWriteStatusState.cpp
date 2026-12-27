@@ -3,10 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/EnumTrace.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "AccessStatus.h"
+
+import std;
+import opensf.failover.ra.lifecycle;
 
 using namespace std;
-using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 

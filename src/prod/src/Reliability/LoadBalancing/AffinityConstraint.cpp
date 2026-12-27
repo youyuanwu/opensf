@@ -3,18 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Checker.h"
-#include "AffinityConstraint.h"
-#include "PlacementReplica.h"
-#include "PlacementReplicaSet.h"
-#include "PartitionEntry.h"
-#include "ServiceEntry.h"
-#include "TempSolution.h"
-#include "CandidateSolution.h"
-#include "SearcherSettings.h"
-#include "IViolation.h"
-#include "Node.h"
+#include "ConstraintTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.constraints;
 
 using namespace std;
 using namespace Common;
@@ -133,7 +126,7 @@ void AffinitySubspace::GetTargetNodes(
 
             // We can place child replica anywhere if all parent replicas are collocated with child replicas
             // or if a parent wasn't collocated with a child in the base solution
-            if (parentPartition.ActiveReplicaCount <= GetColocatedReplicaCount(tempSolution, colocatePrimary, &parentPartition, childPlacement, replica)
+            if (parentPartition.ActiveReplicaCount <= GetColocatedReplicaCount(tempSolution, colocatePrimary, &parentPartition, childPlacement, replica, false)
                 || (relaxed_ && !parentBasePlacement.HasReplicaOnNode(baseNode, includePrimary, includeSecondary)))
             {
                 // If affinity was in violation in the base solution, we moved all non-colocated child replicas to the invalid replicas list.
@@ -352,7 +345,7 @@ void AffinityConstraint::CorrectViolations(TempSolution & solution, std::vector<
 
     ConstraintCheckResult result = CheckSolutionAndGenerateSubspace(solution, false, false, false, random);
 
-    if (!result.IsValid)
+    if (!result.get_IsValid())
     {
         NodeSet candidateNodes(solution.OriginalPlacement, true);
 
@@ -517,7 +510,7 @@ void AffinityConstraint::GetInvalidReplicas(
             {
                 ReplicaPlacement const& childPlacement = tempSolution.PartitionPlacements[&childPartition];
 
-                int colocatedCount = AffinitySubspace::GetColocatedReplicaCount(tempSolution, colocatePrimary, parentPartition, childPlacement);
+                int colocatedCount = AffinitySubspace::GetColocatedReplicaCount(tempSolution, colocatePrimary, parentPartition, childPlacement, nullptr, false);
 
                 if (parentPartition->TargetReplicaSetSize <= colocatedCount || parentPartition->ActiveReplicaCount == colocatedCount)
                 {

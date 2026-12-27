@@ -13,6 +13,8 @@ namespace Reliability
     {
         class ApplicationEntry;
         class Movement;
+        class NodeEntry;
+        class PartitionEntry;
 
         class ApplicationTotalLoad : public LazyMap <ApplicationEntry const*, LoadEntry>
         {

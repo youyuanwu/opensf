@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/TextWriter.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Reliability/LoadBalancing/ReplicaRole.h"
+#include "ReplicaRole.h"
+#include "ReplicaRoleHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 

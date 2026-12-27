@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "Hosting2/CertificateAccessDescription.h"
+#include "Hosting2/ConfigureCertificateACLsRequest.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 
 using namespace Hosting2;
 

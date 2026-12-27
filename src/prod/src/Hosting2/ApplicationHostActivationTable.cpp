@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostProxyTypes.h"
+#include "Hosting2/SingleCodePackageApplicationHostProxy.h"
+#include "Management/ResourceMonitor/config/ResourceMonitorServiceConfig.h"
+#include "ServiceModel/management/ResourceMonitor/ApplicationHostEvent.h"
+#include "ServiceModel/management/ResourceMonitor/HostUpdateRM.h"
+#include "Hosting2/ApplicationHostActivationTable.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

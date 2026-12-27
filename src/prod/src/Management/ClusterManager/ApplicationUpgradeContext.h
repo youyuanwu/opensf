@@ -185,17 +185,17 @@ namespace Management
 
             __declspec(property(get=get_DeletedDefaultServices)) std::vector<Common::NamingUri> const & DeletedDefaultServices;
             std::vector<Common::NamingUri> const & get_DeletedDefaultServices() const { return deletedDefaultServices_; }
-            void PushDeletedDefaultServices(Common::NamingUri const && serviceName) { deletedDefaultServices_.push_back(move(serviceName)); }
+            void PushDeletedDefaultServices(Common::NamingUri const && serviceName) { deletedDefaultServices_.push_back(std::move(serviceName)); }
             void ClearDeletedDefaultServices() { deletedDefaultServices_.clear(); }
 
             __declspec(property(get=get_DefaultServiceUpdateDescriptions)) std::map<Common::NamingUri, Naming::ServiceUpdateDescription> const & DefaultServiceUpdateDescriptions;
             std::map<Common::NamingUri, Naming::ServiceUpdateDescription> const & get_DefaultServiceUpdateDescriptions() const { return defaultServiceUpdateDescriptions_; }
-            bool InsertDefaultServiceUpdateDescriptions(Common::NamingUri const & key, Naming::ServiceUpdateDescription && value) { return defaultServiceUpdateDescriptions_.insert(std::make_pair(key, move(value))).second; }
+            bool InsertDefaultServiceUpdateDescriptions(Common::NamingUri const & key, Naming::ServiceUpdateDescription && value) { return defaultServiceUpdateDescriptions_.insert(std::make_pair(key, std::move(value))).second; }
             void ClearDefaultServiceUpdateDescriptions() { defaultServiceUpdateDescriptions_.clear(); }
 
             __declspec(property(get=get_RollbackDefaultServiceUpdateDescriptions)) std::map<Common::NamingUri, Naming::ServiceUpdateDescription> const & RollbackDefaultServiceUpdateDescriptions;
             std::map<Common::NamingUri, Naming::ServiceUpdateDescription> const & get_RollbackDefaultServiceUpdateDescriptions() { return rollbackDefaultServiceUpdateDescriptions_; }
-            bool InsertRollbackDefaultServiceUpdateDescriptions(Common::NamingUri const & key, Naming::ServiceUpdateDescription && value) { return rollbackDefaultServiceUpdateDescriptions_.insert(std::make_pair(key, move(value))).second; }
+            bool InsertRollbackDefaultServiceUpdateDescriptions(Common::NamingUri const & key, Naming::ServiceUpdateDescription && value) { return rollbackDefaultServiceUpdateDescriptions_.insert(std::make_pair(key, std::move(value))).second; }
             void ClearRollbackDefaultServiceUpdateDescriptions() { rollbackDefaultServiceUpdateDescriptions_.clear(); }
 
             __declspec(property(get=get_LastHealthCheckResult)) bool LastHealthCheckResult;
@@ -283,7 +283,7 @@ namespace Management
                 applicationDefinitionKind_);
 
         protected:
-            virtual StringLiteral const & GetTraceComponent() const;
+            virtual Common::StringLiteral const & GetTraceComponent() const;
             virtual std::wstring ConstructKey() const;
 
         private:

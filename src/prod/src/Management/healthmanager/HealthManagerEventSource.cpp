@@ -3,12 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "HealthRecordTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Management
 {
     namespace HealthManager
     {
+        using Common::Guid;
+
         Common::Global<HealthManagerEventSource> HealthManagerEventSource::Trace = Common::make_global<HealthManagerEventSource>();
 
         bool HealthManagerEventSource::ShouldTraceToOperationalChannel(FABRIC_HEALTH_STATE previousState, FABRIC_HEALTH_STATE currentState)

@@ -10,6 +10,9 @@
 #include "ServiceGroup.StatelessServiceFactory.h"
 #include "ServiceGroup.StatefulServiceFactory.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace ServiceGroup;
 
 //

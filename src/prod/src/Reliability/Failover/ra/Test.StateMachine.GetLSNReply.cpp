@@ -3,21 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/boost-taef.h"
+#include "Common/FormatHandler.h"
 
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.scenarios;
 
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace Reliability::ReconfigurationAgentComponent::Upgrade;
-using namespace Reliability::ReconfigurationAgentComponent::ReplicaUp;
-using namespace Infrastructure;
 using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 class TestStateMachine_GetLSNReply
 {

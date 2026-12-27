@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "Transport/IDatagramTransport.h"
+#include "Transport/MessageTypes.h"
+#include "client/ClientServerTransport/ClientProtocolVersionHeader.h"
+#include "systemservices/IpcFailureBody.h"
+#include "systemservices/ServiceRoutingAgentHeader.h"
+namespace Client { class ClientServerRequestMessage; }
+#include "systemservices/ServiceRoutingAgentMessage.h"
+#include "NamingUtility.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.naming.config;
 
 using namespace Common;
 using namespace Reliability;

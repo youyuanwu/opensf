@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializer.h"
+#include "ServiceModel/naming/ServiceLocationVersion.h"
+#include "Reliability/Failover/CacheMode.h"
+#include "Transport/MessageHeader.h"
+#include "CacheModeHeader.h"
+
+import std;
+import opensf.common.formatting;
 
 namespace Naming
 {

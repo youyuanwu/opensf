@@ -3,7 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/SequenceNumber.h"
+#include "Hosting2/HostContextTypes.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "client/ClientConfig.h"
+#include "client/HealthReportingTransport.h"
+#include "ServiceModel/HealthAttributeNames.h"
+#include "ServiceModel/HealthReportSendOptions.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
+#include "ServiceModel/management/HealthManager/GetSequenceStreamProgressMessageBody.h"
+#include "ServiceModel/management/HealthManager/ReportHealthMessageBody.h"
+#include "client/INotificationClientSettings.h"
+#include "client/FabricClientInternalSettingsHolder.h"
+#include "client/HealthReportingComponent.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

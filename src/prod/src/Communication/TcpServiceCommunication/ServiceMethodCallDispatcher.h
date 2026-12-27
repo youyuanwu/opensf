@@ -5,8 +5,10 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
 #include "Common/RootedObject.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/TimeSpan.h"
+#include "Common/TraceTaskCodes.h"
 #include "Transport/TransportFwd.h"
 #include "api/definitions/InterfacePointers.h"
 #include "TcpClientServerPointers.h"

@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/KtlSF.Common.h"
+#include "Common/TracePointer.h"
+#include "Transport/EventTypes.h"
+#include "Transport/MessageHeaderTrace.h"
+#include "Transport/IdempotentHeader.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
@@ -577,7 +585,7 @@ void MessageHeaders::HeaderReference::WriteTo(Common::TextWriter & w, Common::Fo
     ByteBiqueIterator iter = start_;
     for (ULONG i = 0; i < byteTotalInStream_; ++ i, ++ iter)
     {
-        byte byteValue = *iter;
+        ::byte byteValue = *iter;
         w.Write(" {0:x}", byteValue);
     }
     w.WriteLine();

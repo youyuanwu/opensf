@@ -39,7 +39,15 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_ManagementRepairManager OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_ManagementRepairManager ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_target_properties(objects_ManagementRepairManager PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_sources(objects_ManagementRepairManager PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/repair/records.cppm")
+else()
+    add_precompiled_header(objects_ManagementRepairManager ../stdafx.h)
+endif()
 add_library(${lib_ManagementRepairManager} STATIC $<TARGET_OBJECTS:objects_ManagementRepairManager>)
 
 set_target_properties(${lib_ManagementRepairManager} PROPERTIES

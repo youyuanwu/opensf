@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EnumTrace.h"
+#include "Common/Global.h"
+#include "Common/ScopedHeap.h"
+#include "Reliability/Replication/SettingsTypes.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IKeyValueStoreReplicaSettingsResult.h"
+#include "FullCopyMode.h"
+#include "SecondaryNotificationMode.h"
+#include "ReplicatedStoreSettings.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
+
 using namespace Common;
 using namespace std;
 

@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+
+import std;
+import opensf.store.diagnostics;
 
 using namespace Common;
 using namespace std;

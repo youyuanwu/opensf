@@ -1,0 +1,15 @@
+#pragma once
+
+#include "common/TransactionTypes.h"
+#include "common/SettingsTypes.h"
+#include "Common/FabricComponent.h"
+#include "Common/ComponentRoot.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Reliability/Replication/RuntimeTypes.h"
+#include "Reliability/Replication/IReplicatorHealthClient.h"
+#include "Reliability/Replication/IReplicatorFactory.h"
+#include "Reliability/Replication/IOperationDataFactory.h"
+#include "data/logicallog/LogTypes.h"
+#include "statemanager/StateManager.Public.h"
+#include "TransactionalReplicatorPointers.h"
+#include "ITransactionalReplicatorFactory.h"

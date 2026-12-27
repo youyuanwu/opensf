@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ifaddrs.h>
+#include "Common/Socket.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/Constants.h"
+#include "Transport/TransportConfig.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.transport.endpoints;
 
 using namespace Transport;
 using namespace Common;
@@ -169,7 +178,7 @@ ErrorCode TcpTransportUtility::TryResolveHostNameAddress(
 
     for (auto iter = endpoints.begin(); iter != endpoints.end(); ++ iter)
     {
-        iter->Port = static_cast<unsigned short>(portValue);
+        iter->put_Port(static_cast<unsigned short>(portValue));
     }
 
     return ErrorCode();
@@ -184,7 +193,7 @@ bool TcpTransportUtility::IsLocalEndpoint(Common::Endpoint const & endpoint)
 
     // Is it one of the local addresses?
     vector<Endpoint> localAddresses;
-    auto error = TcpTransportUtility::GetLocalAddresses(localAddresses, (ResolveOptions::Enum)endpoint.AddressFamily);
+    auto error = TcpTransportUtility::GetLocalAddresses(localAddresses, static_cast<ResolveOptions::Enum>(endpoint.get_AddressFamily()));
     if (!error.IsSuccess())
     {
         return false;
@@ -461,7 +470,7 @@ ErrorCode TcpTransportUtility::TryParseEndpointString(std::wstring const & addre
         return error;
     }
 
-    endpoint.Port = static_cast<USHORT>(portLong);
+    endpoint.put_Port(static_cast<USHORT>(portLong));
     return ErrorCodeValue::Success;;
 }
 
@@ -536,6 +545,6 @@ wstring TcpTransportUtility::ConstructAddressString(
         return result;
     }
 
-    endpoint.Port = (unsigned short) port;
+    endpoint.put_Port(static_cast<unsigned short>(port));
     return endpoint.ToString();
 }

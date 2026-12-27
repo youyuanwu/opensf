@@ -3,22 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include <numeric>
-#include "PLBConfig.h"
+#include "EngineTypes.h"
+#include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
 #include "PlacementCreator.h"
-#include "AccumulatorWithMinMax.h"
-#include "ServiceDomain.h"
-#include "PlacementAndLoadBalancing.h"
-#include "Service.h"
-#include "BalanceChecker.h"
-#include "Placement.h"
-#include "NodeSet.h"
-#include "DiagnosticsDataStructures.h"
 #include "BalanceCheckerCreator.h"
-#include "ApplicationReservedLoads.h"
-#include "ServicePackageNode.h"
-#include "InBuildCountPerNode.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

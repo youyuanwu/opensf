@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "RuntimeTypes.h"
+
 namespace ReplicationUnitTest
 {
     class ComTestStatefulServicePartition : 

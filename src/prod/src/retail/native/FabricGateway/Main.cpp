@@ -3,11 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Common.h"
+#include "Common/ProcessInfo.h"
+#include "Common/AsyncOperation.h"
+#include "Common/StopwatchTime.h"
+#include "Common/CommonConfig.h"
+#include "Common/RealConsole.Linux.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/StackTrace.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/Environment.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "Common/WaitHandle.h"
+#include "Common/ProcessUtility.h"
 #include "FabricGateway/FabricGateway.h"
 #include "FabricGatewayResource.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/Throttle.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace FabricGateway;

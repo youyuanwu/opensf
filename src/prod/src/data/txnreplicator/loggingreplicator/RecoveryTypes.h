@@ -1,0 +1,22 @@
+#pragma once
+
+#include "LogTypes.h"
+
+#include "IReplicatedLogManager.h"
+#include "ReplicatedLogManager.h"
+#include "RecordProcessingMode.h"
+#include "ILogTruncationManager.h"
+#include "LogTruncationManager.h"
+#include "IBackupManager.h"
+#include "ICheckpointManager.h"
+#include "CheckpointManager.h"
+#include "IOperationProcessor.h"
+#include "OperationProcessor.h"
+#include "LogRecordsDispatcher.h"
+#include "ParallelLogRecordsDispatcher.h"
+#include "SerialLogRecordsDispatcher.h"
+#include "TransactionManager.h"
+#include "RecoveryManager.h"
+#include "CopyStream.h"
+#include "TruncateTailManager.h"
+#include "SecondaryDrainManager.h"

@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatedStoreTypes.h"
+#include "FauxLocalStore.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -215,7 +219,7 @@ ErrorCode FauxLocalStore::Enumeration::CurrentKey(
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentValue(
-    __inout std::vector<byte> &)
+    __inout std::vector<::byte> &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }

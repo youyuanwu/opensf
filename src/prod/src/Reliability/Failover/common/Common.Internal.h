@@ -48,7 +48,6 @@
 #include "Reliability/Failover/common/SendReceiveToFMOperation.h"
 #include "Reliability/Failover/common/LFUMMessageBody.h"
 #include "Reliability/Failover/common/NodeUpOperationFactory.h"
-#include "Reliability/Failover/common/NodeUpOperation.h"
 #include "Reliability/Failover/common/RALFUMUploadOperation.h"
 #include "Reliability/Failover/common/ReplicaMessageBody.h"
 #include "Reliability/Failover/common/DeleteReplicaMessageBody.h"

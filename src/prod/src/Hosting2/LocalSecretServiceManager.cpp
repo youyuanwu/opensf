@@ -3,7 +3,20 @@
 //-----------------------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/HostContextTypes.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/management/CentralSecretService/SecretReference.h"
+#include "ServiceModel/management/CentralSecretService/SecretReferencesDescription.h"
+#include "ServiceModel/management/CentralSecretService/GetSecretsDescription.h"
+#include "ServiceModel/management/CentralSecretService/Secret.h"
+#include "ServiceModel/management/CentralSecretService/SecretsDescription.h"
+#include "Hosting2/LocalSecretServiceManager.h"
+#include "api/definitions/ISecretStoreClient.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

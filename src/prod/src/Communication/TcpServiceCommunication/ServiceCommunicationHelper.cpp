@@ -3,17 +3,201 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceCommunicationHelper.h"
-#include "Common/CommonCore.h"
-#include "ServiceCommunicationErrorHeader.h"
-#include "ServiceLocationActorHeader.h"
-#include "TcpClientIdHeader.h"
+module;
+
+#include "Common/ErrorCode.h"
 #include "Transport/Message.h"
+
+module opensf.communication.tcp.protocol;
+
+import std;
+import opensf.common.formatting;
+
+namespace Communication::TcpServiceCommunication
+{
+    class ServiceCommunicationErrorHeader
+        : public Transport::MessageHeader<Transport::MessageHeaderId::ServiceCommunicationError>,
+        public Serialization::FabricSerializable
+    {
+
+    public:
+        ServiceCommunicationErrorHeader(int errorCodeValue)
+            :errorCodeValue_(errorCodeValue)
+        {
+        }
+        ServiceCommunicationErrorHeader();
+
+        virtual ~ServiceCommunicationErrorHeader() {};
+
+        __declspec(property(get = get_ErrorCodeValue)) int ErrorCodeValue;
+        int get_ErrorCodeValue() const { return errorCodeValue_; }
+
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+
+        FABRIC_FIELDS_01(errorCodeValue_);
+
+    private:
+        int errorCodeValue_;
+    };
+
+    class IsAsyncOperationHeader : public Transport::MessageHeader<Transport::MessageHeaderId::IsAsyncOperationHeader>, public Serialization::FabricSerializable
+    {
+
+    public:
+        IsAsyncOperationHeader(bool isAsyncOperation)
+            :isAsync_(isAsyncOperation)
+        {
+        }
+        IsAsyncOperationHeader()
+        {
+        }
+
+        __declspec(property(get = get_IsAsyncOperation)) bool IsAsyncOperation;
+        bool get_IsAsyncOperation() const { return isAsync_; }
+
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+
+        FABRIC_FIELDS_01(isAsync_);
+
+    private:
+        bool isAsync_;
+    };
+
+    class TcpClientIdHeader : public Transport::MessageHeader<Transport::MessageHeaderId::TcpClientIdHeader>, public Serialization::FabricSerializable
+    {
+        DENY_COPY_ASSIGNMENT(TcpClientIdHeader);
+
+    public:
+        TcpClientIdHeader() = default;
+        TcpClientIdHeader(std::wstring const & clientId)
+            :clientId_(clientId)
+        {
+        }
+
+        TcpClientIdHeader(TcpClientIdHeader && rhs)
+            :TcpClientIdHeader(rhs.ClientId)
+        {
+        }
+
+        TcpClientIdHeader & operator=(TcpClientIdHeader && rhs)
+        {
+            if (this != &rhs)
+            {
+                this->clientId_ = rhs.ClientId;
+            }
+            return *this;
+        }
+
+        __declspec(property(get = getClientId)) std::wstring const & ClientId;
+        std::wstring const & getClientId() const { return clientId_; }
+
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &);
+
+        FABRIC_FIELDS_01(clientId_);
+
+    private:
+        std::wstring clientId_;
+    };
+
+    class ServiceLocationActorHeader : public Transport::MessageHeader<Transport::MessageHeaderId::ServiceLocationActor>,
+        public Serialization::FabricSerializable
+    {
+        DENY_COPY_ASSIGNMENT(ServiceLocationActorHeader);
+        DEFAULT_COPY_CONSTRUCTOR(ServiceLocationActorHeader);
+    public:
+
+        ServiceLocationActorHeader() {}
+
+        ServiceLocationActorHeader(std::wstring const & servicePath) :
+            servicePath_(servicePath)
+        {
+        }
+
+        ServiceLocationActorHeader & operator=(ServiceLocationActorHeader && rhs)
+        {
+            if (this != &rhs)
+            {
+                this->servicePath_ = rhs.Actor;
+            }
+            return *this;
+        }
+
+        __declspec(property(get = get_Actor)) std::wstring const & Actor;
+        std::wstring  const & get_Actor() const { return servicePath_; }
+
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+
+        FABRIC_FIELDS_01(servicePath_);
+
+    private:
+        std::wstring servicePath_;
+    };
+}
 
 using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Communication::TcpServiceCommunication;
+
+NTSTATUS Protocol::AddError(MessageHeaders & headers, int value)
+{
+    return headers.Add(ServiceCommunicationErrorHeader(value));
+}
+
+bool Protocol::TryReadError(MessageHeaders & headers, ErrorCode & error)
+{
+    ServiceCommunicationErrorHeader header;
+    if (!headers.TryReadFirst(header)) { return false; }
+    error = ErrorCode(static_cast<ErrorCodeValue::Enum>(header.ErrorCodeValue));
+    return true;
+}
+
+NTSTATUS Protocol::AddAsyncOperation(MessageHeaders & headers, bool isAsync)
+{
+    return headers.Add(IsAsyncOperationHeader(isAsync));
+}
+
+bool Protocol::IsAsyncOperation(MessageHeaders & headers)
+{
+    IsAsyncOperationHeader header;
+    return headers.TryReadFirst(header) && header.IsAsyncOperation;
+}
+
+NTSTATUS Protocol::AddClientId(MessageHeaders & headers, wstring const & clientId)
+{
+    return headers.Add(TcpClientIdHeader(clientId));
+}
+
+bool Protocol::TryReadClientId(MessageHeaders & headers, wstring & clientId)
+{
+    TcpClientIdHeader header;
+    if (!headers.TryReadFirst(header)) { return false; }
+    clientId = header.ClientId;
+    return true;
+}
+
+NTSTATUS Protocol::AddServiceLocation(MessageHeaders & headers, wstring const & location)
+{
+    return headers.Add(ServiceLocationActorHeader(location));
+}
+
+bool Protocol::TryReadServiceLocation(MessageHeaders & headers, wstring & location)
+{
+    ServiceLocationActorHeader header;
+    if (!headers.TryReadFirst(header)) { return false; }
+    location = header.Actor;
+    return true;
+}
+
+NTSTATUS Protocol::SerializeClientId(Serialization::IFabricSerializableStream & stream, wstring const & clientId)
+{
+    return MessageHeaders::Serialize(stream, TcpClientIdHeader(clientId));
+}
+
+NTSTATUS Protocol::SerializeServiceLocation(Serialization::IFabricSerializableStream & stream, wstring const & location)
+{
+    return MessageHeaders::Serialize(stream, ServiceLocationActorHeader(location));
+}
 
 ServiceCommunicationErrorHeader::ServiceCommunicationErrorHeader()
     : errorCodeValue_(ErrorCodeValue::Success)
@@ -50,7 +234,7 @@ bool ServiceCommunicationHelper::IsCannotConnectErrorDuringConnect(ErrorCode con
 MessageUPtr ServiceCommunicationHelper::CreateReplyMessageWithError(ErrorCode const & errorCode)
 {
     MessageUPtr reply = make_unique<Message>();
-    reply->Headers.Add(ServiceCommunicationErrorHeader(errorCode.ReadValue()));
+    Protocol::AddError(reply->Headers, errorCode.ReadValue());
     return reply;
  }
 

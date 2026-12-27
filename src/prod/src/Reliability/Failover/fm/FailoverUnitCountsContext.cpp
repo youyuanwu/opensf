@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/PerformanceCounter.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/Utility.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.cache;
+import opensf.failover.fm.events;
+import opensf.failover.fm.manager;
+import opensf.failover.fm.state;
 
 using namespace std;
 using namespace Common;

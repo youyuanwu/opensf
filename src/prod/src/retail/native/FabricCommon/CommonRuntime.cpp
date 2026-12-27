@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Common.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricCommon_.h>
+#include <rpcsal.h>
+#include "Common/CommonConfig.h"
+#include "Common/ComStringResult.h"
+#include "Common/CryptoUtility.h"
+#include "Common/DllConfig.h"
+#include "Common/ParameterValidator.h"
+#include "Common/StringUtility.h"
+#include "Common/ThreadErrorMessages.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 

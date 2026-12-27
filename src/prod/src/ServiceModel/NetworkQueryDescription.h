@@ -20,7 +20,7 @@ namespace ServiceModel
         __declspec(property(get = get_NetworkNameFilter, put = set_NetworkNameFilter)) std::wstring const &NetworkNameFilter;
 
         std::wstring const& get_NetworkNameFilter() const { return networkNameFilter_; }
-        void set_NetworkNameFilter(std::wstring && value) { networkNameFilter_ = move(value); }
+        void set_NetworkNameFilter(std::wstring && value) { networkNameFilter_ = std::move(value); }
 
         __declspec(property(get = get_NetworkStatusFilter, put = set_NetworkStatusFilter)) DWORD const &NetworkStatusFilter;
 

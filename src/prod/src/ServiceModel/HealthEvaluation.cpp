@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
+import opensf.servicemodel.events;
 
 using namespace std;
 using namespace Common;
@@ -32,7 +45,7 @@ void HealthEvaluation::GenerateDescription(__in std::vector<HealthEvaluation> & 
 {
     for (auto & eval : evaluations)
     {
-        eval.Evaluation->GenerateDescription();
+        eval.get_EvaluationReason()->GenerateDescription();
     }
 }
 
@@ -42,7 +55,7 @@ wstring HealthEvaluation::GetUnhealthyEvaluationDescription(vector<HealthEvaluat
     StringWriter writer(ret);
     for (auto const & eval : evaluations)
     {
-        writer.Write(eval.Evaluation->GetUnhealthyEvaluationDescription());
+        writer.Write(eval.get_EvaluationReason()->GetUnhealthyEvaluationDescription());
         writer.WriteLine();
     }
 
@@ -60,12 +73,12 @@ Common::ErrorCode HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
     ErrorCode error;
     for (auto && eval : temp)
     {
-        if (!eval.Evaluation)
+        if (!eval.get_EvaluationReason())
         {
             Assert::CodingError("GenerateDescriptionAndTrimIfNeeded: evaluation_ not set");
         }
 
-        error = eval.Evaluation->GenerateDescriptionAndTrimIfNeeded(maxAllowedSize, currentSize);
+        error = eval.get_EvaluationReason()->GenerateDescriptionAndTrimIfNeeded(maxAllowedSize, currentSize);
         if (error.IsSuccess())
         {
             evaluations.push_back(move(eval));
@@ -115,7 +128,7 @@ Common::ErrorCode HealthEvaluation::FromPublicApi(
 wstring HealthEvaluation::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<HealthEvaluation&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<HealthEvaluation&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();

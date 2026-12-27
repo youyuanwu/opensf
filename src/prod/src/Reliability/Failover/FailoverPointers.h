@@ -5,8 +5,17 @@
 
 #pragma once
 
+#include <memory>
+#include <set>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
 // This header file contains all shared, unique, weak pointer types well-known in failover
 // as well as forward declarations of corresponding types
+
+namespace Common { template <class R> class CommonTimedJobQueue; }
+namespace Serialization { __interface IFabricSerializable; }
 
 namespace Reliability
 {
@@ -27,9 +36,6 @@ namespace Reliability
 
     class ReliabilitySubsystem;
     typedef std::unique_ptr<ReliabilitySubsystem> ReliabilitySubsystemUPtr;
-
-    class NodeUpOperation;
-    typedef std::shared_ptr<NodeUpOperation> NodeUpOperationSPtr; 
 
     class FailoverConfig;
     typedef std::unique_ptr<FailoverConfig> FailoverConfigUPtr;

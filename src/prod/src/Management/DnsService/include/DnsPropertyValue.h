@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include "Common/Common.h"
+#include <string>
+#include "Common/FabricSerialization.h"
 
 namespace DNS
 {

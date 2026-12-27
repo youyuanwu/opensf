@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/RoutingTableTypes.h"
 
 using namespace Common;
 using namespace Federation;

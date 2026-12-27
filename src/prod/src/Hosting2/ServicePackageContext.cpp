@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/ServicePackageContext.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

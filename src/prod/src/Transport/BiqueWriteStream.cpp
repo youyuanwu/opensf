@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ktl.h>
+#include "Common/AssertWF.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.transport.buffers;
 
 namespace Transport
 {

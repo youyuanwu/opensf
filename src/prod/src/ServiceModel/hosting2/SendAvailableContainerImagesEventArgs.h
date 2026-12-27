@@ -11,14 +11,14 @@ namespace Hosting2
     {
     public:
         SendAvailableContainerImagesEventArgs(
-            std::vector<wstring> const & availableImages,
+            std::vector<std::wstring> const & availableImages,
             std::wstring const & nodeId);
 
         SendAvailableContainerImagesEventArgs(SendAvailableContainerImagesEventArgs const & other);
         SendAvailableContainerImagesEventArgs(SendAvailableContainerImagesEventArgs && other);
 
-        __declspec(property(get=get_AvailableImages)) std::vector<wstring> const & AvailableImages;
-        inline std::vector<wstring> const & get_AvailableImages() const { return availableImages_; };
+        __declspec(property(get=get_AvailableImages)) std::vector<std::wstring> const & AvailableImages;
+        inline std::vector<std::wstring> const & get_AvailableImages() const { return availableImages_; };
 
         __declspec(property(get=get_NodeId)) std::wstring const & NodeId;
         inline std::wstring const & get_NodeId() const { return nodeId_; };
@@ -29,7 +29,7 @@ namespace Hosting2
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
     private:
-        std::vector<wstring> availableImages_;
+        std::vector<std::wstring> availableImages_;
         std::wstring nodeId_;
     };
 }

@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ktl.h>
+#include "SettingsTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace TxnReplicator;
 INITIALIZE_COUNTER_SET(TRPerformanceCounters)

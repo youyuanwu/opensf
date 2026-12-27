@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "TestUtility.h"
-#include "TestFM.h"
-#include "PLBConfig.h"
-#include "PlacementAndLoadBalancing.h"
-#include "IFailoverManager.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "Reliability/Failover/common/FailoverConfig.h"
+#include "TestFM.h"
+#include "Common/FabricSerializer.h"
+#include "ServiceModel/ServicePackageResourceGovernanceDescription.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
 
 namespace PlacementAndLoadBalancingUnitTest
 {

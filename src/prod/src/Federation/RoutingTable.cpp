@@ -3,9 +3,36 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/SendMessageAction.h"
+#include "Federation/TraceProbeNode.h"
+#include "Federation/LivenessQueryBody.h"
+#include "Federation/FederationNeighborhoodRangeHeader.h"
+#include "Federation/FederationTokenEchoHeader.h"
+#include "Federation/FederationTraceProbeHeader.h"
+#include "Federation/FederationNeighborhoodVersionHeader.h"
+#include "Federation/EdgeProbeMessageBody.h"
+#include "Common/Threadpool.h"
 #include "Federation/Neighborhood.h"
 #include "Federation/TicketGapRequest.h"
+#include "Federation/JoinLock.h"
+#include "Federation/JoinLockManager.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
+namespace Management::HealthManager
+{
+    class GetSequenceStreamProgressMessageBody;
+    class ReportHealthMessageBody;
+}
+
+#include "client/INotificationClientSettings.h"
+#include "client/FabricClientInternalSettingsHolder.h"
+#include "client/HealthReportingComponent.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Federation
 {
@@ -3502,7 +3529,7 @@ namespace Federation
     {
         TimeSpan ttl =  FederationConfig::GetConfig().GlobalTicketLeaseDuration;
         StopwatchTime now = Stopwatch::Now();
-        TimeSpan timeout = TimeSpan::FromTicks(ttl.Ticks / 2);
+        TimeSpan timeout = TimeSpan::FromTicks(ttl.get_Ticks() / 2);
         if (now > gapReportTime_ + timeout)
         {
             Client::HealthReportingComponentSPtr healthClient = site_.GetHealthClient();

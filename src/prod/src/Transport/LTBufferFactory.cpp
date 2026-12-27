@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Transport/BufferTypes.h"
+#include "Transport/LTFrameHeader.h"
+#include "Transport/LTMessageHeader.h"
+#include "Transport/LTReceiveBuffer.h"
+#include "Transport/LTSendBuffer.h"
+#include "Transport/LTBufferFactory.h"
+
+import std;
 
 using namespace Transport;
 using namespace Common;

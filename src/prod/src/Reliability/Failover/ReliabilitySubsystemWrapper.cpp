@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include "SubsystemTypes.h"
+#include "common/ReplicaTypes.h"
+#include "Transport/IpcTypes.h"
+#include "client/ClientConfig.h"
+#include "client/HealthReportingTypes.h"
+#include "client/HealthReportingTransport.h"
+#include "ra/IReliabilitySubsystemWrapper.h"
+#include "ReliabilitySubsystemWrapper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

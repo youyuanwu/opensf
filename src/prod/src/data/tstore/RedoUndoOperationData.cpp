@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "VersionTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Data::Utilities;
 using namespace Data::TStore;

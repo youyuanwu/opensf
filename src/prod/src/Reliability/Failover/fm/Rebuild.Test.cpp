@@ -3,10 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "TestTypes.h"
+#include "ManagerTypes.h"
+#include "FailoverUnitTypes.h"
+#include "ApplicationTypes.h"
+#include "CacheTypes.h"
+#include "InBuildFailoverUnit.h"
+#include "Reliability/LoadBalancing/PLBConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace FailoverManagerUnitTest
 {

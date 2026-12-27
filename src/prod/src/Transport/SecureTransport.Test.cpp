@@ -3,14 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <thread>
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/Environment.h"
+#include "Common/Stopwatch.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/Demuxer.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextSsl.h"
+#include "Transport/SecurityUtil.h"
+#include "Transport/TcpSendTarget.h"
+#include "Transport/LTBufferFactory.h"
 #include "TestCommon.h"
 #include "Common/CryptoTest.h"
 #include "Common/Types.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -2987,14 +2999,14 @@ namespace Transport
             data_.reserve(size);
             for (ULONG i = 0; i < size; ++ i)
             {
-                data_.push_back((byte)i);
+                data_.push_back((::byte)i);
             }
         }
 
         FABRIC_FIELDS_01(data_);
 
     private:
-        std::vector<byte> data_;
+        std::vector<::byte> data_;
     };
 
     void SecureTransportTests::EncryptionTestX509(ULONG outgoingHeaderChunkSize)

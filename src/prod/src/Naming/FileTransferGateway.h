@@ -5,9 +5,23 @@
 
 #pragma once
 
-#include "client/ClientConnectionManager.h"  
+#include "Common/JobQueue.h"
+#include "Common/SynchronizedMap.h"
+#include "api/definitions/InterfacePointers.h"
+
+namespace Client
+{
+    class ClientServerTransport;
+    using ClientServerTransportSPtr = std::shared_ptr<ClientServerTransport>;
+}
+namespace Management::FileStoreService
+{
+    class IFileStoreClient;
+    class StoreFileVersion;
+}
+
 #include "client/FileSender.h"
-#include "client/FileReceiver.h" 
+#include "client/FileReceiver.h"
 
 namespace Naming
 {

@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "Management/RepairManager/RepairTaskTypes.h"
+#include "api/wrappers/ComGetRepairListResult.h"
+
+import std;
+import opensf.api.conversion;
 
 using namespace std;
 using namespace Common;

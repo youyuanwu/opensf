@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "CheckpointTypes.h"
+
+import std;
+import opensf.common.tracing;
 #define METADATAMANAGERFP_TAG 'pfDM'
 
 using namespace Data::TStore;

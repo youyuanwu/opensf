@@ -3,7 +3,45 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationTypes.h"
+#include "Hosting2/ApplicationHostProxyTypes.h"
+#include "Hosting2/ServicePackageTypes.h"
+#include "Hosting2/VersionedServicePackage.h"
+#include "Hosting2/RuntimeManagerTypes.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "ServiceModel/HostingQueryResults.h"
+#include "ServiceModel/QueryResultWrapperString.h"
+#include "ServiceModel/QueryPagingDescription.h"
+#include "ServiceModel/DeployedApplicationQueryDescription.h"
+#include "ServiceModel/ServicePackageSharingType.h"
+#include "ServiceModel/PackageSharingPolicyQueryObject.h"
+#include "ServiceModel/PackageSharingPolicyList.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/ContainerInfoType.h"
+#include "ServiceModel/ContainerInfoData.h"
+#include "query/QueryAddressGenerator.h"
+#include "query/QueryAddresses.h"
+
+namespace Query
+{
+    class QuerySpecification;
+    using QuerySpecificationSPtr = std::shared_ptr<QuerySpecification>;
+}
+
+#include "query/QueryMessageHandler.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Hosting2/ILegacyHostingHandler.h"
+#include "Hosting2/VersionedApplication.h"
+#include "Hosting2/ApplicationManager.h"
+#include "Hosting2/OperationStatus.h"
+#include "Hosting2/Activator.h"
+#include "Hosting2/DownloadManager.h"
+#include "Hosting2/HostingQueryManager.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

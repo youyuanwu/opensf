@@ -15,7 +15,7 @@ namespace Hosting2
             std::wstring const & hostId, 
             std::wstring const & runtimeServiceAddress,
             Common::PCCertContext certContext,
-            wstring const & serverThumbprint,
+            std::wstring const & serverThumbprint,
             Common::ComPointer<IFabricCodePackageHost> codePackageHost);
         virtual ~MultiCodePackageApplicationHost();
 
@@ -23,7 +23,7 @@ namespace Hosting2
             std::wstring const & hostId, 
             std::wstring const & runtimeServiceAddress,
             Common::PCCertContext certContext,
-            wstring const & serverThumbprint,
+            std::wstring const & serverThumbprint,
             Common::ComPointer<IFabricCodePackageHost> codePackageHost, 
             __out ApplicationHostSPtr & host);
 

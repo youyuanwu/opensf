@@ -4,13 +4,12 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "PlacementAndLoadBalancingPublic.h"
-#include "PlacementAndLoadBalancing.h"
+#include "EngineTypes.h"
+#include "IFailoverManager.h"
 #include "PlacementAndLoadBalancingTestHelper.h"
 #include "TestUtility.h"
-#include "DiagnosticsDataStructures.h"
-#include "client/ClientPointers.h"
-#include "client/client.h"
+#include "Transport/TransportFwd.h"
+#include "client/HealthReportingTransport.h"
 
 namespace PlacementAndLoadBalancingUnitTest
 {

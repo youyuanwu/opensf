@@ -3,12 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <thread>
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/CryptoUtility.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/ProcessUtility.h"
+#include "Common/TestPortHelper.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/TcpSendTarget.h"
+#include "Transport/AcceptThrottle.h"
 #include "TestCommon.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;

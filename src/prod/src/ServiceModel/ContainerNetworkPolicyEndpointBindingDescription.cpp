@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.common.xml;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -63,7 +69,7 @@ void ContainerNetworkPolicyEndpointBindingDescription::WriteTo(TextWriter & w, F
 
 ErrorCode ContainerNetworkPolicyEndpointBindingDescription::FromString(wstring const & containerNetworkPolicyEndpointBindingDescriptionStr, __out ContainerNetworkPolicyEndpointBindingDescription & containerNetworkPolicyEndpointBindingDescription)
 {
-    return JsonHelper::Deserialize(containerNetworkPolicyEndpointBindingDescription, containerNetworkPolicyEndpointBindingDescriptionStr);
+    return opensf::deserialize_json(containerNetworkPolicyEndpointBindingDescription, containerNetworkPolicyEndpointBindingDescriptionStr);
 }
 
 void ContainerNetworkPolicyEndpointBindingDescription::ReadFromXml(

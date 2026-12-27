@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "AgentTypes.h"
+#include "Hosting.RegistrationTypes.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

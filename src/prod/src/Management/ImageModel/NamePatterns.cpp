@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "Common/Utility.h"
+
+module opensf.imagemodel.names;
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace std;
 using namespace Common;

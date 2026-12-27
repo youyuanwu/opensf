@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsParserTypes.h"
+
+import std;
+
+using namespace DNS;
 
 void DnsFlags::SetFlag(__out USHORT& flags, DNS_FLAG flag)
 {

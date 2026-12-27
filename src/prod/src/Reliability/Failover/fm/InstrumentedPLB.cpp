@@ -3,8 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "InstrumentedPLB.h"
+#include "ManagerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/UnplacedReplicaInformationQueryResult.h"
+#include "PlacementTypes.h"
+#include "PlbApiCallName.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
+import opensf.failover.fm.events;
 
 using namespace std;
 using namespace Common;

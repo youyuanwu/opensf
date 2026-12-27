@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ComReplicatorTypes.h"
+#include "ComReplicator.OpenOperation.h"
+#include "Common/ComStringResult.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.engine;
 
 namespace Reliability
 {
@@ -44,7 +50,7 @@ namespace Reliability
             [this](AsyncOperationSPtr const & asyncOperation) { this->OpenCallback(asyncOperation); },
             proxySPtr);
 
-        if (inner->CompletedSynchronously)
+        if (inner->get_CompletedSynchronously())
         {
             this->FinishOpen(inner);
         }
@@ -53,7 +59,7 @@ namespace Reliability
     void ComReplicator::OpenOperation::OpenCallback(
         AsyncOperationSPtr const & asyncOperation)
     {
-        if (!asyncOperation->CompletedSynchronously)
+        if (!asyncOperation->get_CompletedSynchronously())
         {
             this->FinishOpen(asyncOperation);
         }
@@ -63,7 +69,7 @@ namespace Reliability
         AsyncOperationSPtr const & asyncOperation)
     {
         auto error = this->ReplicatorEngine.EndOpen(asyncOperation, replicationEndpoint_);
-        this->TryComplete(asyncOperation->Parent, error.ToHResult());
+        this->TryComplete(asyncOperation->get_State(), error.ToHResult());
     }
 
     } // end namespace ReplicationComponent

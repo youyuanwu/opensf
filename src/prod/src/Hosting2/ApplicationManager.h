@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/ResourceHolder.h"
+
+namespace ServiceModel { struct ServicePackageDescription; }
+
 namespace Hosting2
 {
     class ApplicationManager :

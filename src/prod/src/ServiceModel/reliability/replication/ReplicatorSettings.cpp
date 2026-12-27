@@ -3,7 +3,33 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/ScopedHeap.h"
+#include "Common/CommonConfig.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Global.h"
+#include "Common/SecurityConfig.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "ServiceModel/transport/ComSecurityCredentialsResult.h"
+#include "ServiceModel/reliability/replication/REPointers.h"
+#include "ServiceModel/reliability/replication/REConfigMacros.h"
+#include "ServiceModel/reliability/replication/REConfigBase.h"
+#include "ServiceModel/reliability/replication/REConfigValues.h"
+#include "ServiceModel/reliability/replication/ReplicatorSettings.h"
+#include "ServiceModel/reliability/replication/ComReplicatorSettingsResult.h"
+#include "Common/TraceEventWriter.h"
+
+#include "ServiceModel/Parser.h"
+#include "ServiceModel/EventTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

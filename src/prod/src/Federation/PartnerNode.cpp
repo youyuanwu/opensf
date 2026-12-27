@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/RoutingTableTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Federation
 {
@@ -220,7 +223,7 @@ namespace Federation
         if (globalTimeUpperLimit_ != TimeSpan::MaxValue)
         {
             TimeSpan elapsed = now - lastGlobalTimeRefresh_;
-            int64 delta = elapsed.Ticks / config.GlobalTimeClockDriftRatio;
+            int64 delta = elapsed.get_Ticks() / config.GlobalTimeClockDriftRatio;
             if (delta > 0)
             {
                 globalTimeUpperLimit_ = globalTimeUpperLimit_ + TimeSpan::FromTicks(delta);

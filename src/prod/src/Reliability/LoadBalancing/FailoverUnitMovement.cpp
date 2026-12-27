@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EnumTrace.h"
+#include "Common/Guid.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/federation/NodeId.h"
 #include "FailoverUnitMovement.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,32 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <queue>
+#include "ReplicatedStoreTypes.h"
+#include "Common/Global.h"
+#include "Common/ReaderQueue.h"
+#include "Common/StringUtility.h"
+#include "api/definitions/IKeyValueStoreItemMetadataResult.h"
+#include "api/definitions/IKeyValueStoreItemResult.h"
+#include "api/definitions/ISecondaryEventHandler.h"
+#include "api/definitions/IStoreEnumerator.h"
+#include "api/definitions/IStoreItemMetadata.h"
+#include "api/definitions/IStoreItem.h"
+#include "api/definitions/IStoreItemMetadataEnumerator.h"
+#include "api/definitions/IStoreItemEnumerator.h"
+#include "api/definitions/IStoreNotificationEnumerator.h"
+#include "Constants.h"
+#include "CounterTypes.h"
+#include "KeyValueStoreItemMetadataResult.h"
+#include "KeyValueStoreItemResult.h"
+#include "ReplicatedStoreEnumeratorBase.h"
+#include "ReplicationOperationType.h"
+#include "ReplicationOperation.h"
+#include "ReplicatedStore.NotificationManager.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.events;
 
 using namespace Common;
 using namespace std;

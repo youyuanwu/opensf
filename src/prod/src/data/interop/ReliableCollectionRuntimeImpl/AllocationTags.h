@@ -1,0 +1,4 @@
+#pragma once
+
+#define RELIABLECOLLECTIONRUNTIME_TAG 'rcRT'
+#define TEST_CEXPORT_TAG 'teCT'

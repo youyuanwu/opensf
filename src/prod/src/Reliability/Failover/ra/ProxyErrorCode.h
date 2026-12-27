@@ -107,7 +107,7 @@ namespace Reliability
             
             // There's scenario that even it's a RAP error but api is still valid, like RAProxyStateChangedOnDatatLoss.
 			__declspec(property(get = get_IsUserApiFailure)) bool IsUserApiFailure;
-			bool get_IsUserApiFailure() const { return !IsError(ErrorCodeValue::RAProxyStateChangedOnDataLoss) && !IsSuccess() && api_.IsValid; }
+			bool get_IsUserApiFailure() const { return !IsError(Common::ErrorCodeValue::RAProxyStateChangedOnDataLoss) && !IsSuccess() && api_.IsValid; }
 
             Common::ErrorCodeValue::Enum ReadValue() const
             {
@@ -133,7 +133,7 @@ namespace Reliability
                 isDeserialized_(false),
                 api_(std::move(api))
             {
-				if (errorCode.IsError(ErrorCodeValue::RAProxyDemoteCompleted) || errorCode.IsError(ErrorCodeValue::RAProxyStateChangedOnDataLoss))
+				if (errorCode.IsError(Common::ErrorCodeValue::RAProxyDemoteCompleted) || errorCode.IsError(Common::ErrorCodeValue::RAProxyStateChangedOnDataLoss))
 				{
 					TESTASSERT_IF(IsUserApiFailure, "ProxyErrorCode {0} should not be UserApiFailure", *this);
 				}

@@ -42,7 +42,7 @@ namespace Management
             SecretReference ToSecretReference() const override;
             Secret ToSecret() const override;
 
-            static std::wstring ToKeyName(wstring const & secretName, wstring const & secretVersion = L"");
+            static std::wstring ToKeyName(std::wstring const & secretName, std::wstring const & secretVersion = L"");
 
             inline bool operator == (SecretDataItem const & rhs)
             {

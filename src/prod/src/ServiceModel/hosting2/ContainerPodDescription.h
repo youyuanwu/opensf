@@ -19,12 +19,12 @@ namespace Hosting2
         {
         }
 
-        PodPortMapping(wstring hostIp, Protocol proto, ULONG containerPort, ULONG hostPort)
+        PodPortMapping(std::wstring hostIp, Protocol proto, ULONG containerPort, ULONG hostPort)
         : HostIp(hostIp), Proto(proto), ContainerPort(containerPort), HostPort(hostPort)
         {
         }
 
-        wstring HostIp;
+        std::wstring HostIp;
         Protocol Proto;
         ULONG ContainerPort;
         ULONG HostPort;

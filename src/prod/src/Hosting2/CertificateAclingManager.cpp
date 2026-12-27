@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostContextTypes.h"
+#include "Common/Timer.h"
+#include "Common/RootedObject.h"
+#include "Common/FabricComponent.h"
+#include "Common/SecurityUtility.h"
+#include "Common/CryptoUtility.h"
+#include "Common/CryptoUtility.Linux.h"
+#include "Common/FabricConstants.h"
+#include "Common/ComponentRoot.h"
+#include "Hosting2/CertificateAclingManager.h"
+#include "Hosting2/Constants.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

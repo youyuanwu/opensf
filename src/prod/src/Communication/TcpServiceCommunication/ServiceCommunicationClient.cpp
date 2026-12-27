@@ -8,12 +8,6 @@
 #include "ServiceCommunicationClient.SendRequestAsyncOperation.h"
 #include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
 #include "ServiceCommunicationTransportSettings.h"
-#include "ServiceCommunicationHelper.h"
-#include "Constants.h"
-#include "IsAsyncOperationHeader.h"
-#include "ServiceCommunicationErrorHeader.h"
-#include "ServiceLocationActorHeader.h"
-#include "TcpClientIdHeader.h"
 #include "Common/ActivityId.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Transport/DatagramTransportFactory.h"
@@ -21,6 +15,10 @@
 #include "Transport/FabricActivityHeader.h"
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
 #include "api/definitions/IServiceConnectionEventHandler.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.communication.tcp.protocol;
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
@@ -76,18 +74,7 @@ protected:
 
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        IsAsyncOperationHeader isAsyncHeader;
-        bool asyncOperation;
-        if (request_->Headers.TryReadFirst(isAsyncHeader))
-        {
-            asyncOperation = isAsyncHeader.IsAsyncOperation;
-        }
-        else
-        {
-            asyncOperation = false;
-        }
-
-        if (asyncOperation)
+        if (Protocol::IsAsyncOperation(request_->Headers))
         {
             auto operation = this->MessageHandler->BeginProcessRequest(
                 clientId_,
@@ -348,12 +335,8 @@ void ServiceCommunicationClient::ProcessRequest(
         timeout = timeoutHeader.Timeout;
     }
 
-    TcpClientIdHeader clientIdHeader;
     wstring clientId;
-    if (message->Headers.TryReadFirst(clientIdHeader))
-    {
-        clientId = clientIdHeader.ClientId;
-    }
+    Protocol::TryReadClientId(message->Headers, clientId);
     auto operation = AsyncOperation::CreateAndStart<ProcessRequestAsyncOperation>(
         handler,
         clientId,
@@ -386,7 +369,7 @@ void ServiceCommunicationClient::OnProcessRequestComplete(
             reply = make_unique<Transport::Message>();
         }
 
-        reply->Headers.Add(ServiceCommunicationErrorHeader(ErrorCodeValue::Success));
+        Protocol::AddError(reply->Headers, ErrorCodeValue::Success);
     }
     else
     {
@@ -395,7 +378,7 @@ void ServiceCommunicationClient::OnProcessRequestComplete(
             reply = make_unique<Transport::Message>();
         }
 
-        reply->Headers.Add(ServiceCommunicationErrorHeader(error.ReadValue()));
+        Protocol::AddError(reply->Headers, error.ReadValue());
     }
     receiverContext->Reply(move(reply));
 }
@@ -421,10 +404,10 @@ KBuffer::SPtr ServiceCommunicationClient::CreateSharedHeaders()
     ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize ServiceCommunicationActor");
     status = MessageHeaders::Serialize(*sharedStream, ActionHeader(Constants::FabricServiceCommunicationAction));
     ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize FabricServiceCommunicationAction");
-    status = MessageHeaders::Serialize(*sharedStream, ServiceLocationActorHeader(serviceLocation_));
+    status = Protocol::SerializeServiceLocation(*sharedStream, serviceLocation_);
     ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize ServiceLocationActorHeader");
 
-    status = MessageHeaders::Serialize(*sharedStream, TcpClientIdHeader(this->clientId_));
+    status = Protocol::SerializeClientId(*sharedStream, this->clientId_);
     ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize TcpClientIdHeader");
 
     KBuffer::SPtr buffer;
@@ -445,10 +428,9 @@ void ServiceCommunicationClient::OnSending(MessageUPtr & message, TimeSpan const
     else
     {
         message->Headers.Add(ActorHeader(Actor::ServiceCommunicationActor));
-        message->Headers.Add(ServiceLocationActorHeader(serviceLocation_));
+        Protocol::AddServiceLocation(message->Headers, serviceLocation_);
         message->Headers.Add(ActionHeader(Constants::FabricServiceCommunicationAction));
-        TcpClientIdHeader header{ this->clientId_ };
-        message->Headers.Add(header);
+        Protocol::AddClientId(message->Headers, this->clientId_);
     }
 }
 

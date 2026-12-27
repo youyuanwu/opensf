@@ -34,7 +34,7 @@ namespace Hosting2
             SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoutingInformation::OverlayNetworkRoutesParameter, overlayNetworkRoutes_, overlayNetworkRoutes_.size() > 0)
         END_JSON_SERIALIZABLE_PROPERTIES()
 
-        void OverlayNetworkRoutingInformation::WriteTo(TextWriter & w, FormatOptions const &) const;
+        void OverlayNetworkRoutingInformation::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         __declspec(property(get = get_NetworkName)) std::wstring const & NetworkName;
         std::wstring const & get_NetworkName() const { return networkName_; }
@@ -64,12 +64,12 @@ namespace Hosting2
         OverlayNetworkDefinitionSPtr overlayNetworkDefinition_;
         std::vector<OverlayNetworkRouteSPtr> overlayNetworkRoutes_;
 
-        static WStringLiteral const NetworkNameParameter;
-        static WStringLiteral const NetworkDefinitionParameter;
-        static WStringLiteral const NodeIpAddressParameter;
-        static WStringLiteral const InstanceIDParameter;
-        static WStringLiteral const SequenceNumberParameter;
-        static WStringLiteral const IsDeltaParameter;
-        static WStringLiteral const OverlayNetworkRoutesParameter;
+        static Common::WStringLiteral const NetworkNameParameter;
+        static Common::WStringLiteral const NetworkDefinitionParameter;
+        static Common::WStringLiteral const NodeIpAddressParameter;
+        static Common::WStringLiteral const InstanceIDParameter;
+        static Common::WStringLiteral const SequenceNumberParameter;
+        static Common::WStringLiteral const IsDeltaParameter;
+        static Common::WStringLiteral const OverlayNetworkRoutesParameter;
     };
 }

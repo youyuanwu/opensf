@@ -5,6 +5,15 @@
 
 #pragma once
 
+#include <deque>
+#include <functional>
+#include <list>
+#include <map>
+#include <string>
+#include <unordered_set>
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+
 namespace Hosting2
 {
     // An instance of this class provides a pool of ips that can be managed,

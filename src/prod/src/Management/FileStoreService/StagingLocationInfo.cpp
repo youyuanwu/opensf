@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IntegerTypes.h"
+#include "Common/VariableArgument.h"
+#include "Common/TextWriter.h"
+
+import std;
+import opensf.filestore.metadata;
 
 using namespace Common;
 using namespace std;

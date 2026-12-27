@@ -3,14 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/Hosting.Runtime.h"
+#include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/ComCodePackageActivationContext.h"
+#include "Hosting2/SecurityUserTypes.h"
+#include "Hosting2/EndpointProviderTypes.h"
+#include "Hosting2/GuestActivationTypes.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/SingleCodePackageApplicationHost.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Directory.h"
+#include "Common/Environment.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/SecurityConfig.h"
+#include "Common/X509PubKey.h"
+#include "ServiceModel/transport/SecuritySettings.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
-#include "FabricRuntime.h"
-#include "Common/Common.h"
-
+import std;
+import opensf.common.tracing;
+import opensf.hosting.guest;
 
 using namespace std;
 using namespace Common;
@@ -665,6 +680,188 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     }
 }
 #endif
+
+BOOST_AUTO_TEST_CASE(EndpointReservationLifecycle)
+{
+    auto root = make_shared<ComponentRoot>();
+    EndpointProvider provider(*root, L"node", 8100, 8101);
+    EndpointDescription description;
+    description.Protocol = ProtocolType::Https;
+    auto first = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+    auto second = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+    auto third = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+
+    BOOST_CHECK(provider.AddEndpoint(first).IsError(ErrorCodeValue::OperationFailed));
+    BOOST_REQUIRE(provider.Open().IsSuccess());
+    BOOST_CHECK(EndpointProvider::IsHttpEndpoint(first));
+    BOOST_REQUIRE(provider.AddEndpoint(first).IsSuccess());
+    BOOST_REQUIRE(provider.AddEndpoint(second).IsSuccess());
+    BOOST_CHECK_EQUAL(first->Port, 8100);
+    BOOST_CHECK_EQUAL(second->Port, 8101);
+    BOOST_CHECK(provider.AddEndpoint(third).IsError(ErrorCodeValue::EndpointProviderPortRangeExhausted));
+    BOOST_REQUIRE(provider.RemoveEndpoint(first).IsSuccess());
+    BOOST_REQUIRE(provider.AddEndpoint(third).IsSuccess());
+    BOOST_CHECK_EQUAL(third->Port, 8100);
+    BOOST_REQUIRE(provider.Close().IsSuccess());
+    BOOST_CHECK(provider.RemoveEndpoint(third).IsError(ErrorCodeValue::OperationFailed));
+}
+
+BOOST_AUTO_TEST_CASE(SecurityUserFactory)
+{
+    SecurityUserDescription description;
+    description.Name = L"RunAs";
+    description.AccountName = L"local";
+    description.AccountType = SecurityPrincipalAccountType::LocalUser;
+    description.LoadProfile = true;
+    description.PerformInteractiveLogon = true;
+    auto user = SecurityUser::CreateSecurityUser(ApplicationId, description);
+    auto principal = dynamic_pointer_cast<ISecurityPrincipal>(user);
+    BOOST_REQUIRE(principal);
+    user.reset();
+    VERIFY_ARE_EQUAL(principal->AccountName, L"local");
+    auto local = dynamic_pointer_cast<SecurityUser>(principal);
+    BOOST_REQUIRE(local);
+    BOOST_CHECK(local->LoadProfile);
+    BOOST_CHECK(local->PerformInteractiveLogon);
+
+    auto managed = SecurityUser::CreateSecurityUser(
+        ApplicationId, L"Managed", L"worker@example", L"", false, false, false,
+        NTLMAuthenticationPolicyDescription(), SecurityPrincipalAccountType::ManagedServiceAccount);
+    VERIFY_ARE_EQUAL(managed->AccountName, L"example\\worker$");
+    BOOST_CHECK(!dynamic_pointer_cast<ISecurityPrincipal>(managed));
+}
+
+BOOST_AUTO_TEST_CASE(GuestServiceEndpoints)
+{
+    wstring address;
+    BOOST_REQUIRE(EndpointsHelper::ConvertToJsonString(L"guest", {}, address).IsSuccess());
+    BOOST_CHECK(address.empty());
+
+    EndpointDescription tcp;
+    tcp.Name = L"Tcp";
+    tcp.IpAddressOrFqdn = L"127.0.0.1";
+    tcp.Port = 8000;
+    EndpointDescription http;
+    http.Name = L"Http";
+    http.IpAddressOrFqdn = L"localhost";
+    http.Port = 8080;
+    http.UriScheme = L"http";
+    http.PathSuffix = L"api";
+    BOOST_REQUIRE(EndpointsHelper::ConvertToJsonString(L"guest", {tcp, http}, address).IsSuccess());
+    BOOST_CHECK_MESSAGE(
+        address == LR"({"Endpoints":{"Http":"http:\/\/localhost:8080\/api","Tcp":"127.0.0.1:8000"}})",
+        StringUtility::Utf16ToUtf8(address));
+}
+
+BOOST_AUTO_TEST_CASE(SinglePackageActivatorSelection)
+{
+    for (bool enabled : {false, true})
+    {
+        ApplicationHostContext context(
+            L"single", ApplicationHostType::Activated_SingleCodePackage, false, enabled);
+        ApplicationHostSPtr host;
+        BOOST_REQUIRE(SingleCodePackageApplicationHost::Create(
+            context, L"127.0.0.1:0", nullptr, L"", CodePackageContext(), host).IsSuccess());
+        ApplicationHostCodePackageActivatorSPtr activator;
+        auto error = host->GetCodePackageActivator(activator);
+        if (enabled)
+        {
+            BOOST_REQUIRE(error.IsSuccess());
+            BOOST_REQUIRE(activator);
+            ApplicationHostCodePackageActivatorSPtr second;
+            BOOST_REQUIRE(host->GetCodePackageActivator(second).IsSuccess());
+            BOOST_CHECK(second == activator);
+        }
+        else
+        {
+            BOOST_CHECK(error.IsError(ErrorCodeValue::InvalidOperation));
+            BOOST_CHECK(!activator);
+        }
+    }
+}
+
+BOOST_AUTO_TEST_CASE(GuestServicesOutliveFactories)
+{
+    struct Host : IGuestServiceTypeHost
+    {
+        ApplicationHostContext host;
+        CodePackageContext code;
+        vector<EndpointDescription> endpoints;
+        vector<wstring> dependencies;
+        ComPointer<ComGuestServiceCodePackageActivationManager> manager;
+
+        ApplicationHostContext const & get_HostContext() override { return host; }
+        CodePackageContext const & get_CodeContext() override { return code; }
+        vector<EndpointDescription> const & get_Endpoints() override { return endpoints; }
+        vector<wstring> const & get_DependentCodePackages() override { return dependencies; }
+        ComPointer<ComGuestServiceCodePackageActivationManager> & get_ActivationManager() override { return manager; }
+        ErrorCode GetCodePackageActivator(ComPointer<IFabricCodePackageActivator> &) override
+        {
+            return ErrorCodeValue::NotImplemented;
+        }
+    } host;
+
+    ComPointer<IFabricStatelessServiceInstance> instance;
+    ComPointer<IFabricStatefulServiceReplica> replica;
+    {
+        auto stateless = CreateStatelessGuestServiceFactory(host);
+        auto stateful = CreateStatefulGuestServiceFactory(host);
+        FABRIC_PARTITION_ID partition = {};
+        BOOST_REQUIRE_EQUAL(stateless->CreateInstance(
+            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 1, instance.InitializationAddress()), S_OK);
+        BOOST_REQUIRE_EQUAL(stateful->CreateReplica(
+            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 2, replica.InitializationAddress()), S_OK);
+    }
+
+    auto close = [](auto const & service)
+    {
+        BOOST_REQUIRE(service.GetRawPointer());
+        ComPointer<IFabricAsyncOperationContext> context;
+        BOOST_REQUIRE_EQUAL(service->BeginClose(nullptr, context.InitializationAddress()), S_OK);
+        BOOST_REQUIRE(context->CompletedSynchronously());
+        BOOST_CHECK_EQUAL(service->EndClose(context.GetRawPointer()), S_OK);
+    };
+    close(instance);
+    close(replica);
+}
+
+BOOST_AUTO_TEST_CASE(GuestServiceCompletedOperation)
+{
+    ComPointer<IFabricAsyncOperationContext> context;
+    BOOST_REQUIRE_EQUAL(ComCompletedOperationHelper::BeginCompletedComOperation(
+        nullptr, context.InitializationAddress()), S_OK);
+    BOOST_REQUIRE(context->IsCompleted());
+    BOOST_CHECK(context->CompletedSynchronously());
+    BOOST_CHECK_EQUAL(ComCompletedOperationHelper::EndCompletedComOperation(context.GetRawPointer()), S_OK);
+}
+
+BOOST_AUTO_TEST_CASE(PackagesOutliveActivationContext)
+{
+    ComPointer<IFabricCodePackage> code;
+    ComPointer<IFabricConfigurationPackage> config;
+    ComPointer<IFabricDataPackage> data;
+    {
+        auto context = TestGetComActivationContext();
+        BOOST_REQUIRE_EQUAL(context->GetCodePackage(L"CodeA", code.InitializationAddress()), S_OK);
+        BOOST_REQUIRE_EQUAL(context->GetConfigurationPackage(L"ConfigA", config.InitializationAddress()), S_OK);
+        BOOST_REQUIRE_EQUAL(context->GetDataPackage(L"DataA", data.InitializationAddress()), S_OK);
+    }
+
+    BOOST_CHECK(wstring(code->get_Description()->Name) == L"CodeA");
+    ComPointer<IFabricCodePackage2> code2;
+    BOOST_REQUIRE_EQUAL(code->QueryInterface(IID_IFabricCodePackage2, code2.VoidInitializationAddress()), S_OK);
+    auto policy = code2->get_EntryPointRunAsPolicy();
+    BOOST_REQUIRE(policy != nullptr);
+    BOOST_CHECK(wstring(policy->UserName) == L"UserA");
+
+    BOOLEAN encrypted = TRUE;
+    LPCWSTR value = nullptr;
+    BOOST_REQUIRE_EQUAL(config->GetValue(L"SectionA", L"Param1", &encrypted, &value), S_OK);
+    BOOST_CHECK(!encrypted);
+    BOOST_CHECK(wstring(value) == L"Override_1000");
+    BOOST_CHECK(wstring(data->get_Description()->Name) == L"DataA");
+    BOOST_CHECK(wstring(data->get_Description()->Version) == L"1.0");
+}
 
 BOOST_AUTO_TEST_CASE(TestActivationContextErrors)
 {

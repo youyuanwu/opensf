@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
+import opensf.servicemodel.failover;
 
 using namespace std;
 using namespace Common;

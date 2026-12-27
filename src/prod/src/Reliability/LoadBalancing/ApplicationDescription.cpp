@@ -3,10 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Constants.h"
-#include "ApplicationDescription.h"
-#include "PlacementAndLoadBalancing.h"
+#include "Common/AssertWF.h"
+#include "ApplicationTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -174,7 +176,7 @@ void ApplicationDescription::WriteTo(TextWriter& writer, FormatOptions const&) c
         minimumNodes_,
         scaleoutCount_,
         upgradeInProgess_,
-        PlacementAndLoadBalancing::UDsToString(upgradeCompletedUDs_),
+        FormatUpgradeDomains(upgradeCompletedUDs_),
         servicePackages_,
         upgradingServicePackages_,
         packagesToCheck_,
@@ -183,5 +185,5 @@ void ApplicationDescription::WriteTo(TextWriter& writer, FormatOptions const&) c
 
 void ApplicationDescription::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

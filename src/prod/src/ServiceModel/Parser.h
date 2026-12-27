@@ -5,8 +5,31 @@
 
 #pragma once
 
+#include <map>
+#include "Common/ComPointer.h"
+#include "Common/ErrorCode.h"
+#include "Common/TimeSpan.h"
+#include "Common/XmlReader.h"
+
+struct IFabricCodePackageActivationContext;
+struct IFabricConfigurationPackage;
+struct IFabricConfigurationPackage2;
+
+namespace Common
+{
+    struct ConfigSettings;
+}
+
 namespace ServiceModel
 {
+    struct ApplicationInstanceDescription;
+    struct ApplicationManifestDescription;
+    struct ApplicationPackageDescription;
+    struct InfrastructureDescription;
+    struct ServiceManifestDescription;
+    struct ServicePackageDescription;
+    struct TargetInformationFileDescription;
+
     struct Parser :
         Common::TextTraceComponent<Common::TraceTaskCodes::ServiceModel>
     {
@@ -99,7 +122,7 @@ namespace ServiceModel
             __in Common::ComPointer<IFabricConfigurationPackage2> configPackageCPtr,
             __in std::wstring const & sectionName,
             __in std::wstring const & paramPrefix,
-            __out std::map<wstring, wstring> & values,
+            __out std::map<std::wstring, std::wstring> & values,
             __out bool & hasValue);
 
         static Common::ErrorCode IsServiceManifestFile(
@@ -125,7 +148,7 @@ namespace ServiceModel
             static void ReadPercentageAttribute(
             Common::XmlReaderUPtr const & xmlReader,
             std::wstring const & attrName,
-            byte & value);
+            ::byte & value);
         };
 
     private:

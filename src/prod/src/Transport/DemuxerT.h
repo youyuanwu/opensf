@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/TextTraceWriter.h"
+
 namespace Transport
 {
     template<typename TKey, typename TReceiverContext>

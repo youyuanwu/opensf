@@ -7,6 +7,9 @@
 
 namespace Federation
 {
+    class BroadcastReplyContext;
+    typedef std::shared_ptr<BroadcastReplyContext> BroadcastReplyContextSPtr;
+
     class BroadcastManager : public Common::TextTraceComponent<Common::TraceTaskCodes::Broadcast>
     {
         DENY_COPY(BroadcastManager);

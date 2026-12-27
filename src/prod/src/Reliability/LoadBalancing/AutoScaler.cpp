@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "AutoScaler.h"
-#include "PlacementAndLoadBalancing.h"
-#include "ServiceDomain.h"
-#include "PLBConfig.h"
+#include "EngineTypes.h"
+#include "ServiceModel/reliability/failover/AddRemoveIncrementalNamedPartitionScalingMechanism.h"
+#include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
+#include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
+#include "ServiceModel/reliability/failover/AverageServiceLoadScalingTrigger.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

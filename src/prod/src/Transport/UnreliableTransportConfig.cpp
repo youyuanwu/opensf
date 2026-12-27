@@ -3,9 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <fstream>
+#include "Common/File.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/FileReaderLock.h"
+#include "Common/FileWriterLock.h"
+#include "Common/Parse.h"
+#include "Common/Path.h"
+#include "Common/RootedObject.h"
+#include "Common/Utility.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/UnreliableTransport.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace std;

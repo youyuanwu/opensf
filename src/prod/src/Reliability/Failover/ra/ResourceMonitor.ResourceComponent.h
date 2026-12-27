@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "ServiceModel/management/ResourceMonitor/public.h"
+namespace Management::ResourceMonitor { class ResourceUsageReport; }
 
 namespace Reliability
 {

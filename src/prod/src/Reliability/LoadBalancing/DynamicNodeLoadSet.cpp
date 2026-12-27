@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Global.h"
+#include "ServiceModel/federation/NodeId.h"
 #include "DynamicNodeLoadSet.h"
 #include "LoadBalancingDomainEntry.h"
-#include "LoadEntry.h"
-#include "NodeEntry.h"
 #include "SearcherSettings.h"
+
+import std;
+import opensf.common.formatting;
 
 
 using namespace std;

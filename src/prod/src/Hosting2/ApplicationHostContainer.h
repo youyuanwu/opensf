@@ -7,6 +7,9 @@
 
 namespace Hosting2
 {
+    class ComApplicationHostCodePackageActivator;
+    class ComFabricNodeContextResult;
+
     class ApplicationHostContainer :
         Common::TextTraceComponent<Common::TraceTaskCodes::Hosting>
     {
@@ -157,9 +160,9 @@ namespace Hosting2
         static Common::ErrorCode ApplicationHostContainer::GetRuntimeInformationFromEnv(
             Common::EnvironmentMap const & envMap,
             ApplicationHostContext const & hostContext,
-            __out wstring & runtimeServiceAddress,
+            __out std::wstring & runtimeServiceAddress,
             __out Common::PCCertContext & certContextPtr,
-            __out wstring & thumbprint);
+            __out std::wstring & thumbprint);
 
         static Common::ErrorCode GetApplicationHostContext(
             __out ApplicationHostContext & hostContext);

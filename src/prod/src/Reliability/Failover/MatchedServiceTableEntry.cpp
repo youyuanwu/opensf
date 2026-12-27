@@ -3,14 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include "Common/ActivityId.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/VersionRangeCollection.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.notifications;
 
 using namespace std;
 using namespace Common;
-using namespace Federation;
 using namespace Reliability;
-using namespace Transport;
-using namespace ServiceModel;
 
 StringLiteral const TraceComponent("MatchedServiceTableEntry");
 

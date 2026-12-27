@@ -57,7 +57,6 @@ set( LINUX_SOURCES
   ../SecurityUtil.cpp
   ../SendBuffer.cpp
   ../ServerAuthHeader.cpp
-  ../stdafx.cpp
   ../TcpBufferFactory.cpp
   ../TcpConnection.cpp
   ../TcpConnectionState.cpp
@@ -88,12 +87,38 @@ set(headers
 include_directories("..")
 
 add_library(objects_Transport OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_Transport ../stdafx.h)
 add_library(${lib_Transport} STATIC $<TARGET_OBJECTS:objects_Transport>)
 
 if(BUILD_SF_NATIVE)
-    target_link_libraries(objects_Transport PRIVATE ServiceModel)
-    target_link_libraries(${lib_Transport} PUBLIC ServiceModel)
+    set_property(TARGET objects_Transport PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(objects_Transport PRIVATE ../InternalEvents.cpp)
+    target_sources(objects_Transport PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transport/memory.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/internal/events.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/transport/memory.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/transport/internal/events.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    add_library(SfTransportModules OBJECT)
+    set_property(TARGET SfTransportModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/transport/buffers.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/transport/endpoints.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    target_sources(SfTransportModules PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transport/headers.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/buffers.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/endpoints.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/events.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/transport/messages.cppm")
+    target_link_libraries(objects_Transport PRIVATE ServiceModel SfTransportModules)
+    target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules)
+    set_property(TARGET objects_Transport PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(../TransportConfig.cpp ../PerfCounters.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES OFF)
+else()
+    target_sources(objects_Transport PRIVATE ../stdafx.cpp)
+    add_precompiled_header(objects_Transport ../stdafx.h)
 endif()
 
 set_target_properties(${lib_Transport} PROPERTIES 

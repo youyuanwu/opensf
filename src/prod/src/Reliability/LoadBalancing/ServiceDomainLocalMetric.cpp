@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/AssertWF.h"
+#include "ServiceModel/federation/NodeId.h"
 #include "ServiceDomainLocalMetric.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

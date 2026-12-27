@@ -3,10 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "NotificationTypes.h"
+#include "Transport/IpcTypes.h"
+#include "ProxyToEntreeServiceIpcChannel.h"
+#include "ServiceNotificationManagerProxy.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
-using namespace Api;
 using namespace Common;
 using namespace Transport;
 using namespace ClientServerTransport;

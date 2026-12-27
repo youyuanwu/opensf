@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Common/TimeoutHelper.h"
+#include "Federation/JoinLock.h"
+#include "Federation/JoinLockManager.h"
+#include "Federation/JoinManager.h"
+#include "Federation/LockIdBody.h"
+#include "Federation/JoinThrottleHeader.h"
+#include "Common/Threadpool.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/StringUtility.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "Common/Guid.h"
+#include "Common/AsyncOperationFwd.h"
+#include "api/definitions/IKeyValueStoreReplicaFactory.h"
+#include "api/definitions/ISecondaryEventHandler.h"
+#include "api/wrappers/ComProxySecondaryEventHandler.h"
+#include "api/wrappers/ComKeyValueStoreReplicaFactory.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.api.proxies;
+import opensf.api.store;
 
 using namespace std;
 using namespace Common;
@@ -79,9 +96,9 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
         localStoreKind,
         localStoreSettings,
         fabricStoreEventHandler2CPtr.GetRawPointer() != NULL 
-            ? WrapperFactory::create_com_proxy_wrapper(fabricStoreEventHandler2CPtr.GetRawPointer())
-            : WrapperFactory::create_com_proxy_wrapper(storeEventHandler),
-        WrapperFactory::create_rooted_com_proxy(secondaryEventHandler),
+            ? GetStoreEventHandler(fabricStoreEventHandler2CPtr.GetRawPointer())
+            : GetStoreEventHandler(storeEventHandler),
+        CreateRootedProxy<ISecondaryEventHandler, ComProxySecondaryEventHandler>(secondaryEventHandler),
         clientFactory,
         keyValueStoreReplicaImpl);
     if (!error.IsSuccess())
@@ -90,7 +107,7 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
     }
 
     ComPointer<IFabricKeyValueStoreReplica> keyValueStoreReplicaCPtr = 
-        WrapperFactory::create_com_wrapper(keyValueStoreReplicaImpl);
+        CreateStoreReplica(keyValueStoreReplicaImpl);
     *keyValueStore = keyValueStoreReplicaCPtr.DetachNoRelease();
 
     return S_OK;
@@ -140,16 +157,16 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
         validatedStoreSettings,
         validatedReplicatorSettings,
         fabricStoreEventHandler2CPtr.GetRawPointer() != NULL 
-            ? WrapperFactory::create_com_proxy_wrapper(fabricStoreEventHandler2CPtr.GetRawPointer())
-            : WrapperFactory::create_com_proxy_wrapper(storeEventHandler),
-        WrapperFactory::create_rooted_com_proxy(secondaryEventHandler),
+            ? GetStoreEventHandler(fabricStoreEventHandler2CPtr.GetRawPointer())
+            : GetStoreEventHandler(storeEventHandler),
+        CreateRootedProxy<ISecondaryEventHandler, ComProxySecondaryEventHandler>(secondaryEventHandler),
         keyValueStoreReplicaImpl);
     if (!error.IsSuccess())
     {
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    ComPointer<IFabricKeyValueStoreReplica> keyValueStoreReplicaCPtr = WrapperFactory::create_com_wrapper(keyValueStoreReplicaImpl);
+    ComPointer<IFabricKeyValueStoreReplica> keyValueStoreReplicaCPtr = CreateStoreReplica(keyValueStoreReplicaImpl);
     *keyValueStore = keyValueStoreReplicaCPtr.DetachNoRelease();
 
     return S_OK;

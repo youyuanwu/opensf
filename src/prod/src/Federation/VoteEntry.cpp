@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Federation/VoteEntry.h"
-#include "Federation/VoteRequest.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/FederationConfig.h"
+
+import std;
+import opensf.federation.events;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -129,7 +133,7 @@ bool VoteEntry::CanSendRenewRequest() const
     FederationConfig const & config = FederationConfig::GetConfig();
 
     return (superTicket_ > now + config.BootstrapVoteRequestInterval &&
-            superTicket_ < now + TimeSpan::FromTicks(config.BootstrapTicketLeaseDuration.Ticks / 2));
+            superTicket_ < now + TimeSpan::FromTicks(config.BootstrapTicketLeaseDuration.get_Ticks() / 2));
 }
 
 bool VoteEntry::CanSendVoteTransferRequest() const
@@ -426,7 +430,7 @@ void VoteEntry::CheckOwnershipInBootstrap()
     if (IsAcquired)
     {
         TimeSpan elapsed = now - lastRenew_;
-        acquireNeeded = (elapsed.Ticks > config.VoteOwnershipLeaseInterval.Ticks / 2);
+        acquireNeeded = (elapsed.get_Ticks() > config.VoteOwnershipLeaseInterval.get_Ticks() / 2);
     }
     else
     {

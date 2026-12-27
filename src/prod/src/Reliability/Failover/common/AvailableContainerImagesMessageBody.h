@@ -17,7 +17,7 @@ namespace Reliability
 
         AvailableContainerImagesMessageBody(
             std::wstring const & nodeId,
-            std::vector<wstring> const & availableImages)
+            std::vector<std::wstring> const & availableImages)
             : nodeId_(nodeId),
             availableImages_(availableImages)
         {
@@ -26,8 +26,8 @@ namespace Reliability
         __declspec (property(get = get_NodeId)) std::wstring const & NodeId;
         std::wstring const & get_NodeId() const { return nodeId_; }
         
-        __declspec (property(get = get_AvailableImages)) std::vector<wstring> const & AvailableImages;
-        std::vector<wstring> const & get_AvailableImages() const { return availableImages_; }
+        __declspec (property(get = get_AvailableImages)) std::vector<std::wstring> const & AvailableImages;
+        std::vector<std::wstring> const & get_AvailableImages() const { return availableImages_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
         {
@@ -38,6 +38,6 @@ namespace Reliability
 
     private:
         std::wstring nodeId_;
-        std::vector<wstring> availableImages_;
+        std::vector<std::wstring> availableImages_;
     };
 }

@@ -3,7 +3,60 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/CodePackageActivatorTypes.h"
+#include <FabricRuntime_.h>
+#include "Common/CommonConfig.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/KtlSF.Common.h"
+#include "Common/ProcessUtility.h"
+#include "Common/SecurityConfig.h"
+#include "Common/SecurityUtility.h"
+#include "Common/Stopwatch.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeoutHelper.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
+namespace ServiceModel { class HealthReport; }
+#include "client/HealthReportingTransport.h"
+#include "client/IpcHealthReportingClient.h"
+#include "data/logicallog/LogManagerTypes.h"
+#include "ktllogger/SharedLogSettingsTypes.h"
+#include "Reliability/Replication/IReplicatorFactory.h"
+#include "data/txnreplicator/ITransactionalReplicatorFactory.h"
+#include "Reliability/Failover/ra/IReconfigurationAgentProxy.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/Constants.h"
+#include "Hosting2/LeaseMonitor.h"
+#include "Hosting2/CodePackageActivationId.h"
+#include "Hosting2/ServiceFactoryManager.h"
+#include "Hosting2/ComProxyStatefulServiceFactory.h"
+#include "Hosting2/ComProxyStatelessServiceFactory.h"
+#include "Hosting2/ComApplicationHostCodePackageActivator.h"
+#include "Hosting2/ComCodePackageActivationContext.h"
+#include "Hosting2/ComFabricRuntime.h"
+#include "Hosting2/GetFabricProcessSidReply.h"
+#include "Hosting2/StartRegisterApplicationHostRequest.h"
+#include "Hosting2/StartRegisterApplicationHostReply.h"
+#include "Hosting2/FinishRegisterApplicationHostRequest.h"
+#include "Hosting2/FinishRegisterApplicationHostReply.h"
+#include "Hosting2/UnregisterApplicationHostRequest.h"
+#include "Hosting2/UnregisterApplicationHostReply.h"
+#include "Hosting2/RegisterFabricRuntimeRequest.h"
+#include "Hosting2/RegisterFabricRuntimeReply.h"
+#include "Hosting2/UnregisterFabricRuntimeRequest.h"
+#include "Hosting2/UnregisterFabricRuntimeReply.h"
+#include "Hosting2/InvalidLeaseReplyBody.h"
+#include "Hosting2/UpdateCodePackageContextRequest.h"
+#include "Hosting2/UpdateCodePackageContextReply.h"
+#include "Hosting2/CodePackageEventNotificationRequest.h"
+#include "Hosting2/CodePackageEventNotificationReply.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -13,7 +66,9 @@ using namespace Reliability::ReplicationComponent;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace ServiceModel;
 using namespace ktl;
+#if !defined(PLATFORM_UNIX)
 using namespace Management::BackupRestoreService;
+#endif
 
 StringLiteral const TraceType("ApplicationHost");
 
@@ -959,7 +1014,7 @@ private:
         }
 
         // Step 4: Initialize Lease Monitoring
-        error = owner_.InitializeLeaseMonitoring(replyBody.NodeLeaseHandle, replyBody.InitialLeaseTTL().Ticks, replyBody.NodeLeaseDuration);
+        error = owner_.InitializeLeaseMonitoring(replyBody.NodeLeaseHandle, replyBody.InitialLeaseTTL().get_Ticks(), replyBody.NodeLeaseDuration);
         WriteTrace(
             error.ToLogLevel(),
             TraceType,

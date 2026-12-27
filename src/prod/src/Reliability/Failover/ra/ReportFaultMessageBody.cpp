@@ -3,10 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/IntegerTypes.h"
+
+import std;
+import opensf.failover.events;
+import opensf.failover.ra.messages;
 
 using namespace std;
-using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 

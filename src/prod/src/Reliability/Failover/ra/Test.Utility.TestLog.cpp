@@ -2,18 +2,13 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include <boost/test/unit_test.hpp>
+#include "Common/Global.h"
+#include "Common/RwLock.h"
 
-using namespace Common;
-using namespace Federation;
-using namespace Reliability;
-using namespace Reliability::ReconfigurationAgentComponent;
-using namespace Infrastructure;
-using namespace std;
+import opensf.common.tracing;
+import opensf.failover.ra.testing;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 Common::Global<Common::ExclusiveLock> TestLog::lock_ = Common::make_global<Common::ExclusiveLock>();

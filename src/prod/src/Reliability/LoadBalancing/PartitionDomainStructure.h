@@ -10,6 +10,10 @@ namespace Reliability
 {
     namespace LoadBalancingComponent
     {
+        class Movement;
+        class PartitionEntry;
+        class PlacementReplica;
+
         struct PartitionDomainData
         {
             PartitionDomainData()

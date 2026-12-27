@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Random.h"
+#include "Common/Stopwatch.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/TimeoutHeader.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/TcpSendTarget.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;

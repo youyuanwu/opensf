@@ -1472,10 +1472,10 @@ namespace Data
 
                 KSharedArray<KString::SPtr>::SPtr checkpointFiles = _new(this->GetThisAllocationTag(), this->GetThisAllocator()) KSharedArray<KString::SPtr>();
 
-                vector<wstring> keyFiles = Common::Directory::GetFiles(workFolder_->operator LPCWSTR(), keyCheckpointFilePatternSPtr->operator LPCWSTR(), true, true);
-                vector<wstring> valueFiles = Common::Directory::GetFiles(workFolder_->operator LPCWSTR(), valueCheckpointFilePatternSPtr->operator LPCWSTR(), true, true);
+                std::vector<std::wstring> keyFiles = Common::Directory::GetFiles(workFolder_->operator LPCWSTR(), keyCheckpointFilePatternSPtr->operator LPCWSTR(), true, true);
+                std::vector<std::wstring> valueFiles = Common::Directory::GetFiles(workFolder_->operator LPCWSTR(), valueCheckpointFilePatternSPtr->operator LPCWSTR(), true, true);
 
-                for (wstring keyFile : keyFiles)
+                for (std::wstring keyFile : keyFiles)
                 {
                     KString::SPtr keyFileSPtr = nullptr;
                     status = KString::Create(keyFileSPtr, this->GetThisAllocator(), KStringView(keyFile.c_str()));
@@ -1483,7 +1483,7 @@ namespace Data
                     STORE_ASSERT(NT_SUCCESS(status), "Unable to add key checkpoint file to checkpoint files");
                 }
 
-                for (wstring valueFile : valueFiles)
+                for (std::wstring valueFile : valueFiles)
                 {
                     KString::SPtr valueFileSPtr = nullptr;
                     status = KString::Create(valueFileSPtr, this->GetThisAllocator(), KStringView(valueFile.c_str()));

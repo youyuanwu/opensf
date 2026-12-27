@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
-
-#include "stdafx.h"
-#include "Transport/Message.h"
-#include "Transport/MessageHeader.h"
-#include "Transport/MessageHeaderId.h"
-#include "Transport/MessageHeaders.h"
+#include "Common/Utility.h"
+#include "Common/Stopwatch.h"
+#include "Transport/MessageTypes.h"
+#include "Federation/NodeTypes.h"
+#include "Federation/FederationRoutingTokenHeader.h"
 #include "Federation/FederationMessage.h"
-#include "Federation/Constants.h"
+#include "Common/ComponentConfig.h"
+#include "Federation/FederationConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Federation
 {

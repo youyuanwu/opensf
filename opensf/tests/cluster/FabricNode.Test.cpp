@@ -4,13 +4,26 @@
 #include <set>
 #include <spawn.h>
 #include <sys/wait.h>
+#include "Common/Directory.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/TestPortHelper.h"
 #include "FabricNode/fabricnode.h"
 #include "Federation/FederationConfig.h"
+#include "Naming/GatewayClientTypes.h"
+#include "ServiceModel/EntityHealthTypes.h"
+#include "ServiceModel/HealthQueryTypes.h"
+#include "api/definitions/IResolvedServicePartitionResult.h"
+#include "client/ClientApiTypes.h"
+#include "ktllogger/LoggerNodeTypes.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
-#include "Management/ImageModel/ImageModel.h"
+#include "Management/ImageModel/RunLayoutSpecification.h"
+#include "Management/ImageModel/StoreLayoutSpecification.h"
 #include "../../imagebuilder/NativeImageBuilder.h"
 #include <boost/test/unit_test.hpp>
+
+import std;
+import opensf.common.tracing;
 
 namespace FabricNodeTests
 {

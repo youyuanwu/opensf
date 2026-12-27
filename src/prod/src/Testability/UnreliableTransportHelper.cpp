@@ -3,12 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/SequenceNumber.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/Path.h"
+#include "Common/File.h"
+#include "Common/Directory.h"
+#include "Common/FileLock.h"
+#include "Common/FileWriterLock.h"
+#include "Common/FileReaderLock.h"
 #include "UnreliableTransportHelper.h"
 #include "TestabilityConfig.h"
-#include "ServiceModel/ServiceModel.h"
+#include "ServiceModel/QueryResponseTypes.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Query;

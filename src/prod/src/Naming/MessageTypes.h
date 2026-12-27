@@ -1,0 +1,17 @@
+#pragma once
+
+#include "Common/FabricVersion.h"
+#include "client/ClientServerTransport/NamingTcpMessageTypes.h"
+#include "Reliability/Failover/CacheMode.h"
+#include "systemservices/IpcFailureBody.h"
+#include "client/ClientServerTransport/NameExistsReplyMessageBody.h"
+#include "client/ClientServerTransport/NodeDeactivationStatusReplyMessageBody.h"
+#include "client/ClientServerTransport/ServiceLocationNotificationReplyBody.h"
+#include "client/ClientServerTransport/VersionedReplyBody.h"
+#include "CacheModeHeader.h"
+#include "EntreeServiceIpcInitResponseMessageBody.h"
+#include "ServiceCheckReplyBody.h"
+#include "ServiceCheckRequestBody.h"
+#include "StaleRequestFailureReplyBody.h"
+#include "UpdateServiceReplyBody.h"
+#include "NamingMessage.h"

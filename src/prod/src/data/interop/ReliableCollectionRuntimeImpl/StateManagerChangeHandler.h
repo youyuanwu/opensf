@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "stdafx.h"
+#include "RuntimeApiTypes.h"
 
 class StateManagerChangeHandler 
     : public KObject<StateManagerChangeHandler>

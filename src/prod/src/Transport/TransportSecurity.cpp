@@ -3,7 +3,28 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <openssl/ssl.h>
+#include "Common/SecurityDescriptor.h"
+#include "ServiceModel/transport/ServicePrincipalName.h"
+#include "Common/Socket.h"
+#include "Common/Stopwatch.h"
+#include "Common/CryptoUtility.Linux.h"
+#include "Common/DateTime.h"
+#include "Common/X509PubKey.h"
+#include "Transport/TransportSecurity.Linux.h"
+#include "Transport/TransportFwd.h"
+#include "ServiceModel/transport/SecurityProvider.h"
+#include "Transport/SecurityCredentials.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/EventTypes.h"
+#include "Transport/ClaimsTypes.h"
+#include "Transport/MessageHeaders.h"
+#include "Transport/TcpTransportUtility.h"
+#include "Transport/TransportConfig.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Transport;

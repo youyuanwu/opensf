@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -56,14 +66,14 @@ ErrorCode HealthEvent::ToPublicApi(
     }
 
     healthEventInformation.HealthInformation = commonHealthInformation.GetRawPointer();
-    healthEventInformation.SourceUtcTimestamp = sourceUtcTimestamp_.AsFileTime;
-    healthEventInformation.LastModifiedUtcTimestamp = lastModifiedUtcTimestamp_.AsFileTime;
+    healthEventInformation.SourceUtcTimestamp = sourceUtcTimestamp_.get_AsFileTime();
+    healthEventInformation.LastModifiedUtcTimestamp = lastModifiedUtcTimestamp_.get_AsFileTime();
     healthEventInformation.IsExpired = isExpired_ ? TRUE : FALSE;
 
     auto publicHealthEventEx1 = heap.AddItem<FABRIC_HEALTH_EVENT_EX1>();
-    publicHealthEventEx1->LastOkTransitionAt = lastOkTransitionAt_.AsFileTime;
-    publicHealthEventEx1->LastWarningTransitionAt = lastWarningTransitionAt_.AsFileTime;
-    publicHealthEventEx1->LastErrorTransitionAt = lastErrorTransitionAt_.AsFileTime;
+    publicHealthEventEx1->LastOkTransitionAt = lastOkTransitionAt_.get_AsFileTime();
+    publicHealthEventEx1->LastWarningTransitionAt = lastWarningTransitionAt_.get_AsFileTime();
+    publicHealthEventEx1->LastErrorTransitionAt = lastErrorTransitionAt_.get_AsFileTime();
 
     healthEventInformation.Reserved = publicHealthEventEx1.GetRawPointer();
 

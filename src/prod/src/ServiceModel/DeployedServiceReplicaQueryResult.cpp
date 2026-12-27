@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;

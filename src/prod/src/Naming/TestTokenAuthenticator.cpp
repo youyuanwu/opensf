@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncOperation.h"
+#include "Common/StringUtility.h"
+#include "Common/FabricSerialization.h"
+#include "ServiceModel/Claim.h"
+#include "api/definitions/IClaimsAuthenticator.h"
+#include "TestTokenAuthenticator.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

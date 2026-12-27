@@ -3,13 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricServiceCommunication_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/ComStringResult.h"
+#include "api/definitions/IServiceCommunicationListener.h"
+#include "api/wrappers/ComFabricServiceCommunicationListener.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
 using namespace Api;
-using namespace Transport;
-
 
 static const GUID CLSID_ComFabricServiceCommunicationListener_OpenOperationContext =
 { 0x1d6bdd3a, 0xf995, 0x4713, { 0x9a, 0xdb, 0x44, 0xff, 0xa3, 0x95, 0x1e, 0x82 } };

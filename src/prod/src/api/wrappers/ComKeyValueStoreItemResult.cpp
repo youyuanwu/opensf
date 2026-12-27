@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ScopedHeap.h"
 
-using namespace std;
+import opensf.api.store;
+
+#include "api/wrappers/ComKeyValueStoreItemResult.h"
+
 using namespace Common;
 using namespace Api;
 

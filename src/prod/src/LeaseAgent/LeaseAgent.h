@@ -5,8 +5,18 @@
 
 #pragma once
 
-#include "Common/Common.h"
-#include "Transport/Transport.h"
+#include "Common/ByteBuffer.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Endpoint.h"
+#include "Common/Event.h"
+#include "Common/FabricComponent.h"
+#include "Common/Global.h"
+#include "Common/Random.h"
+#include "Common/RootedObject.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/Timer.h"
+#include "Transport/TcpTransportUtility.h"
+#include "Transport/TransportSecurity.h"
 #include <schannel.h>
 #include "LeaseAgentInstance.h"
 #include "Lease/inc/public/leaselayerinc.h"
@@ -93,7 +103,7 @@ namespace LeaseWrapper
 #if !defined(PLATFORM_UNIX)
         static DWORD LoadRemoteCertificate(DWORD cbCertificate, PBYTE pbCertificate, PCCERT_CONTEXT *ppCertContext);
 #endif
-        static void SetHealthReportCallback(std::function<void(int, wstring const &, wstring const &)> & callback);
+        static void SetHealthReportCallback(std::function<void(int, std::wstring const &, std::wstring const &)> & callback);
 #if !defined(PLATFORM_UNIX)
         static void InvokeHealthReportCallback(int reportCode, LPCWSTR dynamicProperty, LPCWSTR extraDescription);
 #endif
@@ -273,7 +283,7 @@ namespace LeaseWrapper
         Common::TimerSPtr heartbeatTimer_; // Timer for disk probing
         HANDLE diskProbeFileHandle_; // File handle for disk probing
         Common::ByteBuffer diskProbeBuffer_; // Disk probing buffer
-        static std::function<void(int, wstring const &, wstring const &)> healthReportCallback_;
+        static std::function<void(int, std::wstring const &, std::wstring const &)> healthReportCallback_;
         Common::Random random_;
     };
 }

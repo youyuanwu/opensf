@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComProxyAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.ra.com;
 
 using namespace Common;
 using namespace ServiceModel;
@@ -119,7 +125,7 @@ ErrorCode ComProxyStatefulService::GetQueryResult(__out ReplicaStatusQueryResult
     return ErrorCode::FromHResult(hr);
 }
 
-void ComProxyStatefulService::UpdateInitializationData(vector<byte> const & initData)
+void ComProxyStatefulService::UpdateInitializationData(std::vector<::byte> const & initData)
 {
     if (internalService_.GetRawPointer() != NULL)
     {

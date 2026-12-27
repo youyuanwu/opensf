@@ -5,12 +5,13 @@
 
 #include "ServiceModel/ApplicationIdentifier.h"
 #include <boost/test/unit_test.hpp>
-#include <string>
 #include "Common/boost-taef.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceWriter.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace ServiceModelTests
 {

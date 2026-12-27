@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RolloutOperationTypes.h"
+#include "ProcessQueryAsyncOperation.h"
+#include "ServiceModel/QueryResponseTypes.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Management::ClusterManager;

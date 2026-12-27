@@ -3,10 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatedStoreTypes.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/Stopwatch.h"
+#include "Common/Threadpool.h"
+#include "ReplicaActivityId.h"
+#include "ReplicaActivityTraceComponent.h"
+#include "FileStreamCopyOperationData.h"
+#include "FileStreamFullCopyContext.h"
+#include "FileStreamFullCopyManager.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
 
 using namespace Common;
-using namespace ServiceModel;
 using namespace std;
 using namespace Store;
 

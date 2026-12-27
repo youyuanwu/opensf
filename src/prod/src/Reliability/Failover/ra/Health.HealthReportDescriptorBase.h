@@ -50,7 +50,7 @@ namespace Reliability
 
 
             typedef std::unique_ptr<HealthReportDescriptorBase> IHealthDescriptorUPtr;
-            typedef shared_ptr<HealthReportDescriptorBase> IHealthDescriptorSPtr;
+            typedef std::shared_ptr<HealthReportDescriptorBase> IHealthDescriptorSPtr;
         }
     }
 }

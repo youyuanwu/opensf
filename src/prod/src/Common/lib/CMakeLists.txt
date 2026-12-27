@@ -259,15 +259,16 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
     # KTL still requires delayed parsing; its modules instantiate the exported operations.
     set(eager_modules "${OPENSF_LIBCXX_STD_MODULE}"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/formatting.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/strings.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/tracing.cppm")
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/formatting.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/strings.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/xml.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/tracing.cppm")
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${libcxx_module_dir}" "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${eager_modules}
-            "${CMAKE_SOURCE_DIR}/opensf/modules/serialization.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/json.cppm")
+            "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     set_source_files_properties(

@@ -12,8 +12,11 @@
 #include "LeaseAgent/LeaseAgent.h"
 #include "Lease/inc/public/leaselayerpublic.h"
 #endif
-#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/QueryTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Query;

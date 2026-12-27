@@ -9,9 +9,11 @@ namespace Reliability
 {
     namespace ReconfigurationAgentComponent
     {
-        class FailoverUnitProxy::ConfigurationUtility
+        class ReplicaConfiguration
         {
         public:
+            using ConfigurationReplicaStore = std::map<Federation::NodeId, Reliability::ReplicaDescription>;
+
             bool IsConfigurationMessageBodyStale(
                 int64 localReplicaId,
                 std::vector<Reliability::ReplicaDescription> const & replicaDescriptions,

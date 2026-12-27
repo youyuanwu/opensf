@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsTypes.h"
+#include "IDnsCache.h"
 #include "DnsCache.h"
+
+import std;
+
+using namespace DNS;
 
 class StackSharedLock
 {

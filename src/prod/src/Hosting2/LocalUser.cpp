@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "Hosting2/SecurityUserTypes.h"
+#include "Common/AccountHelper.h"
+#include "Common/CryptoUtility.h"
+#include "Common/SecurityPrincipalHelper.h"
+
+module opensf.hosting.accounts;
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -60,7 +70,7 @@ LocalUser::~LocalUser()
 
 ErrorCode LocalUser::CreateAccountwithRandomName(wstring const& comment)
 {
-    ASSERT_IFNOT(AccountType == SecurityPrincipalAccountType::LocalUser, "Account with random name is only applicable to local user");
+    ASSERT_IFNOT(get_AccountType() == SecurityPrincipalAccountType::LocalUser, "Account with random name is only applicable to local user");
     AcquireExclusiveLock grab(userLock_);
 
 #if !defined(PLATFORM_UNIX)
@@ -232,7 +242,7 @@ ErrorCode LocalUser::CreateLogonToken(__out AccessTokenSPtr & userToken)
 #if DBG
     if (!HostingConfig::GetConfig().InteractiveRunAsEnabled)
     {
-        // The password in only needed for interactive mode
+        // The password is only needed for interactive mode.
         password_.clear();
     }
 #else

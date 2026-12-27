@@ -77,7 +77,7 @@ namespace Management
 
             std::wstring ToResourceName() const;
 
-            static bool ValidateCharacters(wstring const & secretName);
+            static bool ValidateCharacters(std::wstring const & secretName);
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY_CHAIN()

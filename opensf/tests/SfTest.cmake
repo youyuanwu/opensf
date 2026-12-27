@@ -11,6 +11,7 @@ target_include_directories(SfTestHost PRIVATE "${PROJECT_SOURCE_DIR}/src/Common"
 target_compile_definitions(SfTestHost PUBLIC BOOST_TEST_ENABLED NO_INLINE_EVENTDESCCREATE
     PRIVATE "$<$<COMPILE_LANGUAGE:C>:SF_USE_SYSTEM_LTTNG>")
 target_link_libraries(SfTestHost PUBLIC Boost::headers PRIVATE Common)
+set_source_files_properties("${fabric_common}/CommonRuntime.cpp" PROPERTIES CXX_SCAN_FOR_MODULES ON)
 # Pull in Common's PAL startup (including SIGPIPE handling) and SF trace bridge
 # before the standalone KTL tracing archive can satisfy this symbol.
 target_link_options(SfTestHost INTERFACE "LINKER:--undefined=LttngTraceWrapper")

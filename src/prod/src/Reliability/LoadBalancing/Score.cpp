@@ -3,10 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PlacementEntryTypes.h"
 #include "Score.h"
-#include "Placement.h"
-#include "PLBConfig.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

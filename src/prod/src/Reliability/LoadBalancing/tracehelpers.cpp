@@ -3,9 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PlacementEntryTypes.h"
+#include "NodeTypes.h"
+#include "Node.h"
+#include "ApplicationLoad.h"
+#include "ServiceType.h"
 #include "TraceHelpers.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -112,7 +119,7 @@ void TraceLoads<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteTo(C
 template <typename Identifier, typename Item, typename ItemStatus, typename ItemMap, typename ItemStatusMap>
 void TraceLoads<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 template <typename Identifier, typename Item, typename ItemStatus, typename ItemMap, typename ItemStatusMap>
@@ -183,7 +190,7 @@ void TraceLoadsVector<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::Wri
 template <typename Identifier, typename Item, typename ItemStatus, typename ItemMap, typename ItemStatusMap>
 void TraceLoadsVector<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 template <typename T>
@@ -347,7 +354,7 @@ void TraceDescriptions<Identifier, Item, Description, ItemMap, ItemVector>::Writ
 template <typename Identifier, typename Item, typename Description, typename ItemMap, typename ItemVector>
 void TraceDescriptions<Identifier, Item, Description, ItemMap, ItemVector>::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 template <typename Item, typename Description>
@@ -394,7 +401,7 @@ void TraceVectorDescriptions<Item, Description>::WriteTo(Common::TextWriter& wri
 template <typename Item, typename Description>
 void TraceVectorDescriptions<Item, Description>::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 void  TraceAllBalancingMetricInfo::WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const
@@ -419,7 +426,7 @@ void  TraceAllBalancingMetricInfo::WriteTo(Common::TextWriter& writer, Common::F
 
 void TraceAllBalancingMetricInfo::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 void TraceDefragMetricInfo::WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const
@@ -471,7 +478,7 @@ void TraceDefragMetricInfo::WriteTo(Common::TextWriter& writer, Common::FormatOp
 
 void TraceDefragMetricInfo::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 // There needs to be an entry for every instantiation here...

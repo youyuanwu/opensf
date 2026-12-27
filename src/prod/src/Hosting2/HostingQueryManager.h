@@ -5,6 +5,18 @@
 
 #pragma once
 
+#include "Common/JobQueue.h"
+#include "ServiceModel/Query/QueryNames.h"
+
+namespace Query { class QueryMessageHandler; }
+namespace ServiceModel
+{
+    class QueryArgumentMap;
+    class QueryResult;
+    class DeployedApplicationQueryResult;
+    class DeployedServiceManifestQueryResult;
+}
+
 namespace Hosting2
 {
     // downloads application and service package from imagestore
@@ -134,9 +146,9 @@ namespace Hosting2
         // If a non empty continuation token is provided, then don't return DeployedApplicationQueryResults which do not comply with the continuation token
         Common::ErrorCode GetAggregatedApplicationsDeployedOnNode(
             std::wstring const & applicationNameArgument,
-            ActivityId const & activityId,
+            Common::ActivityId const & activityId,
             std::wstring const & continuationToken,
-            __out std::map<wstring, ServiceModel::DeployedApplicationQueryResult> & deployedApplicationsMap);
+            __out std::map<std::wstring, ServiceModel::DeployedApplicationQueryResult> & deployedApplicationsMap);
 
         template<class T>
         std::vector<T> GetValues(std::map<std::wstring, T> const & deployedMap)
@@ -164,7 +176,7 @@ namespace Hosting2
     private:
 
         HostingSubsystem & hosting_;
-        Query::QueryMessageHandlerUPtr queryMessageHandler_;
+        std::unique_ptr<Query::QueryMessageHandler> queryMessageHandler_;
         std::unique_ptr<QueryJobQueue> queryJobQueue_;
         LegacyTestabilityRequestHandlerSPtr legacyTestabilityRequestHandlerSPtr_;
 

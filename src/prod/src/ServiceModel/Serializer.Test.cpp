@@ -3,11 +3,33 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/FabricSerializer.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "ServiceModel/Parser.h"
+#include "ServiceModel/Serializer.h"
+#include "ServiceModel/HealthFilterTypes.h"
+#include "ServiceModel/EntityHealthTypes.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/QueryPagingDescription.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "ServiceModel/hosting2/ContainerEventDescription.h"
+#include "ServiceModel/management/FaultAnalysisService/FaultAnalysisTypes.h"
+#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h"
+#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
+#include "ServiceModel/management/FileStoreService/StoreFileInfo.h"
+#include "ServiceModel/management/FileStoreService/StoreFolderInfo.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMeasurement.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMeasurementResponse.h"
+#include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheck.h"
+#include "ServiceModel/reliability/failover/UpgradeProgress.h"
+
+import std;
+import opensf.common.tracing;
 
 
 //Roundtrip Tests for serialization and parsing of service model classes
@@ -1918,6 +1940,231 @@ namespace ServiceModelTests
     }
 
     BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
+
+    BOOST_AUTO_TEST_CASE(ApplicationTypeContinuationTokenRoundTrip)
+    {
+        ApplicationTypeQueryResult result(
+            L"App+Type", L"1.0+build", {}, ApplicationTypeStatus::Available, L"");
+        ApplicationTypeQueryContinuationToken token;
+        BOOST_REQUIRE(Parser::ParseContinuationToken(result.CreateContinuationToken(), token).IsSuccess());
+        BOOST_CHECK(token.ApplicationTypeName == L"App+Type");
+        BOOST_CHECK(token.ApplicationTypeVersion == L"1.0+build");
+    }
+
+    BOOST_AUTO_TEST_CASE(PagingArgumentsPreserveLimitsAndContinuation)
+    {
+        FABRIC_QUERY_PAGING_DESCRIPTION input{};
+        input.ContinuationToken = L"node+partition";
+        input.MaxResults = 27;
+        QueryPagingDescription paging;
+        BOOST_REQUIRE(paging.FromPublicApi(input).IsSuccess());
+        QueryArgumentMap arguments;
+        paging.SetQueryArguments(arguments);
+        QueryPagingDescription restored;
+        BOOST_REQUIRE(restored.GetFromArgumentMap(arguments).IsSuccess());
+        BOOST_CHECK(restored.ContinuationToken == input.ContinuationToken);
+        BOOST_CHECK_EQUAL(restored.MaxResults, input.MaxResults);
+
+        QueryArgumentMap invalid;
+        invalid.Insert(Query::QueryResourceProperties::QueryMetadata::MaxResults, L"0");
+        BOOST_CHECK(restored.GetFromArgumentMap(invalid).IsError(ErrorCodeValue::InvalidArgument));
+    }
+
+    BOOST_AUTO_TEST_CASE(ImageStorePreservesLargeCountsAndSizes)
+    {
+        Management::FileStoreService::StoreFolderInfo folder(L"app/packages", 4294967297ULL);
+        std::wstring json;
+        BOOST_REQUIRE(JsonHelper::Serialize(folder, json).IsSuccess());
+        Management::FileStoreService::StoreFolderInfo restored;
+        BOOST_REQUIRE(JsonHelper::Deserialize(restored, json).IsSuccess());
+        BOOST_REQUIRE_EQUAL(restored.get_StoreFolderFileCount(), 4294967297ULL);
+        ScopedHeap heap;
+        FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM value{};
+        restored.ToPublicApi(heap, value);
+        BOOST_CHECK(std::wstring(value.StoreRelativePath) == L"app/packages");
+        BOOST_CHECK(std::wstring(value.FileCount) == L"4294967297");
+
+        Management::FileStoreService::StoreFileInfo file(
+            L"app/packages/data", Management::FileStoreService::StoreFileVersion(), 8589934593ULL, DateTime::Now());
+        FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM fileValue{};
+        file.ToPublicApi(heap, fileValue);
+        BOOST_CHECK(std::wstring(fileValue.FileSize) == L"8589934593");
+    }
+
+    BOOST_AUTO_TEST_CASE(HealthStatisticsPreserveEntityCounts)
+    {
+        using namespace Management::HealthManager;
+        HealthStatistics stats;
+        stats.Add(EntityKind::Node, FABRIC_HEALTH_STATE_OK);
+        stats.Add(EntityKind::Service, FABRIC_HEALTH_STATE_WARNING);
+        stats.Add(EntityKind::Node, FABRIC_HEALTH_STATE_ERROR);
+
+        ScopedHeap heap;
+        FABRIC_HEALTH_STATISTICS value{};
+        BOOST_REQUIRE(stats.ToPublicApi(heap, value).IsSuccess());
+        HealthStatistics restored;
+        BOOST_REQUIRE(restored.FromPublicApi(&value).IsSuccess());
+        auto counts = restored.GetHealthCountMap();
+        BOOST_REQUIRE_EQUAL(counts.size(), 2u);
+        BOOST_CHECK_EQUAL(counts.at(EntityKind::Node).OkCount, 1u);
+        BOOST_CHECK_EQUAL(counts.at(EntityKind::Node).ErrorCount, 1u);
+        BOOST_CHECK_EQUAL(counts.at(EntityKind::Service).WarningCount, 1u);
+    }
+
+    BOOST_AUTO_TEST_CASE(UpgradeProgressJsonToPublicApi)
+    {
+        std::vector<Reliability::NodeUpgradeProgress> nodes;
+        nodes.emplace_back(Federation::NodeId::MinNodeId, L"node0", Reliability::NodeUpgradePhase::Upgrading);
+        Reliability::UpgradeDomainProgress progress(L"UD0", nodes);
+        std::wstring json;
+        BOOST_REQUIRE(JsonHelper::Serialize(progress, json).IsSuccess());
+        Reliability::UpgradeDomainProgress restored;
+        BOOST_REQUIRE(Reliability::UpgradeDomainProgress::FromString(json, restored).IsSuccess());
+        ScopedHeap heap;
+        FABRIC_UPGRADE_DOMAIN_PROGRESS value{};
+        restored.ToPublicApi(heap, value);
+        BOOST_CHECK(std::wstring(value.UpgradeDomainName) == L"UD0");
+        BOOST_REQUIRE(value.NodeProgressList != nullptr);
+        BOOST_REQUIRE_EQUAL(value.NodeProgressList->Count, 1u);
+        BOOST_CHECK(std::wstring(value.NodeProgressList->Items[0].NodeName) == L"node0");
+        BOOST_CHECK_EQUAL(value.NodeProgressList->Items[0].UpgradePhase, FABRIC_NODE_UPGRADE_PHASE_UPGRADING);
+    }
+
+    BOOST_AUTO_TEST_CASE(ApplicationHealthPolicyJsonRoundTrip)
+    {
+        ApplicationHealthPolicy policy;
+        policy.ConsiderWarningAsError = true;
+        policy.DefaultServiceTypeHealthPolicy = ServiceTypeHealthPolicy(11, 12, 13);
+        policy.ServiceTypeHealthPolicies.emplace(L"Worker", ServiceTypeHealthPolicy(21, 22, 23));
+
+        ApplicationHealthPolicy restored;
+        BOOST_REQUIRE(ApplicationHealthPolicy::FromString(policy.ToString(), restored).IsSuccess());
+        BOOST_CHECK(restored.ConsiderWarningAsError);
+        BOOST_CHECK(restored.GetServiceTypeHealthPolicy(L"Other") == policy.DefaultServiceTypeHealthPolicy);
+        BOOST_CHECK(restored.GetServiceTypeHealthPolicy(L"Worker") == ServiceTypeHealthPolicy(21, 22, 23));
+        BOOST_CHECK(!ApplicationHealthPolicy::FromString(L"{", restored).IsSuccess());
+    }
+
+    BOOST_AUTO_TEST_CASE(NestedHealthFiltersPreserveDefaultSelection)
+    {
+        ApplicationHealthStatesFilter query;
+        ApplicationHealthStateFilter chunk;
+        BOOST_CHECK(query.IsRespected(FABRIC_HEALTH_STATE_OK));
+        BOOST_CHECK(!chunk.IsRespected(FABRIC_HEALTH_STATE_OK));
+
+        ServiceHealthStateFilter service(FABRIC_HEALTH_STATE_FILTER_ERROR);
+        service.ServiceNameFilter = L"fabric:/app/service";
+        chunk.AddServiceHealthStateFilter(move(service));
+
+        ApplicationHealthStateFilter restored;
+        BOOST_REQUIRE(ApplicationHealthStateFilter::FromJsonString(chunk.ToJsonString(), restored).IsSuccess());
+        BOOST_CHECK(restored.IsRespected(FABRIC_HEALTH_STATE_OK));
+        BOOST_REQUIRE_EQUAL(restored.ServiceFilters.size(), 1u);
+        auto const & child = restored.ServiceFilters.front();
+        BOOST_CHECK(child.ServiceNameFilter == L"fabric:/app/service");
+        BOOST_CHECK(child.IsRespected(FABRIC_HEALTH_STATE_ERROR));
+        BOOST_CHECK(!child.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+    }
+
+    BOOST_AUTO_TEST_CASE(HealthChunkPreservesTotalCount)
+    {
+        vector<NodeHealthStateChunk> nodes;
+        nodes.emplace_back(L"node-1", FABRIC_HEALTH_STATE_WARNING);
+        NodeHealthStateChunkList input(3, move(nodes));
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        NodeHealthStateChunkList restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        BOOST_CHECK_EQUAL(restored.TotalCount, 3u);
+        BOOST_REQUIRE_EQUAL(restored.Count, 1u);
+        BOOST_CHECK(restored.Items.front().NodeName == L"node-1");
+        BOOST_CHECK(restored.Items.front().HealthState == FABRIC_HEALTH_STATE_WARNING);
+    }
+
+    BOOST_AUTO_TEST_CASE(NodeHealthEvaluationRoundTrip)
+    {
+        HealthEvaluation input(make_shared<NodeHealthEvaluation>(
+            L"node-1", FABRIC_HEALTH_STATE_ERROR, HealthEvaluationList{}));
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        HealthEvaluation restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        ScopedHeap heap;
+        FABRIC_HEALTH_EVALUATION output{};
+        BOOST_REQUIRE(restored.ToPublicApi(heap, output).IsSuccess());
+        BOOST_REQUIRE(output.Kind == FABRIC_HEALTH_EVALUATION_KIND_NODE && output.Value != nullptr);
+        auto node = static_cast<FABRIC_NODE_HEALTH_EVALUATION const *>(output.Value);
+        BOOST_REQUIRE(node->NodeName != nullptr);
+        BOOST_CHECK(wstring(node->NodeName) == L"node-1");
+        BOOST_CHECK(node->AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
+    }
+
+    BOOST_AUTO_TEST_CASE(FaultAnalysisNamedPartitionRoundTrip)
+    {
+        using Management::FaultAnalysisService::InvokeDataLossDescription;
+        FABRIC_PARTITION_SELECTOR selector{};
+        selector.ServiceName = L"fabric:/app/service";
+        selector.PartitionSelectorType = FABRIC_PARTITION_SELECTOR_TYPE_NAMED;
+        selector.PartitionKey = L"blue";
+        FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION input{};
+        input.OperationId = Guid::NewGuid().AsGUID();
+        input.PartitionSelector = &selector;
+        input.DataLossMode = FABRIC_DATA_LOSS_MODE_PARTIAL;
+
+        InvokeDataLossDescription description;
+        BOOST_REQUIRE(description.FromPublicApi(input).IsSuccess());
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&description, buffer).IsSuccess());
+        InvokeDataLossDescription restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        BOOST_REQUIRE(restored.Selector);
+
+        ScopedHeap heap;
+        FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION output{};
+        restored.ToPublicApi(heap, output);
+        BOOST_CHECK(Guid(output.OperationId) == Guid(input.OperationId));
+        BOOST_CHECK(output.DataLossMode == input.DataLossMode);
+        BOOST_REQUIRE(output.PartitionSelector != nullptr);
+        BOOST_CHECK(output.PartitionSelector->PartitionSelectorType == selector.PartitionSelectorType);
+        BOOST_REQUIRE(output.PartitionSelector->ServiceName != nullptr);
+        BOOST_REQUIRE(output.PartitionSelector->PartitionKey != nullptr);
+        BOOST_CHECK(wstring(output.PartitionSelector->ServiceName) == selector.ServiceName);
+        BOOST_CHECK(wstring(output.PartitionSelector->PartitionKey) == selector.PartitionKey);
+    }
+
+    BOOST_AUTO_TEST_CASE(ResourceMeasurementMapRoundTrip)
+    {
+        using namespace Management::ResourceMonitor;
+        auto now = DateTime::Now();
+        ResourceMeasurementResponse input({{L"host", ResourceMeasurement(4096, 12345, now)}});
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        ResourceMeasurementResponse restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        auto entry = restored.Measurements.find(L"host");
+        BOOST_REQUIRE(entry != restored.Measurements.end());
+        BOOST_CHECK_EQUAL(entry->second.MemoryUsage, 4096u);
+        BOOST_CHECK_EQUAL(entry->second.TotalCpuTime, 12345u);
+        BOOST_CHECK(entry->second.TimeRead == now);
+    }
+
+    BOOST_AUTO_TEST_CASE(ContainerHealthEventRoundTrip)
+    {
+        FABRIC_CONTAINER_EVENT_DESCRIPTION input{};
+        input.EventType = FABRIC_CONTAINER_EVENT_TYPE_HEALTH;
+        input.ContainerId = L"container-id";
+        input.ContainerName = L"web";
+        input.IsHealthy = TRUE;
+        Hosting2::ContainerEventDescription event;
+        BOOST_REQUIRE(event.FromPublicApi(input).IsSuccess());
+        vector<::byte> buffer;
+        BOOST_REQUIRE(FabricSerializer::Serialize(&event, buffer).IsSuccess());
+        Hosting2::ContainerEventDescription restored;
+        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        BOOST_CHECK(restored.IsHealthEvent && restored.IsHealthy);
+        BOOST_CHECK(restored.ContainerName == input.ContainerName);
+        BOOST_CHECK(restored.ContainerId == input.ContainerId);
+    }
 
     BOOST_AUTO_TEST_CASE(ChaosStoppedEventRoundTrip)
     {

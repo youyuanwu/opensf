@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------// Complete invoke request and get the reply.
 
-#include "stdafx.h"
+#include "NetworkManagerTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

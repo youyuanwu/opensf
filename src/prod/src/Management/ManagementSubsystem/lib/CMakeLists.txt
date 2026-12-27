@@ -6,6 +6,7 @@ include_directories("..")
 
 add_library(objects_ManagementSubsystem OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
+    set_source_files_properties(../ManagementSubsystem.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
     # Service descriptions use these settings and load metrics, not the managed service agents.
     target_sources(objects_ManagementSubsystem PRIVATE
         ../../BackupRestoreService/BackupRestoreServiceConfig.cpp

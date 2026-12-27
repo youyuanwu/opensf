@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Transport/MessageHeaderTrace.h"
+#include "ServiceModel/hosting2/HostingTypes.h"
+#include "ResolverTypes.h"
+#include "Hosting2/HostingInterfaceTypes.h"
+#include "Federation/NodeActivityTraceComponent.h"
+#include "ServiceRoutingAgent.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

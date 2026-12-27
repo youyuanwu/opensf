@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RGStatistics.h"
-#include "ServicePackageDescription.h"
-#include "NodeDescription.h"
-#include "ServiceDescription.h"
-#include "Snapshot.h"
-#include "PLBConfig.h"
-#include "PLBEventSource.h"
+#include "Common/EnumTrace.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TextWriter.h"
 #include "PLBStatistics.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.loadbalancing.events;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Global.h"
+#include "Common/Path.h"
+#include "Common/Utility.h"
+
+import std;
+import opensf.imagemodel;
+import opensf.imagemodel.names;
 
 using namespace std;
 using namespace Common;

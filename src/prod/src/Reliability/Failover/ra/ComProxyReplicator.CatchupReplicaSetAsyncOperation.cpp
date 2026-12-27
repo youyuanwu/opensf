@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include <FabricRuntime.h>
+#include "Common/ComProxyAsyncOperation.h"
+
+import std;
+import opensf.failover.ra.com;
 
 using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent;

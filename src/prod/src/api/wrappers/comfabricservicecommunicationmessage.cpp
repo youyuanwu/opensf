@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricServiceCommunication_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ScopedHeap.h"
+#include "Transport/Message.h"
+#include "api/wrappers/TcpServiceMessageHeaders.h"
+#include "api/wrappers/ComFabricServiceCommunicationMessage.h"
+
+import std;
 
 using namespace std;
 using namespace Api;
@@ -76,7 +83,7 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
     return S_OK;
 }
 
-void ComFabricServiceCommunicationMessage::SetHeaderBuffer(__in vector<byte> const & vector)
+void ComFabricServiceCommunicationMessage::SetHeaderBuffer(__in vector<::byte> const & vector)
 {
     headers_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
     ULONG const initDataSize = static_cast<const ULONG>(vector.size());

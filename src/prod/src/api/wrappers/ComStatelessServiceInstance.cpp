@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/ComStringResult.h"
+#include "api/definitions/IStatelessServiceInstance.h"
+#include "api/wrappers/ComStatelessServiceInstance.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

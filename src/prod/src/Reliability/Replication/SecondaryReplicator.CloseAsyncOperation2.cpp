@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SecondaryTypes.h"
+#include "CopySender.h"
+#include "SecondaryReplicator.CloseAsyncOperation2.h"
+#include "SecondaryReplicator.DrainQueueAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.events;
 
 namespace Reliability {
 namespace ReplicationComponent {
 
+using Common::AcquireExclusiveLock;
 using Common::AcquireWriteLock;
 using Common::Assert;
 using Common::AsyncCallback;

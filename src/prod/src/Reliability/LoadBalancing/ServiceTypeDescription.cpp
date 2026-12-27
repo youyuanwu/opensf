@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <set>
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "ServiceModel/federation/NodeId.h"
 #include "ServiceTypeDescription.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -69,5 +75,5 @@ void ServiceTypeDescription::WriteTo(TextWriter& writer, FormatOptions const&) c
 
 void ServiceTypeDescription::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

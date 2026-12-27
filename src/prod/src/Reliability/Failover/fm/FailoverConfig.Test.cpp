@@ -3,18 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/FileConfigStore.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.config;
 
 namespace FailoverManagerUnitTest
 {
     using namespace Reliability;
     using namespace Common;
 
-    using Common::make_unique;
-    using std::unique_ptr;
     using std::wstring;
 
     class TestRSConfig

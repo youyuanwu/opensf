@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/NamingUri.h"
+#include "Common/StringUtility.h"
+#include "api/definitions/IStatefulServiceFactory.h"
+#include "api/wrappers/ComStatefulServiceReplica.h"
+#include "api/wrappers/ComStatefulServiceFactory.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
@@ -28,7 +38,7 @@ HRESULT ComStatefulServiceFactory::CreateReplica(
     /* [in] */ LPCWSTR serviceType,
     /* [in] */ FABRIC_URI serviceName,
     /* [in] */ ULONG initializationDataLength,
-    /* [size_is][in] */ const byte *initializationData,
+    /* [size_is][in] */ const ::byte *initializationData,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
     /* [retval][out] */ IFabricStatefulServiceReplica **serviceReplica)
@@ -46,7 +56,7 @@ HRESULT ComStatefulServiceFactory::CreateReplica(
     hr = NamingUri::TryParse(serviceName, "serviceName", parsedServiceName).ToHResult();
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    std::vector<byte> initializationDataBytes;
+    std::vector<::byte> initializationDataBytes;
     if (initializationDataLength > 0)
     {
         initializationDataBytes.insert(

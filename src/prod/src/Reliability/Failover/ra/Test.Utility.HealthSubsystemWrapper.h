@@ -44,7 +44,7 @@ namespace Reliability
                     uint64 instanceId,
                     Health::HealthReportDescriptorBase const & descriptor) override
                 {
-                    ReplicaHealthEventInfo info (move(descriptor));
+                    ReplicaHealthEventInfo info (std::move(descriptor));
                     info.Type = type;
                     info.FTId = ftId;
                     info.ReplicaId = replicaId;

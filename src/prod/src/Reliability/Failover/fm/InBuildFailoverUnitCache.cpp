@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "CacheTypes.h"
+#include "ManagerTypes.h"
+#include "NodeCacheTypes.h"
+#include "ServiceCacheTypes.h"
+#include "StoreTypes.h"
+#include "client/HealthReportingTypes.h"
+#include "InBuildFailoverUnit.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace Common;
 using namespace Federation;

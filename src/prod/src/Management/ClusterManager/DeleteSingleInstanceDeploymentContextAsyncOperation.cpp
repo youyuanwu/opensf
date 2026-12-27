@@ -2,7 +2,13 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RolloutOperationTypes.h"
+#include "DeleteApplicationContextAsyncOperation.h"
+#include "DeleteApplicationTypeContextAsyncOperation.h"
+#include "DeleteSingleInstanceDeploymentContextAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

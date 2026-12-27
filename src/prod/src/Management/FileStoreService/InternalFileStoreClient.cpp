@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Random.h"
+#include "FileClientTypes.h"
+#include "Common/LinkableAsyncOperation.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "api/definitions/IClientFactory.h"
+#include "client/ClientApiTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -452,8 +462,8 @@ private:
         }
 
         int64 timeoutTicks = min<int64>(
-            timeoutHelper_.GetRemainingTime().Ticks, 
-            FileStoreServiceConfig::GetConfig().QueryOperationTimeout.Ticks);
+            timeoutHelper_.GetRemainingTime().get_Ticks(),
+            FileStoreServiceConfig::GetConfig().QueryOperationTimeout.get_Ticks());
         auto operation = queryClient_->BeginGetPartitionList(
             serviceName,
             Guid::Empty() /*all partitions*/,
@@ -647,8 +657,8 @@ protected:
     TimeSpan GetShortRequestTimeout(TimeSpan remainingTime)
     {
         int64 timeoutTicks = min<int64>(
-            remainingTime.Ticks,
-            FileStoreServiceConfig::GetConfig().ShortRequestTimeout.Ticks);
+            remainingTime.get_Ticks(),
+            FileStoreServiceConfig::GetConfig().ShortRequestTimeout.get_Ticks());
         return TimeSpan::FromTicks(timeoutTicks);
     }
 

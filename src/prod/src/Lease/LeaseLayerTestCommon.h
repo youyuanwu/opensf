@@ -5,7 +5,13 @@
 
 #pragma once
 
-#include "Common/Common.h"
+#include "Common/Atomics.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/WaitHandle.h"
+#include "Common/Threadpool.h"
+#include "Common/Random.h"
+#include "Common/Stopwatch.h"
+#include "Common/TimeoutHelper.h"
 #include "../inc/public/leaselayerinc.h"
 
 #include <ws2tcpip.h> // GetAddrInfoW and FreeAddrInfoW

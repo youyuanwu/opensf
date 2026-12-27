@@ -3,11 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "LoadBalancingDomainEntry.h"
-#include "PLBConfig.h"
-#include "PlacementAndLoadBalancing.h"
-#include "DiagnosticsDataStructures.h"
+#include "PlacementEntryTypes.h"
+#include "NodeTypes.h"
+#include "Node.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -326,7 +328,7 @@ void LoadBalancingDomainEntry::WriteTo(TextWriter& writer, FormatOptions const&)
 
 void LoadBalancingDomainEntry::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 bool LoadBalancingDomainEntry::ShouldDefragRunByDomain(

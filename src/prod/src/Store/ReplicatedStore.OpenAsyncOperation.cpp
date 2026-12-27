@@ -3,10 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/StringLiteral.h"
+#include "Common/WaitHandle.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.lifecycle;
 
 using namespace Common;
-using namespace ServiceModel;
 using namespace std;
 using namespace Store;
 

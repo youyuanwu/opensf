@@ -9,14 +9,15 @@
 // External Header Files required by public Testability header files
 //
 
-#include "Federation/Federation.h"
-#include "Common/Common.h"
-#include "ServiceModel/ServiceModel.h"
-#include "Management/ImageModel/ImageModel.h"
-#include "Transport/Transport.h"
-#include "query/Query.h"
-#include "Hosting2/Hosting.Public.h"
-#include "client/client.h"
+#include "Transport/IpcTypes.h"
+#include "Common/AsyncFabricComponent.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/JobQueue.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "query/HandlerTypes.h"
+#include "Hosting2/HostingPointers.h"
+#include "Hosting2/ILegacyHostingHandler.h"
+#include "Federation/FederationPointers.h"
 #include "client/ClientPointers.h"
 //
 // Testability Public Header Files

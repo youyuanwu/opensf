@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+
 namespace Federation
 {
     struct TimeRange : public Serialization::FabricSerializable

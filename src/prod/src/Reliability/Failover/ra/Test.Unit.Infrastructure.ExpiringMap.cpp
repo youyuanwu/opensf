@@ -3,20 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include "Common/boost-taef.h"
+#include "Common/Stopwatch.h"
+
+import std;
+import opensf.failover.ra.infrastructure;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace Reliability::ReconfigurationAgentComponent::Node;
 using namespace Infrastructure;
-using namespace ServiceModel;
 using namespace Common;
 using namespace std;
 
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 class TestExpiringMap
 {
@@ -34,13 +32,10 @@ protected:
     void VerifyNotInMap(int key) const;
 
     unique_ptr<ExpiringMap<int, int>> map_;
-    unique_ptr<UnitTestContext> testContext_;
 };
 
 bool TestExpiringMap::TestSetup()
 {
-    testContext_ = UnitTestContext::Create();
-
     map_ = make_unique<ExpiringMap<int, int>>();
 
     return true;
@@ -75,7 +70,6 @@ void TestExpiringMap::VerifyNotInMap(int key) const
 
 bool TestExpiringMap::TestCleanup()
 {
-    testContext_->Cleanup();
     return true;
 }
 

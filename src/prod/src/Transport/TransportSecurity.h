@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/StopwatchTime.h"
 #include "Transport/TransportFwd.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 

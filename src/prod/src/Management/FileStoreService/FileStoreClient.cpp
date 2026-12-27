@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FileClientTypes.h"
+#include "ServiceModel/FabricClientSettings.h"
+#include "api/definitions/IClientFactory.h"
+#include "api/definitions/IClientSettings.h"
+#include "api/definitions/IFileStoreServiceClient.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

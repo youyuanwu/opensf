@@ -60,7 +60,7 @@ namespace Management
             Common::StringCollection associatedApplications_;
         };
 
-        typedef shared_ptr<NIMNetworkDefinitionStoreData> NIMNetworkDefinitionStoreDataSPtr;
+        typedef std::shared_ptr<NIMNetworkDefinitionStoreData> NIMNetworkDefinitionStoreDataSPtr;
     }
 }
 

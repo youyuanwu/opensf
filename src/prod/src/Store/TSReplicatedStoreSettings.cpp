@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TSSettingsTypes.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/StringUtility.h"
+#include "StoreConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

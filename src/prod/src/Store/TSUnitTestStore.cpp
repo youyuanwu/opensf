@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TSReplicaTypes.h"
+#include "TSLocalStoreTypes.h"
+#include "Common/Path.h"
+#include "TSUnitTestStore.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Api;
 using namespace Common;
@@ -148,7 +154,7 @@ ErrorCode TSUnitTestStore::ReadExact(
     __in TransactionSPtr const & txSPtr,
     __in std::wstring const & type,
     __in std::wstring const & keyStart,
-    __out std::vector<byte> & value,
+    __out std::vector<::byte> & value,
     __out __int64 & operationLsn)
 {
     return localStore_->Test_GetReplicatedStore()->ReadExact(
@@ -163,7 +169,7 @@ ErrorCode TSUnitTestStore::ReadExact(
     __in TransactionSPtr const & txSPtr,
     __in std::wstring const & type,
     __in std::wstring const & keyStart,
-    __out std::vector<byte> & value,
+    __out std::vector<::byte> & value,
     __out __int64 & operationLsn,
     __out FILETIME & lastModified)
 {

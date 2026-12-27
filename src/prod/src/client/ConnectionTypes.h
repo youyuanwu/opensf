@@ -1,0 +1,18 @@
+#pragma once
+
+#include "Common/Stopwatch.h"
+#include "Common/Timer.h"
+#include "Common/VersionRangeCollection.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "ServiceModel/FabricClientSettings.h"
+#include "Transport/ClaimsTypes.h"
+#include "ClientServerTransport/ClientTransportTypes.h"
+#include "ClientServerTransport/ClientProtocolVersionHeader.h"
+#include "ClientServerTransport/NamingTcpMessageTypes.h"
+#include "ClientPointers.h"
+#include "ClientConfig.h"
+#include "constants.h"
+#include "FabricClientInternalSettings.h"
+#include "INotificationClientSettings.h"
+#include "FabricClientInternalSettingsHolder.h"
+#include "ClientConnectionManager.h"

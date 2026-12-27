@@ -48,7 +48,7 @@
 // Internal Hosting header files
 //
 
-#include "Hosting2/HostingHelpers.h"
+#include "Hosting2/GuestServiceTypeInfo.h"
 #include "Hosting2/ContainerInfoReply.h"
 #include "Hosting2/HostedServiceParameters.h"
 #include "Hosting2/Hosting.h"
@@ -121,10 +121,7 @@
 #include "Hosting2/ISecurityPrincipal.h"
 #include "Hosting2/SecurityUser.h"
 #include "Hosting2/SecurityGroup.h"
-#include "Hosting2/LocalUser.h"
 #include "Hosting2/DomainUser.h"
-#include "Hosting2/ServiceAccount.h"
-#include "Hosting2/TokenSecurityAccount.h"
 #include "Hosting2/BuiltinServiceAccount.h"
 #include "Hosting2/SecurityPrincipalInformation.h"
 #include "Hosting2/CertificateAccessDescription.h"
@@ -169,8 +166,6 @@
 #include "Hosting2/CodePackageInstance.h"
 #include "Hosting2/ApplicationHostProxy.h"
 #include "Hosting2/SingleCodePackageApplicationHostProxy.h"
-#include "Hosting2/MultiCodePackageApplicationHostProxy.h"
-#include "Hosting2/InProcessApplicationHostProxy.h"
 #include "Hosting2/PendingOperationMap.h"
 #include "Hosting2/ApplicationManager.h"
 #include "Hosting2/Activator.h"
@@ -181,8 +176,6 @@
 #include "Hosting2/FabricUpgradeImpl.h"
 #include "Hosting2/FabricUpgradeManager.h"
 #include "Hosting2/HostingQueryManager.h"
-#include "Hosting2/HostingTraces.h"
-#include "Hosting2/EventContainer.h"
 #include "Hosting2/EventDispatcher.h"
 #include "Hosting2/HostingHealthManager.h"
 #include "Hosting2/ServiceTypeRegistrationHelper.h"
@@ -227,7 +220,6 @@
 #include "Hosting2/ReservationManager.h"
 #include "Hosting2/FlatIPConfiguration.h"
 #include "Hosting2/IPAddressProvider.h"
-#include "Hosting2/IPHelper.h"
 #include "Hosting2/IIPAM.h"
 #include "Hosting2/IPAM.h"
 
@@ -248,14 +240,10 @@
 #include "Hosting2/NatIpAddressProvider.h"
 #include "Hosting2/INatIPAM.h"
 #include "Hosting2/NatIPAM.h"
-#include "Hosting2/NetworkIPAMConfig.h"
-#include "Hosting2/NetworkIPAM.h"
-#include "Hosting2/NetworkConfig.h"
 
 // 
 // Header files required by isolated network implementation
 //
-#include "MACHelper.h"
 #include "Hosting2/OverlayNetworkDefinition.h"
 #include "Hosting2/OverlayNetworkContainerParameters.h"
 #include "Hosting2/OverlayNetworkRoute.h"

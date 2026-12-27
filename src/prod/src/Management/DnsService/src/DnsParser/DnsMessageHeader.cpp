@@ -3,8 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "DnsMessageHeader.h"
+#include "Common/Types.h"
+#include <ktl.h>
+#include "BinaryReader.h"
+#include "BinaryWriter.h"
+
+import opensf.dns.wire;
+
+using namespace DNS;
 
 bool DnsMessageHeader::Deserialize(
     __out USHORT& id,

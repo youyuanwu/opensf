@@ -57,8 +57,8 @@ namespace Reliability
                 BalancingDiagnosticsDataSPtr balancingDiagnosticsDataSPtr,
                 std::set<Common::TreeNodeIndex> && UDsIndex,
                 std::map<uint64, std::set<Common::TreeNodeIndex>> && appUDs,
-                std::map<Common::TreeNodeIndex, std::vector<wstring>> && faultDomainMappings,
-                std::map<Common::TreeNodeIndex, wstring> && upgradeDomainMappings,
+                std::map<Common::TreeNodeIndex, std::vector<std::wstring>> && faultDomainMappings,
+                std::map<Common::TreeNodeIndex, std::wstring> && upgradeDomainMappings,
                 SearcherSettings const & settings,
                 PartitionClosureType::Enum closureType,
                 std::set<std::wstring> && metricsWithNodeCapacity,
@@ -172,8 +172,8 @@ namespace Reliability
             std::set<Common::TreeNodeIndex> upgradeCompletedUDsIndex_;
             std::map<uint64, std::set<Common::TreeNodeIndex>> applicationUpgradedUDs_;
 
-            std::map<Common::TreeNodeIndex, std::vector<wstring>> faultDomainMappings_;
-            std::map<Common::TreeNodeIndex, wstring> upgradeDomainMappings_;
+            std::map<Common::TreeNodeIndex, std::vector<std::wstring>> faultDomainMappings_;
+            std::map<Common::TreeNodeIndex, std::wstring> upgradeDomainMappings_;
 
             SearcherSettings const & settings_;
 

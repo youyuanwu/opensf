@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "FabricFaultAnalysisService_.h"
+#include <FabricFaultAnalysisService_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/DllConfig.h"
+#include "Common/TraceTextFileSink.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IFaultAnalysisServiceAgentFactory.h"
+#include "api/wrappers/ComFaultAnalysisServiceAgentFactory.h"
+#include "Management/FaultAnalysisService/FaultAnalysisServiceAgentFactory.h"
 
 BOOL APIENTRY DllMain(
     HMODULE module,

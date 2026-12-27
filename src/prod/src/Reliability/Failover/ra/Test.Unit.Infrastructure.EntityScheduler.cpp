@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Test.Utility.ContextTypes.h"
+#include "Test.Infrastructure.TestEntity.h"
+#include "Test.Infrastructure.Utility.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Federation;
 using namespace Reliability;

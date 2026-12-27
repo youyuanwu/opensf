@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ktl.h>
+#include "Common/AssertWF.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/TracePointer.h"
+#include "Common/Utility.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.transport.buffers;
+import opensf.transport.events;
 
 namespace Transport
 {

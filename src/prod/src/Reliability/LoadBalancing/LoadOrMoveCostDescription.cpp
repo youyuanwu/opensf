@@ -3,9 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "LoadOrMoveCostDescription.h"
-#include "LoadMetric.h"
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/Stopwatch.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "ReplicaRole.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.loads;
 
 using namespace std;
 using namespace Common;

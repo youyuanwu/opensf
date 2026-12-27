@@ -3,10 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ExclusiveFile.h"
 #include "TestabilitySubsystem.h"
 #include "TestabilityConfig.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "client/ClientServerTransport/ServiceMessageTypes.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
+#include "Common/File.h"
 #include "client/ClientServerTransport/QueryTcpMessage.h"
 #include <fstream>
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;

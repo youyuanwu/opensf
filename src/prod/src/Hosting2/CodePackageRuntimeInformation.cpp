@@ -3,10 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <string>
+#include <windef.h>
+#include "Hosting2/CodePackageRuntimeInformation.h"
+
+import std;
 
 using namespace std;
-using namespace Common;
 using namespace Hosting2;
 
 CodePackageRuntimeInformation::CodePackageRuntimeInformation(std::wstring const & processPath, DWORD processId)

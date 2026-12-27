@@ -24,7 +24,7 @@ namespace Management
                 std::vector<StoreDataServiceTemplate> const & serviceTemplates,
                 std::vector<Naming::PartitionedServiceDescriptor> const & defaultServices,
                 std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> const & rgDescription,
-                std::vector<wstring> const & networks);
+                std::vector<std::wstring> const & networks);
 
             bool TryValidate(__out std::wstring & errorDetails);
 
@@ -51,7 +51,7 @@ namespace Management
             std::vector<StoreDataServiceTemplate> ServiceTemplates;
             std::vector<Naming::PartitionedServiceDescriptor> DefaultServices;
             CodePackageDescriptionMap CodePackages;
-            std::vector<wstring> Networks;
+            std::vector<std::wstring> Networks;
 
             std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> ResourceGovernanceDescriptions;
             std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::CodePackageContainersImagesDescription> CodePackageContainersImages;

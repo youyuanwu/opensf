@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AllocationTags.h"
+#include "RecordTypes.h"
+
+import std;
+import opensf.common.tracing;
+
+using std::wstring;
 
 using namespace ktl;
 using namespace Data::Log;

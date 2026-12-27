@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "Common/AssertWF.h"
+#include "Common/ConfigEventSource.h"
+#include "Common/MonitoredConfigSettingsConfigStore.h"
+#include "Common/Path.h"
+
+module opensf.servicemodel.configstores;
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;

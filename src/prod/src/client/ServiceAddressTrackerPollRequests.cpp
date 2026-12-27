@@ -3,13 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FabricClientTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Client
 {
     using namespace std;
     using namespace Common;
     using namespace Transport;
+    using Naming::ServiceLocationNotificationRequestData;
 
     ServiceAddressTrackerPollRequests::ServiceAddressTrackerPollRequests(
         FabricActivityHeader const & activityHeader,

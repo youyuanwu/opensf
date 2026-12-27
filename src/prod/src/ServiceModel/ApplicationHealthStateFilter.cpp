@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -41,7 +56,7 @@ ApplicationHealthStateFilter::~ApplicationHealthStateFilter()
 wstring ApplicationHealthStateFilter::ToJsonString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ApplicationHealthStateFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ApplicationHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
          return wstring();
@@ -52,7 +67,7 @@ wstring ApplicationHealthStateFilter::ToJsonString() const
 
 ErrorCode ApplicationHealthStateFilter::FromJsonString(wstring const & str, __inout ApplicationHealthStateFilter & filter)
 {
-    return JsonHelper::Deserialize(filter, str);
+    return opensf::deserialize_json(filter, str);
 }
 
 bool ApplicationHealthStateFilter::IsRespected(FABRIC_HEALTH_STATE healthState) const
@@ -77,7 +92,7 @@ ErrorCode ApplicationHealthStateFilter::FromPublicApi(FABRIC_APPLICATION_HEALTH_
         if (FAILED(hr))
         {
             auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}, {2}, {3}.", GET_COMMON_RC(Invalid_LPCWSTR_Length), L"ApplicationNameFilter", 0, CommonConfig::GetConfig().MaxNamingUriLength));
-            Trace.WriteInfo(TraceSource, "ApplicationNameFilter::FromPublicApi error: {0}{1}", error, error.Message);
+            Trace.WriteInfo(TraceSource, "ApplicationNameFilter::FromPublicApi error: {0}{1}", error, error.get_Message());
             return error;
         }
 
@@ -88,7 +103,7 @@ ErrorCode ApplicationHealthStateFilter::FromPublicApi(FABRIC_APPLICATION_HEALTH_
             if (!NamingUri::TryParse(applicationNameFilter_, /*out*/nameUri))
             {
                 ErrorCode error(ErrorCodeValue::InvalidNameUri, wformatString("{0} {1}.", GET_NAMING_RC(Invalid_Uri), applicationNameFilter_));
-                Trace.WriteWarning(Uri::TraceCategory, "NamingUri::TryPase: {0}: {1}", error, error.Message);
+                Trace.WriteWarning(Uri::TraceCategory, "NamingUri::TryPase: {0}: {1}", error, error.get_Message());
                 return error;
             }
         }
@@ -123,7 +138,7 @@ ErrorCode ApplicationHealthStateFilter::FromPublicApi(FABRIC_APPLICATION_HEALTH_
         if (FAILED(hr))
         {
             auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}, {2}, {3}.", GET_COMMON_RC(Invalid_LPCWSTR_Length), L"ApplicationTypeNameFilter", 0, ParameterValidator::MaxStringSize));
-            Trace.WriteInfo(TraceSource, "ApplicationTyoeNameFilter::FromPublicApi error: {0} {1}", error, error.Message);
+            Trace.WriteInfo(TraceSource, "ApplicationTyoeNameFilter::FromPublicApi error: {0} {1}", error, error.get_Message());
             return error;
         }
     }

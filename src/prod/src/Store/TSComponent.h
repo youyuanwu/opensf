@@ -55,14 +55,14 @@ namespace Store
         // Wrapper functions for calling V2 store stack APIs, which throw exceptions
         //
 
-        Common::ErrorCode TryCatchVoid(StringLiteral const & tag, std::function<void(void)> const &) const;
-        Common::ErrorCode TryCatchError(StringLiteral const & tag, std::function<Common::ErrorCode(void)> const &) const;
+        Common::ErrorCode TryCatchVoid(Common::StringLiteral const & tag, std::function<void(void)> const &) const;
+        Common::ErrorCode TryCatchError(Common::StringLiteral const & tag, std::function<Common::ErrorCode(void)> const &) const;
 
-        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(StringLiteral const & tag, __in ktl::Awaitable<void> &) const;
-        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(StringLiteral const & tag, __in ktl::Awaitable<void> &&) const;
-        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(StringLiteral const & tag, __in ktl::Awaitable<Common::ErrorCode> &) const;
+        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, __in ktl::Awaitable<void> &) const;
+        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, __in ktl::Awaitable<void> &&) const;
+        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, __in ktl::Awaitable<Common::ErrorCode> &) const;
 
-        Common::ErrorCode FromNtStatus(StringLiteral const & tag, NTSTATUS) const;
+        Common::ErrorCode FromNtStatus(Common::StringLiteral const & tag, NTSTATUS) const;
 
     protected:
 
@@ -76,14 +76,14 @@ namespace Store
         //
 
         void SplitKey(KString::SPtr const &, __out std::wstring & type, __out std::wstring & key);
-        Common::ErrorCode CreateKey(wstring const & type, wstring const & key, __in KAllocator &, __out KString::SPtr &);
+        Common::ErrorCode CreateKey(std::wstring const & type, std::wstring const & key, __in KAllocator &, __out KString::SPtr &);
 
         std::wstring ToWString(KString::SPtr const &);
         std::wstring ToWString(KUri const &);
         std::vector<byte> ToByteVector(KBuffer::SPtr const &);
 
     private:
-        Common::ErrorCode FromException(StringLiteral const & tag, ktl::Exception const &) const;
+        Common::ErrorCode FromException(Common::StringLiteral const & tag, ktl::Exception const &) const;
         void OnTraceException(std::wstring const & toTrace) const;
     };
 }

@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatedStoreTypes.h"
+#include "Common/ComponentConfig.h"
+#include "Common/FabricSerializer.h"
+#include "Common/SequenceNumber.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "StoreConfig.h"
+#include "StoreResources.h"
+#include "ReplicatedStore.HealthTracker.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace ServiceModel;

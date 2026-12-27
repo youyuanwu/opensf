@@ -27,12 +27,12 @@ namespace Hosting2
 
         ContainerApiExecutionResponse && TakeApiExecResponse()
         {
-            return move(apiExecResponse_);
+            return std::move(apiExecResponse_);
         }
 
         std::wstring && TakeErrorMessage()
         {
-            return move(errorMessage_);
+            return std::move(errorMessage_);
         }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;

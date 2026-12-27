@@ -38,4 +38,3 @@
 #include "Hosting2/ServiceFactoryRegistration.h"
 
 #include "Hosting2/ApplicationHostCodePackageActivator.h"
-#include "Hosting2/SingleCodePackageApplicationHostCodePackageActivator.h"

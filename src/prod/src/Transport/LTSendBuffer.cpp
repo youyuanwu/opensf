@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include"stdafx.h"
+#include "Common/Stopwatch.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/SecurityContextSsl.h"
+#include "Transport/LTFrameHeader.h"
+#include "Transport/LTMessageHeader.h"
+#include "Transport/LTSendBuffer.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "Transport/PerfCounters.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
@@ -21,7 +33,7 @@ namespace
 
 LTSendBuffer::Frame::Frame(
     MessageUPtr && message,
-    byte,
+    ::byte,
     TimeSpan expiration,
     bool shouldEncrypt)
 : message_(std::move(message))

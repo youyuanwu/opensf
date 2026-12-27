@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <functional>
+#include <map>
+#include <typeinfo>
+#include "Common/TextTraceComponent.h"
+#include "Common/TraceTaskCodes.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageHeaders.h"
 #include "Transport/ConstCharPtrLess.h"

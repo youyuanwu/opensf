@@ -108,7 +108,7 @@ namespace Management
                 bool expectedCompletedSynchronously);
 
             void AddHandler(
-                wstring const & action,
+                std::wstring const & action,
                 StartRequestProcessHandler const & startHandler,
                 CompleteRequestProcessHandler const & completeHandler);
 

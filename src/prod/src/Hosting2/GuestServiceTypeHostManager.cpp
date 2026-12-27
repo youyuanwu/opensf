@@ -3,11 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/GuestActivationTypes.h"
+#include "Hosting2/ApplicationHostManagerTypes.h"
+#include "Hosting2/GuestServiceTypeInfo.h"
+#include "Hosting2/GuestServiceTypeHost.h"
+#include "Hosting2/GuestServiceTypeHostManager.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/Threadpool.h"
+#include "Common/TimeoutHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
-using namespace Transport;
 using namespace ServiceModel;
 using namespace Hosting2;
 

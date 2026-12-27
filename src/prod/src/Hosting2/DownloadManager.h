@@ -5,8 +5,23 @@
 
 #pragma once
 
+#include "Management/ImageModel/WinFabRunLayoutSpecification.h"
+#include "Management/ImageModel/WinFabLayoutSpecification.h"
+
+namespace Management::ImageStore { class IImageStore; }
+namespace ServiceModel
+{
+    struct ApplicationPackageDescription;
+    struct ServicePackageDescription;
+    class PackageSharingPolicyList;
+    class DeployedApplicationQueryResult;
+    class DeployedServiceManifestQueryResult;
+}
+
 namespace Hosting2
 {
+    struct OperationStatus;
+
     struct FileDownloadSpec
     {
     public:
@@ -110,7 +125,7 @@ namespace Hosting2
         Common::ErrorCode GetApplicationsQueryResult(
             std::wstring const & filterApplicationName,
             __out std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
-            wstring const & continuationToken);
+            std::wstring const & continuationToken);
         Common::ErrorCode GetServiceManifestQueryResult(
             std::wstring const & filterApplicationName,
             std::wstring const & filterServiceManifestName,
@@ -123,8 +138,8 @@ namespace Hosting2
         //
         std::vector<std::wstring> Test_GetNtlmUserThumbprints() const;
 
-        __declspec(property(get = test_Get_ImageStore)) Management::ImageStore::ImageStoreUPtr const & ImageStore;
-        Management::ImageStore::ImageStoreUPtr const & test_Get_ImageStore() const { return imageStore_; }
+        __declspec(property(get = test_Get_ImageStore)) std::unique_ptr<Management::ImageStore::IImageStore> const & ImageStore;
+        std::unique_ptr<Management::ImageStore::IImageStore> const & test_Get_ImageStore() const { return imageStore_; }
 
     protected:
         virtual Common::AsyncOperationSPtr OnBeginOpen(
@@ -207,7 +222,7 @@ namespace Hosting2
         Management::ImageModel::WinFabStoreLayoutSpecification const fabricUpgradeStoreLayout_;
         Management::ImageModel::StoreLayoutSpecification const sharedLayout_;
         PendingOperationMapUPtr pendingDownloads_;
-        Management::ImageStore::ImageStoreUPtr imageStore_;
+        std::unique_ptr<Management::ImageStore::IImageStore> imageStore_;
         ImageCacheManagerUPtr imageCacheManager_;
         Common::FabricNodeConfigSPtr nodeConfig_;
         Api::IClientFactoryPtr passThroughClientFactoryPtr_;

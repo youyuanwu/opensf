@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -180,7 +193,7 @@ void ClusterHealth::WriteTo(TextWriter & w, FormatOptions const &) const
             applicationsAggregatedHealthStates_.size(),
             nodesAggregatedHealthStates_.size(),
             this->GetStatsString(),
-            *unhealthyEvaluations_[0].Evaluation);
+            *unhealthyEvaluations_[0].get_EvaluationReason());
     }
 }
 
@@ -205,14 +218,14 @@ void ClusterHealth::WriteToEtw(uint16 contextSequenceId) const
             static_cast<uint64>(applicationsAggregatedHealthStates_.size()),
             static_cast<uint64>(nodesAggregatedHealthStates_.size()),
             this->GetStatsString(),
-            *unhealthyEvaluations_[0].Evaluation);
+            *unhealthyEvaluations_[0].get_EvaluationReason());
     }
 }
 
 wstring ClusterHealth::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ClusterHealth&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ClusterHealth&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();
@@ -223,5 +236,5 @@ wstring ClusterHealth::ToString() const
 
 ErrorCode ClusterHealth::FromString(wstring const & clusterHealthStr, __out ClusterHealth & clusterHealth)
 {
-    return JsonHelper::Deserialize(clusterHealth, clusterHealthStr);
+    return opensf::deserialize_json(clusterHealth, clusterHealthStr);
 }

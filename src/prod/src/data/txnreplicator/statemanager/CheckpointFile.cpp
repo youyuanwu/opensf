@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "CheckpointTypes.h"
+#include "Common/File.h"
+
+import std;
+import opensf.common.tracing;
+
+using std::wstring;
 
 using namespace ktl;
 using namespace Data;

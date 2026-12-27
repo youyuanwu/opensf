@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include <unordered_map>
+#include "Common/AssertWF.h"
+#include "Common/ComponentRoot.h"
+#include "Common/FormatHandler.h"
+#include "Common/RootedObject.h"
+#include "Common/RwLock.h"
+#include "Common/VersionRangeCollection.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.lookup;
 
 using namespace Common;
 using namespace std;

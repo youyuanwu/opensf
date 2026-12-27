@@ -4,10 +4,18 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.management;
 
 using namespace Common;
-using namespace Naming;
 using namespace ServiceModel;
 using namespace std;
 

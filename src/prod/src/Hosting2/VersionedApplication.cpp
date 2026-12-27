@@ -3,10 +3,39 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationTypes.h"
+#include "Common/StringResource.h"
+#include "Common/SequenceNumber.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/RuntimeManagerTypes.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "Hosting2/OperationStatus.h"
+#include "Hosting2/OperationStatusMap.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Common/SecurityUtility.h"
+#include "ServiceModel/GrantAccessType.h"
+#include "Hosting2/ServicePackageTypes.h"
+#include "Hosting2/ServicePackageMap.h"
+#include "Hosting2/CertificateAccessDescription.h"
+#include "Hosting2/ApplicationManager.h"
+#include "Hosting2/EnvironmentManager.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
+#include "Hosting2/SecurityPrincipalInformation.h"
+#include "Hosting2/PrincipalsProviderContext.h"
+#include "Hosting2/ApplicationEnvironmentContext.h"
+#include "ServiceModel/ServicePackageUpgradeSpecification.h"
+#include "ServiceModel/ServiceTypeRemovalSpecification.h"
+#include "ServiceModel/ApplicationUpgradeSpecification.h"
+#include "Hosting2/VersionedApplication.h"
+#include "resources/Resources.h"
+#include "Hosting2/Constants.h"
 #ifdef SF_PROCESS_ONLY_HOSTING
 #include "OneboxHostingConfig.h"
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

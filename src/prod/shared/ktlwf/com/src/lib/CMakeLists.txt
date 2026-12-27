@@ -13,7 +13,12 @@ include_directories("../pch")
 
 add_library(objects_kcomadapter OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_kcomadapter ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_target_properties(objects_kcomadapter PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_kcomadapter ../stdafx.h)
+endif()
 
 add_library(${lib_KComAdapter} STATIC $<TARGET_OBJECTS:objects_kcomadapter>)
 

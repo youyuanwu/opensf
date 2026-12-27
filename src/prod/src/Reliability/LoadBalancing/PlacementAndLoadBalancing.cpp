@@ -3,27 +3,37 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PlacementAndLoadBalancing.h"
-#include "PLBConfig.h"
-#include "PLBDiagnostics.h"
-#include "Placement.h"
+#include "Common/AsyncOperation.h"
+#include "EngineTypes.h"
+#include "DiagnosticTypes.h"
+#include "LoadQueryTypes.h"
+#include "PLBTrace.h"
 #include "Searcher.h"
-#include "Checker.h"
 #include "IFailoverManager.h"
 #include "LoadOrMoveCostDescription.h"
-#include "SystemState.h"
-#include "FailoverUnitMovement.h"
-#include "TraceHelpers.h"
 #include "LoadMetric.h"
 #include "TempSolution.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/reliability/failover/FaultType.h"
+#include "ServiceModel/reliability/failover/AddRemoveIncrementalNamedPartitionScalingMechanism.h"
+#include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
 
-#include "client/ClientPointers.h"
-#include "client/INotificationClientSettings.h"
-#include "client/FabricClientInternalSettingsHolder.h"
-#include "client/HealthReportingComponent.h"
-#include "client/HealthReportingTransport.h"
-#include "client/client.h"
+namespace Reliability
+{
+    class ServiceNotificationFilter;
+    using ServiceNotificationFilterSPtr = std::shared_ptr<ServiceNotificationFilter>;
+}
+namespace ServiceModel
+{
+    class DeleteServiceDescription;
+    class PartitionedServiceDescWrapper;
+    class ServiceFromTemplateDescription;
+}
+#include "api/definitions/IServiceManagementClient.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -74,6 +84,21 @@ Global<PLBEventSource> const PlacementAndLoadBalancing::PLBTrace = make_global<P
 Global<PLBEventSource> const PlacementAndLoadBalancing::PLBMTrace = make_global<PLBEventSource>(TraceTaskCodes::PLBM);
 Global<PLBEventSource> const PlacementAndLoadBalancing::CRMTrace = make_global<PLBEventSource>(TraceTaskCodes::CRM);
 Global<PLBEventSource> const PlacementAndLoadBalancing::MCRMTrace = make_global<PLBEventSource>(TraceTaskCodes::MCRM);
+
+PLBEventSource const & Reliability::LoadBalancingComponent::GetPLBTrace()
+{
+    return *PlacementAndLoadBalancing::PLBTrace;
+}
+
+void Reliability::LoadBalancingComponent::WritePLBDump(uint16 contextSequenceId, std::wstring const & text)
+{
+    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, text);
+}
+
+std::wstring Reliability::LoadBalancingComponent::FormatUpgradeDomains(std::set<std::wstring> const & domains)
+{
+    return PlacementAndLoadBalancing::UDsToString(domains);
+}
 
 PlacementAndLoadBalancing::PlacementAndLoadBalancing(
     IFailoverManager & failoverManager,

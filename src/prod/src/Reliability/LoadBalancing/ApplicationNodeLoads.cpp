@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "ApplicationNodeLoads.h"
-#include "Movement.h"
-#include "ServiceEntry.h"
-#include "ApplicationEntry.h"
+#include "PlacementMapTypes.h"
+
+import std;
+import opensf.loadbalancing.entries;
 
 using namespace Reliability::LoadBalancingComponent;
 
@@ -19,7 +18,7 @@ ApplicationNodeLoads::ApplicationNodeLoads(size_t globalMetricCount, size_t glob
 }
 
 ApplicationNodeLoads::ApplicationNodeLoads(ApplicationNodeLoads && other)
-    : LazyMap<ApplicationEntry const*, NodeMetrics>(move(other)),
+    : LazyMap<ApplicationEntry const*, NodeMetrics>(std::move(other)),
     globalMetricCount_(other.globalMetricCount_),
     globalMetricStartIndex_(other.globalMetricStartIndex_)
 {
@@ -70,7 +69,7 @@ void ApplicationNodeLoads::SetNodeLoadsForApplication(ApplicationEntry const* ap
     ASSERT_IF(baseMap_ != nullptr, "Setting node loads for application is allowed only in base map.");
     ASSERT_IF(data_.find(app) != data_.end(), "Setting node loads for application is allowed only if application is not present in data_.");
 
-    data_.insert(std::make_pair(app, NodeMetrics(globalMetricCount_, move(data), false, globalMetricStartIndex_)));
+    data_.insert(std::make_pair(app, NodeMetrics(globalMetricCount_, std::move(data), false, globalMetricStartIndex_)));
 }
 
 void ApplicationNodeLoads::ChangeMovement(Movement const& oldMovement, Movement const& newMovement)

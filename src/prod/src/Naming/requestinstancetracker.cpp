@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "MessageTypes.h"
+#include "RequestTrackerTypes.h"
+#include "Store/ReplicaActivityId.h"
+namespace SystemServices { class ServiceRoutingAgentHeader; }
+#include "NamingUtility.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {
@@ -202,7 +209,7 @@ namespace Naming
         // The routing layer message expiration mechanism currently does not account for network latency
         // so this assumes that network latency is negligible compared to the max operation timeout
         //
-        return TimeSpan::FromTicks(ServiceModelConfig::GetConfig().MaxOperationTimeout.Ticks * EntryExpirationFactor);
+        return TimeSpan::FromTicks(ServiceModelConfig::GetConfig().MaxOperationTimeout.get_Ticks() * EntryExpirationFactor);
     }
 
     template <class TKey>

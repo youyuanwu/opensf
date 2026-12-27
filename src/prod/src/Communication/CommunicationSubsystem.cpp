@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <FabricClient.h>
+#include "ServiceModel/ReplicationConfigTypes.h"
 #include "CommunicationSubsystem.h"
 #include "Constants.h"
 #include "Common/AsyncOperation.h"
 #include "Common/RootedObject.h"
-#include "Reliability/Failover/Failover.h"
+#include "Reliability/Failover/SubsystemTypes.h"
+#include "Hosting2/HostingInterfaceTypes.h"
+#include "systemservices/ResolverTypes.h"
 #include "Naming/INamingMessageProcessor.h"
 #include "Naming/IGateway.h"
 #include "Naming/NamingPointers.h"
@@ -15,6 +19,9 @@
 #include "Naming/NamingConfig.h"
 #include "Naming/NamingService.h"
 #include "systemservices/ServiceRoutingAgent.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

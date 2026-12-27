@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ComReplicatorTypes.h"
+#include "ComReplicator.CloseOperation.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.engine;
 
 namespace Reliability
 {
@@ -36,7 +41,7 @@ namespace Reliability
             [this](AsyncOperationSPtr const & asyncOperation) { this->CloseCallback(asyncOperation); },
             proxySPtr);
 
-        if (inner->CompletedSynchronously)
+        if (inner->get_CompletedSynchronously())
         {
             this->FinishClose(inner);
         }
@@ -45,7 +50,7 @@ namespace Reliability
     void ComReplicator::CloseOperation::CloseCallback(
         AsyncOperationSPtr const & asyncOperation)
     {
-        if (!asyncOperation->CompletedSynchronously)
+        if (!asyncOperation->get_CompletedSynchronously())
         {
             this->FinishClose(asyncOperation);
         }
@@ -55,7 +60,7 @@ namespace Reliability
         AsyncOperationSPtr const & asyncOperation)
     {
         auto error = this->ReplicatorEngine.EndClose(asyncOperation);
-        this->TryComplete(asyncOperation->Parent, error.ToHResult());
+        this->TryComplete(asyncOperation->get_State(), error.ToHResult());
     }
 
     } // end namespace ReplicationComponent

@@ -2,7 +2,10 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/SingleInstanceDeploymentStatus.h"
+
+import std;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;

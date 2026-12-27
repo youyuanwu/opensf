@@ -38,11 +38,7 @@
 //#include "leaselayertrace.h"
 #include "leaselayerinc.h"
 
-//#ifdef KTL_TRANSPORT
-//#include "../ktransport/leasetransport.h"
-//#else
-#include "Transport/Transport.h"
-//#endif
+#include "Transport/DatagramTypes.h"
 
 //
 // Lease Layer Trace Provider.

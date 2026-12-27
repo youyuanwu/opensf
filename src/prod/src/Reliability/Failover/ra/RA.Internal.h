@@ -54,7 +54,6 @@ typedef std::function<Reliability::ReconfigurationAgentComponent::Infrastructure
 #include "Reliability/Failover/ra/ProxyActionsListTypes.h"
 #include "Reliability/Failover/ra/ProxyActions.h"
 #include "Reliability/Failover/ra/ProxyActionsList.h"
-#include "Reliability/Failover/ra/ProxyActionsList.ConcurrentExecutionCompatibilityLookupTable.h"
 #include "Reliability/Failover/ra/ProxyUpdateServiceDescriptionReplyMessageBody.h"
 #include "Reliability/Failover/ra/ProxyQueryReplyMessageBody.h"
 #include "Reliability/Failover/ra/ProxyMessageFlags.h"
@@ -101,8 +100,8 @@ typedef std::function<Reliability::ReconfigurationAgentComponent::Infrastructure
 #include "Reliability/Failover/ra/ProxyActionsListTypes.h"
 #include "Reliability/Failover/ra/ProxyConfigurationStage.h"
 #include "Reliability/Failover/ra/LockedFailoverUnitProxyPtr.h"
-#include "Reliability/Failover/ra/FailoverUnitProxy.h"
 #include "Reliability/Failover/ra/FailoverUnitProxy.ConfigurationUtility.h"
+#include "Reliability/Failover/ra/FailoverUnitProxy.h"
 #include "Reliability/Failover/ra/FailoverUnitProxy.ReadWriteStatusCalculator.h"
 #include "Reliability/Failover/ra/FailoverUnitProxy.UserApiInvoker.h"
 #include "Reliability/Failover/ra/FailoverUnitProxy.UserApiInvokerAsyncOperationBase.h"
@@ -364,20 +363,6 @@ typedef std::function<Reliability::ReconfigurationAgentComponent::Infrastructure
 // These infrastructure headers need to be at the end as they need structs and classes
 // from other headers to be visible for their definition
 #include "Reliability/Failover/ra/Infrastructure.EventSource.h"
-
-#include "Reliability/Failover/ra/ComProxyReplicator.OpenAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyReplicator.BuildIdleReplicaAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyReplicator.CatchupReplicaSetAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyReplicator.ChangeRoleAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyReplicator.CloseAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyReplicator.OnDataLossAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyReplicator.UpdateEpochAsyncOperation.h"
-
-#include "Reliability/Failover/ra/ComProxyStatelessService.OpenAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyStatelessService.CloseAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyStatefulService.OpenAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyStatefulService.ChangeRoleAsyncOperation.h"
-#include "Reliability/Failover/ra/ComProxyStatefulService.CloseAsyncOperation.h"
 
 #include "Reliability/Failover/TestApi.FailoverPointers.h"
 #include "Reliability/Failover/ra/TestApi.RA.h"

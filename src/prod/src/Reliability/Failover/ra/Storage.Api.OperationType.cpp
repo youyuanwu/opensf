@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/EnumTrace.h"
+#include "Storage.Api.OperationType.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 
@@ -34,7 +39,7 @@ namespace Reliability
                             break;
 
                         default:
-                            Assert::CodingError("Unknown enum value {0}", static_cast<int>(val));
+                            Common::Assert::CodingError("Unknown enum value {0}", static_cast<int>(val));
                             break;
                         }
                     }

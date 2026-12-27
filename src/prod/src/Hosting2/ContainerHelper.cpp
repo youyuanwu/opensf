@@ -3,8 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/Directory.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/File.h"
+#include "Common/FileWriter.h"
+#include "Common/Global.h"
+#include "Common/Path.h"
+#include "Common/RwLock.h"
+#include "Hosting2/Constants.h"
+#include <synchapi.h>
 
+namespace ServiceModel { struct ImageOverridesDescription; }
+#include "Hosting2/ContainerHelper.h"
+
+import std;
+import opensf.common.tracing;
+
+using namespace std;
 using namespace Hosting2;
 using namespace Common;
 using namespace ServiceModel;

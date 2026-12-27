@@ -1,0 +1,15 @@
+#pragma once
+
+#include "ProxyTypes.h"
+#include "Common/TraceEventWriter.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/IpcTypes.h"
+#include "Transport/UnreliableTransport.h"
+#include "LocalFailoverUnitProxyMap.h"
+#include "Message.h"
+#include "ProxyMessageFlags.h"
+#include "ProxyRequestMessageBody.h"
+#include "ProxyReplyMessageBody.h"
+#include "ProxyUpdateServiceDescriptionReplyMessageBody.h"
+#include "ProxyEventSource.h"
+#include "FailoverUnitProxyContext.h"

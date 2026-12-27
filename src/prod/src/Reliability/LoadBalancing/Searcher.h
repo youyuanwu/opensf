@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/Atomics.h"
 #include "Placement.h"
 #include "CandidateSolution.h"
 #include "Checker.h"

@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerialization.h"
+#include "Common/RwLock.h"
+#include "Common/TextWriter.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Federation/SerializableActivationFactory.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Serialization;
 using namespace Common;

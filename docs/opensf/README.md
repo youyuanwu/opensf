@@ -67,12 +67,20 @@ to inspect cache hits. Set `-DOPENSF_USE_SCCACHE=OFF` to disable it.
 
 ## C++23 standard library and Common modules
 
+Place OpenSF module interfaces under [opensf/modules](../../opensf/modules).
+Drop the `opensf.` prefix, replace each remaining dot with `/`, and append
+`.cppm`. For example, `opensf.hosting.ipc` maps to `hosting/ipc.cppm` and
+`opensf.imagemodel` maps to `imagemodel.cppm`. Keep implementation units
+with their component sources and register interfaces in the owning target's
+`CXX_MODULES` file set.
+
 The native build compiles libc++'s `std` interface,
-[opensf.common.formatting](../../opensf/modules/formatting.cppm),
-[opensf.common.strings](../../opensf/modules/strings.cppm),
-[opensf.common.tracing](../../opensf/modules/tracing.cppm),
-[opensf.common.serialization](../../opensf/modules/serialization.cppm) and
-[opensf.common.json](../../opensf/modules/json.cppm) once per build
+[opensf.common.formatting](../../opensf/modules/common/formatting.cppm),
+[opensf.common.strings](../../opensf/modules/common/strings.cppm),
+[opensf.common.tracing](../../opensf/modules/common/tracing.cppm),
+[opensf.common.xml](../../opensf/modules/common/xml.cppm),
+[opensf.common.serialization](../../opensf/modules/common/serialization.cppm) and
+[opensf.common.json](../../opensf/modules/common/json.cppm) once per build
 tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
 CMake's `CXX_MODULES` file sets rather than the version-specific experimental
 `import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
@@ -82,8 +90,8 @@ to the full path of the matching libc++ module source when configuring.
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. The standard, formatting, strings
-and tracing interfaces disable delayed template parsing. Module interfaces
+callers use the same types and symbols. The standard, formatting, strings, XML
+and tracing interfaces disable delayed template parsing. Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
@@ -140,8 +148,7 @@ imports `std` for the definition. Keep headers that supply macros such as
 `<cerrno>` for `errno`.
 
 Link the compiling target to `Common` and set `CXX_SCAN_FOR_MODULES ON`
-on the importing source in that target's CMake directory. For a target
-with a PCH, also set `SKIP_PRECOMPILE_HEADERS ON` on that source. See
+on the target or importing source in that target's CMake directory. See
 [ServiceModel](../../src/prod/src/ServiceModel/lib/CMakeLists.txt) and
 [ClientServerTransportType.cpp](../../src/prod/src/ServiceModel/ClientServerTransportType.cpp).
 CMake scans module interfaces automatically; other sources are not
@@ -187,14 +194,23 @@ outside the default reflection range (-128 through 127).
 
 ## Reducing header dependencies
 
-`linux-dev` exports `out/build/linux-dev/compile_commands.json`. Native
-`Common`, its threadpool and `Common.Test` build without a precompiled header
-(PCH). Include the matching header first, make it compile on its own, and
+`linux-dev` exports `out/build/linux-dev/compile_commands.json`. All native
+OpenSF targets build without precompiled headers (PCHs). Keep legacy
+`add_precompiled_header` calls in the non-native branch only.
+Include the matching header first, make it compile on its own, and
 include the other headers the source uses directly. Do not include `stdafx.h`,
 `Common/Common.h` or `Common/CommonCore.h` in these targets. The aggregates
 remain available for legacy consumers in other components. The JSON integration
-test still pulls in `Common.h` indirectly through `ServiceModel/ServiceModel.h`
-for its query, health and placement types.
+test uses focused query, health and placement declarations.
+
+After the full `linux-dev` build, run `python3 opensf/tools/check_modules.py`
+from the repository root. Native CI runs this [check](../../opensf/tools/check_modules.py)
+before packaging tests. It rejects PCHs and the listed umbrella headers for
+every native object, including unscanned sources and each compilation of
+shared sources. No target registration is needed for these checks.
+For scanned objects it also compares Clang's import requirements with
+CMake's module maps. Leave standalone registrations, PAL sources and other
+header-only consumers unscanned when they do not import modules.
 
 `Common/boost-taef.h` provides the test macros but not the trace or formatting
 definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and
@@ -202,15 +218,40 @@ definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and
 When a source is compiled by two targets, enable module scanning in both
 CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.cpp).
 
-When converting a source in a target that still uses a PCH, remove `stdafx.h`
-and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
-directory. Otherwise CMake still injects the PCH. Remove the target's PCH
-registration and the per-source exceptions once all its sources are converted.
+The native `ServiceModel` library and `ServiceModel.Test` build without
+PCHs. Module scanning is on for both targets, except for six configuration,
+resource and registration sources in the library that need only headers.
+New implementations should import the relevant domain modules rather than
+include `ServiceModel.h`. The Boost parser, serializer, size estimator and
+ModelV2 tests use focused model headers with Common imports because delayed
+module declarations can conflict with Boost's stream templates.
 
-`ServiceModel` is partway through this migration. Its standalone enums,
-application and package identifiers, versions and Federation node values
-build without the PCH. All production sources in `modelV2/` also skip the PCH.
-[opensf.servicemodel.modelv2](../../opensf/modules/modelv2.cppm) compiles
+[opensf.servicemodel.configstores](../../opensf/modules/servicemodel/configstores.cppm)
+owns `PackageConfigStore` and `FileXmlSettingsStore`. Their `.cpp` files are
+module implementation units, and FabricCommon imports the interface rather
+than including the ServiceModel umbrella. The package reader also imports
+the manifest module, which instantiates the weak-pointer assignment needed
+by `make_shared` under Clang's delayed parsing. Move declarations this way
+only when all callers can migrate together: module ownership changes C++
+symbol names. Keep generated COM declarations and public C entry points
+outside the named module.
+
+The native ImageModel library and tests also build without PCHs.
+[opensf.imagemodel](../../opensf/modules/imagemodel.cppm) exposes the layout
+types shared with legacy header users and six COM factories. The concrete
+COM classes live in the factory implementation units, not in the interface.
+The [file and folder naming rules](../../opensf/modules/imagemodel/names.cppm) and
+[FabricCommon configuration loader](../../opensf/modules/fabriccommon/configloader.cppm)
+are private modules of their respective targets. Both targets that compile
+`CommonRuntime.cpp` (FabricCommonStatic and SfTestHost) scan it for imports.
+
+Import [opensf.servicemodel.federation](../../opensf/modules/servicemodel/federation.cppm)
+for `NodeIdGenerator` and its configuration. This interface uses eager
+parsing and forward declares `NodeId` through the generator header; use
+`ServiceModel/federation/NodeId.h` or a model import for the value type.
+It does not include the Federation runtime.
+
+[opensf.servicemodel.modelv2](../../opensf/modules/servicemodel/modelv2.cppm) compiles
 the existing field declarations in its global module fragment. Import it
 instead of including individual model headers that depend on the declaration
 order in [ModelV2Types.h](../../src/prod/src/ServiceModel/modelV2/ModelV2Types.h).
@@ -218,8 +259,8 @@ Seven implementations still include that header and import `std` or other
 Common modules: Clang 21 cannot instantiate some delayed `shared_ptr` and
 `unordered_set` operations from the model interface.
 
-The [Chaos](../../opensf/modules/chaos.cppm) and
-[Naming](../../opensf/modules/naming.cppm) modules use the same pattern.
+The [Chaos](../../opensf/modules/servicemodel/chaos.cppm) and
+[Naming](../../opensf/modules/servicemodel/naming.cppm) modules use the same pattern.
 Their declarations are shared with header consumers through
 [ChaosTypes.h](../../src/prod/src/ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h)
 and [NamingTypes.h](../../src/prod/src/ServiceModel/naming/NamingTypes.h).
@@ -230,6 +271,231 @@ where structured events instantiate the writer, and `Common/FormatHandler.h`
 where delayed formatting templates require it, including in public string
 parsing macros. `opensf.servicemodel.naming` also exposes `FabricSerializer`
 for size estimation without importing a second copy of the KTL declarations.
+
+For the other fault-analysis requests and results, import
+[opensf.servicemodel.faultanalysis](../../opensf/modules/servicemodel/faultanalysis.cppm).
+The [resource monitor](../../opensf/modules/servicemodel/resourcemonitor.cppm) and
+[hosting](../../opensf/modules/servicemodel/hosting.cppm) modules cover the ServiceModel
+message types, not the hosting runtime. Their implementations also skip the
+PCH. Keep `Common/EnumTraceMacros.h` for structured hosting events and
+`<map>` in the two resource-report implementations that move maps; Clang
+otherwise tries to parse delayed tree templates in the importer.
+The legacy [ResourceMonitor public header](../../src/prod/src/ServiceModel/management/ResourceMonitor/public.h)
+still supplies the aggregate headers to existing callers. The module uses
+only [ResourceMonitorTypes.h](../../src/prod/src/ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h).
+
+Use [opensf.servicemodel.health](../../opensf/modules/servicemodel/health.cppm) for health
+reports, entity health, queries, statistics, filters, chunks and evaluations.
+The aggregated state array serializers live in
+[HealthStateTypes.h](../../src/prod/src/ServiceModel/HealthStateTypes.h)
+so entity health and query wrappers share the same definitions. Keep derived evaluations
+with their activator specializations in
+[HealthEvaluationTypes.h](../../src/prod/src/ServiceModel/HealthEvaluationTypes.h).
+The JSON filter implementations use `opensf.common.json`. The cluster chunk
+query still includes [HealthFilterTypes.h](../../src/prod/src/ServiceModel/HealthFilterTypes.h)
+directly because Clang defers parsing its filter-list and `unordered_set`
+templates. Import [opensf.servicemodel.events](../../opensf/modules/servicemodel/events.cppm)
+for `ServiceModelEventSource` outside Naming. Where Clang sees the same `__declspec(property)`
+in multiple module fragments, call its declared getter directly.
+
+Use [opensf.servicemodel.manifest](../../opensf/modules/servicemodel/manifest.cppm) for
+application and service manifests, packages, policies, deployment descriptions,
+schema names, `Parser` and `Serializer`. Import `opensf.common.xml` for the
+reader, writer, owning pointers and `XmlException`. The legacy aggregate and
+module share [ManifestTypes.h](../../src/prod/src/ServiceModel/ManifestTypes.h)
+and [DeploymentTypes.h](../../src/prod/src/ServiceModel/DeploymentTypes.h).
+Keep the direct entry-point header in `ExeEntryPointDescription.cpp`: its
+working-folder helpers have internal linkage.
+
+[opensf.servicemodel.failover](../../opensf/modules/servicemodel/failover.cppm) covers
+the failover models, including service descriptions, scaling policies, safety
+checks and upgrade progress, not the Reliability runtime. It shares
+[ServiceDescriptionTypes.h](../../src/prod/src/ServiceModel/reliability/failover/ServiceDescriptionTypes.h)
+with Naming and the event interface. Keep enum headers where a writer is
+found by argument-dependent lookup, even when the enum itself is reachable
+through an imported model.
+
+Use [opensf.servicemodel.query](../../opensf/modules/servicemodel/query.cppm) for query
+arguments, paging, network queries, load metrics and replicator status.
+[opensf.servicemodel.queryresults](../../opensf/modules/servicemodel/queryresults.cppm)
+provides application, service, node and deployment results. The
+[upgrades module](../../opensf/modules/servicemodel/upgrades.cppm) covers application
+and fabric upgrades, provisioning and the ClusterManager message types.
+`SingleInstanceApplicationUpgradeDescription.cpp` combines its imported
+upgrade base and ModelV2 payload with a direct header for the derived type.
+
+[opensf.servicemodel.storage](../../opensf/modules/servicemodel/storage.cppm) covers
+ImageStore and FileStoreService models. For resource, secret, token and
+orchestration messages use
+[opensf.servicemodel.management](../../opensf/modules/servicemodel/management.cppm).
+`Secret.cpp` and `SecretResourceMetadata.cpp` still use focused declarations
+for delayed regex templates and internal-linkage metadata names respectively.
+
+Use [opensf.servicemodel.replication](../../opensf/modules/servicemodel/replication.cppm)
+for the replication settings and their COM results. The query factory imports
+its payload modules before expanding the legacy wrapper registrations.
+`ListPager.cpp` and `ReplicatorSettings.cpp` retain
+[QueryResultTypes.h](../../src/prod/src/ServiceModel/QueryResultTypes.h) and
+[EventTypes.h](../../src/prod/src/ServiceModel/EventTypes.h), respectively,
+because Clang otherwise selects delayed libc++ tree templates. The query
+activation round trip runs in `ClusterManager.SingleNode.Test`, which links
+the RepairManager factory required by `QueryResultHelpers::CreateNew`.
+
+The native `Transport` library and `Transport.Test` use target-wide module
+scanning and no PCH. Only `PerfCounters.cpp` and `TransportConfig.cpp`
+skip scanning: both instantiate registration macros. Keep the focused
+connection, buffer and security declarations separate; packet framing does
+not require the socket implementation or the full security context.
+
+For Transport's serialized action, actor, ID, IPC, request instance and
+connection headers, import
+[opensf.transport.headers](../../opensf/modules/transport/headers.cppm).
+Use the matching enum header for its values and non-member text writer.
+Keep `<windef.h>` where the implementation spells `DWORD` or `__int64`:
+the PAL's LP64 definition of `__int64` is a macro, not an imported type.
+Use [opensf.transport.buffers](../../opensf/modules/transport/buffers.cppm)
+for byte ranges, chunk iterators and streams. It parses the Common Bique
+and byte serialization templates eagerly. The
+[message interface](../../opensf/modules/transport/messages.cppm) exposes
+`Message`, `MessageHeaders` and the header types used with them; import it
+alone rather than also importing the buffer and header interfaces. Re-exporting
+the overlapping delayed templates can crash Clang 21. The implementations
+that instantiate KTL streams, property maps and header trace registrations
+still use focused declarations. Use
+[opensf.transport.events](../../opensf/modules/transport/events.cppm) for
+structured events outside those implementations. Keep explicit `extern`
+on the definitions of namespace-scope `const` globals exposed through
+module using-declarations so that header consumers can still link them.
+
+[opensf.transport.endpoints](../../opensf/modules/transport/endpoints.cppm)
+provides the endpoint, listener and TCP address helpers. The in-memory
+transport and its address table belong to a
+[private module](../../opensf/modules/transport/memory.cppm); only its factory
+is exported. IPC and unreliable transport use
+[module-owned event sources](../../opensf/modules/transport/internal/events.cppm).
+Their constructors are defined in an implementation unit so the interface
+can forward-declare `MessageId` and parse eagerly without KTL.
+
+[opensf.communication.tcp.protocol](../../opensf/modules/communication/tcp/protocol.cppm)
+owns the TCP service communication constants and reply helper. The concrete
+service location, client ID, error and async headers are private to
+[ServiceCommunicationHelper.cpp](../../src/prod/src/Communication/TcpServiceCommunication/ServiceCommunicationHelper.cpp).
+Use the `Protocol` operations for both shared streams and individual messages.
+Keeping the field macros in the implementation unit avoids exposing delayed
+KTL templates to clients and listeners. A missing client ID leaves the
+caller's fallback unchanged, and a missing async flag means one-way delivery.
+
+The COM adapters for both stacks use
+[opensf.api.communication](../../opensf/modules/api/communication.cppm).
+It owns the request, open and close contexts, six callback proxies and the
+batch disposal operation. The message wrappers keep their existing wire
+headers and COM identities. `FragmentedHeaderAndSharedBodyLifetime` checks
+that a split header is reassembled without copying the remaining body and
+that disposal waits for the last shared transport message.
+
+Native `LeaseAgent` uses direct Common and Transport dependencies instead
+of a PCH. Its private [event module](../../opensf/modules/lease/events.cppm)
+owns the TTL trace declaration; the implementation unit retains the
+process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
+The Linux `Lease` driver uses `LeaseTypes.h` for shared driver declarations
+and `Transport/BufferTypes.h` only in its transport implementation.
+
+Native `Federation`, `Federation.Test` and `FederationLoopback.Test` build
+without PCHs. Both test targets scan `SiteNodeHelper.cpp`. In the library,
+only `IMessageFilter.cpp` and `ReceiverContext.cpp` need no imports.
+The private [Federation event module](../../opensf/modules/federation/events.cppm)
+owns the site, arbitration, vote, broadcast and point-to-point trace sources.
+Keep the constructors in the implementation unit so the interface can
+forward-declare message, node and vote types and parse eagerly.
+
+The private [receiver module](../../opensf/modules/federation/receivers.cppm)
+returns existing one-way and request context pointers to the routing,
+broadcast and multicast managers. Keep the concrete receivers in their
+implementation units so the factory interface does not need the message
+serialization headers.
+
+[opensf.federation.ranges](../../opensf/modules/federation/ranges.cppm) owns
+the table of outstanding broadcast ranges. Include `NodeIdRange.h` with
+its `NodeId` prerequisite when using the table: the node and range wire
+types remain shared with header-based callers. This is separate from
+`opensf.servicemodel.federation`, which provides node ID generation.
+
+Native process-only Hosting is migrating incrementally. Its private
+[process module](../../opensf/modules/hosting/process.cppm) owns the Linux
+startup worker, queue and fork/exec path. `StartProcess` waits for the
+worker to consume the borrowed arguments; the exit callback remains
+asynchronous. The activator, activation context, console redirector,
+configuration helpers and Linux process tests build without the Hosting
+PCH. The four standalone configuration registrations and the COM hosting
+settings result need no imports.
+
+The [IPC](../../opensf/modules/hosting/ipc.cppm) and
+[registration](../../opensf/modules/hosting/registration.cppm) interfaces
+expose existing wire types to Hosting implementations without changing
+their linkage. The activation managers still use the same declarations
+through headers. Keep map-heavy payloads and the KTL shared-log reply on
+direct prerequisites where delayed template parsing requires them.
+`ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout
+and the legacy three-field activation reply (no application service ID).
+
+The private [package module](../../opensf/modules/hosting/packages.cppm)
+returns the existing code, configuration and data package COM interfaces.
+Their concrete classes, COM interface lists and heaps live in the module
+implementation units. The `Hosting2.Test` sources use imports and direct
+prerequisites instead of runtime umbrellas.
+
+The [guest service module](../../opensf/modules/hosting/guest.cppm) owns
+endpoint JSON generation, completed COM operations, secondary package
+event naming and the two guest service factories. Only their COM interfaces
+leave the factory implementation units. `GuestServicesOutliveFactories`
+checks that both services can close after the factories are released.
+The guest host must outlive the services, which borrow it.
+`GuestServiceTypeInfo` remains header-defined for package and proxy callers.
+
+The private [activator module](../../opensf/modules/hosting/activators.cppm)
+creates the in-process and single-package activators behind the existing
+shared base pointer. The in-process path still calls the host manager;
+the single-package path still sends IPC. `SinglePackageActivatorSelection`
+checks the activator-host flag and reuse of the selected activator. Use
+[Hosting.Protocol.h](../../src/prod/src/Hosting2/Hosting.Protocol.h) for
+IPC action names without pulling in the protocol payload umbrella.
+
+The application host, its container, the in-process, single-package,
+multi-package and non-activated hosts, and the COM runtime build without
+the Hosting PCH. The host stores the log manager through its underlying
+`KSharedPtr` so only the implementation needs
+[LogManagerTypes.h](../../src/prod/src/data/logicallog/LogManagerTypes.h).
+Registration reply serialization uses
+[SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)
+on both sides to keep the KTL log ID and fixed-width path serializers visible.
+
+The [proxy module](../../opensf/modules/hosting/proxies.cppm) owns the
+in-process and multi-package host proxies. The single-package proxy stays
+header-defined because the activation table needs its concrete type for
+resource reporting. The host manager, activation table, proxies, code
+package instance and event dispatcher use direct prerequisites and imports.
+The private [Hosting events module](../../opensf/modules/hosting/events.cppm)
+owns the structured trace writers and the single `hostingTrace` registration.
+The [implementation](../../src/prod/src/Hosting2/HostingTraces.cpp) supplies
+the complete activity and version types so the interface can be parsed
+eagerly without KTL serialization headers.
+
+The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
+IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
+The [NAT module](../../opensf/modules/hosting/nat.cppm) owns the three
+nested network configuration types and their JSON fields. Hosting and its
+tests share these interfaces. Only the address module uses eager parsing;
+the JSON visitors still require delayed parsing. The network inventory
+agent uses the existing Federation and failover interfaces without their
+component umbrellas.
+
+The private [account module](../../opensf/modules/hosting/accounts.cppm)
+owns local, managed service and token accounts. `SecurityUser` and
+`ISecurityPrincipal` keep their shared identities so existing activation
+managers can use the factory results and cross-cast local users. Domain
+and built-in accounts still have concrete callers outside the factory.
+Use `Common/SecurityPrincipalHelper.h` for the principal operations,
+including those implemented in Hosting.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
@@ -1184,9 +1450,8 @@ change.
 
 ## Header dependencies
 
-The native `Common`, `ManagementCommon`, `Communication`, `TcpServiceCommunication`,
-`ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
-without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
+Native libraries, service hosts, DLL entry points and tests build without
+precompiled headers or `stdafx.h`. The Communication public headers
 compile independently without loading tracing or configuration. The
 management implementation includes the prerequisite health policy and
 replication headers before the legacy `ManagementConfig.h` instead of loading
@@ -1199,15 +1464,8 @@ Use [AsyncOperationFwd.h](../../src/prod/src/Common/AsyncOperationFwd.h)
 for async declarations and [FabricSerialization.h](../../src/prod/src/Common/FabricSerialization.h)
 for `FABRIC_FIELDS_*` wire types. Keep formatting implementations in `.cpp`
 files so data-only headers do not pull in tracing and configuration.
-[CommonCore.h](../../src/prod/src/Common/CommonCore.h)
-provides the ordered PAL, serialization, tracing and error-handling dependencies
-without pulling in the full Common library. It is still expensive to parse:
-removing a PCH saves disk space and limits rebuilds after header edits, but
-can slow down a clean build.
-
-Other components still use PCHs. The two Naming libraries share one with
-CMake's `REUSE_FROM` because their compiler settings match. Tests with
-different preprocessor definitions must not reuse the production PCH.
+`Common/CommonCore.h` is also a legacy umbrella, not a substitute for
+`Common/Common.h`. Keep focused dependencies in the component that uses them.
 
 ## Presets and test configuration
 
@@ -1268,12 +1526,84 @@ corresponding working directory, for example:
     ../../../../../test/Common.Test --run_test=TimerTests/ScaleTest)
 ```
 
-KTL coverage remains selective.
+KTL coverage remains selective. `Common.Test` runs `KtlProxyTestSuite` to
+check callback completion and allocation alignment. The allocator header
+in [AllocableObject.h](../../src/prod/src/Common/AllocableObject.h) must
+preserve the alignment of the following object: optimized node startup
+uses aligned stores when constructing the KTL logger's async operation.
 
 ## Client and image storage
 
+Native `ClientServerTransport` (41 sources), `Client` (63 sources) and
+`Client.Test` build without PCHs. The transport owns
+[`opensf.client.protocol`](../../opensf/modules/client/protocol.cppm) for
+client version and file-upload headers. Its `*MessageTypes.h` headers group
+the concrete payloads needed by each family of inline message factories.
+The client owns [`opensf.client.config`](../../opensf/modules/client/config.cppm)
+for client settings and constants. Fault, chaos and orchestration results
+import their ServiceModel modules directly.
+
+Use `client/ConnectionTypes.h` for connection settings and transport types,
+`client/CacheTypes.h` for cache entries, and `client/FabricClientTypes.h`
+for the concrete client. Keep `client/client.h`, `client/Client.Internal.h`
+and `ClientServerTransport.external.h` out of migrated sources.
+`SfApiModules` provides `opensf.api.proxies` and `opensf.api.transactions`
+to both the API wrappers and `Client.Test`.
+
+The FabricClient DLL uses
+[`opensf.fabricclient.callbacks`](../../opensf/modules/fabricclient/callbacks.cppm)
+to instantiate `CreateRootedProxy` for optional notification and connection
+handlers. [`opensf.fabricruntime.settings`](../../opensf/modules/fabricruntime/settings.cppm)
+wraps ESE, key-value replica and shared-log settings results. These private
+interfaces use eager template parsing without changing the KTL-dependent
+entry points or exposing the legacy `WrapperFactory.h` dependency list.
+
+Native `objects_ApiWrappers` scans for modules target-wide and has no PCH.
+Only the `ComFabricClientFASResource.cpp` registration skips scanning.
+The [client module](../../opensf/modules/api/client.cppm) isolates KTL-backed
+repair and access-control declarations, notification filters and query map
+transfer. This lets `ComFabricClient.cpp` use eager template parsing with
+ServiceModel imports. Partition-resolution callback registration lives with
+the [callback adapter](../../src/prod/src/api/wrappers/LocationChangeCallbackAdapter.cpp).
+
+Clang can select the delayed `std::function` constructor from any imported
+global fragment when compiling the client's completion lambdas. The affected
+interfaces include [AsyncCallback.h](../../opensf/modules/common/AsyncCallback.h)
+to parse that constructor in the provider. It is not a public callback API.
+
+The [agent module](../../opensf/modules/api/agents.cppm) owns the shared
+system-service proxy template, six concrete proxies and five agent wrappers.
+Factories return the generated COM interfaces. The container activator agent
+remains header-defined for its separate native entry point. `ApiWrappers.h`
+preserves the previous `Common` namespace visibility for legacy PCH consumers
+only; do not include it from migrated code.
+
+Native COM result wrappers import ServiceModel declarations while retaining
+their generated interfaces and existing class IDs. The private
+[conversion module](../../opensf/modules/api/conversion.cppm) owns the list
+converter shared with the native image store client. Each result keeps its
+public items and nested strings in its own scoped heap. Empty lists have
+zero items and a null buffer.
+
+The private [store module](../../opensf/modules/api/store.cppm) owns the
+replica, copy, item, metadata and notification enumerators, notification
+wrapper and backup and data-loss proxies. Only the existing COM interfaces
+cross the callback boundary. The [proxy helpers](../../opensf/modules/api/proxies.cppm)
+retain the COM reference and return a rooted native interface. Where a
+native wrapper can round-trip, check its class ID before creating a proxy.
+
+The [transaction module](../../opensf/modules/api/transactions.cppm) keeps
+the concrete wrappers private. The replica and
+[transaction regression](../../opensf/tests/common/ComTransaction.Test.cpp)
+use the same factory and unwrapping operations. `Cancel` on a pending commit
+does not cancel replication or roll back the transaction; callers must still
+call `EndCommit`. The native module check rejects both API umbrellas in
+migrated sources.
+
 `Client.Test` checks COM lifetime, settings updates and file-backed upload and
-delete. `ImageModel.Test` checks deployment and package paths. `ImageStore.Test`
+delete. It also checks paged list ownership, progress callbacks after release
+of the original handler, and secondary enumerators retained past the callback.
+`ImageModel.Test` checks deployment and package paths. `ImageStore.Test`
 uses local directories and staged manifests to exercise copying, caching,
 archive downloads and `.sfpkg` creation and expansion. These tests do not
 require a cluster or an Azure account.
@@ -1285,7 +1615,32 @@ ctest --preset linux-release -R '^(Client|ImageModel|ImageStore)\.Test$'
 
 ## Naming
 
-`Naming.Test` exercises the client, gateway proxy and naming service over
+Native `StoreService` and `EntreeService` build all 46 and 84 production
+sources, respectively, without a PCH.
+`objects_NamingCommon` compiles the eight sources shared with `EntreeService`
+once and supplies the same objects to both archives. It owns
+`opensf.naming.config` for naming constants and replication settings.
+`objects_StoreService` owns the other 38 sources and `opensf.naming.hierarchy`
+for name records, pending parents and property keys.
+
+`objects_EntreeService` owns the other 76 gateway sources and
+`opensf.naming.broadcast` for broadcast request entries and vectors.
+Use `Naming/GatewayRequestTypes.h` for nested gateway request handlers and
+`Naming/GatewayProxyTypes.h` for the client-facing proxy. For action comparisons
+without the management request factories, use
+`client/ClientServerTransport/GatewayActions.h`. Its references bind to the
+existing transport action strings; add new bindings in `GatewayActions.inc`.
+
+Use `Naming/NamingStoreTypes.h` for store transactions and write helpers,
+`Naming/StoreRequestTypes.h` for nested request handlers, and
+`Naming/MessageTypes.h` for the naming protocol. The inline TCP factories
+need the concrete payloads in `client/ClientServerTransport/NamingTcpMessageTypes.h`.
+Keep `Naming/naming.h`, `Naming/namingmessages.h` and
+`ClientServerTransport.external.h` out of module consumers.
+
+All 13 `Naming.Test` sources build without a PCH. `NamingTestTypes.h` shares
+the client and gateway dependencies of the loopback fixtures. The suite
+exercises the client, gateway proxy and naming service over
 loopback, using the original test router, store and failover manager. It covers
 partition resolution, caching, property requests, service groups and
 notifications. Allow about five minutes. CTest serializes this suite with
@@ -1318,8 +1673,43 @@ in-process gateway.
 
 ## Cluster and health management
 
-The native build uses the full Linux source lists for `ClusterManager` and
-`HealthManager`. `ManagementSubsystem` builds without a PCH and includes
+Native `SystemServices`, `FileStoreService`, `ImageStore`, `ImageStore.Test`,
+`RepairManager`, `NetworkInventoryManager`, `ResourceManager`,
+`CentralSecretService` and `DnsService` scan for modules target-wide.
+Use `Management/Common/ServiceReplicaTypes.h` for stateful replicas and
+`ServiceFactoryTypes.h` for the COM runtime and local client factory.
+Keep factory dependencies out of record and request headers.
+
+[`opensf.filestore.metadata`](../../opensf/modules/filestore/metadata.cppm)
+exports copy and staging metadata. `FileShareTypes.h` contains file access
+and SMB dependencies shared by the client and replica.
+[`opensf.repair.records`](../../opensf/modules/repair/records.cppm) exports
+node impact, its text writer, and repair history with the task-state flag
+operators. [`opensf.dns.wire`](../../opensf/modules/dns/wire.cppm) exposes
+DNS header serialization through forward-declared readers and writers.
+Keep KTL template definitions in the sources that operate on the buffers.
+
+Native `Query`, `HealthManager` and `ClusterManager` build without PCHs.
+Query's 27 sources use [`opensf.query.address`](../../opensf/modules/query/address.cppm)
+for address parsing and generation. Use `query/HandlerTypes.h` for message
+dispatch and `query/SpecificationTypes.h` for query specifications.
+`ServiceModel/QueryResponseTypes.h` brings in the concrete query result
+registrations needed to construct typed replies.
+
+The 74 HealthManager sources use
+[`opensf.healthmanager.ids`](../../opensf/modules/healthmanager/ids.cppm)
+for entity identifiers. `HealthRecordTypes.h` supplies persisted records;
+`HealthReplicaTypes.h`, `HealthEntityTypes.h`, `HealthJobTypes.h` and
+`HealthCacheTypes.h` layer the replica, entities, jobs and caches on top.
+
+ClusterManager's 116 sources include the two native image builder files.
+[`opensf.clustermanager.names`](../../opensf/modules/clustermanager/names.cppm)
+provides typed names and constants. Use `ManifestTypes.h` for the native
+builder, `RolloutTypes.h` for persisted contexts and `ClusterReplicaTypes.h`
+for the concrete replica. Keep the full operation lists in the dispatch
+sources, not in individual operation headers.
+
+`ManagementSubsystem` builds without a PCH and includes
 the configuration and load metrics needed to describe system services.
 These definitions do not start the corresponding service agents, managed
 services or container backends.
@@ -1338,8 +1728,9 @@ these tests do not boot a FabricNode.
 
 ## Service groups
 
-`ServiceGroup` builds all 21 Linux implementation files without the Hosting
-umbrella header. `ServiceGroup.Test` runs both inherited suites: factory
+`ServiceGroup` uses `Common/TraceEventWriter.h` for the structured event
+sources and direct counter headers for performance registrations.
+`ServiceGroup.Test` runs both inherited suites: factory
 registration, stateful and stateless member creation, and replicator settings.
 The standalone test supplies a loopback node context to check the address
 generated for an internal TCP endpoint. Production uses the real
@@ -1389,15 +1780,27 @@ ctest --preset linux-dev -R '^Hosting2\.Test$'
 
 `Hosting2.Test` launches a child process and checks graceful and forced
 shutdown, exit callbacks and environment handling. It also stages the original
-code package fixtures to test activation errors, logical directories and
-X.509 settings via `FabricLoadSecurityCredentials`. These tests need no root
+code package fixtures to test activation errors, logical directories, package
+lifetime after releasing the activation context, and X.509 settings via
+`FabricLoadSecurityCredentials`. The network tests cover flat network XML,
+address conversion, NAT JSON and reservation conflicts in memory, without
+enabling container networking. `SecurityUserFactory` exercises both account
+factory overloads without creating OS accounts. `EndpointReservationLifecycle`
+checks port exhaustion and reuse without binding sockets. These tests need no root
 privileges and do not configure cgroups. The inherited Hosting tests
 requiring the FabricHost activation daemon are not enabled.
 
 The static and shared runtime targets reuse the same entry points and link
 the reliable collection API tables, including the concurrent queue factory.
-The large Hosting2 and interop production targets use PCHs; the process and
-activation tests do not.
+The native `Hosting2` library and tests build without a PCH. Module scanning
+is enabled target-wide except for six standalone sources. The module boundary
+check covers those sources too, along with the DNS and ResourceMonitor
+configuration targets. The activator client and process activation manager
+share [process activation messages](../../src/prod/src/Hosting2/ProcessActivationMessages.h)
+directly because importing the IPC module here triggers delayed map template
+instantiation errors. Hosting queries and the ServiceModel query factory
+use the same [result specializations](../../src/prod/src/ServiceModel/HostingQueryResultHelpers.h)
+for deployed resources and cleanup requests.
 
 ### Run a native stateless service
 
@@ -1430,8 +1833,111 @@ Agent (RA), shared failover and subsystem sources. The build also produces
 `Store.RepairPolicy`, `FabricUUID` and `InternalFabricUUID`. No new external
 packages are needed.
 
-`LoadBalancing.Test` runs the original Linux placement and balancing tests in
-their default configuration using the shared Boost.Test host. Allow about two
+All native targets under `Reliability` build without a precompiled header.
+`objects_Failover` scans the 14 subsystem and resolver sources. Import
+`opensf.failover.notifications` for cached and matched service table
+entries. `ResolverTypes.h` provides the resolver and federation contracts;
+`ResolverCacheTypes.h` adds the concrete lookup table and notification
+index. Use `SubsystemTypes.h` for subsystem wiring rather than
+`Failover.stdafx.h`, `Failover.Internal.h` or `Failover.h`.
+
+Native `objects_FailoverCommon` scans all implementations for modules and
+uses no PCH. [opensf.failover.requests](../../opensf/modules/failover/requests.cppm)
+shares FM identity, node-up package selection and retry declarations with
+RA tests. It forward declares the serialized values so Boost's stream
+templates do not depend on KTL's delayed parsing. Include
+[FailoverUnitIdTypes.h](../../src/prod/src/ServiceModel/reliability/failover/FailoverUnitIdTypes.h)
+when a test needs the complete partition identifier.
+
+The [failover modules](../../opensf/modules/failover) separate
+replicas, reconfiguration bodies, node and upgrade messages, configuration,
+transport messages, events and operations. Keep wire types in the global
+module fragment while FM and RA still include their declarations. Only
+`opensf.failover.operations` owns the concrete `NodeUpOperation`; callers
+use `NodeUpOperationFactory`. Event registration lives in
+`ReliabilityEventSource.cpp` so the events interface needs only forward
+declarations for model types. Do not include `Common.Stdafx.h` or
+`Common.Internal.h` in module consumers.
+
+Native `objects_FailoverFM` scans all sources without a PCH. The private
+[FM interfaces](../../opensf/modules/failover/fm) separate partition state,
+replica processing, caches, upgrades and diagnostics from the live manager.
+Keep the five event constructors in `fm/EventSource.cpp` so
+`opensf.failover.fm.events` can declare writers without pulling in their
+payload implementations. For delayed queue or store templates that need
+concrete definitions, use `QueueTypes.h`, `StoreTypes.h` or
+`ReplicatedStoreTypes.h`. Use `DecisionToken.h` for PLB movement decisions
+and `FailoverQueryResultHelpers.h` for FM query result specializations.
+
+`FM.Test` also builds without a PCH. Only the `TestConstants.cpp` string
+definition skips scanning. `TestTypes.h` provides the test helper and
+`TestStoreTypes.h` adds the store fixture dependencies. The two client
+mocks are compiled by both `FM.Test` and `Client.Test`; keep scanning on
+and PCH injection off for both compilations. Do not include `stdafx.h`,
+`fm.public.h` or `FM.Internal.h` in module consumers.
+
+Native `objects_FailoverRA` and `RA.Test` also build without PCHs. Both
+scan target-wide except for the standalone Boost initialization function
+in `stdafx.cpp`. Do not include `Ra.Stdafx.h`, `stdafx.h`, `ra.public.h`,
+`RA.Internal.h` or `RATestHeaders.h` in these targets.
+
+The [RA interfaces](../../opensf/modules/failover/ra) share scheduling,
+retry, lifecycle, diagnostics and storage contracts with the tests. The
+agent and proxy implementations have separate private interfaces. The
+proxy COM operations and action compatibility table are private to their
+module fragments. Keep event registration in `Infrastructure.EventSource.cpp`
+and `ProxyEventSource.cpp`, and preserve the explicit state labels, especially
+`FailoverUnitType`, which is persisted in the local failover unit map.
+
+For tests, import `opensf.failover.ra.testing` for assertions, clocks and
+update fixtures, or `opensf.failover.ra.scenarios` for message-driven
+scenarios. The latter instantiates representative message and Boost.Test
+templates before import. For tests needing concrete types from delayed
+templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
+stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
+`Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).
+
+Native `objects_LoadBalancingCommon` scans all seven sources without a PCH.
+Use `opensf.loadbalancing.config` for PLB settings and constants, and
+`opensf.loadbalancing.loads` for replica descriptions, metrics and load
+reports. Keep the existing serialization declarations in their headers;
+do not include `common/Public.h` or `PlacementAndLoadBalancingPublic.h`
+in module consumers.
+
+Native `objects_LoadBalancing` scans all production sources without a PCH. Its
+private `opensf.loadbalancing.counters` interface supplies accumulators,
+time types and windowed counters. `opensf.loadbalancing.metrics` supplies
+load entries, dynamic bit sets and service and balancing metrics. Import
+`opensf.loadbalancing.descriptions` for `WritePLBDump` and upgrade-domain
+formatting rather than including `PlacementAndLoadBalancing.h` just to
+trace a description.
+
+Placement maps import `opensf.loadbalancing.entries` for movements, entries
+and load maps. `PlacementMapTypes.h` keeps the `LazyMap` template visible
+at the point of use. The interface instantiates the tree and callback
+operations needed by Clang's delayed template parsing. Use
+`PlacementEntryTypes.h` for implementations that need the full entry
+definitions.
+
+`opensf.loadbalancing.constraints` exposes constraint and subspace classes
+without the placement engine or its event source. `ConstraintTypes.h`
+provides the concrete solution, node and violation types used by the
+algorithms. The fault-domain and preferred-location algorithms also include
+`FaultDomainConstraint.h` for the domain trees.
+
+`opensf.loadbalancing.events` exposes the event writers without the placement
+engine or concrete trace payloads. `PLBEventSource.cpp` registers all 141
+events. Keep the task code, event IDs, levels, keywords and payload order
+intact. `GetPLBTrace()` returns the existing process-wide PLB trace; use
+the instance's trace for master and CRM-specific events. Only the health
+reporting implementation needs `client/HealthReportingTypes.h`.
+
+Native `LoadBalancing.Test` scans all 19 sources without a PCH. Use
+`TestUtility.h` for description builders and query helpers, `TestFM.h` for
+the mock Failover Manager and `PLBConfigScope.h` for scoped PLB settings.
+Import `opensf.failover.config` when a test adjusts failover settings.
+The suite runs the original Linux placement and balancing tests in their
+default configuration using the shared Boost.Test host. Allow about two
 minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers
 configuration, throttling, rebuild, state transitions and service and failover
 unit caches. `RA.Test` exercises reconfiguration, replica lifecycle, queries,
@@ -1440,7 +1946,20 @@ Windows-only ESENT store fixtures are not registered on Linux.
 Both suites can start immediately on a fresh runner. RA retry intervals start
 with the first actual attempt, and PLB node-change delays apply only after
 a corresponding node event, not from the machine's boot time.
-`Replication.Test` runs all 204 registered Linux cases, covering role changes,
+Native `objects_replication` scans all 74 sources without a PCH. Import
+`opensf.replication.engine` for the replicator behind the asynchronous COM
+operations, `opensf.replication.diagnostics` for state, replica information,
+statistics and secondary trace records, and `opensf.replication.events` for
+the queue and replicator event writers. The two event source `.cpp` files
+own their registrations. Keep `Common/RetailSerialization.h` in the
+transport boundary for the existing epoch and operation metadata wire types.
+Do not include `Replication.h`, `Replication.Public.h` or `stdafx.h` in
+these consumers.
+
+`Replication.Test` scans all 17 sources without a PCH. Use
+`TestReplicatorTypes.h` for the COM factory and public API fixtures; the queue,
+transport and replica tests use the corresponding production type headers.
+The suite runs all 204 registered Linux cases, covering role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second
 unreachable-replica test. Legacy `Store` tests are not yet included.
@@ -1451,6 +1970,56 @@ ctest --preset linux-release -R '^(FM|RA|LoadBalancing|Replication)\.Test$'
 ```
 
 ## Transactional storage
+
+Native `Store.RepairPolicy` scans all three sources without a PCH. Use
+`api/definitions/QueryClientTypes.h` for the query client declarations and
+include only the result types the policy inspects.
+
+Native `objects_store` scans all 77 sources without a PCH. Import
+`opensf.store.config` for `StoreConfig` and store constants,
+`opensf.store.diagnostics` for replica IDs and copy statistics, and
+`opensf.store.records` for persisted store data, progress vectors, tombstones
+and incremental backup metadata. The records interface includes
+`Common/RetailSerialization.h` for the existing `FABRIC_EPOCH` wire format.
+Use `Store/EnumerationTypes.h` for the key-value enumerator bases.
+
+`opensf.store.lifecycle` supplies the replicated store's open, change-role,
+data-loss and restore operations. Use `Store/ReplicatedStoreTypes.h` when
+defining other nested operations, `Store/TransactionTypes.h` for transactions
+and `Store/CopyTypes.h` for copy records. Import `opensf.store.events` for
+the state machine and replication trace writers. `ReplicatedStoreEventSource.cpp`
+owns all 31 registrations.
+
+`Store/StoreInterfaceTypes.h` provides the local and replicated store contracts
+without either concrete engine. For TStore adapters use `TSComponentTypes.h`
+for KTL conversions, `TSSettingsTypes.h` for shared-log and replicator settings,
+`TSStoreTypes.h` for enumeration and `TSTransactionTypes.h` for transactions.
+`TSReplicaTypes.h` adds the state provider and change handler interfaces;
+`TSLocalStoreTypes.h` supplies the node logger and local store declarations.
+Use `FabricAsyncContextBase.h` and `KUnknown.h` directly for the async
+context interfaces. `KComAdapter.h` no longer pulls in `Common.h`, but
+also declares the buffer and operation data adapters. Do not include
+`data/tstore/stdafx.h` or `TransactionalReplicator.Public.h` in Store importers.
+
+The native storage stack builds 276 production sources and 37 test and
+fixture sources without PCHs. The [data modules](../../opensf/modules/data)
+cover status conversion (`opensf.data.status`), logical log modes and flags
+(`opensf.data.log`), epochs and backup versions (`opensf.data.versions`),
+and TStore indices and constants (`opensf.data.tstore`).
+
+Use `data/utilities/BinaryTypes.h`, `FileTypes.h`, `OperationTypes.h` or
+`LockTypes.h` for the corresponding KTL utilities. For transaction interfaces,
+start with `data/txnreplicator/common/TransactionTypes.h`; `ReplicationTypes.h`
+adds settings, monitoring and the logging interfaces. Keep allocation tags
+local to their component: logical logging and the logging replicator use
+different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
+
+The state manager separates metadata, checkpoints and manager implementations.
+TStore separates collections, versioned items, checkpoints, copying and
+recovery. `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
+Reliable Collections uses `RuntimeApiTypes.h` for the C ABI and `RuntimeTypes.h`
+for the callback and provider implementations, without the integration test
+replica. The module guard checks these targets and both test executables.
 
 The native build includes `KtlLoggerUser`, both Linux logger shims,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,
@@ -1497,8 +2066,10 @@ ctest --preset linux-dev -R '^TcpServiceCommunication\.Test$'
 `Federation.Test` covers node IDs, routing, configuration and the single-node
 lifecycle with the dummy lease driver. `FederationLoopback.Test` uses the Linux
 user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
-expiration times, exchange a routed request and reply, and close. No kernel
-driver or deployed cluster is needed. These tests, Transport,
+expiration times, exchange a routed request and reply, verify one-way,
+broadcast and multicast acknowledgments, and collect broadcast replies
+from both nodes before closing. No kernel driver or deployed cluster is
+needed. These tests, Transport,
 TcpServiceCommunication and Replication use the SF test port range
 (22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.
 
@@ -1511,3 +2082,5 @@ The native build uses 16-bit `wchar_t` (`-fshort-wchar`) for SF's UTF-16
 layout. `SfWideString` provides local `std::wstring` instantiations from the
 installed libc++ headers. This does not make system wide streams or other
 32-bit `wchar_t` APIs compatible. Convert at those boundaries instead.
+Use `Common::StringUtility::ToWString` rather than libc++'s out-of-line
+`std::to_wstring` for decimal UTF-16 values such as ImageStore file sizes.

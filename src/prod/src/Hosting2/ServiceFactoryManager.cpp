@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/ComProxyStatefulServiceFactory.h"
+#include "Hosting2/ComProxyStatelessServiceFactory.h"
+#include "Hosting2/RegisterServiceTypeRequest.h"
+#include "Hosting2/RegisterServiceTypeReply.h"
+#include "Hosting2/ServiceFactoryRegistration.h"
+#include "Hosting2/ServiceFactoryRegistrationTable.h"
+#include "Hosting2/ServiceFactoryManager.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

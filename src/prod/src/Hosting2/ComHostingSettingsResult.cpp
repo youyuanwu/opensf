@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricContainerActivatorService_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Path.h"
+#include "Common/ScopedHeap.h"
+#include "Hosting2/HostingConfig.h"
+#include "Hosting2/ComHostingSettingsResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 

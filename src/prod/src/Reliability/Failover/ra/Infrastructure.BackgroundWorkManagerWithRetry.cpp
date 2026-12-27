@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Infrastructure.BackgroundWorkRetryType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.retry;
 
 using namespace std;
 
@@ -11,7 +16,6 @@ using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace Federation;
 
 #pragma warning(push)
 #pragma warning(disable: 4355) // this used in base member initialization list

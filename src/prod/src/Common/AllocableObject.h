@@ -22,7 +22,8 @@ namespace Common
 
     public:
         AllocableObject() {}
-        struct Header
+        // Preserve the allocator's alignment for the object following the header.
+        struct alignas(max_align_t) Header
         {
             KAllocator *allocator;
         };
@@ -32,21 +33,19 @@ namespace Common
             Header* mem = static_cast<Header *>(ktlAllocator.Alloc(nBytes + sizeof(Header)));
             mem->allocator = &ktlAllocator;
 
-            // This is aligned to 8byte boundary.
             return static_cast<void *>(mem + 1);
         }
 
         // Placement overload for delete, called when there are exceptions from constructor.
-        static void operator delete(void *ptr, KAllocator &ktlAllocator)
+        static void operator delete(void *ptr, KAllocator &)
         {
-            ktlAllocator.Free(ptr);
+            operator delete(ptr);
         }
 
         // Non placement overload for delete called to free this object.
         static void operator delete(void *ptr)
         {
-            // This is aligned to 8byte boundary.
-            Header * base = reinterpret_cast<Header *>((ULONG_PTR)ptr - sizeof(Header));
+            Header * base = static_cast<Header *>(ptr) - 1;
 
             base->allocator->Free(static_cast<void *>(base));
         }

@@ -3,10 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/IntegerTypes.h"
 
-using namespace std;
-using namespace Common;
+import opensf.failover.events;
+import opensf.failover.replicas;
+
 using namespace Reliability;
 
 void ReplicaUpMessageBody::WriteToEtw(uint16 contextSequenceId) const

@@ -3,8 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Test.Utility.ReaderTypes.h"
 
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Federation;
@@ -237,7 +239,7 @@ BOOL Default::Init(PINIT_ONCE, PVOID, PVOID*)
         0,      /* ScaleoutCount */
         vector<ServiceLoadMetricDescription>(),
         0,      /* DefaultMoveCost */
-        vector<byte>(),
+        vector<::byte>(),
         ServiceModel::SystemServiceApplicationNameHelper::SystemServiceApplicationName);
 
     singleton_->rmc_STContext_.ShortName = L"RMC";
@@ -272,7 +274,7 @@ BOOL Default::Init(PINIT_ONCE, PVOID, PVOID*)
         0,      /* ScaleoutCount */
         vector<ServiceLoadMetricDescription>(),
         0,      /* DefaultMoveCost */
-        vector<byte>());
+        vector<::byte>());
 
     singleton_->aSP1_STContext_.ShortName = L"ASP1";
     singleton_->aSP1_STContext_.HostId = HostId1;

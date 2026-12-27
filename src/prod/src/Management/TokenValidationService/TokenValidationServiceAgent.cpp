@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AgentTypes.h"
+#include "ServiceModel/management/TokenValidationService/ValidateTokenMessageBody.h"
+#include "client/ClientServerTransport/TokenValidationServiceTcpMessage.h"
+#include "Management/Common/ServiceAgentRuntimeTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;
@@ -14,7 +20,6 @@ using namespace ServiceModel;
 using namespace SystemServices;
 using namespace Transport;
 using namespace Management;
-using namespace Management::ClusterManager;
 using namespace Management::TokenValidationService;
 using namespace ClientServerTransport;
 

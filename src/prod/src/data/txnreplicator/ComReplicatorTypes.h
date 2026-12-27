@@ -1,0 +1,15 @@
+#pragma once
+
+#include "ReplicatorTypes.h"
+#include "Common/RootedObject.h"
+#include "Reliability/Replication/SettingsTypes.h"
+#include "ComProxyDataLossHandler.h"
+#include "ComOperationDataStream.h"
+#include "ComProxyOperation.h"
+#include "ComProxyOperationDataStream.h"
+#include "ComProxyOperationStream.h"
+#include "ComStateProvider.h"
+#include "ComProxyStateReplicator.h"
+#include "ComTransactionalReplicator.h"
+#include "ComTransactionalReplicatorFactory.h"
+#include "ComProxyStateProvider2Factory.h"

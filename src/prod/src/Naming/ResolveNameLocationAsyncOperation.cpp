@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Reliability/Failover/ResolverTypes.h"
+#include "GatewayRequestTypes.h"
+#include "resolvenamelocationasyncoperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

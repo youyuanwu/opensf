@@ -3,13 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include "NotificationTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.federation;
 
 using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
-using namespace Transport;
 using namespace ServiceModel;
 
 StringLiteral const TraceComponent("NotificationCacheIndex");

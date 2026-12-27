@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "Common/Common.h"
-
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.strings;
+import opensf.imagemodel;
 
 #if defined(PLATFORM_UNIX)
 #define PATHSEP L"/"

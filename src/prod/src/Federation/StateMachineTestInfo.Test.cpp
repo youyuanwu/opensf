@@ -4,8 +4,14 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "stdafx.h"
-#include "StateMachineTestInfo.Test.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Stopwatch.h"
+#include "Federation/StateMachineTestInfo.Test.h"
+#include "Federation/FederationConfig.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace Common;
 

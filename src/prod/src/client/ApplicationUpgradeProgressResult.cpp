@@ -3,14 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentRoot.h"
+#include "api/definitions/InterfacePointers.h"
+#include "ClientPointers.h"
+#include "ServiceModel/UpgradeTypes.h"
+#include "api/definitions/IApplicationUpgradeProgressResult.h"
+#include "ApplicationUpgradeProgressResult.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
-using namespace Naming;
 using namespace Client;
 
 ApplicationUpgradeProgressResult::ApplicationUpgradeProgressResult(

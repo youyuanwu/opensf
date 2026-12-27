@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializer.h"
+#include "Common/AssertWF.h"
+#include "Common/VariableArgument.h"
+#include <SfStatus.h>
+
+import opensf.data.status;
 
 using namespace Data::Utilities;
 

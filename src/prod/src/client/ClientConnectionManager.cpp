@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ConnectionTypes.h"
+#include "Common/Socket.h"
+#include "Transport/TcpTransportUtility.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/TransportConfig.h"
+#include "Transport/ClientRoleHeader.h"
+#include "Transport/SecurityContextSsl.h"
 #include "AzureActiveDirectory/wrapper.client/ClientWrapper.h"
 
-#ifdef PLATFORM_UNIX
-#include "Common/CryptoUtility.Linux.h"
-#include "Transport/TransportSecurity.Linux.h"
-#endif
-
-#include "Transport/ListenInstance.h"
-#include "Transport/SecurityNegotiationHeader.h"
-#include "Transport/SecurityContext.h"
-#include "Transport/SecurityContextSsl.h"
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

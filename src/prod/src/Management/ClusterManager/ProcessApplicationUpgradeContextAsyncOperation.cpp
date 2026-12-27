@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "UpgradeOperationTypes.h"
+#include "Reliability/Failover/fm/BasicFailoverReplyMessageBody.h"
+#include "Management/NetworkInventoryManager/common/NIMMessage.h"
+#include "client/ClientServerTransport/NIMValidateNetworkMessageBody.h"
+#include "CreateDefaultServiceWithDnsNameIfNeededAsyncOperation.h"
+#include "ProcessApplicationUpgradeContextAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

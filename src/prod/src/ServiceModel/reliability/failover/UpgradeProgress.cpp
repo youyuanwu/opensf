@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
+#include "ServiceModel/reliability/failover/SafetyCheckKind.h"
+#include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.common.strings;
+import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;
@@ -293,7 +308,7 @@ ErrorCode UpgradeDomainProgress::FromString(
     std::wstring const & json, 
     __out UpgradeDomainProgress & result)
 {
-    return JsonHelper::Deserialize(result, json);
+    return opensf::deserialize_json(result, json);
 }
 
 void UpgradeDomainProgress::ToPublicApi(

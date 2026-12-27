@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RecoveryTypes.h"
+#include "Common/StringUtility.h"
+#include "Common/Timer.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::LoggingReplicator;
@@ -605,7 +610,7 @@ CopyModeFlag::Enum CheckpointManager::GetLogRecordsToCopy(
                 EventSource::Events->ProgressVectorValidationTelemetry(
                     TracePartitionId,
                     ReplicaId,
-                    StringUtility::ToWString(copyModeResult.SharedProgressVector.FailedValidationMsg),
+                    Common::StringUtility::ToWString(copyModeResult.SharedProgressVector.FailedValidationMsg),
                     sourceCopyContextParameters.ProgressVectorData->ToString(
                         copyModeResult.SharedProgressVector.SourceIndex,
                         Constants::ProgressVectorMaxStringSizeInKb / 2),
@@ -1864,7 +1869,7 @@ ULONG CheckpointManager::CalculateTruncationTimerDurationMs(
     TimeSpan elapsedFromCheckpoint = currentTime - lastPeriodicCheckpointTime;
     TimeSpan remainingTime = transactionalReplicatorConfig->TruncationInterval - elapsedFromCheckpoint;
 
-    if (remainingTime.Ticks <= 0)
+    if (remainingTime.get_Ticks() <= 0)
     {
         // Return 0 if periodic checkpoint/truncation not started and interval has passed, immediately initiating process
         if (state == PeriodicCheckpointTruncationState::NotStarted)

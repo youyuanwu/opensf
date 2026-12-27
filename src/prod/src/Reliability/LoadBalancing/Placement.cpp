@@ -3,16 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
 #include <numeric>
-#include "PLBConfig.h"
+#include "PlacementEntryTypes.h"
 #include "Placement.h"
-#include "AccumulatorWithMinMax.h"
-#include "PlacementAndLoadBalancing.h"
-#include "Service.h"
-#include "BalanceChecker.h"
-#include "PLBSchedulerAction.h"
-#include "ThrottlingConstraint.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.constraints;
+import opensf.loadbalancing.events;
 
 using namespace std;
 using namespace Common;
@@ -146,7 +144,7 @@ void Placement::WriteTo(TextWriter& writer, FormatOptions const&) const
 
 void Placement::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PlacementRecord(
+    GetPLBTrace().PlacementRecord(
         contextSequenceId, 
         *LoadBalancingDomainEntry::TraceDescription,
         balanceChecker_->LBDomains, 

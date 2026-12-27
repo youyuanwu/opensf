@@ -3,7 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TimedAsyncOperation.h"
+#include "CacheTypes.h"
+#include "ManagerTypes.h"
+#include "ApplicationTypes.h"
+#include "NetworkServiceTypes.h"
+#include "MessageTypes.h"
+#include "LoadTypes.h"
+#include "FederationTypes.h"
+#include "ServiceModel/federation/NodeIdGenerator.h"
+#include "ServiceModel/Query/NamesArgument.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "QueryTypes.h"
+#include "ServiceModel/QueryPagingDescription.h"
+#include "client/ClientServerTransport/QueryAddressHeader.h"
+#include "query/QueryAddressGenerator.h"
+#include "query/QueryAddresses.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

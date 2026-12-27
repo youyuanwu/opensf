@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-
+#include "ServiceModel/federation/NodeId.h"
+#include "Common/LargeInteger.Test.Constants.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "../Common/LargeInteger.Test.Constants.h"
+
+import opensf.common.tracing;
 
 namespace FederationUnitTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
 

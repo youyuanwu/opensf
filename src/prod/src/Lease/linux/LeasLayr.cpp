@@ -3,8 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "LeaseTypes.h"
 #include <tuple>
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 

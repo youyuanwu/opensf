@@ -739,11 +739,12 @@ set( LINUX_SOURCES
     ../management/ResourceMonitor/ResourceMeasurement.cpp
 )
 
-include_directories("../pch")
-
 add_library(objects_servicemodel OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_servicemodel ../pch/stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    target_include_directories(objects_servicemodel PRIVATE ../pch)
+    add_precompiled_header(objects_servicemodel ../pch/stdafx.h)
+endif()
 
 add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 
@@ -751,125 +752,41 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
     add_library(SfServiceModelModules OBJECT)
     set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/federation.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/configstores.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/modelv2.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/chaos.cppm"
-            "${CMAKE_SOURCE_DIR}/opensf/modules/naming.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/modelv2.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/chaos.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/configstores.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/events.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/failover.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/faultanalysis.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/federation.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/health.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/hosting.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/manifest.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/storage.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/management.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/query.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/upgrades.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/queryresults.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/replication.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/resourcemonitor.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/naming.cppm")
     target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
     target_link_libraries(${lib_ServiceModel} PUBLIC SfServiceModelModules)
 
-    set(module_sources ${LINUX_SOURCES})
-    list(FILTER module_sources INCLUDE REGEX "^\\.\\./(modelV2|management/FaultAnalysisService/Chaos|naming)/")
-
+    set_property(TARGET objects_servicemodel PROPERTY CXX_SCAN_FOR_MODULES ON)
     set_source_files_properties(
-        ${module_sources}
-        ../ApplicationIsolationPolicyType.cpp
-        ../ApplicationStatus.cpp
-        ../ApplicationTypeStatus.cpp
-        ../AssemblyType.cpp
-        ../ClientServerTransportType.cpp
-        ../ComposeDeploymentUpgradeState.cpp
-        ../ComposeDeploymentStatus.cpp
-        ../ContainerIsolationMode.cpp
-        ../DeploymentStatus.cpp
-        ../DllHostIsolationPolicyType.cpp
-        ../EntryPointStatus.cpp
-        ../PackageSharingPolicyTypeScope.cpp
-        ../PartitionSchemeDescription.cpp
-        ../Priority.cpp
-        ../Query/QueryNames.cpp
-        ../RunAsPolicyTypeEntryPointType.cpp
-        ../SecurityAccessPolicyTypeResourceType.cpp
-        ../ServicePackageSharingType.cpp
-        ../SingleInstanceDeploymentStatus.cpp
-        ../SingleInstanceDeploymentUpgradeState.cpp
-        ../management/FileStoreService/FileState.cpp
-        ../management/clustermanager/ApplicationTypeDefinitionKind.cpp
-        ../management/clustermanager/ApplicationUpgradeState.cpp
-        ../management/clustermanager/FabricUpgradeState.cpp
-        ../management/clustermanager/VolumeProvider.cpp
-        ../management/ImageStore/CopyFlag.cpp
-        ../management/FaultAnalysisService/TestCommandProgressState.cpp
-        ../management/UpgradeOrchestrationService/OrchestrationUpgradeState.cpp
-        ../reliability/failover/NodeUpgradePhase.cpp
-        ../reliability/failover/ReconfigurationResult.cpp
-        ../reliability/failover/ReplicaLifeCycleState.cpp
-        ../reliability/failover/ServiceTypeUpdateKind.cpp
-        ../reliability/failover/UpgradeSafetyCheckKind.cpp
-        ../reliability/failover/SafetyCheckKind.cpp
-        ../reliability/failover/ScalingTriggerKind.cpp
-        ../reliability/failover/ScalingMechanismKind.cpp
-        ../ApplicationIdentifier.cpp
-        ../ApplicationVersion.cpp
-        ../CodePackageIdentifier.cpp
-        ../Constants.cpp
-        ../ContainerInfoType.cpp
-        ../EndpointType.cpp
-        ../EntryPointType.cpp
-        ../GrantAccessType.cpp
-        ../HealthState.cpp
-        ../HostType.cpp
-        ../HostIsolationMode.cpp
-        ../MonitoredUpgradeFailureAction.cpp
-        ../NetworkType.cpp
-        ../ProgressUnitType.cpp
-        ../ProtocolType.cpp
-        ../RollingUpgradeMode.cpp
-        ../RolloutVersion.cpp
-        ../SecurityPrincipalAccountType.cpp
-        ../ServiceCorrelationScheme.cpp
-        ../ServicePackageActivationContext.cpp
-        ../ServicePackageIdentifier.cpp
-        ../ServicePackageVersion.cpp
-        ../ServicePackageVersionInstance.cpp
-        ../ServiceTypeIdentifier.cpp
-        ../UpgradeType.cpp
-        ../VersionedApplicationIdentifier.cpp
-        ../VersionedServicePackageIdentifier.cpp
-        ../VersionedServiceTypeIdentifier.cpp
-        ../WeightType.cpp
-        ../AccessControl/ResourceType.cpp
-        ../federation/NodeId.cpp
-        ../federation/NodeInstance.cpp
-        ../hosting2/ServicePackageInstanceIdentifier.cpp
-        ../hosting2/ServiceTypeInstanceIdentifier.cpp
-        ../hosting2/CodePackageInstanceIdentifier.cpp
-        ../management/FileStoreService/StoreFileVersion.cpp
-        ../management/clustermanager/ApplicationDefinitionKind.cpp
-        ../management/clustermanager/ApplicationPackageCleanupPolicy.cpp
-        ../management/clustermanager/NodeTask.cpp
-        ../management/clustermanager/InfrastructureTaskState.cpp
-        ../management/clustermanager/UpgradeFailureReason.cpp
-        ../management/HealthManager/EntityKind.cpp
-        ../management/RepairManager/RepairImpactKind.cpp
-        ../management/RepairManager/RepairTargetKind.cpp
-        ../management/RepairManager/RepairTaskHealthCheckState.cpp
-        ../management/RepairManager/RepairTaskResult.cpp
-        ../management/RepairManager/RepairResourceIdentifierKind.cpp
-        ../management/RepairManager/RepairTaskFlags.cpp
-        ../management/RepairManager/RepairTaskState.cpp
-        ../management/FaultAnalysisService/DataLossMode.cpp
-        ../management/FaultAnalysisService/QuorumLossMode.cpp
-        ../management/FaultAnalysisService/RestartPartitionMode.cpp
-        ../management/FaultAnalysisService/PartitionSelectorType.cpp
-        ../reliability/failover/NodeDeactivationIntent.cpp
-        ../reliability/failover/ConsistencyUnitId.cpp
-        ../reliability/failover/NodeDeactivationStatus.cpp
-        ../reliability/failover/FaultType.cpp
-        ../reliability/failover/GenerationNumber.cpp
-        ../reliability/failover/ReconfigurationType.cpp
-        ../transport/ProtectionLevel.cpp
-        ../transport/RoleMask.cpp
-        ../store/MigrationPhase.cpp
-        ../store/MigrationState.cpp
-        ../store/ProviderKind.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
-
-    set_source_files_properties(
+        ../HMResource.cpp
+        ../ServiceModelConfig.cpp
+        ../data/txnreplicator/KvsSystemServiceConfig.cpp
         ../management/FaultAnalysisService/FASResource.cpp
+        ../management/ResourceManager/ResourceTypes.cpp
         ../reliability/failover/VersionedConsistencyUnitId.cpp
-        PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+        PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
     target_link_libraries(${lib_ServiceModel} PUBLIC Common)
 endif()

@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceEventWriter.h"
+#include "Transport/IpcTypes.h"
+#include "Transport/TransportConfig.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.transport.internal.events;
 
 using namespace std;
 using namespace Common;

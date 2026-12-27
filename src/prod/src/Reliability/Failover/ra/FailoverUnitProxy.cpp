@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "ProxyApiTypes.h"
+#include "ProxyMessageTypes.h"
+#include "LocalReportingTypes.h"
+#include "LocalLoadTypes.h"
+#include "ProxyQueryTypes.h"
+#include "Common/ActivityDescription.h"
+#include "Reliability/Failover/common/ReplicaMessageBody.h"
+#include "ReportFaultMessageBody.h"
+#include "LocalMessageSenderComponent.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

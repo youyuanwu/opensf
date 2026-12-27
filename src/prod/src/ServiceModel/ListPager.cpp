@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/ActivityId.h"
+#include "Common/CommonConfig.h"
+#include "Common/FabricSerializer.h"
+#include "Common/FormatHandler.h"
+#include "Common/StringResource.h"
+#include "Common/Utility.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "resources/Resources.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/HealthStateTypes.h"
+#include "ServiceModel/HealthEvaluationTypes.h"
+#include "ServiceModel/ApplicationUnhealthyEvaluation.h"
+#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/QueryPagingDescription.h"
+#include "ServiceModel/modelV2/ModelV2Types.h"
+#include "ServiceModel/modelV2/ApplicationDescriptionQueryResult.h"
+#include "ServiceModel/modelV2/ContainerServiceQueryResult.h"
+#include "ServiceModel/modelV2/VolumeQueryResult.h"
+#include "ServiceModel/ReplicaResourceQueryResult.h"
+#include "ServiceModel/ListPager.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -15,9 +38,9 @@ StringLiteral const TraceSource("ListPager");
 template <class T>
 ListPager<T>::ListPager()
     : maxAllowedSize_(static_cast<size_t>(
-        static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) *
-        ServiceModelConfig::GetConfig().MessageContentBufferRatio *
-        ServiceModelConfig::GetConfig().QueryPagerContentRatio))
+        static_cast<double>(ServiceModelConfig::GetConfig().get_MaxMessageSize()) *
+        ServiceModelConfig::GetConfig().get_MessageContentBufferRatio() *
+        ServiceModelConfig::GetConfig().get_QueryPagerContentRatio()))
     , currentSize_(0)
     , entries_()
     , pagingStatus_()
@@ -54,7 +77,7 @@ void ServiceModel::ListPager<T>::OverrideContinuationTokenManual(__in wstring & 
 {
     if (pagingStatus_ != nullptr)
     {
-        pagingStatus_->ContinuationToken = move(continuationToken);
+        pagingStatus_->set_ContinuationToken(move(continuationToken));
     }
     else
     {
@@ -87,7 +110,7 @@ ErrorCode ListPager<T>::TryAdd(T && entry)
             auto error = ErrorCode(
                 ErrorCodeValue::MessageTooLarge,
                 wformatString("{0} {1} {2}", StringResource::Get(IDS_COMMON_ENTRY_TOO_LARGE), estimatedSize, maxAllowedSize_));
-            Trace.WriteInfo(TraceSource, "One entry is larger than the allowed max message size: {0}, {1}", error, error.Message);
+            Trace.WriteInfo(TraceSource, "One entry is larger than the allowed max message size: {0}, {1}", error, error.get_Message());
             return error;
         }
 
@@ -106,7 +129,7 @@ ErrorCode ListPager<T>::TryAdd(T && entry)
             auto error = ErrorCode(
                 ErrorCodeValue::EntryTooLarge,
                 wformatString("{0} {1} {2}", StringResource::Get(IDS_COMMON_ENTRY_TOO_LARGE), estimatedSize, maxAllowedSize_));
-            Trace.WriteNoise(TraceSource, "Hit message size limit when adding {0}: {1}, {2}", pagingStatus_->ContinuationToken, error, error.Message);
+            Trace.WriteNoise(TraceSource, "Hit message size limit when adding {0}: {1}, {2}", pagingStatus_->get_ContinuationToken(), error, error.get_Message());
             return error;
         }
 
@@ -117,7 +140,7 @@ ErrorCode ListPager<T>::TryAdd(T && entry)
             auto error = ErrorCode(
                 ErrorCodeValue::MaxResultsReached,
                 wformatString("{0} {1}", StringResource::Get(IDS_COMMON_Max_Results_Reached), maxResults_));
-            Trace.WriteNoise(TraceSource, "Max of {0} entries reached for paged list. Received error {1} {2}", maxResults_, error, error.Message);
+            Trace.WriteNoise(TraceSource, "Max of {0} entries reached for paged list. Received error {1} {2}", maxResults_, error, error.get_Message());
             return error;
         }
     }
@@ -141,7 +164,7 @@ void ListPager<T>::TraceErrorFromTryAdd(Common::ErrorCode const & error, Common:
             traceId,
             queryName,
             error,
-            error.Message);
+            error.get_Message());
     }
     else if (!error.IsSuccess()) // unexpected error
     {
@@ -151,7 +174,7 @@ void ListPager<T>::TraceErrorFromTryAdd(Common::ErrorCode const & error, Common:
             traceId,
             queryName,
             error,
-            error.Message);
+            error.get_Message());
     }
 }
 
@@ -218,10 +241,10 @@ Common::ErrorCode MergedQueryListPager<TKey, TEntry>::MergePagingStatus(
     std::string const & subQuery,
     PagingStatusUPtr && pagingStatus)
 {
-    if (pagingStatus && !pagingStatus->ContinuationToken.empty())
+    if (pagingStatus && !pagingStatus->get_ContinuationToken().empty())
     {
         TKey data;
-        auto error = ServiceModel::PagingStatus::GetContinuationTokenData<TKey>(pagingStatus->ContinuationToken, data);
+        auto error = ServiceModel::PagingStatus::GetContinuationTokenData<TKey>(pagingStatus->get_ContinuationToken(), data);
         if (!error.IsSuccess())
         {
             Trace.WriteInfo(
@@ -229,7 +252,7 @@ Common::ErrorCode MergedQueryListPager<TKey, TEntry>::MergePagingStatus(
                 "{0}: Error '{1}' {2} while parsing continuation token from sub-query '{3}'",
                 activityId,
                 error,
-                error.Message,
+                error.get_Message(),
                 subQuery);
             return error;
         }
@@ -306,7 +329,7 @@ ListPager<TEntry> && MergedQueryListPager<TKey, TEntry>::TakePager(Common::Activ
                 activityId,
                 itSortedResultItem.first,
                 mergeError,
-                mergeError.Message);
+                mergeError.get_Message());
             break;
         }
     }

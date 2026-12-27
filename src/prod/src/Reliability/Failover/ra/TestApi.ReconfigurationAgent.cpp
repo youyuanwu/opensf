@@ -3,8 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
-#include "../TestApi.Failover.Internal.h"
+#include "Infrastructure.FailoverUnitMapTypes.h"
+#include "Node.StateTypes.h"
+#include "Node.ServiceTypeUpdateTypes.h"
+#include "Node.ServiceTypeUpdateProcessor.h"
+#include "Upgrade.StateTypes.h"
+#include "ProxyTypes.h"
+#include "Reliability/Failover/TestApi.FailoverPointers.h"
+#include "Reliability/Failover/TestApi.Failover.Internal.h"
+#include "TestApi.RA.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/QueryTypes.h"
+#include "client/ClientServerTransport/ServiceMessageTypes.h"
+#include "FaultAnalysisServiceMessage.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

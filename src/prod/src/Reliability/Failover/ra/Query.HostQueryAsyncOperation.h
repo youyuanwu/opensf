@@ -19,10 +19,10 @@ namespace Reliability
                     ReconfigurationAgent & ra,
                     std::wstring activityId,
                     Infrastructure::EntityEntryBaseSPtr const & entityEntry,
-                    wstring const & runtimeId,
+                    std::wstring const & runtimeId,
                     FailoverUnitDescription const & failoverUnitDescription,
                     ReplicaDescription const & replicaDescription,
-                    wstring const & hostId,
+                    std::wstring const & hostId,
                     Common::AsyncCallback const& callback,
                     Common::AsyncOperationSPtr const& parent);
 

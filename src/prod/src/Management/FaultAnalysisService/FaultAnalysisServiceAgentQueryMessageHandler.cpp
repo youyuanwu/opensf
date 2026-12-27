@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AgentTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
 using namespace Query;
-using namespace Reliability;
-using namespace Naming;
 using namespace std;
 using namespace Management::FaultAnalysisService;
 

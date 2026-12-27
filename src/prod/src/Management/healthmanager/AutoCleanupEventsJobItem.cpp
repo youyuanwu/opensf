@@ -2,7 +2,10 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "HealthJobTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;

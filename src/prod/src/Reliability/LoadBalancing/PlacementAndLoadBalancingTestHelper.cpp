@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "EngineTypes.h"
+#include "LoadQueryTypes.h"
+#include "PLBConfigScope.h"
 #include "PlacementAndLoadBalancingTestHelper.h"
-#include "PlacementAndLoadBalancing.h"
 #include "IFailoverManager.h"
-#include "TestUtility.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -149,14 +149,14 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation);
             
         Common::AsyncOperationSPtr BeginGetContainerInfo(
-            wstring const & containerInfoType,
-            wstring const & containerInfoArgs,
+            std::wstring const & containerInfoType,
+            std::wstring const & containerInfoArgs,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out wstring & containerInfo);
+            __out std::wstring & containerInfo);
 
         Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & request,

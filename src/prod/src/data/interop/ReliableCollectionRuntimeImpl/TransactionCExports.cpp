@@ -3,34 +3,37 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RuntimeTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace TxnReplicator;
 using namespace Data::Interop;
 using namespace Data::Utilities;
 
 extern "C" void Transaction_Release(
-    __in TransactionHandle txn)
+    __in TransactionHandle txn) noexcept
 {
     Transaction::SPtr txnSPtr;
     txnSPtr.Attach((Transaction*)txn);
 }
 
 extern "C" void Transaction_Dispose(
-    __in TransactionHandle txn)
+    __in TransactionHandle txn) noexcept
 {
     ((Transaction*)txn)->Dispose();
 }
 
 extern "C" void Transaction_AddRef(
-    __in TransactionHandle txn)
+    __in TransactionHandle txn) noexcept
 {
     Transaction::SPtr txnSPtr((Transaction*)txn);
     txnSPtr.Detach();
 }
 
 extern "C" HRESULT Transaction_Abort(
-    __in TransactionHandle txn)
+    __in TransactionHandle txn) noexcept
 {
     NTSTATUS status = ((Transaction*)txn)->Abort();
     return StatusConverter::ToHResult(status);
@@ -62,7 +65,7 @@ extern "C" HRESULT Transaction_CommitAsync(
     __in TransactionHandle txn,
     __in fnNotifyAsyncCompletion callback,
     __in void* ctx,
-    __out BOOL* synchronousComplete)
+    __out BOOL* synchronousComplete) noexcept
 {
     NTSTATUS status;
     TransactionCommitAsyncInternal((Transaction*)txn, callback, ctx, status, *synchronousComplete);

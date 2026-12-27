@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/Atomics.h"
+#include "Common/TextWriter.h"
+#include "ScopedActiveBackupState.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace std;

@@ -3,7 +3,54 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/MulticastTypes.h"
+#include "Federation/BroadcastTypes.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Federation/GlobalStoreProvider.h"
+#include "Federation/GlobalStore.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Federation/VoterStoreHeader.h"
+#include "Federation/VoterStore.h"
+#include "Common/TimeoutHelper.h"
+#include "Federation/RoutingManager.h"
+#include "Federation/JoinLock.h"
+#include "Federation/JoinLockManager.h"
+#include "Federation/JoinManager.h"
+#include "Federation/TraceProbeNode.h"
+#include "Federation/NeighborhoodQueryRequestBody.h"
+#include "Federation/LivenessQueryBody.h"
+#include "Federation/FederationNeighborhoodRangeHeader.h"
+#include "Federation/FederationTokenEchoHeader.h"
+#include "Federation/BroadcastRangeHeader.h"
+#include "Federation/BroadcastRelatesToHeader.h"
+#include "Federation/BroadcastStepHeader.h"
+#include "Federation/MulticastTargetsHeader.h"
+#include "Federation/NodeDoesNotMatchFaultBody.h"
+#include "Federation/FederationTraceProbeHeader.h"
+#include "Federation/FederationNeighborhoodVersionHeader.h"
+#include "Federation/SiteNodeSavedInfo.h"
+#include "Federation/FabricCodeVersionHeader.h"
+#include "Federation/JoinThrottleHeader.h"
+#include "Federation/PingManager.h"
+#include "Federation/UpdateManager.h"
+#include "Common/Threadpool.h"
+#include "Common/File.h"
+#include "Common/Directory.h"
+#include "Common/Path.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/FileChangeMonitor.h"
+#include "Transport/MessageHeaderTrace.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
+#include "Transport/MulticastDatagramSender.h"
+
+import std;
+import opensf.federation.events;
+import opensf.common.tracing;
 
 using namespace Federation;
 using namespace std;
@@ -1344,7 +1391,7 @@ uint64 SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId
         WriteWarning(TraceState, "Return code {0} when OpenOrCreate file {1} in function SiteNode::RetrieveInstanceID", error, fullpath );
     }
 
-    uint64 curTicks = DateTime::Now().Ticks;    
+    uint64 curTicks = DateTime::Now().get_Ticks();
     sni.InstanceId = (sni.InstanceId>=curTicks) ? sni.InstanceId+1 : curTicks;
             
     if (file.IsValid())

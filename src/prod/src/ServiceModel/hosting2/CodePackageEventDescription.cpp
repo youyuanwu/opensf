@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;

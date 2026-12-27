@@ -84,7 +84,7 @@ namespace Common
 
     template<typename Iter> range<Iter> make_range(Iter const & a, Iter const & b)
     {
-        return range<Iter, Iter>(a, b);
+        return range<Iter>(Iter(a), Iter(b));
     }
 }
 

@@ -67,7 +67,7 @@ namespace Reliability
 
             NodeSequenceNumberCommitJobItem(
                 ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
-                vector<ServiceModel::ServiceTypeIdentifier> && serviceTypeIds,
+                std::vector<ServiceModel::ServiceTypeIdentifier> && serviceTypeIds,
                 uint64 sequenceNumber,
                 Transport::MessageId const& messageId,
                 Federation::NodeInstance const& from);
@@ -81,7 +81,7 @@ namespace Reliability
         private:
 
             ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent_;
-            vector<ServiceModel::ServiceTypeIdentifier> serviceTypeIds_;
+            std::vector<ServiceModel::ServiceTypeIdentifier> serviceTypeIds_;
             uint64 sequenceNumber_;
             Transport::MessageId messageId_;
             Federation::NodeInstance from_;

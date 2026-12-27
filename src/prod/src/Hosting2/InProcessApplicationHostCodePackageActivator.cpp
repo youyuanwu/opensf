@@ -3,15 +3,59 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
 
-using namespace std;
+#include "Hosting2/InProcessHostTypes.h"
+#include "Hosting2/ApplicationHostManagerTypes.h"
+#include "Hosting2/ApplicationHostCodePackageOperationReply.h"
+
+module opensf.hosting.activators;
+
+import std;
+
 using namespace Common;
 using namespace Hosting2;
-using namespace ServiceModel;
-using namespace Transport;
 
-StringLiteral const TraceType("InProcessApplicationHostCodePackageActivator");
+namespace Hosting2
+{
+    class InProcessApplicationHostCodePackageActivator :
+        public ApplicationHostCodePackageActivator
+    {
+    public:
+        InProcessApplicationHostCodePackageActivator(
+            Common::ComponentRoot const & root,
+            InProcessApplicationHost & appHost);
+
+    protected:
+        Common::AsyncOperationSPtr BeginSendRequest(
+            ApplicationHostCodePackageOperationRequest && message,
+            Common::TimeSpan const timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent) override;
+
+        Common::ErrorCode EndSendRequest(
+            Common::AsyncOperationSPtr const & operation,
+            __out ApplicationHostCodePackageOperationReply & reply) override;
+
+        CodePackageContext GetCodePackageContext() override;
+        ApplicationHostContext GetHostContext() override;
+
+    private:
+        __declspec(property(get = get_AppHostMgr)) ApplicationHostManagerUPtr const & AppHostMgr;
+        inline ApplicationHostManagerUPtr const & get_AppHostMgr() const
+        {
+            return appHost_.Hosting.ApplicationHostManagerObj;
+        }
+
+    private:
+        InProcessApplicationHost & appHost_;
+    };
+}
+
+ApplicationHostCodePackageActivatorSPtr Hosting2::CreateCodePackageActivator(InProcessApplicationHost & host)
+{
+    return std::make_shared<InProcessApplicationHostCodePackageActivator>(host, host);
+}
 
 InProcessApplicationHostCodePackageActivator::InProcessApplicationHostCodePackageActivator(
     ComponentRoot const & root,

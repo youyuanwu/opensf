@@ -6,6 +6,8 @@
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationClient.h"
 
+import std;
+
 using namespace std;
 using namespace Api;
 using namespace Common;

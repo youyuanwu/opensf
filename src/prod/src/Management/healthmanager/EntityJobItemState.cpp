@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/FabricSerializer.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "Constants.h"
+#include "EntityJobItemState.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Management
 {

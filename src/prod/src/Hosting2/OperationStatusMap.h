@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/TraceEventContext.h"
+
 namespace Hosting2
 {
     class OperationStatusMap

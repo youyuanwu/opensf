@@ -5,14 +5,18 @@
 
 #pragma once
 
+namespace Common { template <class R> class DefaultTimedJobQueue; }
+
 namespace Hosting2
 {
+    class ContainerInspectResponse;
+
     class IContainerActivator :
         public Common::RootedObject,
         public Common::AsyncFabricComponent
     {
     public:
-        IContainerActivator(ComponentRoot const & root) : RootedObject(root) {}
+        IContainerActivator(Common::ComponentRoot const & root) : RootedObject(root) {}
 
         virtual ~IContainerActivator() {}
 
@@ -100,17 +104,17 @@ namespace Hosting2
         virtual Common::ErrorCode EndDeleteImages(
             Common::AsyncOperationSPtr const & operation) = 0;
 
-        virtual AsyncOperationSPtr BeginGetStats(
+        virtual Common::AsyncOperationSPtr BeginGetStats(
             Hosting2::ContainerDescription const & containerDescription,
             Hosting2::ProcessDescription const & processDescription,
             std::wstring const & parentId,
             std::wstring const & appServiceId,
-            TimeSpan const timeout,
-            AsyncCallback const & callback,
-            AsyncOperationSPtr const & parent) = 0;
+            Common::TimeSpan const timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent) = 0;
 
-        virtual ErrorCode EndGetStats(
-            AsyncOperationSPtr const & operation,
+        virtual Common::ErrorCode EndGetStats(
+            Common::AsyncOperationSPtr const & operation,
             __out uint64 & memoryUsage,
             __out uint64 & totalCpuTime,
             __out Common::DateTime & timeRead) = 0;
@@ -153,7 +157,7 @@ namespace Hosting2
             std::wstring const & nodeName,
             std::wstring const & nodeIpAddress,
             std::wstring const & servicePackageId,
-            std::map<wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
+            std::map<std::wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) = 0;

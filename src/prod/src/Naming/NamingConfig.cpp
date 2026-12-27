@@ -3,10 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Global.h"
 
-#include "Common/FileConfigStore.h"
-#include "Naming/NamingConfig.h"
+import std;
+import opensf.common.formatting;
+import opensf.naming.config;
 
 using namespace Common;
 using namespace Naming;

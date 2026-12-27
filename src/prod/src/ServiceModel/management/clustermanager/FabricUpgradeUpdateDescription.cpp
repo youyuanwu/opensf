@@ -4,10 +4,17 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/UpgradeType.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
-using namespace Naming;
 using namespace ServiceModel;
 using namespace std;
 

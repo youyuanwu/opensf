@@ -88,6 +88,9 @@ namespace ServiceModel
 
     #define DEFINE_QUERY_RESULT_INTERNAL_LIST_ITEM(TYPE_SERVICEMODEL, SERVICE_MODEL_ENUM)               \
     DEFINE_USER_ARRAY_UTILITY(TYPE_SERVICEMODEL)                                                        \
+    DEFINE_QUERY_RESULT_INTERNAL_LIST_WRAPPER(TYPE_SERVICEMODEL, SERVICE_MODEL_ENUM)
+
+    #define DEFINE_QUERY_RESULT_INTERNAL_LIST_WRAPPER(TYPE_SERVICEMODEL, SERVICE_MODEL_ENUM)            \
     namespace ServiceModel                                                                              \
     {                                                                                                   \
     template<> class QueryResultListWrapper<TYPE_SERVICEMODEL> : public QueryResultListWrapperBase      \

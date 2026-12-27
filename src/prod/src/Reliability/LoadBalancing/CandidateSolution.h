@@ -151,7 +151,7 @@ namespace Reliability
  
             __declspec (property(get = get_SolutionSearchInsight, put = set_SolutionSearchInsight)) SearchInsight& SolutionSearchInsight;
             SearchInsight& get_SolutionSearchInsight() { return solutionSearchInsight_; }
-            void set_SolutionSearchInsight(SearchInsight&& value) { solutionSearchInsight_ = move(value); }
+            void set_SolutionSearchInsight(SearchInsight&& value) { solutionSearchInsight_ = std::move(value); }
             bool HasSearchInsight() const { return solutionSearchInsight_.HasInsight; }
 
             // Get reserved load on a node from this object.

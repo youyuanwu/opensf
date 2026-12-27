@@ -28,7 +28,7 @@ namespace Store
         void OnAssertEvent(std::wstring const & eventName, Common::Guid const & eventId, Common::TimeSpan const timeout);
 
         std::unordered_map<std::wstring, Common::TimerSPtr> stringEvents_;
-        std::unordered_map<Common::Guid, Common::TimerSPtr, Guid::Hasher> guidEvents_;
+        std::unordered_map<Common::Guid, Common::TimerSPtr, Common::Guid::Hasher> guidEvents_;
         Common::ExclusiveLock eventsLock_;
     };
 

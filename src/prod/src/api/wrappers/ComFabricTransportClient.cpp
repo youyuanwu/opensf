@@ -3,15 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTransport_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComComponentRoot.h"
+#include "api/definitions/IServiceCommunicationClient.h"
+#include "Common/ScopedHeap.h"
+#include "Transport/Message.h"
+#include "api/wrappers/FabricTransportMessageHeader.h"
+#include "api/wrappers/ComFabricTransportMessage.h"
+#include "api/wrappers/ComFabricTransportClient.h"
+
+import std;
+import opensf.api.communication;
 
 using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Transport;
-using namespace Communication::TcpServiceCommunication;
-
-
 
 ComFabricTransportClient::ComFabricTransportClient(
     IServiceCommunicationClientPtr const & impl,
@@ -43,21 +52,8 @@ HRESULT ComFabricTransportClient::BeginRequest(
     auto rootSPtr = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
     auto senderImpl = RootedObjectPointer<ICommunicationMessageSender>(impl_.get(), impl_.get_Root());
-
-    ComPointer<ComFabricTransportSendRequestAsyncOperation> operation = make_com<ComFabricTransportSendRequestAsyncOperation>(senderImpl, deleteCallBack_);
-
-    hr = operation->Initialize(
-        message,
-        timeoutMilliseconds,
-        callback,
-        rootSPtr);
-
-    if (FAILED(hr))
-    {
-        return ComUtility::OnPublicApiReturn(hr);
-    }
-
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(BeginSendRequest(
+        senderImpl, message, deleteCallBack_, timeoutMilliseconds, callback, rootSPtr, context));
 }
 
 
@@ -65,7 +61,7 @@ HRESULT ComFabricTransportClient::EndRequest(
     /* [in] */ IFabricAsyncOperationContext * context,
     /* [out, retval] */ IFabricTransportMessage **message)
 {
-    return ComUtility::OnPublicApiReturn(ComFabricTransportSendRequestAsyncOperation::End(context, message));
+    return ComUtility::OnPublicApiReturn(EndSendRequest(context, message));
 }
 
 
@@ -102,26 +98,14 @@ HRESULT ComFabricTransportClient::BeginOpen(
     auto rootSPtr = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
     auto senderImpl = RootedObjectPointer<IServiceCommunicationClient>(impl_.get(), impl_.get_Root());
-
-    ComPointer<ComFabricTransportOpenAsyncOperation> operation = make_com<ComFabricTransportOpenAsyncOperation>(senderImpl);
-
-    hr = operation->Initialize(
-        timeoutMilliseconds,
-        callback,
-        rootSPtr);
-
-    if (FAILED(hr))
-    {
-        return ComUtility::OnPublicApiReturn(hr);
-    }
-
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(BeginTransportOpen(
+        senderImpl, timeoutMilliseconds, callback, rootSPtr, context));
 }
 
 HRESULT ComFabricTransportClient::EndOpen(
     /* [in] */   IFabricAsyncOperationContext * context)
 {
-    return ComUtility::OnPublicApiReturn(ComFabricTransportOpenAsyncOperation::End(context));
+    return ComUtility::OnPublicApiReturn(EndTransportOpen(context));
 }
 
 HRESULT ComFabricTransportClient::BeginClose(
@@ -136,25 +120,13 @@ HRESULT ComFabricTransportClient::BeginClose(
     auto rootSPtr = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
     auto senderImpl = RootedObjectPointer<IServiceCommunicationClient>(impl_.get(), impl_.get_Root());
-
-    ComPointer<ComFabricTransportCloseAsyncOperation> operation = make_com<ComFabricTransportCloseAsyncOperation>(senderImpl);
-
-    hr = operation->Initialize(
-        timeoutMilliseconds,
-        callback,
-        rootSPtr);
-
-    if (FAILED(hr))
-    {
-        return ComUtility::OnPublicApiReturn(hr);
-    }
-
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(BeginTransportClose(
+        senderImpl, timeoutMilliseconds, callback, rootSPtr, context));
 }
 
 HRESULT ComFabricTransportClient::EndClose(
     /* [in] */  IFabricAsyncOperationContext * context)
 {
-    return ComUtility::OnPublicApiReturn(ComFabricTransportCloseAsyncOperation::End(context));
+    return ComUtility::OnPublicApiReturn(EndTransportClose(context));
 
 }

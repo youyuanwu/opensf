@@ -3,15 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricComponent.h"
+#include "Common/Timer.h"
+#include "Common/RootedObject.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/ComponentRoot.h"
+#include "Hosting2/TraceSessionManager.h"
+#if !defined(PLATFORM_UNIX)
+#include "Common/TraceSession.h"
+#endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
-using namespace Transport;
 using namespace Hosting2;
-using namespace Management;
-using namespace ImageModel;
 
 StringLiteral const TraceType_TraceSessionManager("TraceSessionManager");
 

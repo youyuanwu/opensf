@@ -37,7 +37,10 @@ include_directories("..")
 
 add_library(objects_statemanager OBJECT ${LINUX_SOURCES})
 
-#add_precompiled_header(objects_statemanager ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_target_properties(objects_statemanager PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+endif()
 
 add_library(${lib_statemanager} STATIC $<TARGET_OBJECTS:objects_statemanager>)
 target_link_libraries(${lib_statemanager}

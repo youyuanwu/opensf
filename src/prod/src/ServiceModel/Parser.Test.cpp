@@ -3,11 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/ConfigSettings.h"
+#include "Common/Directory.h"
+#include "Common/Environment.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "ServiceModel/ManifestTypes.h"
+#include "ServiceModel/DeploymentTypes.h"
+#include "ServiceModel/Parser.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.configstores;
 
 namespace ServiceModelTests
 {
@@ -528,6 +537,22 @@ namespace ServiceModelTests
         ParseConfigSettings(GetTestFilePath(L"ConfigSettings-BasicTest-4.xml")); 
     }
 
+
+    BOOST_AUTO_TEST_CASE(ConfigStoresLoadSettings)
+    {
+        auto file = FileXmlSettingsStore::Create(GetTestFilePath(L"ConfigSettings-BasicTest-4.xml"), nullptr, true);
+        bool encrypted = false;
+        VERIFY_ARE_EQUAL(file->ReadString(L"Section1", L"Param1", encrypted), L"Value1");
+
+        PackageConfigStore package(
+            GetTestFilePath(L"CalculatorSample.Package.Bootstrap.xml"),
+            L"Calculator.Config",
+            [](ConfigSettings & settings)
+            {
+                settings.Sections.at(L"Section1").Parameters.at(L"Param1").Value += L"-processed";
+            });
+        VERIFY_ARE_EQUAL(package.ReadString(L"Section1", L"Param1", encrypted), L"Value1-processed");
+    }
 
     BOOST_AUTO_TEST_CASE(TargetInformationFileTest)
     {

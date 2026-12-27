@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/EntryPointType.h"
 
-#include "ApplicationHostEvent.h"
+import std;
+import opensf.common.formatting;
+import opensf.servicemodel.resourcemonitor;
 
 using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
-using namespace ServiceModel;
 
 ApplicationHostEvent::ApplicationHostEvent(
     Hosting2::CodePackageInstanceIdentifier const & codePackageInstanceIdentifier,

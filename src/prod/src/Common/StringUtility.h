@@ -122,7 +122,7 @@ namespace Common
 #define ON_PUBLIC_PARSE_RESULT( InputPtr, OutputVar, Error ) \
     if (!Error.IsSuccess()) \
     { \
-        TRACE_PARSE_FAILURE( InputPtr, OutputVar, wformatString("{0} details='{1}'", Error, Error.Message) ) \
+        TRACE_PARSE_FAILURE( InputPtr, OutputVar, wformatString("{0} details='{1}'", Error, Error.get_Message()) ) \
         return Error; \
     } \
 

@@ -83,7 +83,7 @@ namespace Hosting2
             __out std::wstring & openNetworkIpAddress,
             __out std::map<std::wstring, std::wstring> & overlayNetworkResources);
 
-        void GetCodePackageOverlayNetworkNames(__out std::map<wstring, vector<wstring>> & codePackageNetworkNames);
+        void GetCodePackageOverlayNetworkNames(__out std::map<std::wstring, std::vector<std::wstring>> & codePackageNetworkNames);
 
     private:
         std::vector<EndpointResourceSPtr> endpointResources_;    

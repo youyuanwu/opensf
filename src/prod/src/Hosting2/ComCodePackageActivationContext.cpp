@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/ComCodePackageActivationContext.h"
+#include "Common/ComStringResult.h"
+#include "ServiceModel/HealthInformation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

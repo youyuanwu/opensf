@@ -3,7 +3,36 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/ScopedHeap.h"
+#include "Common/CommonConfig.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Global.h"
+#include "Common/ComponentRoot.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/Path.h"
+#include "Common/RootedObjectPointer.h"
+#include "Common/FormatHandler.h"
+#include "Common/StringUtility.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "ServiceModel/data/txnreplicator/SLConfigPointers.h"
+#include "ServiceModel/data/txnreplicator/SLConfigMacros.h"
+#include "ServiceModel/data/txnreplicator/SLConfigBase.h"
+#include "ServiceModel/data/txnreplicator/SLConfigValues.h"
+#include "ServiceModel/data/txnreplicator/KvsSystemServiceConfig.h"
+#include "ServiceModel/data/txnreplicator/KtlLoggerSharedLogSettings.h"
+
+#include "ServiceModel/Parser.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

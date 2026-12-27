@@ -3,10 +3,55 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationServiceTypes.h"
+#include "Common/StringResource.h"
+#include "Common/Timer.h"
+#include "Common/SequenceNumber.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/Environment.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
+#include "Hosting2/EndpointProviderTypes.h"
+#include "Common/SecurityPrincipalHelper.h"
+#include "Common/SecurityUtility.h"
+#include "Common/CryptoUtility.h"
+#include "Common/CryptoUtility.Linux.h"
+#include "Common/FabricConstants.h"
+#include "Common/CabOperations.h"
+#include "Management/ImageModel/RunLayoutSpecification.h"
+#include "Federation/NodeTypes.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMeasurementRequest.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMeasurementResponse.h"
+#include "Management/NetworkInventoryManager/common/NIMCommon.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/FabricHostConfig.h"
+#include "Hosting2/ActivatorRequestor.h"
+#include "Hosting2/BuiltinServiceAccount.h"
+#include "Hosting2/SecurityPrincipalsProvider.h"
+#include "Hosting2/ApplicationServiceMap.h"
+#include "Common/RegistryKey.h"
+#include "Hosting2/ConfigureNodeForDnsService.h"
+#include "Hosting2/CrashDumpConfigurationManager.h"
+#include "Hosting2/FirewallSecurityProvider.h"
+#include "Hosting2/ContainerHelper.h"
+#include "Hosting2/NodeAvailableImages.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/ProcessActivationMessages.h"
+#include "resources/Resources.h"
+#include "Hosting2/Constants.h"
+#include <libcgroup.h>
+#include "Common/ResourceHolder.h"
+#include "Hosting2/HttpEndpointSecurityProvider.h"
+#include "Hosting2/IContainerActivator.h"
 #ifdef SF_PROCESS_ONLY_HOSTING
 #include "OneboxHostingConfig.h"
 #endif
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;

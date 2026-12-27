@@ -1,0 +1,13 @@
+#pragma once
+
+#include <FabricRuntime_.h>
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/ComStringResult.h"
+#include "Common/FabricComponent.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "Common/WaitHandle.h"
+#include "EndpointsDescription.h"
+#include "ComStatelessServiceInstance.h"
+#include "ComStatelessServiceFactory.h"
+#include "StatelessServiceTypeHost.h"

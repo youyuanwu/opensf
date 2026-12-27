@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <cerrno>
+#include <sys/epoll.h>
+#include "Common/EventLoop.h"
+#include "Common/FabricComponent.h"
+#include "Common/Socket.h"
+#include "Common/TestPortHelper.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/EventTypes.h"
+#include "Transport/TransportConfig.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.transport.endpoints;
 
 using namespace Transport;
 using namespace Common;
@@ -86,7 +98,7 @@ ErrorCode ListenSocket::OnOpen()
         return ErrorCodeValue::InvalidAddress;
     }
 
-    ErrorCode error = listenSocket_.Open(SocketType::Tcp, listenEndpoint_.AddressFamily);
+    ErrorCode error = listenSocket_.Open(SocketType::Tcp, listenEndpoint_.get_AddressFamily());
     if (!error.IsSuccess())
     {
         return error;
@@ -110,7 +122,7 @@ ErrorCode ListenSocket::OnOpen()
                     TraceType, traceId_,
                     "failed to bind on {0}, already in use by {1}",
                     listenEndpoint_.ToString(),
-                    TestPortHelper::GetTcpPortOwnerInfo(listenEndpoint_.Port));
+                    TestPortHelper::GetTcpPortOwnerInfo(listenEndpoint_.get_Port()));
 
             error = ErrorCodeValue::AddressAlreadyInUse;
             return error;
@@ -125,7 +137,7 @@ ErrorCode ListenSocket::OnOpen()
         return error;
     }
 
-    if (listenEndpoint_.Port == 0)
+    if (listenEndpoint_.get_Port() == 0)
     {
         error = AdjustSockName();
         if (!error.IsSuccess())

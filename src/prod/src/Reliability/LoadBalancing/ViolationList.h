@@ -32,7 +32,7 @@ namespace Reliability
             void WriteToEtw(uint16 contextSequenceId) const;
 
         private:
-            std::map<int, vector<IConstraint::Enum>> violationPriorityList_;
+            std::map<int, std::vector<IConstraint::Enum>> violationPriorityList_;
             std::map<IConstraint::Enum, IViolationUPtr> violations_;
         };
 

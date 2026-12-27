@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Common.h"
+#include "Common/TextTraceComponent.h"
 #include "DnsEventSource.h"
 
 namespace DNS

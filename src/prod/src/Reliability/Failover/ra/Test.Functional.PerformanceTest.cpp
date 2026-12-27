@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Test.Utility.ScenarioTypes.h"
+#include "Test.Utility.h"
+
+import std;
+import opensf.common.tracing;
 
 // Uses ETW and logman - only works on windows for now
 #if !defined(PLATFORM_UNIX)

@@ -4,10 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.servicemodel.management;
 
 using namespace Common;
-using namespace Naming;
 using namespace ServiceModel;
 using namespace std;
 

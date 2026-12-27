@@ -3,7 +3,33 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/AssertWF.h"
+#include "Common/ComConfigStore.h"
+#include "Common/ComStringResult.h"
+#include "Common/ConfigEventSource.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Common/Directory.h"
+#include "Common/Environment.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/File.h"
+#include "Common/FileConfigStore.h"
+#include "Common/Path.h"
+#include "Common/RwLock.h"
+#include "Common/Utility.h"
+#include "Federation/Constants.h"
+#include "ServiceModel/federation/NodeId.h"
+
+module opensf.fabriccommon.configloader;
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.configstores;
+import opensf.servicemodel.federation;
+import opensf.transport.endpoints;
 
 using namespace std;
 using namespace Common;

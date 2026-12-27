@@ -3,8 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsComTypes.h"
 #include "FabricAsyncOperationContext.h"
+
+using namespace DNS;
 
 /*static*/
 void FabricAsyncOperationContext::Create(

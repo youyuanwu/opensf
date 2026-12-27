@@ -7,6 +7,9 @@
 
 namespace Client
 {
+    class ClientConnectionManager;
+    using ClientConnectionManagerSPtr = std::shared_ptr<ClientConnectionManager>;
+
     class FileSender :
         public Common::RootedObject,
         public Common::FabricComponent,
@@ -32,7 +35,7 @@ namespace Client
         FileSender(
             ClientConnectionManagerSPtr const & connection,
             bool const includeClientVersionHeaderInMessage,
-            wstring const & traceId,
+            std::wstring const & traceId,
             Common::ComponentRoot const & root,
             bool const useChunkBasedUpload);
 

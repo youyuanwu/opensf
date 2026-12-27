@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Reliability/Failover/FailoverPointers.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.fm.state;
 
 using namespace std;
 using namespace Common;
@@ -14,6 +18,8 @@ BackgroundThreadContext::BackgroundThreadContext(wstring const & contextId)
     :   contextId_(contextId)
 {
 }
+
+BackgroundThreadContext::~BackgroundThreadContext() = default;
 
 void BackgroundThreadContext::TransferUnprocessedFailoverUnits(BackgroundThreadContext & original)
 {

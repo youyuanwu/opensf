@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "stdafx.h"
+#include "RuntimeApiTypes.h"
 
 class DictionaryChangeHandler 
     : public KObject<DictionaryChangeHandler>

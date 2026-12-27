@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/ScopedHeap.h"
+#include "Reliability/Failover/common/ReplicaTypes.h"
+#include "FailoverUnitProxy.ConfigurationUtility.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 
-bool FailoverUnitProxy::ConfigurationUtility::IsConfigurationMessageBodyStale(
+bool ReplicaConfiguration::IsConfigurationMessageBodyStale(
     int64 localReplicaId,
     std::vector<Reliability::ReplicaDescription> const & replicaDescriptions,
     ConfigurationReplicaStore const & configurationReplicas) const
@@ -67,7 +72,7 @@ bool FailoverUnitProxy::ConfigurationUtility::IsConfigurationMessageBodyStale(
     return false;
 }
 
-bool FailoverUnitProxy::ConfigurationUtility::CheckConfigurationMessageBodyForUpdates(
+bool ReplicaConfiguration::CheckConfigurationMessageBodyForUpdates(
     int64 localReplicaId,
     vector<Reliability::ReplicaDescription> const & replicaDescriptions,
     bool shouldApply,
@@ -151,7 +156,7 @@ bool FailoverUnitProxy::ConfigurationUtility::CheckConfigurationMessageBodyForUp
     return modified;
 }
 
-void FailoverUnitProxy::ConfigurationUtility::GetReplicaCountForPCAndCC(
+void ReplicaConfiguration::GetReplicaCountForPCAndCC(
     std::vector<Reliability::ReplicaDescription> const & replicaDescriptions,
     int & ccCount,
     int & ccNonDroppedCount,
@@ -189,7 +194,7 @@ void FailoverUnitProxy::ConfigurationUtility::GetReplicaCountForPCAndCC(
     }
 }
 
-void FailoverUnitProxy::ConfigurationUtility::CreateReplicatorConfigurationList(
+void ReplicaConfiguration::CreateReplicatorConfigurationList(
     ConfigurationReplicaStore const & configurationReplicas,
     bool isPrimaryChangeBetweenPCAndCC,
     bool isUpdateCatchupConfiguration,
@@ -219,7 +224,7 @@ void FailoverUnitProxy::ConfigurationUtility::CreateReplicatorConfigurationList(
     }
 }
 
-bool FailoverUnitProxy::ConfigurationUtility::TryAddCCReplicaToList(
+bool ReplicaConfiguration::TryAddCCReplicaToList(
     Common::ScopedHeap & heap,
     Reliability::ReplicaDescription const & description,
     bool isPrimaryChangeBetweenPCAndCC,
@@ -230,7 +235,7 @@ bool FailoverUnitProxy::ConfigurationUtility::TryAddCCReplicaToList(
     return TryAddReplicaToList(heap, description, description.CurrentConfigurationRole, setMustCatchupFlagIfRoleIsPrimary, v);
 }
 
-bool FailoverUnitProxy::ConfigurationUtility::TryAddPCReplicaToList(
+bool ReplicaConfiguration::TryAddPCReplicaToList(
     Common::ScopedHeap & heap,
     Reliability::ReplicaDescription const & description,
     bool isPrimaryChangeBetweenPCAndCC,
@@ -259,7 +264,7 @@ bool FailoverUnitProxy::ConfigurationUtility::TryAddPCReplicaToList(
     return TryAddReplicaToList(heap, description, description.PreviousConfigurationRole, setMustCatchupFlagIfRoleIsPrimary, v);
 }
 
-bool FailoverUnitProxy::ConfigurationUtility::TryAddReplicaToList(
+bool ReplicaConfiguration::TryAddReplicaToList(
     Common::ScopedHeap & heap,
     Reliability::ReplicaDescription const & replicaDesc,
     ReplicaRole::Enum role,
@@ -293,7 +298,7 @@ bool FailoverUnitProxy::ConfigurationUtility::TryAddReplicaToList(
     return false;
 }
 
-FABRIC_REPLICA_INFORMATION FailoverUnitProxy::ConfigurationUtility::CreateReplicaInformation(
+FABRIC_REPLICA_INFORMATION ReplicaConfiguration::CreateReplicaInformation(
     Common::ScopedHeap & heap,
     Reliability::ReplicaDescription const & description,
     ReplicaRole::Enum role,

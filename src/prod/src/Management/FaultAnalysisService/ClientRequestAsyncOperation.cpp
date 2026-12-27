@@ -3,13 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AgentTypes.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "client/ClientServerTransport/RepairMessageTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
-using namespace Reliability;
-using namespace Store;
 using namespace std;
 using namespace ClientServerTransport;
 

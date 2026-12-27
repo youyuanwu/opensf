@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PlacementReplica.h"
-#include "ApplicationEntry.h"
+#include "EngineTypes.h"
 #include "TempSolution.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

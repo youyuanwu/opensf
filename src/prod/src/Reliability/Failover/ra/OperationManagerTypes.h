@@ -1,0 +1,17 @@
+#pragma once
+
+#include "Common/ApiMonitoring.ApiCallDescription.h"
+#include "Common/AsyncOperation.h"
+#include "Common/DateTime.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Reliability/Failover/FailoverPointers.h"
+#include "Infrastructure.LookupTableValue.h"
+#include "Infrastructure.LookupTable.h"
+#include "Infrastructure.LookupTableBuilder.h"
+#include "ExecutingOperation.h"
+#include "ExecutingOperationList.h"
+#include "OperationManager.h"
+#include "FailoverUnitProxyOperationManagerBase.h"
+#include "ServiceOperationManager.h"
+#include "ReplicatorOperationManager.h"

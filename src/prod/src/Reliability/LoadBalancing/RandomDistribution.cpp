@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/IntegerTypes.h"
 #include "RandomDistribution.h"
 
-#include <algorithm>
-#include <random>
+import std;
 
 using namespace std;
-using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 RandomDistribution::RandomDistribution(uint32_t seed)

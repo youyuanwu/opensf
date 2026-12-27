@@ -110,7 +110,14 @@ set(RA_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(RA.Test ${RA_TEST_SOURCES} CONFIG ../RA.Test.exe.cfg
         RESCAN Failover FailoverFM ResourceMonitorConfig ${SF_FAILOVER_TEST_ARCHIVES})
-    add_precompiled_header(RA.Test ../stdafx.h)
+    set(ra_testing "${CMAKE_SOURCE_DIR}/opensf/modules/failover/ra/testing.cppm")
+    set(ra_scenarios "${CMAKE_SOURCE_DIR}/opensf/modules/failover/ra/scenarios.cppm")
+    set_property(TARGET RA.Test PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(RA.Test PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES "${ra_testing}" "${ra_scenarios}")
+    set_source_files_properties("${ra_testing}" PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_property(TARGET RA.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(../stdafx.cpp PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     set_tests_properties(RA.Test PROPERTIES TIMEOUT 300)
     return()
 endif()

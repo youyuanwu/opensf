@@ -55,7 +55,12 @@ include_directories("../../../../ktllogger/sys/ktlshim")
 
 add_library(objects_LoggingReplicator OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_LoggingReplicator ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_target_properties(objects_LoggingReplicator PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_LoggingReplicator ../stdafx.h)
+endif()
 
 add_library(${lib_LoggingReplicator} STATIC $<TARGET_OBJECTS:objects_LoggingReplicator>)
 target_link_libraries(${lib_LoggingReplicator}

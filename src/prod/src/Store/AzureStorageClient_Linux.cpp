@@ -2,7 +2,13 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include <memory>
+#include "Common/ErrorCode.h"
+
+namespace Store { class PartitionedReplicaId; }
+#include "AzureStorageClient.h"
+
+import std;
 
 using namespace Common;
 using namespace std;

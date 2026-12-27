@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/ComponentRoot.h"
+#include "Common/ScopedHeap.h"
+#include "api/definitions/IStatefulServiceReplicaStatusResult.h"
+
+import std;
+import opensf.servicemodel.query;
+
+#include "KeyValueStoreQueryResultWrapper.h"
 
 using namespace std;
 using namespace Common;

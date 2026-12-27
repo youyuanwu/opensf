@@ -3,8 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <arpa/inet.h>
+#include "Common/Types.h"
+#include <ktl.h>
 #include "BinaryWriter.h"
+
+using namespace DNS;
 
 BinaryWriter::BinaryWriter(
     __in KBuffer& buffer

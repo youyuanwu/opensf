@@ -3,12 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ScopedHeap.h"
+
+import opensf.api.store;
+
+#include "api/wrappers/ComEseLocalStoreSettingsResult.h"
 
 using namespace Api;
 using namespace Common;
-using namespace ServiceModel;
-using namespace std;
 
 ComEseLocalStoreSettingsResult::ComEseLocalStoreSettingsResult(IEseLocalStoreSettingsResultPtr const & impl)
     : impl_(impl)

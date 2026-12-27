@@ -5,51 +5,7 @@
 
 #pragma once
 
-#define RELIABLECOLLECTIONRUNTIME_TAG 'rcRT'
-#define TEST_CEXPORT_TAG 'teCT'
-
-// External dependencies
-#include "../../txnreplicator/TransactionalReplicator.Public.h"
-#include "../../utilities/LockMode.h"
-#include "../../tstore/Store.Public.h"
-#include "../../reliableconcurrentqueue/ReliableConcurrentQueue.Public.h"
-
-#ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
-#include "../../utilities/KAutoHashTable.h"
-#include "../../tstore/Diagnostics.h"
-#include "../../utilities/Dictionary.h"
-#include "../../utilities/DictionaryEnumerator.h"
-#include "../../tstore/ConcurrentDictionary2.h"
-#endif
-#include "../../utilities/StatusConverter.h"
-#include <SfStatus.h>
-#include "../../common/DataCommon.h"
-
-namespace Data
-{
-    namespace Interop
-    {
-        using ::_delete;
-    }
-}
-
-#ifndef WIN32
-#define UNDER_PAL
-#endif
-#define _EXPORTING
-#include "../ReliableCollectionRuntime/dll/ReliableCollectionRuntime.h"
-#include "../ReliableCollectionRuntime/dll/ReliableCollectionRuntime.Internal.h"
-#include "TestSettings.h"
-#include "BackupCallbackHandler.h"
-#include "DictionaryChangeHandler.h"
-#include "StateManagerChangeHandler.h"
-#include "TransactionChangeHandler.h"
-#include "RCREventSource.h"
-#include "StateProviderInfo.h"
-#include "StateProviderFactory.h"
-#include "ComStateProviderFactory.h"
-#include "CompatRDStateProvider.h"
-#include "ConfigurationPackageChangeHandler.h"
+#include "RuntimeTypes.h"
 
 // External dependencies
 // Test headers

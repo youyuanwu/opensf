@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SenderTypes.h"
+#include "Common/Event.h"
+#include "Common/Threadpool.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.events;
 
 namespace Reliability {
 namespace ReplicationComponent {

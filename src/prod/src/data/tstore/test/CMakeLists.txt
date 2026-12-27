@@ -13,7 +13,8 @@ if(BUILD_SF_NATIVE)
         ../MockTransactionalReplicator.cpp
         ../MockStateManager.cpp
         ../TestTransactionContext.cpp)
-    add_precompiled_header(tstore.test ../stdafx.h)
+    set_target_properties(tstore.test PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
     target_link_libraries(tstore.test PRIVATE TStore data.testcommon)
     set_tests_properties(tstore.test PROPERTIES TIMEOUT 180)
     return()

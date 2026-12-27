@@ -22,7 +22,7 @@ namespace Reliability
             void Open(
                 ReconfigurationAgentProxyId const & id, 
                 Federation::NodeInstance const & nodeInstance,
-                wstring const & nodeName);
+                std::wstring const & nodeName);
             
             void Close();
             
@@ -44,7 +44,7 @@ namespace Reliability
             void OnHealthEvent(
                 Common::SystemHealthReportCode::Enum code, 
                 Common::ApiMonitoring::MonitoringHealthEventList const & events, 
-                ApiMonitoring::MonitoringComponentMetadata const & metaData,
+                Common::ApiMonitoring::MonitoringComponentMetadata const & metaData,
                 Common::TimeSpan const & ttl,
                 std::wstring const & status);
 

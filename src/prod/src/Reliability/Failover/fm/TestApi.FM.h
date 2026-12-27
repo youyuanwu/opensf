@@ -10,7 +10,7 @@
 #include "Reliability/Failover/common/ReplicaRole.h"
 #include "Reliability/Failover/common/ReplicaStates.h"
 #include "Reliability/Failover/fm/FailoverUnitHealthState.h"
-#include "Reliability/LoadBalancing/PlacementAndLoadBalancingPublic.h"
+#include "PlacementTypes.h"
 #include "Reliability/LoadBalancing/PlacementAndLoadBalancingTestHelper.h"
 #include "Reliability/Failover/TestApi.FailoverPointers.h"
 

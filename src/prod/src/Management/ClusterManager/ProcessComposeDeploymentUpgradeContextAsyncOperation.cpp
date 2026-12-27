@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "UpgradeOperationTypes.h"
+#include "ProcessApplicationUpgradeContextAsyncOperation.h"
+#include "DeleteApplicationTypeContextAsyncOperation.h"
+#include "ProcessComposeDeploymentUpgradeContextAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

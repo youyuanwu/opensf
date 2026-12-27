@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/TcpSendTarget.h"
+#include "Transport/AcceptThrottle.h"
+
+import std;
+import opensf.common.tracing;
 
 #define PERF_COUNTER_OBJECT_PROCESS L"Process"
 #define PERF_COUNTER_THREAD_COUNT L"Thread Count"

@@ -3,12 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
+#include "Federation/SiteNodeTypes.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Federation/GlobalStoreProvider.h"
+#include "Federation/FederationSubsystem.h"
+#include "Federation/FederationConfig.h"
+#include "Federation/SiteNodeHelper.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
-#include "SiteNodeHelper.h"
+import std;
+import opensf.common.tracing;
 
 namespace FederationUnitTests
 {

@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include "Test.Utility.ReadContext.h"
 /* 
 This file contains code that defines the RA State Machine Unit testing infrastructure
 

@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TSReplicaTypes.h"
+#include <KUnknown.h>
+#include "Common/Threadpool.h"
+#include "Reliability/Replication/SettingsTypes.h"
+#include "api/definitions/IStoreEventHandler.h"
+#include "api/wrappers/ComDataLossHandler.h"
+#include "data/txnreplicator/statemanager/FactoryArguments.h"
+#include "data/txnreplicator/statemanager/IStateProvider2Factory.h"
+#include "data/tstore/StoreStateProviderFactory.h"
+#include "QueryTypes.h"
+#include "ScopedActiveFlag.h"
+#include "StoreConfig.h"
+#include "TSEnumeration.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Api;
 using namespace Common;
@@ -499,7 +514,7 @@ ErrorCode TSReplicatedStore::ReadExact(
     __in TransactionSPtr const & txSPtr,
     __in wstring const & type,
     __in wstring const & key,
-    __out vector<byte> & value,
+    __out vector<::byte> & value,
     __out __int64 & operationLsn)
 {
     FILETIME unusedLastModified;
@@ -510,7 +525,7 @@ ErrorCode TSReplicatedStore::ReadExact(
     __in TransactionSPtr const & txSPtr,
     __in wstring const & type,
     __in wstring const & key,
-    __out vector<byte> & value,
+    __out vector<::byte> & value,
     __out __int64 & operationLsn,
     __out FILETIME & lastModified)
 {

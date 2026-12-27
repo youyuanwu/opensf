@@ -179,7 +179,7 @@ namespace Reliability
                 {
                     AssertIsStarted();
                     TESTASSERT_IF(phaseDuration != Common::TimeSpan::Zero, "Updating a phase duration which is non zero");
-					StopwatchTime now = clock.Now();
+                    Common::StopwatchTime now = clock.Now();
                     phaseDuration = now - phaseStartTime_;
                     phaseStartTime_ = now;
                     return now;

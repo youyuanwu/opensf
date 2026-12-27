@@ -3,8 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricComponent.h"
+#include "Common/Guid.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/Threadpool.h"
+#include "Hosting2/ProcessConsoleRedirector.Linux.h"
 #include <fcntl.h>
+#include <unistd.h>
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

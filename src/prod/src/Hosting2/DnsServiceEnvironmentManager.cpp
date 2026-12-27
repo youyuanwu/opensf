@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/Timer.h"
+#include "Hosting2/HostContextTypes.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Common/IpUtility.h"
+#include "Management/DnsService/config/DnsServiceConfig.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "Common/RegistryKey.h"
+#include "Hosting2/ConfigureNodeForDnsService.h"
+#include "Hosting2/DnsServiceEnvironmentManager.h"
+
+import std;
+import opensf.common.tracing;
 
 #if !defined(PLATFORM_UNIX)
 #include <dhcpcsdk.h>

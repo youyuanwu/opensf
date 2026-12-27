@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.servicemodel.query;
 
 using namespace std;
 using namespace Common;
@@ -65,8 +72,8 @@ void ClusterLoadInformationQueryResult::ToPublicApi(
     __in Common::ScopedHeap & heap, 
     __out FABRIC_CLUSTER_LOAD_INFORMATION & publicClusterLoadInformationQueryResult) const 
 {
-    publicClusterLoadInformationQueryResult.LastBalancingStartTimeUtc = lastBalancingStartTimeUtc_.AsFileTime;
-    publicClusterLoadInformationQueryResult.LastBalancingEndTimeUtc = lastBalancingEndTimeUtc_.AsFileTime;
+    publicClusterLoadInformationQueryResult.LastBalancingStartTimeUtc = lastBalancingStartTimeUtc_.get_AsFileTime();
+    publicClusterLoadInformationQueryResult.LastBalancingEndTimeUtc = lastBalancingEndTimeUtc_.get_AsFileTime();
     auto loadMetricInformationList = heap.AddItem<::FABRIC_LOAD_METRIC_INFORMATION_LIST>();
     loadMetricInformationList->Count = static_cast<ULONG>(loadMetricInformation_.size());
     auto loadMetricInformationArray = heap.AddArray<FABRIC_LOAD_METRIC_INFORMATION>(loadMetricInformation_.size());
@@ -110,7 +117,7 @@ void ClusterLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common::F
 std::wstring ClusterLoadInformationQueryResult::ToString() const
 {    
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ClusterLoadInformationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ClusterLoadInformationQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();

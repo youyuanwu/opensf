@@ -3,12 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <map>
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerialization.h"
+#include "Hosting2/ConfigureContainerCertificateExportReply.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
-
 using namespace Hosting2;
 
 ConfigureContainerCertificateExportReply::ConfigureContainerCertificateExportReply()

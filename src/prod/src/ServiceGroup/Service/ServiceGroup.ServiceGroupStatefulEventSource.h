@@ -5,7 +5,9 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/Utility.h"
+#include <synchapi.h>
 
 namespace ServiceGroup
 {

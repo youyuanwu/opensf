@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatedStoreTypes.h"
+#include "Common/Global.h"
+#include "Common/Threadpool.h"
+#include "ReplicatedStoreEvent.h"
+#include "ReplicatedStore.StateChangeAsyncOperation.h"
+#include "ReplicatedStore.StateMachine.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.events;
 
 using namespace Common;
 using namespace std;

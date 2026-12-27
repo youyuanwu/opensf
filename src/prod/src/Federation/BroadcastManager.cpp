@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/BroadcastTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/PointToPointTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Federation/BroadcastRangeHeader.h"
+#include "Federation/BroadcastRelatesToHeader.h"
+#include "Federation/BroadcastStepHeader.h"
+#include "Common/ReaderQueue.h"
+#include "Federation/BroadcastReplyContext.h"
+
+import std;
+import opensf.federation.events;
+import opensf.federation.receivers;
+import opensf.common.tracing;
 
 using namespace Federation;
 using namespace Transport;
@@ -233,7 +246,8 @@ bool BroadcastManager::DispatchBroadcastMessage(
     {
         ASSERT_IFNOT(message->RelatesTo.IsEmpty(), "not a PToP request");
 
-        RequestReceiverContextUPtr context = make_unique<BroadcastRequestReceiverContext>(this->siteNode_.GetSiteNodeSPtr(), move(routedRequestContext), from, broadcastHeader.From, broadcastHeader.BroadcastId);
+        auto context = CreateBroadcastRequestReceiverContext(
+            this->siteNode_.GetSiteNodeSPtr(), move(routedRequestContext), from, broadcastHeader.From, broadcastHeader.BroadcastId);
         this->siteNode_.GetPointToPointManager().ActorDispatchRequest(message, context);
     }
     else
@@ -241,7 +255,7 @@ bool BroadcastManager::DispatchBroadcastMessage(
         OneWayReceiverContextUPtr context;
         if (broadcastHeader.ExpectsAck)
         {
-            context = make_unique<BroadcastAckReceiverContext>(*this, broadcastHeader.BroadcastId, from, broadcastHeader.From);
+            context = CreateBroadcastAckReceiverContext(*this, broadcastHeader.BroadcastId, from, broadcastHeader.From);
         }
         else
         {

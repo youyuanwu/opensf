@@ -3,10 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ParameterValidator.h"
+#include "Common/Path.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/ServiceModelMacros.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
-using namespace Naming;
 using namespace ServiceModel;
 using namespace std;
 
@@ -52,7 +64,7 @@ Common::ErrorCode ExternalStoreProvisionApplicationTypeDescription::CheckIsValid
         auto error = IsValidSfpkgDownloadPath(applicationPackageDownloadUri_);
         if (!error.IsSuccess())
         {
-            Trace.WriteWarning(TraceComponent, "IsValidSfpkgDownloadPath returned {0}: {1}", error, error.Message);
+            Trace.WriteWarning(TraceComponent, "IsValidSfpkgDownloadPath returned {0}: {1}", error, error.get_Message());
             return error;
         }
 

@@ -3,9 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "JobItemTypes.h"
+#include "Node.StateTypes.h"
+#include "Node.ServiceTypeUpdateTypes.h"
+#include "Node.ServiceTypeUpdateProcessor.h"
+#include "Query.Types.h"
+#include "Infrastructure.ThreadpoolTypes.h"
+#include "Message.h"
+#include "MessageBodyTypeTraits.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
+#include "ServiceModel/management/HealthManager/ReportHealthMessageBody.h"
+#include "ServiceModel/management/HealthManager/GetSequenceStreamProgressMessageBody.h"
+#include "client/ClientServerTransport/ClientServerRequestMessage.h"
+#include "client/ClientServerTransport/HealthManagerTcpMessage.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h"
 
-#include "ServiceModel/management/ResourceMonitor/public.h"
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

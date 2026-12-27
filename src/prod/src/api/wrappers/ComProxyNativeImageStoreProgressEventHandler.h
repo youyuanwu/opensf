@@ -14,6 +14,9 @@ namespace Api
         DENY_COPY(ComProxyNativeImageStoreProgressEventHandler);
 
     public:
+        static INativeImageStoreProgressEventHandlerPtr Create(
+            IFabricNativeImageStoreProgressEventHandler const * handler);
+
         explicit ComProxyNativeImageStoreProgressEventHandler(Common::ComPointer<IFabricNativeImageStoreProgressEventHandler> const & comImpl);
 
         virtual ~ComProxyNativeImageStoreProgressEventHandler();

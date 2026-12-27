@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ManagerTypes.h"
+#include "CacheTypes.h"
+#include "ApplicationTypes.h"
+#include "MessageTypes.h"
+#include "FederationTypes.h"
+#include "client/HealthReportingTypes.h"
+#include "Reliability/Failover/common/GenerationProposalReplyMessageBody.h"
+#include "Reliability/Failover/common/GenerationUpdateMessageBody.h"
+#include "Reliability/Failover/common/LFUMMessageBody.h"
+#include "GFUMMessageBody.h"
+#include "RebuildContext.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

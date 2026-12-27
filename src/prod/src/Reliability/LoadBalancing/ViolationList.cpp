@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PlacementEntryTypes.h"
 #include "ViolationList.h"
-#include "Checker.h"
-#include "PlacementAndLoadBalancing.h"
-#include "IViolation.h"
-#include "PLBConfig.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -251,5 +251,5 @@ void ViolationList::WriteTo(Common::TextWriter& writer, Common::FormatOptions co
 
 void ViolationList::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

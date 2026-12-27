@@ -3,8 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Management/DnsService/include/DnsPropertyValue.h"
+#include "RolloutOperationTypes.h"
+#include "DeleteServiceContextAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

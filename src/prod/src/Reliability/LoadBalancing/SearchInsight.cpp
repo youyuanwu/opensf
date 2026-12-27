@@ -3,10 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PlacementAndLoadBalancing.h"
+#include "Common/Guid.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "ServiceModel/federation/NodeId.h"
 #include "SearchInsight.h"
-#include "PartitionEntry.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
+import opensf.loadbalancing.entries;
 
 using namespace std;
 using namespace Common;
@@ -121,5 +127,5 @@ void SearchInsight::WriteTo(TextWriter& writer, FormatOptions const&) const
 
 void SearchInsight::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

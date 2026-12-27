@@ -47,18 +47,18 @@ namespace Management
             Management::ResourceManager::IpcResourceManagerService & get_ResourceManager() const { return this->resourceManager_; }
 
             __declspec(property(get = get_TraceComponent)) Common::StringLiteral const & TraceComponent;
-            virtual Common::StringLiteral const & get_TraceComponent() const = NULL;
+            virtual Common::StringLiteral const & get_TraceComponent() const = 0;
 
             void SetReply(std::unique_ptr<ServiceModel::ClientServerMessageBody> body);
 
             void SetReply(Transport::MessageUPtr && replyMsg);
 
-            virtual void OnTimeout(AsyncOperationSPtr const &) override;
-            virtual void OnStart(AsyncOperationSPtr const &) override;
+            virtual void OnTimeout(Common::AsyncOperationSPtr const &) override;
+            virtual void OnStart(Common::AsyncOperationSPtr const &) override;
             virtual void OnCompleted() override;
             virtual void OnCancel() override;
 
-            virtual void Execute(Common::AsyncOperationSPtr const & thisSPtr) = NULL;
+            virtual void Execute(Common::AsyncOperationSPtr const & thisSPtr) = 0;
 
             void Complete(Common::AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & errorCode);
 

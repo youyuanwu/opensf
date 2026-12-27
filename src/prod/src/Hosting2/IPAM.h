@@ -115,7 +115,7 @@ namespace Hosting2
         std::list<std::wstring> GetGhostReservations();
 
         // Get the subnet(CIDR) and gateway ip address for the vnet
-        Common::ErrorCode GetSubnetAndGatewayIpAddress(wstring &subnetCIDR, uint &gatewayIpAddress);
+        Common::ErrorCode GetSubnetAndGatewayIpAddress(std::wstring &subnetCIDR, uint &gatewayIpAddress);
 
         // Get the number of ips that are currently managed, and not
         // reserved.
@@ -180,7 +180,7 @@ namespace Hosting2
         // config: The configuration data to apply.
         //
         // Returns: Subnet and gateway ip address.
-        void GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, wstring &subnetCIDR, uint &gatewayIp);
+        void GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, std::wstring &subnetCIDR, uint &gatewayIp);
 
         // RemoveGhostIf: This helper method removes the supplied reservation
         // from the set of ghost reservations, if it was present.  Otherwise,
@@ -189,7 +189,7 @@ namespace Hosting2
         // The arguments are:
         //  reservationId: the reservation key to remove.
         //
-        void RemoveGhostIf(wstring const &reservationId);
+        void RemoveGhostIf(std::wstring const &reservationId);
 
         // FormatSetAsWString: This helper method returns the entries in the
         // incoming set into a new line separated string.
@@ -250,13 +250,13 @@ namespace Hosting2
         uint gatewayIpAddress_;
 
         // Subnet address for the vnet in CIDR format
-        wstring subnetCIDR_;
+        std::wstring subnetCIDR_;
 
         // Is refresh processing cancelled
         bool refreshProcessingCancelled_;
 
         // Reference to refresh operation. 
         // This is used to cancel the operation when processing is cancelled.
-        AsyncOperationSPtr refreshOperation_;
+        Common::AsyncOperationSPtr refreshOperation_;
     };
 }

@@ -59,18 +59,25 @@ jobs:
       - name: Set up sccache
         uses: mozilla-actions/sccache-action@v0.0.11
 
+      # Use Ubuntu's CMake 4.2. The runner's CMake 4.5 adds a libstdc++ std
+      # module alongside the libc++ std.cppm provided by SfFormatting.
       - name: Configure
-        run: cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON
+        run: |
+          /usr/bin/cmake --version
+          /usr/bin/cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON
 
       - name: Build
         shell: bash
         run: |
-          cmake --build --preset linux-dev 2>&1 |
+          /usr/bin/cmake --build --preset linux-dev 2>&1 |
             tee "$RUNNER_TEMP/build.log" |
             awk '/^\[|^FAILED:|: (fatal )?error:|^ld.lld:|^ninja:/ { print; fflush() }'
 
+      - name: Check native module boundaries
+        run: python3 opensf/tools/check_modules.py
+
       - name: Package native tests
-        run: cmake --build --preset linux-dev --target package-tests
+        run: /usr/bin/cmake --build --preset linux-dev --target package-tests
 
       - name: Upload native test bundle
         uses: actions/upload-artifact@v7

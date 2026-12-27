@@ -3,8 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <arpa/inet.h>
+#include "Common/Types.h"
+#include <ktl.h>
 #include "BinaryReader.h"
+
+using namespace DNS;
 
 BinaryReader::BinaryReader(
     __in KBuffer& buffer,

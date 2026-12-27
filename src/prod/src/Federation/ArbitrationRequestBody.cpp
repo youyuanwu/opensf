@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TimeSpan.h"
+#include "LeaseAgent/LeaseAgentInstance.h"
+#include "Federation/ArbitrationType.h"
+#include "Federation/ArbitrationRequestBody.h"
 
-using namespace std;
+import opensf.common.formatting;
+
 using namespace Common;
 using namespace LeaseWrapper;
 using namespace Federation;

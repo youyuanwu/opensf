@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricServiceCommunication_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/StringUtility.h"
+#include "Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h"
+#include "api/definitions/IServiceCommunicationClientFactory.h"
+#include "api/wrappers/ComFabricServiceCommunicationClient.h"
+#include "api/wrappers/ComFabricServiceCommunicationClientFactory.h"
+
+import std;
+import opensf.api.communication;
 
 using namespace std;
 using namespace Common;
@@ -58,8 +68,8 @@ ComFabricServiceCommunicationClientFactory::~ComFabricServiceCommunicationClient
     error = impl_->CreateServiceCommunicationClient(
         address,
         transportsettings,
-        WrapperFactory::create_rooted_com_proxy(notificationHandler),
-        WrapperFactory::create_rooted_com_proxy(connectionEventHandler),
+        CreateMessageHandler(notificationHandler),
+        CreateConnectionEvents(connectionEventHandler),
         clientPtr);
         
 
@@ -68,7 +78,7 @@ ComFabricServiceCommunicationClientFactory::~ComFabricServiceCommunicationClient
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    ComPointer<IFabricServiceCommunicationClient> clientCPtr = WrapperFactory::create_com_wrapper(clientPtr);
+    ComPointer<IFabricServiceCommunicationClient> clientCPtr = make_com<ComFabricServiceCommunicationClient, IFabricServiceCommunicationClient>(clientPtr);
     *client = clientCPtr.DetachNoRelease();
     return S_OK;
 }

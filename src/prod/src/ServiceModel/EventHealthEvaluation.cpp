@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/HMResource.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
+import opensf.servicemodel.events;
 
 using namespace std;
 using namespace Common;
@@ -85,47 +102,47 @@ Common::ErrorCode EventHealthEvaluation::FromPublicApi(
 
 wstring EventHealthEvaluation::GetUnhealthyEvaluationDescription(wstring const & indent) const
 {
-    return wformatString("{0}{1} '{2}'", indent, description_, unhealthyEvent_.Description);
+    return wformatString("{0}{1} '{2}'", indent, description_, unhealthyEvent_.get_Description());
 }
 
 void EventHealthEvaluation::SetDescription()
 {
-    if (unhealthyEvent_.IsExpired)
+    if (unhealthyEvent_.get_IsExpired())
     {
         description_ = wformatString(
             HMResource::GetResources().HealthEvaluationExpiredEvent,
-            unhealthyEvent_.State,
-            unhealthyEvent_.SourceId,
-            unhealthyEvent_.Property,
-            unhealthyEvent_.LastModifiedUtcTimestamp,
-            unhealthyEvent_.TimeToLive);
+            unhealthyEvent_.get_State(),
+            unhealthyEvent_.get_SourceId(),
+            unhealthyEvent_.get_Property(),
+            unhealthyEvent_.get_LastModifiedUtcTimestamp(),
+            unhealthyEvent_.get_TimeToLive());
     }
-    else if (unhealthyEvent_.State == FABRIC_HEALTH_STATE_ERROR || !considerWarningAsError_)
+    else if (unhealthyEvent_.get_State() == FABRIC_HEALTH_STATE_ERROR || !considerWarningAsError_)
     {
         description_ = wformatString(
             HMResource::GetResources().HealthEvaluationUnhealthyEvent,
-            unhealthyEvent_.SourceId,
-            unhealthyEvent_.State,
-            unhealthyEvent_.Property);
+            unhealthyEvent_.get_SourceId(),
+            unhealthyEvent_.get_State(),
+            unhealthyEvent_.get_Property());
     }
     else
     {
         // ConsiderWarningAsError is true and the event was not reported with error state.
         description_ = wformatString(
             HMResource::GetResources().HealthEvaluationUnhealthyEventPerPolicy,
-            unhealthyEvent_.SourceId,
-            unhealthyEvent_.State,
-            unhealthyEvent_.Property);
+            unhealthyEvent_.get_SourceId(),
+            unhealthyEvent_.get_State(),
+            unhealthyEvent_.get_Property());
     }
 }
 
 void EventHealthEvaluation::WriteTo(__in TextWriter& writer, FormatOptions const &) const
 {
-    if (unhealthyEvent_.State == FABRIC_HEALTH_STATE_ERROR)
+    if (unhealthyEvent_.get_State() == FABRIC_HEALTH_STATE_ERROR)
     {
         writer.WriteLine("ErrorEvent: {0}", unhealthyEvent_);
     }
-    else if (unhealthyEvent_.IsExpired)
+    else if (unhealthyEvent_.get_IsExpired())
     {
         writer.WriteLine("ExpiredEvent: {0}", unhealthyEvent_);
     }
@@ -137,11 +154,11 @@ void EventHealthEvaluation::WriteTo(__in TextWriter& writer, FormatOptions const
 
 void EventHealthEvaluation::WriteToEtw(uint16 contextSequenceId) const
 {
-    if (unhealthyEvent_.State == FABRIC_HEALTH_STATE_ERROR)
+    if (unhealthyEvent_.get_State() == FABRIC_HEALTH_STATE_ERROR)
     {
         ServiceModelEventSource::Trace->ErrorEventHealthEvaluationTrace(contextSequenceId, unhealthyEvent_);
     }
-    else if (unhealthyEvent_.IsExpired)
+    else if (unhealthyEvent_.get_IsExpired())
     {
         ServiceModelEventSource::Trace->ExpiredEventHealthEvaluationTrace(contextSequenceId, unhealthyEvent_);
     }

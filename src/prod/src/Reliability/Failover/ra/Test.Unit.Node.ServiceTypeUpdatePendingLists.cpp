@@ -3,20 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "RATestHeaders.h"
+#include "Common/boost-taef.h"
+#include "Node.ServiceTypeUpdateTypes.h"
+
+import std;
+import opensf.common.strings;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::Node;
-using namespace Infrastructure;
 using namespace ServiceModel;
 using namespace Common;
 using namespace std;
-
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
-using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateItemHelper;
 
 class TestServiceTypeUpdatePendingLists
 {
@@ -51,7 +49,6 @@ protected:
 
     void VerifyHasPendingUpdates(bool expected) const;
 
-    unique_ptr<UnitTestContext> testContext_;
     unique_ptr<ServiceTypeUpdatePendingLists> pendingLists_;
 
     ServiceTypeIdentifier SP1;
@@ -62,15 +59,13 @@ protected:
 
 bool TestServiceTypeUpdatePendingLists::TestSetup()
 {
-    testContext_ = UnitTestContext::Create();
-
-    // Constants
-    SP1 = Default::GetInstance().SP1_FTContext.STInfo.ServiceTypeId;
-    SL1 = Default::GetInstance().SL1_FTContext.STInfo.ServiceTypeId;
-    SV1 = Default::GetInstance().SV1_FTContext.STInfo.ServiceTypeId;
-    FUIDs[SP1] = Default::GetInstance().SP1_FTContext.FUID;
-    FUIDs[SL1] = Default::GetInstance().SL1_FTContext.FUID;
-    FUIDs[SV1] = Default::GetInstance().SV1_FTContext.FUID;
+    ServicePackageIdentifier package(ApplicationIdentifier(L"AppType", 0), L"SP1");
+    SP1 = ServiceTypeIdentifier(package, L"SP1_ST");
+    SL1 = ServiceTypeIdentifier(package, L"SL1_ST");
+    SV1 = ServiceTypeIdentifier(package, L"SV1_ST");
+    FUIDs.try_emplace(SP1);
+    FUIDs.try_emplace(SL1);
+    FUIDs.try_emplace(SV1);
 
     // Initialize
     pendingLists_ = make_unique<ServiceTypeUpdatePendingLists>();
@@ -209,7 +204,7 @@ void TestServiceTypeUpdatePendingLists::VerifyHasPendingUpdates(bool expected) c
 
 bool TestServiceTypeUpdatePendingLists::TestCleanup()
 {
-    testContext_->Cleanup();
+    pendingLists_.reset();
     return true;
 }
 

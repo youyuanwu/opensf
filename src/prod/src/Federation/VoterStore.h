@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <queue>
+
 namespace Federation
 {
     class SerializedVoterStoreEntry;

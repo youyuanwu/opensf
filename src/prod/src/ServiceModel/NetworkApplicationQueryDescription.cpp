@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/ParameterValidator.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.servicemodel.query;
 
 using namespace ServiceModel;
 using namespace std;
@@ -36,7 +49,7 @@ ErrorCode NetworkApplicationQueryDescription::FromPublicApi(FABRIC_NETWORK_APPLI
             "NetworkApplicationQueryDescription::FromPublicApi failed to parse ApplicationNameFilter = {0} error = {1}. errormessage = {2}",
             networkApplicationQueryDescription.ApplicationNameFilter,
             error,
-            error.Message);
+            error.get_Message());
 
         return error;
     }

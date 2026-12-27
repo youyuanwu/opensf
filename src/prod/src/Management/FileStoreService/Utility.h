@@ -65,14 +65,14 @@ namespace Management
                     , storeName_(storeName)
                     , ntlmPasswordSecret_(ntlmPasswordSecret)
                 {
-                    X509StoreLocation::Parse(storeLocation, storeLocation_);
+                    Common::X509StoreLocation::Parse(storeLocation, storeLocation_);
                 }
 
                 __declspec(property(get = get_CommonName)) std::wstring const & CommonName;
                 std::wstring const & get_CommonName() const { return commonName_; }
 
-                __declspec(property(get = get_StoreLocation)) X509StoreLocation::Enum StoreLocation;
-                X509StoreLocation::Enum get_StoreLocation() const { return storeLocation_; }
+                __declspec(property(get = get_StoreLocation)) Common::X509StoreLocation::Enum StoreLocation;
+                Common::X509StoreLocation::Enum get_StoreLocation() const { return storeLocation_; }
 
                 __declspec(property(get = get_StoreName)) std::wstring const & StoreName;
                 std::wstring const & get_StoreName() const { return storeName_; }
@@ -82,7 +82,7 @@ namespace Management
 
             private:
                 std::wstring commonName_;
-                X509StoreLocation::Enum storeLocation_;
+                Common::X509StoreLocation::Enum storeLocation_;
                 std::wstring storeName_;
                 Common::SecureString ntlmPasswordSecret_;
             };

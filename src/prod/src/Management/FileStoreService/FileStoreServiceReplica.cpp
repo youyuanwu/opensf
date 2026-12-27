@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FileReplicaTypes.h"
+#include "FileStorePartitionInfo.h"
+#include "api/definitions/IStoreEnumerator.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "api/definitions/IPropertyManagementClient.h"
+#include "api/definitions/IPropertyBatchResult.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -12,7 +20,6 @@ using namespace Naming;
 using namespace Reliability;
 using namespace ServiceModel;
 using namespace Transport;
-using namespace Query;
 using namespace Store;
 using namespace SystemServices;
 using namespace Api;

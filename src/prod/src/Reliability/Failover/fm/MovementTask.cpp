@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FailoverUnitTypes.h"
+#include "ManagerTypes.h"
+#include "NodeCacheTypes.h"
+#include "PlacementTypes.h"
+#include "Reliability/LoadBalancing/DecisionToken.h"
+#include "TraceAction.h"
+#include "MovementTask.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

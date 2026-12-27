@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "api/wrappers/TransportCallbacks.h"
+
 namespace Api
 {
     class ComFabricTransportClientFactory 

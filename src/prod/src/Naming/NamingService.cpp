@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include "MessageTypes.h"
+#include "ServiceAdminTypes.h"
+#include "StoreServiceFactoryTypes.h"
+#include "GatewayTypes.h"
+#include "Common/TimedAsyncOperation.h"
+#include "ktllogger/KtlLoggerPointers.h"
+#include "Hosting2/IRuntimeSharingHelper.h"
+#include "api/wrappers/ComStatefulServiceFactory.h"
+#include "Constants.h"
+#include "GatewayManagerWrapper.h"
+#include "TestGatewayManager.h"
+namespace SystemServices { class ServiceRoutingAgentHeader; }
+#include "NamingUtility.h"
+
+import std;
+import opensf.common.tracing;
  
 using namespace Api;
 using namespace Transport;
@@ -12,7 +28,6 @@ using namespace Client;
 using namespace Reliability;
 using namespace Federation;
 using namespace std;
-using namespace Store;
 using namespace ServiceModel;
 
 namespace Naming

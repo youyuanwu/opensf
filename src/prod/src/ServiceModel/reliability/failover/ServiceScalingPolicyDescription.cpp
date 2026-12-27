@@ -2,7 +2,23 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
+#include "ServiceModel/reliability/failover/ScalingTriggerKind.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.common.xml;
+import opensf.servicemodel.failover;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -99,16 +115,16 @@ Common::TimeSpan ServiceScalingPolicyDescription::GetScalingInterval() const
         Common::Assert::TestAssert("Attempting to get scaling interval when trigger_ is nullptr");
         return TimeSpan::MaxValue;
     }
-    switch (trigger_->Kind)
+    switch (trigger_->get_Kind())
     {
     case ScalingTriggerKind::AveragePartitionLoad:
-        return Common::TimeSpan::FromSeconds((static_pointer_cast<AveragePartitionLoadScalingTrigger>(trigger_))->ScaleIntervalInSeconds);
+        return Common::TimeSpan::FromSeconds((static_pointer_cast<AveragePartitionLoadScalingTrigger>(trigger_))->get_ScaleIntervalInSeconds());
     case ScalingTriggerKind::AverageServiceLoad:
-        return Common::TimeSpan::FromSeconds((static_pointer_cast<AverageServiceLoadScalingTrigger>(trigger_))->ScaleIntervalInSeconds);
+        return Common::TimeSpan::FromSeconds((static_pointer_cast<AverageServiceLoadScalingTrigger>(trigger_))->get_ScaleIntervalInSeconds());
     default:
         Common::Assert::TestAssert(
             "Attempting to get scaling interval when trigger_ kind is unknown. Kind={0}.",
-            trigger_->Kind);
+            trigger_->get_Kind());
         return TimeSpan::MaxValue;
     }
 }
@@ -182,14 +198,14 @@ Common::ErrorCode ServiceScalingPolicyDescription::Validate(bool isStateful) con
     }
     if (mechanism_ != nullptr && trigger_ != nullptr)
     {
-        if (   mechanism_->Kind == ScalingMechanismKind::AddRemoveIncrementalNamedPartition
-            && trigger_->Kind == ScalingTriggerKind::AveragePartitionLoad)
+        if (   mechanism_->get_Kind() == ScalingMechanismKind::AddRemoveIncrementalNamedPartition
+            && trigger_->get_Kind() == ScalingTriggerKind::AveragePartitionLoad)
         {
             // When looking at partition load, scaling is only by instance count.
             return ErrorCode(ErrorCodeValue::InvalidServiceScalingPolicy, GET_NS_RC(ScalingPolicy_Partitions_Scaling));
         }
-        if (   mechanism_->Kind == ScalingMechanismKind::PartitionInstanceCount
-            && trigger_->Kind == ScalingTriggerKind::AverageServiceLoad)
+        if (   mechanism_->get_Kind() == ScalingMechanismKind::PartitionInstanceCount
+            && trigger_->get_Kind() == ScalingTriggerKind::AverageServiceLoad)
         {
             // When looking at service load, scaling is only by adding or removing partitions.
             return ErrorCode(ErrorCodeValue::InvalidServiceScalingPolicy, GET_NS_RC(ScalingPolicy_Instances_Scaling));

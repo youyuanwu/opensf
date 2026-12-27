@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -37,7 +47,7 @@ PartitionHealthStateFilter::~PartitionHealthStateFilter()
 wstring PartitionHealthStateFilter::ToJsonString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<PartitionHealthStateFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<PartitionHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
          return wstring();
@@ -48,7 +58,7 @@ wstring PartitionHealthStateFilter::ToJsonString() const
 
 ErrorCode PartitionHealthStateFilter::FromJsonString(wstring const & str, __inout PartitionHealthStateFilter & filter)
 {
-    return JsonHelper::Deserialize(filter, str);
+    return opensf::deserialize_json(filter, str);
 }
 
 bool PartitionHealthStateFilter::IsRespected(FABRIC_HEALTH_STATE healthState) const

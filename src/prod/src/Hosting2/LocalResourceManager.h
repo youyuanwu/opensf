@@ -46,7 +46,7 @@ namespace Hosting2
 
         // Retrieves available container images from docker
         void GetNodeAvailableContainerImages();
-        void OnGetNodeAvailableContainerImagesCompleted(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously);
+        void OnGetNodeAvailableContainerImagesCompleted(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously);
         // Method for sending avilable containers images to the FM
         void SendAvailableContainerImagesToFM() const;
 
@@ -66,7 +66,7 @@ namespace Hosting2
         Common::ErrorCode RegisterServicePackageInternal(
             ServicePackageInstanceIdentifier const&,
             ServiceModel::ServicePackageResourceGovernanceDescription const&,
-            std::wstring const& = wstring());
+            std::wstring const& = std::wstring());
         void UnregisterServicePackageInternal(
             ServicePackageInstanceIdentifier const&,
             ServiceModel::ServicePackageResourceGovernanceDescription const&);
@@ -77,7 +77,7 @@ namespace Hosting2
             bool isCapacityMismatch,
             bool reportMemoryNotDefined = false,
             bool reportCpuNotDefined = false,
-            std::wstring const & applicationName = wstring());
+            std::wstring const & applicationName = std::wstring());
 
         // Used to determine node capacity when starting LRM.
         Common::FabricNodeConfigSPtr fabricNodeConfig_;
@@ -121,7 +121,7 @@ namespace Hosting2
         int64 getImagesQueryErrors_;
 
         // Available images on node
-        std::vector<wstring> images_;
+        std::vector<std::wstring> images_;
     };
 
     class LocalResourceManagerTestHelper

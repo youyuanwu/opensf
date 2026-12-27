@@ -5,8 +5,13 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include <map>
+#include <synchapi.h>
 #include "Common/ComponentRoot.h"
+#include "Common/Global.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/TraceTaskCodes.h"
 #include "api/definitions/IServiceCommunicationListenerFactory.h"
 #include "TcpClientServerPointers.h"
 

@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Federation/VoterStoreHeader.h"
+#include "Federation/VoterStore.h"
+#include "Common/Threadpool.h"
+
+import std;
+import opensf.federation.events;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -160,7 +170,7 @@ TimeSpan GlobalTimeManager::IncreaseEpoch(int64 epoch)
     TimeSpan delta;
     if (upperLimit_ != TimeSpan::MaxValue)
     {
-        delta = TimeSpan::FromTicks((epoch - epoch_) * FederationConfig::GetConfig().GlobalTimeUncertaintyMaxIncrease.Ticks);
+        delta = TimeSpan::FromTicks((epoch - epoch_) * FederationConfig::GetConfig().GlobalTimeUncertaintyMaxIncrease.get_Ticks());
         upperLimit_ = upperLimit_ + delta;
     }
     else
@@ -178,10 +188,10 @@ int64 GlobalTimeManager::GetUpperLimit(StopwatchTime time)
 {
     if (upperLimit_ == TimeSpan::MaxValue)
     {
-        return DateTime::MaxValue.Ticks;
+        return DateTime::MaxValue.get_Ticks();
     }
 
-    return time.Ticks + upperLimit_.Ticks;
+    return time.Ticks + upperLimit_.get_Ticks();
 }
 
 int64 GlobalTimeManager::GetLowerLimit(StopwatchTime time)
@@ -191,7 +201,7 @@ int64 GlobalTimeManager::GetLowerLimit(StopwatchTime time)
         return 0;
     }
 
-    return time.Ticks + lowerLimit_.Ticks;
+    return time.Ticks + lowerLimit_.get_Ticks();
 }
 
 int64 GlobalTimeManager::GetInfo(int64 & lowerLimit, int64 & upperLimit, bool isAuthority)
@@ -228,7 +238,7 @@ void GlobalTimeManager::Refresh()
             FederationConfig const & config = FederationConfig::GetConfig();
             TimeSpan elapsed = now - lastRefresh_;
 
-            int64 delta = elapsed.Ticks / config.GlobalTimeClockDriftRatio;
+            int64 delta = elapsed.get_Ticks() / config.GlobalTimeClockDriftRatio;
             if (delta > 0)
             {
                 if (upperLimit_ != TimeSpan::MaxValue)
@@ -316,7 +326,7 @@ int64 GlobalTimeManager::GenerateEpoch(int64 currentEpoch)
     else
     {
         TimeSpan range = upperLimit_ - lowerLimit_;
-        return epoch_ + (range.Ticks / FederationConfig::GetConfig().GlobalTimeUncertaintyMaxDecrease.Ticks) + 1;
+        return epoch_ + (range.get_Ticks() / FederationConfig::GetConfig().GlobalTimeUncertaintyMaxDecrease.get_Ticks()) + 1;
     }
 }
 
@@ -338,7 +348,7 @@ void GlobalTimeManager::OnUpdateCompleted(AsyncOperationSPtr const & operation)
 
         if (upperLimit_ == TimeSpan::MaxValue && lowerLimit_ == TimeSpan::MinValue)
         {
-            upperLimit_ = lowerLimit_ = TimeSpan::FromTicks(DateTime::Now().Ticks - Stopwatch::Now().Ticks);
+            upperLimit_ = lowerLimit_ = TimeSpan::FromTicks(DateTime::Now().get_Ticks() - Stopwatch::Now().Ticks);
         }
         else
         {
@@ -352,7 +362,7 @@ void GlobalTimeManager::OnUpdateCompleted(AsyncOperationSPtr const & operation)
                 upperLimit_ = lowerLimit_ + decreaseInterval;
             }
 
-            TimeSpan delta = min(TimeSpan::FromTicks(decreaseInterval.Ticks * (epoch - epoch_)), upperLimit_ - lowerLimit_);
+            TimeSpan delta = min(TimeSpan::FromTicks(decreaseInterval.get_Ticks() * (epoch - epoch_)), upperLimit_ - lowerLimit_);
             lowerLimit_ = lowerLimit_ + delta;
 
             site_.Table.IncreaseGlobalTimeUpperLimitForNodes(delta);
@@ -367,7 +377,7 @@ void GlobalTimeManager::OnUpdateCompleted(AsyncOperationSPtr const & operation)
 
 void GlobalTimeManager::WriteTo(TextWriter& w, FormatOptions const &) const
 {
-    w.Write("{0}:{1}/{2}", epoch_, lowerLimit_.Ticks, upperLimit_.Ticks);
+    w.Write("{0}:{1}/{2}", epoch_, lowerLimit_.get_Ticks(), upperLimit_.get_Ticks());
     if (isAuthority_)
     {
         w.Write(" A");

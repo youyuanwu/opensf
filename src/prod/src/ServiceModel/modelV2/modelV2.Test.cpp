@@ -2,12 +2,17 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
-
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include <vector>
+#include "Common/Directory.h"
+#include "Common/Environment.h"
+#include "Common/FabricSerializer.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "ServiceModel/modelV2/ModelV2Types.h"
+
+import std;
+import opensf.common.formatting;
 
 namespace ServiceModelTests
 {

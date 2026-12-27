@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AsyncOperation.h"
+#include "Common/EnumTrace.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Reliability/Failover/common/ReplicaRole.h"
+#include "FailoverUnitProxyStates.h"
+#include "CatchupResult.h"
+#include "ProxyConfigurationStage.h"
+#include "AccessStatus.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.proxy;
 
 using namespace std;
 using namespace Common;

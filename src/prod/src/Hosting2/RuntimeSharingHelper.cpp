@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/TimeoutHelper.h"
+#include "ktllogger/sys/inc/ktllogger.h"
+#include "ktllogger/KtlLoggerNode.h"
+#include "Hosting2/ComFabricRuntime.h"
+#include "Hosting2/Constants.h"
+#include "Hosting2/IRuntimeSharingHelper.h"
+#include "Hosting2/NonActivatedApplicationHost.h"
+#include "Hosting2/RuntimeSharingHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

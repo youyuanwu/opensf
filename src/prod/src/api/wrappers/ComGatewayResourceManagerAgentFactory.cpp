@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricGatewayResourceManager_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IGatewayResourceManagerAgentFactory.h"
+#include "api/wrappers/ComGatewayResourceManagerAgentFactory.h"
+
+import std;
+import opensf.api.agents;
 
 using namespace std;
 using namespace Common;
@@ -38,7 +45,7 @@ HRESULT ComGatewayResourceManagerAgentFactory::CreateFabricGatewayResourceManage
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    ComPointer<IFabricGatewayResourceManagerAgent> agentCPtr = WrapperFactory::create_com_wrapper(agentPtr);
+    ComPointer<IFabricGatewayResourceManagerAgent> agentCPtr = CreateAgent(agentPtr);
 
     *fabricGatewayResourceManagerAgent = agentCPtr.DetachNoRelease();
 

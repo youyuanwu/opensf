@@ -1,5 +1,12 @@
 if(BUILD_SF_NATIVE)
     add_library(FabricClient SHARED dllmain.cpp)
+    set_target_properties(FabricClient PROPERTIES CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_sources(FabricClient PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/fabricclient/callbacks.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/fabricclient/callbacks.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    target_link_libraries(FabricClient PRIVATE SfApiModules)
     configure_sf_shared_library(FabricClient FabricClient ${SF_CLIENT_ARCHIVES})
     return()
 endif()

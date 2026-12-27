@@ -2,7 +2,16 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/GuestActivationTypes.h"
+#include "Hosting2/ComDummyReplicator.h"
+#include "Hosting2/ComGuestServiceReplica.h"
+#include "Hosting2/Constants.h"
+#include "Common/ComStringResult.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.guest;
 
 using namespace std;
 using namespace Common;
@@ -135,7 +144,7 @@ HRESULT ComGuestServiceReplica::BeginChangeRole(
 
         hr = typeHost_.ActivationManager->BeginActivateCodePackagesAndWaitForEvent(
             &environment /* custom environment */,
-            HostingConfig::GetConfig().ActivationTimeout.Milliseconds,
+            HostingConfig::GetConfig().ActivationTimeout.get_Milliseconds(),
             callback,
             context);
     }
@@ -145,7 +154,7 @@ HRESULT ComGuestServiceReplica::BeginChangeRole(
         this->UnregisterForEvents();
 
         hr = typeHost_.ActivationManager->BeginDeactivateCodePackages(
-                HostingConfig::GetConfig().ActivationTimeout.Milliseconds,
+                HostingConfig::GetConfig().ActivationTimeout.get_Milliseconds(),
                 callback,
                 context);
     }
@@ -234,7 +243,7 @@ HRESULT ComGuestServiceReplica::BeginClose(
     }
 
     return typeHost_.ActivationManager->BeginDeactivateCodePackages(
-        HostingConfig::GetConfig().ActivationTimeout.Milliseconds,
+        HostingConfig::GetConfig().ActivationTimeout.get_Milliseconds(),
         callback,
         context);
 }

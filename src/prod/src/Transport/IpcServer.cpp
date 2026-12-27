@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <openssl/ssl.h>
+#include "Common/CryptoUtility.Linux.h"
+#include "Common/DateTime.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/X509PubKey.h"
+#include "Transport/IpcTypes.h"
+#include "Transport/TransportSecurity.Linux.h"
+#include "Transport/SecurityCredentials.h"
+#include "Transport/TransportConfig.h"
+#include "Transport/TcpFrameHeader.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.transport.endpoints;
+import opensf.transport.internal.events;
 
 using namespace Transport;
 using namespace Common;

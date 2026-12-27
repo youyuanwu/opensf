@@ -3,10 +3,35 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
+#include "Common/FabricComponent.h"
+#include "Common/RootedObject.h"
+#include "Common/AsyncFabricComponent.h"
+#include "Common/ActivityDescription.h"
+#include "Common/FabricConstants.h"
+#include "Common/ProcessUtility.h"
+#include "Common/ProcessWait.h"
+#include "Common/RootedObjectHolderT.h"
+#include "Common/SecurityUtility.h"
+#include "Common/TimeoutHelper.h"
+#include "Transport/IpcTypes.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Path.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "Hosting2/HostingConfig.h"
+#include "Hosting2/Constants.h"
+#include "Hosting2/SecurityIdentityMap.h"
+#include "Hosting2/FabricActivationManager.h"
+#include "Hosting2/ProcessActivationManager.h"
+#include "Hosting2/ActivatorRequestor.h"
 #if defined(PLATFORM_UNIX)
 #include <pwd.h>
+#else
+import opensf.hosting.accounts;
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

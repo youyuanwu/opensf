@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PrimaryTypes.h"
+#include "Common/AsyncWaitHandle.h"
+#include "Common/CompletedAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.replication.events;
 
 namespace Reliability {
 namespace ReplicationComponent {
@@ -15,8 +21,6 @@ using Common::AsyncCallback;
 using Common::ComPointer;
 using Common::CompletedAsyncOperation;
 using Common::ErrorCode;
-using Common::FabricComponent;
-using Common::FabricComponentState;
 using Common::AsyncManualResetEvent;
 using Common::StringUtility;
 using Common::StringWriter;

@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/AssertWF.h"
+#include "Common/DateTime.h"
+#include "Common/EnumTrace.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/Guid.h"
+#include "Common/Utility.h"
+#include "Common/VariableArgument.h"
+#include "Common/macro.h"
+#include "ReplicationOperationType.h"
+#include "ReplicationOperation.h"
+#include "AtomicOperation.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace std;

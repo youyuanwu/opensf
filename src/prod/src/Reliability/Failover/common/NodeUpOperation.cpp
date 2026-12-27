@@ -3,22 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+module opensf.failover.operations;
+import std;
+import opensf.failover.config;
+import opensf.failover.messages;
+import opensf.transport.messages;
 
-using namespace Common;
 using namespace Transport;
 using namespace Reliability;
-using namespace Federation;
 using namespace std;
-
-NodeUpOperationSPtr NodeUpOperation::Create(
-    IReliabilitySubsystem & reliabilitySubsystem,
-    vector<ServicePackageInfo> && packages,
-    bool isToFMM,
-    bool anyReplicaFound)
-{
-    return shared_ptr<NodeUpOperation>(new NodeUpOperation(reliabilitySubsystem, move(packages), isToFMM, anyReplicaFound));
-}
 
 NodeUpOperation::NodeUpOperation(
     IReliabilitySubsystem & reliabilitySubsystem,

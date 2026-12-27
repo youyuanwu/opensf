@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Infrastructure.FailoverUnitMapTypes.h"
+#include "Reliability/Failover/common/LoadReportTypes.h"
 #include "ResourceMonitor.ResourceComponent.h"
-#include "Diagnostics.IEventWriter.h"
 #include "Diagnostics.ResourceUsageReportEventData.h"
-#include "ServiceModel/management/ResourceMonitor/public.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h"
 #include "Management/ResourceMonitor/config/ResourceMonitorServiceConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SecretStoreTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Management::CentralSecretService;
@@ -81,5 +84,5 @@ static const wstring KeyNameFormat(L"{0}::{1}");
 
 wstring SecretDataItem::ToKeyName(wstring const & secretName, wstring const & secretVersion)
 {
-    return wformatString(KeyNameFormat, secretName, secretVersion);
+    return Common::wformatString(KeyNameFormat, secretName, secretVersion);
 }

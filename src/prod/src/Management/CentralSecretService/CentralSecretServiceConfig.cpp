@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServiceModel.h"
+#include "Common/CommonConfig.h"
+#include "Common/CryptoUtility.h"
+#include "Common/FabricNodeConfig.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
 #include "CentralSecretServiceConfig.h"
 
 using namespace Common;

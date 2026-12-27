@@ -3,9 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializer.h"
+#include "Common/SequenceNumber.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "FailoverUnitTypes.h"
+#include "Reliability/Failover/common/FailoverConfigTypes.h"
+#include "InBuildFailoverUnit.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/HealthAttributeNames.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "HealthReportFactory.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
+using namespace Common;
+using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace ServiceModel;
 using namespace Federation;

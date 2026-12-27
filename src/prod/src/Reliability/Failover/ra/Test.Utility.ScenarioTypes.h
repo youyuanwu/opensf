@@ -1,0 +1,17 @@
+#pragma once
+
+#include "Test.Utility.ContextTypes.h"
+#include "Test.Utility.ReaderTypes.h"
+#include "Node.ServiceTypeUpdateTypes.h"
+#include "Node.ServiceTypeUpdateProcessor.h"
+#include "client/ClientServerTransport/QueryAddressHeader.h"
+#include "query/QueryAddressGenerator.h"
+#include "query/QueryAddresses.h"
+#include "Test.Utility.CommitTypeDescriptionUtility.h"
+#include "Test.Utility.StubUpdateContext.h"
+#include "Test.Utility.FailoverUnitContainer.h"
+#include "Test.Utility.StateItemHelper.h"
+#include "Test.Utility.EntityExecutionContextTestUtility.h"
+#include "Test.Utility.ScenarioTest.h"
+#include "Test.Utility.ScenarioTestHolder.h"
+#include "Test.Utility.StateMachineTestBase.h"

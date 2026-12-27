@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/InProcessHostTypes.h"
+#include "Hosting2/ComFabricRuntime.h"
+#include "Common/TimeoutHelper.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.guest;
 
 using namespace std;
 using namespace Common;
@@ -194,11 +200,8 @@ private:
 
     void RegisterServiceTypes(AsyncOperationSPtr const & thisSPtr)
     {
-        auto statelessServiceFactory = 
-            make_com<ComStatelessGuestServiceTypeFactory, IFabricStatelessServiceFactory>(owner_);
-
-        auto statefulServiceFactory =
-            make_com<ComStatefulGuestServiceTypeFactory, IFabricStatefulServiceFactory>(owner_);
+        auto statelessServiceFactory = CreateStatelessGuestServiceFactory(owner_);
+        auto statefulServiceFactory = CreateStatefulGuestServiceFactory(owner_);
 
         for (auto const & guestType : owner_.serviceTypesToHost_)
         {

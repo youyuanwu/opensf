@@ -11,11 +11,11 @@ namespace Hosting2
     public:
         GetImagesReply();
         GetImagesReply(
-            std::vector<wstring> const & images,
+            std::vector<std::wstring> const & images,
             Common::ErrorCode error);
 
-        __declspec(property(get = get_Images)) std::vector<wstring> const & Images;
-        std::vector<wstring> const & get_Images() const { return images_; }
+        __declspec(property(get = get_Images)) std::vector<std::wstring> const & Images;
+        std::vector<std::wstring> const & get_Images() const { return images_; }
 
         __declspec(property(get = get_Error)) Common::ErrorCode const & Error;
         Common::ErrorCode const & get_Error() const { return error_; }
@@ -25,7 +25,7 @@ namespace Hosting2
         FABRIC_FIELDS_02(images_, error_);
 
     private:
-        std::vector<wstring> images_;
+        std::vector<std::wstring> images_;
         Common::ErrorCode error_;
     };
 }

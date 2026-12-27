@@ -3,24 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PlacementEntryTypes.h"
+#include "NodeTypes.h"
 #include "BalanceCheckerCreator.h"
-
-#include "PLBConfig.h"
-#include "PartitionClosure.h"
-#include "NodeEntry.h"
 #include "Node.h"
-#include "Service.h"
-#include "Metric.h"
-#include "ServiceMetric.h"
-#include "LoadBalancingDomainEntry.h"
-#include "ServiceDomainMetric.h"
 
-#include "BalanceChecker.h"
-#include "DiagnosticsDataStructures.h"
-#include "Application.h"
-#include "SearcherSettings.h"
-#include "NodeSet.h"
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

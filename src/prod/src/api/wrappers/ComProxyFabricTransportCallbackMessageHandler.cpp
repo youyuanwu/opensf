@@ -3,7 +3,64 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricTransport_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
+#include "Common/ScopedHeap.h"
+#include "Transport/Message.h"
+#include "api/wrappers/FabricTransportMessageHeader.h"
+#include "api/wrappers/ComFabricTransportMessage.h"
+
+module opensf.api.communication;
+
+import std;
+import opensf.api.proxies;
+
+namespace Api
+{
+    class ComProxyFabricTransportCallbackMessageHandler :
+        public Common::ComponentRoot,
+        public IServiceCommunicationMessageHandler
+    {
+        DENY_COPY(ComProxyFabricTransportCallbackMessageHandler);
+
+    public:
+        ComProxyFabricTransportCallbackMessageHandler(Common::ComPointer<IFabricTransportCallbackMessageHandler> const & comImpl);
+        virtual ~ComProxyFabricTransportCallbackMessageHandler();
+
+        virtual Common::AsyncOperationSPtr BeginProcessRequest(
+            std::wstring const & clientId,
+            Transport::MessageUPtr && message,
+            Common::TimeSpan const & timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
+
+        virtual Common::ErrorCode EndProcessRequest(
+            Common::AsyncOperationSPtr const &  operation,
+            Transport::MessageUPtr & reply);
+
+        virtual Common::ErrorCode HandleOneWay(
+            std::wstring const & clientId,
+            Transport::MessageUPtr && message);
+
+        virtual void Release()
+        {
+        }
+
+        virtual void Initialize() {
+            //no-op
+            //Needed for V2 Stack
+        }
+
+    private:
+        class ProcessRequestAsyncOperation;
+        Common::ComPointer<IFabricTransportCallbackMessageHandler>  comImpl_;
+    };
+}
 
 using namespace std;
 using namespace Common;
@@ -55,4 +112,9 @@ ErrorCode ComProxyFabricTransportCallbackMessageHandler::HandleOneWay(
 
     return ErrorCode::FromHResult(hr);
 
+}
+
+IServiceCommunicationMessageHandlerPtr Api::CreateMessageHandler(IFabricTransportCallbackMessageHandler * handler)
+{
+    return CreateRootedProxy<IServiceCommunicationMessageHandler, ComProxyFabricTransportCallbackMessageHandler>(handler);
 }

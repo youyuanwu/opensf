@@ -237,7 +237,7 @@ namespace Reliability
 
                         entityMap_.perfCounters_.CommitsPerSecond.Increment();
 
-                        std::vector<byte> bytes;
+                        std::vector<::byte> bytes;
                         auto error = Serialize(bytes);
                         if (!error.IsSuccess())
                         {
@@ -367,7 +367,7 @@ namespace Reliability
                         }
                     }
 
-                    Common::ErrorCode Serialize(__out std::vector<byte> & bytes)
+                    Common::ErrorCode Serialize(__out std::vector<::byte> & bytes)
                     {
                         T const * item = commitDescription_.Data.get();
                         switch (commitDescription_.Type.StoreOperationType)

@@ -110,6 +110,23 @@ namespace Common
         return AsyncOperationRoot<ComAsyncOperationContextCPtr>::Get(proxySPtr);
     }
 
+    HRESULT ComAsyncOperationContext::CompleteImmediately(
+        ErrorCode const & error,
+        ComAsyncOperationContextCPtr & operation,
+        ComponentRootSPtr const & root,
+        IFabricAsyncOperationCallback * callback,
+        IFabricAsyncOperationContext ** context)
+    {
+        auto hr = operation->Initialize(root, callback);
+        if (FAILED(hr)) { return hr; }
+
+        operation->state_.TransitionStarted();
+        auto proxy = AsyncOperationRoot<ComAsyncOperationContextCPtr>::Create(operation);
+        operation->TryComplete(proxy, error);
+        *context = operation.DetachNoRelease();
+        return S_OK;
+    }
+
     HRESULT ComAsyncOperationContext::Start(
         ComAsyncOperationContextCPtr const & thisCPtr)
     {

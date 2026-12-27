@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/TextWriter.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.common.xml;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -78,7 +85,7 @@ void NetworkPoliciesDescription::WriteTo(TextWriter & w, FormatOptions const &) 
 
 ErrorCode NetworkPoliciesDescription::FromString(wstring const & networkPoliciesDescriptionStr, __out NetworkPoliciesDescription & networkPoliciesDescription)
 {
-    return JsonHelper::Deserialize(networkPoliciesDescription, networkPoliciesDescriptionStr);
+    return opensf::deserialize_json(networkPoliciesDescription, networkPoliciesDescriptionStr);
 }
 
 void NetworkPoliciesDescription::ReadFromXml(

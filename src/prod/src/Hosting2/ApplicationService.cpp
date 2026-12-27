@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationServiceTypes.h"
+#include "Common/ProcessWait.h"
+#include "Common/Environment.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/ProcessActivationContext.Linux.h"
+#include "Hosting2/SecurityUserTypes.h"
+#include "Hosting2/Constants.h"
+#include <libcgroup.h>
+#include "Hosting2/IContainerActivator.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.events;
 
 using namespace std;
 using namespace Common;

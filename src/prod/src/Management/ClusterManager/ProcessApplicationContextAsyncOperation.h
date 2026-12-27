@@ -58,7 +58,7 @@ namespace Management
             virtual void EndCreateProperty(Common::AsyncOperationSPtr const &);
 
             void OnBuildApplicationComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
-            virtual void CheckDefaultServicePackages(AsyncOperationSPtr const & thisSPtr, ErrorCode && error);
+            virtual void CheckDefaultServicePackages(Common::AsyncOperationSPtr const & thisSPtr, Common::ErrorCode && error);
 
             Common::AsyncOperationSPtr BeginCreateService(Common::AsyncOperationSPtr const &, size_t operationIndex, Common::AsyncCallback const &);
             void EndCreateService(Common::AsyncOperationSPtr const &, ParallelOperationsCompletedCallback const &);

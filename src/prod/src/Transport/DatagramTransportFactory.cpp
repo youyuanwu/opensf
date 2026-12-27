@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentRoot.h"
+#include "Common/RootedObject.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/UnreliableTransport.h"
+
+import std;
+import opensf.common.strings;
+import opensf.transport.memory;
 
 using namespace Transport;
 using namespace Common;
@@ -44,7 +51,7 @@ IDatagramTransportSPtr DatagramTransportFactory::CreateMem(wstring const & name,
         address = name;
     }
 
-    return make_shared<MemoryTransport>(address, id.empty() ? address : id);
+    return CreateMemoryTransport(address, id.empty() ? address : id);
 }
 
 IDatagramTransportSPtr DatagramTransportFactory::CreateUnreliable(

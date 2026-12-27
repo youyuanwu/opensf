@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#if defined(PLATFORM_UNIX)
-#include "Common/Common.h"
+#include "Common/CommonConfig.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Global.h"
 #include "Transport/TransportConfig.h"
-#else
-#include "stdafx.h"
-#endif
 
 namespace Transport
 {

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <queue>
+#include "Common/TextTraceWriter.h"
 #include "Transport/Message.h"
 #include "Transport/ReceiverContext.h"
 #include "ServiceMethodCallDispatcher.h"

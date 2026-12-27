@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Metric.h"
-#include "PlacementReplica.h"
+#include "PlacementEntryTypes.h"
 #include "PlacementReplicaSet.h"
-#include "PartitionEntry.h"
-#include "PlacementAndLoadBalancing.h"
-#include "DynamicNodeLoadSet.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -281,7 +280,7 @@ std::wstring PlacementReplica::ReplicaHash(bool alreadyExists /* = false */) con
 
 void PlacementReplica::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 bool PlacementReplicaPointerCompare::operator() (PlacementReplica const * lhs, PlacementReplica const * rhs) const

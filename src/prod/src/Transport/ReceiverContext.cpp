@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/Message.h"
+#include "Transport/ReceiverContext.h"
+#include "Transport/TransportConfig.h"
+
+import std;
 
 using namespace Common;
 using namespace Transport;

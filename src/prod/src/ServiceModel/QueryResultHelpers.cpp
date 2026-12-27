@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/FabricSerialization.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/QueryResultHelpersEnum.h"
+#include "ServiceModel/QueryResultListWrapperBase.h"
+#include "Common/Utility.h"
+#include "ServiceModel/QueryResultListWrapper.h"
+#include "ServiceModel/QueryResultMacroDefinitions.h"
+
+import std;
+import opensf.servicemodel.health;
+import opensf.servicemodel.modelv2;
+import opensf.servicemodel.query;
+import opensf.servicemodel.queryresults;
+import opensf.servicemodel.upgrades;
+
+#include "ServiceModel/QueryResultHelpers.h"
+#include "ServiceModel/QueryResultWrapperString.h"
 
 using namespace std;
 using namespace Common;

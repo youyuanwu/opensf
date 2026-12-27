@@ -4,11 +4,16 @@
 // ------------------------------------------------------------
 
 
-#include "stdafx.h"
+#include "PrimaryTypes.h"
+#include "Common/Random.h"
+#include "TransportTypes.h"
 #include "ComTestStateProvider.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace ReplicationUnitTest
 {

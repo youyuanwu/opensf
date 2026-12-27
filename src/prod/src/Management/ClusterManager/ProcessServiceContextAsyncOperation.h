@@ -32,7 +32,7 @@ namespace Management
             void OnCommitComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
         private:
-            void OnCreateDnsNameComplete(AsyncOperationSPtr const &, bool);
+            void OnCreateDnsNameComplete(Common::AsyncOperationSPtr const &, bool);
             Common::AsyncOperationSPtr BeginCheckServiceDnsName(Common::AsyncOperationSPtr const &, Common::ByteBuffer &, Common::AsyncCallback const &);
             void EndCheckServiceDnsName(Common::AsyncOperationSPtr const &);
 

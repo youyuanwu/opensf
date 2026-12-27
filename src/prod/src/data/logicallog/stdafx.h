@@ -5,9 +5,7 @@
 
 #pragma once
 
-#define LOGMANAGER_TAG 'gMgL'
-#define LOGMANAGER_HANDLE_TAG 'TMgL'
-#define FILELOG_TAG 'goLF'
+#include "AllocationTags.h"
 
 // Internal logger dependencies for UDRIVER/UPASSTHROUGH configurations
 #if defined(UDRIVER) || defined(UPASSTHROUGH)

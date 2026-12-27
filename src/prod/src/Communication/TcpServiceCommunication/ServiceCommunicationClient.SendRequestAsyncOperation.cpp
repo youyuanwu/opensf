@@ -5,8 +5,10 @@
 
 #include "ServiceCommunicationClient.SendRequestAsyncOperation.h"
 #include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
-#include "ServiceCommunicationHelper.h"
-#include "ServiceCommunicationErrorHeader.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.communication.tcp.protocol;
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
@@ -94,10 +96,8 @@ void ServiceCommunicationClient::SendRequestAsyncOperation::OnSendRequestComplet
 
     if (error.IsSuccess())
     {
-        ServiceCommunicationErrorHeader errorHeader;
-        if (reply_->Headers.TryReadFirst(errorHeader))
+        if (Protocol::TryReadError(reply_->Headers, error))
         {
-            error = ErrorCode(static_cast<Common::ErrorCodeValue::Enum>(errorHeader.ErrorCodeValue));
             if (!error.IsSuccess())
             {
                 WriteWarning(TraceType, this->owner_.clientId_, "Error While Receiving Reply Message : {0}", error);

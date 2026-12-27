@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Atomics.h"
+#include "ServiceModel/ProgressUnitType.h"
+
+import std;
+import opensf.servicemodel.storage;
 
 using namespace std;
 

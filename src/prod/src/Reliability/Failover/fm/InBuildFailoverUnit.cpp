@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicaMessageTypes.h"
+#include "ManagerTypes.h"
+#include "StoreTypes.h"
+#include "NodeCacheTypes.h"
+#include "InBuildFailoverUnit.h"
+#include "ReconfigurationTask.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace std;
 using namespace Common;

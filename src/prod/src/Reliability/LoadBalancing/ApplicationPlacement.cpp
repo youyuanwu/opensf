@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "PlacementMapTypes.h"
 #include "ApplicationPlacement.h"
-#include "Movement.h"
-#include "ServiceEntry.h"
-#include "ApplicationEntry.h"
+
+import std;
+import opensf.loadbalancing.entries;
 
 using namespace Reliability::LoadBalancingComponent;
 

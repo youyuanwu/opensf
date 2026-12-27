@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.common.xml;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -54,7 +63,7 @@ void ServiceTypeHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) con
 wstring ServiceTypeHealthPolicy::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ServiceTypeHealthPolicy&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ServiceTypeHealthPolicy&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();
@@ -145,7 +154,7 @@ void ServiceTypeHealthPolicy::clear()
 
 ErrorCode ServiceTypeHealthPolicy::FromString(wstring const & serviceTypeHealthPolicyStr, __out ServiceTypeHealthPolicy & serviceTypeHealthPolicy)
 {
-    return JsonHelper::Deserialize(serviceTypeHealthPolicy, serviceTypeHealthPolicyStr);
+    return opensf::deserialize_json(serviceTypeHealthPolicy, serviceTypeHealthPolicyStr);
 }
 
 ErrorCode ServiceTypeHealthPolicy::FromPublicApi(FABRIC_SERVICE_TYPE_HEALTH_POLICY const & publicServiceTypeHealthPolicy)

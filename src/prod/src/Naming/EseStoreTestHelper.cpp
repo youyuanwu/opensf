@@ -3,9 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Environment.h"
+#include "Constants.h"
+#include "Common/Directory.h"
+#include "Common/Global.h"
+#include "Common/Path.h"
+#include "Common/StringUtility.h"
 
 #include "EseStoreTestHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

@@ -3,7 +3,41 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/CodePackageInstanceTypes.h"
+#include "Common/Timer.h"
+#include "Common/SequenceNumber.h"
+#include "Common/Environment.h"
+#include "Common/File.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/ServicePackageTypes.h"
+#include "Hosting2/VersionedServicePackage.h"
+#include "Hosting2/RuntimeManagerTypes.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Common/AccountHelper.h"
+#include "Common/CommonConfig.h"
+#include "Common/SecurityUtility.h"
+#include "Common/AccessToken.h"
+#include "ServiceModel/ServiceModelPointers.h"
+#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
+#include "Management/FileStoreService/Utility.h"
+#include "Management/FileStoreService/Constants.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "Management/FileStoreService/FileStoreServiceConfig.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "Hosting2/EndpointProviderTypes.h"
+#include "Hosting2/LocalResourceManager.h"
+#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
+#include "Hosting2/ApplicationManager.h"
+#include "Hosting2/EnvironmentManager.h"
+#include "Hosting2/DnsServiceEnvironmentManager.h"
+#include "Hosting2/PrincipalsProviderContext.h"
+#include "Hosting2/ApplicationEnvironmentContext.h"
+#include "Hosting2/Constants.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

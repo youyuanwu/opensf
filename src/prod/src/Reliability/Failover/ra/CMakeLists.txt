@@ -191,7 +191,36 @@ set( LINUX_SOURCES
 
 add_library(objects_FailoverRA OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
-    add_precompiled_header(objects_FailoverRA Ra.Stdafx.h)
+    add_library(SfRAModules OBJECT)
+    set_property(TARGET SfRAModules PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_compile_options(SfRAModules PRIVATE -fno-delayed-template-parsing)
+    set(ra_modules "${CMAKE_SOURCE_DIR}/opensf/modules/failover/ra")
+    target_sources(SfRAModules PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES
+            "${ra_modules}/infrastructure.cppm"
+            "${ra_modules}/lifecycle.cppm"
+            "${ra_modules}/retry.cppm"
+            "${ra_modules}/diagnostics.cppm"
+            "${ra_modules}/storage.cppm")
+    set(ra_private_modules
+        "${ra_modules}/agent.cppm"
+        "${ra_modules}/com.cppm"
+        "${ra_modules}/events.cppm"
+        "${ra_modules}/health.cppm"
+        "${ra_modules}/messages.cppm"
+        "${ra_modules}/partitions.cppm"
+        "${ra_modules}/proxy.cppm"
+        "${ra_modules}/routing.cppm"
+        "${ra_modules}/state.cppm"
+        "${ra_modules}/actions.cppm")
+    set_source_files_properties("${ra_modules}/events.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_property(TARGET objects_FailoverRA PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(objects_FailoverRA PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${ra_private_modules})
+    target_link_libraries(objects_FailoverRA PRIVATE SfRAModules SfFailoverModules)
+    set_property(TARGET objects_FailoverRA PROPERTY CXX_SCAN_FOR_MODULES ON)
 endif()
 if(NOT BUILD_SF_NATIVE OR BUILD_TESTING)
     add_subdirectory(test)

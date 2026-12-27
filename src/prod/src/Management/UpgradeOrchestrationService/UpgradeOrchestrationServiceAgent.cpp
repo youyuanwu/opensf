@@ -3,14 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AgentTypes.h"
+#include "ServiceModel/management/UpgradeOrchestrationService/GetUpgradeStatusReplyMessageBody.h"
+#include "ServiceModel/management/UpgradeOrchestrationService/GetClusterConfigurationReplyMessageBody.h"
+#include "Management/Common/ServiceAgentRuntimeTypes.h"
+#include "ServiceModel/SystemServiceReplyMessageBody.h"
+#include "Store/StoreDataTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Federation;
 using namespace Hosting2;
-using namespace Query;
 using namespace ServiceModel;
 using namespace Store;
 using namespace SystemServices;

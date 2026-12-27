@@ -3,12 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include <FabricRuntime.h>
+#include "Common/ComPointer.h"
+#include "Common/ErrorCode.h"
+#include "Common/Guid.h"
+#include "Hosting2/ComProxyStatefulServiceFactory.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace Reliability::ReconfigurationAgentComponent;
 
 ErrorCode ComProxyStatefulServiceFactory::CreateReplica(
     wstring const & serviceType, 

@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "ServiceModel/federation/NodeId.h"
+#include "Federation/NodeIdRange.h"
+
+module opensf.federation.ranges;
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
@@ -16,6 +24,16 @@ NodeIdRangeTable::NodeIdRangeTable()
 
 NodeIdRangeTable::~NodeIdRangeTable()
 {
+}
+
+vector<NodeIdRange>::const_iterator NodeIdRangeTable::begin() const
+{
+    return rangesNotReceived_.begin();
+}
+
+vector<NodeIdRange>::const_iterator NodeIdRangeTable::end() const
+{
+    return rangesNotReceived_.end();
 }
 
 void NodeIdRangeTable::AddRange(NodeIdRange const & range)

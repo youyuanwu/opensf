@@ -3,10 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FailoverUnitTypes.h"
+#include "ManagerTypes.h"
+#include "NodeCacheTypes.h"
+#include "ServiceCacheTypes.h"
+#include "BackgroundThreadContext.h"
+#include "UpdateServiceContext.h"
+#include "Common/RootedObject.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/UnreliableTransport.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "Reliability/Failover/common/GenerationHeader.h"
+#include "Reliability/Failover/common/NodeUpdateServiceRequestMessageBody.h"
+#include "Reliability/Failover/common/RSMessage.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
+using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace std;
 

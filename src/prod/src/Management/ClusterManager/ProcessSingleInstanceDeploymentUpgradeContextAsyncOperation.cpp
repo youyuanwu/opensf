@@ -2,7 +2,13 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "UpgradeOperationTypes.h"
+#include "ProcessApplicationUpgradeContextAsyncOperation.h"
+#include "DeleteApplicationTypeContextAsyncOperation.h"
+#include "ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

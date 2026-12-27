@@ -14,7 +14,11 @@ set( LINUX_SOURCES
 )
 
 add_library(objects_NetworkInventoryManager OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_NetworkInventoryManager stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_NetworkInventoryManager PROPERTY CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_NetworkInventoryManager stdafx.h)
+endif()
 
 add_library(${lib_NetworkInventoryManager} STATIC $<TARGET_OBJECTS:objects_NetworkInventoryManager>)
 

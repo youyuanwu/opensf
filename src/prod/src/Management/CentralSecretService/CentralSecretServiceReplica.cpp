@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SecretRequestTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace ClientServerTransport;
@@ -13,7 +16,6 @@ using namespace Naming;
 using namespace Reliability;
 using namespace ServiceModel;
 using namespace Transport;
-using namespace Query;
 using namespace Store;
 using namespace SystemServices;
 using namespace Api;

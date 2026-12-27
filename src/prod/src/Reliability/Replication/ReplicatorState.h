@@ -98,7 +98,7 @@ namespace Reliability
             int state_;
             ::FABRIC_REPLICA_ROLE role_;
 
-            friend Replicator;
+            friend class Replicator;
         };
     }
 }

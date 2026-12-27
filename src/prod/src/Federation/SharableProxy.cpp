@@ -3,8 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/FederationMessage.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Store/ILocalStore.h"
 #include "Federation/SharableProxy.h"
+#include "Common/FileChangeMonitor.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
+
+import std;
+import opensf.federation.events;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

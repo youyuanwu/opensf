@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "DnsServiceConfig.h"
+#include "Common/Global.h"
 
 using namespace Common;
 using namespace DNS;

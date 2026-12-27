@@ -3,9 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Hosting2/HostedServiceParameters.h"
-#include "Hosting2/FabricActivatorClient.h"
+#include "GatewayTypes.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Timer.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "FabricGatewayManager.h"
+#include "GatewayManagerWrapper.h"
+#include "Management/ApplicationGateway/Http/HttpApplicationGatewayConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

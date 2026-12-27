@@ -3,7 +3,254 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/StringUtility.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/store/RestoreSettings.h"
+#include "api/definitions/IStatefulServiceReplica.h"
+#include "api/definitions/IKeyValueStoreReplica.h"
+#include "api/wrappers/ComStatefulServiceReplica.h"
+
+module opensf.api.store;
+
+import std;
+import opensf.api.transactions;
+
+namespace Api
+{
+    // {2335b1e4-7253-48d9-8b9a-bbdc86697a93}
+    static const GUID CLSID_ComKeyValueStoreReplica =
+    {0x2335b1e4,0x7253,0x48d9,{0x8b,0x9a,0xbb,0xdc,0x86,0x69,0x7a,0x93}};
+
+    class ComKeyValueStoreReplica :
+        public IFabricKeyValueStoreReplica6,
+        private ComStatefulServiceReplica
+    {
+        DENY_COPY(ComKeyValueStoreReplica)
+
+        BEGIN_COM_INTERFACE_LIST(ComKeyValueStoreReplica)
+            COM_INTERFACE_ITEM(IID_IFabricKeyValueStoreReplica, IFabricKeyValueStoreReplica)
+            COM_INTERFACE_ITEM(IID_IFabricKeyValueStoreReplica2, IFabricKeyValueStoreReplica2)
+            COM_INTERFACE_ITEM(IID_IFabricKeyValueStoreReplica3, IFabricKeyValueStoreReplica3)
+            COM_INTERFACE_ITEM(IID_IFabricKeyValueStoreReplica4, IFabricKeyValueStoreReplica4)
+            COM_INTERFACE_ITEM(IID_IFabricKeyValueStoreReplica5, IFabricKeyValueStoreReplica5)
+            COM_INTERFACE_ITEM(IID_IFabricKeyValueStoreReplica6, IFabricKeyValueStoreReplica6)
+            COM_INTERFACE_ITEM(CLSID_ComKeyValueStoreReplica, ComKeyValueStoreReplica)
+            COM_DELEGATE_TO_BASE_ITEM(ComStatefulServiceReplica)
+        END_COM_INTERFACE_LIST()
+
+    public:
+        ComKeyValueStoreReplica(IKeyValueStoreReplicaPtr const & impl);
+        virtual ~ComKeyValueStoreReplica();
+
+        IKeyValueStoreReplicaPtr const & get_Impl() const { return impl_; }
+
+        //
+        // IFabricStatefulServiceReplica methods
+        //
+        HRESULT STDMETHODCALLTYPE BeginOpen(
+            /* [in] */ FABRIC_REPLICA_OPEN_MODE openMode,
+            /* [in] */ IFabricStatefulServicePartition *partition,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [retval][out] */ IFabricAsyncOperationContext **context);
+
+        HRESULT STDMETHODCALLTYPE EndOpen(
+            /* [in] */ IFabricAsyncOperationContext *context,
+            /* [retval][out] */ IFabricReplicator **replicator);
+
+        HRESULT STDMETHODCALLTYPE BeginChangeRole(
+            /* [in] */ FABRIC_REPLICA_ROLE newRole,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [retval][out] */ IFabricAsyncOperationContext **context);
+
+        HRESULT STDMETHODCALLTYPE EndChangeRole(
+            /* [in] */ IFabricAsyncOperationContext *context,
+            /* [retval][out] */ IFabricStringResult **serviceAddress);
+
+        HRESULT STDMETHODCALLTYPE BeginClose(
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [retval][out] */ IFabricAsyncOperationContext **context);
+
+        HRESULT STDMETHODCALLTYPE EndClose(
+            /* [in] */ IFabricAsyncOperationContext *context);
+
+        void STDMETHODCALLTYPE Abort(void);
+
+        //
+        // IFabricKeyValueStoreReplica methods
+        //
+        HRESULT STDMETHODCALLTYPE GetCurrentEpoch(
+            /* [out] */ FABRIC_EPOCH *currentEpoch);
+
+        HRESULT STDMETHODCALLTYPE UpdateReplicatorSettings(
+            /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings);
+
+        HRESULT STDMETHODCALLTYPE CreateTransaction(
+            /* [retval][out] */ IFabricTransaction **transaction);
+
+        HRESULT STDMETHODCALLTYPE Add(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [in] */ LONG valueSizeInBytes,
+            /* [size_is][in] */ const BYTE *value);
+
+        HRESULT STDMETHODCALLTYPE Remove(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER checkSequenceNumber);
+
+        HRESULT STDMETHODCALLTYPE Update(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [in] */ LONG valueSizeInBytes,
+            /* [size_is][in] */ const BYTE *value,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER checkSequenceNumber);
+
+        HRESULT STDMETHODCALLTYPE Get(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [retval][out] */ IFabricKeyValueStoreItemResult **result);
+
+        HRESULT STDMETHODCALLTYPE GetMetadata(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [retval][out] */ IFabricKeyValueStoreItemMetadataResult **result);
+
+        HRESULT STDMETHODCALLTYPE Contains(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [retval][out] */ BOOLEAN *result);
+
+        HRESULT STDMETHODCALLTYPE Enumerate(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [retval][out] */ IFabricKeyValueStoreItemEnumerator **result);
+
+        HRESULT STDMETHODCALLTYPE EnumerateByKey(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR keyPrefix,
+            /* [retval][out] */ IFabricKeyValueStoreItemEnumerator **result);
+
+        HRESULT STDMETHODCALLTYPE EnumerateMetadata(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [retval][out] */ IFabricKeyValueStoreItemMetadataEnumerator **result);
+
+        HRESULT STDMETHODCALLTYPE EnumerateMetadataByKey(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR keyPrefix,
+            /* [retval][out] */ IFabricKeyValueStoreItemMetadataEnumerator **result);
+
+        //
+        // IFabricKeyValueStoreReplica2 methods
+        //
+        HRESULT STDMETHODCALLTYPE Backup(
+            /* [in] */ LPCWSTR backupDirectory);
+
+        HRESULT STDMETHODCALLTYPE Restore(
+            /* [in] */ LPCWSTR backupDirectory);
+
+        HRESULT STDMETHODCALLTYPE CreateTransaction2(
+            /* [in] */ const FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS * settings,
+            /* [retval][out] */ IFabricTransaction **transaction);
+
+        //
+        // IFabricKeyValueStoreReplica3 methods
+        //
+
+        HRESULT STDMETHODCALLTYPE BeginBackup(
+            /* [in] */ LPCWSTR backupDirectory,
+            /* [in] */ FABRIC_STORE_BACKUP_OPTION backupOption,
+            /* [in] */ IFabricStorePostBackupHandler *postBackupHandler,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [retval][out] */ IFabricAsyncOperationContext **context);
+
+        HRESULT STDMETHODCALLTYPE EndBackup(
+            /* [in] */ IFabricAsyncOperationContext *context);
+
+        //
+        // IFabricKeyValueStoreReplica4 methods
+        //
+
+        HRESULT STDMETHODCALLTYPE BeginRestore(
+            /* [in] */ LPCWSTR backupDirectory,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [retval][out] */ IFabricAsyncOperationContext **context);
+
+        HRESULT STDMETHODCALLTYPE EndRestore(
+            /* [in] */ IFabricAsyncOperationContext *context);
+
+        //
+        // IFabricKeyValueStoreReplica5 methods
+        //
+
+        HRESULT STDMETHODCALLTYPE TryAdd(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [in] */ LONG valueSizeInBytes,
+            /* [size_is][in] */ const BYTE *value,
+            /* [retval][out] */ BOOLEAN *added);
+
+        HRESULT STDMETHODCALLTYPE TryRemove(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
+            /* [retval][out] */ BOOLEAN *exists);
+
+        HRESULT STDMETHODCALLTYPE TryUpdate(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [in] */ LONG valueSizeInBytes,
+            /* [size_is][in] */ const BYTE *value,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
+            /* [retval][out] */ BOOLEAN *exists);
+
+        HRESULT STDMETHODCALLTYPE TryGet(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [retval][out] */ IFabricKeyValueStoreItemResult **result);
+
+        HRESULT STDMETHODCALLTYPE TryGetMetadata(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR key,
+            /* [retval][out] */ IFabricKeyValueStoreItemMetadataResult **result);
+
+        HRESULT STDMETHODCALLTYPE EnumerateByKey2(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR keyPrefix,
+            /* [in] */ BOOLEAN strictPrefix,
+            /* [retval][out] */ IFabricKeyValueStoreItemEnumerator **result);
+
+        HRESULT STDMETHODCALLTYPE EnumerateMetadataByKey2(
+            /* [in] */ IFabricTransactionBase *transaction,
+            /* [in] */ LPCWSTR keyPrefix,
+            /* [in] */ BOOLEAN strictPrefix,
+            /* [retval][out] */ IFabricKeyValueStoreItemMetadataEnumerator **result);
+
+        //
+        // IFabricKeyValueStoreReplica6 methods
+        //
+
+        HRESULT STDMETHODCALLTYPE BeginRestore2(
+            /* [in] */ LPCWSTR backupDirectory,
+            /* [in] */ FABRIC_KEY_VALUE_STORE_RESTORE_SETTINGS * settings,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [retval][out] */ IFabricAsyncOperationContext **context);
+
+    private:
+
+        class BackupOperationContext;
+        class RestoreOperationContext;
+
+        IKeyValueStoreReplicaPtr impl_;
+    };
+}
 
 using namespace std;
 using namespace Common;
@@ -133,7 +380,7 @@ public:
         backupDir_ = backupDir;
         backupOption_ = backupOption;
 
-        postBackupHandler_ = Api::WrapperFactory::create_rooted_com_proxy(postBackupHandler);
+        postBackupHandler_ = Api::CreatePostBackupHandler(postBackupHandler);
                 
         HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         return hr;
@@ -299,7 +546,7 @@ HRESULT ComKeyValueStoreReplica::CreateTransaction(
     auto error = impl_->CreateTransaction(FABRIC_TRANSACTION_ISOLATION_LEVEL_DEFAULT, transactionImpl);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
-    auto transactionCPtr = WrapperFactory::create_com_wrapper(transactionImpl);
+    auto transactionCPtr = Api::CreateTransaction(transactionImpl);
     *transaction = transactionCPtr.DetachNoRelease();
     
     return S_OK;
@@ -315,7 +562,7 @@ HRESULT ComKeyValueStoreReplica::CreateTransaction2(
     auto error = impl_->CreateTransaction(FABRIC_TRANSACTION_ISOLATION_LEVEL_DEFAULT, *settings, transactionImpl);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
-    auto transactionCPtr = WrapperFactory::create_com_wrapper(transactionImpl);
+    auto transactionCPtr = Api::CreateTransaction(transactionImpl);
     *transaction = transactionCPtr.DetachNoRelease();
     
     return S_OK;
@@ -345,7 +592,7 @@ HRESULT ComKeyValueStoreReplica::Add(
     }
 
     auto error = impl_->Add(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         valueSizeInBytes,
         value);
@@ -376,7 +623,7 @@ HRESULT ComKeyValueStoreReplica::Remove(
     }
 
     auto error = impl_->Remove(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         checkSequenceNumber);
 
@@ -408,7 +655,7 @@ HRESULT ComKeyValueStoreReplica::Update(
     }
 
     auto error = impl_->Update(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         valueSizeInBytes,
         value,
@@ -441,7 +688,7 @@ HRESULT ComKeyValueStoreReplica::Get(
 
     IKeyValueStoreItemResultPtr resultImpl;
     auto error = impl_->Get(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         resultImpl);
     if (!error.IsSuccess())
@@ -449,7 +696,7 @@ HRESULT ComKeyValueStoreReplica::Get(
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = CreateItemResult(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
@@ -479,7 +726,7 @@ HRESULT ComKeyValueStoreReplica::GetMetadata(
 
     IKeyValueStoreItemMetadataResultPtr resultImpl;
     auto error = impl_->GetMetadata(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         resultImpl);
     if (!error.IsSuccess())
@@ -487,7 +734,7 @@ HRESULT ComKeyValueStoreReplica::GetMetadata(
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = CreateItemResult(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
@@ -517,7 +764,7 @@ HRESULT ComKeyValueStoreReplica::Contains(
 
     IKeyValueStoreItemResultPtr resultImpl;
     auto error = impl_->Contains(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         *result);
 
@@ -532,14 +779,14 @@ HRESULT ComKeyValueStoreReplica::Enumerate(
 
     IKeyValueStoreItemEnumeratorPtr resultImpl;
     auto error = impl_->Enumerate(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         resultImpl);
     if (!error.IsSuccess())
     {
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = CreateItemEnumerator(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
@@ -569,7 +816,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateByKey(
 
     IKeyValueStoreItemEnumeratorPtr resultImpl;
     auto error = impl_->EnumerateByKey(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyPrefixStr,
         true, // strictPrefix
         resultImpl);
@@ -578,7 +825,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateByKey(
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = CreateItemEnumerator(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
@@ -592,14 +839,14 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadata(
 
     IKeyValueStoreItemMetadataEnumeratorPtr resultImpl;
     auto error = impl_->EnumerateMetadata(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         resultImpl);
     if (!error.IsSuccess())
     {
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = CreateItemEnumerator(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
@@ -629,7 +876,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadataByKey(
 
     IKeyValueStoreItemMetadataEnumeratorPtr resultImpl;
     auto error = impl_->EnumerateMetadataByKey(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyPrefixStr,
         true, // strictPrefix
         resultImpl);
@@ -638,7 +885,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadataByKey(
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = CreateItemEnumerator(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
@@ -836,7 +1083,7 @@ HRESULT ComKeyValueStoreReplica::TryAdd(
 
     bool internalAdded = false;
     auto error = impl_->TryAdd(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         valueSizeInBytes,
         value,
@@ -872,7 +1119,7 @@ HRESULT ComKeyValueStoreReplica::TryRemove(
 
     bool internalExists = false;
     auto error = impl_->TryRemove(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         checkSequenceNumber,
         internalExists);
@@ -909,7 +1156,7 @@ HRESULT ComKeyValueStoreReplica::TryUpdate(
 
     bool internalExists = false;
     auto error = impl_->TryUpdate(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         valueSizeInBytes,
         value,
@@ -945,7 +1192,7 @@ HRESULT ComKeyValueStoreReplica::TryGet(
 
     IKeyValueStoreItemResultPtr resultImpl;
     auto error = impl_->TryGet(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         resultImpl);
     if (!error.IsSuccess())
@@ -955,7 +1202,7 @@ HRESULT ComKeyValueStoreReplica::TryGet(
 
     if (resultImpl.get() != nullptr)
     {
-        auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+        auto resultCPtr = CreateItemResult(resultImpl);
         *result = resultCPtr.DetachNoRelease();
     }
     else
@@ -990,7 +1237,7 @@ HRESULT ComKeyValueStoreReplica::TryGetMetadata(
 
     IKeyValueStoreItemMetadataResultPtr resultImpl;
     auto error = impl_->TryGetMetadata(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyStr,
         resultImpl);
     if (!error.IsSuccess())
@@ -1000,7 +1247,7 @@ HRESULT ComKeyValueStoreReplica::TryGetMetadata(
 
     if (resultImpl.get() != nullptr)
     {
-        auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+        auto resultCPtr = CreateItemResult(resultImpl);
         *result = resultCPtr.DetachNoRelease();
     }
     else
@@ -1036,7 +1283,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateByKey2(
 
     IKeyValueStoreItemEnumeratorPtr resultImpl;
     auto error = impl_->EnumerateByKey(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyPrefixStr,
         (strictPrefix != FALSE),
         resultImpl);
@@ -1045,7 +1292,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateByKey2(
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = CreateItemEnumerator(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
@@ -1076,7 +1323,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadataByKey2(
 
     IKeyValueStoreItemMetadataEnumeratorPtr resultImpl;
     auto error = impl_->EnumerateMetadataByKey(
-        WrapperFactory::create_com_proxy_wrapper(transaction),
+        GetTransactionBase(transaction),
         keyPrefixStr,
         (strictPrefix != FALSE),
         resultImpl);
@@ -1085,8 +1332,13 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadataByKey2(
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = CreateItemEnumerator(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
+}
+
+ComPointer<IFabricKeyValueStoreReplica> Api::CreateStoreReplica(IKeyValueStoreReplicaPtr const & impl)
+{
+    return make_com<ComKeyValueStoreReplica, IFabricKeyValueStoreReplica>(impl);
 }

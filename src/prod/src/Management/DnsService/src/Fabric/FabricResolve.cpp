@@ -3,10 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsServiceTypes.h"
 #include "FabricResolve.h"
 #include "FabricResolveOp.h"
 #include "FabricGetDnsNameOp.h"
+
+import std;
+
+using namespace DNS;
 
 void DNS::CreateFabricResolve(
     __out IFabricResolve::SPtr& spResolve,

@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTransport_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IClientConnection.h"
+#include "Common/ScopedHeap.h"
+#include "Transport/Message.h"
+#include "api/wrappers/FabricTransportMessageHeader.h"
+#include "api/wrappers/ComFabricTransportMessage.h"
+#include "api/wrappers/ComFabricTransportClientConnection.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "FabricInfrastructureService_.h"
+#include <FabricInfrastructureService_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/DllConfig.h"
+#include "Common/TraceTextFileSink.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IInfrastructureServiceAgentFactory.h"
+#include "api/wrappers/ComInfrastructureServiceAgentFactory.h"
+#include "Management/infrastructureservice/InfrastructureServiceAgentFactory.h"
 
 BOOL APIENTRY DllMain(
     HMODULE module,

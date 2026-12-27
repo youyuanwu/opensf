@@ -5,6 +5,8 @@
 
 #pragma once
 
+namespace Common { class FabricNodeConfig; }
+
 namespace Transport
 {
     class SecurityUtil: public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>

@@ -45,7 +45,16 @@ include_directories("precomp")
 include_directories("StateMachine")
 
 add_library(objects_DnsService OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_DnsService precomp/stdafx.h)
+if(BUILD_SF_NATIVE)
+    target_include_directories(objects_DnsService PRIVATE .)
+    set_target_properties(objects_DnsService PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_sources(objects_DnsService PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/dns/wire.cppm")
+else()
+    add_precompiled_header(objects_DnsService precomp/stdafx.h)
+endif()
 add_library(${lib_DnsService} STATIC $<TARGET_OBJECTS:objects_DnsService>)
 
 if(BUILD_SF_NATIVE)

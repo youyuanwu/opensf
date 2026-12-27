@@ -1,6 +1,14 @@
-#include "Common/Common.h"
-#include "Transport/Transport.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/ComStringResult.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/WaitHandle.h"
+#include "Transport/MessageTypes.h"
+#include "Transport/DatagramTypes.h"
 #include <FabricRuntime.h>
+
+import std;
+import opensf.common.tracing;
 
 namespace
 {

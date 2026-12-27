@@ -2,7 +2,11 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.common.xml;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;

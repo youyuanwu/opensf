@@ -23,16 +23,16 @@ namespace Reliability
                 T && body) const
             {
                 actionQueue.Enqueue(
-                    make_unique<Infrastructure::SendMessageToFMAction<T>>(
+                    std::make_unique<Infrastructure::SendMessageToFMAction<T>>(
                         owner_,
                         messageType,
-                        move(body)));
+                        std::move(body)));
             }
 
             void AddRequestFMMessageRetryAction(
                 Infrastructure::StateMachineActionQueue & actionQueue)
             {
-                actionQueue.Enqueue(make_unique<Communication::RequestFMMessageRetryAction>(owner_));
+                actionQueue.Enqueue(std::make_unique<Communication::RequestFMMessageRetryAction>(owner_));
             }
 
         private:

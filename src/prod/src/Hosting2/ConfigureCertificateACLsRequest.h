@@ -26,8 +26,8 @@ namespace Hosting2
         __declspec(property(get=get_CertificateAccessDescriptions)) std::vector<CertificateAccessDescription> const & CertificateAccessDescriptions;
         std::vector<CertificateAccessDescription> const & get_CertificateAccessDescriptions() const { return certificateAccessDescriptions_; }
 
-        __declspec(property(get=get_ApplicationFolders)) std::vector<wstring> const & ApplicationFolders;
-        std::vector<wstring> const & get_ApplicationFolders() const { return applicationFolders_; }
+        __declspec(property(get=get_ApplicationFolders)) std::vector<std::wstring> const & ApplicationFolders;
+        std::vector<std::wstring> const & get_ApplicationFolders() const { return applicationFolders_; }
 
         __declspec(property(get=get_AccessMask)) DWORD AccessMask;
         DWORD get_AccessMask() const { return accessMask_; }

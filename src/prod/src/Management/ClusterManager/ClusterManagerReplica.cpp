@@ -3,13 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Management/healthmanager/HealthManagerPointers.Internal.h"
-#include "Management/healthmanager/HealthManagerReplica.h"
+#include "ClusterRequestTypes.h"
+#include "Common/FabricEnvironment.h"
+#include "ServiceModel/DeploymentTypes.h"
+#include "client/ClientServerTransport/InfrastructureTaskReplyBody.h"
+#include "RolloutDispatchTypes.h"
+#include "Management/healthmanager/HealthReplicaTypes.h"
+#include "ServiceModel/QueryResponseTypes.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
 #include "Management/DnsService/config/DnsValidateName.h"
 #ifdef SF_NATIVE_IMAGE_BUILDER
 #include "NativeImageBuilder.h"
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -15,6 +15,9 @@
 #include "ServiceModel/reliability/replication/ReplicatorSettings.h"
 #include "Transport/TcpTransportUtility.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace std;
 using namespace Common;
 using namespace ServiceGroup;

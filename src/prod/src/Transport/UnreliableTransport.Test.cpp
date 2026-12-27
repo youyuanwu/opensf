@@ -3,11 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+#include "Common/ComponentConfig.h"
+#include "Common/FileChangeMonitor.h"
+#include "Transport/Message.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
 #include "TestCommon.h"
+
+import std;
+import opensf.common.tracing;
 
 using std::shared_ptr;
 using std::weak_ptr;

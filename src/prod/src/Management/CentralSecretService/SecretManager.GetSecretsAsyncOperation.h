@@ -44,7 +44,7 @@ namespace Management
             Common::ErrorCode ValidateSecretReferences();
 
             // retrieval helpers
-            ErrorCode ListSecrets(Store::StoreTransaction const & storeTx, vector<Secret> & retrievedSecretResources);
+            Common::ErrorCode ListSecrets(Store::StoreTransaction const & storeTx, std::vector<Secret> & retrievedSecretResources);
         };
     }
 }

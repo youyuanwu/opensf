@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ReservationManager.h"
+
+import std;
+import opensf.hosting.addresses;
 
 using namespace std;
 using namespace Common;

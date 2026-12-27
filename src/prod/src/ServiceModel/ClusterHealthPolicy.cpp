@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HMResource.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.json;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -84,7 +98,7 @@ void ClusterHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) const
 wstring ClusterHealthPolicy::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ClusterHealthPolicy&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ClusterHealthPolicy&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();
@@ -95,7 +109,7 @@ wstring ClusterHealthPolicy::ToString() const
 
 ErrorCode ClusterHealthPolicy::FromString(wstring const & clusterHealthPolicyStr, __out ClusterHealthPolicy & clusterHealthPolicy)
 {
-    return JsonHelper::Deserialize(clusterHealthPolicy, clusterHealthPolicyStr);
+    return opensf::deserialize_json(clusterHealthPolicy, clusterHealthPolicyStr);
 }
 
 ErrorCode ClusterHealthPolicy::FromPublicApi(FABRIC_CLUSTER_HEALTH_POLICY const & publicClusterHealthPolicy)
@@ -131,7 +145,7 @@ ErrorCode ClusterHealthPolicy::FromPublicApi(FABRIC_CLUSTER_HEALTH_POLICY const 
                 if (FAILED(hr))
                 {
                     error = ErrorCode::FromHResult(hr, wformatString("{0} {1}.", HMResource::GetResources().InvalidApplicationTypeHealthPolicyMapItem, i));
-                    Trace.WriteInfo(TraceSource, "Error parsing item {0} from app policy map in FromPublicAPI: {1} {2}", i, error, error.Message);
+                    Trace.WriteInfo(TraceSource, "Error parsing item {0} from app policy map in FromPublicAPI: {1} {2}", i, error, error.get_Message());
                     return error;
                 }
 

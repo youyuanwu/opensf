@@ -3,12 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/ProcessActivationContext.Linux.h"
+#include "Common/FabricComponent.h"
+#include "Hosting2/ProcessConsoleRedirector.Linux.h"
+#include <libcgroup.h>
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace ServiceModel;
 
 StringLiteral const Trace_ProcessActivationContext("ProcessActivationContext");
 

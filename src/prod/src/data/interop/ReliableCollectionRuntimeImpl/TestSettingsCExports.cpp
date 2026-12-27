@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RuntimeTypes.h"
+#include "Common/Environment.h"
+
+import std;
+import opensf.common.tracing;
 using namespace Common;
 using namespace Data::Interop;
 
@@ -14,7 +18,7 @@ extern "C" void Test_UseEnv(BOOL enable)
     testSettings.enabled_ = false;
     if (enable)
     {
-        wstring value;
+        std::wstring value;
         srand((unsigned int)time(NULL));
         testSettings.asyncMode_ = AsyncMode::None;
         if(Environment::GetEnvironmentVariable(L"SF_RELIABLECOLLECTION_ASYNCMODE", value, NOTHROW()))

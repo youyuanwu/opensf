@@ -3,20 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Environment.h"
+#include "Common/VariableArgument.h"
+#include "NodeTypes.h"
 #include "DiagnosticsDataStructures.h"
-#include "PLBConfig.h"
 #include "Node.h"
-#include "PlacementAndLoadBalancing.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.config;
+import opensf.loadbalancing.events;
 
 using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
-using namespace ServiceModel;
 
 void DecisionToken::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->DecisionToken1(contextSequenceId,
+    GetPLBTrace().DecisionToken1(contextSequenceId,
                                                         decisionId_,
                                                         reasonToken_,
                                                         CheckToken(SchedulerStage::Stage::ClientAPICall),
@@ -26,7 +30,7 @@ void DecisionToken::WriteToEtw(uint16 contextSequenceId) const
                                                         CheckToken(SchedulerStage::Stage::Balancing),
                                                         CheckToken(SchedulerStage::Stage::ConstraintCheck));
 
-    PlacementAndLoadBalancing::PLBTrace->DecisionToken2(contextSequenceId,
+    GetPLBTrace().DecisionToken2(contextSequenceId,
                                                         CheckToken(SchedulerStage::Stage::ConstraintCheck, IConstraint::ReplicaExclusionStatic),
                                                         CheckToken(SchedulerStage::Stage::ConstraintCheck, IConstraint::ReplicaExclusionDynamic),
                                                         CheckToken(SchedulerStage::Stage::ConstraintCheck, IConstraint::PlacementConstraint),
@@ -542,7 +546,7 @@ bool ServiceDomainSchedulerStageDiagnostics::WhyNot(Common::TextWriter& writer, 
 
 void ServiceDomainSchedulerStageDiagnostics::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    GetPLBTrace().PLBDump(contextSequenceId, wformatString(*this));
 }
 
 void ServiceDomainSchedulerStageDiagnostics::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const

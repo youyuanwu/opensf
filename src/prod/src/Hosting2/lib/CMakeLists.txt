@@ -306,13 +306,48 @@ if(BUILD_SF_NATIVE)
         ../IPAddressProvider.cpp ../IPAMLinux.cpp ../NatIpAddressProvider.cpp
         ../NetworkPluginProcessManager.cpp ../OverlayNetworkPluginOperationsLinux.cpp
         ../OverlayNetworkPlugin.cpp ../OverlayNetworkDriver.cpp ../OverlayNetworkManager.cpp)
+    add_library(SfHostingGuest OBJECT)
+    set_property(TARGET SfHostingGuest PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfHostingGuest PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/guest.cppm")
+    target_compile_options(SfHostingGuest PRIVATE -fno-delayed-template-parsing)
+
+    add_library(SfHostingNetwork OBJECT)
+    set_property(TARGET SfHostingNetwork PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(SfHostingNetwork PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/addresses.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/nat.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/hosting/addresses.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+
     add_library(${lib_Hosting2} STATIC ${LINUX_SOURCES})
+    target_sources(${lib_Hosting2} PRIVATE ../ProcessStartup.Linux.cpp)
+    set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
+    set(eager_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/activators.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/events.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/proxies.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/process.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/packages.cppm")
+    set(delayed_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/accounts.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/ipc.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/registration.cppm")
+    target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules} ${delayed_modules})
+    set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_property(TARGET ${lib_Hosting2} PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(
+        ../ComHostingSettingsResult.cpp ../ContainerActivatorServiceConfig.cpp ../ContainerLogDriverConfig.cpp
+        ../NodeAvailableImages.cpp ../RunAsConfig.cpp ../SetupConfig.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_compile_definitions(${lib_Hosting2} PRIVATE SF_PROCESS_ONLY_HOSTING)
     set_source_files_properties(../DownloadManager.cpp ../VersionedApplication.cpp ../ProcessActivationManager.cpp
         PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/onebox")
-    add_precompiled_header(${lib_Hosting2} ../stdafx.h)
     target_link_libraries(${lib_Hosting2} PUBLIC Federation Query ServiceGroup ImageStore
-        PRIVATE PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
+        PRIVATE SfHostingGuest SfHostingNetwork PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
         NetworkInventoryManager SystemServices FileStoreService Testability Failover
         TransactionalReplicator LogicalLog KtlLoggerNode)
     set_target_properties(${lib_Hosting2} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

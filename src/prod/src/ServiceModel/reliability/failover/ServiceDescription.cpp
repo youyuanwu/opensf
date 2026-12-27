@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/Expression.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "Common/TraceEventWriter.h"
+#include "resources/Resources.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "ServiceModel/ServicePackageActivationContext.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
+import opensf.servicemodel.failover;
 
 using namespace std;
 using namespace Common;
@@ -412,9 +428,9 @@ void ServiceDescription::WriteToEtw(uint16 contextSequenceId) const
         hasPersistedState_ ? "P" : "",
         instance_,
         updateVersion_,
-        hasPersistedState_ ? formatString(ReplicaRestartWaitDuration) : "",
-        hasPersistedState_ ? formatString(QuorumLossWaitDuration) : "",
-        hasPersistedState_ ? formatString(StandByReplicaKeepDuration) : "");
+        hasPersistedState_ ? formatString(get_ReplicaRestartWaitDuration()) : "",
+        hasPersistedState_ ? formatString(get_QuorumLossWaitDuration()) : "",
+        hasPersistedState_ ? formatString(get_StandByReplicaKeepDuration()) : "");
 
     std::wstring details2 = wformatString(" {0} {1} {2} {3} {4} {5} {6} init={7}bytes",
         serviceCorrelations_,

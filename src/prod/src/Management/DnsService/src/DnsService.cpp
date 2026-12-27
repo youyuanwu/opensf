@@ -3,11 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsServiceTypes.h"
 #include "DnsExchangeOp.h"
 #include "DnsService.h"
 #include "NetworkParams.h"
 #include "Utility.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
+
+using namespace DNS;
 
 void DNS::CreateDnsService(
     __out IDnsService::SPtr& spDnsService,

@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "NotificationTypes.h"
+#include "Transport/IpcTypes.h"
+#include "Common/FabricConstants.h"
+#include "Common/JobQueue.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Naming;
 using namespace Common;
 using namespace Transport;
 using namespace std;
 using namespace Reliability;
-using namespace Query;
 using namespace Federation;
 using namespace SystemServices;
 using namespace ServiceModel;

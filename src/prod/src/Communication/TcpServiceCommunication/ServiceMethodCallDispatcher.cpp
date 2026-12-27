@@ -14,13 +14,14 @@
 #include "Common/JobQueuePerfCounters.h"
 #include "Common/JobQueue.h"
 #include "ServiceCommunicationListener.h"
-#include "ServiceCommunicationHelper.h"
-#include "ServiceCommunicationErrorHeader.h"
-#include "TcpClientIdHeader.h"
 #include "Transport/Message.h"
 #include "Transport/FabricActivityHeader.h"
 #include "Transport/ReceiverContext.h"
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.communication.tcp.protocol;
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
@@ -72,12 +73,8 @@ protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
        
-        TcpClientIdHeader clientIdHeader;
         wstring clientId = receiverContext_->ReplyTarget->Id();
-        if (request_->Headers.TryReadFirst(clientIdHeader))
-        {
-            clientId = clientIdHeader.ClientId;
-        }
+        Protocol::TryReadClientId(request_->Headers, clientId);
 
         auto operation = this->Service.BeginProcessRequest(
             clientId,
@@ -112,7 +109,7 @@ private:
             }
             else
             {
-                reply_->Headers.Add(ServiceCommunicationErrorHeader(error.ReadValue()));
+                Protocol::AddError(reply_->Headers, error.ReadValue());
             }
         }
         else
@@ -281,7 +278,7 @@ void ServiceMethodCallDispatcher::AddToQueue(MessageUPtr & message, ReceiverCont
             requestQueue_->GetQueueLength());
      
          MessageUPtr reply = make_unique<Message>();
-         reply->Headers.Add(ServiceCommunicationErrorHeader(ErrorCodeValue::ServiceTooBusy));;
+         Protocol::AddError(reply->Headers, ErrorCodeValue::ServiceTooBusy);
          recieverContext.Reply(move(reply));
      }
  }

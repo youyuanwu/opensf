@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include "Common/ComponentRoot.h"
+#include "Common/WaitHandle.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/RequestReply.h"
+#include "Transport/DuplexRequestReply.h"
+#include "Transport/LTMessageHeader.h"
+
 #undef ENTER
 #define ENTER TTestUtil::EnterTest(FUNCTION_TRACE); {
 #undef LEAVE
@@ -95,7 +102,7 @@ namespace Transport
             std::wstring const & remoteCertThumbprint);
 
         static SecuritySettings CreateX509Settings_CertRefresh_IssuerStore(
-            wstring const & localCertCommonName,
+            std::wstring const & localCertCommonName,
             Common::SecurityConfig::X509NameMap remoteNames,
             Common::SecurityConfig::IssuerStoreKeyValueMap issuerStores);
 
@@ -201,7 +208,7 @@ namespace Transport
     {
         static std::shared_ptr<RequestReplyWrapper> Create(IDatagramTransportSPtr const & t)
         {
-            return make_shared<RequestReplyWrapper>(t);
+            return std::make_shared<RequestReplyWrapper>(t);
         }
 
         RequestReplyWrapper(IDatagramTransportSPtr const & t) : transport(t)
@@ -210,7 +217,7 @@ namespace Transport
 
         RequestReply* InitRequestReply()
         {
-            requestReply = make_shared<RequestReply>(*this, transport);
+            requestReply = std::make_shared<RequestReply>(*this, transport);
             requestReply->Open();
             return requestReply.get();
         }
@@ -223,7 +230,7 @@ namespace Transport
     {
         static std::shared_ptr<DuplexRequestReplyWrapper> Create(IDatagramTransportSPtr const & t)
         {
-            return make_shared<DuplexRequestReplyWrapper>(t);
+            return std::make_shared<DuplexRequestReplyWrapper>(t);
         }
 
         DuplexRequestReplyWrapper(IDatagramTransportSPtr const & t) : transport(t)
@@ -232,7 +239,7 @@ namespace Transport
 
         DuplexRequestReply* InitRequestReply()
         {
-            requestReply = make_shared<DuplexRequestReply>(*this, transport);
+            requestReply = std::make_shared<DuplexRequestReply>(*this, transport);
             requestReply->Open();
             return requestReply.get();
         }

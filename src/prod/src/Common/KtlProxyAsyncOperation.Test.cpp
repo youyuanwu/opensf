@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/KtlProxyAsyncOperation.h"
+#include "Common/ErrorCode.h"
+#include "Common/KtlSF.Common.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "Common/ComPointer.h"
-#include "Common/AssertWF.h"
+
+import std;
 
 using namespace std;
 
@@ -108,6 +111,15 @@ namespace Common
     };
 
     BOOST_FIXTURE_TEST_SUITE(KtlProxyTestSuite,KtlProxyTest)
+
+    BOOST_AUTO_TEST_CASE(ProxyAllocationAlignment)
+    {
+        auto & allocator = GetSFDefaultNonPagedKAllocator();
+        auto storage = KtlProxyAsyncOperation::operator new(sizeof(KtlProxyAsyncOperation), allocator);
+        auto address = reinterpret_cast<uintptr_t>(storage);
+        KtlProxyAsyncOperation::operator delete(storage);
+        BOOST_CHECK_EQUAL(address % alignof(KtlProxyAsyncOperation), 0u);
+    }
 
     BOOST_AUTO_TEST_CASE(TestOperation)
     {

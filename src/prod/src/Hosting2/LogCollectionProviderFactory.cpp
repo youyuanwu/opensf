@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncFabricComponent.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/RootedObject.h"
+#include "Common/TimeSpan.h"
+#include "Hosting2/ILogCollectionProvider.h"
+#include "Hosting2/LogCollectionProviderFactory.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

@@ -103,6 +103,6 @@ namespace Hosting2
         virtual std::list<std::wstring> GetGhostReservations() = 0;
 
         // Get the subnet(CIDR) and gateway ip address for the vnet
-        virtual Common::ErrorCode GetSubnetAndGatewayIpAddress(wstring & subnetCIDR, uint & gatewayIpAddress) = 0;
+        virtual Common::ErrorCode GetSubnetAndGatewayIpAddress(std::wstring & subnetCIDR, uint & gatewayIpAddress) = 0;
     };
 }

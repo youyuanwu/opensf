@@ -138,13 +138,13 @@ namespace Reliability
             template <class T>
             static bool ReadInBodyOperationHeader(
                 __in Transport::Message & message,
-                __inout vector<Common::const_buffer> & msgBuffers,
+                __inout std::vector<Common::const_buffer> & msgBuffers,
                 __out T & header);
 
             static bool ReadOperationHeaderInBodyBytes(
                 __in Transport::Message & message,
-                __inout vector<Common::const_buffer> & msgBuffers,
-                __out vector<byte> & bodyHeaderBytes);
+                __inout std::vector<Common::const_buffer> & msgBuffers,
+                __out std::vector<::byte> & bodyHeaderBytes);
 
             static Transport::MessageUPtr CreateCopyOperationMessage(
                 ComOperationCPtr const & operation,
@@ -270,17 +270,17 @@ namespace Reliability
         template <class T>
         bool ReplicationTransport::ReadInBodyOperationHeader(
             __in Transport::Message & message,
-            __inout vector<Common::const_buffer> & msgBuffers,
+            __inout std::vector<Common::const_buffer> & msgBuffers,
             __out T & header)
         {
             bool bodyHeaderDetected = false;
-            std::vector<byte> bodyHeaderBytes;
+            std::vector<::byte> bodyHeaderBytes;
 
             bodyHeaderDetected = ReadOperationHeaderInBodyBytes(message, msgBuffers, bodyHeaderBytes);
 
             if (bodyHeaderDetected)
             {
-                ErrorCode err = FabricSerializer::Deserialize(header, bodyHeaderBytes);
+                Common::ErrorCode err = Common::FabricSerializer::Deserialize(header, bodyHeaderBytes);
                 TESTASSERT_IFNOT(err.IsSuccess(), "failed to deserialize the operation header from body");
 
                 if (!err.IsSuccess())

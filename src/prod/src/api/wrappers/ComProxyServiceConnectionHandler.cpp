@@ -3,7 +3,62 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricServiceCommunication_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/TimeSpan.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "api/definitions/IServiceConnectionHandler.h"
+#include "api/definitions/IClientConnection.h"
+#include "api/wrappers/ComFabricClientConnection.h"
+
+module opensf.api.communication;
+
+import std;
+import opensf.api.proxies;
+
+namespace Api
+{
+    class ComProxyServiceConnectionHandler :
+        public Common::ComponentRoot,
+        public IServiceConnectionHandler
+    {
+        DENY_COPY(ComProxyServiceConnectionHandler);
+
+    public:
+        ComProxyServiceConnectionHandler(Common::ComPointer<IFabricServiceConnectionHandler> const & comImpl);
+
+        virtual ~ComProxyServiceConnectionHandler();
+
+        //
+        // IServiceConnectionHandler
+        //
+        Common::AsyncOperationSPtr BeginProcessConnect(
+            IClientConnectionPtr clientConnection,
+            Common::TimeSpan const & timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
+
+        Common::ErrorCode EndProcessConnect(
+            Common::AsyncOperationSPtr const &  operation);
+
+        Common::AsyncOperationSPtr BeginProcessDisconnect(
+            std::wstring const & clientId,
+            Common::TimeSpan const & timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent);
+
+        Common::ErrorCode EndProcessDisconnect(
+            Common::AsyncOperationSPtr const &  operation);
+
+    private:
+        class ConnectAsyncOperation;
+        class DisconnectAsyncOperation;
+        Common::ComPointer<IFabricServiceConnectionHandler> const comImpl_;
+    };
+}
 
 using namespace std;
 using namespace Common;
@@ -170,3 +225,7 @@ ErrorCode ComProxyServiceConnectionHandler::EndProcessDisconnect(
 
 }
 
+IServiceConnectionHandlerPtr Api::CreateConnectionHandler(IFabricServiceConnectionHandler * handler)
+{
+    return CreateRootedProxy<IServiceConnectionHandler, ComProxyServiceConnectionHandler>(handler);
+}

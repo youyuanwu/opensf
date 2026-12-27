@@ -17,7 +17,7 @@ namespace Hosting2
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     public:
-        std::vector<wstring> AvailableImages_;
+        std::vector<std::wstring> AvailableImages_;
 
         static Common::WStringLiteral const RepoTagsParameter;
     };

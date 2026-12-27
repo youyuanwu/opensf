@@ -3,8 +3,32 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "../Management/NetworkInventoryManager/common/NIMCommon.h"
+#include "Common/Path.h"
+#include "Common/ProcessTerminationService.h"
+#include "Common/TimeoutHelper.h"
+#include "Federation/SiteNodeTypes.h"
+#include "Federation/SerializableWithActivation.h"
+#include "Federation/GlobalStoreProvider.h"
+#include "Federation/FederationSubsystem.h"
+#include "Transport/FabricActivityHeader.h"
+#include "ServiceModel/modelV2/ModelV2Types.h"
+#include "client/ClientServerTransport/NIMCreateNetworkMessageBody.h"
+#include "Management/NetworkInventoryManager/common/NIMCommon.h"
+#include "Management/NetworkInventoryManager/common/NIMMessage.h"
+#include "Hosting2/HostingInterfaceTypes.h"
+#include "Hosting2/Hosting.RuntimePointers.h"
+#include "Hosting2/HostingConfig.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Hosting2/NetworkInventoryAgent.h"
+
+namespace Common { template <class R> class CommonTimedJobQueue; }
+#include "Reliability/Failover/FailoverPointers.h"
+#include "Reliability/Failover/IFederationWrapper.h"
+#include "Reliability/Failover/IReliabilitySubsystem.h"
+#include "Reliability/Failover/fm/BasicFailoverReplyMessageBody.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -296,7 +320,7 @@ private:
 
     MessageUPtr CreateMessageRequest()
     {
-        return nimMessage_.CreateMessage<TRequest>(requestMessageBody_);
+        return nimMessage_.template CreateMessage<TRequest>(requestMessageBody_);
     }
 
     TimeoutHelper timeoutHelper_;

@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FileTransferTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;
@@ -11,6 +14,7 @@ using namespace Common;
 using namespace Transport;
 using namespace Client;
 using namespace ClientServerTransport;
+using Naming::GatewayDescription;
 using namespace Management::FileStoreService;
 
 StringLiteral const TraceComponent("FileTransferClient");

@@ -20,7 +20,7 @@ namespace ServiceModel
         __declspec(property(get = get_ApplicationName, put = set_ApplicationName)) Common::NamingUri const & ApplicationName;
 
         Common::NamingUri const & get_ApplicationName() const { return applicationName_; }
-        void set_ApplicationName(Common::NamingUri && value) { applicationName_ = move(value); }
+        void set_ApplicationName(Common::NamingUri && value) { applicationName_ = std::move(value); }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) std::unique_ptr<QueryPagingDescription> const & QueryPagingDescriptionObject;
 

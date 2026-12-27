@@ -3,13 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+#include "Common/Threadpool.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
  
+import std;
+import opensf.common.tracing;
+
 namespace ReplicationUnitTest
 {
     using namespace std;

@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Federation/VoteTypes.h"
+#include "Federation/RoutingTableTypes.h"
+#include "Common/Threadpool.h"
 #include "Federation/ArbitrationOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -610,7 +615,7 @@ void ArbitrationOperation::GenerationActions(shared_ptr<ArbitrationOperation> co
                 TimeSpan delay = config.ArbitrationRetryInterval;
                 if (vote->count_ == MaxRequestPerVoter - 1)
                 {
-                    delay = TimeSpan::FromTicks(delay.Ticks * 3);
+                    delay = TimeSpan::FromTicks(delay.get_Ticks() * 3);
                 }
 
                 if (CheckDueTime(vote->replyReceivedTime_ + delay, now, nextCheck))

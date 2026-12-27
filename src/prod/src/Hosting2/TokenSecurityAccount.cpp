@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "Hosting2/SecurityUserTypes.h"
+
+module opensf.hosting.accounts;
+
+import std;
 
 using namespace std;
 using namespace Common;

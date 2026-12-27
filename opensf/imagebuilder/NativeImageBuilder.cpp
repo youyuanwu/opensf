@@ -1,8 +1,16 @@
-#include "Management/ClusterManager/stdafx.h"
+#include "Management/ClusterManager/ManifestTypes.h"
+#include "Common/TimeoutHelper.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "ServiceModel/ClusterHealthPolicy.h"
+#include "ServiceModel/ClusterUpgradeHealthPolicy.h"
+#include "Management/Common/ManagementConfig.h"
 #include "NativeImageBuilder.h"
 #include <fstream>
 #include <fcntl.h>
 #include <stdio.h>
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Management;

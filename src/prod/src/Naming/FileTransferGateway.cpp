@@ -3,8 +3,73 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "MessageTypes.h"
+#include "GatewayClientTypes.h"
+#include "Common/Directory.h"
+#include "Common/FabricComponent.h"
+#include "Common/File.h"
+#include "Common/FileWriterLock.h"
+#include "Common/Path.h"
+#include "Common/RootedObject.h"
+#include "Common/StringResource.h"
+#include "inc/resourceids.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/Demuxer.h"
+#include "Transport/RequestReply.h"
+#include "Transport/DuplexRequestReply.h"
+#include "Transport/TransportSecurity.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "ServiceModel/management/FileStoreService/FileState.h"
+#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
+#include "ServiceModel/management/FileStoreService/StoreFileInfo.h"
+#include "ServiceModel/management/FileStoreService/UploadChunkContentDescription.h"
 
+namespace ServiceModel
+{
+    class ClusterHealthPolicy;
+    class ClusterUpgradeHealthPolicy;
+}
+
+#include "Management/Common/ManagementConfig.h"
+#include "Management/FileStoreService/FileStoreServiceConfig.h"
+#include "ServiceModel/management/ImageStore/Constants.h"
+#include "Management/ImageStore/ImageStoreServiceConfig.h"
+#include "client/ClientConfig.h"
+#include "client/ClientServerTransport/ClientProtocolVersionHeader.h"
+#include "client/ClientServerTransport/ClientServerReplyMessage.h"
+#include "client/ClientServerTransport/FileDownloadMessageBody.h"
+#include "client/ClientServerTransport/FileSequenceHeader.h"
+#include "client/ClientServerTransport/FileUploadCreateRequestHeader.h"
+#include "client/ClientServerTransport/FileUploadRequestHeader.h"
+#include "client/ClientServerTransport/FileTransferTcpMessage.h"
+#include "client/ClientServerTransport/IClientServerTransport.h"
+#include "client/ClientServerTransport/ClientServerTcpTransport.h"
+#include "ClientAccessConfig.h"
+#include "FileTransferGateway.h"
+#include "Constants.h"
+
+namespace Naming { using Common::StringWriter; }
+
+#include "ActivityTracedComponent.h"
+
+namespace Management::FileStoreService
+{
+    class ImpersonatedSMBCopyContext;
+    using ImpersonatedSMBCopyContextSPtr = std::shared_ptr<ImpersonatedSMBCopyContext>;
+    class PartitionContext;
+    using PartitionContextSPtr = std::shared_ptr<PartitionContext>;
+    class StoreFolderInfo;
+    class UploadSession;
+}
+
+#include "api/definitions/IInternalFileStoreServiceClient.h"
+#include "Management/FileStoreService/IFileStoreClient.h"
+#include "Management/FileStoreService/InternalFileStoreClient.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Client;
@@ -17,7 +82,6 @@ using namespace FileStoreService;
 using namespace Api;
 using namespace ClientServerTransport;
 using namespace Naming;
-using namespace Hosting2;
 
 StringLiteral const TraceComponent("FileTransferGateway");
 

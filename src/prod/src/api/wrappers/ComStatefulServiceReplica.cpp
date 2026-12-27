@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include <FabricRuntime_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/ComStringResult.h"
+#include "api/definitions/IStatefulServiceReplica.h"
+#include "api/wrappers/ComStatefulServiceReplicaStatusResult.h"
+#include "api/wrappers/ComStatefulServiceReplica.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -394,7 +406,7 @@ HRESULT ComStatefulServiceReplica::GetStatus(
     }
 
     TESTASSERT_IF(resultImpl.get() == nullptr, "Result cannot be null.");
-    auto resultCPtr = WrapperFactory::create_com_wrapper(resultImpl);
+    auto resultCPtr = make_com<ComStatefulServiceReplicaStatusResult, IFabricStatefulServiceReplicaStatusResult>(resultImpl);
     *result = resultCPtr.DetachNoRelease();
 
     return S_OK;
@@ -404,7 +416,7 @@ HRESULT ComStatefulServiceReplica::UpdateInitializationData(
     /* [in] */ ULONG bufferSize,
     /* [in] */ const BYTE * buffer)
 {
-    vector<byte> bytes;
+    vector<::byte> bytes;
     if (buffer != nullptr && bufferSize > 0)
     {
         bytes.reserve(bufferSize);

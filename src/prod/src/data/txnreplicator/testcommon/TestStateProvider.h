@@ -23,7 +23,7 @@ namespace TxnReplicator
 
         public:
             static Common::WStringLiteral const TypeName;
-            static wstring const FabricTestStateProviderNamePrefix; 
+            static std::wstring const FabricTestStateProviderNamePrefix;
 
             // The starting version number is 1 (Instead of 0) because in fabric test, when there is a race to insert a new key (new SP),
             // the thread which loses the race must return version_mismatch error code with the newer version
@@ -196,7 +196,7 @@ namespace TxnReplicator
 
             void TraceAndThrowOnFailure(
                 __in NTSTATUS status,
-                __in wstring const & traceInfo) const;
+                __in std::wstring const & traceInfo) const;
 
             KString::SPtr ReadInitializationParamaters();
 

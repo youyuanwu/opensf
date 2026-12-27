@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/StringLiteral.h"
+#include "ServiceModel/PublicFabricTypes.h"
+
+import std;
+import opensf.common.json;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -40,7 +46,7 @@ ErrorCode ServiceHealthStatesFilter::FromPublicApi(FABRIC_SERVICE_HEALTH_STATES_
 wstring ServiceHealthStatesFilter::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ServiceHealthStatesFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ServiceHealthStatesFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();
@@ -53,5 +59,5 @@ ErrorCode ServiceHealthStatesFilter::FromString(
     wstring const & str,
     __out ServiceHealthStatesFilter & filter)
 {
-    return JsonHelper::Deserialize(filter, str);
+    return opensf::deserialize_json(filter, str);
 }

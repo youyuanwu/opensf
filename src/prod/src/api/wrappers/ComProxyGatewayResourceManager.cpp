@@ -3,13 +3,68 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include <FabricGatewayResourceManager_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/TimeSpan.h"
+#include "api/definitions/IGatewayResourceManager.h"
+
+module opensf.api.agents;
+
+import std;
+import opensf.api.proxies;
+
+namespace Api
+{
+    class ComProxyGatewayResourceManager :
+        public ComProxySystemServiceBase<IFabricGatewayResourceManager>,
+        public IGatewayResourceManager
+    {
+        DENY_COPY(ComProxyGatewayResourceManager);
+
+    public:
+        ComProxyGatewayResourceManager(Common::ComPointer<IFabricGatewayResourceManager> const & comImpl);
+        virtual ~ComProxyGatewayResourceManager();
+
+        virtual Common::AsyncOperationSPtr BeginCreateOrUpdateGatewayResource(
+            std::wstring const & resourceDescription,
+            Common::TimeSpan const timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const &);
+        virtual Common::ErrorCode EndCreateOrUpdateGatewayResource(
+            Common::AsyncOperationSPtr const &,
+            __out IFabricStringResult ** resourceDescription);
+
+        virtual Common::AsyncOperationSPtr BeginGetGatewayResourceList(
+            std::wstring const & queryDescription,
+            Common::TimeSpan const timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const &);
+        virtual Common::ErrorCode EndGetGatewayResourceList(
+            Common::AsyncOperationSPtr const &,
+            IFabricStringListResult ** queryResult);
+
+        virtual Common::AsyncOperationSPtr BeginDeleteGatewayResource(
+            std::wstring const & resourceName,
+            Common::TimeSpan const timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const &);
+        virtual Common::ErrorCode EndDeleteGatewayResource(
+            Common::AsyncOperationSPtr const &);
+
+    private:
+        class ProcessQueryAsyncOperation;
+        class CreateGatewayResourceAsyncOperation;
+        class DeleteGatewayResourceAsyncOperation;
+    };
+}
 
 using namespace std;
 using namespace Common;
 using namespace Api;
-using namespace ServiceModel;
-using namespace Management::GatewayResourceManager;
 
 StringLiteral const TraceComponent("ComFabricClient");
 
@@ -40,11 +95,11 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation, IFabricStringResult ** reply)
     {
         auto casted = AsyncOperation::End<CreateGatewayResourceAsyncOperation>(operation);
-        if (casted->Error.IsSuccess())
+        if (casted->get_Error().IsSuccess())
         {
             *reply = move(casted->result_);
         }
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -93,7 +148,7 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation)
     {
         auto casted = AsyncOperation::End<DeleteGatewayResourceAsyncOperation>(operation);
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -141,11 +196,11 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation, IFabricStringListResult ** reply)
     {
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(operation);
-        if (casted->Error.IsSuccess())
+        if (casted->get_Error().IsSuccess())
         {
             *reply = move(casted->result_);
         }
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -253,4 +308,9 @@ ErrorCode ComProxyGatewayResourceManager::EndDeleteGatewayResource(
     AsyncOperationSPtr const & asyncOperation)
 {
     return DeleteGatewayResourceAsyncOperation::End(asyncOperation);
+}
+
+Api::IGatewayResourceManagerPtr Api::CreateServiceProxy(IFabricGatewayResourceManager * service)
+{
+    return CreateRootedProxy<IGatewayResourceManager, ComProxyGatewayResourceManager>(service);
 }

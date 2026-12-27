@@ -22,15 +22,5 @@
 #include "../tstore/Store.Public.h"
 #include <SfStatus.h>
 
-namespace Data
-{
-    namespace Collections
-    {
-        using ::_delete;
-        using namespace Data::Utilities;
-    }
-}
-
-#include "IReliableConcurrentQueue.h"
-#include "RCQStateProviderFactory.h"
+#include "QueueInterfaces.h"
 

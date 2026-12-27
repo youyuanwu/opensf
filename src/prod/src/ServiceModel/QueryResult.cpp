@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+
+import std;
+import opensf.servicemodel.query;
 
 using namespace std;
 using namespace Common;
-using namespace Serialization;
 using namespace ServiceModel;
 
 // For serializer

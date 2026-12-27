@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/TextWriter.h"
+#include "PersistenceState.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace Reliability;

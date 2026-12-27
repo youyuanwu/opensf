@@ -3,13 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TSComponentTypes.h"
+#include "Common/StringUtility.h"
+#include "data/utilities/StatusConverter.h"
 
-using namespace Api;
+import std;
+import opensf.common.tracing;
+
 using namespace Common;
 using namespace Data::Utilities;
 using namespace ktl;
-using namespace ServiceModel;
 using namespace std;
 using namespace Store;
 
@@ -155,9 +158,9 @@ std::wstring TSComponent::ToWString(KUri const & kUri)
 
 std::vector<::byte> TSComponent::ToByteVector(KBuffer::SPtr const & kBuffer)
 {
-    auto data = static_cast<byte *>(kBuffer->GetBuffer());
+    auto data = static_cast<::byte *>(kBuffer->GetBuffer());
 
-    vector<byte> result;
+    vector<::byte> result;
     result.assign(data, data + kBuffer->QuerySize());
 
     return move(result);

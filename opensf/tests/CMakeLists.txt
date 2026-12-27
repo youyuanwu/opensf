@@ -3,8 +3,8 @@ target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp common/CommonPrimitiv
 set_source_files_properties(common/OpenSsl.Test.cpp common/TextTraceWriter.Test.cpp
     TARGET_DIRECTORY Common.Test PROPERTIES CXX_SCAN_FOR_MODULES ON)
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
-set_source_files_properties(serialization/ModelV2RoundTrip.cpp TARGET_DIRECTORY ServiceModel.Test
-    PROPERTIES CXX_SCAN_FOR_MODULES ON SKIP_PRECOMPILE_HEADERS ON)
+target_sources(Client.Test PRIVATE common/ComTransaction.Test.cpp)
+target_link_libraries(Client.Test PRIVATE SfApiModules)
 target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 
@@ -61,16 +61,18 @@ add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRE
 
 add_sf_test(FederationLoopback.Test federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)
-target_link_libraries(FederationLoopback.Test PRIVATE Federation)
-target_precompile_headers(FederationLoopback.Test REUSE_FROM Federation.Test)
+target_link_libraries(FederationLoopback.Test PRIVATE Federation Transport)
+set_property(TARGET FederationLoopback.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Federation/test")
 
 add_sf_test(FabricGateway.Test gateway/FabricGateway.Test.cpp
     CONFIG gateway/FabricGateway.Test.exe.cfg RESCAN ${SF_NAMING_TEST_ARCHIVES})
+set_property(TARGET FabricGateway.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(FabricGateway.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/FabricGateway")
 
 add_sf_test(Testability.Test testability/TestabilitySubsystem.Test.cpp
     CONFIG testability/Testability.Test.exe.cfg RESCAN Testability ${SF_QUERY_TEST_ARCHIVES} FailoverCommon)
+set_property(TARGET Testability.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(Testability.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Testability")
 set_tests_properties(FederationLoopback.Test FabricGateway.Test Testability.Test
     PROPERTIES RESOURCE_LOCK FederationTestPorts)

@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/InProcessHostTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.activators;
 
 using namespace std;
 using namespace Common;
@@ -34,8 +38,7 @@ InProcessApplicationHost::InProcessApplicationHost(
 {
     if (hostContext.IsCodePackageActivatorHost)
     {
-        auto cpActivator = make_shared<InProcessApplicationHostCodePackageActivator>(*this, *this);
-        codePackageActivator_ = move(cpActivator);
+        codePackageActivator_ = CreateCodePackageActivator(*this);
     }
 }
 

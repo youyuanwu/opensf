@@ -6,14 +6,9 @@
 #include "ServiceCommunicationTransport.h"
 #include "ServiceCommunicationTransportSettings.h"
 #include "ServiceCommunicationMessageHandlerCollection.h"
-#include "ServiceCommunicationHelper.h"
 #include "ServiceMethodCallDispatcher.h"
 #include "ClientConnectionStateInfo.h"
-#include "Constants.h"
-#include "IsAsyncOperationHeader.h"
-#include "ServiceLocationActorHeader.h"
-#include "TcpClientIdHeader.h"
-#include "ClientConnection.h"
+#include "api/definitions/IClientConnection.h"
 #include "Common/ActivityId.h"
 #include "Common/ParallelAsyncOperationBase.h"
 #include "Common/ParallelVectorAsyncOperation.h"
@@ -22,6 +17,66 @@
 #include "Transport/Demuxer.h"
 #include "Transport/FabricActivityHeader.h"
 #include "api/definitions/IServiceConnectionHandler.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.communication.tcp.protocol;
+
+namespace Communication::TcpServiceCommunication
+{
+    class ClientConnection :
+        public Api::IClientConnection,
+        public Common::ComponentRoot,
+        public Common::TextTraceComponent<Common::TraceTaskCodes::FabricTransport>
+    {
+        DENY_COPY(ClientConnection)
+
+    public:
+        ClientConnection(std::wstring const & clientId,
+                         ServiceCommunicationTransportSPtr transport)
+                         :clientId_(clientId),
+                         transport_(transport)
+        {
+        }
+
+        Common::AsyncOperationSPtr BeginRequest(
+            Transport::MessageUPtr && message,
+            Common::TimeSpan const & timeout,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent)
+        {
+            Protocol::AddClientId(message->Headers, clientId_);
+            return transport_->BeginRequest(std::move(message), timeout, callback, parent);
+        }
+
+        Common::ErrorCode EndRequest(
+            Common::AsyncOperationSPtr const &  operation,
+            Transport::MessageUPtr & reply)
+        {
+            return transport_->EndRequest(operation, reply);
+        }
+
+        Common::ErrorCode SendOneWay(
+            Transport::MessageUPtr && message)
+        {
+            Protocol::AddClientId(message->Headers, clientId_);
+            return transport_->SendOneWay(std::move(message));
+        }
+
+        std::wstring const & Get_ClientId() const
+        {
+            return clientId_;
+        }
+
+        ~ClientConnection()
+        {
+            WriteInfo("ClientConnection", "Destructing ClientConnection for Client {0}",this->clientId_);
+        }
+    private:
+        std::wstring  clientId_;
+        ServiceCommunicationTransportSPtr transport_;
+    };
+}
 
 using namespace Common;
 using namespace Transport;
@@ -433,7 +488,7 @@ AsyncOperationSPtr ServiceCommunicationTransport::BeginRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    message->Headers.Add(IsAsyncOperationHeader(true));
+    Protocol::AddAsyncOperation(message->Headers, true);
     message->Headers.Add(ActorHeader(Actor::ServiceCommunicationActor));
     message->Headers.Add(FabricActivityHeader(ActivityId()));
     message->Headers.Add(ActionHeader(Constants::FabricServiceCommunicationAction));
@@ -479,7 +534,7 @@ ErrorCode  ServiceCommunicationTransport::SendOneWay(
         message->Headers.Add(MessageIdHeader());
     }
 
-    message->Headers.Add(IsAsyncOperationHeader(false));
+    Protocol::AddAsyncOperation(message->Headers, false);
     message->Headers.Add(ActorHeader(Actor::ServiceCommunicationActor));
 
     auto errorcode = transport_->SendOneWay(sendTarget, move(message));
@@ -687,16 +742,16 @@ ErrorCode ServiceCommunicationTransport::GenerateEndpoint(std::wstring const & l
 ISendTarget::SPtr ServiceCommunicationTransport::GetSendTarget(MessageUPtr const & message)
 {
     ISendTarget::SPtr sendTarget;
-    TcpClientIdHeader clientIdHeader;
+    wstring clientId;
 
-    if (!message->Headers.TryReadFirst(clientIdHeader))
+    if (!Protocol::TryReadClientId(message->Headers, clientId))
     {
         return sendTarget;
     }
 
     {
         AcquireReadLock grab(clientTablelock_);
-        sendTarget = clientTable_->GetSendTarget(clientIdHeader.ClientId);
+        sendTarget = clientTable_->GetSendTarget(clientId);
     }
     return sendTarget;
 }
@@ -779,8 +834,8 @@ wstring ServiceCommunicationTransport::GetServiceLocation(wstring const & locati
 void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, ReceiverContextUPtr && context)
 {
 
-    ServiceLocationActorHeader actorHeader;
-    if (!message->Headers.TryReadFirst(actorHeader))
+    wstring serviceLocation;
+    if (!Protocol::TryReadServiceLocation(message->Headers, serviceLocation))
     {
         // Not Valid Service Address
         WriteWarning(TraceType, this->traceId_, "Message  has invalid/Empty Service Address {0} ", message->TraceId());
@@ -790,16 +845,10 @@ void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, Recei
     }
 
     auto action = message->Action;
-    wstring serviceLocation;
-
     if (action == Constants::ConnectAction)
     {
         //Parse Service Location
-        serviceLocation = this->GetServiceLocation(actorHeader.Actor);
-    }
-    else
-    {
-        serviceLocation = actorHeader.Actor;
+        serviceLocation = this->GetServiceLocation(serviceLocation);
     }
 
     //Find Dispatcher
@@ -814,20 +863,10 @@ void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, Recei
         return;
     }
 
-    //Parse ClientId
-    TcpClientIdHeader clientIdHeader;
-    wstring clientId;
-    bool useExplicitConnect;
-    if (message->Headers.TryReadFirst(clientIdHeader))
-    {
-        clientId = clientIdHeader.ClientId;
-        useExplicitConnect = true;
-    }
-    else
-    { //For old clients header won't be there
-        clientId = context->ReplyTarget->Id();
-        useExplicitConnect = false;
-    }
+    // Legacy clients have no header. Keep the lookup key separate from their reply target ID.
+    wstring headerClientId;
+    bool const useExplicitConnect = Protocol::TryReadClientId(message->Headers, headerClientId);
+    wstring const clientId = useExplicitConnect ? headerClientId : context->ReplyTarget->Id();
 
     //Check Action
     if (action == Constants::ConnectAction)
@@ -852,7 +891,7 @@ void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, Recei
     ClientConnectionStateInfoSPtr connectionStateInfo;
     {
         AcquireReadLock grab(clientTablelock_);
-        connectionStateInfo = clientTable_->GetClientConnectionStateInfo(clientIdHeader.ClientId);
+        connectionStateInfo = clientTable_->GetClientConnectionStateInfo(headerClientId);
     }
 
     //Update If ClientInfo Not Exists And Connect. It will be true for old clients where explicit connect change has not been there.

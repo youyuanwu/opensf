@@ -3,9 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "MessageTypes.h"
+#include "ServiceAdminTypes.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "systemservices/SystemServiceFilterHeader.h"
+#include "systemservices/SystemServiceLocation.h"
+#include "Reliability/Failover/fm/CreateServiceMessageBody.h"
+#include "Reliability/Failover/fm/BasicFailoverReplyMessageBody.h"
+#include "Constants.h"
 
 #include "FauxFM.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

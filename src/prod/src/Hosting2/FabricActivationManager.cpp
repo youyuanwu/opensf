@@ -3,7 +3,31 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/FabricActivationTypes.h"
+#include "Common/Timer.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/Environment.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Common/SecurityPrincipalHelper.h"
+#include "Common/SecurityUtility.h"
+#include "Common/FabricConstants.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "Hosting2/HostedServiceTypes.h"
+#include "Hosting2/ProcessActivationManager.h"
+#include "Hosting2/FabricRestartManager.h"
+#include "Hosting2/FirewallSecurityProvider.h"
+#include "Hosting2/TraceSessionManager.h"
+#include "Hosting2/CertificateAclingManager.h"
+#include "Hosting2/Constants.h"
+#include "Common/FileWriter.h"
+#include "Hosting2/IContainerActivator.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

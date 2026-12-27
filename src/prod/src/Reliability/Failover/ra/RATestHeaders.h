@@ -25,6 +25,7 @@
 #include "Test.Utility.FailoverConfigContainer.h"
 #include "Test.Utility.StateReaderCore.h"
 #include "Test.Utility.Verify.h"
+#include "Test.Utility.ScenarioVerify.h"
 #include "Test.Utility.CommitTypeDescriptionUtility.h"
 #include "Test.Utility.StubUpdateContext.h"
 #include "Test.Utility.EventWriterStub.h"

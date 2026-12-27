@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Global.h"
+
+import std;
+import opensf.failover.config;
 
 using namespace Common;
 using namespace Reliability;

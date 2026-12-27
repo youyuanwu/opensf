@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include "Common/ComPointer.h"
+#include "Common/ErrorCode.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/ISecondaryEventHandler.h"
+#include "api/wrappers/ComProxySecondaryEventHandler.h"
 
-using namespace std;
+import opensf.api.store;
+
 using namespace Common;
 using namespace Api;
 
@@ -26,12 +32,12 @@ ComProxySecondaryEventHandler::~ComProxySecondaryEventHandler()
 
 ErrorCode ComProxySecondaryEventHandler::OnCopyComplete(IStoreEnumeratorPtr const & ptr)
 {
-    auto comPtr = WrapperFactory::create_com_wrapper(ptr);
+    auto comPtr = CreateCopyEnumerator(ptr);
     return ErrorCode::FromHResult(comImpl_->OnCopyComplete(comPtr.GetRawPointer()), true); // capture managed exception stack
 }
 
 ErrorCode ComProxySecondaryEventHandler::OnReplicationOperation(IStoreNotificationEnumeratorPtr const & ptr)
 {
-    auto comPtr = WrapperFactory::create_com_wrapper(ptr);
+    auto comPtr = CreateNotificationEnumerator(ptr);
     return ErrorCode::FromHResult(comImpl_->OnReplicationOperation(comPtr.GetRawPointer()), true); // capture managed exception stack
 }

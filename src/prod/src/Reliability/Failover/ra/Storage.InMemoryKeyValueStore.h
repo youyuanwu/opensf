@@ -47,10 +47,10 @@ namespace Reliability
 
                     {
                         Common::AcquireExclusiveLock grab(lock_);
-                        error = state_->PerformOperation(operationType, rowId, move(bytes));
+                        error = state_->PerformOperation(operationType, rowId, std::move(bytes));
                     }
 
-                    return Common::AsyncOperation::CreateAndStart<CompletedAsyncOperation>(error, callback, parent);
+                    return Common::AsyncOperation::CreateAndStart<Common::CompletedAsyncOperation>(error, callback, parent);
                 }
 
                 Common::ErrorCode EndStoreOperation(Common::AsyncOperationSPtr const & operation) override

@@ -5,6 +5,10 @@
 
 #pragma once
 
+#ifdef PLATFORM_UNIX
+#include <sspi.h>
+#endif
+
 namespace Transport
 {
     class SecurityCredentials : public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>

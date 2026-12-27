@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+#include <sal.h>
+#include "Common/AssertWF.h"
 
-#include "stdafx.h"
+import std;
+import opensf.common.formatting;
+import opensf.naming.hierarchy;
 
 namespace Naming
 {
     using namespace Common;
-    using namespace Transport;
-    using namespace Federation;
-    using namespace Reliability;
     using namespace std;
-    using namespace Store;
 
     PendingNamesHierarchy::PendingNamesHierarchy()
         : tentativeNames_()

@@ -1,0 +1,16 @@
+#pragma once
+
+#include "RepairReplicaTypes.h"
+#include "CleanupAsyncOperation.h"
+#include "ProcessQueryAsyncOperation.h"
+#include "CancelRepairRequestAsyncOperation.h"
+#include "CreateRepairRequestAsyncOperation.h"
+#include "DeleteRepairRequestAsyncOperation.h"
+#include "ForceApproveRepairAsyncOperation.h"
+#include "UpdateRepairExecutionStateAsyncOperation.h"
+#include "UpdateRepairTaskHealthPolicyAsyncOperation.h"
+#include "RepairPreparationAsyncOperation.h"
+#include "RepairRestorationAsyncOperation.h"
+#include "ProcessRepairTaskContextAsyncOperation.h"
+#include "ProcessRepairTaskContextsAsyncOperation.h"
+#include "HealthCheckAsyncOperation.h"

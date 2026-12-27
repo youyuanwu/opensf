@@ -3,13 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "Common/Common.h"
-
-
 #include <boost/test/unit_test.hpp>
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricCommon_.h>
+#include "Common/ComPointer.h"
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.imagemodel;
 
 #if defined(PLATFORM_UNIX)
 #define DLABEL
@@ -47,6 +50,18 @@ namespace ImageModelTests
 	BOOST_GLOBAL_FIXTURE(ModuleSetup);
 
     BOOST_FIXTURE_TEST_SUITE(ImageModelTestSuite,ImageModelTest)
+
+    BOOST_AUTO_TEST_CASE(BuildLayoutThroughComFactory)
+    {
+        ComPointer<IFabricBuildLayoutSpecification2> layout;
+        BOOST_REQUIRE_EQUAL(S_OK, CreateBuildLayoutSpecification(
+            IID_IFabricBuildLayoutSpecification2, layout.VoidInitializationAddress()));
+        BOOST_REQUIRE_EQUAL(S_OK, layout->SetRoot(L"packages"));
+
+        ComPointer<IFabricStringResult> path;
+        BOOST_REQUIRE_EQUAL(S_OK, layout->GetServiceManifestFile(L"Calculator", path.InitializationAddress()));
+        BOOST_REQUIRE(wstring(path->get_String()) == L"packages" PATHSEP L"Calculator" PATHSEP L"ServiceManifest.xml");
+    }
 
     BOOST_AUTO_TEST_CASE(RelativeBuildLayoutTest)
     {

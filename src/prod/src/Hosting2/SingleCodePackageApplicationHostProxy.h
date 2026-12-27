@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Handle.h"
+
 namespace Hosting2
 {
     class SingleCodePackageApplicationHostProxy :
@@ -24,8 +26,8 @@ namespace Hosting2
         __declspec(property(get = get_ApplicationName)) std::wstring const & ApplicationName;
         inline std::wstring const & get_ApplicationName() const { return codePackageInstance_->Context.ApplicationName; }
 
-        __declspec(property(get = get_PortBindings)) std::map<wstring, wstring> const & PortBindings;
-        inline std::map<wstring, wstring> const & get_PortBindings() const { return codePackageInstance_->PortBindings; }
+        __declspec(property(get = get_PortBindings)) std::map<std::wstring, std::wstring> const & PortBindings;
+        inline std::map<std::wstring, std::wstring> const & get_PortBindings() const { return codePackageInstance_->PortBindings; }
 
         __declspec(property(get = get_ContainerPolicies)) ServiceModel::ContainerPoliciesDescription const & ContainerPolicies;
         inline ServiceModel::ContainerPoliciesDescription const & get_ContainerPolicies() const { return codePackageInstance_->ContainerPolicies; }
@@ -61,15 +63,15 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation) override;
 
         virtual Common::AsyncOperationSPtr BeginGetContainerInfo(
-            wstring const & containerInfoType,
-            wstring const & containerInfoArgs,
+            std::wstring const & containerInfoType,
+            std::wstring const & containerInfoArgs,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) override;
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out wstring & containerInfo) override;
+            __out std::wstring & containerInfo) override;
 
         virtual Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & requestBody,
@@ -119,16 +121,16 @@ namespace Hosting2
 
         Common::ErrorCode GetContainerNetworkConfigDescription(
             __out ContainerNetworkConfigDescription & networkConfig,
-            __out wstring & assignedIpAddresses);
+            __out std::wstring & assignedIpAddresses);
 
         Common::ErrorCode GetAssignedNetworkResources(
-            __out wstring & openNetworkAssignedIpAddress,
+            __out std::wstring & openNetworkAssignedIpAddress,
             __out std::map<std::wstring, std::wstring> & overlayNetworkResources,
-            __out wstring & assignedIpAddresses);
+            __out std::wstring & assignedIpAddresses);
 
         Common::ErrorCode GetContainerDnsServerConfiguration(
             ContainerNetworkConfigDescription const & networkConfig,
-            __out vector<wstring> & dnsServers);
+            __out std::vector<std::wstring> & dnsServers);
 
         std::wstring GetUniqueName();
         void NotifyTermination();

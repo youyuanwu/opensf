@@ -8,12 +8,4 @@
 #include "Common/Common.h"
 #include "ServiceModel/ServiceModel.h"
 
-#include "ResourceMonitorServiceRegistration.h"
-#include "ResourceMonitorServiceRegistrationResponse.h"
-#include "ResourceUsage.h"
-#include "ResourceUsageReport.h"
-#include "ApplicationHostEvent.h"
-#include "HostUpdateRM.h"
-#include "ResourceMeasurement.h"
-#include "ResourceMeasurementRequest.h"
-#include "ResourceMeasurementResponse.h"
+#include "ResourceMonitorTypes.h"

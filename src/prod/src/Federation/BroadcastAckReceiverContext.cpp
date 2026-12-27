@@ -3,12 +3,42 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+module;
+
+#include "Federation/BroadcastTypes.h"
+
+module opensf.federation.receivers;
+
+import std;
+
+namespace Federation
+{
+    class BroadcastAckReceiverContext : public OneWayReceiverContext
+    {
+    public:
+        BroadcastAckReceiverContext(
+            BroadcastManager & manager,
+            Transport::MessageId const & broadcastId,
+            PartnerNodeSPtr const & from,
+            NodeInstance const & fromInstance);
+
+        ~BroadcastAckReceiverContext();
+
+        virtual void Accept();
+
+        virtual void Reject(Common::ErrorCode const & error, Common::ActivityId const & activityId = Common::ActivityId::Empty);
+
+        virtual void Ignore();
+
+    private:
+        BroadcastManager & manager_;
+        Transport::MessageId broadcastId_;
+    };
+}
 
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
-using namespace std;
 
 BroadcastAckReceiverContext::BroadcastAckReceiverContext(
     BroadcastManager & manager,
@@ -39,4 +69,14 @@ void BroadcastAckReceiverContext::Reject(ErrorCode const & error, ActivityId con
 void BroadcastAckReceiverContext::Ignore()
 {
     Reject(ErrorCodeValue::NotReady);
+}
+
+OneWayReceiverContextUPtr Federation::CreateBroadcastAckReceiverContext(
+    BroadcastManager & manager,
+    Transport::MessageId const & broadcastId,
+    PartnerNodeSPtr const & from,
+    NodeInstance const & fromInstance)
+{
+    return std::make_unique<BroadcastAckReceiverContext>(
+        manager, broadcastId, from, fromInstance);
 }

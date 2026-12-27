@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "ServiceModel/naming/NamingErrorCategories.h"
+#include "GatewayQueryTypes.h"
+#include "EntreeService.SendToNodeOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

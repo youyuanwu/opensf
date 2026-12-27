@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "ComOperationDataAsyncEnumerator.h"
+
 namespace Reliability
 {
     namespace ReplicationComponent

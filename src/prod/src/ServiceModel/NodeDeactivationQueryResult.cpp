@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringUtility.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.common.serialization;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
@@ -93,7 +104,7 @@ Common::ErrorCode NodeDeactivationTaskId::FromPublicApi(__in FABRIC_NODE_DEACTIV
 void NodeDeactivationTaskId::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<NodeDeactivationTaskId&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<NodeDeactivationTaskId&>(*this), objectString);
     if (error.IsSuccess())
     {
         w.Write(objectString);
@@ -168,7 +179,7 @@ Common::ErrorCode NodeDeactivationTask::FromPublicApi(__in FABRIC_NODE_DEACTIVAT
 void NodeDeactivationTask::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<NodeDeactivationTask&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<NodeDeactivationTask&>(*this), objectString);
     if (error.IsSuccess())
     {
         w.Write(objectString);
@@ -270,7 +281,7 @@ Common::ErrorCode NodeDeactivationQueryResult::FromPublicApi(__in FABRIC_NODE_DE
 void NodeDeactivationQueryResult::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<NodeDeactivationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<NodeDeactivationQueryResult&>(*this), objectString);
     if (error.IsSuccess())
     {
         w.Write(objectString);

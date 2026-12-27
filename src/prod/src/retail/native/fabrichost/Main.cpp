@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Environment.h"
+#include "Common/CertDirMonitor.Linux.h"
+#include "Common/Directory.h"
+#include "Hosting2/FabricActivationTypes.h"
+#include "Hosting2/HostedServiceTypes.h"
+#include "Common/TraceSession.h"
+#include "Common/Service.h"
+#include "Common/RealConsole.Linux.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "Constants.h"
+#include "FabricActivatorService.h"
 #if defined(PLATFORM_UNIX)
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -11,6 +22,9 @@
 #include <sys/ioctl.h>
 #include "retail/native/ShutdownSignal.h"
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace FabricHost;

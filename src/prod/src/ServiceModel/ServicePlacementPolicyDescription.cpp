@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "Common/ServicePlacementPolicyHelper.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "Common/TraceEventWriter.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "resources/Resources.h"
+
+import std;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.common.xml;
+import opensf.servicemodel.events;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -101,7 +117,7 @@ void ServicePlacementPolicyDescription::WriteTo(TextWriter& w, FormatOptions con
 {
     w.Write("ServicePlacementPolicyDescription { ");
 
-    w.Write("DomainName = {0}, ", this->DomainName);    
+    w.Write("DomainName = {0}, ", this->get_DomainName());
     w.Write("Type = {0} ", FabricPlacementPolicyTypeToString());      
 
     w.Write("}");
@@ -178,7 +194,7 @@ void ServicePlacementPolicyDescription::clear()
 
 std::wstring ServicePlacementPolicyDescription::ToString() const
 {
-    return wformatString("Type = '{0}'; DomainName = '{1}';", FabricPlacementPolicyTypeToString(), DomainName); 
+    return wformatString("Type = '{0}'; DomainName = '{1}';", FabricPlacementPolicyTypeToString(), get_DomainName());
 }
 
 void ServicePlacementPolicyDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc) const
@@ -190,21 +206,21 @@ void ServicePlacementPolicyDescription::ToPublicApi(__in ScopedHeap & heap, __ou
     case FABRIC_PLACEMENT_POLICY_INVALID_DOMAIN:
         {
             auto domainValue = heap.AddItem<FABRIC_PLACEMENT_POLICY_INVALID_DOMAIN_DESCRIPTION>();
-            domainValue->InvalidFaultDomain = heap.AddString(DomainName);
+            domainValue->InvalidFaultDomain = heap.AddString(get_DomainName());
             policyDesc.Value = domainValue.GetRawPointer();
             break;
         }
     case FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN:
         {
             auto domainValue = heap.AddItem<FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN_DESCRIPTION>();
-            domainValue->RequiredFaultDomain = heap.AddString(DomainName);
+            domainValue->RequiredFaultDomain = heap.AddString(get_DomainName());
             policyDesc.Value = domainValue.GetRawPointer();
             break;
         }
     case FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN:
         {
             auto domainValue = heap.AddItem<FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN_DESCRIPTION>();
-            domainValue->PreferredPrimaryFaultDomain = heap.AddString(DomainName);
+            domainValue->PreferredPrimaryFaultDomain = heap.AddString(get_DomainName());
             policyDesc.Value = domainValue.GetRawPointer();
             break;
         }

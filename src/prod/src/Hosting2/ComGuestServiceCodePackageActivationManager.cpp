@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/GuestActivationTypes.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/ComUtility.h"
+#include "Common/TimedAsyncOperation.h"
+#include "ServiceModel/PublicApiHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

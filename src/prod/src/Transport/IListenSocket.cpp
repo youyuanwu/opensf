@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentConfig.h"
+#include "Transport/TransportConfig.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.transport.endpoints;
 
 using namespace Transport;
 using namespace Common;

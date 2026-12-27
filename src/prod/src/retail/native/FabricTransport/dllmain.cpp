@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTransport_.h>
+#include "Communication/TcpServiceCommunication/FactoryTypes.h"
+#include "api/wrappers/ComFabricTransportClientFactory.h"
+#include "api/wrappers/ComFabricTransportListenerFactory.h"
 
 
 BOOL APIENTRY DllMain(

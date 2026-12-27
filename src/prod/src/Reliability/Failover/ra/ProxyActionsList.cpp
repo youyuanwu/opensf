@@ -3,11 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/EnumTrace.h"
+#include "Common/FabricSerializationHelper.h"
+#include "Common/Global.h"
+#include "Common/VariableArgument.h"
+#include "ProxyActions.h"
+#include "ProxyActionsListTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.failover.ra.actions;
 
 using namespace std;
 using namespace Common;
-using namespace Transport;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 

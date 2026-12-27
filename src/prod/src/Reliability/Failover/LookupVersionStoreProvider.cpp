@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include "fm/FederationTypes.h"
+#include "Federation/SerializableActivationFactory.h"
+#include "ServiceModel/reliability/failover/GenerationNumber.h"
+#include "LookupVersionStoreProvider.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.requests;
 
 using namespace std;
 using namespace Common;

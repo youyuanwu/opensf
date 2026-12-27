@@ -25,7 +25,16 @@
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "ServiceModel/ServiceModel.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/ContainerInfoData.h"
+#include "ServiceModel/LoadMetricInformation.h"
+#include "ServiceModel/NodeLoadMetricInformation.h"
+#include "ServiceModel/EntityHealthTypes.h"
+#include "ServiceModel/ServiceTypeHealthPolicy.h"
+#include "ServiceModel/ApplicationHealthPolicy.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
+#include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
 
 import std;
 import opensf.common.strings;

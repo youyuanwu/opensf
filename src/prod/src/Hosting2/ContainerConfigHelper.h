@@ -11,6 +11,6 @@ namespace Hosting2
     {
     public:
         static Common::ErrorCode DecryptValue(std::wstring const& encryptedValue, __out std::wstring & decryptedValue);
-        static Common::ErrorCode ParseDriverOptions(std::vector<ServiceModel::DriverOptionDescription> const& driverOpts, __out std::map<wstring, wstring> & logDriverOpts);
+        static Common::ErrorCode ParseDriverOptions(std::vector<ServiceModel::DriverOptionDescription> const& driverOpts, __out std::map<std::wstring, std::wstring> & logDriverOpts);
     };
 }

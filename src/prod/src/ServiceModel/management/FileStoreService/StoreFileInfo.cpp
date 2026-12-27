@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ScopedHeap.h"
+#include "Common/SizeEstimationMacros.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.servicemodel.storage;
 
 using namespace std;
 using namespace Common;
@@ -90,7 +98,7 @@ void StoreFileInfo::ToPublicApi(
 {
     publicImageStoreFileInfo.StoreRelativePath = heap.AddString(this->storeRelativePath_);
     publicImageStoreFileInfo.FileVersion = heap.AddString(this->get_StoreFileVersion().ToString());
-    publicImageStoreFileInfo.FileSize = heap.AddString(std::to_wstring(this->size_));
+    publicImageStoreFileInfo.FileSize = heap.AddString(StringUtility::ToWString(size_));
     publicImageStoreFileInfo.ModifiedDate = heap.AddString(this->modifiedDate_.ToString(true));
 }
 

@@ -4,7 +4,9 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "stdafx.h"
+#include "Common/StopwatchTime.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "Federation/NodePhase.h"
 
 namespace Federation
 {

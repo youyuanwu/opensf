@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include "api/wrappers/TransportCallbacks.h"
+
 namespace Api
 {
-    typedef std::function<void(Common::ComPointer<IFabricTransportMessage>)> DeleteCallback;
-
     class ComFabricTransportMessage : public IFabricTransportMessage,
         private Common::ComUnknownBase
     {
@@ -42,7 +42,7 @@ namespace Api
         Common::ReferenceArray<FABRIC_TRANSPORT_MESSAGE_BUFFER> bodybuffer_;
         Common::ReferencePointer<FABRIC_TRANSPORT_MESSAGE_BUFFER>  header_;
         Common::ScopedHeap heap_;
-        std::vector<byte> headerBytes_;
+        std::vector<::byte> headerBytes_;
         Transport::MessageUPtr transportMessage_;
         FabricTransportMessageHeader messageHeader_;
         void SetBodyBuffer(__in std::vector<Common::const_buffer> const & body, size_t bufferIndex, ULONG bufferSize);

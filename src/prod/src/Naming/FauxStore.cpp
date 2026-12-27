@@ -3,11 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "StoreRequestTypes.h"
+
 #include "FauxStore.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {
+    using ::byte;
     using namespace Common;
     using namespace std;
     using namespace Transport;

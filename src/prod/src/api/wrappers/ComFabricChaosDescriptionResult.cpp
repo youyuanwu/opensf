@@ -2,7 +2,14 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+
+import std;
+import opensf.servicemodel.chaos;
+
+#include "api/definitions/IChaosDescriptionResult.h"
+#include "api/wrappers/ComFabricChaosDescriptionResult.h"
 
 using Common::ComUtility;
 

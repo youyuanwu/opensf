@@ -28,7 +28,7 @@ namespace Reliability
 
         private:
 
-            void PopulateHealthReportReplicaVector(vector<HealthReportReplica> & v, ReplicaStore::ConfigurationReplicaStore const & replicaStore, ReconfigurationProgressStages::Enum phaseStage);
+            void PopulateHealthReportReplicaVector(std::vector<HealthReportReplica> & v, ReplicaStore::ConfigurationReplicaStore const & replicaStore, ReconfigurationProgressStages::Enum phaseStage);
         };
     }
 }

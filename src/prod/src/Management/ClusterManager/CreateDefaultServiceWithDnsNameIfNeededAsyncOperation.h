@@ -17,7 +17,7 @@ namespace Management
 {
     namespace ClusterManager
     {
-        class CreateDefaultServiceWithDnsNameIfNeededAsyncOperation : public TimedAsyncOperation
+        class CreateDefaultServiceWithDnsNameIfNeededAsyncOperation : public Common::TimedAsyncOperation
         {
             DENY_COPY(CreateDefaultServiceWithDnsNameIfNeededAsyncOperation);
 
@@ -26,18 +26,18 @@ namespace Management
                 ServiceContext const &defaultServiceContext,
                 __in ProcessRolloutContextAsyncOperationBase &owner,
                 Common::ActivityId const &activityId,
-                TimeSpan timeout,
-                AsyncCallback callback,
-                AsyncOperationSPtr const &parent);
+                Common::TimeSpan timeout,
+                Common::AsyncCallback callback,
+                Common::AsyncOperationSPtr const &parent);
 
-            static ErrorCode End(AsyncOperationSPtr const &operation);
+            static Common::ErrorCode End(Common::AsyncOperationSPtr const &operation);
 
         protected:
-            void OnStart(AsyncOperationSPtr const &thisSPtr);
+            void OnStart(Common::AsyncOperationSPtr const &thisSPtr);
 
         private:
-            void OnCreateDnsNameComplete(AsyncOperationSPtr const &operation, bool expectedCompletedSynchronously);
-            void OnCreateServiceComplete(AsyncOperationSPtr const &operation, bool expectedCompletedSynchronously);
+            void OnCreateDnsNameComplete(Common::AsyncOperationSPtr const &operation, bool expectedCompletedSynchronously);
+            void OnCreateServiceComplete(Common::AsyncOperationSPtr const &operation, bool expectedCompletedSynchronously);
 
         private:
             const ServiceContext &defaultServiceContext_;

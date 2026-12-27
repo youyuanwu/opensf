@@ -3,7 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTransport_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/StringUtility.h"
+#include "Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h"
+#include "Common/Socket.h"
+#include "Common/ParameterValidator.h"
+#include "api/definitions/IServiceCommunicationListenerFactory.h"
+#include "Common/BatchJobQueue.h"
+#include "api/definitions/IServiceCommunicationMessageHandler.h"
+#include "api/wrappers/ComProxyFabricTransportMessageHandler.h"
+#include "api/wrappers/ComFabricTransportListener.h"
+#include "api/wrappers/ComFabricTransportListenerFactory.h"
+
+import std;
+import opensf.api.communication;
+import opensf.transport.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -79,7 +95,7 @@ ComFabricTransportListenerFactory::~ComFabricTransportListenerFactory()
                                                      listenAddress,
                                                      servicePath,
                                                      rootedProxy,
-                                                     WrapperFactory::create_rooted_com_proxy(clientConnectionHandler),
+                                                     CreateConnectionHandler(clientConnectionHandler),
                                                      listenerPtr);
 
     if (!error.IsSuccess())

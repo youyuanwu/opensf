@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include <FabricRuntime.h>
+#include "Common/ComProxyAsyncOperation.h"
+
+import std;
+import opensf.failover.ra.com;
 
 using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -33,7 +37,7 @@ ErrorCode ComProxyStatefulService::OpenAsyncOperation::End(AsyncOperationSPtr co
 
     if(thisPtr->Error.IsSuccess())
     {
-        replication = make_unique<ComProxyReplicator>(thisPtr->replicator_);
+        replication = std::make_unique<ComProxyReplicator>(thisPtr->replicator_);
     }
 
     return thisPtr->Error;

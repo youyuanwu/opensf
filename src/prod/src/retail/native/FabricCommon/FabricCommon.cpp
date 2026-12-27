@@ -3,7 +3,30 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include <FabricCommon_.h>
+#include "Common/CabOperations.h"
+#include "Common/CommonConfig.h"
+#include "Common/ComStringResult.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Directory.h"
+#include "Common/DllConfig.h"
+#include "Common/Environment.h"
+#include "Common/Expression.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/File.h"
+#include "Common/FileVersion.h"
+#include "Common/ParameterValidator.h"
+#include "Common/Path.h"
+#include "Common/StringUtility.h"
+#include "Common/Threadpool.h"
+#include "ServiceModel/federation/NodeId.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.fabriccommon.configloader;
+import opensf.imagemodel;
+import opensf.servicemodel.federation;
 
 using namespace Common;
 using namespace Federation;
@@ -128,7 +151,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    HRESULT hr = Management::ImageModel::ComBuildLayoutSpecification::FabricCreateBuildLayoutSpecification(
+    HRESULT hr = Management::ImageModel::CreateBuildLayoutSpecification(
         riid,
         buildLayoutSpecification);
     return ComUtility::OnPublicApiReturn(hr);
@@ -140,7 +163,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    HRESULT hr = Management::ImageModel::ComStoreLayoutSpecification::FabricCreateStoreLayoutSpecification(
+    HRESULT hr = Management::ImageModel::CreateStoreLayoutSpecification(
         riid,
         storeLayoutSpecification);
     return ComUtility::OnPublicApiReturn(hr);
@@ -153,7 +176,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    HRESULT hr = Management::ImageModel::ComRunLayoutSpecification::FabricCreateRunLayoutSpecification(
+    HRESULT hr = Management::ImageModel::CreateRunLayoutSpecification(
         riid,
         runLayoutSpecification);
     return ComUtility::OnPublicApiReturn(hr);
@@ -165,7 +188,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    HRESULT hr = Management::ImageModel::ComWinFabStoreLayoutSpecification::FabricCreateWinFabStoreLayoutSpecification(
+    HRESULT hr = Management::ImageModel::CreateWinFabStoreLayoutSpecification(
         riid,
         winFabStoreLayoutSpecification);
     return ComUtility::OnPublicApiReturn(hr);
@@ -177,7 +200,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    HRESULT hr = Management::ImageModel::ComFabricDeploymentSpecification::FabricCreateFabricDeploymentSpecification(
+    HRESULT hr = Management::ImageModel::CreateFabricDeploymentSpecification(
         riid,
         fabricDeploymentSpecification);
     return ComUtility::OnPublicApiReturn(hr);
@@ -189,7 +212,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    HRESULT hr = Management::ImageModel::ComWinFabRunLayoutSpecification::FabricCreateWinFabRunLayoutSpecification(
+    HRESULT hr = Management::ImageModel::CreateWinFabRunLayoutSpecification(
         riid,
         winFabRunLayoutSpecification);
     return ComUtility::OnPublicApiReturn(hr);

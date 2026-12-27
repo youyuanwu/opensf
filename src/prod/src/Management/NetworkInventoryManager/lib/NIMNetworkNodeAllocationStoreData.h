@@ -66,7 +66,7 @@ namespace Management
             NodeMapEntrySPtr nodeAllocationMap_;
         };
 
-        typedef shared_ptr<NIMNetworkNodeAllocationStoreData> NIMNetworkNodeAllocationStoreDataSPtr;
+        typedef std::shared_ptr<NIMNetworkNodeAllocationStoreData> NIMNetworkNodeAllocationStoreDataSPtr;
     }
 }
 

@@ -2,6 +2,7 @@ include_directories("..")
 
 if(BUILD_SF_NATIVE)
     add_executable(FileStoreServiceExe ../Main.cpp)
+    set_property(TARGET FileStoreServiceExe PROPERTY CXX_SCAN_FOR_MODULES ON)
     configure_sf_service_executable(FileStoreServiceExe FileStoreService ${SF_HOSTING_TEST_ARCHIVES})
     target_link_libraries(FileStoreServiceExe PRIVATE FabricRuntimeShared)
     return()

@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsTypes.h"
+
+import std;
+
+using namespace DNS;
 
 BOOLEAN DNS::CompareKString(
     __in const KString::SPtr& spKeyOne,

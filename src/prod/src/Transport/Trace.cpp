@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceTaskCodes.h"
+
+import opensf.common.tracing;
+import opensf.transport.events;
 
 namespace Transport
 {
-    TransportEventSource const trace;
+    extern TransportEventSource const trace{};
     Common::TextTraceComponent<Common::TraceTaskCodes::Transport> textTrace;
 }
 

@@ -1,0 +1,16 @@
+#pragma once
+
+#include "Infrastructure.FailoverUnitMapTypes.h"
+#include "Federation/Types.h"
+#include "Federation/ReceiverContext.h"
+#include "Federation/RequestReceiverContext.h"
+#include "ServiceModel/ReconfigurationInformation.h"
+#include "ServiceModel/DeployedServiceReplicaQueryResult.h"
+#include "client/ClientServerTransport/ReportFaultRequestMessageBody.h"
+#include "Reliability/Failover/common/NodeUpAckMessageBody.h"
+#include "Reliability/Failover/common/NodeDescription.h"
+#include "Reliability/Failover/common/NodeUpMessageBody.h"
+#include "Reliability/Failover/common/NodeUpOperationFactory.h"
+#include "JobItemContext.h"
+#include "MessageContext.h"
+#include "Infrastructure.FailoverUnitJobItem.h"

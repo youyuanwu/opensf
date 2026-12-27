@@ -7,6 +7,8 @@
 
 namespace Federation
 {
+    struct NodeId;
+
     class NodeIdGenerator
     {
     public:

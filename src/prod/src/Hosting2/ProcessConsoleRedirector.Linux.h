@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Hosting2/ProcessPointers.h"
+
 namespace Hosting2 {
     class ProcessConsoleRedirector :
             public std::enable_shared_from_this<ProcessConsoleRedirector>,
@@ -37,7 +39,7 @@ namespace Hosting2 {
                 int &stderrPipeHandle,
                 __out Hosting2::ProcessConsoleRedirectorSPtr &stderrProcessRedirector);
 
-        static Common::ErrorCode ProcessConsoleRedirector::Create(
+        static Common::ErrorCode Create(
                 std::string const & redirectedFileLocation,
                 std::string const & redirectedFileNamePrefix,
                 bool isOutFile,

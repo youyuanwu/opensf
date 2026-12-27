@@ -3,9 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsParserTypes.h"
 #include "DnsAnswerRecordBase.h"
 #include "DnsText.h"
+
+import std;
+
+using namespace DNS;
 
 DnsAnswerRecordBase::DnsAnswerRecordBase(
     __in USHORT type,

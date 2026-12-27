@@ -3,10 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "ThrottlingConstraint.h"
-#include "IViolation.h"
-#include "TempSolution.h"
+#include "ConstraintTypes.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.constraints;
 
 using namespace Reliability::LoadBalancingComponent;
 

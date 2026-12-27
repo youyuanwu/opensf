@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/DateTime.h"
+#include "Common/RootedObject.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/ReservationManager.h"
+#include "Hosting2/INatIPAM.h"
+#include "Hosting2/NatIPAM.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.addresses;
 
 using namespace std;
 using namespace Common;

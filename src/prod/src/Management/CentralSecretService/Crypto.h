@@ -13,11 +13,11 @@ namespace Management
         public:
             Crypto();
 
-            ErrorCode Encrypt(std::wstring const & text, std::wstring & encryptedText) const;
-            ErrorCode Decrypt(std::wstring const & encryptedText, SecureString & decryptedText) const;
+            Common::ErrorCode Encrypt(std::wstring const & text, std::wstring & encryptedText) const;
+            Common::ErrorCode Decrypt(std::wstring const & encryptedText, Common::SecureString & decryptedText) const;
 
         private:
-            CertContextUPtr certContext_;
+            Common::CertContextUPtr certContext_;
         };
     }
 }

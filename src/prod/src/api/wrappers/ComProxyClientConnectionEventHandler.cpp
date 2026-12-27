@@ -3,7 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/StringUtility.h"
+#include "Common/SecurityConfig.h"
+#include "Common/EnumJsonSerializer.h"
+#include "Common/FabricSerialization.h"
+#include "Common/Global.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/transport/ClaimsRetrievalMetadata.h"
+
+import std;
+import opensf.servicemodel.naming;
+
+#include "api/definitions/IClientConnectionEventHandler.h"
+#include "api/wrappers/ComGatewayInformationResult.h"
+#include "api/wrappers/ComProxyClientConnectionEventHandler.h"
 
 using namespace std;
 using namespace Common;

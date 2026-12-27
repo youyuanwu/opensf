@@ -3,9 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PlacementAndLoadBalancing.h"
-#include "PlacementReplica.h"
+#include "Common/AssertWF.h"
+#include "Common/Guid.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "BoundedSet.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
+import opensf.loadbalancing.entries;
 
 using namespace std;
 using namespace Common;
@@ -25,7 +32,7 @@ void BoundedSet<T>::WriteTo(Common::TextWriter& writer, Common::FormatOptions co
 template<typename T>
 void BoundedSet<T>::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 namespace Reliability

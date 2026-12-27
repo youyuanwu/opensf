@@ -35,7 +35,7 @@ namespace Reliability
                 ServiceModel::ServicePackageIdentifier && servicePackageIdentifier = ServiceModel::ServicePackageIdentifier(),
                 ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode = ServiceModel::ServicePackageActivationMode::SharedProcess,
                 uint64 serviceInstance = 0,
-                vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies = vector<Reliability::ServiceScalingPolicyDescription>());
+                std::vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies = std::vector<Reliability::ServiceScalingPolicyDescription>());
 
             ServiceDescription(ServiceDescription const & other);
 
@@ -110,14 +110,14 @@ namespace Reliability
             __declspec(property(get = get_FirstAutoScalingPolicy)) Reliability::ServiceScalingPolicyDescription const& AutoScalingPolicy;
             Reliability::ServiceScalingPolicyDescription get_FirstAutoScalingPolicy() const;
 
-            __declspec (property(get = get_ServiceScalingPolicies)) vector<Reliability::ServiceScalingPolicyDescription> const & ScalingPolicies;
-            vector<Reliability::ServiceScalingPolicyDescription> const & get_ServiceScalingPolicies() const { return scalingPolicies_; }
+            __declspec (property(get = get_ServiceScalingPolicies)) std::vector<Reliability::ServiceScalingPolicyDescription> const & ScalingPolicies;
+            std::vector<Reliability::ServiceScalingPolicyDescription> const & get_ServiceScalingPolicies() const { return scalingPolicies_; }
 
             __declspec (property(get = get_ServiceInstance, put = set_ServiceInstance)) uint64 ServiceInstance;
             uint64 get_ServiceInstance() const { return serviceInstance_; }
             void set_ServiceInstance(int64 instance) { serviceInstance_ = instance; }
 
-            bool AddRGMetric(wstring name, double weight, uint primaryLoad, uint secondaryLoad);
+            bool AddRGMetric(std::wstring name, double weight, uint primaryLoad, uint secondaryLoad);
 
             bool HasRGMetric() const;
 
@@ -153,7 +153,7 @@ namespace Reliability
             ServiceModel::ServicePackageIdentifier servicePackageIdentifier_;
             ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode_;
             uint64 serviceInstance_;
-            vector<Reliability::ServiceScalingPolicyDescription> scalingPolicies_;
+            std::vector<Reliability::ServiceScalingPolicyDescription> scalingPolicies_;
         };
     }
 }

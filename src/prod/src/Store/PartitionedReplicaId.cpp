@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/Guid.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.diagnostics;
 
 using namespace Common;
 using namespace std;

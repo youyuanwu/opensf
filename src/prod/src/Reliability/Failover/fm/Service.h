@@ -46,7 +46,7 @@ namespace Reliability
         private:
 
             Federation::NodeInstance nodeInstance_;
-            ComPointer<IFabricStatefulServicePartition> servicePartition_;
+            Common::ComPointer<IFabricStatefulServicePartition> servicePartition_;
         };
     }
 }

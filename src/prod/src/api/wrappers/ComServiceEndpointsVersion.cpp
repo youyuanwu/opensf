@@ -3,13 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+#include "api/definitions/InterfacePointers.h"
 
-    
-using namespace std;
+import opensf.servicemodel.failover;
+
+#include "api/definitions/IServiceEndpointsVersion.h"
+#include "api/wrappers/ComServiceEndpointsVersion.h"
+
 using namespace Common;
 using namespace Api;
-using namespace Reliability;
 
 ComServiceEndpointsVersion::ComServiceEndpointsVersion()
     : impl_()

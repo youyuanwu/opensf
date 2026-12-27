@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.diagnostics;
 
 using namespace std;
 using namespace Common;

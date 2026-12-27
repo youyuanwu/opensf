@@ -1,0 +1,97 @@
+module;
+
+#include "../common/AsyncCallback.h"
+#include "ServiceModel/QueryTypes.h"
+
+export module opensf.servicemodel.query;
+
+// Parse the delayed formatting overloads before importers instantiate them.
+template std::wstring Common::detail::wformat_handler::operator()(
+    std::wstring const &, ServiceModel::NetworkDescription const &) const;
+
+export namespace Store
+{
+    using ::Store::MigrationQueryResult;
+}
+
+export namespace Common
+{
+    using ::Common::DateTime;
+    using ::Common::Guid;
+    using ::Common::NamingUri;
+    using ::Common::TimeSpan;
+    using ::Common::Uri;
+}
+
+export namespace Federation
+{
+    using ::Federation::NodeId;
+}
+
+export namespace ServiceModel
+{
+    using ::ServiceModel::QueryResult;
+    using ::ServiceModel::QueryResultListWrapper;
+    using ::ServiceModel::QueryResultListWrapperBase;
+    using ::ServiceModel::QueryResultSerializationTypeActivator;
+    namespace QueryResultHelpers
+    {
+        using ::ServiceModel::QueryResultHelpers::CreateNew;
+        using ::ServiceModel::QueryResultHelpers::Enum;
+        using ::ServiceModel::QueryResultHelpers::String;
+    }
+    using ::ServiceModel::ApplicationLoadInformationQueryResult;
+    using ::ServiceModel::ApplicationLoadMetricInformation;
+    using ::ServiceModel::ApplicationNetworkQueryDescription;
+    using ::ServiceModel::ApplicationNetworkQueryResult;
+    using ::ServiceModel::ApplicationQueryDescription;
+    using ::ServiceModel::ApplicationTypeQueryContinuationToken;
+    using ::ServiceModel::ApplicationTypeQueryDescription;
+    using ::ServiceModel::ClusterLoadInformationQueryResult;
+    using ::ServiceModel::ComposeDeploymentStatusQueryDescription;
+    using ::ServiceModel::Constants;
+    using ::ServiceModel::ContainerInfoArgMap;
+    using ::ServiceModel::ContainerInfoArgs;
+    using ::ServiceModel::ContainerInfoData;
+    using ::ServiceModel::DeleteNetworkDescription;
+    using ::ServiceModel::DeployedApplicationQueryDescription;
+    using ::ServiceModel::DeployedNetworkCodePackageQueryDescription;
+    using ::ServiceModel::DeployedNetworkCodePackageQueryResult;
+    using ::ServiceModel::DeployedNetworkQueryDescription;
+    using ::ServiceModel::DeployedNetworkQueryResult;
+    using ::ServiceModel::KeyValueStoreQueryResult;
+    using ::ServiceModel::LoadMetricInformation;
+    using ::ServiceModel::LoadMetricReport;
+    using ::ServiceModel::NetworkApplicationQueryDescription;
+    using ::ServiceModel::NetworkApplicationQueryResult;
+    using ::ServiceModel::NetworkDescription;
+    using ::ServiceModel::NetworkInformation;
+    using ::ServiceModel::NetworkNodeQueryDescription;
+    using ::ServiceModel::NetworkNodeQueryResult;
+    using ::ServiceModel::NetworkQueryDescription;
+    using ::ServiceModel::NodeLoadInformationQueryResult;
+    using ::ServiceModel::NodeLoadMetricInformation;
+    using ::ServiceModel::NodeQueryDescription;
+    using ::ServiceModel::PagingStatus;
+    using ::ServiceModel::PagingStatusUPtr;
+    using ::ServiceModel::PartitionLoadInformationQueryResult;
+    using ::ServiceModel::PrimaryReplicatorStatusQueryResult;
+    using ::ServiceModel::QueryArgumentMap;
+    using ::ServiceModel::QueryPagingDescription;
+    using ::ServiceModel::QueryPagingDescriptionUPtr;
+    using ::ServiceModel::RemoteReplicatorAcknowledgementDetail;
+    using ::ServiceModel::RemoteReplicatorAcknowledgementStatus;
+    using ::ServiceModel::RemoteReplicatorStatus;
+    using ::ServiceModel::ReplicaLoadInformationQueryResult;
+    using ::ServiceModel::ReplicaStatusQueryResult;
+    using ::ServiceModel::ReplicaStatusQueryResultSPtr;
+    using ::ServiceModel::ReplicasResourceQueryDescription;
+    using ::ServiceModel::ReplicatorQueueStatus;
+    using ::ServiceModel::ReplicatorQueueStatusSPtr;
+    using ::ServiceModel::ReplicatorStatusQueryResult;
+    using ::ServiceModel::ReplicatorStatusQueryResultSPtr;
+    using ::ServiceModel::SecondaryReplicatorStatusQueryResult;
+    using ::ServiceModel::ServiceQueryDescription;
+    using ::ServiceModel::SingleInstanceDeploymentQueryDescription;
+    using ::ServiceModel::UnplacedReplicaInformationQueryResult;
+}

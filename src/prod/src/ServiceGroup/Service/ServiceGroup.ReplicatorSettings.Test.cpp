@@ -3,11 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ConfigSettings.h"
+#include "Common/CryptoUtility.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
 #include "ServiceGroup.ReplicatorSettings.h"
-#include "Common/Common.h"
+#include "Common/ComUtility.h"
+#include "Common/FabricSerializer.h"
+#include "Common/ParameterValidator.h"
+#include "Common/StringUtility.h"
+#include "Common/WaitHandle.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 #ifdef SF_SERVICE_GROUP_TEST_NODE_CONTEXT
 // The standalone test process has no FabricRuntime or registered application host.

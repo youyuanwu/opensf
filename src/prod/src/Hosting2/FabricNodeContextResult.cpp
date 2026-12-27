@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ErrorCode.h"
+#include "Common/LargeInteger.h"
+#include "Hosting2/FabricNodeContextResult.h"
+
+import std;
 
 using namespace std;
 using namespace Common;

@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "Common/ProcessUtility.h"
+#include "Common/ProcessWait.h"
+#include "Common/Random.h"
+#include "Common/WaitHandle.h"
+
 // Defines for things specific to this test dll
 namespace Reliability
 {

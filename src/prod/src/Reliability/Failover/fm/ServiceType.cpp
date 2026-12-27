@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ManagerTypes.h"
+#include "ApplicationTypes.h"
+#include "StoreTypes.h"
+#include "Reliability/LoadBalancing/ServiceTypeDescription.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace Federation;

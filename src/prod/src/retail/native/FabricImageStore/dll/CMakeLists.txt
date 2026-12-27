@@ -1,5 +1,6 @@
 if(BUILD_SF_NATIVE)
     add_library(FabricImageStore SHARED dllmain.cpp)
+    set_property(TARGET FabricImageStore PROPERTY CXX_SCAN_FOR_MODULES ON)
     configure_sf_shared_library(FabricImageStore FabricImageStore ${SF_CLIENT_ARCHIVES})
     return()
 endif()

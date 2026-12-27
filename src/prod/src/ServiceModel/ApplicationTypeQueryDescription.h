@@ -38,10 +38,10 @@ namespace ServiceModel
         void set_ExcludeApplicationParameters(bool const value) { excludeApplicationParameters_ = value; }
         void set_MaxResults(int64 const value) { maxResults_ = value; }
 
-        void set_ApplicationTypeNameFilter(std::wstring && value) { applicationTypeNameFilter_ = move(value); }
-        void set_ApplicationTypeVersionFilter(std::wstring && value) { applicationTypeVersionFilter_ = move(value); }
+        void set_ApplicationTypeNameFilter(std::wstring && value) { applicationTypeNameFilter_ = std::move(value); }
+        void set_ApplicationTypeVersionFilter(std::wstring && value) { applicationTypeVersionFilter_ = std::move(value); }
         void set_ApplicationTypeDefinitionKindFilter(DWORD const value) { applicationTypeDefinitionKindFilter_ = value; }
-        void set_ContinuationToken(std::wstring && value) { continuationToken_ = move(value); }
+        void set_ContinuationToken(std::wstring && value) { continuationToken_ = std::move(value); }
 
     private:
         std::wstring applicationTypeNameFilter_;

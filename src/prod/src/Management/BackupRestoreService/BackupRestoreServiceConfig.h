@@ -27,12 +27,12 @@ namespace Management
             // This indicates the certificate to use for encryption and decryption of creds
             // Name of X.509 certificate store that is used for encrypting decrypting store credentials used by Backup Restore service
 #ifdef PLATFORM_UNIX
-            PUBLIC_CONFIG_ENTRY(std::wstring, L"BackupRestoreService", SecretEncryptionCertX509StoreName, L"", ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(std::wstring, L"BackupRestoreService", SecretEncryptionCertX509StoreName, L"", Common::ConfigEntryUpgradePolicy::Dynamic);
 #else
-            PUBLIC_CONFIG_ENTRY(std::wstring, L"BackupRestoreService", SecretEncryptionCertX509StoreName, L"My", ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(std::wstring, L"BackupRestoreService", SecretEncryptionCertX509StoreName, L"My", Common::ConfigEntryUpgradePolicy::Dynamic);
 #endif
             // Thumbprint of the Secret encryption X509 certificate
-            PUBLIC_CONFIG_ENTRY(std::wstring, L"BackupRestoreService", SecretEncryptionCertThumbprint, L"", ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(std::wstring, L"BackupRestoreService", SecretEncryptionCertThumbprint, L"", Common::ConfigEntryUpgradePolicy::Dynamic);
             // This represents timeout for the API calls between BackupRestore service and user service host
             INTERNAL_CONFIG_ENTRY(int, L"BackupRestoreService", ApiTimeoutInSeconds, 60, Common::ConfigEntryUpgradePolicy::Static);
             // This represents timeout for the Backup Restore store operation

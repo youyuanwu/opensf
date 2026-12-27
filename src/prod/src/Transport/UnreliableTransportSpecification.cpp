@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Transport/Message.h"
+#include "Transport/Constants.h"
+#include "Transport/UnreliableTransportSpecification.h"
+
+import std;
+import opensf.common.strings;
+import opensf.common.formatting;
 
 using namespace Transport;
 using namespace std;

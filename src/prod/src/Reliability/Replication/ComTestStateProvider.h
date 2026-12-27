@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include "RuntimeTypes.h"
+#include "Common/Atomics.h"
+#include "ComProxyAsyncEnumOperation.h"
+#include "ComProxyStateProvider.h"
+
 namespace ReplicationUnitTest
 {
     class ComTestStateProvider : public IFabricStateProvider, private Common::ComUnknownBase

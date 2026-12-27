@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#pragma once
+
 namespace ServiceModel
 {
     class CodePackageEntryPointStatistics 

@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <functional>
+#include <map>
+#include "Common/macro.h"
+
 namespace Reliability
 {
     namespace LoadBalancingComponent

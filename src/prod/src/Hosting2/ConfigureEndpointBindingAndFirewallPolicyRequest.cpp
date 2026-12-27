@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/FabricSerialization.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+#include "Common/X509FindType.h"
+#include "Hosting2/EndpointCertificateBinding.h"
+#include "Hosting2/ConfigureEndpointBindingAndFirewallPolicyRequest.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 
 using namespace Hosting2;
 

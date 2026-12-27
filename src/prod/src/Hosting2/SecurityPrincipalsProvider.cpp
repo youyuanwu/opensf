@@ -3,14 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
+#include "Common/FabricComponent.h"
+#include "Common/RootedObject.h"
+#include "Common/ComponentConfig.h"
+#include "Common/Path.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "Hosting2/HostingConfig.h"
+#include "Hosting2/NodeEnvironmentManager.h"
+#include "Hosting2/SecurityIdentityMap.h"
+#include "Hosting2/SecurityPrincipalsProvider.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace Management;
 using namespace ServiceModel;
-using namespace ImageModel;
 
 StringLiteral const TraceSecurityPrincipalsProvider("SecurityPrincipalsProvider");
 

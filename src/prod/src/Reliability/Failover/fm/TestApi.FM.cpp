@@ -3,10 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "../TestApi.Failover.Internal.h"
-#include "Reliability/LoadBalancing/PlacementAndLoadBalancing.h"
-#include "Reliability/LoadBalancing/PlacementAndLoadBalancingTestHelper.h"
+#include "ManagerTypes.h"
+#include "CacheTypes.h"
+#include "ApplicationTypes.h"
+#include "FederationTypes.h"
+#include "LoadTypes.h"
+#include "StoreTypes.h"
+#include "InBuildFailoverUnit.h"
+#include "Reliability/LoadBalancing/ServiceDescription.h"
+#include "Reliability/Failover/TestApi.Failover.Internal.h"
+#include "TestApi.FM.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace std;
 using namespace Common;

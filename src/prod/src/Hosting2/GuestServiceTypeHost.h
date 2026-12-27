@@ -22,7 +22,7 @@ namespace Hosting2
             std::vector<GuestServiceTypeInfo> const & serviceTypesToHost,
             CodePackageContext const & codePackageContext,
             std::wstring const & runtimeServiceAddress,
-            vector<wstring> && depdendentCodePackages,
+            std::vector<std::wstring> && depdendentCodePackages,
             std::vector<ServiceModel::EndpointDescription> && endpointDescriptions);
 
         virtual ~GuestServiceTypeHost();

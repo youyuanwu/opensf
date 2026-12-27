@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <memory>
+#include <vector>
+
+import std;
+import opensf.failover.fm.state;
 
 using namespace std;
-using namespace Common;
-using namespace Federation;
-using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace Reliability::LoadBalancingComponent;
 
 
 AutoScalingTask::AutoScalingTask(int targetReplicaSetSize) 

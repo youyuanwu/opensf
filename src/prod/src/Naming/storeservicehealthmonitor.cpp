@@ -3,7 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/SequenceNumber.h"
+#include "Common/Stopwatch.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HMResource.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "Reliability/Failover/ResolverTypes.h"
+#include "Store/PartitionedReplicaId.h"
+#include "Store/PartitionedReplicaTraceComponent.h"
+#include "client/HealthReportingTypes.h"
+#include "NamingConfig.h"
+#include "StoreServiceHealthMonitor.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;

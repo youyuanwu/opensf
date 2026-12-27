@@ -72,7 +72,7 @@ namespace Reliability
             void RejectAndTrace(
                 TContext & context,
                 Common::StringLiteral const & reason,
-                wstring const & action,
+                std::wstring const & action,
                 Transport::MessageId const & id);
 
             template<typename TContext>

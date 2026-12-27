@@ -3,7 +3,46 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/FabricClientTypes.h"
+#include "Common/ActivityId.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/FabricSerialization.h"
+#include "Common/Global.h"
+#include "Common/ISizeEstimator.h"
+#include "Common/NamingUri.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/reliability/failover/FaultType.h"
+#include "ServiceModel/naming/partitionkey.h"
+
+namespace Naming
+{
+    class PartitionedServiceDescriptor;
+    class ResolvedServicePartition;
+    using ResolvedServicePartitionSPtr = std::shared_ptr<ResolvedServicePartition>;
+    class ResolvedServicePartitionMetadata;
+    class ServiceResolutionRequestData;
+    class ServiceUpdateDescription;
+}
+namespace Reliability
+{
+    class ServiceNotificationFilter;
+    using ServiceNotificationFilterSPtr = std::shared_ptr<ServiceNotificationFilter>;
+}
+
+namespace ServiceModel
+{
+    class DeleteServiceDescription;
+    class PartitionedServiceDescWrapper;
+    class ServiceFromTemplateDescription;
+    class ServicePackageVersion;
+}
+
+#include "api/definitions/IServiceManagementClient.h"
+#include "api/wrappers/Constants.h"
+#include "api/wrappers/ComResolvedServicePartitionResult.h"
+#include "api/wrappers/LocationChangeCallbackAdapter.h"
+
+import std;
 
 using namespace std;
 using namespace Common;
@@ -91,4 +130,68 @@ void LocationChangeCallbackAdapter::OnServiceLocationChanged(LONGLONG id, IResol
             NULL,
             error.ToHResult());
     }
-} 
+}
+
+HRESULT ComFabricClient::RegisterServicePartitionResolutionChangeHandler(
+    /* [in] */ FABRIC_URI name,
+    /* [in] */ FABRIC_PARTITION_KEY_TYPE keyType,
+    /* [in] */ const void *partitionKey,
+    /* [in] */ IFabricServicePartitionResolutionChangeHandler *callback,
+    /* [retval][out] */ LONGLONG *callbackHandle)
+{
+    if ((name == NULL) || (callback == NULL))
+    {
+        return ComUtility::OnPublicApiReturn(E_POINTER);
+    }
+
+    NamingUri uri;
+    HRESULT hr = NamingUri::TryParse(name, Constants::FabricClientTrace, uri);
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+
+    Naming::PartitionKey key;
+    auto error = key.FromPublicApi(keyType, partitionKey);
+    if (!error.IsSuccess())
+    {
+        return ComUtility::OnPublicApiReturn(move(error));
+    }
+
+    ComPointer<IFabricServicePartitionResolutionChangeHandler> comCallback;
+    comCallback.SetAndAddRef(callback);
+
+    LocationChangeCallbackAdapterSPtr callbackAdapter = make_shared<LocationChangeCallbackAdapter>(
+        *this,
+        move(uri),
+        move(key),
+        move(comCallback));
+
+    error = callbackAdapter->Register(callbackHandle);
+    if (error.IsSuccess())
+    {
+        AcquireWriteLock lock(serviceLocationChangeTrackerLock_);
+        serviceLocationChangeHandlers_.insert(make_pair(*callbackHandle, callbackAdapter));
+    }
+
+    return ComUtility::OnPublicApiReturn(move(error));
+}
+
+HRESULT ComFabricClient::UnregisterServicePartitionResolutionChangeHandler(
+    /* [in] */ LONGLONG callbackHandle)
+{
+    LocationChangeCallbackAdapterSPtr adapter;
+    ErrorCode error = ErrorCodeValue::NotFound;
+    {
+        AcquireWriteLock lock(serviceLocationChangeTrackerLock_);
+        if (serviceLocationChangeHandlers_.find(callbackHandle) != serviceLocationChangeHandlers_.end())
+        {
+            adapter = move(serviceLocationChangeHandlers_[callbackHandle]);
+            serviceLocationChangeHandlers_.erase(callbackHandle);
+        }
+    }
+
+    if (adapter)
+    {
+        error = adapter->Unregister();
+    }
+
+    return ComUtility::OnPublicApiReturn(move(error));
+}

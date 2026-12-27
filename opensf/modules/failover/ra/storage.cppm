@@ -1,0 +1,41 @@
+module;
+
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/FabricComponent.h"
+#include "Common/RwLock.h"
+#include "Common/TimeSpan.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "Store/StorePointers.h"
+#include "Store/IStoreBase.h"
+#include "ktllogger/KtlLoggerPointers.h"
+#include "Reliability/Failover/ra/Storage.Api.Types.h"
+#include "Reliability/Failover/ra/Storage.InMemoryKeyValueStoreState.h"
+#include "Reliability/Failover/ra/Storage.InMemoryKeyValueStore.h"
+#include "Reliability/Failover/ra/Storage.FaultInjectionAdapter.h"
+#include "Reliability/Failover/ra/Storage.LocalStoreAdapter.h"
+#include "Reliability/Failover/ra/Storage.KeyValueStoreFactory.h"
+
+export module opensf.failover.ra.storage;
+
+export namespace Reliability::ReconfigurationAgentComponent
+{
+    using ::Reliability::ReconfigurationAgentComponent::ReconfigurationAgent;
+
+    namespace Storage
+    {
+        using ::Reliability::ReconfigurationAgentComponent::Storage::FaultInjectionAdapter;
+        using ::Reliability::ReconfigurationAgentComponent::Storage::InMemoryKeyValueStore;
+        using ::Reliability::ReconfigurationAgentComponent::Storage::InMemoryKeyValueStoreState;
+        using ::Reliability::ReconfigurationAgentComponent::Storage::KeyValueStoreFactory;
+        using ::Reliability::ReconfigurationAgentComponent::Storage::LocalStoreAdapter;
+
+        namespace Api
+        {
+            using ::Reliability::ReconfigurationAgentComponent::Storage::Api::IKeyValueStore;
+            using ::Reliability::ReconfigurationAgentComponent::Storage::Api::IKeyValueStoreSPtr;
+            using ::Reliability::ReconfigurationAgentComponent::Storage::Api::Row;
+            using ::Reliability::ReconfigurationAgentComponent::Storage::Api::RowData;
+            using ::Reliability::ReconfigurationAgentComponent::Storage::Api::RowIdentifier;
+        }
+    }
+}

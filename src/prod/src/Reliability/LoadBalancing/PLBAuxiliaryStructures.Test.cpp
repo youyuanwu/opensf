@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Accumulator.h"
-#include "AccumulatorWithMinMax.h"
-#include "DynamicBitSet.h"
-
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
-#include "ServiceModel/federation/NodeId.h"
+#include "AccumulatorWithMinMax.h"
+#include "DynamicBitSet.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"
+
+import std;
+import opensf.common.formatting;
 
 namespace PlacementAndLoadBalancingUnitTest
 {

@@ -124,7 +124,7 @@ namespace TxnReplicator
         private:
             void TraceAndThrowOnFailure(
                 __in NTSTATUS status,
-                __in wstring const & traceInfo) const;
+                __in std::wstring const & traceInfo) const;
 
         private: // Constants   
             FABRIC_STATE_PROVIDER_ID const stateProviderId_;

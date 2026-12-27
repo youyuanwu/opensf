@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Transport/ISendTarget.h"
+#include "Transport/MulticastSendTarget.h"
+
+import std;
 
 namespace Transport
 {

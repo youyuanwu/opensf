@@ -3,7 +3,28 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatorTypes.h"
+#include "ComReplicatorTypes.h"
+#include "SettingsTypes.h"
+#include "TransportTypes.h"
+#include "Common/StringResource.h"
+#include "inc/resourceids.h"
+#include "OperationTypes.h"
+#include "QueryTypes.h"
+#include "ServiceModel/reliability/replication/ComReplicatorSettingsResult.h"
+#include "api/wrappers/ComGetReplicatorStatusResult.h"
+#include "ComOperationStream.h"
+#include "ComReplicator.BuildIdleReplicaOperation.h"
+#include "ComReplicator.CatchupReplicaSetOperation.h"
+#include "ComReplicator.ChangeRoleOperation.h"
+#include "ComReplicator.CloseOperation.h"
+#include "ComReplicator.OnDatalossOperation.h"
+#include "ComReplicator.OpenOperation.h"
+#include "ComReplicator.ReplicateOperation.h"
+#include "ComReplicator.UpdateEpochOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Reliability 
 { 

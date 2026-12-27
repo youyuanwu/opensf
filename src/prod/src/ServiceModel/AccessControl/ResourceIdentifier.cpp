@@ -3,7 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <ntstatus.h>
+#include "Common/AssertWF.h"
+#include "Common/NamingUri.h"
+#include "Common/EnumJsonSerializer.h"
+#include "Common/FabricSerialization.h"
+#include "Common/Global.h"
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/AccessControl/ResourceType.h"
+#include "ServiceModel/AccessControl/ResourceIdentifier.h"
+
+import std;
+import opensf.common.strings;
 
 using namespace AccessControl;
 using namespace Common;

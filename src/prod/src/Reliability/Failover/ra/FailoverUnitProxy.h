@@ -11,14 +11,6 @@ namespace Reliability
     {
         class ReconfigurationAgentProxy;
 
-        struct ActionListInfo
-        {
-            ProxyActionsListTypes::Enum Name;
-            bool ImpactsServiceAvailability;
-
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
-        };
-
         // Represents a FailoverUnit in RA inside the service host
         class FailoverUnitProxy
             : public std::enable_shared_from_this<FailoverUnitProxy>
@@ -28,8 +20,8 @@ namespace Reliability
             DENY_COPY(FailoverUnitProxy);
 
         public:
-            typedef std::map<Federation::NodeId, Reliability::ReplicaDescription> ConfigurationReplicaStore;
-            class ConfigurationUtility;
+            using ConfigurationUtility = ReplicaConfiguration;
+            using ConfigurationReplicaStore = ConfigurationUtility::ConfigurationReplicaStore;
 
             FailoverUnitProxy(
                 Reliability::FailoverUnitDescription const & failoverUnitDescription,

@@ -3,7 +3,39 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/StringResource.h"
+#include "Common/Timer.h"
+#include "Common/SequenceNumber.h"
+#include "Common/Environment.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/HostContextTypes.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "Common/SecurityConfig.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "Management/DnsService/config/DnsServiceConfig.h"
+#include "Management/NetworkInventoryManager/common/NIMCommon.h"
+#include "Hosting2/FabricHostConfig.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/ProcessActivationMessages.h"
+#include "Hosting2/HostedServiceParameters.h"
+#include "Hosting2/ActivateHostedServiceRequest.h"
+#include "Hosting2/DeactivateHostedServiceRequest.h"
+#include "Hosting2/ConfigureCrashDumpReply.h"
+#include "Hosting2/ApplicationHostTerminatedEventArgs.h"
+#include "Hosting2/ContainerHealthCheckStatusChangedEventArgs.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "Common/Sid.h"
+#include "Hosting2/PrincipalsProviderContext.h"
+#include "Hosting2/NetworkInventoryAgent.h"
+#include "Hosting2/FabricActivatorClient.h"
+#include "resources/Resources.h"
+#include "Hosting2/Constants.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

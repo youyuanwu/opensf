@@ -3,8 +3,34 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/FileChangeMonitor.h"
+#include "Common/FabricNodeGlobalConfig.h"
+#include "Common/ProcessInfo.h"
+#include "Common/Directory.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/ExclusiveFile.h"
 #include "FabricNode/fabricnode.h"
+#include "Hosting2/HostingConfig.h"
+#include "Naming/INamingMessageProcessor.h"
+#include "Naming/IGateway.h"
+#include "Common/CryptoUtility.h"
+#include "Common/FabricConstants.h"
+#include "Reliability/Failover/common/FailoverConfigTypes.h"
+#include "client/HealthReportingTypes.h"
+#include "ServiceModel/HealthAttributeNames.h"
+#include "ServiceModel/FabricClientSettings.h"
+#include "api/definitions/IClientSettings.h"
+#include "Hosting2/IRuntimeSharingHelper.h"
+#include "ServiceModel/DeploymentTypes.h"
+#include "Naming/NamingService.h"
+#include "Store/StoreType.h"
+#include "Store/StoreFactoryParameters.h"
+#include "Store/IStoreFactory.h"
+#include "Store/StoreFactory.h"
 #include "FabricNode/FabricNodeEventSource.h"
+#include "ktllogger/LoggerNodeTypes.h"
+#include "Naming/GatewayTypes.h"
+#include "Naming/GatewayClientTypes.h"
 #include "Federation/FederationConfig.h"
 #include "Hosting2/NetworkInventoryAgent.h"
 #include "LeaseAgent/LeaseAgent.h"
@@ -15,6 +41,9 @@
 #ifndef SF_TCP_ONLY_GATEWAY
 #include "httpgateway/HttpGateway.h"
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Client;

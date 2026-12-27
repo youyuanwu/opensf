@@ -55,6 +55,7 @@ set( LINUX_SOURCES
   ../PlacementAndLoadBalancing.cpp
   ../PlacementAndLoadBalancingTestHelper.cpp
   ../PlacementReplica.cpp
+  ../PLBEventSource.cpp
   ../PLBFailoverUnitDescriptionFlags.cpp
   ../PLBScheduler.cpp
   ../PLBSchedulerActionType.cpp
@@ -102,7 +103,26 @@ include_directories("..")
 
 add_library(objects_LoadBalancing OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_LoadBalancing ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set(plb_modules "${CMAKE_SOURCE_DIR}/opensf/modules/loadbalancing")
+    set(plb_interfaces
+        "${plb_modules}/constraints.cppm"
+        "${plb_modules}/counters.cppm"
+        "${plb_modules}/descriptions.cppm"
+        "${plb_modules}/entries.cppm"
+        "${plb_modules}/events.cppm"
+        "${plb_modules}/metrics.cppm")
+    set_property(TARGET objects_LoadBalancing PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_sources(objects_LoadBalancing PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${plb_interfaces})
+    target_link_libraries(objects_LoadBalancing PRIVATE SfLoadBalancingModules)
+    set_property(TARGET objects_LoadBalancing PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties("${plb_modules}/constraints.cppm" "${plb_modules}/counters.cppm"
+        "${plb_modules}/descriptions.cppm" "${plb_modules}/events.cppm" "${plb_modules}/metrics.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+else()
+    add_precompiled_header(objects_LoadBalancing ../stdafx.h)
+endif()
 
 add_library(${lib_LoadBalancing} STATIC $<TARGET_OBJECTS:objects_LoadBalancing>)
 

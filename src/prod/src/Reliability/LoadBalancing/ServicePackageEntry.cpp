@@ -3,9 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "ServicePackageEntry.h"
-#include "PlacementAndLoadBalancing.h"
+#include "Common/Global.h"
+#include "Common/TextWriter.h"
+#include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.descriptions;
+import opensf.loadbalancing.entries;
 
 using namespace std;
 using namespace Reliability::LoadBalancingComponent;
@@ -48,5 +53,5 @@ void ServicePackageEntry::WriteTo(Common::TextWriter & writer, Common::FormatOpt
 
 void ServicePackageEntry::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }

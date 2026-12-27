@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/FabricActivationTypes.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/RegistryKey.h"
+#include "Hosting2/FabricRestartManager.h"
+#include "Hosting2/DisableNodeRequest.h"
+#include "Hosting2/EnableNodeRequest.h"
+#include "Hosting2/NodeDisabledNotification.h"
+#include "Hosting2/NodeEnabledNotification.h"
+#include "Hosting2/RegisterFabricActivatorClientReply.h"
+#include "Hosting2/Hosting.Protocol.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

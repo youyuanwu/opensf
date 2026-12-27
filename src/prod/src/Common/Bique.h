@@ -828,13 +828,13 @@ namespace Common
             if ( beg == end )
                 return;
 
-            bool wasEmpty = ( sequence() + capacity() == 0 );
-            chain_.append( sequence() + capacity(), beg, end );
+            bool wasEmpty = ( this->sequence() + this->capacity() == 0 );
+            this->chain_.append( this->sequence() + this->capacity(), beg, end );
             if ( wasEmpty )
             {
-                begin_ = iterator( 0, chain_.begin() );
+                begin_ = typename base_type::iterator( 0, this->chain_.begin() );
             }
-            end_ = iterator( capacity(), chain_.end() );
+            end_ = typename base_type::iterator( this->capacity(), this->chain_.end() );
         }
 
         typename bique_base<T, BufferQueue>::iterator end() { return end_; }

@@ -42,12 +42,12 @@ namespace Hosting2
             std::wstring const & serviceId);
 
         Common::ErrorCode CreateSecurityUser(
-            wstring const & applicationId,
-            wstring const & serviceNodeName,
+            std::wstring const & applicationId,
+            std::wstring const & serviceNodeName,
             bool runasSpecified,
             ServiceModel::SecurityPrincipalAccountType::Enum runasAccountType,
-            wstring const & runasAccountName,
-            wstring const & runasPassword,
+            std::wstring const & runasAccountName,
+            std::wstring const & runasPassword,
             bool runasPasswordEncrypted,
             __out SecurityUserSPtr & secUser);
 

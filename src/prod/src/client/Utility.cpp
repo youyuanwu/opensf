@@ -3,11 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ComponentConfig.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "constants.h"
+#include "Utility.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
-using namespace Reliability;
 using namespace ServiceModel;
 
 namespace Client

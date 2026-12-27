@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/AsyncWaitHandle.h"
+
 namespace Hosting2
 {
     class VersionedServicePackage :
@@ -301,11 +303,11 @@ namespace Hosting2
             ServiceModel::ContainerPoliciesDescription const &,
             ServicePackageInstanceEnvironmentContextSPtr const &);
 
-        ErrorCode TryGetPackageSecurityPrincipalInfo(
+        Common::ErrorCode TryGetPackageSecurityPrincipalInfo(
             __in std::wstring const & name,
             __out SecurityPrincipalInformationSPtr & info);
 
-        Common::ErrorCode RegisterEventWaitOperation(AsyncOperationSPtr const & operation, bool isActivateOperation = true);
+        Common::ErrorCode RegisterEventWaitOperation(Common::AsyncOperationSPtr const & operation, bool isActivateOperation = true);
         void UnregisterEventWaitOperation(bool isActivateOperation = true);
 
     private:
@@ -332,7 +334,7 @@ namespace Hosting2
         // Indicates if this SP allows on-demand activation of CPs.
         //
         bool isOnDemandActivationEnabled_;
-        wstring activatorCodePackageName_;
+        std::wstring activatorCodePackageName_;
         ServiceModel::RolloutVersion activatorCodePackageRolloutVersion_;
         bool isGuestApplication_;
 

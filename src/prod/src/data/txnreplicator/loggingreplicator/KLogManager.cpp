@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "LogTypes.h"
+#include "Common/Environment.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::LoggingReplicator;
@@ -135,7 +139,7 @@ Awaitable<NTSTATUS> KLogManager::CreateCopyLogAsync(
 
     logHeadRecordPosition_ = firstIndexingRecord->RecordPosition;
 
-    newHead = move(firstIndexingRecord);
+    newHead = std::move(firstIndexingRecord);
 
     co_return status;
 }
@@ -671,7 +675,7 @@ Awaitable<NTSTATUS> KLogManager::CreateLogFileAsync(
         CO_RETURN_ON_FAILURE(status);
     }
 
-    result = move(log);
+    result = std::move(log);
     co_return status;
 }
 

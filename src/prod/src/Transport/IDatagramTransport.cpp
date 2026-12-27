@@ -3,8 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/EventLoop.h"
+#include "Common/Utility.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/EventTypes.h"
+#include "Transport/TransportConfig.h"
 
+import std;
+import opensf.common.strings;
+import opensf.common.tracing;
+
+using namespace std;
 using namespace Transport;
 using namespace Common;
 

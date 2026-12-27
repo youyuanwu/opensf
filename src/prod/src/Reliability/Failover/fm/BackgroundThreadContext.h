@@ -17,7 +17,7 @@ namespace Reliability
             __declspec (property(get=get_ContextId)) std::wstring const& ContextId;
             std::wstring const& get_ContextId() const { return contextId_; }
 
-            virtual ~BackgroundThreadContext() {}
+            virtual ~BackgroundThreadContext();
 
             virtual BackgroundThreadContextUPtr CreateNewContext() const = 0;
 

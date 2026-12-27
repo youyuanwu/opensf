@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/InternalFabricTypes.h"
+
+import std;
+import opensf.common.json;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -81,7 +87,7 @@ bool ApplicationHealthPolicyMap::operator != (ApplicationHealthPolicyMap const &
 wstring ApplicationHealthPolicyMap::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ApplicationHealthPolicyMap&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ApplicationHealthPolicyMap&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();
@@ -92,7 +98,7 @@ wstring ApplicationHealthPolicyMap::ToString() const
 
 ErrorCode ApplicationHealthPolicyMap::FromString(wstring const & applicationHealthPolicyStr, __out ApplicationHealthPolicyMap & ApplicationHealthPolicyMap)
 {
-    return JsonHelper::Deserialize(ApplicationHealthPolicyMap, applicationHealthPolicyStr);
+    return opensf::deserialize_json(ApplicationHealthPolicyMap, applicationHealthPolicyStr);
 }
 
 ErrorCode ApplicationHealthPolicyMap::FromPublicApi(FABRIC_APPLICATION_HEALTH_POLICY_MAP const & publicAppHealthPolicyMap)

@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ManagerTypes.h"
+#include "FailoverUnitTypes.h"
+#include "ApplicationTypes.h"
+#include "NetworkStoreTypes.h"
+#include "Management/NetworkInventoryManager/common/NIMNetworkAllocationRequestMessage.h"
+#include "Management/NetworkInventoryManager/common/NIMNetworkAllocationResponseMessage.h"
+#include "Management/NetworkInventoryManager/common/NIMNetworkRemoveRequestMessage.h"
+#include "Management/NetworkInventoryManager/common/NIMNetworkErrorCodeResponseMessage.h"
+#include "Management/NetworkInventoryManager/lib/NIMNetworkManager.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

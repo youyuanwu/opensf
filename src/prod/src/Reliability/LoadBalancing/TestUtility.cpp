@@ -3,17 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <boost/test/unit_test.hpp>
+#include "Common/boost-taef.h"
 #include "TestUtility.h"
+#include "EngineTypes.h"
+#include "ServiceModel/reliability/failover/AddRemoveIncrementalNamedPartitionScalingMechanism.h"
+#include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
+#include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
+#include "ServiceModel/reliability/failover/AverageServiceLoadScalingTrigger.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 using namespace PlacementAndLoadBalancingUnitTest;
 
-
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
 wstring const ItemDelimiter = L",";
 wstring const PairDelimiter = L"/";

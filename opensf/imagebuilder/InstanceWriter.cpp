@@ -1,7 +1,10 @@
-#include "Management/ClusterManager/stdafx.h"
+#include "Management/ClusterManager/ManifestTypes.h"
 #include "NativeImageBuilder.h"
 #include <libxml/parser.h>
 #include <libxml/tree.h>
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Management::ImageModel;

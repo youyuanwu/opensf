@@ -3,7 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/ActivationContextTypes.h"
+#include <FabricRuntime_.h>
+#include "Common/RootedObjectHolderT.h"
+#include "Common/TimeoutHelper.h"
+#include "Hosting2/Hosting.Protocol.h"
+#include "Hosting2/CodePackageActivationId.h"
+#include "Hosting2/ActivateCodePackageRequest.h"
+#include "Hosting2/ActivateCodePackageReply.h"
+#include "Hosting2/DeactivateCodePackageRequest.h"
+#include "Hosting2/DeactivateCodePackageReply.h"
+#include "Hosting2/CodePackageTerminationNotificationRequest.h"
+#include "Hosting2/ComCodePackageActivationContext.h"
+#include "Hosting2/ComFabricRuntime.h"
+#include "Hosting2/ComProxyCodePackageHost.h"
+#include "Hosting2/MultiCodePackageApplicationHost.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

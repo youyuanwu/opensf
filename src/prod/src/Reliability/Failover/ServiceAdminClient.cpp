@@ -3,7 +3,60 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Failover.stdafx.h"
+#include "SubsystemTypes.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/TimeoutHelper.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "ServiceModel/modelV2/ModelV2Types.h"
+#include "ServiceModel/DeleteNetworkDescription.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryType.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/Query/QueryRequestMessageBody.h"
+#include "ServiceModel/PagingStatus.h"
+#include "ServiceModel/ListPager.h"
+#include "ServiceModel/QueryResultHelpersEnum.h"
+#include "ServiceModel/QueryResultListWrapperBase.h"
+#include "ServiceModel/QueryResultListWrapper.h"
+#include "ServiceModel/QueryResultWrapperString.h"
+#include "ServiceModel/QueryResult.h"
+#include "ServiceModel/reliability/failover/DeactivateNodeRequestMessageBody.h"
+#include "fm/NodeDeactivationTypes.h"
+#include "ServiceModel/reliability/failover/NodeProgress.h"
+#include "client/ClientServerTransport/QueryAddressHeader.h"
+#include "client/ClientServerTransport/DeactivateNodesRequestMessageBody.h"
+#include "client/ClientServerTransport/NodeDeactivationStatusRequestMessageBody.h"
+#include "client/ClientServerTransport/NodeDeactivationStatusReplyMessageBody.h"
+#include "client/ClientServerTransport/RemoveNodeDeactivationRequestMessageBody.h"
+#include "client/ClientServerTransport/NIMCreateNetworkMessageBody.h"
+#include "client/ClientServerTransport/NIMDeleteNetworkMessageBody.h"
+#include "Management/NetworkInventoryManager/common/NetworkInventoryManagerConfig.h"
+#include "Management/NetworkInventoryManager/common/NIMMessage.h"
+#include "common/RSMessage.h"
+#include "fm/BasicFailoverRequestMessageBody.h"
+#include "fm/BasicFailoverReplyMessageBody.h"
+#include "fm/CreateServiceMessageBody.h"
+#include "fm/CreateServiceReplyMessageBody.h"
+#include "fm/DeleteServiceMessageBody.h"
+#include "fm/UpdateServiceMessageBody.h"
+#include "fm/UpdateServiceReplyMessageBody.h"
+#include "fm/UpdateSystemServiceMessageBody.h"
+#include "fm/ServiceDescriptionRequestMessageBody.h"
+#include "fm/ServiceDescriptionReplyMessageBody.h"
+#include "fm/NodeStateRemovedRequestMessageBody.h"
+#include "fm/RecoverPartitionRequestMessageBody.h"
+#include "fm/RecoverPartitionsRequestMessageBody.h"
+#include "fm/RecoverServicePartitionsRequestMessageBody.h"
+#include "fm/RecoverSystemPartitionsRequestMessageBody.h"
+#include "fm/ResetPartitionLoadRequestMessageBody.h"
+#include "fm/ToggleVerboseServicePlacementHealthReportingRequestMessageBody.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.config;
+import opensf.failover.events;
+import opensf.failover.requests;
 
 using namespace Common;
 using namespace Transport;

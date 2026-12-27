@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "AgentTypes.h"
+#include "Reliability/Failover/common/FailoverConfigTypes.h"
+#include "Node.ServiceTypeUpdateTypes.h"
+#include "Infrastructure.MessageUtility.h"
+#include "Node.ServiceTypeUpdateResult.h"
+#include "Node.ServiceTypeUpdateProcessor.h"
+#include "Reliability/Failover/common/ServiceTypeUpdateMessageBody.h"
+#include "Reliability/Failover/common/ServiceTypeUpdateReplyMessageBody.h"
+#include "Reliability/Failover/common/PartitionNotificationMessageBody.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

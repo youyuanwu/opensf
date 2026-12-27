@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/OverlayIPAMTypes.h"
+#include "Common/Threadpool.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -69,7 +73,7 @@ protected:
                 retryTimer_->Cancel();
             }
 
-            int64 delay = HostingConfig::GetConfig().ReserveOverlayNetworkResourceRetryInterval.Ticks * retryCount_;
+            int64 delay = HostingConfig::GetConfig().ReserveOverlayNetworkResourceRetryInterval.get_Ticks() * retryCount_;
 
             WriteInfo(
                 OverlayIPAMProvider,
@@ -158,7 +162,7 @@ protected:
                 retryTimer_->Cancel();
             }
 
-            int64 delay = HostingConfig::GetConfig().ReleaseOverlayNetworkResourceRetryInterval.Ticks * retryCount_;
+            int64 delay = HostingConfig::GetConfig().ReleaseOverlayNetworkResourceRetryInterval.get_Ticks() * retryCount_;
 
             WriteInfo(
                 OverlayIPAMProvider,
@@ -476,7 +480,7 @@ void OverlayIPAM::SetupPoolRefreshTimer()
     { //lock
         AcquireExclusiveLock lock(this->lock_);
 
-        TimeSpan delay = TimeSpan::FromTicks(poolRefreshRetryInterval_.Ticks);
+        TimeSpan delay = TimeSpan::FromTicks(poolRefreshRetryInterval_.get_Ticks());
 
         this->updatePoolTimerSPtr_ = Timer::Create(
             "OverlayIPAM.UpdatePool",

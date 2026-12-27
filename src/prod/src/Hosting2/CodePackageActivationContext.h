@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <algorithm>
+
 namespace Hosting2
 {
     class CodePackageActivationContext
@@ -270,14 +272,14 @@ namespace Hosting2
         std::wstring const& oldServiceManifestVersion,
         std::wstring const& newServiceManifestVersion)
     {
-        vector<PackageChangeDescription<TPackageInterface>> changedPackages;
+        std::vector<PackageChangeDescription<TPackageInterface>> changedPackages;
 
         for (auto iter = oldPackages.begin(); iter != oldPackages.end(); ++iter)
         {
             TDigestedPackageDescription const & oldPackage = *iter;
-            auto findIter = find_if(newPackages.begin(), newPackages.end(), [&oldPackage](TDigestedPackageDescription const & newPackage)
+            auto findIter = std::find_if(newPackages.begin(), newPackages.end(), [&oldPackage](TDigestedPackageDescription const & newPackage)
             {
-                return StringUtility::AreEqualCaseInsensitive(oldPackage.Name, newPackage.Name);
+                return Common::StringUtility::AreEqualCaseInsensitive(oldPackage.Name, newPackage.Name);
             });
 
             if (findIter != newPackages.end())
@@ -305,9 +307,9 @@ namespace Hosting2
         for (auto iter = newPackages.begin(); iter != newPackages.end(); ++iter)
         {
             TDigestedPackageDescription const & newPackage = *iter;
-            auto findIter = find_if(oldPackages.begin(), oldPackages.end(), [&newPackage](TDigestedPackageDescription const & oldPackage)
+            auto findIter = std::find_if(oldPackages.begin(), oldPackages.end(), [&newPackage](TDigestedPackageDescription const & oldPackage)
             {
-                return StringUtility::AreEqualCaseInsensitive(oldPackage.Name, newPackage.Name);
+                return Common::StringUtility::AreEqualCaseInsensitive(oldPackage.Name, newPackage.Name);
             });
 
             if (findIter == oldPackages.end())
@@ -340,7 +342,7 @@ namespace Hosting2
 
             Common::ComPointer<ITentativeCodePackageActivationContext> comSource;
 
-            wstring sourceId = (*iter)->SourceId;
+            std::wstring sourceId = (*iter)->SourceId;
             Common::ReferencePointer<ITentativeCodePackageActivationContext> snap;
             {
                 Common::AcquireReadLock lock(handlersLock_);

@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/ComClientResultTypes.h"
+
+import std;
+import opensf.api.conversion;
+import opensf.servicemodel.queryresults;
+
+#include "api/wrappers/ComGetDeployedServiceManifestListResult.h"
 
 using namespace std;
 using namespace Common;

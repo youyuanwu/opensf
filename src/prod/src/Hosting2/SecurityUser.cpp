@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/SecurityUserTypes.h"
+#include "Common/AccountHelper.h"
+#include "Common/CryptoUtility.h"
+#include "Common/FabricConstants.h"
+#include "Common/ProcessHandle.h"
+#include "Common/SecurityPrincipalHelper.h"
+#include "Hosting2/BuiltinServiceAccount.h"
+#include "Hosting2/DomainUser.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.hosting.accounts;
 
 using namespace std;
 using namespace Common;
@@ -169,10 +180,10 @@ SecurityUser::~SecurityUser()
 
 ErrorCode SecurityUser::SetupGroupMembershipForNewUser()
 {
-    ErrorCode error = SecurityPrincipalHelper::AddMemberToLocalGroup(FabricConstants::WindowsFabricAllowedUsersGroupName, AccountName);
+    ErrorCode error = SecurityPrincipalHelper::AddMemberToLocalGroup(FabricConstants::WindowsFabricAllowedUsersGroupName, get_AccountName());
 
     ASSERT_IF(error.IsError(ErrorCodeValue::AlreadyExists) && 
-        AccountType == SecurityPrincipalAccountType::LocalUser,
+        get_AccountType() == SecurityPrincipalAccountType::LocalUser,
         "AddMemberToLocalGroup cannot return AlreadyExists after a new account was created");
 
     if (!error.IsSuccess() &&
@@ -181,7 +192,7 @@ ErrorCode SecurityUser::SetupGroupMembershipForNewUser()
         return error;
     }
 
-    error = BufferedSid::CreateSPtr(AccountName, sid_);
+    error = BufferedSid::CreateSPtr(get_AccountName(), sid_);
     if (!error.IsSuccess())
     {
         return error;
@@ -194,7 +205,7 @@ ErrorCode SecurityUser::SetupGroupMembershipForNewUser()
         // by the app environment manager
         error = SecurityPrincipalHelper::AddMemberToLocalGroup(
             *it /*parentGroup*/, 
-            AccountName /*memberToAdd*/);
+            get_AccountName() /*memberToAdd*/);
         if (!error.IsSuccess() &&
             !error.IsError(ErrorCodeValue::AlreadyExists))
         {
@@ -208,7 +219,7 @@ ErrorCode SecurityUser::SetupGroupMembershipForNewUser()
         {
             error = SecurityPrincipalHelper::AddMemberToLocalGroup(
                 *it /*parentGroup*/, 
-                AccountName /*memberToAdd*/);
+                get_AccountName() /*memberToAdd*/);
             if (!error.IsSuccess() &&
                 !error.IsError(ErrorCodeValue::AlreadyExists))
             {
@@ -220,7 +231,7 @@ ErrorCode SecurityUser::SetupGroupMembershipForNewUser()
             WriteInfo(
                 TraceSecurityUser,
                 "Skip adding account {0} to group {1} since members cannot be added",
-                AccountName,
+                get_AccountName(),
                 *it);
             error = BufferedSid::CreateSPtr(WinLocalSid, sidToAdd_);
             if(!error.IsSuccess())
@@ -319,12 +330,12 @@ void SecurityUser::UnloadAccount()
 bool SecurityUser::IsPasswordUpdated(SecurityUserSPtr const & other)
 {
     bool needUpdate = false;
-    if(this->AccountType == SecurityPrincipalAccountType::DomainUser)
+    if(this->get_AccountType() == SecurityPrincipalAccountType::DomainUser)
     {
         if(other)
         {
             wstring originalPswd = password_;
-            wstring currentPswd = other->Password;
+            wstring currentPswd = other->get_Password();
 
             if(this->isPasswordEncrypted_)
             {

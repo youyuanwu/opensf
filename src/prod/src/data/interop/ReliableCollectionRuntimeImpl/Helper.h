@@ -45,9 +45,9 @@ namespace Data
             __in Data::Utilities::PartitionedReplicaId const & prId,
             __in Common::ScopedHeap& heap,
             __in ReplicatorConfigSettingsResult& configSettingsResult,
-            __in wstring& configPackageName,
-            __in wstring& replicatorSettingsSectionName,
-            __in wstring& replicatorSecuritySectionName,
+            __in std::wstring& configPackageName,
+            __in std::wstring& replicatorSettingsSectionName,
+            __in std::wstring& replicatorSecuritySectionName,
             __out FABRIC_REPLICATOR_SETTINGS const ** fabricReplicatorSettings,
             __out TRANSACTIONAL_REPLICATOR_SETTINGS const ** txnReplicatorSettings,
             __out KTLLOGGER_SHARED_LOG_SETTINGS const ** ktlLoggerSharedLogSettings);

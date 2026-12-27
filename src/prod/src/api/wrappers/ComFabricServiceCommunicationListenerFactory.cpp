@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricServiceCommunication_.h>
+#include "Common/ComUnknownBase.h"
+#include "api/definitions/InterfacePointers.h"
+#include "Common/StringUtility.h"
+#include "Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h"
+#include "Common/Socket.h"
+#include "Common/ParameterValidator.h"
+#include "api/definitions/IServiceCommunicationListenerFactory.h"
+#include "api/wrappers/ComFabricServiceCommunicationListener.h"
+#include "api/wrappers/ComFabricServiceCommunicationListenerFactory.h"
+
+import std;
+import opensf.api.communication;
+import opensf.transport.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -70,8 +83,8 @@ ComFabricServiceCommunicationListenerFactory::~ComFabricServiceCommunicationList
     error = impl_.CreateServiceCommunicationListener(move(transportsettings),
         listenAddress,
         servicePath,
-        WrapperFactory::create_rooted_com_proxy(clientRequestHandler),
-        WrapperFactory::create_rooted_com_proxy(clientConnectionHandler),
+        CreateMessageHandler(clientRequestHandler),
+        CreateConnectionHandler(clientConnectionHandler),
         listenerPtr);
 
     if (!error.IsSuccess())
@@ -79,7 +92,7 @@ ComFabricServiceCommunicationListenerFactory::~ComFabricServiceCommunicationList
         return ComUtility::OnPublicApiReturn(error.ToHResult());
     }
 
-    ComPointer<IFabricServiceCommunicationListener> listenerCPtr = WrapperFactory::create_com_wrapper(listenerPtr);
+    ComPointer<IFabricServiceCommunicationListener> listenerCPtr = make_com<ComFabricServiceCommunicationListener, IFabricServiceCommunicationListener>(listenerPtr);
     *listener = listenerCPtr.DetachNoRelease();
     return S_OK;
 }

@@ -8,6 +8,9 @@
 #include "ServiceCommunicationTransport.h"
 #include "ServiceCommunicationTransportSettings.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace Api;
 using namespace std;
 using namespace Common;

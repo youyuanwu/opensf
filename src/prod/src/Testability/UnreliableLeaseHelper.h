@@ -5,7 +5,10 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include "Common/ActivityId.h"
+#include "Common/ErrorCode.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/RwLock.h"
 
 namespace Common { class ActivityId; }
 namespace ServiceModel

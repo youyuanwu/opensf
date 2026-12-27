@@ -230,7 +230,7 @@ namespace Common
         static void WriteTo(ByteStream& w, value_type const& value)
         {
             w.WriteLength(value.size());
-            for (value_type::value_type const & entry : value)
+            for (typename value_type::value_type const & entry : value)
             {
                 w << entry.first << entry.second;
             }
@@ -240,14 +240,14 @@ namespace Common
         {
             value.clear();
             size_t size = r.ReadLength();
-            value_type::iterator insert_hint = value.begin();
+            typename value_type::iterator insert_hint = value.begin();
 
             while (size-- > 0)
             {
                 K key;
                 T val;
                 r >> key >> val;
-                insert_hint = value.insert(insert_hint, value_type::value_type(std::move(key), std::move(val)));
+                insert_hint = value.insert(insert_hint, typename value_type::value_type(std::move(key), std::move(val)));
             }
         }
     };

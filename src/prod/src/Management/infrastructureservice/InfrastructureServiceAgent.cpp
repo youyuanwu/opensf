@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AgentTypes.h"
+#include "ServiceModel/management/InfrastructureService/RunCommandReplyMessageBody.h"
+#include "client/ClientServerTransport/QueryMessageTypes.h"
+#include "Management/Common/ServiceAgentRuntimeTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;

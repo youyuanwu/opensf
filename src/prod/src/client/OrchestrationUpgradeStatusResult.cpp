@@ -3,12 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <sal.h>
+#include "Common/ComponentRoot.h"
+
+import std;
+import opensf.servicemodel.management;
+
+#include "api/definitions/IOrchestrationUpgradeStatusResult.h"
+#include "OrchestrationUpgradeStatusResult.h"
 
 using namespace std;
-using namespace Common;
-using namespace Api;
-using namespace ServiceModel;
 using namespace Management::UpgradeOrchestrationService;
 using namespace Client;
 

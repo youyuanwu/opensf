@@ -3,12 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ActivityId.h"
+#include "Common/ErrorCode.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "Transport/TransportFwd.h"
+#include "Federation/Types.h"
+
+import std;
+import opensf.transport.headers;
+
+#include "Federation/ReceiverContext.h"
+#include "Federation/OneWayReceiverContext.h"
 
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
-using namespace std;
 
 OneWayReceiverContext::OneWayReceiverContext(
     PartnerNodeSPtr const & from,

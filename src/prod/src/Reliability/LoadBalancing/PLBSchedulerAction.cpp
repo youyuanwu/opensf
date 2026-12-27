@@ -3,9 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "PLBSchedulerAction.h"
-#include "PlacementAndLoadBalancing.h"
+#include "Common/EnumTrace.h"
+#include "Common/IntegerTypes.h"
+#include "PLBSchedulerActionType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.loadbalancing.config;
+import opensf.loadbalancing.descriptions;
 
 using namespace std;
 using namespace Common;
@@ -100,7 +105,7 @@ void PLBSchedulerAction::WriteTo(Common::TextWriter & w, Common::FormatOptions c
 
 void PLBSchedulerAction::WriteToEtw(uint16 contextSequenceId) const
 {
-    PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
+    WritePLBDump(contextSequenceId, wformatString(*this));
 }
 
 std::wstring PLBSchedulerAction::ToQueryString() const

@@ -3,10 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <regex>
+#include <windows.h>
+#include <winbase.h>
+#include "Common/EnumJsonSerializer.h"
+#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/JsonWriter.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/management/CentralSecretService/ServiceModelConstants.h"
+#include "ServiceModel/management/CentralSecretService/Secret.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.strings;
 
 using namespace Common;
-using namespace Naming;
 using namespace ServiceModel;
 using namespace std;
 

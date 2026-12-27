@@ -9,10 +9,13 @@ include_directories("..")
 
 add_library(objects_UpgradeOrchestrationService OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
+    set_source_files_properties(../UpgradeOrchestrationServiceAgent.cpp
+        ../UpgradeOrchestrationServiceAgentFactory.cpp ../UpgradeOrchestrationServiceMessage.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES ON)
     target_sources(objects_UpgradeOrchestrationService PRIVATE ../UpgradeOrchestrationServiceMessage.cpp)
+else()
+    add_precompiled_header(objects_UpgradeOrchestrationService ../stdafx.h)
 endif()
-
-add_precompiled_header(objects_UpgradeOrchestrationService ../stdafx.h)
 
 add_library(${lib_UpgradeOrchestrationService} STATIC $<TARGET_OBJECTS:objects_UpgradeOrchestrationService>)
 

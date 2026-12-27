@@ -3,7 +3,42 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "UpgradeContextTypes.h"
+#include "CacheTypes.h"
+#include "StoreTypes.h"
+#include "QueueTypes.h"
+#include "client/HealthReportingTypes.h"
+#include "NetworkServiceTypes.h"
+#include "Common/MoveUPtr.h"
+#include "Common/WaitHandle.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/ApplicationNetworkQueryResult.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "Reliability/LoadBalancing/ApplicationDescription.h"
+#include "Reliability/LoadBalancing/ServiceDescription.h"
+#include "Reliability/LoadBalancing/ServiceTypeDescription.h"
+#include "Reliability/Failover/common/NodeUpdateServiceReplyMessageBody.h"
+#include "UpgradeApplicationReplyMessageBody.h"
+#include "ServiceCache.CreateServiceAsyncOperation.h"
+#include "ServiceCache.DeleteServiceAsyncOperation.h"
+#include "ServiceCache.ProcessPLBSafetyCheckAsyncOperation.h"
+#include "ServiceCache.ProcessUpgradeAsyncOperation.h"
+#include "ServiceCache.RemoveFromDisabledNodesAsyncOperation.h"
+#include "ServiceCache.RepartitionServiceAsyncOperation.h"
+#include "ServiceCache.ServiceTypeNotificationAsyncOperation.h"
+#include "ServiceCache.UpdateServiceTypesAsyncOperation.h"
+#include "ServiceCache.ContextCounts.h"
+#include "ServiceCache.PeriodicTaskCounts.h"
+#include "ServiceCounts.h"
+#include "TraceEnums.h"
+#include "DeleteServiceContext.h"
+#include "ServiceToPartitionMapContext.h"
+#include "UpdateServiceContext.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.failover.fm.events;
 
 using namespace std;
 using namespace Common;
@@ -2544,7 +2579,7 @@ ServiceDescription ServiceCache::GetFMServiceDescription()
         0,      /* ScaleoutCount */
         vector<ServiceLoadMetricDescription>(),
         FABRIC_MOVE_COST_LOW,      /* DefaultMoveCost */
-        vector<byte>());
+        vector<::byte>());
 }
 
 ServiceDescription ServiceCache::GetTombstoneServiceDescription()
@@ -2567,7 +2602,7 @@ ServiceDescription ServiceCache::GetTombstoneServiceDescription()
         1,     /* ScaleoutCount */
         vector<ServiceLoadMetricDescription>(),
         FABRIC_MOVE_COST_LOW,     /* DefaultMoveCost */
-        vector<byte>());
+        vector<::byte>());
 }
 
 void ServiceCache::TraceServices()

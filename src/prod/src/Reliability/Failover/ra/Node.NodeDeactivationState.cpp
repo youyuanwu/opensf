@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
+#include "JobItemTypes.h"
+#include "Node.StateTypes.h"
+#include "MultipleReplicaCloseCompletionCheckAsyncOperation.h"
+#include "Reliability/Failover/common/NodeDeactivateReplyMessageBody.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

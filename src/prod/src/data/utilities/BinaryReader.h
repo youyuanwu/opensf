@@ -195,7 +195,7 @@ namespace Data
                 if (encoding == Encoding::UTF8)
                 {
                     // This operation does two copies.
-                    wstring utf16string;
+                    std::wstring utf16string;
                     Read(utf16string);
 
                     // Copy 3: Converting the buffer with string (null terminated char*)
@@ -245,7 +245,7 @@ namespace Data
                 NTSTATUS status = STATUS_UNSUCCESSFUL;
 
                 // This operation does two copies.
-                wstring utf16string;
+                std::wstring utf16string;
                 Read(utf16string);
 
                 // Copy 3: Converting the buffer with KUri (null terminated char*)

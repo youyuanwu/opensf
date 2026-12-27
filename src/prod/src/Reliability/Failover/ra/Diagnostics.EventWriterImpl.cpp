@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Ra.Stdafx.h"
-#include "Diagnostics.EventWriterImpl.h"
-#include "Infrastructure.EventSource.h"
-#include <memory>
+import std;
+import opensf.failover.ra.events;
 
 using namespace std;
 using namespace Reliability;

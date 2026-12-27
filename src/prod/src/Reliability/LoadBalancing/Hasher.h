@@ -5,7 +5,9 @@
 
 #pragma once
 
-#include "stdafx.h"
+#include <unordered_map>
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
 
 namespace Reliability
 {

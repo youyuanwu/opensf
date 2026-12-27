@@ -127,7 +127,7 @@ namespace Reliability
 
             void VerifyMetricLoads(std::map<std::wstring, ServiceDomainLocalMetric> const& baseLoads, bool includeDisappearingLoad) const;
 
-            void UpdateServiceDescription(ServiceDescription && serviceDescription) { serviceDesc_ = move(serviceDescription); }
+            void UpdateServiceDescription(ServiceDescription && serviceDescription) { serviceDesc_ = std::move(serviceDescription); }
 
         private:
             ServiceDescription serviceDesc_;

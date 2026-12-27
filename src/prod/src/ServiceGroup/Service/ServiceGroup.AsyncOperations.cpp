@@ -12,6 +12,9 @@
 #include "ServiceGroup.ServiceGroupStatelessEventSource.h"
 #include "ServiceGroup.StatefulService.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace ServiceGroup;
 
 //

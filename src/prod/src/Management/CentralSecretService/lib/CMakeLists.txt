@@ -33,7 +33,11 @@ endif()
 
 add_library(objects_CentralSecretService OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_CentralSecretService ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_CentralSecretService PROPERTY CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_CentralSecretService ../stdafx.h)
+endif()
 
 add_library(${lib_CentralSecretService} STATIC $<TARGET_OBJECTS:objects_CentralSecretService>)
 

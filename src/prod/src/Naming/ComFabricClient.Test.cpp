@@ -3,11 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "client/client.h"
+#include "Common/ComponentConfig.h"
+#include "client/ClientConfig.h"
+#include "Common/WaitHandle.h"
+#include "api/wrappers/FabricClientTypes.h"
+#include "Naming/GatewayClientTypes.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "NamingConfig.h"
+#include "ServiceModel/naming/NamingTypes.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

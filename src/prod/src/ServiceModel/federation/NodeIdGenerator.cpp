@@ -3,11 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "NodeIdGenerator.h"
+#include "Common/AssertWF.h"
+#include "Common/ErrorCode.h"
+#include "Common/Global.h"
+#include "Common/StringCollection.h"
+#include "Common/StringUtility.h"
+#include "Common/LargeInteger.h"
+#include "ServiceModel/Constants.h"
+#include "ServiceModel/federation/NodeId.h"
 #if !defined(PLATFORM_UNIX)
 #include <wincrypt.h>
 #endif
+
+import std;
+import opensf.common.formatting;
+import opensf.servicemodel.federation;
 
 using namespace std;
 using namespace Common;

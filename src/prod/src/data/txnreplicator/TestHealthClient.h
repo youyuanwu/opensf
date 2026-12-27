@@ -19,8 +19,8 @@ namespace TransactionalReplicatorTests
 
         Common::ErrorCode ReportReplicatorHealth(
             Common::SystemHealthReportCode::Enum reportCode,
-            wstring const & dynamicProperty,
-            wstring const & extraDescription,
+            std::wstring const & dynamicProperty,
+            std::wstring const & extraDescription,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             Common::TimeSpan const & timeToLive)
         {
@@ -46,7 +46,7 @@ namespace TransactionalReplicatorTests
             return numberOfReportsSent_;
         }
 
-        static shared_ptr<TestHealthClient> Create(bool expectReports)
+        static std::shared_ptr<TestHealthClient> Create(bool expectReports)
         {
             return std::make_shared<TestHealthClient>(expectReports);
         }

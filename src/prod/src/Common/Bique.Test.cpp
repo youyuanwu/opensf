@@ -49,6 +49,20 @@ namespace Common
 
     BOOST_FIXTURE_TEST_SUITE(TestBiqueSuite,TestBique)
 
+    BOOST_AUTO_TEST_CASE(SerializedMapInIteratorRange)
+    {
+        std::map<int, int> const source{{1, 7}, {3, 11}};
+        vector<byte> bytes{0};
+        ByteVectorWriteStream writer(bytes);
+        writer << source;
+
+        ByteVectorReadStream reader(make_range(bytes.cbegin() + 1, bytes.cend()));
+        std::map<int, int> result;
+        reader >> result;
+        BOOST_REQUIRE(result == source);
+        BOOST_REQUIRE(reader.empty());
+    }
+
     BOOST_AUTO_TEST_CASE(SmokeTest)
     {
         bique_base<char> b(3);

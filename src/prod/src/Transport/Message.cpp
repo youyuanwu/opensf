@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/KtlSF.Common.h"
+#include "Common/Threadpool.h"
+#include "Common/TracePointer.h"
+#include "Transport/EventTypes.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/ClientRoleHeader.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Serialization;
@@ -24,12 +32,12 @@ Message::Message(Message const & other)
 {
     this->Headers.CopyFrom(((Message&)other).Headers);
 
-    shared_ptr<vector<byte const*>> bufferRoot = make_shared<vector<byte const*>>();
+    shared_ptr<vector<::byte const*>> bufferRoot = make_shared<vector<::byte const*>>();
     auto bufferList = other.bodyBuffers_->GetBuffers();
     int i = 0;
     for (auto const & buffer : other.bodyBuffers_->GetBuffers())
     {
-        byte* byteBuffer = new byte[buffer.len];
+        ::byte* byteBuffer = new ::byte[buffer.len];
         KMemCpySafe(byteBuffer, buffer.len, buffer.buf, buffer.len);
         bufferList[i++].buf = (char*)byteBuffer;
         bufferRoot->push_back(byteBuffer);

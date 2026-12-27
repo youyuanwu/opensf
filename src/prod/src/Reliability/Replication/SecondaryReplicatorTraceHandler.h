@@ -42,7 +42,7 @@ namespace Reliability
             // Note : This method is NOT thread safe and the caller must ensure AddElementsFromBatch/AddOperation are not executed simultaneously
             std::vector<SecondaryReplicatorTraceInfo> GetTraceMessages();
 
-            ErrorCode Test_GetLsnAtIndex(
+            Common::ErrorCode Test_GetLsnAtIndex(
                 __in ULONG64 index,
                 __out LONG64 & lowLsn,
                 __out LONG64 & highLsn);

@@ -3,7 +3,31 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "client/ClientServerTransport/ServiceTargetHeader.h"
+#include "client/ClientServerTransport/PartitionTargetHeader.h"
+#include "client/ClientServerTransport/QueryAddressHeader.h"
+#include "client/ClientServerTransport/SecondaryLocationsHeader.h"
+#include "client/ClientServerTransport/CreateComposeDeploymentRequestHeader.h"
+#include "ServiceModel/UpgradeType.h"
+#include "ServiceModel/RollingUpgradeMode.h"
+#include "ServiceModel/MonitoredUpgradeFailureAction.h"
+#include "ServiceModel/RollingUpgradeUpdateDescription.h"
+#include "ServiceModel/RollingUpgradeMonitoringPolicy.h"
+#include "ServiceModel/ServiceTypeHealthPolicy.h"
+#include "ServiceModel/ApplicationHealthPolicy.h"
+#include "ServiceModel/ComposeDeploymentUpgradeDescription.h"
+#include "client/ClientServerTransport/GatewayActions.h"
+#include "client/ClientServerTransport/UpgradeComposeDeploymentRequestHeader.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "systemservices/ServiceRoutingAgentHeader.h"
+#include "systemservices/SystemServiceResolver.h"
+#include "ServiceModel/naming/NamingErrorCategories.h"
+#include "GatewayRetryHeader.h"
+#include "EntreeService.ForwardToServiceOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {   
@@ -417,7 +441,8 @@ namespace Naming
         // For the ListReply sent by FileStoreService, add the secondary locations.
         // This avoids the client from doing an extra resolve.
         //
-        if (action_ == FileStoreServiceTcpMessage::ListAction || action_ == FileStoreServiceTcpMessage::GetStoreLocationsAction)
+        if (action_ == GatewayActions::FileStoreServiceTcpMessage::ListAction ||
+            action_ == GatewayActions::FileStoreServiceTcpMessage::GetStoreLocationsAction)
         {
             reply->Headers.Replace(SecondaryLocationsHeader(move(secondaryLocations_)));
         }        

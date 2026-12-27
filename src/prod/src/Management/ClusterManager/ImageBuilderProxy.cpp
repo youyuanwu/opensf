@@ -3,13 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ClusterReplicaTypes.h"
+#include "Common/Directory.h"
+#include "Common/ProcessUtility.h"
+#include "Common/ProcessWait.h"
+#include "ContainerGroupConfig.h"
+#include "Common/Environment.h"
+#include "Common/FileWriter.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/SequenceNumber.h"
+#include "ServiceModel/DeploymentTypes.h"
+#include "ServiceModel/Serializer.h"
 #include <stdio.h>
 #include "Hosting2/SetupConfig.h"
 #include "Hosting2/HostingConfig.h"
 #ifdef SF_NATIVE_IMAGE_BUILDER
 #include "NativeImageBuilder.h"
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -3839,7 +3852,7 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
         timeout = timeout.SubtractWithMaxAndMinValueCheck(timeoutBuffer);
     }
 
-    AddImageBuilderArgument(args, Timeout, wformatString("{0}", timeout.Ticks));
+    AddImageBuilderArgument(args, Timeout, wformatString("{0}", timeout.get_Ticks()));
 
     CMEvents::Trace->ImageBuilderCreating(
         this->NodeInstance,

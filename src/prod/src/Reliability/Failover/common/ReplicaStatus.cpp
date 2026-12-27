@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common.Stdafx.h"
+#include "Common/AssertWF.h"
+#include "Common/TextWriter.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ReplicaStatus.h"
+
+import std;
+import opensf.common.formatting;
 
 using namespace Common;
 using namespace Reliability::ReplicaStatus;

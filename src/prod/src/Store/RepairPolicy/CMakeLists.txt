@@ -8,7 +8,11 @@ include_directories("..")
 include_directories("../pch")
 
 add_library(objects_store_repairpolicy OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_store_repairpolicy ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_store_repairpolicy PROPERTY CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_store_repairpolicy ../stdafx.h)
+endif()
 add_library(${lib_StoreRepairPolicy} STATIC $<TARGET_OBJECTS:objects_store_repairpolicy>)
 
 

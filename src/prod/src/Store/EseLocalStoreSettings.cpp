@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime.h>
+#include "Common/ComponentRoot.h"
+#include "Common/Directory.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceComponent.h"
+#include "ServiceModel/Parser.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IEseLocalStoreSettingsResult.h"
+#include "EseLocalStoreSettings.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.store.config;
 
 using namespace Common;
 using namespace ServiceModel;

@@ -9,6 +9,28 @@ namespace Reliability
 {
     namespace ReconfigurationAgentComponent
     {
+        class FailoverUnit;
+
+        class FailoverUnitTraceWriter
+        {
+            DENY_COPY_ASSIGNMENT(FailoverUnitTraceWriter);
+
+        public:
+            FailoverUnitTraceWriter(FailoverUnit const &);
+            FailoverUnitTraceWriter(FailoverUnit const &, FailoverUnitTraceWriter const &);
+
+            static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
+            void FillEventData(Common::TraceEventContext & context) const;
+            void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+
+            FailoverUnitLifeCycleTraceState::Enum GetLifeCycleTraceState() const;
+
+            void Initialize();
+
+        private:
+            FailoverUnit const & ft_;
+        };
+
         // Represents a FailoverUnit in RA
         class FailoverUnit : public Serialization::FabricSerializable, public Infrastructure::IEntityStateBase
         {
@@ -45,25 +67,8 @@ namespace Reliability
 
         public:
 
-            class TraceWriter
-            {
-                DENY_COPY_ASSIGNMENT(TraceWriter);
-
-            public:
-                TraceWriter(FailoverUnit const &);
-                TraceWriter(FailoverUnit const &, TraceWriter const &);
-
-                static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
-                void FillEventData(Common::TraceEventContext & context) const;
-                void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-
-                FailoverUnitLifeCycleTraceState::Enum GetLifeCycleTraceState() const;                
-
-                void Initialize();
-
-            private:
-                FailoverUnit const & ft_;
-            };
+            friend class FailoverUnitTraceWriter;
+            using TraceWriter = FailoverUnitTraceWriter;
 
             // Empty constructor, used for serialization to store
             FailoverUnit();
@@ -491,7 +496,7 @@ namespace Reliability
 
 #pragma region FM Messages
             void ProcessNodeUpAck(
-                vector<UpgradeDescription> const & upgrades,
+                std::vector<UpgradeDescription> const & upgrades,
                 bool isActivated,
                 FailoverUnitEntityExecutionContext & context);
 

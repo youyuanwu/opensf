@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/ErrorCode.h"
+#include "Common/TextWriter.h"
+#include "ServiceModel/ServicePackageSharingType.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.common.json;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
@@ -78,7 +85,7 @@ ErrorCode DeployServicePackageToNodeMessage::GetSharingPoliciesFromRest(__out ws
     if (!policies.empty())
     {
         PackageSharingPolicyList policyList(policies);
-        error = JsonHelper::Serialize<PackageSharingPolicyList>(policyList, result);
+        error = opensf::serialize_json(policyList, result);
         if (!error.IsSuccess())
         {
             return error;

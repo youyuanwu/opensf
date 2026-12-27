@@ -3,14 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <set>
+#include <winerror.h>
+#include "Common/Directory.h"
+#include "Common/FabricComponent.h"
+#include "Common/Path.h"
+#include "Common/RegistryKey.h"
+#include "Common/RootedObject.h"
+#include "Common/StringUtility.h"
+#include "Transport/IpcTypes.h"
+#include "Hosting2/ConfigureCrashDumpRequest.h"
+#include "Hosting2/ConfigureCrashDumpReply.h"
+#include "Hosting2/CrashDumpConfigurationManager.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace Management;
-using namespace ServiceModel;
-using namespace ImageModel;
 
 StringLiteral const TraceCrashDumpConfigurationManager("CrashDumpConfigurationManager");
 const std::wstring CrashDumpConfigurationManager::CrashDumpsKeyName = L"SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting\\LocalDumps";

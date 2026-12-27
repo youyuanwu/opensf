@@ -3,7 +3,28 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "TransportTypes.h"
+#include "OperationTypes.h"
+#include "Common/Endpoint.h"
+#include "Common/MoveCPtr.h"
+#include "Transport/ActionHeader.h"
+#include "Transport/MessageHeaderTrace.h"
+#include "Transport/TcpTransportUtility.h"
+#include "Transport/UnreliableTransport.h"
+#include "ReplicationFromHeader.h"
+#include "ReplicationAckMessageBody.h"
+#include "StartCopyMessageBody.h"
+#include "InduceFaultMessageBody.h"
+#include "ReplicationOperationHeader.h"
+#include "ReplicationOperationBodyHeader.h"
+#include "CopyOperationHeader.h"
+#include "CopyContextOperationHeader.h"
+#include "OperationAckHeader.h"
+#include "AckMessageBody.h"
+#include "OperationErrorHeader.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Reliability::ReplicationComponent;
 using namespace Transport;
@@ -358,7 +379,7 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
 bool ReplicationTransport::ReadOperationHeaderInBodyBytes(
     __in Transport::Message & message,
     __inout vector<Common::const_buffer> & msgBuffers,
-    __out vector<byte> & bodyHeaderBytes)
+    __out vector<::byte> & bodyHeaderBytes)
 {
     bool bodyHeaderDetected = false;
     ReplicationOperationBodyHeader bodyHeader;
