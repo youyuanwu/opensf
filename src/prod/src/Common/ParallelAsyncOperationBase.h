@@ -7,7 +7,6 @@
 
 #include <utility>
 #include <vector>
-#include <sal.h>
 #include <stddef.h>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
@@ -38,7 +37,7 @@ namespace Common
         {
         }
 
-        static ErrorCode End(AsyncOperationSPtr const & operation, __out std::vector<Tout> & output)
+        static ErrorCode End(AsyncOperationSPtr const & operation, std::vector<Tout> & output)
         {
             auto thisSPtr = AsyncOperation::End<ParallelAsyncOperationBase>(operation);
             output = std::move(thisSPtr->output_);
@@ -66,7 +65,7 @@ namespace Common
             OnStartInternal(thisSPtr);
         }
 
-        virtual ErrorCode OnEndOperation(AsyncOperationSPtr const & operation, Tin const & input, __out Tout & output)=0;
+        virtual ErrorCode OnEndOperation(AsyncOperationSPtr const & operation, Tin const & input, Tout & output)=0;
 
         void OperationCompleted(AsyncOperationSPtr const & operation, Tin const & input, bool expectedCompletedSynchronously)
         {

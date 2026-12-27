@@ -773,8 +773,10 @@ with their own `main()`. The KTL timer test uses the KTL build settings.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
-use `std::atomic` internally but retain SF's `LONG` width and the original
-return values: `+=` and `-=` return the value **before** the operation.
+use `std::atomic` internally. Use `Common::atomic_long::value_type` for a
+compare-exchange expected value: it matches `LONG` (`int` on Linux, `long`
+on Windows) without requiring `<windef.h>`. Both are 32-bit. The shims'
+`+=` and `-=` return the value **before** the operation.
 PAL bit scans use C++20 `<bit>` for C++ callers and leave the index unchanged
 for a zero mask. The process exit guard uses `std::atomic_flag`.
 

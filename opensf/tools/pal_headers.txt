@@ -1,7 +1,7 @@
 CentralSecretServiceConfig 1
 Client.Test 4
 ClusterManager.SingleNode.Test 3
-Common.Test 63
+Common.Test 62
 CounterService 1
 EchoService 1
 FM.Test 14
@@ -81,7 +81,7 @@ objects_CentralSecretService 17
 objects_Client 48
 objects_ClientServerTransport 41
 objects_ClusterManager 75
-objects_Common 190
+objects_Common 189
 objects_Common_Threadpool 1
 objects_Communication 2
 objects_DnsService 37
@@ -148,7 +148,7 @@ objects_replication 76
 objects_serialization 4
 objects_servicemodel 624
 objects_statemanager 32
-objects_store 75
+objects_store 74
 objects_store_repairpolicy 1
 objects_txnreplicator_common 25
 objects_txnreplicator_testcommon 16

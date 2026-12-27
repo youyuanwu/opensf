@@ -8,7 +8,6 @@
 #include <list>
 #include <memory>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/Atomics.h"
 #include "Common/ErrorCode.h"
@@ -39,7 +38,7 @@ namespace Common
         // Pending operations need to be managed by the user
         void IncrementPendingOperations();
 
-        LONG DecrementPendingOperations();
+        atomic_long::value_type DecrementPendingOperations();
 
         size_t Test_GetListSize() { return operationQueue_.size(); }
 
