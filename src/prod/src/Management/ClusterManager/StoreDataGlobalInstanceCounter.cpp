@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
@@ -42,11 +40,9 @@ void StoreDataGlobalInstanceCounter::WriteTo(Common::TextWriter & w, Common::For
 ErrorCode StoreDataGlobalInstanceCounter::GetNextApplicationId(
     StoreTransaction const & storeTx, 
     ServiceModelTypeName const & typeName, 
-    ServiceModelVersion const & typeVersion, 
-    __out ServiceModelApplicationId & result)
+    ServiceModelVersion const &,
+    ServiceModelApplicationId & result)
 {
-    UNREFERENCED_PARAMETER(typeVersion);
-
     ErrorCode error = storeTx.ReadExact(*this);
 
     if (error.IsSuccess())

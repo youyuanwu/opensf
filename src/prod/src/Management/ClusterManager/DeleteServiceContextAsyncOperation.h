@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             DeleteServiceContextAsyncOperation(
-                __in RolloutManager &,
-                __in ServiceContext &,
+                RolloutManager &,
+                ServiceContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

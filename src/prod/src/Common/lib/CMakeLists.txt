@@ -265,6 +265,7 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
     # KTL still requires delayed parsing; its modules instantiate the exported operations.
     set(eager_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/error.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/formatting.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/strings.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/xml.cppm"

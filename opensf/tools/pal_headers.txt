@@ -60,7 +60,7 @@ ServiceModel.Test 11
 SfApiModules 2
 SfConfigTestMain 1
 SfFailoverModules 3
-SfFormatting 6
+SfFormatting 7
 SfHostingGuest 1
 SfHostingNetwork 1
 SfImageModelModules 1
@@ -80,13 +80,13 @@ objects_ApiWrappers 163
 objects_CentralSecretService 17
 objects_Client 48
 objects_ClientServerTransport 41
-objects_ClusterManager 75
+objects_ClusterManager 67
 objects_Common 186
 objects_Common_Threadpool 1
 objects_Communication 2
 objects_DnsService 37
 objects_DnsServiceConfig 2
-objects_EntreeService 77
+objects_EntreeService 48
 objects_FabricGateway 1
 objects_FabricNode 1
 objects_FabricRuntime 2
@@ -98,7 +98,7 @@ objects_FailoverRA 150
 objects_FaultAnalysisService 7
 objects_Federation 54
 objects_FileStoreService 39
-objects_HealthManager 60
+objects_HealthManager 57
 objects_ImageModel 13
 objects_ImageStore 9
 objects_InfrastructureService 3

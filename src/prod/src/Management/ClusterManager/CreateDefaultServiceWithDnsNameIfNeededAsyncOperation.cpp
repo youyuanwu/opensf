@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
 #include "Common/macro.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.clustermanager.operations;
 
@@ -19,7 +18,7 @@ using namespace Management::ClusterManager;
 
 CreateDefaultServiceWithDnsNameIfNeededAsyncOperation::CreateDefaultServiceWithDnsNameIfNeededAsyncOperation(
     ServiceContext const &defaultServiceContext,
-    __in ProcessRolloutContextAsyncOperationBase &owner,
+    ProcessRolloutContextAsyncOperationBase &owner,
     Common::ActivityId const &activityId,
     TimeSpan timeout,
     AsyncCallback callback,

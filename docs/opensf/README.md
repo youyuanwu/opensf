@@ -80,6 +80,7 @@ with their component sources and register interfaces in the owning target's
 `CXX_MODULES` file set.
 
 The native build compiles libc++'s `std` interface,
+[opensf.common.error](../../opensf/modules/common/error.cppm),
 [opensf.common.formatting](../../opensf/modules/common/formatting.cppm),
 [opensf.common.strings](../../opensf/modules/common/strings.cppm),
 [opensf.common.tracing](../../opensf/modules/common/tracing.cppm),
@@ -122,7 +123,7 @@ to 100 ns ticks. Do not mix these timestamps with `steady_clock` values.
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. The standard, formatting, strings, XML
+callers use the same types and symbols. The standard, error, formatting, strings, XML
 and tracing interfaces disable delayed template parsing. Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
@@ -143,6 +144,14 @@ also imports formatting. Keep `Common/StringUtility.h` for its parsing macros.
 formatting module or `Common/VariableArgument.h`. Likewise, include
 `Common/Throw.h` for the error macros and import formatting or include
 `Common/FormatHandler.h` when using the formatted (`*_FMT`) versions.
+
+Use `import opensf.common.error;` for `Common::ErrorCode`,
+`Common::FirstErrorTracker` and `Common::ErrorCodeValue` enumerators such as
+`ErrorCodeValue::Timeout`. This exposes the original declarations without
+bringing SDK headers or Windows macros into the implementation. For public
+SDK errors, `import opensf.fabrictypes;` and qualify enumerators such as
+`FABRIC_ERROR_CODE::FABRIC_E_TIMEOUT`. Use `ErrorCode::ToHResult()` for
+public results: internal error values can map to a different public code.
 
 Use `import opensf.common.tracing;` for `Trace`, the text writers,
 `TraceProvider`, `TraceEvent` and `TraceEventContext`. It re-exports formatting.
@@ -621,7 +630,7 @@ Use `Common/Global.h` for `Global<T>` and `make_global`, or just
 `Common/GlobalFwd.h` for references and pointers to process-lifetime globals.
 `Global.h` no longer includes the writer definitions. Import formatting or
 include `Common/VariableArgument.h` where a global's value is formatted.
-Include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
+In headers, include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
 Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
 checking an error does not require the serialization framework.
 `Common/SizeEstimatorHelper.h` forward-declares `Federation::NodeId` and
@@ -1095,7 +1104,7 @@ import opensf.net;
 | CMake target | Import | API |
 | --- | --- | --- |
 | `opensf::com_module` | `opensf.com` | COM ownership, implementation and HRESULT helpers |
-| `opensf::fabrictypes_module` | `opensf.fabrictypes` | Selected SDK declarations for epochs, sequence numbers, health, enumeration and query results |
+| `opensf::fabrictypes_module` | `opensf.fabrictypes` | Selected SDK declarations for errors, epochs, sequence numbers, health, enumeration and query results |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
 | `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP sockets, buffers, async reads and writes, timers and experimental channels |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |

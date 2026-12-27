@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.healthmanager.entities;
 
@@ -52,8 +50,8 @@ bool AttributesStoreData::ShouldReplaceAttributes(AttributesStoreData const & ot
 
 Common::ErrorCode AttributesStoreData::TryAcceptHealthReport(
     ServiceModel::HealthReport const & healthReport,
-    __inout bool & skipLsnCheck,
-    __inout bool & replaceAttributesMetadata) const
+    bool & skipLsnCheck,
+    bool & replaceAttributesMetadata) const
 {
     replaceAttributesMetadata = false;
 

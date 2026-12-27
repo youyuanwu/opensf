@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.naming.gateway;
 
@@ -21,7 +19,7 @@ namespace Naming
     using namespace Reliability;
 
     EntreeService::GetNodeDeactivationStatusAsyncOperation::GetNodeDeactivationStatusAsyncOperation(
-        __in GatewayProperties & properties,
+        GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

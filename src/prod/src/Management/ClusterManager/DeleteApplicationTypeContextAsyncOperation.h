@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             DeleteApplicationTypeContextAsyncOperation(
-                __in RolloutManager &,
-                __in ApplicationTypeContext &,
+                RolloutManager &,
+                ApplicationTypeContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
@@ -31,8 +31,8 @@ namespace Management
         private:
             Common::ErrorCode CheckCleanup_IgnoreCase(
                 Store::StoreTransaction const & storeTx,
-                __out bool & shouldCleanup,
-                __out bool & isLastApplicationType);
+                bool & shouldCleanup,
+                bool & isLastApplicationType);
             virtual void CommitDeleteApplicationType(Common::AsyncOperationSPtr const &, Store::StoreTransaction &tx);
 
             ApplicationTypeContext & context_;

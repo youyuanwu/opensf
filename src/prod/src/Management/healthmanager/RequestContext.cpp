@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.healthmanager.entities;
 

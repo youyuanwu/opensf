@@ -24,7 +24,7 @@ namespace Management
         public:
             CreateDefaultServiceWithDnsNameIfNeededAsyncOperation(
                 ServiceContext const &defaultServiceContext,
-                __in ProcessRolloutContextAsyncOperationBase &owner,
+                ProcessRolloutContextAsyncOperationBase &owner,
                 Common::ActivityId const &activityId,
                 Common::TimeSpan timeout,
                 Common::AsyncCallback callback,

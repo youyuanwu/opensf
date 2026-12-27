@@ -4,9 +4,9 @@ module;
 
 export module opensf.clustermanager.rollout;
 
-// ReadPrefix uses unqualified Common names. Parse it and the retry timer's
-// callback operations here, before Clang serializes the delayed templates.
+// Parse delayed template bodies here before Clang serializes them.
 using namespace Common;
+template void Common::StringUtility::TrimLeading(std::wstring &, std::wstring const &);
 template Common::ErrorCode Store::StoreTransaction::ReadPrefix(
     std::wstring const &, std::wstring const &,
     std::vector<Management::ClusterManager::StoreDataServicePackage> &) const;

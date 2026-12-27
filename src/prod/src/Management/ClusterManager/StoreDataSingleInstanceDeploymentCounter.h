@@ -23,13 +23,13 @@ namespace Management
 
             Common::ErrorCode GetComposeDeploymentTypeNameAndVersion(
                 Store::StoreTransaction const &,
-                __out ServiceModelTypeName&,
-                __out ServiceModelVersion &);
+                ServiceModelTypeName&,
+                ServiceModelVersion &);
 
             Common::ErrorCode GetSingleInstanceDeploymentTypeNameAndVersion(
                 Store::StoreTransaction const &,
-                __out ServiceModelTypeName &,
-                __out ServiceModelVersion &);
+                ServiceModelTypeName &,
+                ServiceModelVersion &);
 
             static Common::ErrorCode GetVersionNumber(ServiceModelVersion const &version, uint64 *versionNumber);
             static ServiceModelVersion GenerateServiceModelVersion(uint64 number);

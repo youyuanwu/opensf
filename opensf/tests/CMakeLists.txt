@@ -1,3 +1,6 @@
+target_sources(Common.Test PRIVATE common/ErrorCodeModule.Test.cpp)
+target_link_libraries(Common.Test PRIVATE opensf::fabrictypes_module)
+
 # Upstream tests still use the model round-trip helper and the API proxy module.
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
