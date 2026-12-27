@@ -8,6 +8,7 @@
 #include <sal.h>
 #include <string>
 #include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/NetworkTypeNames.h"
 
 namespace Common
 {
@@ -41,10 +42,5 @@ namespace ServiceModel
         Common::ErrorCode FromString(std::wstring const & value, __out Enum & val);
         FABRIC_CONTAINER_NETWORK_TYPE ToPublicApi(Enum networkType);
         bool IsMultiNetwork(std::wstring const & networkingMode);
-
-        static std::wstring const NetworkSeparator = L";";
-        static std::wstring const OtherStr = L"Other";
-        static std::wstring const OpenStr = L"Open";
-        static std::wstring const IsolatedStr = L"Isolated";
     };
 }

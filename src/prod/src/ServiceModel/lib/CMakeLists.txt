@@ -781,20 +781,7 @@ if(BUILD_SF_NATIVE)
 
     set_property(TARGET objects_servicemodel PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(
-        ../ApplicationPackageDescription.cpp
-        ../ApplicationPackageReference.cpp
-        ../ApplicationVersion.cpp
         ../CodePackageIdentifier.cpp
-        ../DigestedCertificateDescription.cpp
-        ../DigestedCodePackageDescription.cpp
-        ../DigestedConfigPackageDescription.cpp
-        ../DigestedDataPackageDescription.cpp
-        ../DigestedEnvironmentDescription.cpp
-        ../DigestedServiceTypesDescription.cpp
-        ../RolloutVersion.cpp
-        ../ServicePackageReference.cpp
-        ../ServicePackageVersion.cpp
-        ../ServicePackageVersionInstance.cpp
         ../federation/NodeId.cpp
         ../federation/NodeInstance.cpp
         ../hosting2/CodePackageInstanceIdentifier.cpp

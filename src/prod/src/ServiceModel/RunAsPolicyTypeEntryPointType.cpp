@@ -6,9 +6,8 @@
 #include "ServiceModel/RunAsPolicyTypeEntryPointType.h"
 #include <string>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 
+import opensf.common.error;
 import opensf.common.formatting;
 
 using namespace std;
@@ -33,7 +32,7 @@ void RunAsPolicyTypeEntryPointType::WriteToTextWriter(TextWriter & w, Enum const
     }
 }
 
-ErrorCode RunAsPolicyTypeEntryPointType::FromString(wstring const & value, __out Enum & val)
+ErrorCode RunAsPolicyTypeEntryPointType::FromString(wstring const & value, Enum & val)
 {
     if (value == L"Setup")
     {
@@ -52,7 +51,7 @@ ErrorCode RunAsPolicyTypeEntryPointType::FromString(wstring const & value, __out
     }
     else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCodeValue::InvalidArgument;
     }
 }
 

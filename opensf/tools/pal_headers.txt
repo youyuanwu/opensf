@@ -146,7 +146,7 @@ objects_ktlcore 9
 objects_ktlfull 63
 objects_replication 76
 objects_serialization 4
-objects_servicemodel 543
+objects_servicemodel 525
 objects_statemanager 32
 objects_store 72
 objects_store_repairpolicy 1

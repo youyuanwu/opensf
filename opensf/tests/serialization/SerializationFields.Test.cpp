@@ -1,4 +1,6 @@
 #include "Common/ActivityDescription.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/ErrorCode.h"
 #include "Common/FabricSerializer.h"
 #include "Common/SizeEstimatorHelper.h"
 #include "ServiceModel/ServicePackageVersionInstance.h"
@@ -76,5 +78,28 @@ int main()
                 ServiceModel::RolloutVersion(3, 4)),
             5);
         expect(RoundTrip(version) == version);
+    };
+
+    "PackageVersionPreservesUnsignedFieldsAcrossTextAndEnvironment"_test = []
+    {
+        using ServiceModel::ServicePackageVersionInstance;
+        ServicePackageVersionInstance version;
+        std::wstring const text = L"2147483648.2:3.4:4294967297";
+        expect(ServicePackageVersionInstance::FromString(text, version).IsSuccess()) << fatal;
+        expect(version.ToString() == text);
+        expect(RoundTrip(version) == version);
+
+        Common::EnvironmentMap environment;
+        version.ToEnvironmentMap(environment);
+        ServicePackageVersionInstance restored;
+        expect(ServicePackageVersionInstance::FromEnvironmentMap(environment, restored).IsSuccess()) << fatal;
+        expect(restored == version);
+
+        for (auto invalid : {L"1.2:3.4", L"1.x:3.4:5", L"1.2:3.4:x"})
+        {
+            auto error = ServicePackageVersionInstance::FromString(invalid, restored);
+            expect(error.IsError(Common::ErrorCodeValue::InvalidArgument));
+            expect(restored == version);
+        }
     };
 }

@@ -5,7 +5,11 @@ module;
 
 export module opensf.servicemodel.upgrades;
 
-// Parse the delayed formatting overloads before importers instantiate them.
+// Parse the delayed templates used by version parsing and environment round trips.
+template void Common::StringUtility::Split(
+    std::wstring const &, std::vector<std::wstring> &, std::wstring const &, bool);
+template std::wstring & Common::EnvironmentMap::operator[](std::wstring const &);
+template Common::EnvironmentMap::const_iterator Common::EnvironmentMap::find(std::wstring const &) const;
 template std::wstring Common::detail::wformat_handler::operator()(
     std::wstring const &, ServiceModel::ApplicationUpgradeSpecification const &) const;
 
@@ -13,6 +17,7 @@ export namespace Common
 {
     using ::Common::ByteBuffer;
     using ::Common::DateTime;
+    using ::Common::EnvironmentMap;
     using ::Common::FabricCodeVersion;
     using ::Common::FabricConfigVersion;
     using ::Common::FabricVersion;

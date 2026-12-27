@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/StringUtility.h"
-#include "ServiceModel/RolloutVersion.h"
-#include <windows.h>
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
+import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
@@ -28,8 +27,8 @@ RolloutVersion::RolloutVersion()
 }
 
 RolloutVersion::RolloutVersion(
-    ULONG major,
-    ULONG minor)
+    Win32ULong major,
+    Win32ULong minor)
     : major_(major)
     , minor_(minor)
 {
@@ -142,15 +141,15 @@ RolloutVersion RolloutVersion::NextMinor() const
     return RolloutVersion(major_, minor_ + 1);
 }
 
-ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, __out RolloutVersion & rolloutVersion)
+ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, RolloutVersion & rolloutVersion)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(rolloutVersionString, tokens, L".");
 
-    ULONG majorVersion, minorVersion;    
-    if(tokens.size() == 2 && 
-       StringUtility::TryFromWString<ULONG>(tokens[0], majorVersion) && 
-       StringUtility::TryFromWString<ULONG>(tokens[1], minorVersion))
+    Win32ULong majorVersion, minorVersion;
+    if (tokens.size() == 2 &&
+        StringUtility::TryFromWString(tokens[0], majorVersion) &&
+        StringUtility::TryFromWString(tokens[1], minorVersion))
     {
         rolloutVersion.major_ = majorVersion;
         rolloutVersion.minor_ = minorVersion;
@@ -158,7 +157,7 @@ ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, 
     }
     else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCodeValue::InvalidArgument;
     }
 }
 

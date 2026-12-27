@@ -358,8 +358,9 @@ for `ServiceModelEventSource` outside Naming. Where Clang sees the same `__decls
 in multiple module fragments, call its declared getter directly.
 
 Use [opensf.servicemodel.manifest](../../opensf/modules/servicemodel/manifest.cppm) for
-application and service manifests, packages, policies, deployment descriptions,
-schema names, `Parser` and `Serializer`. Import `opensf.common.xml` for the
+application and service manifests, packages, `RolloutVersion`, policies,
+deployment descriptions, schema names, `Parser` and `Serializer`.
+Import `opensf.common.xml` for the
 reader, writer, owning pointers and `XmlException`, and `opensf.common.error`
 for the returned `ErrorCode`. Keep `Common/TextWriter.h` in
 `ContainerNetworkPolicyDescription.cpp` and `NetworkPoliciesDescription.cpp`
@@ -368,6 +369,15 @@ module share [ManifestTypes.h](../../src/prod/src/ServiceModel/ManifestTypes.h)
 and [DeploymentTypes.h](../../src/prod/src/ServiceModel/DeploymentTypes.h).
 Keep the direct entry-point header in `ExeEntryPointDescription.cpp`: its
 working-folder helpers have internal linkage.
+`ServicePackageDescription.cpp` uses [NetworkTypeNames.h](../../src/prod/src/ServiceModel/NetworkTypeNames.h)
+for the network strings without the SDK conversion declarations.
+
+The version implementations import
+[opensf.servicemodel.upgrades](../../opensf/modules/servicemodel/upgrades.cppm)
+for the existing rollout, application and service package version classes.
+They no longer include the serialization field macros, so they do not need
+`opensf_import_serialization`. Keep `<map>` in the package version sources
+for Clang's delayed environment-map templates.
 
 [opensf.servicemodel.failover](../../opensf/modules/servicemodel/failover.cppm) covers
 the failover models, including service descriptions, scaling policies, safety

@@ -48,6 +48,13 @@ export namespace Reliability
     using ::Reliability::ServiceScalingPolicyDescription;
 }
 
+export namespace ServiceModel::ContainerIsolationMode
+{
+    using ::ServiceModel::ContainerIsolationMode::Enum;
+    using enum ::ServiceModel::ContainerIsolationMode::Enum;
+    using ::ServiceModel::ContainerIsolationMode::FromString;
+}
+
 export namespace ServiceModel
 {
     using ::byte;
@@ -147,6 +154,7 @@ export namespace ServiceModel
     using ::ServiceModel::ResourceGovernancePolicyDescription;
     using ::ServiceModel::ResourceOverridesDescription;
     using ::ServiceModel::ResourcesDescription;
+    using ::ServiceModel::RolloutVersion;
     using ::ServiceModel::RunAsPolicyDescription;
     using ::ServiceModel::SchemaNames;
     using ::ServiceModel::SecretsCertificateDescription;

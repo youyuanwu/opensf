@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include <string>
 #include "Common/FabricSerialization.h"
 #include "ServiceModel/RolloutVersion.h"
@@ -47,7 +46,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & applicationVersionString, __out ApplicationVersion & applicationVersion);
+        static Common::ErrorCode FromString(std::wstring const & applicationVersionString, ApplicationVersion & applicationVersion);
 
         FABRIC_FIELDS_01(value_);
 

@@ -4,10 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "ServiceModel/RolloutVersion.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
@@ -82,7 +81,7 @@ ApplicationPackageDescription const & ApplicationPackageDescription::operator = 
     return *this;
 }
 
-void ApplicationPackageDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ApplicationPackageDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("ApplicationPackageDescription: { ");
     
