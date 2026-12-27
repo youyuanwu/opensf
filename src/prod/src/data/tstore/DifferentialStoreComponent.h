@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 #define DIFFERENTIALSTORECOMPONENT_TAG 'pcSD'
 
 namespace Data
@@ -59,13 +61,13 @@ namespace Data
          __declspec(property(get = get_Size)) LONG64 Size;
          LONG64 get_Size() const
          {
-             return size_;
+             return size_.load();
          }
 
          void DecrementSize(__in LONG64 size)
          {
             // Decrement value size on sweep.
-            InterlockedAdd64(&size_, -size);
+            size_ -= size;
 
             // Disabling until #10584838 is resolved 
             //STORE_ASSERT(size_ >= 0, "Size {1} should not be negative", size_);
@@ -127,7 +129,7 @@ namespace Data
             if (differentialStateVersionsSPtr->get_CurrentVersion() == nullptr)
             {
                STORE_ASSERT(differentialStateVersionsSPtr->get_PreviousVersion() == nullptr, "Previous version should be null");
-               InterlockedAdd64(&size_, value.GetValueSize());
+               size_ += value.GetValueSize();
                differentialStateVersionsSPtr->SetCurrentVersion(value);
             }
             else
@@ -139,9 +141,9 @@ namespace Data
                if (currentVersionSequenceNumber == nextVersionSequenceNumber)
                {
                   // Update the size with the difference with the existing current item
-                  InterlockedAdd64(&size_, value.GetValueSize() - differentialStateVersionsSPtr->CurrentVersionSPtr->GetValueSize());
+                  auto updated = size_ += value.GetValueSize() - differentialStateVersionsSPtr->CurrentVersionSPtr->GetValueSize();
 
-                  STORE_ASSERT(size_ >= 0, "Size {1} should not be negative", size_);
+                  STORE_ASSERT(updated >= 0, "Size {1} should not be negative", updated);
 
                   // Set the latest value in case there are multiple updates in the same transaction(same lsn).
                   differentialStateVersionsSPtr->SetCurrentVersion(value);
@@ -153,7 +155,7 @@ namespace Data
                if (differentialStateVersionsSPtr->get_PreviousVersion() == nullptr)
                {
                   // Increase by size of new current
-                  InterlockedAdd64(&size_, value.GetValueSize());
+                  size_ += value.GetValueSize();
 
                   differentialStateVersionsSPtr->SetPreviousVersion(differentialStateVersionsSPtr->CurrentVersionSPtr);
                   differentialStateVersionsSPtr->SetCurrentVersion(value);
@@ -218,9 +220,9 @@ namespace Data
                   // Remove from differential state
 
                   // Increase by size of new current, decrease by size of old previous
-                  InterlockedAdd64(&size_, value.GetValueSize() - differentialStateVersionsSPtr->PreviousVersionSPtr->GetValueSize());
+                  auto updated = size_ += value.GetValueSize() - differentialStateVersionsSPtr->PreviousVersionSPtr->GetValueSize();
 
-                  STORE_ASSERT(size_ >= 0, "Size {1} should not be negative", size_);
+                  STORE_ASSERT(updated >= 0, "Size {1} should not be negative", updated);
 
                   differentialStateVersionsSPtr->SetPreviousVersion(differentialStateVersionsSPtr->CurrentVersionSPtr);
                   differentialStateVersionsSPtr->SetCurrentVersion(value);
@@ -514,7 +516,7 @@ namespace Data
          KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
          LONG64 stateProviderId_;
         
-         LONG64 size_;
+         std::atomic<LONG64> size_;
 
          // todo: hard-coded for now
          bool isValueAReferenceType_ = false;

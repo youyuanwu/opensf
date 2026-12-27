@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 #define SNAPSHOT_COMPONENT_TAG 'snCT'
 
 namespace Data
@@ -52,7 +54,7 @@ namespace Data
             __declspec(property(get = get_Size)) LONG64 Size;
             LONG64 get_Size() const
             {
-                return size_;
+                return size_.load();
             }
 
             __declspec(property(get = get_Count)) ULONG32 Count;
@@ -73,8 +75,8 @@ namespace Data
                     {
                         if (currentValue->IsInMemory())
                         {
-                            InterlockedAdd64(&size_, -currentValue->GetValueSize());
-                            STORE_ASSERT(size_ >= 0, "Size {1} should not be negative", size_);
+                            auto remaining = size_ -= currentValue->GetValueSize();
+                            STORE_ASSERT(remaining >= 0, "Size {1} should not be negative", remaining);
                         }
 
                         return valueSPtr;
@@ -87,7 +89,7 @@ namespace Data
 
                 if (valueSPtr->IsInMemory())
                 {
-                    InterlockedAdd64(&size_, valueSPtr->GetValueSize());
+                    size_ += valueSPtr->GetValueSize();
                 }
             }
 
@@ -152,7 +154,7 @@ namespace Data
                             versionedItemSPtr->SetInUse(true);
 
                             // Increment size - concurrent loads may cause overcounting
-                            InterlockedAdd64(&size_, versionedItemSPtr->GetValueSize());
+                            size_ += versionedItemSPtr->GetValueSize();
                         }
 
                         // Load the value into memory.
@@ -202,7 +204,7 @@ namespace Data
             KSharedPtr<SnapshotContainer<TKey, TValue>> containerSPtr_;
             KSharedPtr<ConcurrentSkipList<TKey, KSharedPtr<VersionedItem<TValue>>>> componentSPtr_;
             bool isValueAReferenceType_;
-            LONG64 size_;
+            std::atomic<LONG64> size_;
 
             StoreTraceComponent::SPtr traceComponent_;
         };

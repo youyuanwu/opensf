@@ -6,6 +6,7 @@
 #include "GatewayRequestTypes.h"
 #include "Common/File.h"
 #include "Common/ExclusiveFile.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/Threadpool.h"
 #include "Common/Endpoint.h"
 #include "Common/Socket.h"
@@ -197,7 +198,7 @@ namespace Naming
                         TraceComponent,
                         "{0}: Killing node as part of StartNode command",
                         TraceId);
-                    ExitProcess(StartNodeExitCode);
+                    ProcessTerminationService::ExitWithCode(StartNodeExitCode);
                 }, exitDelay);
                 return;
             }

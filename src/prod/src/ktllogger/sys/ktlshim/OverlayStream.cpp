@@ -13,6 +13,8 @@
 
 #include <bldver.h>
 
+import std;
+
 OverlayGlobalContext::OverlayGlobalContext(
     __in KActivityId ActivityId
     ) :
@@ -1413,8 +1415,8 @@ VOID OverlayStream::UpdateSharedWriteLatencyTime(
     // Do not take a lock here as we tolerate races. Worst case is that
     // we miss a latency measurement.
     //
-    i = InterlockedIncrement(&_SharedWriteLatencyTimeIntervals);
-    sharedWriteLatencyTime = InterlockedAdd64(&_SharedWriteLatencyTime, SharedWriteLatencyTime);
+    i = ++_SharedWriteLatencyTimeIntervals;
+    sharedWriteLatencyTime = (_SharedWriteLatencyTime += SharedWriteLatencyTime);
     if (i == _LatencyOperationSampleCount)
     {
         _SharedWriteLatencyTimeAverage = (sharedWriteLatencyTime / i);
@@ -1434,8 +1436,8 @@ VOID OverlayStream::UpdateDedicatedWriteLatencyTime(
     // Do not take a lock here as we tolerate races. Worst case is that
     // we miss a latency measurement.
     //
-    i = InterlockedIncrement(&_DedicatedWriteLatencyTimeIntervals);
-    dedicatedWriteLatencyTime = InterlockedAdd64(&_DedicatedWriteLatencyTime, DedicatedWriteLatencyTime);
+    i = ++_DedicatedWriteLatencyTimeIntervals;
+    dedicatedWriteLatencyTime = (_DedicatedWriteLatencyTime += DedicatedWriteLatencyTime);
     if (i == _LatencyOperationSampleCount)
     {
         _DedicatedWriteLatencyTimeAverage = (dedicatedWriteLatencyTime / i);
@@ -1630,7 +1632,7 @@ BOOLEAN OverlayStream::ThrottleWriteIfNeeded(
         (GetDedicatedWriteBytesOutstanding() >= GetDedicatedWriteBytesOutstandingThreshold()))
     {
         KDbgCheckpointWDataInformational(GetActivityId(), "Throttled write", STATUS_SUCCESS, (ULONGLONG)&DestagingWriteContext,
-                            _DedicatedWriteBytesOutstanding,
+                            GetDedicatedWriteBytesOutstanding(),
                             DestagingWriteContext.GetRecordAsn().Get(),
                             GetDedicatedWriteBytesOutstandingThreshold());
         
@@ -7201,11 +7203,11 @@ OverlayStream::AsyncIoctlContextOverlay::FSMContinue(
                         }
 
                         outStruct = (KLogicalLogInformation::TelemetryStatistics*)outBuffer->GetBuffer();
-                        outStruct->DedicatedWriteBytesOutstanding = _OverlayStream->_DedicatedWriteBytesOutstanding;
+                        outStruct->DedicatedWriteBytesOutstanding = _OverlayStream->GetDedicatedWriteBytesOutstanding();
                         outStruct->DedicatedWriteBytesOutstandingThreshold = _OverlayStream->_DedicatedWriteBytesOutstandingThreshold;
-                        outStruct->ApplicationBytesWritten = _OverlayStream->_ApplicationBytesWritten;
-                        outStruct->SharedBytesWritten = _OverlayStream->_SharedBytesWritten;
-                        outStruct->DedicatedBytesWritten = _OverlayStream->_DedicatedBytesWritten;
+                        outStruct->ApplicationBytesWritten = std::atomic_ref(_OverlayStream->_ApplicationBytesWritten).load();
+                        outStruct->SharedBytesWritten = std::atomic_ref(_OverlayStream->_SharedBytesWritten).load();
+                        outStruct->DedicatedBytesWritten = std::atomic_ref(_OverlayStream->_DedicatedBytesWritten).load();
 
                         *_OutBuffer = outBuffer;
                     }

@@ -12,6 +12,8 @@
 
 #include "KtlLogShimKernel.h"
 
+import std;
+
 #if defined(UDRIVER) || defined(KDRIVER)
 FileObjectEntry::FileObjectEntry()
 {
@@ -412,7 +414,7 @@ FileObjectTable::AddIoBufferElement(
         status = _IoBufferElementList.Add(&Element);
     }
 
-    InterlockedAdd64(&_IoBufferElementsSize, Element.QuerySize());
+    _IoBufferElementsSize += Element.QuerySize();
     
     return(status);
 }
@@ -422,7 +424,7 @@ FileObjectTable::RemoveIoBufferElement(
     __in KIoBufferElementKernel& Element
 )
 {
-    InterlockedAdd64(&_IoBufferElementsSize, -1*Element.QuerySize());
+    _IoBufferElementsSize -= Element.QuerySize();
     
     K_LOCK_BLOCK(_IoBufferElementLock)
     {

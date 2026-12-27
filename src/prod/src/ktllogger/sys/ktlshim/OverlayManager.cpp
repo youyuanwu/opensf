@@ -9,6 +9,8 @@
 
 #include "KtlLogShimKernel.h"
 
+import std;
+
 #define VERBOSE 1
 
 //
@@ -2594,7 +2596,7 @@ ThrottledKIoBufferAllocator::ThrottledKIoBufferAllocator(
 
 ThrottledKIoBufferAllocator::~ThrottledKIoBufferAllocator()
 {
-    KInvariant(_CurrentAllocations == 0);
+    KInvariant(GetCurrentAllocations() == 0);
 }
 
 NTSTATUS
@@ -2638,15 +2640,8 @@ VOID ThrottledKIoBufferAllocator::SetLimit(
     __in LONG PerStream                                         
 )
 {
-    LONGLONG newLimit = Min;
-    LONGLONG actual, expected;
-    do
-    {
-        expected = _TotalAllocationLimit;
-        actual = InterlockedCompareExchange64(&_TotalAllocationLimit, newLimit, expected);
-    } while (actual != expected);
-
-    if (newLimit > expected)
+    auto previous = std::atomic_ref(_TotalAllocationLimit).exchange(Min);
+    if (Min > previous)
     {
         //
         // Since the limit has grown, we may be able to provide memory to
@@ -2669,26 +2664,16 @@ LONG ThrottledKIoBufferAllocator::AddToLimit(
 {
     LONG addedToLimit = 0;
     
-    if ((_TotalAllocationLimit != KtlLogManager::MemoryThrottleLimits::_NoLimit) &&
-        (_PerStreamAllocation != 0))
+    auto limit = std::atomic_ref(_TotalAllocationLimit);
+    auto expected = limit.load();
+    while (expected != KtlLogManager::MemoryThrottleLimits::_NoLimit && _PerStreamAllocation != 0)
     {
-        LONGLONG expected;
-        LONGLONG newLimit;
-        LONGLONG actual;
-        do
+        if (expected > _MaxAllocationLimit - _PerStreamAllocation) break;
+        if (limit.compare_exchange_weak(expected, expected + _PerStreamAllocation))
         {
-            expected = _TotalAllocationLimit;
-            newLimit = expected + _PerStreamAllocation;
-            
-            if (newLimit <= _MaxAllocationLimit)
-            {
-                addedToLimit = _PerStreamAllocation;
-            } else {
-                break;
-            }
-
-            actual = InterlockedCompareExchange64(&_TotalAllocationLimit, newLimit, expected);
-        } while (actual != expected);
+            addedToLimit = _PerStreamAllocation;
+            break;
+        }
     }
 
     //
@@ -2704,13 +2689,10 @@ VOID ThrottledKIoBufferAllocator::RemoveFromLimit(
     LONG Limit
 )
 {
-    if (_TotalAllocationLimit != KtlLogManager::MemoryThrottleLimits::_NoLimit)
+    if (GetTotalAllocationLimit() != KtlLogManager::MemoryThrottleLimits::_NoLimit)
     {
-        LONG limit = Limit;
-
-        KInvariant(limit <= _TotalAllocationLimit);
-
-        InterlockedAdd64(&_TotalAllocationLimit, -1*limit);
+        KInvariant(Limit <= GetTotalAllocationLimit());
+        std::atomic_ref(_TotalAllocationLimit).fetch_sub(Limit);
         //
         // Allocator may be running above the new limit but won't be
         // providing allocations until the allocator is back under the
@@ -2749,8 +2731,8 @@ VOID ThrottledKIoBufferAllocator::ProcessFreedMemory()
                 KDbgCheckpointWDataInformational(waitingAlloc->GetActivityId(), "ThrottledKIoBufferAllocator waiter processed", status,
                     (ULONGLONG)waitingAlloc.RawPtr(),
                     (ULONGLONG)waitingAlloc->GetSize(),
-                    (ULONGLONG)_CurrentAllocations,
-                    (ULONGLONG)_TotalAllocationLimit);
+                    (ULONGLONG)GetCurrentAllocations(),
+                    (ULONGLONG)GetTotalAllocationLimit());
                 waitingAlloc->DoComplete(status);
             }
         }
@@ -2770,7 +2752,7 @@ VOID ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
     ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr waitingAlloc;
     ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr nextAlloc;
 
-    if (_TotalAllocationLimit != KtlLogManager::MemoryThrottleLimits::_NoLimit)
+    if (GetTotalAllocationLimit() != KtlLogManager::MemoryThrottleLimits::_NoLimit)
     {   
         ULONGLONG tickCount = KNt::GetTickCount64();
         
@@ -2789,8 +2771,8 @@ VOID ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
                 KDbgCheckpointWData(waitingAlloc->GetActivityId(), "ThrottledKIoBufferAllocator consider timeout 2", status,
                     (ULONGLONG)waitingAlloc.RawPtr(),
                     (ULONGLONG)waitingAlloc->GetSize(),
-                    (ULONGLONG)_CurrentAllocations,
-                    (ULONGLONG)_TotalAllocationLimit);
+                    (ULONGLONG)GetCurrentAllocations(),
+                    (ULONGLONG)GetTotalAllocationLimit());
                 
                 nextAlloc = _WaitingAllocsList.Successor(waitingAlloc.RawPtr());
                 if ((waitingAlloc->GetTickTimeout() != 0) && (waitingAlloc->GetTickTimeout() <= tickCount))
@@ -2802,8 +2784,8 @@ VOID ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
                     KDbgCheckpointWDataInformational(waitingAlloc->GetActivityId(), "ThrottledKIoBufferAllocator OutOfRetries", status,
                         (ULONGLONG)waitingAlloc.RawPtr(),
                         (ULONGLONG)waitingAlloc->GetSize(),
-                        (ULONGLONG)_CurrentAllocations,
-                        (ULONGLONG)_TotalAllocationLimit);
+                        (ULONGLONG)GetCurrentAllocations(),
+                        (ULONGLONG)GetTotalAllocationLimit());
                     
                     _WaitingAllocsList.Remove(waitingAlloc.RawPtr());
                     waitingAlloc->CompleteRequest(status);
@@ -2859,8 +2841,8 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr ThrottledKIoBuf
             KDbgCheckpointWData(alloc->GetActivityId(), "ThrottledKIoBufferAllocator RemoveFromList", STATUS_SUCCESS,
                 (ULONGLONG)alloc.RawPtr(),
                 (ULONGLONG)alloc->GetSize(),
-                (ULONGLONG)_CurrentAllocations,
-                (ULONGLONG)_TotalAllocationLimit);
+                (ULONGLONG)GetCurrentAllocations(),
+                (ULONGLONG)GetTotalAllocationLimit());
 #endif
         }
     }
@@ -2875,8 +2857,8 @@ ThrottledKIoBufferAllocator::FreeKIoBuffer(
     )
 {
     
-    KInvariant(_CurrentAllocations >= Size);
-    InterlockedAdd64(&_CurrentAllocations, -1*Size);
+    KInvariant(GetCurrentAllocations() >= Size);
+    std::atomic_ref(_CurrentAllocations).fetch_sub(Size);
 
     //
     // Since memory has been freed, there may be waiting allocs that
@@ -2896,15 +2878,15 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
     NTSTATUS status = STATUS_PENDING;
     AsyncAllocateKIoBufferContext::SPtr alloc = &Alloc;
 
-    if (_TotalAllocationLimit != KtlLogManager::MemoryThrottleLimits::_NoLimit)
+    if (GetTotalAllocationLimit() != KtlLogManager::MemoryThrottleLimits::_NoLimit)
     {   
         //
         // If the allocation is more than the limit then fail the request
         //
-        if (_TotalAllocationLimit < alloc->GetSize())
+        if (GetTotalAllocationLimit() < alloc->GetSize())
         {
             status = STATUS_INVALID_BUFFER_SIZE;
-            KTraceFailedAsyncRequest(status, alloc.RawPtr(), alloc->GetSize(), _TotalAllocationLimit);
+            KTraceFailedAsyncRequest(status, alloc.RawPtr(), alloc->GetSize(), GetTotalAllocationLimit());
             return(status);
         }
 
@@ -2924,7 +2906,7 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
                 // or a newer alloc with no older allocs waiting then move
                 // forward
                 // 
-                InterlockedAdd64(&_CurrentAllocations, alloc->GetSize());
+                std::atomic_ref(_CurrentAllocations).fetch_add(alloc->GetSize());
             } else {
                 //
                 // Not enough space, if this is a retry of an allocation
@@ -2937,8 +2919,8 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
                 KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclist", STATUS_SUCCESS,
                     (ULONGLONG)alloc.RawPtr(),
                     (ULONGLONG)alloc->GetSize(),
-                    (ULONGLONG)_CurrentAllocations,
-                    (ULONGLONG)_TotalAllocationLimit);
+                    (ULONGLONG)GetCurrentAllocations(),
+                    (ULONGLONG)GetTotalAllocationLimit());
                 KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclist2", STATUS_SUCCESS,
                     (ULONGLONG)alloc.RawPtr(),
                     (ULONGLONG)alloc->GetSize(),
@@ -2953,7 +2935,7 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
             }
         }
     } else {
-        InterlockedAdd64(&_CurrentAllocations, alloc->GetSize());
+        std::atomic_ref(_CurrentAllocations).fetch_add(alloc->GetSize());
     }
 
     //
@@ -3011,11 +2993,11 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
     //    
     if (! NT_SUCCESS(status))
     {
-        KTraceOutOfMemory(alloc->GetActivityId(), status, alloc.RawPtr(), alloc->GetSize(), _CurrentAllocations);
+        KTraceOutOfMemory(alloc->GetActivityId(), status, alloc.RawPtr(), alloc->GetSize(), GetCurrentAllocations());
         
         K_LOCK_BLOCK(_Lock)   
         {
-            InterlockedAdd64(&_CurrentAllocations,  -1* alloc->GetSize());
+            std::atomic_ref(_CurrentAllocations).fetch_sub(alloc->GetSize());
 
             //
             // Not enough space, if this is a retry of an allocatin
@@ -3027,8 +3009,8 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
             KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclistB", status,
                 (ULONGLONG)alloc.RawPtr(),
                 (ULONGLONG)alloc->GetSize(),
-                (ULONGLONG)_CurrentAllocations,
-                (ULONGLONG)_TotalAllocationLimit);
+                (ULONGLONG)GetCurrentAllocations(),
+                (ULONGLONG)GetTotalAllocationLimit());
             KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclistB2", STATUS_SUCCESS,
                 (ULONGLONG)alloc.RawPtr(),
                 (ULONGLONG)alloc->GetSize(),

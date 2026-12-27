@@ -34,11 +34,7 @@ NTSTATUS KeySizeEstimator::Create(
     return STATUS_SUCCESS;
 }
 
-KeySizeEstimator::KeySizeEstimator() 
-    : numKeys_(0)
-    , totalSize_(0)
-{
-}
+KeySizeEstimator::KeySizeEstimator() = default;
 
 KeySizeEstimator::~KeySizeEstimator()
 {
@@ -52,16 +48,15 @@ void KeySizeEstimator::SetInitialEstimate(__in LONG64 estimate)
 void KeySizeEstimator::AddKeySize(__in LONG64 totalSize, __in LONG64 count)
 {
     initialEstimate_ = -1;
-    InterlockedAdd64(&totalSize_, totalSize);
-    InterlockedAdd64(&numKeys_, count);
+    totalSize_ += totalSize;
+    numKeys_ += count;
 }
 
 LONG64 KeySizeEstimator::GetEstimatedKeySize()
 {
-    if (initialEstimate_ != -1)
-    {
-        return initialEstimate_;
-    }
+    auto initial = initialEstimate_.load();
+    if (initial != -1) return initial;
 
-    return numKeys_ > 0 ? totalSize_ / numKeys_ : 0;
+    auto count = numKeys_.load();
+    return count > 0 ? totalSize_.load() / count : 0;
 }

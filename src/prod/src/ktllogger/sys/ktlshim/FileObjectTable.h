@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <atomic>
+
 #if defined(UDRIVER) || defined(KDRIVER)
 class FileObjectEntry : public KObject<FileObjectEntry>, public KShared<FileObjectEntry>   
 {
@@ -182,7 +184,7 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
         ActiveList<RequestMarshallerKernel, ULONGLONG> _RequestList;
         KSpinLock _RequestLock;
 
-        LONGLONG _IoBufferElementsSize;
+        std::atomic<LONGLONG> _IoBufferElementsSize{0};
         ActiveList<KIoBufferElementKernel, ULONGLONG> _IoBufferElementList;
         KSpinLock _IoBufferElementLock;
 

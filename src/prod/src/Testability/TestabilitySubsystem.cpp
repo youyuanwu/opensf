@@ -10,8 +10,8 @@
 #include "client/ClientServerTransport/ServiceMessageTypes.h"
 #include "client/ClientServerTransport/QueryMessageTypes.h"
 #include "Common/File.h"
+#include "Common/ProcessTerminationService.h"
 #include "client/ClientServerTransport/QueryTcpMessage.h"
-#include <fstream>
 
 import std;
 import opensf.common.tracing;
@@ -990,7 +990,7 @@ ErrorCode TestabilitySubsystem::StopNode(
             commandLabel);
 
         ASSERT_IF(createFabricDump == true, "This Fabric.exe dump was intentionally created by the user. Please ignore any alert(s) raised by this");
-        ExitProcess(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF);
+        ProcessTerminationService::ExitWithCode(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF);
     }, exitDelay);
 
     return ErrorCode();

@@ -12,9 +12,6 @@
 #include <utility>
 #include <stddef.h>
 #include <stdint.h>
-#if defined(PLATFORM_UNIX)
-#include <unistd.h>
-#endif
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationFwd.h"
@@ -25,6 +22,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/JobQueueDequePolicyHelper.h"
 #include "Common/JobQueuePerfCounters.h"
+#include "Common/ProcessUtility.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
@@ -403,11 +401,7 @@ namespace Common
 
         void Process()
         {
-#if defined(PLATFORM_UNIX)
-            int crtThread = ::gettid();
-#else
-            int crtThread = GetCurrentThreadId();
-#endif
+            int crtThread = ProcessUtility::GetThreadId();
 
             if (traceProcessingThreads_)
             {

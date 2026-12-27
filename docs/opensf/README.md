@@ -904,8 +904,10 @@ exception stacks across copies and moves.
 On Linux, Common process handles carry positive PIDs, not file descriptors.
 `ProcessUtility::CreateProcess` passes the argument vector and environment
 block to `posix_spawn` without a shell. An empty block means an empty child
-environment. `ProcessWait` handles child exits. The numeric thread IDs in
-traces, lock diagnostics and thread-error messages are Linux TIDs.
+environment. `ProcessWait` handles child exits. Use
+`ProcessTerminationService::ExitWithCode` for a requested process exit so
+concurrent callers do not run exit handlers twice. `ProcessUtility::GetThreadId`
+supplies native thread IDs for traces, lock diagnostics and thread-error messages.
 File APIs still store translated SF error numbers in
 `errno`; do not translate those a second time.
 
@@ -2294,6 +2296,13 @@ Reliable Collections uses `RuntimeApiTypes.h` for the C ABI and `RuntimeTypes.h`
 for the callback and provider implementations, without the integration test
 replica. The module guard checks these targets and both test executables.
 
+The two skip lists use recursive node locks: an update predicate can read
+the same node, and several levels can have the same predecessor. TStore
+uses `std::atomic` for memory estimates. KTL logger counters registered by
+address keep their integer storage and use `std::atomic_ref` for updates and
+reads. The latency and pinned-buffer calculations use the **new** counter
+value, not the previous value returned by `fetch_add`.
+
 The native build includes `KtlLoggerUser`, both Linux logger shims,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,
 `statemanager`, `TransactionalReplicator` and `TStore`. The in-process logger
@@ -2309,7 +2318,8 @@ ctest --preset linux-release -R '^(KNodeTable|txnreplicator\.test|tstore\.test)$
 `KNodeTable` checks the tree used to track outstanding log writes.
 `txnreplicator.test` runs the original Linux transactional replicator unit
 suite, including a committed state-provider checkpoint reopened twice.
-`tstore.test` runs selected checkpoint, metadata, recovery and backup/restore
+`tstore.test` exercises recursive skip-list updates and concurrent key-size
+accounting alongside selected checkpoint, metadata, recovery and backup/restore
 suites. These use real checkpoint files and a mock replicator for store-level
 transactions. They do not test power loss or distributed failover.
 

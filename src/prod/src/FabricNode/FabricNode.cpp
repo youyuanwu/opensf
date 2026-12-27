@@ -6,6 +6,7 @@
 #include "Common/FileChangeMonitor.h"
 #include "Common/FabricNodeGlobalConfig.h"
 #include "Common/ProcessInfo.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/Directory.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/ExclusiveFile.h"
@@ -2541,7 +2542,7 @@ void FabricNode::ExitZombieMode()
         Common::Assert::CodingError("Could not delete '{0}'", pathToFile);
     }
     
-    ExitProcess((UINT)(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF));
+    ProcessTerminationService::ExitWithCode(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF);
 }
 
 void FabricNode::CancelTimers()

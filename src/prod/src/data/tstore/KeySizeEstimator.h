@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 #define KEY_SIZE_ESTIMATOR_TAG 'meSK'
 
 namespace Data
@@ -27,9 +29,9 @@ namespace Data
             LONG64 GetEstimatedKeySize();
     
         private:
-            LONG64 initialEstimate_ = -1;
-            LONG64 numKeys_ = 0;
-            LONG64 totalSize_ = 0;
+            std::atomic<LONG64> initialEstimate_{-1};
+            std::atomic<LONG64> numKeys_{0};
+            std::atomic<LONG64> totalSize_{0};
         };
     }
 }
