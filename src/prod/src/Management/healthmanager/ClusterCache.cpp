@@ -3,10 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "HealthCacheTypes.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "HealthEntityCacheMacros.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace ServiceModel;

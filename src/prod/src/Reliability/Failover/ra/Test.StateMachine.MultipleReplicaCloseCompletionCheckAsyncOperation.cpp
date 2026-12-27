@@ -3,10 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Test.Utility.ScenarioTypes.h"
+#include "Common/boost-taef.h"
+#include "Common/AsyncOperation.h"
+#include "Common/FormatHandler.h"
+#include "Common/ConfigEntry.h"
+#include "Common/Stopwatch.h"
+#include "ReplicaCloseModeName.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.failover.ra.scenarios;
 
 using namespace Common;
 using namespace Federation;
@@ -56,7 +62,7 @@ protected:
             bool hasTimer = operation_->Test_Timer.get() != nullptr;
             Verify::IsTrue(!hasTimer, L"Cannot have a timer -> not cleaned up");
 
-            Verify::IsTrue(operation_->IsCompleted, L"Op must have completed");
+            Verify::IsTrue(operation_->get_IsCompleted(), L"Op must have completed");
             Verify::IsTrue(operation_->Test_IsInternalCompleted, L"Internal complete should be true");
         }
     }
@@ -65,12 +71,12 @@ protected:
     {
         bool isCompleted = (expected & CompletionState::Complete) != 0;
         bool isTimerArmed = (expected & CompletionState::TimerArmed) != 0;
-        Verify::AreEqual(isCompleted, operation_->IsCompleted, L"IsCompleted");
+        Verify::AreEqual(isCompleted, operation_->get_IsCompleted(), L"IsCompleted");
 
         bool isTimerNull = operation_->Test_Timer == nullptr;
         Verify::AreEqual(isTimerArmed, !isTimerNull, L"Timer Null");
 
-        Verify::AreEqual(ErrorCodeValue::Success, operation_->Error.ReadValue(), L"Error");
+        Verify::AreEqual(ErrorCodeValue::Success, operation_->get_Error().ReadValue(), L"Error");
     }
 
     void VerifyCallback(int countExpected, initializer_list<wstring> const& shortNames)

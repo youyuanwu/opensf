@@ -2,13 +2,14 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "ClusterRequestTypes.h"
+#include "ClientRequestMacros.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.clustermanager.requests;
+
+#include "DeleteVolumeAsyncOperation.h"
 
 using namespace Common;
-using namespace Transport;
 using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::ClusterManager;

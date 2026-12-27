@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RolloutOperationTypes.h"
-#include "CreateDefaultServiceWithDnsNameIfNeededAsyncOperation.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/macro.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.operations;
+
+#include "CreateDefaultServiceWithDnsNameIfNeededAsyncOperation.h"
 
 using namespace Common;
 using namespace std;

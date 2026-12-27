@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "GatewayRequestTypes.h"
-#include "EntreeService.NamingRequestAsyncOperationBase.h"
-#include "EntreeService.NameExistsAsyncOperation.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.naming.gateway;
+
+#include "EntreeService.NameExistsAsyncOperation.h"
 
 namespace Naming
 {

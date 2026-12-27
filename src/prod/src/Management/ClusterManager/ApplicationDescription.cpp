@@ -3,14 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ClusterMessageTypes.h"
+#include <map>
+#include "Common/NamingUri.h"
+#include "Common/ScopedHeap.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ApplicationDescription.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace Naming;
-using namespace ServiceModel;
 using namespace std;
 
 using namespace Management::ClusterManager;

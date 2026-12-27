@@ -3,10 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "HealthRecordTypes.h"
+#include <sal.h>
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/Utility.h"
+#include "ServiceModel/Priority.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;

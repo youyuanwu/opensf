@@ -3,19 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ClusterRequestTypes.h"
-#include "ServiceModel/QueryResponseTypes.h"
-#include "client/ClientServerTransport/QueryMessageTypes.h"
+#include <sal.h>
 
 import std;
-import opensf.common.tracing;
+import opensf.clustermanager.requests;
+
+#include "ClusterManagerQueryMessageHandler.h"
 
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
 using namespace Query;
-using namespace Reliability;
-using namespace Naming;
 using namespace std;
 
 using namespace Management::ClusterManager;
@@ -45,7 +43,7 @@ AsyncOperationSPtr ClusterManagerQueryMessageHandler::BeginAcceptRequest(
     Common::AsyncCallback const & callback, 
     Common::AsyncOperationSPtr const & parent)
 {    
-    UNREFERENCED_PARAMETER(clientRequest);
+    (void)clientRequest;
 
     return queryMessageHandler_->BeginProcessQueryMessage(Request, timespan, callback, parent);
 }

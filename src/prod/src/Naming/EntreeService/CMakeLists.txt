@@ -87,7 +87,8 @@ if(BUILD_SF_NATIVE)
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
     target_sources(objects_EntreeService PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${naming_modules}/broadcast.cppm")
+        FILES "${naming_modules}/broadcast.cppm"
+              "${naming_modules}/gateway.cppm")
 else()
     add_precompiled_header(objects_EntreeService ../stdafx.h)
 endif()

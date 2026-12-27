@@ -3,15 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ClusterReplicaTypes.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.clustermanager.rollout;
+
+#include "IApplicationDeploymentTypeNameVersionGenerator.h"
+#include "DockerComposeAppTypeNameVersionGenerator.h"
 
 using namespace Common;
 using namespace std;
-using namespace Naming;
-using namespace ServiceModel;
 using namespace Management::ClusterManager;
 
 ErrorCode DockerComposeAppTypeNameVersionGenerator::GetTypeNameAndVersion(

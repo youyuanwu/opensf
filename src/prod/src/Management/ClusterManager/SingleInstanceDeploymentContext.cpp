@@ -2,10 +2,16 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "RolloutTypes.h"
+#include "Common/IntegerTypes.h"
+#include "ResourceMacros.h"
+#include "RolloutContextType.h"
+#include "RolloutStatus.h"
+#include "DeploymentType.h"
+#include "ServiceModel/SingleInstanceDeploymentStatus.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.rollout;
 
 using namespace Common;
 using namespace std;

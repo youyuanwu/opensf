@@ -2,16 +2,20 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "ClusterReplicaTypes.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.clustermanager.rollout;
+
+#include "IApplicationDeploymentTypeNameVersionGenerator.h"
+#include "ContainerGroupAppTypeNameVersionGenerator.h"
 
 using namespace std;
 using namespace Common;
 using namespace Management::ClusterManager;
-using namespace Naming;
-using namespace ServiceModel;
 
 ErrorCode ContainerGroupAppTypeNameVersionGenerator::GetTypeNameAndVersion(
     Store::StoreTransaction const & storeTx,

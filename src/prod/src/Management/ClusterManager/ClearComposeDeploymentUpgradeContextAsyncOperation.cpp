@@ -3,16 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "UpgradeOperationTypes.h"
-#include "ClearApplicationUpgradeContextAsyncOperation.h"
-#include "ClearComposeDeploymentUpgradeContextAsyncOperation.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "ResourceMacros.h"
+#include "RolloutStatus.h"
+#include "ServiceModel/ComposeDeploymentUpgradeState.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.operations;
+
+#include "ClearApplicationUpgradeContextAsyncOperation.h"
+#include "ClearComposeDeploymentUpgradeContextAsyncOperation.h"
 
 using namespace Common;
 using namespace std;
-using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;

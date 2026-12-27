@@ -3,15 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "UpgradeOperationTypes.h"
-#include "ProcessApplicationTypeContextAsyncOperation.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/macro.h"
+#include "ResourceMacros.h"
+#include "ServiceModel/management/clustermanager/ApplicationPackageCleanupPolicy.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.operations;
+
+#include "ProcessApplicationTypeContextAsyncOperation.h"
 
 using namespace Common;
 using namespace std;
-using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;

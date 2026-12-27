@@ -3,16 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ClusterRequestTypes.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/TimedAsyncOperation.h"
+#include "Common/Timer.h"
+#include "Common/TraceEventWriter.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.requests;
 
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
-using namespace Reliability;
-using namespace Store;
 using namespace std;
 
 using namespace Management::ClusterManager;
@@ -104,7 +106,7 @@ void ClientRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPtr const
 {
     auto operation = this->BeginAcceptRequest(
         dynamic_pointer_cast<ClientRequestAsyncOperation>(shared_from_this()),
-        this->RemainingTime, 
+        this->get_RemainingTime(),
         [this](AsyncOperationSPtr const & operation) { this->OnAcceptRequestComplete(operation, false); },
         thisSPtr);
     this->OnAcceptRequestComplete(operation, true);
@@ -112,12 +114,12 @@ void ClientRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPtr const
 
 void ClientRequestAsyncOperation::OnAcceptRequestComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
 {
-    if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+    if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
     {
         return;
     }
 
-    AsyncOperationSPtr const & thisSPtr = operation->Parent;
+    AsyncOperationSPtr const & thisSPtr = operation->get_State();
 
     auto error = this->EndAcceptRequest(operation);
 
@@ -133,7 +135,7 @@ void ClientRequestAsyncOperation::FinishRequest(AsyncOperationSPtr const & thisS
         {
             AcquireExclusiveLock lock(timerLock_);
 
-            if (!thisSPtr->IsCompleted)
+            if (!thisSPtr->get_IsCompleted())
             {
                 CMEvents::Trace->RequestRetry(
                     this->ReplicaActivityId,
@@ -168,7 +170,7 @@ ErrorCode ClientRequestAsyncOperation::End(
 {
     auto casted = AsyncOperation::End<ClientRequestAsyncOperation>(asyncOperation);
 
-    if (casted->Error.IsSuccess())
+    if (casted->get_Error().IsSuccess())
     {
         if (casted->reply_)
         {
@@ -183,7 +185,7 @@ ErrorCode ClientRequestAsyncOperation::End(
     // request context is used to reply with errors to client, so always return it
     requestContext = move(casted->requestContext_);
 
-    return casted->Error;
+    return casted->get_Error();
 }
 
 void ClientRequestAsyncOperation::OnTimeout(AsyncOperationSPtr const & thisSPtr)

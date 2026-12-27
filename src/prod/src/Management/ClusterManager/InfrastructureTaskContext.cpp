@@ -3,10 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RolloutTypes.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "RolloutContextType.h"
+#include "ServiceModel/management/clustermanager/InfrastructureTaskState.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.rollout;
 
 using namespace Common;
 using namespace std;
