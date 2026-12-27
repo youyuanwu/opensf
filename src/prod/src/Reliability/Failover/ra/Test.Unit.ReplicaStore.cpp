@@ -83,7 +83,7 @@ protected:
     }
 
     template<typename T>
-    void Verify(initializer_list<int> expectedE, T & t)
+    void Verify(initializer_list<int> expectedE, T && t)
     {
         vector<int> expected(expectedE.begin(), expectedE.end());
 
@@ -98,17 +98,17 @@ protected:
 
     void VerifyConfigurationReplicas(initializer_list<int> expectedE)
     {
-        Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationReplicas);
+        Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationReplicas());
     }
 
     void VerifyConfigurationRemoteReplicas(initializer_list<int> expectedE)
     {
-        Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationRemoteReplicas);
+        Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationRemoteReplicas());
     }
 
     void VerifyIdleReplicas(initializer_list<int> idleE)
     {
-        Verify(idleE, holder_.ReplicaStoreObj.IdleReplicas);
+        Verify(idleE, holder_.ReplicaStoreObj.IdleReplicas());
     }
 
     void VerifyIsLocalReplica(int id, bool expected)

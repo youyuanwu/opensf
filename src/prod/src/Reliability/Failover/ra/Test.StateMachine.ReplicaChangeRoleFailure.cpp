@@ -141,7 +141,7 @@ protected:
 
         auto & replicaStore = ft.Test_GetReplicaStore();
 
-        for (auto const & it : replicaStore.ConfigurationRemoteReplicas)
+        for (auto const & it : replicaStore.ConfigurationRemoteReplicas())
         {
             if (it.IsUp && it.IsInConfiguration && it.IsReady)
             {

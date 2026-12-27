@@ -7,7 +7,6 @@
 
 // This header contains includes that are private to RA
 #include "Reliability/Failover/ra/ra.public.h"
-#include "boost/iterator/filter_iterator.hpp"
 
 // Typedefs used only by the RA
 typedef Common::ConfigEntry<Common::TimeSpan> TimeSpanConfigEntry;

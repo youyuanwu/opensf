@@ -84,7 +84,7 @@ protected:
     {
         return factory_.CreateReconfigurationStuckHealthReportDescriptor(
             ReconfigurationProgressStages::Phase1_WaitingForReadQuorum,
-            holder_.ReplicaStoreObj.ConfigurationReplicas,
+            holder_.ReplicaStoreObj,
             reconfigurationStartTime_,
             reconfigurationPhaseStartTime_);
     }

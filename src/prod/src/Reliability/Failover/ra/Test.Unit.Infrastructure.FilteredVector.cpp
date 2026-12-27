@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/iterator/filter_iterator.hpp>
 #include "Common/boost-taef.h"
 
 import std;
@@ -37,7 +36,7 @@ protected:
         FilteredVectorType obj(initial, f);
 
         vector<int> actual;
-        for (auto it : obj)
+        for (auto it : obj.View())
         {
             actual.push_back(it);
         }
@@ -56,7 +55,7 @@ protected:
         obj.Clear();
 
         vector<int> filtered;
-        for (auto it : obj)
+        for (auto it : obj.View())
         {
             filtered.push_back(it);
         }
@@ -122,9 +121,9 @@ BOOST_AUTO_TEST_CASE(ConstVector)
     const FilteredVectorType obj(initial, f);
 
     vector<int> actual;
-    for (auto it = obj.begin(); it != obj.end(); ++it)
+    for (auto const & item : obj.View())
     {
-        actual.push_back(*it);
+        actual.push_back(item);
     }
 
     Verify::Vector(expected, actual);
@@ -133,6 +132,28 @@ BOOST_AUTO_TEST_CASE(ConstVector)
 BOOST_AUTO_TEST_CASE(ClearEmpty)
 {
     ClearAndVerify({}, {});
+}
+
+BOOST_AUTO_TEST_CASE(RepeatedTraversalReflectsChangesToTheVector)
+{
+    vector<int> values{1, 2, 4, 5};
+    FilteredVectorType filtered(values, Functor{});
+    auto const & readOnly = filtered;
+    static_assert(std::is_same_v<decltype(readOnly.View().front()), int const &>);
+
+    BOOST_REQUIRE_EQUAL(readOnly.View().front(), 2);
+    values.front() = 0;
+    BOOST_REQUIRE_EQUAL(readOnly.View().front(), 0);
+    filtered.View().front() = 8;
+    BOOST_REQUIRE_EQUAL(values.front(), 8);
+
+    values.reserve(values.capacity() + 1);
+    BOOST_REQUIRE_EQUAL(readOnly.View().back(), 4);
+
+    filtered.Clear();
+    BOOST_REQUIRE(readOnly.IsEmpty);
+    values.push_back(6);
+    BOOST_REQUIRE_EQUAL(readOnly.View().front(), 6);
 }
 
 BOOST_AUTO_TEST_CASE(ClearWithNothingMatchingPredicate)

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <boost/iterator/filter_iterator.hpp>
 #include "AgentTypes.h"
 #include "Health.ReportTypes.h"
 #include "Hosting.RegistrationTypes.h"

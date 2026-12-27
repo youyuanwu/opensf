@@ -86,7 +86,7 @@ ReconfigurationStuckDescriptorSPtr TestReconfigurationStuckHealthReportDescripto
 {
     return factory_.CreateReconfigurationStuckHealthReportDescriptor(
         stage,
-        Test.GetFT(ftId).Test_GetReplicaStore().ConfigurationReplicas,
+        Test.GetFT(ftId).Test_GetReplicaStore(),
         reconfigurationStartTime_,
         reconfigurationPhaseStartTime_);
 }

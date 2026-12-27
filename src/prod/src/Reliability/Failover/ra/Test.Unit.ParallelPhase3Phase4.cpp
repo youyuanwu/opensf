@@ -27,7 +27,7 @@ protected:
 
         holder_ = ReplicaStoreHolder(move(v));
 
-        auto actual = FailoverUnit::ShouldSkipPhase3Deactivate(holder_.ReplicaStoreObj.ConfigurationReplicas);
+        auto actual = FailoverUnit::ShouldSkipPhase3Deactivate(holder_.ReplicaStoreObj);
 
         Verify::AreEqual(expected, actual, wformatString("Expected {0}. Actual {1}. {2}. {3}", expected, actual, tag, replicaStr));
     }
