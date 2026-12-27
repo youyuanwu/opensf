@@ -267,7 +267,7 @@ if(BUILD_SF_NATIVE)
         FILES ${eager_modules}
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
-    target_link_libraries(objects_Common PRIVATE SfFormatting)
+    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::os_module)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     opensf_import_serialization(../ActivityId.cpp ../ActivityDescription.cpp)
     set_source_files_properties(
@@ -420,7 +420,7 @@ if(BUILD_SF_NATIVE)
     endforeach()
     target_link_libraries(${lib_Common}
         PUBLIC PkgConfig::MINIZIP OpenSSL::SSL LibXml2::LibXml2
-        PRIVATE OpenSFWorkerPool ZLIB::ZLIB PkgConfig::LIBSSH2 PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
+        PRIVATE OpenSFWorkerPool opensf::os_module ZLIB::ZLIB PkgConfig::LIBSSH2 PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
             FabricUUID InternalFabricUUID)
 else()
     target_link_libraries(${lib_Common} ${Ktlfull} ${lib_Pal} minizip z)

@@ -28,6 +28,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace std;
 using namespace Common;
@@ -110,20 +111,12 @@ ErrorCode ProcessUtility::OpenProcess(
 
 pid_t ProcessUtility::GetProcessId()
 {
-#ifdef PLATFORM_UNIX
-    return getpid();
-#else
-    return GetCurrentProcessId();
-#endif
+    return static_cast<pid_t>(opensf::os::process_id());
 }
 
 DWORD ProcessUtility::GetThreadId()
 {
-#ifdef PLATFORM_UNIX
-    return static_cast<DWORD>(::gettid());
-#else
-    return ::GetCurrentThreadId();
-#endif
+    return static_cast<DWORD>(opensf::os::thread_id());
 }
 
 ErrorCode ProcessUtility::CreateProcess(
@@ -493,7 +486,7 @@ void ProcessUtility::TerminateProcess(HANDLE processHandle)
     auto pid = reinterpret_cast<uintptr_t>(processHandle);
     // A Linux process handle is a PID, never a descriptor or a process group.
     if (pid == 0 || !std::in_range<pid_t>(pid)) return;
-    if (pid == static_cast<uintptr_t>(getpid())) ProcessTerminationService::ExitWithCode(ErrorCodeValue::ProcessDeactivated & 0xffff);
+    if (pid == opensf::os::process_id()) ProcessTerminationService::ExitWithCode(ErrorCodeValue::ProcessDeactivated & 0xffff);
     if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0)
 #else
     if (!::TerminateProcess(processHandle, ErrorCodeValue::ProcessDeactivated & 0x0000FFFF))

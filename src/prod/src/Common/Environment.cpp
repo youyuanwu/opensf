@@ -4,13 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/Environment.h"
-#include <cstring>
 #include <cwchar>
-#include <intsafe.h>
-#include <limits.h>
 #include <stddef.h>
-#include <stdlib.h>
-#include <unistd.h>
 #include <winbase.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -18,7 +13,6 @@
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/Global.h"
 #include "Common/OperationFlags.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
@@ -29,28 +23,16 @@
 #include "Common/Path.h"
 
 #if defined(PLATFORM_UNIX)
-
 #include <pwd.h>
 #include <netdb.h>
-#include <libgen.h>
-#include <dlfcn.h>
-
-extern char **environ;
-
+#include <unistd.h>
 #endif
 
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
-
-namespace
-{
-    std::mutex & EnvironmentLock()
-    {
-        static auto lock = Common::make_global<std::mutex>();
-        return *lock;
-    }
-}
+import opensf.os.environment;
+import opensf.os.system;
 
 namespace Common
 {
@@ -62,75 +44,18 @@ namespace Common
 
     void Environment::GetEnvironmentVariable(wstring const & name, wstring& outValue, NOCLEAR)
     {
-#if defined(PLATFORM_UNIX)
-        wstring value;
-        if (!GetEnvironmentVariable(name, value, NOTHROW()))
-        {
+        auto value = opensf::os::getenv(StringUtility::Utf16ToUtf8(name));
+        if (!value) THROW_SYSTEM_ERROR(value.error(), "GetEnvironmentVariable");
+        if (value->empty())
             THROW_SYSTEM_ERROR(std::make_error_code(std::errc::no_such_file_or_directory), "GetEnvironmentVariable");
-        }
-        outValue += value;
-#else
-        size_t pos = outValue.size();
-        ULONG valueLen = 16; // first shot
-        outValue.resize(pos + valueLen);
-        for(;;) 
-        {
-            ULONG n = ::GetEnvironmentVariableW(
-                name.c_str(), &outValue[pos], valueLen);
-            if (n == 0) 
-            {
-                THROW_SYSTEM_ERROR(microsoft::GetLastErrorCode(), "GetEnvironmentVariable");
-            }
-
-            size_t newSize;
-            HRESULT hr = SizeTAdd(pos, n, &newSize);
-            CODING_ERROR_ASSERT(SUCCEEDED(hr));
-
-            if (n < valueLen)
-            {
-                outValue.resize(newSize);
-                break;
-            }
-            else
-            {
-                valueLen = n;
-                outValue.resize(newSize);
-            }
-        }
-#endif
+        outValue += StringUtility::Utf8ToUtf16(*value);
     }
 
     bool Environment::GetEnvironmentVariable(wstring const & name, wstring& outValue, NOTHROW)
     {
-#if defined(PLATFORM_UNIX)
-        auto key = StringUtility::Utf16ToUtf8(name);
-        std::lock_guard guard(EnvironmentLock());
-        auto value = std::getenv(key.c_str());
-        outValue = value ? StringUtility::Utf8ToUtf16(value) : wstring();
+        auto value = opensf::os::getenv(StringUtility::Utf16ToUtf8(name));
+        outValue = value ? StringUtility::Utf8ToUtf16(*value) : wstring();
         return !outValue.empty();
-#else
-        int valueLen = 16; // first shot
-        outValue.resize(valueLen);
-        for(;;) 
-        {
-            int n = ::GetEnvironmentVariableW(
-                name.c_str(), &outValue[0], valueLen);
-            outValue.resize(n);
-            if (n == 0) 
-            {
-                return false;
-            }
-            else if (n < valueLen)
-            {
-                break;
-            }
-            else
-            {
-                valueLen = n;
-            }
-        }
-        return true;
-#endif
     }
 
     void Environment::GetEnvironmentVariable(
@@ -157,25 +82,17 @@ namespace Common
 
     bool Environment::SetEnvironmentVariable(wstring const & name, wstring const& value)
     {
-#if defined(PLATFORM_UNIX)
         auto key = StringUtility::Utf16ToUtf8(name);
-        auto text = StringUtility::Utf16ToUtf8(value);
-        std::lock_guard guard(EnvironmentLock());
-        return value.empty() ? ::unsetenv(key.c_str()) == 0 : ::setenv(key.c_str(), text.c_str(), 1) == 0;
-#else
-        BOOL result = ::SetEnvironmentVariableW( 
-            name.c_str(), 
-            value.empty() ? 0 : value.c_str());
-        return result ? true : false;
-#endif
+        return value.empty() ? !opensf::os::unsetenv(key)
+                             : !opensf::os::setenv(key, StringUtility::Utf16ToUtf8(value));
     }
 
     void Environment::GetMachineName( wstring& buffer)
     {
 #if defined(PLATFORM_UNIX)
-        char host[NI_MAXHOST];
-        if (::gethostname(host, sizeof(host)) != 0) throw std::system_error(errno, std::generic_category());
-        StringUtility::Utf8ToUtf16(host, buffer);
+        auto host = opensf::os::hostname();
+        if (!host) throw std::system_error(host.error());
+        StringUtility::Utf8ToUtf16(*host, buffer);
 #else
         DWORD ccLen = DNS_MAX_LABEL_BUFFER_LENGTH;
         buffer.resize( ccLen );
@@ -226,13 +143,13 @@ namespace Common
     // Returns the name of the dll/exe that linked this Common.lib instance.
     void Environment::GetCurrentModuleFileName(wstring & buffer)
     {
+#if !defined(PLATFORM_UNIX)
         // See http://msdn.microsoft.com/en-us/library/ms683200(v=VS.85).aspx
         // The second parameter of GetModuleHandleEx can be a pointer to any
         // address mapped to the module.  We define a static to use as that
         // pointer.
         static int staticInThisModule = 0;
 
-#if !defined(PLATFORM_UNIX)
         HMODULE currentModule = NULL;
         BOOL success = ::GetModuleHandleEx(
             GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
@@ -246,25 +163,9 @@ namespace Common
 
         GetModuleFileName(currentModule, buffer);
 #else
-        int len = 0;
-        char exeName[PATH_MAX] = {0};
-        Dl_info dl_info;
-        struct link_map *linkmap = 0;
-        int found = dladdr1((void *) &staticInThisModule, &dl_info, (void **) &linkmap, RTLD_DL_LINKMAP);
-        if (found && dl_info.dli_fname)
-        {
-            len = min(strlen(dl_info.dli_fname), sizeof(exeName) - 1);
-            memcpy(exeName, dl_info.dli_fname, len + 1);
-        }
-        else
-        {
-            len = readlink("/proc/self/exe", exeName, sizeof(exeName) - 1);
-        }
-        if (len > 0)
-        {
-            exeName[len] = 0;
-            buffer = StringUtility::Utf8ToUtf16(exeName);
-        }
+        auto path = opensf::os::module_path();
+        if (!path) path = opensf::os::executable_path();
+        if (path) StringUtility::Utf8ToUtf16(path->native(), buffer);
 #endif
     }
 
@@ -319,23 +220,17 @@ namespace Common
     // for both Windows and Linux
     Common::ErrorCode Environment::GetAvailableMemoryInBytes(__out DWORDLONG& memoryInMB)
     {
+        auto memory = opensf::os::physical_memory();
+        if (!memory)
+        {
 #if defined(PLATFORM_UNIX)
-        memoryInMB = sysconf(_SC_PHYS_PAGES) * sysconf(_SC_PAGE_SIZE);
-        return ErrorCodeValue::Success;
+            return ErrorCode::FromErrno(memory.error().value());
 #else
-        MEMORYSTATUSEX memstatex;
-        memstatex.dwLength = sizeof(memstatex);
-        auto retValue = GlobalMemoryStatusEx(&memstatex);
-        if (!retValue)
-        {
-            return ErrorCode::FromWin32Error();
-        }
-        else
-        {
-            memoryInMB = memstatex.ullTotalPhys;
-            return ErrorCodeValue::Success;
-        }
+            return ErrorCode::FromWin32Error(memory.error().value());
 #endif
+        }
+        memoryInMB = *memory;
+        return ErrorCodeValue::Success;
     }
 
     // returns mask of active processors
@@ -353,14 +248,7 @@ namespace Common
     // for both Windows and Linux
     DWORD Environment::GetNumberOfProcessors()
     {
-#if defined(PLATFORM_UNIX)
-        return sysconf(_SC_NPROCESSORS_ONLN);
-#else
-        SYSTEM_INFO sysInfo;
-        GetSystemInfo(&sysInfo);
-
-        return sysInfo.dwNumberOfProcessors;
-#endif
+        return opensf::os::processor_count();
     }
 
     ErrorCode Environment::Expand(wstring const & str, __out wstring & expandedStr)
@@ -489,60 +377,11 @@ namespace Common
 
     bool Environment::GetEnvironmentMap(__out EnvironmentMap & envMap)
     {
-#if defined(PLATFORM_UNIX)
-        std::lock_guard guard(EnvironmentLock());
-        char * env = *environ;
-        int i = 1;
-        
-        while (env)
-        {
-            std::string temp(env);
-            std::wstring tempW;
-            StringUtility::Utf8ToUtf16(temp, tempW);
-            size_t pos = tempW.find(L'=');
-            if (pos != string::npos)
-            {
-                wstring key = tempW.substr(0, pos);
-                wstring value = tempW.substr(pos + 1);
-                envMap.insert(make_pair(key, value));
-            }
-            
-            env = *(environ + i);
-            i++;
-        }
-        
+        auto snapshot = opensf::os::environment();
+        if (!snapshot) return false;
+        for (auto const & [name, value] : *snapshot)
+            envMap.emplace(StringUtility::Utf8ToUtf16(name), StringUtility::Utf8ToUtf16(value));
         return true;
-#else
-        LPWCH pEnvBlock = NULL;
-
-        try
-        {
-            pEnvBlock = ::GetEnvironmentStringsW();
-            if (pEnvBlock == NULL)
-            {
-                WriteWarning(
-                    TraceType_Environment,
-                    "GetEnvironmentStringsW failed {0}",
-                    ::GetLastError());
-                return false;
-            }
-            else
-            {
-                FromEnvironmentBlock(pEnvBlock, envMap);
-                ::FreeEnvironmentStringsW(pEnvBlock);
-            }
-        }
-        catch(...)
-        {
-            if (pEnvBlock)
-            {
-                ::FreeEnvironmentStringsW(pEnvBlock);
-            }
-            throw;
-        }
-
-        return true;
-#endif
     }
 
     void Environment::FromEnvironmentBlock(
@@ -624,19 +463,10 @@ namespace Common
     ErrorCode Environment::GetModuleFileName2(HMODULE module, __out wstring & moduleFileName)
     {
 #if defined(PLATFORM_UNIX)
-        string path(256, '\0');
-        for (;;)
-        {
-            auto length = ::readlink("/proc/self/exe", path.data(), path.size());
-            if (length < 0) return ErrorCode::FromErrno();
-            if (static_cast<size_t>(length) < path.size())
-            {
-                path.resize(length);
-                StringUtility::Utf8ToUtf16(path, moduleFileName);
-                return ErrorCodeValue::Success;
-            }
-            path.resize(path.size() * 2);
-        }
+        auto path = opensf::os::executable_path();
+        if (!path) return ErrorCode::FromErrno(path.error().value());
+        StringUtility::Utf8ToUtf16(path->native(), moduleFileName);
+        return ErrorCodeValue::Success;
 #else
         moduleFileName.resize(MAX_PATH);
         auto length = ::GetModuleFileName(module, &moduleFileName[0], MAX_PATH);

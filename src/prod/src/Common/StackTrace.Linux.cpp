@@ -7,11 +7,9 @@
 #include <windows.h>
 #include "Common/DbgHelper.h"
 
-#include <execinfo.h>
-#include <cxxabi.h>
-
 import std;
 import opensf.common.formatting;
+import opensf.os.diagnostics;
 
 using namespace Common;
 
@@ -42,9 +40,8 @@ std::wstring StackTrace::ToString() const
 
 void StackTrace::CaptureCurrentPosition()
 {
-    frameCount = backtrace(address, sizeof(address) / sizeof(void*));
-    if ((frameCount > 0) && (address[frameCount-1] == 0))
-    {
-        --frameCount; //remove trailing 0, backtrace() bug? 
-    }
+    void * buffer[MAX_FRAME + 1];
+    auto frames = opensf::os::capture_stack(buffer);
+    frameCount = static_cast<int>(frames.size());
+    std::ranges::copy(frames, address);
 }

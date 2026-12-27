@@ -2,10 +2,12 @@
   "name": "opensf",
   "dependencies": [
     "magic-enum",
+    "reproc",
     {
       "name": "stdexec",
       "features": ["standalone-asio"]
-    }
+    },
+    "whereami"
   ],
   "features": {
     "tests": {

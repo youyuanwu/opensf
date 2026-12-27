@@ -1,0 +1,86 @@
+import std;
+import boost.ut;
+import opensf.os;
+
+namespace os = opensf::os;
+namespace fs = std::filesystem;
+
+int main(int argc, char ** argv)
+{
+    if (argc == 3 && std::string_view(argv[1]) == "--child")
+    {
+        if (os::getenv("OPENSF_PARENT_ONLY")) return 1;
+        auto value = os::getenv("OPENSF_CHILD");
+        if (std::string_view(argv[2]) == "empty") return value ? 2 : 0;
+        if (std::string_view(argv[2]) != "literal $HOME ; *") return 3;
+        return value && fs::equivalent(*value, fs::current_path()) ? 37 : 4;
+    }
+
+    using namespace boost::ut;
+
+    "EnvironmentSnapshotOwnsItsStrings"_test = []
+    {
+        std::string key = "OPENSF_UTF8_TEST";
+        std::string value = "a=b \xf0\x9f\x8c\x8d";
+        expect(!os::setenv(key, value)) << fatal;
+        auto snapshot = os::environment();
+        expect(snapshot.has_value()) << fatal;
+        expect(!os::setenv(key, "")) << fatal;
+        auto empty = os::getenv(key);
+        expect(empty && empty->empty());
+        expect(!os::unsetenv(key));
+        auto missing = os::getenv(key);
+        expect(!missing && missing.error() == std::errc::no_such_file_or_directory);
+        expect(snapshot->at(key) == value);
+        expect(os::setenv("a=b", value) == std::errc::invalid_argument);
+    };
+
+    "ChildReceivesOnlyExplicitArgumentsEnvironmentAndDirectory"_test = []
+    {
+        auto exe = os::executable_path();
+        expect(exe && exe->is_absolute()) << fatal;
+        auto module = os::module_path();
+        expect(module && fs::equivalent(*module, *exe));
+        expect(!os::setenv("OPENSF_PARENT_ONLY", "not inherited")) << fatal;
+        auto cwd = fs::current_path();
+        auto directory = exe->parent_path().string();
+        std::vector<std::string> args{exe->string(), "--child", "literal $HOME ; *"};
+        auto status = os::run_process(args, {{"OPENSF_CHILD", directory}}, directory);
+        expect(status && *status == 37);
+        expect(fs::current_path() == cwd);
+        args.back() = "empty";
+        status = os::run_process(args);
+        expect(status && *status == 0);
+        expect(!os::unsetenv("OPENSF_PARENT_ONLY"));
+        args.front() = (*exe / "missing").string();
+        expect(!os::run_process(args));
+        args.front() = exe->string();
+        args.back() = std::string("empty\0more", 10);
+        auto invalid = os::run_process(args);
+        expect(!invalid && invalid.error() == std::errc::invalid_argument);
+    };
+
+    "ProcessAndThreadIdentity"_test = []
+    {
+        auto process = os::process_id();
+        auto thread = os::thread_id();
+        std::uint32_t other_process{};
+        std::uint64_t other_thread{};
+        std::thread worker([&] {
+            other_process = os::process_id();
+            other_thread = os::thread_id();
+        });
+        worker.join();
+        expect(process != 0 && process == other_process);
+        expect(thread != 0 && other_thread != 0 && thread != other_thread);
+    };
+
+    "StackCaptureRespectsCallerStorageAndSkip"_test = []
+    {
+        void * buffer[8]{};
+        auto frames = os::capture_stack(buffer);
+        expect(!frames.empty() && frames.data() == buffer + 1 && frames.front() != nullptr);
+        expect(os::capture_stack(buffer, std::size(buffer)).empty());
+        expect(os::capture_stack({}).empty());
+    };
+}

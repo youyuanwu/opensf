@@ -788,6 +788,31 @@ ctest --preset linux-dev -R '^OpenSF\.Synchronization\.Test$'
 `OpenSF.CommonPrimitives.Test` exercises the Common lock, reference-counting
 and threadpool implementations.
 
+## Portable OS operations
+
+Link `opensf::os_module` and `import opensf.os;` or import just the needed
+[interface](../../opensf/modules/os). The module has no dependency on SF
+Common, KTL or PAL. Its public types come from C++23; convert between UTF-8
+and SF's UTF-16 strings at the Common boundary.
+
+| Module | Operations |
+| --- | --- |
+| `opensf.os.system` | Hostname (Asio), executable and module paths (whereami), physical memory in bytes and processor count |
+| `opensf.os.environment` | Read, set, unset and snapshot the process environment |
+| `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
+| `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
+
+`opensf::os::getenv` distinguishes an empty value from a missing variable.
+`setenv` stores an empty string; use `unsetenv` to remove a variable. Common
+keeps its historical empty-means-delete behavior.
+
+`run_process` takes an argument vector starting with the executable, an
+optional environment map (empty by default, not inherited), and an optional
+working directory. It inherits standard streams and waits for the child. A
+nonzero exit status is a result, not a launch error. Do not register this
+child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
+user and cgroup setup keep their own process lifecycle.
+
 ## Removing the SF PAL runtime
 
 After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
@@ -797,14 +822,14 @@ compares undefined references in each static archive under `lib/` with strong
 global definitions in `libPal.a`. It counts references even when another
 archive member provides a weak fallback. It does not measure header usage.
 
-`Serialization`, `ktlcore`, `ktlfull`, `Federation`, `ServiceModel`, `Transport`
-and `Common` must have zero direct references. Common uses the generated
+`Serialization`, `ktlcore`, `ktlfull`, `Federation`, `ServiceModel`, `Transport`,
+`Common` and `opensf_os_module` must have zero direct references. Common uses the generated
 `FabricUUID` and `InternalFabricUUID` archives for COM interface IDs. The
 following tests must also link without `libPal.a`:
 
 ```sh
-cmake --build --preset linux-dev --target SerializationRoundTrip KTimerAwaitableTest OpenSF.CommonPrimitives.Test
-ctest --preset linux-dev -R '^(SerializationRoundTrip|KTimerAwaitable|OpenSF\.CommonPrimitives\.Test)$'
+cmake --build --preset linux-dev --target SerializationRoundTrip KTimerAwaitableTest OpenSF.CommonPrimitives.Test OpenSF.Os.Test
+ctest --preset linux-dev -R '^(SerializationRoundTrip|KTimerAwaitable|OpenSF\.(CommonPrimitives|Os)\.Test)$'
 ```
 
 Replace PAL calls at their use sites, then compare `check_pal.py --snapshot`

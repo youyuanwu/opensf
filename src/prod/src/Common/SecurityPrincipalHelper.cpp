@@ -15,13 +15,12 @@
 #include <cerrno>
 #include <grp.h>
 #include <pwd.h>
-#include <spawn.h>
-#include <sys/wait.h>
 #include "Common/StringUtility.h"
 #endif
 
 import std;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace std;
 using namespace Common;
@@ -112,25 +111,16 @@ ErrorCode SecurityPrincipalHelper::RemoveMemberFromLocalGroup(std::wstring const
 namespace
 {
     // Use argv, not a shell: user and group names are data, not command text.
-    ErrorCode UpdateMembership(vector<string> args, bool removing = false)
+    ErrorCode UpdateMembership(vector<string> const & args, bool removing = false)
     {
-        vector<char *> argv;
-        for (auto & arg : args) argv.push_back(arg.data());
-        argv.push_back(nullptr);
-        char * env[] = {nullptr};
         for (int attempt = 0; attempt <= 5; ++attempt)
         {
             if (attempt) this_thread::sleep_for(chrono::milliseconds(100));
-            pid_t child;
-            int error = posix_spawn(&child, argv.front(), nullptr, nullptr, argv.data(), env);
-            if (error) return ErrorCode::FromErrno(error);
-            int status;
-            while (waitpid(child, &status, 0) < 0)
-            {
-                if (errno != EINTR) return ErrorCode::FromErrno();
-            }
-            if (!WIFEXITED(status)) return ErrorCodeValue::OperationFailed;
-            int code = WEXITSTATUS(status);
+            auto result = opensf::os::run_process(args);
+            if (!result) return ErrorCode::FromErrno(result.error().value());
+            int code = *result;
+            // reproc reports signal termination as 128 + signal; don't retry it.
+            if (code > 128) return ErrorCodeValue::OperationFailed;
             // Deletion is idempotent; a primary group cannot be removed this way.
             if (code == 0 || (removing && (code == 3 || code == 6 || code == 7 || code == 8)))
                 return ErrorCodeValue::Success;

@@ -37,6 +37,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace Common;
 using namespace std;
@@ -453,8 +454,9 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
 {
     InitOnce();
 
-    WriteNoise(TraceType, "{0}: {1} starts waiting for process {2}", TextTracePtr(thisSPtr.get()), getpid(), pid_);
-    if (getpid() == pid_)
+    auto self = static_cast<pid_t>(opensf::os::process_id());
+    WriteNoise(TraceType, "{0}: {1} starts waiting for process {2}", TextTracePtr(thisSPtr.get()), self, pid_);
+    if (self == pid_)
     {
         // Self-wait can happen in FabricTest
         WriteInfo(TraceType, "getpid() == pid == {0}, self wait is no-op", pid_);
@@ -535,7 +537,7 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
         }
         else if (err == ECHILD)
         {
-            WriteError(TraceType, "process {0} doesn't exist or isn't a child of current process {1}", pid_, getpid());
+            WriteError(TraceType, "process {0} doesn't exist or isn't a child of current process {1}", pid_, self);
             // Must complete async while holding *Lock, which is acquired in OnCompleted
             Threadpool::Post([thisSPtr] { thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::InvalidArgument); });
             return;

@@ -21,6 +21,7 @@ add_opensf_test(AsyncContext 30 opensf::async_module)
 add_opensf_test(FabricClient 60 opensf::client_module CLI11::CLI11)
 add_opensf_test(Runtime 60 opensf::runtime)
 add_opensf_test(Net 15 OpenSFTcpServer)
+add_opensf_test(Os 15 opensf::os_module)
 
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
