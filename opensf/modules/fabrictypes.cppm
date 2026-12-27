@@ -8,17 +8,24 @@ export module opensf.fabrictypes;
 export using ::FABRIC_ENUMERATION_CONSISTENT_MASK;
 export using ::FABRIC_EPOCH;
 export using ::FABRIC_ERROR_CODE;
+export using ::FABRIC_INSTANCE_ID;
 export using ::FABRIC_NETWORK_STATUS;
 export using ::FABRIC_NETWORK_TYPE;
 export using ::FABRIC_QUERY_SERVICE_STATUS;
 export using ::FABRIC_REPLICA_ID;
+export using ::FABRIC_REPLICA_INFORMATION;
+export using ::FABRIC_REPLICA_INFORMATION_EX1;
+export using ::FABRIC_REPLICA_ROLE;
 export using ::FABRIC_SEQUENCE_NUMBER;
 
 export namespace opensf
 {
+    inline constexpr FABRIC_INSTANCE_ID invalid_instance_id = FABRIC_INVALID_INSTANCE_ID;
     inline constexpr FABRIC_REPLICA_ID invalid_replica_id = FABRIC_INVALID_REPLICA_ID;
+    inline constexpr FABRIC_SEQUENCE_NUMBER invalid_sequence_number = FABRIC_INVALID_SEQUENCE_NUMBER;
 }
 
+export using ::FABRIC_HEALTH_REPORT_KIND;
 export using ::FABRIC_HEALTH_STATE;
 export using ::FABRIC_HEALTH_STATE_FILTER;
 export using ::FABRIC_HEALTH_EVENTS_FILTER;

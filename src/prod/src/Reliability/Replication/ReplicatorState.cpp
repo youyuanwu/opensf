@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.replication.diagnostics;
 
 namespace Reliability {
@@ -20,10 +20,11 @@ using Common::StringWriter;
 using Common::wformatString;
 
 using std::wstring;
+using enum FABRIC_REPLICA_ROLE;
 
 ReplicatorState::ReplicatorState()
     :   state_(Created),
-        role_(::FABRIC_REPLICA_ROLE_NONE)
+        role_(FABRIC_REPLICA_ROLE_NONE)
 {
 }
 
@@ -44,7 +45,7 @@ ErrorCode ReplicatorState::TransitionToOpened()
 
 ErrorCode ReplicatorState::TransitionToChangingRole(
     ::FABRIC_REPLICA_ROLE newRole,
-    __out Action & nextAction)
+    Action & nextAction)
 {
     nextAction = None;
         
@@ -53,14 +54,14 @@ ErrorCode ReplicatorState::TransitionToChangingRole(
     case Opened:
         switch (newRole)
         {
-        case ::FABRIC_REPLICA_ROLE_PRIMARY:
+        case FABRIC_REPLICA_ROLE_PRIMARY:
             nextAction = CreateInitialPrimary;
             break;
-        case ::FABRIC_REPLICA_ROLE_IDLE_SECONDARY:
-        case ::FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY:
+        case FABRIC_REPLICA_ROLE_IDLE_SECONDARY:
+        case FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY:
             nextAction = CreateInitialSecondary;
             break;
-        case ::FABRIC_REPLICA_ROLE_NONE:
+        case FABRIC_REPLICA_ROLE_NONE:
             break;
         default:
             return ErrorCode(Common::ErrorCodeValue::InvalidState);
@@ -69,13 +70,13 @@ ErrorCode ReplicatorState::TransitionToChangingRole(
     case Primary:
         switch (newRole)
         {
-        case ::FABRIC_REPLICA_ROLE_PRIMARY:
+        case FABRIC_REPLICA_ROLE_PRIMARY:
             Assert::CodingError("ChangeRole called on primary with no role change, should call UpdateEpoch instead");
             break;
-        case ::FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY:
+        case FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY:
             nextAction = DemotePrimaryToSecondary;
             break;
-        case ::FABRIC_REPLICA_ROLE_NONE:
+        case FABRIC_REPLICA_ROLE_NONE:
             nextAction = ClosePrimary;
             break;
         default:
@@ -86,10 +87,10 @@ ErrorCode ReplicatorState::TransitionToChangingRole(
         // Active can only transition to primary
         switch (newRole)
         {
-        case ::FABRIC_REPLICA_ROLE_PRIMARY:
+        case FABRIC_REPLICA_ROLE_PRIMARY:
             nextAction = PromoteSecondaryToPrimary;
             break;
-        case ::FABRIC_REPLICA_ROLE_NONE:
+        case FABRIC_REPLICA_ROLE_NONE:
             nextAction = CloseSecondary;
             break;
         default:
@@ -99,13 +100,13 @@ ErrorCode ReplicatorState::TransitionToChangingRole(
     case SecondaryIdle:
         switch (newRole)
         {
-        case ::FABRIC_REPLICA_ROLE_PRIMARY:
+        case FABRIC_REPLICA_ROLE_PRIMARY:
             nextAction = PromoteSecondaryToPrimary;
             break;
-        case ::FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY:
+        case FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY:
             nextAction = PromoteIdleToActive;
             break;
-        case ::FABRIC_REPLICA_ROLE_NONE:
+        case FABRIC_REPLICA_ROLE_NONE:
             nextAction = CloseSecondary;
             break;
         default:
@@ -115,7 +116,7 @@ ErrorCode ReplicatorState::TransitionToChangingRole(
     case Faulted:
         switch (newRole)
         {
-        case ::FABRIC_REPLICA_ROLE_NONE:
+        case FABRIC_REPLICA_ROLE_NONE:
             nextAction = None;
             break;
         default:
@@ -340,7 +341,7 @@ void ReplicatorState::FillEventData(Common::TraceEventContext & context) const
     context.WriteCopy<wstring>(role);
 }
 
-void ReplicatorState::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicatorState::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     switch (state_)
     {

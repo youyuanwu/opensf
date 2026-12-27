@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -16,10 +15,10 @@ using namespace ServiceModel;
 using namespace Management::HealthManager;
 
 HealthReportResult::HealthReportResult()
-    : kind_(FABRIC_HEALTH_REPORT_KIND_INVALID)
+    : kind_(FABRIC_HEALTH_REPORT_KIND::FABRIC_HEALTH_REPORT_KIND_INVALID)
     , entityPropertyId_()
     , sourceId_()
-    , sequenceNumber_(FABRIC_INVALID_SEQUENCE_NUMBER)
+    , sequenceNumber_(opensf::invalid_sequence_number)
     , error_(Common::ErrorCodeValue::NotReady)
 {
 }

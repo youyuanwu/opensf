@@ -2362,7 +2362,11 @@ Native `objects_replication` scans all 74 sources without a PCH. Import
 `opensf.replication.engine` for the replicator behind the asynchronous COM
 operations, `opensf.replication.diagnostics` for state, replica information,
 statistics and secondary trace records, and `opensf.replication.events` for
-the queue and replicator event writers. The two event source `.cpp` files
+the queue and replicator event writers. Import `opensf.fabrictypes` for
+`FABRIC_EPOCH`, replica roles and information, and sequence and instance IDs.
+`opensf::invalid_sequence_number` is the SDK sentinel (`-1`), distinct from
+Replication's `Constants::InvalidLSN` (`0`) and Failover's `Constants::UnknownLSN`
+(`-2`). The two event source `.cpp` files
 own their registrations. Keep `Common/RetailSerialization.h` in the
 transport boundary for the existing epoch and operation metadata wire types.
 Do not include `Replication.h`, `Replication.Public.h` or `stdafx.h` in
@@ -2371,7 +2375,7 @@ these consumers.
 `Replication.Test` scans all 17 sources without a PCH. Use
 `TestReplicatorTypes.h` for the COM factory and public API fixtures; the queue,
 transport and replica tests use the corresponding production type headers.
-The suite runs all 204 registered Linux cases, covering role changes,
+The suite covers role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second
 unreachable-replica test. Legacy `Store` tests are not yet included.

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.replication.diagnostics;
 
 namespace Reliability {
@@ -45,9 +45,9 @@ ReplicaInformation::ReplicaInformation(FABRIC_REPLICA_INFORMATION const * value)
     replicatorAddress_(),
     transportId_()
 {
-    ASSERT_IF(ex1Info_.Reserved != NULL, "FABRIC_REPLICA_INFORMATION_EX1 Reserved must be null.");
+    ASSERT_IF(ex1Info_.Reserved != nullptr, "FABRIC_REPLICA_INFORMATION_EX1 Reserved must be null.");
 
-    ASSERT_IF(value->ReplicatorAddress == NULL, "ReplicatorAddress cannot be null.");
+    ASSERT_IF(value->ReplicatorAddress == nullptr, "ReplicatorAddress cannot be null.");
     wstring endpoint = wstring(value->ReplicatorAddress);
     wstring::size_type index =  endpoint.find(Constants::ReplicationEndpointDelimiter);
     ASSERT_IF(index == wstring::npos, "ReplicatorAddress {0} should contain delimiter {1}.", endpoint, Constants::ReplicationEndpointDelimiter);

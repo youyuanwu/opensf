@@ -6,9 +6,9 @@
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.failover.requests;
 import opensf.servicemodel.failover;
 

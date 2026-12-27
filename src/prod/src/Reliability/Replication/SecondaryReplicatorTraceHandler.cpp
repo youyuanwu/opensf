@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
-#include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.replication.diagnostics;
 
 using Common::ErrorCode;
@@ -17,7 +16,7 @@ using namespace Reliability::ReplicationComponent;
 
 // SecondaryReplicatorTraceHandler
 // Class used to batch trace information on ack
-SecondaryReplicatorTraceHandler::SecondaryReplicatorTraceHandler(ULONG64 const & batchSize)
+SecondaryReplicatorTraceHandler::SecondaryReplicatorTraceHandler(uint64 const & batchSize)
     : secondaryReplicatorBatchTracingArraySize_(batchSize)
     , pendingTraceMessageIndex_(0)
     , pendingTraceMessages_()
@@ -26,20 +25,20 @@ SecondaryReplicatorTraceHandler::SecondaryReplicatorTraceHandler(ULONG64 const &
 }
 
 void SecondaryReplicatorTraceHandler::AddBatchOperation(
-    __in FABRIC_SEQUENCE_NUMBER const & lowLSN,
-    __in FABRIC_SEQUENCE_NUMBER const & highLSN)
+    FABRIC_SEQUENCE_NUMBER const & lowLSN,
+    FABRIC_SEQUENCE_NUMBER const & highLSN)
 {
     this->AddOperationPrivate(lowLSN, highLSN);
 }
 
-void SecondaryReplicatorTraceHandler::AddOperation(__in FABRIC_SEQUENCE_NUMBER const & lsn)
+void SecondaryReplicatorTraceHandler::AddOperation(FABRIC_SEQUENCE_NUMBER const & lsn)
 {
     this->AddOperationPrivate(lsn, lsn);
 }
 
 void SecondaryReplicatorTraceHandler::AddOperationPrivate(
-    __in FABRIC_SEQUENCE_NUMBER const & lowLSN,
-    __in FABRIC_SEQUENCE_NUMBER const & highLSN)
+    FABRIC_SEQUENCE_NUMBER const & lowLSN,
+    FABRIC_SEQUENCE_NUMBER const & highLSN)
 {
     // Populate the messages vector until the maximum configured size is reached
     if (pendingTraceMessages_.size() < secondaryReplicatorBatchTracingArraySize_)
@@ -90,9 +89,9 @@ void SecondaryReplicatorTraceHandler::IncrementPendingTraceIndex()
 }
 
 ErrorCode SecondaryReplicatorTraceHandler::Test_GetLsnAtIndex(
-    __in ULONG64 index,
-    __out LONG64 & lowLsn,
-    __out LONG64 & highLsn)
+    uint64 index,
+    FABRIC_SEQUENCE_NUMBER & lowLsn,
+    FABRIC_SEQUENCE_NUMBER & highLsn)
 {
     if(index > pendingTraceMessages_.size() + 1)
     {

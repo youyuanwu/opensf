@@ -51,7 +51,7 @@ namespace Management
             FABRIC_SEQUENCE_NUMBER get_UpToLsn() const { return upToLsn_; }
             void set_UpToLsn(FABRIC_SEQUENCE_NUMBER value) { upToLsn_ = value; }
 
-            void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
             FABRIC_FIELDS_04(kind_, sourceId_, instance_, upToLsn_);
 

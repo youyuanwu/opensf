@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/Stopwatch.h"
+#include "Common/TimeSpan.h"
 
 import std;
 import opensf.common.formatting;
@@ -16,8 +16,6 @@ namespace ReplicationComponent {
 using std::wstring;
 
 using Common::Assert;
-using Common::Stopwatch;
-using Common::StopwatchTime;
 using Common::StringWriter;
 using Common::TimeSpan;
 

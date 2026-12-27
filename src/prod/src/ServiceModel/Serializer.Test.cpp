@@ -8,6 +8,7 @@
 #include "ServiceModel/Parser.h"
 #include "ServiceModel/Serializer.h"
 #include "ServiceModel/HealthFilterTypes.h"
+#include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/EntityHealthTypes.h"
 #include "ServiceModel/QueryResultTypes.h"
 #include "ServiceModel/QueryArgumentMap.h"
@@ -21,6 +22,7 @@
 #include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
 #include "ServiceModel/management/FileStoreService/StoreFileInfo.h"
 #include "ServiceModel/management/FileStoreService/StoreFolderInfo.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
 #include "ServiceModel/management/ResourceMonitor/ResourceMeasurement.h"
 #include "ServiceModel/management/ResourceMonitor/ResourceMeasurementResponse.h"
 #include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
@@ -1956,6 +1958,7 @@ namespace ServiceModelTests
         void ClusterHealthQueryPreservesPublicFilters();
         void NodeHealthQueryRequiresName();
         void HealthChunkPreservesTotalCount();
+        void HealthSequenceStreamRoundTrip();
         void NodeHealthEvaluationRoundTrip();
         void FaultAnalysisNamedPartitionRoundTrip();
         void ResourceMeasurementMapRoundTrip();
@@ -2151,6 +2154,25 @@ namespace ServiceModelTests
         expect(restored.Count == 1u) << fatal;
         expect(restored.Items.front().NodeName == L"node-1");
         expect(restored.Items.front().HealthState == FABRIC_HEALTH_STATE_WARNING);
+    }
+
+    void Cases::HealthSequenceStreamRoundTrip()
+    {
+        using Management::HealthManager::SequenceStreamInformation;
+        constexpr FABRIC_INSTANCE_ID instance = 0x100000001LL;
+        SequenceStreamInformation update(FABRIC_HEALTH_REPORT_KIND_NODE, L"source", instance);
+        vector<::byte> buffer;
+        expect(FabricSerializer::Serialize(&update, buffer).IsSuccess()) << fatal;
+        SequenceStreamInformation restored;
+        expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
+        expect(restored.IsForInstanceUpdate());
+        expect(restored.Instance == instance);
+        expect(restored.FromLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+        expect(restored.UpToLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+        expect(restored.InvalidateLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+
+        SequenceStreamInformation range(FABRIC_HEALTH_REPORT_KIND_NODE, L"source", instance, 0, 1, 1, 0);
+        expect(!range.IsForInstanceUpdate());
     }
 
     void Cases::NodeHealthEvaluationRoundTrip()
@@ -2519,6 +2541,7 @@ namespace ServiceModelTests
         "ServiceModelSerializerTestSuite/ClusterHealthQueryPreservesPublicFilters"_test = [] { Cases().ClusterHealthQueryPreservesPublicFilters(); };
         "ServiceModelSerializerTestSuite/NodeHealthQueryRequiresName"_test = [] { Cases().NodeHealthQueryRequiresName(); };
         "ServiceModelSerializerTestSuite/HealthChunkPreservesTotalCount"_test = [] { Cases().HealthChunkPreservesTotalCount(); };
+        "ServiceModelSerializerTestSuite/HealthSequenceStreamRoundTrip"_test = [] { Cases().HealthSequenceStreamRoundTrip(); };
         "ServiceModelSerializerTestSuite/NodeHealthEvaluationRoundTrip"_test = [] { Cases().NodeHealthEvaluationRoundTrip(); };
         "ServiceModelSerializerTestSuite/FaultAnalysisNamedPartitionRoundTrip"_test = [] { Cases().FaultAnalysisNamedPartitionRoundTrip(); };
         "ServiceModelSerializerTestSuite/ResourceMeasurementMapRoundTrip"_test = [] { Cases().ResourceMeasurementMapRoundTrip(); };
