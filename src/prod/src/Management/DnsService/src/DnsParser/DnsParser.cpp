@@ -3,19 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsParserTypes.h"
 #include "DnsParser.h"
 #include "BinaryReader.h"
 #include "BinaryWriter.h"
-
 #include "DnsMessage.h"
-#include "DnsMessageHeader.h"
-
 #include "DnsQuestionRecord.h"
 #include "DnsAnswerRecordA.h"
 #include "DnsAnswerRecordSrv.h"
 #include "DnsAnswerRecordTxt.h"
 #include "DnsAnswerRecordOpt.h"
+
+import opensf.dns.wire;
+
+using namespace DNS;
 
 void DNS::CreateDnsParser(
     __out IDnsParser::SPtr& spDnsParser,

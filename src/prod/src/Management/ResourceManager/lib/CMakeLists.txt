@@ -16,7 +16,11 @@ include_directories("..")
 
 add_library(objects_ResourceManager OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_ResourceManager ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_ResourceManager PROPERTY CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_ResourceManager ../stdafx.h)
+endif()
 
 add_library(${lib_ResourceManager} STATIC $<TARGET_OBJECTS:objects_ResourceManager>)
 

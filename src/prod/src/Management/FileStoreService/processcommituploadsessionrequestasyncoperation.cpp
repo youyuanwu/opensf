@@ -3,8 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "FileOperationTypes.h"
+#include "processcommituploadsessionrequestasyncoperation.h"
 #include <fstream>
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

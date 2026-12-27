@@ -47,7 +47,7 @@ namespace Management
 
 			virtual void OnTimeout(Common::AsyncOperationSPtr const & thisSPtr) override;
 
-			virtual void Execute(Common::AsyncOperationSPtr const & thisSPtr) = NULL;
+			virtual void Execute(Common::AsyncOperationSPtr const & thisSPtr) = 0;
 
 			void SetReply(std::unique_ptr<ServiceModel::ClientServerMessageBody> body);
 

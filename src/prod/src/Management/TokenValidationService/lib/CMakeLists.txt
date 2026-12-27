@@ -15,7 +15,9 @@ endif()
 
 add_library(objects_TokenValidationService OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_TokenValidationService ../stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    add_precompiled_header(objects_TokenValidationService ../stdafx.h)
+endif()
 
 add_library(${lib_TokenValidationService} STATIC $<TARGET_OBJECTS:objects_TokenValidationService>)
 

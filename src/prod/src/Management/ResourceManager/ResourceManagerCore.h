@@ -69,7 +69,7 @@ namespace Management
             Store::PartitionedReplicaId const partitionReplicaId_;
             Store::IReplicatedStore * replicatedStore_;
 
-            Store::StoreTransaction CreateStoreTransaction(ActivityId const & activityId);
+            Store::StoreTransaction CreateStoreTransaction(Common::ActivityId const & activityId);
             Common::ErrorCode InternalUnregisterResource(
                 Store::StoreTransaction & storeTx,
                 std::wstring const & resourceName);

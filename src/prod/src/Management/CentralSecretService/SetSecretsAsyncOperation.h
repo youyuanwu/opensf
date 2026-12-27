@@ -27,7 +27,7 @@ namespace Management
             void Execute(Common::AsyncOperationSPtr const & thisSPtr) override;
 
         private:
-            static StringLiteral const TraceComponent;
+            static Common::StringLiteral const TraceComponent;
 
             std::vector<Secret> secrets_;
 

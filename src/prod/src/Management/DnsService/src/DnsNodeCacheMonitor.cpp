@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsServiceTypes.h"
 #include "DnsNodeCacheMonitor.h"
 
 #if !defined(PLATFORM_UNIX)
@@ -11,6 +11,9 @@
 const WCHAR HostFileRelativePath[] = L"\\drivers\\etc\\hosts";
 #endif
 
+import std;
+
+using namespace DNS;
 
 /*static*/
 void DnsNodeCacheMonitor::Create(

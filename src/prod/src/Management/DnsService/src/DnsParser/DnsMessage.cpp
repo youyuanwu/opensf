@@ -3,12 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsParserTypes.h"
 #include "DnsMessage.h"
 #include "DnsAnswerRecordA.h"
 #include "DnsAnswerRecordSrv.h"
 #include "DnsAnswerRecordTxt.h"
 #include "DnsQuestionRecord.h"
+
+import std;
+
+using namespace DNS;
 
 /*static*/
 void DnsMessage::Create(

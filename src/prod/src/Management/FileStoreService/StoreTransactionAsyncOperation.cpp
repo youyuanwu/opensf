@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RequestManagerTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -267,15 +270,15 @@ TimeSpan StoreTransactionAsyncOperation::GetDueTime()
 
     if(failureCount_ != 0)
     {
-        int64 retryTicks = (int64) (FileStoreServiceConfig::GetConfig().StoreTransactionRetryInterval.Ticks * failureCount_);
-        if(retryTicks > FileStoreServiceConfig::GetConfig().StoreTransactionMaxRetryInterval.Ticks)
+        int64 retryTicks = (int64) (FileStoreServiceConfig::GetConfig().StoreTransactionRetryInterval.get_Ticks() * failureCount_);
+        if(retryTicks > FileStoreServiceConfig::GetConfig().StoreTransactionMaxRetryInterval.get_Ticks())
         {
-            retryTicks = FileStoreServiceConfig::GetConfig().StoreTransactionMaxRetryInterval.Ticks;
+            retryTicks = FileStoreServiceConfig::GetConfig().StoreTransactionMaxRetryInterval.get_Ticks();
         }
 
         if(TimeSpan::FromTicks(retryTicks) > timeoutHelper_.GetRemainingTime())
         {
-            retryTicks = timeoutHelper_.GetRemainingTime().Ticks;
+            retryTicks = timeoutHelper_.GetRemainingTime().get_Ticks();
         }
 
         dueTime = TimeSpan::FromTicks(retryTicks);

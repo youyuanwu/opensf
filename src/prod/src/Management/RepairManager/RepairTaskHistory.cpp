@@ -3,11 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/DateTime.h"
+#include "Common/ScopedHeap.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.repair.records;
 
 using namespace Common;
 using namespace std;
-using namespace ServiceModel;
 using namespace Management::RepairManager;
 
 StringLiteral const TraceComponent("RepairTaskHistory");
@@ -69,19 +74,19 @@ void RepairTaskHistory::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC
 {
     UNREFERENCED_PARAMETER(heap);
 
-    result.CreatedUtcTimestamp = createdUtcTimestamp_.AsFileTime;
-    result.ClaimedUtcTimestamp = claimedUtcTimestamp_.AsFileTime;
-    result.PreparingUtcTimestamp = preparingUtcTimestamp_.AsFileTime;
-    result.ApprovedUtcTimestamp = approvedUtcTimestamp_.AsFileTime;
-    result.ExecutingUtcTimestamp = executingUtcTimestamp_.AsFileTime;
-    result.RestoringUtcTimestamp = restoringUtcTimestamp_.AsFileTime;
-    result.CompletedUtcTimestamp = completedUtcTimestamp_.AsFileTime;
+    result.CreatedUtcTimestamp = createdUtcTimestamp_.get_AsFileTime();
+    result.ClaimedUtcTimestamp = claimedUtcTimestamp_.get_AsFileTime();
+    result.PreparingUtcTimestamp = preparingUtcTimestamp_.get_AsFileTime();
+    result.ApprovedUtcTimestamp = approvedUtcTimestamp_.get_AsFileTime();
+    result.ExecutingUtcTimestamp = executingUtcTimestamp_.get_AsFileTime();
+    result.RestoringUtcTimestamp = restoringUtcTimestamp_.get_AsFileTime();
+    result.CompletedUtcTimestamp = completedUtcTimestamp_.get_AsFileTime();
 
     ReferencePointer<FABRIC_REPAIR_TASK_HISTORY_EX1> ex1 = heap.AddItem<FABRIC_REPAIR_TASK_HISTORY_EX1>();
-    ex1->PreparingHealthCheckStartUtcTimestamp = preparingHealthCheckStartUtcTimestamp_.AsFileTime;
-    ex1->PreparingHealthCheckEndUtcTimestamp = preparingHealthCheckEndUtcTimestamp_.AsFileTime;
-    ex1->RestoringHealthCheckStartUtcTimestamp = restoringHealthCheckStartUtcTimestamp_.AsFileTime;
-    ex1->RestoringHealthCheckEndUtcTimestamp = restoringHealthCheckEndUtcTimestamp_.AsFileTime;
+    ex1->PreparingHealthCheckStartUtcTimestamp = preparingHealthCheckStartUtcTimestamp_.get_AsFileTime();
+    ex1->PreparingHealthCheckEndUtcTimestamp = preparingHealthCheckEndUtcTimestamp_.get_AsFileTime();
+    ex1->RestoringHealthCheckStartUtcTimestamp = restoringHealthCheckStartUtcTimestamp_.get_AsFileTime();
+    ex1->RestoringHealthCheckEndUtcTimestamp = restoringHealthCheckEndUtcTimestamp_.get_AsFileTime();
 
     result.Reserved = ex1.GetRawPointer();    
 }

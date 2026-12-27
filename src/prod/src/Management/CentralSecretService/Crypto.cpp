@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SecretStoreTypes.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/CryptoUtility.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "CentralSecretServiceConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

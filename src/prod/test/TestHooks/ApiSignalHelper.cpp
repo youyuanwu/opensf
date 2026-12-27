@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <functional>
+#include "Common/Global.h"
+#include "Common/AssertWF.h"
+#include "Common/WaitHandle.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/RwLock.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "Signal.h"
+#include "NodeServiceEntityStore.h"
+#include "TestHookContext.h"
+#include "ApiSignalHelper.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

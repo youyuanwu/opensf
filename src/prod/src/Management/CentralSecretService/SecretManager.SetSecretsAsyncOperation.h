@@ -30,7 +30,7 @@ namespace Management
         protected:
             virtual Common::StringLiteral const & get_TraceComponent() const override;
 
-            virtual void OnStart(AsyncOperationSPtr const & thisSPtr) override;
+            virtual void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;
 
         private:
             Crypto const & crypto_;
@@ -45,14 +45,14 @@ namespace Management
                 __inout Store::StoreTransaction & storeTx,
                 __inout Secret & secret,
                 SecretMetadataDataItem & existingResource,
-                __inout ErrorCode & error);
+                __inout Common::ErrorCode & error);
 
             bool TryAddOrUpdateSecretResourceToStoreTransaction(
                 __inout Store::StoreTransaction & storeTx,
                 Secret const & secret,
                 __inout SecretMetadataDataItem & existingResource,
                 bool resourceExists,
-                __inout ErrorCode & error);
+                __inout Common::ErrorCode & error);
         };
     }
 }

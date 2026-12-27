@@ -3,9 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RequestManagerTypes.h"
+#include "client/ClientServerTransport/ImageStoreContentExistsReplyMessageBody.h"
+#include "processcheckexistencerequestasyncoperation.h"
 #include <iostream>
 #include <fstream>
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

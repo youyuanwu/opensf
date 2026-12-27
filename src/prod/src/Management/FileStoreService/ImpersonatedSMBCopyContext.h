@@ -24,9 +24,9 @@ namespace Management
         public:
             static Common::ErrorCode Create(__inout ImpersonatedSMBCopyContextSPtr & smbCopyContext);
 
-            static bool IsRetryableError(ErrorCode const & error);
+            static bool IsRetryableError(Common::ErrorCode const & error);
 
-            static bool IsRetryableNetworkError(ErrorCode const & error);
+            static bool IsRetryableNetworkError(Common::ErrorCode const & error);
 
             ImpersonatedSMBCopyContext(
                 AccessTokensCollection && accessTokens,

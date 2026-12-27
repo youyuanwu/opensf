@@ -3,8 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <resolv.h>
+#include "DnsServiceTypes.h"
 #include "NetworkParams.h"
+
+import std;
+
+using namespace DNS;
 
 const WCHAR RegistryPath[] = L"SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters";
 const WCHAR SearchListName[] = L"SearchList";

@@ -8,7 +8,7 @@ set(IMAGE_STORE_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(ImageStore.Test ${IMAGE_STORE_TEST_SOURCES})
     target_link_libraries(ImageStore.Test PRIVATE ImageStore)
-    add_precompiled_header(ImageStore.Test ../stdafx.h)
+    set_property(TARGET ImageStore.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     foreach(manifest IN ITEMS ImageStore.Test.ApplicationManifest.xml ImageStore.Test.ServiceManifest.xml)
         configure_sf_test_file("${manifest}" "${manifest}" COPYONLY)
     endforeach()

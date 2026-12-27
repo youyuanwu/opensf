@@ -3,8 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsNetworkTypes.h"
 #include "SocketAddress.h"
+
+import std;
+
+using namespace DNS;
 
 void DNS::CreateSocketAddress(
     __out ISocketAddress::SPtr& spAddress,

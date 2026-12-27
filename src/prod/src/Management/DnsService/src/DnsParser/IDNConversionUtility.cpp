@@ -4,9 +4,13 @@
 // ------------------------------------------------------------
 
 #if defined(PLATFORM_UNIX)
-#include "stdafx.h"
+#include "DnsParserTypes.h"
 #include "unicode/idna.h"
 #include "IDNConversionUtility.h"
+
+import std;
+
+using namespace DNS;
 
 using icu::IDNA;
 using icu::IDNAInfo;

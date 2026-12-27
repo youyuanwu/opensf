@@ -8,7 +8,6 @@ set( LINUX_SOURCES
   ../Leases.cpp
   ../LeaseAgent.cpp
   ../leaseapp.cpp
-  ../stdafx.cpp
 )
 
 set(headers
@@ -18,7 +17,12 @@ include_directories("..")
 include_directories("../../inc/public")
 
 add_library(objects_Lease OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_Lease ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_Lease PROPERTY CXX_SCAN_FOR_MODULES ON)
+else()
+    target_sources(objects_Lease PRIVATE ../stdafx.cpp)
+    add_precompiled_header(objects_Lease ../stdafx.h)
+endif()
 add_library(${lib_Lease} STATIC $<TARGET_OBJECTS:objects_Lease>)
 
 if(BUILD_SF_NATIVE)

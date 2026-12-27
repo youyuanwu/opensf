@@ -28,9 +28,9 @@ namespace Management
             __declspec(property(get = get_ActivityId)) Common::ActivityId const & ActivityId;
             Common::ActivityId const & get_ActivityId() const { return activityId_; }
 
-            virtual void OnStart(AsyncOperationSPtr const & thisSPtr) override;
+            virtual void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;
             virtual void OnCancel() override;
-            virtual void OnTimeout(AsyncOperationSPtr const & thisSPtr) override;
+            virtual void OnTimeout(Common::AsyncOperationSPtr const & thisSPtr) override;
 
         private:
             Common::AsyncOperationSPtr innerOperationSPtr_;
@@ -45,7 +45,7 @@ namespace Management
 
             bool IsRetryable(Common::ErrorCode const & error);
             void Retry(Common::AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & error);
-            void CompleteOperation(AsyncOperationSPtr const & operationSPtr, bool expectedCompletedSynchronously);
+            void CompleteOperation(Common::AsyncOperationSPtr const & operationSPtr, bool expectedCompletedSynchronously);
         };
     }
 }

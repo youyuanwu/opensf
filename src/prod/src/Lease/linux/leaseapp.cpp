@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "LeaseTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 int64 LeaseInstanceId = Common::Random().Next();
@@ -1057,7 +1060,7 @@ ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
         }
         else if(LEASING_APPLICATION_LEASE_ESTABLISHED == EventType){
             auto callback = LeasingApplicationContext->Callbacks.LeasingApplicationLeaseEstablished;
-            wstring remoteLeasingApplicationIdentifier(RemoteLeasingApplicationIdentifier); //LINUXTODO, avoid copying this everytime?
+            std::wstring remoteLeasingApplicationIdentifier(RemoteLeasingApplicationIdentifier); //LINUXTODO, avoid copying this everytime?
             Threadpool::Post([callback, context, LeaseHandle, remoteLeasingApplicationIdentifier,LeasingApplicationContext,LeasingApplicationHandle]
             {
                 callback(LeaseHandle, remoteLeasingApplicationIdentifier.c_str(), context);
@@ -1077,7 +1080,7 @@ ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
         }
         else if(REMOTE_LEASING_APPLICATION_EXPIRED == EventType){
             auto callback = LeasingApplicationContext->Callbacks.RemoteLeasingApplicationExpired;
-            wstring remoteLeasingApplicationIdentifier(RemoteLeasingApplicationIdentifier); //LINUXTODO, avoid copying this everytime?
+            std::wstring remoteLeasingApplicationIdentifier(RemoteLeasingApplicationIdentifier); //LINUXTODO, avoid copying this everytime?
             Threadpool::Post([callback, context, remoteLeasingApplicationIdentifier,LeasingApplicationContext,LeasingApplicationHandle] { callback(remoteLeasingApplicationIdentifier.c_str(), context);
             auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
             ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});

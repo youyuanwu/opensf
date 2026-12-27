@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsParserTypes.h"
 #include "DnsText.h"
 #if defined(PLATFORM_UNIX)
 #include "IDNConversionUtility.h"
 #endif
+
+import std;
+
+using namespace DNS;
 
 const ULONG MAX_DNS_LABEL_SIZE = 63;
 const ULONG MAX_DNS_NAME_SIZE = 255;

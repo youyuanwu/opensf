@@ -23,8 +23,8 @@ namespace Management
             int const & get_LatestVersionNumber() const { return latestVersionNumber_; }
             void put_LatestVersionNumber(int const value) { latestVersionNumber_ = value; }
 
-            __declspec(property(get = get_LatestVersion)) wstring const LatestVersion;
-            wstring const get_LatestVersion() const;
+            __declspec(property(get = get_LatestVersion)) std::wstring const LatestVersion;
+            std::wstring const get_LatestVersion() const;
 
             std::wstring const & get_Type() const override { return Constants::StoreType::SecretsMetadata; }
 

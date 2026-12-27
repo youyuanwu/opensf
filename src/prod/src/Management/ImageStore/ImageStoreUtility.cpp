@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ImageStoreTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Api;
 using namespace std;

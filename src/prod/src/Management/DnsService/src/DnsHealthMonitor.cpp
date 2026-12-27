@@ -3,8 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/IpUtility.h"
+#include "Common/StringUtility.h"
+#include "DnsServiceTypes.h"
 #include "DnsHealthMonitor.h"
+
+import std;
+
+using namespace DNS;
 
 DWORD TimeoutInSeconds = 60;
 WCHAR SourceId[] = L"System.FabricDnsService";

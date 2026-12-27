@@ -4,11 +4,14 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "BinaryReader.h"
-#include "BinaryWriter.h"
+
+#include "Common/Types.h"
 
 namespace DNS
 {
+    class BinaryReader;
+    class BinaryWriter;
+
     namespace DnsMessageHeader
     {
         bool Deserialize(

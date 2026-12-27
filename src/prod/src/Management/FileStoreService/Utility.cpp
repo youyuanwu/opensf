@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "FileClientTypes.h"
+#include "Common/AccountHelper.h"
+#include "Common/Endpoint.h"
+#include "Common/FabricConstants.h"
 #if defined(PLATFORM_UNIX)
 #include <pwd.h>
 #include <grp.h>
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/CommonConfig.h"
+#include "Management/NetworkInventoryManager/common/NetworkInventoryManagerConfig.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Management::NetworkInventoryManager;
 
@@ -11,5 +15,5 @@ DEFINE_SINGLETON_COMPONENT_CONFIG(Management::NetworkInventoryManager::NetworkIn
 
 bool NetworkInventoryManagerConfig::IsNetworkInventoryManagerEnabled()
 {
-    return GetConfig().IsEnabled && CommonConfig::GetConfig().EnableUnsupportedPreviewFeatures;
+    return GetConfig().IsEnabled && Common::CommonConfig::GetConfig().EnableUnsupportedPreviewFeatures;
 }

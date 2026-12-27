@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FileReplicaTypes.h"
+#include "api/definitions/IInternalFileStoreServiceClient.h"
+#include "api/definitions/IStoreItemMetadata.h"
+#include "api/definitions/IStoreItem.h"
+#include "api/definitions/IStoreItemMetadataEnumerator.h"
+#include "api/definitions/IStoreItemEnumerator.h"
+#include "api/definitions/IStoreNotificationEnumerator.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

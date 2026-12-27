@@ -27,7 +27,7 @@ namespace Management
                 __out std::vector<SecretReference> & secretReferences);
 
         protected:
-            virtual void OnStart(AsyncOperationSPtr const & thisSPtr) override;
+            virtual void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;
 
             virtual Common::StringLiteral const & get_TraceComponent() const override;
 
@@ -37,7 +37,7 @@ namespace Management
             static Common::StringLiteral const TraceComponent;
 
             Common::ErrorCode ValidateSecretReferences();
-            void CompleteStoreOperation(AsyncOperationSPtr const & operationSPtr, bool expectedCompletedSynchronously);
+            void CompleteStoreOperation(Common::AsyncOperationSPtr const & operationSPtr, bool expectedCompletedSynchronously);
         };
     }
 }

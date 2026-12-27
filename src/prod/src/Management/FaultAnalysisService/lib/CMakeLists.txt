@@ -13,7 +13,9 @@ include_directories("..")
 
 add_library(objects_FaultAnalysisService OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_FaultAnalysisService ../stdafx.h)
+if(NOT BUILD_SF_NATIVE)
+    add_precompiled_header(objects_FaultAnalysisService ../stdafx.h)
+endif()
 
 add_library(${lib_FaultAnalysisService} STATIC $<TARGET_OBJECTS:objects_FaultAnalysisService>)
 

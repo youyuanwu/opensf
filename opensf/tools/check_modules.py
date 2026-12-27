@@ -8,8 +8,8 @@ import subprocess
 import sys
 
 
-# Include standalone registration sources even when they need no module scan.
-PCH_FREE = {
+# Check umbrella headers even in standalone sources that need no module scan.
+UMBRELLA_FREE = {
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
@@ -28,7 +28,13 @@ PCH_FREE = {
     "objects_LogRecordLib", "objects_LoggingReplicator", "objects_TransactionalReplicator",
     "objects_TStore", "objects_ReliableCollectionRuntimeImpl", "objects_data_testcommon",
     "objects_txnreplicator_testcommon", "txnreplicator.test", "tstore.test",
+    "objects_Lease", "objects_ApiDefinitions", "objects_SystemServices",
+    "objects_ImageStore", "ImageStore.Test", "objects_FileStoreService",
+    "objects_ManagementRepairManager", "objects_TestHooks", "objects_AadWrapperServer",
+    "objects_NetworkInventoryManager", "objects_DnsService", "objects_ResourceManager",
+    "objects_CentralSecretService",
 }
+PCH_FILES = ("/cmake_pch.hxx", "/cmake_pch.h", ".pch", ".gch")
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",
     "/ServiceModel/ServiceModel.h", "/Management/ImageModel/ImageModel.h",
@@ -60,7 +66,12 @@ UMBRELLAS = (
     "/data/txnreplicator/logrecordlib/LogRecordLib.Public.h",
     "/data/txnreplicator/TransactionalReplicator.Public.h",
     "/data/reliableconcurrentqueue/ReliableConcurrentQueue.Public.h",
-    "/cmake_pch.hxx", ".pch",
+    "/Management/FileStoreService/FileStoreService.h", "/Management/ImageStore/ImageStore.h",
+    "/Management/RepairManager/RepairManager.h", "/Management/RepairManager/RepairManager.External.h",
+    "/Management/ResourceManager/ResourceManager.h",
+    "/Management/CentralSecretService/CentralSecretService.h",
+    "/systemservices/SystemServices.Service.h", "/systemservices/SystemServices.Fabric.h",
+    "/systemservices/SystemServices.Messages.h",
 )
 
 
@@ -90,8 +101,9 @@ def check_map(build, obj):
 
 def check_dependencies(build, objects):
     # Bound both Ninja's command line and the dependency listing held in memory.
-    for start in range(0, len(objects), 64):
-        batch = objects[start:start + 64]
+    names = list(objects)
+    for start in range(0, len(names), 64):
+        batch = names[start:start + 64]
         output = subprocess.check_output(["ninja", "-t", "deps", *batch], cwd=build, text=True)
         pending = set(batch)
         for record in output.strip().split("\n\n"):
@@ -101,7 +113,7 @@ def check_dependencies(build, objects):
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
             for path in dependencies:
-                if path.endswith(UMBRELLAS):
+                if path.endswith(objects[obj]):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
@@ -112,33 +124,39 @@ def main():
     parser.add_argument("--build-dir", type=Path, default=Path("out/build/linux-dev"))
     build = parser.parse_args().build_dir
     commands = json.loads((build / "compile_commands.json").read_text())
-    objects = []
+    objects = {}
+    checked = 0
     errors = []
     seen = set()
     for entry in commands:
-        if Path(entry["file"]).suffix not in {".cpp", ".cc", ".cxx", ".cppm"}:
-            continue
+        # PCHs are forbidden even on new targets and sources without module scans.
+        obj = str((Path(entry["directory"]) / entry["output"]).relative_to(entry["directory"]))
+        command = entry["command"]
+        if obj.endswith(PCH_FILES) or any(flag in command for flag in (
+                "-include-pch", "-emit-pch", "cmake_pch.")):
+            errors.append(f"{obj}: compiler command uses a PCH")
+        # Keep each compilation of shared sources, not just one per filename.
+        objects[obj] = PCH_FILES
         target = re.search(r"CMakeFiles/([^/]+)\.dir/", entry["output"])
-        scanned = ".modmap" in entry["command"]
-        if target and target[1] in PCH_FREE:
+        scanned = ".modmap" in command
+        if target and target[1] in UMBRELLA_FREE:
             seen.add(target[1])
         elif not scanned:
             continue
-        # Keep each compilation of shared sources, not just one per filename.
-        obj = str((Path(entry["directory"]) / entry["output"]).relative_to(entry["directory"]))
-        objects.append(obj)
-        if "-include-pch" in entry["command"]:
-            errors.append(f"{obj}: compiler command injects a PCH")
+        checked += 1
+        objects[obj] += UMBRELLAS
+        if target and target[1] == "objects_TestHooks":
+            objects[obj] += ("/TestHooks/TestHooks.h",)
         if scanned:
             errors.extend(check_map(build, obj))
 
-    for missing in sorted(PCH_FREE - seen):
+    for missing in sorted(UMBRELLA_FREE - seen):
         errors.append(f"{missing}: no native C++ compile commands")
     errors.extend(check_dependencies(build, objects))
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
         return 1
-    print(f"Checked module boundaries for {len(objects)} native objects.")
+    print(f"Checked {len(objects)} native objects for PCHs and {checked} for module boundaries.")
     return 0
 
 

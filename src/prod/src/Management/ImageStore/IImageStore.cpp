@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "Common/OperationFlags.h"
+#include "Common/ExclusiveFile.h"
+#include "Common/FileLock.h"
+#include "Common/FileReaderLock.h"
+#include "Common/FileWriterLock.h"
+#include "ImageStoreTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

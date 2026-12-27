@@ -1,4 +1,7 @@
-#include "stdafx.h"
+#include "NetworkManagerTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

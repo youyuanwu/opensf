@@ -3,8 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsTypes.h"
+#include "Common/ProcessUtility.h"
+#include <sys/wait.h>
 #include "Utility.h"
+
+import std;
+
+using namespace DNS;
 
 void DNS::ExecuteCommandLine(
     __in std::string const & cmdline,

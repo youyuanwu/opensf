@@ -69,7 +69,7 @@ namespace Management
 				Common::AsyncCallback const & callback,
 				Common::AsyncOperationSPtr const & parent);
 
-			static AsyncOperationSPtr CreateAndStart(
+			static Common::AsyncOperationSPtr CreateAndStart(
 				__in Management::ResourceManager::Context & context,
 				__in Common::ErrorCode const & error,
 				Common::AsyncCallback const & callback,

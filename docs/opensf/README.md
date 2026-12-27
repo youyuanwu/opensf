@@ -148,8 +148,7 @@ imports `std` for the definition. Keep headers that supply macros such as
 `<cerrno>` for `errno`.
 
 Link the compiling target to `Common` and set `CXX_SCAN_FOR_MODULES ON`
-on the importing source in that target's CMake directory. For a target
-with a PCH, also set `SKIP_PRECOMPILE_HEADERS ON` on that source. See
+on the target or importing source in that target's CMake directory. See
 [ServiceModel](../../src/prod/src/ServiceModel/lib/CMakeLists.txt) and
 [ClientServerTransportType.cpp](../../src/prod/src/ServiceModel/ClientServerTransportType.cpp).
 CMake scans module interfaces automatically; other sources are not
@@ -195,9 +194,10 @@ outside the default reflection range (-128 through 127).
 
 ## Reducing header dependencies
 
-`linux-dev` exports `out/build/linux-dev/compile_commands.json`. Native
-`Common`, its threadpool and `Common.Test` build without a precompiled header
-(PCH). Include the matching header first, make it compile on its own, and
+`linux-dev` exports `out/build/linux-dev/compile_commands.json`. All native
+OpenSF targets build without precompiled headers (PCHs). Keep legacy
+`add_precompiled_header` calls in the non-native branch only.
+Include the matching header first, make it compile on its own, and
 include the other headers the source uses directly. Do not include `stdafx.h`,
 `Common/Common.h` or `Common/CommonCore.h` in these targets. The aggregates
 remain available for legacy consumers in other components. The JSON integration
@@ -205,22 +205,17 @@ test uses focused query, health and placement declarations.
 
 After the full `linux-dev` build, run `python3 opensf/tools/check_modules.py`
 from the repository root. Native CI runs this [check](../../opensf/tools/check_modules.py)
-before packaging tests. It checks each scanned object and each C++ source
-in a completed PCH-free target, including separate compilations of shared
-sources. It compares Clang's scan requirements with CMake's module maps
-and checks Ninja dependencies for PCHs and umbrella headers. Add completed
-targets to `PCH_FREE` to keep their unscanned sources covered too.
+before packaging tests. It rejects PCHs in compiler commands and Ninja
+dependencies for every native object, including unscanned sources and each
+compilation of shared sources. It compares Clang's scan requirements with
+CMake's module maps and checks scanned objects for umbrella headers.
+Add targets to `UMBRELLA_FREE` to cover their unscanned sources too.
 
 `Common/boost-taef.h` provides the test macros but not the trace or formatting
 definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and
 `VERIFY_ARE_EQUAL2`, or tracing for `ENTER`, `LEAVE` and trace calls.
 When a source is compiled by two targets, enable module scanning in both
 CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.cpp).
-
-When converting a source in a target that still uses a PCH, remove `stdafx.h`
-and set `SKIP_PRECOMPILE_HEADERS` on that source in the target's CMake
-directory. Otherwise CMake still injects the PCH. Remove the target's PCH
-registration and the per-source exceptions once all its sources are converted.
 
 The native `ServiceModel` library and `ServiceModel.Test` build without
 PCHs. Module scanning is on for both targets, except for six configuration,
@@ -401,6 +396,8 @@ Native `LeaseAgent` uses direct Common and Transport dependencies instead
 of a PCH. Its private [event module](../../opensf/modules/lease/events.cppm)
 owns the TTL trace declaration; the implementation unit retains the
 process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
+The Linux `Lease` driver uses `LeaseTypes.h` for shared driver declarations
+and `Transport/BufferTypes.h` only in its transport implementation.
 
 Native `Federation`, `Federation.Test` and `FederationLoopback.Test` build
 without PCHs. Both test targets scan `SiteNodeHelper.cpp`. In the library,
@@ -1475,9 +1472,6 @@ without pulling in the full Common library. It is still expensive to parse:
 removing a PCH saves disk space and limits rebuilds after header edits, but
 can slow down a clean build.
 
-Other components still use PCHs. Tests with different preprocessor
-definitions must not reuse the production PCH.
-
 ## Presets and test configuration
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
@@ -1675,6 +1669,22 @@ address as its first argument. The single-node sample still uses the
 in-process gateway.
 
 ## Cluster and health management
+
+Native `SystemServices`, `FileStoreService`, `ImageStore`, `ImageStore.Test`,
+`RepairManager`, `NetworkInventoryManager`, `ResourceManager`,
+`CentralSecretService` and `DnsService` scan for modules target-wide.
+Use `Management/Common/ServiceReplicaTypes.h` for stateful replicas and
+`ServiceFactoryTypes.h` for the COM runtime and local client factory.
+Keep factory dependencies out of record and request headers.
+
+[`opensf.filestore.metadata`](../../opensf/modules/filestore/metadata.cppm)
+exports copy and staging metadata. `FileShareTypes.h` contains file access
+and SMB dependencies shared by the client and replica.
+[`opensf.repair.records`](../../opensf/modules/repair/records.cppm) exports
+node impact, its text writer, and repair history with the task-state flag
+operators. [`opensf.dns.wire`](../../opensf/modules/dns/wire.cppm) exposes
+DNS header serialization through forward-declared readers and writers.
+Keep KTL template definitions in the sources that operate on the buffers.
 
 Native `Query`, `HealthManager` and `ClusterManager` build without PCHs.
 Query's 27 sources use [`opensf.query.address`](../../opensf/modules/query/address.cppm)

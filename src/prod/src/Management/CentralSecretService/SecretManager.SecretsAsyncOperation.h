@@ -37,8 +37,8 @@ namespace Management
             __declspec(property(get = get_TraceComponent)) Common::StringLiteral const & TraceComponent;
             virtual Common::StringLiteral const & get_TraceComponent() const = 0;
 
-            virtual void OnTimeout(AsyncOperationSPtr const &) override;
-            virtual void OnStart(AsyncOperationSPtr const &) override;
+            virtual void OnTimeout(Common::AsyncOperationSPtr const &) override;
+            virtual void OnStart(Common::AsyncOperationSPtr const &) override;
             virtual void OnCompleted() override;
             virtual void OnCancel() override;
 

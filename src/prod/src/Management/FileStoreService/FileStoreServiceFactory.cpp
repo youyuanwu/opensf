@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "FileReplicaTypes.h"
+#include "Management/Common/ServiceFactoryTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -18,7 +22,6 @@ using namespace Federation;
 using namespace Client;
 using namespace Management;
 using namespace FileStoreService;
-using namespace Management::ClusterManager;
 
 StringLiteral const TraceComponent("FileStoreServiceFactory");
 

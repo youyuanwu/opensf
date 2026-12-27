@@ -3,11 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "NetworkManagerTypes.h"
+#include "ServiceModel/QueryResponseTypes.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "client/ClientServerTransport/NIMDeleteNetworkMessageBody.h"
+#include "client/ClientServerTransport/NIMValidateNetworkMessageBody.h"
+#include "Reliability/Failover/fm/BasicFailoverReplyMessageBody.h"
+#include "client/ClientServerTransport/NIMCreateNetworkMessageBody.h"
 
 #ifdef PLATFORM_UNIX
 #include <arpa/inet.h>
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

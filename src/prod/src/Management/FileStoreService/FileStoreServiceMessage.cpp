@@ -3,12 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "client/ClientServerTransport/FileStoreMessageTypes.h"
+#include "Constants.h"
+#include "FileStoreServiceMessage.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
 using namespace Transport;
-using namespace Reliability;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace Management::FileStoreService;

@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/DateTime.h"
+#include "Common/StringCollection.h"
+#include "Common/RwLock.h"
+#include "Transport/MessageTypes.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "Reliability/Failover/fm/NetworkStoreTypes.h"
+#include "Reliability/Failover/fm/StoreTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Reliability::FailoverManagerComponent;
 using namespace Management::NetworkInventoryManager;
 

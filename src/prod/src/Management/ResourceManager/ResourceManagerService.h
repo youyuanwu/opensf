@@ -10,7 +10,7 @@ namespace Management
     namespace ResourceManager
     {
         template<typename TReceiverContext>
-        using RequestHandler = std::function<AsyncOperationSPtr(
+        using RequestHandler = std::function<Common::AsyncOperationSPtr(
             __in Management::ResourceManager::Context & context,
             __in Transport::MessageUPtr request,
             __in std::unique_ptr<TReceiverContext> requestContext,
@@ -44,14 +44,14 @@ namespace Management
                 QueryMetadataFunction const & queryResourceMetadataFunction,
                 Common::TimeSpan const & maxRetryDelay);
 
-            AsyncOperationSPtr Handle(
+            Common::AsyncOperationSPtr Handle(
                 __in Transport::MessageUPtr request,
                 __in std::unique_ptr<TReceiverContext> requestContext,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & root);
 
-            void GetSupportedActions(std::vector<wstring> & actions);
+            void GetSupportedActions(std::vector<std::wstring> & actions);
 
             Common::AsyncOperationSPtr RegisterResource(
                 __in std::wstring const & resourceName,

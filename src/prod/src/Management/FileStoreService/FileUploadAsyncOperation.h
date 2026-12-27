@@ -19,7 +19,7 @@ namespace Management
                 std::wstring const & stagingFullPath,
                 std::wstring const & storeRelativePath,
                 bool shouldOverwrite,
-                Guid const & uploadRequestId,
+                Common::Guid const & uploadRequestId,
                 StoreFileVersion const & fileVersion,
                 Common::ActivityId const & activityId,
                 Common::TimeSpan const & timeout,
@@ -48,7 +48,7 @@ namespace Management
             std::wstring const storeFullPath_;
             StoreFileVersion const fileVersion_;
             bool const shouldOverwrite_;
-            Guid const uploadRequestId_;
+            Common::Guid const uploadRequestId_;
         };
     }
 }

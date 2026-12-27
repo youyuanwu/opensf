@@ -1,8 +1,18 @@
-#include "stdafx.h"
+#include "Common/DateTime.h"
+#include "Common/StringCollection.h"
+#include "Common/RwLock.h"
+#include "Transport/MessageTypes.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "Reliability/Failover/fm/NetworkStoreTypes.h"
 
 #ifdef PLATFORM_UNIX
-
 #include <arpa/inet.h>
+#endif
+
+import std;
+import opensf.common.tracing;
+
+#ifdef PLATFORM_UNIX
 
 typedef void* LPWSAPROTOCOL_INFOW;
 

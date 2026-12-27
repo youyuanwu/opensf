@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SecretReplicaTypes.h"
+#include "Management/Common/ServiceFactoryTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -16,10 +20,8 @@ using namespace Api;
 using namespace Hosting2;
 using namespace Federation;
 using namespace Client;
-using namespace TestHooks;
 using namespace Management;
 using namespace Management::CentralSecretService;
-using namespace Management::ClusterManager;
 
 StringLiteral const TraceComponent("CentralSecretServiceFactory");
 

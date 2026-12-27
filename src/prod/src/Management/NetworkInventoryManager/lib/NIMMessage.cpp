@@ -2,7 +2,10 @@
 // Copyright (c) Microsoft Corporation.
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "NetworkMessageTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Management::NetworkInventoryManager;

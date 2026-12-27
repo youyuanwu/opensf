@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsTypes.h"
+#include "StateMachineBase.h"
+
+import std;
+
+using namespace DNS;
 
 StateMachineBase::StateMachineBase() :
     _currentState(StartStateIndex)

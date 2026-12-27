@@ -1,0 +1,18 @@
+#pragma once
+
+#include "Common/RootedObjectHolderT.h"
+#include "Common/TimeoutHelper.h"
+#include "ServiceModel/StorageTypes.h"
+#include "ServiceModel/ReplicationConfigTypes.h"
+#include "Store/StoreDataTypes.h"
+#include "FileStorePointers.h"
+#include "Constants.h"
+#include "FileStoreServiceConfig.h"
+#include "VersionNumber.h"
+#include "StagingLocationInfo.h"
+#include "PendingWriteOperations.h"
+#include "CopyDescription.h"
+#include "FileMetadata.h"
+#include "ReplicatedStoreWrapper.h"
+#include "UploadSessionMetadata.h"
+#include "uploadsessionmap.h"
