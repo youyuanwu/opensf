@@ -3,19 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.json;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
-
-StringLiteral const TraceSource("ClusterHealthStatisticsFilter");
 
 ClusterHealthStatisticsFilter::ClusterHealthStatisticsFilter()
     : HealthStatisticsFilter()
@@ -45,7 +41,7 @@ ClusterHealthStatisticsFilter::~ClusterHealthStatisticsFilter()
 ErrorCode ClusterHealthStatisticsFilter::FromPublicApi(FABRIC_CLUSTER_HEALTH_STATISTICS_FILTER const & publicFilter)
 {
     SetExcludeHealthStatistics(publicFilter.ExcludeHealthStatistics);
-    includeSystemApplicationHealthStatistics_ = (publicFilter.IncludeSystemApplicationHealthStatistics == TRUE);
+    includeSystemApplicationHealthStatistics_ = (publicFilter.IncludeSystemApplicationHealthStatistics == true);
     return ErrorCode::Success();
 }
 
@@ -63,7 +59,7 @@ wstring ClusterHealthStatisticsFilter::ToString() const
 
 ErrorCode ClusterHealthStatisticsFilter::FromString(
     wstring const & str,
-    __out ClusterHealthStatisticsFilter & filter)
+    ClusterHealthStatisticsFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

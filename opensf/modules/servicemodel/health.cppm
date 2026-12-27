@@ -30,6 +30,8 @@ export namespace Federation
 
 export namespace ServiceModel
 {
+    using HealthStateFilterMask = decltype(::FABRIC_HEALTH_EVENTS_FILTER::HealthStateFilter);
+
     using ::ServiceModel::ApplicationAggregatedHealthState;
     using ::ServiceModel::ApplicationEntityHealthInformation;
     using ::ServiceModel::ApplicationHealth;

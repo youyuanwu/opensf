@@ -340,6 +340,11 @@ only [ResourceMonitorTypes.h](../../src/prod/src/ServiceModel/management/Resourc
 
 Use [opensf.servicemodel.health](../../opensf/modules/servicemodel/health.cppm) for health
 reports, entity health, queries, statistics, filters, chunks and evaluations.
+Health query and filter implementations import `opensf.fabrictypes` for the
+public SDK structures and their `EX1` extensions, and `opensf.common.error`
+for results. `ServiceModel::HealthStateFilterMask` uses the SDK field's
+exact type. Use `opensf::invalid_replica_id` for the SDK sentinel without
+including the generated header for its macro.
 The aggregated state array serializers live in
 [HealthStateTypes.h](../../src/prod/src/ServiceModel/HealthStateTypes.h)
 so entity health and query wrappers share the same definitions. Keep derived evaluations

@@ -43,7 +43,7 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_HEALTH_QUERY_DESCRIPTION const & publicClusterHealthQueryDescription);
 
-        void SetQueryArguments(__in QueryArgumentMap & argMap) const;
+        void SetQueryArguments(QueryArgumentMap & argMap) const;
 
     private:
         std::unique_ptr<ClusterHealthPolicy> healthPolicy_;

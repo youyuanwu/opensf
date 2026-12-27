@@ -11,6 +11,8 @@
 #include "ServiceModel/EntityHealthTypes.h"
 #include "ServiceModel/QueryResultTypes.h"
 #include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/ClusterHealthQueryDescription.h"
+#include "ServiceModel/NodeHealthQueryDescription.h"
 #include "ServiceModel/QueryPagingDescription.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "ServiceModel/hosting2/ContainerEventDescription.h"
@@ -1951,6 +1953,8 @@ namespace ServiceModelTests
         void UpgradeProgressJsonToPublicApi();
         void ApplicationHealthPolicyJsonRoundTrip();
         void NestedHealthFiltersPreserveDefaultSelection();
+        void ClusterHealthQueryPreservesPublicFilters();
+        void NodeHealthQueryRequiresName();
         void HealthChunkPreservesTotalCount();
         void NodeHealthEvaluationRoundTrip();
         void FaultAnalysisNamedPartitionRoundTrip();
@@ -2098,6 +2102,40 @@ namespace ServiceModelTests
         expect(child.ServiceNameFilter == L"fabric:/app/service");
         expect(child.IsRespected(FABRIC_HEALTH_STATE_ERROR));
         expect(!child.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+    }
+
+    void Cases::ClusterHealthQueryPreservesPublicFilters()
+    {
+        FABRIC_HEALTH_EVENTS_FILTER events{
+            FABRIC_HEALTH_STATE_FILTER_WARNING | FABRIC_HEALTH_STATE_FILTER_ERROR, nullptr};
+        FABRIC_CLUSTER_HEALTH_STATISTICS_FILTER stats{false, true, nullptr};
+        FABRIC_CLUSTER_HEALTH_QUERY_DESCRIPTION_EX1 extension{&stats, nullptr};
+        FABRIC_CLUSTER_HEALTH_QUERY_DESCRIPTION input{};
+        input.EventsFilter = &events;
+        input.Reserved = &extension;
+
+        ClusterHealthQueryDescription query;
+        expect(query.FromPublicApi(input).IsSuccess()) << fatal;
+        expect(query.EventsFilter != nullptr) << fatal;
+        expect(query.StatisticsFilter != nullptr) << fatal;
+        expect(!query.StatisticsFilter->ExcludeHealthStatistics);
+        expect(query.StatisticsFilter->IncludeSystemApplicationHealthStatistics);
+
+        HealthEventsFilter restored;
+        expect(HealthEventsFilter::FromString(query.EventsFilter->ToString(), restored).IsSuccess()) << fatal;
+        expect(!restored.IsRespected(FABRIC_HEALTH_STATE_OK));
+        expect(restored.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+        expect(restored.IsRespected(FABRIC_HEALTH_STATE_ERROR));
+    }
+
+    void Cases::NodeHealthQueryRequiresName()
+    {
+        FABRIC_NODE_HEALTH_QUERY_DESCRIPTION input{};
+        NodeHealthQueryDescription query;
+        expect(query.FromPublicApi(input).IsError(ErrorCodeValue::ArgumentNull));
+        input.NodeName = L"node1";
+        expect(query.FromPublicApi(input).IsSuccess()) << fatal;
+        expect(query.NodeName == L"node1");
     }
 
     void Cases::HealthChunkPreservesTotalCount()
@@ -2478,6 +2516,8 @@ namespace ServiceModelTests
         "ServiceModelSerializerTestSuite/UpgradeProgressJsonToPublicApi"_test = [] { Cases().UpgradeProgressJsonToPublicApi(); };
         "ServiceModelSerializerTestSuite/ApplicationHealthPolicyJsonRoundTrip"_test = [] { Cases().ApplicationHealthPolicyJsonRoundTrip(); };
         "ServiceModelSerializerTestSuite/NestedHealthFiltersPreserveDefaultSelection"_test = [] { Cases().NestedHealthFiltersPreserveDefaultSelection(); };
+        "ServiceModelSerializerTestSuite/ClusterHealthQueryPreservesPublicFilters"_test = [] { Cases().ClusterHealthQueryPreservesPublicFilters(); };
+        "ServiceModelSerializerTestSuite/NodeHealthQueryRequiresName"_test = [] { Cases().NodeHealthQueryRequiresName(); };
         "ServiceModelSerializerTestSuite/HealthChunkPreservesTotalCount"_test = [] { Cases().HealthChunkPreservesTotalCount(); };
         "ServiceModelSerializerTestSuite/NodeHealthEvaluationRoundTrip"_test = [] { Cases().NodeHealthEvaluationRoundTrip(); };
         "ServiceModelSerializerTestSuite/FaultAnalysisNamedPartitionRoundTrip"_test = [] { Cases().FaultAnalysisNamedPartitionRoundTrip(); };

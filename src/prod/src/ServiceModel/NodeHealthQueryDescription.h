@@ -36,7 +36,7 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_NODE_HEALTH_QUERY_DESCRIPTION const & publicNodeHealthQueryDescription);
 
-        void SetQueryArguments(__in QueryArgumentMap & argMap) const;
+        void SetQueryArguments(QueryArgumentMap & argMap) const;
 
     private:
         std::wstring nodeName_;

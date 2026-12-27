@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -48,7 +48,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
     partitionId_ = Guid(publicPartitionHealthQueryDescription.PartitionId);
 
     // HealthPolicy
-    if (publicPartitionHealthQueryDescription.HealthPolicy != NULL)
+    if (publicPartitionHealthQueryDescription.HealthPolicy != nullptr)
     {
         ApplicationHealthPolicy appPolicy;
         auto error = appPolicy.FromPublicApi(*publicPartitionHealthQueryDescription.HealthPolicy);
@@ -62,7 +62,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
     }
 
     // EventsFilter
-    if (publicPartitionHealthQueryDescription.EventsFilter != NULL)
+    if (publicPartitionHealthQueryDescription.EventsFilter != nullptr)
     {
         HealthEventsFilter eventsFilter;
         auto error = eventsFilter.FromPublicApi(*publicPartitionHealthQueryDescription.EventsFilter);
@@ -76,7 +76,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
     }
 
     // ReplicasFilter
-    if (publicPartitionHealthQueryDescription.ReplicasFilter != NULL)
+    if (publicPartitionHealthQueryDescription.ReplicasFilter != nullptr)
     {
         ReplicaHealthStatesFilter replicasFilter;
         auto error = replicasFilter.FromPublicApi(*publicPartitionHealthQueryDescription.ReplicasFilter);
@@ -109,7 +109,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
     return ErrorCode::Success();
 }
 
-void PartitionHealthQueryDescription::SetQueryArguments(__in QueryArgumentMap & argMap) const
+void PartitionHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Partition::PartitionId, wformatString(partitionId_));
 

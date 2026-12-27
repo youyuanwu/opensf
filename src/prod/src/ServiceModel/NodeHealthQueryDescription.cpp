@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -45,17 +44,16 @@ ErrorCode NodeHealthQueryDescription::FromPublicApi(FABRIC_NODE_HEALTH_QUERY_DES
 {
     // NodeName
     {
-        auto hr = StringUtility::LpcwstrToWstring(publicNodeHealthQueryDescription.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-        if (FAILED(hr))
+        auto error = StringUtility::LpcwstrToWstring2(publicNodeHealthQueryDescription.NodeName, false, nodeName_);
+        if (!error.IsSuccess())
         {
-            auto error = ErrorCode::FromHResult(hr);
             Trace.WriteInfo(TraceSource, "NodeName::FromPublicApi error: {0}", error);
             return error;
         }
     }
 
     // HealthPolicy
-    if (publicNodeHealthQueryDescription.HealthPolicy != NULL)
+    if (publicNodeHealthQueryDescription.HealthPolicy != nullptr)
     {
         ClusterHealthPolicy clusterPolicy;
         auto error = clusterPolicy.FromPublicApi(*publicNodeHealthQueryDescription.HealthPolicy);
@@ -69,7 +67,7 @@ ErrorCode NodeHealthQueryDescription::FromPublicApi(FABRIC_NODE_HEALTH_QUERY_DES
     }
 
     // EventsFilter
-    if (publicNodeHealthQueryDescription.EventsFilter != NULL)
+    if (publicNodeHealthQueryDescription.EventsFilter != nullptr)
     {
         HealthEventsFilter eventsFilter;
         auto error = eventsFilter.FromPublicApi(*publicNodeHealthQueryDescription.EventsFilter);
@@ -86,7 +84,7 @@ ErrorCode NodeHealthQueryDescription::FromPublicApi(FABRIC_NODE_HEALTH_QUERY_DES
 }
 
 
-void NodeHealthQueryDescription::SetQueryArguments(__in QueryArgumentMap & argMap) const
+void NodeHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Node::Name, nodeName_);
 

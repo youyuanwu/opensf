@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -36,7 +36,7 @@ ClusterHealthQueryDescription::~ClusterHealthQueryDescription()
 ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUERY_DESCRIPTION const & publicClusterHealthQueryDescription)
 {
     // HealthPolicy
-    if (publicClusterHealthQueryDescription.HealthPolicy != NULL)
+    if (publicClusterHealthQueryDescription.HealthPolicy != nullptr)
     {
         ClusterHealthPolicy clusterPolicy;
         auto error = clusterPolicy.FromPublicApi(*publicClusterHealthQueryDescription.HealthPolicy);
@@ -50,7 +50,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
     }
 
     // EventsFilter
-    if (publicClusterHealthQueryDescription.EventsFilter != NULL)
+    if (publicClusterHealthQueryDescription.EventsFilter != nullptr)
     {
         HealthEventsFilter eventsFilter;
         auto error = eventsFilter.FromPublicApi(*publicClusterHealthQueryDescription.EventsFilter);
@@ -64,7 +64,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
     }
 
     // NodesFilter
-    if (publicClusterHealthQueryDescription.NodesFilter != NULL)
+    if (publicClusterHealthQueryDescription.NodesFilter != nullptr)
     {
         NodeHealthStatesFilter nodesFilter;
         auto error = nodesFilter.FromPublicApi(*publicClusterHealthQueryDescription.NodesFilter);
@@ -78,7 +78,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
     }
 
     // ApplicationsFilter
-    if (publicClusterHealthQueryDescription.ApplicationsFilter != NULL)
+    if (publicClusterHealthQueryDescription.ApplicationsFilter != nullptr)
     {
         ApplicationHealthStatesFilter applicationsFilter;
         auto error = applicationsFilter.FromPublicApi(*publicClusterHealthQueryDescription.ApplicationsFilter);
@@ -92,7 +92,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
     }
 
     // ApplicationHealthPolicyMap
-    if (publicClusterHealthQueryDescription.ApplicationHealthPolicyMap != NULL)
+    if (publicClusterHealthQueryDescription.ApplicationHealthPolicyMap != nullptr)
     {
         auto error = applicationHealthPolicies_.FromPublicApi(*publicClusterHealthQueryDescription.ApplicationHealthPolicyMap);
         if (!error.IsSuccess())
@@ -121,7 +121,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
     return ErrorCode::Success();
 }
 
-void ClusterHealthQueryDescription::SetQueryArguments(__in QueryArgumentMap & argMap) const
+void ClusterHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
 {
     if (healthPolicy_)
     {

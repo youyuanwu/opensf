@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -21,7 +21,7 @@ StringLiteral const TraceSource("ReplicaHealthQueryDescription");
 
 ReplicaHealthQueryDescription::ReplicaHealthQueryDescription()
     : partitionId_(Guid::Empty())
-    , replicaOrInstanceId_(FABRIC_INVALID_REPLICA_ID)
+    , replicaOrInstanceId_(opensf::invalid_replica_id)
     , healthPolicy_()
     , eventsFilter_()
 {
@@ -49,7 +49,7 @@ ErrorCode ReplicaHealthQueryDescription::FromPublicApi(FABRIC_REPLICA_HEALTH_QUE
     replicaOrInstanceId_ = publicReplicaHealthQueryDescription.ReplicaOrInstanceId;
 
     // HealthPolicy
-    if (publicReplicaHealthQueryDescription.HealthPolicy != NULL)
+    if (publicReplicaHealthQueryDescription.HealthPolicy != nullptr)
     {
         ApplicationHealthPolicy appPolicy;
         auto error = appPolicy.FromPublicApi(*publicReplicaHealthQueryDescription.HealthPolicy);
@@ -63,7 +63,7 @@ ErrorCode ReplicaHealthQueryDescription::FromPublicApi(FABRIC_REPLICA_HEALTH_QUE
     }
 
     // EventsFilter
-    if (publicReplicaHealthQueryDescription.EventsFilter != NULL)
+    if (publicReplicaHealthQueryDescription.EventsFilter != nullptr)
     {
         HealthEventsFilter eventsFilter;
         auto error = eventsFilter.FromPublicApi(*publicReplicaHealthQueryDescription.EventsFilter);
@@ -79,7 +79,7 @@ ErrorCode ReplicaHealthQueryDescription::FromPublicApi(FABRIC_REPLICA_HEALTH_QUE
     return ErrorCode::Success();
 }
 
-void ReplicaHealthQueryDescription::SetQueryArguments(__in QueryArgumentMap & argMap) const
+void ReplicaHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Partition::PartitionId, wformatString(partitionId_));
     argMap.Insert(Query::QueryResourceProperties::Replica::ReplicaId, wformatString(replicaOrInstanceId_));
