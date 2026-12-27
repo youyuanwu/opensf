@@ -3,10 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "HealthJobTypes.h"
+#include "Common/AssertWF.h"
+#include "ServiceModel/Priority.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;

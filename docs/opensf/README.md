@@ -1625,8 +1625,12 @@ for name records, pending parents and property keys.
 
 `objects_EntreeService` owns the other 76 gateway sources and
 `opensf.naming.broadcast` for broadcast request entries and vectors.
-Use `Naming/GatewayRequestTypes.h` for nested gateway request handlers and
-`Naming/GatewayProxyTypes.h` for the client-facing proxy. For action comparisons
+For nested gateway handlers, import
+[`opensf.naming.gateway`](../../opensf/modules/naming/gateway.cppm) before
+including the individual operation header. It supplies the request bases,
+message bodies and service admin client. Keep `Naming/GatewayRequestTypes.h`
+for dispatch and handlers that need concrete resolver or routing templates.
+Use `Naming/GatewayProxyTypes.h` for the client-facing proxy. For action comparisons
 without the management request factories, use
 `client/ClientServerTransport/GatewayActions.h`. Its references bind to the
 existing transport action strings; add new bindings in `GatewayActions.inc`.
@@ -1698,9 +1702,12 @@ registrations needed to construct typed replies.
 
 The 74 HealthManager sources use
 [`opensf.healthmanager.ids`](../../opensf/modules/healthmanager/ids.cppm)
-for entity identifiers. `HealthRecordTypes.h` supplies persisted records;
-`HealthReplicaTypes.h`, `HealthEntityTypes.h`, `HealthJobTypes.h` and
-`HealthCacheTypes.h` layer the replica, entities, jobs and caches on top.
+for entity identifiers. Import
+[`opensf.healthmanager.entities`](../../opensf/modules/healthmanager/entities.cppm)
+in record, job and cache implementations. Cache factories also include
+`HealthEntityCacheMacros.h`; structured event calls need
+`Common/TraceEventWriter.h` for the delayed writer templates. The module
+uses the existing `HealthRecordTypes.h` through `HealthCacheTypes.h` layers.
 
 ClusterManager's 116 sources include the two native image builder files.
 [`opensf.clustermanager.names`](../../opensf/modules/clustermanager/names.cppm)
@@ -1898,8 +1905,9 @@ and `ProxyEventSource.cpp`, and preserve the explicit state labels, especially
 
 For tests, import `opensf.failover.ra.testing` for assertions, clocks and
 update fixtures, or `opensf.failover.ra.scenarios` for message-driven
-scenarios. The latter instantiates representative message and Boost.Test
-templates before import. For tests needing concrete types from delayed
+scenarios. Keep `Common/boost-taef.h` in each test for registration macros.
+The scenarios module instantiates representative message, verification,
+entity and Boost.Test templates before import. For tests needing concrete types from delayed
 templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
 stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
 `Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).

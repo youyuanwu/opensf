@@ -84,7 +84,8 @@ if(BUILD_SF_NATIVE)
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
     target_sources(objects_HealthManager PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/healthmanager/ids.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/healthmanager/ids.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/healthmanager/entities.cppm")
 else()
     add_precompiled_header(objects_HealthManager ../stdafx.h)
 endif()

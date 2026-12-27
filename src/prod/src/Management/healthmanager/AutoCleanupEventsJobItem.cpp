@@ -2,10 +2,9 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "HealthJobTypes.h"
-
 import std;
 import opensf.common.tracing;
+import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;

@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "GatewayRequestTypes.h"
-#include "ServiceAdminTypes.h"
-#include "ServiceModel/federation/NodeIdGenerator.h"
-#include "ServiceModel/naming/NamingErrorCategories.h"
-#include "EntreeService.AdminRequestAsyncOperationBase.h"
-#include "EntreeService.NodeStateRemovedAsyncOperation.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.naming.gateway;
+
+#include "EntreeService.NodeStateRemovedAsyncOperation.h"
 
 namespace Naming
 {

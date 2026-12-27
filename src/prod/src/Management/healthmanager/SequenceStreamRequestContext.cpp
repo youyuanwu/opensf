@@ -3,10 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "HealthReplicaTypes.h"
+#include <sal.h>
+#include "Common/IntegerTypes.h"
+#include "Common/TraceEventWriter.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;

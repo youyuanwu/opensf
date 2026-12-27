@@ -3,20 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "GatewayRequestTypes.h"
-#include "ServiceAdminTypes.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
-#include "ServiceModel/naming/NamingErrorCategories.h"
-#include "EntreeService.DeleteSystemServiceAsyncOperation.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.naming.gateway;
+
+#include "EntreeService.DeleteSystemServiceAsyncOperation.h"
 
 using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
-using namespace SystemServices;
 using namespace Transport;
 
 using namespace Naming;

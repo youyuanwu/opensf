@@ -3,10 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Test.Utility.ScenarioTypes.h"
+#include "Common/boost-taef.h"
+#include "Common/FormatHandler.h"
+#include "Common/ConfigEntry.h"
+#include "Common/Stopwatch.h"
+#include "Common/ActivityDescription.h"
+#include "Common/EnumTrace.h"
+#include "Health.ReplicaHealthEvent.h"
+#include "ReconfigurationProgressStages.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.failover.ra.scenarios;
 
 using namespace Common;
 using namespace Federation;

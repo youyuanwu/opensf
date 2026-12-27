@@ -3,11 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "GatewayRequestTypes.h"
-#include "EntreeService.ProcessGatewayMessageAsyncOperation.h"
+#include <map>
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/RwLock.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.naming.gateway;
+
+#include "EntreeService.ProcessGatewayMessageAsyncOperation.h"
 
 using namespace Naming;
 using namespace Common;

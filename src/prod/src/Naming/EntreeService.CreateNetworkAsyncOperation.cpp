@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "GatewayRequestTypes.h"
-#include "ServiceAdminTypes.h"
-#include "Management/NetworkInventoryManager/common/NetworkInventoryManagerConfig.h"
-#include "EntreeService.AdminRequestAsyncOperationBase.h"
-#include "EntreeService.CreateNetworkAsyncOperation.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.naming.gateway;
+
+#include "EntreeService.CreateNetworkAsyncOperation.h"
 
 namespace Naming
 {
