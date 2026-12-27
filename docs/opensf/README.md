@@ -1144,7 +1144,8 @@ import opensf.net;
 | CMake target | Import | API |
 | --- | --- | --- |
 | `opensf::com_module` | `opensf.com` | COM ownership, implementation and HRESULT helpers |
-| `opensf::fabrictypes_module` | `opensf.fabrictypes` | Selected SDK declarations for errors, epochs, sequence numbers, health, enumeration and query results |
+| `opensf::fabrictypes_module` | `opensf.fabrictypes` | Public `FabricTypes.h` types, enumerators and constants |
+| `opensf::fabrictypes_internal_module` | `opensf.fabrictypes.internal` | `FabricTypes_.h` declarations and the public SDK module |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
 | `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP sockets, buffers, async reads and writes, timers and experimental channels |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
@@ -1159,11 +1160,12 @@ Use these imports **instead of** including the corresponding OpenSF, Asio,
 `stdexec/` or `exec/` headers in the same translation unit.
 
 [`opensf.fabrictypes`](../../opensf/modules/fabrictypes.cppm) includes the
-generated SDK header in the global module fragment and re-exports individual
-declarations with `export using ::...;`. This keeps the same types as
-header-based callers without importing PAL macros. Add exports as needed
-instead of copying SDK definitions. If a source needs SDK macros, include
-the appropriate generated header before imports.
+generated SDK header in the global module fragment. At configure time
+[FabricTypes.cmake](../../opensf/cmake/FabricTypes.cmake) generates `using`
+declarations for MIDL types and enumerators, not copies of their definitions.
+Object-like `FABRIC_` macros become `constexpr` values. This preserves the
+types used by header-based callers without importing PAL macros. Use
+`opensf.fabrictypes.internal` only for code that needs the internal SDK.
 See [EchoService](../../opensf/samples/EchoService/main.cpp) for a complete example.
 
 ## Author COM objects in C++20

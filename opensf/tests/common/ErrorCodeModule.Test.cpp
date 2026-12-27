@@ -2,6 +2,10 @@ import boost.ut;
 import opensf.common.error;
 import opensf.fabrictypes;
 
+#if defined(FABRIC_INVALID_SEQUENCE_NUMBER) || defined(FAILED) || defined(__fabrictypes_h__)
+#error The SDK module must not leak SDK or PAL macros
+#endif
+
 namespace
 {
     using namespace Common;
@@ -13,10 +17,11 @@ namespace
 
         "ErrorCodeModule/PublicErrorsRoundTrip"_test = []
         {
-            auto const hr = static_cast<int>(FABRIC_ERROR_CODE::FABRIC_E_TIMEOUT);
-            auto error = ErrorCode::FromHResult(hr);
+            FABRIC_NODE_TRANSITION_RESULT result{};
+            result.ErrorCode = static_cast<int>(FABRIC_E_TIMEOUT);
+            auto error = ErrorCode::FromHResult(result.ErrorCode);
             expect(error.IsError(ErrorCodeValue::Timeout));
-            expect(error.ToHResult() == hr);
+            expect(error.ToHResult() == result.ErrorCode);
         };
 
         "ErrorCodeModule/InternalErrorsMapToPublicCodes"_test = []

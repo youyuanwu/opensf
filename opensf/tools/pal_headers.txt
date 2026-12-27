@@ -155,6 +155,7 @@ objects_txnreplicator_testcommon 16
 opensf_async_module 1
 opensf_client_module 1
 opensf_com_module 1
+opensf_fabrictypes_internal_module 1
 opensf_fabrictypes_module 1
 opensf_runtime_module 1
 sfctl 1
