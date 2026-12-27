@@ -2,5 +2,3 @@ FabricCommonStatic EventWrite RaiseFailFastException
 FabricRuntime EventUnregister InitOnceExecuteOnce
 Lease GetLastError RtlZeroMemory SetLastError
 LeaseAgent CloseHandle GetLastError RaiseException SetLastError
-NetworkInventoryManager SetLastError WSAGetLastError
-TestHooks InitOnceExecuteOnce

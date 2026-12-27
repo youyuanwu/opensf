@@ -203,7 +203,6 @@ src/prod/src/Management/ImageStore/FileImageStore.Test.cpp 5
 src/prod/src/Management/ImageStore/ImageStoreAccessDescription.cpp 1
 src/prod/src/Management/ImageStore/ImageStoreFactory.cpp 2
 src/prod/src/Management/ImageStore/NativeImageStore.cpp 11
-src/prod/src/Management/NetworkInventoryManager/lib/NIMNetworkAllocationPool.cpp 5
 src/prod/src/Management/NetworkInventoryManager/lib/NIMNetworkInventoryService.cpp 1
 src/prod/src/Management/RepairManager/RepairManagerServiceFactory.cpp 1
 src/prod/src/Naming/ComFabricClient.Test.cpp 1

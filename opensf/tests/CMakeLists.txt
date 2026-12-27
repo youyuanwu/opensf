@@ -1,5 +1,6 @@
 # Upstream tests still use the model round-trip helper and the API proxy module.
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
+target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/BufferOperations.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")

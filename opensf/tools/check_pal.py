@@ -14,7 +14,7 @@ PAL_FREE = {
     "KtlLoggerShimUDriver", "KtlLoggerShimUnify", "ReliableConcurrentQueue",
     "KComAdapter", "LoggingReplicator", "TStore", "statemanager", "txnreplicator.testcommon",
     "ApiWrappers", "Replication", "ServiceGroup", "data.utilities", "DnsService", "DnsServiceConfig",
-    "CentralSecretService", "ImageStore",
+    "CentralSecretService", "ImageStore", "NetworkInventoryManager", "TestHooks",
     "Store", "TransactionalReplicator", "data.testcommon", "txnreplicator.common",
 }
 STANDALONE = ("src/prod/SerializationRoundTrip", "test/KTimerAwaitableTest",

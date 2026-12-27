@@ -51,10 +51,5 @@ namespace TestHooks
 
         std::map<std::wstring, std::shared_ptr<ErrorEntry>> errors_;
         Common::RwLock errorsLock_;
-
-    private:
-        static BOOL CALLBACK InitFaultInjectorFunction(PINIT_ONCE, PVOID, PVOID *);
-        static INIT_ONCE globalInitOnce_;
-        static Common::Global<FaultInjector> globalFaultInjector_;
     };
 }

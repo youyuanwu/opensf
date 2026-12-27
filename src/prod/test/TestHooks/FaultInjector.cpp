@@ -5,12 +5,9 @@
 
 #include <map>
 #include "Common/DateTime.h"
-#include "Common/AssertWF.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "TestHookContext.h"
 #include "Common/ErrorCode.h"
-#include <synchapi.h>
-#include "Common/Random.h"
 #include "Common/RwLock.h"
 #include "Common/Global.h"
 #include "Common/TextTraceComponent.h"
@@ -31,9 +28,6 @@ namespace TestHooks
     GlobalWString FaultInjector::FabricTest_BeginUpdateEpochTag = make_global<wstring>(L"provider.beginupdateepoch");
     GlobalWString FaultInjector::FabricTest_EndUpdateEpochTag = make_global<wstring>(L"provider.endupdateepoch");
     GlobalWString FaultInjector::FabricTest_GetCopyStateTag = make_global<wstring>(L"provider.getcopystate");
-
-    INIT_ONCE FaultInjector::globalInitOnce_ = INIT_ONCE_STATIC_INIT;
-    Global<FaultInjector> FaultInjector::globalFaultInjector_;
 
     class FaultInjector::ErrorEntry
     {
@@ -106,15 +100,8 @@ namespace TestHooks
 
     FaultInjector & FaultInjector::GetGlobalFaultInjector()
     {
-        PVOID lpContext = NULL;
-        BOOL result = ::InitOnceExecuteOnce(
-            &globalInitOnce_, 
-            InitFaultInjectorFunction,
-            NULL,
-            &lpContext);
-        ASSERT_IF(!result, "Failed to initialize global FaultInjector");
-
-        return *globalFaultInjector_;
+        static auto singleton = make_global<FaultInjector>();
+        return *singleton;
     }
 
     void FaultInjector::InjectPermanentError(
@@ -272,12 +259,5 @@ namespace TestHooks
         }
 
         return true;
-    }
-
-    BOOL CALLBACK FaultInjector::InitFaultInjectorFunction(PINIT_ONCE, PVOID, PVOID *)
-    {
-        globalFaultInjector_ = make_global<FaultInjector>();
-
-        return TRUE;
     }
 }
