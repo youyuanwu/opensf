@@ -11,6 +11,21 @@ import opensf.common.tracing;
 
 namespace Management
 {
+    BOOST_AUTO_TEST_CASE(QueryResultActivatesApplicationHealthList)
+    {
+        std::vector<ServiceModel::ApplicationAggregatedHealthState> items;
+        items.emplace_back(L"fabric:/Worker", FABRIC_HEALTH_STATE_WARNING);
+        ServiceModel::QueryResult input(std::move(items));
+        std::vector<::byte> buffer;
+        BOOST_REQUIRE(Common::FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        ServiceModel::QueryResult restored;
+        BOOST_REQUIRE(Common::FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        BOOST_REQUIRE(restored.MoveList(items).IsSuccess());
+        BOOST_REQUIRE_EQUAL(items.size(), 1u);
+        BOOST_CHECK(items.front().ApplicationName == L"fabric:/Worker");
+        BOOST_CHECK(items.front().AggregatedHealthState == FABRIC_HEALTH_STATE_WARNING);
+    }
+
     BOOST_AUTO_TEST_CASE(QueryResultActivatesApplicationTypeList)
     {
         std::vector<ServiceModel::ApplicationTypeQueryResult> items;

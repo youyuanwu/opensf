@@ -3,16 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
-#include "ReplicaTypes.h"
-#include "ApplicationTypes.h"
-#include "StoreTypes.h"
-#include "ServiceModel/federation/NodeIdGenerator.h"
-#include "Reliability/LoadBalancing/Constants.h"
-#include "Reliability/LoadBalancing/NodeDescription.h"
+#include <map>
+#include "Common/IntegerTypes.h"
+#include "ServiceModel/UpgradeType.h"
+#include "ServiceModel/reliability/failover/NodeDeactivationStatus.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.failover.fm.operations;
 
 using namespace std;
 using namespace Common;

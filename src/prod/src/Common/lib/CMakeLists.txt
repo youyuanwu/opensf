@@ -271,10 +271,9 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
     target_link_libraries(objects_Common PRIVATE SfFormatting)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
+    opensf_import_serialization(../ActivityId.cpp ../ActivityDescription.cpp)
     set_source_files_properties(
         ../AccountHelper.cpp
-        ../ActivityDescription.cpp
-        ../ActivityId.cpp
         ../ActivityType.cpp
         ../ApiMonitoring.ApiName.cpp
         ../ApiMonitoring.ApiNameDescription.cpp

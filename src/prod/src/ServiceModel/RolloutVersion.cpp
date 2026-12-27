@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/StringUtility.h"
 #include "ServiceModel/RolloutVersion.h"
 #include <windows.h>
 #include "Common/ErrorCode.h"
@@ -10,7 +11,6 @@
 #include "Common/IntegerTypes.h"
 
 import std;
-import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;

@@ -2,7 +2,7 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "SpecificationTypes.h"
+#include "ResourceSpecificationTypes.h"
 #include "ServiceModel/Query/NamesArgument.h"
 #include "GetDeployedCodePackageParallelQuerySpecification.h"
 #include "GetReplicaResourceListQuerySpecification.h"

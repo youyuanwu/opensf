@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "CacheTypes.h"
-#include "ManagerTypes.h"
-#include "FederationTypes.h"
-#include "ApplicationTypes.h"
-#include "StoreTypes.h"
-#include "ServiceCache.DeleteServiceAsyncOperation.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.failover.fm.operations;
+
+#include "ServiceCache.DeleteServiceAsyncOperation.h"
 
 using namespace std;
 using namespace Common;

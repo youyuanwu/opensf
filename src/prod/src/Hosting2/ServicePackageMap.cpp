@@ -3,10 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ServicePackageTypes.h"
-#include "Hosting2/ServicePackageMap.h"
+#include <map>
+#include "Common/ErrorCode.h"
+#include "Common/RwLock.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.formatting;
+import opensf.hosting.subsystem;
+
+#include "Hosting2/ServicePackageMap.h"
 
 using namespace std;
 using namespace Common;

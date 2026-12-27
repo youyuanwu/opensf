@@ -55,6 +55,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 # Only module interfaces and sources with imports need dependency scanning.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+# Opt in per source: other users of these value headers still need the KTL definitions.
+function(opensf_import_serialization)
+    set_property(SOURCE ${ARGN} PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_property(SOURCE ${ARGN} APPEND PROPERTY COMPILE_DEFINITIONS OPENSF_IMPORT_SERIALIZATION)
+endfunction()
+
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_compile_definitions(K_UseResumable)
 add_compile_options(-fshort-wchar -fms-extensions -fno-builtin -fstack-protector-all

@@ -333,12 +333,15 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/packages.cppm")
     set(delayed_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/accounts.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/activation.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/ipc.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/registration.cppm")
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/registration.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/subsystem.cppm")
     target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules} ${delayed_modules})
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_import_serialization(../ApplicationHostContext.cpp ../ApplicationHostIsolationContext.cpp)
     set_source_files_properties(
         ../ComHostingSettingsResult.cpp ../ContainerActivatorServiceConfig.cpp ../ContainerLogDriverConfig.cpp
         ../NodeAvailableImages.cpp ../RunAsConfig.cpp ../SetupConfig.cpp

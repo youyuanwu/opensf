@@ -3,13 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationTypes.h"
+#include <map>
+#include "Common/AsyncOperation.h"
 #include "Common/Timer.h"
-#include "Hosting2/HostingSubsystemTypes.h"
-#include "Hosting2/ApplicationMap.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
+
+#include "Hosting2/ApplicationMap.h"
 
 using namespace std;
 using namespace Common;

@@ -15,6 +15,7 @@ if(BUILD_SF_NATIVE)
     add_library(SfLoadBalancingModules OBJECT)
     set_property(TARGET objects_LoadBalancingCommon SfLoadBalancingModules PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET objects_LoadBalancingCommon PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_import_serialization(../ReplicaDescription.cpp)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/loadbalancing/config.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfLoadBalancingModules PUBLIC FILE_SET CXX_MODULES

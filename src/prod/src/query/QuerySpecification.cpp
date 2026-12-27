@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "SpecificationTypes.h"
+#include "ResourceSpecificationTypes.h"
 #include "GetApplicationListQuerySpecification.h"
 #include "GetApplicationServiceListQuerySpecification.h"
 #include "GetDeployedCodePackageParallelQuerySpecification.h"

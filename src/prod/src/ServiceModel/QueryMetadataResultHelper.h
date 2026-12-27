@@ -1,0 +1,3 @@
+#pragma once
+
+DEFINE_QUERY_RESULT_LIST_ITEM(ServiceModel::QueryMetadataQueryResult, ServiceModel::QueryResultHelpers::QueryMetadata, FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM, FABRIC_QUERY_RESULT_ITEM_KIND_QUERY_METADATA)

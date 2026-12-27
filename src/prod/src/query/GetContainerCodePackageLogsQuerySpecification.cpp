@@ -3,6 +3,8 @@
 //------------------------------------------------------------
 
 #include "SpecificationTypes.h"
+#include "ServiceModel/ContainerGroupDeploymentUtility.h"
+#include "ServiceModel/FailoverQueryResultHelpers.h"
 #include "GetContainerCodePackageLogsQuerySpecification.h"
 
 import std;

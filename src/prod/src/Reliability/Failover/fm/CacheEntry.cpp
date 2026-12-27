@@ -212,6 +212,12 @@ T& LockedCacheEntry<T>::operator*()
 }
 
 template <class T>
+void LockedCacheEntry<T>::set_IsDeleted(bool value)
+{
+    entry_->IsDeleted = value;
+}
+
+template <class T>
 void LockedCacheEntry<T>::Release()
 {
     if (entry_ && isLocked_)

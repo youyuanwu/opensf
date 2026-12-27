@@ -8,7 +8,7 @@
 #include <windows.h>
 #include "Common/ActivityId.h"
 #include "Common/ActivityType.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/macro.h"
 
 namespace Common

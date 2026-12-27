@@ -3,12 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "SpecificationTypes.h"
-#include "GetUnplacedReplicaInformationQuerySpecificationHelper.h"
+#include "Common/Global.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/macro.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "QuerySpecificationId.h"
 
 import std;
 import opensf.common.tracing;
-//#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+import opensf.query.specifications;
+
+#include "GetUnplacedReplicaInformationQuerySpecificationHelper.h"
 
 using namespace std;
 using namespace Query;

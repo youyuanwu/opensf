@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ManifestTypes.h"
-#include "ServiceModel/UpgradeType.h"
-#include "Hosting2/ServicePackageOperation.h"
-#include "Hosting2/ServicePackageInstanceOperation.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.hosting.subsystem;
 import opensf.common.formatting;
 
 using namespace std;

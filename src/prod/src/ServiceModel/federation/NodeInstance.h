@@ -6,9 +6,9 @@
 #pragma once
 
 #include <string>
-#include "Common/FabricSerializationHelper.h"
 #include "Common/IntegerTypes.h"
 #include "ServiceModel/federation/NodeId.h"
+#include "Common/FabricSerialization.h"
 
 namespace Federation
 {

@@ -2,17 +2,18 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Hosting2/HostingSubsystemTypes.h"
-#include "Hosting2/HostContextTypes.h"
+#include <map>
+#include "Common/AsyncOperation.h"
+#include "Common/Guid.h"
 #include "Common/LinkableAsyncOperation.h"
-#include "ServiceModel/ServiceModelConfig.h"
-#include "ServiceModel/management/ImageStore/CopyFlag.h"
-#include "Common/TimeoutHelper.h"
-#include "Management/ImageStore/IImageStore.h"
-#include "Hosting2/ImageCacheManager.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
+
+#include "Hosting2/ImageCacheManager.h"
 
 using namespace std;
 using namespace Common;
@@ -92,7 +93,7 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation)
     {
         auto thisSPtr = AsyncOperation::End<DownloadLinkedAsyncOperation>(operation);
-        return thisSPtr->Error;
+        return thisSPtr->get_Error();
     }
 
     bool IsCurrentRemotePath(wstring const & remotePath)
@@ -203,12 +204,12 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation, __out wstring & expectedChecksum)
     {
         auto thisSPtr = AsyncOperation::End<GetChecksumLinkedAsyncOperation>(operation);
-        if (thisSPtr->Error.IsSuccess())
+        if (thisSPtr->get_Error().IsSuccess())
         {
             expectedChecksum = thisSPtr->expectedChecksum_;
         }
 
-        return thisSPtr->Error;
+        return thisSPtr->get_Error();
     }
 
 protected:

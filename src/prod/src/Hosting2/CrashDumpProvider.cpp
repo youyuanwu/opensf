@@ -3,18 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/TimeoutHelper.h"
-#include "Hosting2/HostContextTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
-#include "ServiceModel/ManifestTypes.h"
-#include "Hosting2/ServicePackageEnvironmentContext.h"
-#include "Hosting2/EnvironmentManager.h"
-#include "Hosting2/CrashDumpProvider.h"
+#include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationWaiter.h"
+#include "Common/Path.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
+
+#include "Hosting2/CrashDumpProvider.h"
 
 using namespace std;
 using namespace Common;
@@ -60,7 +61,7 @@ public:
         AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<SetupCrashDumpAsyncOperation>(operation);
-        return thisPtr->Error;
+        return thisPtr->get_Error();
     }
 
 protected:
@@ -88,7 +89,7 @@ protected:
 private:
     void FinishConfigureCrashDumps(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynhronously)
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynhronously)
         {
             return;
         }
@@ -101,7 +102,7 @@ private:
             "{0}: EndConfigureCrashDumps (enable = true): error {1}",
             packageEnvironmentContext_->ServicePackageInstanceId.ToString(),
             error);
-        TryComplete(operation->Parent, error);
+        TryComplete(operation->get_State(), error);
     }
 
     void GetServiceExes()
@@ -162,7 +163,7 @@ public:
         AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<CleanupCrashDumpAsyncOperation>(operation);
-        return thisPtr->Error;
+        return thisPtr->get_Error();
     }
 
 protected:
@@ -189,7 +190,7 @@ protected:
 private:
     void FinishConfigureCrashDumps(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynhronously)
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynhronously)
         {
             return;
         }
@@ -202,7 +203,7 @@ private:
             "{0}: EndConfigureCrashDumps (enable = false): error {1}",
             packageEnvironmentContext_->ServicePackageInstanceId.ToString(),
             error);
-        TryComplete(operation->Parent, error);
+        TryComplete(operation->get_State(), error);
     }
 
 private:
@@ -240,7 +241,7 @@ public:
         AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<OpenAsyncOperation>(operation);
-        return thisPtr->Error;
+        return thisPtr->get_Error();
     }
 
 protected:
@@ -269,7 +270,7 @@ protected:
 private:
     void FinishConfigureCrashDumps(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynhronously)
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynhronously)
         {
             return;
         }
@@ -281,7 +282,7 @@ private:
             owner_.Root.TraceId,
             "CrashDumpProvider::OpenAsyncOperation: EndConfigureCrashDumps: error {0}",
             error);
-        TryComplete(operation->Parent, error);
+        TryComplete(operation->get_State(), error);
     }
 
 private:
@@ -318,7 +319,7 @@ public:
         AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<CloseAsyncOperation>(operation);
-        return thisPtr->Error;
+        return thisPtr->get_Error();
     }
 
 protected:
@@ -352,7 +353,7 @@ protected:
 private:
     void FinishConfigureCrashDumps(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynhronously)
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynhronously)
         {
             return;
         }
@@ -364,7 +365,7 @@ private:
             owner_.Root.TraceId,
             "CrashDumpProvider::CloseAsyncOperation: EndConfigureCrashDumps: error {0}",
             error);
-        TryComplete(operation->Parent, error);
+        TryComplete(operation->get_State(), error);
     }
 
 private:

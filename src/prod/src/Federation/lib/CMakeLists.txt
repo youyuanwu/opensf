@@ -73,6 +73,7 @@ if(BUILD_SF_NATIVE)
     target_compile_options(SfFederationRanges PRIVATE -fno-delayed-template-parsing)
     set_property(TARGET objects_Federation PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET objects_Federation PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_import_serialization(../NodeIdRange.cpp)
     set_source_files_properties(../IMessageFilter.cpp ../ReceiverContext.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_sources(objects_Federation PRIVATE FILE_SET CXX_MODULES

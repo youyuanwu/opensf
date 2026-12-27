@@ -7,8 +7,8 @@
 
 #include <stddef.h>
 #include <string>
-#include "Common/FabricSerializationHelper.h"
 #include "Common/LargeInteger.h"
+#include "Common/FabricSerialization.h"
 
 namespace Common
 {

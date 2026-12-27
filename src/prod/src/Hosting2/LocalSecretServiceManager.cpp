@@ -2,21 +2,13 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-
-#include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/AsyncOperation.h"
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/HostContextTypes.h"
-#include "ServiceModel/ClientServerMessageBody.h"
-#include "ServiceModel/management/CentralSecretService/SecretReference.h"
-#include "ServiceModel/management/CentralSecretService/SecretReferencesDescription.h"
-#include "ServiceModel/management/CentralSecretService/GetSecretsDescription.h"
-#include "ServiceModel/management/CentralSecretService/Secret.h"
-#include "ServiceModel/management/CentralSecretService/SecretsDescription.h"
-#include "Hosting2/LocalSecretServiceManager.h"
-#include "api/definitions/ISecretStoreClient.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
@@ -24,7 +16,6 @@ using namespace Hosting2;
 using namespace Management;
 using namespace Management::CentralSecretService;
 using namespace ServiceModel;
-using namespace Transport;
 
 StringLiteral const TraceType("LocalSecretServiceManager");
 
@@ -61,7 +52,7 @@ public:
     {
         auto thisPtr = AsyncOperation::End<GetSecretsAsyncOperation>(operation);
         secretValue = thisPtr->secretValues_;
-        return thisPtr->Error;
+        return thisPtr->get_Error();
     }
 
 protected:
@@ -87,7 +78,7 @@ protected:
 private:
     void OnGetSecretsCompleted(AsyncOperationSPtr operation, bool expectedCompletedSynchronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
         {
             return;
         }
@@ -102,7 +93,7 @@ private:
                 error);
         }
 
-        TryComplete(operation->Parent, error);
+        TryComplete(operation->get_State(), error);
     }
 
 private:

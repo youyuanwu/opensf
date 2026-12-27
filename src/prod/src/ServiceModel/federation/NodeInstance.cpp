@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/StringUtility.h"
 #include "ServiceModel/federation/NodeInstance.h"
 #include "Common/IntegerTypes.h"
 #include "ServiceModel/federation/NodeId.h"
 
 import std;
-import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace std;

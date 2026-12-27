@@ -10,7 +10,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include <ktl.h>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -19,13 +18,13 @@
 #include "Common/SizeEstimationMacros.h"
 #include "Common/TimeSpan.h"
 #include "Common/TypeTraits.h"
-#include "ServiceModel/federation/NodeId.h"
-#include "Common/LargeInteger.h"
 
 namespace Federation { struct NodeId; }
 
 namespace Common
 {
+    struct LargeInteger;
+
     // Classes that are meant as base class.
     // They shouldn't initialize serialization overhead, as the size should never be estimated.
     // Define the estimate method and the dynamic estimation only.
@@ -130,10 +129,7 @@ namespace Common
             return value.size();
         }
 
-        static size_t EvaluateDynamicSize(LargeInteger const & value)
-        {
-            return EvaluateDynamicSize(value.Low) + EvaluateDynamicSize(value.High);
-        }
+        static size_t EvaluateDynamicSize(LargeInteger const & value);
 
         static size_t EvaluateDynamicSize(Guid const & value)
         {

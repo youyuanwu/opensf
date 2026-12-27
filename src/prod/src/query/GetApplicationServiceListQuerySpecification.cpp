@@ -3,11 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "SpecificationTypes.h"
-#include "GetApplicationServiceListQuerySpecification.h"
+#include <map>
+#include "Common/ErrorCodeValue.h"
+#include "Common/Global.h"
+#include "Common/Utility.h"
+#include "Common/macro.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "QuerySpecificationId.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.query.specifications;
+
+#include "GetApplicationServiceListQuerySpecification.h"
 
 using namespace std;
 using namespace Query;

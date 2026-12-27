@@ -2,7 +2,9 @@
 target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp common/CommonPrimitives.Test.cpp common/TextTraceWriter.Test.cpp)
 set_source_files_properties(common/OpenSsl.Test.cpp common/TextTraceWriter.Test.cpp
     TARGET_DIRECTORY Common.Test PROPERTIES CXX_SCAN_FOR_MODULES ON)
-target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
+target_sources(ServiceModel.Test PRIVATE
+    serialization/ModelV2RoundTrip.cpp
+    serialization/SerializationFields.Test.cpp)
 target_sources(Client.Test PRIVATE common/ComTransaction.Test.cpp)
 target_link_libraries(Client.Test PRIVATE SfApiModules)
 target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)

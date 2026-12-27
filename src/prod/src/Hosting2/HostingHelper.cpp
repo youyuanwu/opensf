@@ -3,30 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/StringResource.h"
-#include "Common/File.h"
-#include "Hosting2/HostContextTypes.h"
-#include "ServiceModel/ClientServerMessageBody.h"
-#include "ServiceModel/management/CentralSecretService/SecretReference.h"
-#include "ServiceModel/management/CentralSecretService/SecretReferencesDescription.h"
-#include "ServiceModel/management/CentralSecretService/GetSecretsDescription.h"
-#include "ServiceModel/management/CentralSecretService/Secret.h"
-#include "ServiceModel/management/CentralSecretService/SecretsDescription.h"
-#include "Hosting2/LocalSecretServiceManager.h"
+#include <map>
+#include "Common/AsyncOperation.h"
 #include "Common/ConfigSettings.h"
-#include "ServiceModel/ManifestTypes.h"
-#include "ServiceModel/Parser.h"
+#include "Common/File.h"
 #include "Common/FileWriter.h"
-#include "ServiceModel/ReplicationConfigTypes.h"
-#include "Management/CentralSecretService/CentralSecretServiceConfig.h"
-#include "Hosting2/ContainerConfigHelper.h"
-#include "Hosting2/HostingHelper.h"
-#include "resources/Resources.h"
+#include "Common/FormatHandler.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
+#include "resources/Resources.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
+
+#include "Hosting2/HostingHelper.h"
 
 using namespace std;
 using namespace Common;
@@ -69,7 +63,7 @@ public:
     {
         auto thisPtr = AsyncOperation::End<GetSecretStoreRefValuesAsyncOperation>(operation);
         decryptedSecretStoreRef = move(thisPtr->decryptedSecretStoreRefMap_);
-        return thisPtr->Error;
+        return thisPtr->get_Error();
     }
 
 protected:
@@ -116,7 +110,7 @@ private:
         AsyncOperationSPtr const& operation,
         bool expectedCompletedSynchronously)
     {
-        if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+        if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
         {
             return;
         }
@@ -132,7 +126,7 @@ private:
                 error,
                 secretStoreRefs_);
 
-            TryComplete(operation->Parent, move(error));
+            TryComplete(operation->get_State(), move(error));
             return;
         }
 
@@ -143,7 +137,7 @@ private:
             decryptedSecretStoreRefMap_.insert(make_pair(move(key), move(secret.Value)));
         }
 
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->get_State(), move(error));
     }
 
 private:

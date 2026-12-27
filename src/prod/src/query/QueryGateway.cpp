@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "SpecificationTypes.h"
+#include "ServiceModel/QueryMetadataResultHelper.h"
 
 import std;
 import opensf.common.tracing;

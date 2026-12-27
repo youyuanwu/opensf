@@ -132,6 +132,20 @@ Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
 
 Use `import opensf.common.serialization;` for `Common::FabricSerializer`.
 Include `Common/SizeEstimationMacros.h` for `INITIALIZE_SIZE_ESTIMATION`.
+Value headers that define `FABRIC_FIELDS_*` should include
+[`Common/FabricSerialization.h`](../../src/prod/src/Common/FabricSerialization.h).
+It defaults to the header implementation. For implementations that do not
+otherwise need KTL, call `opensf_import_serialization(../MyValue.cpp)` in
+the native CMake branch, as for `ActivityId.cpp` and `NodeInstance.cpp`.
+This enables scanning and sets `OPENSF_IMPORT_SERIALIZATION` per source.
+The wrapper then imports the helper and stream types and includes only the
+field macros and their prerequisites. `check_modules.py` rejects transitive
+`ktl.h` or `FabricSerializationHelper.h` dependencies on these sources.
+Keep this opt-in off module providers and unscanned consumers.
+Clang 21 can select a delayed template from the module if its definition
+is not visible yet. Include prerequisites such as `Common/StringUtility.h`
+before the value header in implementations that instantiate those templates.
+
 Use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
 strings. These call the existing JSON serializer with the supplied flags.
@@ -555,6 +569,10 @@ include `Common/VariableArgument.h` where a global's value is formatted.
 Include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
 Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
 checking an error does not require the serialization framework.
+`Common/SizeEstimatorHelper.h` forward-declares `Federation::NodeId` and
+`Common::LargeInteger`. The two-word estimate and high-word-first
+serialization for `LargeInteger` live in `Common/LargeInteger.cpp` so that
+neither header pulls in KTL.
 
 Include `Common/TimeSpan.h`, `Common/DateTime.h` or `Common/StopwatchTime.h`
 directly for the corresponding time value. Their signed 64-bit tick encoding
@@ -1696,9 +1714,13 @@ Keep KTL template definitions in the sources that operate on the buffers.
 Native `Query`, `HealthManager` and `ClusterManager` build without PCHs.
 Query's 27 sources use [`opensf.query.address`](../../opensf/modules/query/address.cppm)
 for address parsing and generation. Use `query/HandlerTypes.h` for message
-dispatch and `query/SpecificationTypes.h` for query specifications.
-`ServiceModel/QueryResponseTypes.h` brings in the concrete query result
-registrations needed to construct typed replies.
+dispatch. Import [`opensf.query.specifications`](../../opensf/modules/query/specifications.cppm)
+before including an individual list specification. The interface shares
+the aggregate-health merge templates and the result wrappers they need.
+Use `query/ResourceSpecificationTypes.h` for resource queries and
+`ServiceModel/QueryMetadataResultHelper.h` for the query gateway. Keep the
+full `ServiceModel/QueryResponseTypes.h` catalog in the result factory and
+other callers that need all registrations.
 
 The 74 HealthManager sources use
 [`opensf.healthmanager.ids`](../../opensf/modules/healthmanager/ids.cppm)
@@ -1815,6 +1837,11 @@ directly because importing the IPC module here triggers delayed map template
 instantiation errors. Hosting queries and the ServiceModel query factory
 use the same [result specializations](../../src/prod/src/ServiceModel/HostingQueryResultHelpers.h)
 for deployed resources and cleanup requests.
+[`opensf.hosting.subsystem`](../../opensf/modules/hosting/subsystem.cppm)
+shares the subsystem, activator client and package declarations across
+hosting managers. Certificate and principal request implementations use
+[`opensf.hosting.activation`](../../opensf/modules/hosting/activation.cppm)
+without pulling in the subsystem.
 
 ### Run a native stateless service
 
@@ -1876,6 +1903,9 @@ declarations for model types. Do not include `Common.Stdafx.h` or
 Native `objects_FailoverFM` scans all sources without a PCH. The private
 [FM interfaces](../../opensf/modules/failover/fm) separate partition state,
 replica processing, caches, upgrades and diagnostics from the live manager.
+Use [`opensf.failover.fm.operations`](../../opensf/modules/failover/fm/operations.cppm)
+for operations that need the manager, service cache and commit queues
+together. Keep individual operation headers outside the module.
 Keep the five event constructors in `fm/EventSource.cpp` so
 `opensf.failover.fm.events` can declare writers without pulling in their
 payload implementations. For delayed queue or store templates that need

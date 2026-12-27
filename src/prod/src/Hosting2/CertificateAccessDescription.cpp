@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ManifestTypes.h"
-#include "Hosting2/CertificateAccessDescription.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.hosting.activation;
 import opensf.common.formatting;
 
 using namespace std;
