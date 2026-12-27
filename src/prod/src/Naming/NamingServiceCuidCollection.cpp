@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializer.h"
+#include "Common/Global.h"
+#include "Common/NamingUri.h"
+#include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
+#include "NamingServiceCuidCollection.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.naming.config;
 
 namespace Naming
 {

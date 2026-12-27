@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "StoreRequestTypes.h"
+#include "ServiceAdminTypes.h"
+#include "RemoveServiceAtNameOwnerAsyncOperation.h"
+#include "WriteServiceAtNameOwnerAsyncOperation.h"
+#include "StoreService.ProcessInnerCreateServiceRequestAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

@@ -3,7 +3,32 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "StoreRequestTypes.h"
+#include "Common/AsyncWorkJobQueue.h"
+#include "Reliability/Failover/ResolverTypes.h"
+#include "systemservices/SystemServiceMessageFilter.h"
+#include "NamingStoreJobQueueConfigSettingsHolder.h"
+#include "RecoverPrimaryAsyncOperation.h"
+#include "StoreService.ProcessCreateNameRequestAsyncOperation.h"
+#include "StoreService.ProcessDeleteNameRequestAsyncOperation.h"
+#include "StoreService.ProcessNameExistsRequestAsyncOperation.h"
+#include "StoreService.ProcessInnerCreateNameRequestAsyncOperation.h"
+#include "StoreService.ProcessInnerDeleteNameRequestAsyncOperation.h"
+#include "StoreService.ProcessCreateServiceRequestAsyncOperation.h"
+#include "StoreService.ProcessUpdateServiceRequestAsyncOperation.h"
+#include "StoreService.ProcessDeleteServiceRequestAsyncOperation.h"
+#include "StoreService.ProcessInnerCreateServiceRequestAsyncOperation.h"
+#include "StoreService.ProcessInnerUpdateServiceRequestAsyncOperation.h"
+#include "StoreService.ProcessInnerDeleteServiceRequestAsyncOperation.h"
+#include "StoreService.ProcessEnumeratePropertiesRequestAsyncOperation.h"
+#include "StoreService.ProcessEnumerateSubNamesRequestAsyncOperation.h"
+#include "StoreService.ProcessPropertyBatchRequestAsyncOperation.h"
+#include "StoreService.ProcessServiceExistsRequestAsyncOperation.h"
+#include "StoreService.ProcessPrefixResolveRequestAsyncOperation.h"
+#include "StoreService.ProcessInvalidRequestAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;

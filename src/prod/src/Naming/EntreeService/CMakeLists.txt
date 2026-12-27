@@ -1,12 +1,5 @@
 set( LINUX_SOURCES
-    ../CacheModeHeader.cpp
-    ../Constants.cpp
-    ../NamingMessage.cpp
-    ../NamingCommonEventSource.cpp
-    ../NamingConfig.cpp
-    ../NamingService.cpp
-    ../NamingServiceCuidCollection.cpp
-    ../NamingUtility.cpp
+    ${naming_common_sources}
     ../BroadcastEventManager.cpp
     ../BroadcastRequestEntry.cpp
     ../BroadcastRequestVector.cpp
@@ -90,7 +83,7 @@ include_directories("..")
 
 add_library(objects_EntreeService OBJECT ${LINUX_SOURCES})
 add_precompiled_header(objects_EntreeService ../stdafx.h)
-add_library(${lib_EntreeService} STATIC $<TARGET_OBJECTS:objects_EntreeService>)
+add_library(${lib_EntreeService} STATIC ${naming_common_objects} $<TARGET_OBJECTS:objects_EntreeService>)
 
 set_target_properties(${lib_EntreeService} PROPERTIES 
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR}) 

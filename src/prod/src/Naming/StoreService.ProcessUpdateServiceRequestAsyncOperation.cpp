@@ -3,9 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+#include "StoreRequestTypes.h"
+#include "UpdateServiceAtAuthorityAsyncOperation.h"
+#include "StoreService.ProcessUpdateServiceRequestAsyncOperation.h"
 
-#include "stdafx.h"
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

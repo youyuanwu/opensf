@@ -3,13 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <string>
+#include "Common/DateTime.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceComponent.h"
+#include "RequestInstance.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {
     using namespace Common;
     using namespace std;
-    using namespace Transport;
 
     StringLiteral const TraceComponent("RequestInstance");
 

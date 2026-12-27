@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "StoreServiceTypes.h"
+#include "MessageTypes.h"
+#include "PrimaryRecoveryHeader.h"
+#include "RecoverPrimaryAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

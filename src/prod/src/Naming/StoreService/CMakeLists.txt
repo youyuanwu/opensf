@@ -1,12 +1,5 @@
 set( LINUX_SOURCES
-    ../CacheModeHeader.cpp
-    ../Constants.cpp
-    ../NamingMessage.cpp
-    ../NamingCommonEventSource.cpp
-    ../NamingConfig.cpp
-    ../NamingService.cpp
-    ../NamingServiceCuidCollection.cpp
-    ../NamingUtility.cpp
+    ${naming_common_sources}
     ../HierarchyNameData.cpp
     ../HierarchyNameState.cpp
     ../MockServiceTableEntryCache.cpp
@@ -51,11 +44,15 @@ include_directories("..")
 
 add_library(objects_StoreService OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
-    target_precompile_headers(objects_StoreService REUSE_FROM objects_EntreeService)
+    set_target_properties(objects_StoreService PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_sources(objects_StoreService PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${naming_modules}/hierarchy.cppm")
 else()
     add_precompiled_header(objects_StoreService ../stdafx.h)
 endif()
-add_library(${lib_StoreService} STATIC $<TARGET_OBJECTS:objects_StoreService>)
+add_library(${lib_StoreService} STATIC ${naming_common_objects} $<TARGET_OBJECTS:objects_StoreService>)
 
 set_target_properties(${lib_StoreService} PROPERTIES 
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR}) 
