@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
+#include <cerrno>
 
 import std;
 import opensf.common.tracing;
@@ -75,10 +76,10 @@ NTSTATUS DeviceIoControl(
         switch (status)
         {
         case STATUS_INVALID_PARAMETER:
-            SetLastError(ERROR_INVALID_PARAMETER);
+            errno = ERROR_INVALID_PARAMETER;
             break;
         case (NTSTATUS)STATUS_INVALID_HANDLE:
-            SetLastError(ERROR_INVALID_HANDLE);
+            errno = ERROR_INVALID_HANDLE;
             break;
         }
     }

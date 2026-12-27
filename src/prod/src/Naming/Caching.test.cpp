@@ -6,12 +6,14 @@
 #include "NamingTestTypes.h"
 
 #include "Common/Config.h"
+#include "Common/Random.h"
 
 #include "FauxStore.h"
 #include "FauxFM.h"
 #include "RouterTestHelper.h"
 #include "TestNodeWrapper.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 

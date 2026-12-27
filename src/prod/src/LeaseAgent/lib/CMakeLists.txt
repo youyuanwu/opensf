@@ -8,6 +8,12 @@ set( LINUX_SOURCES
 
 include_directories("..")
 
+if(WIN32)
+    list(APPEND LINUX_SOURCES ../LeaseAgent.Windows.cpp)
+else()
+    list(APPEND LINUX_SOURCES ../LeaseAgent.Linux.cpp)
+endif()
+
 add_library(objects_LeaseAgent OBJECT ${LINUX_SOURCES})
 add_library(${lib_LeaseAgent} STATIC $<TARGET_OBJECTS:objects_LeaseAgent>)
 

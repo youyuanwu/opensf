@@ -5,13 +5,11 @@
 
 #pragma once
 
-#include "Common/ByteBuffer.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Endpoint.h"
 #include "Common/Event.h"
 #include "Common/FabricComponent.h"
 #include "Common/Global.h"
-#include "Common/Random.h"
 #include "Common/RootedObject.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/Timer.h"
@@ -20,9 +18,6 @@
 #include <schannel.h>
 #include "LeaseAgentInstance.h"
 #include "Lease/inc/public/leaselayerinc.h"
-
-#define DISK_PROBE_FILE_NAME L"LeaseHeartbeat.tmp"
-#define DISK_PROBE_REOPEN_FILE_NAME L"LeaseHeartbeatReopen.tmp"
 
 // TODO: LeaseAgent and LeasePartner Source Code will be moving to ~src\Lease\Api directory later.
 
@@ -241,6 +236,7 @@ namespace LeaseWrapper
         BOOL SetSecurityDescriptor();
 
         void TryStartHeartbeat();
+        void StopHeartbeat();
 
         // Corresponding to the Owner of this Lease Agent
         LeaseAgentConfiguration leaseAgentConfig_;
@@ -279,11 +275,8 @@ namespace LeaseWrapper
         Common::HHandler maintenanceIntervalChangeHandler_;
         Common::HHandler processAssertExitTimeoutChangeHandler_;
         Common::HHandler delayLeaseAgentCloseIntervalChangeHandler_;
-#endif
         Common::TimerSPtr heartbeatTimer_; // Timer for disk probing
-        HANDLE diskProbeFileHandle_; // File handle for disk probing
-        Common::ByteBuffer diskProbeBuffer_; // Disk probing buffer
+#endif
         static std::function<void(int, std::wstring const &, std::wstring const &)> healthReportCallback_;
-        Common::Random random_;
     };
 }

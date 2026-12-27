@@ -15,6 +15,7 @@
 #include "Transport/TransportFwd.h"
 #include "Lease/inc/public/leaselayerpublic.h"
 #include "LeaseAgent/DummyLeaseDriver.h"
+#include "LeaseAgent/LeaseDriverError.h"
 
 import std;
 import opensf.common.tracing;
@@ -243,7 +244,7 @@ HANDLE WINAPI Dummy_EstablishLease(
     AppContextSPtr const & monitor = GetApp(wstring(RemoteApplicationIdentifier));
     if (!monitor)
     {
-        SetLastError(ERROR_RETRY);;
+        LeaseWrapper::SetLeaseDriverError(ERROR_RETRY);
         return NULL;
     }
 

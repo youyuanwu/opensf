@@ -201,8 +201,6 @@ Return Value:
         goto Error;
     }
 
-    //RtlZeroMemory(LeasingApplicationContext, sizeof(LEASING_APPLICATION_CONTEXT));
-
     //
     // Populate leasing application context.
     //
@@ -385,14 +383,12 @@ Routine Description:
     Allocate memory for a listen endpoint struct.
 --*/
 {
-    auto ListenEndPoint = new TRANSPORT_LISTEN_ENDPOINT();
+    auto ListenEndPoint = new (std::nothrow) TRANSPORT_LISTEN_ENDPOINT{};
     if (NULL == ListenEndPoint)
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Listen endpoint allocation failed", 0);
         return NULL;
     }
-
-    RtlZeroMemory(ListenEndPoint, sizeof(TRANSPORT_LISTEN_ENDPOINT));
 
     return ListenEndPoint;
 }

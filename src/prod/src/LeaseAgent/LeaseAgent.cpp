@@ -4,16 +4,15 @@
 // ------------------------------------------------------------
 
 #include "LeaseAgent/LeaseAgent.h"
-#include "Common/AsyncFile.h"
 #include "Common/CompletedAsyncOperation.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Path.h"
 #include "Common/SecurityConfig.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
+#include "Common/WinErrorCategory.h"
 #include "Lease/inc/public/leaselayerpublic.h"
 #include "LeaseAgent/DummyLeaseDriver.h"
 #include "LeaseAgent/LeaseConfig.h"
+#include "LeaseAgent/LeaseDriverError.h"
 #include "LeaseAgent/LeasePartner.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Federation/FederationConfig.h"
@@ -35,7 +34,17 @@ StringLiteral const TraceReport("Report");
 StringLiteral const TraceArbitration("Arbitration");
 StringLiteral const TraceCertVerify("RemoteCertVerify");
 StringLiteral const TraceSecSettings("SecuritySettings");
-StringLiteral const TraceHeartbeat("Heartbeat");
+
+namespace
+{
+    bool CopyEndpointField(std::span<wchar_t> field, std::wstring_view value)
+    {
+        if (value.size() >= field.size() || value.contains(L'\0')) return false;
+        std::ranges::copy(value, field.begin());
+        field[value.size()] = L'\0';
+        return true;
+    }
+}
 
 #pragma region Callbacks
 void WINAPI OnLeaseEstablished( __in HANDLE leaseHandle, __in LPCWSTR remoteLeasingApplicationId, __in PVOID context )
@@ -121,9 +130,7 @@ void WINAPI OnRemoteCertificateVerify(
     }
 
 }
-#endif
 
-#if !defined(PLATFORM_UNIX)
 void WINAPI OnHealthReport(
     int reportCode,
     LPCWSTR dynamicProperty,
@@ -267,7 +274,7 @@ void LeaseAgent::UnregisterLeasingApplication(HANDLE handle, wstring const & lea
     {
         if (!::UnregisterLeasingApplication(handle, isDelayed))
         {
-            DWORD errorCode = GetLastError();
+            DWORD errorCode = microsoft::GetLastErrorCode().value();
             WriteWarning(TraceState,
                 "{0}@{1} failed to unregister handle {2} with error: {3}",
                 leasingApplicationId, leaseAgentConfig_.localLeaseAddress_,
@@ -445,7 +452,7 @@ BOOL LeaseAgent::CompleteRemoteCertificateVerification(
     }
     else
     {
-        DWORD errorCode = GetLastError();
+        DWORD errorCode = microsoft::GetLastErrorCode().value();
 
         WriteWarning(TraceState, "lease agent complete remote cert verify failed: operation {0}, verify result {1}, error code {2}", 
             RemoteCertVerifyCallbackOperation, verifyResult, errorCode);
@@ -477,16 +484,12 @@ LeaseAgent::LeaseAgent(
     addressResolveType_(ResolveOptions::Invalid),
     leaseDurationChangeHandler_(0),
     leaseDurationAcrossFDChangeHandler_(0),
-    unresponsiveDurationChangeHandler_(0),
+    unresponsiveDurationChangeHandler_(0)
 #if !defined(PLATFORM_UNIX)
-    maintenanceIntervalChangeHandler_(0),
+    , maintenanceIntervalChangeHandler_(0),
     processAssertExitTimeoutChangeHandler_(0),
-    delayLeaseAgentCloseIntervalChangeHandler_(0),
+    delayLeaseAgentCloseIntervalChangeHandler_(0)
 #endif
-    random_(),
-    heartbeatTimer_(),
-    diskProbeFileHandle_(INVALID_HANDLE_VALUE),
-    diskProbeBuffer_(Federation::FederationConfig::GetConfig().DiskProbeBufferSectorCount * Federation::FederationConfig::GetConfig().DiskSectorSize, (unsigned char) Federation::FederationConfig::GetConfig().DiskProbeBufferData)
 {
 #ifndef PLATFORM_UNIX
     if (securitySettings.SecurityProvider() == SecurityProvider::Ssl)
@@ -547,9 +550,7 @@ bool LeaseAgent::InitializeCertHashStore(SecuritySettings const & securitySettin
 
     return true;
 }
-#endif
 
-#ifndef PLATFORM_UNIX
 BOOL LeaseAgent::UpdateCertificate()
 {
     if ( !dummyLeaseDriverEnabled_ )
@@ -589,6 +590,11 @@ bool LeaseAgent::InitializeListenEndpoint(
     TRANSPORT_LISTEN_ENDPOINT & listenEndPoint)
 {
     WriteInfo(TraceState, "Resolve ListenEndPoint for lease agent: {0}", LeaseAgentAddress);
+    if (LeaseAgentAddress.contains(L'\0'))
+    {
+        SetLeaseDriverError(ERROR_INVALID_PARAMETER);
+        return false;
+    }
 
     // Set resolve type if necessary
     Transport::ResolveOptions::Enum resolveTypeLocal = ResolveOptions::Invalid;
@@ -600,7 +606,7 @@ bool LeaseAgent::InitializeListenEndpoint(
         if (!ResolveOptions::TryParse(transportConfig.ResolveOption, resolveType))
         {
             WriteError(TraceState, "InitializeResolveType failed as parse the resolve options {0} failed", transportConfig.ResolveOption);
-            SetLastError(ERROR_INVALID_PARAMETER);
+            SetLeaseDriverError(ERROR_INVALID_PARAMETER);
             listenEndPoint.ResolveType = AF_UNSPEC;
             return false;
         }
@@ -630,25 +636,23 @@ bool LeaseAgent::InitializeListenEndpoint(
                 "Failed to parse {0} as lease agent address string",
                 LeaseAgentAddress);
 
-            SetLastError(ERROR_INVALID_PARAMETER);
+            SetLeaseDriverError(ERROR_INVALID_PARAMETER);
             return false;
         }
 
         listenEndPoint.Port = static_cast<unsigned short>(port);
 
-        if (wcsncpy_s(listenEndPoint.Address, std::size(listenEndPoint.Address), hostname.c_str(), _TRUNCATE) == STRUNCATE)
+        if (!CopyEndpointField(listenEndPoint.Address, hostname))
         {
-            WriteError(
-                TraceState,
-                "hostname {0} is too long",
-                hostname);
-
+            WriteError(TraceState, "Invalid lease hostname: {0}", hostname);
+            SetLeaseDriverError(ERROR_INVALID_PARAMETER);
             return false;
         }
     }
     else
     {
         WriteError(TraceState, "Encountered unexpected error {0} when parsing {1}", error, LeaseAgentAddress);
+        SetLeaseDriverError(ERROR_INVALID_PARAMETER);
         return false;
     }
 
@@ -657,17 +661,10 @@ bool LeaseAgent::InitializeListenEndpoint(
         AcquireReadLock lockInScope(leaseAgent->leaseSecurityLock_);
         if (SecurityProvider::IsWindowsProvider(leaseAgent->leaseSecurity_->SecurityProvider))
         {
-            if (wcsncpy_s(
-                listenEndPoint.SspiTarget,
-                std::size(listenEndPoint.SspiTarget),
-                SecurityConfig::GetConfig().ClusterSpn.c_str(),
-                _TRUNCATE) == STRUNCATE)
+            if (!CopyEndpointField(listenEndPoint.SspiTarget, SecurityConfig::GetConfig().ClusterSpn))
             {
-                WriteError(
-                    TraceState,
-                    "ClusterSpn {0} is too long",
-                    SecurityConfig::GetConfig().ClusterSpn);
-
+                WriteError(TraceState, "Invalid ClusterSpn: {0}", SecurityConfig::GetConfig().ClusterSpn);
+                SetLeaseDriverError(ERROR_INVALID_PARAMETER);
                 return false;
             }
         }
@@ -759,7 +756,7 @@ ErrorCode LeaseAgent::OnOpen()
     {
         if (!SetSecurityDescriptor())
         {
-            DWORD winErrorCode = GetLastError();
+            DWORD winErrorCode = microsoft::GetLastErrorCode().value();
             WriteError(TraceSecSettings, "Lease agent could not be opened because SetSecurityDescriptor failed with error code {0}", winErrorCode);
             return Common::ErrorCode::FromWin32Error(winErrorCode);
         }        
@@ -767,7 +764,7 @@ ErrorCode LeaseAgent::OnOpen()
 
     if (appHandle_ == NULL)
     {
-        DWORD errorCode = GetLastError();
+        DWORD errorCode = microsoft::GetLastErrorCode().value();
 
         if (errorCode == ERROR_ACCESS_DENIED)
         {
@@ -847,14 +844,7 @@ void LeaseAgent::Cleanup(bool isDelayed)
         UnregisterLeasingApplication(oldHandle, id, isDelayed);
     }
 
-    if (heartbeatTimer_)
-    {
-        heartbeatTimer_->Cancel();
-        if (diskProbeFileHandle_ != INVALID_HANDLE_VALUE)
-        {
-            CloseHandle(diskProbeFileHandle_);
-        }
-    }
+    StopHeartbeat();
 
     pRoot_ = nullptr; // Release Reference
 }
@@ -1038,7 +1028,7 @@ bool LeaseAgent::getIsLeaseExpired()
     LONGLONG kernelNow = 0;
     if (!GetLeasingApplicationExpirationTime(&milliseconds, &kernelNow))
     {
-        DWORD errorCode = GetLastError();
+        DWORD errorCode = microsoft::GetLastErrorCode().value();
         ASSERT_IF( errorCode != ERROR_INVALID_HANDLE &&
             errorCode != ERROR_INVALID_PARAMETER &&
             errorCode != STATUS_INVALID_PARAMETER,
@@ -1188,7 +1178,7 @@ void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, __
     
     if (!CompleteArbitrationSuccessProcessing(appHandle_, localInstance, remoteLeaseAddress, remoteInstance, ConvertTimeSpanToMilliseconds(localTTL), ConvertTimeSpanToMilliseconds(remoteTTL), isDelayed))
     {
-        DWORD errorCode = GetLastError();
+        DWORD errorCode = microsoft::GetLastErrorCode().value();
         ASSERT_IF(errorCode != ERROR_INVALID_HANDLE && errorCode != ERROR_INVALID_PARAMETER,
             "{0} got invalid error code {1} from CompleteArbitrationSuccessProcessing",
             *this, errorCode);
@@ -1411,7 +1401,7 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
     {
         if(::UpdateSecuritySettings(appHandle_, &(leaseSecurity_->Settings())) == FALSE)
         {
-            winErrorCode = GetLastError();
+            winErrorCode = microsoft::GetLastErrorCode().value();
             WriteError(TraceSecSettings, "Update Certificate failed with error code {0}", winErrorCode);
             return Common::ErrorCode::FromWin32Error(winErrorCode);
         }
@@ -1457,185 +1447,6 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
 void LeaseAgent::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("{0}@{1}", leaseAgentConfig_.leasingApplicationId_, leaseAgentConfig_.localLeaseAddress_);
-}
-
-void LeaseAgent::TryStartHeartbeat()
-{
-    #ifndef PLATFORM_UNIX
-     
-    if (Federation::FederationConfig::GetConfig().HeartbeatInterval != TimeSpan::Zero &&!heartbeatTimer_)
-    {
-        wstring fabricDataRoot;
-        ErrorCode errorCode = FabricEnvironment::GetFabricDataRoot(fabricDataRoot);
-        wstring filename;
-        wstring reopenFilename;
-        if (errorCode.IsSuccess())
-        {
-            filename = Path::Combine(fabricDataRoot, DISK_PROBE_FILE_NAME);
-            reopenFilename = Path::Combine(fabricDataRoot, DISK_PROBE_REOPEN_FILE_NAME);
-        }
-        else
-        {
-            filename = DISK_PROBE_FILE_NAME;
-            reopenFilename = DISK_PROBE_REOPEN_FILE_NAME;
-        }
-
-        WriteInfo(TraceHeartbeat, "Disk probe {0}, filename = {1}, reopen filename = {2}, buffer data = {3}, size = {4}, sector count = {5}, disk sector size = {6}, reopen file = {7}",
-            *this,
-            filename,
-            reopenFilename,
-            Federation::FederationConfig::GetConfig().DiskProbeBufferData,
-            Federation::FederationConfig::GetConfig().DiskProbeBufferSectorCount * Federation::FederationConfig::GetConfig().DiskSectorSize,
-            Federation::FederationConfig::GetConfig().DiskProbeBufferSectorCount,
-            Federation::FederationConfig::GetConfig().DiskSectorSize,
-            Federation::FederationConfig::GetConfig().DiskProbeReopenFile
-            );
-
-        ComponentRootSPtr pRoot = Root.shared_from_this();
-        heartbeatTimer_ = Timer::Create("Lease.Heartbeat", [this, pRoot, fabricDataRoot, filename, reopenFilename](TimerSPtr const & timer)
-        {
-            int diskProbeBufferSectorCount = Federation::FederationConfig::GetConfig().DiskProbeBufferSectorCount;
-            int diskProbeBufferSize = Federation::FederationConfig::GetConfig().DiskProbeBufferSectorCount * Federation::FederationConfig::GetConfig().DiskSectorSize;
-            int diskProbeBufferData = Federation::FederationConfig::GetConfig().DiskProbeBufferData;
-            
-            if (diskProbeBufferSectorCount < 0 ||/* random size */
-                (diskProbeBufferSize >= 0 && diskProbeBufferSize != diskProbeBuffer_.size()) ||/* fixed size */
-                (diskProbeBufferSize != 0 && diskProbeBufferData < 0) ||/* random data*/
-                (diskProbeBuffer_.size() > 0 && diskProbeBuffer_[0] != diskProbeBufferData))/* fixed data*/
-            {
-                if (diskProbeBufferSectorCount < 0)// random size
-                {
-                    diskProbeBufferSize = (random_.Next(diskProbeBufferSectorCount * -1) + 1) * Federation::FederationConfig::GetConfig().DiskSectorSize;
-                }
-
-                WriteInfo(TraceHeartbeat, "Disk probe {0}, update buffer data = {1} -> {2}, size = {3} -> {4}, sector count = {5}, disk sector size = {6}",
-                    *this,
-                    diskProbeBuffer_.size() > 0 ? diskProbeBuffer_[0] : 0,
-                    (int) diskProbeBufferData,
-                    diskProbeBuffer_.size(),
-                    diskProbeBufferSize,
-                    diskProbeBufferSectorCount,
-                    Federation::FederationConfig::GetConfig().DiskSectorSize);
-
-                if (diskProbeBufferData >= 0)// fixed data
-                {
-                    diskProbeBuffer_.assign(diskProbeBufferSize, (char)diskProbeBufferData);
-                }
-                else// random data
-                {
-                    diskProbeBuffer_.resize(diskProbeBufferSize, (char)diskProbeBufferData);
-                    random_.NextBytes(diskProbeBuffer_);
-                }
-            }
-
-            HANDLE diskProbeReopenFileHandle = INVALID_HANDLE_VALUE;
-            // We cache this value in case the value changed during the disk probe process
-            bool diskProbeReopenFile = Federation::FederationConfig::GetConfig().DiskProbeReopenFile;
-            HANDLE currentDiskProbeFileHandle = INVALID_HANDLE_VALUE;
-
-            if (!diskProbeReopenFile)
-            {
-                // Do not reopen file, use single file
-                // if size is 0, disable disk probe
-                if (diskProbeBufferSize > 0 && diskProbeFileHandle_ == INVALID_HANDLE_VALUE)
-                {
-                    diskProbeFileHandle_ = ::CreateFile(
-                        filename.c_str(),
-                        GENERIC_WRITE,
-                        FILE_SHARE_WRITE,
-                        NULL,
-                        OPEN_ALWAYS,
-                        FILE_FLAG_WRITE_THROUGH | FILE_FLAG_NO_BUFFERING | FILE_FLAG_OVERLAPPED,
-                        NULL);
-                    currentDiskProbeFileHandle = diskProbeFileHandle_;
-                }
-            }
-            else
-            {
-                // Reopen file
-                if (diskProbeBufferSize > 0)
-                {
-                    diskProbeReopenFileHandle = ::CreateFile(
-                        reopenFilename.c_str(),
-                        GENERIC_WRITE,
-                        FILE_SHARE_WRITE,
-                        NULL,
-                        OPEN_ALWAYS,
-                        FILE_FLAG_WRITE_THROUGH | FILE_FLAG_NO_BUFFERING | FILE_FLAG_OVERLAPPED,
-                        NULL);
-                    currentDiskProbeFileHandle = diskProbeReopenFileHandle;
-                }
-            }
-
-            if (diskProbeBufferSize == 0)// disable disk probe, but still do heartbeat
-            {
-                WriteInfo(TraceHeartbeat, "Disk probe {0}, disabled, but continue heartbeat.", *this);
-
-                ::UpdateHeartbeatResult(ERROR_SUCCESS);
-
-                // restart timer
-                timer->Change(Federation::FederationConfig::GetConfig().HeartbeatInterval);
-            }
-            else if (currentDiskProbeFileHandle != INVALID_HANDLE_VALUE)// enable disk probe
-            {
-                // Create a stopwatchtime to time the write operation
-                Common::StopwatchTime writeStartTime = Common::Stopwatch::Now();
-
-                Common::AsyncFile::BeginWriteFile(currentDiskProbeFileHandle, diskProbeBuffer_, TimeSpan::MaxValue, [this, pRoot, timer, currentDiskProbeFileHandle, diskProbeReopenFile, writeStartTime](AsyncOperationSPtr const& writeFileOperation)
-                {
-                    DWORD winError;
-                    ErrorCode result = Common::AsyncFile::EndWriteFile(writeFileOperation, winError);
-                    WriteInfo(TraceHeartbeat, "Disk probe error code = {0}", winError);
-
-                    // Write operation time = stop - start
-                    Common::StopwatchTime writeStopTime = Common::Stopwatch::Now();
-                    WriteInfo(TraceHeartbeat, "Disk probe time = {0}", writeStopTime - writeStartTime);
-
-                    // check to see if we want to reopen the file
-                    if (diskProbeReopenFile)
-                    {
-                        WriteInfo(TraceHeartbeat, "Disk probe reopen file.");
-
-                        BOOL closeRes = CloseHandle(currentDiskProbeFileHandle);
-                        if (closeRes == 0)
-                        {
-                            WriteWarning(TraceHeartbeat, "Cannot close disk probe file, error {0}", GetLastError());
-                        }
-                    }
-
-                    // white list some error code
-                    if (result.IsErrno(ERROR_DISK_FULL) || result.IsErrno(ERROR_HANDLE_DISK_FULL))
-                    {
-                        ::UpdateHeartbeatResult(ERROR_SUCCESS);
-                    }
-                    else
-                    {
-                        ::UpdateHeartbeatResult(winError);
-                    }
-
-                    // restart timer
-                    timer->Change(Federation::FederationConfig::GetConfig().HeartbeatInterval);
-                }, nullptr);
-            }
-            else// file open error
-            {
-                WriteWarning(TraceHeartbeat, "Disk probe {0}, cannot open disk probing file, error {1}", *this, GetLastError());
-                // restart timer to retry
-                timer->Change(Federation::FederationConfig::GetConfig().HeartbeatInterval);
-            }
-        },
-        false/* concurrent */);
-
-        heartbeatTimer_->SetCancelWait();
-
-        //start probing immediately
-        heartbeatTimer_->Change(TimeSpan::Zero);
-    }
-    else
-    {
-        WriteWarning(TraceHeartbeat, "Heartbeat {0}, is disabled, heartbeat interval = 0", *this);
-    }
-    #endif
 }
 
 void LeaseAgent::SetHealthReportCallback(std::function<void(int, wstring const &, wstring const &)> & callback)

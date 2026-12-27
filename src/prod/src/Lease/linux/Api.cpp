@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
+#include <cerrno>
 
 import std;
 import opensf.common.tracing;
@@ -561,7 +562,7 @@ Return Value:
     if (NULL == LeasingApplicationHandle || 
         INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
 
-        SetLastError(ERROR_INVALID_HANDLE);
+        errno = ERROR_INVALID_HANDLE;
         
         return RetVal;
     }
@@ -733,7 +734,6 @@ Return Value:
 */
 {
     DWORD BytesReturned = 0;
-    DWORD LastError = ERROR_SUCCESS;
 
     //
     // Must call this function before initiating each asynchronous
@@ -754,22 +754,9 @@ Return Value:
         sizeof(LEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER),
         &BytesReturned);
 
-    //
-    // Check return code of DeviceIoControl.
-    //
+    // The Linux driver returns STATUS_PENDING directly, which NT_SUCCESS accepts.
     if (!NT_SUCCESS(DeviceIoctlReturn)) {
-
-        //
-        // Retrieve last error.
-        //
-        LastError = GetLastError();
-
-        //
-        // Check this exact error code. Any other error code is a failure.
-        //
-        if (ERROR_IO_PENDING != LastError) {
-            return FALSE;
-        }
+        return FALSE;
     }
 
     Common::Assert::SetCrashLeasingApplicationCallback(CrashLeasingApplication);
@@ -831,9 +818,9 @@ Return Value:
     //
     // Check arguments.
     //
-    if (NULL == SocketAddress) {
+    if (NULL == SocketAddress || NULL == LeaseConfigDurations) {
 
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
 
         return NULL;
     }
@@ -841,7 +828,6 @@ Return Value:
     //
     // Initialize device IOCTL input buffer.
     //
-    if (!LeaseConfigDurations) return NULL;
     DeviceIoctlInputBuffer.SocketAddress = *SocketAddress;
     DeviceIoctlInputBuffer.LeaseConfigDurations = *LeaseConfigDurations;
 
@@ -874,7 +860,7 @@ Return Value:
         if (BytesReturned != 0 && DeviceIoctlOutputBuffer.KernelModeVersion != LEASE_DRIVER_VERSION)
         {
             LeaseLayerEvents.UserKernelVersionMismatch(LEASE_DRIVER_VERSION, DeviceIoctlOutputBuffer.KernelModeVersion);
-            SetLastError(ERROR_REVISION_MISMATCH);
+            errno = ERROR_REVISION_MISMATCH;
         }
 
         ASSERT_IFNOT(NULL == DeviceIoctlOutputBuffer.LeaseAgentHandle, "CreateLeaseAgent LeaseAgentHandle is not NULL ");
@@ -941,7 +927,7 @@ Return Value:
     //
     if (NULL == SocketAddress) {
 
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
 
         return FALSE;
     }
@@ -1200,7 +1186,7 @@ Return Value:
             &WcharLength
             ))
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return NULL;
     }
 
@@ -1374,7 +1360,7 @@ Return Value:
     if (NULL == LeasingApplicationHandle || 
         INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
 
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
 
         return FALSE;
     }
@@ -1384,7 +1370,7 @@ Return Value:
     //
     if (!UnregisterLeasingApplicationWaitForZeroRefCount(LeasingApplicationHandle)) {
 
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
 
         return FALSE;
     }
@@ -1479,7 +1465,7 @@ Return Value:
             )
         ) {
 
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
 
         return NULL;
     }
@@ -1588,7 +1574,7 @@ Return Value:
             &WcharLength)
         )
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
 
@@ -1685,7 +1671,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeasingApplication
         ) {
 
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
 
         return FALSE;
     }
@@ -1778,7 +1764,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeasingApplication
         ) {
 
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
 
         return FALSE;
     }
@@ -1904,7 +1890,7 @@ Return Value:
         0 > remoteTTL ||
         NULL == remoteSocketAddress) {
 
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
 
         return FALSE;
     }
@@ -1976,7 +1962,7 @@ Return Value:
     //
     if (NULL == RemoteCertVerifyCallbackOperation)
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
 
@@ -2025,7 +2011,7 @@ UpdateSecuritySettings(
     //
     if (NULL == LeasingApplication || INVALID_HANDLE_VALUE == LeasingApplication)
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
 
@@ -2079,7 +2065,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeaseAgentHandle || 
         IsValidSecurityDescriptor(selfRelativeSecurityDescriptor) == FALSE) // lease driver code will verify if the input is in self-relative format
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return ret;
     }
 
@@ -2092,7 +2078,7 @@ Return Value:
     PBYTE inputBuffer = new BYTE[inputBufferSize];
     if (NULL == inputBuffer)
     {
-        SetLastError(ERROR_NO_SYSTEM_RESOURCES);
+        errno = ERROR_NO_SYSTEM_RESOURCES;
         return ret;
     }
 
@@ -2168,7 +2154,7 @@ Return Value:
     //
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
 
@@ -2228,7 +2214,7 @@ Return Value:
     if (NULL == LeaseAgentHandle || 
         INVALID_HANDLE_VALUE == LeaseAgentHandle)
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return ret;
     }
 
@@ -2278,7 +2264,7 @@ Routine Description: Retrieve the existing lease relationship duration from driv
 
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
 
@@ -2354,7 +2340,7 @@ Call GetLastError to retrieve the actual error that occured.
     //
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
 
@@ -2363,7 +2349,7 @@ Call GetLastError to retrieve the actual error that occured.
     //
     if (alias.size() >= std::size(DeviceIoctlInputBuffer.Alias))
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
     DeviceIoctlInputBuffer.LocalSocketAddress = *LocalSocketAddress;
@@ -2412,7 +2398,7 @@ Call GetLastError to retrieve the actual error that occured.
 
     if (alias.size() >= std::size(DeviceIoctlInputBuffer.Alias))
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
     std::ranges::copy(alias, DeviceIoctlInputBuffer.Alias);

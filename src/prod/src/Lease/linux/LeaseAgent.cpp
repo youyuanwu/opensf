@@ -4841,7 +4841,7 @@ Routine Description:
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    RtlZeroMemory(RelayMsgBuf, RelayMsgSize);
+    std::memset(RelayMsgBuf, 0, RelayMsgSize);
 
     //
     // First copy the forward message without the address section

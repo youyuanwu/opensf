@@ -1,4 +1,5 @@
 #include "Lease/linux/LeaseTypes.h"
+#include <cerrno>
 
 import std;
 import boost.ut;
@@ -9,6 +10,18 @@ namespace
 
     const suite<"LeaseWire"> tests = []
     {
+        "LeaseWire/MissingDurationsReplaceStaleDriverError"_test = []
+        {
+            TRANSPORT_LISTEN_ENDPOINT endpoint{};
+            HANDLE agent = nullptr;
+            errno = ERROR_IO_PENDING;
+            auto app = RegisterLeasingApplication(&endpoint, L"invalid", nullptr, 2000, 10000, 3, 2,
+                nullptr, 1000, [](PVOID) {}, [](LPCWSTR, PVOID) {}, nullptr, nullptr, nullptr, nullptr, &agent);
+            int error = errno;
+            expect(app == nullptr && agent == nullptr);
+            expect(error == ERROR_INVALID_PARAMETER);
+        };
+
         "LeaseWire/EndpointKeepsItsUtf16TerminatorAndPort"_test = []
         {
             TRANSPORT_LISTEN_ENDPOINT endpoint{};

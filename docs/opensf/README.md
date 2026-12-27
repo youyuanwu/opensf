@@ -442,8 +442,15 @@ Native `LeaseAgent` uses direct Common and Transport dependencies instead
 of a PCH. Its private [event module](../../opensf/modules/lease/events.cppm)
 owns the TTL trace declaration; the implementation unit retains the
 process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
+CMake selects the Windows disk-probe heartbeat or the Linux in-process
+driver, which does not use a disk probe. The Windows write callback retains
+the probe file until `AsyncFile::EndWriteFile` completes.
 The Linux `Lease` driver uses `LeaseTypes.h` for shared driver declarations
-and `Transport/BufferTypes.h` only in its transport implementation.
+and `Transport/BufferTypes.h` only in its transport implementation. Its
+public API reports Win32 error values in `errno`, not POSIX error numbers.
+Capture failures immediately with `microsoft::GetLastErrorCode()` in shared
+code. Internal registration checks the returned `NTSTATUS` directly:
+`STATUS_PENDING` is successful.
 
 Native `Federation`, `Federation.Test` and `FederationLoopback.Test` build
 without PCHs. Both test targets scan `SiteNodeHelper.cpp`. In the library,

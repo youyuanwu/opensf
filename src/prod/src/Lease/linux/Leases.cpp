@@ -2872,7 +2872,7 @@ Return Value:
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    RtlZeroMemory(LeaseMessage, LeaseMessageSize);
+    std::memset(LeaseMessage, 0, LeaseMessageSize);
 
     //
     // Start with the header.

@@ -162,7 +162,7 @@ src/prod/src/Hosting2/TraceSessionManager.cpp 4
 src/prod/src/Hosting2/VersionedApplication.cpp 3
 src/prod/src/Lease/LeaseLayerApi.Test.cpp 8
 src/prod/src/Lease/LeaseLayerTestCommon.cpp 3
-src/prod/src/LeaseAgent/LeaseAgent.cpp 15
+src/prod/src/LeaseAgent/LeaseAgent.cpp 12
 src/prod/src/Management/CentralSecretService/CentralSecretServiceFactory.cpp 1
 src/prod/src/Management/ClusterManager/ClusterBaselineAsyncOperation.cpp 1
 src/prod/src/Management/ClusterManager/ImageBuilderProxy.cpp 3

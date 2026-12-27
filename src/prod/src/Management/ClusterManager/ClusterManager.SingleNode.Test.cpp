@@ -9,7 +9,9 @@
 #include "TestServiceModelServiceNameArray.h"
 
 #include "Common/Config.h"
+#include "Common/Random.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
