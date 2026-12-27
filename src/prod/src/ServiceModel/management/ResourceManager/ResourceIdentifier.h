@@ -47,7 +47,7 @@ namespace Management
 				resourceType_,
 				resourceName_)
 
-			void WriteTo(__in Common::TextWriter & writer, Common::FormatOptions const & options) const;
+			void WriteTo(Common::TextWriter & writer, Common::FormatOptions const & options) const;
 
 		private:
 			std::wstring resourceType_;

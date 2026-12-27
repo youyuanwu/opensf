@@ -1,11 +1,17 @@
-"""Check the native module boundaries after a complete linux-dev build."""
+"""Check native module boundaries and PAL header usage after a complete linux-dev build."""
 
 import argparse
+from collections import Counter
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+
+
+PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal/src"
+PAL_BASELINE = Path(__file__).with_name("pal_headers.txt")
 
 
 # Catch incomplete build databases separately from the checks on every object.
@@ -113,7 +119,8 @@ def check_map(build, obj):
                 yield f"{obj}: missing compiled interface for {name}"
 
 
-def check_dependencies(build, objects):
+def check_dependencies(build, objects, pal_counts):
+    pal_prefixes = (str(PAL_ROOT) + "/", os.path.relpath(PAL_ROOT, build) + "/")
     # Bound both Ninja's command line and the dependency listing held in memory.
     names = list(objects)
     for start in range(0, len(names), 64):
@@ -126,9 +133,15 @@ def check_dependencies(build, objects):
             pending.discard(obj)
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
+            target, forbidden = objects[obj]
+            uses_pal = False
             for path in dependencies:
-                if path.endswith(objects[obj]):
+                if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
+                if not uses_pal and path.lstrip().startswith(pal_prefixes):
+                    uses_pal = True
+            if target and uses_pal:
+                pal_counts[target] += 1
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
 
@@ -136,7 +149,10 @@ def check_dependencies(build, objects):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path, default=Path("out/build/linux-dev"))
-    build = parser.parse_args().build_dir
+    parser.add_argument("--snapshot-pal-headers", action="store_true",
+                        help="print per-target PAL header counts instead of checking the baseline")
+    args = parser.parse_args()
+    build = args.build_dir
     commands = json.loads((build / "compile_commands.json").read_text())
     objects = {}
     scanned = 0
@@ -150,26 +166,47 @@ def main():
                 "-include-pch", "-emit-pch", "cmake_pch.")):
             errors.append(f"{obj}: compiler command uses a PCH")
         # Keep each compilation of shared sources, not just one per filename.
-        objects[obj] = FORBIDDEN
+        forbidden = FORBIDDEN
         if "-DOPENSF_IMPORT_SERIALIZATION" in command:
-            objects[obj] += ("/ktl.h", "/Common/FabricSerializationHelper.h")
-        target = re.search(r"CMakeFiles/([^/]+)\.dir/", entry["output"])
-        if target:
-            seen.add(target[1])
-            if target[1] == "objects_TestHooks":
-                objects[obj] += ("/TestHooks/TestHooks.h",)
+            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h")
+        match = re.search(r"CMakeFiles/([^/]+)\.dir/", obj)
+        if not match:
+            errors.append(f"{obj}: cannot identify CMake target")
+            continue
+        target = match[1]
+        seen.add(target)
+        if target == "objects_TestHooks":
+            forbidden += ("/TestHooks/TestHooks.h",)
+        # PAL's own audit-only sources are not consumers of its headers.
+        source = Path(entry["directory"]) / entry["file"]
+        objects[obj] = (None if source.is_relative_to(PAL_ROOT) else target, forbidden)
         if ".modmap" in command:
             scanned += 1
             errors.extend(check_map(build, obj))
 
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")
-    errors.extend(check_dependencies(build, objects))
+    pal_counts = Counter()
+    errors.extend(check_dependencies(build, objects, pal_counts))
+    if not args.snapshot_pal_headers:
+        limits = {}
+        for line in PAL_BASELINE.read_text().splitlines():
+            target, count = line.rsplit(" ", 1)
+            limits[target] = int(count)
+        for target, count in sorted(pal_counts.items()):
+            limit = limits.get(target, 0)
+            if count > limit:
+                errors.append(f"{target}: {count} objects include PAL headers (allowed {limit})")
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
         return 1
+    if args.snapshot_pal_headers:
+        for target, count in sorted(pal_counts.items()):
+            print(target, count)
+        return 0
     print(f"Checked {len(objects)} native objects for PCHs and umbrella headers, "
           f"and {scanned} module maps.")
+    print(f"{sum(pal_counts.values())} objects in {len(pal_counts)} targets include PAL headers.")
     return 0
 
 

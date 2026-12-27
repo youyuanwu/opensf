@@ -15,7 +15,7 @@ namespace Client
 
     public:
 		UpgradeOrchestrationServiceStateResult(
-            __in std::shared_ptr<Management::UpgradeOrchestrationService::UpgradeOrchestrationServiceState> &&state);
+            std::shared_ptr<Management::UpgradeOrchestrationService::UpgradeOrchestrationServiceState> &&state);
 
         std::shared_ptr<Management::UpgradeOrchestrationService::UpgradeOrchestrationServiceState> const & GetState();
 

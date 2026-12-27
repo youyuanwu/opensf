@@ -202,7 +202,7 @@ namespace Query
             }
         }
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val)
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val)
         {
             w << QueryNames::ToString(val);
         }

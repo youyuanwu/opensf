@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <functional>
-#include <sal.h>
 #include <string>
 #include "Common/Global.h"
 #include "Common/macro.h"
@@ -75,10 +74,8 @@ bool ResourceIdentifier::IsEmpty() const
     return this->resourceName_.empty();
 }
 
-void ResourceIdentifier::WriteTo(__in TextWriter & writer, FormatOptions const & options) const
+void ResourceIdentifier::WriteTo(TextWriter & writer, FormatOptions const &) const
 {
-    UNREFERENCED_PARAMETER(options);
-
     writer.Write("ResId:{0}#{1}#", this->ResourceType, this->ResourceName);
 }
 

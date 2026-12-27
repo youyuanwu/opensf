@@ -17,7 +17,7 @@ namespace Management
         public:
             PartitionsCache(
                 Common::ComponentRoot const & root,
-                __in HealthManagerReplica & healthManagerReplica);
+                HealthManagerReplica & healthManagerReplica);
 
             virtual ~PartitionsCache();
             

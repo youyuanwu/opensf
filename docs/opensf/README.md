@@ -896,6 +896,26 @@ After migrating a branch, compare `--snapshot` with
 [platform_checks.txt](../../opensf/tools/platform_checks.txt) and lower only
 the affected counts. This guard is separate from the PAL symbol audit.
 
+### Reducing PAL header dependencies
+
+The native module check also counts objects that include any header under
+`src/prod/src/pal/src`, directly or transitively. It reads Ninja's compiler
+dependencies, not source text. Each compilation counts once, even if several
+PAL headers are included. Module interfaces count where they are compiled,
+not again for each importer. The PAL reference archive's own sources are
+excluded.
+
+After a full build, compare `python3 opensf/tools/check_modules.py --snapshot-pal-headers`
+with [pal_headers.txt](../../opensf/tools/pal_headers.txt). Lower the affected
+target limits when removing dependencies. CI rejects increases per target;
+unlisted targets start at zero.
+
+For internal C++ references, omit redundant `__in`, `__out` and `__inout`
+annotations rather than importing `<sal.h>` or defining replacement macros.
+On Linux even `<sal.h>` pulls in `internal/pal.h`. Keep SDK, COM and Windows
+contracts intact, including buffer lengths and lock ownership annotations.
+Use `import std;` in implementations and direct prerequisites in shared headers.
+
 ## Removing the SF PAL runtime
 
 After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
@@ -903,7 +923,7 @@ CI rejects direct PAL references in static archives under `lib/` and in
 objects linked directly into executables, tests and shared libraries.
 The check compares undefined references with strong global definitions in
 `libPal.a`. It counts references even when another archive member provides
-a weak fallback. It does not measure header usage.
+a weak fallback. The module check above tracks header usage separately.
 
 Archives listed in `REQUIRED_ARCHIVES` in [check_pal.py](../../opensf/tools/check_pal.py)
 must also be present. Common uses the generated `FabricUUID` and

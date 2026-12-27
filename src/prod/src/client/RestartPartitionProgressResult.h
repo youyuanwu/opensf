@@ -15,7 +15,7 @@ namespace Client
 
     public:
         RestartPartitionProgressResult(
-            __in std::shared_ptr<Management::FaultAnalysisService::RestartPartitionProgress> &&progress);
+            std::shared_ptr<Management::FaultAnalysisService::RestartPartitionProgress> &&progress);
 
         std::shared_ptr<Management::FaultAnalysisService::RestartPartitionProgress> const & GetProgress();
 

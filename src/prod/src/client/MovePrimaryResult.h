@@ -15,7 +15,7 @@ namespace Client
 
     public:
         MovePrimaryResult(
-            __in Management::FaultAnalysisService::MovePrimaryStatus && status);
+            Management::FaultAnalysisService::MovePrimaryStatus && status);
 
         std::shared_ptr<Management::FaultAnalysisService::PrimaryMoveResult> const & GetMovePrimaryResult() override;
 

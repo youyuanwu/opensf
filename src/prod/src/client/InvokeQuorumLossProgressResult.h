@@ -15,7 +15,7 @@ namespace Client
 
     public:
         InvokeQuorumLossProgressResult(
-            __in std::shared_ptr<Management::FaultAnalysisService::InvokeQuorumLossProgress> &&progress);
+            std::shared_ptr<Management::FaultAnalysisService::InvokeQuorumLossProgress> &&progress);
 
         std::shared_ptr<Management::FaultAnalysisService::InvokeQuorumLossProgress> const & GetProgress();
 

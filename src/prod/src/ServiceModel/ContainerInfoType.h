@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 #include "Common/EnumTrace.h"
 
@@ -27,7 +26,7 @@ namespace ServiceModel
 
         class TextWriter;
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-        bool FromWString(std::wstring const & string, __out Enum & val);
+        bool FromWString(std::wstring const & string, Enum & val);
 
         DECLARE_ENUM_STRUCTURED_TRACE(ContainerInfoType)
     };

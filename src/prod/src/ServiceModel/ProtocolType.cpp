@@ -14,7 +14,7 @@ using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-void ProtocolType::WriteToTextWriter(__in TextWriter & w, ProtocolType::Enum const & val)
+void ProtocolType::WriteToTextWriter(TextWriter & w, ProtocolType::Enum const & val)
 {
     switch (val)
     {

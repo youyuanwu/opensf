@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 
 namespace Common
@@ -22,7 +21,7 @@ namespace Common
             LAST_STATE = CompletedAsync,
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum e);
 
         DECLARE_ENUM_STRUCTURED_TRACE(AsyncWorkJobItemState)
     }

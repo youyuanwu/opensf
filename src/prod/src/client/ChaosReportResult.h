@@ -15,7 +15,7 @@ namespace Client
 
     public:
         ChaosReportResult(
-            __in std::shared_ptr<Management::FaultAnalysisService::ChaosReport> && report);
+            std::shared_ptr<Management::FaultAnalysisService::ChaosReport> && report);
 
         std::shared_ptr<Management::FaultAnalysisService::ChaosReport> const & GetChaosReport();
 

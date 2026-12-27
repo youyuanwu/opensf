@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-
 import std;
 import opensf.clustermanager.requests;
 
@@ -19,8 +17,8 @@ using namespace std;
 using namespace Management::ClusterManager;
 
 ClusterManagerQueryMessageHandler::ClusterManagerQueryMessageHandler(
-    __in ClusterManagerReplica & owner,
-    __in Query::QueryMessageHandlerUPtr & queryMessageHandler,
+    ClusterManagerReplica & owner,
+    Query::QueryMessageHandlerUPtr & queryMessageHandler,
     MessageUPtr && request,
     RequestReceiverContextUPtr && requestContext,
     TimeSpan const timeout,

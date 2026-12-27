@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "HealthEntityCacheMacros.h"
 
 import std;
@@ -19,7 +18,7 @@ using namespace Management::HealthManager;
 
 ApplicationsCache::ApplicationsCache(
     Common::ComponentRoot const & root,
-    __in HealthManagerReplica & healthManagerReplica)
+    HealthManagerReplica & healthManagerReplica)
     : HealthEntityCache(root, healthManagerReplica)
 {
 }

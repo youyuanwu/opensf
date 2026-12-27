@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include <string>
 #include "Common/EnumTrace.h"
 
@@ -107,7 +106,7 @@ namespace Query
 
         std::wstring ToString(Enum const & val);
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
         DECLARE_ENUM_STRUCTURED_TRACE( QueryNames )
     };

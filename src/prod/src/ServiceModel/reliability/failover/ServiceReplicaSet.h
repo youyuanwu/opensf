@@ -66,9 +66,9 @@ namespace Reliability
         bool operator == (ServiceReplicaSet const &) const;
         bool operator != (ServiceReplicaSet const &) const;
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         static std::string AddField(Common::TraceEvent &traceEvent, std::string const& name);
-        void FillEventData(__in Common::TraceEventContext &context) const;        
+        void FillEventData(Common::TraceEventContext &context) const;
 
         FABRIC_FIELDS_05(isStateful_, isPrimaryLocationValid_, primaryLocation_, replicaLocations_, lookupVersion_);
 

@@ -15,7 +15,7 @@ namespace Client
 
     public:
         StartNodeResult(
-            __in Management::FaultAnalysisService::StartNodeStatus && nodeStatus);
+            Management::FaultAnalysisService::StartNodeStatus && nodeStatus);
 
         std::shared_ptr<Management::FaultAnalysisService::NodeResult> const & GetNodeResult() override;
 

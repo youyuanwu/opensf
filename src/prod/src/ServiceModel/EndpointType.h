@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 
 namespace Common
@@ -23,7 +22,7 @@ namespace ServiceModel
             Input = 1,
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
         EndpointType::Enum GetEndpointType(std::wstring const & val);
 

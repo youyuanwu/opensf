@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-
 import std;
 import opensf.common.formatting;
 import opensf.servicemodel.naming;
@@ -85,7 +83,7 @@ namespace Naming
         includePsd_ = value;
     }
 
-    void ServiceResolutionRequestData::WriteTo(__in Common::TextWriter& w, Common::FormatOptions const &) const
+    void ServiceResolutionRequestData::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const
     {
         w.Write("[{0}, {1}, {2}, psd={3}]", key_, version_, cuid_, includePsd_);
     }

@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
@@ -25,7 +23,7 @@ DeactivateHostedServiceRequest::DeactivateHostedServiceRequest(wstring const & s
 {
 }
 
-void DeactivateHostedServiceRequest::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void DeactivateHostedServiceRequest::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("DeactivateHostedServiceRequest { ");
     w.Write("ServiceName = {0}", serviceName_);

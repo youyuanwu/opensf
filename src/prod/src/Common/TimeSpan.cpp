@@ -61,7 +61,7 @@ namespace Common
         return StringUtility::Utf8ToUtf16(ss.str());
     }
 
-    bool TimeSpan::TryFromIsoString(std::wstring & str, __out TimeSpan & timeSpan)
+    bool TimeSpan::TryFromIsoString(std::wstring & str, TimeSpan & timeSpan)
     {
         std::string temp;
         StringUtility::Utf16ToUtf8(str, temp);
