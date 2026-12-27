@@ -1651,7 +1651,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService0"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
 
-        Sleep(1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService0")));
         plb.DeleteService(L"TestService0");
@@ -1660,7 +1660,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        Sleep(5);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
 
         plb.UpdateService(CreateServiceDescription(L"TestService0", L"TestType", true, CreateMetrics(metricStr)));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService0"), 0, CreateReplicas(L""), 3));

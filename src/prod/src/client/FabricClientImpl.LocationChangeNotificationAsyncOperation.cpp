@@ -110,7 +110,7 @@ namespace Client
         else
         {
             Trace.NotificationPollGateway(this->TraceContext, this->ActivityId);
-            auto message = NamingTcpMessage::GetServiceLocationChangeListenerMessage(Common::make_unique<ServiceLocationNotificationRequestBody>(requests_)); // todo: refactor this to remove need for copy
+            auto message = NamingTcpMessage::GetServiceLocationChangeListenerMessage(std::make_unique<ServiceLocationNotificationRequestBody>(requests_)); // todo: refactor this to remove need for copy
             message->Headers.Replace(this->ActivityHeader);
 
             auto inner = AsyncOperation::CreateAndStart<FabricClientImpl::RequestReplyAsyncOperation>(

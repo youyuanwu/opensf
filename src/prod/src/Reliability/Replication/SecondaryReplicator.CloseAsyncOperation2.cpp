@@ -23,7 +23,7 @@ using Common::AsyncOperation;
 using Common::AsyncOperationSPtr;
 using Common::ErrorCode;
 using Common::Threadpool;
-using Common::make_unique;
+using std::make_unique;
 
 SecondaryReplicator::CloseAsyncOperation2::CloseAsyncOperation2(
     __in SecondaryReplicator & parent,

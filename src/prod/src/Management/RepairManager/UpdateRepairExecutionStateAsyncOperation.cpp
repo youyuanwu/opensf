@@ -70,7 +70,7 @@ ErrorCode UpdateRepairExecutionStateAsyncOperation::EndAcceptRequest(AsyncOperat
 
     if (error.IsSuccess())
     {
-        auto body = Common::make_unique<UpdateRepairTaskReplyMessageBody>(commitVersion);
+        auto body = std::make_unique<UpdateRepairTaskReplyMessageBody>(commitVersion);
         this->SetReply(RepairManagerTcpMessage::GetClientOperationSuccess(std::move(body))->GetTcpMessage());
     }
 

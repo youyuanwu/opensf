@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Store
 {
@@ -165,7 +166,7 @@ namespace Store
         {
             if (lastModifiedOnPrimaryUtc_.IsValid())
             {
-                return Common::make_unique<FILETIME>(lastModifiedOnPrimaryUtc_.AsFileTime);
+                return std::make_unique<FILETIME>(lastModifiedOnPrimaryUtc_.AsFileTime);
             }
 
             return nullptr;

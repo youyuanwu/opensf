@@ -111,7 +111,7 @@ namespace Naming
 
     void EntreeService::ForwardToFileStoreServiceAsyncOperation::StartResolve(Common::AsyncOperationSPtr const & thisSPtr)
     {
-        auto batch = Common::make_unique<NamePropertyOperationBatch>(serviceName_);
+        auto batch = std::make_unique<NamePropertyOperationBatch>(serviceName_);
         batch->AddGetPropertyOperation(partitionId_);
 
         MessageUPtr message = NamingTcpMessage::GetPropertyBatch(std::move(batch))->GetTcpMessage();

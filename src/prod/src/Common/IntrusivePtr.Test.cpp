@@ -71,7 +71,7 @@ namespace Common
         auto p = make_intrusive<simple>();
         auto q = make_intrusive<basic_ref_counted>();
         auto r = std::make_shared<simple>();
-        auto s = Common::make_unique<simple>();
+        auto s = std::make_unique<simple>();
 
         int N = 1000000;
 
@@ -133,7 +133,7 @@ namespace Common
 
             for (int i = 0; i < N; ++i)
             {
-                ptrs.push_back( Common::make_unique<simple>() );
+                ptrs.push_back( std::make_unique<simple>() );
             }
 
             ptrs.clear();

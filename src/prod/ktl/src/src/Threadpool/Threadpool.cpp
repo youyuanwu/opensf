@@ -1,3 +1,5 @@
+#include <chrono>
+#include <thread>
 #include <unistd.h>
 #include <sys/syscall.h>
 #include <sys/user.h>
@@ -871,7 +873,8 @@ namespace KtlThreadpool{
 
         TP_ASSERT(pThis->GateThreadStatus == GateThreadRequested, "GateThreadStart: pThis->GateThreadStatus == GateThreadRequested");
 
-        Sleep(ThreadpoolConfig::GateThreadDelay/ThreadpoolConfig::GateThreadCpuUtilFactor);
+        constexpr int interval = ThreadpoolConfig::GateThreadDelay / ThreadpoolConfig::GateThreadCpuUtilFactor;
+        std::this_thread::sleep_for(std::chrono::milliseconds(interval));
 
         pThis->GetCPUBusyTime_NT(&pThis->PrevCPUInfo);
 
@@ -881,12 +884,11 @@ namespace KtlThreadpool{
         {
             int waitcount = 0;
             int waitincrement = 0;
-            const int interval = ThreadpoolConfig::GateThreadDelay / ThreadpoolConfig::GateThreadCpuUtilFactor;
             do
             {
                 auto tick_start = GetTickCount64();
 
-                Sleep(ThreadpoolConfig::GateThreadDelay/ThreadpoolConfig::GateThreadCpuUtilFactor);
+                std::this_thread::sleep_for(std::chrono::milliseconds(interval));
                 pThis->CpuUtilization = pThis->GetCPUBusyTime_NT(&pThis->PrevCPUInfo);
 
                 auto tick_end = GetTickCount64();

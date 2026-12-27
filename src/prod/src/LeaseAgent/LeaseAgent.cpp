@@ -539,7 +539,7 @@ bool LeaseAgent::InitializeCertHashStore(SecuritySettings const & securitySettin
         return false;
     }
 
-    if (wcsncpy_s(certHash_.pwszStoreName, ARRAYSIZE(certHash_.pwszStoreName), securitySettings.X509StoreName().c_str(), _TRUNCATE) == STRUNCATE)
+    if (wcsncpy_s(certHash_.pwszStoreName, std::size(certHash_.pwszStoreName), securitySettings.X509StoreName().c_str(), _TRUNCATE) == STRUNCATE)
     {
         WriteError(TraceSecSettings, "wcsncpy_s(certHash_.pwszStoreName, securitySettings.X509StoreName().c_str()) failed");
         return false;
@@ -636,7 +636,7 @@ bool LeaseAgent::InitializeListenEndpoint(
 
         listenEndPoint.Port = static_cast<unsigned short>(port);
 
-        if (wcsncpy_s(listenEndPoint.Address, ARRAYSIZE(listenEndPoint.Address), hostname.c_str(), _TRUNCATE) == STRUNCATE)
+        if (wcsncpy_s(listenEndPoint.Address, std::size(listenEndPoint.Address), hostname.c_str(), _TRUNCATE) == STRUNCATE)
         {
             WriteError(
                 TraceState,
@@ -659,7 +659,7 @@ bool LeaseAgent::InitializeListenEndpoint(
         {
             if (wcsncpy_s(
                 listenEndPoint.SspiTarget,
-                ARRAYSIZE(listenEndPoint.SspiTarget),
+                std::size(listenEndPoint.SspiTarget),
                 SecurityConfig::GetConfig().ClusterSpn.c_str(),
                 _TRUNCATE) == STRUNCATE)
             {

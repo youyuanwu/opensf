@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "DnsHostTypes.h"
+#include <chrono>
+#include <thread>
 #include "FabricTracer.h"
 #include "FabricDnsService.h"
 #include "FabricDnsServiceFactory.h"
@@ -81,7 +83,7 @@ int main(int argc, char** argv)
 
     for (;;)
     {
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 
     return 0;

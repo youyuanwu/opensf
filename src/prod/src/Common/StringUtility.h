@@ -316,7 +316,7 @@ namespace Common
         template <typename StringType>
         static bool Contains(StringType const & bigStr, StringType const & smallStr)
         {
-            return StringType::npos != bigStr.find(smallStr);
+            return bigStr.contains(smallStr);
         }
 
         template <typename StringType>
@@ -326,7 +326,7 @@ namespace Common
             StringType smallStrToLower(smallStr);
             ToLower(bigStrToLower);
             ToLower(smallStrToLower);
-            return StringType::npos != bigStrToLower.find(smallStrToLower);
+            return bigStrToLower.contains(smallStrToLower);
         }
 
         // -----------------------------------------------------
@@ -335,7 +335,7 @@ namespace Common
         template <typename StringType>
         static bool StartsWith(StringType const & bigStr, StringType const & smallStr)
         {
-            return (bigStr.substr(0,smallStr.size()).compare(smallStr) == 0);
+            return bigStr.starts_with(smallStr);
         }
 
         static bool StartsWith(std::wstring const & bigStr, WStringLiteral const & smallStr);
@@ -356,8 +356,7 @@ namespace Common
         template <typename StringType>
         static bool EndsWith(StringType const & bigStr, StringType const & smallStr)
         {
-            return (bigStr.size() >= smallStr.size() &&
-                bigStr.substr(bigStr.size() - smallStr.size(), smallStr.size()).compare(smallStr) == 0);
+            return bigStr.ends_with(smallStr);
         }
 
         template <typename StringType>

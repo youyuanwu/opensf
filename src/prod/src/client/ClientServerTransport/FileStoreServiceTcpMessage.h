@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -46,77 +47,77 @@ namespace ClientServerTransport
         // Requests
         static Client::ClientServerRequestMessageUPtr GetStoreLocation()
         { 
-            return Common::make_unique<FileStoreServiceTcpMessage>(GetStoreLocationAction);
+            return std::make_unique<FileStoreServiceTcpMessage>(GetStoreLocationAction);
         } 
 
         static Client::ClientServerRequestMessageUPtr GetStoreLocations()
         { 
-            return Common::make_unique<FileStoreServiceTcpMessage>(GetStoreLocationsAction);
+            return std::make_unique<FileStoreServiceTcpMessage>(GetStoreLocationsAction);
         } 
 
         static Client::ClientServerRequestMessageUPtr GetStagingLocation()
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(GetStagingLocationAction);
+            return std::make_unique<FileStoreServiceTcpMessage>(GetStagingLocationAction);
         }             
 
         static Client::ClientServerRequestMessageUPtr GetUpload(std::unique_ptr<Management::FileStoreService::UploadRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(UploadAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(UploadAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetCopy(std::unique_ptr<Management::FileStoreService::CopyRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(CopyAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(CopyAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetDelete(std::unique_ptr<Management::FileStoreService::ImageStoreBaseRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(DeleteAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(DeleteAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetCheckExistence(std::unique_ptr<Management::FileStoreService::ImageStoreBaseRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(CheckExistenceAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(CheckExistenceAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetList(std::unique_ptr<Management::FileStoreService::ListRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(ListAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(ListAction, std::move(body));
         }            
 
         static Client::ClientServerRequestMessageUPtr GetInternalList(std::unique_ptr<Management::FileStoreService::ListRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(InternalListAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(InternalListAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetListUploadSession(std::unique_ptr<Management::FileStoreService::UploadSessionRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(ListUploadSessionAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(ListUploadSessionAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetCreateUploadSession(std::unique_ptr<Management::FileStoreService::CreateUploadSessionRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(CreateUploadSessionAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(CreateUploadSessionAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetDeleteUploadSession(std::unique_ptr<Management::FileStoreService::DeleteUploadSessionRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(DeleteUploadSessionAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(DeleteUploadSessionAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetUploadChunk(std::unique_ptr<Management::FileStoreService::UploadChunkRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(UploadChunkAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(UploadChunkAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetUploadChunkContent(std::unique_ptr<Management::FileStoreService::UploadChunkContentRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(UploadChunkContentAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(UploadChunkContentAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetCommitUploadSession(std::unique_ptr<Management::FileStoreService::UploadSessionRequest> && body)
         {
-            return Common::make_unique<FileStoreServiceTcpMessage>(CommitUploadSessionAction, std::move(body));
+            return std::make_unique<FileStoreServiceTcpMessage>(CommitUploadSessionAction, std::move(body));
         }
 
     private:

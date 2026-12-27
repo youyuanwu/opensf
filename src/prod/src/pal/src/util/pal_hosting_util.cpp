@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "pal_hosting_util.h"
+#include <chrono>
+#include <thread>
 #include <grp.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -44,7 +46,7 @@ int Pal::AccountOperationWithRetry(const string &cmd, int op, int mode, string &
 
         if (status != 0)
         {
-            Sleep(ACCOUNT_OP_RETRIES_INTERVAL);
+            std::this_thread::sleep_for(std::chrono::milliseconds(ACCOUNT_OP_RETRIES_INTERVAL));
         }
     } while (status != 0 && retries-- > 0);
 

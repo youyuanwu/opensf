@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Management
 {
@@ -29,7 +30,7 @@ namespace Management
             template <class T>
             Transport::MessageUPtr CreateMessage(T const& t) const
             {
-                Transport::MessageUPtr message = Common::make_unique<Transport::Message>(t);
+                Transport::MessageUPtr message = std::make_unique<Transport::Message>(t);
                 AddHeaders(*message);
 
                 return message;

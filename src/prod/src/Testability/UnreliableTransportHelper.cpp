@@ -64,7 +64,7 @@ void UnreliableTransportHelper::InitializeHealthReportingComponent(
     healthClient_ = healthClient;
 
     ASSERT_IF(nodeHealthReportManager_ != nullptr, "NodeEntity Manager already set on UnreliableTransportHelper");
-    nodeHealthReportManager_ = Common::make_unique<NodeHealthReportManager>(
+    nodeHealthReportManager_ = std::make_unique<NodeHealthReportManager>(
         *this, healthClient_, nodeConfig_);
     StartTimer();
 }

@@ -71,7 +71,7 @@ void FailoverUnitMessageTask<T>::ProcessRequest(
     FailoverManager & failoverManager,
     NodeInstance const & from)
 {
-    unique_ptr<T> body = make_unique<T>();
+    unique_ptr<T> body = std::make_unique_for_overwrite<T>();
     if (!request.GetBody<T>(*body))
     {
         failoverManager.MessageEvents.InvalidMessageDropped(failoverManager.Id, request.MessageId, request.Action, request.Status);

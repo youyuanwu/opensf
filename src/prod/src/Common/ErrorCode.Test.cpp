@@ -173,21 +173,21 @@ namespace Common
             {
                 auto inData = wformatString("error message {0}", index);
 
-                Sleep(rand.Next(minSleep, maxSleep));
+                std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(minSleep, maxSleep)));
 
                 {
                     ErrorCode error(ErrorCodeValue::OperationFailed, wformatString(inData));
 
                     error.SetThreadErrorMessage();
 
-                    Sleep(rand.Next(minSleep, maxSleep));
+                    std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(minSleep, maxSleep)));
 
                     wstring outData1 = ErrorCode::GetThreadErrorMessage();
 
                     expect(outData1 == inData) << Common::formatString("{0}", wformatString("[{0}] read '{1}'", index, outData1).c_str()) << fatal;
                 }
 
-                Sleep(rand.Next(minSleep, maxSleep));
+                std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(minSleep, maxSleep)));
 
                 wstring outData2 = ErrorCode::GetThreadErrorMessage();
 

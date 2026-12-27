@@ -275,6 +275,11 @@ static void StartsWithEndsWith()
     expect(StringUtility::StartsWith(s1, string("test"))) << fatal;
     expect(!StringUtility::StartsWith(s1, string("test1"))) << fatal;
 
+    wstring const text(L"a\0bc", 4);
+    expect(StringUtility::StartsWith(text, WStringLiteral(L"a\0b"))) << fatal;
+    expect(!StringUtility::StartsWith(text, WStringLiteral(L"a\0x"))) << fatal;
+    expect(StringUtility::EndsWith(text, wstring(L"\0bc", 3))) << fatal;
+
     expect(StringUtility::EndsWithCaseInsensitive(s1, string("T"))) << fatal;
     expect(StringUtility::EndsWithCaseInsensitive(s1, string("Test"))) << fatal;
     expect(!StringUtility::EndsWithCaseInsensitive(s1, string("*Test"))) << fatal;

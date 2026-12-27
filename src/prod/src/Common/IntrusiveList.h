@@ -73,6 +73,7 @@ namespace Common
         public:
             struct const_iterator : public std::iterator<std::bidirectional_iterator_tag, T>
             {
+                const_iterator() : pos_(nullptr) {}
                 const_iterator (LIST_ENTRY const * value) : pos_(A::get(value)) {}
                 const_iterator & operator ++ () { pos_ = A::get(A::hook(pos_).Flink); return *this; }
                 const_iterator & operator -- () { pos_ = A::get(A::hook(pos_).Blink); return *this; }
@@ -88,6 +89,7 @@ namespace Common
             };
             struct iterator : public const_iterator
             {
+                iterator() = default;
                 iterator (LIST_ENTRY * value) : const_iterator(value) {}
                 iterator & operator ++ () { this->pos_ = A::get(A::hook(this->pos_).Flink); return *this; }
                 iterator & operator -- () { this->pos_ = A::get(A::hook(this->pos_).Blink); return *this; }

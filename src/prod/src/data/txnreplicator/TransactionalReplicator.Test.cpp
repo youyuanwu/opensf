@@ -163,7 +163,7 @@ namespace TransactionalReplicatorTests
 
             // Delay 1 second to allow the background close task started by LogManager::Dispose to complete
             // LogManager::Dispose is called as part of ~TransactionalReplicator when Test_Life_CreateOpenClose_Success completes
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
 
             SyncAwait(logManager->CloseAsync(CancellationToken::None));
         }

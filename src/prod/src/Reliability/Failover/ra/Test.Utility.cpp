@@ -41,7 +41,7 @@ void ReliabilityUnitTest::BusyWaitUntil(
         }
         else
         {
-            Sleep(pollTimeoutInMs);
+            std::this_thread::sleep_for(std::chrono::milliseconds(pollTimeoutInMs));
         }
     }
 }

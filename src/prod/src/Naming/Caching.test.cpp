@@ -229,7 +229,7 @@ namespace Naming
                     return true;
                 }
 
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
 
             return false;
@@ -1884,7 +1884,7 @@ namespace Naming
             if (!previous)
             {
                 // Delay just enough to ensure the operation without Previous starts processing first
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
         }
 

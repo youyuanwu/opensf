@@ -585,7 +585,7 @@ private:
         // the version range of the request if needed when (if) the
         // notification is retried.
         // 
-        request_ = NamingTcpMessage::GetServiceNotificationRequest(Common::make_unique<ServiceNotificationRequestBody>(*body_))->GetTcpMessage(); // todo: refactor to avoid copy
+        request_ = NamingTcpMessage::GetServiceNotificationRequest(std::make_unique<ServiceNotificationRequestBody>(*body_))->GetTcpMessage(); // todo: refactor to avoid copy
         
         // Generate a new message Id explicitly only when the request
         // content changes.

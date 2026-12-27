@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Client
 {
@@ -19,7 +20,7 @@ namespace Client
 
         static ClientServerRequestMessageUPtr Create(Transport::MessageUPtr && message)
         {
-            return std::move(Common::make_unique<ClientServerRequestMessageTransportMessageWrapper>(std::move(message)));
+            return std::make_unique<ClientServerRequestMessageTransportMessageWrapper>(std::move(message));
         }
 
         Transport::MessageUPtr GetTcpMessage() override

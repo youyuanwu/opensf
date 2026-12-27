@@ -394,7 +394,7 @@ namespace Common
         }
 
         // Enable providers to write to sessions.
-        for (int j = 0; j < _countof(info.ProviderGuids); j++)
+        for (int j = 0; j < std::size(info.ProviderGuids); j++)
         {
             if (!info.ProviderGuids[j].Equals(Guid::Empty()))
             {

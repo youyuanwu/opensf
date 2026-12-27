@@ -420,7 +420,7 @@ public:
 protected:
     ErrorCode GetRequest(__out MessageUPtr & request)
     {
-        auto taskDescription = Common::make_unique<InfrastructureTaskDescription>();
+        auto taskDescription = std::make_unique<InfrastructureTaskDescription>();
         ErrorCode error = taskDescription->FromPublicApi(*publicDescription_);
 
         taskDescription->UpdateDoAsyncAck(true);
@@ -450,7 +450,7 @@ public:
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : InfrastructureTaskAsyncOperationBase(proxy, timeout, callback, root)
-        , taskInstance_(Common::make_unique<TaskInstance>(taskId, instanceId))
+        , taskInstance_(std::make_unique<TaskInstance>(taskId, instanceId))
     {
     }
 
@@ -501,7 +501,7 @@ protected:
     ErrorCode GetRequest(__out MessageUPtr & request)
     {
         request = QueryTcpMessage::GetQueryRequest(
-                Common::make_unique<Query::QueryRequestMessageBody>(
+                std::make_unique<Query::QueryRequestMessageBody>(
                     wformatString("{0}", Query::QueryNames::GetInfrastructureTask),
                     QueryArgumentMap()))->GetTcpMessage();
 

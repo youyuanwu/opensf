@@ -276,7 +276,7 @@ bool WriteDnsLabel(
         int numberOfChars = 0;
         numberOfChars = IdnToAscii(flags,
             text, text.Length(),
-            wszAsciiLabel, ARRAYSIZE(wszAsciiLabel)
+            wszAsciiLabel, std::size(wszAsciiLabel)
         );
 
         if (0 == numberOfChars)
@@ -304,7 +304,7 @@ bool WriteDnsLabel(
         int numberOfChars = WideCharToMultiByte(
             CP_UTF8, WC_ERR_INVALID_CHARS,
             text, text.Length(),
-            szAsciiLabel, ARRAYSIZE(szAsciiLabel),
+            szAsciiLabel, std::size(szAsciiLabel),
             nullptr, nullptr 
         );
 

@@ -1345,7 +1345,7 @@ HRESULT CStatefulServiceGroup::DoChangeRole(
         Common::AcquireWriteLock lockAtomicGroupReplication(lockAtomicGroupReplication_);
         if (NULL == atomicGroupReplicationDoneSignal_)
         {
-            atomicGroupReplicationDoneSignal_ = Common::make_unique<Common::ManualResetEvent>(true);
+            atomicGroupReplicationDoneSignal_ = std::make_unique<Common::ManualResetEvent>(true);
         }
     }
 

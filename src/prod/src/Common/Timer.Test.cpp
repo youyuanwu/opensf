@@ -437,7 +437,7 @@ namespace Common
         if (extraWait > TimeSpan::Zero)
         {
             Trace.WriteInfo(TraceType, "wait {0} for timers created before this test to dispose", extraWait);
-            Sleep(extraWait.TotalPositiveMilliseconds());
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(extraWait.TotalPositiveMilliseconds())));
         }
 
         // clean up timers created in this test
@@ -454,7 +454,7 @@ namespace Common
         while((Timer::ObjCount.load() > timerCountBefore) && (totalWait < TimeSpan::FromSeconds(60)))
         {
             Trace.WriteInfo(TraceType, "Timer::ObjCount = {0}", Timer::ObjCount.load());
-            Sleep(checkInterval.TotalMilliseconds());
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(checkInterval.TotalMilliseconds())));
             totalWait = totalWait + checkInterval;
         }
 
@@ -534,7 +534,7 @@ namespace Common
             [&callCounter, &callbackStarted](TimerSPtr const &)
             {
                 callbackStarted.Set();
-                ::Sleep(100); // Wait for Cancel() to be called on the main test thread
+                std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Wait for Cancel() to be called on the main test thread
                 ++ callCounter;
             },
             false);
@@ -563,7 +563,7 @@ namespace Common
             [&callCounter, &callbackStarted](TimerSPtr const &)
             {
                 callbackStarted.Set();
-                ::Sleep(100); // Wait for Cancel() to be called on the main test thread
+                std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Wait for Cancel() to be called on the main test thread
                 ++ callCounter;
             },
             false);

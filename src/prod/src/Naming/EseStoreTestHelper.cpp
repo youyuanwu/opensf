@@ -53,7 +53,7 @@ namespace Naming
                         {
                             Trace.WriteWarning(Constants::TestSource, "Couldn't delete directory '{0}' due to {1}", directory, error);
                             succeeded = false;
-                            Sleep(2000);
+                            std::this_thread::sleep_for(std::chrono::seconds(2));
                             break;
                         }
                     }

@@ -112,7 +112,7 @@ namespace Common
             VerifyGetSubDirectories(root, true, 0);
         }
 
-        std::unique_ptr<File> file = Common::make_unique<File>();
+        std::unique_ptr<File> file = std::make_unique<File>();
         expect(file->TryOpen(longFilePath, FileMode::CreateNew, FileAccess::ReadWrite).IsSuccess()) << fatal;
         expect(File::Exists(longFilePath)) << fatal;
         expect(file->Close2().IsSuccess()) << fatal;

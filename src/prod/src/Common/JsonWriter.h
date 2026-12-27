@@ -8,8 +8,6 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-#include <stdmacros.h>
-#include <string.h>
 #include <wchar.h>
 #include <windows.h>
 #include "Common/ComUnknownBase.h"
@@ -56,7 +54,6 @@ namespace Common
     public:
         JSONStack(): m_nIndex(-1)
         {
-            memset(m_values, 0, _countof(m_values));
         }
 
         ~JSONStack()
@@ -110,7 +107,7 @@ namespace Common
         }
 
     private:
-        BYTE m_values[MAX_STACK_SIZE / 8];
+        BYTE m_values[MAX_STACK_SIZE / 8]{};
         SHORT m_nIndex;
 
         // Note: In GetChar we take the current index and divide by 8 (the number of bits in a byte)

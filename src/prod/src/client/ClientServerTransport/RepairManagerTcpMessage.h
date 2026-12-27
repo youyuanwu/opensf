@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -37,44 +38,44 @@ namespace ClientServerTransport
         // Requests
         static Client::ClientServerRequestMessageUPtr GetCreateRepairRequest(std::unique_ptr<Management::RepairManager::UpdateRepairTaskMessageBody> && body) 
         { 
-            return Common::make_unique<RepairManagerTcpMessage>(CreateRepairRequestAction, std::move(body), true);
+            return std::make_unique<RepairManagerTcpMessage>(CreateRepairRequestAction, std::move(body), true);
         }
 
         static Client::ClientServerRequestMessageUPtr GetCancelRepairRequest(std::unique_ptr<Management::RepairManager::CancelRepairTaskMessageBody> && body) 
         {
-            return Common::make_unique<RepairManagerTcpMessage>(CancelRepairRequestAction, std::move(body), true);
+            return std::make_unique<RepairManagerTcpMessage>(CancelRepairRequestAction, std::move(body), true);
         }
 
         static Client::ClientServerRequestMessageUPtr GetForceApproveRepair(std::unique_ptr<Management::RepairManager::ApproveRepairTaskMessageBody> && body) 
         { 
-            return Common::make_unique<RepairManagerTcpMessage>(ForceApproveRepairAction, std::move(body), true);
+            return std::make_unique<RepairManagerTcpMessage>(ForceApproveRepairAction, std::move(body), true);
         }
 
         static Client::ClientServerRequestMessageUPtr GetDeleteRepairRequest(std::unique_ptr<Management::RepairManager::DeleteRepairTaskMessageBody> && body) 
         { 
-            return Common::make_unique<RepairManagerTcpMessage>(DeleteRepairRequestAction, std::move(body), true);
+            return std::make_unique<RepairManagerTcpMessage>(DeleteRepairRequestAction, std::move(body), true);
         }
 
         static Client::ClientServerRequestMessageUPtr GetUpdateRepairExecutionState(std::unique_ptr<Management::RepairManager::UpdateRepairTaskMessageBody> && body) 
         { 
-            return Common::make_unique<RepairManagerTcpMessage>(UpdateRepairExecutionStateAction, std::move(body), true);
+            return std::make_unique<RepairManagerTcpMessage>(UpdateRepairExecutionStateAction, std::move(body), true);
         }
 
         static Client::ClientServerRequestMessageUPtr GetUpdateRepairTaskHealthPolicy(std::unique_ptr<Management::RepairManager::UpdateRepairTaskHealthPolicyMessageBody> && body) 
         { 
-            return Common::make_unique<RepairManagerTcpMessage>(UpdateRepairTaskHealthPolicyAction, std::move(body), true);
+            return std::make_unique<RepairManagerTcpMessage>(UpdateRepairTaskHealthPolicyAction, std::move(body), true);
         }        
 
         // Replies
         static Client::ClientServerRequestMessageUPtr GetClientOperationSuccess() 
         {
-            return Common::make_unique<RepairManagerTcpMessage>(OperationSuccessAction);
+            return std::make_unique<RepairManagerTcpMessage>(OperationSuccessAction);
         }
 
         template <class TBody>
         static Client::ClientServerRequestMessageUPtr GetClientOperationSuccess(std::unique_ptr<TBody> && body)
         {
-            return Common::make_unique<RepairManagerTcpMessage>(OperationSuccessAction, std::move(body));
+            return std::make_unique<RepairManagerTcpMessage>(OperationSuccessAction, std::move(body));
         }
 
     private:

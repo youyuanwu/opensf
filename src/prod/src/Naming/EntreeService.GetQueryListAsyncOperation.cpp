@@ -29,7 +29,7 @@ namespace Naming
 
     void EntreeService::GetQueryListAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        reply_ = Common::make_unique<Transport::Message>(ServiceModel::QueryResult(queryGateway_->GetQueryList()));
+        reply_ = std::make_unique<Transport::Message>(ServiceModel::QueryResult(queryGateway_->GetQueryList()));
         TryComplete(thisSPtr, ErrorCode::Success());
     }
 

@@ -95,9 +95,9 @@ KString::SPtr DnsAnswerRecordSrv::DebugString() const
 
     WCHAR temp[256];
 #if !defined(PLATFORM_UNIX)                
-    _snwprintf_s(temp, ARRAYSIZE(temp), L":%d", Port());
+    _snwprintf_s(temp, std::size(temp), L":%d", Port());
 #else
-    swprintf(temp, ARRAYSIZE(temp), L":%d", Port());
+    swprintf(temp, std::size(temp), L":%d", Port());
 #endif
     spOutStr->Concat(temp);
 

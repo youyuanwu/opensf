@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Common/AsyncOperation.h"
+#include <memory>
 #include "Common/RootedObject.h"
 #include "Transport/IDatagramTransport.h"
 #include "Transport/RequestTable.h"
@@ -53,7 +54,7 @@ namespace Transport
             Common::AsyncOperationSPtr const & parent = Common::AsyncOperationSPtr())
         {
             auto op = CreateRequestAsyncOperation(std::move(request), to, timeout, callback, parent);
-            op->PushOperationContext(Common::make_unique<OperationContext<TContext>>(move(context))); //push context before start to prevent racing
+            op->PushOperationContext(std::make_unique<OperationContext<TContext>>(move(context))); //push context before start to prevent racing
             op->Start(op);
             return op;
         }

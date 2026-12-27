@@ -1851,7 +1851,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"BalancingUnstableFUsTest_TestService"), 0, CreateReplicas(L"P/0, S/1"), 1));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"BalancingUnstableFUsTest_TestService"), 0, CreateReplicas(L"P/0, S/1"), 1));
 
-        Sleep(1); // add a slight delay so we can control the searches PLB performs
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); // add a slight delay so we can control the searches PLB performs
         PLBConfigScopeChange(MaxSimulatedAnnealingIterations, int, 0);
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
@@ -10880,7 +10880,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService"), 0, CreateReplicas(L"P/3, S/1/B"), 0)); // P/3, S/1
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService"), 0, CreateReplicas(L"P/1, S/4"), 0)); // P/2, S/4
 
-        Sleep(1); // add a slight delay so we can control the searches PLB performs
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); // add a slight delay so we can control the searches PLB performs
 
         PLBConfigScopeChange(MaxSimulatedAnnealingIterations, int, 0);
         StopwatchTime now = Stopwatch::Now();

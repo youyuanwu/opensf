@@ -5,6 +5,8 @@
 
 #if !defined(PLATFORM_UNIX)
 #include "stdafx.h"
+#include <chrono>
+#include <thread>
 
 using namespace std;
 using namespace Common;
@@ -64,7 +66,7 @@ void SetCtrlHandler(bool returnVal)
     SetEvent();
 
     // Wait to receive the ctrl signal
-    Sleep(20000);
+    std::this_thread::sleep_for(std::chrono::seconds(20));
     exit(0);
 }
 

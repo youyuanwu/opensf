@@ -76,7 +76,7 @@ namespace ReplicationUnitTest
     void Cases::SimpleAverageOverflow()
     {
         DecayAverage avg(1.0, TimeSpan::FromTicks(1));
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         avg.Update(TimeSpan::FromMinutes(numeric_limits<double>::max()));
         expect(avg.Value == TimeSpan::FromMilliseconds(std::numeric_limits<uint>::max())) << fatal;
     }

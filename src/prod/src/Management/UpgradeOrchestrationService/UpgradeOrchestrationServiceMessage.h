@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Management
 {
@@ -32,7 +33,7 @@ namespace Management
 
             static Transport::MessageUPtr CreateMessage(std::wstring const & action)
             {
-                Transport::MessageUPtr message = Common::make_unique<Transport::Message>();
+                Transport::MessageUPtr message = std::make_unique<Transport::Message>();
                 UpgradeOrchestrationServiceMessage::SetHeaders(*message, action);
                 return std::move(message);
             }
@@ -40,7 +41,7 @@ namespace Management
             template <class TBody> 
             static Transport::MessageUPtr CreateMessage(std::wstring const & action, TBody const & body)
             {
-                Transport::MessageUPtr message(Common::make_unique<Transport::Message>(body));
+                Transport::MessageUPtr message(std::make_unique<Transport::Message>(body));
                 UpgradeOrchestrationServiceMessage::SetHeaders(*message, action);
                 return std::move(message);
             }

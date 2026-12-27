@@ -36,12 +36,12 @@ QueryResultListWrapper<std::wstring>::QueryResultListWrapper(__in std::unique_pt
                                                                                                       
 std::unique_ptr<QueryResultListWrapper<std::wstring>> QueryResultListWrapper<std::wstring>::CreateListWrapper(__in std::vector<std::wstring> && itemList)
 {                                                                                             
-    return Common::make_unique<QueryResultListWrapper>(move(itemList));                       
+    return std::make_unique<QueryResultListWrapper>(move(itemList));
 }                                                                                             
                                                                                                       
 std::unique_ptr<QueryResultListWrapper<std::wstring>> QueryResultListWrapper<std::wstring>::CreateItemWrapper(__in std::unique_ptr<std::wstring> && item)
 {                                                                                             
-    return Common::make_unique<QueryResultListWrapper>(move(item));                           
+    return std::make_unique<QueryResultListWrapper>(move(item));
 }                                                                                             
                                                                                                       
 QueryResultListWrapperBase* QueryResultSerializationTypeActivator<QueryResultHelpers::String>::CreateNew()                                       

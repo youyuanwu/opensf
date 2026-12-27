@@ -19,7 +19,7 @@ void StateMachineActionCollection::Add(StateMachineActionUPtr && action)
 {
     if (!actions_)
     {
-        actions_ = Common::make_unique<StateMachineActionVector>();
+        actions_ = std::make_unique<StateMachineActionVector>();
     }
 
     actions_->push_back(std::move(action));

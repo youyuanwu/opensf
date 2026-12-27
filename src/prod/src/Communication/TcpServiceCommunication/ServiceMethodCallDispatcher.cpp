@@ -234,7 +234,7 @@ ServiceMethodCallDispatcher::ServiceMethodCallDispatcher(
     , timeout_(timeout)
 {
     auto name = wformatString("ServiceMethodCallDispatcher queue for {0}", location);
-    requestQueue_ = Common::make_unique<CommonTimedJobQueue<ServiceCommunicationListener>>(
+    requestQueue_ = std::make_unique<CommonTimedJobQueue<ServiceCommunicationListener>>(
         name, queueRoot, false, maxConcurrentCalls, nullptr, maxQueueSize);
     rootedServicePtr->Initialize();
 }

@@ -319,7 +319,7 @@ void HealthReportingComponent::ReportHealth(
     ComponentRootSPtr const & transportRoot)
 {
     auto request = HealthManagerTcpMessage::GetReportHealth(
-        activityId,Common::make_unique<ReportHealthMessageBody>(move(messageBody)))->GetTcpMessage();
+        activityId,std::make_unique<ReportHealthMessageBody>(move(messageBody)))->GetTcpMessage();
     request->Headers.Add(Transport::TimeoutHeader(settingsHolder_.Settings->HealthOperationTimeout));
 
     AsyncOperationSPtr forwardToServiceOperation = transport_.BeginReport(
@@ -793,7 +793,7 @@ void HealthReportingComponent::GetSequenceStreamProgress(
     ComponentRootSPtr const & transportRoot)
 {
     AsyncOperationSPtr forwardToServiceOperation = transport_.BeginReport(
-        HealthManagerTcpMessage::GetSequenceStreamProgressRequest(Common::make_unique<GetSequenceStreamProgressMessageBody>(move(messageBody)), activityId)->GetTcpMessage(),
+        HealthManagerTcpMessage::GetSequenceStreamProgressRequest(std::make_unique<GetSequenceStreamProgressMessageBody>(move(messageBody)), activityId)->GetTcpMessage(),
         settingsHolder_.Settings->HealthOperationTimeout,
         [this, activityId](AsyncOperationSPtr const & operation) { this->OnGetSequenceStreamProgressCompleted(operation, activityId, false); },
         this->CreateTransportOperationRoot(transportRoot));

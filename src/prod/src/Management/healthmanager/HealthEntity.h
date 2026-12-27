@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Management
 {
@@ -522,7 +523,7 @@ namespace Management
             {
                 for (auto it = events.begin(); it != events.end(); ++it)
                 {
-                    healthEvents.push_back(Common::make_unique<EntityHealthEventStoreData<TEntityId>>(move(*it)));
+                    healthEvents.push_back(std::make_unique<EntityHealthEventStoreData<TEntityId>>(move(*it)));
                 }
             }
 

@@ -61,7 +61,7 @@ namespace Naming
             HandleGetApplicationNameAsync(thisSPtr);
             break;
         default:
-            reply_ = Common::make_unique<Transport::Message>(ServiceModel::QueryResult());
+            reply_ = std::make_unique<Transport::Message>(ServiceModel::QueryResult());
             TryComplete(thisSPtr, ErrorCode(ErrorCodeValue::InvalidArgument));
         }
     }

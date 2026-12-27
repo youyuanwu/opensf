@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Infrastructure.IThreadpool.h"
+#include <memory>
 
 namespace Reliability
 {
@@ -41,7 +42,7 @@ namespace Reliability
 
                 static Infrastructure::IThreadpoolUPtr Factory(ReconfigurationAgent & ra)
                 {
-                    return Common::make_unique<Infrastructure::Threadpool>(ra);
+                    return std::make_unique<Infrastructure::Threadpool>(ra);
                 }
 
             private:

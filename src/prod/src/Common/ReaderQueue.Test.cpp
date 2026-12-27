@@ -508,7 +508,7 @@ namespace Common
                     results[index] = index;
 
                     ++count;
-                    Sleep(20);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(20));
                 } while (count < numItems);
 
                 waitHandle.Set();

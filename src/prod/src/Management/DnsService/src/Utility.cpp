@@ -76,7 +76,7 @@ void DNS::ExecuteCommandLine(
         }
 
         DWORD dwRead = 0;
-        ReadFile(hOutRead, szOutput, ARRAYSIZE(szOutput) - 1, &dwRead, NULL);
+        ReadFile(hOutRead, szOutput, std::size(szOutput) - 1, &dwRead, NULL);
 
         if (dwRead > 0)
         {

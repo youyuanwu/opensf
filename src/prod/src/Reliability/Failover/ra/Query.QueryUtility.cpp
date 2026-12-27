@@ -78,7 +78,7 @@ void QueryUtility::SendResponseForGetDeployedServiceReplicaDetailQuery(
     DeployedServiceReplicaDetailQueryResult & deployedServiceReplicaDetailQueryResult,
     RequestReceiverContext & context)
 {
-    auto queryResult = ServiceModel::QueryResult(Common::make_unique<DeployedServiceReplicaDetailQueryResult>(deployedServiceReplicaDetailQueryResult));
+    auto queryResult = ServiceModel::QueryResult(std::make_unique<DeployedServiceReplicaDetailQueryResult>(deployedServiceReplicaDetailQueryResult));
     auto message = RSMessage::GetQueryReply().CreateMessage(queryResult);
     ra.Federation.CompleteRequestReceiverContext(context, (move(message)));
 }

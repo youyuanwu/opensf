@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Management
 {
@@ -27,7 +28,7 @@ namespace Management
         private:          
             static Transport::MessageUPtr CreateMessage(std::wstring const & action, Common::ActivityId const & activityId)
             {
-                Transport::MessageUPtr message = Common::make_unique<Transport::Message>();
+                Transport::MessageUPtr message = std::make_unique<Transport::Message>();
                 FileStoreServiceMessage::SetHeaders(*message, action, activityId);
                 return std::move(message);
             }
@@ -35,7 +36,7 @@ namespace Management
             template <class TBody> 
             static Transport::MessageUPtr CreateMessage(std::wstring const & action, TBody const & body, Common::ActivityId const & activityId)
             {
-                Transport::MessageUPtr message(Common::make_unique<Transport::Message>(body));
+                Transport::MessageUPtr message(std::make_unique<Transport::Message>(body));
                 FileStoreServiceMessage::SetHeaders(*message, action, activityId);
                 return std::move(message);
             }

@@ -3,6 +3,7 @@
 //------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -31,9 +32,9 @@ namespace ClientServerTransport
             Management::ClusterManager::VolumeDescriptionSPtr const & description,
             Common::ActivityId const &activityId)
         {
-            auto message = Common::make_unique<VolumeOperationTcpMessage>(
+            auto message = std::make_unique<VolumeOperationTcpMessage>(
                 CreateVolumeAction,
-                Common::make_unique<CreateVolumeMessageBody>(description),
+                std::make_unique<CreateVolumeMessageBody>(description),
                 activityId);
             return std::move(message);
         }
@@ -42,9 +43,9 @@ namespace ClientServerTransport
             std::wstring const &volumeName,
             Common::ActivityId const &activityId)
         {
-            auto message = Common::make_unique<VolumeOperationTcpMessage>(
+            auto message = std::make_unique<VolumeOperationTcpMessage>(
                 DeleteVolumeAction,
-                Common::make_unique<DeleteVolumeMessageBody>(volumeName),
+                std::make_unique<DeleteVolumeMessageBody>(volumeName),
                 activityId);
             return std::move(message);
         }

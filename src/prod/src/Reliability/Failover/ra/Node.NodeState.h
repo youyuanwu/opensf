@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Reliability
 {
@@ -19,10 +20,10 @@ namespace Reliability
                     ReconfigurationAgent & ra,
                     Infrastructure::EntitySetCollection & setCollection,
                     FailoverConfig const & config) :
-                    fmDeactivationState_(Common::make_unique<NodeDeactivationState>(*FailoverManagerId::Fm, ra)),
-                    fmmDeactivationState_(Common::make_unique<NodeDeactivationState>(*FailoverManagerId::Fmm, ra)),
-                    fmPendingReplicaUploadProcessor_(Common::make_unique<PendingReplicaUploadStateProcessor>(ra, setCollection, *FailoverManagerId::Fm)),
-                    fmmPendingReplicaUploadProcessor_(Common::make_unique<PendingReplicaUploadStateProcessor>(ra, setCollection, *FailoverManagerId::Fmm)),
+                    fmDeactivationState_(std::make_unique<NodeDeactivationState>(*FailoverManagerId::Fm, ra)),
+                    fmmDeactivationState_(std::make_unique<NodeDeactivationState>(*FailoverManagerId::Fmm, ra)),
+                    fmPendingReplicaUploadProcessor_(std::make_unique<PendingReplicaUploadStateProcessor>(ra, setCollection, *FailoverManagerId::Fm)),
+                    fmmPendingReplicaUploadProcessor_(std::make_unique<PendingReplicaUploadStateProcessor>(ra, setCollection, *FailoverManagerId::Fmm)),
                     fmmMessageThrottle_(std::make_shared<FMMessageThrottle>(config)),
                     fmMessageThrottle_(std::make_shared<FMMessageThrottle>(config))
                 {

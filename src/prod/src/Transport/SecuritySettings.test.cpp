@@ -924,7 +924,7 @@ namespace Transport
         LPCWSTR remoteCertThumbprints[] = { L"fffffffffffffffffffffffffffffffffffffff2" };
         x509Credentials.RemoteCertThumbprints = remoteCertThumbprints;
 
-        x509Credentials.RemoteX509NameCount = ARRAYSIZE(remoteNames);
+        x509Credentials.RemoteX509NameCount = std::size(remoteNames);
         x509Credentials.RemoteX509Names = remoteNames;
 
         x509Credentials.ProtectionLevel = FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN;
@@ -1019,7 +1019,7 @@ namespace Transport
         LPCWSTR remoteCertThumbprints[] = { L"fffffffffffffffffffffffffffffffffffffff2" };
         x509Credentials.RemoteCertThumbprints = remoteCertThumbprints;
 
-        x509Credentials.RemoteX509NameCount = ARRAYSIZE(remoteNames);
+        x509Credentials.RemoteX509NameCount = std::size(remoteNames);
         x509Credentials.RemoteX509Names = remoteNames;
 
         x509Credentials.ProtectionLevel = FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN;

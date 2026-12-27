@@ -4509,7 +4509,7 @@ void Cases::GetLSNReply_FTIsInIncorrectReconfigurationStage()
         FailoverUnitReconfigurationStage::Phase0_Demote
     };
 
-    for (int i = 0; i < ARRAYSIZE(incorrectReconfigStages); i++)
+    for (int i = 0; i < std::size(incorrectReconfigStages); i++)
     {
         wstring ft = wformatString("O {0} 411/000/412 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]", incorrectReconfigStages[i]);
 

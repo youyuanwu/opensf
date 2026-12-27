@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace SystemServices
 {
@@ -75,7 +76,7 @@ namespace SystemServices
         template <class TBody>
         static Transport::MessageUPtr CreateMessage(std::wstring const & action, TBody const & body, Common::ActivityId const & activityId)
         {
-            Transport::MessageUPtr message(Common::make_unique<Transport::Message>(body));
+            Transport::MessageUPtr message(std::make_unique<Transport::Message>(body));
 
             SetRoutingAgentHeaders(*message, action);
 

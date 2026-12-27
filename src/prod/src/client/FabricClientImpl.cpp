@@ -538,7 +538,7 @@ namespace Client
             }
 
             ClientServerRequestMessageUPtr message = ClusterManagerTcpMessage::GetCreateService(
-                Common::make_unique<Management::ClusterManager::CreateServiceMessageBody>(psd));
+                std::make_unique<Management::ClusterManager::CreateServiceMessageBody>(psd));
 
             Trace.BeginCreateService(
                 traceContext_,
@@ -593,7 +593,7 @@ namespace Client
                     packageVersion,
                     packageInstance);
 
-                message = NamingTcpMessage::GetCreateService(Common::make_unique<Naming::CreateServiceMessageBody>(serviceNameUri, localPsd));
+                message = NamingTcpMessage::GetCreateService(std::make_unique<Naming::CreateServiceMessageBody>(serviceNameUri, localPsd));
                 Trace.BeginCreateService(
                     traceContext_,
                     message->ActivityId,
@@ -636,7 +636,7 @@ namespace Client
         if (error.IsSuccess())
         {
             message = ClusterManagerTcpMessage::GetCreateServiceFromTemplate(
-                Common::make_unique<CreateServiceFromTemplateMessageBody>(serviceFromTemplateDesc));
+                std::make_unique<CreateServiceFromTemplateMessageBody>(serviceFromTemplateDesc));
 
             Trace.BeginCreateServiceFromTemplate(
                 traceContext_,
@@ -674,7 +674,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = NamingTcpMessage::GetUpdateService(Common::make_unique<Naming::UpdateServiceRequestBody>(serviceName, updateDescription));
+            message = NamingTcpMessage::GetUpdateService(std::make_unique<Naming::UpdateServiceRequestBody>(serviceName, updateDescription));
 
             Trace.BeginUpdateService(
                 traceContext_,
@@ -936,7 +936,7 @@ namespace Client
         if (error.IsSuccess())
         {
             ServiceResolutionRequestData request(key);
-            auto serviceResolutionMessageBody = Common::make_unique<ServiceResolutionMessageBody>(
+            auto serviceResolutionMessageBody = std::make_unique<ServiceResolutionMessageBody>(
                 serviceName,
                 move(request));
             message = NamingTcpMessage::GetResolveSystemService(Common::ActivityId(activityId), move(serviceResolutionMessageBody));
@@ -1239,7 +1239,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto body = Common::make_unique<Reliability::ReportFaultRequestMessageBody>(nodeName, faultType, replicaId, partitionId, isForce, ActivityDescription(ActivityId(), ActivityType::Enum::ClientReportFaultEvent));
+            auto body = std::make_unique<Reliability::ReportFaultRequestMessageBody>(nodeName, faultType, replicaId, partitionId, isForce, ActivityDescription(ActivityId(), ActivityType::Enum::ClientReportFaultEvent));
             ReportFaultRequestMessageBody& bodyRef = *body;
             message = NamingTcpMessage::GetReportFaultRequest(std::move(body));
             Trace.BeginReportFault(traceContext_, message->ActivityId, bodyRef);
@@ -1462,7 +1462,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = QueryTcpMessage::GetQueryRequest(Common::make_unique<QueryRequestMessageBody>(queryName, queryArgs));
+            message = QueryTcpMessage::GetQueryRequest(std::make_unique<QueryRequestMessageBody>(queryName, queryArgs));
             Trace.BeginInternalQuery(traceContext_, message->ActivityId, queryName, queryArgs);
         }
 
@@ -2543,7 +2543,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto body = Common::make_unique<Naming::StartNodeRequestMessageBody>(nodeName, instanceId, ipAddressOrFQDN, clusterConnectionPort);
+            auto body = std::make_unique<Naming::StartNodeRequestMessageBody>(nodeName, instanceId, ipAddressOrFQDN, clusterConnectionPort);
             message = NamingTcpMessage::GetStartNode(std::move(body));
 
             Trace.BeginStartNode(
@@ -3964,7 +3964,7 @@ namespace Client
         }
 
         message = ClusterManagerTcpMessage::GetCreateApplication(
-            Common::make_unique<CreateApplicationMessageBody>(
+            std::make_unique<CreateApplicationMessageBody>(
                 applicationNameUri,
                 description.ApplicationTypeName,
                 description.ApplicationTypeVersion,
@@ -4018,7 +4018,7 @@ namespace Client
         }
 
         message = ClusterManagerTcpMessage::GetUpdateApplication(
-            Common::make_unique<UpdateApplicationMessageBody>(updateDescription));
+            std::make_unique<UpdateApplicationMessageBody>(updateDescription));
 
         Trace.BeginUpdateApplication(traceContext_, message->ActivityId, applicationNameUri);
 
@@ -4050,12 +4050,12 @@ namespace Client
         {
             if (description.IsForce)
             {
-                message = ClusterManagerTcpMessage::GetDeleteApplication2(Common::make_unique<DeleteApplicationMessageBody>(description));
+                message = ClusterManagerTcpMessage::GetDeleteApplication2(std::make_unique<DeleteApplicationMessageBody>(description));
             }
             else
             {
                 // For backward compatibility
-                message = ClusterManagerTcpMessage::GetDeleteApplication(Common::make_unique<NamingUriMessageBody>(description.ApplicationName));
+                message = ClusterManagerTcpMessage::GetDeleteApplication(std::make_unique<NamingUriMessageBody>(description.ApplicationName));
             }
             Trace.BeginDeleteApplication(traceContext_, message->ActivityId, description);
         }
@@ -4125,7 +4125,7 @@ namespace Client
             error = internalDescription.FromWrapper(upgradeDescription);
             if (error.IsSuccess())
             {
-                message = ClusterManagerTcpMessage::GetUpgradeApplication(Common::make_unique<Management::ClusterManager::ApplicationUpgradeDescription>(internalDescription));
+                message = ClusterManagerTcpMessage::GetUpgradeApplication(std::make_unique<Management::ClusterManager::ApplicationUpgradeDescription>(internalDescription));
                 Trace.BeginUpgradeApplication(traceContext_, message->ActivityId, internalDescription.ApplicationName);
             }
         }
@@ -4156,7 +4156,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = ClusterManagerTcpMessage::GetGetUpgradeStatus(Common::make_unique<NamingUriMessageBody>(applicationName));
+            message = ClusterManagerTcpMessage::GetGetUpgradeStatus(std::make_unique<NamingUriMessageBody>(applicationName));
             Trace.BeginGetApplicationUpgradeProgress(traceContext_, message->ActivityId, applicationName);
         }
 
@@ -4233,7 +4233,7 @@ namespace Client
             {
                 uint64 upgradeInstance = progressPtr->GetUpgradeInstance();
                 message = ClusterManagerTcpMessage::GetReportUpgradeHealth(
-                    Common::make_unique<ReportUpgradeHealthMessageBody>(
+                    std::make_unique<ReportUpgradeHealthMessageBody>(
                         applicationNameUri,
                         move(completedDomains),
                         upgradeInstance));
@@ -4270,7 +4270,7 @@ namespace Client
         if (error.IsSuccess())
         {
             message = ClusterManagerTcpMessage::GetMoveNextUpgradeDomain(
-                Common::make_unique<MoveNextUpgradeDomainMessageBody>(
+                std::make_unique<MoveNextUpgradeDomainMessageBody>(
                     applicationName,
                     nextUpgradeDomain));
 
@@ -4346,7 +4346,7 @@ namespace Client
         if (error.IsSuccess())
         {
             message = ClusterManagerTcpMessage::GetRollbackApplicationUpgrade(
-                Common::make_unique<RollbackApplicationUpgradeMessageBody>(applicationName));
+                std::make_unique<RollbackApplicationUpgradeMessageBody>(applicationName));
 
             Trace.BeginRollbackApplicationUpgrade(
                 traceContext_,
@@ -4381,7 +4381,7 @@ namespace Client
         if (error.IsSuccess())
         {
             message = ClusterManagerTcpMessage::GetUpdateApplicationUpgrade(
-                Common::make_unique<UpdateApplicationUpgradeMessageBody>(description));
+                std::make_unique<UpdateApplicationUpgradeMessageBody>(description));
 
             Trace.BeginUpdateApplicationUpgrade(
                 traceContext_,
@@ -4476,7 +4476,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto body = Common::make_unique<DeactivateNodeMessageBody>(nodeName, deactivationIntent);
+            auto body = std::make_unique<DeactivateNodeMessageBody>(nodeName, deactivationIntent);
             message = NamingTcpMessage::GetDeactivateNode(std::move(body));
             Trace.BeginDeactivateNode(traceContext_, message->ActivityId, nodeName);
         }
@@ -4541,7 +4541,7 @@ namespace Client
         if (error.IsSuccess())
         {
             // Gateway will populate instance
-            auto body = Common::make_unique<DeactivateNodesRequestMessageBody>(deactivations, batchId, 0);
+            auto body = std::make_unique<DeactivateNodesRequestMessageBody>(deactivations, batchId, 0);
             message = NamingTcpMessage::GetDeactivateNodesBatch(std::move(body));
 
             WriteInfo(
@@ -4581,7 +4581,7 @@ namespace Client
         if (error.IsSuccess())
         {
             // Gateway will populate instance
-            auto body = Common::make_unique<RemoveNodeDeactivationRequestMessageBody>(batchId, 0);
+            auto body = std::make_unique<RemoveNodeDeactivationRequestMessageBody>(batchId, 0);
             message = NamingTcpMessage::GetRemoveNodeDeactivations(std::move(body));
 
             WriteInfo(
@@ -4619,7 +4619,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto body = Common::make_unique<NodeDeactivationStatusRequestMessageBody>(batchId);
+            auto body = std::make_unique<NodeDeactivationStatusRequestMessageBody>(batchId);
             message = NamingTcpMessage::GetNodeDeactivationStatus(std::move(body));
 
             WriteInfo(
@@ -4827,7 +4827,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = ClusterManagerTcpMessage::GetProvisionFabric(Common::make_unique<ProvisionFabricBody>(codeFilePath, clusterManifestFilepath));
+            message = ClusterManagerTcpMessage::GetProvisionFabric(std::make_unique<ProvisionFabricBody>(codeFilePath, clusterManifestFilepath));
             Trace.BeginProvisionFabric(traceContext_, message->ActivityId, codeFilePath, clusterManifestFilepath);
         }
 
@@ -4858,7 +4858,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto description = Common::make_unique<FabricUpgradeDescription>();
+            auto description = std::make_unique<FabricUpgradeDescription>();
             if (description)
             {
                 error = description->FromWrapper(wrapper);
@@ -4930,7 +4930,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = ClusterManagerTcpMessage::GetUpdateFabricUpgrade(Common::make_unique<UpdateFabricUpgradeMessageBody>(description));
+            message = ClusterManagerTcpMessage::GetUpdateFabricUpgrade(std::make_unique<UpdateFabricUpgradeMessageBody>(description));
             Trace.BeginUpdateFabricUpgrade(traceContext_, message->ActivityId);
         }
 
@@ -5011,7 +5011,7 @@ namespace Client
         {
             GetInvokeDataLossProgressMessageBody body(operationId);
 
-            auto bdy = Common::make_unique<GetInvokeDataLossProgressMessageBody>(body);
+            auto bdy = std::make_unique<GetInvokeDataLossProgressMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetGetPartitionDataLossProgress(move(bdy));
         }
 
@@ -5084,7 +5084,7 @@ namespace Client
         {
             GetInvokeQuorumLossProgressMessageBody body(operationId);
 
-            auto bdy = Common::make_unique<GetInvokeQuorumLossProgressMessageBody>(body);
+            auto bdy = std::make_unique<GetInvokeQuorumLossProgressMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetGetPartitionQuorumLossProgress(move(bdy));
         }
 
@@ -5157,7 +5157,7 @@ namespace Client
         {
             GetRestartPartitionProgressMessageBody body(operationId);
 
-            auto bdy = Common::make_unique<GetRestartPartitionProgressMessageBody>(body);
+            auto bdy = std::make_unique<GetRestartPartitionProgressMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetGetPartitionRestartProgress(move(bdy));
         }
 
@@ -5292,7 +5292,7 @@ namespace Client
         {
             GetNodeTransitionProgressMessageBody body(operationId);
 
-            auto bdy = Common::make_unique<GetNodeTransitionProgressMessageBody>(body);
+            auto bdy = std::make_unique<GetNodeTransitionProgressMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetNodeTransitionProgress(move(bdy));
         }
 
@@ -5369,7 +5369,7 @@ namespace Client
             if (error.IsSuccess())
             {
                 message = ClusterManagerTcpMessage::GetReportFabricUpgradeHealth(
-                    Common::make_unique<ReportUpgradeHealthMessageBody>(
+                    std::make_unique<ReportUpgradeHealthMessageBody>(
                         NamingUri::RootNamingUri,
                         move(completedDomains),
                         progressPtr->GetUpgradeInstance()));
@@ -5406,7 +5406,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = ClusterManagerTcpMessage::GetUnprovisionFabric(Common::make_unique<FabricVersionMessageBody>(FabricVersion(codeVersion, configVersion)));
+            message = ClusterManagerTcpMessage::GetUnprovisionFabric(std::make_unique<FabricVersionMessageBody>(FabricVersion(codeVersion, configVersion)));
             Trace.BeginUnprovisionFabric(traceContext_, message->ActivityId, codeVersion, configVersion);
         }
 
@@ -5560,7 +5560,7 @@ namespace Client
         if (error.IsSuccess())
         {
             message = ClusterManagerTcpMessage::GetMoveNextFabricUpgradeDomain(
-                Common::make_unique<MoveNextUpgradeDomainMessageBody>(
+                std::make_unique<MoveNextUpgradeDomainMessageBody>(
                     NamingUri::RootNamingUri,
                     nextDomain));
 
@@ -5594,7 +5594,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = ClusterManagerTcpMessage::GetStartInfrastructureTask(Common::make_unique<InfrastructureTaskDescription>(description));
+            message = ClusterManagerTcpMessage::GetStartInfrastructureTask(std::make_unique<InfrastructureTaskDescription>(description));
 
             Trace.BeginStartInfrastructureTask(
                 traceContext_,
@@ -5644,7 +5644,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = ClusterManagerTcpMessage::GetFinishInfrastructureTask(Common::make_unique<TaskInstance>(taskInstance));
+            message = ClusterManagerTcpMessage::GetFinishInfrastructureTask(std::make_unique<TaskInstance>(taskInstance));
 
             Trace.BeginFinishInfrastructureTask(
                 traceContext_,
@@ -5698,7 +5698,7 @@ namespace Client
         if (error.IsSuccess())
         {
             GetClusterConfigurationMessageBody body(apiVersion);
-            auto bdy = Common::make_unique<GetClusterConfigurationMessageBody>(body);
+            auto bdy = std::make_unique<GetClusterConfigurationMessageBody>(body);
             message = UpgradeOrchestrationServiceTcpMessage::GetClusterConfiguration(move(bdy));
         }
 
@@ -5789,7 +5789,7 @@ namespace Client
 
         ClientServerRequestMessageUPtr message = SystemServiceTcpMessageBase::GetSystemServiceMessage<UpgradeOrchestrationServiceTcpMessage>(
             UpgradeOrchestrationServiceTcpMessage::SetUpgradeOrchestrationServiceStateAction,
-            Common::make_unique<SystemServiceMessageBody>(state));
+            std::make_unique<SystemServiceMessageBody>(state));
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
@@ -6237,7 +6237,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = RepairManagerTcpMessage::GetCreateRepairRequest(Common::make_unique<UpdateRepairTaskMessageBody>(repairTask));
+            message = RepairManagerTcpMessage::GetCreateRepairRequest(std::make_unique<UpdateRepairTaskMessageBody>(repairTask));
 
             Trace.BeginCreateRepairRequest(
                 traceContext_,
@@ -6293,7 +6293,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = RepairManagerTcpMessage::GetCancelRepairRequest(Common::make_unique<CancelRepairTaskMessageBody>(requestBody));
+            message = RepairManagerTcpMessage::GetCancelRepairRequest(std::make_unique<CancelRepairTaskMessageBody>(requestBody));
 
             Trace.BeginCancelRepairRequest(
                 traceContext_,
@@ -6351,7 +6351,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = RepairManagerTcpMessage::GetForceApproveRepair(Common::make_unique<ApproveRepairTaskMessageBody>(requestBody));
+            message = RepairManagerTcpMessage::GetForceApproveRepair(std::make_unique<ApproveRepairTaskMessageBody>(requestBody));
 
             Trace.BeginForceApproveRepair(
                 traceContext_,
@@ -6408,7 +6408,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = RepairManagerTcpMessage::GetDeleteRepairRequest(Common::make_unique<DeleteRepairTaskMessageBody>(requestBody));
+            message = RepairManagerTcpMessage::GetDeleteRepairRequest(std::make_unique<DeleteRepairTaskMessageBody>(requestBody));
 
             Trace.BeginDeleteRepairRequest(
                 traceContext_,
@@ -6453,7 +6453,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = RepairManagerTcpMessage::GetUpdateRepairExecutionState(Common::make_unique<UpdateRepairTaskMessageBody>(repairTask));
+            message = RepairManagerTcpMessage::GetUpdateRepairExecutionState(std::make_unique<UpdateRepairTaskMessageBody>(repairTask));
 
             Trace.BeginUpdateRepairExecutionState(
                 traceContext_,
@@ -6558,7 +6558,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = RepairManagerTcpMessage::GetUpdateRepairTaskHealthPolicy(Common::make_unique<UpdateRepairTaskHealthPolicyMessageBody>(requestBody));
+            message = RepairManagerTcpMessage::GetUpdateRepairTaskHealthPolicy(std::make_unique<UpdateRepairTaskHealthPolicyMessageBody>(requestBody));
 
             Trace.BeginUpdateRepairTaskHealthPolicy(
                 traceContext_,
@@ -6619,7 +6619,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto body = Common::make_unique<CreateNetworkMessageBody>(description);
+            auto body = std::make_unique<CreateNetworkMessageBody>(description);
             message = NamingTcpMessage::GetCreateNetwork(std::move(body));
 
             Trace.BeginCreateNetwork(traceContext_, message->ActivityId, description.Name);
@@ -6652,7 +6652,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto body = Common::make_unique<DeleteNetworkMessageBody>(deleteDescription);
+            auto body = std::make_unique<DeleteNetworkMessageBody>(deleteDescription);
             message = NamingTcpMessage::GetDeleteNetwork(std::move(body));
 
             Trace.BeginDeleteNetwork(traceContext_, message->ActivityId, deleteDescription.NetworkName);
@@ -6899,7 +6899,7 @@ namespace Client
             }
             else
             {
-                message = NamingTcpMessage::GetNameCreate(Common::make_unique<NamingUriMessageBody>(name));
+                message = NamingTcpMessage::GetNameCreate(std::make_unique<NamingUriMessageBody>(name));
                 Trace.BeginCreateName(traceContext_, message->ActivityId, name);
             }
         }
@@ -6956,7 +6956,7 @@ namespace Client
             }
             else
             {
-                message = NamingTcpMessage::GetNameDelete(Common::make_unique<NamingUriMessageBody>(name));
+                message = NamingTcpMessage::GetNameDelete(std::make_unique<NamingUriMessageBody>(name));
                 Trace.BeginDeleteName(traceContext_, message->ActivityId, name);
                 message->Headers.Replace(DeleteNameHeader(isExplicit));
             }
@@ -6998,7 +6998,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = NamingTcpMessage::GetNameExists(Common::make_unique<NamingUriMessageBody>(name));
+            message = NamingTcpMessage::GetNameExists(std::make_unique<NamingUriMessageBody>(name));
             Trace.BeginNameExists(traceContext_, message->ActivityId, name);
         }
 
@@ -7062,7 +7062,7 @@ namespace Client
         if (error.IsSuccess())
         {
             message = NamingTcpMessage::GetEnumerateSubNames(
-                Common::make_unique<EnumerateSubNamesRequest>(name, continuationToken, doRecursive));
+                std::make_unique<EnumerateSubNamesRequest>(name, continuationToken, doRecursive));
             Trace.BeginEnumerateSubNames(traceContext_, message->ActivityId, name, doRecursive);
         }
 
@@ -7116,7 +7116,7 @@ namespace Client
         if (error.IsSuccess())
         {
             message = NamingTcpMessage::GetEnumerateProperties(
-                Common::make_unique<EnumeratePropertiesRequest>(name, includeValues, continuationToken));
+                std::make_unique<EnumeratePropertiesRequest>(name, includeValues, continuationToken));
 
             Trace.BeginEnumerateProperties(traceContext_, message->ActivityId, name, includeValues);
         }
@@ -7163,7 +7163,7 @@ namespace Client
 
             if (batch.IsValid())
             {
-                message = NamingTcpMessage::GetPropertyBatch(Common::make_unique<NamePropertyOperationBatch>(std::move(batch)));
+                message = NamingTcpMessage::GetPropertyBatch(std::make_unique<NamePropertyOperationBatch>(std::move(batch)));
                 message->Headers.Replace(activityHeader);
             }
             else
@@ -7587,11 +7587,11 @@ namespace Client
 
             if (isAdminOperation)
             {
-                message = InfrastructureServiceTcpMessage::GetInvokeInfrastructureCommand(Common::make_unique<RunCommandMessageBody>(command));
+                message = InfrastructureServiceTcpMessage::GetInvokeInfrastructureCommand(std::make_unique<RunCommandMessageBody>(command));
             }
             else
             {
-                message = InfrastructureServiceTcpMessage::GetInvokeInfrastructureQuery(Common::make_unique<RunCommandMessageBody>(command));
+                message = InfrastructureServiceTcpMessage::GetInvokeInfrastructureQuery(std::make_unique<RunCommandMessageBody>(command));
             }
 
             message->Headers.Replace(ServiceTargetHeader(serviceName));
@@ -7707,7 +7707,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto body = Common::make_unique<Naming::StartNodeRequestMessageBody>(
+            auto body = std::make_unique<Naming::StartNodeRequestMessageBody>(
                 description.NodeName,
                 description.NodeInstanceId,
                 description.IPAddressOrFQDN,
@@ -8187,7 +8187,7 @@ namespace Client
         if (error.IsSuccess())
         {
             StartUpgradeMessageBody body(startUpgradeDescription);
-            auto bdy = Common::make_unique<StartUpgradeMessageBody>(body);
+            auto bdy = std::make_unique<StartUpgradeMessageBody>(body);
             message = UpgradeOrchestrationServiceTcpMessage::StartClusterConfigurationUpgrade(move(bdy));
         }
 
@@ -8364,7 +8364,7 @@ namespace Client
         if (error.IsSuccess())
         {
             InvokeDataLossMessageBody body(invokeDataLossDescription);
-            auto bdy = Common::make_unique<InvokeDataLossMessageBody>(body);
+            auto bdy = std::make_unique<InvokeDataLossMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetStartPartitionDataLoss(move(bdy));
         }
 
@@ -8403,7 +8403,7 @@ namespace Client
         if (error.IsSuccess())
         {
             InvokeQuorumLossMessageBody body(invokeQuorumLossDescription);
-            auto bdy = Common::make_unique<InvokeQuorumLossMessageBody>(body);
+            auto bdy = std::make_unique<InvokeQuorumLossMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetStartPartitionQuorumLoss(move(bdy));
         }
 
@@ -8442,7 +8442,7 @@ namespace Client
         if (error.IsSuccess())
         {
             RestartPartitionMessageBody body(restartPartitionDescription);
-            auto bdy = Common::make_unique<RestartPartitionMessageBody>(body);
+            auto bdy = std::make_unique<RestartPartitionMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetStartPartitionRestart(move(bdy));
         }
 
@@ -8481,7 +8481,7 @@ namespace Client
         if (error.IsSuccess())
         {
             CancelTestCommandMessageBody body(description);
-            auto bdy = Common::make_unique<CancelTestCommandMessageBody>(body);
+            auto bdy = std::make_unique<CancelTestCommandMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetCancelTestCommand(move(bdy));
         }
 
@@ -8565,7 +8565,7 @@ namespace Client
         if (error.IsSuccess())
         {
             StopChaosMessageBody body;
-            auto b = Common::make_unique<StopChaosMessageBody>(body);
+            auto b = std::make_unique<StopChaosMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetStopChaos(move(b));
         }
 
@@ -8611,7 +8611,7 @@ namespace Client
 
         ClientServerRequestMessageUPtr message = SystemServiceTcpMessageBase::GetSystemServiceMessage<FaultAnalysisServiceTcpMessage>(
             FaultAnalysisServiceTcpMessage::GetChaosAction,
-            Common::make_unique<SystemServiceMessageBody>());
+            std::make_unique<SystemServiceMessageBody>());
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
@@ -8712,7 +8712,7 @@ namespace Client
         if (error.IsSuccess())
         {
             GetChaosReportMessageBody body(getChaosReportDescription);
-            auto b = Common::make_unique<GetChaosReportMessageBody>(body);
+            auto b = std::make_unique<GetChaosReportMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetChaosReport(move(b));
         }
 
@@ -8803,7 +8803,7 @@ namespace Client
 
         ClientServerRequestMessageUPtr message = SystemServiceTcpMessageBase::GetSystemServiceMessage<FaultAnalysisServiceTcpMessage>(
             FaultAnalysisServiceTcpMessage::GetChaosEventsAction,
-            Common::make_unique<SystemServiceMessageBody>(getChaosEventsJson));
+            std::make_unique<SystemServiceMessageBody>(getChaosEventsJson));
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
@@ -8914,7 +8914,7 @@ namespace Client
 
         ClientServerRequestMessageUPtr message = SystemServiceTcpMessageBase::GetSystemServiceMessage<FaultAnalysisServiceTcpMessage>(
             FaultAnalysisServiceTcpMessage::GetChaosScheduleAction,
-            Common::make_unique<SystemServiceMessageBody>());
+            std::make_unique<SystemServiceMessageBody>());
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
@@ -9034,7 +9034,7 @@ namespace Client
 
         ClientServerRequestMessageUPtr message = SystemServiceTcpMessageBase::GetSystemServiceMessage<FaultAnalysisServiceTcpMessage>(
             FaultAnalysisServiceTcpMessage::PostChaosScheduleAction,
-            Common::make_unique<SystemServiceMessageBody>(scheduleString));
+            std::make_unique<SystemServiceMessageBody>(scheduleString));
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
@@ -9070,7 +9070,7 @@ namespace Client
 
         ClientServerRequestMessageUPtr message = SystemServiceTcpMessageBase::GetSystemServiceMessage<FaultAnalysisServiceTcpMessage>(
             FaultAnalysisServiceTcpMessage::PostChaosScheduleAction,
-            Common::make_unique<SystemServiceMessageBody>(schedule));
+            std::make_unique<SystemServiceMessageBody>(schedule));
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
@@ -9117,7 +9117,7 @@ namespace Client
                 description.NodeInstanceId);
 
             StartNodeTransitionMessageBody body(description);
-            auto bdy = Common::make_unique<StartNodeTransitionMessageBody>(body);
+            auto bdy = std::make_unique<StartNodeTransitionMessageBody>(body);
             message = FaultAnalysisServiceTcpMessage::GetStartNodeTransition(move(bdy));
         }
 
@@ -9162,7 +9162,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = InfrastructureServiceTcpMessage::GetRunCommand(Common::make_unique<RunCommandMessageBody>(command));
+            message = InfrastructureServiceTcpMessage::GetRunCommand(std::make_unique<RunCommandMessageBody>(command));
 
             if (targetPartitionId != Guid::Empty())
             {
@@ -9211,7 +9211,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = InfrastructureServiceTcpMessage::GetReportStartTaskSuccess(Common::make_unique<ReportTaskMessageBody>(taskId, instanceId));
+            message = InfrastructureServiceTcpMessage::GetReportStartTaskSuccess(std::make_unique<ReportTaskMessageBody>(taskId, instanceId));
 
             if (targetPartitionId != Guid::Empty())
             {
@@ -9247,7 +9247,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = InfrastructureServiceTcpMessage::GetReportFinishTaskSuccess(Common::make_unique<ReportTaskMessageBody>(taskId, instanceId));
+            message = InfrastructureServiceTcpMessage::GetReportFinishTaskSuccess(std::make_unique<ReportTaskMessageBody>(taskId, instanceId));
 
             if (targetPartitionId != Guid::Empty())
             {
@@ -9283,7 +9283,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = InfrastructureServiceTcpMessage::GetReportTaskFailure(Common::make_unique<ReportTaskMessageBody>(taskId, instanceId));
+            message = InfrastructureServiceTcpMessage::GetReportTaskFailure(std::make_unique<ReportTaskMessageBody>(taskId, instanceId));
 
             if (targetPartitionId != Guid::Empty())
             {
@@ -9507,7 +9507,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetUpload(Common::make_unique<UploadRequest>(stagingRelativePath, storeRelativePath, shouldOverwrite));
+            message = FileStoreServiceTcpMessage::GetUpload(std::make_unique<UploadRequest>(stagingRelativePath, storeRelativePath, shouldOverwrite));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
 
             auto activityId = message->ActivityId;
@@ -9550,7 +9550,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetCopy(Common::make_unique<CopyRequest>(sourceStoreRelativePath, sourceVersion, destinationStoreRelativePath, shouldOverwrite));
+            message = FileStoreServiceTcpMessage::GetCopy(std::make_unique<CopyRequest>(sourceStoreRelativePath, sourceVersion, destinationStoreRelativePath, shouldOverwrite));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
 
             auto activityId = message->ActivityId;
@@ -9597,7 +9597,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetCheckExistence(Common::make_unique<ImageStoreBaseRequest>(storeRelativePath));
+            message = FileStoreServiceTcpMessage::GetCheckExistence(std::make_unique<ImageStoreBaseRequest>(storeRelativePath));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
             Trace.BeginCheckExistence(TraceContext, message->ActivityId, storeRelativePath);
         }
@@ -9655,7 +9655,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetList(Common::make_unique<ListRequest>(storeRelativePath, shouldIncludeDetails, isRecursive, continuationToken, isPaging));
+            message = FileStoreServiceTcpMessage::GetList(std::make_unique<ListRequest>(storeRelativePath, shouldIncludeDetails, isRecursive, continuationToken, isPaging));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
             Trace.BeginListFiles(TraceContext, message->ActivityId, storeRelativePath, continuationToken, isRecursive ? true : false, isPaging, targetPartitionId);
         }
@@ -9721,7 +9721,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetDelete(Common::make_unique<ImageStoreBaseRequest>(storeRelativePath));
+            message = FileStoreServiceTcpMessage::GetDelete(std::make_unique<ImageStoreBaseRequest>(storeRelativePath));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
             Trace.BeginDelete(TraceContext, message->ActivityId, storeRelativePath, targetPartitionId);
         }
@@ -9867,7 +9867,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetInternalList(Common::make_unique<ListRequest>(storeRelativePath, false, false, L"", true));
+            message = FileStoreServiceTcpMessage::GetInternalList(std::make_unique<ListRequest>(storeRelativePath, false, false, L"", true));
             message->Headers.Replace(NamingPropertyHeader(serviceName, targetPartitionId.ToString()));
 
             ServiceRoutingAgentMessage::WrapForForwardingToFileStoreService(*message);
@@ -9927,7 +9927,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetListUploadSession(Common::make_unique<UploadSessionRequest>(storeRelativePath, sessionId));
+            message = FileStoreServiceTcpMessage::GetListUploadSession(std::make_unique<UploadSessionRequest>(storeRelativePath, sessionId));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
             Trace.BeginListUploadSession(TraceContext, message->ActivityId, storeRelativePath, sessionId, targetPartitionId);
         }
@@ -9978,7 +9978,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetCreateUploadSession(Common::make_unique<CreateUploadSessionRequest>(storeRelativePath, sessionId, fileSize));
+            message = FileStoreServiceTcpMessage::GetCreateUploadSession(std::make_unique<CreateUploadSessionRequest>(storeRelativePath, sessionId, fileSize));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
             Trace.BeginCreateUploadSession(TraceContext, message->ActivityId, storeRelativePath, sessionId, fileSize, targetPartitionId);
         }
@@ -10021,7 +10021,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetUploadChunk(Common::make_unique<UploadChunkRequest>(localSource, sessionId, startPosition, endPosition));
+            message = FileStoreServiceTcpMessage::GetUploadChunk(std::make_unique<UploadChunkRequest>(localSource, sessionId, startPosition, endPosition));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
             Trace.BeginUploadChunk(TraceContext, message->ActivityId, localSource, sessionId, startPosition, endPosition, targetPartitionId);
         }
@@ -10067,7 +10067,7 @@ namespace Client
             auto endPosition = uploadChunkContentDescription.EndPosition;
             auto size = uploadChunkContentDescription.StartPosition == uploadChunkContentDescription.EndPosition ? 0 : (uploadChunkContentDescription.EndPosition - uploadChunkContentDescription.StartPosition + 1);
 
-            auto uploadChunkContentRequest = Common::make_unique<UploadChunkContentRequest>(move(chunkContentMessage_), move(uploadChunkContentDescription));
+            auto uploadChunkContentRequest = std::make_unique<UploadChunkContentRequest>(move(chunkContentMessage_), move(uploadChunkContentDescription));
             error = uploadChunkContentRequest->InitializeBuffer();
             if (!error.IsSuccess())
             {
@@ -10114,7 +10114,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetDeleteUploadSession(Common::make_unique<DeleteUploadSessionRequest>(sessionId));
+            message = FileStoreServiceTcpMessage::GetDeleteUploadSession(std::make_unique<DeleteUploadSessionRequest>(sessionId));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
             Trace.BeginDeleteUploadSession(TraceContext, message->ActivityId, sessionId, targetPartitionId);
         }
@@ -10155,7 +10155,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = FileStoreServiceTcpMessage::GetCommitUploadSession(Common::make_unique<UploadSessionRequest>(storeRelativePath, sessionId));
+            message = FileStoreServiceTcpMessage::GetCommitUploadSession(std::make_unique<UploadSessionRequest>(storeRelativePath, sessionId));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
             Trace.BeginCommitUploadSession(TraceContext, message->ActivityId, sessionId, targetPartitionId);
         }
@@ -10304,7 +10304,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = GatewayResourceManagerTcpMessage::GetCreateGatewayResource(Common::make_unique<CreateGatewayResourceMessageBody>(move(descriptionStr)));
+            message = GatewayResourceManagerTcpMessage::GetCreateGatewayResource(std::make_unique<CreateGatewayResourceMessageBody>(move(descriptionStr)));
             Trace.BeginCreateOrUpdateGatewayResource(traceContext_, message->ActivityId);
         }
 
@@ -10384,7 +10384,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = GatewayResourceManagerTcpMessage::GetDeleteGatewayResource(Common::make_unique<DeleteGatewayResourceMessageBody>(name));
+            message = GatewayResourceManagerTcpMessage::GetDeleteGatewayResource(std::make_unique<DeleteGatewayResourceMessageBody>(name));
             Trace.BeginDeleteGatewayResource(traceContext_, message->ActivityId, name);
         }
 
@@ -10436,7 +10436,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = NamingTcpMessage::GetResolvePartition(Common::make_unique<ConsistencyUnitId>(partitionId));
+            message = NamingTcpMessage::GetResolvePartition(std::make_unique<ConsistencyUnitId>(partitionId));
         }
 
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
@@ -10508,7 +10508,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = NamingTcpMessage::GetResolveNameOwner(Common::make_unique<NamingUriMessageBody>(name));
+            message = NamingTcpMessage::GetResolveNameOwner(std::make_unique<NamingUriMessageBody>(name));
         }
 
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
@@ -10628,7 +10628,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = NamingTcpMessage::GetServiceDescription(Common::make_unique<NamingUriMessageBody>(nameUri));
+            message = NamingTcpMessage::GetServiceDescription(std::make_unique<NamingUriMessageBody>(nameUri));
             message->Headers.Replace(activityHeader);
             Trace.BeginGetServiceDescription(traceContext_, activityHeader.ActivityId, nameUri);
         }
@@ -10733,7 +10733,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = NamingTcpMessage::GetDeleteService(Common::make_unique<Naming::DeleteServiceMessageBody>(description));
+            message = NamingTcpMessage::GetDeleteService(std::make_unique<Naming::DeleteServiceMessageBody>(description));
             message->Headers.Replace(FabricActivityHeader(activityId));
             Trace.BeginDeleteService(traceContext_, activityId, description);
         }
@@ -10798,7 +10798,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = NamingTcpMessage::GetDeleteSystemServiceRequest(Common::make_unique<Naming::DeleteSystemServiceMessageBody>(name.ToString()));
+            message = NamingTcpMessage::GetDeleteSystemServiceRequest(std::make_unique<Naming::DeleteSystemServiceMessageBody>(name.ToString()));
             message->Headers.Replace(FabricActivityHeader(activityId));
         }
 
@@ -10898,7 +10898,7 @@ namespace Client
         svcDescription.TargetReplicaSetSize = 1;
         svcDescription.MinReplicaSetSize = 1;
 
-        auto message = NamingTcpMessage::GetCreateSystemServiceRequest(Common::make_unique<CreateSystemServiceMessageBody>(svcDescription));
+        auto message = NamingTcpMessage::GetCreateSystemServiceRequest(std::make_unique<CreateSystemServiceMessageBody>(svcDescription));
 
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
@@ -10940,7 +10940,7 @@ namespace Client
         auto targetServiceName = SystemServiceApplicationNameHelper::IsPublicServiceName(svcName)
             ? svcName
             : SystemServiceApplicationNameHelper::CreatePublicNamespaceManagerServiceName(svcName);
-        auto message = NamingTcpMessage::GetResolveSystemServiceRequest(Common::make_unique<ResolveSystemServiceRequestBody>(targetServiceName));
+        auto message = NamingTcpMessage::GetResolveSystemServiceRequest(std::make_unique<ResolveSystemServiceRequestBody>(targetServiceName));
 
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
@@ -11584,7 +11584,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto setAclRequest = Common::make_unique<SetAclRequest>(resource.FabricUri(), acl);
+            auto setAclRequest = std::make_unique<SetAclRequest>(resource.FabricUri(), acl);
             message = NamingTcpMessage::GetSetAcl(std::move(setAclRequest));
             Trace.BeginSetAcl(
                 traceContext_,
@@ -11620,7 +11620,7 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            auto getAclRequest = Common::make_unique<GetAclRequest>(resource.FabricUri());
+            auto getAclRequest = std::make_unique<GetAclRequest>(resource.FabricUri());
             message = NamingTcpMessage::GetGetAcl(std::move(getAclRequest));
             Trace.BeginGetAcl(
                 traceContext_,

@@ -165,7 +165,7 @@ bool TTestUtil::WaitUntil(function<bool(void)> const & becomeTrue, TimeSpan time
     while (!becomeTrue() && (timeElapsed < timeout))
     {
         Trace.WriteInfo("Test", "WaitUntil: sleep for {0} before next check", interval);
-        ::Sleep((DWORD)interval.TotalMilliseconds());
+        std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(interval.TotalMilliseconds())));
         timeElapsed = timeElapsed + interval;
     }
 

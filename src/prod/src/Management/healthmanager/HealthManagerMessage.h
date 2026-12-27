@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Management
 {
@@ -45,7 +46,7 @@ namespace Management
                 TBody const & body,
                 Common::ActivityId const & activityId)
             {
-                Transport::MessageUPtr message(Common::make_unique<Transport::Message>(body));
+                Transport::MessageUPtr message(std::make_unique<Transport::Message>(body));
                 HealthManagerMessage::SetHeaders(*message, action, activityId);
                 return message;
             }

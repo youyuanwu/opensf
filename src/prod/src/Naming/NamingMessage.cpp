@@ -78,7 +78,7 @@ namespace Naming
 
     MessageUPtr NamingMessage::CreateMessage(std::wstring const & action, Transport::Actor::Enum actor)
     {
-        MessageUPtr message = Common::make_unique<Message>();
+        MessageUPtr message = std::make_unique<Message>();
         NamingMessage::SetHeaders(*message, action, actor);
         return std::move(message);
     }

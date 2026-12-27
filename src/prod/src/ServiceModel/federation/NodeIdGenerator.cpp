@@ -87,7 +87,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
     if (useV4NodeIdGenerator)
     {
         wchar_t delims[] = { L'.', L'_' };
-        index = input.find_last_of(delims, input.length(), _countof(delims));
+        index = input.find_last_of(delims, input.length(), std::size(delims));
     }
     else
     {

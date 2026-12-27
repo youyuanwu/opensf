@@ -455,7 +455,7 @@ namespace TransactionalReplicatorTests
 
             // Delay 1 second to allow the background close task started by LogManager::Dispose to complete
             // LogManager::Dispose is called as part of ~TransactionalReplicator from KSharedPtr::Reset()
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
 
             SyncAwait(logManager->CloseAsync(CancellationToken::None));
             ResetLogDirectory();
@@ -514,7 +514,7 @@ namespace TransactionalReplicatorTests
 
             // Delay 1 second to allow the background close task started by LogManager::Dispose to complete
             // LogManager::Dispose is called as part of ~TransactionalReplicator from KSharedPtr::Reset()
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
 
             SyncAwait(logManager->CloseAsync(CancellationToken::None));
             ResetLogDirectory();
@@ -583,7 +583,7 @@ namespace TransactionalReplicatorTests
 
             // Delay 1 second to allow the background close task started by LogManager::Dispose to complete
             // LogManager::Dispose is called as part of ~TransactionalReplicator from KSharedPtr::Reset()
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
 
             SyncAwait(logManager->CloseAsync(CancellationToken::None));
             ResetLogDirectory();
@@ -623,74 +623,74 @@ namespace TransactionalReplicatorTests
             // Verify global settings are updated dynamically
 
             UpdateConfig(L"ReadAheadCacheSizeInKb", L"10", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->ReadAheadCacheSizeInKb == 10) << fatal;
 
             UpdateConfig(L"CopyBatchSizeInKb", L"10", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->CopyBatchSizeInKb == 10) << fatal;
 
             UpdateConfig(L"ProgressVectorMaxEntries", L"10", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->ProgressVectorMaxEntries == 10) << fatal;
 
             UpdateConfig(L"Test_LogMinDelayIntervalMilliseconds", L"120", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->Test_LogMinDelayIntervalMilliseconds == 120) << fatal;
 
             UpdateConfig(L"Test_LogMaxDelayIntervalMilliseconds", L"121", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->Test_LogMaxDelayIntervalMilliseconds == 121) << fatal;
 
             UpdateConfig(L"Test_LogDelayRatio", L"0.23", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->Test_LogDelayRatio == 0.23) << fatal;
             
             UpdateConfig(L"Test_LogDelayProcessExitRatio", L"0.33", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(std::abs(0.33 - configObject->Test_LogDelayProcessExitRatio) < 0.001) << fatal;
 
             // Verify overrideable settings are updated dynamically
             // Since the initial TRANSACTIONAL_REPLICATOR_SETTINGS object did not define any non-default configs (nullptr),
             // the expected behavior is for those to be updated as well
             UpdateConfig(L"MinLogSizeInMB", L"290", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->MinLogSizeInMB == 290) << fatal;
 
             UpdateConfig(L"CheckpointThresholdInMB", L"1200", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->CheckpointThresholdInMB == 1200) << fatal;
 
             UpdateConfig(L"MaxAccumulatedBackupLogSizeInMB", L"300", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->MaxAccumulatedBackupLogSizeInMB == 300) << fatal;
 
             UpdateConfig(L"TruncationThresholdFactor", L"4", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->TruncationThresholdFactor == 4) << fatal;
 
             UpdateConfig(L"ThrottlingThresholdFactor", L"10", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->ThrottlingThresholdFactor == 10) << fatal;
 
             UpdateConfig(L"SlowLogIODuration", L"120", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowLogIODuration == Common::TimeSpan::FromSeconds(120)) << fatal;
 
             UpdateConfig(L"SlowLogIOCountThreshold", L"19", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowLogIOCountThreshold == 19) << fatal;
 
             UpdateConfig(L"SlowLogIOTimeThreshold", L"400", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowLogIOTimeThreshold == Common::TimeSpan::FromSeconds(400)) << fatal;
 
             UpdateConfig(L"SlowLogIOHealthReportTTL", L"900", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowLogIOHealthReportTTL == Common::TimeSpan::FromSeconds(900)) << fatal;
 
             UpdateConfig(L"SlowApiMonitoringDuration", L"140", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowApiMonitoringDuration == Common::TimeSpan::FromSeconds(140)) << fatal;
 
             // Reset the txnReplicator
@@ -698,7 +698,7 @@ namespace TransactionalReplicatorTests
 
             // Delay 1 second to allow the background close task started by LogManager::Dispose to complete
             // LogManager::Dispose is called as part of ~TransactionalReplicator from KSharedPtr::Reset()
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
 
             SyncAwait(logManager->CloseAsync(CancellationToken::None));
             ResetLogDirectory();
@@ -768,34 +768,34 @@ namespace TransactionalReplicatorTests
 
             // Update CheckpointThresholdInMb and confirm the value set through the Public API is maintained
             UpdateConfig(L"CheckpointThresholdInMb", L"10", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->CheckpointThresholdInMB == initialCheckpointThreshold) << fatal;
 
             // Update SlowApiMonitoringDuration and confirm the value set through the Public API is maintained
             UpdateConfig(L"SlowApiMonitoringDuration", L"1000", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowApiMonitoringDuration == TimeSpan::FromSeconds(initialSlowApiMonitoringDuration * 1.00)) << fatal;
 
             // Update MaxAccumulatedBackupLogSizeInMB and confirm the value set through the Public API is maintained
             UpdateConfig(L"MaxAccumulatedBackupLogSizeInMB", L"550", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->MaxAccumulatedBackupLogSizeInMB == initialMaxAccumulatedBackupLogSizeInMb) << fatal;
 
             // Update SlowLogIO related settings and confirm the value set through the Public API is maintained
             UpdateConfig(L"SlowLogIODuration", L"1200", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowLogIODuration == TimeSpan::FromSeconds(initialSlowLogIODuration * 1.00)) << fatal;
 
             UpdateConfig(L"SlowLogIOCountThreshold", L"550", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowLogIOCountThreshold == initialSlowLogIOCountThreshold) << fatal;
 
             UpdateConfig(L"SlowLogIOTimeThreshold", L"400", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowLogIOTimeThreshold == Common::TimeSpan::FromSeconds(initialSlowLogIOTimeThreshold * 1.00)) << fatal;
 
             UpdateConfig(L"SlowLogIOHealthReportTTL", L"900", settings, configStore);
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             expect(configObject->SlowLogIOHealthReportTTL == Common::TimeSpan::FromSeconds(initialSlowLogIOHealthReportTTL * 1.00)) << fatal;
 
             // Reset the txnReplicator
@@ -803,7 +803,7 @@ namespace TransactionalReplicatorTests
 
             // Delay 1 second to allow the background close task started by LogManager::Dispose to complete
             // LogManager::Dispose is called as part of ~TransactionalReplicator from KSharedPtr::Reset()
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
 
             SyncAwait(logManager->CloseAsync(CancellationToken::None));
             ResetLogDirectory();

@@ -348,7 +348,7 @@ private:
         // TODO: Optimize query to fetch FM data only
         //       (i.e. do not issue parallel query to HM for health)
         //
-        auto body = Common::make_unique<QueryRequestMessageBody>(
+        auto body = std::make_unique<QueryRequestMessageBody>(
             QueryNames::ToString(QueryNames::GetServicePartitionList),
             argMap);
 

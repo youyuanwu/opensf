@@ -181,7 +181,7 @@ public:
 
     static ErrorCode CreateSPtr(DaclSPtr const & dacl, __out SecurityDescriptorSPtr & sd)
     {
-        auto descriptor = make_unique<SECURITY_DESCRIPTOR>();
+        auto descriptor = std::make_unique_for_overwrite<SECURITY_DESCRIPTOR>();
         if (!::InitializeSecurityDescriptor(descriptor.get(), SECURITY_DESCRIPTOR_REVISION))
         {
             return ErrorCode::TraceReturn(

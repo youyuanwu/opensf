@@ -5,6 +5,7 @@
 
 #pragma once
 #include "RATestPointers.h"
+#include <memory>
 
 namespace Reliability
 {
@@ -20,14 +21,14 @@ namespace Reliability
                     UpgradeStateName::Enum state,
                     UpgradeStateCancelBehaviorType::Enum cancelBehaviorType)
                 {
-                    return Common::make_unique<UpgradeStateDescription>(state, cancelBehaviorType);
+                    return std::make_unique<UpgradeStateDescription>(state, cancelBehaviorType);
                 }
 
                 inline UpgradeStateDescriptionUPtr CreateAsyncApiState(
                     UpgradeStateName::Enum state,
                     UpgradeStateCancelBehaviorType::Enum cancelBehaviorType)
                 {
-                    return Common::make_unique<UpgradeStateDescription>(state, cancelBehaviorType, true);
+                    return std::make_unique<UpgradeStateDescription>(state, cancelBehaviorType, true);
                 }
 
                 inline UpgradeStateDescriptionUPtr CreateAsyncApiState(

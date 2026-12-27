@@ -124,7 +124,7 @@ namespace ReplicationUnitTest
 
         sender->ScheduleWarningReport(L"Temp");
         expect(true == sender->Test_IsTimerRunning) << "Timer running check" << fatal;
-        Sleep(1000); // wait for timer to finish running
+        std::this_thread::sleep_for(std::chrono::seconds(1)); // wait for timer to finish running
         expect(false == sender->Test_IsTimerRunning) << "Timer running check" << fatal;
 
         sender->Close();
@@ -155,7 +155,7 @@ namespace ReplicationUnitTest
         sender->ScheduleWarningReport(L"Temp3");
         sender->ScheduleWarningReport(L"Temp5");
         sender->ScheduleWarningReport(L"Temp2");
-        Sleep(1000); // wait for timer to finish running
+        std::this_thread::sleep_for(std::chrono::seconds(1)); // wait for timer to finish running
         expect(false == sender->Test_IsTimerRunning) << "Timer running check" << fatal;
         sender->Close();
 
@@ -241,11 +241,11 @@ namespace ReplicationUnitTest
             healthClient);
 
         sender->ScheduleWarningReport(L"Temp");
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         sender->ScheduleOKReport();
 
         expect(true == sender->Test_IsTimerRunning) << "Timer running check" << fatal;
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         expect(::FABRIC_HEALTH_STATE_OK == sender->Test_LatestHealthState) << "Latest health state check" << fatal;
         expect(L"" == sender->Test_LatestDescription) << "Description check" << fatal;
@@ -270,13 +270,13 @@ namespace ReplicationUnitTest
 
         sender->ScheduleWarningReport(L"Temp");
         expect(true == sender->Test_IsTimerRunning) << "Timer running check" << fatal;
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         expect(false == sender->Test_IsTimerRunning) << "Timer running check" << fatal;
         sender->ScheduleOKReport();
         sender->ScheduleOKReport();
         sender->ScheduleOKReport();
 
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         expect(false == sender->Test_IsTimerRunning) << "Timer running check" << fatal;
 
         expect(::FABRIC_HEALTH_STATE_OK == sender->Test_LatestHealthState) << "Latest health state check" << fatal;

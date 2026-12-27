@@ -3911,7 +3911,7 @@ void ClusterManagerTest::DeleteDirectory(wstring const & directory)
 
             if (!error.IsSuccess())
             {
-                Sleep(2000);
+                std::this_thread::sleep_for(std::chrono::seconds(2));
             }
         }
     } while (!error.IsSuccess() && --attempts > 0);

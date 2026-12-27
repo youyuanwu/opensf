@@ -297,7 +297,7 @@ namespace Communication
             vector<const_buffer> buffers{{first, sizeof(first)}, {second, sizeof(second)}, {third, sizeof(third)}};
             int released = 0;
             int disposed = 0;
-            auto source = Common::make_unique<Message>(
+            auto source = std::make_unique<Message>(
                 buffers, [&released](vector<const_buffer> const &, void *) { ++released; }, nullptr);
             source->Headers.Add(FabricTransportMessageHeader{4});
             auto wrapper = make_com<ComFabricTransportMessage, IFabricTransportMessage>(move(source));
@@ -1057,7 +1057,7 @@ namespace Communication
             const_buffer headerBuffer(headerByteBlock, 10);
             buffers.push_back(headerBuffer);
             buffers.push_back(bodyBuffer);
-            auto sendmessgae = Common::make_unique<Message>(
+            auto sendmessgae = std::make_unique<Message>(
                 buffers, [](vector<Common::const_buffer> const &, void *) {}, state);
             sendmessgae->Headers.Add(headers);
             ComPointer<IFabricTransportMessage> message = make_com<ComFabricTransportMessage,
@@ -1081,7 +1081,7 @@ namespace Communication
             replybuffers.push_back(headerBuffer1);
             replybuffers.push_back(bodyBuffer1);
             replybuffers.push_back(bodyBuffer2);
-            auto replymsg = Common::make_unique<Message>(
+            auto replymsg = std::make_unique<Message>(
                 replybuffers, [](vector<Common::const_buffer> const &, void *) {}, nullptr);
             replymsg->Headers.Add(replyheaders);
 

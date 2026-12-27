@@ -94,6 +94,13 @@ is specific to CMake 4.2.x, so the native build requires that version series.
 For a nonstandard LLVM layout, pass
 `-DCMAKE_CXX_STDLIB_MODULES_JSON=/path/to/libc++.modules.json` on fresh configuration.
 
+Use `std::make_unique` for ordinary ownership. Where a reader must preserve
+the old `new T` default-initialization semantics, use
+`std::make_unique_for_overwrite<T>()` rather than value-initializing `T`.
+The byte readers borrow their input: use `std::span<byte const>` for
+contiguous bytes and `BiqueRangeReadStream::range` (a `std::ranges::subrange`)
+for fragmented buffers. Keep the backing storage alive through the last read.
+
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based

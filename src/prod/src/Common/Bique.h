@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <ranges>
 #include <utility>
 #include <intsafe.h>
 #include <stddef.h>
@@ -369,6 +370,7 @@ namespace Common
                 }
             }
 
+            const_iterator() : pos_(0) {}
             const_iterator( sequence_t pos, buffer_iterator buffer ) : buffer_( buffer ), pos_( pos ) 
             {
             }
@@ -392,6 +394,13 @@ namespace Common
                     ++buffer_;
                 }
                 return *this; 
+            }
+
+            const_iterator operator++(int)
+            {
+                auto previous = *this;
+                ++*this;
+                return previous;
             }
 
             bool at_end() const { return buffer_.at_end(); }
@@ -1055,27 +1064,28 @@ namespace Common
     struct BiqueRangeReadStream : public ByteStream<BiqueRangeReadStream>
     {
         typedef bique<byte> container;
-        typedef range<container::const_iterator> range;
+        using range = std::ranges::subrange<container::const_iterator>;
 
-        BiqueRangeReadStream( container const & b ) : range_( make_range( b )) {}
-        BiqueRangeReadStream( range const & r ) : range_( r ) {}
+        BiqueRangeReadStream(container const & b) : range_(b.cbegin(), b.cend()) {}
+        BiqueRangeReadStream(range r) : range_(r) {}
 
         void ReadBytes( void * buf, size_t count ) 
         {
             byte * beg = static_cast<byte*>( buf );
 
-            while ( count > 0 )
+            count = std::min(count, range_.size());
+            auto current = range_.begin();
+            while (count > 0)
             {
-                size_t available = std::min( count, range_.first.fragment_size() );
-
-                copy_n_checked( &*range_.first, available, beg, available);
-
+                size_t available = std::min(count, current.fragment_size());
+                std::copy_n(current.fragment_begin(), available, beg);
                 beg += available;
-                range_.first += available;
+                current += available;
                 count -= available;
             }
+            range_ = range(current, range_.end());
         }
-        bool empty() { return range_.end() == range_.begin(); }
+        bool empty() const { return range_.empty(); }
     private:
         DENY_COPY_ASSIGNMENT( BiqueRangeReadStream );
 

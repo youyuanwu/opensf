@@ -1829,7 +1829,7 @@ private:
 
             // Extract Service directory directly to FabricRoot
             wstring filters[] = { Constants::FabricUpgrade::FabricInstallerServiceDirectoryName };
-            vector<wstring> extractServiceFilter(filters, filters + ARRAYSIZE(filters));
+            vector<wstring> extractServiceFilter(filters, filters + std::size(filters));
             int errorCode = CabOperations::ExtractFiltered(downloadedFabricPackageLocation_, fabricRoot, extractServiceFilter, true);
             if (errorCode != S_OK)
             {

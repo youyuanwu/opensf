@@ -5,6 +5,7 @@
 
 #pragma once
 #include "RATestPointers.h"
+#include <memory>
 
 namespace Reliability
 {
@@ -47,22 +48,22 @@ namespace Reliability
 
                 static std::unique_ptr<ScenarioTestHolder> Create(UnitTestContext::Option option)
                 {
-                    return Common::make_unique<ScenarioTestHolder>(option);
+                    return std::make_unique<ScenarioTestHolder>(option);
                 }
 
                 static std::unique_ptr<ScenarioTestHolder> Create(int option)
                 {
-                    return Common::make_unique<ScenarioTestHolder>(static_cast<UnitTestContext::Option::Enum>(option));
+                    return std::make_unique<ScenarioTestHolder>(static_cast<UnitTestContext::Option::Enum>(option));
                 }
 
                 static std::unique_ptr<ScenarioTestHolder> Create()
                 {
-                    return Common::make_unique<ScenarioTestHolder>(UnitTestContext::Option::StubJobQueueManager);
+                    return std::make_unique<ScenarioTestHolder>(UnitTestContext::Option::StubJobQueueManager);
                 }
 
                 static std::unique_ptr<ScenarioTestHolder> Create(UnitTestContext::Option::Enum options)
                 {
-                    return Common::make_unique<ScenarioTestHolder>(options);
+                    return std::make_unique<ScenarioTestHolder>(options);
                 }
 
             private:

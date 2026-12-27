@@ -17,7 +17,7 @@ using Common::ErrorCode;
 using Common::Stopwatch;
 using Common::StopwatchTime;
 using Common::TimeSpan;
-using Common::make_unique;
+using std::make_unique;
 
 using std::make_shared;
 using std::map;

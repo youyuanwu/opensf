@@ -1578,7 +1578,7 @@ namespace Transport
 
             receiver->SendOneWay(target, make_unique<Message>());
 
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
 
             receiver->Stop();
 
@@ -1600,7 +1600,7 @@ namespace Transport
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
         expect(receivedReplyOne) << fatal;
 
-        Sleep(3000); // wait for the Receiver to react to the connection break
+        std::this_thread::sleep_for(std::chrono::seconds(3)); // wait for the Receiver to react to the connection break
 
         target.reset();
         expect(sender->SendTargetCount() == 0) << fatal;
@@ -1864,7 +1864,7 @@ namespace Transport
 
         receiver->SetMessageHandler([](MessageUPtr &, ISendTarget::SPtr const &) -> void
         {
-            Sleep(30000);
+            std::this_thread::sleep_for(std::chrono::seconds(30));
         });
         auto sender = TcpDatagramTransport::CreateClient();
         expect(sender->Start().IsSuccess()) << fatal;
@@ -1928,7 +1928,7 @@ namespace Transport
                 Trace.WriteInfo(TraceType, "good receiver received reqeust {0} from {1}, will reply after delay", msg->TraceId(), st->Address());
                 auto reply = make_unique<Message>();
                 reply->Headers.Add(RelatesToHeader(msg->MessageId));
-                ::Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
                 goodReceiver->SendOneWay(st, move(reply));
             });
 
@@ -2283,7 +2283,7 @@ namespace Transport
                     TcpTestMessage body(L"Message message message message oh yeah");
                     auto oneway(make_unique<Message>(body));
                     sender->SendOneWay(target, std::move(oneway));
-                    Sleep(100);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
                     if (i == TotalMessageCount / 2)
                     {
@@ -2355,7 +2355,7 @@ namespace Transport
                         clients[j]->SendOneWay(targets[j], std::move(oneway));
                     }
 
-                    Sleep(100);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
                     if (i == TotalMessageCount / 2)
                     {
@@ -2457,7 +2457,7 @@ namespace Transport
                 break;
             }
 
-            ::Sleep(30);
+            std::this_thread::sleep_for(std::chrono::milliseconds(30));
         }
 
         messageReceived.Reset();
@@ -2650,7 +2650,7 @@ namespace Transport
                 completeTest->Set();
                 if (connectionFaulted2->IsSet()) break;
 
-                Sleep(10);
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 continue;
             }
 
@@ -2670,7 +2670,7 @@ namespace Transport
                 node2->SendOneWay(target1, move(testMsg));
             }
 
-            Sleep(10);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
 
         Trace.WriteInfo(TraceType, "connectionFaulted1->IsSet() = {0}", connectionFaulted1->IsSet());
@@ -2734,7 +2734,7 @@ namespace Transport
                 break;
             }
 
-            ::Sleep(100);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
 
         expect(target->BytesPendingForSend() == 0) << fatal;
@@ -3178,7 +3178,7 @@ namespace Transport
         TimeSpan totalWaitTime = TimeSpan::Zero;
         for(;;)
         {
-            Sleep((DWORD)checkInterval.TotalMilliseconds());
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(checkInterval.TotalMilliseconds())));
             totalWaitTime = totalWaitTime + checkInterval;
 
             if (TcpDatagramTransport::Test_ReceiveMissingDetected)
@@ -3326,7 +3326,7 @@ namespace Transport
             targetCountInReceiver = receiver->SendTargetCount();
             if (targetCountInSender || targetCountInReceiver)
             {
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
             else
             {
@@ -3410,11 +3410,11 @@ namespace Transport
                 // Use TCP back pressure to slow down sending side
                 if (successExpected)
                 {
-                    Sleep(1);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
                 }
                 else
                 {
-                    Sleep(1000);
+                    std::this_thread::sleep_for(std::chrono::seconds(1));
                 }
             });
 
@@ -3464,7 +3464,7 @@ namespace Transport
         {
             for (int i = 0; i < 100 && (receiveCount->load() < sendTotal); ++ i)
             {
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
         }
 
@@ -3745,7 +3745,7 @@ namespace Transport
             });
 
             sender->SendOneWay(target, std::move(testMsg));
-            ::Sleep(10);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
 
         stopwatch.Stop();

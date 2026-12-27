@@ -548,7 +548,7 @@ _port(0)
         }
 #else
         CHAR tempAscii[INET_ADDRSTRLEN];
-        ULONG length = __min(strConvert.Length(), ARRAYSIZE(tempAscii) - 1);
+        ULONG length = __min(strConvert.Length(), std::size(tempAscii) - 1);
         strConvert.CopyToAnsi(tempAscii, length);
         tempAscii[length] = '\0';
         int err = inet_pton(AF_INET, tempAscii, &addr);

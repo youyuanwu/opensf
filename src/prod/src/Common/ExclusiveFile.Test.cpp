@@ -42,7 +42,7 @@ namespace Common
 
             ++counter;
             CODING_ERROR_ASSERT(counter.load() == 1);
-            Sleep(200);
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
             CODING_ERROR_ASSERT(counter.load() == 1);
             --counter;
         }

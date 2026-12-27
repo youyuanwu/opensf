@@ -677,7 +677,7 @@ ErrorCode TSLocalStore::Initialize(
     FABRIC_REPLICA_ID replicaId,
     FABRIC_EPOCH const & epoch)
 {
-    auto epochPtr = make_unique<FABRIC_EPOCH>();
+    auto epochPtr = std::make_unique_for_overwrite<FABRIC_EPOCH>();
     epochPtr->DataLossNumber = epoch.DataLossNumber;
     epochPtr->ConfigurationNumber = epoch.ConfigurationNumber;
 

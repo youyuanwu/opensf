@@ -653,7 +653,7 @@ private:
             *versions,
             TransportPriority::High);
 
-        auto body = Common::make_unique<NotificationClientConnectionRequestBody>(
+        auto body = std::make_unique<NotificationClientConnectionRequestBody>(
             this->Owner.ClientId,
             generation,
             move(versions),
@@ -1065,7 +1065,7 @@ public:
             *filter_,
             this->Owner.CurrentGateway);
 
-        auto body = Common::make_unique<RegisterServiceNotificationFilterRequestBody>(
+        auto body = std::make_unique<RegisterServiceNotificationFilterRequestBody>(
             this->Owner.ClientId,
             filter_);
 
@@ -1165,7 +1165,7 @@ public:
             filterId_,
             this->Owner.CurrentGateway);
 
-        auto body = Common::make_unique<UnregisterServiceNotificationFilterRequestBody>(
+        auto body = std::make_unique<UnregisterServiceNotificationFilterRequestBody>(
             this->Owner.ClientId,
             filterId_);
 
@@ -1305,7 +1305,7 @@ private:
     {
         receiverContext_->Reply(
             NamingTcpMessage::GetServiceNotificationReply(
-                Common::make_unique<ServiceNotificationReplyBody>(error_))->GetTcpMessage(),
+                std::make_unique<ServiceNotificationReplyBody>(error_))->GetTcpMessage(),
             TransportPriority::High);
 
         // Notification processing happens in the background - no one

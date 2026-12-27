@@ -373,7 +373,7 @@ AsyncOperationSPtr HealthManagerReplica::BeginUpdateApplicationsHealth(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto body = Common::make_unique<ReportHealthMessageBody>(move(reports), vector<SequenceStreamInformation>());
+    auto body = std::make_unique<ReportHealthMessageBody>(move(reports), vector<SequenceStreamInformation>());
 
     return AsyncOperation::CreateAndStart<ProcessReportRequestAsyncOperation>(
         *entityManager_,

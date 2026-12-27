@@ -99,7 +99,7 @@ namespace Naming
         unique_ptr<ServiceModel::ApplicationNameQueryResult> queryResultUPtr(new ServiceModel::ApplicationNameQueryResult(move(applicationName)));
         auto queryResult = ServiceModel::QueryResult(move(queryResultUPtr));
 
-        reply_ = Common::make_unique<Transport::Message>(move(queryResult));
+        reply_ = std::make_unique<Transport::Message>(move(queryResult));
         this->TryComplete(thisSPtr, ErrorCode::Success());
     }
 

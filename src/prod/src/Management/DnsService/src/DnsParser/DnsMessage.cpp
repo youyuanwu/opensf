@@ -92,9 +92,9 @@ KString::SPtr DnsMessage::ToString() const
     KDuration duration = KDateTime::Now() - _time;
     WCHAR temp[256];
 #if !defined(PLATFORM_UNIX)    
-    _snwprintf_s(temp, ARRAYSIZE(temp), L"ID( 0x%x ) RC( %d ) Flags ( %x ) Duration ( %d ms ) ", _id, DnsFlags::GetResponseCode(_flags), _flags, (LONG)duration.Milliseconds());
+    _snwprintf_s(temp, std::size(temp), L"ID( 0x%x ) RC( %d ) Flags ( %x ) Duration ( %d ms ) ", _id, DnsFlags::GetResponseCode(_flags), _flags, (LONG)duration.Milliseconds());
 #else
-    swprintf(temp, ARRAYSIZE(temp), L"ID( 0x%x ) RC( %d ) Flags ( %x ) Duration ( %d ms ) ", _id, DnsFlags::GetResponseCode(_flags), _flags, (LONG)duration.Milliseconds());
+    swprintf(temp, std::size(temp), L"ID( 0x%x ) RC( %d ) Flags ( %x ) Duration ( %d ms ) ", _id, DnsFlags::GetResponseCode(_flags), _flags, (LONG)duration.Milliseconds());
 #endif    
     strOut.Concat(temp);
 
@@ -132,14 +132,14 @@ KString::SPtr DnsMessage::ToString() const
             IN_ADDR inaddr;
 #if !defined(PLATFORM_UNIX)               
             inaddr.S_un.S_addr = htonl(arec.Address());
-            InetNtop(AF_INET, &inaddr, temp, ARRAYSIZE(temp));
+            InetNtop(AF_INET, &inaddr, temp, std::size(temp));
 #else
             inaddr.s_addr = htonl(arec.Address());
 
-            CHAR tempAscii[ARRAYSIZE(temp)];
-            inet_ntop(AF_INET, &inaddr, tempAscii, ARRAYSIZE(tempAscii));
+            CHAR tempAscii[std::size(temp)];
+            inet_ntop(AF_INET, &inaddr, tempAscii, std::size(tempAscii));
 
-            for (ULONG i = 0; i < ARRAYSIZE(temp); i++)
+            for (ULONG i = 0; i < std::size(temp); i++)
             {
                 temp[i] = WCHAR(tempAscii[i]);
             }
@@ -156,9 +156,9 @@ KString::SPtr DnsMessage::ToString() const
             answers.Srv.Concat(L" ");
             answers.Srv.Concat(srvrec.Host());
 #if !defined(PLATFORM_UNIX)                
-            _snwprintf_s(temp, ARRAYSIZE(temp), L":%d", srvrec.Port());
+            _snwprintf_s(temp, std::size(temp), L":%d", srvrec.Port());
 #else
-            swprintf(temp, ARRAYSIZE(temp), L":%d", srvrec.Port());
+            swprintf(temp, std::size(temp), L":%d", srvrec.Port());
 #endif    
             answers.Srv.Concat(temp);
             break;
@@ -182,9 +182,9 @@ KString::SPtr DnsMessage::ToString() const
         AnswersForSingleQuestion& answers = *spAnswers;
         strOut.Concat(*spQuestionStr);
 #if !defined(PLATFORM_UNIX)           
-        _snwprintf_s(temp, ARRAYSIZE(temp), L" Type ( %d )", answers.Question.Type());
+        _snwprintf_s(temp, std::size(temp), L" Type ( %d )", answers.Question.Type());
 #else
-        swprintf(temp, ARRAYSIZE(temp), L" Type ( %d )", answers.Question.Type());
+        swprintf(temp, std::size(temp), L" Type ( %d )", answers.Question.Type());
 #endif    
         strOut.Concat(temp);
         strOut.Concat(L" A(");

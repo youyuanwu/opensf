@@ -67,7 +67,7 @@ void WaitForDebugger(int argc, __in_ecount(argc) wchar_t* argv[])
 
     while(!IsDebuggerPresent())
     {
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 }
 

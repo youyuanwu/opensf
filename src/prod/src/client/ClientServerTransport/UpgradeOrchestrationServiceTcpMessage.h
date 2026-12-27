@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once 
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -38,27 +39,27 @@ namespace ClientServerTransport
 
         static Client::ClientServerRequestMessageUPtr StartClusterConfigurationUpgrade(std::unique_ptr<Management::UpgradeOrchestrationService::StartUpgradeMessageBody> && body)
         {
-            return Common::make_unique<UpgradeOrchestrationServiceTcpMessage>(StartClusterConfigurationUpgradeAction, std::move(body));
+            return std::make_unique<UpgradeOrchestrationServiceTcpMessage>(StartClusterConfigurationUpgradeAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetClusterConfigurationUpgradeStatus()
         {
-            return Common::make_unique<UpgradeOrchestrationServiceTcpMessage>(GetClusterConfigurationUpgradeStatusAction);
+            return std::make_unique<UpgradeOrchestrationServiceTcpMessage>(GetClusterConfigurationUpgradeStatusAction);
         }
 
         static Client::ClientServerRequestMessageUPtr GetClusterConfiguration(std::unique_ptr<Management::UpgradeOrchestrationService::GetClusterConfigurationMessageBody> && body)
         {
-            return Common::make_unique<UpgradeOrchestrationServiceTcpMessage>(GetClusterConfigurationAction, std::move(body));
+            return std::make_unique<UpgradeOrchestrationServiceTcpMessage>(GetClusterConfigurationAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetGetUpgradesPendingApproval()
         {
-            return Common::make_unique<UpgradeOrchestrationServiceTcpMessage>(GetUpgradesPendingApprovalAction);
+            return std::make_unique<UpgradeOrchestrationServiceTcpMessage>(GetUpgradesPendingApprovalAction);
         }
 
         static Client::ClientServerRequestMessageUPtr GetStartApprovedUpgrades()
         {
-            return Common::make_unique<UpgradeOrchestrationServiceTcpMessage>(StartApprovedUpgradesAction);
+            return std::make_unique<UpgradeOrchestrationServiceTcpMessage>(StartApprovedUpgradesAction);
         }
 
     private:

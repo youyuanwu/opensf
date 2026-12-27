@@ -110,7 +110,7 @@ namespace Federation
 
     Transport::MessageUPtr FederationMessage::CreateMessage() const
     {
-        auto message = Common::make_unique<Message>();
+        auto message = std::make_unique<Message>();
         message->Headers.Add(ActorHeader(actor_));
         message->Headers.Add(actionHeader_);
         message->Headers.Add(HighPriorityHeader(true));

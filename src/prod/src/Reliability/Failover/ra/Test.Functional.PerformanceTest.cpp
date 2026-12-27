@@ -469,7 +469,7 @@ void PerformanceTest::WaitForWorkToDrain(int expected)
     for (int iteration = 0; iteration < 500; ++iteration)
     {
         auto start = measureFunc();
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         auto finish = measureFunc();
         TestLog::WriteInfo(wformatString("Iteration: {0}. Start: {1}. Finish: {2}", iteration, start, finish));
 

@@ -121,7 +121,7 @@ ErrorCode IpUtility::GetDnsServersPerAdapter(
             SOCKADDR_IN& dns = (SOCKADDR_IN&)*pDnsServer->Address.lpSockaddr;
 
             WCHAR address[INET_ADDRSTRLEN];
-            InetNtop(AF_INET, &dns.sin_addr, address, ARRAYSIZE(address));
+            InetNtop(AF_INET, &dns.sin_addr, address, std::size(address));
             addresses.push_back(address);
 
             pDnsServer = pDnsServer->Next;
@@ -334,7 +334,7 @@ ErrorCode IpUtility::GetGatewaysPerAdapter(
         {
             SOCKADDR_IN& sockAddr = (SOCKADDR_IN&)*gatewayAddress->Address.lpSockaddr;
             WCHAR ip[16];
-            InetNtop(AF_INET, &sockAddr.sin_addr, ip, ARRAYSIZE(ip));
+            InetNtop(AF_INET, &sockAddr.sin_addr, ip, std::size(ip));
             addresses.push_back(ip);
 
             gatewayAddress = gatewayAddress->Next;

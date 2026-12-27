@@ -66,7 +66,7 @@ namespace Common
     public:
         ComponentB(ComponentRoot const & root) 
             : RootedObject(root),
-            componentC(Common::make_unique<ComponentC>(root))
+            componentC(std::make_unique<ComponentC>(root))
         {
         }
 
@@ -723,7 +723,7 @@ namespace Common
         int waitTime = 0;
         do
         {
-            Sleep(100);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
             waitTime++;
             if (waitTime == 100)
             {
@@ -776,7 +776,7 @@ namespace Common
         ActionVoid childCancel = [&]()
         {
             childCancelCalledEvent.Set(); 
-            ::Sleep(10000); 
+            std::this_thread::sleep_for(std::chrono::seconds(10));
             childWasCanceled = true; 
             childCancelCompletedEvent.Set();
         };

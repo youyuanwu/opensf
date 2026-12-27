@@ -1162,7 +1162,7 @@ namespace ReplicationUnitTest
 
         expect(copyDone.WaitOne(cancelTimeout)) << "Copy async operation did not complete." << fatal;
         
-        Sleep(2000);
+        std::this_thread::sleep_for(std::chrono::seconds(2));
         expect(healthClient->IsReported(expectedOkReport)) << "Expected OK health report after copy close is not observed." << fatal;
 
         checkTimer->Cancel();

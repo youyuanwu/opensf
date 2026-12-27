@@ -1138,7 +1138,7 @@ namespace ReplicationUnitTest
         
         if (cancel)
         {
-            Sleep(static_cast<int>(waitTimeBeforeCancel.TotalMilliseconds()));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(waitTimeBeforeCancel.TotalMilliseconds())));
             Trace.WriteInfo(ComProxyTestReplicatorSource, "Cancel copy.");
             copyOp->Cancel();
         }

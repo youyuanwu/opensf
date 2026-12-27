@@ -93,7 +93,7 @@ HRESULT ComFabricTransportMessage::ToNativeTransportMessage(
 
     if (buffers.size() > 0)
     {
-        message = Common::make_unique<Message>(
+        message = std::make_unique<Message>(
             buffers,
             [fabricTransportMsgCPtr, callback](vector<Common::const_buffer> const & , void *) {
             if (callback)
@@ -106,7 +106,7 @@ HRESULT ComFabricTransportMessage::ToNativeTransportMessage(
     }
     else
     {
-        message = Common::make_unique<Message>(
+        message = std::make_unique<Message>(
             buffers,
             [fabricTransportMsgCPtr](vector<Common::const_buffer> const &, void *) {},
             state);

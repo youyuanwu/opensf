@@ -87,7 +87,7 @@ Common::AsyncOperationSPtr DnsServiceEnvironmentManager::BeginSetupDnsEnvAndStar
     {
         DHCPCAPI_PARAMS DhcpApiServerNameParams = { 0, OPTION_SERVER_IDENTIFIER, FALSE, NULL, 0 };
         DHCPCAPI_PARAMS params[] = { DhcpApiServerNameParams };
-        DHCPCAPI_PARAMS_ARRAY DhcpApiParamsArray = { ARRAYSIZE(params), params };
+        DHCPCAPI_PARAMS_ARRAY DhcpApiParamsArray = { std::size(params), params };
 
         DhcpRegisterParamChange(DHCPCAPI_REGISTER_HANDLE_EVENT, NULL, (LPWSTR)adapters_[i].c_str(),
             NULL, DhcpApiParamsArray, &adapterChangedEvents_[i]);

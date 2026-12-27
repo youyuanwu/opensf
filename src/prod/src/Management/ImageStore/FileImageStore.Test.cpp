@@ -172,7 +172,7 @@ void FileImageStoreTests::CleanupFoldersAndFiles()
 
 void FileImageStoreTests::InitializeTest()
 {
-    Sleep(500);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
     CleanupFoldersAndFiles();
    
@@ -799,7 +799,7 @@ void Cases::TestParallelUploadsAndDownloads()
     expect(error.IsSuccess()) << fatal;
         
     startParallelDownload.WaitOne();
-    Sleep(250);    
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
     
     expect(!(imageStoreUPtr->DownloadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess())) << fatal;
     eventToSet.WaitOne();
@@ -869,7 +869,7 @@ void Cases::TestParallelDownloadArchive()
 
                 if (retry)
                 {
-                    Sleep(10);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 }
 
             } while (retry);

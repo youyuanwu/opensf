@@ -105,7 +105,7 @@ namespace Client
         NamingUri const &appName)
     {
         auto request = ClusterManagerTcpMessage::GetDeleteService(
-            Common::make_unique<Management::ClusterManager::DeleteServiceMessageBody>(appName, description_.ServiceName, description_.IsForce));
+            std::make_unique<Management::ClusterManager::DeleteServiceMessageBody>(appName, description_.ServiceName, description_.IsForce));
 
         request->Headers.Replace(activityHeader_);
 

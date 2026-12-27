@@ -43,15 +43,15 @@ namespace FailoverManagerUnitTest
         //The very next call should throttle
         expect(!(throttle.IsThrottling())) << fatal;
         //Wait for the time we passed on the constructor as the throttle time
-        Sleep(3000);
+        std::this_thread::sleep_for(std::chrono::seconds(3));
         //After the throttle time passed, should return true
         expect(throttle.IsThrottling()) << fatal;
 
         //Should only return true once, restart the timer and return false while the timer runs
         expect(!(throttle.IsThrottling())) << fatal;
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         expect(!(throttle.IsThrottling())) << fatal;
-        Sleep(2000);
+        std::this_thread::sleep_for(std::chrono::seconds(2));
 
         expect(throttle.IsThrottling()) << fatal;
     }
@@ -69,7 +69,7 @@ namespace FailoverManagerUnitTest
         //Change the wait time to check it changes dynamically
         FailoverConfig::GetConfig().MinSecondsBetweenQueueFullRejectMessages = TimeSpan::FromSeconds(50);
         //Wait for the time we passed on the constructor as the throttle time
-        Sleep(3000);
+        std::this_thread::sleep_for(std::chrono::seconds(3));
         //We did not wait enough time after the config change, this should return false
         expect(!(throttle.IsThrottling())) << fatal;
     }

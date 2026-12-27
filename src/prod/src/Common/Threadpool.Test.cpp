@@ -92,7 +92,7 @@ namespace Common
             Threadpool::Post(
                 [&waitHandle, state]() -> void
             {
-                Sleep(2000);
+                std::this_thread::sleep_for(std::chrono::seconds(2));
                 Trace.WriteInfo(TraceType, "Callback({0})", state);
                 waitHandle.Set();
             });

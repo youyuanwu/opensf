@@ -188,7 +188,7 @@ namespace TransactionalReplicatorTests
             ASSERT_IFNOT(healthClient_->NumberofReportsSent == 1, "Expected 1 health report");
 
             // Delay one time threshold + 1
-            Sleep(1000 * (timeThresholdSeconds_ + 1));
+            std::this_thread::sleep_for(std::chrono::seconds(timeThresholdSeconds_ + 1));
 
             // Report count - 1 slow ops
             SlowIO(4);
@@ -216,7 +216,7 @@ namespace TransactionalReplicatorTests
             ASSERT_IFNOT(healthClient_->NumberofReportsSent == 0, "Expected 0 health reports");
 
             // Delay one time threshold + 1
-            Sleep(1000 * (timeThresholdSeconds_ + 1));
+            std::this_thread::sleep_for(std::chrono::seconds(timeThresholdSeconds_ + 1));
 
             // Report 3 more slow operations
             SlowIO(3);
@@ -267,7 +267,7 @@ namespace TransactionalReplicatorTests
             ASSERT_IFNOT(healthClient_->NumberofReportsSent == 0, "Expected 0 health reports");
 
             // Delay one time threshold + 1
-            Sleep(1000 * (timeThresholdSeconds_ + 1));
+            std::this_thread::sleep_for(std::chrono::seconds(timeThresholdSeconds_ + 1));
 
             // Report 30 more slow operations
             SlowIO(30);
@@ -309,7 +309,7 @@ namespace TransactionalReplicatorTests
             UpdateConfig(L"SlowLogIOCountThreshold", L"20", settings, configStore);
 
             // Delay one time threshold + 1
-            Sleep(1000 * (timeThresholdSeconds_ + 1));
+            std::this_thread::sleep_for(std::chrono::seconds(timeThresholdSeconds_ + 1));
 
             // Report 30 more slow operations
             SlowIO(30);
@@ -338,7 +338,7 @@ namespace TransactionalReplicatorTests
             ASSERT_IFNOT(healthClient_->NumberofReportsSent == 1, "Expected 1 health report");
 
             // Delay one time threshold + 1
-            Sleep(1000 * (timeThresholdSeconds_ + 1));
+            std::this_thread::sleep_for(std::chrono::seconds(timeThresholdSeconds_ + 1));
 
             // Report count threshold # of slow ops
             SlowIO(21);

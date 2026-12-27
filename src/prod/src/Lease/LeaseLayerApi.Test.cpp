@@ -453,7 +453,7 @@ namespace LeaseLayerApiTest
     {
         bool bRet = true;
 
-        Sleep(1500);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1500));
 
         return bRet;
     }
@@ -812,14 +812,14 @@ namespace LeaseLayerApiTest
             &sa2
             );
         expect(lease != nullptr) << fatal;
-        Sleep(500);
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
         expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str())) << fatal;
-        Sleep(500);
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
         expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
         expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         er.MarkPass();
 
@@ -881,7 +881,7 @@ namespace LeaseLayerApiTest
             );
 
         expect(lease != nullptr) << fatal;
-        Sleep(sleepWaitTime);
+        std::this_thread::sleep_for(std::chrono::milliseconds(sleepWaitTime));
 
         // Lease just established, it should have TTL than the requestTTL
         LONG shortRequestTTL = leaseDuration - sleepWaitTime - 1000;
@@ -906,11 +906,11 @@ namespace LeaseLayerApiTest
         expect(!(res)) << fatal;
         expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
         expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str())) << fatal;
-        Sleep(sleepWaitTime);
+        std::this_thread::sleep_for(std::chrono::milliseconds(sleepWaitTime));
 
         expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
         expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         er.MarkPass();
     }
@@ -972,7 +972,7 @@ namespace LeaseLayerApiTest
             );
 
         expect(lease != nullptr) << fatal;
-        Sleep(500);
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
         // 
         // Valid inputs
@@ -992,7 +992,7 @@ namespace LeaseLayerApiTest
         // Valid inputs 
         //
         expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str())) << fatal;
-        Sleep(500);
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
         //
         // Unregister with invalid arg
@@ -1007,7 +1007,7 @@ namespace LeaseLayerApiTest
         //
         expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
         expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         er.MarkPass();
     }
@@ -1120,7 +1120,7 @@ namespace LeaseLayerApiTest
             &isEstablished);
 
         expect(lease1 != nullptr) << fatal;
-        Sleep(EstDuration1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(EstDuration1));
 
         LONG DurationLeasingApp1 = QueryLeaseDuration(&sa1, &sa2);
         expect(EstDuration1 == DurationLeasingApp1) << fatal;
@@ -1135,7 +1135,7 @@ namespace LeaseLayerApiTest
             &isEstablished);
 
         expect(lease2 != nullptr) << fatal;
-        Sleep(EstDuration2);
+        std::this_thread::sleep_for(std::chrono::milliseconds(EstDuration2));
 
         // The current lease duration should be the longer one
         LONG DurationLeasingApp2 = QueryLeaseDuration(&sa1, &sa2);
@@ -1145,7 +1145,7 @@ namespace LeaseLayerApiTest
         // Update regular duration from 1000 to 5000
         LeaseConfigDurations.LeaseDuration = UpdatedLeaseDuration;
         expect(UpdateLeaseDuration(LeaseAgentHandle1, &LeaseConfigDurations)) << fatal;
-        Sleep(UpdatedLeaseDuration);
+        std::this_thread::sleep_for(std::chrono::milliseconds(UpdatedLeaseDuration));
         // After the update, the lease relationship should pick up the new duration
         expect(UpdatedLeaseDuration == QueryLeaseDuration(&sa1, &sa2)) << fatal;
         expect(UpdatedLeaseDuration == QueryLeaseDuration(&sa2, &sa1)) << fatal;
@@ -1155,7 +1155,7 @@ namespace LeaseLayerApiTest
         LONG UpdatedLeaseDurationAcrossFD = 10000;
         LeaseConfigDurations.LeaseDurationAcrossFD = UpdatedLeaseDurationAcrossFD;
         expect(UpdateLeaseDuration(LeaseAgentHandle2, &LeaseConfigDurations)) << fatal;
-        Sleep(UpdatedLeaseDurationAcrossFD);
+        std::this_thread::sleep_for(std::chrono::milliseconds(UpdatedLeaseDurationAcrossFD));
         // After the update, the lease relationship should pick up the longer duration
         expect(UpdatedLeaseDurationAcrossFD == QueryLeaseDuration(&sa1, &sa2)) << fatal;
         expect(UpdatedLeaseDurationAcrossFD == QueryLeaseDuration(&sa2, &sa1)) << fatal;
@@ -1164,7 +1164,7 @@ namespace LeaseLayerApiTest
         // Reduce the duration used in LeaseAgent1 5000 -> 1000
         LeaseConfigDurations.LeaseDuration = EstDuration1;
         expect(UpdateLeaseDuration(LeaseAgentHandle1, &LeaseConfigDurations)) << fatal;
-        Sleep(UpdatedLeaseDurationAcrossFD);
+        std::this_thread::sleep_for(std::chrono::milliseconds(UpdatedLeaseDurationAcrossFD));
         // After the update, the lease relationship should still use the longest 
         // since the LeaseAgent2 is still using the 10000 as config
         expect(UpdatedLeaseDurationAcrossFD == QueryLeaseDuration(&sa1, &sa2)) << fatal;
@@ -1174,7 +1174,7 @@ namespace LeaseLayerApiTest
         // Reduce the duration used in LeaseAgent2 10000 -> 3000
         LeaseConfigDurations.LeaseDurationAcrossFD = EstDuration2;
         expect(UpdateLeaseDuration(LeaseAgentHandle2, &LeaseConfigDurations)) << fatal;
-        Sleep(UpdatedLeaseDurationAcrossFD * 2);
+        std::this_thread::sleep_for(std::chrono::milliseconds(UpdatedLeaseDurationAcrossFD * 2));
         // After the update, the lease relationship should be reduced
         expect(EstDuration2 == QueryLeaseDuration(&sa1, &sa2)) << fatal;
         expect(EstDuration2 == QueryLeaseDuration(&sa2, &sa1)) << fatal;
@@ -1182,10 +1182,10 @@ namespace LeaseLayerApiTest
 
         // Clean up the lease establish and driver registeration
         expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease1, leasingApplicationIdentifier2.c_str())) << fatal;
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
         expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         er.MarkPass();
 

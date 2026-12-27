@@ -32,7 +32,7 @@ using Common::Guid;
 using Common::AcquireWriteLock;
 using Common::AcquireReadLock;
 using Common::DateTime;
-using Common::make_unique;
+using std::make_unique;
 using Common::StringWriter;
 using Common::TimeSpan;
 

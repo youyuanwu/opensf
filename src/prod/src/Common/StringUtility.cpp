@@ -9,6 +9,7 @@
 #include <locale>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <stddef.h>
 #include <windows.h>
@@ -383,8 +384,7 @@ namespace Common
 
     bool StringUtility::StartsWith(std::wstring const & bigStr, WStringLiteral const & smallStr)
     {
-        auto bigStrPrefix = bigStr.substr(0, smallStr.size());
-        return bigStrPrefix == smallStr;
+        return bigStr.starts_with(std::wstring_view(smallStr.begin(), smallStr.size()));
     }
 
     bool operator==(StringLiteral const & lhs, StringLiteral const & rhs)

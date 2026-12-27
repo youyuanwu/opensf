@@ -8,12 +8,12 @@
 #include <rpcndr.h>
 #include <algorithm>
 #include <map>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
 #include <stddef.h>
 #include "Common/macro.h"
-#include "Common/Utility.h"
 #include "Common/StringUtility.h"
 #include "Common/TypeTraits.h"
 #include <list>     ///TODO: move to Common/Types.h
@@ -287,28 +287,20 @@ namespace Common
 
     struct ByteVectorReadStream : public ByteStream< ByteVectorReadStream >
     {
-        typedef std::vector< byte > container;
-        typedef range< container::const_iterator > range;
-
-        ByteVectorReadStream( container const& b ) : range_( make_range( b )) {}
-        ByteVectorReadStream( range const& r ) : range_( r ) {}
+        ByteVectorReadStream(std::span<byte const> bytes) : remaining_(bytes) {}
 
         void ReadBytes( void * buf, size_t count ) 
         {
-            byte * beg = static_cast< byte* >( buf );
-
-            size_t available = std::min( count, range_.size() );
-
-            copy_n_checked( range_.begin(), available, beg, available);
-
-            range_.first += available;
+            size_t available = std::min(count, remaining_.size());
+            std::copy_n(remaining_.begin(), available, static_cast<byte *>(buf));
+            remaining_ = remaining_.subspan(available);
         }
 
-        bool empty() { return range_.end() == range_.begin(); }
+        bool empty() const { return remaining_.empty(); }
     private:
         DENY_COPY_ASSIGNMENT( ByteVectorReadStream );
 
-        range range_;
+        std::span<byte const> remaining_;
     };
 
 }

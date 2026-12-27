@@ -810,7 +810,7 @@ namespace Naming
         // once it's implemented. Before the disconnection event fires, we may
         // see a timeout instead.
         //
-        Sleep(2000);
+        std::this_thread::sleep_for(std::chrono::seconds(2));
 
         SynchronousCreateName(client, nameToTest2, ErrorCodeValue::GatewayUnreachable);
 
@@ -964,7 +964,7 @@ namespace Naming
                 break;
             }
 
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
         }
 
         expect(pingCount == 1) << Common::formatString("Ping count: {0}", pingCount) << fatal;

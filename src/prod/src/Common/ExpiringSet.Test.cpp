@@ -57,7 +57,7 @@ namespace Common
         set.RemoveExpiredEntries();
         expect(set.size() == 3u) << fatal;
 
-        Sleep(6000);
+        std::this_thread::sleep_for(std::chrono::seconds(6));
         set.RemoveExpiredEntries();
         expect(set.TryAdd(1, false)) << fatal;
         expect(set.TryAdd(2, true)) << fatal;

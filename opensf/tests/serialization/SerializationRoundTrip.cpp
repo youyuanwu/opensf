@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <iterator>
 #include <Serialization.h>
 
 int main()
@@ -15,7 +16,7 @@ int main()
     WCHAR text[] = L"SF\U0001F30D";
     static_assert(sizeof(WCHAR) == 2);
     if (!NT_SUCCESS(stream->WriteInt32(-12345)) ||
-        !NT_SUCCESS(stream->WriteString(text, ARRAYSIZE(text) - 1)) ||
+        !NT_SUCCESS(stream->WriteString(text, std::size(text) - 1)) ||
         !NT_SUCCESS(stream->SeekToBegin()))
     {
         std::fprintf(stderr, "Failed to write or rewind serialization stream\n");
@@ -23,10 +24,10 @@ int main()
     }
 
     LONG value = 0;
-    WCHAR result[ARRAYSIZE(text)] = {};
-    ULONG count = ARRAYSIZE(result);
+    WCHAR result[std::size(text)] = {};
+    ULONG count = std::size(result);
     if (!NT_SUCCESS(stream->ReadInt32(value)) || value != -12345 ||
-        !NT_SUCCESS(stream->ReadString(result, count)) || count != ARRAYSIZE(text) - 1 ||
+        !NT_SUCCESS(stream->ReadString(result, count)) || count != std::size(text) - 1 ||
         memcmp(text, result, sizeof(text)) != 0)
     {
         std::fprintf(stderr, "Integer or UTF-16 string did not round trip\n");

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once 
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -27,17 +28,17 @@ namespace ClientServerTransport
 
         static Client::ClientServerRequestMessageUPtr GetQueryRequest(std::wstring const & queryName, ServiceModel::QueryArgumentMap const & queryArgs, std::wstring const & address)
         {
-            return Common::make_unique<QueryTcpMessage>(QueryAction, Common::make_unique<Query::QueryRequestMessageBody>(queryName, queryArgs), address);
+            return std::make_unique<QueryTcpMessage>(QueryAction, std::make_unique<Query::QueryRequestMessageBody>(queryName, queryArgs), address);
         }
 
         static Client::ClientServerRequestMessageUPtr GetQueryRequest(Query::QueryNames::Enum queryName, Query::QueryType::Enum queryType, ServiceModel::QueryArgumentMap const & queryArgs, std::wstring const & address)
         {
-            return Common::make_unique<QueryTcpMessage>(QueryAction, Common::make_unique<Query::QueryRequestMessageBodyInternal>(queryName, queryType, queryArgs), address);
+            return std::make_unique<QueryTcpMessage>(QueryAction, std::make_unique<Query::QueryRequestMessageBodyInternal>(queryName, queryType, queryArgs), address);
         }
 
         static Client::ClientServerRequestMessageUPtr GetQueryRequest(std::unique_ptr<Query::QueryRequestMessageBody> && body)
         {
-            return Common::make_unique<QueryTcpMessage>(QueryAction, std::move(body));
+            return std::make_unique<QueryTcpMessage>(QueryAction, std::move(body));
         }
 
     private:

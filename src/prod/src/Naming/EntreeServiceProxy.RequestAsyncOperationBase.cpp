@@ -46,7 +46,7 @@ void EntreeServiceProxy::RequestAsyncOperationBase::OnStart(AsyncOperationSPtr c
             Owner.Instance,
             Owner.NodeName);
 
-        MessageUPtr reply = NamingTcpMessage::GetGatewayPingReply(Common::make_unique<PingReplyMessageBody>(move(gateway)))->GetTcpMessage();
+        MessageUPtr reply = NamingTcpMessage::GetGatewayPingReply(std::make_unique<PingReplyMessageBody>(move(gateway)))->GetTcpMessage();
         reply->Headers.Add(*ClientProtocolVersionHeader::CurrentVersionHeader);
 
         SetReplyAndComplete(

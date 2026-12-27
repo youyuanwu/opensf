@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <chrono>
+#include <thread>
 namespace Data
 {
     namespace Interop
@@ -37,7 +39,7 @@ namespace Data
             {
                 if (!enabled_ || !delay)
                     return;
-                Sleep(delayInMS);
+                std::this_thread::sleep_for(std::chrono::milliseconds(delayInMS));
             }
 
         };

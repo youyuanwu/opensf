@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Transport
 {
@@ -301,7 +302,7 @@ namespace Transport
         Throttle * throttle_;
         PerfCountersSPtr perfCounters_;
 
-        std::unique_ptr<IBufferFactory> bufferFactory_ = Common::make_unique<TcpBufferFactory>();
+        std::unique_ptr<IBufferFactory> bufferFactory_ = std::make_unique<TcpBufferFactory>();
 
         static Common::atomic_uint64 objCount_;
 

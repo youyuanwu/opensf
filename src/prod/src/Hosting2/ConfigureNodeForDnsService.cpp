@@ -466,7 +466,7 @@ Common::ErrorCode ConfigureNodeForDnsService::SetHostsFileAcl(bool remove)
     Common::ErrorCode error;
 
     WCHAR wszSystem[MAX_PATH];
-    ULONG length = GetSystemDirectory(wszSystem, ARRAYSIZE(wszSystem));
+    ULONG length = GetSystemDirectory(wszSystem, std::size(wszSystem));
     if (0 == length)
     {
         error = Common::ErrorCode::FromWin32Error();
@@ -568,7 +568,7 @@ Common::ErrorCode ConfigureNodeForDnsService::InsertIntoStaticDnsChainAndRefresh
     }
 
     WCHAR wszSystem[MAX_PATH];
-    ULONG length = GetSystemDirectory(wszSystem, ARRAYSIZE(wszSystem));
+    ULONG length = GetSystemDirectory(wszSystem, std::size(wszSystem));
     if (0 == length)
     {
         error = Common::ErrorCode::FromWin32Error();

@@ -156,7 +156,7 @@ namespace Common
         std::wstring path = Path::GetModuleLocation(NULL);
 
         WCHAR buffer[1024];
-        expect(::GetModuleFileName(NULL, buffer, ARRAYSIZE(buffer)) != 0) << fatal;
+        expect(::GetModuleFileName(NULL, buffer, std::size(buffer)) != 0) << fatal;
         expect(path == buffer) << fatal;
     }
 
@@ -166,7 +166,7 @@ namespace Common
         std::wstring path = Path::GetModuleLocation(NULL);
 
         WCHAR buffer[1024];
-        expect(::GetModuleFileName(NULL, buffer, ARRAYSIZE(buffer)) != 0) << fatal;
+        expect(::GetModuleFileName(NULL, buffer, std::size(buffer)) != 0) << fatal;
         ::PathRemoveFileSpec(buffer);
 
         WCHAR bufferCombined[1024];

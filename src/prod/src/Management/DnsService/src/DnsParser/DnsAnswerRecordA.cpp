@@ -84,13 +84,13 @@ KString::SPtr DnsAnswerRecordA::DebugString() const
     IN_ADDR inaddr;
 #if !defined(PLATFORM_UNIX)
     inaddr.S_un.S_addr = htonl(_address);
-    InetNtop(AF_INET, &inaddr, temp, ARRAYSIZE(temp));
+    InetNtop(AF_INET, &inaddr, temp, std::size(temp));
 #else
-    CHAR tempAscii[ARRAYSIZE(temp)];
+    CHAR tempAscii[std::size(temp)];
     inaddr.s_addr = htonl(_address);
-    inet_ntop(AF_INET, &inaddr, tempAscii, ARRAYSIZE(tempAscii));
+    inet_ntop(AF_INET, &inaddr, tempAscii, std::size(tempAscii));
 
-    for (ULONG i = 0; i < ARRAYSIZE(temp); i++)
+    for (ULONG i = 0; i < std::size(temp); i++)
     {
         temp[i] = WCHAR(tempAscii[i]);
     }

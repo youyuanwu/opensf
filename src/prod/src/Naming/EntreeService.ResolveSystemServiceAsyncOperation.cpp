@@ -100,7 +100,7 @@ namespace Naming
 
         if (error.IsSuccess())
         {
-            auto body = Common::make_unique<ResolveSystemServiceReplyBody>(primaryLocation.Location);
+            auto body = std::make_unique<ResolveSystemServiceReplyBody>(primaryLocation.Location);
             auto reply = ClientServerTransport::NamingTcpMessage::GetResolveSystemServiceReply(std::move(body))->GetTcpMessage();
             this->SetReplyAndComplete(thisSPtr, move(reply), error);
         }

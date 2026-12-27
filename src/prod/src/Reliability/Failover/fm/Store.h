@@ -5,6 +5,7 @@
 
 
 #pragma once
+#include <memory>
 
 namespace Reliability
 {
@@ -123,7 +124,7 @@ namespace Reliability
             {
                 static Common::ErrorCode Add(std::vector<std::unique_ptr<ChildT>> & collection, Store::IStoreBase::EnumerationSPtr const & enumSPtr)
                 {
-                    std::unique_ptr<ChildT> data = Common::make_unique<ChildT>();
+                    std::unique_ptr<ChildT> data = std::make_unique_for_overwrite<ChildT>();
                     Common::ErrorCode error = ReadCurrentData<ChildT>(enumSPtr, *data);
                     if (error.IsSuccess())
                     {

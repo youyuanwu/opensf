@@ -732,91 +732,91 @@ namespace ReplicationUnitTest
         // Now, update some dynamic settings
         {
             UpdateConfig(L"MaxPendingAcknowledgements", L"2", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->MaxPendingAcknowledgements == 2) << "MaxPendingAcknowledgementsDynamic_Update" << fatal;
         }
 
         {
             UpdateConfig(L"CompleteReplicateThreadCount", L"2", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->CompleteReplicateThreadCount == 2) << "CompleteReplicateThreadCountDynamic_Update" << fatal;
         }
 
         {
             UpdateConfig(L"AllowMultipleQuorumSet", L"false", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->AllowMultipleQuorumSet == false) << "AllowMultipleQuorumSetDynamic_Update" << fatal;
         }
 
         {
             UpdateConfig(L"TraceInterval", L"0.01", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->TraceInterval == TimeSpan::FromSeconds(0.01)) << "TraceIntervalDynamic_Update" << fatal;
         }
         
         {
             UpdateConfig(L"QueueFullTraceInterval", L"0.01", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->QueueFullTraceInterval == TimeSpan::FromSeconds(0.01)) << "QueueFullTraceInterval_Update" << fatal;
         }
 
         {
             UpdateConfig(L"EnableSlowIdleRestartForVolatile", L"true", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->EnableSlowIdleRestartForVolatile == true) << "EnableSlowIdleRestartForVolatile_Update" << fatal;
         }
 
         {
             UpdateConfig(L"EnableSlowIdleRestartForPersisted", L"false", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->EnableSlowIdleRestartForPersisted == false) << "EnableSlowIdleRestartForPersisted_Update1" << fatal;
             UpdateConfig(L"EnableSlowIdleRestartForPersisted", L"true", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->EnableSlowIdleRestartForPersisted == true) << "EnableSlowIdleRestartForPersisted_Update2" << fatal;
         }
 
         {
             UpdateConfig(L"SlowIdleRestartAtQueueUsagePercent", L"99", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->SlowIdleRestartAtQueueUsagePercent == 99) << "SlowIdleRestartAtQueueUsagePercent_Update1" << fatal;
         }
 
         {
             UpdateConfig(L"EnableSlowActiveSecondaryRestartForVolatile", L"true", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->EnableSlowActiveSecondaryRestartForVolatile == true) << "EnableSlowActiveSecondaryRestartForVolatile_Update" << fatal;
         }
 
         {
             UpdateConfig(L"EnableSlowActiveSecondaryRestartForPersisted", L"false", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->EnableSlowActiveSecondaryRestartForPersisted == false) << "EnableSlowActiveSecondaryRestartForPersisted_Update1" << fatal;
             UpdateConfig(L"EnableSlowActiveSecondaryRestartForPersisted", L"true", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->EnableSlowActiveSecondaryRestartForPersisted == true) << "EnableSlowActiveSecondaryRestartForPersisted_Update2" << fatal;
         }
 
         {
             UpdateConfig(L"SlowActiveSecondaryRestartAtQueueUsagePercent", L"10", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->SlowActiveSecondaryRestartAtQueueUsagePercent == 10) << "SlowActiveSecondaryRestartAtQueueUsagePercent_Update1" << fatal;
         }
 
         {
             UpdateConfig(L"ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness", L"50", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness == 50) << "ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness_Update" << fatal;
         }
 
         {
             UpdateConfig(L"SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation", L"50", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation == TimeSpan::FromSeconds(50)) << "SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation_Update" << fatal;
         }
 
         {
             UpdateConfig(L"SecondaryProgressRateDecayFactor", L"0.75", settings, configStore);
-            Sleep(2000);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
             expect(configObject->SecondaryProgressRateDecayFactor == 0.75) << "SecondaryProgressRateDecayFactor_Update" << fatal;
         }
 
