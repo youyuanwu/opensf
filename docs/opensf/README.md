@@ -2289,6 +2289,12 @@ adds settings, monitoring and the logging interfaces. Keep allocation tags
 local to their component: logical logging and the logging replicator use
 different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
 
+`BinaryReader` and `BinaryWriter` use `opensf.common.strings` for UTF-8
+conversion. The length prefix counts bytes for UTF-8 and 16-bit code units
+for UTF-16. Neither includes the terminator. The `BufferOperations` cases in
+`tstore.test` check the wire bytes, short reads, hash table reuse after a
+clear and overlapping moves in aliased COM buffers.
+
 The state manager separates metadata, checkpoints and manager implementations.
 TStore separates collections, versioned items, checkpoints, copying and
 recovery. `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.

@@ -7,6 +7,7 @@
 #include "BinaryTypes.h"
 
 import std;
+import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace ktl;
@@ -18,6 +19,20 @@ BinaryWriter::BinaryWriter(__in KAllocator & allocator)
     , allocator_(allocator)
 {
     memChannel_.SetReadFullRequired(TRUE); // Ensures partial reads fails the call
+}
+
+void BinaryWriter::Write(__in KStringView const & value, __in_opt Encoding encoding)
+{
+    ASSERT_IFNOT(value.IsNullTerminated(), "BinaryWriter: Write KStringView value is not null terminated");
+    if (encoding == Encoding::UTF8)
+    {
+        Write(Common::StringUtility::Utf16ToUtf8(static_cast<LPCWSTR>(value)));
+        return;
+    }
+
+    VarInt::Write(*this, static_cast<ULONG32>(value.Length()));
+    auto status = memChannel_.Write(static_cast<ULONG32>(value.LengthInBytes()), value);
+    THROW_ON_FAILURE(status);
 }
 
 KBuffer::SPtr BinaryWriter::GetBuffer(__in ULONG startPosition)

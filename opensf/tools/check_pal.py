@@ -12,6 +12,7 @@ PAL_FREE = {
     "Common", "opensf_os_module", "Hosting2", "LogRecordLib", "LogicalLog", "ReliableCollectionRuntimeImpl",
     "ClusterManager", "StoreService", "EntreeService", "FabricNode", "Failover", "Testability",
     "KtlLoggerShimUDriver", "KtlLoggerShimUnify", "ReliableConcurrentQueue",
+    "KComAdapter", "LoggingReplicator", "TStore", "statemanager", "txnreplicator.testcommon",
     "Store", "TransactionalReplicator", "data.testcommon", "txnreplicator.common",
 }
 STANDALONE = ("src/prod/SerializationRoundTrip", "test/KTimerAwaitableTest",

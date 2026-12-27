@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include <codecvt>
+#include <limits>
+#include <string>
 
 namespace Data
 {
@@ -137,54 +138,7 @@ namespace Data
 #pragma endregion
 
 #pragma region STRING TYPES
-            void Read(__out std::wstring & value)
-            {
-                NTSTATUS status = STATUS_SUCCESS;
-
-                ASSERT_IFNOT(value.empty(), "BinaryReader: Read string must be empty. It is {0}", value);
-                ULONG32 length = VarInt::ReadUInt32(*this);
-                if (length == 0)
-                {
-                    // Return empty string.
-                    value = L"";
-                    return;
-                }
-
-                // Create a buffer to read the UTF8 string in to and zero it out.
-                // Buffer size is length + 1 (null terminator)
-                CHAR* buffer = _newArray<CHAR>(BINARYREADER_TAG, allocator_, length + 1);
-                if (buffer == nullptr)
-                {
-                    memChannel_.Log(STATUS_INSUFFICIENT_RESOURCES);
-                    throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
-                }
-                KFinally([&] {_deleteArray(buffer); });
-
-                // Zero out the allocated memory. This also set the null terminator.
-                RtlZeroMemory(buffer, length + 1);
-
-                // Copy 1: Reading from the memchannel into the buffer.
-                ULONG readBytes = 0;
-                status = memChannel_.Read(length, buffer, &readBytes);
-                THROW_ON_FAILURE(status);
-                ASSERT_IFNOT(readBytes == length, "BinaryReader: Did not read full string. Read readBytes is {0} and length is {1}", readBytes, length);
-
-                #ifdef PLATFORM_UNIX
-                    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> convertor;
-                #else
-                    std::wstring_convert<std::codecvt_utf8_utf16<unsigned short>, unsigned short> convertor;
-                #endif
-
-                // Copy 2: Converting the buffer with string (null terminated char*) in to UTF16 encoded wstring
-                // Note: #10258883: Try to avoid the copy. Before we used w_char for the convertor and can just call
-                // from_bytes to assign the wstring. But it segfault on Linux while running test.
-                value.clear();
-                value.reserve(length + 1);
-                for (auto const & ch : convertor.from_bytes(buffer))
-                {
-                    value.push_back(ch);
-                }
-            }
+            void Read(__out std::wstring & value);
 
             void Read(
                 __out KString::SPtr & value, 
@@ -205,7 +159,7 @@ namespace Data
                     return;
                 }
 
-                ULONG32 length = VarInt::ReadUInt32(*this);
+                ULONG32 length = ReadStringLength(sizeof(WCHAR));
                 if (length == 0)
                 {
                     // Return empty string.
@@ -216,9 +170,7 @@ namespace Data
 
                 ULONG32 lengthInBytes = length * sizeof(WCHAR);
 
-                // Create a buffer to read the UTF8 string in to and zero it out.
-                // Buffer size is lengthInBytes + sizeof(WCHAR) (null terminator)
-                WCHAR* buffer = _newArray<WCHAR>(BINARYREADER_TAG, allocator_, lengthInBytes + sizeof(WCHAR));
+                WCHAR* buffer = _newArray<WCHAR>(BINARYREADER_TAG, allocator_, length + 1);
                 if (buffer == nullptr)
                 {
                     memChannel_.Log(STATUS_INSUFFICIENT_RESOURCES);
@@ -226,14 +178,12 @@ namespace Data
                 }
                 KFinally([&] {_deleteArray(buffer); });
 
-                // Zero out the allocated memory. This also set the null terminator.
-                RtlZeroMemory(buffer, lengthInBytes + sizeof(WCHAR));
-
                 // Copy 1: Reading from the memchannel into the buffer.
                 ULONG readBytes = 0;
                 status = memChannel_.Read(lengthInBytes, buffer, &readBytes);
                 THROW_ON_FAILURE(status);
                 ASSERT_IFNOT(readBytes == lengthInBytes, "BinaryReader: Did not read full KString. Read readBytes is {0} and length is {1}", readBytes, lengthInBytes);
+                buffer[length] = L'\0';
 
                 // Copy 2: Converting the buffer with KString.
                 status = KString::Create(value, allocator_, buffer);
@@ -257,7 +207,7 @@ namespace Data
             {
                 NTSTATUS status = STATUS_SUCCESS;
 
-                ULONG32 length = VarInt::ReadUInt32(*this);
+                ULONG32 length = ReadStringLength(sizeof(CHAR));
                 if (length == 0)
                 {
                     // Return empty string.
@@ -269,8 +219,6 @@ namespace Data
                     return;
                 }
 
-                // Create a buffer to read the UTF8 string in to and zero it out.
-                // Buffer size is length + 1 (null terminator)
                 CHAR* buffer = _newArray<CHAR>(BINARYREADER_TAG, allocator_, length + 1);
                 if (buffer == nullptr)
                 {
@@ -279,14 +227,12 @@ namespace Data
                 }
                 KFinally([&] {_deleteArray(buffer); });
 
-                // Zero out the allocated memory. This also set the null terminator.
-                RtlZeroMemory(buffer, length + 1);
-
                 // Copy 1: Reading from the memchannel into the buffer.
                 ULONG readBytes = 0;
                 status = memChannel_.Read(length, buffer, &readBytes);
                 THROW_ON_FAILURE(status);
                 ASSERT_IFNOT(readBytes == length, "BinaryReader: Did not read full KStringA. Read readBytes is {0} and length is {1}", readBytes, length);
+                buffer[length] = '\0';
 
                 KStringA::SPtr output;
                 status = KStringA::Create(output, allocator_, buffer);
@@ -313,25 +259,26 @@ namespace Data
         private:
 
             BinaryReader();
+            ULONG32 ReadStringLength(ULONG bytesPerCharacter);
 
             // Adopted from KSerial.h and additionally throws exception on failures due to allocations or reads
             void Read(__out PUNICODE_STRING unicodeString)
             {
-                ULONG32 length = VarInt::ReadUInt32(*this);
+                ULONG32 length = ReadStringLength(sizeof(CHAR));
 
                 if (length)
                 {
-                    unicodeString->MaximumLength = static_cast<USHORT>((length * 2) + 2);
-                    unicodeString->Length = static_cast<USHORT>(length * 2);
+                    if (length >= (std::numeric_limits<USHORT>::max)() / sizeof(WCHAR))
+                        throw ktl::Exception(STATUS_INTEGER_OVERFLOW);
+                    unicodeString->MaximumLength = static_cast<USHORT>((length + 1) * sizeof(WCHAR));
+                    unicodeString->Length = static_cast<USHORT>(length * sizeof(WCHAR));
 
-                    unicodeString->Buffer = PWSTR(_newArray<UCHAR>(BINARYREADER_TAG, allocator_, (length * 2) + 2));
+                    unicodeString->Buffer = _newArray<WCHAR>(BINARYREADER_TAG, allocator_, length + 1);
                     if (unicodeString->Buffer == nullptr)
                     {
                         memChannel_.Log(STATUS_INSUFFICIENT_RESOURCES);
                         throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
                     }
-
-                    RtlZeroMemory(unicodeString->Buffer, (length * 2) + 2);
 
                     for (ULONG32 index = 0; index < length; index++)
                     {
@@ -341,6 +288,7 @@ namespace Data
 
                         unicodeString->Buffer[index] = myChar;
                     }
+                    unicodeString->Buffer[length] = L'\0';
                 }
                 else
                 {

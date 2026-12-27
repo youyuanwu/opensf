@@ -175,30 +175,7 @@ namespace Data
 
             void Write(
                 __in KStringView const & value, 
-                __in_opt Encoding encoding  = Encoding::UTF8)
-            {
-                NTSTATUS status = STATUS_UNSUCCESSFUL;
-
-                ASSERT_IFNOT(value.IsNullTerminated(), "BinaryWriter: Write KStringView value is not null terminated");
-
-                if (encoding == Encoding::UTF8)
-                {
-#ifdef PLATFORM_UNIX
-                    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> convertor;
-                    std::string utf8String = convertor.to_bytes((const char16_t *)static_cast<LPCWSTR>(value));
-#else
-                    std::wstring_convert<std::codecvt_utf8_utf16<unsigned short>, unsigned short> convertor;
-                    std::string utf8String = convertor.to_bytes((const unsigned short *)static_cast<LPCWSTR>(value));
-#endif
-
-                    Write(utf8String);
-                    return;
-                }
-
-                VarInt::Write(*this, static_cast<ULONG32>(value.Length()));
-                status = memChannel_.Write(static_cast<ULONG32>(value.LengthInBytes()), value);
-                THROW_ON_FAILURE(status);
-            }
+                __in_opt Encoding encoding = Encoding::UTF8);
 
             void Write(__in std::string const & value)
             { 

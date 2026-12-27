@@ -5,15 +5,10 @@ DnsServiceConfig WideCharToMultiByte
 FabricCommonStatic EventWrite RaiseFailFastException
 FabricRuntime EventUnregister InitOnceExecuteOnce
 ImageStore GetLastError RtlSecureZeroMemory
-KComAdapter RtlMoveMemory RtlZeroMemory
 Lease GetLastError RtlZeroMemory SetLastError memcpy_s
 LeaseAgent CloseHandle GetLastError RaiseException SetLastError
-LoggingReplicator RtlZeroMemory
 NetworkInventoryManager SetLastError WSAGetLastError
 Replication memcpy_s
 ServiceGroup memcpy_s
-TStore RtlZeroMemory
 TestHooks InitOnceExecuteOnce
 data.utilities memcpy_s
-statemanager RtlZeroMemory
-txnreplicator.testcommon RtlZeroMemory
