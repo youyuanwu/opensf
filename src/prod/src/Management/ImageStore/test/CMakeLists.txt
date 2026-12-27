@@ -8,13 +8,10 @@ set(IMAGE_STORE_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(ImageStore.Test ${IMAGE_STORE_TEST_SOURCES})
     target_link_libraries(ImageStore.Test PRIVATE ImageStore)
-    set_property(TARGET ImageStore.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     foreach(manifest IN ITEMS ImageStore.Test.ApplicationManifest.xml ImageStore.Test.ServiceManifest.xml)
         configure_sf_test_file("${manifest}" "${manifest}" COPYONLY)
     endforeach()
-    # Each parallel upload fixture creates one or two 2.8 GB files before copying them.
-    set_tests_properties(ImageStore.Test PROPERTIES TIMEOUT 180
-        ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!FileImageStoreTestSuite/TestParallelUploads*")
+    set_tests_properties(ImageStore.Test PROPERTIES TIMEOUT 180)
     return()
 endif()
 

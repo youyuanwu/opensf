@@ -2,13 +2,22 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/Global.h"
-#include "Common/RwLock.h"
+#include <string>
+#include "Test.Utility.TestLog.h"
 
+import boost.ut;
 import opensf.common.tracing;
-import opensf.failover.ra.testing;
 
+using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
-Common::Global<Common::ExclusiveLock> TestLog::lock_ = Common::make_global<Common::ExclusiveLock>();
+void TestLog::WriteError(std::wstring const & msg)
+{
+    Trace.WriteError("Test", "{0}", msg);
+    boost::ut::expect(false) << formatString(msg) << boost::ut::fatal;
+}
+
+void TestLog::WriteInfo(std::wstring const & msg)
+{
+    Trace.WriteInfo("Test", "{0}", msg);
+}

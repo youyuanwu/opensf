@@ -4,15 +4,16 @@
 // ------------------------------------------------------------
 
 #include <deque>
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Stopwatch.h"
 #include "TestUtility.h"
 #include "PLBScheduler.h"
 #include "ISystemState.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -25,10 +26,10 @@ namespace PlacementAndLoadBalancingUnitTest
     class TestPLBScheduler
     {
     protected:
-        TestPLBScheduler() { BOOST_REQUIRE(TestSetup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        ~TestPLBScheduler() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestPLBScheduler() { expect(TestSetup()) << fatal; }
+        bool TestSetup();
+        ~TestPLBScheduler() { expect(TestCleanup()) << fatal; }
+        bool TestCleanup();
 
         class TestSystemState : public ISystemState
         {
@@ -106,8 +107,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         void VerifyScheduler(PLBSchedulerActionType::Enum expectedAction, bool expectedSkip = false)
         {
-            VERIFY_ARE_EQUAL(expectedAction, plbScheduler_->CurrentAction.Action);
-            VERIFY_ARE_EQUAL(expectedSkip, plbScheduler_->CurrentAction.IsSkip);
+            expect(expectedAction == plbScheduler_->CurrentAction.Action) << fatal;
+            expect(expectedSkip == plbScheduler_->CurrentAction.IsSkip) << fatal;
         }
         void BalancingConfigVariableBalancingDisabledThrottle(bool ignore);
 
@@ -123,15 +124,41 @@ namespace PlacementAndLoadBalancingUnitTest
 
     PLBEventSource const TestPLBScheduler::PLBTrace(TraceTaskCodes::PLB);
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBSchedulerSuite,TestPLBScheduler)
+    namespace TestPLBSchedulerSuite
+    {
+    struct Cases : TestPLBScheduler
+    {
+        void BalancingConfigVariableBalancingDisabledThrottle2();
+        void GetActionNoneTest();
+        void GetActionCreationTest();
+        void GetActionPerActionThrottling();
+        void GetActionConstraintCheckTest();
+        void GetActionBalancingBasicTest();
+        void GetActionBalancingAvgStdDevBasedThrottleTest();
+        void GetActionBalancingAvgStdDevBasedThrottleDisabledTest();
+        void GetActionBalancingGlobalMovementThrottleTest();
+        void GetActionBalancingMovementThrottleTest();
+        void GetActionBalancingFUMovementThrottleTest();
+        void GetActionSlowBalancingGlobalMovementThrottleTest();
+        void GetActionBalancingAfterServiceUpdate();
+        void PlacementAndConstraintCheckWithBalancingDisabledAndViolations();
+        void GetActionBalancingWhenInterrupted();
+        void MultipleTimersTest();
+        void NodeChangeDelaysDoNotApplyBeforeTheFirstNodeEvent();
+        void BalancingNodeUpThrottle();
+        void BalancingNodeDownThrottle();
+        void BalancingLocalVariableBalancingDisabledThrottle();
+        void PlacementWithInterruptions();
+        void ConstraintCheckWithInterruptions();
+    };
 
-    BOOST_AUTO_TEST_CASE(BalancingConfigVariableBalancingDisabledThrottle2)
+    void Cases::BalancingConfigVariableBalancingDisabledThrottle2()
     {
             BalancingConfigVariableBalancingDisabledThrottle(false);
     }
 
 
-    BOOST_AUTO_TEST_CASE(GetActionNoneTest)
+    void Cases::GetActionNoneTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionNoneTest");
 
@@ -144,7 +171,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NoActionNeeded);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionCreationTest)
+    void Cases::GetActionCreationTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionCreationTest");
         auto now = GetCurrentTime();
@@ -219,7 +246,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NoActionNeeded);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionPerActionThrottling)
+    void Cases::GetActionPerActionThrottling()
     {
         // Test case: per-action throttles will be OK, global throttle will not be satisfied.
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionPerActionThrottling");
@@ -276,7 +303,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NewReplicaPlacement);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionConstraintCheckTest)
+    void Cases::GetActionConstraintCheckTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionConstraintCheckTest");
         auto now = GetCurrentTime();
@@ -311,7 +338,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NoActionNeeded);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionBalancingBasicTest)
+    void Cases::GetActionBalancingBasicTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingBasicTest");
         // ensure the throttle mechanism does not kick in
@@ -381,7 +408,7 @@ namespace PlacementAndLoadBalancingUnitTest
         systemState_.SetHasPartitionInAppUpgrade(false);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionBalancingAvgStdDevBasedThrottleTest)
+    void Cases::GetActionBalancingAvgStdDevBasedThrottleTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingAvgStdDevBasedThrottleTest");
         PLBConfigScopeChange(AvgStdDevDeltaThrottleThreshold, double, 0.01);
@@ -435,7 +462,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::LoadBalancing);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionBalancingAvgStdDevBasedThrottleDisabledTest)
+    void Cases::GetActionBalancingAvgStdDevBasedThrottleDisabledTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingAvgStdDevBasedThrottleDisabledTest");
         PLBConfig const& config = PLBConfig::GetConfig();
@@ -463,7 +490,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::LoadBalancing);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionBalancingGlobalMovementThrottleTest)
+    void Cases::GetActionBalancingGlobalMovementThrottleTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingGlobalMovementThrottleTest");
         PLBConfig const& config = PLBConfig::GetConfig();
@@ -508,7 +535,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeModify(GlobalMovementThrottleThresholdPercentage, 0.0);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionBalancingMovementThrottleTest)
+    void Cases::GetActionBalancingMovementThrottleTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingMovementThrottleTest");
         PLBConfig const& config = PLBConfig::GetConfig();
@@ -557,7 +584,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeModify(GlobalMovementThrottleThresholdPercentageForBalancing, 0.0);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionBalancingFUMovementThrottleTest)
+    void Cases::GetActionBalancingFUMovementThrottleTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingFUMovementThrottleTest");
         PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 1000000);
@@ -610,7 +637,7 @@ namespace PlacementAndLoadBalancingUnitTest
                 expectedThrottled.insert(GetGuid(i));
             }
         }
-        VERIFY_ARE_EQUAL(expectedThrottled, throttled);
+        expect(expectedThrottled == throttled) << fatal;
 
         // add more moves so that movement throttled FUs become too many
         for (uint k = 0; k < config.MovementPerPartitionThrottleThreshold / 2 + 1; k++)
@@ -638,10 +665,10 @@ namespace PlacementAndLoadBalancingUnitTest
         now = now + max(config.MovementPerPartitionThrottleCountingInterval, config.MinLoadBalancingInterval) + TimeSpan::FromSeconds(1);
         plbScheduler_->RefreshAction(systemState_, now);
         throttled = plbScheduler_->GetMovementThrottledFailoverUnits();
-        VERIFY_ARE_EQUAL(0u, throttled.size());
+        expect(0u == throttled.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionSlowBalancingGlobalMovementThrottleTest)
+    void Cases::GetActionSlowBalancingGlobalMovementThrottleTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionSlowBalancingGlobalMovementThrottleTest");
         PLBConfig const& config = PLBConfig::GetConfig();
@@ -683,7 +710,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::LoadBalancing);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionBalancingAfterServiceUpdate)
+    void Cases::GetActionBalancingAfterServiceUpdate()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingAfterServiceUpdate");
         // ensure the throttle mechanism does not kick in
@@ -721,7 +748,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::LoadBalancing);
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementAndConstraintCheckWithBalancingDisabledAndViolations)
+    void Cases::PlacementAndConstraintCheckWithBalancingDisabledAndViolations()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting PlacementAndConstraintCheckWithBalancingDisabledAndViolations");
         auto now = GetCurrentTime();
@@ -768,7 +795,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plbScheduler_->OnMovementGenerated(now);
     }
 
-    BOOST_AUTO_TEST_CASE(GetActionBalancingWhenInterrupted)
+    void Cases::GetActionBalancingWhenInterrupted()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingWhenInterrupted");
         PLBConfig const& config = PLBConfig::GetConfig();
@@ -799,7 +826,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NoActionNeeded);
     }
 
-    BOOST_AUTO_TEST_CASE(MultipleTimersTest)
+    void Cases::MultipleTimersTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting MultipleTimersTest");
         PLBConfig const& config = PLBConfig::GetConfig();
@@ -844,7 +871,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NoActionNeeded);
     }
 
-    BOOST_AUTO_TEST_CASE(NodeChangeDelaysDoNotApplyBeforeTheFirstNodeEvent)
+    void Cases::NodeChangeDelaysDoNotApplyBeforeTheFirstNodeEvent()
     {
         PLBConfigScopeChange(MinLoadBalancingInterval, TimeSpan, TimeSpan::Zero);
         PLBConfigScopeChange(BalancingDelayAfterNewNode, TimeSpan, TimeSpan::FromMinutes(2));
@@ -861,10 +888,10 @@ namespace PlacementAndLoadBalancingUnitTest
         systemState_.SetIsConstraintSatisfied(false);
         plbScheduler_->RefreshAction(systemState_, now + TimeSpan::FromSeconds(1));
         VerifyScheduler(PLBSchedulerActionType::ConstraintCheck);
-        VERIFY_IS_FALSE(plbScheduler_->CurrentAction.IsConstraintCheckLight);
+        expect(!(plbScheduler_->CurrentAction.IsConstraintCheckLight)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNodeUpThrottle)
+    void Cases::BalancingNodeUpThrottle()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting BalancingNodeUpThrottle");
         auto now = GetCurrentTime();
@@ -915,7 +942,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NoActionNeeded);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNodeDownThrottle)
+    void Cases::BalancingNodeDownThrottle()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting BalancingNodeDownThrottle");
         auto now = GetCurrentTime();
@@ -945,7 +972,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::QuickLoadBalancing);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingLocalVariableBalancingDisabledThrottle)
+    void Cases::BalancingLocalVariableBalancingDisabledThrottle()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting BalancingLocalVariableBalancingDisabledThrottle");
         // Test the scheduler when balancing is enabled or disabled via PLBScheduler local variable
@@ -980,7 +1007,7 @@ namespace PlacementAndLoadBalancingUnitTest
     }
 
 
-    BOOST_AUTO_TEST_CASE(PlacementWithInterruptions)
+    void Cases::PlacementWithInterruptions()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting PlacementWithInterruptions");
         // Test the scheduler when balancing is enabled or disabled via PLBConfig setting
@@ -1017,7 +1044,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::NewReplicaPlacement);
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckWithInterruptions)
+    void Cases::ConstraintCheckWithInterruptions()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting ConstraintCheckWithInterruptions");
         // Test the scheduler when balancing is enabled or disabled via PLBConfig setting
@@ -1050,7 +1077,33 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::ConstraintCheck);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBSchedulerSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPLBSchedulerSuite/BalancingConfigVariableBalancingDisabledThrottle2"_test = [] { Cases().BalancingConfigVariableBalancingDisabledThrottle2(); };
+        "TestPLBSchedulerSuite/GetActionNoneTest"_test = [] { Cases().GetActionNoneTest(); };
+        "TestPLBSchedulerSuite/GetActionCreationTest"_test = [] { Cases().GetActionCreationTest(); };
+        "TestPLBSchedulerSuite/GetActionPerActionThrottling"_test = [] { Cases().GetActionPerActionThrottling(); };
+        "TestPLBSchedulerSuite/GetActionConstraintCheckTest"_test = [] { Cases().GetActionConstraintCheckTest(); };
+        "TestPLBSchedulerSuite/GetActionBalancingBasicTest"_test = [] { Cases().GetActionBalancingBasicTest(); };
+        "TestPLBSchedulerSuite/GetActionBalancingAvgStdDevBasedThrottleTest"_test = [] { Cases().GetActionBalancingAvgStdDevBasedThrottleTest(); };
+        "TestPLBSchedulerSuite/GetActionBalancingAvgStdDevBasedThrottleDisabledTest"_test = [] { Cases().GetActionBalancingAvgStdDevBasedThrottleDisabledTest(); };
+        "TestPLBSchedulerSuite/GetActionBalancingGlobalMovementThrottleTest"_test = [] { Cases().GetActionBalancingGlobalMovementThrottleTest(); };
+        "TestPLBSchedulerSuite/GetActionBalancingMovementThrottleTest"_test = [] { Cases().GetActionBalancingMovementThrottleTest(); };
+        "TestPLBSchedulerSuite/GetActionBalancingFUMovementThrottleTest"_test = [] { Cases().GetActionBalancingFUMovementThrottleTest(); };
+        "TestPLBSchedulerSuite/GetActionSlowBalancingGlobalMovementThrottleTest"_test = [] { Cases().GetActionSlowBalancingGlobalMovementThrottleTest(); };
+        "TestPLBSchedulerSuite/GetActionBalancingAfterServiceUpdate"_test = [] { Cases().GetActionBalancingAfterServiceUpdate(); };
+        "TestPLBSchedulerSuite/PlacementAndConstraintCheckWithBalancingDisabledAndViolations"_test = [] { Cases().PlacementAndConstraintCheckWithBalancingDisabledAndViolations(); };
+        "TestPLBSchedulerSuite/GetActionBalancingWhenInterrupted"_test = [] { Cases().GetActionBalancingWhenInterrupted(); };
+        "TestPLBSchedulerSuite/MultipleTimersTest"_test = [] { Cases().MultipleTimersTest(); };
+        "TestPLBSchedulerSuite/NodeChangeDelaysDoNotApplyBeforeTheFirstNodeEvent"_test = [] { Cases().NodeChangeDelaysDoNotApplyBeforeTheFirstNodeEvent(); };
+        "TestPLBSchedulerSuite/BalancingNodeUpThrottle"_test = [] { Cases().BalancingNodeUpThrottle(); };
+        "TestPLBSchedulerSuite/BalancingNodeDownThrottle"_test = [] { Cases().BalancingNodeDownThrottle(); };
+        "TestPLBSchedulerSuite/BalancingLocalVariableBalancingDisabledThrottle"_test = [] { Cases().BalancingLocalVariableBalancingDisabledThrottle(); };
+        "TestPLBSchedulerSuite/PlacementWithInterruptions"_test = [] { Cases().PlacementWithInterruptions(); };
+        "TestPLBSchedulerSuite/ConstraintCheckWithInterruptions"_test = [] { Cases().ConstraintCheckWithInterruptions(); };
+    };
+    }
 
     bool TestPLBScheduler::TestSetup()
     {

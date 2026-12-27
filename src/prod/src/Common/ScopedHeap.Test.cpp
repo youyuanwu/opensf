@@ -11,11 +11,10 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "ReferenceArray.h"
 #include "ReferencePointer.h"
 
+import boost.ut;
 namespace Common
 {
     struct TEST_APPLICATION_TYPE_PARAMETER
@@ -46,15 +45,25 @@ namespace Common
         std::wstring GenerateValue(size_t index);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestScopedHeapSuite,TestScopedHeap)
+    namespace TestScopedHeapSuite
+    {
+    struct Cases : TestScopedHeap
+    {
+        void CheckLifetime();
+    };
 
-    BOOST_AUTO_TEST_CASE(CheckLifetime)
+    void Cases::CheckLifetime()
     {
         ErrorCode error = InitializeDescription();
         ASSERT_IFNOT(error.IsSuccess(), "Should not run out of memory during test case");
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestScopedHeapSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestScopedHeapSuite/CheckLifetime"_test = [] { Cases().CheckLifetime(); };
+    };
+    }
 
     ErrorCode TestScopedHeap::InitializeDescription()
     {

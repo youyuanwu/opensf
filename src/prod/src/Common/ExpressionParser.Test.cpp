@@ -7,10 +7,13 @@
 #include <utility>
 #include "Common/OperationResult.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Expression.h"
 #include "Operators.h"
+
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -20,9 +23,17 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(ExpressionParserTestSuite,ExpressionParserTest)
+    namespace ExpressionParserTestSuite
+    {
+    struct Cases : ExpressionParserTest
+    {
+        void EmptyString();
+        void ComparisonOperatorTest();
+        void BooleanOperatorTest();
+        void InvalidExpressionTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(EmptyString)
+    void Cases::EmptyString()
     {
         wstring error;
         map<wstring, wstring> params;
@@ -30,205 +41,205 @@ namespace Common
 
         ExpressionSPtr compiledExpression = Expression::Build(L"");
         bool result = compiledExpression->Evaluate(params, error);
-        VERIFY_IS_TRUE(result);
-        VERIFY_IS_TRUE(error == L"");
+        expect(result) << fatal;
+        expect(error == L"") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ComparisonOperatorTest)
+    void Cases::ComparisonOperatorTest()
     {
         ExpressionSPtr compiledExpression = Expression::Build(L"a == 5");
         map<wstring, wstring> params;
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         OperationResult result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"3"));
         wstring error;
         bool boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         params.clear();
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"a == alpha");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"alpha"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"beta"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"a != 5");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"a != alpha");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"alpha"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"beta"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"a >= 5");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"4"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"a > 5");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"a < 5");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"4"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"a <= 5");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"!(a > 5)");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         // operator ^ for string
         compiledExpression = Expression::Build(L"a ^ Str");
@@ -236,27 +247,27 @@ namespace Common
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"String"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"Str"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"tring"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"Str"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         // operator ^ for Uri
         compiledExpression = Expression::Build(L"FaultDomain ^ fd:/DC0");
@@ -264,26 +275,26 @@ namespace Common
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0/Rack0/Shelf0"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC00/Rack0"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         // operator !^ for Uri
         compiledExpression = Expression::Build(L"FaultDomain !^ fd:/DC0");
@@ -291,20 +302,20 @@ namespace Common
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC1"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         // operator ^P for Uri
         compiledExpression = Expression::Build(L"FaultDomain ^P fd:/DC0");
@@ -312,20 +323,20 @@ namespace Common
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC00/Rack0"));
         result = compiledExpression->Evaluate(params);
         // the result is true because ^P is skipped when evaluate for regular (non-primary) value
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         result = compiledExpression->Evaluate(params, true);
         // the result is false when evaluate for primary value
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         // numberic inputs are invalid for ^ 
         compiledExpression = Expression::Build(L"FaultDomain ^ 5");
@@ -334,48 +345,48 @@ namespace Common
         params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"55"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         // operator ~ for FDPolicy
         compiledExpression = Expression::Build(L"FaultDomain ^P fd:/DC0 && FDPolicy ~ Nonpacking");
-        VERIFY_IS_TRUE(compiledExpression->FDPolicy == L"Nonpacking");
+        expect(compiledExpression->FDPolicy == L"Nonpacking") << fatal;
 
         compiledExpression = Expression::Build(L"FDPolicy ~ Ignore && a == 5 ");
-        VERIFY_IS_TRUE(compiledExpression->FDPolicy == L"Ignore");
+        expect(compiledExpression->FDPolicy == L"Ignore") << fatal;
 
         compiledExpression = Expression::Build(L"PlacePolicy ~ NonPartially ");
-        VERIFY_IS_TRUE(compiledExpression->PlacePolicy == L"NonPartially");
+        expect(compiledExpression->PlacePolicy == L"NonPartially") << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params, error);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BooleanOperatorTest)
+    void Cases::BooleanOperatorTest()
     {
         ExpressionSPtr compiledExpression = Expression::Build(L"a == 5 && b != 6");
         map<wstring, wstring> params;
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         params.insert(make_pair<wstring, wstring>(L"b", L"5"));
         OperationResult result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         params.insert(make_pair<wstring, wstring>(L"b", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         wstring error;
         bool boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"a == 5 || b != 6");
 
@@ -383,35 +394,35 @@ namespace Common
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         params.insert(make_pair<wstring, wstring>(L"b", L"5"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         params.insert(make_pair<wstring, wstring>(L"b", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"6"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"(a == 5) == (b == 5)");
 
@@ -419,51 +430,59 @@ namespace Common
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"b", L"5"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
-        VERIFY_ARE_NOT_EQUAL(L"", error);
-        VERIFY_IS_FALSE(boolResult);
+        expect(L"" != error) << fatal;
+        expect(!(boolResult)) << fatal;
 
         compiledExpression = Expression::Build(L"! (a == 5)");
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_TRUE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(result.NonLiteral) << fatal;
 
         params.clear();
         params.insert(make_pair<wstring, wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
-        VERIFY_IS_TRUE(result.IsNonLiteral());
-        VERIFY_IS_FALSE(result.NonLiteral);
+        expect(result.IsNonLiteral()) << fatal;
+        expect(!(result.NonLiteral)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(InvalidExpressionTest)
+    void Cases::InvalidExpressionTest()
     {
-        VERIFY_IS_TRUE(Expression::Build(L"(abc") == nullptr);
+        expect(Expression::Build(L"(abc") == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(Expression::Build(L"abc)") == nullptr);
+        expect(Expression::Build(L"abc)") == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(Expression::Build(L"1==") == nullptr);
+        expect(Expression::Build(L"1==") == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(Expression::Build(L"==1") == nullptr);
+        expect(Expression::Build(L"==1") == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(Expression::Build(L"==") == nullptr);
+        expect(Expression::Build(L"==") == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(Expression::Build(L"!") == nullptr);
+        expect(Expression::Build(L"!") == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(Expression::Build(L"!a && !") == nullptr);
+        expect(Expression::Build(L"!a && !") == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(Expression::Build(L"a!Param)") == nullptr);
+        expect(Expression::Build(L"a!Param)") == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(Expression::Build(L"()var") == nullptr);
+        expect(Expression::Build(L"()var") == nullptr) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ExpressionParserTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ExpressionParserTestSuite/EmptyString"_test = [] { Cases().EmptyString(); };
+        "ExpressionParserTestSuite/ComparisonOperatorTest"_test = [] { Cases().ComparisonOperatorTest(); };
+        "ExpressionParserTestSuite/BooleanOperatorTest"_test = [] { Cases().BooleanOperatorTest(); };
+        "ExpressionParserTestSuite/InvalidExpressionTest"_test = [] { Cases().InvalidExpressionTest(); };
+    };
+    }
 }

@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "TestFM.h"
 #include "Common/FabricSerializer.h"
 #include "ServiceModel/ServicePackageResourceGovernanceDescription.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.config;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -35,18 +37,18 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestResorceGovernance() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestResorceGovernance()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         shared_ptr<TestFM> fm_;
 
@@ -58,9 +60,74 @@ namespace PlacementAndLoadBalancingUnitTest
             Federation::NodeId nodeId);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestResorceGovernanceTestSuite, TestResorceGovernance)
+    namespace TestResorceGovernanceTestSuite
+    {
+    struct Cases : TestResorceGovernance
+    {
+        void RGAppGroupsAppCapacity();
+        void RGAppGroupsScaleout();
+        void RGWithAffinity();
+        void RGWithPlacementConstraint();
+        void RGWithFD();
+        void RGWithUD();
+        void RGDropTest();
+        void RGBasicPlacement();
+        void RGPlacementWithServiceOnEveryNode();
+        void RGPlacementTwoServicePackages();
+        void RGPlacementInssuficientResources();
+        void RGPlacementWithShouldDisappear();
+        void BasicPlacementMultipleAppWithMultipleMetric();
+        void BasicPlacementSharedAndExclusiveServicePackages();
+        void BasicPlacementNoEnoughRecources();
+        void PlacementWithDefaultMetrics();
+        void BalancingWithDefaultMetrics();
+        void BasicUpgradeWithAffinity();
+        void BasicConstraintCheckWithNodeCapacity();
+        void BasicConstraintCheckWithPlacementConstraints();
+        void BasicConstraintCheckWithTwoServicePackages();
+        void BasicConstraintCheckNoActionNeeded();
+        void BasicConstraintMemoryNodeCapacityViolation();
+        void BasicConstraintCheckMultipleServicePackages();
+        void BasicConstraintCheckMultipleSharedServicePackages();
+        void BasicConstraintCheckFixNodeCapacityViolation();
+        void BasicConstraintCheckWithPreventTrainsientOverCommit();
+        void BasicBalancingCpuCores();
+        void BasicBalancingTestCpuCoresAndMemory();
+        void BasicBalancingMultipleServicePackage();
+        void BasicBalancingCpuCoresMetric();
+        void BasicBalancingCpuCoresSharedServicePackages();
+        void BasicBalancingCPUAndMemoryPreventTransientOverCommit();
+        void BasicConstraintCheckAndBalancing();
+        void BasicBalancingMultipleMetrics();
+        void BasicDefragTest();
+        void BasicDefragTestSlowBalancing();
+        void RGLoadQueries();
+        void BasicConstraintCheckWithSPUpdateSharedTest();
+        void BasicConstraintCheckWithSPUpdateExclusiveTest();
+        void RGApplicationUpgradeServicePackageMoveOutBoth();
+        void RGUpgradeCanProceedShared();
+        void RGUpgradeCanProceedExclusive();
+        void RGUpdateApplicationWithAppGroupReservation();
+        void RGMultipleApplicationWithMultipleSPQuery();
+        void RGUpdateApplicationSPWithNoRGSettings();
+        void RGUpgradeRemoveRG();
+        void RGPreventOvercommit();
+        void SubCoreOldNewSerializationInterop();
+        void SubCoreLoadQueryBasicTest();
+        void RGStatisticsAvailableResourcesTest();
+        void RGStatisticsServicePackageTest();
+        void RGStatisticsServicesTest();
+        void DroppedReplicaSharedSPLoadTest();
+        void DroppedReplicaSharedExclusiveSPLoadTest();
+        void NoneReplicaWithResourceGovernanceSPIncludeLoadTest();
+        void NoneReplicaWithResourceGovernanceSPLoadTest();
+        void BalancingCpuCoresActivityThreshold();
+        void BalancingCpuCoresBalancingThreshold();
+        void ScopedDefragActivityThresholdTest();
+        void BasicRGMetricWeightBalancingTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(RGAppGroupsAppCapacity)
+    void Cases::RGAppGroupsAppCapacity()
     {
         PLBConfigScopeChange(DummyPLBEnabled, bool, true);
         PLBConfigScopeChange(UseRGInBoost, bool, true);
@@ -114,19 +181,19 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Verify statistics
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGSPStatistics(2, 2));
+        expect(plbTestHelper.CheckRGSPStatistics(2, 2)) << fatal;
         // SP with non-governed CPU (0) is not included in statistics, hence minimum is 1
         // All hosts are exclusive, so each replica contributes to load
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 6, 1, 1, 14));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 7168, 1024, 1024, 13824));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 6, 1, 1, 14)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 7168, 1024, 1024, 13824)) << fatal;
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckDefragStatistics(6, 0, 0, 0, 0)); //Count: Random metric, SystemCpuCores, SystemMetricMB and 3 default metrics
+        expect(plbTestHelper.CheckDefragStatistics(6, 0, 0, 0, 0)) << fatal; //Count: Random metric, SystemCpuCores, SystemMetricMB and 3 default metrics
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
 
         //second replica cannot be placed on node 1 because of app group capacity and cannot be placed on other nodes due to node capacity
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2 add primary 3", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"4 add primary 2", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"2 add primary 3", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"4 add primary 2", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService2"), 1, CreateReplicas(L"P/3"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService3"), 1, CreateReplicas(L"P/5"), 0));
@@ -136,13 +203,13 @@ namespace PlacementAndLoadBalancingUnitTest
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"ConstraintCheck");
         //we are violation node capacity on this node
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"4 move primary 5=>0|2|3|4", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"4 move primary 5=>0|2|3|4", value))) << fatal;
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 7, 1, 1, 14));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 9216, 1024, 1024, 13824));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 7, 1, 1, 14)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 9216, 1024, 1024, 13824)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGAppGroupsScaleout)
+    void Cases::RGAppGroupsScaleout()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -199,13 +266,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         //down replica are not considered in scaleout
         //TestService4 cannot be placed on nodes 3,4 due to node capacity and others are invalid due to scaloeut
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"1 add * 0|1|2", value)));
+        expect(2 == CountIf(actionList, ActionMatch(L"1 add * 0|1|2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGWithAffinity)
+    void Cases::RGWithAffinity()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -255,11 +322,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(8u, actionList.size());
+        expect(8u == actionList.size()) << fatal;
 
         //we need 2 CPUs on the node because resource is not shared
-        VERIFY_ARE_EQUAL(4, CountIf(actionList, ActionMatch(L"0|1 add * 0|1", value)));
-        VERIFY_ARE_EQUAL(4, CountIf(actionList, ActionMatch(L"2|3 add * 2|3", value)));
+        expect(4 == CountIf(actionList, ActionMatch(L"0|1 add * 0|1", value))) << fatal;
+        expect(4 == CountIf(actionList, ActionMatch(L"2|3 add * 2|3", value))) << fatal;
 
         wstring childService3 = wformatString("{0}_ChildService3", testName);
         plb.UpdateService(CreateServiceDescriptionWithAffinity(childService3, L"Type2", true, parentService2, CreateMetrics(L""), false, 1, false, true, spId2, true));
@@ -278,11 +345,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"ConstraintCheck");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"2|3 move primary 6=>2|3", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"2|3 move primary 6=>2|3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGWithPlacementConstraint)
+    void Cases::RGWithPlacementConstraint()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -328,18 +395,18 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         //TestService2 cannot be placed on 0,1,2 because of node capacity and cannot be on node 3 due to placement constraint
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"1 add * 0|1", value)));
+        expect(2u == CountIf(actionList, ActionMatch(L"1 add * 0|1", value))) << fatal;
 
         // Verify statistics
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGSPStatistics(2, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 2, 1, 1, 14));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 3072, 1024, 2048, 6144));
+        expect(plbTestHelper.CheckRGSPStatistics(2, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 2, 1, 1, 14)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 3072, 1024, 2048, 6144)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGWithFD)
+    void Cases::RGWithFD()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -383,11 +450,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         //node 4 and 6 are invalid due to node capacity and we need to spread accross domains
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 add secondary 1|2", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 add secondary 1|2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGWithUD)
+    void Cases::RGWithUD()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -421,20 +488,20 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // we must place in ud1 and 0 is the only one with enough capacity
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 add secondary 0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 add secondary 0", value))) << fatal;
         VerifyPLBAction(plb, L"NewReplicaPlacement");
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 1, CreateReplicas(L"P/4,S/5"), 0));
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 4=>0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 4=>0", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(RGDropTest)
+    void Cases::RGDropTest()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -480,11 +547,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         //this move will improve the balance situation as it will make the cluster perfectly balanced
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 drop secondary 1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 drop secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGBasicPlacement)
+    void Cases::RGBasicPlacement()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -532,11 +599,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* add primary 0", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* add primary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGPlacementWithServiceOnEveryNode)
+    void Cases::RGPlacementWithServiceOnEveryNode()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -584,8 +651,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* add * 2", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"* add * 2", value))) << fatal;
 
         fm_->Clear();
 
@@ -612,12 +679,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinPlacementInterval);
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(5u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* add * 2", value)));
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"* add * 3", value)));
+        expect(5u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* add * 2", value))) << fatal;
+        expect(3u == CountIf(actionList, ActionMatch(L"* add * 3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGPlacementTwoServicePackages)
+    void Cases::RGPlacementTwoServicePackages()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -650,10 +717,10 @@ namespace PlacementAndLoadBalancingUnitTest
         //we can only place 1 replica
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinPlacementInterval);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGPlacementInssuficientResources)
+    void Cases::RGPlacementInssuficientResources()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -685,10 +752,10 @@ namespace PlacementAndLoadBalancingUnitTest
         //we cannot place any replica
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinPlacementInterval);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGPlacementWithShouldDisappear)
+    void Cases::RGPlacementWithShouldDisappear()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -724,7 +791,7 @@ namespace PlacementAndLoadBalancingUnitTest
         //we cannot place any replica on either of the nodes as we account for should disappear load
         fm_->RefreshPLB(Stopwatch::Now());      
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         plb.UpdateNode(CreateNodeDescriptionWithResources(2, 3, 1024));
         plb.UpdateNode(CreateNodeDescriptionWithResources(3, 3, 1024));
@@ -736,11 +803,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinPlacementInterval);
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"1 add * 2|3", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"1 add * 2|3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicPlacementMultipleAppWithMultipleMetric)
+    void Cases::BasicPlacementMultipleAppWithMultipleMetric()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -800,12 +867,12 @@ namespace PlacementAndLoadBalancingUnitTest
         // Node1 & Node2 eliminated due to Service3 since its package use 1 CPUCore
         // Node3 & Node6 - not enough capacity for Custom metric
         // Node4 - not enough MemoryInMB
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"1|2 add primary 0", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add primary 4", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"1|2 add primary 0", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add primary 4", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicPlacementSharedAndExclusiveServicePackages)
+    void Cases::BasicPlacementSharedAndExclusiveServicePackages()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -874,11 +941,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinPlacementInterval);
         auto actionList = GetActionListString(fm_->MoveActions);
         //we can place service1 becuase it is using shared model but not service 2 because it is using exclusive
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add primary 0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add primary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicPlacementNoEnoughRecources)
+    void Cases::BasicPlacementNoEnoughRecources()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -927,8 +994,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"0 add * 0|1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"0 add * 0|1", value))) << fatal;
 
         fm_->Clear();
 
@@ -956,11 +1023,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinPlacementInterval);
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"NewReplicaPlacement");
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementWithDefaultMetrics)
+    void Cases::PlacementWithDefaultMetrics()
     {
         // Test case: 4 replicas with shared host need to be placed on 2 nodes.
         //      When we account for default metrics, each node needs to receive 2 primaries.
@@ -1009,12 +1076,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinPlacementInterval);
 
         auto actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* add primary 0", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* add primary 1", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* add primary 0", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* add primary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithDefaultMetrics)
+    void Cases::BalancingWithDefaultMetrics()
     {
         // Test case: 4 replicas with shared host: 3 on node 0, 1 on node 1.
         // Looking only at resources, system is perfectly balanced.
@@ -1065,8 +1132,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         auto actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* move instance 0=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"* move instance 0=>1", value))) << fatal;
 
         //Clear actions and check will default metrics stay after RG metrics update
         fm_->ClearMoveActions();
@@ -1080,11 +1147,11 @@ namespace PlacementAndLoadBalancingUnitTest
         actionList.clear();
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* move instance 0=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"* move instance 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicUpgradeWithAffinity)
+    void Cases::BasicUpgradeWithAffinity()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1134,13 +1201,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         // Add primary for the parent and move child to the new node
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckWithNodeCapacity)
+    void Cases::BasicConstraintCheckWithNodeCapacity()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1210,14 +1277,14 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Services are shared, but there is not enough node capacity for both to be on one node
         // move either 2 replicas of the first service or 2 replicas of the other
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         size_t movesSP1 = CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value));
         size_t movesSP2 = CountIf(actionList, ActionMatch(L"2|3 move primary 0=>1", value));
-        VERIFY_IS_TRUE(movesSP1 == 2 || movesSP2 == 2);
+        expect(movesSP1 == 2 || movesSP2 == 2) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckWithPlacementConstraints)
+    void Cases::BasicConstraintCheckWithPlacementConstraints()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1286,11 +1353,11 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         //we are in violation due to being over capacity for CPU on node 0 but we cannot move both services to a different node
         //service1 has bad placement constraints
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckWithTwoServicePackages)
+    void Cases::BasicConstraintCheckWithTwoServicePackages()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1355,12 +1422,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(4, CountIf(actionList, ActionMatch(L"* move primary 0|1=>2", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(4 == CountIf(actionList, ActionMatch(L"* move primary 0|1=>2", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckNoActionNeeded)
+    void Cases::BasicConstraintCheckNoActionNeeded()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1422,11 +1489,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintMemoryNodeCapacityViolation)
+    void Cases::BasicConstraintMemoryNodeCapacityViolation()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1516,12 +1583,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"* move primary 0=>2|3", value)));
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2 == CountIf(actionList, ActionMatch(L"* move primary 0=>2|3", value))) << fatal;
+        expect(2u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckMultipleServicePackages)
+    void Cases::BasicConstraintCheckMultipleServicePackages()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1615,13 +1682,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(6u, actionList.size());
+        expect(6u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"1 move * 0|2=>4|5", value)));
-        VERIFY_ARE_EQUAL(4, CountIf(actionList, ActionMatch(L"2|3 move * 0|1=>2|3", value)));
+        expect(2 == CountIf(actionList, ActionMatch(L"1 move * 0|2=>4|5", value))) << fatal;
+        expect(4 == CountIf(actionList, ActionMatch(L"2|3 move * 0|1=>2|3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckMultipleSharedServicePackages)
+    void Cases::BasicConstraintCheckMultipleSharedServicePackages()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1711,8 +1778,8 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // move replica since PLB is in node capacity violation for metric Random on Node2
         // Node0 is the only one which has enough capacity for this metric
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 move primary 2=>0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 move primary 2=>0", value))) << fatal;
 
         fm_->Clear();
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(serviceName), 1, CreateReplicas(L"P/0"), 0));
@@ -1724,11 +1791,11 @@ namespace PlacementAndLoadBalancingUnitTest
         // ServiceName3 is in node capacity violation and it can not be fixed (since we do not have a node with this amount of Memory)
         // ServiceName cannot be moved since there is no node with enough capacity for Random
         // move ServiceName2 to the Node1 since it's the only one with enough CPUcores
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckFixNodeCapacityViolation)
+    void Cases::BasicConstraintCheckFixNodeCapacityViolation()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1765,13 +1832,13 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Move TestService1 to the Node1 (only one with enough CpuCores)
         // Then move secondary replica to Node2 to fix node capacity violation
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move secondary 1=>2", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move secondary 1=>2", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckWithPreventTrainsientOverCommit)
+    void Cases::BasicConstraintCheckWithPreventTrainsientOverCommit()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1812,9 +1879,9 @@ namespace PlacementAndLoadBalancingUnitTest
         // TestService3 primary replica cannot be moved because of replica exclusion
         // Need to move primary replica of the TestService1 and the only candidate node is Node1
         // Move secondary replica of the TestService2 to Node2 to avoid node capacity violation for CpuCores on Node1
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move primary 1=>2", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 1=>2", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 1, CreateReplicas(L"P/0"), 0));
@@ -1826,11 +1893,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinConstraintCheckInterval);
         actionList = GetActionListString(fm_->MoveActions);
         // when PreventTransientOvercommit we cannot fix any violation
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicBalancingCpuCores)
+    void Cases::BasicBalancingCpuCores()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1875,12 +1942,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Balance cluster for CpuCores metric
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"0 move * 0|1=>2|3", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"0 move * 0|1=>2|3", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicBalancingTestCpuCoresAndMemory)
+    void Cases::BasicBalancingTestCpuCoresAndMemory()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1934,12 +2001,12 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //the CPU cannot be balanced any better but the disk can
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"2 move * 2|3=>0|1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"2 move * 2|3=>0|1", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicBalancingMultipleServicePackage)
+    void Cases::BasicBalancingMultipleServicePackage()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -1993,12 +2060,12 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Move SP2 or SP3 to another node -> SP2 cannot due to replica exclusion
         // Move SP3 -> partition 2, 4 & 6 to Node1 / Node2
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(3, CountIf(actionList, ActionMatch(L"2|4|6 move primary 0=>1|2", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(3 == CountIf(actionList, ActionMatch(L"2|4|6 move primary 0=>1|2", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicBalancingCpuCoresMetric)
+    void Cases::BasicBalancingCpuCoresMetric()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2043,12 +2110,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"0 move * 0|1=>2|3", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"0 move * 0|1=>2|3", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicBalancingCpuCoresSharedServicePackages)
+    void Cases::BasicBalancingCpuCoresSharedServicePackages()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2100,12 +2167,12 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Move TestService2 from Node0 & Node 1 to Node2 & Node3 to balance CPUcore metric
         // since its shared service and won't increase CpuCores on those nodes
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"1 move * 0|1=>2|3", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"1 move * 0|1=>2|3", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicBalancingCPUAndMemoryPreventTransientOverCommit)
+    void Cases::BasicBalancingCPUAndMemoryPreventTransientOverCommit()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2161,9 +2228,9 @@ namespace PlacementAndLoadBalancingUnitTest
         // Balance for both metric:
         // Move one of the partition 0/1 from Node0->Node1
         // Move one of the partition 2/3 from Node1->Node2
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2|3 move * 1=>2", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"2|3 move * 1=>2", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 1, CreateReplicas(L"P/0,S/2"), 0));
@@ -2177,12 +2244,12 @@ namespace PlacementAndLoadBalancingUnitTest
         actionList = GetActionListString(fm_->MoveActions);
         // Move only one of the partition 2/3 from Node1->Node2
         // because PreventTransientOvercommit doesn't allow to increase temporarily Memory with moving partitions 0 or 1
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2|3 move * 1=>2", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"2|3 move * 1=>2", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckAndBalancing)
+    void Cases::BasicConstraintCheckAndBalancing()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2230,7 +2297,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
         // ConstraintCheck phase, but cannot fix node capacity violation since Service1 that violates is exclusive service
         VerifyPLBAction(plb, L"ConstraintCheck");
 
@@ -2246,12 +2313,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinLoadBalancingInterval);
         actionList = GetActionListString(fm_->MoveActions);
         // LoadBalancing phase -> balance and move to Node0/Node2
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2|3 move primary 1=>0|2", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"2|3 move primary 1=>0|2", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicBalancingMultipleMetrics)
+    void Cases::BasicBalancingMultipleMetrics()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2308,12 +2375,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"4|5 move * 0|1=>2", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"4|5 move * 0|1=>2", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicDefragTest)
+    void Cases::BasicDefragTest()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2377,13 +2444,13 @@ namespace PlacementAndLoadBalancingUnitTest
         // N2, N3 and N4 have enough CpuCores
         // N4 eliminate because additional moves
         // Move partition 0 and partition 1 to Node2 or Node3 since there is not enough resources on single node for all replicas
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move primary 0|1=>2", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move primary 0|1=>3", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move primary 0|1=>2", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move primary 0|1=>3", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicDefragTestSlowBalancing)
+    void Cases::BasicDefragTestSlowBalancing()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2435,19 +2502,19 @@ namespace PlacementAndLoadBalancingUnitTest
         //fast balancing cannot find solution
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         PLBConfigScopeChange(MaxSimulatedAnnealingIterations, int, 3000);
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinLoadBalancingInterval);
         actionList = GetActionListString(fm_->MoveActions);
         //slow can
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"0|1 move primary 0|1=>2|3", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"0|1 move primary 0|1=>2|3", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(RGLoadQueries)
+    void Cases::RGLoadQueries()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2500,7 +2567,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyLoad(queryResult, *ServiceModel::Constants::SystemMetricNameCpuCores, 8);
         VerifyLoad(queryResult, *ServiceModel::Constants::SystemMetricNameMemoryInMB, 400);
@@ -2539,7 +2606,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyLoad(queryResult, *ServiceModel::Constants::SystemMetricNameCpuCores, 14);
         VerifyLoad(queryResult, *ServiceModel::Constants::SystemMetricNameMemoryInMB, 700);
@@ -2610,7 +2677,7 @@ namespace PlacementAndLoadBalancingUnitTest
     //
     // Tests for updating service packages.
     //
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckWithSPUpdateSharedTest)
+    void Cases::BasicConstraintCheckWithSPUpdateSharedTest()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2666,9 +2733,9 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         auto actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value)));
+        expect(2 == CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(serviceName1), 1, CreateReplicas(L"P/1"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(serviceName1), 1, CreateReplicas(L"P/1"), 0));
@@ -2676,10 +2743,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_IS_TRUE(fm_->IsSafeToUpgradeApp(appId));
+        expect(fm_->IsSafeToUpgradeApp(appId)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicConstraintCheckWithSPUpdateExclusiveTest)
+    void Cases::BasicConstraintCheckWithSPUpdateExclusiveTest()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2736,10 +2803,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         auto actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value)));
-        VERIFY_IS_FALSE(fm_->IsSafeToUpgradeApp(appId));
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value))) << fatal;
+        expect(!(fm_->IsSafeToUpgradeApp(appId))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(serviceName1), 1, CreateReplicas(L"P/1"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(serviceName1), 1, CreateReplicas(L"P/1"), 0));
@@ -2747,10 +2814,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_IS_TRUE(fm_->IsSafeToUpgradeApp(appId));
+        expect(fm_->IsSafeToUpgradeApp(appId)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGApplicationUpgradeServicePackageMoveOutBoth)
+    void Cases::RGApplicationUpgradeServicePackageMoveOutBoth()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2805,19 +2872,19 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         auto actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"0 move * 0|1=>2|3", value)));
+        expect(2 == CountIf(actionList, ActionMatch(L"0 move * 0|1=>2|3", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(serviceName1), 1, CreateReplicas(L"P/2,S/3"), 0));
 
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_IS_TRUE(fm_->IsSafeToUpgradeApp(appId));
+        expect(fm_->IsSafeToUpgradeApp(appId)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGUpgradeCanProceedShared)
+    void Cases::RGUpgradeCanProceedShared()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2869,10 +2936,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_IS_TRUE(fm_->IsSafeToUpgradeApp(appId));
+        expect(fm_->IsSafeToUpgradeApp(appId)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGUpgradeCanProceedExclusive)
+    void Cases::RGUpgradeCanProceedExclusive()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -2925,10 +2992,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_IS_TRUE(fm_->IsSafeToUpgradeApp(appId));
+        expect(fm_->IsSafeToUpgradeApp(appId)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGUpdateApplicationWithAppGroupReservation)
+    void Cases::RGUpdateApplicationWithAppGroupReservation()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -3045,9 +3112,9 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         auto actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move * 0=>1|2", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move * 0=>1|2", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(serviceName1), 1, CreateReplicas(L"P/0"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(serviceName2), 1, CreateReplicas(L"P/2"), 0));
@@ -3055,13 +3122,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_IS_TRUE(fm_->IsSafeToUpgradeApp(appId));
+        expect(fm_->IsSafeToUpgradeApp(appId)) << fatal;
 
         VerifyAllApplicationReservedLoadPerNode(L"M1", 0, CreateNodeId(0));
         VerifyAllApplicationReservedLoadPerNode(L"M1", 0, CreateNodeId(2));
     }
 
-    BOOST_AUTO_TEST_CASE(RGMultipleApplicationWithMultipleSPQuery)
+    void Cases::RGMultipleApplicationWithMultipleSPQuery()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -3213,7 +3280,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyLoad(queryResult, *ServiceModel::Constants::SystemMetricNameCpuCores, 39);
         VerifyLoad(queryResult, *ServiceModel::Constants::SystemMetricNameMemoryInMB, 24576);
@@ -3274,7 +3341,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyAllApplicationReservedLoadPerNode(L"M3", 16, CreateNodeId(4));
     }
 
-    BOOST_AUTO_TEST_CASE(RGUpdateApplicationSPWithNoRGSettings)
+    void Cases::RGUpdateApplicationSPWithNoRGSettings()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -3415,9 +3482,9 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         auto actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"2|3|4|5 move * 0=>1", value)));
+        expect(2 == CountIf(actionList, ActionMatch(L"2|3|4|5 move * 0=>1", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(serviceName1), 2, CreateReplicas(L"P/0,S/2"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(serviceName1), 2, CreateReplicas(L"P/0,S/1"), 0));
@@ -3430,10 +3497,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_IS_TRUE(fm_->IsSafeToUpgradeApp(appId2));
+        expect(fm_->IsSafeToUpgradeApp(appId2)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGUpgradeRemoveRG)
+    void Cases::RGUpgradeRemoveRG()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -3537,8 +3604,8 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(serviceName4), 0, CreateReplicas(L""), 3));
         fm_->RefreshPLB(Stopwatch::Now());
         auto actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(6, CountIf(actionList, ActionMatch(L"0|1|2 add * 0|1", value)));
-        VERIFY_ARE_EQUAL(3, CountIf(actionList, ActionMatch(L"3 add * 0|1|2", value)));
+        expect(6 == CountIf(actionList, ActionMatch(L"0|1|2 add * 0|1", value))) << fatal;
+        expect(3 == CountIf(actionList, ActionMatch(L"3 add * 0|1|2", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(serviceName1), 1, CreateReplicas(L"P/0,S/1"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(serviceName2), 1, CreateReplicas(L"P/0,S/1"), 0));
@@ -3568,7 +3635,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeLoadQuery(plb, 0, ServiceMetric::PrimaryCountName, 3);
     }
 
-    BOOST_AUTO_TEST_CASE(RGPreventOvercommit)
+    void Cases::RGPreventOvercommit()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -3604,13 +3671,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move secondary 1=>2", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move secondary 1=>2", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(SubCoreOldNewSerializationInterop)
+    void Cases::SubCoreOldNewSerializationInterop()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -3630,21 +3697,21 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<::byte> buffer;
 
         // First serialize the old version to buffer.
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&spRGMockup, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&spRGMockup, buffer).IsSuccess()) << fatal;
 
         ServiceModel::ServicePackageResourceGovernanceDescription spRG;
 
         // Now deserialize the new version to buffer.
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(spRG, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(spRG, buffer).IsSuccess()) << fatal;
 
         // Verify that old and new version are the same.
-        VERIFY_ARE_EQUAL(spRG.IsGoverned, spRGMockup.IsGoverned);
-        VERIFY_ARE_EQUAL(spRG.MemoryInMB, spRGMockup.MemoryInMB);
+        expect(spRG.IsGoverned == spRGMockup.IsGoverned) << fatal;
+        expect(spRG.MemoryInMB == spRGMockup.MemoryInMB) << fatal;
         // Don't compare doubles directly, expect reasonable difference.
-        VERIFY_IS_TRUE(fabs(spRG.CpuCores - spRGMockup.CpuCores) < 0.0000001);
+        expect(fabs(spRG.CpuCores - spRGMockup.CpuCores) < 0.0000001) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SubCoreLoadQueryBasicTest)
+    void Cases::SubCoreLoadQueryBasicTest()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -3712,7 +3779,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyClusterLoadDouble(queryResult,
             *ServiceModel::Constants::SystemMetricNameCpuCores,
@@ -3725,12 +3792,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Verify statistics
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGSPStatistics(2, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 1.7, 0.1, 1.6, 4));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 1024, 512, 512, 4096));
+        expect(plbTestHelper.CheckRGSPStatistics(2, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 1.7, 0.1, 1.6, 4)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 1024, 512, 512, 4096)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGStatisticsAvailableResourcesTest)
+    void Cases::RGStatisticsAvailableResourcesTest()
     {
         // Verifies that available resources are correct in RG statistics when nodes are added, removed or updated.
         PLBConfigScopeChange(UseRGInBoost, bool, false);
@@ -3741,60 +3808,60 @@ namespace PlacementAndLoadBalancingUnitTest
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
 
         // Statistics should be empty at the beginning
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 0));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 0));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 0)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 0)) << fatal;
 
         // Add one node without resources - statistics should still be empty
         plb.UpdateNode(CreateNodeDescription(1));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 0));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 0));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 0)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 0)) << fatal;
 
         // Add one node with some resources
         plb.UpdateNode(CreateNodeDescriptionWithResources(2, 2, 2048));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048)) << fatal;
 
         // Add one more node
         plb.UpdateNode(CreateNodeDescriptionWithResources(3, 2, 2048));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 4));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 4096));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 4)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 4096)) << fatal;
 
         // Decrease the amount of available resources (can't happen, just testing the logic).
         plb.UpdateNode(CreateNodeDescriptionWithResources(2, 1, 1024));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 3));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 3072));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 3)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 3072)) << fatal;
 
         // Increase the amount of available resources (can't happen, just testing the logic).
         plb.UpdateNode(CreateNodeDescriptionWithResources(2, 4, 4096));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 6));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 6144));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 6)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 6144)) << fatal;
 
         // Bring one node down
         plb.UpdateNode(CreateNodeDescriptionWithResources(2, 4, 4096, std::map<std::wstring, std::wstring>(), L"", L"", L"", false));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048)) << fatal;
 
         // Bring the node back up
         plb.UpdateNode(CreateNodeDescriptionWithResources(2, 4, 4096, std::map<std::wstring, std::wstring>(), L"", L"", L"", true));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 6));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 6144));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 6)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 6144)) << fatal;
 
         // Bring both nodes down
         plb.UpdateNode(CreateNodeDescriptionWithResources(2, 4, 4096, std::map<std::wstring, std::wstring>(), L"", L"", L"", false));
         plb.UpdateNode(CreateNodeDescriptionWithResources(3, 2, 2048, std::map<std::wstring, std::wstring>(), L"", L"", L"", false));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 0));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 0));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 0)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 0)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGStatisticsServicePackageTest)
+    void Cases::RGStatisticsServicePackageTest()
     {
         // Verifies that number of service packages is correct in RG statistics.
         // Cases: app without RG, adding app with RG, modifying app to have and not to have RG.
@@ -3808,8 +3875,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // Add one node with some resources
         plb.UpdateNode(CreateNodeDescriptionWithResources(0, 2, 2048));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048)) << fatal;
 
         // Add one application without RG
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -3826,9 +3893,9 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateServiceType(ServiceTypeDescription(L"ServiceType", set<Federation::NodeId>()));
 
         // 2 SPs total, no governed SPs - maximum and minimum are zero for both metrics
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGSPStatistics(2, 0));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048));
+        expect(plbTestHelper.CheckRGSPStatistics(2, 0)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048)) << fatal;
 
         // Add one more application with 1 governed SP
         wstring appTypeName1 = wformatString("{0}_AppType1", testName);
@@ -3839,9 +3906,9 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateApplication(CreateApplicationWithServicePackages(appTypeName, appName, packages));
 
         // 3 SPs total, 1 governed SP - maximum and minimum are from that SP
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGSPStatistics(3, 1));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.5, 0.5, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 1024, 1024, 2048));
+        expect(plbTestHelper.CheckRGSPStatistics(3, 1)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.5, 0.5, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 1024, 1024, 2048)) << fatal;
 
         // Update first application so that both packages are governed (1 will increase max CPU, other will decrease min memory).
         packages.clear();
@@ -3849,9 +3916,9 @@ namespace PlacementAndLoadBalancingUnitTest
         packages.push_back(CreateServicePackageDescription(L"SP2", appTypeName, appName, 0.5, 512, spId2));
         plb.UpdateApplication(CreateApplicationWithServicePackages(appTypeName, appName, packages));
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGSPStatistics(3, 3));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.5, 0.75, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 512, 1024, 2048));
+        expect(plbTestHelper.CheckRGSPStatistics(3, 3)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.5, 0.75, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 512, 1024, 2048)) << fatal;
 
         // Update first application to remove RG from both packages. Minimum and maximum should remain
         packages.clear();
@@ -3859,21 +3926,21 @@ namespace PlacementAndLoadBalancingUnitTest
         packages.push_back(CreateServicePackageDescription(L"SP2", appTypeName, appName, 0, 0, spId2));
         plb.UpdateApplication(CreateApplicationWithServicePackages(appTypeName, appName, packages));
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGSPStatistics(3, 1));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.5, 0.75, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 512, 1024, 2048));
+        expect(plbTestHelper.CheckRGSPStatistics(3, 1)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.5, 0.75, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 512, 1024, 2048)) << fatal;
 
         // Remove 1 SP from first application
         packages.clear();
         packages.push_back(CreateServicePackageDescription(L"SP1", appTypeName, appName, 0, 0, spId1));
         plb.UpdateApplication(CreateApplicationWithServicePackages(appTypeName, appName, packages));
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGSPStatistics(2, 1));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.5, 0.75, 2));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 512, 1024, 2048));
+        expect(plbTestHelper.CheckRGSPStatistics(2, 1)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.5, 0.75, 2)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 512, 1024, 2048)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RGStatisticsServicesTest)
+    void Cases::RGStatisticsServicesTest()
     {
         // Verifies that number of services with shared and exclusive activation is correct in RG statistics.
         PLBConfigScopeChange(UseRGInBoost, bool, false);
@@ -3886,8 +3953,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // Add one node with some resources
         plb.UpdateNode(CreateNodeDescriptionWithResources(0, 32, 2048));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 32));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048));
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameCpuCores, 0.0, 0.0, 0.0, 32)) << fatal;
+        expect(plbTestHelper.CheckRGMetricStatistics(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 0.0, 0.0, 0.0, 2048)) << fatal;
 
         // Add one application 
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -3901,31 +3968,31 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateServiceType(ServiceTypeDescription(L"ServiceType", set<Federation::NodeId>()));
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGServiceStatistics(0, 0));
+        expect(plbTestHelper.CheckRGServiceStatistics(0, 0)) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService1", L"Type1", L"App1", true, CreateMetrics(L""), spId1, false));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGServiceStatistics(0, 1));
+        expect(plbTestHelper.CheckRGServiceStatistics(0, 1)) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService2", L"Type1", L"App1", true, CreateMetrics(L""), spId1, false));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGServiceStatistics(0, 2));
+        expect(plbTestHelper.CheckRGServiceStatistics(0, 2)) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService3", L"Type2", L"App2", true, CreateMetrics(L""), spId1, true));
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGServiceStatistics(1, 2));
+        expect(plbTestHelper.CheckRGServiceStatistics(1, 2)) << fatal;
 
         plb.DeleteService(L"TestService1");
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGServiceStatistics(1, 1));
+        expect(plbTestHelper.CheckRGServiceStatistics(1, 1)) << fatal;
 
         plb.DeleteService(L"TestService2");
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGServiceStatistics(1, 0));
+        expect(plbTestHelper.CheckRGServiceStatistics(1, 0)) << fatal;
 
         plb.DeleteService(L"TestService3");
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_IS_TRUE(plbTestHelper.CheckRGServiceStatistics(0, 0));
+        expect(plbTestHelper.CheckRGServiceStatistics(0, 0)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DroppedReplicaSharedSPLoadTest)
+    void Cases::DroppedReplicaSharedSPLoadTest()
     {
         wstring testName = L"DroppedReplicaSharedSPLoadTest";
         Trace.WriteInfo("PLBResourceGovernanceTestSource", "{0}", testName);
@@ -4059,7 +4126,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyServicePackageReplicaNumber(ServiceModel::ServicePackageIdentifier(spId1), 0, 0, 1, CreateNodeId(2));
     }
 
-    BOOST_AUTO_TEST_CASE(DroppedReplicaSharedExclusiveSPLoadTest)
+    void Cases::DroppedReplicaSharedExclusiveSPLoadTest()
     {
         wstring testName = L"DroppedReplicaSharedExclusiveSPLoadTest";
         Trace.WriteInfo("PLBResourceGovernanceTestSource", "{0}", testName);
@@ -4176,7 +4243,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyServicePackageReplicaNumber(ServiceModel::ServicePackageIdentifier(spId2), 1, 0, 0, CreateNodeId(2));
     }
 
-    BOOST_AUTO_TEST_CASE(NoneReplicaWithResourceGovernanceSPIncludeLoadTest)
+    void Cases::NoneReplicaWithResourceGovernanceSPIncludeLoadTest()
     {
         wstring testName = L"NoneReplicaWithResourceGovernanceSPIncludeLoadTest";
         Trace.WriteInfo("PLBResourceGovernanceTestSource", "{0}", testName);
@@ -4292,7 +4359,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyServicePackageReplicaNumber(ServiceModel::ServicePackageIdentifier(spId2), 0, 0, 0, CreateNodeId(1));
     }
 
-    BOOST_AUTO_TEST_CASE(NoneReplicaWithResourceGovernanceSPLoadTest)
+    void Cases::NoneReplicaWithResourceGovernanceSPLoadTest()
     {
         PLBConfigScopeChange(IncludeResourceGovernanceNoneReplicaLoad, bool, false);
 
@@ -4341,7 +4408,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeLoadQuery(plb, 0, *ServiceModel::Constants::SystemMetricNameCpuCores, 0);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingCpuCoresActivityThreshold)
+    void Cases::BalancingCpuCoresActivityThreshold()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -4412,7 +4479,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // check that we didn't generate a move
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         // Update activity threshold so that we do balancing
@@ -4425,11 +4492,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // check that we generated a move
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_IS_TRUE(actions.size() > 0u);
+        expect(actions.size() > 0u) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingCpuCoresBalancingThreshold)
+    void Cases::BalancingCpuCoresBalancingThreshold()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -4519,7 +4586,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Check no movements will be generated as balancing threshold is high
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         PLBConfig::KeyIntegerValueMap activityThresholdsNoBalancing;
@@ -4532,7 +4599,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Check no movements will be generated as activity threshold is high
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         PLBConfig::KeyIntegerValueMap activityThresholdsBalance;
@@ -4544,11 +4611,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Check that movements will happen as activity threshold is low
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_IS_TRUE(actions.size() > 0u);
+        expect(actions.size() > 0u) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(ScopedDefragActivityThresholdTest)
+    void Cases::ScopedDefragActivityThresholdTest()
     {
         // There are 5 nodes with loads and capacity as below for SystemCpuMetric
         // 1: 0/4   2: 2/4   3: 8/11   4: 3/4   5: 0/4
@@ -4643,7 +4710,7 @@ namespace PlacementAndLoadBalancingUnitTest
         map<Guid, FailoverUnitMovement> const& actions = fm_->MoveActions;
 
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         PLBConfig::KeyDoubleValueMap balancingThresholds;
@@ -4659,11 +4726,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Check that movements will happen as activity threshold is low
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_IS_TRUE(actions.size() > 0u);
+        expect(actions.size() > 0u) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BasicRGMetricWeightBalancingTest)
+    void Cases::BasicRGMetricWeightBalancingTest()
     {
         PLBConfigScopeChange(UseRGInBoost, bool, true);
 
@@ -4750,9 +4817,9 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1, actionList.size());
+        expect(1 == actionList.size()) << fatal;
         // Move replica of the service1 in order to balance cluster for CPU metric as it has higher weight 
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move primary 1=>0", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move primary 1=>0", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
 
         fm_->Clear();
@@ -4815,9 +4882,9 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1, actionList.size());
+        expect(1 == actionList.size()) << fatal;
         // Move replica of the service2 in order to balance cluster for MemoryInMB metric as it has higher weight 
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2 move primary 1=>0", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"2 move primary 1=>0", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
 
         fm_->Clear();
@@ -4880,10 +4947,75 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0, actionList.size());
+        expect(0 == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestResorceGovernanceTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestResorceGovernanceTestSuite/RGAppGroupsAppCapacity"_test = [] { Cases().RGAppGroupsAppCapacity(); };
+        "TestResorceGovernanceTestSuite/RGAppGroupsScaleout"_test = [] { Cases().RGAppGroupsScaleout(); };
+        "TestResorceGovernanceTestSuite/RGWithAffinity"_test = [] { Cases().RGWithAffinity(); };
+        "TestResorceGovernanceTestSuite/RGWithPlacementConstraint"_test = [] { Cases().RGWithPlacementConstraint(); };
+        "TestResorceGovernanceTestSuite/RGWithFD"_test = [] { Cases().RGWithFD(); };
+        "TestResorceGovernanceTestSuite/RGWithUD"_test = [] { Cases().RGWithUD(); };
+        "TestResorceGovernanceTestSuite/RGDropTest"_test = [] { Cases().RGDropTest(); };
+        "TestResorceGovernanceTestSuite/RGBasicPlacement"_test = [] { Cases().RGBasicPlacement(); };
+        "TestResorceGovernanceTestSuite/RGPlacementWithServiceOnEveryNode"_test = [] { Cases().RGPlacementWithServiceOnEveryNode(); };
+        "TestResorceGovernanceTestSuite/RGPlacementTwoServicePackages"_test = [] { Cases().RGPlacementTwoServicePackages(); };
+        "TestResorceGovernanceTestSuite/RGPlacementInssuficientResources"_test = [] { Cases().RGPlacementInssuficientResources(); };
+        "TestResorceGovernanceTestSuite/RGPlacementWithShouldDisappear"_test = [] { Cases().RGPlacementWithShouldDisappear(); };
+        "TestResorceGovernanceTestSuite/BasicPlacementMultipleAppWithMultipleMetric"_test = [] { Cases().BasicPlacementMultipleAppWithMultipleMetric(); };
+        "TestResorceGovernanceTestSuite/BasicPlacementSharedAndExclusiveServicePackages"_test = [] { Cases().BasicPlacementSharedAndExclusiveServicePackages(); };
+        "TestResorceGovernanceTestSuite/BasicPlacementNoEnoughRecources"_test = [] { Cases().BasicPlacementNoEnoughRecources(); };
+        "TestResorceGovernanceTestSuite/PlacementWithDefaultMetrics"_test = [] { Cases().PlacementWithDefaultMetrics(); };
+        "TestResorceGovernanceTestSuite/BalancingWithDefaultMetrics"_test = [] { Cases().BalancingWithDefaultMetrics(); };
+        "TestResorceGovernanceTestSuite/BasicUpgradeWithAffinity"_test = [] { Cases().BasicUpgradeWithAffinity(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckWithNodeCapacity"_test = [] { Cases().BasicConstraintCheckWithNodeCapacity(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckWithPlacementConstraints"_test = [] { Cases().BasicConstraintCheckWithPlacementConstraints(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckWithTwoServicePackages"_test = [] { Cases().BasicConstraintCheckWithTwoServicePackages(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckNoActionNeeded"_test = [] { Cases().BasicConstraintCheckNoActionNeeded(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintMemoryNodeCapacityViolation"_test = [] { Cases().BasicConstraintMemoryNodeCapacityViolation(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckMultipleServicePackages"_test = [] { Cases().BasicConstraintCheckMultipleServicePackages(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckMultipleSharedServicePackages"_test = [] { Cases().BasicConstraintCheckMultipleSharedServicePackages(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckFixNodeCapacityViolation"_test = [] { Cases().BasicConstraintCheckFixNodeCapacityViolation(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckWithPreventTrainsientOverCommit"_test = [] { Cases().BasicConstraintCheckWithPreventTrainsientOverCommit(); };
+        "TestResorceGovernanceTestSuite/BasicBalancingCpuCores"_test = [] { Cases().BasicBalancingCpuCores(); };
+        "TestResorceGovernanceTestSuite/BasicBalancingTestCpuCoresAndMemory"_test = [] { Cases().BasicBalancingTestCpuCoresAndMemory(); };
+        "TestResorceGovernanceTestSuite/BasicBalancingMultipleServicePackage"_test = [] { Cases().BasicBalancingMultipleServicePackage(); };
+        "TestResorceGovernanceTestSuite/BasicBalancingCpuCoresMetric"_test = [] { Cases().BasicBalancingCpuCoresMetric(); };
+        "TestResorceGovernanceTestSuite/BasicBalancingCpuCoresSharedServicePackages"_test = [] { Cases().BasicBalancingCpuCoresSharedServicePackages(); };
+        "TestResorceGovernanceTestSuite/BasicBalancingCPUAndMemoryPreventTransientOverCommit"_test = [] { Cases().BasicBalancingCPUAndMemoryPreventTransientOverCommit(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckAndBalancing"_test = [] { Cases().BasicConstraintCheckAndBalancing(); };
+        "TestResorceGovernanceTestSuite/BasicBalancingMultipleMetrics"_test = [] { Cases().BasicBalancingMultipleMetrics(); };
+        "TestResorceGovernanceTestSuite/BasicDefragTest"_test = [] { Cases().BasicDefragTest(); };
+        "TestResorceGovernanceTestSuite/BasicDefragTestSlowBalancing"_test = [] { Cases().BasicDefragTestSlowBalancing(); };
+        "TestResorceGovernanceTestSuite/RGLoadQueries"_test = [] { Cases().RGLoadQueries(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckWithSPUpdateSharedTest"_test = [] { Cases().BasicConstraintCheckWithSPUpdateSharedTest(); };
+        "TestResorceGovernanceTestSuite/BasicConstraintCheckWithSPUpdateExclusiveTest"_test = [] { Cases().BasicConstraintCheckWithSPUpdateExclusiveTest(); };
+        "TestResorceGovernanceTestSuite/RGApplicationUpgradeServicePackageMoveOutBoth"_test = [] { Cases().RGApplicationUpgradeServicePackageMoveOutBoth(); };
+        "TestResorceGovernanceTestSuite/RGUpgradeCanProceedShared"_test = [] { Cases().RGUpgradeCanProceedShared(); };
+        "TestResorceGovernanceTestSuite/RGUpgradeCanProceedExclusive"_test = [] { Cases().RGUpgradeCanProceedExclusive(); };
+        "TestResorceGovernanceTestSuite/RGUpdateApplicationWithAppGroupReservation"_test = [] { Cases().RGUpdateApplicationWithAppGroupReservation(); };
+        "TestResorceGovernanceTestSuite/RGMultipleApplicationWithMultipleSPQuery"_test = [] { Cases().RGMultipleApplicationWithMultipleSPQuery(); };
+        "TestResorceGovernanceTestSuite/RGUpdateApplicationSPWithNoRGSettings"_test = [] { Cases().RGUpdateApplicationSPWithNoRGSettings(); };
+        "TestResorceGovernanceTestSuite/RGUpgradeRemoveRG"_test = [] { Cases().RGUpgradeRemoveRG(); };
+        "TestResorceGovernanceTestSuite/RGPreventOvercommit"_test = [] { Cases().RGPreventOvercommit(); };
+        "TestResorceGovernanceTestSuite/SubCoreOldNewSerializationInterop"_test = [] { Cases().SubCoreOldNewSerializationInterop(); };
+        "TestResorceGovernanceTestSuite/SubCoreLoadQueryBasicTest"_test = [] { Cases().SubCoreLoadQueryBasicTest(); };
+        "TestResorceGovernanceTestSuite/RGStatisticsAvailableResourcesTest"_test = [] { Cases().RGStatisticsAvailableResourcesTest(); };
+        "TestResorceGovernanceTestSuite/RGStatisticsServicePackageTest"_test = [] { Cases().RGStatisticsServicePackageTest(); };
+        "TestResorceGovernanceTestSuite/RGStatisticsServicesTest"_test = [] { Cases().RGStatisticsServicesTest(); };
+        "TestResorceGovernanceTestSuite/DroppedReplicaSharedSPLoadTest"_test = [] { Cases().DroppedReplicaSharedSPLoadTest(); };
+        "TestResorceGovernanceTestSuite/DroppedReplicaSharedExclusiveSPLoadTest"_test = [] { Cases().DroppedReplicaSharedExclusiveSPLoadTest(); };
+        "TestResorceGovernanceTestSuite/NoneReplicaWithResourceGovernanceSPIncludeLoadTest"_test = [] { Cases().NoneReplicaWithResourceGovernanceSPIncludeLoadTest(); };
+        "TestResorceGovernanceTestSuite/NoneReplicaWithResourceGovernanceSPLoadTest"_test = [] { Cases().NoneReplicaWithResourceGovernanceSPLoadTest(); };
+        "TestResorceGovernanceTestSuite/BalancingCpuCoresActivityThreshold"_test = [] { Cases().BalancingCpuCoresActivityThreshold(); };
+        "TestResorceGovernanceTestSuite/BalancingCpuCoresBalancingThreshold"_test = [] { Cases().BalancingCpuCoresBalancingThreshold(); };
+        "TestResorceGovernanceTestSuite/ScopedDefragActivityThresholdTest"_test = [] { Cases().ScopedDefragActivityThresholdTest(); };
+        "TestResorceGovernanceTestSuite/BasicRGMetricWeightBalancingTest"_test = [] { Cases().BasicRGMetricWeightBalancingTest(); };
+    };
+    }
 
     void TestResorceGovernance::VerifyServicePackageReplicaNumber(
         ServiceModel::ServicePackageIdentifier const& servicePackageIdentifier,
@@ -4915,9 +5047,9 @@ namespace PlacementAndLoadBalancingUnitTest
             sharedDisappearReplicaCount,
             expectedSharedDisappearReplicaCount);
 
-        VERIFY_ARE_EQUAL(exclusiveRegularReplicaCount, expectedExclusiveRegularReplicaCount);
-        VERIFY_ARE_EQUAL(sharedRegularReplicaCount, expectedSharedRegularReplicaCount);
-        VERIFY_ARE_EQUAL(sharedDisappearReplicaCount, expectedSharedDisappearReplicaCount);
+        expect(exclusiveRegularReplicaCount == expectedExclusiveRegularReplicaCount) << fatal;
+        expect(sharedRegularReplicaCount == expectedSharedRegularReplicaCount) << fatal;
+        expect(sharedDisappearReplicaCount == expectedSharedDisappearReplicaCount) << fatal;
     }
 
     void TestResorceGovernance::VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, int64 expectedReservedLoad, Federation::NodeId nodeId)
@@ -4932,7 +5064,7 @@ namespace PlacementAndLoadBalancingUnitTest
             reservedLoad,
             expectedReservedLoad);
 
-        VERIFY_ARE_EQUAL(reservedLoad, expectedReservedLoad);
+        expect(reservedLoad == expectedReservedLoad) << fatal;
     }
 
     bool TestResorceGovernance::ClassSetup()

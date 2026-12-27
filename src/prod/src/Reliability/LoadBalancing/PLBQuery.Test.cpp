@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -22,18 +23,18 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestPLBQuery() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestPLBQuery()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         shared_ptr<TestFM> fm_;
     };
@@ -42,24 +43,44 @@ namespace PlacementAndLoadBalancingUnitTest
 
 
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBQuerySuite,TestPLBQuery)
+    namespace TestPLBQuerySuite
+    {
+    struct Cases : TestPLBQuery
+    {
+        void QueryingBeforeRefresh();
+        void LoadQueriesBasicTest();
+        void LoadQueriesDownNodes();
+        void LoadQueriesWithoutServices();
+        void LoadQueriesMultipleNodeAndServiceTypes();
+        void LoadQueriesAfterConstraintCheck();
+        void LoadQueriesAfterPlacement();
+        void ApplicationLoadClusterWideMultipleDomainsNoMetricsTest();
+        void PLBApplicationLoadTest();
+        void PLBApplicationClusterLoadTest();
+        void ApplicationLoadBasicTest();
+        void ApplicationLoadWithMetricsTest();
+        void ApplicationLoadAfterUpdate();
+        void AccountReservationInTotalLoad();
+        void AccountReservationInTotalLoadNodeBufferedCapacity();
+        void AccountReservationInTotalLoadMovePrimaryCommand();
+    };
 
-    BOOST_AUTO_TEST_CASE(QueryingBeforeRefresh)
+    void Cases::QueryingBeforeRefresh()
     {
         // We do not do anything in this test, just make sure that PLB returns an error if it is not ready
         PlacementAndLoadBalancing & plb = fm_->PLB;
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
 
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::PLBNotReady, result.ReadValue());
+        expect(ErrorCodeValue::PLBNotReady == result.ReadValue()) << fatal;
 
         // Now, refresh the PLB
         fm_->RefreshPLB(Stopwatch::Now());
         result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(LoadQueriesBasicTest)
+    void Cases::LoadQueriesBasicTest()
     {
         wstring testName = L"LoadQueriesBasicTest";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -88,7 +109,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyLoad(queryResult, L"Metric1", 200, false);
         VerifyLoad(queryResult, L"Metric2", 40, false);
@@ -102,7 +123,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeLoadQuery(plb, 2, L"Metric2", 10);
     }
 
-    BOOST_AUTO_TEST_CASE(LoadQueriesDownNodes)
+    void Cases::LoadQueriesDownNodes()
     {
         wstring testName = L"LoadQueriesDownNodes";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -126,7 +147,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyCapacity(queryResult, L"Metric1", 400);
 
@@ -155,7 +176,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyCapacity(queryResult, L"Metric1", 200);
 
@@ -164,7 +185,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeCapacity(plb, 3, L"Metric1", 100);
     }
 
-    BOOST_AUTO_TEST_CASE(LoadQueriesWithoutServices)
+    void Cases::LoadQueriesWithoutServices()
     {
         // Metrics do have capacity, but do not belong to any service domain.
         wstring testName = L"LoadQueriesWithoutServices";
@@ -179,7 +200,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyCapacity(queryResult, *ServiceModel::Constants::SystemMetricNameCpuCores, 6);
         VerifyCapacity(queryResult, *ServiceModel::Constants::SystemMetricNameMemoryInMB, 1536);
@@ -190,7 +211,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeCapacity(plb, 1, *ServiceModel::Constants::SystemMetricNameMemoryInMB, 512);
     }
 
-    BOOST_AUTO_TEST_CASE(LoadQueriesMultipleNodeAndServiceTypes)
+    void Cases::LoadQueriesMultipleNodeAndServiceTypes()
     {
         wstring testName = L"LoadQueriesMultipleNodeAndServiceTypes";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -253,7 +274,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyCapacity(queryResult, L"Metric1", 450);
         VerifyCapacity(queryResult, L"Metric2", 200);
@@ -265,7 +286,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeCapacity(plb, 2, L"Metric2", 100);
     }
 
-    BOOST_AUTO_TEST_CASE(LoadQueriesAfterConstraintCheck)
+    void Cases::LoadQueriesAfterConstraintCheck()
     {
         wstring testName = L"LoadQueriesAfterNoActionNeeded";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -293,7 +314,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyLoad(queryResult, L"Metric1", 240);
 
@@ -303,7 +324,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeLoadQuery(plb, 3, L"Metric1", 0);
     }
 
-    BOOST_AUTO_TEST_CASE(LoadQueriesAfterPlacement)
+    void Cases::LoadQueriesAfterPlacement()
     {
         wstring testName = L"LoadQueriesAfterNoActionNeeded";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -332,7 +353,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult;
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyLoad(queryResult, L"Metric1", 40);
 
@@ -348,7 +369,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         result = plb.GetClusterLoadInformationQueryResult(queryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         VerifyLoad(queryResult, L"Metric1", 80);
 
@@ -358,7 +379,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeLoadQuery(plb, 3, L"Metric1", 20);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationLoadClusterWideMultipleDomainsNoMetricsTest)
+    void Cases::ApplicationLoadClusterWideMultipleDomainsNoMetricsTest()
     {
         wstring testName = L"ApplicationLoadClusterWideMultipleDomainsNoMetricsTest";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -414,14 +435,14 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(applicationName, queryResult.ApplicationName);
-        VERIFY_ARE_EQUAL(minNodes, queryResult.MinimumNodes);
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(3, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(applicationName == queryResult.ApplicationName) << fatal;
+        expect(minNodes == queryResult.MinimumNodes) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(3 == queryResult.NodeCount) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PLBApplicationLoadTest)
+    void Cases::PLBApplicationLoadTest()
     {
         wstring testName = L"PLBApplicationLoadTest";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -483,14 +504,14 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(applicationName, queryResult.ApplicationName);
-        VERIFY_ARE_EQUAL(minNodes, queryResult.MinimumNodes);
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(3, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(applicationName == queryResult.ApplicationName) << fatal;
+        expect(minNodes == queryResult.MinimumNodes) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(3 == queryResult.NodeCount) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PLBApplicationClusterLoadTest)
+    void Cases::PLBApplicationClusterLoadTest()
     {
         wstring testName = L"PLBApplicationClusterLoadTest";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -550,20 +571,20 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(applicationName, queryResult.ApplicationName);
-        VERIFY_ARE_EQUAL(minNodes, queryResult.MinimumNodes);
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(3, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(applicationName == queryResult.ApplicationName) << fatal;
+        expect(minNodes == queryResult.MinimumNodes) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(3 == queryResult.NodeCount) << fatal;
 
         ServiceModel::ClusterLoadInformationQueryResult queryResult2;
         ErrorCode result2 = plb.GetClusterLoadInformationQueryResult(queryResult2);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result2.ReadValue());
+        expect(ErrorCodeValue::Success == result2.ReadValue()) << fatal;
 
         VerifyLoad(queryResult2, L"Memory", 150);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationLoadBasicTest)
+    void Cases::ApplicationLoadBasicTest()
     {
         wstring testName = L"ApplicationLoadBasicTest";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -596,10 +617,10 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(applicationName, queryResult.ApplicationName);
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(2, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(applicationName == queryResult.ApplicationName) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(2 == queryResult.NodeCount) << fatal;
 
         // Now expand to 1 more node
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(serviceName), 0, CreateReplicas(L"P/0, S/2"), 0));
@@ -611,9 +632,9 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(3, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(3 == queryResult.NodeCount) << fatal;
 
         // And now scaleout violation
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(serviceName), 0, CreateReplicas(L"P/3, S/2"), 0));
@@ -626,12 +647,12 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(4, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(4 == queryResult.NodeCount) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationLoadWithMetricsTest)
+    void Cases::ApplicationLoadWithMetricsTest()
     {
         wstring testName = L"ApplicationLoadWithMetricsTest";
         Trace.WriteInfo("PLBQueryTestSource", "{0}", testName);
@@ -668,10 +689,10 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(applicationName, queryResult.ApplicationName);
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(3, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(applicationName == queryResult.ApplicationName) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(3 == queryResult.NodeCount) << fatal;
         VerifyApplicationLoadQuery(queryResult, L"CPU", 6);
         VerifyApplicationLoadQuery(queryResult, L"Memory", 3000);
 
@@ -686,14 +707,14 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(3, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(3 == queryResult.NodeCount) << fatal;
         VerifyApplicationLoadQuery(queryResult, L"CPU", 11);
         VerifyApplicationLoadQuery(queryResult, L"Memory", 2999);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationLoadAfterUpdate)
+    void Cases::ApplicationLoadAfterUpdate()
     {
         // Start without application in PLB, but services do have non-empty application name.
         // Then update scaleout counts and capacities and verify load.
@@ -730,11 +751,11 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Basic verification steps. Application Load should be empty.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(applicationName, queryResult.ApplicationName);
-        VERIFY_ARE_EQUAL(0, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(0, queryResult.MinimumNodes);
-        VERIFY_ARE_EQUAL(0, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(applicationName == queryResult.ApplicationName) << fatal;
+        expect(0 == queryResult.MaximumNodes) << fatal;
+        expect(0 == queryResult.MinimumNodes) << fatal;
+        expect(0 == queryResult.NodeCount) << fatal;
 
         // Now update the application, so that it does exist.
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(wstring(applicationName), maxNodes, CreateApplicationCapacities(L"CPU/30/10/0,Memory/6000/1000/0")));
@@ -747,15 +768,15 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBQueryTestSource", "Error = {0}, QueryResult = {1}", result, queryResult);
 
         // Application should be returning load now.
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
-        VERIFY_ARE_EQUAL(applicationName, queryResult.ApplicationName);
-        VERIFY_ARE_EQUAL(maxNodes, queryResult.MaximumNodes);
-        VERIFY_ARE_EQUAL(3, queryResult.NodeCount);
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
+        expect(applicationName == queryResult.ApplicationName) << fatal;
+        expect(maxNodes == queryResult.MaximumNodes) << fatal;
+        expect(3 == queryResult.NodeCount) << fatal;
         VerifyApplicationLoadQuery(queryResult, L"CPU", 6);
         VerifyApplicationLoadQuery(queryResult, L"Memory", 3000);
     }
 
-    BOOST_AUTO_TEST_CASE(AccountReservationInTotalLoad)
+    void Cases::AccountReservationInTotalLoad()
     {
         // Check that Application reservation is accounted in Node and Cluster PLB load info queries
         // Test stress following scenarios:
@@ -850,22 +871,22 @@ namespace PlacementAndLoadBalancingUnitTest
         
         // Cluster total load check
         ErrorCode result = plb.GetClusterLoadInformationQueryResult(clusterLoadQueryResult);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
         VerifyLoad(clusterLoadQueryResult, L"M1", 210, false);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[0].MinNodeLoadValue, 20);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[0].MaxNodeLoadValue, 65);
+        expect(clusterLoadQueryResult.LoadMetric[0].MinNodeLoadValue == 20) << fatal;
+        expect(clusterLoadQueryResult.LoadMetric[0].MaxNodeLoadValue == 65) << fatal;
         VerifyLoad(clusterLoadQueryResult, L"M2", 120, false);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[1].MinNodeLoadValue, 0);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[1].MaxNodeLoadValue, 40);
+        expect(clusterLoadQueryResult.LoadMetric[1].MinNodeLoadValue == 0) << fatal;
+        expect(clusterLoadQueryResult.LoadMetric[1].MaxNodeLoadValue == 40) << fatal;
         VerifyLoad(clusterLoadQueryResult, L"M3", 110, false);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[2].MinNodeLoadValue, 20);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[2].MaxNodeLoadValue, 30);
+        expect(clusterLoadQueryResult.LoadMetric[2].MinNodeLoadValue == 20) << fatal;
+        expect(clusterLoadQueryResult.LoadMetric[2].MaxNodeLoadValue == 30) << fatal;
         VerifyLoad(clusterLoadQueryResult, L"M4", 60, false);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[3].MinNodeLoadValue, 0);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[3].MaxNodeLoadValue, 40);
+        expect(clusterLoadQueryResult.LoadMetric[3].MinNodeLoadValue == 0) << fatal;
+        expect(clusterLoadQueryResult.LoadMetric[3].MaxNodeLoadValue == 40) << fatal;
         VerifyLoad(clusterLoadQueryResult, L"M5", 80, false);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[4].MinNodeLoadValue, 0);
-        VERIFY_ARE_EQUAL(clusterLoadQueryResult.LoadMetric[4].MaxNodeLoadValue, 40);
+        expect(clusterLoadQueryResult.LoadMetric[4].MinNodeLoadValue == 0) << fatal;
+        expect(clusterLoadQueryResult.LoadMetric[4].MaxNodeLoadValue == 40) << fatal;
         
         // Per node total load check
         // Node 0
@@ -904,34 +925,34 @@ namespace PlacementAndLoadBalancingUnitTest
             CreateGuid(3),      // partition GUID
             CreateNodeId(0),    // source node
             newPrimaryDest);    // target node
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         // Cluster total load consistency check after swap primary move
         ServiceModel::LoadMetricInformation metricLoadInfo;
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M1");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 210);
+        expect(metricLoadInfo.ClusterLoad == 210) << fatal;
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M2");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 120);
+        expect(metricLoadInfo.ClusterLoad == 120) << fatal;
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M3");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 110);
+        expect(metricLoadInfo.ClusterLoad == 110) << fatal;
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M4");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 60);
+        expect(metricLoadInfo.ClusterLoad == 60) << fatal;
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M5");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 80);
+        expect(metricLoadInfo.ClusterLoad == 80) << fatal;
 
         // Node total load consistency check after swap primary move
         ServiceModel::NodeLoadMetricInformation nodeMetricLoadInfo;
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 0, L"M1");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 65);
+        expect(nodeMetricLoadInfo.NodeLoad == 65) << fatal;
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 1, L"M2");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 40);
+        expect(nodeMetricLoadInfo.NodeLoad == 40) << fatal;
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 2, L"M3");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 30);
+        expect(nodeMetricLoadInfo.NodeLoad == 30) << fatal;
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 3, L"M4");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 20);
+        expect(nodeMetricLoadInfo.NodeLoad == 20) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AccountReservationInTotalLoadNodeBufferedCapacity)
+    void Cases::AccountReservationInTotalLoadNodeBufferedCapacity()
     {
         // Check that Application reservation is accounted in Node and Cluster PLB load info queries,
         // when there is node buffered capacity specified
@@ -1015,80 +1036,80 @@ namespace PlacementAndLoadBalancingUnitTest
         // Cluster total load check
         ServiceModel::LoadMetricInformation metricLoadInfo;
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M1");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 260);
-        VERIFY_ARE_EQUAL(metricLoadInfo.RemainingUnbufferedCapacity, 140);
-        VERIFY_ARE_EQUAL(metricLoadInfo.NodeBufferPercentage, 0.2);
-        VERIFY_ARE_EQUAL(metricLoadInfo.BufferedCapacity, 320);
-        VERIFY_ARE_EQUAL(metricLoadInfo.RemainingBufferedCapacity, 60);
+        expect(metricLoadInfo.ClusterLoad == 260) << fatal;
+        expect(metricLoadInfo.RemainingUnbufferedCapacity == 140) << fatal;
+        expect(metricLoadInfo.NodeBufferPercentage == 0.2) << fatal;
+        expect(metricLoadInfo.BufferedCapacity == 320) << fatal;
+        expect(metricLoadInfo.RemainingBufferedCapacity == 60) << fatal;
 
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M2");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 270);
-        VERIFY_ARE_EQUAL(metricLoadInfo.RemainingUnbufferedCapacity, 130);
-        VERIFY_ARE_EQUAL(metricLoadInfo.NodeBufferPercentage, 0.2);
-        VERIFY_ARE_EQUAL(metricLoadInfo.BufferedCapacity, 320);
-        VERIFY_ARE_EQUAL(metricLoadInfo.RemainingBufferedCapacity, 50);
+        expect(metricLoadInfo.ClusterLoad == 270) << fatal;
+        expect(metricLoadInfo.RemainingUnbufferedCapacity == 130) << fatal;
+        expect(metricLoadInfo.NodeBufferPercentage == 0.2) << fatal;
+        expect(metricLoadInfo.BufferedCapacity == 320) << fatal;
+        expect(metricLoadInfo.RemainingBufferedCapacity == 50) << fatal;
 
         // Per node total load check
         // Node 0
         ServiceModel::NodeLoadMetricInformation nodeMetricLoadInfo;
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 0, L"M1");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingCapacity, 20);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeBufferedCapacity, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingBufferedCapacity, 0);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.IsCapacityViolation, false);
+        expect(nodeMetricLoadInfo.NodeLoad == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingCapacity == 20) << fatal;
+        expect(nodeMetricLoadInfo.NodeBufferedCapacity == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingBufferedCapacity == 0) << fatal;
+        expect(nodeMetricLoadInfo.IsCapacityViolation == false) << fatal;
         
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 0, L"M2");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 90);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingCapacity, 10);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeBufferedCapacity, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingBufferedCapacity, 0);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.IsCapacityViolation, true);
+        expect(nodeMetricLoadInfo.NodeLoad == 90) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingCapacity == 10) << fatal;
+        expect(nodeMetricLoadInfo.NodeBufferedCapacity == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingBufferedCapacity == 0) << fatal;
+        expect(nodeMetricLoadInfo.IsCapacityViolation == true) << fatal;
 
         // Node 1
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 1, L"M1");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 60);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingCapacity, 40);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeBufferedCapacity, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingBufferedCapacity, 20);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.IsCapacityViolation, false);
+        expect(nodeMetricLoadInfo.NodeLoad == 60) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingCapacity == 40) << fatal;
+        expect(nodeMetricLoadInfo.NodeBufferedCapacity == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingBufferedCapacity == 20) << fatal;
+        expect(nodeMetricLoadInfo.IsCapacityViolation == false) << fatal;
 
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 1, L"M2");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 60);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingCapacity, 40);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeBufferedCapacity, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingBufferedCapacity, 20);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.IsCapacityViolation, false);
+        expect(nodeMetricLoadInfo.NodeLoad == 60) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingCapacity == 40) << fatal;
+        expect(nodeMetricLoadInfo.NodeBufferedCapacity == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingBufferedCapacity == 20) << fatal;
+        expect(nodeMetricLoadInfo.IsCapacityViolation == false) << fatal;
 
         // Node 2
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 2, L"M1");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 90);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingCapacity, 10);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeBufferedCapacity, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingBufferedCapacity, 0);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.IsCapacityViolation,true);
+        expect(nodeMetricLoadInfo.NodeLoad == 90) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingCapacity == 10) << fatal;
+        expect(nodeMetricLoadInfo.NodeBufferedCapacity == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingBufferedCapacity == 0) << fatal;
+        expect(nodeMetricLoadInfo.IsCapacityViolation == true) << fatal;
 
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 2, L"M2");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 60);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingCapacity, 40);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeBufferedCapacity, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingBufferedCapacity, 20);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.IsCapacityViolation, false);
+        expect(nodeMetricLoadInfo.NodeLoad == 60) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingCapacity == 40) << fatal;
+        expect(nodeMetricLoadInfo.NodeBufferedCapacity == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingBufferedCapacity == 20) << fatal;
+        expect(nodeMetricLoadInfo.IsCapacityViolation == false) << fatal;
 
         // Node 3
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 3, L"M1");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 30);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingCapacity, 70);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeBufferedCapacity, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingBufferedCapacity, 50);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.IsCapacityViolation, false);
+        expect(nodeMetricLoadInfo.NodeLoad == 30) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingCapacity == 70) << fatal;
+        expect(nodeMetricLoadInfo.NodeBufferedCapacity == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingBufferedCapacity == 50) << fatal;
+        expect(nodeMetricLoadInfo.IsCapacityViolation == false) << fatal;
 
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 3, L"M2");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 60);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingCapacity, 40);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeBufferedCapacity, 80);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeRemainingBufferedCapacity, 20);
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.IsCapacityViolation, false);
+        expect(nodeMetricLoadInfo.NodeLoad == 60) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingCapacity == 40) << fatal;
+        expect(nodeMetricLoadInfo.NodeBufferedCapacity == 80) << fatal;
+        expect(nodeMetricLoadInfo.NodeRemainingBufferedCapacity == 20) << fatal;
+        expect(nodeMetricLoadInfo.IsCapacityViolation == false) << fatal;
 
         // Swap primary is called, 
         // hence full partition closure is created
@@ -1098,27 +1119,27 @@ namespace PlacementAndLoadBalancingUnitTest
             CreateGuid(5),      // partition GUID
             CreateNodeId(2),    // source node
             newPrimaryDest);    // target node
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         // Cluster total load consistency check after swap primary move
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M1");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 260);
+        expect(metricLoadInfo.ClusterLoad == 260) << fatal;
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M2");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 270);
+        expect(metricLoadInfo.ClusterLoad == 270) << fatal;
 
         // Node total load consistency check after swap primary move
         // (load distribution should be the same, as PLB only proposed move to FM)
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 0, L"M1");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 80);
+        expect(nodeMetricLoadInfo.NodeLoad == 80) << fatal;
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 1, L"M2");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 60);
+        expect(nodeMetricLoadInfo.NodeLoad == 60) << fatal;
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 2, L"M1");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 90);
+        expect(nodeMetricLoadInfo.NodeLoad == 90) << fatal;
         GetNodeLoadMetricInformation(plb, nodeMetricLoadInfo, 3, L"M1");
-        VERIFY_ARE_EQUAL(nodeMetricLoadInfo.NodeLoad, 30);
+        expect(nodeMetricLoadInfo.NodeLoad == 30) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AccountReservationInTotalLoadMovePrimaryCommand)
+    void Cases::AccountReservationInTotalLoadMovePrimaryCommand()
     {
         // Check that Application reservation is accounted in Cluster capacity,
         // and it is consisted after move primary command is issued
@@ -1166,18 +1187,38 @@ namespace PlacementAndLoadBalancingUnitTest
             CreateGuid(0),  // partition GUID
             CreateNodeId(0),  // source node
             newPrimaryDest); // target node
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+        expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
         // Cluster total load check
         ServiceModel::LoadMetricInformation metricLoadInfo;
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M1");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 120);
+        expect(metricLoadInfo.ClusterLoad == 120) << fatal;
 
         GetClusterLoadMetricInformation(plb, metricLoadInfo, L"M2");
-        VERIFY_ARE_EQUAL(metricLoadInfo.ClusterLoad, 120);
+        expect(metricLoadInfo.ClusterLoad == 120) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBQuerySuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPLBQuerySuite/QueryingBeforeRefresh"_test = [] { Cases().QueryingBeforeRefresh(); };
+        "TestPLBQuerySuite/LoadQueriesBasicTest"_test = [] { Cases().LoadQueriesBasicTest(); };
+        "TestPLBQuerySuite/LoadQueriesDownNodes"_test = [] { Cases().LoadQueriesDownNodes(); };
+        "TestPLBQuerySuite/LoadQueriesWithoutServices"_test = [] { Cases().LoadQueriesWithoutServices(); };
+        "TestPLBQuerySuite/LoadQueriesMultipleNodeAndServiceTypes"_test = [] { Cases().LoadQueriesMultipleNodeAndServiceTypes(); };
+        "TestPLBQuerySuite/LoadQueriesAfterConstraintCheck"_test = [] { Cases().LoadQueriesAfterConstraintCheck(); };
+        "TestPLBQuerySuite/LoadQueriesAfterPlacement"_test = [] { Cases().LoadQueriesAfterPlacement(); };
+        "TestPLBQuerySuite/ApplicationLoadClusterWideMultipleDomainsNoMetricsTest"_test = [] { Cases().ApplicationLoadClusterWideMultipleDomainsNoMetricsTest(); };
+        "TestPLBQuerySuite/PLBApplicationLoadTest"_test = [] { Cases().PLBApplicationLoadTest(); };
+        "TestPLBQuerySuite/PLBApplicationClusterLoadTest"_test = [] { Cases().PLBApplicationClusterLoadTest(); };
+        "TestPLBQuerySuite/ApplicationLoadBasicTest"_test = [] { Cases().ApplicationLoadBasicTest(); };
+        "TestPLBQuerySuite/ApplicationLoadWithMetricsTest"_test = [] { Cases().ApplicationLoadWithMetricsTest(); };
+        "TestPLBQuerySuite/ApplicationLoadAfterUpdate"_test = [] { Cases().ApplicationLoadAfterUpdate(); };
+        "TestPLBQuerySuite/AccountReservationInTotalLoad"_test = [] { Cases().AccountReservationInTotalLoad(); };
+        "TestPLBQuerySuite/AccountReservationInTotalLoadNodeBufferedCapacity"_test = [] { Cases().AccountReservationInTotalLoadNodeBufferedCapacity(); };
+        "TestPLBQuerySuite/AccountReservationInTotalLoadMovePrimaryCommand"_test = [] { Cases().AccountReservationInTotalLoadMovePrimaryCommand(); };
+    };
+    }
 
     bool TestPLBQuery::ClassSetup()
     {

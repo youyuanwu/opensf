@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "TestTypes.h"
 #include "TestStoreTypes.h"
 #include "ManagerTypes.h"
@@ -15,8 +14,11 @@
 #include "Common/Path.h"
 #include "InBuildFailoverUnit.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FailoverManagerUnitTest
 {
@@ -29,10 +31,10 @@ namespace FailoverManagerUnitTest
     class FailoverManagerStoreTest
     {
     protected:
-        FailoverManagerStoreTest() { BOOST_REQUIRE(TestSetup(testStoreType)); }
+        FailoverManagerStoreTest() { expect(TestSetup(testStoreType)) << fatal; }
     
-        ~FailoverManagerStoreTest() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_CLEANUP(TestCleanup);
+        ~FailoverManagerStoreTest() { expect(TestCleanup()) << fatal; }
+        bool TestCleanup();
 
         static wstring const testStoreType;
 
@@ -62,14 +64,24 @@ namespace FailoverManagerUnitTest
     };
 
 #if !defined(PLATFORM_UNIX)
-    BOOST_FIXTURE_TEST_SUITE(FailoverManagerStoreTestSuite, FailoverManagerStoreTest)
+    namespace FailoverManagerStoreTestSuite
+    {
+    struct Cases : FailoverManagerStoreTest
+    {
+        void BasicFailoverManagerStoreTestCase();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicFailoverManagerStoreTestCase)
+    void Cases::BasicFailoverManagerStoreTestCase()
     {
         BasicFailoverManagerStoreTest(testStoreType);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FailoverManagerStoreTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FailoverManagerStoreTestSuite/BasicFailoverManagerStoreTestCase"_test = [] { Cases().BasicFailoverManagerStoreTestCase(); };
+    };
+    }
 #endif
 
     wstring const FailoverManagerStoreTest::testStoreType(L"ESENT");
@@ -228,12 +240,12 @@ namespace FailoverManagerUnitTest
 
             if (shouldPass)
             {
-                VERIFY_ARE_EQUAL(ErrorCodeValue::Success, error.ReadValue(), L"store.Open did not return success");
+                expect(ErrorCodeValue::Success == error.ReadValue()) << "store.Open did not return success" << fatal;
                 return store;
             }
             else
             {
-                VERIFY_ARE_NOT_EQUAL(ErrorCodeValue::Success, error.ReadValue(), L"store.Open returned success");
+                expect(ErrorCodeValue::Success != error.ReadValue()) << "store.Open returned success" << fatal;
                 return nullptr;
             }
         }
@@ -257,15 +269,15 @@ namespace FailoverManagerUnitTest
         int64 commitDuration;
 
         //Verify FM store is empty
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->LoadAll(serviceTypes)).ReadValue(), L"GetAllServiceTypes did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->LoadAll(serviceInfos)).ReadValue(), L"GetAllServiceInfos did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->LoadAll(failoverUnits)).ReadValue(), L"GetAllFailoverUnits did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->LoadAll(nodes)).ReadValue(), L"GetNodes did not return success");
+        expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(serviceTypes)).ReadValue()) << "GetAllServiceTypes did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(serviceInfos)).ReadValue()) << "GetAllServiceInfos did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(failoverUnits)).ReadValue()) << "GetAllFailoverUnits did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(nodes)).ReadValue()) << "GetNodes did not return success" << fatal;
 
-        VERIFY_ARE_EQUAL(0u, failoverUnits.size(), L"GetAllFailoverUnits did not return empty FailoverUnit vector");
-        VERIFY_ARE_EQUAL(0u, serviceTypes.size(), L"GetAllServiceTypes did not return empty ServiceType vector");
-        VERIFY_ARE_EQUAL(0u, serviceInfos.size(), L"GetAllServiceInfos did not return empty service info vector");
-        VERIFY_ARE_EQUAL(0u, nodes.size(), L"GetNodes did not return empty vector");
+        expect(0u == failoverUnits.size()) << "GetAllFailoverUnits did not return empty FailoverUnit vector" << fatal;
+        expect(0u == serviceTypes.size()) << "GetAllServiceTypes did not return empty ServiceType vector" << fatal;
+        expect(0u == serviceInfos.size()) << "GetAllServiceInfos did not return empty service info vector" << fatal;
+        expect(0u == nodes.size()) << "GetNodes did not return empty vector" << fatal;
 
         //Add items
         ServiceModel::ApplicationIdentifier appId;
@@ -277,22 +289,22 @@ namespace FailoverManagerUnitTest
         NodeInfoSPtr nodeInfo = CreateNodeInfo(100);
         FailoverUnitUPtr failoverunit = CreateFailoverUnit(ConsistencyUnitDescription(), serviceInfo, nodeInfo);
 
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->UpdateData(*serviceType, commitDuration)).ReadValue(), L"UpdateServiceType did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->UpdateData(*serviceInfo, commitDuration)).ReadValue(), L"UpdateServiceInfo did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->UpdateData(*failoverunit, commitDuration)).ReadValue(), L"UpdateFailoverUnit did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->UpdateData(*nodeInfo, commitDuration)).ReadValue(), L"UpdateNode did not return success");
+        expect(ErrorCodeValue::Success == (storeSPtr->UpdateData(*serviceType, commitDuration)).ReadValue()) << "UpdateServiceType did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->UpdateData(*serviceInfo, commitDuration)).ReadValue()) << "UpdateServiceInfo did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->UpdateData(*failoverunit, commitDuration)).ReadValue()) << "UpdateFailoverUnit did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->UpdateData(*nodeInfo, commitDuration)).ReadValue()) << "UpdateNode did not return success" << fatal;
 
         //Read back items
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->LoadAll(serviceTypes)).ReadValue(), L"GetAllServiceTypes did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->LoadAll(serviceInfos)).ReadValue(), L"GetAllServiceInfos did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->LoadAll(failoverUnits)).ReadValue(), L"GetAllFailoverUnits did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->LoadAll(nodes)).ReadValue(), L"GetNodes did not return success");
+        expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(serviceTypes)).ReadValue()) << "GetAllServiceTypes did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(serviceInfos)).ReadValue()) << "GetAllServiceInfos did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(failoverUnits)).ReadValue()) << "GetAllFailoverUnits did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(nodes)).ReadValue()) << "GetNodes did not return success" << fatal;
 
-        VERIFY_ARE_EQUAL(1u, failoverUnits.size(), L"GetAllFailoverUnits did not return 1 FailoverUnit");
-        VERIFY_ARE_EQUAL(1u, failoverUnits[0]->UpReplicaCount, L"FailoverUnit doesn't have 1 replica");
-        VERIFY_ARE_EQUAL(1u, serviceTypes.size(), L"GetAllServiceTypes did not return 1 ServiceType");
-        VERIFY_ARE_EQUAL(1u, serviceInfos.size(), L"GetAllServiceInfos did not return 1 service info");
-        VERIFY_ARE_EQUAL(1u, nodes.size(), L"GetNodes did not return 1 node");
+        expect(1u == failoverUnits.size()) << "GetAllFailoverUnits did not return 1 FailoverUnit" << fatal;
+        expect(1u == failoverUnits[0]->UpReplicaCount) << "FailoverUnit doesn't have 1 replica" << fatal;
+        expect(1u == serviceTypes.size()) << "GetAllServiceTypes did not return 1 ServiceType" << fatal;
+        expect(1u == serviceInfos.size()) << "GetAllServiceInfos did not return 1 service info" << fatal;
+        expect(1u == nodes.size()) << "GetNodes did not return 1 node" << fatal;
 
         // update the service info and node info which is required for verify consistency
         serviceInfos[0] = make_shared<ServiceInfo>(serviceInfos[0]->ServiceDescription, serviceTypes[0], FABRIC_INVALID_SEQUENCE_NUMBER, false);
@@ -306,8 +318,8 @@ namespace FailoverManagerUnitTest
         //Delete FailoverUnit
         failoverunit->PersistenceState = PersistenceState::ToBeDeleted;
         FailoverUnitUPtr deletedFailoverunit;
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (storeSPtr->UpdateData(*failoverunit, commitDuration)).ReadValue(), L"UpdateFailoverUnit did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::FMFailoverUnitNotFound, (storeSPtr->GetFailoverUnit(failoverunit->Id, deletedFailoverunit)).ReadValue(), L"GetFailoverUnit did not return FailoverUnitNotFound");
+        expect(ErrorCodeValue::Success == (storeSPtr->UpdateData(*failoverunit, commitDuration)).ReadValue()) << "UpdateFailoverUnit did not return success" << fatal;
+        expect(ErrorCodeValue::FMFailoverUnitNotFound == (storeSPtr->GetFailoverUnit(failoverunit->Id, deletedFailoverunit)).ReadValue()) << "GetFailoverUnit did not return FailoverUnitNotFound" << fatal;
 
         //Create new store
         wstring newOwnerId = L"TestOwner2";
@@ -321,29 +333,29 @@ namespace FailoverManagerUnitTest
 
         //New store should work just fine
         failoverunit->PersistenceState = PersistenceState::ToBeInserted;
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (newStoreSPtr->UpdateData(*failoverunit, commitDuration)).ReadValue(), L"UpdateFailoverUnit did not return success");
+        expect(ErrorCodeValue::Success == (newStoreSPtr->UpdateData(*failoverunit, commitDuration)).ReadValue()) << "UpdateFailoverUnit did not return success" << fatal;
 
         failoverUnits.clear();
         serviceInfos.clear();
         nodes.clear();
 
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (newStoreSPtr->LoadAll(serviceInfos)).ReadValue(), L"GetAllServiceInfos did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (newStoreSPtr->LoadAll(failoverUnits)).ReadValue(), L"GetAllFailoverUnits did not return success");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, (newStoreSPtr->LoadAll(nodes)).ReadValue(), L"GetNodes did not return success");
+        expect(ErrorCodeValue::Success == (newStoreSPtr->LoadAll(serviceInfos)).ReadValue()) << "GetAllServiceInfos did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (newStoreSPtr->LoadAll(failoverUnits)).ReadValue()) << "GetAllFailoverUnits did not return success" << fatal;
+        expect(ErrorCodeValue::Success == (newStoreSPtr->LoadAll(nodes)).ReadValue()) << "GetNodes did not return success" << fatal;
 
-        VERIFY_ARE_EQUAL(1u, failoverUnits.size(), L"GetAllFailoverUnits did not return empty FailoverUnit vector");
-        VERIFY_ARE_EQUAL(1u, serviceInfos.size(), L"GetAllFailoverUnits did not return empty service info vector");
-        VERIFY_ARE_EQUAL(1u, nodes.size(), L"GetNodes did not return empty vector");
+        expect(1u == failoverUnits.size()) << "GetAllFailoverUnits did not return empty FailoverUnit vector" << fatal;
+        expect(1u == serviceInfos.size()) << "GetAllFailoverUnits did not return empty service info vector" << fatal;
+        expect(1u == nodes.size()) << "GetNodes did not return empty vector" << fatal;
 
         //Now dispose the new store
         newStoreSPtr->Dispose(true /* isStoreCloseNeeded */);
 
-        VERIFY_ARE_EQUAL(ErrorCodeValue::FMStoreNotUsable, (newStoreSPtr->LoadAll(serviceInfos)).ReadValue(), L"GetAllServiceInfos did not return FailoverManagerStoreDisposed");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::FMStoreNotUsable, (newStoreSPtr->LoadAll(failoverUnits)).ReadValue(), L"GetAllFailoverUnits did not return FailoverManagerStoreDisposed");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::FMStoreNotUsable, (newStoreSPtr->LoadAll(nodes)).ReadValue(), L"GetNodes did not return FailoverManagerStoreDisposed");
+        expect(ErrorCodeValue::FMStoreNotUsable == (newStoreSPtr->LoadAll(serviceInfos)).ReadValue()) << "GetAllServiceInfos did not return FailoverManagerStoreDisposed" << fatal;
+        expect(ErrorCodeValue::FMStoreNotUsable == (newStoreSPtr->LoadAll(failoverUnits)).ReadValue()) << "GetAllFailoverUnits did not return FailoverManagerStoreDisposed" << fatal;
+        expect(ErrorCodeValue::FMStoreNotUsable == (newStoreSPtr->LoadAll(nodes)).ReadValue()) << "GetNodes did not return FailoverManagerStoreDisposed" << fatal;
 
-        VERIFY_ARE_EQUAL(ErrorCodeValue::FMStoreNotUsable, (newStoreSPtr->UpdateData(*serviceInfo, commitDuration)).ReadValue(), L"UpdateServiceInfo did not return FailoverManagerStoreDisposed");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::FMStoreNotUsable, (newStoreSPtr->UpdateData(*failoverunit, commitDuration)).ReadValue(), L"UpdateFailoverUnit did not return FailoverManagerStoreDisposed");
-        VERIFY_ARE_EQUAL(ErrorCodeValue::FMStoreNotUsable, (newStoreSPtr->UpdateData(*nodeInfo, commitDuration)).ReadValue(), L"UpdateNode did not return FailoverManagerStoreDisposed");
+        expect(ErrorCodeValue::FMStoreNotUsable == (newStoreSPtr->UpdateData(*serviceInfo, commitDuration)).ReadValue()) << "UpdateServiceInfo did not return FailoverManagerStoreDisposed" << fatal;
+        expect(ErrorCodeValue::FMStoreNotUsable == (newStoreSPtr->UpdateData(*failoverunit, commitDuration)).ReadValue()) << "UpdateFailoverUnit did not return FailoverManagerStoreDisposed" << fatal;
+        expect(ErrorCodeValue::FMStoreNotUsable == (newStoreSPtr->UpdateData(*nodeInfo, commitDuration)).ReadValue()) << "UpdateNode did not return FailoverManagerStoreDisposed" << fatal;
     }
 }

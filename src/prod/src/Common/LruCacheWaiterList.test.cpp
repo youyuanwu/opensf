@@ -15,11 +15,11 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -40,8 +40,8 @@ namespace Common
         static const int LargeTimeoutInMilliseconds = 10 * 1000;
         static const int TimeoutFactor = 3;
 
-        LruCacheWaiterListTest() { BOOST_REQUIRE(TestcaseSetup()); }
-        TEST_METHOD_SETUP(TestcaseSetup)
+        LruCacheWaiterListTest() { expect(TestcaseSetup()) << fatal; }
+        bool TestcaseSetup();
 
         typedef function<void(WaiterList &, int)> TestCaseHelperAction;
         void TestCaseHelper(wstring const & testcase, TestCaseHelperAction const &);
@@ -97,13 +97,13 @@ namespace Common
             waiters.push_back(move(waiter));
         }
 
-        VERIFY_IS_TRUE_FMT(list.GetSize() == waiters.size(), "waiters = {0}", list.GetSize());
+        expect(list.GetSize() == waiters.size()) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
 
         // Waiters should not be completing until they are started with StartOutsideLock()
 
         bool success = waiterEvent.WaitOne(TimeSpan::FromMilliseconds(SmallTimeoutInMilliseconds));
-        VERIFY_IS_TRUE_FMT(!success, "waiterEvent = {0}", success);
-        VERIFY_IS_TRUE_FMT(pendingWaiters.load() == waiters.size(), "pending = {0}", pendingWaiters.load());
+        expect(!success) << Common::formatString("waiterEvent = {0}", success) << fatal;
+        expect(pendingWaiters.load() == waiters.size()) << Common::formatString("pending = {0}", pendingWaiters.load()) << fatal;
 
         for (auto it=waiters.begin(); it!=waiters.end(); ++it)
         {
@@ -115,9 +115,9 @@ namespace Common
 
         auto error = WaiterType::End(waiters.front(), isFirstWaiter, entry);
 
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "error = {0}", error);
-        VERIFY_IS_TRUE_FMT(isFirstWaiter, "isFirstWaiter = {0}", isFirstWaiter);
-        VERIFY_IS_TRUE_FMT(!entry, "entry = {0}", entry.get());
+        expect(error.IsSuccess()) << Common::formatString("error = {0}", error) << fatal;
+        expect(isFirstWaiter) << Common::formatString("isFirstWaiter = {0}", isFirstWaiter) << fatal;
+        expect(!entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
 
         // Only the first waiter will complete immediately when started.
         // All subsequent waiters will either timeout or wait for external
@@ -126,15 +126,15 @@ namespace Common
         if (waiterCount == 1)
         {
             success = waiterEvent.WaitOne(TimeSpan::FromMilliseconds(SmallTimeoutInMilliseconds));
-            VERIFY_IS_TRUE_FMT(success, "waiterEvent = {0}", success);
+            expect(success) << Common::formatString("waiterEvent = {0}", success) << fatal;
         }
         else
         {
             success = waiterEvent.WaitOne(TimeSpan::FromMilliseconds(SmallTimeoutInMilliseconds));
-            VERIFY_IS_TRUE_FMT(!success, "waiterEvent = {0}", success);
+            expect(!success) << Common::formatString("waiterEvent = {0}", success) << fatal;
         }
 
-        VERIFY_IS_TRUE_FMT(pendingWaiters.load() == waiters.size() - 1, "pending = {0}", pendingWaiters.load());
+        expect(pendingWaiters.load() == waiters.size() - 1) << Common::formatString("pending = {0}", pendingWaiters.load()) << fatal;
     }
 
     void LruCacheWaiterListTest::AddAndCompleteWaiters(__in WaiterList & list, int waiterCount)
@@ -150,11 +150,11 @@ namespace Common
         auto expectedValue = Random(static_cast<int>(DateTime::Now().Ticks)).Next();
 
         list.CompleteWaiters(make_shared<int>(expectedValue));
-        VERIFY_IS_TRUE_FMT(list.GetSize() == 0, "waiters = {0}", list.GetSize());
+        expect(list.GetSize() == 0) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
 
         bool success = waiterEvent.WaitOne(TimeSpan::FromMilliseconds(LargeTimeoutInMilliseconds));
-        VERIFY_IS_TRUE_FMT(success, "waiterEvent = {0}", success);
-        VERIFY_IS_TRUE_FMT(pendingWaiters.load() == 0, "pending = {0}", pendingWaiters.load());
+        expect(success) << Common::formatString("waiterEvent = {0}", success) << fatal;
+        expect(pendingWaiters.load() == 0) << Common::formatString("pending = {0}", pendingWaiters.load()) << fatal;
 
         for (auto it=(waiters.begin() + 1); it!=waiters.end(); ++it)
         {
@@ -163,10 +163,10 @@ namespace Common
 
             auto error = WaiterType::End(*it, isFirstWaiter, entry);
 
-            VERIFY_IS_TRUE_FMT(error.IsSuccess(), "error = {0}", error);
-            VERIFY_IS_TRUE_FMT(!isFirstWaiter, "isFirstWaiter = {0}", isFirstWaiter);
-            VERIFY_IS_TRUE_FMT(entry, "entry = {0}", entry.get());
-            VERIFY_IS_TRUE_FMT(*entry == expectedValue, "entry = {0}", *entry);
+            expect(error.IsSuccess()) << Common::formatString("error = {0}", error) << fatal;
+            expect(!isFirstWaiter) << Common::formatString("isFirstWaiter = {0}", isFirstWaiter) << fatal;
+            expect(entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
+            expect(*entry == expectedValue) << Common::formatString("entry = {0}", *entry) << fatal;
         }
 
         VerifyWaiterUseCounts(waiters);
@@ -185,11 +185,11 @@ namespace Common
         ErrorCode expectedError(ErrorCodeValue::OperationCanceled);
 
         list.CompleteWaiters(expectedError);
-        VERIFY_IS_TRUE_FMT(list.GetSize() == 0, "waiters = {0}", list.GetSize());
+        expect(list.GetSize() == 0) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
 
         bool success = waiterEvent.WaitOne(TimeSpan::FromMilliseconds(LargeTimeoutInMilliseconds));
-        VERIFY_IS_TRUE_FMT(success, "waiterEvent = {0}", success);
-        VERIFY_IS_TRUE_FMT(pendingWaiters.load() == 0, "pending = {0}", pendingWaiters.load());
+        expect(success) << Common::formatString("waiterEvent = {0}", success) << fatal;
+        expect(pendingWaiters.load() == 0) << Common::formatString("pending = {0}", pendingWaiters.load()) << fatal;
 
         for (auto it=(waiters.begin() + 1); it!=waiters.end(); ++it)
         {
@@ -198,9 +198,9 @@ namespace Common
 
             auto error = WaiterType::End(*it, isFirstWaiter, entry);
 
-            VERIFY_IS_TRUE_FMT(error.IsError(expectedError.ReadValue()), "error = {0}", error);
-            VERIFY_IS_TRUE_FMT(!isFirstWaiter, "isFirstWaiter = {0}", isFirstWaiter);
-            VERIFY_IS_TRUE_FMT(!entry, "entry = {0}", entry.get());
+            expect(error.IsError(expectedError.ReadValue())) << Common::formatString("error = {0}", error) << fatal;
+            expect(!isFirstWaiter) << Common::formatString("isFirstWaiter = {0}", isFirstWaiter) << fatal;
+            expect(!entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
         }
 
         VerifyWaiterUseCounts(waiters);
@@ -219,8 +219,8 @@ namespace Common
         // First waiter does not complete, waiters will eventually timeout
         //
         bool success = waiterEvent.WaitOne(TimeSpan::FromMilliseconds(LargeTimeoutInMilliseconds));
-        VERIFY_IS_TRUE_FMT(success, "waiterEvent = {0}", success);
-        VERIFY_IS_TRUE_FMT(pendingWaiters.load() == 0, "pending = {0}", pendingWaiters.load());
+        expect(success) << Common::formatString("waiterEvent = {0}", success) << fatal;
+        expect(pendingWaiters.load() == 0) << Common::formatString("pending = {0}", pendingWaiters.load()) << fatal;
 
         for (auto it=(waiters.begin() + 1); it!=waiters.end(); ++it)
         {
@@ -229,16 +229,16 @@ namespace Common
 
             auto error = WaiterType::End(*it, isFirstWaiter, entry);
 
-            VERIFY_IS_TRUE_FMT(error.IsError(expectedError.ReadValue()), "error = {0}", error);
-            VERIFY_IS_TRUE_FMT(!isFirstWaiter, "isFirstWaiter = {0}", isFirstWaiter);
-            VERIFY_IS_TRUE_FMT(!entry, "entry = {0}", entry.get());
+            expect(error.IsError(expectedError.ReadValue())) << Common::formatString("error = {0}", error) << fatal;
+            expect(!isFirstWaiter) << Common::formatString("isFirstWaiter = {0}", isFirstWaiter) << fatal;
+            expect(!entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
         }
 
         // When the first waiter finally completes, it must still remove
         // itself from the list.
         //
         list.CompleteWaiters(ErrorCodeValue::Timeout);
-        VERIFY_IS_TRUE_FMT(list.GetSize() == 0, "waiters = {0}", list.GetSize());
+        expect(list.GetSize() == 0) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
 
         VerifyWaiterUseCounts(waiters);
     }
@@ -263,13 +263,13 @@ namespace Common
         Sleep(static_cast<DWORD>(delay));
 
         list.CompleteWaiters(make_shared<int>(expectedValue));
-        VERIFY_IS_TRUE_FMT(list.GetSize() == 0, "waiters = {0}", list.GetSize());
+        expect(list.GetSize() == 0) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
 
         // Expect random number of successful completions and timeouts
         //
         bool success = waiterEvent.WaitOne(TimeSpan::FromMilliseconds(LargeTimeoutInMilliseconds));
-        VERIFY_IS_TRUE_FMT(success, "waiterEvent = {0}", success);
-        VERIFY_IS_TRUE_FMT(pendingWaiters.load() == 0, "pending = {0}", pendingWaiters.load());
+        expect(success) << Common::formatString("waiterEvent = {0}", success) << fatal;
+        expect(pendingWaiters.load() == 0) << Common::formatString("pending = {0}", pendingWaiters.load()) << fatal;
 
         int successCount = 0;
         int timeoutCount = 0;
@@ -285,27 +285,23 @@ namespace Common
             //
             if (error.IsSuccess())
             {
-                VERIFY_IS_TRUE_FMT(!isFirstWaiter, "isFirstWaiter = {0}", isFirstWaiter);
-                VERIFY_IS_TRUE_FMT(entry, "entry = {0}", entry.get());
-                VERIFY_IS_TRUE_FMT(*entry == expectedValue, "entry = {0}", *entry);
+                expect(!isFirstWaiter) << Common::formatString("isFirstWaiter = {0}", isFirstWaiter) << fatal;
+                expect(entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
+                expect(*entry == expectedValue) << Common::formatString("entry = {0}", *entry) << fatal;
 
                 ++successCount;
             }
             else
             {
-                VERIFY_IS_TRUE_FMT(error.IsError(ErrorCodeValue::Timeout), "error = {0}", error);
-                VERIFY_IS_TRUE_FMT(!isFirstWaiter, "isFirstWaiter = {0}", isFirstWaiter);
-                VERIFY_IS_TRUE_FMT(!entry, "entry = {0}", entry.get());
+                expect(error.IsError(ErrorCodeValue::Timeout)) << Common::formatString("error = {0}", error) << fatal;
+                expect(!isFirstWaiter) << Common::formatString("isFirstWaiter = {0}", isFirstWaiter) << fatal;
+                expect(!entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
 
                 ++timeoutCount;
             }
         }
 
-        VERIFY_IS_TRUE_FMT(
-            successCount + timeoutCount + 1 == waiterCount, 
-            "success = {0} timeout = {1}", 
-            successCount, 
-            timeoutCount);
+        expect(successCount + timeoutCount + 1 == waiterCount) << Common::formatString("success = {0} timeout = {1}", successCount, timeoutCount) << fatal;
 
         VerifyWaiterUseCounts(waiters);
 
@@ -355,7 +351,7 @@ namespace Common
                 useCount = waiter.use_count();
             }
 
-            VERIFY_IS_TRUE_FMT(useCount == 1, "waiter {0}/{1} use_count: {2} != 1 ({3})", ix, waiters.size(), useCount, waiter.use_count());
+            expect(useCount == 1) << Common::formatString("waiter {0}/{1} use_count: {2} != 1 ({3})", ix, waiters.size(), useCount, waiter.use_count()) << fatal;
 
             ++ix;
         }
@@ -379,11 +375,21 @@ namespace Common
         }
     }
 
-    BOOST_FIXTURE_TEST_SUITE(LruCacheWaiterListTestSuite, LruCacheWaiterListTest)
+    namespace LruCacheWaiterListTestSuite
+    {
+    struct Cases : LruCacheWaiterListTest
+    {
+        void CompleteWaitersTest();
+        void FailWaitersTest();
+        void TimeoutWaitersTest();
+        void MixedWaitersTest();
+        void CreateCompletedTest();
+        void CreateFailedTest();
+    };
 
         // Test completion of pending waiters on success
         //
-        BOOST_AUTO_TEST_CASE(CompleteWaitersTest)
+        void Cases::CompleteWaitersTest()
     {
         Trace.WriteInfo(
             TraceComponent,
@@ -394,7 +400,7 @@ namespace Common
 
     // Test completion of pending waiters on failure
     //
-    BOOST_AUTO_TEST_CASE(FailWaitersTest)
+    void Cases::FailWaitersTest()
     {
         Trace.WriteInfo(
             TraceComponent,
@@ -405,7 +411,7 @@ namespace Common
 
     // Test timeout of pending waiters
     //
-    BOOST_AUTO_TEST_CASE(TimeoutWaitersTest)
+    void Cases::TimeoutWaitersTest()
     {
         Trace.WriteInfo(
             TraceComponent,
@@ -416,7 +422,7 @@ namespace Common
 
     // Test successful completion of pending waiters with some waiters already timed out.
     //
-    BOOST_AUTO_TEST_CASE(MixedWaitersTest)
+    void Cases::MixedWaitersTest()
     {
         Trace.WriteInfo(
             TraceComponent,
@@ -425,7 +431,7 @@ namespace Common
         TestCaseHelper(L"MixedWaitersTest", AddMixedWaiters);
     }
 
-    BOOST_AUTO_TEST_CASE(CreateCompletedTest)
+    void Cases::CreateCompletedTest()
     {
         auto expected = make_shared<int>(42);
 
@@ -441,13 +447,13 @@ namespace Common
 
         auto error = WaiterType::End(operation, isFirstWaiter, entry);
 
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "error = {0}", error);
-        VERIFY_IS_TRUE_FMT(!isFirstWaiter, "isFirstWaiter = {0}", isFirstWaiter);
-        VERIFY_IS_TRUE_FMT(entry, "entry = {0}", entry.get());
-        VERIFY_IS_TRUE_FMT(*entry == *expected, "value = {0}", *entry);
+        expect(error.IsSuccess()) << Common::formatString("error = {0}", error) << fatal;
+        expect(!isFirstWaiter) << Common::formatString("isFirstWaiter = {0}", isFirstWaiter) << fatal;
+        expect(entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
+        expect(*entry == *expected) << Common::formatString("value = {0}", *entry) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateFailedTest)
+    void Cases::CreateFailedTest()
     {
         auto expected = ErrorCodeValue::OperationFailed;
 
@@ -463,10 +469,20 @@ namespace Common
 
         auto error = WaiterType::End(operation, isFirstWaiter, entry);
 
-        VERIFY_IS_TRUE_FMT(error.IsError(expected), "error = {0}", error);
-        VERIFY_IS_TRUE_FMT(!isFirstWaiter, "isFirstWaiter = {0}", isFirstWaiter);
-        VERIFY_IS_TRUE_FMT(!entry, "entry = {0}", entry.get());
+        expect(error.IsError(expected)) << Common::formatString("error = {0}", error) << fatal;
+        expect(!isFirstWaiter) << Common::formatString("isFirstWaiter = {0}", isFirstWaiter) << fatal;
+        expect(!entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"LruCacheWaiterListTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "LruCacheWaiterListTestSuite/CompleteWaitersTest"_test = [] { Cases().CompleteWaitersTest(); };
+        "LruCacheWaiterListTestSuite/FailWaitersTest"_test = [] { Cases().FailWaitersTest(); };
+        "LruCacheWaiterListTestSuite/TimeoutWaitersTest"_test = [] { Cases().TimeoutWaitersTest(); };
+        "LruCacheWaiterListTestSuite/MixedWaitersTest"_test = [] { Cases().MixedWaitersTest(); };
+        "LruCacheWaiterListTestSuite/CreateCompletedTest"_test = [] { Cases().CreateCompletedTest(); };
+        "LruCacheWaiterListTestSuite/CreateFailedTest"_test = [] { Cases().CreateFailedTest(); };
+    };
+    }
 }

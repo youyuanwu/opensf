@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Parse.h"
 #include "TestStoreTypes.h"
 #include "TestTypes.h"
@@ -16,8 +14,11 @@
 #include "FauxLocalStore.h"
 #include "client/TestClientFactory.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Client;
@@ -37,18 +38,18 @@ void TestHelper::AssertEqual(T const& expected, T const& actual, wstring const& 
 {
     if (expected != actual)
     {
-        BOOST_FAIL(formatString("\n{0}\nExpected:\n{1}\nActual:\n{2}\n", testName, expected, actual));
+        expect(false) << formatString("\n{0}\nExpected:\n{1}\nActual:\n{2}\n", testName, expected, actual) << fatal;
     }
 }
 
 void TestHelper::VerifyStringContainsCaseInsensitive(std::wstring const & bigStr, std::wstring const & smallStr)
 {
-    VERIFY_IS_TRUE(Common::StringUtility::ContainsCaseInsensitive(bigStr, smallStr));
+    expect(Common::StringUtility::ContainsCaseInsensitive(bigStr, smallStr)) << fatal;
 }
 
 void TestHelper::VerifyStringContains(std::wstring const & bigStr, std::wstring const & smallStr)
 {
-    VERIFY_IS_TRUE(Common::StringUtility::Contains(bigStr, smallStr));
+    expect(Common::StringUtility::Contains(bigStr, smallStr)) << fatal;
 }
 
 void TestHelper::TrimExtraSpaces(wstring & s)

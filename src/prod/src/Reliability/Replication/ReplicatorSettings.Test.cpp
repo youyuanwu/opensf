@@ -7,14 +7,16 @@
 #include "Common/ConfigSettingsConfigStore.h"
 #include "Common/TestPortHelper.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
  #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
 #include "ComProxyTestReplicator.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -28,8 +30,8 @@ namespace ReplicationUnitTest
     class TestReplicatorSettings
     {
     protected:
-        TestReplicatorSettings() { BOOST_REQUIRE(Setup()); }
-        TEST_CLASS_SETUP(Setup)
+        TestReplicatorSettings() { expect(Setup()) << fatal; }
+        bool Setup();
 
         class DummyRoot : public ComponentRoot
         {
@@ -60,7 +62,7 @@ namespace ReplicationUnitTest
             HRESULT expectedHr,
             __out ComPointer<IFabricStateReplicator> & replicator)
         {
-            VERIFY_IS_TRUE(factory.Open(L"0").IsSuccess(), L"ComReplicatorFactory opened");
+            expect(factory.Open(L"0").IsSuccess()) << "ComReplicatorFactory opened" << fatal;
             Guid partitionId = Guid::NewGuid();
             IReplicatorHealthClientSPtr temp;
             ComTestStatefulServicePartition * partition = new ComTestStatefulServicePartition(partitionId);
@@ -73,7 +75,7 @@ namespace ReplicationUnitTest
                 move(temp),
                 replicator.InitializationAddress());
 
-            VERIFY_ARE_EQUAL(expectedHr, hr, L"Create replicator");
+            expect(expectedHr == hr) << "Create replicator" << fatal;
 
             if (FAILED(hr))
             {
@@ -81,18 +83,14 @@ namespace ReplicationUnitTest
             }
 
             IFabricReplicator *replicatorObj;
-            VERIFY_SUCCEEDED(
-                replicator->QueryInterface(
+            expect(SUCCEEDED(replicator->QueryInterface(
                 IID_IFabricReplicator,
-                reinterpret_cast<void**>(&replicatorObj)),
-                L"Query for IFabricReplicator");
+                reinterpret_cast<void**>(&replicatorObj)))) << "Query for IFabricReplicator" << fatal;
 
             IFabricStateReplicator *replicatorStateObj;
-            VERIFY_SUCCEEDED(
-                replicator->QueryInterface(
+            expect(SUCCEEDED(replicator->QueryInterface(
                 IID_IFabricStateReplicator2,
-                reinterpret_cast<void**>(&replicatorStateObj)),
-                L"Query for IFabricStateReplicator2");
+                reinterpret_cast<void**>(&replicatorStateObj)))) << "Query for IFabricStateReplicator2" << fatal;
         }
 
         void ResetSettingsStructures()
@@ -137,28 +135,28 @@ namespace ReplicationUnitTest
             {
                 wstring actualStr(actual->ReplicatorAddress);
                 wstring expectedStr(expected->ReplicatorAddress);
-                VERIFY_ARE_EQUAL(expectedStr, actualStr, L"ReplicatorAddress");
+                expect(expectedStr == actualStr) << "ReplicatorAddress" << fatal;
                 // The address is specified
             }
 
             if ((flags & FABRIC_REPLICATOR_RETRY_INTERVAL) != 0)
             {
-                VERIFY_ARE_EQUAL(expected->RetryIntervalMilliseconds, actual->RetryIntervalMilliseconds, L"RetryIntervalMilliseconds");
+                expect(expected->RetryIntervalMilliseconds == actual->RetryIntervalMilliseconds) << "RetryIntervalMilliseconds" << fatal;
             }
 
             if ((flags & FABRIC_REPLICATOR_BATCH_ACKNOWLEDGEMENT_INTERVAL) != 0)
             {
-                VERIFY_ARE_EQUAL(expected->BatchAcknowledgementIntervalMilliseconds, actual->BatchAcknowledgementIntervalMilliseconds, L"BatchAcknowledgementIntervalMilliseconds");
+                expect(expected->BatchAcknowledgementIntervalMilliseconds == actual->BatchAcknowledgementIntervalMilliseconds) << "BatchAcknowledgementIntervalMilliseconds" << fatal;
             }
 
             if ((flags & FABRIC_REPLICATOR_REQUIRE_SERVICE_ACK) != 0)
             {
-                VERIFY_ARE_EQUAL(expected->RequireServiceAck, actual->RequireServiceAck, L"RequireServiceAck");
+                expect(expected->RequireServiceAck == actual->RequireServiceAck) << "RequireServiceAck" << fatal;
             }
 
             if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
             {
-                VERIFY_ARE_EQUAL(expected->InitialReplicationQueueSize, actual->InitialReplicationQueueSize, L"InitialReplicationQueueSize");
+                expect(expected->InitialReplicationQueueSize == actual->InitialReplicationQueueSize) << "InitialReplicationQueueSize" << fatal;
 
                 bool checkPrimary = true;
                 bool checkSecondary = true;
@@ -174,13 +172,13 @@ namespace ReplicationUnitTest
                 }
 
                 if (checkPrimary)
-                    VERIFY_ARE_EQUAL(expected->InitialReplicationQueueSize, actualEx3->InitialPrimaryReplicationQueueSize, L"InitialReplicationQueueSize");
+                    expect(expected->InitialReplicationQueueSize == actualEx3->InitialPrimaryReplicationQueueSize) << "InitialReplicationQueueSize" << fatal;
                 if (checkSecondary)
-                    VERIFY_ARE_EQUAL(expected->InitialReplicationQueueSize, actualEx3->InitialSecondaryReplicationQueueSize, L"InitialReplicationQueueSize");
+                    expect(expected->InitialReplicationQueueSize == actualEx3->InitialSecondaryReplicationQueueSize) << "InitialReplicationQueueSize" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_SIZE) != 0)
             {
-                VERIFY_ARE_EQUAL(expected->MaxReplicationQueueSize, actual->MaxReplicationQueueSize, L"MaxReplicationQueueSize");
+                expect(expected->MaxReplicationQueueSize == actual->MaxReplicationQueueSize) << "MaxReplicationQueueSize" << fatal;
 
                 bool checkPrimary = true;
                 bool checkSecondary = true;
@@ -196,13 +194,13 @@ namespace ReplicationUnitTest
                 }
 
                 if (checkPrimary)
-                    VERIFY_ARE_EQUAL(expected->MaxReplicationQueueSize, actualEx3->MaxPrimaryReplicationQueueSize, L"MaxReplicationQueueSize");
+                    expect(expected->MaxReplicationQueueSize == actualEx3->MaxPrimaryReplicationQueueSize) << "MaxReplicationQueueSize" << fatal;
                 if (checkSecondary)
-                    VERIFY_ARE_EQUAL(expected->MaxReplicationQueueSize, actualEx3->MaxSecondaryReplicationQueueSize, L"MaxReplicationQueueSize");
+                    expect(expected->MaxReplicationQueueSize == actualEx3->MaxSecondaryReplicationQueueSize) << "MaxReplicationQueueSize" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
             {
-                VERIFY_ARE_EQUAL(expectedEx1->MaxReplicationQueueMemorySize, actualEx1->MaxReplicationQueueMemorySize, L"MaxReplicationQueueMemorySize");
+                expect(expectedEx1->MaxReplicationQueueMemorySize == actualEx1->MaxReplicationQueueMemorySize) << "MaxReplicationQueueMemorySize" << fatal;
 
                 bool checkPrimary = true;
                 bool checkSecondary = true;
@@ -218,29 +216,29 @@ namespace ReplicationUnitTest
                 }
 
                 if (checkPrimary)
-                    VERIFY_ARE_EQUAL(expectedEx1->MaxReplicationQueueMemorySize, actualEx3->MaxPrimaryReplicationQueueMemorySize, L"MaxReplicationQueueMemorySize");
+                    expect(expectedEx1->MaxReplicationQueueMemorySize == actualEx3->MaxPrimaryReplicationQueueMemorySize) << "MaxReplicationQueueMemorySize" << fatal;
                 if (checkSecondary)
-                    VERIFY_ARE_EQUAL(expectedEx1->MaxReplicationQueueMemorySize, actualEx3->MaxSecondaryReplicationQueueMemorySize, L"MaxReplicationQueueMemorySize");
+                    expect(expectedEx1->MaxReplicationQueueMemorySize == actualEx3->MaxSecondaryReplicationQueueMemorySize) << "MaxReplicationQueueMemorySize" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_COPY_QUEUE_INITIAL_SIZE) != 0)
             {
-                VERIFY_ARE_EQUAL(expected->InitialCopyQueueSize, actual->InitialCopyQueueSize, L"InitialCopyQueueSize");
+                expect(expected->InitialCopyQueueSize == actual->InitialCopyQueueSize) << "InitialCopyQueueSize" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_COPY_QUEUE_MAX_SIZE) != 0)
             {
-                VERIFY_ARE_EQUAL(expected->MaxCopyQueueSize, actual->MaxCopyQueueSize, L"MaxCopyQueueSize");
+                expect(expected->MaxCopyQueueSize == actual->MaxCopyQueueSize) << "MaxCopyQueueSize" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_SECONDARY_CLEAR_ACKNOWLEDGED_OPERATIONS) != 0)
             {
-                VERIFY_ARE_EQUAL(expectedEx1->SecondaryClearAcknowledgedOperations, actualEx1->SecondaryClearAcknowledgedOperations, L"SecondaryClearAcknowledgedOperations");
+                expect(expectedEx1->SecondaryClearAcknowledgedOperations == actualEx1->SecondaryClearAcknowledgedOperations) << "SecondaryClearAcknowledgedOperations" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE) != 0)
             {
-                VERIFY_ARE_EQUAL(expectedEx1->MaxReplicationMessageSize, actualEx1->MaxReplicationMessageSize, L"MaxReplicationMessageSize");
+                expect(expectedEx1->MaxReplicationMessageSize == actualEx1->MaxReplicationMessageSize) << "MaxReplicationMessageSize" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_USE_STREAMFAULTS_AND_ENDOFSTREAM_OPERATIONACK) != 0)
             {
-                VERIFY_ARE_EQUAL(expectedEx2->UseStreamFaultsAndEndOfStreamOperationAck, actualEx2->UseStreamFaultsAndEndOfStreamOperationAck, L"UseStreamFaultsAndEndOfStreamOperationAck");
+                expect(expectedEx2->UseStreamFaultsAndEndOfStreamOperationAck == actualEx2->UseStreamFaultsAndEndOfStreamOperationAck) << "UseStreamFaultsAndEndOfStreamOperationAck" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0 ||
                 (flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE) != 0 ||
@@ -251,32 +249,32 @@ namespace ReplicationUnitTest
             {
                 if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
                 {
-                    VERIFY_ARE_EQUAL(expectedEx3->InitialSecondaryReplicationQueueSize, actualEx3->InitialSecondaryReplicationQueueSize, L"InitialSecondaryReplicationQueueSize");
+                    expect(expectedEx3->InitialSecondaryReplicationQueueSize == actualEx3->InitialSecondaryReplicationQueueSize) << "InitialSecondaryReplicationQueueSize" << fatal;
                 }
                 if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
                 {
-                    VERIFY_ARE_EQUAL(expectedEx3->InitialPrimaryReplicationQueueSize, actualEx3->InitialPrimaryReplicationQueueSize, L"InitialPrimaryReplicationQueueSize");
+                    expect(expectedEx3->InitialPrimaryReplicationQueueSize == actualEx3->InitialPrimaryReplicationQueueSize) << "InitialPrimaryReplicationQueueSize" << fatal;
                 }
                 if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE) != 0)
                 {
-                    VERIFY_ARE_EQUAL(expectedEx3->MaxSecondaryReplicationQueueSize, actualEx3->MaxSecondaryReplicationQueueSize, L"MaxSecondaryReplicationQueueSize");
+                    expect(expectedEx3->MaxSecondaryReplicationQueueSize == actualEx3->MaxSecondaryReplicationQueueSize) << "MaxSecondaryReplicationQueueSize" << fatal;
                 }
                 if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
                 {
-                    VERIFY_ARE_EQUAL(expectedEx3->MaxSecondaryReplicationQueueMemorySize, actualEx3->MaxSecondaryReplicationQueueMemorySize, L"MaxSecondaryReplicationQueueMemorySize");
+                    expect(expectedEx3->MaxSecondaryReplicationQueueMemorySize == actualEx3->MaxSecondaryReplicationQueueMemorySize) << "MaxSecondaryReplicationQueueMemorySize" << fatal;
                 }
                 if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_SIZE) != 0)
                 {
-                    VERIFY_ARE_EQUAL(expectedEx3->MaxPrimaryReplicationQueueSize, actualEx3->MaxPrimaryReplicationQueueSize, L"MaxPrimaryReplicationQueueSize");
+                    expect(expectedEx3->MaxPrimaryReplicationQueueSize == actualEx3->MaxPrimaryReplicationQueueSize) << "MaxPrimaryReplicationQueueSize" << fatal;
                 }
                 if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
                 {
-                    VERIFY_ARE_EQUAL(expectedEx3->MaxPrimaryReplicationQueueMemorySize, actualEx3->MaxPrimaryReplicationQueueMemorySize, L"MaxPrimaryReplicationQueueMemorySize");
+                    expect(expectedEx3->MaxPrimaryReplicationQueueMemorySize == actualEx3->MaxPrimaryReplicationQueueMemorySize) << "MaxPrimaryReplicationQueueMemorySize" << fatal;
                 }
             }
             if ((flags & FABRIC_REPLICATOR_PRIMARY_WAIT_FOR_PENDING_QUORUMS_TIMEOUT) != 0)
             {
-                VERIFY_ARE_EQUAL(expectedEx3->PrimaryWaitForPendingQuorumsTimeoutMilliseconds, actualEx3->PrimaryWaitForPendingQuorumsTimeoutMilliseconds, L"PrimaryWaitForPendingQuorumsTimeoutMilliseconds");
+                expect(expectedEx3->PrimaryWaitForPendingQuorumsTimeoutMilliseconds == actualEx3->PrimaryWaitForPendingQuorumsTimeoutMilliseconds) << "PrimaryWaitForPendingQuorumsTimeoutMilliseconds" << fatal;
             }
             if ((flags & FABRIC_REPLICATOR_LISTEN_ADDRESS) != 0 ||
                 (flags & FABRIC_REPLICATOR_PUBLISH_ADDRESS) != 0)
@@ -285,13 +283,13 @@ namespace ReplicationUnitTest
                 {
                     wstring actualStr(actualEx4->ReplicatorListenAddress);
                     wstring expectedStr(expectedEx4->ReplicatorListenAddress);
-                    VERIFY_ARE_EQUAL(expectedStr, actualStr, L"ReplicatorListenAddress");
+                    expect(expectedStr == actualStr) << "ReplicatorListenAddress" << fatal;
                 }
                 if ((flags & FABRIC_REPLICATOR_PUBLISH_ADDRESS) != 0)
                 {
                     wstring actualStr(actualEx4->ReplicatorPublishAddress);
                     wstring expectedStr(expectedEx4->ReplicatorPublishAddress);
-                    VERIFY_ARE_EQUAL(expectedStr, actualStr, L"ReplicatorPublishAddress");
+                    expect(expectedStr == actualStr) << "ReplicatorPublishAddress" << fatal;
                 }
             }
         }
@@ -305,9 +303,23 @@ namespace ReplicationUnitTest
     
 
 
-    BOOST_FIXTURE_TEST_SUITE(TestReplicatorSettingsSuite,TestReplicatorSettings)
+    namespace TestReplicatorSettingsSuite
+    {
+    struct Cases : TestReplicatorSettings
+    {
+        void TestOldQueueConfigsUsage();
+        void TestNewPrimaryQueueConfigsUsage();
+        void TestNewSecondaryQueueConfigsUsage();
+        void TestNewPrimaryAndSecondaryQueueConfigsUsage();
+        void TestPrimaryQueueConfigsUsageWithConflicts();
+        void TestSecondaryQueueConfigsUsageWithConflicts();
+        void TestReplicatorListenAndPublishAddressIsDefaultedToOldReplicatorAddress();
+        void TestReplicatorListenAndPublishAddress();
+        void TestNewPrimaryAndSecondaryQueueConfigsUsageWithConflicts();
+        void TestDynamicUpdates();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestOldQueueConfigsUsage)
+    void Cases::TestOldQueueConfigsUsage()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -338,7 +350,7 @@ namespace ReplicationUnitTest
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestNewPrimaryQueueConfigsUsage)
+    void Cases::TestNewPrimaryQueueConfigsUsage()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -369,7 +381,7 @@ namespace ReplicationUnitTest
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestNewSecondaryQueueConfigsUsage)
+    void Cases::TestNewSecondaryQueueConfigsUsage()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -400,7 +412,7 @@ namespace ReplicationUnitTest
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestNewPrimaryAndSecondaryQueueConfigsUsage)
+    void Cases::TestNewPrimaryAndSecondaryQueueConfigsUsage()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -439,7 +451,7 @@ namespace ReplicationUnitTest
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestPrimaryQueueConfigsUsageWithConflicts)
+    void Cases::TestPrimaryQueueConfigsUsageWithConflicts()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -478,7 +490,7 @@ namespace ReplicationUnitTest
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestSecondaryQueueConfigsUsageWithConflicts)
+    void Cases::TestSecondaryQueueConfigsUsageWithConflicts()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -517,7 +529,7 @@ namespace ReplicationUnitTest
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestReplicatorListenAndPublishAddressIsDefaultedToOldReplicatorAddress)
+    void Cases::TestReplicatorListenAndPublishAddressIsDefaultedToOldReplicatorAddress()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -546,7 +558,7 @@ namespace ReplicationUnitTest
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestReplicatorListenAndPublishAddress)
+    void Cases::TestReplicatorListenAndPublishAddress()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -618,7 +630,7 @@ namespace ReplicationUnitTest
     }
 */
 
-    BOOST_AUTO_TEST_CASE(TestNewPrimaryAndSecondaryQueueConfigsUsageWithConflicts)
+    void Cases::TestNewPrimaryAndSecondaryQueueConfigsUsageWithConflicts()
     {
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
         ComPointer<IFabricStateReplicator> replicator;
@@ -665,7 +677,7 @@ namespace ReplicationUnitTest
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestDynamicUpdates)
+    void Cases::TestDynamicUpdates()
     {
         ConfigSettings settings;
         auto configStore = make_shared<ConfigSettingsConfigStore>(settings);
@@ -721,97 +733,111 @@ namespace ReplicationUnitTest
         {
             UpdateConfig(L"MaxPendingAcknowledgements", L"2", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->MaxPendingAcknowledgements, 2, L"MaxPendingAcknowledgementsDynamic_Update");
+            expect(configObject->MaxPendingAcknowledgements == 2) << "MaxPendingAcknowledgementsDynamic_Update" << fatal;
         }
 
         {
             UpdateConfig(L"CompleteReplicateThreadCount", L"2", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->CompleteReplicateThreadCount, 2, L"CompleteReplicateThreadCountDynamic_Update");
+            expect(configObject->CompleteReplicateThreadCount == 2) << "CompleteReplicateThreadCountDynamic_Update" << fatal;
         }
 
         {
             UpdateConfig(L"AllowMultipleQuorumSet", L"false", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->AllowMultipleQuorumSet, false, L"AllowMultipleQuorumSetDynamic_Update");
+            expect(configObject->AllowMultipleQuorumSet == false) << "AllowMultipleQuorumSetDynamic_Update" << fatal;
         }
 
         {
             UpdateConfig(L"TraceInterval", L"0.01", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->TraceInterval, TimeSpan::FromSeconds(0.01), L"TraceIntervalDynamic_Update");
+            expect(configObject->TraceInterval == TimeSpan::FromSeconds(0.01)) << "TraceIntervalDynamic_Update" << fatal;
         }
         
         {
             UpdateConfig(L"QueueFullTraceInterval", L"0.01", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->QueueFullTraceInterval, TimeSpan::FromSeconds(0.01), L"QueueFullTraceInterval_Update");
+            expect(configObject->QueueFullTraceInterval == TimeSpan::FromSeconds(0.01)) << "QueueFullTraceInterval_Update" << fatal;
         }
 
         {
             UpdateConfig(L"EnableSlowIdleRestartForVolatile", L"true", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->EnableSlowIdleRestartForVolatile, true, L"EnableSlowIdleRestartForVolatile_Update");
+            expect(configObject->EnableSlowIdleRestartForVolatile == true) << "EnableSlowIdleRestartForVolatile_Update" << fatal;
         }
 
         {
             UpdateConfig(L"EnableSlowIdleRestartForPersisted", L"false", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->EnableSlowIdleRestartForPersisted, false, L"EnableSlowIdleRestartForPersisted_Update1");
+            expect(configObject->EnableSlowIdleRestartForPersisted == false) << "EnableSlowIdleRestartForPersisted_Update1" << fatal;
             UpdateConfig(L"EnableSlowIdleRestartForPersisted", L"true", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->EnableSlowIdleRestartForPersisted, true, L"EnableSlowIdleRestartForPersisted_Update2");
+            expect(configObject->EnableSlowIdleRestartForPersisted == true) << "EnableSlowIdleRestartForPersisted_Update2" << fatal;
         }
 
         {
             UpdateConfig(L"SlowIdleRestartAtQueueUsagePercent", L"99", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->SlowIdleRestartAtQueueUsagePercent, 99, L"SlowIdleRestartAtQueueUsagePercent_Update1");
+            expect(configObject->SlowIdleRestartAtQueueUsagePercent == 99) << "SlowIdleRestartAtQueueUsagePercent_Update1" << fatal;
         }
 
         {
             UpdateConfig(L"EnableSlowActiveSecondaryRestartForVolatile", L"true", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->EnableSlowActiveSecondaryRestartForVolatile, true, L"EnableSlowActiveSecondaryRestartForVolatile_Update");
+            expect(configObject->EnableSlowActiveSecondaryRestartForVolatile == true) << "EnableSlowActiveSecondaryRestartForVolatile_Update" << fatal;
         }
 
         {
             UpdateConfig(L"EnableSlowActiveSecondaryRestartForPersisted", L"false", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->EnableSlowActiveSecondaryRestartForPersisted, false, L"EnableSlowActiveSecondaryRestartForPersisted_Update1");
+            expect(configObject->EnableSlowActiveSecondaryRestartForPersisted == false) << "EnableSlowActiveSecondaryRestartForPersisted_Update1" << fatal;
             UpdateConfig(L"EnableSlowActiveSecondaryRestartForPersisted", L"true", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->EnableSlowActiveSecondaryRestartForPersisted, true, L"EnableSlowActiveSecondaryRestartForPersisted_Update2");
+            expect(configObject->EnableSlowActiveSecondaryRestartForPersisted == true) << "EnableSlowActiveSecondaryRestartForPersisted_Update2" << fatal;
         }
 
         {
             UpdateConfig(L"SlowActiveSecondaryRestartAtQueueUsagePercent", L"10", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->SlowActiveSecondaryRestartAtQueueUsagePercent, 10, L"SlowActiveSecondaryRestartAtQueueUsagePercent_Update1");
+            expect(configObject->SlowActiveSecondaryRestartAtQueueUsagePercent == 10) << "SlowActiveSecondaryRestartAtQueueUsagePercent_Update1" << fatal;
         }
 
         {
             UpdateConfig(L"ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness", L"50", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness, 50, L"ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness_Update");
+            expect(configObject->ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness == 50) << "ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness_Update" << fatal;
         }
 
         {
             UpdateConfig(L"SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation", L"50", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation, TimeSpan::FromSeconds(50), L"SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation_Update");
+            expect(configObject->SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation == TimeSpan::FromSeconds(50)) << "SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation_Update" << fatal;
         }
 
         {
             UpdateConfig(L"SecondaryProgressRateDecayFactor", L"0.75", settings, configStore);
             Sleep(2000);
-            VERIFY_ARE_EQUAL(configObject->SecondaryProgressRateDecayFactor, 0.75, L"SecondaryProgressRateDecayFactor_Update");
+            expect(configObject->SecondaryProgressRateDecayFactor == 0.75) << "SecondaryProgressRateDecayFactor_Update" << fatal;
         }
 
         factory.Close();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestReplicatorSettingsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestReplicatorSettingsSuite/TestOldQueueConfigsUsage"_test = [] { Cases().TestOldQueueConfigsUsage(); };
+        "TestReplicatorSettingsSuite/TestNewPrimaryQueueConfigsUsage"_test = [] { Cases().TestNewPrimaryQueueConfigsUsage(); };
+        "TestReplicatorSettingsSuite/TestNewSecondaryQueueConfigsUsage"_test = [] { Cases().TestNewSecondaryQueueConfigsUsage(); };
+        "TestReplicatorSettingsSuite/TestNewPrimaryAndSecondaryQueueConfigsUsage"_test = [] { Cases().TestNewPrimaryAndSecondaryQueueConfigsUsage(); };
+        "TestReplicatorSettingsSuite/TestPrimaryQueueConfigsUsageWithConflicts"_test = [] { Cases().TestPrimaryQueueConfigsUsageWithConflicts(); };
+        "TestReplicatorSettingsSuite/TestSecondaryQueueConfigsUsageWithConflicts"_test = [] { Cases().TestSecondaryQueueConfigsUsageWithConflicts(); };
+        "TestReplicatorSettingsSuite/TestReplicatorListenAndPublishAddressIsDefaultedToOldReplicatorAddress"_test = [] { Cases().TestReplicatorListenAndPublishAddressIsDefaultedToOldReplicatorAddress(); };
+        "TestReplicatorSettingsSuite/TestReplicatorListenAndPublishAddress"_test = [] { Cases().TestReplicatorListenAndPublishAddress(); };
+        "TestReplicatorSettingsSuite/TestNewPrimaryAndSecondaryQueueConfigsUsageWithConflicts"_test = [] { Cases().TestNewPrimaryAndSecondaryQueueConfigsUsageWithConflicts(); };
+        "TestReplicatorSettingsSuite/TestDynamicUpdates"_test = [] { Cases().TestDynamicUpdates(); };
+    };
+    }
 
     ComponentRoot const & TestReplicatorSettings::GetRoot()
     {

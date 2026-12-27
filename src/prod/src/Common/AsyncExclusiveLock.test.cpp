@@ -16,11 +16,11 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -83,7 +83,7 @@ namespace Common
                         number_ = numberVal + number_;
                         Sleep(50);
                         Trace.WriteInfo("Common::Test", "number is {0}; should be {1}", number_, numberVal * 3L);
-                        VERIFY_ARE_EQUAL2(numberVal * 3L, number_);
+                        expect(numberVal * 3L == number_) << fatal;
                         TryComplete(lockOperation->Parent, ErrorCode(ErrorCodeValue::Success));
                     });
             }
@@ -163,9 +163,10 @@ namespace Common
     {
     };
 
-    BOOST_AUTO_TEST_SUITE(AsyncExclusiveLockTest)
+    namespace AsyncExclusiveLockTest
+    {
 
-    BOOST_AUTO_TEST_CASE(StressTest)
+    static void StressTest()
     {
         shared_ptr<TestRoot> root = make_shared<TestRoot>();
         int runs = 25;
@@ -180,9 +181,9 @@ namespace Common
                 asyncLock,
                 number,
                 TimeSpan::FromSeconds(19),
-                [this, &count, &reset] (AsyncOperationSPtr const & testOperation)
+                [&count, &reset] (AsyncOperationSPtr const & testOperation)
                 {
-                    VERIFY_IS_TRUE(LockTestAsyncOperation::End(testOperation, count).IsSuccess());
+                    expect(LockTestAsyncOperation::End(testOperation, count).IsSuccess()) << fatal;
                     reset.Set();
                 },
                 root->CreateAsyncOperationRoot());
@@ -190,14 +191,14 @@ namespace Common
 
         while (count < runs)
         {
-            VERIFY_IS_TRUE(reset.WaitOne(TimeSpan::FromSeconds(20)));
+            expect(reset.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
         }
 
         uint64 result = static_cast<uint64>(std::pow(3.0, runs)) * 5L;
-        VERIFY_ARE_EQUAL2(result, number);
+        expect(result == number) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TimeoutAfterFirstOperationTest)
+    static void TimeoutAfterFirstOperationTest()
     {
         shared_ptr<TestRoot> root = make_shared<TestRoot>();
         int attempts = 5;
@@ -210,9 +211,9 @@ namespace Common
             asyncLock,
             TimeSpan::FromSeconds(2),
             TimeSpan::FromSeconds(5),
-            [this, &count, &reset] (AsyncOperationSPtr const & testOperation)
+            [&count, &reset] (AsyncOperationSPtr const & testOperation)
             {
-                VERIFY_IS_TRUE(LockTestSleeperAsyncOperation::End(testOperation, count).IsSuccess());
+                expect(LockTestSleeperAsyncOperation::End(testOperation, count).IsSuccess()) << fatal;
                 reset.Set();
             },
             root->CreateAsyncOperationRoot());
@@ -223,9 +224,9 @@ namespace Common
                 asyncLock,
                 number,
                 TimeSpan::FromMilliseconds(10),
-                [this, &count, &reset] (AsyncOperationSPtr const & testOperation)
+                [&count, &reset] (AsyncOperationSPtr const & testOperation)
                 {
-                    VERIFY_IS_TRUE(LockTestAsyncOperation::End(testOperation, count).IsError(ErrorCodeValue::Timeout));
+                    expect(LockTestAsyncOperation::End(testOperation, count).IsError(ErrorCodeValue::Timeout)) << fatal;
                     reset.Set();
                 },
                 root->CreateAsyncOperationRoot());
@@ -233,27 +234,27 @@ namespace Common
 
         while (count < attempts + 1)
         {
-            VERIFY_IS_TRUE(reset.WaitOne(TimeSpan::FromSeconds(20)));
+            expect(reset.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
         }
 
-        VERIFY_ARE_EQUAL2(5, number);
+        expect(5 == number) << fatal;
 
         // make sure lock isn't stuck
         AsyncOperation::CreateAndStart<LockTestAsyncOperation>(
             asyncLock,
             number,
             TimeSpan::FromSeconds(2),
-            [this, &count, &reset] (AsyncOperationSPtr const & testOperation)
+            [&count, &reset] (AsyncOperationSPtr const & testOperation)
             {
-                VERIFY_IS_TRUE(LockTestAsyncOperation::End(testOperation, count).IsSuccess());
+                expect(LockTestAsyncOperation::End(testOperation, count).IsSuccess()) << fatal;
                 reset.Set();
             },
             root->CreateAsyncOperationRoot());
-        VERIFY_IS_TRUE(reset.WaitOne(TimeSpan::FromSeconds(5)));
-        VERIFY_ARE_EQUAL2(15, number);
+        expect(reset.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(15 == number) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TryTimeoutFirstOperationTest)
+    static void TryTimeoutFirstOperationTest()
     {
         shared_ptr<TestRoot> root = make_shared<TestRoot>();
         uint64 number = 5;
@@ -265,36 +266,36 @@ namespace Common
             asyncLock,
             TimeSpan::FromSeconds(2),
             TimeSpan::FromMilliseconds(1),
-            [this, &count, &reset] (AsyncOperationSPtr const & testOperation)
+            [&count, &reset] (AsyncOperationSPtr const & testOperation)
             {
-                VERIFY_IS_TRUE(LockTestSleeperAsyncOperation::End(testOperation, count).IsSuccess());
+                expect(LockTestSleeperAsyncOperation::End(testOperation, count).IsSuccess()) << fatal;
                 reset.Set();
             },
             root->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(reset.WaitOne(TimeSpan::FromSeconds(20)));
+        expect(reset.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
 
         // make sure lock isn't stuck
         AsyncOperation::CreateAndStart<LockTestAsyncOperation>(
             asyncLock,
             number,
             TimeSpan::FromSeconds(2),
-            [this, &count, &reset] (AsyncOperationSPtr const & testOperation)
+            [&count, &reset] (AsyncOperationSPtr const & testOperation)
             {
-                VERIFY_IS_TRUE(LockTestAsyncOperation::End(testOperation, count).IsSuccess());
+                expect(LockTestAsyncOperation::End(testOperation, count).IsSuccess()) << fatal;
                 reset.Set();
             },
             root->CreateAsyncOperationRoot());
-        VERIFY_IS_TRUE(reset.WaitOne(TimeSpan::FromSeconds(5)));
-        VERIFY_ARE_EQUAL2(15, number);
+        expect(reset.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(15 == number) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TimeoutLeakTest)
+    static void TimeoutLeakTest()
     {
         auto root = make_shared<ComponentRoot>();
         AsyncExclusiveLock asyncLock;
 
-        VERIFY_IS_TRUE(asyncLock.Test_GetListSize() == 0);
+        expect(asyncLock.Test_GetListSize() == 0) << fatal;
         
         ManualResetEvent event(false);
 
@@ -308,8 +309,8 @@ namespace Common
         event.WaitOne();
 
         auto error = asyncLock.EndAcquire(operation);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(asyncLock.Test_GetListSize() == 1);
+        expect(error.IsSuccess()) << fatal;
+        expect(asyncLock.Test_GetListSize() == 1) << fatal;
 
         // Timeout waiting on lock
         //
@@ -320,17 +321,25 @@ namespace Common
             [&event](AsyncOperationSPtr const &) { event.Set(); },
             root->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(asyncLock.Test_GetListSize() == 2);
+        expect(asyncLock.Test_GetListSize() == 2) << fatal;
 
         event.WaitOne();
 
         error = asyncLock.EndAcquire(operation);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::Timeout));
+        expect(error.IsError(ErrorCodeValue::Timeout)) << fatal;
 
         // The timed out waiter should be released from the waiting list
         //
-        VERIFY_IS_TRUE(asyncLock.Test_GetListSize() == 1);
+        expect(asyncLock.Test_GetListSize() == 1) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"AsyncExclusiveLockTest"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "AsyncExclusiveLockTest/StressTest"_test = StressTest;
+        "AsyncExclusiveLockTest/TimeoutAfterFirstOperationTest"_test = TimeoutAfterFirstOperationTest;
+        "AsyncExclusiveLockTest/TryTimeoutFirstOperationTest"_test = TryTimeoutFirstOperationTest;
+        "AsyncExclusiveLockTest/TimeoutLeakTest"_test = TimeoutLeakTest;
+    };
+    }
 }

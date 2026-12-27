@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -22,18 +23,18 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestPLBAppGroups() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestPLBAppGroups()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         void VerifyReservedCapacityAndLoad(wstring const& metricName, int64 expectedReservedCapacity, int64 expectedReservedLoadUsed);
         void VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, int64 expectedReservedLoadUsed, Federation::NodeId nodeId);
@@ -43,9 +44,99 @@ namespace PlacementAndLoadBalancingUnitTest
         Reliability::FailoverUnitFlags::Flags upgradingFlag_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBAppGroupsSuite, TestPLBAppGroups)
+    namespace TestPLBAppGroupsSuite
+    {
+    struct Cases : TestPLBAppGroups
+    {
+        void AppGroupsReservationAssertNoneReplicaRepro();
+        void AppGroupsComplexCase();
+        void AppGroupsReservationAssertRepro();
+        void AppGroupsDownNodeScaleout();
+        void AppGroupsPlacementWithViolation();
+        void AppGroupsDownNodeAppCapacity();
+        void AppGroupsReservationSBAndShouldDisappear();
+        void AppGroupsReservationNewReplicaViolation();
+        void ReallyBigPartitionLoadTest();
+        void ReservedLoadBasicTest();
+        void ReservedLoadAboveAndBelow();
+        void ReservedLoadWithApplicationUpdate();
+        void ReservedLoadWithDefragmentation();
+        void ApplicationUpdateWithReservation();
+        void ApplicationUpdateWithOutsideService();
+        void PlacementWithAppGroupReservation();
+        void ConstraintCheckScaleoutCountZero();
+        void ConstraintCheckStandBy();
+        void ConstraintCheckStandBy1();
+        void ScaleoutViolationWithStandByTest();
+        void ConstraintCheckWithAppGroupReservation();
+        void AppGroupsUpgradeNegativeLoadDiff();
+        void AppGroupsPlacementClosureTest1();
+        void AppGroupsPlacementClosureTest2();
+        void AppGroupsPartialConstraintCheck1();
+        void AppGroupsPartialConstraintCheck2();
+        void AppGroupsUpgradeNodeCapacity();
+        void AppGroupsUpgradeDifferentApps();
+        void AppGroupsUpgradeShouldDisappear();
+        void AppGroupsAffinityBasicUpgradeTest();
+        void AppGroupsAffinityBothInUpgrade();
+        void AppGroupsAffinityAdvancedUpgradeTest();
+        void AppGroupsMetricConnectionsTest();
+        void ScaleoutConstraintReplicaStateNoneDropped();
+        void AppGroupsPlacementWithReservation();
+        void AppGroupsPlacementWithReservationMultipleReplicasCantPlaceTest();
+        void AppGroupsPlacementWithReservationAndMetricWithoutService();
+        void AppGroupsPlacementWithReservationCantPlace();
+        void AppGroupsPlacementMultipleAppsWithReservationCantPlace();
+        void AppGroupsPlacementWithReservationMultipleReplicasTest();
+        void AppGroupsPlacementWithPartialReservationTest();
+        void AppGroupsPlacementWithStandByAndReservationTest();
+        void AppGroupsCapacityViolationWithStandByAndReservationTest();
+        void AppGroupsDropWithReservationTest();
+        void AppGroupsUpgradeSwapWithReservationTest();
+        void AppGroupsReservedLoadMoveBasicTest();
+        void AppGroupsReservedLoadMoveMultiMetricTest();
+        void AppGroupsReservedLoadMoveMultiMetricEdgeCaseTest();
+        void AppGroupsReservedLoadNodeCapacityTest();
+        void AppGroupsZeroLoadReplicaPlacement();
+        void AppGroupsPromoteSBPlacementCheck();
+        void AppGroupsUpdateAppLoadOnAddAndDropMoves();
+        void AppGroupsUpdateAppLoadInPlacementWithMove();
+        void AppGroupsUpdateAppLoadMultipleMetrics();
+        void AppGroupsUpdateAppLoadMultipleApps();
+        void PromoteSecondaryWithApplicationReservation();
+        void PromoteSecondaryWithMultipleApplicationReservation();
+        void PromoteSecondaryWithMultipleApplicationReservation2();
+        void PromoteSecondaryWithApplicationReservationServiceNoMetric();
+        void PromoteSecondaryWithApplicationReservationSecondaryNoLoad();
+        void PromoteSecondaryWithApplicationReservationAndApplicationUpdate();
+        void PromoteSecondaryWithApplicationReservationServiceNoMetricApplicationUpdate();
+        void PromoteSecondaryWithApplicationReservationMultipleMetrics();
+        void PromoteSecondaryWithApplicationReservationMultipleMetricsMergeServiceDomain();
+        void ApplicationUpdateWithReservationAndClusterCapacity();
+        void VerifyApplicationReservationUpdateLoadCost();
+        void VerifyApplicationReservationUpdateLoadCost2();
+        void VerifyApplicationReservationUpdateLoadCost3();
+        void VerifyApplicationReservationUpdateLoadCost4();
+        void VerifyApplicationReservationUpdateLoadCost5();
+        void AppGroupsUpgradeSwapBack();
+        void AppGroupsUpdateCCClosureOnAppUpdate();
+        void AppGroupsUpdateCCClosureOnAppGroupCreation();
+        void AppGroupsUpdateCCClosureOnAppGroupRemoval();
+        void ScaleoutCountRelaxWithNodeCapacity();
+        void ScaleoutCountRelaxWithAffinity();
+        void ScaleoutCountRelaxNoMovementAllowed();
+        void ScaleoutCountRelaxAllowBalancing();
+        void ScaleoutCountRelaxFixViolations();
+        void ScaleoutCountMoveAllReplicasToNewNode();
+        void ScaleoutCountCorrectNodeCapacityConstraint();
+        void AppGroupsFixingAlignedAffinityUsingSwaps();
+        void AppGroupsFixingAlignedAffinityDWScenario();
+        void PLB_AppGroupsIncrementalConstraintCheckFix();
+        void ApplicationCreateDeleteServiceCreateTest();
+        void AppGroupsReservationInsufficientCapacity();
+    };
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservationAssertNoneReplicaRepro)
+    void Cases::AppGroupsReservationAssertNoneReplicaRepro()
     {
 
         wstring testName = L"AppGroupsReservationAssertNoneReplicaRepro";
@@ -97,7 +188,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsComplexCase)
+    void Cases::AppGroupsComplexCase()
     {
         //in this test we have a huge number of apps in app capacity violation (stacking of primary replicas)
         //there is also affinity, reservation
@@ -163,11 +254,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(220u, actionList.size());
-        VERIFY_ARE_EQUAL(220, CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value)));
+        expect(220u == actionList.size()) << fatal;
+        expect(220 == CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservationAssertRepro)
+    void Cases::AppGroupsReservationAssertRepro()
     {
         // This is the case that was causing assert to happen:
         //  - Application has reservation on some metric A.
@@ -243,7 +334,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsDownNodeScaleout)
+    void Cases::AppGroupsDownNodeScaleout()
     {
         wstring testName = L"AppGroupsDownNodeScaleout";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -271,10 +362,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementWithViolation)
+    void Cases::AppGroupsPlacementWithViolation()
     {
         wstring testName = L"AppGroupsPlacementWithViolation";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -302,12 +393,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add primary 0|1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add primary 0|1", value))) << fatal;
         VerifyPLBAction(plb, L"NewReplicaPlacement");
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsDownNodeAppCapacity)
+    void Cases::AppGroupsDownNodeAppCapacity()
     {
         wstring testName = L"AppGroupsDownNodeAppCapacity";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -335,10 +426,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservationSBAndShouldDisappear)
+    void Cases::AppGroupsReservationSBAndShouldDisappear()
     {
         wstring testName = L"AppGroupsReservationSBAndShouldDisappear";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -377,10 +468,10 @@ namespace PlacementAndLoadBalancingUnitTest
         bool justFixingViolation = (CountIf(actionList, ActionMatch(L"0 move secondary 3=>1|4", value)) == 1);
         bool fixingAndBalancing = (CountIf(actionList, ActionMatch(L"0 move secondary 3=>0", value)) == 1 && CountIf(actionList, ActionMatch(L"0 move primary 0=>1|4", value)) == 1);
         bool isOk = justFixingViolation || fixingAndBalancing;
-        VERIFY_IS_TRUE(isOk);
+        expect(isOk) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservationNewReplicaViolation)
+    void Cases::AppGroupsReservationNewReplicaViolation()
     {
         wstring testName = L"AppGroupsReservationNewReplicaViolation";
         PLBConfigScopeChange(MinLoadBalancingInterval, TimeSpan, TimeSpan::MaxValue);
@@ -411,8 +502,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(5u, actionList.size());
-        VERIFY_ARE_EQUAL(5u, CountIf(actionList, ActionMatch(L"0|1|2 add secondary 0|1|3", value)));
+        expect(5u == actionList.size()) << fatal;
+        expect(5u == CountIf(actionList, ActionMatch(L"0|1|2 add secondary 0|1|3", value))) << fatal;
 
         fm_->Clear();
 
@@ -423,9 +514,9 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
         //violation cannot be fixed because IB replica cannot be moved but it still carries reservation
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
-    BOOST_AUTO_TEST_CASE(ReallyBigPartitionLoadTest)
+    void Cases::ReallyBigPartitionLoadTest()
     {
         wstring testName = L"ReallyBigPartitionLoadTest";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -464,7 +555,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // No testing here - if PLB does not assert in update load calls above we're good!
     }
 
-    BOOST_AUTO_TEST_CASE(ReservedLoadBasicTest)
+    void Cases::ReservedLoadBasicTest()
     {
         wstring testName = L"ReservedLoadBasicTest";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -569,7 +660,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyReservedCapacityAndLoad(L"StrangeMetric", 0, 0);
     }
 
-    BOOST_AUTO_TEST_CASE(ReservedLoadAboveAndBelow)
+    void Cases::ReservedLoadAboveAndBelow()
     {
         // Create AppGroup with reservation, and to add FTs with enough load to reach the reservation
         // Then, to change one FT so that it (internally) we remove it and re-add it again.
@@ -638,7 +729,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyReservedCapacityAndLoad(L"SurprizeMetric", 60, 40);
     }
 
-    BOOST_AUTO_TEST_CASE(ReservedLoadWithApplicationUpdate)
+    void Cases::ReservedLoadWithApplicationUpdate()
     {
         wstring testName = L"ReservedLoadWithApplicationUpdate";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -707,7 +798,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // No testing here - if PLB does not assert in Update FT calls above we're good!
     }
 
-    BOOST_AUTO_TEST_CASE(ReservedLoadWithDefragmentation)
+    void Cases::ReservedLoadWithDefragmentation()
     {
         wstring testName = L"ReservedLoadWithDefragmentation";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -765,7 +856,7 @@ namespace PlacementAndLoadBalancingUnitTest
     //
     // Testing of application updates
     //
-    BOOST_AUTO_TEST_CASE(ApplicationUpdateWithReservation)
+    void Cases::ApplicationUpdateWithReservation()
     {
         wstring testName = L"ApplicationUpdateWithReservation";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -789,7 +880,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/600/300/200", metricName))));
         // This creation should not pass
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::InsufficientClusterCapacity);
+        expect(error.ReadValue() == ErrorCodeValue::InsufficientClusterCapacity) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 0, -1);
 
         applicationName = wformatString("{0}_GoodApplication", testName);
@@ -799,7 +890,7 @@ namespace PlacementAndLoadBalancingUnitTest
             0,  // MinimumNodes
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/600/300/200", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 0, -1);
 
         // No reservation because there are no capacities
@@ -808,7 +899,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MinimumNodes
             2,  // MaximumNodes
             CreateApplicationCapacities(L"")));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 0, -1);
 
         // Total capacity == 200, MaxNodeCapacity == 100, NodeReservation == 50
@@ -817,7 +908,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MinimumNodes
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/50", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 100, -1);
 
         // Total capacity == 200, MaxNodeCapacity == 100, NodeReservation == 70 (INCREASE)
@@ -826,7 +917,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MinimumNodes
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/70", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 140, -1);
 
         // Total capacity == 200, MaxNodeCapacity == 100, NodeReservation == 100 (AT LIMIT)
@@ -835,7 +926,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MinimumNodes
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/100", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 200, -1);
 
         wstring anotherApplicationName = wformatString("{0}_AnotherApplication", testName);
@@ -845,7 +936,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MinimumNodes
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/70", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::InsufficientClusterCapacity);
+        expect(error.ReadValue() == ErrorCodeValue::InsufficientClusterCapacity) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 200, -1);
 
         // Total capacity == 200, MaxNodeCapacity == 100, NodeReservation == 50 (Reduced)
@@ -854,7 +945,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MinimumNodes
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/50", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 100, -1);
 
         // Total capacity == 200, MaxNodeCapacity == 100, NodeReservation == 50 (AT LIMIT)
@@ -863,12 +954,12 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MinimumNodes
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/50", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 200, -1);
     }
 
 
-    BOOST_AUTO_TEST_CASE(ApplicationUpdateWithOutsideService)
+    void Cases::ApplicationUpdateWithOutsideService()
     {
         wstring testName = L"ApplicationUpdateWithOutsideService";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -906,7 +997,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/80", metricName))));
         // This creation should not pass
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::InsufficientClusterCapacity);
+        expect(error.ReadValue() == ErrorCodeValue::InsufficientClusterCapacity) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 0, 0);
 
         // Application with 100 reserved load should pass
@@ -916,7 +1007,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/50", metricName))));
         // This creation should not pass
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 100, 0);
 
         // Try to increase reservation to 120 and expect failure
@@ -926,7 +1017,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/60", metricName))));
         // This creation should not pass
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::InsufficientClusterCapacity);
+        expect(error.ReadValue() == ErrorCodeValue::InsufficientClusterCapacity) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 100, 0);
 
         // Decrease reservation to 20
@@ -936,11 +1027,11 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/200/100/10", metricName))));
         // This creation should not pass
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 20, 0);
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementWithAppGroupReservation)
+    void Cases::PlacementWithAppGroupReservation()
     {
         wstring testName = L"PlacementWithAppGroupReservation";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -994,10 +1085,10 @@ namespace PlacementAndLoadBalancingUnitTest
         // There is no place to add new replicas because of reservation
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckScaleoutCountZero)
+    void Cases::ConstraintCheckScaleoutCountZero()
     {
         wstring testName = L"ConstraintCheckScaleoutCountZero";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1024,10 +1115,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckStandBy)
+    void Cases::ConstraintCheckStandBy()
     {
         wstring testName = L"ConstraintCheckStandBy";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1057,10 +1148,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 move primary 1=>2", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1 move primary 1=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckStandBy1)
+    void Cases::ConstraintCheckStandBy1()
     {
         wstring testName = L"ConstraintCheckStandByAndPrimaryOnTheSameNode";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1109,10 +1200,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 0=>1|2|3", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 0=>1|2|3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutViolationWithStandByTest)
+    void Cases::ScaleoutViolationWithStandByTest()
     {
         wstring testName = L"ScaleoutViolationWithStandByTest";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1155,11 +1246,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckWithAppGroupReservation)
+    void Cases::ConstraintCheckWithAppGroupReservation()
     {
         wstring testName = L"ConstraintCheckWithAppGroupReservation";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1198,11 +1289,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpgradeNegativeLoadDiff)
+    void Cases::AppGroupsUpgradeNegativeLoadDiff()
     {
         wstring testName = L"AppGroupsUpgradeNegativeLoadDiff";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1234,10 +1325,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementClosureTest1)
+    void Cases::AppGroupsPlacementClosureTest1()
     {
         //this test is testing that we respect scaleout and app capacity even if not all of the partitions are in the closure during placement
         wstring testName = L"AppGroupsPlacementClosureTest1";
@@ -1279,11 +1370,11 @@ namespace PlacementAndLoadBalancingUnitTest
         //node 2 is not good due to node app capacity
         //node 1 is not good due to node capacity because of reservation
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add primary 0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add primary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementClosureTest2)
+    void Cases::AppGroupsPlacementClosureTest2()
     {
         //this test is testing whether we respect max app capacity with more than 1 metric and scaleout
         wstring testName = L"AppGroupsPlacementClosureTest2";
@@ -1332,11 +1423,11 @@ namespace PlacementAndLoadBalancingUnitTest
         //we can only place 5 replicas due to the limit on max CPU usage
         //node 5 is bad due to scaleout, node 4 and 3 due to node capacity
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(5u, actionList.size());
-        VERIFY_ARE_EQUAL(5u, CountIf(actionList, ActionMatch(L"4|5 add * 0|1|2", value)));
+        expect(5u == actionList.size()) << fatal;
+        expect(5u == CountIf(actionList, ActionMatch(L"4|5 add * 0|1|2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPartialConstraintCheck1)
+    void Cases::AppGroupsPartialConstraintCheck1()
     {
         //this test is verifying that partial constraint check closure is correctly expanded with all partitions of an app when needed
         wstring testName = L"AppGroupsPartialConstraintCheck1";
@@ -1385,7 +1476,7 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         //we cannot fix affinity
         //we need this to enforce a partial constraint check closure
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService6", L"TestType2", L"App1", true, CreateMetrics(L"")));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"TestService6"), 0, CreateReplicas(L"P/1"), 0));
@@ -1400,12 +1491,12 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"ConstraintCheck");
         actionList = GetActionListString(fm_->MoveActions);
         //we can only fix scaleout of app1 by moving the old FT, we need to be sure that both are in the closure
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value))) << fatal;
         //the app2 is now in violation due to scaleout, we can only fix by moving service5
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"4 move primary 0=>1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"4 move primary 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPartialConstraintCheck2)
+    void Cases::AppGroupsPartialConstraintCheck2()
     {
         //this test is verifying that we properly expand the closure and detect node capacity violations when we have reservation
         PLBConfigScopeChange(LoadBalancingEnabled, bool, false);
@@ -1462,7 +1553,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"ConstraintCheck");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         //we cannot fix affinity
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         map<NodeId, uint> newLoads;
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(2, L"TestService3", L"CPU", 200, newLoads));
@@ -1477,14 +1568,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinConstraintCheckInterval);
         VerifyPLBAction(plb, L"ConstraintCheck");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(3u, actionList.size());
+        expect(3u == actionList.size()) << fatal;
         //we are in violation on node 0 because load is 200 + 400
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2|3 move primary 0=>*", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"2|3 move primary 0=>*", value))) << fatal;
         //on node 1 and 2 we are in violation due to reservation
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"4 move * 1|2=>3|4", value)));
+        expect(2u == CountIf(actionList, ActionMatch(L"4 move * 1|2=>3|4", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpgradeNodeCapacity)
+    void Cases::AppGroupsUpgradeNodeCapacity()
     {
         wstring testName = L"AppGroupsNodeCapacity";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1521,10 +1612,10 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //we can only swap to node 1 since swapping to node 2 would cause application capacity constraint violation
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpgradeDifferentApps)
+    void Cases::AppGroupsUpgradeDifferentApps()
     {
         wstring testName = L"AppGroupsUpgradeDifferentApps";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1567,11 +1658,11 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //App2 should not prevent App1 upgrade due to node capacity and vice verca
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 swap primary 2<=>1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 swap primary 2<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpgradeShouldDisappear)
+    void Cases::AppGroupsUpgradeShouldDisappear()
     {
         wstring testName = L"AppGroupsUpgradeShouldDisappear";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1611,10 +1702,10 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //should disappear replicas should also be considered therefore we can promote only a single replica
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsAffinityBasicUpgradeTest)
+    void Cases::AppGroupsAffinityBasicUpgradeTest()
     {
         wstring testName = L"AppGroupsAffinityBasicUpgradeTest";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1651,10 +1742,10 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //we cannot promote both to node 1 due to capacity violation
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsAffinityBothInUpgrade)
+    void Cases::AppGroupsAffinityBothInUpgrade()
     {
         wstring testName = L"AppGroupsAffinityBothInUpgrade";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1694,10 +1785,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         //we can promote only a child or parent here
         //affinity check is best effort
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsAffinityAdvancedUpgradeTest)
+    void Cases::AppGroupsAffinityAdvancedUpgradeTest()
     {
         wstring testName = L"AppGroupsAffinityAdvancedUpgradeTest";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1757,12 +1848,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         //we can only swap to node 1
         //app2 is violating node2 for memory, app2 is violating node3 for cpu and app1 is violating node4 for cpu when promoting both parent and child
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 swap primary 0<=>1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 swap primary 0<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsMetricConnectionsTest)
+    void Cases::AppGroupsMetricConnectionsTest()
     {
         //this test has no verify(), it should simply avoid causing an assert...
         wstring testName = L"AppGroupsMetricConnectionsTest";
@@ -1824,7 +1915,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.DeleteApplication(applicationName);
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutConstraintReplicaStateNoneDropped)
+    void Cases::ScaleoutConstraintReplicaStateNoneDropped()
     {
         wstring testName = L"ScaleoutConstraintReplicaStateNoneDropped";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -1859,7 +1950,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NoActionNeeded");
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementWithReservation)
+    void Cases::AppGroupsPlacementWithReservation()
     {
         // Scenario: replica can't be placed because reservation that it carries can't fit anywhere
         // Node 0: Capacity of 100, no load on it
@@ -1915,10 +2006,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Node 1 can't accept replica because it does not have capacity to accept reservation of 100
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add primary 0", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add primary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementWithReservationMultipleReplicasCantPlaceTest)
+    void Cases::AppGroupsPlacementWithReservationMultipleReplicasCantPlaceTest()
     {
         // Scenario: reservation is equal to node capacity, some replicas can fit, one cant
         wstring testName = L"AppGroupsPlacementWithReservationMultipleReplicasCantPlaceTest";
@@ -1956,10 +2047,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Node 1 can't accept replica because it does not have capacity to accept reservation of 100
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"* add primary 0", value)));
+        expect(3u == CountIf(actionList, ActionMatch(L"* add primary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementWithReservationAndMetricWithoutService)
+    void Cases::AppGroupsPlacementWithReservationAndMetricWithoutService()
     {
         // Scenario: Application has capacity and reservation for metric CPU, but its only service reports only metric Memory.
         wstring testName = L"AppGroupsPlacementWithReservationAndMetricWithoutService";
@@ -1995,10 +2086,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Node 1 can't accept replica because it does not have capacity to accept reservation of 100
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 add primary 0", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 add primary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementWithReservationCantPlace)
+    void Cases::AppGroupsPlacementWithReservationCantPlace()
     {
         // Scenario: 1 app with 1 service and 1 replica. Replica load is 10, but reservation is 100.
         // Node capacity is 90, so we can't place the replica.
@@ -2033,10 +2124,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementMultipleAppsWithReservationCantPlace)
+    void Cases::AppGroupsPlacementMultipleAppsWithReservationCantPlace()
     {
         // Scenario: 2 applications, each with same reservation that is not used.
         // Node capacity is enough to fit both applications with 1 service each and reservation
@@ -2107,10 +2198,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementWithReservationMultipleReplicasTest)
+    void Cases::AppGroupsPlacementWithReservationMultipleReplicasTest()
     {
         // Scenario: Placing a new replica on nodes that have reserved load, and new replica fits into it.
         // Both nodes have capacity of 100 for metric CPU, application has reservation of 100 for metric CPU.
@@ -2150,12 +2241,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"1 add * 0|1", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"1 add * 0|1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementWithPartialReservationTest)
+    void Cases::AppGroupsPlacementWithPartialReservationTest()
     {
         // Scenario: Placing a new replica on nodes that have reserved load, and new replica will use part of reservation.
         // Both nodes have capacity of 100 for metric CPU, application has reservation of 90 for metric CPU.
@@ -2196,11 +2287,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add primary 0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add primary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPlacementWithStandByAndReservationTest)
+    void Cases::AppGroupsPlacementWithStandByAndReservationTest()
     {
         wstring testName = L"AppGroupsPlacementWithStandByAndReservationTest";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -2242,10 +2333,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsCapacityViolationWithStandByAndReservationTest)
+    void Cases::AppGroupsCapacityViolationWithStandByAndReservationTest()
     {
         // Scenario: application is on node 0, replicas report no load, but reservation violates.
         // There is a standby replica on the node that can't be moved, so reservation will remain on node 0.
@@ -2293,12 +2384,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 move primary 0=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 move primary 0=>1", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsDropWithReservationTest)
+    void Cases::AppGroupsDropWithReservationTest()
     {
         // Scenario: we need to drop a replica of a service when application has reservation.
         // Checks that structures will be updated correctly when one of nodes in the movement is nullptr.
@@ -2334,11 +2425,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 drop secondary *", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 drop secondary *", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpgradeSwapWithReservationTest)
+    void Cases::AppGroupsUpgradeSwapWithReservationTest()
     {
         // Scenario: Swapping a primary with higher load to a secondary with lower load when reservation is equal to node capacity.
         // FT 0 has a primary on node 0 (load 100, reservation 100), and one secondary on node 1 (load 50, reservation 100).
@@ -2376,11 +2467,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservedLoadMoveBasicTest)
+    void Cases::AppGroupsReservedLoadMoveBasicTest()
     {
         // Scenario: 2 applications, both with reservation of 100, with one replica each placed on node 0.
         // Node 0 has capacity, but replicas are in affinity violation so they need to be moved to node 1.
@@ -2459,14 +2550,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         size_t movesApp1 = CountIf(actionList, ActionMatch(L"1|2 move primary 0=>1", value));
         size_t movesApp2 = CountIf(actionList, ActionMatch(L"3|4 move primary 0=>1", value));
-        VERIFY_IS_TRUE(movesApp1 == 2 || movesApp2 == 2);
+        expect(movesApp1 == 2 || movesApp2 == 2) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservedLoadMoveMultiMetricTest)
+    void Cases::AppGroupsReservedLoadMoveMultiMetricTest()
     {
         // Scenario: 3 applications, but different metrics:
         //      Application1:  Metric1 - Reservation 100, Metric2 - Reservation 100
@@ -2574,13 +2665,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1|4 move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 move primary 0=>2", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1|4 move primary 0=>1", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 move primary 0=>2", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservedLoadMoveMultiMetricEdgeCaseTest)
+    void Cases::AppGroupsReservedLoadMoveMultiMetricEdgeCaseTest()
     {
         // Scenario: 3 applications, but different metrics. Edge case when each service has different metric:
         // Single application with reservation of 100 for 3 metrics.
@@ -2670,11 +2761,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservedLoadNodeCapacityTest)
+    void Cases::AppGroupsReservedLoadNodeCapacityTest()
     {
         // Scenario: Application reports one metric with reservation.
         //           One multi-partitioned service reports no metrics at all one node 0.
@@ -2730,12 +2821,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(4u, CountIf(actionList, ActionMatch(L"* move primary 0|1=>2", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(4u == CountIf(actionList, ActionMatch(L"* move primary 0|1=>2", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsZeroLoadReplicaPlacement)
+    void Cases::AppGroupsZeroLoadReplicaPlacement()
     {
         wstring testName = L"AppGroupsZeroLoadReplicaPlacement";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -2780,14 +2871,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add primary *", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add secondary *", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 add primary *", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 add secondary *", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add primary *", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add secondary *", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 add primary *", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 add secondary *", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsPromoteSBPlacementCheck)
+    void Cases::AppGroupsPromoteSBPlacementCheck()
     {
         wstring testName = L"AppGroupsPromoteSBPlacementCheck";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -2848,10 +2939,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpdateAppLoadOnAddAndDropMoves)
+    void Cases::AppGroupsUpdateAppLoadOnAddAndDropMoves()
     {
         wstring testName = L"AppGroupsUpdateAppLoadOnAddAndDropMoves";
         Trace.WriteInfo("AppGroupsUpdateAppLoadOnAddAndDropMoves", "{0}", testName);
@@ -2884,11 +2975,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 drop secondary *", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 add secondary 3", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1 drop secondary *", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 add secondary 3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpdateAppLoadInPlacementWithMove)
+    void Cases::AppGroupsUpdateAppLoadInPlacementWithMove()
     {
         wstring testName = L"AppGroupsUpdateAppLoadInPlacementWithMove";
         Trace.WriteInfo("AppGroupsUpdateAppLoadInPlacementWithMove", "{0}", testName);
@@ -2922,15 +3013,15 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NewReplicaPlacementWithMove");
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add secondary *", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add secondary *", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpdateAppLoadMultipleMetrics)
+    void Cases::AppGroupsUpdateAppLoadMultipleMetrics()
     {
         wstring testName = L"AppGroupsUpdateAppLoadMultipleMetrics";
         Trace.WriteInfo("AppGroupsUpdateAppLoadMultipleMetrics", "{0}", testName);
@@ -2984,14 +3075,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 drop secondary *", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"4 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"5 add secondary 2", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1 drop secondary *", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"4 add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"5 add secondary 2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpdateAppLoadMultipleApps)
+    void Cases::AppGroupsUpdateAppLoadMultipleApps()
     {
         wstring testName = L"AppGroupsUpdateAppLoadMultipleApps";
         Trace.WriteInfo("AppGroupsUpdateAppLoadMultipleApps", "{0}", testName);
@@ -3062,17 +3153,17 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 drop secondary *", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"4 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"5 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"6 drop secondary *", value)));
-        VERIFY_ARE_EQUAL(0u, CountIf(actionList, ActionMatch(L"7 add secondary *", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 drop secondary *", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"4 add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"5 add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"6 drop secondary *", value))) << fatal;
+        expect(0u == CountIf(actionList, ActionMatch(L"7 add secondary *", value))) << fatal;
 
     }
     
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithApplicationReservation)
+    void Cases::PromoteSecondaryWithApplicationReservation()
     {
         wstring testName = L"PromoteSecondaryWithApplicationReservation";
 
@@ -3140,14 +3231,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // score better for Node1
-        VERIFY_IS_TRUE(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(2)));
-        VERIFY_IS_TRUE(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(2))) << fatal;
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
 
         // same because both have reservation for the same application
-        VERIFY_IS_TRUE(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithMultipleApplicationReservation)
+    void Cases::PromoteSecondaryWithMultipleApplicationReservation()
     {
         wstring testName = L"PromoteSecondaryWithMultipleApplicationReservation";
 
@@ -3257,14 +3348,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_IS_TRUE(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
-        VERIFY_IS_TRUE(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_IS_TRUE(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(2)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(2))) << fatal;
 
-        VERIFY_IS_TRUE(1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3)));
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithMultipleApplicationReservation2)
+    void Cases::PromoteSecondaryWithMultipleApplicationReservation2()
     {
         wstring testName = L"PromoteSecondaryWithMultipleApplicationReservation2";
 
@@ -3363,14 +3454,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_IS_TRUE(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
-        VERIFY_IS_TRUE(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
 
         // score better for Node1
-        VERIFY_IS_TRUE(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(2)));
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(2))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithApplicationReservationServiceNoMetric)
+    void Cases::PromoteSecondaryWithApplicationReservationServiceNoMetric()
     {
         wstring testName = L"PromoteSecondaryWithApplicationReservationServiceNoMetric";
 
@@ -3460,17 +3551,17 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(-1, plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(-1, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithApplicationReservationSecondaryNoLoad)
+    void Cases::PromoteSecondaryWithApplicationReservationSecondaryNoLoad()
     {
         wstring testName = L"PromoteSecondaryWithApplicationReservationSecondaryNoLoad";
 
@@ -3537,12 +3628,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(2)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(2))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithApplicationReservationAndApplicationUpdate)
+    void Cases::PromoteSecondaryWithApplicationReservationAndApplicationUpdate()
     {
         wstring testName = L"PromoteSecondaryWithApplicationReservationAndApplicationUpdate";
 
@@ -3640,7 +3731,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // App Reservation            -        +R(1)     -          +R(1)
 
         // no app reservation on Node2
-        VERIFY_IS_TRUE(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
         plb.UpdateApplication(ApplicationDescription(wstring(applicationName),
             CreateApplicationCapacities(L"MyMetric/400/30/11"),
@@ -3660,10 +3751,10 @@ namespace PlacementAndLoadBalancingUnitTest
         //---------------------------------------------------------
         // App Reservation            -        +R(0)     -          +R(0)
 
-        VERIFY_IS_TRUE(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithApplicationReservationServiceNoMetricApplicationUpdate)
+    void Cases::PromoteSecondaryWithApplicationReservationServiceNoMetricApplicationUpdate()
     {
         wstring testName = L"PromoteSecondaryWithApplicationReservationServiceNoMetricApplicationUpdate";
 
@@ -3769,11 +3860,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(-1, plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
 
         // update apps
@@ -3804,15 +3895,15 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(2), CreateNodeId(3))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithApplicationReservationMultipleMetrics)
+    void Cases::PromoteSecondaryWithApplicationReservationMultipleMetrics()
     {
         wstring testName = L"PromoteSecondaryWithApplicationReservationMultipleMetrics";
 
@@ -3914,19 +4005,19 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Better score for N3
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(2), CreateNodeId(3)));
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(2)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3)));
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(2))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(2), CreateNodeId(1)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(3), CreateNodeId(1)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(2), CreateNodeId(1))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(3), CreateNodeId(1))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName3), CreateGuid(3), CreateNodeId(2), CreateNodeId(3))) << fatal;
     }
     
 
-    BOOST_AUTO_TEST_CASE(PromoteSecondaryWithApplicationReservationMultipleMetricsMergeServiceDomain)
+    void Cases::PromoteSecondaryWithApplicationReservationMultipleMetricsMergeServiceDomain()
     {
         wstring testName = L"PromoteSecondaryWithApplicationReservationMultipleMetricsMergeServiceDomain";
 
@@ -4025,16 +4116,16 @@ namespace PlacementAndLoadBalancingUnitTest
         // App2 M3 reservation:       +R(0)        +R(10)        +R(10)      +R(10)        +R(10)  
 
        
-        VERIFY_ARE_EQUAL(-1, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(1), CreateNodeId(2)));
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(1), CreateNodeId(2))) << fatal;
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(2)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(2))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(4)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(4)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(3), CreateNodeId(4)));
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(4))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(4))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(3), CreateNodeId(4))) << fatal;
 
         // affinity toward service0 ->  merge domains
         plb.UpdateService(CreateServiceDescriptionWithAffinityAndApplication(
@@ -4047,19 +4138,19 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(-1, plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(1, plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(1), CreateNodeId(2)));
+        expect(-1 == plb.CompareNodeForPromotion(wstring(serviceName0), CreateGuid(0), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(1 == plb.CompareNodeForPromotion(wstring(serviceName1), CreateGuid(1), CreateNodeId(1), CreateNodeId(2))) << fatal;
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(2)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(3)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3)));
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(2))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(3))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(3))) << fatal;
 
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(4)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(4)));
-        VERIFY_ARE_EQUAL(0, plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(3), CreateNodeId(4)));     
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(1), CreateNodeId(4))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(2), CreateNodeId(4))) << fatal;
+        expect(0 == plb.CompareNodeForPromotion(wstring(serviceName2), CreateGuid(2), CreateNodeId(3), CreateNodeId(4))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationUpdateWithReservationAndClusterCapacity)
+    void Cases::ApplicationUpdateWithReservationAndClusterCapacity()
     {
         wstring testName = L"ApplicationUpdateWithReservationAndClusterCapacity";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -4082,7 +4173,7 @@ namespace PlacementAndLoadBalancingUnitTest
             5,  // MinimumNodes
             5,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/500/50/50", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 250, -1);
 
         wstring applicationName2 = wformatString("{0}_Application2", testName);
@@ -4092,7 +4183,7 @@ namespace PlacementAndLoadBalancingUnitTest
             5,  // MinimumNodes
             5,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/500/100/70", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::InsufficientClusterCapacity);
+        expect(error.ReadValue() == ErrorCodeValue::InsufficientClusterCapacity) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 250, -1);
 
         // Total capacity == 500, MaxNodeCapacity == 100, NodeReservation == 50 (decrease)
@@ -4101,7 +4192,7 @@ namespace PlacementAndLoadBalancingUnitTest
             5,  // MinimumNodes
             5,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/500/100/50", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 500, -1);
 
         plb.DeleteApplication(applicationName2);
@@ -4113,7 +4204,7 @@ namespace PlacementAndLoadBalancingUnitTest
             5,  // MinimumNodes
             5,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/500/100/60", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 300, -1);
 
         // Total capacity == 500, MaxNodeCapacity == 100, NodeReservation == 50 (no space)
@@ -4122,11 +4213,11 @@ namespace PlacementAndLoadBalancingUnitTest
             5,  // MinimumNodes
             5,  // MaximumNodes
             CreateApplicationCapacities(wformatString("{0}/500/100/50", metricName))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::InsufficientClusterCapacity);
+        expect(error.ReadValue() == ErrorCodeValue::InsufficientClusterCapacity) << fatal;
         VerifyReservedCapacityAndLoad(metricName, 300, -1);
     }
 
-    BOOST_AUTO_TEST_CASE(VerifyApplicationReservationUpdateLoadCost)
+    void Cases::VerifyApplicationReservationUpdateLoadCost()
     {
         // single service
         wstring testName = L"VerifyApplicationReservationUpdateLoadCost";
@@ -4175,7 +4266,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyAllApplicationReservedLoadPerNode(L"CPU", 20, CreateNodeId(1));
     }
     
-    BOOST_AUTO_TEST_CASE(VerifyApplicationReservationUpdateLoadCost2)
+    void Cases::VerifyApplicationReservationUpdateLoadCost2()
     {
         // multiple services
         wstring testName = L"VerifyApplicationReservationUpdateLoadCost2";
@@ -4257,7 +4348,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyAllApplicationReservedLoadPerNode(L"CPU", 40, CreateNodeId(1));
     }
 
-    BOOST_AUTO_TEST_CASE(VerifyApplicationReservationUpdateLoadCost3)
+    void Cases::VerifyApplicationReservationUpdateLoadCost3()
     {
         // service no metrics but has application reservation
         wstring testName = L"VerifyApplicationReservationUpdateLoadCost3";
@@ -4348,7 +4439,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyAllApplicationReservedLoadPerNode(L"CPU", 45, CreateNodeId(1));
     }
 
-    BOOST_AUTO_TEST_CASE(VerifyApplicationReservationUpdateLoadCost4)
+    void Cases::VerifyApplicationReservationUpdateLoadCost4()
     {
         // multiple metrics
         wstring testName = L"VerifyApplicationReservationUpdateLoadCost4";
@@ -4470,7 +4561,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     }
 
-    BOOST_AUTO_TEST_CASE(VerifyApplicationReservationUpdateLoadCost5)
+    void Cases::VerifyApplicationReservationUpdateLoadCost5()
     {
         // single service different situations
         wstring testName = L"VerifyApplicationReservationUpdateLoadCost5";
@@ -4577,7 +4668,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyAllApplicationReservedLoadPerNode(L"CPU", 0, CreateNodeId(1));
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpgradeSwapBack)
+    void Cases::AppGroupsUpgradeSwapBack()
     {
         wstring testName = L"AppGroupsUpgradeSwapBack";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -4612,13 +4703,13 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //only 1 replica can be swapped back due to app capacity constraint
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0|1 swap primary 0<=>1", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0|1 void movement on 1", value)));
-        VERIFY_ARE_NOT_EQUAL(actionList[0][0], actionList[1][0]);
+        expect(2u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0|1 swap primary 0<=>1", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0|1 void movement on 1", value))) << fatal;
+        expect(actionList[0][0] != actionList[1][0]) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpdateCCClosureOnAppUpdate)
+    void Cases::AppGroupsUpdateCCClosureOnAppUpdate()
     {
         wstring testName = L"AppGroupsUpdateCCClosureOnAppUpdate";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -4669,7 +4760,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1|2|3 move primary 0=>*", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1|2|3 move primary 0=>*", value))) << fatal;
         fm_->ApplyActions();
         fm_->UpdatePlb();
 
@@ -4688,13 +4779,13 @@ namespace PlacementAndLoadBalancingUnitTest
         bool justFixViolation = (CountIf(actionList, ActionMatch(L"4|5 move primary 1=>3", value)) == 1);
         bool fixAndBalance = (CountIf(actionList, ActionMatch(L"4|5 move primary 1=>0", value)) == 1 && CountIf(actionList, ActionMatch(L"1|2|3 move primary 0=>1", value)) == 1);
         bool isOk = justFixViolation || fixAndBalance;
-        VERIFY_IS_TRUE(isOk);
+        expect(isOk) << fatal;
 
         // Fix scaleout violation
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"6|7|8 move primary *=>*", value)));
+        expect(2u == CountIf(actionList, ActionMatch(L"6|7|8 move primary *=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpdateCCClosureOnAppGroupCreation)
+    void Cases::AppGroupsUpdateCCClosureOnAppGroupCreation()
     {
         wstring testName = L"AppGroupsUpdateCCClosureOnAppGroupCreation";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -4739,7 +4830,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1|2 move primary 0=>*", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1|2 move primary 0=>*", value))) << fatal;
         fm_->ApplyActions();
         fm_->UpdatePlb();
 
@@ -4753,11 +4844,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3|4 move primary 1=>2", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"5|6 move primary 1|2=>1|2", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"3|4 move primary 1=>2", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"5|6 move primary 1|2=>1|2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsUpdateCCClosureOnAppGroupRemoval)
+    void Cases::AppGroupsUpdateCCClosureOnAppGroupRemoval()
     {
         wstring testName = L"AppGroupsUpdateCCClosureOnAppGroupRemoval";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -4799,7 +4890,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1|2|3 move primary 0=>*", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"1|2|3 move primary 0=>*", value))) << fatal;
         fm_->ApplyActions();
         fm_->UpdatePlb();
 
@@ -4815,10 +4906,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutCountRelaxWithNodeCapacity)
+    void Cases::ScaleoutCountRelaxWithNodeCapacity()
     {
         wstring testName = L"ScaleoutCountRelaxWithNodeCapacity";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -4861,11 +4952,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // move replica R2 from Node 0 -> Node 2 to fix node capacity
         // scaleoutCount cannot be fixed
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 move primary 0=>2", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 move primary 0=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutCountRelaxWithAffinity)
+    void Cases::ScaleoutCountRelaxWithAffinity()
     {
         wstring testName = L"ScaleoutCountRelaxWithAffinity";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -4919,11 +5010,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // move replica R3 from Node 3 -> Node 0 to fix affinity
         // scaleoutCount cannot be fixed
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 move primary 3=>0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 move primary 3=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutCountRelaxNoMovementAllowed)
+    void Cases::ScaleoutCountRelaxNoMovementAllowed()
     {
         wstring testName = L"ScaleoutCountRelaxNoMovementAllowed";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -4987,10 +5078,10 @@ namespace PlacementAndLoadBalancingUnitTest
         // scaleoutCount cannot be fixed
         // check if balancing is going to make worse violation
         // it is not supposed to move replica R2 to Node3 and increase scaleoutCount for App1
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutCountRelaxAllowBalancing)
+    void Cases::ScaleoutCountRelaxAllowBalancing()
     {
         wstring testName = L"ScaleoutCountRelaxAllowBalancing";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -5054,10 +5145,10 @@ namespace PlacementAndLoadBalancingUnitTest
         // scaleoutCount cannot be fixed
         // allow movement: R0 should be moved from Node0 to Node2
         // it will be more balanced cluster and scaleoutCount for App1 is the same (it is not getting worse)
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 0=>2", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 0=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutCountRelaxFixViolations)
+    void Cases::ScaleoutCountRelaxFixViolations()
     {
         wstring testName = L"ScaleoutCountRelaxFixViolations";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -5142,12 +5233,12 @@ namespace PlacementAndLoadBalancingUnitTest
         // ScaleoutCount cannot be fixed completely, but it can be reduced from 3 to 2 by moving replicas on Node0 & Node2 respecting block listed nodes
         // This will fix application capacity on Node1 as well
         // replica of failoverUnit4 will remain on Node1
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 move primary 1=>0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 move primary 1=>2", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 move primary 1=>0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 move primary 1=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutCountMoveAllReplicasToNewNode)
+    void Cases::ScaleoutCountMoveAllReplicasToNewNode()
     {
         wstring testName = L"ScaleoutCountMoveAllReplicasToNewNode";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -5205,13 +5296,13 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         // move replicas R0, R1 & R2 -> Node 2 to fix scaleout
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 0=>2", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 move primary 1=>2", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 move primary 0=>2", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 0=>2", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 move primary 1=>2", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 move primary 0=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleoutCountCorrectNodeCapacityConstraint)
+    void Cases::ScaleoutCountCorrectNodeCapacityConstraint()
     {
         wstring testName = L"ScaleoutCountCorrectNodeCapacityConstraint";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -5278,10 +5369,10 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         // move P3 to Node1 to fix node capacity constraint
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 move primary 2=>1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"3 move primary 2=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsFixingAlignedAffinityUsingSwaps)
+    void Cases::AppGroupsFixingAlignedAffinityUsingSwaps()
     {
         wstring testName = L"AppGroupsFixingAlignedAffinityUsingSwaps";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -5363,11 +5454,11 @@ namespace PlacementAndLoadBalancingUnitTest
             }
         }
         swapPrimaryList += L" swap primary 1<=>0";
-        VERIFY_ARE_EQUAL(121u, actionList.size());
-        VERIFY_ARE_EQUAL(121u, CountIf(actionList, ActionMatch(swapPrimaryList, value)));
+        expect(121u == actionList.size()) << fatal;
+        expect(121u == CountIf(actionList, ActionMatch(swapPrimaryList, value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsFixingAlignedAffinityDWScenario)
+    void Cases::AppGroupsFixingAlignedAffinityDWScenario()
     {
         wstring testName = L"AppGroupsFixingAlignedAffinityDWScenario";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -5490,12 +5581,12 @@ namespace PlacementAndLoadBalancingUnitTest
         }
         swapPrimaryList += L" swap primary 1<=>0";
         movePrimaryList += L" move primary 1=>0";
-        VERIFY_ARE_EQUAL(241u, actionList.size());
-        VERIFY_ARE_EQUAL(121u, CountIf(actionList, ActionMatch(swapPrimaryList, value)));
-        VERIFY_ARE_EQUAL(120u, CountIf(actionList, ActionMatch(movePrimaryList, value)));
+        expect(241u == actionList.size()) << fatal;
+        expect(121u == CountIf(actionList, ActionMatch(swapPrimaryList, value))) << fatal;
+        expect(120u == CountIf(actionList, ActionMatch(movePrimaryList, value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PLB_AppGroupsIncrementalConstraintCheckFix)
+    void Cases::PLB_AppGroupsIncrementalConstraintCheckFix()
     {
         wstring testName = L"PLB_AppGroupsIncrementalConstraintCheckFix";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -5531,10 +5622,10 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         VerifyPLBAction(plb, L"ConstraintCheck");
-        VERIFY_ARE_NOT_EQUAL(0u, actionList.size());
+        expect(0u != actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationCreateDeleteServiceCreateTest)
+    void Cases::ApplicationCreateDeleteServiceCreateTest()
     {
         wstring testName = L"BalancingInterruptedByApplicationUpdateNoScaleoutTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5556,10 +5647,10 @@ namespace PlacementAndLoadBalancingUnitTest
         int index = 0;
         wstring serviceName = wformatString("{0}{1}", testName, index);
         ErrorCode error = plb.UpdateService(CreateServiceDescriptionWithApplication(serviceName, testType, L"App1", true, CreateMetrics(wformatString("{0}/1/50/50", metric))));
-        VERIFY_ARE_EQUAL(error.ReadValue(), ErrorCodeValue::ApplicationInstanceDeleted);
+        expect(error.ReadValue() == ErrorCodeValue::ApplicationInstanceDeleted) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupsReservationInsufficientCapacity)
+    void Cases::AppGroupsReservationInsufficientCapacity()
     {
         wstring testName = L"AppGroupsReservationInsufficientCapacity";
         Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", testName);
@@ -5651,7 +5742,97 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyReservedCapacityAndLoad(metric2, 3, 2);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBAppGroupsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPLBAppGroupsSuite/AppGroupsReservationAssertNoneReplicaRepro"_test = [] { Cases().AppGroupsReservationAssertNoneReplicaRepro(); };
+        "TestPLBAppGroupsSuite/AppGroupsComplexCase"_test = [] { Cases().AppGroupsComplexCase(); };
+        "TestPLBAppGroupsSuite/AppGroupsReservationAssertRepro"_test = [] { Cases().AppGroupsReservationAssertRepro(); };
+        "TestPLBAppGroupsSuite/AppGroupsDownNodeScaleout"_test = [] { Cases().AppGroupsDownNodeScaleout(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementWithViolation"_test = [] { Cases().AppGroupsPlacementWithViolation(); };
+        "TestPLBAppGroupsSuite/AppGroupsDownNodeAppCapacity"_test = [] { Cases().AppGroupsDownNodeAppCapacity(); };
+        "TestPLBAppGroupsSuite/AppGroupsReservationSBAndShouldDisappear"_test = [] { Cases().AppGroupsReservationSBAndShouldDisappear(); };
+        "TestPLBAppGroupsSuite/AppGroupsReservationNewReplicaViolation"_test = [] { Cases().AppGroupsReservationNewReplicaViolation(); };
+        "TestPLBAppGroupsSuite/ReallyBigPartitionLoadTest"_test = [] { Cases().ReallyBigPartitionLoadTest(); };
+        "TestPLBAppGroupsSuite/ReservedLoadBasicTest"_test = [] { Cases().ReservedLoadBasicTest(); };
+        "TestPLBAppGroupsSuite/ReservedLoadAboveAndBelow"_test = [] { Cases().ReservedLoadAboveAndBelow(); };
+        "TestPLBAppGroupsSuite/ReservedLoadWithApplicationUpdate"_test = [] { Cases().ReservedLoadWithApplicationUpdate(); };
+        "TestPLBAppGroupsSuite/ReservedLoadWithDefragmentation"_test = [] { Cases().ReservedLoadWithDefragmentation(); };
+        "TestPLBAppGroupsSuite/ApplicationUpdateWithReservation"_test = [] { Cases().ApplicationUpdateWithReservation(); };
+        "TestPLBAppGroupsSuite/ApplicationUpdateWithOutsideService"_test = [] { Cases().ApplicationUpdateWithOutsideService(); };
+        "TestPLBAppGroupsSuite/PlacementWithAppGroupReservation"_test = [] { Cases().PlacementWithAppGroupReservation(); };
+        "TestPLBAppGroupsSuite/ConstraintCheckScaleoutCountZero"_test = [] { Cases().ConstraintCheckScaleoutCountZero(); };
+        "TestPLBAppGroupsSuite/ConstraintCheckStandBy"_test = [] { Cases().ConstraintCheckStandBy(); };
+        "TestPLBAppGroupsSuite/ConstraintCheckStandBy1"_test = [] { Cases().ConstraintCheckStandBy1(); };
+        "TestPLBAppGroupsSuite/ScaleoutViolationWithStandByTest"_test = [] { Cases().ScaleoutViolationWithStandByTest(); };
+        "TestPLBAppGroupsSuite/ConstraintCheckWithAppGroupReservation"_test = [] { Cases().ConstraintCheckWithAppGroupReservation(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpgradeNegativeLoadDiff"_test = [] { Cases().AppGroupsUpgradeNegativeLoadDiff(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementClosureTest1"_test = [] { Cases().AppGroupsPlacementClosureTest1(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementClosureTest2"_test = [] { Cases().AppGroupsPlacementClosureTest2(); };
+        "TestPLBAppGroupsSuite/AppGroupsPartialConstraintCheck1"_test = [] { Cases().AppGroupsPartialConstraintCheck1(); };
+        "TestPLBAppGroupsSuite/AppGroupsPartialConstraintCheck2"_test = [] { Cases().AppGroupsPartialConstraintCheck2(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpgradeNodeCapacity"_test = [] { Cases().AppGroupsUpgradeNodeCapacity(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpgradeDifferentApps"_test = [] { Cases().AppGroupsUpgradeDifferentApps(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpgradeShouldDisappear"_test = [] { Cases().AppGroupsUpgradeShouldDisappear(); };
+        "TestPLBAppGroupsSuite/AppGroupsAffinityBasicUpgradeTest"_test = [] { Cases().AppGroupsAffinityBasicUpgradeTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsAffinityBothInUpgrade"_test = [] { Cases().AppGroupsAffinityBothInUpgrade(); };
+        "TestPLBAppGroupsSuite/AppGroupsAffinityAdvancedUpgradeTest"_test = [] { Cases().AppGroupsAffinityAdvancedUpgradeTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsMetricConnectionsTest"_test = [] { Cases().AppGroupsMetricConnectionsTest(); };
+        "TestPLBAppGroupsSuite/ScaleoutConstraintReplicaStateNoneDropped"_test = [] { Cases().ScaleoutConstraintReplicaStateNoneDropped(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementWithReservation"_test = [] { Cases().AppGroupsPlacementWithReservation(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementWithReservationMultipleReplicasCantPlaceTest"_test = [] { Cases().AppGroupsPlacementWithReservationMultipleReplicasCantPlaceTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementWithReservationAndMetricWithoutService"_test = [] { Cases().AppGroupsPlacementWithReservationAndMetricWithoutService(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementWithReservationCantPlace"_test = [] { Cases().AppGroupsPlacementWithReservationCantPlace(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementMultipleAppsWithReservationCantPlace"_test = [] { Cases().AppGroupsPlacementMultipleAppsWithReservationCantPlace(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementWithReservationMultipleReplicasTest"_test = [] { Cases().AppGroupsPlacementWithReservationMultipleReplicasTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementWithPartialReservationTest"_test = [] { Cases().AppGroupsPlacementWithPartialReservationTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsPlacementWithStandByAndReservationTest"_test = [] { Cases().AppGroupsPlacementWithStandByAndReservationTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsCapacityViolationWithStandByAndReservationTest"_test = [] { Cases().AppGroupsCapacityViolationWithStandByAndReservationTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsDropWithReservationTest"_test = [] { Cases().AppGroupsDropWithReservationTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpgradeSwapWithReservationTest"_test = [] { Cases().AppGroupsUpgradeSwapWithReservationTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsReservedLoadMoveBasicTest"_test = [] { Cases().AppGroupsReservedLoadMoveBasicTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsReservedLoadMoveMultiMetricTest"_test = [] { Cases().AppGroupsReservedLoadMoveMultiMetricTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsReservedLoadMoveMultiMetricEdgeCaseTest"_test = [] { Cases().AppGroupsReservedLoadMoveMultiMetricEdgeCaseTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsReservedLoadNodeCapacityTest"_test = [] { Cases().AppGroupsReservedLoadNodeCapacityTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsZeroLoadReplicaPlacement"_test = [] { Cases().AppGroupsZeroLoadReplicaPlacement(); };
+        "TestPLBAppGroupsSuite/AppGroupsPromoteSBPlacementCheck"_test = [] { Cases().AppGroupsPromoteSBPlacementCheck(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpdateAppLoadOnAddAndDropMoves"_test = [] { Cases().AppGroupsUpdateAppLoadOnAddAndDropMoves(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpdateAppLoadInPlacementWithMove"_test = [] { Cases().AppGroupsUpdateAppLoadInPlacementWithMove(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpdateAppLoadMultipleMetrics"_test = [] { Cases().AppGroupsUpdateAppLoadMultipleMetrics(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpdateAppLoadMultipleApps"_test = [] { Cases().AppGroupsUpdateAppLoadMultipleApps(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithApplicationReservation"_test = [] { Cases().PromoteSecondaryWithApplicationReservation(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithMultipleApplicationReservation"_test = [] { Cases().PromoteSecondaryWithMultipleApplicationReservation(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithMultipleApplicationReservation2"_test = [] { Cases().PromoteSecondaryWithMultipleApplicationReservation2(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithApplicationReservationServiceNoMetric"_test = [] { Cases().PromoteSecondaryWithApplicationReservationServiceNoMetric(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithApplicationReservationSecondaryNoLoad"_test = [] { Cases().PromoteSecondaryWithApplicationReservationSecondaryNoLoad(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithApplicationReservationAndApplicationUpdate"_test = [] { Cases().PromoteSecondaryWithApplicationReservationAndApplicationUpdate(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithApplicationReservationServiceNoMetricApplicationUpdate"_test = [] { Cases().PromoteSecondaryWithApplicationReservationServiceNoMetricApplicationUpdate(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithApplicationReservationMultipleMetrics"_test = [] { Cases().PromoteSecondaryWithApplicationReservationMultipleMetrics(); };
+        "TestPLBAppGroupsSuite/PromoteSecondaryWithApplicationReservationMultipleMetricsMergeServiceDomain"_test = [] { Cases().PromoteSecondaryWithApplicationReservationMultipleMetricsMergeServiceDomain(); };
+        "TestPLBAppGroupsSuite/ApplicationUpdateWithReservationAndClusterCapacity"_test = [] { Cases().ApplicationUpdateWithReservationAndClusterCapacity(); };
+        "TestPLBAppGroupsSuite/VerifyApplicationReservationUpdateLoadCost"_test = [] { Cases().VerifyApplicationReservationUpdateLoadCost(); };
+        "TestPLBAppGroupsSuite/VerifyApplicationReservationUpdateLoadCost2"_test = [] { Cases().VerifyApplicationReservationUpdateLoadCost2(); };
+        "TestPLBAppGroupsSuite/VerifyApplicationReservationUpdateLoadCost3"_test = [] { Cases().VerifyApplicationReservationUpdateLoadCost3(); };
+        "TestPLBAppGroupsSuite/VerifyApplicationReservationUpdateLoadCost4"_test = [] { Cases().VerifyApplicationReservationUpdateLoadCost4(); };
+        "TestPLBAppGroupsSuite/VerifyApplicationReservationUpdateLoadCost5"_test = [] { Cases().VerifyApplicationReservationUpdateLoadCost5(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpgradeSwapBack"_test = [] { Cases().AppGroupsUpgradeSwapBack(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpdateCCClosureOnAppUpdate"_test = [] { Cases().AppGroupsUpdateCCClosureOnAppUpdate(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpdateCCClosureOnAppGroupCreation"_test = [] { Cases().AppGroupsUpdateCCClosureOnAppGroupCreation(); };
+        "TestPLBAppGroupsSuite/AppGroupsUpdateCCClosureOnAppGroupRemoval"_test = [] { Cases().AppGroupsUpdateCCClosureOnAppGroupRemoval(); };
+        "TestPLBAppGroupsSuite/ScaleoutCountRelaxWithNodeCapacity"_test = [] { Cases().ScaleoutCountRelaxWithNodeCapacity(); };
+        "TestPLBAppGroupsSuite/ScaleoutCountRelaxWithAffinity"_test = [] { Cases().ScaleoutCountRelaxWithAffinity(); };
+        "TestPLBAppGroupsSuite/ScaleoutCountRelaxNoMovementAllowed"_test = [] { Cases().ScaleoutCountRelaxNoMovementAllowed(); };
+        "TestPLBAppGroupsSuite/ScaleoutCountRelaxAllowBalancing"_test = [] { Cases().ScaleoutCountRelaxAllowBalancing(); };
+        "TestPLBAppGroupsSuite/ScaleoutCountRelaxFixViolations"_test = [] { Cases().ScaleoutCountRelaxFixViolations(); };
+        "TestPLBAppGroupsSuite/ScaleoutCountMoveAllReplicasToNewNode"_test = [] { Cases().ScaleoutCountMoveAllReplicasToNewNode(); };
+        "TestPLBAppGroupsSuite/ScaleoutCountCorrectNodeCapacityConstraint"_test = [] { Cases().ScaleoutCountCorrectNodeCapacityConstraint(); };
+        "TestPLBAppGroupsSuite/AppGroupsFixingAlignedAffinityUsingSwaps"_test = [] { Cases().AppGroupsFixingAlignedAffinityUsingSwaps(); };
+        "TestPLBAppGroupsSuite/AppGroupsFixingAlignedAffinityDWScenario"_test = [] { Cases().AppGroupsFixingAlignedAffinityDWScenario(); };
+        "TestPLBAppGroupsSuite/PLB_AppGroupsIncrementalConstraintCheckFix"_test = [] { Cases().PLB_AppGroupsIncrementalConstraintCheckFix(); };
+        "TestPLBAppGroupsSuite/ApplicationCreateDeleteServiceCreateTest"_test = [] { Cases().ApplicationCreateDeleteServiceCreateTest(); };
+        "TestPLBAppGroupsSuite/AppGroupsReservationInsufficientCapacity"_test = [] { Cases().AppGroupsReservationInsufficientCapacity(); };
+    };
+    }
 
     void TestPLBAppGroups::VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, int64 expectedReservedLoad, Federation::NodeId nodeId)
     {
@@ -5665,7 +5846,7 @@ namespace PlacementAndLoadBalancingUnitTest
             reservedLoad,
             expectedReservedLoad);
 
-        VERIFY_ARE_EQUAL(reservedLoad, expectedReservedLoad);
+        expect(reservedLoad == expectedReservedLoad) << fatal;
     }
 
     void TestPLBAppGroups::VerifyReservedCapacityAndLoad(wstring const& metricName,
@@ -5684,9 +5865,9 @@ namespace PlacementAndLoadBalancingUnitTest
             reservedLoadUsed,
             expectedReservedLoadUsed);
 
-        VERIFY_IS_TRUE(true);
-        VERIFY_ARE_EQUAL(reservedCapacity, expectedReservedCapacity);
-        VERIFY_ARE_EQUAL(reservedLoadUsed, expectedReservedLoadUsed);
+        expect(true) << fatal;
+        expect(reservedCapacity == expectedReservedCapacity) << fatal;
+        expect(reservedLoadUsed == expectedReservedLoadUsed) << fatal;
     }
 
     bool TestPLBAppGroups::ClassSetup()

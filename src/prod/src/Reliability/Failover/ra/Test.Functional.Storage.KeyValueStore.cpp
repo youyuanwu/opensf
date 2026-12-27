@@ -9,8 +9,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -37,7 +40,6 @@ using namespace Storage::Api;
     The LocalStoreTraits template is what is used to setup the correct store
 */
 
-#define STORE_TEST_CASE(methodName) BOOST_AUTO_TEST_CASE(Test_##methodName) { if (!SkipEse()) { methodName(); } }
 
 template<bool TUseRealEse>
 struct LocalStoreTraits;
@@ -112,16 +114,16 @@ class TestRAStoreImpl : public TestRAStore
 protected:
     TestRAStoreImpl()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestRAStoreImpl()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     static bool SkipEse()
     {
@@ -213,21 +215,65 @@ void TestRAStore::UpdateForNonExistingKeyFails()
     infrastructureUtility_->VerifyStoreIsEmpty();
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRAStoreSuite_InMemoryStore, TestRAStoreImpl<false>)
+namespace TestRAStoreSuite_InMemoryStore
+{
+struct Cases : TestRAStoreImpl<false>
+{
+    void Test_EmptyStoreHasNoState();
+    void Test_InsertIntoEmptyStoreSucceeds();
+    void Test_MultipleInsertForSameKeyFails();
+    void Test_DeleteForNonExistantKeyFails();
+    void Test_DeleteForExistingKeyPasses();
+    void Test_UpdateForExistingKeyUpdates();
+    void Test_UpdateForNonExistingKeyFails();
+};
 
-STORE_TEST_CASE(EmptyStoreHasNoState)
-STORE_TEST_CASE(InsertIntoEmptyStoreSucceeds)
-STORE_TEST_CASE(MultipleInsertForSameKeyFails)
-STORE_TEST_CASE(DeleteForNonExistantKeyFails)
-STORE_TEST_CASE(DeleteForExistingKeyPasses);
-STORE_TEST_CASE(UpdateForExistingKeyUpdates);
-STORE_TEST_CASE(UpdateForNonExistingKeyFails);
+void Cases::Test_EmptyStoreHasNoState()
+{
+    if (!SkipEse()) { EmptyStoreHasNoState(); }
+}
+void Cases::Test_InsertIntoEmptyStoreSucceeds()
+{
+    if (!SkipEse()) { InsertIntoEmptyStoreSucceeds(); }
+}
+void Cases::Test_MultipleInsertForSameKeyFails()
+{
+    if (!SkipEse()) { MultipleInsertForSameKeyFails(); }
+}
+void Cases::Test_DeleteForNonExistantKeyFails()
+{
+    if (!SkipEse()) { DeleteForNonExistantKeyFails(); }
+}
+void Cases::Test_DeleteForExistingKeyPasses()
+{
+    if (!SkipEse()) { DeleteForExistingKeyPasses(); }
+}
+void Cases::Test_UpdateForExistingKeyUpdates()
+{
+    if (!SkipEse()) { UpdateForExistingKeyUpdates(); }
+}
+void Cases::Test_UpdateForNonExistingKeyFails()
+{
+    if (!SkipEse()) { UpdateForNonExistingKeyFails(); }
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestRAStoreSuite_InMemoryStore"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestRAStoreSuite_InMemoryStore/Test_EmptyStoreHasNoState"_test = [] { Cases().Test_EmptyStoreHasNoState(); };
+    "Unit/TestRAStoreSuite_InMemoryStore/Test_InsertIntoEmptyStoreSucceeds"_test = [] { Cases().Test_InsertIntoEmptyStoreSucceeds(); };
+    "Unit/TestRAStoreSuite_InMemoryStore/Test_MultipleInsertForSameKeyFails"_test = [] { Cases().Test_MultipleInsertForSameKeyFails(); };
+    "Unit/TestRAStoreSuite_InMemoryStore/Test_DeleteForNonExistantKeyFails"_test = [] { Cases().Test_DeleteForNonExistantKeyFails(); };
+    "Unit/TestRAStoreSuite_InMemoryStore/Test_DeleteForExistingKeyPasses"_test = [] { Cases().Test_DeleteForExistingKeyPasses(); };
+    "Unit/TestRAStoreSuite_InMemoryStore/Test_UpdateForExistingKeyUpdates"_test = [] { Cases().Test_UpdateForExistingKeyUpdates(); };
+    "Unit/TestRAStoreSuite_InMemoryStore/Test_UpdateForNonExistingKeyFails"_test = [] { Cases().Test_UpdateForNonExistingKeyFails(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 //
 // TSLocalStore depends on KtlLoggerNode, which has several other
@@ -239,19 +285,63 @@ BOOST_AUTO_TEST_SUITE_END()
 // RocksDB also not longer exists on Linux.
 //
 #if !defined(PLATFORM_UNIX)
-BOOST_AUTO_TEST_SUITE(Functional)
+namespace Functional
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRAStoreSuite_RealEseStore, TestRAStoreImpl<true>)
+namespace TestRAStoreSuite_RealEseStore
+{
+struct Cases : TestRAStoreImpl<true>
+{
+    void Test_EmptyStoreHasNoState();
+    void Test_InsertIntoEmptyStoreSucceeds();
+    void Test_MultipleInsertForSameKeyFails();
+    void Test_DeleteForNonExistantKeyFails();
+    void Test_DeleteForExistingKeyPasses();
+    void Test_UpdateForExistingKeyUpdates();
+    void Test_UpdateForNonExistingKeyFails();
+};
 
-STORE_TEST_CASE(EmptyStoreHasNoState)
-STORE_TEST_CASE(InsertIntoEmptyStoreSucceeds)
-STORE_TEST_CASE(MultipleInsertForSameKeyFails)
-STORE_TEST_CASE(DeleteForNonExistantKeyFails)
-STORE_TEST_CASE(DeleteForExistingKeyPasses);
-STORE_TEST_CASE(UpdateForExistingKeyUpdates);
-STORE_TEST_CASE(UpdateForNonExistingKeyFails);
+void Cases::Test_EmptyStoreHasNoState()
+{
+    if (!SkipEse()) { EmptyStoreHasNoState(); }
+}
+void Cases::Test_InsertIntoEmptyStoreSucceeds()
+{
+    if (!SkipEse()) { InsertIntoEmptyStoreSucceeds(); }
+}
+void Cases::Test_MultipleInsertForSameKeyFails()
+{
+    if (!SkipEse()) { MultipleInsertForSameKeyFails(); }
+}
+void Cases::Test_DeleteForNonExistantKeyFails()
+{
+    if (!SkipEse()) { DeleteForNonExistantKeyFails(); }
+}
+void Cases::Test_DeleteForExistingKeyPasses()
+{
+    if (!SkipEse()) { DeleteForExistingKeyPasses(); }
+}
+void Cases::Test_UpdateForExistingKeyUpdates()
+{
+    if (!SkipEse()) { UpdateForExistingKeyUpdates(); }
+}
+void Cases::Test_UpdateForNonExistingKeyFails()
+{
+    if (!SkipEse()) { UpdateForNonExistingKeyFails(); }
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Functional/TestRAStoreSuite_RealEseStore"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Functional/TestRAStoreSuite_RealEseStore/Test_EmptyStoreHasNoState"_test = [] { Cases().Test_EmptyStoreHasNoState(); };
+    "Functional/TestRAStoreSuite_RealEseStore/Test_InsertIntoEmptyStoreSucceeds"_test = [] { Cases().Test_InsertIntoEmptyStoreSucceeds(); };
+    "Functional/TestRAStoreSuite_RealEseStore/Test_MultipleInsertForSameKeyFails"_test = [] { Cases().Test_MultipleInsertForSameKeyFails(); };
+    "Functional/TestRAStoreSuite_RealEseStore/Test_DeleteForNonExistantKeyFails"_test = [] { Cases().Test_DeleteForNonExistantKeyFails(); };
+    "Functional/TestRAStoreSuite_RealEseStore/Test_DeleteForExistingKeyPasses"_test = [] { Cases().Test_DeleteForExistingKeyPasses(); };
+    "Functional/TestRAStoreSuite_RealEseStore/Test_UpdateForExistingKeyUpdates"_test = [] { Cases().Test_UpdateForExistingKeyUpdates(); };
+    "Functional/TestRAStoreSuite_RealEseStore/Test_UpdateForNonExistingKeyFails"_test = [] { Cases().Test_UpdateForNonExistingKeyFails(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 #endif

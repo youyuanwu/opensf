@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/Guid.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -29,16 +34,16 @@ class TestEntityExecutionPerformanceData
 protected:
     TestEntityExecutionPerformanceData()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~TestEntityExecutionPerformanceData()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void AdvanceTime(int seconds)
     {
@@ -66,11 +71,19 @@ bool TestEntityExecutionPerformanceData::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestPerformanceDataSuite, TestEntityExecutionPerformanceData)
+namespace TestPerformanceDataSuite
+{
+struct Cases : TestEntityExecutionPerformanceData
+{
+    void ExecutePerfCountersAreReported();
+    void CommitPerfCountersAreReported();
+    void NoCommitPerfCountersAreReportedIfNoCommitHappens();
+};
 
-BOOST_AUTO_TEST_CASE(ExecutePerfCountersAreReported)
+void Cases::ExecutePerfCountersAreReported()
 {
     int processTime = 5;
     int postProcessTime = 10;
@@ -111,7 +124,7 @@ BOOST_AUTO_TEST_CASE(ExecutePerfCountersAreReported)
     Verify::AreEqual(postProcessTime, entityExecutePerfData_.PostProcessDuration.TotalSeconds(), L"post process duration");
 }
 
-BOOST_AUTO_TEST_CASE(CommitPerfCountersAreReported)
+void Cases::CommitPerfCountersAreReported()
 {
     int duration = 23;
 
@@ -132,7 +145,7 @@ BOOST_AUTO_TEST_CASE(CommitPerfCountersAreReported)
     Verify::AreEqual(duration, commitPerfData_.CommitDuration.TotalSeconds(), L"Commit time");
 }
 
-BOOST_AUTO_TEST_CASE(NoCommitPerfCountersAreReportedIfNoCommitHappens)
+void Cases::NoCommitPerfCountersAreReportedIfNoCommitHappens()
 {
     commitPerfData_.ReportPerformanceData(*perfCounters_);
 
@@ -144,7 +157,14 @@ BOOST_AUTO_TEST_CASE(NoCommitPerfCountersAreReportedIfNoCommitHappens)
     Verify::AreEqual(0, commitPerfData_.CommitDuration.TotalSeconds(), L"Commit time");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestPerformanceDataSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestPerformanceDataSuite/ExecutePerfCountersAreReported"_test = [] { Cases().ExecutePerfCountersAreReported(); };
+    "Unit/TestPerformanceDataSuite/CommitPerfCountersAreReported"_test = [] { Cases().CommitPerfCountersAreReported(); };
+    "Unit/TestPerformanceDataSuite/NoCommitPerfCountersAreReportedIfNoCommitHappens"_test = [] { Cases().NoCommitPerfCountersAreReportedIfNoCommitHappens(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

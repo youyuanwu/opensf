@@ -45,7 +45,7 @@ jobs:
             git curl zip unzip tar build-essential pkg-config \
             clang-21 lld-21 libc++-21-dev libc++abi-21-dev \
             liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev \
-            libssh2-1-dev libxml2-dev libboost-dev libcgroup-dev libicu-dev perl
+            libssh2-1-dev libxml2-dev libcgroup-dev libicu-dev perl
           echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
           echo "vcpkg=$(git rev-parse HEAD:third_party/vcpkg)" >> "$GITHUB_OUTPUT"
           df -h .

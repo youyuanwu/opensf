@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestTypes.h"
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
@@ -14,8 +12,11 @@
 #include "FederationTypes.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FailoverManagerUnitTest
 {
@@ -30,11 +31,11 @@ namespace FailoverManagerUnitTest
     {
     protected:
 
-        TestFMServiceLookupTable() { BOOST_REQUIRE(MethodSetup()); }
-        TEST_METHOD_SETUP(MethodSetup);
+        TestFMServiceLookupTable() { expect(MethodSetup()) << fatal; }
+        bool MethodSetup();
 
-        ~TestFMServiceLookupTable() { BOOST_REQUIRE(MethodCleanup()); }
-        TEST_METHOD_CLEANUP(MethodCleanup);
+        ~TestFMServiceLookupTable() { expect(MethodCleanup()) << fatal; }
+        bool MethodCleanup();
 
         vector<ConsistencyUnitDescription> GetConsistencyUnitDescriptions(int count) const;
         LockedFailoverUnitPtr GetFailoverUnit(int64 lookupVersion);
@@ -43,9 +44,15 @@ namespace FailoverManagerUnitTest
         FailoverManagerSPtr fm_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestFMServiceLookupTableSuite, TestFMServiceLookupTable)
+    namespace TestFMServiceLookupTableSuite
+    {
+    struct Cases : TestFMServiceLookupTable
+    {
+        void TestServiceLookupTable();
+        void TestBroadcast();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestServiceLookupTable)
+    void Cases::TestServiceLookupTable()
     {
         auto pageSizeLimit = static_cast<size_t>(
             Federation::FederationConfig::GetConfig().SendQueueSizeLimit * FailoverConfig::GetConfig().MessageContentBufferRatio);
@@ -56,9 +63,9 @@ namespace FailoverManagerUnitTest
         int64 endVersion;
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(0), entriesToUpdate.size());
-        VERIFY_IS_TRUE(versionRangesToUpdate.IsEmpty);
-        VERIFY_ARE_EQUAL(1, endVersion);
+        expect(static_cast<size_t>(0) == entriesToUpdate.size()) << fatal;
+        expect(versionRangesToUpdate.IsEmpty) << fatal;
+        expect(1 == endVersion) << fatal;
 
         // Add 3 services having 5 FailoverUnits each.
         for (int i = 0; i < 3; i++)
@@ -73,18 +80,18 @@ namespace FailoverManagerUnitTest
             vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
             ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
         }
 
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(15), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(16, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(16, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(16, endVersion);
+        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(16 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(16 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(16 == endVersion) << fatal;
 
         // Update the ServiceLookupTable with an existing updated FailoverUnit.
         auto failoverUnit = GetFailoverUnit(1);
@@ -94,12 +101,12 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(15), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(17, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(17, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(17, endVersion);
+        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(17 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(17 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(17 == endVersion) << fatal;
 
         // Update the ServiceLookupTable with an existing FailoverUnit that failed persistence.
         fm_->FailoverUnitCacheObj.ServiceLookupTable.UpdateLookupVersion(*failoverUnit);
@@ -108,12 +115,12 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(15), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(18, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(18, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(18, endVersion);
+        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(18 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(18 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(18 == endVersion) << fatal;
 
         // Update the ServiceLookupTable with an existing FailoverUnit that failed persistence previously.
         fm_->FailoverUnitCacheObj.ServiceLookupTable.UpdateLookupVersion(*failoverUnit);
@@ -122,12 +129,12 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(15), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(19, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(19, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(19, endVersion);
+        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(19 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(19 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(19 == endVersion) << fatal;
 
         // Three FailoverUnits getting updated simulteneously.
         auto failoverUnit1 = GetFailoverUnit(2);
@@ -143,42 +150,42 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(15), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(22, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(22, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(22, endVersion);
+        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(22 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(22 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(22 == endVersion) << fatal;
 
         // Client has partial data
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(13), entriesToUpdate.size()); // version 2 & 5 will not be included
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(6, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(22, versionRangesToUpdate.VersionRanges[0].EndVersion);
+        expect(static_cast<size_t>(13) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(6 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(22 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
 
         // Test too many entries
         pageSizeLimit = 1500;
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(12), entriesToUpdate.size()); // version 2 & 5 will not be included
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(6, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(21, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(21, endVersion);
+        expect(static_cast<size_t>(12) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(6 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(21 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(21 == endVersion) << fatal;
 
         pageSizeLimit = 700;
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(5), entriesToUpdate.size()); // version 2 & 5 will not be included
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(6, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(11, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(11, endVersion);
+        expect(static_cast<size_t>(5) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(6 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(11 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(11 == endVersion) << fatal;
 
         pageSizeLimit = 1024 * 1024;
 
@@ -189,12 +196,12 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(15), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(23, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(23, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(23, endVersion);
+        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(23 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(23 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(23 == endVersion) << fatal;
 
         // Add another service.
         wstring serviceName = L"TestService4";
@@ -207,17 +214,17 @@ namespace FailoverManagerUnitTest
         vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
         ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(20), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(28, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(28, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(28, endVersion);
+        expect(static_cast<size_t>(20) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(28 == endVersion) << fatal;
 
         // Resolve request includes explicit ConsistencyUnitIds when incoming generation is equal to FM generation
         vector<ConsistencyUnitId> consistencyUnitIds;
@@ -229,46 +236,46 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, consistencyUnitIds, VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
         
-        VERIFY_ARE_EQUAL(static_cast<size_t>(20), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(28, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(28, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(28, endVersion);
+        expect(static_cast<size_t>(20) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(28 == endVersion) << fatal;
 
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, consistencyUnitIds, VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(19), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(6, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(28, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(28, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(28, endVersion);
+        expect(static_cast<size_t>(19) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(6 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(28 == endVersion) << fatal;
 
         // Resolve request includes explicit ConsistencyUnitIds when incoming generation is less than FM generation
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, GenerationNumber(), consistencyUnitIds, VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(20), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(28, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(28, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(28, endVersion);
+        expect(static_cast<size_t>(20) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(28 == endVersion) << fatal;
 
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, GenerationNumber(), consistencyUnitIds, VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(20), entriesToUpdate.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), versionRangesToUpdate.VersionRanges.size());
-        VERIFY_ARE_EQUAL(1, versionRangesToUpdate.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(28, versionRangesToUpdate.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(28, fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion);
-        VERIFY_ARE_EQUAL(28, endVersion);
+        expect(static_cast<size_t>(20) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
+        expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
+        expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
+        expect(28 == endVersion) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestBroadcast)
+    void Cases::TestBroadcast()
     {
         FMServiceLookupTable & lookupTable = fm_->FailoverUnitCacheObj.ServiceLookupTable;
 
@@ -277,7 +284,7 @@ namespace FailoverManagerUnitTest
         //
         ServiceTableUpdateMessageBody body;
         bool result = lookupTable.TryGetServiceTableUpdateMessageBody(body);
-        VERIFY_IS_FALSE(result);
+        expect(!(result)) << fatal;
 
         // Add 3 services having 5 FailoverUnits each.
         for (int i = 0; i < 3; i++)
@@ -292,7 +299,7 @@ namespace FailoverManagerUnitTest
             vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
             ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
         }
 
         //
@@ -301,12 +308,12 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body1;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body1);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body1.EndVersion, 16);
-        VERIFY_ARE_EQUAL(body1.VersionRangeCollection.VersionRanges.size(), 1);
-        VERIFY_ARE_EQUAL(body1.VersionRangeCollection.VersionRanges[0].StartVersion, 1);
-        VERIFY_ARE_EQUAL(body1.VersionRangeCollection.VersionRanges[0].EndVersion, 16);
-        VERIFY_ARE_EQUAL(body1.ServiceTableEntries.size(), 15);
+        expect(result) << fatal;
+        expect(body1.EndVersion == 16) << fatal;
+        expect(body1.VersionRangeCollection.VersionRanges.size() == 1) << fatal;
+        expect(body1.VersionRangeCollection.VersionRanges[0].StartVersion == 1) << fatal;
+        expect(body1.VersionRangeCollection.VersionRanges[0].EndVersion == 16) << fatal;
+        expect(body1.ServiceTableEntries.size() == 15) << fatal;
 
         //
         // Second broadcast should also contain all the entries becaues each update is broadcasted twice (by default)
@@ -314,12 +321,12 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body2;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body2);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body2.EndVersion, 16);
-        VERIFY_ARE_EQUAL(body2.VersionRangeCollection.VersionRanges.size(), 1);
-        VERIFY_ARE_EQUAL(body2.VersionRangeCollection.VersionRanges[0].StartVersion, 1);
-        VERIFY_ARE_EQUAL(body2.VersionRangeCollection.VersionRanges[0].EndVersion, 16);
-        VERIFY_ARE_EQUAL(body2.ServiceTableEntries.size(), 15);
+        expect(result) << fatal;
+        expect(body2.EndVersion == 16) << fatal;
+        expect(body2.VersionRangeCollection.VersionRanges.size() == 1) << fatal;
+        expect(body2.VersionRangeCollection.VersionRanges[0].StartVersion == 1) << fatal;
+        expect(body2.VersionRangeCollection.VersionRanges[0].EndVersion == 16) << fatal;
+        expect(body2.ServiceTableEntries.size() == 15) << fatal;
 
         //
         // Third broadcast should not contain any entry
@@ -327,10 +334,10 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body3;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body3);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body3.EndVersion, 16);
-        VERIFY_IS_TRUE(body3.VersionRangeCollection.IsEmpty);
-        VERIFY_ARE_EQUAL(body3.ServiceTableEntries.size(), 0);
+        expect(result) << fatal;
+        expect(body3.EndVersion == 16) << fatal;
+        expect(body3.VersionRangeCollection.IsEmpty) << fatal;
+        expect(body3.ServiceTableEntries.size() == 0) << fatal;
 
         //
         // Broadcast after a single update should only contain one entry
@@ -343,12 +350,12 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body4;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body4);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body4.EndVersion, 17);
-        VERIFY_ARE_EQUAL(body4.VersionRangeCollection.VersionRanges.size(), 1);
-        VERIFY_ARE_EQUAL(body4.VersionRangeCollection.VersionRanges[0].StartVersion, 16);
-        VERIFY_ARE_EQUAL(body4.VersionRangeCollection.VersionRanges[0].EndVersion, 17);
-        VERIFY_ARE_EQUAL(body4.ServiceTableEntries.size(), 1);
+        expect(result) << fatal;
+        expect(body4.EndVersion == 17) << fatal;
+        expect(body4.VersionRangeCollection.VersionRanges.size() == 1) << fatal;
+        expect(body4.VersionRangeCollection.VersionRanges[0].StartVersion == 16) << fatal;
+        expect(body4.VersionRangeCollection.VersionRanges[0].EndVersion == 17) << fatal;
+        expect(body4.ServiceTableEntries.size() == 1) << fatal;
 
         //
         // After another update, broadcast should only contain two entries
@@ -361,12 +368,12 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body5;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body5);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body5.EndVersion, 18);
-        VERIFY_ARE_EQUAL(body5.VersionRangeCollection.VersionRanges.size(), 1);
-        VERIFY_ARE_EQUAL(body5.VersionRangeCollection.VersionRanges[0].StartVersion, 16);
-        VERIFY_ARE_EQUAL(body5.VersionRangeCollection.VersionRanges[0].EndVersion, 18);
-        VERIFY_ARE_EQUAL(body5.ServiceTableEntries.size(), 2);
+        expect(result) << fatal;
+        expect(body5.EndVersion == 18) << fatal;
+        expect(body5.VersionRangeCollection.VersionRanges.size() == 1) << fatal;
+        expect(body5.VersionRangeCollection.VersionRanges[0].StartVersion == 16) << fatal;
+        expect(body5.VersionRangeCollection.VersionRanges[0].EndVersion == 18) << fatal;
+        expect(body5.ServiceTableEntries.size() == 2) << fatal;
 
         //
         // A failed update(FT1) should not be included in the broadcast. Since the failed
@@ -381,12 +388,12 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body6;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body6);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body6.EndVersion, 19);
-        VERIFY_ARE_EQUAL(body6.VersionRangeCollection.VersionRanges.size(), 1);
-        VERIFY_ARE_EQUAL(body6.VersionRangeCollection.VersionRanges[0].StartVersion, 17);
-        VERIFY_ARE_EQUAL(body6.VersionRangeCollection.VersionRanges[0].EndVersion, 19);
-        VERIFY_ARE_EQUAL(body6.ServiceTableEntries.size(), 1);
+        expect(result) << fatal;
+        expect(body6.EndVersion == 19) << fatal;
+        expect(body6.VersionRangeCollection.VersionRanges.size() == 1) << fatal;
+        expect(body6.VersionRangeCollection.VersionRanges[0].StartVersion == 17) << fatal;
+        expect(body6.VersionRangeCollection.VersionRanges[0].EndVersion == 19) << fatal;
+        expect(body6.ServiceTableEntries.size() == 1) << fatal;
 
         //
         // A successful update(FT1) after a failure(FT2) should create a hole in version ranges.
@@ -401,12 +408,12 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body7;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body7);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body7.EndVersion, 20);
-        VERIFY_ARE_EQUAL(body7.VersionRangeCollection.VersionRanges.size(), 1);
-        VERIFY_ARE_EQUAL(body7.VersionRangeCollection.VersionRanges[0].StartVersion, 18);
-        VERIFY_ARE_EQUAL(body7.VersionRangeCollection.VersionRanges[0].EndVersion, 20);
-        VERIFY_ARE_EQUAL(body7.ServiceTableEntries.size(), 1);
+        expect(result) << fatal;
+        expect(body7.EndVersion == 20) << fatal;
+        expect(body7.VersionRangeCollection.VersionRanges.size() == 1) << fatal;
+        expect(body7.VersionRangeCollection.VersionRanges[0].StartVersion == 18) << fatal;
+        expect(body7.VersionRangeCollection.VersionRanges[0].EndVersion == 20) << fatal;
+        expect(body7.ServiceTableEntries.size() == 1) << fatal;
 
         //
         // A failed update(FT1) followed by a successful update(FT2) should result in a hole in
@@ -425,12 +432,12 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body8;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body8);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body8.EndVersion, 22);
-        VERIFY_ARE_EQUAL(body8.VersionRangeCollection.VersionRanges.size(), 1);
-        VERIFY_ARE_EQUAL(body8.VersionRangeCollection.VersionRanges[0].StartVersion, 19);
-        VERIFY_ARE_EQUAL(body8.VersionRangeCollection.VersionRanges[0].EndVersion, 22);
-        VERIFY_ARE_EQUAL(body8.ServiceTableEntries.size(), 2);
+        expect(result) << fatal;
+        expect(body8.EndVersion == 22) << fatal;
+        expect(body8.VersionRangeCollection.VersionRanges.size() == 1) << fatal;
+        expect(body8.VersionRangeCollection.VersionRanges[0].StartVersion == 19) << fatal;
+        expect(body8.VersionRangeCollection.VersionRanges[0].EndVersion == 22) << fatal;
+        expect(body8.ServiceTableEntries.size() == 2) << fatal;
 
         //
         // A failed update(FT1) followed by an eventual successful update(FT1) should fill
@@ -454,15 +461,21 @@ namespace FailoverManagerUnitTest
         ServiceTableUpdateMessageBody body9;
         result = lookupTable.TryGetServiceTableUpdateMessageBody(body9);
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(body9.EndVersion, 25);
-        VERIFY_ARE_EQUAL(body9.VersionRangeCollection.VersionRanges.size(), 1);
-        VERIFY_ARE_EQUAL(body9.VersionRangeCollection.VersionRanges[0].StartVersion, 20);
-        VERIFY_ARE_EQUAL(body9.VersionRangeCollection.VersionRanges[0].EndVersion, 25);
-        VERIFY_ARE_EQUAL(body9.ServiceTableEntries.size(), 3);
+        expect(result) << fatal;
+        expect(body9.EndVersion == 25) << fatal;
+        expect(body9.VersionRangeCollection.VersionRanges.size() == 1) << fatal;
+        expect(body9.VersionRangeCollection.VersionRanges[0].StartVersion == 20) << fatal;
+        expect(body9.VersionRangeCollection.VersionRanges[0].EndVersion == 25) << fatal;
+        expect(body9.ServiceTableEntries.size() == 3) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestFMServiceLookupTableSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestFMServiceLookupTableSuite/TestServiceLookupTable"_test = [] { Cases().TestServiceLookupTable(); };
+        "TestFMServiceLookupTableSuite/TestBroadcast"_test = [] { Cases().TestBroadcast(); };
+    };
+    }
 
     bool TestFMServiceLookupTable::MethodSetup()
     {

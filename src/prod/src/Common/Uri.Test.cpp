@@ -7,9 +7,12 @@
 #include <string>
 #include "Common/macro.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "AssertWF.h"
+
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 
@@ -19,9 +22,22 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(UriTestSuite,UriTest)
+    namespace UriTestSuite
+    {
+    struct Cases : UriTest
+    {
+        void UriCreationTest();
+        void UriSchemeCompareTest();
+        void UriAuthorityCompareTest();
+        void UriPathCompareTest();
+        void UriToStringTest();
+        void UriParseTest();
+        void LessThanTest();
+        void UnicodeTest();
+        void UnicodeSurrogatePairsTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(UriCreationTest)
+    void Cases::UriCreationTest()
     {
         Uri one(L"scheme");
         Uri two(L"scheme", L"auth");
@@ -41,7 +57,7 @@ namespace Common
         CODING_ERROR_ASSERT(three.Path != five.Path);
     }
 
-    BOOST_AUTO_TEST_CASE(UriSchemeCompareTest)
+    void Cases::UriSchemeCompareTest()
     {
         Uri one(L"red");
         Uri two(L"Red");
@@ -53,7 +69,7 @@ namespace Common
         CODING_ERROR_ASSERT(one != three);
     }
 
-    BOOST_AUTO_TEST_CASE(UriAuthorityCompareTest)
+    void Cases::UriAuthorityCompareTest()
     {
         Uri one(L"green", L"square");
         Uri two(L"green", L"Square");            
@@ -80,7 +96,7 @@ namespace Common
         CODING_ERROR_ASSERT(six.Authority == eight.Authority);
     }
 
-    BOOST_AUTO_TEST_CASE(UriPathCompareTest)
+    void Cases::UriPathCompareTest()
     {
         Uri one(L"gold", L"triangle", L"dim");
         Uri two(L"gold", L"triangle", L"dim");
@@ -95,7 +111,7 @@ namespace Common
         CODING_ERROR_ASSERT(three != five);
     }
 
-    BOOST_AUTO_TEST_CASE(UriToStringTest)
+    void Cases::UriToStringTest()
     {
         Uri one(L"orange", L"pentagon", L"cloudy");
         Uri two(L"purple", L"hexagon");
@@ -106,7 +122,7 @@ namespace Common
         CODING_ERROR_ASSERT(three.ToString() == L"fuchsia:");
     }
 
-    BOOST_AUTO_TEST_CASE(UriParseTest)
+    void Cases::UriParseTest()
     {
         std::wstring zero = L"amber:";
         std::wstring one = L"pink://";
@@ -183,7 +199,7 @@ namespace Common
         CODING_ERROR_ASSERT(temp.ToString() == tempS);
     }
 
-    BOOST_AUTO_TEST_CASE(LessThanTest)
+    void Cases::LessThanTest()
     {
         Uri one(L"bronze");
         Uri two(L"Copper");
@@ -210,7 +226,7 @@ namespace Common
         CODING_ERROR_ASSERT(twelve < eleven);
     }
 
-    BOOST_AUTO_TEST_CASE(UnicodeTest)
+    void Cases::UnicodeTest()
     {
         Uri uri;
 
@@ -223,8 +239,8 @@ namespace Common
         unicode.push_back(L'\uCACE');
         unicode.push_back(L'\u3060'); // Hiragana
 
-        VERIFY_IS_TRUE(Uri::TryParse(unicode, uri));
-        VERIFY_IS_TRUE(uri.ToString() == unicode);
+        expect(Uri::TryParse(unicode, uri)) << fatal;
+        expect(uri.ToString() == unicode) << fatal;
 
         // *** combining diacritical marks
         unicode = L"unicodetest2:/";
@@ -242,8 +258,8 @@ namespace Common
         unicode.push_back(L'\uB00D');
         unicode.push_back(L'\u036F');
 
-        VERIFY_IS_TRUE(Uri::TryParse(unicode, uri));
-        VERIFY_IS_TRUE(uri.ToString() == unicode);
+        expect(Uri::TryParse(unicode, uri)) << fatal;
+        expect(uri.ToString() == unicode) << fatal;
 
         // *** combining diacritical marks supplement
         unicode = L"unicodetest3:/";
@@ -261,8 +277,8 @@ namespace Common
         unicode.push_back(L'\uB00D');
         unicode.push_back(L'\u1DFF');
 
-        VERIFY_IS_TRUE(Uri::TryParse(unicode, uri));
-        VERIFY_IS_TRUE(uri.ToString() == unicode);
+        expect(Uri::TryParse(unicode, uri)) << fatal;
+        expect(uri.ToString() == unicode) << fatal;
 
         // *** combining half marks
         unicode = L"unicodetest4:/";
@@ -280,8 +296,8 @@ namespace Common
         unicode.push_back(L'\uB00D');
         unicode.push_back(L'\uFE2F');
 
-        VERIFY_IS_TRUE(Uri::TryParse(unicode, uri));
-        VERIFY_IS_TRUE(uri.ToString() == unicode);
+        expect(Uri::TryParse(unicode, uri)) << fatal;
+        expect(uri.ToString() == unicode) << fatal;
 
         // *** combining diacritical marks for symbols
         unicode = L"unicodetest5:/";
@@ -299,11 +315,11 @@ namespace Common
         unicode.push_back(L'\uB00D');
         unicode.push_back(L'\u20FF');
 
-        VERIFY_IS_TRUE(Uri::TryParse(unicode, uri));
-        VERIFY_IS_TRUE(uri.ToString() == unicode);
+        expect(Uri::TryParse(unicode, uri)) << fatal;
+        expect(uri.ToString() == unicode) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UnicodeSurrogatePairsTest)
+    void Cases::UnicodeSurrogatePairsTest()
     {
         Uri uri;
 
@@ -336,8 +352,8 @@ namespace Common
         unicode.push_back(static_cast<wchar_t>(0xDBFF));
         unicode.push_back(static_cast<wchar_t>(0xDFFF));
 
-        VERIFY_IS_TRUE(Uri::TryParse(unicode, uri));
-        VERIFY_IS_TRUE(uri.ToString() == unicode);
+        expect(Uri::TryParse(unicode, uri)) << fatal;
+        expect(uri.ToString() == unicode) << fatal;
 
         // *** reverse byte order of the above (no byte ordering is assumed)
         unicode = L"surrogatepairs2:/";
@@ -368,8 +384,8 @@ namespace Common
         unicode.push_back(static_cast<wchar_t>(0xDFFF));
         unicode.push_back(static_cast<wchar_t>(0xDBFF));
 
-        VERIFY_IS_TRUE(Uri::TryParse(unicode, uri));
-        VERIFY_IS_TRUE(uri.ToString() == unicode);
+        expect(Uri::TryParse(unicode, uri)) << fatal;
+        expect(uri.ToString() == unicode) << fatal;
 
         // *** missing leading code
         unicode = L"surrogatepairs3:/";
@@ -394,7 +410,7 @@ namespace Common
         // last in range
         unicode.push_back(static_cast<wchar_t>(0xDFFF));
 
-        VERIFY_IS_FALSE(Uri::TryParse(unicode, uri));
+        expect(!(Uri::TryParse(unicode, uri))) << fatal;
 
         // *** missing trailing code
         unicode = L"surrogatepairs4:/";
@@ -419,7 +435,7 @@ namespace Common
         // last in range
         unicode.push_back(static_cast<wchar_t>(0xDBFF));
 
-        VERIFY_IS_FALSE(Uri::TryParse(unicode, uri));
+        expect(!(Uri::TryParse(unicode, uri))) << fatal;
 
         // *** code is surrounded by non-surrogate code
         unicode = L"surrogatepairs5:/";
@@ -452,8 +468,21 @@ namespace Common
         unicode.push_back(static_cast<wchar_t>(0xDBFF));
         unicode.push_back(static_cast<wchar_t>(0xB00D));
 
-        VERIFY_IS_FALSE(Uri::TryParse(unicode, uri));
+        expect(!(Uri::TryParse(unicode, uri))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"UriTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "UriTestSuite/UriCreationTest"_test = [] { Cases().UriCreationTest(); };
+        "UriTestSuite/UriSchemeCompareTest"_test = [] { Cases().UriSchemeCompareTest(); };
+        "UriTestSuite/UriAuthorityCompareTest"_test = [] { Cases().UriAuthorityCompareTest(); };
+        "UriTestSuite/UriPathCompareTest"_test = [] { Cases().UriPathCompareTest(); };
+        "UriTestSuite/UriToStringTest"_test = [] { Cases().UriToStringTest(); };
+        "UriTestSuite/UriParseTest"_test = [] { Cases().UriParseTest(); };
+        "UriTestSuite/LessThanTest"_test = [] { Cases().LessThanTest(); };
+        "UriTestSuite/UnicodeTest"_test = [] { Cases().UnicodeTest(); };
+        "UriTestSuite/UnicodeSurrogatePairsTest"_test = [] { Cases().UnicodeSurrogatePairsTest(); };
+    };
+    }
 }

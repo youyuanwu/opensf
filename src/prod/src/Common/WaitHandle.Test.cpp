@@ -5,38 +5,47 @@
 
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
-    BOOST_AUTO_TEST_SUITE(TestWaitHandle)
+    namespace TestWaitHandle
+    {
 
-    BOOST_AUTO_TEST_CASE(AutoResetEventTest)
+    static void AutoResetEventTest()
     {
         AutoResetEvent a(false);
 
-        BOOST_REQUIRE(a.WaitOne(0) == false);
+        expect(a.WaitOne(0) == false) << fatal;
 
         a.Set();
-        BOOST_REQUIRE(a.WaitOne(0));
+        expect(a.WaitOne(0)) << fatal;
 
-        BOOST_REQUIRE(a.WaitOne(0) == false);
+        expect(a.WaitOne(0) == false) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ManualResetEventTest)
+    static void ManualResetEventTest()
     {
         ManualResetEvent a(false);
 
-        BOOST_REQUIRE(a.WaitOne(0) == false);
+        expect(a.WaitOne(0) == false) << fatal;
 
         a.Set();
-        BOOST_REQUIRE(a.WaitOne(0));
-        BOOST_REQUIRE(a.WaitOne(0));
+        expect(a.WaitOne(0)) << fatal;
+        expect(a.WaitOne(0)) << fatal;
 
         a.Reset();
-        BOOST_REQUIRE(a.WaitOne(0) == false);
+        expect(a.WaitOne(0) == false) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestWaitHandle"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestWaitHandle/AutoResetEventTest"_test = AutoResetEventTest;
+        "TestWaitHandle/ManualResetEventTest"_test = ManualResetEventTest;
+    };
+    }
 } // end namespace Common

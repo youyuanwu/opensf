@@ -22,7 +22,7 @@ namespace Data
 #include "FileFormatTestHelper.h"
 
 #define TEST_COMMIT_ASYNC(txnSPtr) \
-    VERIFY_IS_TRUE(NT_SUCCESS(co_await txnSPtr->CommitAsync())) \
+    boost::ut::expect(NT_SUCCESS(co_await txnSPtr->CommitAsync())) << boost::ut::fatal \
 
 #define TEST_COMMIT_ASYNC_STATUS(txnSPtr, status) \
-    VERIFY_ARE_EQUAL(co_await txnSPtr->CommitAsync(), status)
+    boost::ut::expect((co_await txnSPtr->CommitAsync()) == status) << boost::ut::fatal

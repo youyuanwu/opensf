@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
 #include "Common/Random.h"
 #include "Common/TimeSpan.h"
 
+import boost.ut;
 import opensf.failover.requests;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Common;
@@ -16,11 +19,18 @@ class TestSendReceiveToFMOperation
 {
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestSendReceiveToFMOperationSuite,TestSendReceiveToFMOperation)
+namespace TestSendReceiveToFMOperationSuite
+{
+struct Cases : TestSendReceiveToFMOperation
+{
+    void DelayCalculatorWithJitterTest();
+    void DelayCalculatorWithIntervalLessThanOneDoesNotUseJitter();
+};
 
-BOOST_AUTO_TEST_CASE(DelayCalculatorWithJitterTest)
+void Cases::DelayCalculatorWithJitterTest()
 {
     auto baseInterval = TimeSpan::FromSeconds(10);
     auto maxJitter = 0.3;
@@ -37,10 +47,10 @@ BOOST_AUTO_TEST_CASE(DelayCalculatorWithJitterTest)
     auto expectedDelay = baseInterval + TimeSpan::FromSeconds(maxJitterInterval.TotalSeconds() * r.NextDouble());
     auto actualDelay = delayCalculator.GetDelay();
 
-    BOOST_REQUIRE_MESSAGE(expectedDelay == actualDelay, "Jitter: Delay");
+    expect(expectedDelay == actualDelay) << "Jitter: Delay" << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(DelayCalculatorWithIntervalLessThanOneDoesNotUseJitter)
+void Cases::DelayCalculatorWithIntervalLessThanOneDoesNotUseJitter()
 {
     auto baseInterval = TimeSpan::FromSeconds(0.5);
     auto maxJitter = 0.3;
@@ -56,10 +66,16 @@ BOOST_AUTO_TEST_CASE(DelayCalculatorWithIntervalLessThanOneDoesNotUseJitter)
     auto expectedDelay = baseInterval;
     auto actualDelay = delayCalculator.GetDelay();
 
-    BOOST_REQUIRE_MESSAGE(expectedDelay == actualDelay, "Jitter: Delay");
+    expect(expectedDelay == actualDelay) << "Jitter: Delay" << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestSendReceiveToFMOperationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestSendReceiveToFMOperationSuite/DelayCalculatorWithJitterTest"_test = [] { Cases().DelayCalculatorWithJitterTest(); };
+    "Unit/TestSendReceiveToFMOperationSuite/DelayCalculatorWithIntervalLessThanOneDoesNotUseJitter"_test = [] { Cases().DelayCalculatorWithIntervalLessThanOneDoesNotUseJitter(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

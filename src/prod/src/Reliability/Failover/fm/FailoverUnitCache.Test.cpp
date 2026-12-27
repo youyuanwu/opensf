@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestTypes.h"
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
@@ -12,8 +10,11 @@
 #include "CacheTypes.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FailoverManagerUnitTest
 {
@@ -28,11 +29,11 @@ namespace FailoverManagerUnitTest
     {
     protected:
 
-        TestFailoverUnitCache() { BOOST_REQUIRE(MethodSetup()); }
-        TEST_METHOD_SETUP(MethodSetup);
+        TestFailoverUnitCache() { expect(MethodSetup()) << fatal; }
+        bool MethodSetup();
 
-        ~TestFailoverUnitCache() { BOOST_REQUIRE(MethodCleanup()); }
-        TEST_METHOD_CLEANUP(MethodCleanup);
+        ~TestFailoverUnitCache() { expect(MethodCleanup()) << fatal; }
+        bool MethodCleanup();
 
         void CreateFailoverUnitsFromService(ServiceInfoSPtr const& serviceInfo, vector<FailoverUnitUPtr> & failoverUnits);
 
@@ -43,18 +44,24 @@ namespace FailoverManagerUnitTest
         vector<ServiceInfoSPtr> services_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestFailoverUnitCacheSuite,TestFailoverUnitCache)
+    namespace TestFailoverUnitCacheSuite
+    {
+    struct Cases : TestFailoverUnitCache
+    {
+        void BasicTest();
+        void VisitorTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicTest)
+    void Cases::BasicTest()
     {
         FailoverUnitCache cache(*fm_, failoverUnits_, 0, *root_);
 
-        VERIFY_ARE_EQUAL(30u, cache.Count);
+        expect(30u == cache.Count) << fatal;
 
         cache.ServiceLookupTable.Dispose();
     }
 
-    BOOST_AUTO_TEST_CASE(VisitorTest)
+    void Cases::VisitorTest()
     {
         FailoverUnitCache cache(*fm_, failoverUnits_, 0, *root_);
 
@@ -66,12 +73,18 @@ namespace FailoverManagerUnitTest
             fuSet.insert(failoverUnit->Id);
         }
 
-        VERIFY_ARE_EQUAL(30u, fuSet.size());
+        expect(30u == fuSet.size()) << fatal;
 
         cache.ServiceLookupTable.Dispose();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestFailoverUnitCacheSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestFailoverUnitCacheSuite/BasicTest"_test = [] { Cases().BasicTest(); };
+        "TestFailoverUnitCacheSuite/VisitorTest"_test = [] { Cases().VisitorTest(); };
+    };
+    }
 
     void TestFailoverUnitCache::CreateFailoverUnitsFromService(ServiceInfoSPtr const& serviceInfo, vector<FailoverUnitUPtr> & failoverUnits)
     {

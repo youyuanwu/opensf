@@ -6,8 +6,11 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include "Reliability/Failover/ra/Diagnostics.FailoverUnitEventData.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -27,16 +30,16 @@ class TestStateMachine_ReconfigurationSlowTraceEvent : public StateMachineTestBa
 protected:
     TestStateMachine_ReconfigurationSlowTraceEvent()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestStateMachine_ReconfigurationSlowTraceEvent()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void ExecuteReconfigurationCheckAndVerifyTraceEvents(FailoverUnitReconfigurationStage::Enum reason, std::wstring reportContents);
     void VerifyEventData(FailoverUnitReconfigurationStage::Enum reason, std::wstring reportContents);
@@ -98,32 +101,47 @@ void TestStateMachine_ReconfigurationSlowTraceEvent::ValidateEmptyEvents()
     Verify::IsTrue(Test.StateItemHelpers.EventWriterHelper.IsTracedEventsEmpty());
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReconfigurationSlowTraceEventSuite, TestStateMachine_ReconfigurationSlowTraceEvent)
+namespace TestStateMachine_ReconfigurationSlowTraceEventSuite
+{
+struct Cases : TestStateMachine_ReconfigurationSlowTraceEvent
+{
+    void Phase4_ReplicaMessageStateRAReplyPendingHealthReportTest();
+    void Phase4_ReplicaMessageStateRAReplyPendingInBuildHealthReportTest();
+    void Phase4_LocalReplicaNotRepliedHealthReportTest();
+    void Phase4_ClearReconfigurationStuckWarningHealthReportTest();
+    void Phase3_PcBelowReadQuorumHealthReportTest();
+    void Phase3_ClearReconfigurationStuckWarningHealthReportTest();
+    void Phase2_ClearReconfigurationStuckWarningHealthReportTest();
+    void Phase1_DataLossReconfigurationStuckWarningHealthReportTest();
+    void Phase1_ClearReportGetLSNCompleteTest();
+    void Phase0_ClearDemoteStuckReportTest();
+};
 
-BOOST_AUTO_TEST_CASE(Phase4_ReplicaMessageStateRAReplyPendingHealthReportTest)
+void Cases::Phase4_ReplicaMessageStateRAReplyPendingHealthReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1] [P/S/S RD U RA F 3:1]");
 
     ExecuteReconfigurationCheckAndVerifyTraceEvents(FailoverUnitReconfigurationStage::Phase4_Activate, L"Waiting for response from 1 replicas");
 }
 
-BOOST_AUTO_TEST_CASE(Phase4_ReplicaMessageStateRAReplyPendingInBuildHealthReportTest)
+void Cases::Phase4_ReplicaMessageStateRAReplyPendingInBuildHealthReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1] [P/S/S IB U RA F 3:1]");
 
     ExecuteReconfigurationCheckAndVerifyTraceEvents(FailoverUnitReconfigurationStage::Phase4_Activate, L"Waiting for response from 1 replicas");
 }
 
-BOOST_AUTO_TEST_CASE(Phase4_LocalReplicaNotRepliedHealthReportTest)
+void Cases::Phase4_LocalReplicaNotRepliedHealthReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U RAP F 1:1] [S/S/S RD U N F 2:1] [P/S/S RD U N F 3:1]");
 
     ExecuteReconfigurationCheckAndVerifyTraceEvents(FailoverUnitReconfigurationStage::Phase4_Activate, L"Waiting for response from the local replica");
 }
 
-BOOST_AUTO_TEST_CASE(Phase4_ClearReconfigurationStuckWarningHealthReportTest)
+void Cases::Phase4_ClearReconfigurationStuckWarningHealthReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1] [P/S/S RD U RA F 3:1]");
 
@@ -135,7 +153,7 @@ BOOST_AUTO_TEST_CASE(Phase4_ClearReconfigurationStuckWarningHealthReportTest)
 }
 
 
-BOOST_AUTO_TEST_CASE(Phase3_PcBelowReadQuorumHealthReportTest)
+void Cases::Phase3_PcBelowReadQuorumHealthReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U RA F 3:1]");
 
@@ -143,7 +161,7 @@ BOOST_AUTO_TEST_CASE(Phase3_PcBelowReadQuorumHealthReportTest)
 }
 
 
-BOOST_AUTO_TEST_CASE(Phase3_ClearReconfigurationStuckWarningHealthReportTest)
+void Cases::Phase3_ClearReconfigurationStuckWarningHealthReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1] [P/S/S RD U RA F 3:1]");
 
@@ -154,7 +172,7 @@ BOOST_AUTO_TEST_CASE(Phase3_ClearReconfigurationStuckWarningHealthReportTest)
     ValidateEmptyEvents();
 }
 
-BOOST_AUTO_TEST_CASE(Phase2_ClearReconfigurationStuckWarningHealthReportTest)
+void Cases::Phase2_ClearReconfigurationStuckWarningHealthReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase2_Catchup 411/422/422 1:1 CM [S/N/P RD U N F 1:1] [S/N/S RD U N F 2:1] [P/N/S RD U N F 3:1]");
 
@@ -165,14 +183,14 @@ BOOST_AUTO_TEST_CASE(Phase2_ClearReconfigurationStuckWarningHealthReportTest)
     ValidateEmptyEvents();
 }
 
-BOOST_AUTO_TEST_CASE(Phase1_DataLossReconfigurationStuckWarningHealthReportTest)
+void Cases::Phase1_DataLossReconfigurationStuckWarningHealthReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase1_GetLSN 411/422/422 1:1 CM [S/N/P RD U N F 1:1 1 1] [S/N/S DD D N F 2:1] [S/N/S DD D N F 3:1] [S/N/S DD D N F 4:1] [P/N/S DD D N F 5:1]");
 
     ExecuteReconfigurationCheckAndVerifyTraceEvents(FailoverUnitReconfigurationStage::Phase1_GetLSN, L"Waiting for response from Failover Manager");
 }
 
-BOOST_AUTO_TEST_CASE(Phase1_ClearReportGetLSNCompleteTest)
+void Cases::Phase1_ClearReportGetLSNCompleteTest()
 {
     Test.AddFT(L"SP1", L"O Phase1_GetLSN 411/422/422 1:1 CM [S/N/P RD U N F 1:1 1 1] [S/N/S RD U N F 2:1] [P/N/S RD U RA F 3:1]");
 
@@ -183,7 +201,7 @@ BOOST_AUTO_TEST_CASE(Phase1_ClearReportGetLSNCompleteTest)
     ValidateEmptyEvents();
 }
 
-BOOST_AUTO_TEST_CASE(Phase0_ClearDemoteStuckReportTest)
+void Cases::Phase0_ClearDemoteStuckReportTest()
 {
     Test.AddFT(L"SP1", L"O Phase0_Demote 411/000/422 {411:0} 1:1 CMBN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S DD D N F 3:1]");
 
@@ -196,7 +214,21 @@ BOOST_AUTO_TEST_CASE(Phase0_ClearDemoteStuckReportTest)
 
 
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase4_ReplicaMessageStateRAReplyPendingHealthReportTest"_test = [] { Cases().Phase4_ReplicaMessageStateRAReplyPendingHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase4_ReplicaMessageStateRAReplyPendingInBuildHealthReportTest"_test = [] { Cases().Phase4_ReplicaMessageStateRAReplyPendingInBuildHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase4_LocalReplicaNotRepliedHealthReportTest"_test = [] { Cases().Phase4_LocalReplicaNotRepliedHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase4_ClearReconfigurationStuckWarningHealthReportTest"_test = [] { Cases().Phase4_ClearReconfigurationStuckWarningHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase3_PcBelowReadQuorumHealthReportTest"_test = [] { Cases().Phase3_PcBelowReadQuorumHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase3_ClearReconfigurationStuckWarningHealthReportTest"_test = [] { Cases().Phase3_ClearReconfigurationStuckWarningHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase2_ClearReconfigurationStuckWarningHealthReportTest"_test = [] { Cases().Phase2_ClearReconfigurationStuckWarningHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase1_DataLossReconfigurationStuckWarningHealthReportTest"_test = [] { Cases().Phase1_DataLossReconfigurationStuckWarningHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase1_ClearReportGetLSNCompleteTest"_test = [] { Cases().Phase1_ClearReportGetLSNCompleteTest(); };
+    "StateMachine/TestStateMachine_ReconfigurationSlowTraceEventSuite/Phase0_ClearDemoteStuckReportTest"_test = [] { Cases().Phase0_ClearDemoteStuckReportTest(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

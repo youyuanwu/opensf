@@ -6,16 +6,18 @@
 #include "Common/OperationFlags.h"
 #include "Common/Environment.h"
 #include "ImageStoreTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
 #endif
 
 #define ONE_MEGABYTE 1024 * 1024
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -30,10 +32,10 @@ StringLiteral TraceTag("ImageStoreTest");
 class FileImageStoreTests
 {
 protected:
-    FileImageStoreTests() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~FileImageStoreTests() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    FileImageStoreTests() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~FileImageStoreTests() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void GenerateFile(wstring const & fileName);
     void GenerateLargeFile(wstring const & fileName);
@@ -87,7 +89,7 @@ void FileImageStoreTests::GenerateFile(wstring const & fileName)
         "Opened file {0}:{1}", 
         fileName,
         error);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
     f.Write(Content->c_str(), (int) Content->size());
     f.Close();
@@ -116,7 +118,7 @@ void FileImageStoreTests::GenerateLargeFile(wstring const & fileName)
         "Opened file {0}:{1}", 
         fileName,
         error);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
     for (int i = 0; i < 700 * 1024; i++)
     {
@@ -138,7 +140,7 @@ void FileImageStoreTests::DeleteDirectory(wstring const & dirName)
         "Delete {0} returned {1}",
         dirName,
         error);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 }
 
 void FileImageStoreTests::DeleteFile(wstring const & fileName)
@@ -156,7 +158,7 @@ void FileImageStoreTests::DeleteFile(wstring const & fileName)
         "Delete {0} returned {1}",
         fileName,
         error);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 }
 
 void FileImageStoreTests::CleanupFoldersAndFiles()
@@ -179,15 +181,34 @@ void FileImageStoreTests::InitializeTest()
         "Creating {0}", 
         *StoreDir);
 
-    VERIFY_IS_TRUE(Directory::Create2(*StoreDir).IsSuccess());
+    expect(Directory::Create2(*StoreDir).IsSuccess()) << fatal;
     Trace.WriteInfo(TraceTag,
         L"Initialize",
         "Test Initialized.");
 }
 
-BOOST_FIXTURE_TEST_SUITE(FileImageStoreTestSuite, FileImageStoreTests)
+namespace FileImageStoreTestSuite
+{
+struct Cases : FileImageStoreTests
+{
+    void TestRemoveRemoteContentNoCache();
+    void TestRemoveRemoteContentWithCache();
+    void TestUploadContentWithCache();
+    void UploadFromReadOnlyWorkingDirectory();
+    void TestUploadContentNoCache();
+    void TestDownloadContentWithCacheEcho();
+    void TestDownloadContentWithCacheMultipleObjects();
+    void TestDownloadContentWithCache12LeveDir();
+    void TestDownloadContentWithCache();
+    void TestDownloadContentNoCache();
+    void TestEchoReDownload();
+    void TestEchoReUpload();
+    void TestParallelUploads();
+    void TestParallelUploadsAndDownloads();
+    void TestParallelDownloadArchive();
+};
 
-BOOST_AUTO_TEST_CASE(TestRemoveRemoteContentNoCache)
+void Cases::TestRemoveRemoteContentNoCache()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -198,9 +219,9 @@ BOOST_AUTO_TEST_CASE(TestRemoveRemoteContentNoCache)
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
     GenerateFile(Path::Combine(*StoreDir, *File1));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_TRUE(imageStoreUPtr->RemoveRemoteContent(*File1).IsSuccess());
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, *File1)));
+    expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
+    expect(imageStoreUPtr->RemoveRemoteContent(*File1).IsSuccess()) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, *File1)))) << fatal;
 
     wstring dir2File1 = FileImageStoreTests::GetDir2File1();
     wstring dir2File2 = FileImageStoreTests::GetDir2File2();
@@ -214,16 +235,16 @@ BOOST_AUTO_TEST_CASE(TestRemoveRemoteContentNoCache)
     wstring dir2 = FileImageStoreTests::GetDir2();
     objects.push_back(dir2);
 
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(imageStoreUPtr->RemoveRemoteContent(objects).IsSuccess());
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
+    expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(imageStoreUPtr->RemoveRemoteContent(objects).IsSuccess()) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, *File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestRemoveRemoteContentWithCache)
+void Cases::TestRemoveRemoteContentWithCache()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -238,11 +259,11 @@ BOOST_AUTO_TEST_CASE(TestRemoveRemoteContentWithCache)
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, *ImageCacheRoot);
     GenerateFile(Path::Combine(*StoreDir, *File1));
     GenerateFile(Path::Combine(*ImageCacheRoot, *File1));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_TRUE(imageStoreUPtr->RemoveRemoteContent(*File1).IsSuccess());
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, *File1)));
+    expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
+    expect(imageStoreUPtr->RemoveRemoteContent(*File1).IsSuccess()) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, *File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, *File1)))) << fatal;
 
     GenerateFile(Path::Combine(*StoreDir, *File1));
     GenerateFile(Path::Combine(*StoreDir, dir2File1));
@@ -256,22 +277,22 @@ BOOST_AUTO_TEST_CASE(TestRemoveRemoteContentWithCache)
     wstring dir2 = FileImageStoreTests::GetDir2();
     objects.push_back(dir2);
 
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, *File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_TRUE(imageStoreUPtr->RemoveRemoteContent(objects).IsSuccess());
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, *File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)));
+    expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, *File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File2))) << fatal;
+    expect(imageStoreUPtr->RemoveRemoteContent(objects).IsSuccess()) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, *File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File2)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, *File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestUploadContentWithCache)
+void Cases::TestUploadContentWithCache()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -292,13 +313,13 @@ BOOST_AUTO_TEST_CASE(TestUploadContentWithCache)
 
     wstring dir2 = FileImageStoreTests::GetDir2();
 
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_TRUE(imageStoreUPtr->UploadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)));
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File2)))) << fatal;
+    expect(imageStoreUPtr->UploadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File2))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)))) << fatal;
 
     InitializeTest();
     GenerateFile(dir2File1);
@@ -313,29 +334,29 @@ BOOST_AUTO_TEST_CASE(TestUploadContentWithCache)
     objects.push_back(*File1);
     objects.push_back(*File2);
 
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dirFile1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dirFile2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, *File2)));
-    VERIFY_IS_TRUE(imageStoreUPtr->UploadContent(objects, objects, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dirFile1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dirFile2)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, dirFile1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, dirFile2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, *File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*ImageCacheRoot, *File2)));
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File2)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dirFile1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dirFile2)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, *File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, *File2)))) << fatal;
+    expect(imageStoreUPtr->UploadContent(objects, objects, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File2))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dirFile1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dirFile2))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, *File2))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, dirFile1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, dirFile2)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, *File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*ImageCacheRoot, *File2)))) << fatal;
 }
 
 #if defined(PLATFORM_UNIX)
-BOOST_AUTO_TEST_CASE(UploadFromReadOnlyWorkingDirectory)
+void Cases::UploadFromReadOnlyWorkingDirectory()
 {
     InitializeTest();
     auto const original = Directory::GetCurrentDirectory();
@@ -344,18 +365,18 @@ BOOST_AUTO_TEST_CASE(UploadFromReadOnlyWorkingDirectory)
     GenerateFile(source);
 
     ImageStoreUPtr imageStore;
-    BOOST_REQUIRE(ImageStoreFactory::CreateImageStore(imageStore, SecureString(L"file:" + store), 1).IsSuccess());
+    expect(ImageStoreFactory::CreateImageStore(imageStore, SecureString(L"file:" + store), 1).IsSuccess()) << fatal;
     auto const readOnly = StringUtility::Utf16ToUtf8(*ImageCacheRoot);
-    BOOST_REQUIRE_EQUAL(::mkdir(readOnly.c_str(), 0500), 0);
+    expect(::mkdir(readOnly.c_str(), 0500) == 0) << fatal;
     Directory::SetCurrentDirectory(*ImageCacheRoot);
     KFinally([&] { Directory::SetCurrentDirectory(original); });
 
-    BOOST_REQUIRE(imageStore->UploadContent(*File1, source, TimeSpan::FromSeconds(5), CopyFlag::Overwrite).IsSuccess());
-    BOOST_CHECK(File::Exists(Path::Combine(store, *File1)));
+    expect(imageStore->UploadContent(*File1, source, TimeSpan::FromSeconds(5), CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(Path::Combine(store, *File1)));
 }
 #endif
 
-BOOST_AUTO_TEST_CASE(TestUploadContentNoCache)
+void Cases::TestUploadContentNoCache()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -373,11 +394,11 @@ BOOST_AUTO_TEST_CASE(TestUploadContentNoCache)
 
     wstring dir2 = FileImageStoreTests::GetDir2();
 
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_TRUE(imageStoreUPtr->UploadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File2)))) << fatal;
+    expect(imageStoreUPtr->UploadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File2))) << fatal;
 
     InitializeTest();
     GenerateFile(dir2File1);
@@ -396,22 +417,22 @@ BOOST_AUTO_TEST_CASE(TestUploadContentNoCache)
     objects.push_back(*File1);
     objects.push_back(*File2);
 
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dirFile1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, dirFile2)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_FALSE(File::Exists(Path::Combine(*StoreDir, *File2)));
-    VERIFY_IS_TRUE(imageStoreUPtr->UploadContent(objects, objects, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dir2File2)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dirFile1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, dirFile2)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*StoreDir, *File2)));
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dir2File2)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dirFile1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, dirFile2)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, *File1)))) << fatal;
+    expect(!(File::Exists(Path::Combine(*StoreDir, *File2)))) << fatal;
+    expect(imageStoreUPtr->UploadContent(objects, objects, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dir2File2))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dirFile1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, dirFile2))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
+    expect(File::Exists(Path::Combine(*StoreDir, *File2))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestDownloadContentWithCacheEcho)
+void Cases::TestDownloadContentWithCacheEcho()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -430,50 +451,50 @@ BOOST_AUTO_TEST_CASE(TestDownloadContentWithCacheEcho)
 
     wstring dir2 = FileImageStoreTests::GetDir2();
 
-    VERIFY_IS_FALSE(File::Exists(dir2File1));
-    VERIFY_IS_FALSE(File::Exists(dir2File2));
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)));
+    expect(!(File::Exists(dir2File1))) << fatal;
+    expect(!(File::Exists(dir2File2))) << fatal;
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2))) << fatal;
 
     // Delete store and delete edit copied files and then copy from cache. (To ensure it does copy from cache.)
-    VERIFY_IS_TRUE(Directory::Delete(*StoreDir, true).IsSuccess());
-    VERIFY_IS_TRUE(Directory::Delete(dir2, true).IsSuccess());
+    expect(Directory::Delete(*StoreDir, true).IsSuccess()) << fatal;
+    expect(Directory::Delete(dir2, true).IsSuccess()) << fatal;
     File::Delete(dir2File1, NOTHROW());
     GenerateFile(dir2File1);
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
 
     // Recreate the store (not the copied local version) and redownload to ensure it works.
-    VERIFY_IS_TRUE(Directory::Create2(*StoreDir).IsSuccess());
-    VERIFY_IS_TRUE(Directory::Delete(*ImageCacheRoot, true).IsSuccess());
+    expect(Directory::Create2(*StoreDir).IsSuccess()) << fatal;
+    expect(Directory::Delete(*ImageCacheRoot, true).IsSuccess()) << fatal;
     GenerateFile(Path::Combine(*StoreDir, dir2File1));
     GenerateFile(Path::Combine(*StoreDir, dir2File2));
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
 
     // Delete cache and make sure it is being copied from store.
-    VERIFY_IS_TRUE(Directory::Delete(dir2, true).IsSuccess());
-    VERIFY_IS_TRUE(Directory::Delete(Path::Combine(*ImageCacheRoot, dir2), true).IsSuccess());
+    expect(Directory::Delete(dir2, true).IsSuccess()) << fatal;
+    expect(Directory::Delete(Path::Combine(*ImageCacheRoot, dir2), true).IsSuccess()) << fatal;
     File::Delete(dir2File1, NOTHROW());
     GenerateFile(dir2File1);
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
 
     // Delete store and delete copied directory and then copy from cache. (To ensure it does copy from cache.)
-    VERIFY_IS_TRUE(Directory::Delete(*StoreDir, true).IsSuccess());
-    VERIFY_IS_TRUE(Directory::Delete(dir2, true).IsSuccess());
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(Directory::Delete(*StoreDir, true).IsSuccess()) << fatal;
+    expect(Directory::Delete(dir2, true).IsSuccess()) << fatal;
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestDownloadContentWithCacheMultipleObjects)
+void Cases::TestDownloadContentWithCacheMultipleObjects()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -500,28 +521,28 @@ BOOST_AUTO_TEST_CASE(TestDownloadContentWithCacheMultipleObjects)
     objects.push_back(*File1);
     objects.push_back(*File2);
 
-    VERIFY_IS_FALSE(File::Exists(dir2File1));
-    VERIFY_IS_FALSE(File::Exists(dir2File2));
-    VERIFY_IS_FALSE(File::Exists(dirFile1));
-    VERIFY_IS_FALSE(File::Exists(dirFile2));
-    VERIFY_IS_FALSE(File::Exists(*File1));
-    VERIFY_IS_FALSE(File::Exists(*File2));
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(objects, objects, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
-    VERIFY_IS_TRUE(File::Exists(dirFile1));
-    VERIFY_IS_TRUE(File::Exists(dirFile2));
-    VERIFY_IS_TRUE(File::Exists(*File1));
-    VERIFY_IS_TRUE(File::Exists(*File2));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, dirFile1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, dirFile2)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, *File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, *File2)));
+    expect(!(File::Exists(dir2File1))) << fatal;
+    expect(!(File::Exists(dir2File2))) << fatal;
+    expect(!(File::Exists(dirFile1))) << fatal;
+    expect(!(File::Exists(dirFile2))) << fatal;
+    expect(!(File::Exists(*File1))) << fatal;
+    expect(!(File::Exists(*File2))) << fatal;
+    expect(imageStoreUPtr->DownloadContent(objects, objects, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
+    expect(File::Exists(dirFile1)) << fatal;
+    expect(File::Exists(dirFile2)) << fatal;
+    expect(File::Exists(*File1)) << fatal;
+    expect(File::Exists(*File2)) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2))) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, dirFile1))) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, dirFile2))) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, *File1))) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, *File2))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestDownloadContentWithCache12LeveDir)
+void Cases::TestDownloadContentWithCache12LeveDir()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -541,12 +562,12 @@ BOOST_AUTO_TEST_CASE(TestDownloadContentWithCache12LeveDir)
     dir12File1 = Path::Combine(dir12File1, L"file1");
 
     GenerateFile(Path::Combine(*StoreDir, dir12File1));
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir12File1, dir12File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir12File1));
-    VERIFY_IS_TRUE(Directory::Delete(*Dir1, true).IsSuccess());
+    expect(imageStoreUPtr->DownloadContent(dir12File1, dir12File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir12File1)) << fatal;
+    expect(Directory::Delete(*Dir1, true).IsSuccess()) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestDownloadContentWithCache)
+void Cases::TestDownloadContentWithCache()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -565,25 +586,25 @@ BOOST_AUTO_TEST_CASE(TestDownloadContentWithCache)
 
     wstring dir2 = FileImageStoreTests::GetDir2();
 
-    VERIFY_IS_FALSE(File::Exists(dir2File1));
-    VERIFY_IS_FALSE(File::Exists(dir2File2));
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1)));
-    VERIFY_IS_TRUE(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2)));
+    expect(!(File::Exists(dir2File1))) << fatal;
+    expect(!(File::Exists(dir2File2))) << fatal;
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, dir2File1))) << fatal;
+    expect(File::Exists(Path::Combine(*ImageCacheRoot, dir2File2))) << fatal;
 
     // Delete store and delete copied directory and then copy from cache. (To ensure it does copy from cache.)
-    VERIFY_IS_TRUE(Directory::Delete(*StoreDir, true).IsSuccess());
-    VERIFY_IS_TRUE(Directory::Delete(dir2, true).IsSuccess());
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(Directory::Delete(*StoreDir, true).IsSuccess()) << fatal;
+    expect(Directory::Delete(dir2, true).IsSuccess()) << fatal;
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
 
     // Recreate the store (not the copied local version) and re-download to ensure it works.
     // We have to delete the Cache too else copy will be from the cache.
-    VERIFY_IS_TRUE(Directory::Create2(*StoreDir).IsSuccess());
-    VERIFY_IS_TRUE(Directory::Delete(*ImageCacheRoot, true).IsSuccess());
+    expect(Directory::Create2(*StoreDir).IsSuccess()) << fatal;
+    expect(Directory::Delete(*ImageCacheRoot, true).IsSuccess()) << fatal;
 
     wstring storeDirDir2File1 = Path::Combine(*StoreDir, dir2File1);
     GenerateFile(storeDirDir2File1);
@@ -591,40 +612,40 @@ BOOST_AUTO_TEST_CASE(TestDownloadContentWithCache)
     wstring storeDirDir2File2 = Path::Combine(*StoreDir, dir2File2);
     GenerateFile(storeDirDir2File2);
 
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
 
     DateTime sourceTime, destTime;
-    VERIFY_IS_TRUE(File::GetLastWriteTime(dir2File1, sourceTime).IsSuccess());
-    VERIFY_IS_TRUE(File::GetLastWriteTime(storeDirDir2File1, destTime).IsSuccess());
+    expect(File::GetLastWriteTime(dir2File1, sourceTime).IsSuccess()) << fatal;
+    expect(File::GetLastWriteTime(storeDirDir2File1, destTime).IsSuccess()) << fatal;
 
 #if !defined(PLATFORM_UNIX)
-    VERIFY_IS_TRUE(sourceTime == destTime);
+    expect(sourceTime == destTime) << fatal;
 #endif
 
-    VERIFY_IS_TRUE(File::GetLastWriteTime(dir2File2, sourceTime).IsSuccess());
-    VERIFY_IS_TRUE(File::GetLastWriteTime(storeDirDir2File2, destTime).IsSuccess());
+    expect(File::GetLastWriteTime(dir2File2, sourceTime).IsSuccess()) << fatal;
+    expect(File::GetLastWriteTime(storeDirDir2File2, destTime).IsSuccess()) << fatal;
 
 #if !defined(PLATFORM_UNIX)
-    VERIFY_IS_TRUE(sourceTime == destTime);
+    expect(sourceTime == destTime) << fatal;
 #endif
 
     // Delete store and delete copied directory and then copy from cache. (To ensure it does copy from cache.)
-    VERIFY_IS_TRUE(Directory::Delete(*StoreDir, true).IsSuccess());
-    VERIFY_IS_TRUE(Directory::Delete(dir2, true).IsSuccess());
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(Directory::Delete(*StoreDir, true).IsSuccess()) << fatal;
+    expect(Directory::Delete(dir2, true).IsSuccess()) << fatal;
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
 
     // Overwrite from the cache.
-    VERIFY_IS_TRUE(Directory::Delete(dir2, true).IsSuccess());
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(Directory::Delete(dir2, true).IsSuccess()) << fatal;
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestDownloadContentNoCache)
+void Cases::TestDownloadContentNoCache()
 {
     Trace.WriteInfo(
         TraceTag,
@@ -645,11 +666,11 @@ BOOST_AUTO_TEST_CASE(TestDownloadContentNoCache)
 
     wstring dir2 = FileImageStoreTests::GetDir2();
 
-    VERIFY_IS_FALSE(File::Exists(dir2File1));
-    VERIFY_IS_FALSE(File::Exists(dir2File2));
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
+    expect(!(File::Exists(dir2File1))) << fatal;
+    expect(!(File::Exists(dir2File2))) << fatal;
+    expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
     
     InitializeTest();
     GenerateFile(Path::Combine(*StoreDir, dir2File1));
@@ -663,22 +684,22 @@ BOOST_AUTO_TEST_CASE(TestDownloadContentNoCache)
     objects.push_back(*File1);
     objects.push_back(*File2);
 
-    VERIFY_IS_FALSE(File::Exists(dir2File1));
-    VERIFY_IS_FALSE(File::Exists(dir2File2));
-    VERIFY_IS_FALSE(File::Exists(dirFile1));
-    VERIFY_IS_FALSE(File::Exists(dirFile2));
-    VERIFY_IS_FALSE(File::Exists(*File1));
-    VERIFY_IS_FALSE(File::Exists(*File2));
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(objects, objects, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(dir2File1));
-    VERIFY_IS_TRUE(File::Exists(dir2File2));
-    VERIFY_IS_TRUE(File::Exists(dirFile1));
-    VERIFY_IS_TRUE(File::Exists(dirFile2));
-    VERIFY_IS_TRUE(File::Exists(*File1));
-    VERIFY_IS_TRUE(File::Exists(*File2));
+    expect(!(File::Exists(dir2File1))) << fatal;
+    expect(!(File::Exists(dir2File2))) << fatal;
+    expect(!(File::Exists(dirFile1))) << fatal;
+    expect(!(File::Exists(dirFile2))) << fatal;
+    expect(!(File::Exists(*File1))) << fatal;
+    expect(!(File::Exists(*File2))) << fatal;
+    expect(imageStoreUPtr->DownloadContent(objects, objects, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(dir2File1)) << fatal;
+    expect(File::Exists(dir2File2)) << fatal;
+    expect(File::Exists(dirFile1)) << fatal;
+    expect(File::Exists(dirFile2)) << fatal;
+    expect(File::Exists(*File1)) << fatal;
+    expect(File::Exists(*File2)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestEchoReDownload)
+void Cases::TestEchoReDownload()
 {
     InitializeTest();
     wstring storeFilePath = Path::Combine(*StoreDir, *File1);
@@ -686,15 +707,15 @@ BOOST_AUTO_TEST_CASE(TestEchoReDownload)
     ::SetFileAttributes(storeFilePath.c_str(), FILE_ATTRIBUTE_READONLY);
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(*File1));
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(*File1));
+    expect(imageStoreUPtr->DownloadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
+    expect(File::Exists(*File1)) << fatal;
+    expect(imageStoreUPtr->DownloadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
+    expect(File::Exists(*File1)) << fatal;
     ::SetFileAttributes((*File1).c_str(), FILE_ATTRIBUTE_NORMAL);
     ::SetFileAttributes(storeFilePath.c_str(), FILE_ATTRIBUTE_NORMAL);
 }
 
-BOOST_AUTO_TEST_CASE(TestEchoReUpload)
+void Cases::TestEchoReUpload()
 {
     InitializeTest();
     wstring storeFilePath = Path::Combine(*StoreDir, *File1);
@@ -702,15 +723,15 @@ BOOST_AUTO_TEST_CASE(TestEchoReUpload)
     ::SetFileAttributes((*File1).c_str(), FILE_ATTRIBUTE_READONLY);
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
-    VERIFY_IS_TRUE(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(storeFilePath));
-    VERIFY_IS_TRUE(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(storeFilePath));
+    expect(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
+    expect(File::Exists(storeFilePath)) << fatal;
+    expect(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Echo).IsSuccess()) << fatal;
+    expect(File::Exists(storeFilePath)) << fatal;
     ::SetFileAttributes((*File1).c_str(), FILE_ATTRIBUTE_NORMAL);
     ::SetFileAttributes(storeFilePath.c_str(), FILE_ATTRIBUTE_NORMAL);
 }
 
-BOOST_AUTO_TEST_CASE(TestParallelUploads)
+void Cases::TestParallelUploads()
 {
     InitializeTest();
     GenerateLargeFile(*File1);
@@ -727,7 +748,7 @@ BOOST_AUTO_TEST_CASE(TestParallelUploads)
         otherThreadUploadSucceeded = imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess();
         if (otherThreadUploadSucceeded)
         {
-            VERIFY_IS_TRUE(File::Exists(storeFilePath));
+            expect(File::Exists(storeFilePath)) << fatal;
         }
         eventToSet.Set();
     });
@@ -737,19 +758,19 @@ BOOST_AUTO_TEST_CASE(TestParallelUploads)
     thisThreadUploadSucceeded = imageStoreUPtr->UploadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess();
     if (thisThreadUploadSucceeded)
     {
-        VERIFY_IS_TRUE(File::Exists(storeFilePath));
+        expect(File::Exists(storeFilePath)) << fatal;
     }
     eventToSet.WaitOne();
-    VERIFY_IS_TRUE(otherThreadUploadSucceeded != thisThreadUploadSucceeded);
-    VERIFY_IS_TRUE(File::Exists(storeFilePath));
-    VERIFY_IS_TRUE(imageStoreUPtr->UploadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(storeFilePath));
+    expect(otherThreadUploadSucceeded != thisThreadUploadSucceeded) << fatal;
+    expect(File::Exists(storeFilePath)) << fatal;
+    expect(imageStoreUPtr->UploadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(storeFilePath)) << fatal;
     ::SetFileAttributes(File2->c_str(), FILE_ATTRIBUTE_NORMAL);
     ::SetFileAttributes(File1->c_str(), FILE_ATTRIBUTE_NORMAL);
     ::SetFileAttributes(storeFilePath.c_str(), FILE_ATTRIBUTE_NORMAL);
 }
 
-BOOST_AUTO_TEST_CASE(TestParallelUploadsAndDownloads)
+void Cases::TestParallelUploadsAndDownloads()
 {
     InitializeTest();
     GenerateLargeFile(*File1);
@@ -761,29 +782,29 @@ BOOST_AUTO_TEST_CASE(TestParallelUploadsAndDownloads)
     Threadpool::Post([&eventToSet, &startParallelDownload]() { 
         ImageStoreUPtr imageStoreUPtr;
         ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         startParallelDownload.Set();        
         
-        VERIFY_IS_TRUE(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
+        expect(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
 
         wstring storeFilePath = Path::Combine(*StoreDir, *File1);
-        VERIFY_IS_TRUE(File::Exists(storeFilePath));
+        expect(File::Exists(storeFilePath)) << fatal;
 
         eventToSet.Set();
     }); 
     
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
         
     startParallelDownload.WaitOne();
     Sleep(250);    
     
-    VERIFY_IS_FALSE(imageStoreUPtr->DownloadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
+    expect(!(imageStoreUPtr->DownloadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess())) << fatal;
     eventToSet.WaitOne();
-    VERIFY_IS_TRUE(imageStoreUPtr->DownloadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess());
-    VERIFY_IS_TRUE(File::Exists(*File1));
+    expect(imageStoreUPtr->DownloadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
+    expect(File::Exists(*File1)) << fatal;
 
     wstring storeFilePath = Path::Combine(*StoreDir, *File1);
 
@@ -792,7 +813,7 @@ BOOST_AUTO_TEST_CASE(TestParallelUploadsAndDownloads)
     ::SetFileAttributes(storeFilePath.c_str(), FILE_ATTRIBUTE_NORMAL);
 }
 
-BOOST_AUTO_TEST_CASE(TestParallelDownloadArchive)
+void Cases::TestParallelDownloadArchive()
 {
     InitializeTest();
 
@@ -815,7 +836,7 @@ BOOST_AUTO_TEST_CASE(TestParallelDownloadArchive)
 
     auto srcZip = ImageModelUtility::GetSubPackageArchiveFileName(srcDir);
     auto error = Directory::CreateArchive(srcDir, srcZip);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
     auto operationCount = 20;
     Common::ManualResetEvent downloadEvent;
@@ -827,7 +848,7 @@ BOOST_AUTO_TEST_CASE(TestParallelDownloadArchive)
         { 
             ImageStoreUPtr imageStoreUPtr;
             auto error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, *StoreRootUri, 1, *ImageCacheRoot);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             bool retry = false;
 
@@ -855,7 +876,7 @@ BOOST_AUTO_TEST_CASE(TestParallelDownloadArchive)
             
             Trace.WriteInfo(TraceTag, "DownloadContent({0}, {1}): {2}", srcDirName, destDir, error);
 
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             if (--pendingCount == 0)
             {
@@ -869,7 +890,7 @@ BOOST_AUTO_TEST_CASE(TestParallelDownloadArchive)
     for (auto ix=0; ix<fileCount; ++ix)
     {
         auto srcFile = Path::Combine(srcDir, wformatString("{0}{1}", fileNamePrefix, ix));
-        VERIFY_IS_TRUE(File::Exists(srcFile));
+        expect(File::Exists(srcFile)) << fatal;
         // Delete the files after validation
         DeleteFile(srcFile);
     }
@@ -877,7 +898,7 @@ BOOST_AUTO_TEST_CASE(TestParallelDownloadArchive)
     for (auto ix=0; ix<fileCount; ++ix)
     {
         auto destFile = Path::Combine(destDir, wformatString("{0}{1}", fileNamePrefix, ix));
-        VERIFY_IS_TRUE(File::Exists(destFile));
+        expect(File::Exists(destFile)) << fatal;
         DeleteFile(destFile);
     }
 
@@ -886,7 +907,29 @@ BOOST_AUTO_TEST_CASE(TestParallelDownloadArchive)
     DeleteDirectory(destDir);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"FileImageStoreTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    using boost::ut::operator/;
+    "FileImageStoreTestSuite/TestRemoveRemoteContentNoCache"_test = [] { Cases().TestRemoveRemoteContentNoCache(); };
+    "FileImageStoreTestSuite/TestRemoveRemoteContentWithCache"_test = [] { Cases().TestRemoveRemoteContentWithCache(); };
+    "FileImageStoreTestSuite/TestUploadContentWithCache"_test = [] { Cases().TestUploadContentWithCache(); };
+#if defined(PLATFORM_UNIX)
+    "FileImageStoreTestSuite/UploadFromReadOnlyWorkingDirectory"_test = [] { Cases().UploadFromReadOnlyWorkingDirectory(); };
+#endif
+    "FileImageStoreTestSuite/TestUploadContentNoCache"_test = [] { Cases().TestUploadContentNoCache(); };
+    "FileImageStoreTestSuite/TestDownloadContentWithCacheEcho"_test = [] { Cases().TestDownloadContentWithCacheEcho(); };
+    "FileImageStoreTestSuite/TestDownloadContentWithCacheMultipleObjects"_test = [] { Cases().TestDownloadContentWithCacheMultipleObjects(); };
+    "FileImageStoreTestSuite/TestDownloadContentWithCache12LeveDir"_test = [] { Cases().TestDownloadContentWithCache12LeveDir(); };
+    "FileImageStoreTestSuite/TestDownloadContentWithCache"_test = [] { Cases().TestDownloadContentWithCache(); };
+    "FileImageStoreTestSuite/TestDownloadContentNoCache"_test = [] { Cases().TestDownloadContentNoCache(); };
+    "FileImageStoreTestSuite/TestEchoReDownload"_test = [] { Cases().TestEchoReDownload(); };
+    "FileImageStoreTestSuite/TestEchoReUpload"_test = [] { Cases().TestEchoReUpload(); };
+    boost::ut::tag("manual") / "FileImageStoreTestSuite/TestParallelUploads"_test = [] { Cases().TestParallelUploads(); };
+    boost::ut::tag("manual") / "FileImageStoreTestSuite/TestParallelUploadsAndDownloads"_test = [] { Cases().TestParallelUploadsAndDownloads(); };
+    "FileImageStoreTestSuite/TestParallelDownloadArchive"_test = [] { Cases().TestParallelDownloadArchive(); };
+};
+}
 
 bool FileImageStoreTests::TestSetup()
 {

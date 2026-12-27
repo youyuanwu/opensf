@@ -6,8 +6,11 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.ReaderTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -24,10 +27,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestServiceTypeMapEntity
 {
 protected:
-    TestServiceTypeMapEntity() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestServiceTypeMapEntity() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestServiceTypeMapEntity() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestServiceTypeMapEntity() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void Create(ServiceTypeRegistrationSPtr const & registration);
 
@@ -145,18 +148,34 @@ void TestServiceTypeMapEntity::ExecuteRemoveAndVerify(bool expected)
     Verify::AreEqual(expected, actual, L"IsDelete: RemoveAndVerify");
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestServiceTypeMapEntitySuite, TestServiceTypeMapEntity)
+namespace TestServiceTypeMapEntitySuite
+{
+struct Cases : TestServiceTypeMapEntity
+{
+    void Add_OnNewEntity_SendsMessage();
+    void Add_ExistingEntity_DoesNotSendMessage();
+    void Add_ExistingEntityWithDifferentVersion_DoesNotSendMessage();
+    void Add_AfterReply_SameVersion_NoMessage();
+    void Add_AfterReply_DifferentVersion_SendsMessage();
+    void Message_Contents_InitialVersion();
+    void Message_Contents_AfterUpdate();
+    void MessageIsNotSentAfterReply();
+    void Reply_MustBeExactMatch();
+    void Remove_GreaterThanZeroCount_DeleteIsFalse();
+    void Remove_EqualToZeroCount_DeleteIsFalse();
+};
 
-BOOST_AUTO_TEST_CASE(Add_OnNewEntity_SendsMessage)
+void Cases::Add_OnNewEntity_SendsMessage()
 {
     Create(CPA_V1);
 
     ExecuteAddAndVerify(CPA_V1, true);
 }
 
-BOOST_AUTO_TEST_CASE(Add_ExistingEntity_DoesNotSendMessage)
+void Cases::Add_ExistingEntity_DoesNotSendMessage()
 {
     Create(CPA_V1);
 
@@ -165,7 +184,7 @@ BOOST_AUTO_TEST_CASE(Add_ExistingEntity_DoesNotSendMessage)
     ExecuteAddAndVerify(CPA_V1, false);
 }
 
-BOOST_AUTO_TEST_CASE(Add_ExistingEntityWithDifferentVersion_DoesNotSendMessage)
+void Cases::Add_ExistingEntityWithDifferentVersion_DoesNotSendMessage()
 {
     Create(CPA_V1);
     ExecuteAdd(CPA_V1);
@@ -173,7 +192,7 @@ BOOST_AUTO_TEST_CASE(Add_ExistingEntityWithDifferentVersion_DoesNotSendMessage)
     ExecuteAddAndVerify(CPB_V3, true);
 }
 
-BOOST_AUTO_TEST_CASE(Add_AfterReply_SameVersion_NoMessage)
+void Cases::Add_AfterReply_SameVersion_NoMessage()
 {
     Create(CPA_V1);
     ExecuteAdd(CPA_V1);
@@ -182,7 +201,7 @@ BOOST_AUTO_TEST_CASE(Add_AfterReply_SameVersion_NoMessage)
     ExecuteAddToListAndVerify(nullptr, false);
 }
 
-BOOST_AUTO_TEST_CASE(Add_AfterReply_DifferentVersion_SendsMessage)
+void Cases::Add_AfterReply_DifferentVersion_SendsMessage()
 {
     Create(CPA_V1);
     ExecuteAdd(CPA_V1);
@@ -191,7 +210,7 @@ BOOST_AUTO_TEST_CASE(Add_AfterReply_DifferentVersion_SendsMessage)
     ExecuteAddAndVerify(CPA_V2, true);
 }
 
-BOOST_AUTO_TEST_CASE(Message_Contents_InitialVersion)
+void Cases::Message_Contents_InitialVersion()
 {
     Create(CPA_V1);
     ExecuteAdd(CPA_V1);
@@ -199,7 +218,7 @@ BOOST_AUTO_TEST_CASE(Message_Contents_InitialVersion)
     ExecuteAddToListAndVerify(CPA_V1, true);
 }
 
-BOOST_AUTO_TEST_CASE(Message_Contents_AfterUpdate)
+void Cases::Message_Contents_AfterUpdate()
 {
     Create(CPA_V1);
     ExecuteAdd(CPA_V1);
@@ -208,7 +227,7 @@ BOOST_AUTO_TEST_CASE(Message_Contents_AfterUpdate)
     ExecuteAddToListAndVerify(CPB_V3, true);
 }
 
-BOOST_AUTO_TEST_CASE(MessageIsNotSentAfterReply)
+void Cases::MessageIsNotSentAfterReply()
 {
     Create(CPA_V1);
     ExecuteAdd(CPA_V1);
@@ -217,7 +236,7 @@ BOOST_AUTO_TEST_CASE(MessageIsNotSentAfterReply)
     ExecuteAddToListAndVerify(nullptr, false);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_MustBeExactMatch)
+void Cases::Reply_MustBeExactMatch()
 {
     Create(CPA_V2);
     ExecuteAdd(CPA_V2);
@@ -226,7 +245,7 @@ BOOST_AUTO_TEST_CASE(Reply_MustBeExactMatch)
     ExecuteAddToListAndVerify(CPA_V2, true);
 }
 
-BOOST_AUTO_TEST_CASE(Remove_GreaterThanZeroCount_DeleteIsFalse)
+void Cases::Remove_GreaterThanZeroCount_DeleteIsFalse()
 {
     Create(CPA_V2);
     ExecuteAdd(CPA_V2);
@@ -235,7 +254,7 @@ BOOST_AUTO_TEST_CASE(Remove_GreaterThanZeroCount_DeleteIsFalse)
     ExecuteRemoveAndVerify(false);
 }
 
-BOOST_AUTO_TEST_CASE(Remove_EqualToZeroCount_DeleteIsFalse)
+void Cases::Remove_EqualToZeroCount_DeleteIsFalse()
 {
     Create(CPA_V2);
     ExecuteAdd(CPA_V2);
@@ -243,7 +262,22 @@ BOOST_AUTO_TEST_CASE(Remove_EqualToZeroCount_DeleteIsFalse)
     ExecuteRemoveAndVerify(true);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestServiceTypeMapEntitySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestServiceTypeMapEntitySuite/Add_OnNewEntity_SendsMessage"_test = [] { Cases().Add_OnNewEntity_SendsMessage(); };
+    "Unit/TestServiceTypeMapEntitySuite/Add_ExistingEntity_DoesNotSendMessage"_test = [] { Cases().Add_ExistingEntity_DoesNotSendMessage(); };
+    "Unit/TestServiceTypeMapEntitySuite/Add_ExistingEntityWithDifferentVersion_DoesNotSendMessage"_test = [] { Cases().Add_ExistingEntityWithDifferentVersion_DoesNotSendMessage(); };
+    "Unit/TestServiceTypeMapEntitySuite/Add_AfterReply_SameVersion_NoMessage"_test = [] { Cases().Add_AfterReply_SameVersion_NoMessage(); };
+    "Unit/TestServiceTypeMapEntitySuite/Add_AfterReply_DifferentVersion_SendsMessage"_test = [] { Cases().Add_AfterReply_DifferentVersion_SendsMessage(); };
+    "Unit/TestServiceTypeMapEntitySuite/Message_Contents_InitialVersion"_test = [] { Cases().Message_Contents_InitialVersion(); };
+    "Unit/TestServiceTypeMapEntitySuite/Message_Contents_AfterUpdate"_test = [] { Cases().Message_Contents_AfterUpdate(); };
+    "Unit/TestServiceTypeMapEntitySuite/MessageIsNotSentAfterReply"_test = [] { Cases().MessageIsNotSentAfterReply(); };
+    "Unit/TestServiceTypeMapEntitySuite/Reply_MustBeExactMatch"_test = [] { Cases().Reply_MustBeExactMatch(); };
+    "Unit/TestServiceTypeMapEntitySuite/Remove_GreaterThanZeroCount_DeleteIsFalse"_test = [] { Cases().Remove_GreaterThanZeroCount_DeleteIsFalse(); };
+    "Unit/TestServiceTypeMapEntitySuite/Remove_EqualToZeroCount_DeleteIsFalse"_test = [] { Cases().Remove_EqualToZeroCount_DeleteIsFalse(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

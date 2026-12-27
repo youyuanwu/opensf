@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "FailoverUnitTypes.h"
 #include "Infrastructure.CommitTypeDescription.h"
 #include "Infrastructure.Clock.h"
@@ -16,8 +15,11 @@
 #include "Test.Utility.Clock.h"
 #include "Test.Utility.FMMessageStateHolder.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -50,16 +52,16 @@ protected:
         OnLastReplicaUpPendingTransition = make_pair([&]() {OnLastReplicaUpPending(); }, L"OnLastReplicaUpPending");
         OnLastReplicaUpAcknowledgedTransition = make_pair([&]() {OnLastReplicaUpAcknowledged(); }, L"OnLastReplicaUpAcknowledged");
 
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~UnitTest_FMMessageState()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void VerifyMessageStageAndUpdate(FMMessageStage::Enum expected, bool retrySequenceChangeExpected = true)
     {
@@ -332,18 +334,91 @@ bool UnitTest_FMMessageState::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(UnitTest_FMMessageStateSuite, UnitTest_FMMessageState)
+namespace UnitTest_FMMessageStateSuite
+{
+struct Cases : UnitTest_FMMessageState
+{
+    void InitiallyNothingIsPending();
+    void None_NoOpTransitions();
+    void None_Asserts();
+    void None_EndpointUpdatedMarksEndpointUpdatePending();
+    void None_DroppedMarksReplicaDropped();
+    void None_PersistedReplicaDownMarksReplicaAsDown();
+    void None_VolatileReplicaDownMarksReplicaAsDown();
+    void None_LfumLoadMarksReplicaInstance();
+    void None_LastReplicaUpPendingTransitionsToLRUPending();
+    void Endpoint_NoOpTests();
+    void Endpoint_Asserts();
+    void EndpointUpdate_Reset();
+    void EndpointUpdate_DeleteStarts();
+    void EndpointUpdate_OnClosing();
+    void Dropped_NoOpTests();
+    void Dropped_Asserts();
+    void Dropped_ResetTransitionsToNone();
+    void Dropped_DeleteWithResetTransitionsToNone();
+    void Dropped_DroppedReplyTransitionsToNone();
+    void Deleted_ResetTransitionsToNone();
+    void Deleted_NoOpTransitions();
+    void Deleted_AssertTransitions();
+    void VolatileDown_Assert();
+    void VolatileDown_NoOp();
+    void VolatileDown_ReplicaDownReplyClears();
+    void VolatileDown_ResetClears();
+    void VolatileDown_OnDeletedClears();
+    void Down_PersistedDownWithOldInstanceIsAssert();
+    void Down_PersistedDownWithUpdatedInstanceUpdatesInstance();
+    void Down_DroppedClearsInstanceAndTransitionsToDropped();
+    void Down_StaleDownReply();
+    void Down_HigherDownReply();
+    void Down_DownReplyTransitionsToNoneButMaintainsInstance();
+    void Down_UpTransitionsToUp();
+    void Down_Deleted();
+    void Down_Reset();
+    void Down_NoOp();
+    void Down_Asserts();
+    void DownAcknowledged_ResetResetsInstance();
+    void DownAcknowledged_UpTransitionsToReplicaUp();
+    void DownAcknowledged_DownWithHigherInstanceTransitionsToDownPending();
+    void DownAcknowledged_Dropped();
+    void DownAcknowledged_DeleteTransitionsToDeleted();
+    void DownAcknowledged_DownWithSameInstanceIsNoOp();
+    void DownAcknowledged_ClosingIsNoOp();
+    void DownAcknowledged_Asserts();
+    void DownAcknowledeged_LRUPending();
+    void DownAcknowledeged_Noop();
+    void Up_NoOp();
+    void Up_UpReplyTransitionsToNone();
+    void Up_CreateTransitionsToNone();
+    void Up_Closing();
+    void Up_DownTransitionsToDown();
+    void LRU_Asserts();
+    void LRU_NoOp();
+    void LRU_ResetTransitionsToNone();
+    void LRU_OnDropped();
+    void LRU_OnLastReplicaUpReply();
+    void LRU_PersistedReplicaDown();
+    void LRULfumLoad_Asserts();
+    void LRULfumLoad_NoOp();
+    void LRULfumLoad_ResetTransitionsToNone();
+    void LRULfumLoad_OnDropped();
+    void LRULfumLoad_OnUp();
+    void LRULfumLoad_OnPersistedReplicaDown();
+    void LRULfumLoad_OnLastReplicaUpReply();
+    void OnRetryInvokesRetryPolicy();
+    void StaleOnRetryIsNoOp();
+};
 
-BOOST_AUTO_TEST_CASE(InitiallyNothingIsPending)
+void Cases::InitiallyNothingIsPending()
 {
     VerifyMessageStage(FMMessageStage::None);
 
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(None_NoOpTransitions)
+void Cases::None_NoOpTransitions()
 {
     VerifyNoOpTest(
         {
@@ -361,7 +436,7 @@ BOOST_AUTO_TEST_CASE(None_NoOpTransitions)
         FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(None_Asserts)
+void Cases::None_Asserts()
 {
     VerifyAssertsTest(
         {
@@ -370,7 +445,7 @@ BOOST_AUTO_TEST_CASE(None_Asserts)
         [&]() {});
 }
 
-BOOST_AUTO_TEST_CASE(None_EndpointUpdatedMarksEndpointUpdatePending)
+void Cases::None_EndpointUpdatedMarksEndpointUpdatePending()
 {
     // Replica gets created and reconfig starts and reconfig is slow
     MarkEndpointUpdatePending();
@@ -378,7 +453,7 @@ BOOST_AUTO_TEST_CASE(None_EndpointUpdatedMarksEndpointUpdatePending)
     VerifyMessageStageAndUpdate(FMMessageStage::EndpointAvailable);
 }
 
-BOOST_AUTO_TEST_CASE(None_DroppedMarksReplicaDropped)
+void Cases::None_DroppedMarksReplicaDropped()
 {
     // Simple dropped scenario
     OnDropped();
@@ -386,7 +461,7 @@ BOOST_AUTO_TEST_CASE(None_DroppedMarksReplicaDropped)
     VerifyMessageStageAndUpdate(FMMessageStage::ReplicaDropped);
 }
 
-BOOST_AUTO_TEST_CASE(None_PersistedReplicaDownMarksReplicaAsDown)
+void Cases::None_PersistedReplicaDownMarksReplicaAsDown()
 {
     OnPersistedReplicaDown(1);
 
@@ -395,7 +470,7 @@ BOOST_AUTO_TEST_CASE(None_PersistedReplicaDownMarksReplicaAsDown)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(None_VolatileReplicaDownMarksReplicaAsDown)
+void Cases::None_VolatileReplicaDownMarksReplicaAsDown()
 {
     OnVolatileReplicaDown(1);
 
@@ -404,7 +479,7 @@ BOOST_AUTO_TEST_CASE(None_VolatileReplicaDownMarksReplicaAsDown)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(None_LfumLoadMarksReplicaInstance)
+void Cases::None_LfumLoadMarksReplicaInstance()
 {
     OnLfumLoad(1);
 
@@ -413,14 +488,14 @@ BOOST_AUTO_TEST_CASE(None_LfumLoadMarksReplicaInstance)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(None_LastReplicaUpPendingTransitionsToLRUPending)
+void Cases::None_LastReplicaUpPendingTransitionsToLRUPending()
 {
     OnLastReplicaUpPending();
 
     VerifyMessageStageAndUpdate(FMMessageStage::ReplicaUpload);
 }
 
-BOOST_AUTO_TEST_CASE(Endpoint_NoOpTests)
+void Cases::Endpoint_NoOpTests()
 {
     VerifyNoOpTest(
         {
@@ -437,7 +512,7 @@ BOOST_AUTO_TEST_CASE(Endpoint_NoOpTests)
         FMMessageStage::EndpointAvailable);
 }
 
-BOOST_AUTO_TEST_CASE(Endpoint_Asserts)
+void Cases::Endpoint_Asserts()
 {
     VerifyAssertsTest(
         {
@@ -459,7 +534,7 @@ BOOST_AUTO_TEST_CASE(Endpoint_Asserts)
         [&]() {MarkEndpointUpdatePending(); });
 }
 
-BOOST_AUTO_TEST_CASE(EndpointUpdate_Reset)
+void Cases::EndpointUpdate_Reset()
 {
     // Example: Reconfig completes
     MarkEndpointUpdatePending();
@@ -469,7 +544,7 @@ BOOST_AUTO_TEST_CASE(EndpointUpdate_Reset)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(EndpointUpdate_DeleteStarts)
+void Cases::EndpointUpdate_DeleteStarts()
 {
     // Example: DeleteStarts
     MarkEndpointUpdatePending();
@@ -479,7 +554,7 @@ BOOST_AUTO_TEST_CASE(EndpointUpdate_DeleteStarts)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(EndpointUpdate_OnClosing)
+void Cases::EndpointUpdate_OnClosing()
 {
     // Example; Replica faults
     MarkEndpointUpdatePending();
@@ -489,7 +564,7 @@ BOOST_AUTO_TEST_CASE(EndpointUpdate_OnClosing)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Dropped_NoOpTests)
+void Cases::Dropped_NoOpTests()
 {
     VerifyNoOpTest(
         {         
@@ -505,7 +580,7 @@ BOOST_AUTO_TEST_CASE(Dropped_NoOpTests)
         FMMessageStage::ReplicaDropped);
 }
 
-BOOST_AUTO_TEST_CASE(Dropped_Asserts)
+void Cases::Dropped_Asserts()
 {
     VerifyAssertsTest(
         {
@@ -527,7 +602,7 @@ BOOST_AUTO_TEST_CASE(Dropped_Asserts)
         [&]() {OnDropped(); });
 }
 
-BOOST_AUTO_TEST_CASE(Dropped_ResetTransitionsToNone)
+void Cases::Dropped_ResetTransitionsToNone()
 {
     OnDropped();
 
@@ -536,7 +611,7 @@ BOOST_AUTO_TEST_CASE(Dropped_ResetTransitionsToNone)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Dropped_DeleteWithResetTransitionsToNone)
+void Cases::Dropped_DeleteWithResetTransitionsToNone()
 {
     OnDropped();
 
@@ -545,7 +620,7 @@ BOOST_AUTO_TEST_CASE(Dropped_DeleteWithResetTransitionsToNone)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Dropped_DroppedReplyTransitionsToNone)
+void Cases::Dropped_DroppedReplyTransitionsToNone()
 {
     OnDropped();
 
@@ -554,7 +629,7 @@ BOOST_AUTO_TEST_CASE(Dropped_DroppedReplyTransitionsToNone)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Deleted_ResetTransitionsToNone)
+void Cases::Deleted_ResetTransitionsToNone()
 {
     OnDeleted();
 
@@ -565,7 +640,7 @@ BOOST_AUTO_TEST_CASE(Deleted_ResetTransitionsToNone)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(Deleted_NoOpTransitions)
+void Cases::Deleted_NoOpTransitions()
 {
     VerifyNoOpTest(
         {
@@ -597,7 +672,7 @@ BOOST_AUTO_TEST_CASE(Deleted_NoOpTransitions)
         FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Deleted_AssertTransitions)
+void Cases::Deleted_AssertTransitions()
 {
     VerifyAssertsTest(
         {
@@ -612,7 +687,7 @@ BOOST_AUTO_TEST_CASE(Deleted_AssertTransitions)
         [&]() {OnDeleted(); });
 }
 
-BOOST_AUTO_TEST_CASE(VolatileDown_Assert)
+void Cases::VolatileDown_Assert()
 {
     VerifyAssertsTest(
         {
@@ -626,7 +701,7 @@ BOOST_AUTO_TEST_CASE(VolatileDown_Assert)
         [&]() {OnVolatileReplicaDown(1); });
 }
 
-BOOST_AUTO_TEST_CASE(VolatileDown_NoOp)
+void Cases::VolatileDown_NoOp()
 {
     VerifyNoOpTest(
         {
@@ -642,7 +717,7 @@ BOOST_AUTO_TEST_CASE(VolatileDown_NoOp)
         FMMessageStage::ReplicaDown);
 }
 
-BOOST_AUTO_TEST_CASE(VolatileDown_ReplicaDownReplyClears)
+void Cases::VolatileDown_ReplicaDownReplyClears()
 {
     OnVolatileReplicaDown(1);
 
@@ -653,7 +728,7 @@ BOOST_AUTO_TEST_CASE(VolatileDown_ReplicaDownReplyClears)
     VerifyMessageStage(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(VolatileDown_ResetClears)
+void Cases::VolatileDown_ResetClears()
 {
     // SV down and then delete
     OnVolatileReplicaDown(1);
@@ -663,7 +738,7 @@ BOOST_AUTO_TEST_CASE(VolatileDown_ResetClears)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(VolatileDown_OnDeletedClears)
+void Cases::VolatileDown_OnDeletedClears()
 {
     // SV down and then delete
     OnVolatileReplicaDown(1);
@@ -673,14 +748,14 @@ BOOST_AUTO_TEST_CASE(VolatileDown_OnDeletedClears)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Down_PersistedDownWithOldInstanceIsAssert)
+void Cases::Down_PersistedDownWithOldInstanceIsAssert()
 {
     OnPersistedReplicaDown(2);
 
     Verify::Asserts([&]() {OnPersistedReplicaDown(1); }, L"Down with lower instance");
 }
 
-BOOST_AUTO_TEST_CASE(Down_PersistedDownWithUpdatedInstanceUpdatesInstance)
+void Cases::Down_PersistedDownWithUpdatedInstanceUpdatesInstance()
 {
     // Down, reopen down and then down again 
     OnPersistedReplicaDown(1);
@@ -692,7 +767,7 @@ BOOST_AUTO_TEST_CASE(Down_PersistedDownWithUpdatedInstanceUpdatesInstance)
     VerifyInstance(2);
 }
 
-BOOST_AUTO_TEST_CASE(Down_DroppedClearsInstanceAndTransitionsToDropped)
+void Cases::Down_DroppedClearsInstanceAndTransitionsToDropped()
 {
     // Force remove
     OnPersistedReplicaDown(1);
@@ -704,7 +779,7 @@ BOOST_AUTO_TEST_CASE(Down_DroppedClearsInstanceAndTransitionsToDropped)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(Down_StaleDownReply)
+void Cases::Down_StaleDownReply()
 {
     OnPersistedReplicaDown(1);
 
@@ -717,7 +792,7 @@ BOOST_AUTO_TEST_CASE(Down_StaleDownReply)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(Down_HigherDownReply)
+void Cases::Down_HigherDownReply()
 {
     OnPersistedReplicaDown(1);
 
@@ -730,7 +805,7 @@ BOOST_AUTO_TEST_CASE(Down_HigherDownReply)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(Down_DownReplyTransitionsToNoneButMaintainsInstance)
+void Cases::Down_DownReplyTransitionsToNoneButMaintainsInstance()
 {
     // Standard replica down reply after replica down
     OnPersistedReplicaDown(1);
@@ -742,7 +817,7 @@ BOOST_AUTO_TEST_CASE(Down_DownReplyTransitionsToNoneButMaintainsInstance)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(Down_UpTransitionsToUp)
+void Cases::Down_UpTransitionsToUp()
 {
     // Restart completes without down reply
     OnPersistedReplicaDown(1);
@@ -754,7 +829,7 @@ BOOST_AUTO_TEST_CASE(Down_UpTransitionsToUp)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(Down_Deleted)
+void Cases::Down_Deleted()
 {
     // Closed SV gets delete replica
     OnPersistedReplicaDown(1);
@@ -766,7 +841,7 @@ BOOST_AUTO_TEST_CASE(Down_Deleted)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(Down_Reset)
+void Cases::Down_Reset()
 {
     // Closed SV gets create replica
     OnPersistedReplicaDown(1);
@@ -778,7 +853,7 @@ BOOST_AUTO_TEST_CASE(Down_Reset)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(Down_NoOp)
+void Cases::Down_NoOp()
 {
     VerifyNoOpTest(
         {
@@ -794,7 +869,7 @@ BOOST_AUTO_TEST_CASE(Down_NoOp)
         FMMessageStage::ReplicaDown);
 }
 
-BOOST_AUTO_TEST_CASE(Down_Asserts)
+void Cases::Down_Asserts()
 {
     VerifyAssertsTest(
         {
@@ -805,7 +880,7 @@ BOOST_AUTO_TEST_CASE(Down_Asserts)
         [&]() {OnPersistedReplicaDown(1); });
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledged_ResetResetsInstance)
+void Cases::DownAcknowledged_ResetResetsInstance()
 {
     // SP gets dropped with down reply pending. down reply arrives. then new replica
     OnPersistedReplicaDown(1);
@@ -821,7 +896,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledged_ResetResetsInstance)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledged_UpTransitionsToReplicaUp)
+void Cases::DownAcknowledged_UpTransitionsToReplicaUp()
 {
     OnPersistedReplicaDown(1);
 
@@ -834,7 +909,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledged_UpTransitionsToReplicaUp)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledged_DownWithHigherInstanceTransitionsToDownPending)
+void Cases::DownAcknowledged_DownWithHigherInstanceTransitionsToDownPending()
 {
     OnPersistedReplicaDown(1);
 
@@ -847,7 +922,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledged_DownWithHigherInstanceTransitionsToDownPen
     VerifyInstance(2);
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledged_Dropped)
+void Cases::DownAcknowledged_Dropped()
 {
     // Replica goes down and then force remove
     OnLfumLoad(1);
@@ -859,7 +934,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledged_Dropped)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledged_DeleteTransitionsToDeleted)
+void Cases::DownAcknowledged_DeleteTransitionsToDeleted()
 {
     OnPersistedReplicaDown(1);
 
@@ -870,7 +945,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledged_DeleteTransitionsToDeleted)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledged_DownWithSameInstanceIsNoOp)
+void Cases::DownAcknowledged_DownWithSameInstanceIsNoOp()
 {
     // ReplicaClose with prereadwritestatus notification
     OnPersistedReplicaDown(1);
@@ -886,7 +961,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledged_DownWithSameInstanceIsNoOp)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledged_ClosingIsNoOp)
+void Cases::DownAcknowledged_ClosingIsNoOp()
 {
     // ReplicaClose with prereadwritestatus notification
     OnPersistedReplicaDown(1);
@@ -902,7 +977,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledged_ClosingIsNoOp)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledged_Asserts)
+void Cases::DownAcknowledged_Asserts()
 {
     VerifyAssertsTest(
         {
@@ -911,7 +986,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledged_Asserts)
         [&]() {OnPersistedReplicaDown(1); OnDownReply(1); });
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledeged_LRUPending)
+void Cases::DownAcknowledeged_LRUPending()
 {
     OnLfumLoad(1);
 
@@ -922,7 +997,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledeged_LRUPending)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(DownAcknowledeged_Noop)
+void Cases::DownAcknowledeged_Noop()
 {
     VerifyNoOpTest(
         {
@@ -936,7 +1011,7 @@ BOOST_AUTO_TEST_CASE(DownAcknowledeged_Noop)
         FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Up_NoOp)
+void Cases::Up_NoOp()
 {
     VerifyNoOpTest(
     {
@@ -947,7 +1022,7 @@ BOOST_AUTO_TEST_CASE(Up_NoOp)
     FMMessageStage::ReplicaUp);
 }
 
-BOOST_AUTO_TEST_CASE(Up_UpReplyTransitionsToNone)
+void Cases::Up_UpReplyTransitionsToNone()
 {
     OnPersistedReplicaDown(10);
 
@@ -958,7 +1033,7 @@ BOOST_AUTO_TEST_CASE(Up_UpReplyTransitionsToNone)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Up_CreateTransitionsToNone)
+void Cases::Up_CreateTransitionsToNone()
 {
     OnPersistedReplicaDown(10);
 
@@ -969,7 +1044,7 @@ BOOST_AUTO_TEST_CASE(Up_CreateTransitionsToNone)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Up_Closing)
+void Cases::Up_Closing()
 {
     // Replica up pending and then starts to close
     // Send message after close completes
@@ -982,7 +1057,7 @@ BOOST_AUTO_TEST_CASE(Up_Closing)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Up_DownTransitionsToDown)
+void Cases::Up_DownTransitionsToDown()
 {
     OnPersistedReplicaDown(10);
 
@@ -995,7 +1070,7 @@ BOOST_AUTO_TEST_CASE(Up_DownTransitionsToDown)
     VerifyInstance(3);
 }
 
-BOOST_AUTO_TEST_CASE(LRU_Asserts)
+void Cases::LRU_Asserts()
 {
     VerifyAssertsTest(
     {
@@ -1021,7 +1096,7 @@ BOOST_AUTO_TEST_CASE(LRU_Asserts)
     [&]() {OnLastReplicaUpPending(); });
 }
 
-BOOST_AUTO_TEST_CASE(LRU_NoOp)
+void Cases::LRU_NoOp()
 {
     VerifyNoOpTest(
     {
@@ -1038,7 +1113,7 @@ BOOST_AUTO_TEST_CASE(LRU_NoOp)
     FMMessageStage::ReplicaUpload);
 }
 
-BOOST_AUTO_TEST_CASE(LRU_ResetTransitionsToNone)
+void Cases::LRU_ResetTransitionsToNone()
 {
     OnLastReplicaUpPending();
 
@@ -1047,7 +1122,7 @@ BOOST_AUTO_TEST_CASE(LRU_ResetTransitionsToNone)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(LRU_OnDropped)
+void Cases::LRU_OnDropped()
 {
     OnLastReplicaUpPending();
 
@@ -1056,7 +1131,7 @@ BOOST_AUTO_TEST_CASE(LRU_OnDropped)
     VerifyMessageStageAndUpdate(FMMessageStage::ReplicaDropped);
 }
 
-BOOST_AUTO_TEST_CASE(LRU_OnLastReplicaUpReply)
+void Cases::LRU_OnLastReplicaUpReply()
 {
     OnLastReplicaUpPending();
 
@@ -1065,7 +1140,7 @@ BOOST_AUTO_TEST_CASE(LRU_OnLastReplicaUpReply)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(LRU_PersistedReplicaDown)
+void Cases::LRU_PersistedReplicaDown()
 {
     // Consider:
     // Node comes up
@@ -1087,7 +1162,7 @@ BOOST_AUTO_TEST_CASE(LRU_PersistedReplicaDown)
     OnPersistedReplicaDown(2);
 }
 
-BOOST_AUTO_TEST_CASE(LRULfumLoad_Asserts)
+void Cases::LRULfumLoad_Asserts()
 {
     VerifyAssertsTest(
     {
@@ -1109,7 +1184,7 @@ BOOST_AUTO_TEST_CASE(LRULfumLoad_Asserts)
     [&]() { OnLfumLoad(1); OnLastReplicaUpPending(); });
 }
 
-BOOST_AUTO_TEST_CASE(LRULfumLoad_NoOp)
+void Cases::LRULfumLoad_NoOp()
 {
     VerifyNoOpTest(
     {
@@ -1120,7 +1195,7 @@ BOOST_AUTO_TEST_CASE(LRULfumLoad_NoOp)
     FMMessageStage::ReplicaUpload);
 }
 
-BOOST_AUTO_TEST_CASE(LRULfumLoad_ResetTransitionsToNone)
+void Cases::LRULfumLoad_ResetTransitionsToNone()
 {
     OnLfumLoad(1);
 
@@ -1131,7 +1206,7 @@ BOOST_AUTO_TEST_CASE(LRULfumLoad_ResetTransitionsToNone)
     VerifyMessageStageAndUpdate(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(LRULfumLoad_OnDropped)
+void Cases::LRULfumLoad_OnDropped()
 {
     OnLfumLoad(1);
 
@@ -1144,7 +1219,7 @@ BOOST_AUTO_TEST_CASE(LRULfumLoad_OnDropped)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(LRULfumLoad_OnUp)
+void Cases::LRULfumLoad_OnUp()
 {
     // open is pending, then lru timer expires and finally open complets
     // replica discovery not complete so use replica up as the message
@@ -1159,7 +1234,7 @@ BOOST_AUTO_TEST_CASE(LRULfumLoad_OnUp)
     VerifyInstanceIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(LRULfumLoad_OnPersistedReplicaDown)
+void Cases::LRULfumLoad_OnPersistedReplicaDown()
 {
     OnLfumLoad(1);
 
@@ -1172,7 +1247,7 @@ BOOST_AUTO_TEST_CASE(LRULfumLoad_OnPersistedReplicaDown)
     VerifyInstance(2);
 }
 
-BOOST_AUTO_TEST_CASE(LRULfumLoad_OnLastReplicaUpReply)
+void Cases::LRULfumLoad_OnLastReplicaUpReply()
 {
     OnLfumLoad(1);
 
@@ -1185,7 +1260,7 @@ BOOST_AUTO_TEST_CASE(LRULfumLoad_OnLastReplicaUpReply)
     VerifyInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(OnRetryInvokesRetryPolicy)
+void Cases::OnRetryInvokesRetryPolicy()
 {
     OnPersistedReplicaDown(1);
 
@@ -1198,7 +1273,7 @@ BOOST_AUTO_TEST_CASE(OnRetryInvokesRetryPolicy)
     VerifyShouldRetry(false, now);
 }
 
-BOOST_AUTO_TEST_CASE(StaleOnRetryIsNoOp)
+void Cases::StaleOnRetryIsNoOp()
 {
     OnPersistedReplicaDown(1);
     
@@ -1209,6 +1284,78 @@ BOOST_AUTO_TEST_CASE(StaleOnRetryIsNoOp)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/UnitTest_FMMessageStateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/UnitTest_FMMessageStateSuite/InitiallyNothingIsPending"_test = [] { Cases().InitiallyNothingIsPending(); };
+    "Unit/UnitTest_FMMessageStateSuite/None_NoOpTransitions"_test = [] { Cases().None_NoOpTransitions(); };
+    "Unit/UnitTest_FMMessageStateSuite/None_Asserts"_test = [] { Cases().None_Asserts(); };
+    "Unit/UnitTest_FMMessageStateSuite/None_EndpointUpdatedMarksEndpointUpdatePending"_test = [] { Cases().None_EndpointUpdatedMarksEndpointUpdatePending(); };
+    "Unit/UnitTest_FMMessageStateSuite/None_DroppedMarksReplicaDropped"_test = [] { Cases().None_DroppedMarksReplicaDropped(); };
+    "Unit/UnitTest_FMMessageStateSuite/None_PersistedReplicaDownMarksReplicaAsDown"_test = [] { Cases().None_PersistedReplicaDownMarksReplicaAsDown(); };
+    "Unit/UnitTest_FMMessageStateSuite/None_VolatileReplicaDownMarksReplicaAsDown"_test = [] { Cases().None_VolatileReplicaDownMarksReplicaAsDown(); };
+    "Unit/UnitTest_FMMessageStateSuite/None_LfumLoadMarksReplicaInstance"_test = [] { Cases().None_LfumLoadMarksReplicaInstance(); };
+    "Unit/UnitTest_FMMessageStateSuite/None_LastReplicaUpPendingTransitionsToLRUPending"_test = [] { Cases().None_LastReplicaUpPendingTransitionsToLRUPending(); };
+    "Unit/UnitTest_FMMessageStateSuite/Endpoint_NoOpTests"_test = [] { Cases().Endpoint_NoOpTests(); };
+    "Unit/UnitTest_FMMessageStateSuite/Endpoint_Asserts"_test = [] { Cases().Endpoint_Asserts(); };
+    "Unit/UnitTest_FMMessageStateSuite/EndpointUpdate_Reset"_test = [] { Cases().EndpointUpdate_Reset(); };
+    "Unit/UnitTest_FMMessageStateSuite/EndpointUpdate_DeleteStarts"_test = [] { Cases().EndpointUpdate_DeleteStarts(); };
+    "Unit/UnitTest_FMMessageStateSuite/EndpointUpdate_OnClosing"_test = [] { Cases().EndpointUpdate_OnClosing(); };
+    "Unit/UnitTest_FMMessageStateSuite/Dropped_NoOpTests"_test = [] { Cases().Dropped_NoOpTests(); };
+    "Unit/UnitTest_FMMessageStateSuite/Dropped_Asserts"_test = [] { Cases().Dropped_Asserts(); };
+    "Unit/UnitTest_FMMessageStateSuite/Dropped_ResetTransitionsToNone"_test = [] { Cases().Dropped_ResetTransitionsToNone(); };
+    "Unit/UnitTest_FMMessageStateSuite/Dropped_DeleteWithResetTransitionsToNone"_test = [] { Cases().Dropped_DeleteWithResetTransitionsToNone(); };
+    "Unit/UnitTest_FMMessageStateSuite/Dropped_DroppedReplyTransitionsToNone"_test = [] { Cases().Dropped_DroppedReplyTransitionsToNone(); };
+    "Unit/UnitTest_FMMessageStateSuite/Deleted_ResetTransitionsToNone"_test = [] { Cases().Deleted_ResetTransitionsToNone(); };
+    "Unit/UnitTest_FMMessageStateSuite/Deleted_NoOpTransitions"_test = [] { Cases().Deleted_NoOpTransitions(); };
+    "Unit/UnitTest_FMMessageStateSuite/Deleted_AssertTransitions"_test = [] { Cases().Deleted_AssertTransitions(); };
+    "Unit/UnitTest_FMMessageStateSuite/VolatileDown_Assert"_test = [] { Cases().VolatileDown_Assert(); };
+    "Unit/UnitTest_FMMessageStateSuite/VolatileDown_NoOp"_test = [] { Cases().VolatileDown_NoOp(); };
+    "Unit/UnitTest_FMMessageStateSuite/VolatileDown_ReplicaDownReplyClears"_test = [] { Cases().VolatileDown_ReplicaDownReplyClears(); };
+    "Unit/UnitTest_FMMessageStateSuite/VolatileDown_ResetClears"_test = [] { Cases().VolatileDown_ResetClears(); };
+    "Unit/UnitTest_FMMessageStateSuite/VolatileDown_OnDeletedClears"_test = [] { Cases().VolatileDown_OnDeletedClears(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_PersistedDownWithOldInstanceIsAssert"_test = [] { Cases().Down_PersistedDownWithOldInstanceIsAssert(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_PersistedDownWithUpdatedInstanceUpdatesInstance"_test = [] { Cases().Down_PersistedDownWithUpdatedInstanceUpdatesInstance(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_DroppedClearsInstanceAndTransitionsToDropped"_test = [] { Cases().Down_DroppedClearsInstanceAndTransitionsToDropped(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_StaleDownReply"_test = [] { Cases().Down_StaleDownReply(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_HigherDownReply"_test = [] { Cases().Down_HigherDownReply(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_DownReplyTransitionsToNoneButMaintainsInstance"_test = [] { Cases().Down_DownReplyTransitionsToNoneButMaintainsInstance(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_UpTransitionsToUp"_test = [] { Cases().Down_UpTransitionsToUp(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_Deleted"_test = [] { Cases().Down_Deleted(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_Reset"_test = [] { Cases().Down_Reset(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_NoOp"_test = [] { Cases().Down_NoOp(); };
+    "Unit/UnitTest_FMMessageStateSuite/Down_Asserts"_test = [] { Cases().Down_Asserts(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledged_ResetResetsInstance"_test = [] { Cases().DownAcknowledged_ResetResetsInstance(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledged_UpTransitionsToReplicaUp"_test = [] { Cases().DownAcknowledged_UpTransitionsToReplicaUp(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledged_DownWithHigherInstanceTransitionsToDownPending"_test = [] { Cases().DownAcknowledged_DownWithHigherInstanceTransitionsToDownPending(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledged_Dropped"_test = [] { Cases().DownAcknowledged_Dropped(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledged_DeleteTransitionsToDeleted"_test = [] { Cases().DownAcknowledged_DeleteTransitionsToDeleted(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledged_DownWithSameInstanceIsNoOp"_test = [] { Cases().DownAcknowledged_DownWithSameInstanceIsNoOp(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledged_ClosingIsNoOp"_test = [] { Cases().DownAcknowledged_ClosingIsNoOp(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledged_Asserts"_test = [] { Cases().DownAcknowledged_Asserts(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledeged_LRUPending"_test = [] { Cases().DownAcknowledeged_LRUPending(); };
+    "Unit/UnitTest_FMMessageStateSuite/DownAcknowledeged_Noop"_test = [] { Cases().DownAcknowledeged_Noop(); };
+    "Unit/UnitTest_FMMessageStateSuite/Up_NoOp"_test = [] { Cases().Up_NoOp(); };
+    "Unit/UnitTest_FMMessageStateSuite/Up_UpReplyTransitionsToNone"_test = [] { Cases().Up_UpReplyTransitionsToNone(); };
+    "Unit/UnitTest_FMMessageStateSuite/Up_CreateTransitionsToNone"_test = [] { Cases().Up_CreateTransitionsToNone(); };
+    "Unit/UnitTest_FMMessageStateSuite/Up_Closing"_test = [] { Cases().Up_Closing(); };
+    "Unit/UnitTest_FMMessageStateSuite/Up_DownTransitionsToDown"_test = [] { Cases().Up_DownTransitionsToDown(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRU_Asserts"_test = [] { Cases().LRU_Asserts(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRU_NoOp"_test = [] { Cases().LRU_NoOp(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRU_ResetTransitionsToNone"_test = [] { Cases().LRU_ResetTransitionsToNone(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRU_OnDropped"_test = [] { Cases().LRU_OnDropped(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRU_OnLastReplicaUpReply"_test = [] { Cases().LRU_OnLastReplicaUpReply(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRU_PersistedReplicaDown"_test = [] { Cases().LRU_PersistedReplicaDown(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRULfumLoad_Asserts"_test = [] { Cases().LRULfumLoad_Asserts(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRULfumLoad_NoOp"_test = [] { Cases().LRULfumLoad_NoOp(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRULfumLoad_ResetTransitionsToNone"_test = [] { Cases().LRULfumLoad_ResetTransitionsToNone(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRULfumLoad_OnDropped"_test = [] { Cases().LRULfumLoad_OnDropped(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRULfumLoad_OnUp"_test = [] { Cases().LRULfumLoad_OnUp(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRULfumLoad_OnPersistedReplicaDown"_test = [] { Cases().LRULfumLoad_OnPersistedReplicaDown(); };
+    "Unit/UnitTest_FMMessageStateSuite/LRULfumLoad_OnLastReplicaUpReply"_test = [] { Cases().LRULfumLoad_OnLastReplicaUpReply(); };
+    "Unit/UnitTest_FMMessageStateSuite/OnRetryInvokesRetryPolicy"_test = [] { Cases().OnRetryInvokesRetryPolicy(); };
+    "Unit/UnitTest_FMMessageStateSuite/StaleOnRetryIsNoOp"_test = [] { Cases().StaleOnRetryIsNoOp(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -14,7 +14,7 @@ if(BUILD_SF_NATIVE)
         ../MockStateManager.cpp
         ../TestTransactionContext.cpp)
     set_target_properties(tstore.test PROPERTIES
-        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+        CXX_COMPILER_LAUNCHER "")
     target_link_libraries(tstore.test PRIVATE TStore data.testcommon)
     set_tests_properties(tstore.test PROPERTIES TIMEOUT 180)
     return()

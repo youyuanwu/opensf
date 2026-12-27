@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #define TEST_TAG 'gtST'
 
@@ -117,16 +118,16 @@ namespace TStoreTests
             if (overwriteExisting)
             {
                 NTSTATUS status = co_await FileFormatTestHelper::ForceCreateNewBlockFile(filePath, GetAllocator(), CancellationToken::None, fakeFileSPtr, fakeStreamSPtr_);
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
+                expect(NT_SUCCESS(status)) << fatal;
             }
             else
             {
                 NTSTATUS status = co_await FileFormatTestHelper::CreateBlockFile(filePath, GetAllocator(), CancellationToken::None, fakeFileSPtr, fakeStreamSPtr_);
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
+                expect(NT_SUCCESS(status)) << fatal;
             }
 
             NTSTATUS status = co_await fakeStreamSPtr_->OpenAsync(*fakeFileSPtr);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
             currentFilePath_ = fileName;
 
             co_return fileName;
@@ -1526,39 +1527,78 @@ namespace TStoreTests
     #pragma endregion
     };
 
-    BOOST_FIXTURE_TEST_SUITE(CheckpointFilePropertiesTestSuite, CheckpointFileTest)
+    namespace CheckpointFilePropertiesTestSuite
+    {
+    struct Cases : CheckpointFileTest
+    {
+        void CheckpointFile_WriteOneItemKeySizeBiggerThanOneBlock4K_ShouldSucceed();
+        void CheckpointFile_WriteOneItemKeySizeLargerThanOneChunk64K_ShouldSucceed();
+        void CheckpointFile_WriteMutipleItemKeySizeLargerThanOneChunk64K_ShouldSucceed();
+        void CheckpointFile_WriteOneItemKeySizeEqualToOneChunk64K_ShouldSucceed();
+        void CheckpointFile_WriteMutipleItemKeySizeEqualToOneChunk64K_ShouldSucceed();
+        void CheckpointFile_WriteMutipleItemSumKeySizeEqualToOneChunk64K_ShouldSucceed();
+        void CheckpointFile_Write1000KeyValueItemsTotalTakeMutipleChunks_ShouldSucceed();
+        void FlieMetadataWithCanBeDeletedFlagSet_OnClose_ShouldDeleteCheckpointFile();
+        void KeyCheckpointFileProp_WriteAndRead_ShouldSucceed();
+        void KeyCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed();
+        void ValueCheckpointFileProp_WriteAndRead_ShouldSucceed();
+        void ValueCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed();
+        void KeyCheckpointFile_WriteOneKeyAndRead_ShouldSucceed();
+        void KeyCheckpointFile_Write1000KeysAndRead_ShouldSucceed();
+        void KeyCheckpointFile_WriteOneKeyAndFlushThenOpenVerifyMetadata_ShouldSucceed();
+        void ValueCheckpointFile_WriteOneKeyAndRead_ShouldSucceed();
+        void ValueCheckpointFile_WriteOneKeyAndReadUsingBytes_ShouldSucceed();
+        void ValueCheckpointFile_Write1000KeysAndReadAndVerifyMetadata_ShouldSucceed();
+        void ValueCheckpointFile_Write1000KeysAndReadAndVerifyConcurrentlyWithStreamPool_ShouldSucceed();
+        void ValueCheckpointFile_Write100KeysAndReadAndVerifyMetadataUsingBytes_ShouldSucceed();
+        void KeyBlockAlignedWriter_WriteOnKeyAndEnumerate_ShouldSucceed();
+        void KeyBlockAlignedWriter_Write50KeysLessThanOneBlockSize_ShouldSucceed();
+        void KeyBlockAlignedWriter_WriteKeysTakeMutipleBlocks_ShouldSucceed();
+        void KeyBlockAlignedWriter_WriteKeysTakeMutipleChunks_ShouldSucceed();
+        void KeyBlockAlignedWriter_WriteBiggerKeysWithBlockNotFullyOccupiedAndMoveToNextBlock_ShouldSucceed();
+        void KeyBlockAlignedWriter_WriteOneKeyLargerThanOneBlock_ShouldSucceed();
+        void KeyBlockAlignedWriter_WriteOneKeyLargerThanOneChunk_ShouldSucceed();
+        void ValueBlockAlignedWrite_SingleKey_ShouldSucceed();
+        void ValueBlockAlignedWrite_ValueBiggerThanBlockSize_ShouldSucceed();
+        void ValueBlockAlignedWrite_ValueSizeSmallerThanActualSize_ShouldSucceed();
+        void ValueBlockAlignedWrite_ValueSizeLargerThanActualSize_ShouldSucceed();
+        void ValueBlockAlignedWrite_MultipleValuesNotBlockAligned_ShouldSucceed();
+        void ValueBlockAlignedWrite_MultipleValuesBlockAligned_ShouldSucceed();
+        void ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeSmaller_ShouldSucceed();
+        void ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeLarger_ShouldSucceed();
+    };
     
-    BOOST_AUTO_TEST_CASE(CheckpointFile_WriteOneItemKeySizeBiggerThanOneBlock4K_ShouldSucceed)
+    void Cases::CheckpointFile_WriteOneItemKeySizeBiggerThanOneBlock4K_ShouldSucceed()
     {
         SyncAwait(CheckpointFile_WriteOneItemKeySizeBiggerThanOneBlock4K_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(CheckpointFile_WriteOneItemKeySizeLargerThanOneChunk64K_ShouldSucceed)
+    void Cases::CheckpointFile_WriteOneItemKeySizeLargerThanOneChunk64K_ShouldSucceed()
     {
         SyncAwait(CheckpointFile_WriteOneItemKeySizeLargerThanOneChunk64K_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(CheckpointFile_WriteMutipleItemKeySizeLargerThanOneChunk64K_ShouldSucceed)
+    void Cases::CheckpointFile_WriteMutipleItemKeySizeLargerThanOneChunk64K_ShouldSucceed()
     {
         SyncAwait(CheckpointFile_WriteMutipleItemKeySizeLargerThanOneChunk64K_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(CheckpointFile_WriteOneItemKeySizeEqualToOneChunk64K_ShouldSucceed)
+    void Cases::CheckpointFile_WriteOneItemKeySizeEqualToOneChunk64K_ShouldSucceed()
     {
         SyncAwait(CheckpointFile_WriteOneItemKeySizeEqualToOneChunk64K_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(CheckpointFile_WriteMutipleItemKeySizeEqualToOneChunk64K_ShouldSucceed)
+    void Cases::CheckpointFile_WriteMutipleItemKeySizeEqualToOneChunk64K_ShouldSucceed()
     {
         SyncAwait(CheckpointFile_WriteMutipleItemKeySizeEqualToOneChunk64K_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(CheckpointFile_WriteMutipleItemSumKeySizeEqualToOneChunk64K_ShouldSucceed)
+    void Cases::CheckpointFile_WriteMutipleItemSumKeySizeEqualToOneChunk64K_ShouldSucceed()
     {
         SyncAwait(CheckpointFile_WriteMutipleItemSumKeySizeEqualToOneChunk64K_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(CheckpointFile_Write1000KeyValueItemsTotalTakeMutipleChunks_ShouldSucceed)
+    void Cases::CheckpointFile_Write1000KeyValueItemsTotalTakeMutipleChunks_ShouldSucceed()
     {
         SyncAwait(CheckpointFile_Write1000KeyValueItemsTotalTakeMutipleChunks_ShouldSucceed_Test());
     }
@@ -1569,103 +1609,103 @@ namespace TStoreTests
     //    TestCheckpointFile(100000, sizeof(int), sizeof(int));
     //}
 
-    BOOST_AUTO_TEST_CASE(FlieMetadataWithCanBeDeletedFlagSet_OnClose_ShouldDeleteCheckpointFile)
+    void Cases::FlieMetadataWithCanBeDeletedFlagSet_OnClose_ShouldDeleteCheckpointFile()
     {
         SyncAwait(FlieMetadataWithCanBeDeletedFlagSet_OnClose_ShouldDeleteCheckpointFile_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyCheckpointFileProp_WriteAndRead_ShouldSucceed)
+    void Cases::KeyCheckpointFileProp_WriteAndRead_ShouldSucceed()
     {
         SyncAwait(KeyCheckpointFileProp_WriteAndRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed)
+    void Cases::KeyCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed()
     {
         SyncAwait(KeyCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ValueCheckpointFileProp_WriteAndRead_ShouldSucceed)
+    void Cases::ValueCheckpointFileProp_WriteAndRead_ShouldSucceed()
     {
         SyncAwait(ValueCheckpointFileProp_WriteAndRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ValueCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed)
+    void Cases::ValueCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed()
     {
         SyncAwait(ValueCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyCheckpointFile_WriteOneKeyAndRead_ShouldSucceed)
+    void Cases::KeyCheckpointFile_WriteOneKeyAndRead_ShouldSucceed()
     {
         SyncAwait(KeyCheckpointFile_WriteOneKeyAndRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyCheckpointFile_Write1000KeysAndRead_ShouldSucceed)
+    void Cases::KeyCheckpointFile_Write1000KeysAndRead_ShouldSucceed()
     {
         SyncAwait(KeyCheckpointFile_Write1000KeysAndRead_ShouldSucceed_Test());
     }
 
 
-    BOOST_AUTO_TEST_CASE(KeyCheckpointFile_WriteOneKeyAndFlushThenOpenVerifyMetadata_ShouldSucceed)
+    void Cases::KeyCheckpointFile_WriteOneKeyAndFlushThenOpenVerifyMetadata_ShouldSucceed()
     {
         SyncAwait(KeyCheckpointFile_WriteOneKeyAndFlushThenOpenVerifyMetadata_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ValueCheckpointFile_WriteOneKeyAndRead_ShouldSucceed)
+    void Cases::ValueCheckpointFile_WriteOneKeyAndRead_ShouldSucceed()
     {
         SyncAwait(ValueCheckpointFile_WriteOneKeyAndRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ValueCheckpointFile_WriteOneKeyAndReadUsingBytes_ShouldSucceed)
+    void Cases::ValueCheckpointFile_WriteOneKeyAndReadUsingBytes_ShouldSucceed()
     {
         SyncAwait(ValueCheckpointFile_WriteOneKeyAndReadUsingBytes_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ValueCheckpointFile_Write1000KeysAndReadAndVerifyMetadata_ShouldSucceed)
+    void Cases::ValueCheckpointFile_Write1000KeysAndReadAndVerifyMetadata_ShouldSucceed()
     {
         SyncAwait(ValueCheckpointFile_Write1000KeysAndReadAndVerifyMetadata_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ValueCheckpointFile_Write1000KeysAndReadAndVerifyConcurrentlyWithStreamPool_ShouldSucceed)
+    void Cases::ValueCheckpointFile_Write1000KeysAndReadAndVerifyConcurrentlyWithStreamPool_ShouldSucceed()
     {
         SyncAwait(ValueCheckpointFile_Write1000KeysAndReadAndVerifyConcurrentlyWithStreamPool_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ValueCheckpointFile_Write100KeysAndReadAndVerifyMetadataUsingBytes_ShouldSucceed)
+    void Cases::ValueCheckpointFile_Write100KeysAndReadAndVerifyMetadataUsingBytes_ShouldSucceed()
     {
         SyncAwait(ValueCheckpointFile_Write100KeysAndReadAndVerifyMetadataUsingBytes_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyBlockAlignedWriter_WriteOnKeyAndEnumerate_ShouldSucceed)
+    void Cases::KeyBlockAlignedWriter_WriteOnKeyAndEnumerate_ShouldSucceed()
     {
         SyncAwait(KeyBlockAlignedWriter_WriteOnKeyAndEnumerate_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyBlockAlignedWriter_Write50KeysLessThanOneBlockSize_ShouldSucceed)
+    void Cases::KeyBlockAlignedWriter_Write50KeysLessThanOneBlockSize_ShouldSucceed()
     {
         SyncAwait(KeyBlockAlignedWriter_Write50KeysLessThanOneBlockSize_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyBlockAlignedWriter_WriteKeysTakeMutipleBlocks_ShouldSucceed)
+    void Cases::KeyBlockAlignedWriter_WriteKeysTakeMutipleBlocks_ShouldSucceed()
     {
         SyncAwait(KeyBlockAlignedWriter_WriteKeysTakeMutipleBlocks_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyBlockAlignedWriter_WriteKeysTakeMutipleChunks_ShouldSucceed)
+    void Cases::KeyBlockAlignedWriter_WriteKeysTakeMutipleChunks_ShouldSucceed()
     {
         SyncAwait(KeyBlockAlignedWriter_WriteKeysTakeMutipleChunks_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyBlockAlignedWriter_WriteBiggerKeysWithBlockNotFullyOccupiedAndMoveToNextBlock_ShouldSucceed)
+    void Cases::KeyBlockAlignedWriter_WriteBiggerKeysWithBlockNotFullyOccupiedAndMoveToNextBlock_ShouldSucceed()
     {
         SyncAwait(KeyBlockAlignedWriter_WriteBiggerKeysWithBlockNotFullyOccupiedAndMoveToNextBlock_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyBlockAlignedWriter_WriteOneKeyLargerThanOneBlock_ShouldSucceed)
+    void Cases::KeyBlockAlignedWriter_WriteOneKeyLargerThanOneBlock_ShouldSucceed()
     {
         SyncAwait(KeyBlockAlignedWriter_WriteOneKeyLargerThanOneBlock_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(KeyBlockAlignedWriter_WriteOneKeyLargerThanOneChunk_ShouldSucceed)
+    void Cases::KeyBlockAlignedWriter_WriteOneKeyLargerThanOneChunk_ShouldSucceed()
     {
         SyncAwait(KeyBlockAlignedWriter_WriteOneKeyLargerThanOneChunk_ShouldSucceed_Test());
     }
@@ -1673,7 +1713,7 @@ namespace TStoreTests
     //
     // ValueBlockAlignedWriterTests
     //
-    BOOST_AUTO_TEST_CASE(ValueBlockAlignedWrite_SingleKey_ShouldSucceed)
+    void Cases::ValueBlockAlignedWrite_SingleKey_ShouldSucceed()
     {
         SyncAwait(ValueBlockAlignedWrite_SingleKey_ShouldSucceed_Test());
     }
@@ -1681,7 +1721,7 @@ namespace TStoreTests
     //
     // Single item bigger than block size.
     //
-    BOOST_AUTO_TEST_CASE(ValueBlockAlignedWrite_ValueBiggerThanBlockSize_ShouldSucceed)
+    void Cases::ValueBlockAlignedWrite_ValueBiggerThanBlockSize_ShouldSucceed()
     {
         SyncAwait(ValueBlockAlignedWrite_ValueBiggerThanBlockSize_ShouldSucceed_Test());
     }
@@ -1689,7 +1729,7 @@ namespace TStoreTests
     //
     // Single item with a ValueSize smaller than the serialized size
     //
-    BOOST_AUTO_TEST_CASE(ValueBlockAlignedWrite_ValueSizeSmallerThanActualSize_ShouldSucceed)
+    void Cases::ValueBlockAlignedWrite_ValueSizeSmallerThanActualSize_ShouldSucceed()
     {
         SyncAwait(ValueBlockAlignedWrite_ValueSizeSmallerThanActualSize_ShouldSucceed_Test());
     }
@@ -1697,7 +1737,7 @@ namespace TStoreTests
     //
     // Single item with a ValueSize bigger than the serialized size
     //
-    BOOST_AUTO_TEST_CASE(ValueBlockAlignedWrite_ValueSizeLargerThanActualSize_ShouldSucceed)
+    void Cases::ValueBlockAlignedWrite_ValueSizeLargerThanActualSize_ShouldSucceed()
     {
         SyncAwait(ValueBlockAlignedWrite_ValueSizeLargerThanActualSize_ShouldSucceed_Test());
     }
@@ -1705,7 +1745,7 @@ namespace TStoreTests
     //
     // Multiple items - not within the 4k block size.
     //
-    BOOST_AUTO_TEST_CASE(ValueBlockAlignedWrite_MultipleValuesNotBlockAligned_ShouldSucceed)
+    void Cases::ValueBlockAlignedWrite_MultipleValuesNotBlockAligned_ShouldSucceed()
     {
         SyncAwait(ValueBlockAlignedWrite_MultipleValuesNotBlockAligned_ShouldSucceed_Test());
     }
@@ -1713,7 +1753,7 @@ namespace TStoreTests
     //
     // Multiple items - within the 4k block size.
     //
-    BOOST_AUTO_TEST_CASE(ValueBlockAlignedWrite_MultipleValuesBlockAligned_ShouldSucceed)
+    void Cases::ValueBlockAlignedWrite_MultipleValuesBlockAligned_ShouldSucceed()
     {
         SyncAwait(ValueBlockAlignedWrite_MultipleValuesBlockAligned_ShouldSucceed_Test());
     }
@@ -1721,7 +1761,7 @@ namespace TStoreTests
     //
     // Multiple items - value size smaller than serialized size
     //
-    BOOST_AUTO_TEST_CASE(ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeSmaller_ShouldSucceed)
+    void Cases::ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeSmaller_ShouldSucceed()
     {
         SyncAwait(ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeSmaller_ShouldSucceed_Test());
     }
@@ -1729,9 +1769,48 @@ namespace TStoreTests
     //
     // Multiple items - value size larger than serialized size
     //
-    BOOST_AUTO_TEST_CASE(ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeLarger_ShouldSucceed)
+    void Cases::ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeLarger_ShouldSucceed()
     {
         SyncAwait(ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeLarger_ShouldSucceed_Test());
     }
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"CheckpointFilePropertiesTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "CheckpointFilePropertiesTestSuite/CheckpointFile_WriteOneItemKeySizeBiggerThanOneBlock4K_ShouldSucceed"_test = [] { Cases().CheckpointFile_WriteOneItemKeySizeBiggerThanOneBlock4K_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/CheckpointFile_WriteOneItemKeySizeLargerThanOneChunk64K_ShouldSucceed"_test = [] { Cases().CheckpointFile_WriteOneItemKeySizeLargerThanOneChunk64K_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/CheckpointFile_WriteMutipleItemKeySizeLargerThanOneChunk64K_ShouldSucceed"_test = [] { Cases().CheckpointFile_WriteMutipleItemKeySizeLargerThanOneChunk64K_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/CheckpointFile_WriteOneItemKeySizeEqualToOneChunk64K_ShouldSucceed"_test = [] { Cases().CheckpointFile_WriteOneItemKeySizeEqualToOneChunk64K_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/CheckpointFile_WriteMutipleItemKeySizeEqualToOneChunk64K_ShouldSucceed"_test = [] { Cases().CheckpointFile_WriteMutipleItemKeySizeEqualToOneChunk64K_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/CheckpointFile_WriteMutipleItemSumKeySizeEqualToOneChunk64K_ShouldSucceed"_test = [] { Cases().CheckpointFile_WriteMutipleItemSumKeySizeEqualToOneChunk64K_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/CheckpointFile_Write1000KeyValueItemsTotalTakeMutipleChunks_ShouldSucceed"_test = [] { Cases().CheckpointFile_Write1000KeyValueItemsTotalTakeMutipleChunks_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/FlieMetadataWithCanBeDeletedFlagSet_OnClose_ShouldDeleteCheckpointFile"_test = [] { Cases().FlieMetadataWithCanBeDeletedFlagSet_OnClose_ShouldDeleteCheckpointFile(); };
+        "CheckpointFilePropertiesTestSuite/KeyCheckpointFileProp_WriteAndRead_ShouldSucceed"_test = [] { Cases().KeyCheckpointFileProp_WriteAndRead_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed"_test = [] { Cases().KeyCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueCheckpointFileProp_WriteAndRead_ShouldSucceed"_test = [] { Cases().ValueCheckpointFileProp_WriteAndRead_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed"_test = [] { Cases().ValueCheckpointFileProp_WriteToDiskAndRead_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyCheckpointFile_WriteOneKeyAndRead_ShouldSucceed"_test = [] { Cases().KeyCheckpointFile_WriteOneKeyAndRead_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyCheckpointFile_Write1000KeysAndRead_ShouldSucceed"_test = [] { Cases().KeyCheckpointFile_Write1000KeysAndRead_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyCheckpointFile_WriteOneKeyAndFlushThenOpenVerifyMetadata_ShouldSucceed"_test = [] { Cases().KeyCheckpointFile_WriteOneKeyAndFlushThenOpenVerifyMetadata_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueCheckpointFile_WriteOneKeyAndRead_ShouldSucceed"_test = [] { Cases().ValueCheckpointFile_WriteOneKeyAndRead_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueCheckpointFile_WriteOneKeyAndReadUsingBytes_ShouldSucceed"_test = [] { Cases().ValueCheckpointFile_WriteOneKeyAndReadUsingBytes_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueCheckpointFile_Write1000KeysAndReadAndVerifyMetadata_ShouldSucceed"_test = [] { Cases().ValueCheckpointFile_Write1000KeysAndReadAndVerifyMetadata_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueCheckpointFile_Write1000KeysAndReadAndVerifyConcurrentlyWithStreamPool_ShouldSucceed"_test = [] { Cases().ValueCheckpointFile_Write1000KeysAndReadAndVerifyConcurrentlyWithStreamPool_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueCheckpointFile_Write100KeysAndReadAndVerifyMetadataUsingBytes_ShouldSucceed"_test = [] { Cases().ValueCheckpointFile_Write100KeysAndReadAndVerifyMetadataUsingBytes_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyBlockAlignedWriter_WriteOnKeyAndEnumerate_ShouldSucceed"_test = [] { Cases().KeyBlockAlignedWriter_WriteOnKeyAndEnumerate_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyBlockAlignedWriter_Write50KeysLessThanOneBlockSize_ShouldSucceed"_test = [] { Cases().KeyBlockAlignedWriter_Write50KeysLessThanOneBlockSize_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyBlockAlignedWriter_WriteKeysTakeMutipleBlocks_ShouldSucceed"_test = [] { Cases().KeyBlockAlignedWriter_WriteKeysTakeMutipleBlocks_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyBlockAlignedWriter_WriteKeysTakeMutipleChunks_ShouldSucceed"_test = [] { Cases().KeyBlockAlignedWriter_WriteKeysTakeMutipleChunks_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyBlockAlignedWriter_WriteBiggerKeysWithBlockNotFullyOccupiedAndMoveToNextBlock_ShouldSucceed"_test = [] { Cases().KeyBlockAlignedWriter_WriteBiggerKeysWithBlockNotFullyOccupiedAndMoveToNextBlock_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyBlockAlignedWriter_WriteOneKeyLargerThanOneBlock_ShouldSucceed"_test = [] { Cases().KeyBlockAlignedWriter_WriteOneKeyLargerThanOneBlock_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/KeyBlockAlignedWriter_WriteOneKeyLargerThanOneChunk_ShouldSucceed"_test = [] { Cases().KeyBlockAlignedWriter_WriteOneKeyLargerThanOneChunk_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueBlockAlignedWrite_SingleKey_ShouldSucceed"_test = [] { Cases().ValueBlockAlignedWrite_SingleKey_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueBlockAlignedWrite_ValueBiggerThanBlockSize_ShouldSucceed"_test = [] { Cases().ValueBlockAlignedWrite_ValueBiggerThanBlockSize_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueBlockAlignedWrite_ValueSizeSmallerThanActualSize_ShouldSucceed"_test = [] { Cases().ValueBlockAlignedWrite_ValueSizeSmallerThanActualSize_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueBlockAlignedWrite_ValueSizeLargerThanActualSize_ShouldSucceed"_test = [] { Cases().ValueBlockAlignedWrite_ValueSizeLargerThanActualSize_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueBlockAlignedWrite_MultipleValuesNotBlockAligned_ShouldSucceed"_test = [] { Cases().ValueBlockAlignedWrite_MultipleValuesNotBlockAligned_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueBlockAlignedWrite_MultipleValuesBlockAligned_ShouldSucceed"_test = [] { Cases().ValueBlockAlignedWrite_MultipleValuesBlockAligned_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeSmaller_ShouldSucceed"_test = [] { Cases().ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeSmaller_ShouldSucceed(); };
+        "CheckpointFilePropertiesTestSuite/ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeLarger_ShouldSucceed"_test = [] { Cases().ValueBlockAlignedWrite_MultipleValuesBlockAligned_ValueSizeLarger_ShouldSucceed(); };
+    };
+    }
 }

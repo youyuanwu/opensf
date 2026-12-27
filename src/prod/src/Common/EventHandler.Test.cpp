@@ -4,16 +4,18 @@
 // ------------------------------------------------------------
 
 #include <windows.h>
+#include "Common/AssertWF.h"
 #include "Common/EventArgs.h"
 #include "Common/StringLiteral.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Event.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -100,9 +102,15 @@ namespace Common
     volatile LONG TestEventHandler::MyEventListner::count_;
     ManualResetEvent TestEventHandler::MyEventListner::completeEvent_;
 
-    BOOST_FIXTURE_TEST_SUITE(TestEventHandlerSuite,TestEventHandler)
+    namespace TestEventHandlerSuite
+    {
+    struct Cases : TestEventHandler
+    {
+        void BasicEventHandlerTest();
+        void MultipleEventHandlerTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicEventHandlerTest)
+    void Cases::BasicEventHandlerTest()
     {
         {
             MyEventListner::count_ = 0;
@@ -136,7 +144,7 @@ namespace Common
         MyEventListner::completeEvent_.WaitOne();
     }
 
-    BOOST_AUTO_TEST_CASE(MultipleEventHandlerTest)
+    void Cases::MultipleEventHandlerTest()
     {
         {
             MyEventListner::count_ = 0;
@@ -146,11 +154,11 @@ namespace Common
 
             auto h0 = source.event0_.Add(&MyEventListner::ReceivedEvent0);
             auto h1 = source.event0_.Add(&MyEventListner::ReceivedEvent0);
-            VERIFY_IS_TRUE(source.event0_.HandlerCount == 2);
+            expect(source.event0_.HandlerCount == 2) << fatal;
             source.event0_.Remove(h0);
-            VERIFY_IS_TRUE(source.event0_.HandlerCount == 1);
+            expect(source.event0_.HandlerCount == 1) << fatal;
             source.event0_.Remove(h1);
-            VERIFY_IS_TRUE(source.event0_.HandlerCount == 0);
+            expect(source.event0_.HandlerCount == 0) << fatal;
 
             source.event0_.Add(&MyEventListner::ReceivedEvent0);
             source.event0_.Add(&MyEventListner::ReceivedEvent0_1);
@@ -164,5 +172,11 @@ namespace Common
         MyEventListner::completeEvent_.WaitOne();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestEventHandlerSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestEventHandlerSuite/BasicEventHandlerTest"_test = [] { Cases().BasicEventHandlerTest(); };
+        "TestEventHandlerSuite/MultipleEventHandlerTest"_test = [] { Cases().MultipleEventHandlerTest(); };
+    };
+    }
 }

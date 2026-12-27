@@ -10,7 +10,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -155,18 +155,44 @@ protected:
     unique_ptr<StateMachineActionQueue> queue_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestEntitySetSuite, TestEntitySet)
+namespace TestEntitySetSuite
+{
+struct Cases : TestEntitySet
+{
+    void InitiallySetIsEmpty();
+    void AddItem();
+    void AddMultiple();
+    void RemoveErasesItem();
+    void RemoveErasesSpecificItem();
+    void SetValueIncrementsCounter();
+    void ClearDecrementsCounter();
+    void MultipleSetAsserts();
+    void MultipleClearAsserts();
+    void SetArmsTheRetryTimerIfSetIsEmpty();
+    void SetDoesNotArmTheTimerIfSetAlreadyHadItemsInIt();
+    void SetWithNullTimer();
+    void ClearWithNullTimer();
+    void SetWithNullPerfCounter();
+    void GetRandomEntityId();
+    void GetRandomEntityIdWithempty();
+    void EmptyIsSubsetOfEmpty();
+    void EmptyIsSubSetOfItems();
+    void IsSubsetOfPositiveTest();
+    void IsSubsetOfNegativeTest();
+    void FullIsNotSubsetOfEmpty();
+};
 
-BOOST_AUTO_TEST_CASE(InitiallySetIsEmpty)
+void Cases::InitiallySetIsEmpty()
 {
     FinalSetup(true);
 
     Verify(false, false);
 }
 
-BOOST_AUTO_TEST_CASE(AddItem)
+void Cases::AddItem()
 {
     FinalSetup(true);
 
@@ -175,7 +201,7 @@ BOOST_AUTO_TEST_CASE(AddItem)
     Verify(true, false);
 }
 
-BOOST_AUTO_TEST_CASE(AddMultiple)
+void Cases::AddMultiple()
 {
     FinalSetup(true);
 
@@ -185,7 +211,7 @@ BOOST_AUTO_TEST_CASE(AddMultiple)
     Verify(true, true);
 }
 
-BOOST_AUTO_TEST_CASE(RemoveErasesItem)
+void Cases::RemoveErasesItem()
 {
     FinalSetup(true);
 
@@ -196,7 +222,7 @@ BOOST_AUTO_TEST_CASE(RemoveErasesItem)
     Verify(false, false);
 }
 
-BOOST_AUTO_TEST_CASE(RemoveErasesSpecificItem)
+void Cases::RemoveErasesSpecificItem()
 {
     FinalSetup(true);
 
@@ -208,7 +234,7 @@ BOOST_AUTO_TEST_CASE(RemoveErasesSpecificItem)
     Verify(false, true);
 }
 
-BOOST_AUTO_TEST_CASE(SetValueIncrementsCounter)
+void Cases::SetValueIncrementsCounter()
 {
     FinalSetup(true);
 
@@ -217,7 +243,7 @@ BOOST_AUTO_TEST_CASE(SetValueIncrementsCounter)
     VerifyPerfCounterValue(1);
 }
 
-BOOST_AUTO_TEST_CASE(ClearDecrementsCounter)
+void Cases::ClearDecrementsCounter()
 {
     FinalSetup(true);
 
@@ -228,7 +254,7 @@ BOOST_AUTO_TEST_CASE(ClearDecrementsCounter)
     VerifyPerfCounterValue(0);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleSetAsserts)
+void Cases::MultipleSetAsserts()
 {
     FinalSetup(true);
 
@@ -237,14 +263,14 @@ BOOST_AUTO_TEST_CASE(MultipleSetAsserts)
     Verify::Asserts([this]() { Add(entity1_); }, L"MultipleAdd");
 }
 
-BOOST_AUTO_TEST_CASE(MultipleClearAsserts)
+void Cases::MultipleClearAsserts()
 {
     FinalSetup(true);
 
     Verify::Asserts([this]() { Remove(entity1_); }, L"MultipleClear");
 }
 
-BOOST_AUTO_TEST_CASE(SetArmsTheRetryTimerIfSetIsEmpty)
+void Cases::SetArmsTheRetryTimerIfSetIsEmpty()
 {
     FinalSetup(true);
 
@@ -253,7 +279,7 @@ BOOST_AUTO_TEST_CASE(SetArmsTheRetryTimerIfSetIsEmpty)
     Verify::IsTrue(timer_->IsSet, L"Timer should be armed");
 }
 
-BOOST_AUTO_TEST_CASE(SetDoesNotArmTheTimerIfSetAlreadyHadItemsInIt)
+void Cases::SetDoesNotArmTheTimerIfSetAlreadyHadItemsInIt()
 {
     FinalSetup(true);
 
@@ -265,7 +291,7 @@ BOOST_AUTO_TEST_CASE(SetDoesNotArmTheTimerIfSetAlreadyHadItemsInIt)
     Verify::IsTrue(!timer_->IsSet, L"Timer should not be armed");
 }
 
-BOOST_AUTO_TEST_CASE(SetWithNullTimer)
+void Cases::SetWithNullTimer()
 {
     FinalSetup(false);
 
@@ -274,7 +300,7 @@ BOOST_AUTO_TEST_CASE(SetWithNullTimer)
     Verify::IsTrue(!timer_->IsSet, L"timer should not be set");
 }
 
-BOOST_AUTO_TEST_CASE(ClearWithNullTimer)
+void Cases::ClearWithNullTimer()
 {
     FinalSetup(false);
 
@@ -285,7 +311,7 @@ BOOST_AUTO_TEST_CASE(ClearWithNullTimer)
     Verify::IsTrue(!timer_->IsSet, L"timer should not be set");
 }
 
-BOOST_AUTO_TEST_CASE(SetWithNullPerfCounter)
+void Cases::SetWithNullPerfCounter()
 {
     FinalSetup(false, false);
 
@@ -296,7 +322,7 @@ BOOST_AUTO_TEST_CASE(SetWithNullPerfCounter)
     VerifyPerfCounterValue(0);
 }
 
-BOOST_AUTO_TEST_CASE(GetRandomEntityId)
+void Cases::GetRandomEntityId()
 {
     FinalSetup(false, false);
 
@@ -317,7 +343,7 @@ BOOST_AUTO_TEST_CASE(GetRandomEntityId)
     }
 }
 
-BOOST_AUTO_TEST_CASE(GetRandomEntityIdWithempty)
+void Cases::GetRandomEntityIdWithempty()
 {
     FinalSetup(false, false);
 
@@ -325,21 +351,21 @@ BOOST_AUTO_TEST_CASE(GetRandomEntityIdWithempty)
     Verify::AreEqual(string(), actual, L"Empty");
 }
 
-BOOST_AUTO_TEST_CASE(EmptyIsSubsetOfEmpty)
+void Cases::EmptyIsSubsetOfEmpty()
 {
     FinalSetup(false);
 
     IsSubsetOf(false, false, true);
 }
 
-BOOST_AUTO_TEST_CASE(EmptyIsSubSetOfItems)
+void Cases::EmptyIsSubSetOfItems()
 {
     FinalSetup(false);
 
     IsSubsetOf(true, false, true);
 }
 
-BOOST_AUTO_TEST_CASE(IsSubsetOfPositiveTest)
+void Cases::IsSubsetOfPositiveTest()
 {
     FinalSetup(false);
 
@@ -348,7 +374,7 @@ BOOST_AUTO_TEST_CASE(IsSubsetOfPositiveTest)
     IsSubsetOf(true, true, true);
 }
 
-BOOST_AUTO_TEST_CASE(IsSubsetOfNegativeTest)
+void Cases::IsSubsetOfNegativeTest()
 {
     FinalSetup(false);
 
@@ -357,7 +383,7 @@ BOOST_AUTO_TEST_CASE(IsSubsetOfNegativeTest)
     IsSubsetOf(false, true, false);
 }
 
-BOOST_AUTO_TEST_CASE(FullIsNotSubsetOfEmpty)
+void Cases::FullIsNotSubsetOfEmpty()
 {
     FinalSetup(false);
 
@@ -366,6 +392,31 @@ BOOST_AUTO_TEST_CASE(FullIsNotSubsetOfEmpty)
     IsSubsetOf(false, false, false);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestEntitySetSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestEntitySetSuite/InitiallySetIsEmpty"_test = [] { Cases().InitiallySetIsEmpty(); };
+    "Unit/TestEntitySetSuite/AddItem"_test = [] { Cases().AddItem(); };
+    "Unit/TestEntitySetSuite/AddMultiple"_test = [] { Cases().AddMultiple(); };
+    "Unit/TestEntitySetSuite/RemoveErasesItem"_test = [] { Cases().RemoveErasesItem(); };
+    "Unit/TestEntitySetSuite/RemoveErasesSpecificItem"_test = [] { Cases().RemoveErasesSpecificItem(); };
+    "Unit/TestEntitySetSuite/SetValueIncrementsCounter"_test = [] { Cases().SetValueIncrementsCounter(); };
+    "Unit/TestEntitySetSuite/ClearDecrementsCounter"_test = [] { Cases().ClearDecrementsCounter(); };
+    "Unit/TestEntitySetSuite/MultipleSetAsserts"_test = [] { Cases().MultipleSetAsserts(); };
+    "Unit/TestEntitySetSuite/MultipleClearAsserts"_test = [] { Cases().MultipleClearAsserts(); };
+    "Unit/TestEntitySetSuite/SetArmsTheRetryTimerIfSetIsEmpty"_test = [] { Cases().SetArmsTheRetryTimerIfSetIsEmpty(); };
+    "Unit/TestEntitySetSuite/SetDoesNotArmTheTimerIfSetAlreadyHadItemsInIt"_test = [] { Cases().SetDoesNotArmTheTimerIfSetAlreadyHadItemsInIt(); };
+    "Unit/TestEntitySetSuite/SetWithNullTimer"_test = [] { Cases().SetWithNullTimer(); };
+    "Unit/TestEntitySetSuite/ClearWithNullTimer"_test = [] { Cases().ClearWithNullTimer(); };
+    "Unit/TestEntitySetSuite/SetWithNullPerfCounter"_test = [] { Cases().SetWithNullPerfCounter(); };
+    "Unit/TestEntitySetSuite/GetRandomEntityId"_test = [] { Cases().GetRandomEntityId(); };
+    "Unit/TestEntitySetSuite/GetRandomEntityIdWithempty"_test = [] { Cases().GetRandomEntityIdWithempty(); };
+    "Unit/TestEntitySetSuite/EmptyIsSubsetOfEmpty"_test = [] { Cases().EmptyIsSubsetOfEmpty(); };
+    "Unit/TestEntitySetSuite/EmptyIsSubSetOfItems"_test = [] { Cases().EmptyIsSubSetOfItems(); };
+    "Unit/TestEntitySetSuite/IsSubsetOfPositiveTest"_test = [] { Cases().IsSubsetOfPositiveTest(); };
+    "Unit/TestEntitySetSuite/IsSubsetOfNegativeTest"_test = [] { Cases().IsSubsetOfNegativeTest(); };
+    "Unit/TestEntitySetSuite/FullIsNotSubsetOfEmpty"_test = [] { Cases().FullIsNotSubsetOfEmpty(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

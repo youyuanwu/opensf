@@ -5,8 +5,11 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -22,10 +25,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_ServiceTypeNotification
 {
 protected:
-    TestStateMachine_ServiceTypeNotification() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup) ;
-    ~TestStateMachine_ServiceTypeNotification() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup) ;
+    TestStateMachine_ServiceTypeNotification() { expect(TestSetup()) << fatal; }
+    bool TestSetup(); ;
+    ~TestStateMachine_ServiceTypeNotification() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup(); ;
 
     void SetFSRSuccess(wstring const & shortName);
     void SetFSRRetryable(wstring const & shortName);
@@ -153,18 +156,36 @@ void TestStateMachine_ServiceTypeNotification::ValidateMessage(wstring const & s
     GetScenarioTest().ValidateFMMessage<MessageType::ServiceTypeNotification>(body);
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ServiceTypeNotificationSuite, TestStateMachine_ServiceTypeNotification)
+namespace TestStateMachine_ServiceTypeNotificationSuite
+{
+struct Cases : TestStateMachine_ServiceTypeNotification
+{
+    void AddServiceType_MessageIsSent();
+    void AddServiceType_MessageIsNotSent();
+    void RemoveServiceType_ContinuesToRetryExistingItems();
+    void RemoveServiceType_CleansUpTheEntity();
+    void RemoveServiceType_ReplyIsReceived();
+    void RemoveServiceType_DoesNotRemoveTheEntityIfNotRequested();
+    void Retry_MessageIsRetried();
+    void Retry_MultiplePendingItems();
+    void Reply_RetryIsStoppedIfAllEntitesAreUpdated();
+    void Reply_RetryHandlesDeletedEntities();
+    void Reply_RetryContinuesIfSomeEntriesAreMissing();
+    void Retry_MessageRespectsEntityCountAndRetryPolicy();
+    void FMIsSkipped();
+};
 
-BOOST_AUTO_TEST_CASE(AddServiceType_MessageIsSent)
+void Cases::AddServiceType_MessageIsSent()
 {
     PerformAddPrimaryWithFSRSuccess(L"SP1");
 
     ValidateMessage(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(AddServiceType_MessageIsNotSent)
+void Cases::AddServiceType_MessageIsNotSent()
 {
     // SP2 is pending. SP1 is complete. SP1 gets another retry. No message should be sent
     PerformAddPrimaryWithFSRSuccess(L"SP2");
@@ -176,7 +197,7 @@ BOOST_AUTO_TEST_CASE(AddServiceType_MessageIsNotSent)
     ValidateNoMessage();
 }
 
-BOOST_AUTO_TEST_CASE(RemoveServiceType_ContinuesToRetryExistingItems)
+void Cases::RemoveServiceType_ContinuesToRetryExistingItems()
 {
     PerformAddPrimaryWithFSRSuccess(L"SP1");
     PerformAddPrimaryWithFSRSuccess(L"SP2");
@@ -188,7 +209,7 @@ BOOST_AUTO_TEST_CASE(RemoveServiceType_ContinuesToRetryExistingItems)
     ValidateMessage(L"SP2");
 }
 
-BOOST_AUTO_TEST_CASE(RemoveServiceType_CleansUpTheEntity)
+void Cases::RemoveServiceType_CleansUpTheEntity()
 {
     PerformAddPrimaryWithFSRSuccess(L"SP1");
     PerformRemove(L"SP1");
@@ -197,7 +218,7 @@ BOOST_AUTO_TEST_CASE(RemoveServiceType_CleansUpTheEntity)
     ValidateMessage(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(RemoveServiceType_ReplyIsReceived)
+void Cases::RemoveServiceType_ReplyIsReceived()
 {
     PerformAddPrimaryWithFSRSuccess(L"SP1");
     PerformRemove(L"SP1");
@@ -209,7 +230,7 @@ BOOST_AUTO_TEST_CASE(RemoveServiceType_ReplyIsReceived)
     ValidateNoMessage();
 }
 
-BOOST_AUTO_TEST_CASE(RemoveServiceType_DoesNotRemoveTheEntityIfNotRequested)
+void Cases::RemoveServiceType_DoesNotRemoveTheEntityIfNotRequested()
 {
     PerformAddPrimaryWithFSRSuccess(L"SP1");
     PerformAddPrimaryWithFSRSuccess(L"SP11");
@@ -221,7 +242,7 @@ BOOST_AUTO_TEST_CASE(RemoveServiceType_DoesNotRemoveTheEntityIfNotRequested)
     ValidateMessage(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(Retry_MessageIsRetried)
+void Cases::Retry_MessageIsRetried()
 {
     auto & test = holder_->ScenarioTestObj;
     PerformAddPrimaryWithFSRSuccess(L"SP1");
@@ -232,7 +253,7 @@ BOOST_AUTO_TEST_CASE(Retry_MessageIsRetried)
     ValidateMessage(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(Retry_MultiplePendingItems)
+void Cases::Retry_MultiplePendingItems()
 {
     auto & test = holder_->ScenarioTestObj;
 
@@ -248,7 +269,7 @@ BOOST_AUTO_TEST_CASE(Retry_MultiplePendingItems)
     ValidateMessage(L"SP1", L"SP2");
 }
 
-BOOST_AUTO_TEST_CASE(Reply_RetryIsStoppedIfAllEntitesAreUpdated)
+void Cases::Reply_RetryIsStoppedIfAllEntitesAreUpdated()
 {
     auto & test = holder_->ScenarioTestObj;
 
@@ -263,7 +284,7 @@ BOOST_AUTO_TEST_CASE(Reply_RetryIsStoppedIfAllEntitesAreUpdated)
     Verify::IsTrue(!GetBGMR().RetryTimerObj.IsSet, L"BGMR must no longer be retry");
 }
 
-BOOST_AUTO_TEST_CASE(Reply_RetryHandlesDeletedEntities)
+void Cases::Reply_RetryHandlesDeletedEntities()
 {
 
     ProcessReply(L"SP1");
@@ -274,7 +295,7 @@ BOOST_AUTO_TEST_CASE(Reply_RetryHandlesDeletedEntities)
     Verify::IsTrue(!GetBGMR().RetryTimerObj.IsSet, L"BGMR must no longer be retry");
 }
 
-BOOST_AUTO_TEST_CASE(Reply_RetryContinuesIfSomeEntriesAreMissing)
+void Cases::Reply_RetryContinuesIfSomeEntriesAreMissing()
 {
     auto & test = holder_->ScenarioTestObj;
 
@@ -288,7 +309,7 @@ BOOST_AUTO_TEST_CASE(Reply_RetryContinuesIfSomeEntriesAreMissing)
     ValidateMessage(L"SP2");
 }
 
-BOOST_AUTO_TEST_CASE(Retry_MessageRespectsEntityCountAndRetryPolicy)
+void Cases::Retry_MessageRespectsEntityCountAndRetryPolicy()
 {
     auto & test = holder_->ScenarioTestObj;
 
@@ -310,7 +331,7 @@ BOOST_AUTO_TEST_CASE(Retry_MessageRespectsEntityCountAndRetryPolicy)
     ValidateMessage(L"SP2");
 }
 
-BOOST_AUTO_TEST_CASE(FMIsSkipped)
+void Cases::FMIsSkipped()
 {
     auto & test = holder_->ScenarioTestObj;
     PerformAddPrimaryWithFSRSuccess(L"FM");
@@ -321,6 +342,23 @@ BOOST_AUTO_TEST_CASE(FMIsSkipped)
     test.ValidateNoFMMessagesOfType<MessageType::ServiceTypeNotification>();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ServiceTypeNotificationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/AddServiceType_MessageIsSent"_test = [] { Cases().AddServiceType_MessageIsSent(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/AddServiceType_MessageIsNotSent"_test = [] { Cases().AddServiceType_MessageIsNotSent(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/RemoveServiceType_ContinuesToRetryExistingItems"_test = [] { Cases().RemoveServiceType_ContinuesToRetryExistingItems(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/RemoveServiceType_CleansUpTheEntity"_test = [] { Cases().RemoveServiceType_CleansUpTheEntity(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/RemoveServiceType_ReplyIsReceived"_test = [] { Cases().RemoveServiceType_ReplyIsReceived(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/RemoveServiceType_DoesNotRemoveTheEntityIfNotRequested"_test = [] { Cases().RemoveServiceType_DoesNotRemoveTheEntityIfNotRequested(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/Retry_MessageIsRetried"_test = [] { Cases().Retry_MessageIsRetried(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/Retry_MultiplePendingItems"_test = [] { Cases().Retry_MultiplePendingItems(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/Reply_RetryIsStoppedIfAllEntitesAreUpdated"_test = [] { Cases().Reply_RetryIsStoppedIfAllEntitesAreUpdated(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/Reply_RetryHandlesDeletedEntities"_test = [] { Cases().Reply_RetryHandlesDeletedEntities(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/Reply_RetryContinuesIfSomeEntriesAreMissing"_test = [] { Cases().Reply_RetryContinuesIfSomeEntriesAreMissing(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/Retry_MessageRespectsEntityCountAndRetryPolicy"_test = [] { Cases().Retry_MessageRespectsEntityCountAndRetryPolicy(); };
+    "StateMachine/TestStateMachine_ServiceTypeNotificationSuite/FMIsSkipped"_test = [] { Cases().FMIsSkipped(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

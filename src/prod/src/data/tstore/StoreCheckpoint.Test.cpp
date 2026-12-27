@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 #define ALLOC_TAG 'sbTP'
@@ -996,112 +994,156 @@ namespace TStoreTests
     #pragma endregion
     };
 
-    BOOST_FIXTURE_TEST_SUITE(StoreCheckpointTestSuite, StoreCheckpointTests)
+    namespace StoreCheckpointTestSuite
+    {
+    struct Cases : StoreCheckpointTests
+    {
+        void ReopenStore_ShouldSucceed();
+        void Checkpoint_NoState_ShouldSucceed();
+        void AddCheckpointRead_ShouldSucceed();
+        void AddCheckpointRemove_ShouldSucceed();
+        void AddCheckpointUpdateRead_ShouldSucceed();
+        void EmptyCheckpoint_AfterNotEmptyCheckpoint_ShouldSucceed();
+        void AddUpdateRemoveCheckpoint_MultipleTimes_ShouldSucceed();
+        void AddUpdateCheckpointRead_ShouldSucceed();
+        void AddRemoveCheckpoint_ShouldSucceed();
+        void AddCheckpointRemoveCheckpoint_ShouldSucceed();
+        void AddCheckpointRemoveCheckpointAddCheckpoint_ShouldSucceed();
+        void AddCheckpointReadCheckpointRead_ShouldSucceed();
+        void AddCheckpointReadUpdateCheckpointRead_ShouldSucceed();
+        void AddCheckpointCloseOpenReadUpdateCheckpointCloseOpenRead_ShouldSucceed();
+        void Checkpoint_ZeroLSNPrepare_ShouldSucceed();
+        void Checkpoint_DuringApply_ShouldSucceed();
+        void AddPrepareRead_ShouldSucceed();
+        void PreparePreparePerform_ShouldSucceed();
+        void AddUpdatePrepareRemoveCheckpointRecover_Twice_ShouldSucceed();
+        void ConcurrentReadsDuringCheckpoint_MultipleDifferentials_ShouldSucceed();
+        void ConcurrentReadsAndsCheckpoints_MultipleDifferentials_ShouldSucceed();
+        void Checkpoint_EmptyDifferentialState_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Delete_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Update_UpdateRepeated_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_AddPartialUpdate_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_AddAdd_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_UpdateUpdate_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_AddAdd_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_UpdateUpdate_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_AddAdd_ShouldSucceed();
+        void Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_UpdateUpdate_ShouldSucceed();
+        void Checkpoint_TwoDeltaDifferentials_ZeroOne_ShouldSucceed();
+        void Checkpoint_TwoDeltaDifferentials_OneZero_ShouldSucceed();
+        void Checkpoint_TwoDeltaDifferentials_OneOne_ShouldSucceed();
+        void Checkpoint_TwoDeltaDifferentials_TwoOne_ShouldSucceed();
+        void Checkpoint_TwoDeltaDifferentials_OneTwo_ShouldSucceed();
+        void Checkpoint_TwoDeltaDifferentials_TwoTwo_ShouldSucceed();
+        void Add100Checkpoint_WithValueRecovery_ShouldSucceed();
+        void Add100Checkpoint_WithValueRecovery_MultipleInflightTasks_ShouldSucceed();
+        void Add1000Checkpoint_ShouldSucceed();
+    };
 
 #pragma region Recovery tests
-    BOOST_AUTO_TEST_CASE(ReopenStore_ShouldSucceed)
+    void Cases::ReopenStore_ShouldSucceed()
     {
         SyncAwait(ReopenStore_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_NoState_ShouldSucceed)
+    void Cases::Checkpoint_NoState_ShouldSucceed()
     {
         SyncAwait(Checkpoint_NoState_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddCheckpointRead_ShouldSucceed)
+    void Cases::AddCheckpointRead_ShouldSucceed()
     {
         SyncAwait(AddCheckpointRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddCheckpointRemove_ShouldSucceed)
+    void Cases::AddCheckpointRemove_ShouldSucceed()
     {
         SyncAwait(AddCheckpointRemove_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddCheckpointUpdateRead_ShouldSucceed)
+    void Cases::AddCheckpointUpdateRead_ShouldSucceed()
     {
         SyncAwait(AddCheckpointUpdateRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(EmptyCheckpoint_AfterNotEmptyCheckpoint_ShouldSucceed)
+    void Cases::EmptyCheckpoint_AfterNotEmptyCheckpoint_ShouldSucceed()
     {
         SyncAwait(EmptyCheckpoint_AfterNotEmptyCheckpoint_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddUpdateRemoveCheckpoint_MultipleTimes_ShouldSucceed)
+    void Cases::AddUpdateRemoveCheckpoint_MultipleTimes_ShouldSucceed()
     {
         SyncAwait(AddUpdateRemoveCheckpoint_MultipleTimes_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddUpdateCheckpointRead_ShouldSucceed)
+    void Cases::AddUpdateCheckpointRead_ShouldSucceed()
     {
         SyncAwait(AddUpdateCheckpointRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddRemoveCheckpoint_ShouldSucceed)
+    void Cases::AddRemoveCheckpoint_ShouldSucceed()
     {
         SyncAwait(AddRemoveCheckpoint_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddCheckpointRemoveCheckpoint_ShouldSucceed)
+    void Cases::AddCheckpointRemoveCheckpoint_ShouldSucceed()
     {
         SyncAwait(AddCheckpointRemoveCheckpoint_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddCheckpointRemoveCheckpointAddCheckpoint_ShouldSucceed)
+    void Cases::AddCheckpointRemoveCheckpointAddCheckpoint_ShouldSucceed()
     {
         SyncAwait(AddCheckpointRemoveCheckpointAddCheckpoint_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddCheckpointReadCheckpointRead_ShouldSucceed)
+    void Cases::AddCheckpointReadCheckpointRead_ShouldSucceed()
     {
         SyncAwait(AddCheckpointReadCheckpointRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddCheckpointReadUpdateCheckpointRead_ShouldSucceed)
+    void Cases::AddCheckpointReadUpdateCheckpointRead_ShouldSucceed()
     {
         SyncAwait(AddCheckpointReadUpdateCheckpointRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddCheckpointCloseOpenReadUpdateCheckpointCloseOpenRead_ShouldSucceed)
+    void Cases::AddCheckpointCloseOpenReadUpdateCheckpointCloseOpenRead_ShouldSucceed()
     {
         SyncAwait(AddCheckpointCloseOpenReadUpdateCheckpointCloseOpenRead_ShouldSucceed_Test());
     }
 #pragma endregion
 
 #pragma region Prepare Checkpoint tests
-    BOOST_AUTO_TEST_CASE(Checkpoint_ZeroLSNPrepare_ShouldSucceed)
+    void Cases::Checkpoint_ZeroLSNPrepare_ShouldSucceed()
     {
         SyncAwait(Checkpoint_ZeroLSNPrepare_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DuringApply_ShouldSucceed)
+    void Cases::Checkpoint_DuringApply_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DuringApply_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddPrepareRead_ShouldSucceed)
+    void Cases::AddPrepareRead_ShouldSucceed()
     {
         SyncAwait(AddPrepareRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(PreparePreparePerform_ShouldSucceed)
+    void Cases::PreparePreparePerform_ShouldSucceed()
     {
         SyncAwait(PreparePreparePerform_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(AddUpdatePrepareRemoveCheckpointRecover_Twice_ShouldSucceed)
+    void Cases::AddUpdatePrepareRemoveCheckpointRecover_Twice_ShouldSucceed()
     {
         SyncAwait(AddUpdatePrepareRemoveCheckpointRecover_Twice_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ConcurrentReadsDuringCheckpoint_MultipleDifferentials_ShouldSucceed)
+    void Cases::ConcurrentReadsDuringCheckpoint_MultipleDifferentials_ShouldSucceed()
     {
         SyncAwait(ConcurrentReadsDuringCheckpoint_MultipleDifferentials_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(ConcurrentReadsAndsCheckpoints_MultipleDifferentials_ShouldSucceed)
+    void Cases::ConcurrentReadsAndsCheckpoints_MultipleDifferentials_ShouldSucceed()
     {
         SyncAwait(ConcurrentReadsAndsCheckpoints_MultipleDifferentials_ShouldSucceed_Test());
     }
@@ -1109,52 +1151,52 @@ namespace TStoreTests
 #pragma endregion
 
 #pragma region Consolidated and Differential State Tests
-    BOOST_AUTO_TEST_CASE(Checkpoint_EmptyDifferentialState_ShouldSucceed)
+    void Cases::Checkpoint_EmptyDifferentialState_ShouldSucceed()
     {
         SyncAwait(Checkpoint_EmptyDifferentialState_ShouldSucceed_Test());
     }
        
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Delete_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Delete_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Delete_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Update_UpdateRepeated_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Update_UpdateRepeated_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Update_UpdateRepeated_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_AddPartialUpdate_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_AddPartialUpdate_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_AddPartialUpdate_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_AddAdd_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_AddAdd_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_AddAdd_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_UpdateUpdate_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_UpdateUpdate_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_UpdateUpdate_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_AddAdd_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_AddAdd_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_AddAdd_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_UpdateUpdate_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_UpdateUpdate_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_UpdateUpdate_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_AddAdd_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_AddAdd_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_AddAdd_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_UpdateUpdate_ShouldSucceed)
+    void Cases::Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_UpdateUpdate_ShouldSucceed()
     {
         SyncAwait(Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_UpdateUpdate_ShouldSucceed_Test());
     }
@@ -1162,53 +1204,97 @@ namespace TStoreTests
 
 #pragma region Checkpoint 2 Delta Tests
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_TwoDeltaDifferentials_ZeroOne_ShouldSucceed)
+    void Cases::Checkpoint_TwoDeltaDifferentials_ZeroOne_ShouldSucceed()
     {
         SyncAwait(Checkpoint_TwoDeltaDifferentials_ZeroOne_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_TwoDeltaDifferentials_OneZero_ShouldSucceed)
+    void Cases::Checkpoint_TwoDeltaDifferentials_OneZero_ShouldSucceed()
     {
         SyncAwait(Checkpoint_TwoDeltaDifferentials_OneZero_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_TwoDeltaDifferentials_OneOne_ShouldSucceed)
+    void Cases::Checkpoint_TwoDeltaDifferentials_OneOne_ShouldSucceed()
     {
         SyncAwait(Checkpoint_TwoDeltaDifferentials_OneOne_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_TwoDeltaDifferentials_TwoOne_ShouldSucceed)
+    void Cases::Checkpoint_TwoDeltaDifferentials_TwoOne_ShouldSucceed()
     {
         SyncAwait(Checkpoint_TwoDeltaDifferentials_TwoOne_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_TwoDeltaDifferentials_OneTwo_ShouldSucceed)
+    void Cases::Checkpoint_TwoDeltaDifferentials_OneTwo_ShouldSucceed()
     {
         SyncAwait(Checkpoint_TwoDeltaDifferentials_OneTwo_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_TwoDeltaDifferentials_TwoTwo_ShouldSucceed)
+    void Cases::Checkpoint_TwoDeltaDifferentials_TwoTwo_ShouldSucceed()
     {
         SyncAwait(Checkpoint_TwoDeltaDifferentials_TwoTwo_ShouldSucceed_Test());
     }
 
 #pragma endregion
 
-BOOST_AUTO_TEST_CASE(Add100Checkpoint_WithValueRecovery_ShouldSucceed)
+void Cases::Add100Checkpoint_WithValueRecovery_ShouldSucceed()
 {
     SyncAwait(Add100Checkpoint_WithValueRecovery_ShouldSucceed_Test());
 }
 
-BOOST_AUTO_TEST_CASE(Add100Checkpoint_WithValueRecovery_MultipleInflightTasks_ShouldSucceed)
+void Cases::Add100Checkpoint_WithValueRecovery_MultipleInflightTasks_ShouldSucceed()
 {
     SyncAwait(Add100Checkpoint_WithValueRecovery_MultipleInflightTasks_ShouldSucceed_Test());
 }
 
 #pragma region Performance Tests
-    BOOST_AUTO_TEST_CASE(Add1000Checkpoint_ShouldSucceed)
+    void Cases::Add1000Checkpoint_ShouldSucceed()
     {
         SyncAwait(Add1000Checkpoint_ShouldSucceed_Test());
     }
 #pragma endregion
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StoreCheckpointTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StoreCheckpointTestSuite/ReopenStore_ShouldSucceed"_test = [] { Cases().ReopenStore_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_NoState_ShouldSucceed"_test = [] { Cases().Checkpoint_NoState_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddCheckpointRead_ShouldSucceed"_test = [] { Cases().AddCheckpointRead_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddCheckpointRemove_ShouldSucceed"_test = [] { Cases().AddCheckpointRemove_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddCheckpointUpdateRead_ShouldSucceed"_test = [] { Cases().AddCheckpointUpdateRead_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/EmptyCheckpoint_AfterNotEmptyCheckpoint_ShouldSucceed"_test = [] { Cases().EmptyCheckpoint_AfterNotEmptyCheckpoint_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddUpdateRemoveCheckpoint_MultipleTimes_ShouldSucceed"_test = [] { Cases().AddUpdateRemoveCheckpoint_MultipleTimes_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddUpdateCheckpointRead_ShouldSucceed"_test = [] { Cases().AddUpdateCheckpointRead_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddRemoveCheckpoint_ShouldSucceed"_test = [] { Cases().AddRemoveCheckpoint_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddCheckpointRemoveCheckpoint_ShouldSucceed"_test = [] { Cases().AddCheckpointRemoveCheckpoint_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddCheckpointRemoveCheckpointAddCheckpoint_ShouldSucceed"_test = [] { Cases().AddCheckpointRemoveCheckpointAddCheckpoint_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddCheckpointReadCheckpointRead_ShouldSucceed"_test = [] { Cases().AddCheckpointReadCheckpointRead_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddCheckpointReadUpdateCheckpointRead_ShouldSucceed"_test = [] { Cases().AddCheckpointReadUpdateCheckpointRead_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddCheckpointCloseOpenReadUpdateCheckpointCloseOpenRead_ShouldSucceed"_test = [] { Cases().AddCheckpointCloseOpenReadUpdateCheckpointCloseOpenRead_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_ZeroLSNPrepare_ShouldSucceed"_test = [] { Cases().Checkpoint_ZeroLSNPrepare_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DuringApply_ShouldSucceed"_test = [] { Cases().Checkpoint_DuringApply_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddPrepareRead_ShouldSucceed"_test = [] { Cases().AddPrepareRead_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/PreparePreparePerform_ShouldSucceed"_test = [] { Cases().PreparePreparePerform_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/AddUpdatePrepareRemoveCheckpointRecover_Twice_ShouldSucceed"_test = [] { Cases().AddUpdatePrepareRemoveCheckpointRecover_Twice_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/ConcurrentReadsDuringCheckpoint_MultipleDifferentials_ShouldSucceed"_test = [] { Cases().ConcurrentReadsDuringCheckpoint_MultipleDifferentials_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/ConcurrentReadsAndsCheckpoints_MultipleDifferentials_ShouldSucceed"_test = [] { Cases().ConcurrentReadsAndsCheckpoints_MultipleDifferentials_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_EmptyDifferentialState_ShouldSucceed"_test = [] { Cases().Checkpoint_EmptyDifferentialState_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Delete_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Delete_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Update_UpdateRepeated_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Update_UpdateRepeated_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_AddPartialUpdate_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_AddPartialUpdate_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_AddAdd_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_AddAdd_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_UpdateUpdate_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_SameCount_NoIntersection_UpdateUpdate_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_AddAdd_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_AddAdd_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_UpdateUpdate_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_BiggerDifferential_NoIntersection_UpdateUpdate_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_AddAdd_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_AddAdd_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_UpdateUpdate_ShouldSucceed"_test = [] { Cases().Checkpoint_DifferentialAndConsolidated_BiggerConsolidated_NoIntersection_UpdateUpdate_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_TwoDeltaDifferentials_ZeroOne_ShouldSucceed"_test = [] { Cases().Checkpoint_TwoDeltaDifferentials_ZeroOne_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_TwoDeltaDifferentials_OneZero_ShouldSucceed"_test = [] { Cases().Checkpoint_TwoDeltaDifferentials_OneZero_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_TwoDeltaDifferentials_OneOne_ShouldSucceed"_test = [] { Cases().Checkpoint_TwoDeltaDifferentials_OneOne_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_TwoDeltaDifferentials_TwoOne_ShouldSucceed"_test = [] { Cases().Checkpoint_TwoDeltaDifferentials_TwoOne_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_TwoDeltaDifferentials_OneTwo_ShouldSucceed"_test = [] { Cases().Checkpoint_TwoDeltaDifferentials_OneTwo_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Checkpoint_TwoDeltaDifferentials_TwoTwo_ShouldSucceed"_test = [] { Cases().Checkpoint_TwoDeltaDifferentials_TwoTwo_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Add100Checkpoint_WithValueRecovery_ShouldSucceed"_test = [] { Cases().Add100Checkpoint_WithValueRecovery_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Add100Checkpoint_WithValueRecovery_MultipleInflightTasks_ShouldSucceed"_test = [] { Cases().Add100Checkpoint_WithValueRecovery_MultipleInflightTasks_ShouldSucceed(); };
+        "StoreCheckpointTestSuite/Add1000Checkpoint_ShouldSucceed"_test = [] { Cases().Add1000Checkpoint_ShouldSucceed(); };
+    };
+    }
 }

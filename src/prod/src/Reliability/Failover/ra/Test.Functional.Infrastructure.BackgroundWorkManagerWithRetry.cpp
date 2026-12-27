@@ -6,8 +6,11 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -19,10 +22,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 class TestBackgroundWorkManagerWithRetry
 {
 protected:
-    TestBackgroundWorkManagerWithRetry() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestBackgroundWorkManagerWithRetry() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestBackgroundWorkManagerWithRetry() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestBackgroundWorkManagerWithRetry() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     unique_ptr<BackgroundWorkManagerWithRetry> bgmr_;
     UnitTestContextUPtr utContext_;
@@ -84,33 +87,44 @@ void TestBackgroundWorkManagerWithRetry::Request()
 	bgmr_->Request(L"a");
 }
 
-BOOST_AUTO_TEST_SUITE(Functional)
+namespace Functional
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestBackgroundWorkManagerWithRetrySuite,TestBackgroundWorkManagerWithRetry)
+namespace TestBackgroundWorkManagerWithRetrySuite
+{
+struct Cases : TestBackgroundWorkManagerWithRetry
+{
+    void RequestCausesCallbackToExecute();
+    void SetTimerArmsTheTimer();
+    void AskingForRetryAlsoArmsTimer();
+    void NotAskingForRetryDoesNotRearmTimer();
+    void TimerIsNotCancelledIfSetCallComesWhileCbRuns();
+    void CompletingWorkWithImmediateCausesRetry();
+};
 
-BOOST_AUTO_TEST_CASE(RequestCausesCallbackToExecute)
+void Cases::RequestCausesCallbackToExecute()
 {
     Request();
 
     // the cb should execute
-    VERIFY_ARE_EQUAL(1, workFunctionCount_);
+    expect(1 == workFunctionCount_) << fatal;
 
     // compelte the work function
     bgmr_->OnWorkComplete(false);
 }
 
-BOOST_AUTO_TEST_CASE(SetTimerArmsTheTimer)
+void Cases::SetTimerArmsTheTimer()
 {
     bgmr_->SetTimer();
 
     // Timer sequence number should change i.e. it is armed
-    VERIFY_IS_TRUE(bgmr_->RetryTimerObj.IsSet);
+    expect(bgmr_->RetryTimerObj.IsSet) << fatal;
 
     // the cb should execute eventually
     BusyWaitUntil([&] { return workFunctionCount_ == 1;});
 }
 
-BOOST_AUTO_TEST_CASE(AskingForRetryAlsoArmsTimer)
+void Cases::AskingForRetryAlsoArmsTimer()
 {       
     Request();
 
@@ -118,13 +132,13 @@ BOOST_AUTO_TEST_CASE(AskingForRetryAlsoArmsTimer)
     bgmr_->OnWorkComplete(true);
 
     // Timer sequence number should change i.e. it is armed
-    VERIFY_IS_TRUE(bgmr_->RetryTimerObj.IsSet);
+    expect(bgmr_->RetryTimerObj.IsSet) << fatal;
 
     // the cb should execute eventually
     BusyWaitUntil([&] { return workFunctionCount_ == 2;});
 }
 
-BOOST_AUTO_TEST_CASE(NotAskingForRetryDoesNotRearmTimer)
+void Cases::NotAskingForRetryDoesNotRearmTimer()
 {
     Request();
 
@@ -132,10 +146,10 @@ BOOST_AUTO_TEST_CASE(NotAskingForRetryDoesNotRearmTimer)
     bgmr_->OnWorkComplete(false);
 
     // Timer sequence number should change i.e. it is armed
-    VERIFY_IS_FALSE(bgmr_->RetryTimerObj.IsSet);
+    expect(!(bgmr_->RetryTimerObj.IsSet)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TimerIsNotCancelledIfSetCallComesWhileCbRuns)
+void Cases::TimerIsNotCancelledIfSetCallComesWhileCbRuns()
 {
     Request();
 
@@ -145,20 +159,30 @@ BOOST_AUTO_TEST_CASE(TimerIsNotCancelledIfSetCallComesWhileCbRuns)
     // Complete cb and do not ask for retry
     bgmr_->OnWorkComplete(false);
 
-    VERIFY_IS_TRUE(bgmr_->RetryTimerObj.IsSet);
+    expect(bgmr_->RetryTimerObj.IsSet) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(CompletingWorkWithImmediateCausesRetry)
+void Cases::CompletingWorkWithImmediateCausesRetry()
 {
     Request();
 
     bgmr_->OnWorkComplete(BackgroundWorkRetryType::Immediate);
 
-    VERIFY_ARE_EQUAL(2, workFunctionCount_);
+    expect(2 == workFunctionCount_) << fatal;
 
-    VERIFY_IS_FALSE(bgmr_->RetryTimerObj.IsSet);
+    expect(!(bgmr_->RetryTimerObj.IsSet)) << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Functional/TestBackgroundWorkManagerWithRetrySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Functional/TestBackgroundWorkManagerWithRetrySuite/RequestCausesCallbackToExecute"_test = [] { Cases().RequestCausesCallbackToExecute(); };
+    "Functional/TestBackgroundWorkManagerWithRetrySuite/SetTimerArmsTheTimer"_test = [] { Cases().SetTimerArmsTheTimer(); };
+    "Functional/TestBackgroundWorkManagerWithRetrySuite/AskingForRetryAlsoArmsTimer"_test = [] { Cases().AskingForRetryAlsoArmsTimer(); };
+    "Functional/TestBackgroundWorkManagerWithRetrySuite/NotAskingForRetryDoesNotRearmTimer"_test = [] { Cases().NotAskingForRetryDoesNotRearmTimer(); };
+    "Functional/TestBackgroundWorkManagerWithRetrySuite/TimerIsNotCancelledIfSetCallComesWhileCbRuns"_test = [] { Cases().TimerIsNotCancelledIfSetCallComesWhileCbRuns(); };
+    "Functional/TestBackgroundWorkManagerWithRetrySuite/CompletingWorkWithImmediateCausesRetry"_test = [] { Cases().CompletingWorkWithImmediateCausesRetry(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

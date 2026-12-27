@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/ReservationManager.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -19,10 +20,10 @@ const StringLiteral TraceType("ReservationManagerTest");
 class ReservationManagerTest
 {
 protected:
-    ReservationManagerTest() : manager_() { BOOST_REQUIRE(Setup()); }
-    TEST_CLASS_SETUP(Setup)
-    ~ReservationManagerTest() { BOOST_REQUIRE(Cleanup()); }
-    TEST_CLASS_CLEANUP(Cleanup)
+    ReservationManagerTest() : manager_() { expect(Setup()) << fatal; }
+    bool Setup();
+    ~ReservationManagerTest() { expect(Cleanup()) << fatal; }
+    bool Cleanup();
 
     list<uint> *CreateIPs(int count, uint start, uint delta);
     void VerifyCounts(
@@ -32,9 +33,21 @@ protected:
     ReservationManager manager_;
 };
 
-BOOST_FIXTURE_TEST_SUITE(ReservationManagerTestSuite, ReservationManagerTest)
+namespace ReservationManagerTestSuite
+{
+struct Cases : ReservationManagerTest
+{
+    void InitialLoadTest();
+    void UpdateLoadNoReservationsTest();
+    void BasicReservationTest();
+    void BasicReleaseTest();
+    void ExhaustPoolTest();
+    void ReserveSpecificTest();
+    void ReserveReleaseCycleTest();
+    void ForceConflictOnLoadUpdateTest();
+};
 
-BOOST_AUTO_TEST_CASE(InitialLoadTest)
+void Cases::InitialLoadTest()
 {
     list<uint> *newIPs = this->CreateIPs(2, 1000, 1);
     unordered_set<wstring> conflicts;
@@ -50,7 +63,7 @@ BOOST_AUTO_TEST_CASE(InitialLoadTest)
     delete newIPs;
 }
 
-BOOST_AUTO_TEST_CASE(UpdateLoadNoReservationsTest)
+void Cases::UpdateLoadNoReservationsTest()
 {
     list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
@@ -101,7 +114,7 @@ BOOST_AUTO_TEST_CASE(UpdateLoadNoReservationsTest)
     delete firstIPs;
 }
 
-BOOST_AUTO_TEST_CASE(BasicReservationTest)
+void Cases::BasicReservationTest()
 {
     list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
@@ -116,23 +129,23 @@ BOOST_AUTO_TEST_CASE(BasicReservationTest)
 
     bool result = this->manager_.Reserve(L"Test", ip);
 
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     result = this->manager_.Reserve(L"Test", ip2);
 
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(ip, ip2);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(ip == ip2) << fatal;
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     delete firstIPs;
 }
 
-BOOST_AUTO_TEST_CASE(BasicReleaseTest)
+void Cases::BasicReleaseTest()
 {
     list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
@@ -146,42 +159,42 @@ BOOST_AUTO_TEST_CASE(BasicReleaseTest)
 
     bool result = this->manager_.Reserve(L"Test", ip);
 
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     // Try to release something else
 
     result = this->manager_.Release(L"Test2");
 
-    VERIFY_IS_FALSE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(!(result)) << fatal;
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     // Now release the actual reservation
 
     result = this->manager_.Release(L"Test");
 
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 10);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 0);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(this->manager_.FreeCount == 10) << fatal;
+    expect(this->manager_.ReservedCount == 0) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     // Now do it again (expecting it to not be found this time)
 
     result = this->manager_.Release(L"Test");
 
-    VERIFY_IS_FALSE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 10);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 0);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(!(result)) << fatal;
+    expect(this->manager_.FreeCount == 10) << fatal;
+    expect(this->manager_.ReservedCount == 0) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     delete firstIPs;
 }
 
-BOOST_AUTO_TEST_CASE(ExhaustPoolTest)
+void Cases::ExhaustPoolTest()
 {
     list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
@@ -199,28 +212,28 @@ BOOST_AUTO_TEST_CASE(ExhaustPoolTest)
         name << L"Test" << i;
         bool result = this->manager_.Reserve(name.str(), ip);
         returnedIPs.insert(ip);
-        VERIFY_IS_TRUE(result);
+        expect(result) << fatal;
     }
 
-    VERIFY_ARE_EQUAL(returnedIPs.size(), 10);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 0);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 10);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(returnedIPs.size() == 10) << fatal;
+    expect(this->manager_.FreeCount == 0) << fatal;
+    expect(this->manager_.ReservedCount == 10) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     bool exhaust = this->manager_.Reserve(L"ExhaustedIP", ip);
 
-    VERIFY_IS_FALSE(exhaust);
-    VERIFY_ARE_EQUAL(ip, ReservationManager::INVALID_IP);
+    expect(!(exhaust)) << fatal;
+    expect(ip == ReservationManager::INVALID_IP) << fatal;
 
-    VERIFY_ARE_EQUAL(returnedIPs.size(), 10);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 0);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 10);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(returnedIPs.size() == 10) << fatal;
+    expect(this->manager_.FreeCount == 0) << fatal;
+    expect(this->manager_.ReservedCount == 10) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     delete firstIPs;
 }
 
-BOOST_AUTO_TEST_CASE(ReserveSpecificTest)
+void Cases::ReserveSpecificTest()
 {
     list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
@@ -233,36 +246,36 @@ BOOST_AUTO_TEST_CASE(ReserveSpecificTest)
 
     bool result = this->manager_.ReserveSpecific(L"Case1", 1010);
 
-    VERIFY_IS_TRUE(result);
+    expect(result) << fatal;
 
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     // Now, do it again and see that it is a no-op
 
     result = this->manager_.ReserveSpecific(L"Case1", 1010);
 
-    VERIFY_IS_TRUE(result);
+    expect(result) << fatal;
 
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     // Now, try to get a different reservation on that IP and see the failure
 
     result = this->manager_.ReserveSpecific(L"Case2", 1010);
 
-    VERIFY_IS_FALSE(result);
+    expect(!(result)) << fatal;
 
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     delete firstIPs;
 }
 
-BOOST_AUTO_TEST_CASE(ReserveReleaseCycleTest)
+void Cases::ReserveReleaseCycleTest()
 {
     list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
@@ -275,17 +288,17 @@ BOOST_AUTO_TEST_CASE(ReserveReleaseCycleTest)
     uint ipMatch;
 
     bool result = this->manager_.Reserve(L"Test", ip);
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     result = this->manager_.Release(L"Test");
 
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 10);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 0);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(this->manager_.FreeCount == 10) << fatal;
+    expect(this->manager_.ReservedCount == 0) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     // Now cycle through reserve and release 9 times.  We should not see this
     // IP again during that loop.
@@ -293,43 +306,43 @@ BOOST_AUTO_TEST_CASE(ReserveReleaseCycleTest)
     for (int i = 0; i < 9; i++)
     {
         result = this->manager_.Reserve(L"Test", ipMatch);
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-        VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-        VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+        expect(result) << fatal;
+        expect(this->manager_.FreeCount == 9) << fatal;
+        expect(this->manager_.ReservedCount == 1) << fatal;
+        expect(this->manager_.TotalCount == 10) << fatal;
 
         result = this->manager_.Release(L"Test");
 
-        VERIFY_IS_TRUE(result);
-        VERIFY_ARE_EQUAL(this->manager_.FreeCount, 10);
-        VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 0);
-        VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+        expect(result) << fatal;
+        expect(this->manager_.FreeCount == 10) << fatal;
+        expect(this->manager_.ReservedCount == 0) << fatal;
+        expect(this->manager_.TotalCount == 10) << fatal;
 
-        VERIFY_ARE_NOT_EQUAL(ip, ipMatch);
+        expect(ip != ipMatch) << fatal;
     }
 
     // The first IP should now be the oldest, so try again and expect that
     // IP to match.
 
     result = this->manager_.Reserve(L"Test", ipMatch);
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     result = this->manager_.Release(L"Test");
 
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 10);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 0);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(this->manager_.FreeCount == 10) << fatal;
+    expect(this->manager_.ReservedCount == 0) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
-    VERIFY_ARE_EQUAL(ip, ipMatch);
+    expect(ip == ipMatch) << fatal;
 
     delete firstIPs;
 }
 
-BOOST_AUTO_TEST_CASE(ForceConflictOnLoadUpdateTest)
+void Cases::ForceConflictOnLoadUpdateTest()
 {
     list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
@@ -342,11 +355,11 @@ BOOST_AUTO_TEST_CASE(ForceConflictOnLoadUpdateTest)
     uint ipMatch;
 
     bool result = this->manager_.Reserve(L"Test", ip);
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_EQUAL(ip, 1000);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(ip == 1000) << fatal;
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     // now update the ip list by removing the matching ip and adding
     // a new one.  Force the update, and verify that the reservation
@@ -357,19 +370,31 @@ BOOST_AUTO_TEST_CASE(ForceConflictOnLoadUpdateTest)
 
     this->manager_.AddIPs(*firstIPs, conflicts, added, removed);
     VerifyCounts(added, removed, 10, 0, 1, 1);
-    VERIFY_ARE_NOT_EQUAL(conflicts.find(L"Test"), conflicts.end());
+    expect(conflicts.find(L"Test") != conflicts.end()) << fatal;
 
     result = this->manager_.Reserve(L"Test", ipMatch);
-    VERIFY_IS_TRUE(result);
-    VERIFY_ARE_NOT_EQUAL(ip, ipMatch);
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, 9);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, 1);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, 10);
+    expect(result) << fatal;
+    expect(ip != ipMatch) << fatal;
+    expect(this->manager_.FreeCount == 9) << fatal;
+    expect(this->manager_.ReservedCount == 1) << fatal;
+    expect(this->manager_.TotalCount == 10) << fatal;
 
     delete firstIPs;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"ReservationManagerTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "ReservationManagerTestSuite/InitialLoadTest"_test = [] { Cases().InitialLoadTest(); };
+    "ReservationManagerTestSuite/UpdateLoadNoReservationsTest"_test = [] { Cases().UpdateLoadNoReservationsTest(); };
+    "ReservationManagerTestSuite/BasicReservationTest"_test = [] { Cases().BasicReservationTest(); };
+    "ReservationManagerTestSuite/BasicReleaseTest"_test = [] { Cases().BasicReleaseTest(); };
+    "ReservationManagerTestSuite/ExhaustPoolTest"_test = [] { Cases().ExhaustPoolTest(); };
+    "ReservationManagerTestSuite/ReserveSpecificTest"_test = [] { Cases().ReserveSpecificTest(); };
+    "ReservationManagerTestSuite/ReserveReleaseCycleTest"_test = [] { Cases().ReserveReleaseCycleTest(); };
+    "ReservationManagerTestSuite/ForceConflictOnLoadUpdateTest"_test = [] { Cases().ForceConflictOnLoadUpdateTest(); };
+};
+}
 
 list<uint> *ReservationManagerTest::CreateIPs(int count, uint start, uint delta)
 {
@@ -389,11 +414,11 @@ void ReservationManagerTest::VerifyCounts(
     int added, int removed, 
     int expectedFree, int expectedReserved, int expectedAdded, int expectedRemoved)
 {
-    VERIFY_ARE_EQUAL(this->manager_.FreeCount, expectedFree);
-    VERIFY_ARE_EQUAL(this->manager_.ReservedCount, expectedReserved);
-    VERIFY_ARE_EQUAL(this->manager_.TotalCount, expectedFree + expectedReserved);
-    VERIFY_ARE_EQUAL(added, expectedAdded);
-    VERIFY_ARE_EQUAL(removed, expectedRemoved);
+    expect(this->manager_.FreeCount == expectedFree) << fatal;
+    expect(this->manager_.ReservedCount == expectedReserved) << fatal;
+    expect(this->manager_.TotalCount == expectedFree + expectedReserved) << fatal;
+    expect(added == expectedAdded) << fatal;
+    expect(removed == expectedRemoved) << fatal;
 }
 
 bool ReservationManagerTest::Setup()

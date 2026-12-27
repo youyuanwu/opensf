@@ -7,7 +7,7 @@
 #include "Diagnostics.ResourceUsageReportEventData.h"
 #include "Management/ResourceMonitor/config/ResourceMonitorServiceConfig.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -27,11 +27,21 @@ class Test_ResourceMonitor : public StateMachineTestBase
 };
 
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(Test_ResourceMonitorSuite, Test_ResourceMonitor)
+namespace Test_ResourceMonitorSuite
+{
+struct Cases : Test_ResourceMonitor
+{
+    void ResourceMonitor_LoadReportAllValid();
+    void ResourceMonitor_TracingTimerCheck();
+    void ResourceMonitor_LoadReportFTClosed();
+    void ResourceMonitor_LoadReportFTNotPresent();
+    void ResourceMonitor_LoadReportWithShared();
+};
 
-BOOST_AUTO_TEST_CASE(ResourceMonitor_LoadReportAllValid)
+void Cases::ResourceMonitor_LoadReportAllValid()
 {
     auto & test = this->Test;
 
@@ -74,7 +84,7 @@ BOOST_AUTO_TEST_CASE(ResourceMonitor_LoadReportAllValid)
 
 }
 
-BOOST_AUTO_TEST_CASE(ResourceMonitor_TracingTimerCheck)
+void Cases::ResourceMonitor_TracingTimerCheck()
 {
     auto & test = this->Test;
 
@@ -99,7 +109,7 @@ BOOST_AUTO_TEST_CASE(ResourceMonitor_TracingTimerCheck)
     Verify::IsTrue(test.StateItemHelpers.EventWriterHelper.IsTracedEventsEmpty());
 }
 
-BOOST_AUTO_TEST_CASE(ResourceMonitor_LoadReportFTClosed)
+void Cases::ResourceMonitor_LoadReportFTClosed()
 {
     auto & test = this->Test;
 
@@ -120,7 +130,7 @@ BOOST_AUTO_TEST_CASE(ResourceMonitor_LoadReportFTClosed)
         test.RA.NodeId));
 }
 
-BOOST_AUTO_TEST_CASE(ResourceMonitor_LoadReportFTNotPresent)
+void Cases::ResourceMonitor_LoadReportFTNotPresent()
 {
     auto & test = this->Test;
 
@@ -140,7 +150,7 @@ BOOST_AUTO_TEST_CASE(ResourceMonitor_LoadReportFTNotPresent)
         test.RA.NodeId));
 }
 
-BOOST_AUTO_TEST_CASE(ResourceMonitor_LoadReportWithShared)
+void Cases::ResourceMonitor_LoadReportWithShared()
 {
     auto & test = this->Test;
 
@@ -160,6 +170,15 @@ BOOST_AUTO_TEST_CASE(ResourceMonitor_LoadReportWithShared)
         test.RA.NodeId));
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/Test_ResourceMonitorSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/Test_ResourceMonitorSuite/ResourceMonitor_LoadReportAllValid"_test = [] { Cases().ResourceMonitor_LoadReportAllValid(); };
+    "StateMachine/Test_ResourceMonitorSuite/ResourceMonitor_TracingTimerCheck"_test = [] { Cases().ResourceMonitor_TracingTimerCheck(); };
+    "StateMachine/Test_ResourceMonitorSuite/ResourceMonitor_LoadReportFTClosed"_test = [] { Cases().ResourceMonitor_LoadReportFTClosed(); };
+    "StateMachine/Test_ResourceMonitorSuite/ResourceMonitor_LoadReportFTNotPresent"_test = [] { Cases().ResourceMonitor_LoadReportFTNotPresent(); };
+    "StateMachine/Test_ResourceMonitorSuite/ResourceMonitor_LoadReportWithShared"_test = [] { Cases().ResourceMonitor_LoadReportWithShared(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

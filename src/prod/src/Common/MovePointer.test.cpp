@@ -14,8 +14,10 @@
 #include "Common/Utility.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -25,32 +27,38 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestMovePointerSuite,TestMovePointer)
+    namespace TestMovePointerSuite
+    {
+    struct Cases : TestMovePointer
+    {
+        void UPtr();
+        void CPtr();
+    };
 
-    BOOST_AUTO_TEST_CASE(UPtr)
+    void Cases::UPtr()
     {
         auto ptr = make_unique<int>(5);
 
-        VERIFY_IS_TRUE(ptr);
+        expect(static_cast<bool>(ptr)) << fatal;
         MoveUPtr<int> mover(std::move(ptr));
-        VERIFY_IS_FALSE(ptr);
-        VERIFY_IS_TRUE(mover.HasPtr());
+        expect(!(ptr)) << fatal;
+        expect(mover.HasPtr()) << fatal;
 
         ManualResetEvent waitHandle(false);
 
         Threadpool::Post(
             [mover, &waitHandle]() mutable
             {
-                VERIFY_IS_TRUE(mover.HasPtr());
+                expect(mover.HasPtr()) << fatal;
                 auto movedPtr = mover.TakeUPtr();
-                VERIFY_IS_FALSE(mover.HasPtr());
+                expect(!(mover.HasPtr())) << fatal;
 
-                VERIFY_IS_TRUE(*movedPtr == 5);
+                expect(*movedPtr == 5) << fatal;
 
                 waitHandle.Set();
             });
 
-        VERIFY_IS_FALSE(mover.HasPtr());
+        expect(!(mover.HasPtr())) << fatal;
         waitHandle.WaitOne();
     }
 
@@ -81,32 +89,38 @@ namespace Common
         };
     }
 
-    BOOST_AUTO_TEST_CASE(CPtr)
+    void Cases::CPtr()
     {
         auto ptr = make_com<ComComponent>(23);
 
-        VERIFY_IS_TRUE(ptr);
+        expect(static_cast<bool>(ptr)) << fatal;
         MoveCPtr<ComComponent> mover(std::move(ptr));
-        VERIFY_IS_FALSE(ptr);
-        VERIFY_IS_TRUE(mover.HasPtr());
+        expect(!(ptr)) << fatal;
+        expect(mover.HasPtr()) << fatal;
 
         ManualResetEvent waitHandle(false);
 
         Threadpool::Post(
             [mover, &waitHandle]() mutable
             {
-                VERIFY_IS_TRUE(mover.HasPtr());
+                expect(mover.HasPtr()) << fatal;
                 auto movedPtr = mover.TakeSPtr();
-                VERIFY_IS_FALSE(mover.HasPtr());
+                expect(!(mover.HasPtr())) << fatal;
 
-                VERIFY_IS_TRUE(movedPtr->Count == 23);
+                expect(movedPtr->Count == 23) << fatal;
 
                 waitHandle.Set();
             });
 
-        VERIFY_IS_FALSE(mover.HasPtr());
+        expect(!(mover.HasPtr())) << fatal;
         waitHandle.WaitOne();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestMovePointerSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestMovePointerSuite/UPtr"_test = [] { Cases().UPtr(); };
+        "TestMovePointerSuite/CPtr"_test = [] { Cases().CPtr(); };
+    };
+    }
 }

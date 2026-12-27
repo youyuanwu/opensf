@@ -26,12 +26,11 @@
 #include "Common/WaitHandle.h"
 #include <windns.h>
 
-
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using Common::Environment;
@@ -75,36 +74,38 @@ private:
     ConfigStoreSPtr savedStore_;
 };
 
-BOOST_AUTO_TEST_SUITE2(ConfigTests)
+Common::StringLiteral const TraceType("ConfigTests");
+namespace ConfigTests
+{
 
-BOOST_AUTO_TEST_CASE(ParseStringBackedValues)
+static void ParseStringBackedValues()
 {
     string text;
-    BOOST_REQUIRE(Config::TryParse(text, L"local"));
-    BOOST_CHECK_EQUAL(text, "local");
+    expect(Config::TryParse(text, L"local")) << fatal;
+    expect(text == "local");
 
     bool enabled = false;
-    BOOST_REQUIRE(Config::TryParse(enabled, L"TrUe"));
-    BOOST_CHECK(enabled);
-    BOOST_REQUIRE(Config::TryParse(enabled, L"1"));
-    BOOST_CHECK(!enabled);
+    expect(Config::TryParse(enabled, L"TrUe")) << fatal;
+    expect(enabled);
+    expect(Config::TryParse(enabled, L"1")) << fatal;
+    expect(!enabled);
 
     StringCollection values;
-    BOOST_REQUIRE(Config::TryParse(values, L"one,,two,"));
-    BOOST_CHECK((values == StringCollection{L"one", L"two"}));
+    expect(Config::TryParse(values, L"one,,two,")) << fatal;
+    expect((values == StringCollection{L"one", L"two"}));
 }
 
-BOOST_AUTO_TEST_CASE(ParseFabricVersionInstance)
+static void ParseFabricVersionInstance()
 {
     FabricVersionInstance version;
-    BOOST_REQUIRE(Config::TryParse(version, L"1.2.3.4:config:42"));
-    BOOST_REQUIRE(version.ToString() == L"1.2.3.4:config:42");
-    BOOST_REQUIRE(!Config::TryParse(version, L"1.2.3.4:config:invalid"));
+    expect(Config::TryParse(version, L"1.2.3.4:config:42")) << fatal;
+    expect(version.ToString() == L"1.2.3.4:config:42") << fatal;
+    expect(!Config::TryParse(version, L"1.2.3.4:config:invalid")) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(UpdateTestWithSectionAddingAndRemoving)
+static void UpdateTestWithSectionAddingAndRemoving()
 {
-    ENTER;
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
     ConfigSettings configSettings;
     {
@@ -201,7 +202,7 @@ BOOST_AUTO_TEST_CASE(UpdateTestWithSectionAddingAndRemoving)
     testConfig.key11Entry.AddHandler(
         [&testConfig, &key11Updated] (EventArgs const &)
         {
-            BOOST_REQUIRE(testConfig.key11 == L"value11new");
+            expect(testConfig.key11 == L"value11new") << fatal;
             key11Updated.Set();
         });
 
@@ -216,7 +217,7 @@ BOOST_AUTO_TEST_CASE(UpdateTestWithSectionAddingAndRemoving)
     testConfig.key21Entry.AddHandler(
         [&testConfig, &key21Updated] (EventArgs const &)
         {
-            BOOST_REQUIRE(testConfig.key21 == L"");
+            expect(testConfig.key21 == L"") << fatal;
             key21Updated.Set();
         });
 
@@ -224,32 +225,32 @@ BOOST_AUTO_TEST_CASE(UpdateTestWithSectionAddingAndRemoving)
     testConfig.key22Entry.AddHandler(
         [&testConfig, &key22Updated] (EventArgs const &)
         {
-            BOOST_REQUIRE(testConfig.key22 == L"");
+            expect(testConfig.key22 == L"") << fatal;
             key22Updated.Set();
         });
 
     // Trigger config updates
     auto updateSuccess = configSettingsConfigStoreSPtr->Update(newConfigSettings);
 
-    BOOST_REQUIRE(key11Updated.WaitOne(TimeSpan::FromSeconds(5)));
-    BOOST_REQUIRE(key21Updated.WaitOne(TimeSpan::FromSeconds(5)));
-    BOOST_REQUIRE(key22Updated.WaitOne(TimeSpan::FromSeconds(5)));
+    expect(key11Updated.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+    expect(key21Updated.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+    expect(key22Updated.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
 
     Trace.WriteInfo(TraceType, "key11 = {0}", testConfig.key11);
     Trace.WriteInfo(TraceType, "key12 = {0}", testConfig.key12);
     Trace.WriteInfo(TraceType, "key21 = {0}", testConfig.key21);
     Trace.WriteInfo(TraceType, "key22 = {0}", testConfig.key22);
 
-    BOOST_REQUIRE(!updateSuccess);
-    BOOST_REQUIRE(!key12Updated);
-    BOOST_REQUIRE(testConfig.key12 == L"");
+    expect(!updateSuccess) << fatal;
+    expect(!key12Updated) << fatal;
+    expect(testConfig.key12 == L"") << fatal;
 
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_CASE(BasicUpdatetest)
+static void BasicUpdatetest()
 {
-    ENTER;
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
     ConfigSettings configSettings;
     {
@@ -342,7 +343,7 @@ BOOST_AUTO_TEST_CASE(BasicUpdatetest)
     testConfig.key11Entry.AddHandler(
         [&testConfig, &key11Updated] (EventArgs const &)
         {
-            BOOST_REQUIRE(testConfig.key11 == L"value11new");
+            expect(testConfig.key11 == L"value11new") << fatal;
             key11Updated.Set();
         });
 
@@ -364,34 +365,34 @@ BOOST_AUTO_TEST_CASE(BasicUpdatetest)
     testConfig.key22Entry.AddHandler(
         [&testConfig, &key22Updated] (EventArgs const &)
         {
-            BOOST_REQUIRE(testConfig.key22 == L"value22new");
+            expect(testConfig.key22 == L"value22new") << fatal;
             key22Updated.Set();
         });
 
     // Trigger config updates
     auto updateSuccess = configSettingsConfigStoreSPtr->Update(newConfigSettings);
 
-    BOOST_REQUIRE(key11Updated.WaitOne(TimeSpan::FromSeconds(10)));
-    BOOST_REQUIRE(key22Updated.WaitOne(TimeSpan::FromSeconds(10)));
+    expect(key11Updated.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
+    expect(key22Updated.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
     Trace.WriteInfo(TraceType, "key11 = {0}", testConfig.key11);
     Trace.WriteInfo(TraceType, "key12 = {0}", testConfig.key12);
     Trace.WriteInfo(TraceType, "key21 = {0}", testConfig.key21);
     Trace.WriteInfo(TraceType, "key22 = {0}", testConfig.key22);
 
-    BOOST_REQUIRE(!updateSuccess);
-    BOOST_REQUIRE(!key12Updated);
-    BOOST_REQUIRE(testConfig.key12 == L"value12new");
+    expect(!updateSuccess) << fatal;
+    expect(!key12Updated) << fatal;
+    expect(testConfig.key12 == L"value12new") << fatal;
 
-    BOOST_REQUIRE(!key21Updated);
-    BOOST_REQUIRE(testConfig.key21 == L"value21");
+    expect(!key21Updated) << fatal;
+    expect(testConfig.key21 == L"value21") << fatal;
 
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_CASE(SmokeConfig)
+static void SmokeConfig()
 {
-    ENTER;
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
     // The test expects the file Common.Test.exe.config to exist
     Config config;
@@ -400,41 +401,41 @@ BOOST_AUTO_TEST_CASE(SmokeConfig)
     StringCollection sections;
     config.GetSections(sections);
 #if defined(PLATFORM_UNIX)
-    BOOST_REQUIRE(8 == sections.size()); // Includes the isolated test certificate store.
+    expect(8 == sections.size()) << fatal; // Includes the isolated test certificate store.
 #else
-    BOOST_REQUIRE(7 == sections.size());
+    expect(7 == sections.size()) << fatal;
 #endif
 
     sections.clear();
     config.GetSections(sections, L"Trace");
-    BOOST_REQUIRE(3 == sections.size());
+    expect(3 == sections.size()) << fatal;
 
     StringCollection keys;
     config.GetKeys(sections[0], keys);
-    BOOST_REQUIRE(2 == keys.size());
+    expect(2 == keys.size()) << fatal;
 
     int level;
-    BOOST_REQUIRE(config.ReadUnencryptedConfig<int>(sections[0], keys[1], level, 666));
-    BOOST_REQUIRE(3 == level);
+    expect(config.ReadUnencryptedConfig<int>(sections[0], keys[1], level, 666)) << fatal;
+    expect(3 == level) << fatal;
 
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_CASE(CheckConfig)
+static void CheckConfig()
 {
-    ENTER;
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
     Config config;
     int level = 0;
     config.ReadUnencryptedConfig<int>(L"SomeSection/SomeItem", L"SomeProperty", level, 0);
-    BOOST_REQUIRE(level == 42);
+    expect(level == 42) << fatal;
 
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_CASE(SmokeConfigRead)
+static void SmokeConfigRead()
 {
-    ENTER;
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
     // The test expects the file Common.Test.exe.config to exist
     Config config;
@@ -446,11 +447,22 @@ BOOST_AUTO_TEST_CASE(SmokeConfigRead)
     config.ReadUnencryptedConfig<TimeSpan>(TransportSection, MessageTimeoutKey, messageTimeout, Common::TimeSpan::FromSeconds(22));
     config.ReadUnencryptedConfig<wstring>(TransportSection, TcpTransportDefaultHostKey, tcpDefaultHost, Common::Environment::GetMachineName());
 
-    BOOST_REQUIRE(3 == maxHop);
-    BOOST_REQUIRE(L"MySpecialHost" == tcpDefaultHost);
-    BOOST_REQUIRE(TimeSpan::FromSeconds(15.3) == messageTimeout);
+    expect(3 == maxHop) << fatal;
+    expect(L"MySpecialHost" == tcpDefaultHost) << fatal;
+    expect(TimeSpan::FromSeconds(15.3) == messageTimeout) << fatal;
 
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"ConfigTests"> tests = []
+{
+    using boost::ut::operator""_test;
+    "ConfigTests/ParseStringBackedValues"_test = ParseStringBackedValues;
+    "ConfigTests/ParseFabricVersionInstance"_test = ParseFabricVersionInstance;
+    "ConfigTests/UpdateTestWithSectionAddingAndRemoving"_test = UpdateTestWithSectionAddingAndRemoving;
+    "ConfigTests/BasicUpdatetest"_test = BasicUpdatetest;
+    "ConfigTests/SmokeConfig"_test = SmokeConfig;
+    "ConfigTests/CheckConfig"_test = CheckConfig;
+    "ConfigTests/SmokeConfigRead"_test = SmokeConfigRead;
+};
+}

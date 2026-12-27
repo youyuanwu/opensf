@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/DateTime.h"
 #include "Common/Global.h"
 #include "Common/TextTraceWriter.h"
 #include "Test.Utility.TestLog.h"
 #include "Test.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -35,7 +37,7 @@ void ReliabilityUnitTest::BusyWaitUntil(
         }
         else if ((Common::DateTime::Now() - start) > Common::TimeSpan::FromMilliseconds(waitTimeoutInMs))
         {
-            VERIFY_FAIL(L"validation timed out");
+            expect(false) << "validation timed out" << fatal;
         }
         else
         {
@@ -53,8 +55,8 @@ void ReliabilityUnitTest::VerifyWithinConfidenceInterval(
 {
     wstring text = L"VerifyWithinConfidenceInterval: " + wformatString(expected * lowerBoundMultiplier) + L" <= " + wformatString(actual) + L" <= " + wformatString(expected * upperBoundMultiplier);
     TestLog::WriteInfo(text);
-    VERIFY_IS_TRUE(expected * lowerBoundMultiplier <= actual);
-    VERIFY_IS_TRUE(actual <= expected * upperBoundMultiplier);
+    expect(expected * lowerBoundMultiplier <= actual) << fatal;
+    expect(actual <= expected * upperBoundMultiplier) << fatal;
 }
 
 wstring ReliabilityUnitTest::GetRandomString(wstring const & prefix, Random& random)

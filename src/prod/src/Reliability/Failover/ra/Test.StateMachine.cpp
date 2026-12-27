@@ -5,8 +5,11 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -34,10 +37,10 @@ namespace JobItemType
 class TestStateMachine_ReplicaUp
 {
 protected:
-    TestStateMachine_ReplicaUp() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_ReplicaUp() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_ReplicaUp() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_ReplicaUp() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void DroppedFTTestHelper(wstring const & ft, wstring const & replicaUpReply);
 
@@ -72,11 +75,18 @@ void TestStateMachine_ReplicaUp::DroppedFTTestHelper(wstring const & ft, wstring
     GetScenarioTest().ValidateFT(ft, L"C None 000/000/411 1:1 L");
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReplicaUpSuite, TestStateMachine_ReplicaUp)
+namespace TestStateMachine_ReplicaUpSuite
+{
+struct Cases : TestStateMachine_ReplicaUp
+{
+    void FTClearReplicaUpReplyPendingOnDeleteReplica();
+    void FTClearReplicaUpReplyPendingOnDoReconfiguration();
+};
 
-BOOST_AUTO_TEST_CASE(FTClearReplicaUpReplyPendingOnDeleteReplica)
+void Cases::FTClearReplicaUpReplyPendingOnDeleteReplica()
 {
     // On receiving the DeleteReplica message with the same instance id (restarted replica),
     // the ReplicaUpReplyPending flag should get cleared since the FM knows about this instance
@@ -89,7 +99,7 @@ BOOST_AUTO_TEST_CASE(FTClearReplicaUpReplyPendingOnDeleteReplica)
     GetScenarioTest().ValidateFT(L"SP1", L"O None 000/000/411 1:2 CMHlL [N/N/P ID U N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(FTClearReplicaUpReplyPendingOnDoReconfiguration)
+void Cases::FTClearReplicaUpReplyPendingOnDoReconfiguration()
 {
     // On receiving the DoReconfiguration message with the same instance id (restarted replica),
     // the ReplicaUpReplyPending flag should get cleared since the FM knows about this instance
@@ -102,9 +112,15 @@ BOOST_AUTO_TEST_CASE(FTClearReplicaUpReplyPendingOnDoReconfiguration)
     GetScenarioTest().ValidateFT(L"SP1", L"O Phase1_GetLSN 411/000/422 {411:0} 1:2 CMN [P/N/P SB U RAP F 1:2]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReplicaUpSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReplicaUpSuite/FTClearReplicaUpReplyPendingOnDeleteReplica"_test = [] { Cases().FTClearReplicaUpReplyPendingOnDeleteReplica(); };
+    "StateMachine/TestStateMachine_ReplicaUpSuite/FTClearReplicaUpReplyPendingOnDoReconfiguration"_test = [] { Cases().FTClearReplicaUpReplyPendingOnDoReconfiguration(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -113,10 +129,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_Health
 {
 protected:
-    TestStateMachine_Health() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_Health() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_Health() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_Health() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     // the message has to have replica id = 1 and instance id = 3
     template<MessageType::Enum IncomingMessage>
@@ -154,11 +170,24 @@ void TestStateMachine_Health::ReplicaCloseReportsHealthTestHelper(wstring const 
     test_->StateItemHelpers.ResetAll();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_HealthSuite, TestStateMachine_Health)
+namespace TestStateMachine_HealthSuite
+{
+struct Cases : TestStateMachine_Health
+{
+    void ReplicaCreateReportsHealth();
+    void ReplicaRestartReportsHealth();
+    void ReplicaCloseReportsHealth();
+    void ReplicaRestartOnServiceTypeRegisteredReportsHealth();
+    void ReplicaGoingDownReportsHealth();
+    void ReplicaDeleteDoesNotReportHealth();
+    void ReplicaRecreateSecondaryDoesNotReportHealth();
+    void ReplicaRecreateIdleDoesNotReportHealth();
+};
 
-BOOST_AUTO_TEST_CASE(ReplicaCreateReportsHealth)
+void Cases::ReplicaCreateReportsHealth()
 {
     ReplicaCreateReportsHealthTestHelper<MessageType::AddInstance>(L"SL1", L"000/411 [N/N IB U 1:3]");
 
@@ -167,7 +196,7 @@ BOOST_AUTO_TEST_CASE(ReplicaCreateReportsHealth)
     ReplicaCreateReportsHealthTestHelper<MessageType::AddPrimary>(L"SV1", L"000/411 [P/P IB U 1:3]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaRestartReportsHealth)
+void Cases::ReplicaRestartReportsHealth()
 {
     test_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
@@ -179,14 +208,14 @@ BOOST_AUTO_TEST_CASE(ReplicaRestartReportsHealth)
     test_->ValidateReplicaHealthEvent(Health::ReplicaHealthEvent::Restart, L"SP1", 1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaCloseReportsHealth)
+void Cases::ReplicaCloseReportsHealth()
 {
     ReplicaCloseReportsHealthTestHelper(L"SL1");
     ReplicaCloseReportsHealthTestHelper(L"SV1");
     ReplicaCloseReportsHealthTestHelper(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaRestartOnServiceTypeRegisteredReportsHealth)
+void Cases::ReplicaRestartOnServiceTypeRegisteredReportsHealth()
 {
     test_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
     test_->ProcessAppHostClosedAndDrain(L"SP1");
@@ -200,7 +229,7 @@ BOOST_AUTO_TEST_CASE(ReplicaRestartOnServiceTypeRegisteredReportsHealth)
     test_->ValidateReplicaHealthEvent(Health::ReplicaHealthEvent::Restart, L"SP1", 1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaGoingDownReportsHealth)
+void Cases::ReplicaGoingDownReportsHealth()
 {
     test_->AddFT(L"SP1", L"O None 000/000/411 1:1 ACMHc [N/N/P RD U N F 1:1]");
 
@@ -208,7 +237,7 @@ BOOST_AUTO_TEST_CASE(ReplicaGoingDownReportsHealth)
     test_->ValidateReplicaHealthEvent(Health::ReplicaHealthEvent::Close, L"SP1", 1, 1);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDeleteDoesNotReportHealth)
+void Cases::ReplicaDeleteDoesNotReportHealth()
 {
     test_->AddFT(L"SP1", L"C None 000/000/411 1:1 -");
 
@@ -216,7 +245,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDeleteDoesNotReportHealth)
     test_->StateItemHelpers.HealthHelper.ValidateNoReplicaHealthEvent();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaRecreateSecondaryDoesNotReportHealth)
+void Cases::ReplicaRecreateSecondaryDoesNotReportHealth()
 {
     test_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/S SB U N F 1:1] [N/N/P RD U N F 2:1]");
 
@@ -227,7 +256,7 @@ BOOST_AUTO_TEST_CASE(ReplicaRecreateSecondaryDoesNotReportHealth)
     test_->StateItemHelpers.HealthHelper.ValidateNoReplicaHealthEvent();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaRecreateIdleDoesNotReportHealth)
+void Cases::ReplicaRecreateIdleDoesNotReportHealth()
 {
     test_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/I SB U N F 1:1]");
 
@@ -238,9 +267,21 @@ BOOST_AUTO_TEST_CASE(ReplicaRecreateIdleDoesNotReportHealth)
     test_->StateItemHelpers.HealthHelper.ValidateNoReplicaHealthEvent();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_HealthSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_HealthSuite/ReplicaCreateReportsHealth"_test = [] { Cases().ReplicaCreateReportsHealth(); };
+    "StateMachine/TestStateMachine_HealthSuite/ReplicaRestartReportsHealth"_test = [] { Cases().ReplicaRestartReportsHealth(); };
+    "StateMachine/TestStateMachine_HealthSuite/ReplicaCloseReportsHealth"_test = [] { Cases().ReplicaCloseReportsHealth(); };
+    "StateMachine/TestStateMachine_HealthSuite/ReplicaRestartOnServiceTypeRegisteredReportsHealth"_test = [] { Cases().ReplicaRestartOnServiceTypeRegisteredReportsHealth(); };
+    "StateMachine/TestStateMachine_HealthSuite/ReplicaGoingDownReportsHealth"_test = [] { Cases().ReplicaGoingDownReportsHealth(); };
+    "StateMachine/TestStateMachine_HealthSuite/ReplicaDeleteDoesNotReportHealth"_test = [] { Cases().ReplicaDeleteDoesNotReportHealth(); };
+    "StateMachine/TestStateMachine_HealthSuite/ReplicaRecreateSecondaryDoesNotReportHealth"_test = [] { Cases().ReplicaRecreateSecondaryDoesNotReportHealth(); };
+    "StateMachine/TestStateMachine_HealthSuite/ReplicaRecreateIdleDoesNotReportHealth"_test = [] { Cases().ReplicaRecreateIdleDoesNotReportHealth(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -249,10 +290,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_Upgrade
 {
 protected:
-    TestStateMachine_Upgrade() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_Upgrade() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_Upgrade() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_Upgrade() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void UpgradeTargetingNoFTsTestHelper(wstring const & upgradeMessage);
 
@@ -269,7 +310,7 @@ protected:
         scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
         scenarioTest_->ProcessFMMessageAndDrain<TMsg>(message);
-        VERIFY_IS_TRUE(scenarioTest_->RA.UpgradeMessageProcessorObj.Test_UpgradeMap.empty());
+        expect(scenarioTest_->RA.UpgradeMessageProcessorObj.Test_UpgradeMap.empty()) << fatal;
     }
 
     void UpgradeShouldBeDroppedIfRAIsNotReadyTestHelper(bool isFM, bool isFmm);
@@ -462,11 +503,48 @@ void TestStateMachine_Upgrade::CancelShouldBeDroppedIfRAIsNotReadyTestHelper(boo
     MessageShouldBeDroppedIfRAIsNotReadyTestHelper<MessageType::CancelApplicationUpgradeRequest>(L"3 Rolling false", isFM, isFmm);
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpgradeSuite, TestStateMachine_Upgrade)
+namespace TestStateMachine_UpgradeSuite
+{
+struct Cases : TestStateMachine_Upgrade
+{
+    void UpgradeWaitsForReplicasThatWereAlreadyClosing();
+    void UpgradeWithDeletedServiceTypes1();
+    void UpgradeWithDeletedServiceTypes3();
+    void UpgradeThatOnlyCausesTypesToBeDeletedIsNoOp();
+    void UpgradeTargetingNoFTsIsNoOp_Rolling();
+    void UpgradeTargetingNoFTsIsNoOp_Rolling_NotificationOnly();
+    void UpgradeTargetingNoFTsIsNoOp_Rolling_ForceRestart();
+    void RollingNotificationOnlyUpgradeTestScenario();
+    void RollingUpgradeTestScenario();
+    void RollingForceUpgradeTestScenario();
+    void RollingNotification_UpgradeWithLowerInstanceDoesNotAffectReplicas();
+    void Rolling_UpgradeWithLowerInstanceDoesNotAffectReplicas();
+    void RollingForceRestart_UpgradeWithLowerInstanceDoesNotAffectReplicas();
+    void CancelTest1();
+    void CancelTest2();
+    void UpgradeShouldReopenReplicasThatWereDownAtStart();
+    void UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario1();
+    void UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario2();
+    void UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario3();
+    void UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario4();
+    void UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario5();
+    void UpgradeOnlySendsPackagesBeingUpgradedAsPartOfDownloadSpecification();
+    void UpgradeWithAppHostBeingClosedInTheMiddle();
+    void UpgradeWithReplicaRestart();
+    void UpgradeWithReplicaDrop();
+    void UpgradeShouldBeDroppedIfRAIsNotReady_Fmm();
+    void UpgradeShouldBeDroppedIfRAIsNotReady_FM();
+    void UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM();
+    void CancelShouldBeDroppedIfRAIsNotReady_Fmm();
+    void CancelShouldBeDroppedIfRAIsNotReady_FM();
+    void CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM();
+    void UpgradeTerminatesServiceHost();
+};
 
-BOOST_AUTO_TEST_CASE(UpgradeWaitsForReplicasThatWereAlreadyClosing)
+void Cases::UpgradeWaitsForReplicasThatWereAlreadyClosing()
 {
     // Test a scenario where an FT is being closed (because of say node deactivation and an upgrade request comes)
     // The upgrade must wait for the close to complete
@@ -497,7 +575,7 @@ BOOST_AUTO_TEST_CASE(UpgradeWaitsForReplicasThatWereAlreadyClosing)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:2 1 S [N/N/P SB U N F 1:2 (2.0:2.0:2)]");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeWithDeletedServiceTypes1)
+void Cases::UpgradeWithDeletedServiceTypes1()
 {
     // Test a scenario where a service package is removed
     // Setup:
@@ -561,7 +639,7 @@ BOOST_AUTO_TEST_CASE(UpgradeWithDeletedServiceTypes1)
     scenarioTest_->ValidateFT(L"SP2", L"C None 000/000/411 1:1 LP");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeWithDeletedServiceTypes3)
+void Cases::UpgradeWithDeletedServiceTypes3()
 {
     // Test a scenario where a service package is upgraded and one of the service types in that package is deleted
     // Hosting is requesting the runtime for this service package to go down
@@ -613,7 +691,7 @@ BOOST_AUTO_TEST_CASE(UpgradeWithDeletedServiceTypes3)
     scenarioTest_->ValidateFT(L"SV1", L"C None 000/000/411 1:1 LP");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeThatOnlyCausesTypesToBeDeletedIsNoOp)
+void Cases::UpgradeThatOnlyCausesTypesToBeDeletedIsNoOp()
 {
     // An upgrade which only causes service types to be deleted should be no-op
     // One FT SL1 which is of a service type being deleted
@@ -626,52 +704,52 @@ BOOST_AUTO_TEST_CASE(UpgradeThatOnlyCausesTypesToBeDeletedIsNoOp)
     scenarioTest_->ValidateFT(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeTargetingNoFTsIsNoOp_Rolling)
+void Cases::UpgradeTargetingNoFTsIsNoOp_Rolling()
 {
     UpgradeTargetingNoFTsTestHelper(L"2 Rolling false");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeTargetingNoFTsIsNoOp_Rolling_NotificationOnly)
+void Cases::UpgradeTargetingNoFTsIsNoOp_Rolling_NotificationOnly()
 {
     UpgradeTargetingNoFTsTestHelper(L"2 Rolling_NotificationOnly false");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeTargetingNoFTsIsNoOp_Rolling_ForceRestart)
+void Cases::UpgradeTargetingNoFTsIsNoOp_Rolling_ForceRestart()
 {
     UpgradeTargetingNoFTsTestHelper(L"2 Rolling_ForceRestart false");
 }
 
-BOOST_AUTO_TEST_CASE(RollingNotificationOnlyUpgradeTestScenario)
+void Cases::RollingNotificationOnlyUpgradeTestScenario()
 {
     UpgradeWithReplicaRestartTestHelper(L"2 Rolling_NotificationOnly false [SP1 2.0]");
 }
 
-BOOST_AUTO_TEST_CASE(RollingUpgradeTestScenario)
+void Cases::RollingUpgradeTestScenario()
 {
     UpgradeWithReplicaRestartTestHelper(L"2 Rolling false [SP1 2.0]");
 }
 
-BOOST_AUTO_TEST_CASE(RollingForceUpgradeTestScenario)
+void Cases::RollingForceUpgradeTestScenario()
 {
     UpgradeWithReplicaRestartTestHelper(L"2 Rolling_ForceRestart false [SP1 2.0]");
 }
 
-BOOST_AUTO_TEST_CASE(RollingNotification_UpgradeWithLowerInstanceDoesNotAffectReplicas)
+void Cases::RollingNotification_UpgradeWithLowerInstanceDoesNotAffectReplicas()
 {
     UpgradeWithLowerInstanceDoesNotAffectReplicas(L"2 Rolling_NotificationOnly false");
 }
 
-BOOST_AUTO_TEST_CASE(Rolling_UpgradeWithLowerInstanceDoesNotAffectReplicas)
+void Cases::Rolling_UpgradeWithLowerInstanceDoesNotAffectReplicas()
 {
     UpgradeWithLowerInstanceDoesNotAffectReplicas(L"2 Rolling false");
 }
 
-BOOST_AUTO_TEST_CASE(RollingForceRestart_UpgradeWithLowerInstanceDoesNotAffectReplicas)
+void Cases::RollingForceRestart_UpgradeWithLowerInstanceDoesNotAffectReplicas()
 {
     UpgradeWithLowerInstanceDoesNotAffectReplicas(L"2 Rolling_ForceRestart false");
 }
 
-BOOST_AUTO_TEST_CASE(CancelTest1)
+void Cases::CancelTest1()
 {
     // Sanity to set instance id 2 as too high
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::CancelApplicationUpgradeRequest>(L"2 Rolling false");
@@ -684,7 +762,7 @@ BOOST_AUTO_TEST_CASE(CancelTest1)
     scenarioTest_->ValidateNoMessages();
 }
 
-BOOST_AUTO_TEST_CASE(CancelTest2)
+void Cases::CancelTest2()
 {
     scenarioTest_->HostingHelper.HostingObj.DownloadApplicationAsyncApi.SetCompleteAsynchronously();
 
@@ -707,7 +785,7 @@ BOOST_AUTO_TEST_CASE(CancelTest2)
     scenarioTest_->ValidateNoMessages();
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeShouldReopenReplicasThatWereDownAtStart)
+void Cases::UpgradeShouldReopenReplicasThatWereDownAtStart()
 {
     scenarioTest_->SetFindServiceTypeRegistrationState(L"SP1", FindServiceTypeRegistrationError::CategoryName::RetryableErrorForReopen);
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 1 - [N/N/P SB D N F 1:1]");
@@ -720,7 +798,7 @@ BOOST_AUTO_TEST_CASE(UpgradeShouldReopenReplicasThatWereDownAtStart)
 }
 
 // App upgrade comes in during EnumerateFT phase
-BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario1)
+void Cases::UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario1()
 {
 	scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 	scenarioTest_->ProcessFMMessage<MessageType::NodeUpgradeRequest>(L"2 Rolling false [SP1 2.0]");
@@ -732,7 +810,7 @@ BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario1)
 }
 
 // Node is deactivated and then app upgrade happened
-BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario2)
+void Cases::UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario2()
 {
 	scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 	scenarioTest_->DeactivateNode(2);
@@ -743,7 +821,7 @@ BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario2)
 }
 
 // App upgrade comes in during download phase
-BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario3)
+void Cases::UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario3()
 {
 	scenarioTest_->HostingHelper.HostingObj.DownloadApplicationAsyncApi.SetCompleteAsynchronously();
 	scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
@@ -758,7 +836,7 @@ BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario3)
 }
 
 // Node is deactivated after replica closed during app upgrade
-BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario4)
+void Cases::UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario4()
 {
 	scenarioTest_->UTContext.Hosting.AddAffectedRuntime(Default::GetInstance().SP1_SP1_STContext);
 	scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
@@ -790,7 +868,7 @@ BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario4)
 }
 
 // Node is deactivated after replica closed during app upgrade, the get activated
-BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario5)
+void Cases::UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario5()
 {
 	scenarioTest_->UTContext.Hosting.AddAffectedRuntime(Default::GetInstance().SP1_SP1_STContext);
 	scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
@@ -823,7 +901,7 @@ BOOST_AUTO_TEST_CASE(UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario5)
 	scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:2 1 S [N/N/P SB U N F 1:2 (2.0:2.0:2)]");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeOnlySendsPackagesBeingUpgradedAsPartOfDownloadSpecification)
+void Cases::UpgradeOnlySendsPackagesBeingUpgradedAsPartOfDownloadSpecification()
 {
     // In this we have three service packages
     // SP1 and SP2 and RA has replica of both service package
@@ -859,7 +937,7 @@ BOOST_AUTO_TEST_CASE(UpgradeOnlySendsPackagesBeingUpgradedAsPartOfDownloadSpecif
     hosting.ValidateUpgradePackageSpecification(0, 0, 2, 0, L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeWithAppHostBeingClosedInTheMiddle)
+void Cases::UpgradeWithAppHostBeingClosedInTheMiddle()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P SB U N F 1:1]");
     scenarioTest_->AddFT(L"SP2", L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
@@ -887,7 +965,7 @@ BOOST_AUTO_TEST_CASE(UpgradeWithAppHostBeingClosedInTheMiddle)
     Verify::AreEqual(ft.LocalReplica.PackageVersionInstance, ft.ServiceDescription.PackageVersionInstance, L"PackageVersionInstance");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeWithReplicaRestart)
+void Cases::UpgradeWithReplicaRestart()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
@@ -914,7 +992,7 @@ BOOST_AUTO_TEST_CASE(UpgradeWithReplicaRestart)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:2 1 S [N/N/P SB U N F 1:2 (2.0:2.0:2)]");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeWithReplicaDrop)
+void Cases::UpgradeWithReplicaDrop()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
@@ -943,37 +1021,37 @@ BOOST_AUTO_TEST_CASE(UpgradeWithReplicaDrop)
     scenarioTest_->ValidateFT(L"SP1", L"C None 000/000/411 1:1 G");
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeShouldBeDroppedIfRAIsNotReady_Fmm)
+void Cases::UpgradeShouldBeDroppedIfRAIsNotReady_Fmm()
 {
     UpgradeShouldBeDroppedIfRAIsNotReadyTestHelper(true, false);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeShouldBeDroppedIfRAIsNotReady_FM)
+void Cases::UpgradeShouldBeDroppedIfRAIsNotReady_FM()
 {
     UpgradeShouldBeDroppedIfRAIsNotReadyTestHelper(false, true);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM)
+void Cases::UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM()
 {
     UpgradeShouldBeDroppedIfRAIsNotReadyTestHelper(false, false);
 }
 
-BOOST_AUTO_TEST_CASE(CancelShouldBeDroppedIfRAIsNotReady_Fmm)
+void Cases::CancelShouldBeDroppedIfRAIsNotReady_Fmm()
 {
     CancelShouldBeDroppedIfRAIsNotReadyTestHelper(true, false);
 }
 
-BOOST_AUTO_TEST_CASE(CancelShouldBeDroppedIfRAIsNotReady_FM)
+void Cases::CancelShouldBeDroppedIfRAIsNotReady_FM()
 {
     CancelShouldBeDroppedIfRAIsNotReadyTestHelper(false, true);
 }
 
-BOOST_AUTO_TEST_CASE(CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM)
+void Cases::CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM()
 {
     CancelShouldBeDroppedIfRAIsNotReadyTestHelper(false, false);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeTerminatesServiceHost)
+void Cases::UpgradeTerminatesServiceHost()
 {
     // Setup:
     // SP1 closing
@@ -1006,9 +1084,45 @@ BOOST_AUTO_TEST_CASE(UpgradeTerminatesServiceHost)
     scenarioTest_->ValidateTerminateCall(L"SP1");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_UpgradeSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeWaitsForReplicasThatWereAlreadyClosing"_test = [] { Cases().UpgradeWaitsForReplicasThatWereAlreadyClosing(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeWithDeletedServiceTypes1"_test = [] { Cases().UpgradeWithDeletedServiceTypes1(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeWithDeletedServiceTypes3"_test = [] { Cases().UpgradeWithDeletedServiceTypes3(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeThatOnlyCausesTypesToBeDeletedIsNoOp"_test = [] { Cases().UpgradeThatOnlyCausesTypesToBeDeletedIsNoOp(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeTargetingNoFTsIsNoOp_Rolling"_test = [] { Cases().UpgradeTargetingNoFTsIsNoOp_Rolling(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeTargetingNoFTsIsNoOp_Rolling_NotificationOnly"_test = [] { Cases().UpgradeTargetingNoFTsIsNoOp_Rolling_NotificationOnly(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeTargetingNoFTsIsNoOp_Rolling_ForceRestart"_test = [] { Cases().UpgradeTargetingNoFTsIsNoOp_Rolling_ForceRestart(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/RollingNotificationOnlyUpgradeTestScenario"_test = [] { Cases().RollingNotificationOnlyUpgradeTestScenario(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/RollingUpgradeTestScenario"_test = [] { Cases().RollingUpgradeTestScenario(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/RollingForceUpgradeTestScenario"_test = [] { Cases().RollingForceUpgradeTestScenario(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/RollingNotification_UpgradeWithLowerInstanceDoesNotAffectReplicas"_test = [] { Cases().RollingNotification_UpgradeWithLowerInstanceDoesNotAffectReplicas(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/Rolling_UpgradeWithLowerInstanceDoesNotAffectReplicas"_test = [] { Cases().Rolling_UpgradeWithLowerInstanceDoesNotAffectReplicas(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/RollingForceRestart_UpgradeWithLowerInstanceDoesNotAffectReplicas"_test = [] { Cases().RollingForceRestart_UpgradeWithLowerInstanceDoesNotAffectReplicas(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/CancelTest1"_test = [] { Cases().CancelTest1(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/CancelTest2"_test = [] { Cases().CancelTest2(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldReopenReplicasThatWereDownAtStart"_test = [] { Cases().UpgradeShouldReopenReplicasThatWereDownAtStart(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario1"_test = [] { Cases().UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario1(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario2"_test = [] { Cases().UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario2(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario3"_test = [] { Cases().UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario3(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario4"_test = [] { Cases().UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario4(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario5"_test = [] { Cases().UpgradeShouldNotOpenDownReplicaOnDeactivatedNodeScenario5(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeOnlySendsPackagesBeingUpgradedAsPartOfDownloadSpecification"_test = [] { Cases().UpgradeOnlySendsPackagesBeingUpgradedAsPartOfDownloadSpecification(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeWithAppHostBeingClosedInTheMiddle"_test = [] { Cases().UpgradeWithAppHostBeingClosedInTheMiddle(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeWithReplicaRestart"_test = [] { Cases().UpgradeWithReplicaRestart(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeWithReplicaDrop"_test = [] { Cases().UpgradeWithReplicaDrop(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldBeDroppedIfRAIsNotReady_Fmm"_test = [] { Cases().UpgradeShouldBeDroppedIfRAIsNotReady_Fmm(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldBeDroppedIfRAIsNotReady_FM"_test = [] { Cases().UpgradeShouldBeDroppedIfRAIsNotReady_FM(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM"_test = [] { Cases().UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/CancelShouldBeDroppedIfRAIsNotReady_Fmm"_test = [] { Cases().CancelShouldBeDroppedIfRAIsNotReady_Fmm(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/CancelShouldBeDroppedIfRAIsNotReady_FM"_test = [] { Cases().CancelShouldBeDroppedIfRAIsNotReady_FM(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM"_test = [] { Cases().CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM(); };
+    "StateMachine/TestStateMachine_UpgradeSuite/UpgradeTerminatesServiceHost"_test = [] { Cases().UpgradeTerminatesServiceHost(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -1116,11 +1230,28 @@ void TestStateMachine_PackageVersionInstance::ProcessAddPrimary(wstring const & 
     holder_->ScenarioTestObj.ProcessFMMessageAndDrain<MessageType::AddPrimary>(ftShortName, L"411/422 [P/P IB U 1:1]");
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_PackageVersionInstanceSuite, TestStateMachine_PackageVersionInstance)
+namespace TestStateMachine_PackageVersionInstanceSuite
+{
+struct Cases : TestStateMachine_PackageVersionInstance
+{
+    void InitialCreate();
+    void InitialCreateInLowerVersionAndNodeHasProcessedUpgrade();
+    void CreateReplica();
+    void CreateReplicaAndNodeHasProcessedUpgrade();
+    void CreateReplicaWithHigherInstance();
+    void CreateReplicaWithHigherInstanceAndNodeHasProcessedUpgrade();
+    void FTHasHigherInstance();
+    void IntegrationTest();
+    void FindServiceTypeRegistration_VersionMismatch_Uses_VersionReturnedByFind();
+    void FindServiceTypeRegistration_VersionMismatchHigherThanUpgrade_Uses_VersionReturnedByFind();
+    void FindServiceTypeRegistration_VersionMismatchLowerThanUpgrade_NoChange();
+    void UpdateServiceSetsPackageVersionInstanceOnServiceDescription();
+};
 
-BOOST_AUTO_TEST_CASE(InitialCreate)
+void Cases::InitialCreate()
 {
     // First time a create replica is received
     // Upgrade table is empty and ft is just created
@@ -1131,7 +1262,7 @@ BOOST_AUTO_TEST_CASE(InitialCreate)
     Execute(Version::None, false, false, Version::V2, Version::V1, Version::V2);
 }
 
-BOOST_AUTO_TEST_CASE(InitialCreateInLowerVersionAndNodeHasProcessedUpgrade)
+void Cases::InitialCreateInLowerVersionAndNodeHasProcessedUpgrade()
 {
     // Node does not have FT but has previously processed upgrade message from v1 -> v2
     // Upgrade table is empty and ft is just created
@@ -1140,7 +1271,7 @@ BOOST_AUTO_TEST_CASE(InitialCreateInLowerVersionAndNodeHasProcessedUpgrade)
     Execute(Version::None, false, false, Version::V2, Version::V2, Version::V2);
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica)
+void Cases::CreateReplica()
 {
     // App Host went down. Retry of create replica
     Execute(Version::V1, false, false, Version::V1, Version::None, Version::V1);
@@ -1155,7 +1286,7 @@ BOOST_AUTO_TEST_CASE(CreateReplica)
     Execute(Version::V1, true, true, Version::V1, Version::V1, Version::V1);
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplicaAndNodeHasProcessedUpgrade)
+void Cases::CreateReplicaAndNodeHasProcessedUpgrade()
 {
     Execute(Version::V1, false, false, Version::V1, Version::V2, Version::V2);
 
@@ -1164,7 +1295,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaAndNodeHasProcessedUpgrade)
     Execute(Version::V1, true, true, Version::V1, Version::V2, Version::V1);
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplicaWithHigherInstance)
+void Cases::CreateReplicaWithHigherInstance()
 {
     Execute(Version::V1, false, false, Version::V2, Version::None, Version::V2); // App Host is down, retry of create replica
     Execute(Version::V1, false, false, Version::V2, Version::V1, Version::V2);
@@ -1176,7 +1307,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaWithHigherInstance)
     Execute(Version::V1, true, true, Version::V2, Version::V1, Version::V1);
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplicaWithHigherInstanceAndNodeHasProcessedUpgrade)
+void Cases::CreateReplicaWithHigherInstanceAndNodeHasProcessedUpgrade()
 {
     Execute(Version::V1, false, false, Version::V2, Version::V2, Version::V2);
 
@@ -1185,7 +1316,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaWithHigherInstanceAndNodeHasProcessedUpgrade)
     Execute(Version::V1, true, true, Version::V2, Version::V2, Version::V1);
 }
 
-BOOST_AUTO_TEST_CASE(FTHasHigherInstance)
+void Cases::FTHasHigherInstance()
 {
     Execute(Version::V2, false, false, Version::V1, Version::None, Version::V2);
     Execute(Version::V2, false, false, Version::V1, Version::V1, Version::V2);
@@ -1212,7 +1343,7 @@ BOOST_AUTO_TEST_CASE(FTHasHigherInstance)
     Execute(Version::V2, true, true, Version::V2, Version::V2, Version::V2);
 }
 
-BOOST_AUTO_TEST_CASE(IntegrationTest)
+void Cases::IntegrationTest()
 {
     holder_ = ScenarioTestHolder::Create();
 
@@ -1225,7 +1356,7 @@ BOOST_AUTO_TEST_CASE(IntegrationTest)
     VerifyPackageVersionInstance(L"SP1", Version::V2);
 }
 
-BOOST_AUTO_TEST_CASE(FindServiceTypeRegistration_VersionMismatch_Uses_VersionReturnedByFind)
+void Cases::FindServiceTypeRegistration_VersionMismatch_Uses_VersionReturnedByFind()
 {
     holder_ = ScenarioTestHolder::Create();
 
@@ -1241,7 +1372,7 @@ BOOST_AUTO_TEST_CASE(FindServiceTypeRegistration_VersionMismatch_Uses_VersionRet
     VerifyPackageVersionInstance(L"SP1.2", Version::V2);
 }
 
-BOOST_AUTO_TEST_CASE(FindServiceTypeRegistration_VersionMismatchHigherThanUpgrade_Uses_VersionReturnedByFind)
+void Cases::FindServiceTypeRegistration_VersionMismatchHigherThanUpgrade_Uses_VersionReturnedByFind()
 {
     holder_ = ScenarioTestHolder::Create();
 
@@ -1258,7 +1389,7 @@ BOOST_AUTO_TEST_CASE(FindServiceTypeRegistration_VersionMismatchHigherThanUpgrad
     VerifyPackageVersionInstance(L"SP1", Version::V3);
 }
 
-BOOST_AUTO_TEST_CASE(FindServiceTypeRegistration_VersionMismatchLowerThanUpgrade_NoChange)
+void Cases::FindServiceTypeRegistration_VersionMismatchLowerThanUpgrade_NoChange()
 {
     holder_ = ScenarioTestHolder::Create();
 
@@ -1277,7 +1408,7 @@ BOOST_AUTO_TEST_CASE(FindServiceTypeRegistration_VersionMismatchLowerThanUpgrade
     VerifyPackageVersionInstance(L"SP1.2", Version::V3);
 }
 
-BOOST_AUTO_TEST_CASE(UpdateServiceSetsPackageVersionInstanceOnServiceDescription)
+void Cases::UpdateServiceSetsPackageVersionInstanceOnServiceDescription()
 {
     holder_ = ScenarioTestHolder::Create();
 
@@ -1294,9 +1425,25 @@ BOOST_AUTO_TEST_CASE(UpdateServiceSetsPackageVersionInstanceOnServiceDescription
     Verify::AreEqualLogOnError(ft.ServiceDescription.UpdateVersion, 2, L"SD must be updated as well");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_PackageVersionInstanceSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/InitialCreate"_test = [] { Cases().InitialCreate(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/InitialCreateInLowerVersionAndNodeHasProcessedUpgrade"_test = [] { Cases().InitialCreateInLowerVersionAndNodeHasProcessedUpgrade(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/CreateReplica"_test = [] { Cases().CreateReplica(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/CreateReplicaAndNodeHasProcessedUpgrade"_test = [] { Cases().CreateReplicaAndNodeHasProcessedUpgrade(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/CreateReplicaWithHigherInstance"_test = [] { Cases().CreateReplicaWithHigherInstance(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/CreateReplicaWithHigherInstanceAndNodeHasProcessedUpgrade"_test = [] { Cases().CreateReplicaWithHigherInstanceAndNodeHasProcessedUpgrade(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/FTHasHigherInstance"_test = [] { Cases().FTHasHigherInstance(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/IntegrationTest"_test = [] { Cases().IntegrationTest(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/FindServiceTypeRegistration_VersionMismatch_Uses_VersionReturnedByFind"_test = [] { Cases().FindServiceTypeRegistration_VersionMismatch_Uses_VersionReturnedByFind(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/FindServiceTypeRegistration_VersionMismatchHigherThanUpgrade_Uses_VersionReturnedByFind"_test = [] { Cases().FindServiceTypeRegistration_VersionMismatchHigherThanUpgrade_Uses_VersionReturnedByFind(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/FindServiceTypeRegistration_VersionMismatchLowerThanUpgrade_NoChange"_test = [] { Cases().FindServiceTypeRegistration_VersionMismatchLowerThanUpgrade_NoChange(); };
+    "StateMachine/TestStateMachine_PackageVersionInstanceSuite/UpdateServiceSetsPackageVersionInstanceOnServiceDescription"_test = [] { Cases().UpdateServiceSetsPackageVersionInstanceOnServiceDescription(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -3076,228 +3223,323 @@ namespace CreateReplicaTest
         harness.VerifyNoFMMessage();
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReplicaCreationSuite, TestStateMachine_ReplicaCreation)
+namespace TestStateMachine_ReplicaCreationSuite
+{
+struct Cases : TestStateMachine_ReplicaCreation
+{
+    void InitialFTCreationFromNullTest();
+    void FTCreationFromEarlierClosedTest();
+    void RetryInICWithoutRegistrationIsNoOpTest();
+    void RetryInICWithRegistrationIsNoOpTest();
+    void FatalErrorFromFSRReturnsErrorToSenderAndClosesFTTest();
+    void UnknownErrorFromFSRReturnsErrorToSenderAndClosesFTTest();
+    void FailureToIncrementUsageCountCausesRetryTest();
+    void RetryableErrorInFSRIncrementsCountIfBelowThresholdTest();
+    void ExceedThresholdAtFSRDropsReplicaTest();
+    void RetryableErrorInFSRIncrementsCountAndReportsWarningIfAtWarningThresholdTest();
+    void RetryableErrorInFSRDoesNotReportMultipleWarningsTest();
+    void SuccessAfterHealthReportWarningClearsHealthReportTest();
+    void ServiceTypeRegisteredSendsReplicaOpenMessageTest();
+    void SuccessAtFSRSendsMessageToRAPTest();
+    void RetryWithServiceTypeRegistrationSendsReplicaOpenMessage();
+    void FinalRetryWithServiceTypeRegistrationSendsReplicaOpenMessageWithAbortTest();
+    void SuccessFromOpenSendsReplyBackToSourceTest();
+    void StateChangedOnDataLossFromAddPrimarySendsReplyBackTest();
+    void ErrorInOpenIncrementsCountIfBelowThresholdTest();
+    void ErrorInOpenDropsReplicaIfAtThresholdTest();
+    void SuccessFromOpenReplyClearsWarningHealthReportTest();
+    void ExceedWarningThresholdReportsWarningTest();
+    void MultipleWarningsAreNotReportedAtOpenTest();
+    void DeactivatedNodeAtOpenReplyClosesTheReplicaImmediatelyOnFailureTest();
+    void DeactivatedNodeAtOpenReplyClosesTheReplicaOnSuccessTest();
+    void RetryWithoutRegistrationIsNoOpForSBTest();
+    void UnknownErrorWithoutRegistrationIsNoOpForSBTest();
+    void FatalErrorWithoutRegistrationDropsReplicaForSBTest();
+    void ErrorCountExceedingThresholdReportsHealthForSBTest();
+    void MultipleWarningHealthReportsAreNotSentForSBTest();
+    void ServiceTypeRegisteredSendsReopenMessageTest();
+    void SuccessFSRSendsReopenMessageAndUpdatesStateForSBTest();
+    void SuccessFSRClearsHealthReportAndSendsReopenIfHealthWasReportedForSBTest();
+    void FailureInFSRForSBAfterThresholdDropsReplicaTest();
+    void ReopenMessageRetrySendsMessageWithoutAbortFlagTestHelper1();
+    void FinalReopenMessageRetrySendsMessageWithAbortFlagTest();
+    void FailureToIncrementUsageCountCausesRetryAtReopenTest();
+    void FailureInReopenIncrementsCountTest();
+    void FailureInReopenReportsHealthTest();
+    void FailureInReopenDropsReplicaTest();
+    void SuccessfulReopenAfterHealthClearsHealthReportTest();
+    void SuccessfulReopenSendsResponseTest();
+    void DeactivatedNodeStartsCloseAfterSuccessfulReopenTest();
+};
 
-    BOOST_AUTO_TEST_CASE(InitialFTCreationFromNullTest)
+    void Cases::InitialFTCreationFromNullTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { FTCreationTestHelper(StateName::NonExistant, e); });
     }
 
-    BOOST_AUTO_TEST_CASE(FTCreationFromEarlierClosedTest)
+    void Cases::FTCreationFromEarlierClosedTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { FTCreationTestHelper(StateName::ClosedWithLowerInstanceId, e); });
     }
 
-    BOOST_AUTO_TEST_CASE(RetryInICWithoutRegistrationIsNoOpTest)
+    void Cases::RetryInICWithoutRegistrationIsNoOpTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ExternalRetryInICTestHelper(StateName::ICWithoutServiceTypeRegistration, e); });
     }
 
-    BOOST_AUTO_TEST_CASE(RetryInICWithRegistrationIsNoOpTest)
+    void Cases::RetryInICWithRegistrationIsNoOpTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ExternalRetryInICTestHelper(StateName::ICWithServiceTypeRegistration, e); });
     }
 
-    BOOST_AUTO_TEST_CASE(FatalErrorFromFSRReturnsErrorToSenderAndClosesFTTest)
+    void Cases::FatalErrorFromFSRReturnsErrorToSenderAndClosesFTTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ErrorFromFSRReturnsErrorToSenderAndClosesFTTestHelper(e, FindServiceTypeRegistrationError::CategoryName::FatalErrorForOpen); });
     }
 
-    BOOST_AUTO_TEST_CASE(UnknownErrorFromFSRReturnsErrorToSenderAndClosesFTTest)
+    void Cases::UnknownErrorFromFSRReturnsErrorToSenderAndClosesFTTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ErrorFromFSRReturnsErrorToSenderAndClosesFTTestHelper(e, FindServiceTypeRegistrationError::CategoryName::UnknownErrorForOpen); });
     }
 
-    BOOST_AUTO_TEST_CASE(FailureToIncrementUsageCountCausesRetryTest)
+    void Cases::FailureToIncrementUsageCountCausesRetryTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { FailureToIncrementUsageCountCausesRetryTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(RetryableErrorInFSRIncrementsCountIfBelowThresholdTest)
+    void Cases::RetryableErrorInFSRIncrementsCountIfBelowThresholdTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { RetryableErrorInFSRIncrementsCountIfBelowThresholdTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(ExceedThresholdAtFSRDropsReplicaTest)
+    void Cases::ExceedThresholdAtFSRDropsReplicaTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ExceedThresholdAtFSRDropsReplicaTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(RetryableErrorInFSRIncrementsCountAndReportsWarningIfAtWarningThresholdTest)
+    void Cases::RetryableErrorInFSRIncrementsCountAndReportsWarningIfAtWarningThresholdTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { RetryableErrorInFSRIncrementsCountAndReportsWarningIfAtWarningThresholdTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(RetryableErrorInFSRDoesNotReportMultipleWarningsTest)
+    void Cases::RetryableErrorInFSRDoesNotReportMultipleWarningsTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { RetryableErrorInFSRDoesNotReportMultipleWarningsTestHelper(e); });
     }
-    BOOST_AUTO_TEST_CASE(SuccessAfterHealthReportWarningClearsHealthReportTest)
+    void Cases::SuccessAfterHealthReportWarningClearsHealthReportTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { SuccessAfterHealthReportWarningClearsHealthReportTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceTypeRegisteredSendsReplicaOpenMessageTest)
+    void Cases::ServiceTypeRegisteredSendsReplicaOpenMessageTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ServiceTypeRegisteredSendsReplicaOpenMessageTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(SuccessAtFSRSendsMessageToRAPTest)
+    void Cases::SuccessAtFSRSendsMessageToRAPTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { SuccessAtFSRSendsMessageToRAPTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(RetryWithServiceTypeRegistrationSendsReplicaOpenMessage)
+    void Cases::RetryWithServiceTypeRegistrationSendsReplicaOpenMessage()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { RetryWithServiceTypeRegistrationSendsReplicaOpenMessageTestHelper(e); });
     }
-    BOOST_AUTO_TEST_CASE(FinalRetryWithServiceTypeRegistrationSendsReplicaOpenMessageWithAbortTest)
+    void Cases::FinalRetryWithServiceTypeRegistrationSendsReplicaOpenMessageWithAbortTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { FinalRetryWithServiceTypeRegistrationSendsReplicaOpenMessageWithAbortTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(SuccessFromOpenSendsReplyBackToSourceTest)
+    void Cases::SuccessFromOpenSendsReplyBackToSourceTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { SuccessFromOpenSendsReplyBackToSourceTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(StateChangedOnDataLossFromAddPrimarySendsReplyBackTest)
+    void Cases::StateChangedOnDataLossFromAddPrimarySendsReplyBackTest()
     {
         StateChangedOnDataLossFromAddPrimarySendsReplyBackTestHelper(ScenarioName::StatefulPersistedAddPrimary);
         StateChangedOnDataLossFromAddPrimarySendsReplyBackTestHelper(ScenarioName::StatefulVolatileAddPrimary);
     }
 
-    BOOST_AUTO_TEST_CASE(ErrorInOpenIncrementsCountIfBelowThresholdTest)
+    void Cases::ErrorInOpenIncrementsCountIfBelowThresholdTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ErrorInOpenIncrementsCountIfBelowThresholdTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(ErrorInOpenDropsReplicaIfAtThresholdTest)
+    void Cases::ErrorInOpenDropsReplicaIfAtThresholdTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ErrorInOpenDropsReplicaIfAtThresholdTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(SuccessFromOpenReplyClearsWarningHealthReportTest)
+    void Cases::SuccessFromOpenReplyClearsWarningHealthReportTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { SuccessFromOpenReplyClearsWarningHealthReportTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(ExceedWarningThresholdReportsWarningTest)
+    void Cases::ExceedWarningThresholdReportsWarningTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { ExceedWarningThresholdReportsWarningTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(MultipleWarningsAreNotReportedAtOpenTest)
+    void Cases::MultipleWarningsAreNotReportedAtOpenTest()
     {
         ExecuteAllOpenScenarios([this](ScenarioName::Enum e) { MultipleWarningsAreNotReportedAtOpenTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivatedNodeAtOpenReplyClosesTheReplicaImmediatelyOnFailureTest)
+    void Cases::DeactivatedNodeAtOpenReplyClosesTheReplicaImmediatelyOnFailureTest()
     {
         // TODO: Enable this later
         // ExecuteAllOpenScenarios([this] (ScenarioName::Enum e) { DeactivatedNodeAtOpenReplyClosesTheReplicaImmediatelyOnFailureTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivatedNodeAtOpenReplyClosesTheReplicaOnSuccessTest)
+    void Cases::DeactivatedNodeAtOpenReplyClosesTheReplicaOnSuccessTest()
     {
         // TODO: Enable this later
         // ExecuteAllOpenScenarios([this] (ScenarioName::Enum e) { DeactivatedNodeAtOpenReplyClosesTheReplicaOnSuccessTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(RetryWithoutRegistrationIsNoOpForSBTest)
+    void Cases::RetryWithoutRegistrationIsNoOpForSBTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { RetryableOrUnknownErrorIsNoOpForSBTestHelper(e, FindServiceTypeRegistrationError::CategoryName::RetryableErrorForReopen); });
     }
 
-    BOOST_AUTO_TEST_CASE(UnknownErrorWithoutRegistrationIsNoOpForSBTest)
+    void Cases::UnknownErrorWithoutRegistrationIsNoOpForSBTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { RetryableOrUnknownErrorIsNoOpForSBTestHelper(e, FindServiceTypeRegistrationError::CategoryName::UnknownErrorForReopen); });
     }
 
-    BOOST_AUTO_TEST_CASE(FatalErrorWithoutRegistrationDropsReplicaForSBTest)
+    void Cases::FatalErrorWithoutRegistrationDropsReplicaForSBTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { FatalErrorWithoutRegistrationDropsReplicaForSBTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(ErrorCountExceedingThresholdReportsHealthForSBTest)
+    void Cases::ErrorCountExceedingThresholdReportsHealthForSBTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { ErrorCountExceedingThresholdReportsHealthForSBTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(MultipleWarningHealthReportsAreNotSentForSBTest)
+    void Cases::MultipleWarningHealthReportsAreNotSentForSBTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { MultipleWarningHealthReportsAreNotSentForSBTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceTypeRegisteredSendsReopenMessageTest)
+    void Cases::ServiceTypeRegisteredSendsReopenMessageTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { ServiceTypeRegisteredSendsReopenMessageTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(SuccessFSRSendsReopenMessageAndUpdatesStateForSBTest)
+    void Cases::SuccessFSRSendsReopenMessageAndUpdatesStateForSBTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { SuccessFSRSendsReopenMessageAndUpdatesStateForSBTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(SuccessFSRClearsHealthReportAndSendsReopenIfHealthWasReportedForSBTest)
+    void Cases::SuccessFSRClearsHealthReportAndSendsReopenIfHealthWasReportedForSBTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { SuccessFSRClearsHealthReportAndSendsReopenIfHealthWasReportedForSBTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(FailureInFSRForSBAfterThresholdDropsReplicaTest)
+    void Cases::FailureInFSRForSBAfterThresholdDropsReplicaTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { FailureInFSRForSBAfterThresholdDropsReplicaTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(ReopenMessageRetrySendsMessageWithoutAbortFlagTestHelper1)
+    void Cases::ReopenMessageRetrySendsMessageWithoutAbortFlagTestHelper1()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { ReopenMessageRetrySendsMessageWithoutAbortFlagTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(FinalReopenMessageRetrySendsMessageWithAbortFlagTest)
+    void Cases::FinalReopenMessageRetrySendsMessageWithAbortFlagTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { FinalReopenMessageRetrySendsMessageWithAbortFlagTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(FailureToIncrementUsageCountCausesRetryAtReopenTest)
+    void Cases::FailureToIncrementUsageCountCausesRetryAtReopenTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { FailureToIncrementUsageCountCausesRetryAtReopenTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(FailureInReopenIncrementsCountTest)
+    void Cases::FailureInReopenIncrementsCountTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { FailureInReopenIncrementsCountTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(FailureInReopenReportsHealthTest)
+    void Cases::FailureInReopenReportsHealthTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { FailureInReopenReportsHealthTestHelper(e); });
     }
-    BOOST_AUTO_TEST_CASE(FailureInReopenDropsReplicaTest)
+    void Cases::FailureInReopenDropsReplicaTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { FailureInReopenDropsReplicaTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(SuccessfulReopenAfterHealthClearsHealthReportTest)
+    void Cases::SuccessfulReopenAfterHealthClearsHealthReportTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { SuccessfulReopenAfterHealthClearsHealthReportTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(SuccessfulReopenSendsResponseTest)
+    void Cases::SuccessfulReopenSendsResponseTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { SuccessfulReopenSendsResponseTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivatedNodeStartsCloseAfterSuccessfulReopenTest)
+    void Cases::DeactivatedNodeStartsCloseAfterSuccessfulReopenTest()
     {
         ExecuteAllReopenScenarios([this](ScenarioName::Enum e) { DeactivatedNodeStartsCloseAfterSuccessfulReopenTestHelper(e); });
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReplicaCreationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/InitialFTCreationFromNullTest"_test = [] { Cases().InitialFTCreationFromNullTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FTCreationFromEarlierClosedTest"_test = [] { Cases().FTCreationFromEarlierClosedTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/RetryInICWithoutRegistrationIsNoOpTest"_test = [] { Cases().RetryInICWithoutRegistrationIsNoOpTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/RetryInICWithRegistrationIsNoOpTest"_test = [] { Cases().RetryInICWithRegistrationIsNoOpTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FatalErrorFromFSRReturnsErrorToSenderAndClosesFTTest"_test = [] { Cases().FatalErrorFromFSRReturnsErrorToSenderAndClosesFTTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/UnknownErrorFromFSRReturnsErrorToSenderAndClosesFTTest"_test = [] { Cases().UnknownErrorFromFSRReturnsErrorToSenderAndClosesFTTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FailureToIncrementUsageCountCausesRetryTest"_test = [] { Cases().FailureToIncrementUsageCountCausesRetryTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/RetryableErrorInFSRIncrementsCountIfBelowThresholdTest"_test = [] { Cases().RetryableErrorInFSRIncrementsCountIfBelowThresholdTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/ExceedThresholdAtFSRDropsReplicaTest"_test = [] { Cases().ExceedThresholdAtFSRDropsReplicaTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/RetryableErrorInFSRIncrementsCountAndReportsWarningIfAtWarningThresholdTest"_test = [] { Cases().RetryableErrorInFSRIncrementsCountAndReportsWarningIfAtWarningThresholdTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/RetryableErrorInFSRDoesNotReportMultipleWarningsTest"_test = [] { Cases().RetryableErrorInFSRDoesNotReportMultipleWarningsTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/SuccessAfterHealthReportWarningClearsHealthReportTest"_test = [] { Cases().SuccessAfterHealthReportWarningClearsHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/ServiceTypeRegisteredSendsReplicaOpenMessageTest"_test = [] { Cases().ServiceTypeRegisteredSendsReplicaOpenMessageTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/SuccessAtFSRSendsMessageToRAPTest"_test = [] { Cases().SuccessAtFSRSendsMessageToRAPTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/RetryWithServiceTypeRegistrationSendsReplicaOpenMessage"_test = [] { Cases().RetryWithServiceTypeRegistrationSendsReplicaOpenMessage(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FinalRetryWithServiceTypeRegistrationSendsReplicaOpenMessageWithAbortTest"_test = [] { Cases().FinalRetryWithServiceTypeRegistrationSendsReplicaOpenMessageWithAbortTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/SuccessFromOpenSendsReplyBackToSourceTest"_test = [] { Cases().SuccessFromOpenSendsReplyBackToSourceTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/StateChangedOnDataLossFromAddPrimarySendsReplyBackTest"_test = [] { Cases().StateChangedOnDataLossFromAddPrimarySendsReplyBackTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/ErrorInOpenIncrementsCountIfBelowThresholdTest"_test = [] { Cases().ErrorInOpenIncrementsCountIfBelowThresholdTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/ErrorInOpenDropsReplicaIfAtThresholdTest"_test = [] { Cases().ErrorInOpenDropsReplicaIfAtThresholdTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/SuccessFromOpenReplyClearsWarningHealthReportTest"_test = [] { Cases().SuccessFromOpenReplyClearsWarningHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/ExceedWarningThresholdReportsWarningTest"_test = [] { Cases().ExceedWarningThresholdReportsWarningTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/MultipleWarningsAreNotReportedAtOpenTest"_test = [] { Cases().MultipleWarningsAreNotReportedAtOpenTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/DeactivatedNodeAtOpenReplyClosesTheReplicaImmediatelyOnFailureTest"_test = [] { Cases().DeactivatedNodeAtOpenReplyClosesTheReplicaImmediatelyOnFailureTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/DeactivatedNodeAtOpenReplyClosesTheReplicaOnSuccessTest"_test = [] { Cases().DeactivatedNodeAtOpenReplyClosesTheReplicaOnSuccessTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/RetryWithoutRegistrationIsNoOpForSBTest"_test = [] { Cases().RetryWithoutRegistrationIsNoOpForSBTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/UnknownErrorWithoutRegistrationIsNoOpForSBTest"_test = [] { Cases().UnknownErrorWithoutRegistrationIsNoOpForSBTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FatalErrorWithoutRegistrationDropsReplicaForSBTest"_test = [] { Cases().FatalErrorWithoutRegistrationDropsReplicaForSBTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/ErrorCountExceedingThresholdReportsHealthForSBTest"_test = [] { Cases().ErrorCountExceedingThresholdReportsHealthForSBTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/MultipleWarningHealthReportsAreNotSentForSBTest"_test = [] { Cases().MultipleWarningHealthReportsAreNotSentForSBTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/ServiceTypeRegisteredSendsReopenMessageTest"_test = [] { Cases().ServiceTypeRegisteredSendsReopenMessageTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/SuccessFSRSendsReopenMessageAndUpdatesStateForSBTest"_test = [] { Cases().SuccessFSRSendsReopenMessageAndUpdatesStateForSBTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/SuccessFSRClearsHealthReportAndSendsReopenIfHealthWasReportedForSBTest"_test = [] { Cases().SuccessFSRClearsHealthReportAndSendsReopenIfHealthWasReportedForSBTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FailureInFSRForSBAfterThresholdDropsReplicaTest"_test = [] { Cases().FailureInFSRForSBAfterThresholdDropsReplicaTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/ReopenMessageRetrySendsMessageWithoutAbortFlagTestHelper1"_test = [] { Cases().ReopenMessageRetrySendsMessageWithoutAbortFlagTestHelper1(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FinalReopenMessageRetrySendsMessageWithAbortFlagTest"_test = [] { Cases().FinalReopenMessageRetrySendsMessageWithAbortFlagTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FailureToIncrementUsageCountCausesRetryAtReopenTest"_test = [] { Cases().FailureToIncrementUsageCountCausesRetryAtReopenTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FailureInReopenIncrementsCountTest"_test = [] { Cases().FailureInReopenIncrementsCountTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FailureInReopenReportsHealthTest"_test = [] { Cases().FailureInReopenReportsHealthTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/FailureInReopenDropsReplicaTest"_test = [] { Cases().FailureInReopenDropsReplicaTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/SuccessfulReopenAfterHealthClearsHealthReportTest"_test = [] { Cases().SuccessfulReopenAfterHealthClearsHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/SuccessfulReopenSendsResponseTest"_test = [] { Cases().SuccessfulReopenSendsResponseTest(); };
+    "StateMachine/TestStateMachine_ReplicaCreationSuite/DeactivatedNodeStartsCloseAfterSuccessfulReopenTest"_test = [] { Cases().DeactivatedNodeStartsCloseAfterSuccessfulReopenTest(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+    }
 
 } // End Namespace CreateReplicaTest
 
@@ -3307,10 +3549,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_Staleness
 {
 protected:
-    TestStateMachine_Staleness() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_Staleness() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_Staleness() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_Staleness() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
 #pragma region Federation
 
@@ -3372,11 +3614,11 @@ protected:
 
         if (jobItemType == JobItemType::Dropped)
         {
-            VERIFY_ARE_EQUAL(false, jobItem->HandlerReturnValue);
+            expect(false == jobItem->HandlerReturnValue) << fatal;
         }
         else
         {
-            VERIFY_ARE_EQUAL(true, jobItem->HandlerReturnValue);
+            expect(true == jobItem->HandlerReturnValue) << fatal;
         }
 
         scenarioTest->ValidateFT(ftShortName, failoverUnitStr);
@@ -3415,7 +3657,7 @@ protected:
 
         scenarioTest->DrainJobQueues();
 
-        VERIFY_ARE_EQUAL(true, jobItem->HandlerReturnValue);
+        expect(true == jobItem->HandlerReturnValue) << fatal;
 
         scenarioTest->ValidateFT(ftShortName, failoverUnitStr);
     }
@@ -3512,11 +3754,140 @@ void TestStateMachine_Staleness::CreateReplica_LocalReplicaInstanceIdGreaterAndF
     context.ValidateRAMessage<MessageType::CreateReplicaReply>(1, L"SV1", expectedReply);
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_StalenessSuite, TestStateMachine_Staleness)
+namespace TestStateMachine_StalenessSuite
+{
+struct Cases : TestStateMachine_Staleness
+{
+    void MessageWithLowerGenerationNumberIsDropped_FM();
+    void MessageWithLowerGenerationNumberIsDropped_FMM();
+    void AddInstance_MessageEpochLessThanFTEpoch();
+    void AddInstance_LocalReplicaInstanceIdGreaterThanMessage();
+    void AddInstance_LocalReplicaInstanceIdGreaterThanMessageFTClosed();
+    void AddInstance_LocalReplicaIsTransitioning();
+    void AddPrimary_MessageEpochLessThanFTEpoch();
+    void AddPrimary_LocalReplicaInstanceIdGreaterThanMessage();
+    void AddPrimary_LocalReplicaIsTransitioning();
+    void AddPrimary_LocalReplicaInstanceIdGreaterAndFTIsClosed();
+    void AddReplica_MessageEpochMismatch();
+    void AddReplica_FTIsClosed();
+    void AddReplica_LocalReplicaNotOpen();
+    void AddReplica_LocalReplicaIsTransitioning();
+    void AddReplica_LocalReplicaStandBy();
+    void RemoveReplica_MessageEpochMismatch();
+    void RemoveReplica_FTIsClosed();
+    void RemoveReplica_LocalReplicaNotOpen();
+    void RemoveReplica_LocalReplicaIsTransitioning();
+    void RemoveReplica_LocalReplicaStandBy();
+    void DoReconfiguration_MessageEpochIsLessThanFTEpoch();
+    void DoReconfiguration_LocalReplicaInstanceIdIsGreaterThanMessage();
+    void DoReconfiguration_LocalReplicaIsNotOpen();
+    void DoReconfiguration_LocalReplicaIsInTransition();
+    void DoReconfiguration_AbortPhase2_Retry();
+    void CreateReplica_MessageEpochLessThanFTEpoch();
+    void CreateReplica_LocalReplicaInstanceIdGreaterThanMessage();
+    void CreateReplica_LocalReplicaIsInTransition();
+    void CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosed();
+    void GetLSN_MessageEpochLessThanFTEpoch();
+    void GetLSN_LocalReplicaInstanceIdGreaterThanMessage();
+    void GetLSN_LocalReplicaIsInTransition();
+    void GetLSN_LocalReplicaIsInCreate();
+    void Deactivate_MessageEpochLessThanFTEpoch();
+    void Deactivate_LocalReplicaIsInTransition();
+    void Deactivate_LocalReplicaIsNotOpen();
+    void Deactivate_LocalReplicaIsInCreate();
+    void Deactivate_ConfigBodySanityTest();
+    void Activate_MessageEpochLessThanFTEpoch();
+    void Activate_LocalReplicaIsInTransition();
+    void Activate_LocalReplicaIsNotOpen();
+    void Activate_LocalReplicaIsInCreate();
+    void GetLSNReply_MessageEpochLessThanFTEpoch();
+    void GetLSNReply_FTIsInIncorrectReconfigurationStage();
+    void GetLSNReply_TargetReplicaInstanceIdMismatch();
+    void GetLSNReply_FTIsClosed();
+    void GetLSNReply_LocalReplicaIsInTransition();
+    void GetLSNReply_LocalReplicaIsNotOpen();
+    void DeactivateReply_MessageEpochLessThanFTEpoch();
+    void DeactivateReply_TargetReplicaInstanceIdIsGreater();
+    void DeactivateReply_FTIsClosed();
+    void DeactivateReply_LocalReplicaIsInClose();
+    void DeactivateReply_LocalReplicaIsNotOpen();
+    void ActivateReply_MessageEpochLessThanFTEpoch();
+    void ActivateReply_TargetReplicaInstanceIdIsGreater();
+    void ActivateReply_TargetReplicaMustBeInCorrectState();
+    void ActivateReply_FTIsClosed();
+    void ActivateReply_LocalReplicaIsInClose();
+    void ActivateReply_LocalReplicaIsNotOpen();
+    void CreateReplicaReply_MessageEpochLessThanFTEpoch();
+    void CreateReplicaReply_TargetReplicaInstanceIdIsGreater();
+    void CreateReplicaReply_TargetReplicaIsDown();
+    void CreateReplicaReply_FTIsClosed();
+    void CreateReplicaReply_LocalReplicaIsInTransition();
+    void CreateReplicaReply_LocalReplicaIsNotOpen();
+    void ReportFault_LocalReplicaInstanceIdGreaterThanIncoming();
+    void ReportFault_LocalReplicaIsInClose();
+    void ReportFault_LocalReplicaIsDown();
+    void ReplicaOpenReply_FTIsClosed();
+    void ReplicaOpenReply_LocalReplicaIsNotInCreate();
+    void ReplicaOpenReply_LocalReplicaInstanceIdIsNotExactMatch();
+    void ReplicaOpenReply_FTIsOpenAndLocalReplicaIsDown();
+    void ReplicaOpenReply_MessageEpochIsLesser();
+    void ReplicaOpenReply_RuntimeDown();
+    void ReplicaOpenReply_FTIsReadyToAbort();
+    void ReplicaCloseReply_LocalReplicaInstanceIdIsGreaterThanMessage();
+    void ReplicaCloseReply_MessageEpochIsLesser();
+    void StatefulServiceReopenReply_FTIsClosed();
+    void StatefulServiceReopenReply_LocalReplicaInstanceIdIsGreaterThanMessage();
+    void StatefulServiceReopenReply_LocalReplicaIsInDrop();
+    void StatefulServiceReopenReply_LocalReplicaIsDown();
+    void StatefulServiceReopenReply_MessageEpochIsLesser();
+    void StatefulServiceReopenReply_FTIsReadyToAbort();
+    void StatefulServiceReopenReply_ReplicaIsNotSB();
+    void UpdateConfigurationReply_FTIsClosed();
+    void UpdateConfigurationReply_LocalReplicaInstanceIdIsGreaterThanMessage();
+    void UpdateConfigurationReply_LocalReplicaIsInDrop();
+    void UpdateConfigurationReply_LocalReplicaIsDown();
+    void UpdateConfigurationReply_MessageEpochIsLesser();
+    void ReplicatorBuildIdleReplicaReply_FTIsClosed();
+    void ReplicatorBuildIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage();
+    void ReplicatorBuildIdleReplicaReply_LocalReplicaIsInDrop();
+    void ReplicatorBuildIdleReplicaReply_LocalReplicaIsDown();
+    void ReplicatorBuildIdleReplicaReply_RemoteReplicaInstanceIdMismatch();
+    void ReplicatorBuildIdleReplicaReply_RemoteReplicaDoesNotExist();
+    void ReplicatorBuildIdleReplicaReply_RemoteReplicaIsDown();
+    void ReplicatorBuildIdleReplicaReply_MessagePrimaryEpochIsLesser();
+    void ReplicatorRemoveIdleReplicaReply_FTIsClosed();
+    void ReplicatorRemoveIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage();
+    void ReplicatorRemoveIdleReplicaReply_LocalReplicaIsInDrop();
+    void ReplicatorRemoveIdleReplicaReply_LocalReplicaIsDown();
+    void ReplicatorRemoveIdleReplicaReply_RemoteReplicaInstanceIdMismatch();
+    void ReplicatorRemoveIdleReplicaReply_RemoteReplicaDoesNotExist();
+    void ReplicatorRemoveIdleReplicaReply_MessageEpochIsLesser();
+    void ReplicatorGetStatusReply_FTIsClosed();
+    void ReplicatorGetStatusReply_LocalReplicaIsInDrop();
+    void ReplicatorGetStatusReply_LocalReplicaInstanceIdIsNotExactMatch();
+    void ReplicatorGetStatusReply_FTIsOpenAndLocalReplicaIsDown();
+    void ReplicatorGetStatusReply_MessageEpochIsLesser();
+    void ReplicatorGetStatusReply_LocalReplicaRoleIsPrimary();
+    void ReplicatorUpdateEpochAndGetStatusReply_FTIsClosed();
+    void ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaInstanceIdIsGreaterThanMessage();
+    void ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsInDrop();
+    void ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsDown();
+    void ReplicatorUpdateEpochAndGetStatusReply_MessageEpochIsLesser();
+    void CancelCatchupReplicaSetReply_FTIsClosed();
+    void CancelCatchupReplicaSetReply_LocalReplicaInstanceIdIsGreaterThanMessage();
+    void CancelCatchupReplicaSetReply_LocalReplicaIsInDrop();
+    void CancelCatchupReplicaSetReply_LocalReplicaIsDown();
+    void CancelCatchupReplicaSetReply_MessageEpochIsLesser();
+    void NewReplicasAreNotStale();
+    void ReplicaWithLowerInstanceIsStale();
+    void ReplicaWithEqualInstance();
+    void ReplicaWithHigherInstance();
+};
 
-BOOST_AUTO_TEST_CASE(MessageWithLowerGenerationNumberIsDropped_FM)
+void Cases::MessageWithLowerGenerationNumberIsDropped_FM()
 {
     // A message less than receive generation must be dropped of the FM
     // FM Receive generation is 1. All others are three. Incoming message is 4.
@@ -3531,7 +3902,7 @@ BOOST_AUTO_TEST_CASE(MessageWithLowerGenerationNumberIsDropped_FM)
     scenarioTest.ValidateFT(L"SP1", L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(MessageWithLowerGenerationNumberIsDropped_FMM)
+void Cases::MessageWithLowerGenerationNumberIsDropped_FMM()
 {
     // A message less than receive generation must be dropped of the FMM
     // FMM Receive generation is 1. All others are three. Incoming message is 4.
@@ -3550,7 +3921,7 @@ BOOST_AUTO_TEST_CASE(MessageWithLowerGenerationNumberIsDropped_FMM)
 
 #pragma region AddInstance
 
-BOOST_AUTO_TEST_CASE(AddInstance_MessageEpochLessThanFTEpoch)
+void Cases::AddInstance_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::AddInstance>(
         L"MessageEpoch Test_Open FT",
@@ -3565,7 +3936,7 @@ BOOST_AUTO_TEST_CASE(AddInstance_MessageEpochLessThanFTEpoch)
         L"C None 000/000/422 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(AddInstance_LocalReplicaInstanceIdGreaterThanMessage)
+void Cases::AddInstance_LocalReplicaInstanceIdGreaterThanMessage()
 {
     // replica in message = 5:6
     // Local instance id = 1:7
@@ -3584,13 +3955,13 @@ BOOST_AUTO_TEST_CASE(AddInstance_LocalReplicaInstanceIdGreaterThanMessage)
 }
 
 
-BOOST_AUTO_TEST_CASE(AddInstance_LocalReplicaInstanceIdGreaterThanMessageFTClosed)
+void Cases::AddInstance_LocalReplicaInstanceIdGreaterThanMessageFTClosed()
 {
     AddInstanceLocalReplicaInstanceIdTestHelper(L"000/411 [N/N RD U 1:1]", L"000/411 [N/N RD U 1:1] StaleRequest");
     AddInstanceLocalReplicaInstanceIdTestHelper(L"000/411 [N/N RD U 2:1]", L"000/411 [N/N RD U 2:1] StaleRequest");
 }
 
-BOOST_AUTO_TEST_CASE(AddInstance_LocalReplicaIsTransitioning)
+void Cases::AddInstance_LocalReplicaIsTransitioning()
 {
     RunStaleMessageTest<MessageType::AddInstance>(
         L"ID FT",
@@ -3624,7 +3995,7 @@ BOOST_AUTO_TEST_CASE(RemoveInstance_LocalReplicaIsTransitioning)
 
 #pragma region AddPrimary
 
-BOOST_AUTO_TEST_CASE(AddPrimary_MessageEpochLessThanFTEpoch)
+void Cases::AddPrimary_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::AddPrimary>(
         L"MessageEpoch Test_Open FT",
@@ -3639,7 +4010,7 @@ BOOST_AUTO_TEST_CASE(AddPrimary_MessageEpochLessThanFTEpoch)
         L"C None 000/000/412 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(AddPrimary_LocalReplicaInstanceIdGreaterThanMessage)
+void Cases::AddPrimary_LocalReplicaInstanceIdGreaterThanMessage()
 {
     // replica in message = 1:6
     // Local instance id = 1:7
@@ -3657,7 +4028,7 @@ BOOST_AUTO_TEST_CASE(AddPrimary_LocalReplicaInstanceIdGreaterThanMessage)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(AddPrimary_LocalReplicaIsTransitioning)
+void Cases::AddPrimary_LocalReplicaIsTransitioning()
 {
     RunStaleMessageTest<MessageType::AddPrimary>(
         L"Closing",
@@ -3673,7 +4044,7 @@ BOOST_AUTO_TEST_CASE(AddPrimary_LocalReplicaIsTransitioning)
 }
 
 
-BOOST_AUTO_TEST_CASE(AddPrimary_LocalReplicaInstanceIdGreaterAndFTIsClosed)
+void Cases::AddPrimary_LocalReplicaInstanceIdGreaterAndFTIsClosed()
 {
     // Same replica id
     AddPrimaryLocalReplicaInstanceIdTestHelper(L"000/411 [N/N RD U 1:1]", L"000/411 [N/N RD U 1:1] StaleRequest");
@@ -3686,7 +4057,7 @@ BOOST_AUTO_TEST_CASE(AddPrimary_LocalReplicaInstanceIdGreaterAndFTIsClosed)
 
 #pragma region AddReplica
 
-BOOST_AUTO_TEST_CASE(AddReplica_MessageEpochMismatch)
+void Cases::AddReplica_MessageEpochMismatch()
 {
     // incoming epoch is less
     RunStaleMessageTest<MessageType::AddReplica>(
@@ -3703,7 +4074,7 @@ BOOST_AUTO_TEST_CASE(AddReplica_MessageEpochMismatch)
         L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(AddReplica_FTIsClosed)
+void Cases::AddReplica_FTIsClosed()
 {
     // incoming epoch matches
     RunStaleMessageTest<MessageType::AddReplica>(
@@ -3714,7 +4085,7 @@ BOOST_AUTO_TEST_CASE(AddReplica_FTIsClosed)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(AddReplica_LocalReplicaNotOpen)
+void Cases::AddReplica_LocalReplicaNotOpen()
 {
     RunStaleMessageTest<MessageType::AddReplica>(
         L"LocalReplica is Not Open",
@@ -3724,7 +4095,7 @@ BOOST_AUTO_TEST_CASE(AddReplica_LocalReplicaNotOpen)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(AddReplica_LocalReplicaIsTransitioning)
+void Cases::AddReplica_LocalReplicaIsTransitioning()
 {
     RunStaleMessageTest<MessageType::AddReplica>(
         L"LocalReplica is in close",
@@ -3739,7 +4110,7 @@ BOOST_AUTO_TEST_CASE(AddReplica_LocalReplicaIsTransitioning)
         L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(AddReplica_LocalReplicaStandBy)
+void Cases::AddReplica_LocalReplicaStandBy()
 {
     RunStaleMessageTest<MessageType::AddReplica>(
         L"LocalReplica is SB",
@@ -3753,7 +4124,7 @@ BOOST_AUTO_TEST_CASE(AddReplica_LocalReplicaStandBy)
 
 #pragma region RemoveReplica
 
-BOOST_AUTO_TEST_CASE(RemoveReplica_MessageEpochMismatch)
+void Cases::RemoveReplica_MessageEpochMismatch()
 {
     // incoming epoch is less
     RunStaleMessageTest<MessageType::RemoveReplica>(
@@ -3770,7 +4141,7 @@ BOOST_AUTO_TEST_CASE(RemoveReplica_MessageEpochMismatch)
         L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(RemoveReplica_FTIsClosed)
+void Cases::RemoveReplica_FTIsClosed()
 {
     // incoming epoch matches
     RunStaleMessageTest<MessageType::RemoveReplica>(
@@ -3781,7 +4152,7 @@ BOOST_AUTO_TEST_CASE(RemoveReplica_FTIsClosed)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(RemoveReplica_LocalReplicaNotOpen)
+void Cases::RemoveReplica_LocalReplicaNotOpen()
 {
     RunStaleMessageTest<MessageType::RemoveReplica>(
         L"LocalReplica is Not Open",
@@ -3791,7 +4162,7 @@ BOOST_AUTO_TEST_CASE(RemoveReplica_LocalReplicaNotOpen)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(RemoveReplica_LocalReplicaIsTransitioning)
+void Cases::RemoveReplica_LocalReplicaIsTransitioning()
 {
     RunStaleMessageTest<MessageType::RemoveReplica>(
         L"LocalReplica is In close",
@@ -3806,7 +4177,7 @@ BOOST_AUTO_TEST_CASE(RemoveReplica_LocalReplicaIsTransitioning)
         L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(RemoveReplica_LocalReplicaStandBy)
+void Cases::RemoveReplica_LocalReplicaStandBy()
 {
     RunStaleMessageTest<MessageType::RemoveReplica>(
         L"LocalReplica is SB",
@@ -3820,7 +4191,7 @@ BOOST_AUTO_TEST_CASE(RemoveReplica_LocalReplicaStandBy)
 
 #pragma region DoReconfiguration
 
-BOOST_AUTO_TEST_CASE(DoReconfiguration_MessageEpochIsLessThanFTEpoch)
+void Cases::DoReconfiguration_MessageEpochIsLessThanFTEpoch()
 {
     // FT Open
     RunStaleMessageTest<MessageType::DoReconfiguration>(
@@ -3837,7 +4208,7 @@ BOOST_AUTO_TEST_CASE(DoReconfiguration_MessageEpochIsLessThanFTEpoch)
         L"C None 000/000/413 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfiguration_LocalReplicaInstanceIdIsGreaterThanMessage)
+void Cases::DoReconfiguration_LocalReplicaInstanceIdIsGreaterThanMessage()
 {
     // Local replica instance id = 1:2
     RunStaleMessageTest<MessageType::DoReconfiguration>(
@@ -3848,7 +4219,7 @@ BOOST_AUTO_TEST_CASE(DoReconfiguration_LocalReplicaInstanceIdIsGreaterThanMessag
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfiguration_LocalReplicaIsNotOpen)
+void Cases::DoReconfiguration_LocalReplicaIsNotOpen()
 {
     RunStaleMessageTest<MessageType::DoReconfiguration>(
         L"LocalReplicaNotOpen",
@@ -3857,7 +4228,7 @@ BOOST_AUTO_TEST_CASE(DoReconfiguration_LocalReplicaIsNotOpen)
         L"O None 000/000/411 1:1 S [N/N/P SB U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfiguration_LocalReplicaIsInTransition)
+void Cases::DoReconfiguration_LocalReplicaIsInTransition()
 {
     RunStaleMessageTest<MessageType::DoReconfiguration>(
         L"LocalReplica in close",
@@ -3872,7 +4243,7 @@ BOOST_AUTO_TEST_CASE(DoReconfiguration_LocalReplicaIsInTransition)
         L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfiguration_AbortPhase2_Retry)
+void Cases::DoReconfiguration_AbortPhase2_Retry()
 {
     RunStaleMessageTest<MessageType::DoReconfiguration>(
         L"Retry of newer abort phase 2",
@@ -3893,7 +4264,7 @@ BOOST_AUTO_TEST_CASE(DoReconfiguration_AbortPhase2_Retry)
 
 #pragma region CreateReplica
 
-BOOST_AUTO_TEST_CASE(CreateReplica_MessageEpochLessThanFTEpoch)
+void Cases::CreateReplica_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::CreateReplica>(
         L"MessageEpoch Test_Open FT",
@@ -3908,7 +4279,7 @@ BOOST_AUTO_TEST_CASE(CreateReplica_MessageEpochLessThanFTEpoch)
         L"C None 000/000/412 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica_LocalReplicaInstanceIdGreaterThanMessage)
+void Cases::CreateReplica_LocalReplicaInstanceIdGreaterThanMessage()
 {
     // replica in message = 5:6
     // Local instance id = 1:7
@@ -3926,7 +4297,7 @@ BOOST_AUTO_TEST_CASE(CreateReplica_LocalReplicaInstanceIdGreaterThanMessage)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica_LocalReplicaIsInTransition)
+void Cases::CreateReplica_LocalReplicaIsInTransition()
 {
     RunStaleMessageTest<MessageType::CreateReplica>(
         L"Closing",
@@ -3941,7 +4312,7 @@ BOOST_AUTO_TEST_CASE(CreateReplica_LocalReplicaIsInTransition)
         L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosed)
+void Cases::CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosed()
 {
     CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosedTestHelper(L"000/411 [N/I IB U 1:1]", L"000/411 [N/I IB U 1:1] StaleRequest");
     CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosedTestHelper(L"000/411 [N/I IB U 2:1]", L"000/411 [N/I IB U 2:1] StaleRequest");
@@ -3951,7 +4322,7 @@ BOOST_AUTO_TEST_CASE(CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosed)
 
 #pragma region GetLSN
 
-BOOST_AUTO_TEST_CASE(GetLSN_MessageEpochLessThanFTEpoch)
+void Cases::GetLSN_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::GetLSN>(
         L"MessageEpoch Test_Open FT",
@@ -3966,7 +4337,7 @@ BOOST_AUTO_TEST_CASE(GetLSN_MessageEpochLessThanFTEpoch)
         L"C None 000/000/412 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(GetLSN_LocalReplicaInstanceIdGreaterThanMessage)
+void Cases::GetLSN_LocalReplicaInstanceIdGreaterThanMessage()
 {
     // replica in message = 5:6
     // Local instance id = 1:7
@@ -3984,7 +4355,7 @@ BOOST_AUTO_TEST_CASE(GetLSN_LocalReplicaInstanceIdGreaterThanMessage)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(GetLSN_LocalReplicaIsInTransition)
+void Cases::GetLSN_LocalReplicaIsInTransition()
 {
     RunStaleMessageTest<MessageType::GetLSN>(
         L"Inclose FT",
@@ -3993,7 +4364,7 @@ BOOST_AUTO_TEST_CASE(GetLSN_LocalReplicaIsInTransition)
         L"O None 000/000/411 1:1 CMHc [N/N/S RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(GetLSN_LocalReplicaIsInCreate)
+void Cases::GetLSN_LocalReplicaIsInCreate()
 {
     RunStaleMessageTest<MessageType::GetLSN>(
         L"IC FT",
@@ -4006,7 +4377,7 @@ BOOST_AUTO_TEST_CASE(GetLSN_LocalReplicaIsInCreate)
 
 #pragma region Deactivate
 
-BOOST_AUTO_TEST_CASE(Deactivate_MessageEpochLessThanFTEpoch)
+void Cases::Deactivate_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::Deactivate>(
         L"MessageEpoch Test_Open FT",
@@ -4021,7 +4392,7 @@ BOOST_AUTO_TEST_CASE(Deactivate_MessageEpochLessThanFTEpoch)
         L"C None 000/000/412 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(Deactivate_LocalReplicaIsInTransition)
+void Cases::Deactivate_LocalReplicaIsInTransition()
 {
     RunStaleMessageTest<MessageType::Deactivate>(
         L"In close",
@@ -4036,7 +4407,7 @@ BOOST_AUTO_TEST_CASE(Deactivate_LocalReplicaIsInTransition)
         L"O None 000/000/411 1:1 S [N/N/S IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(Deactivate_LocalReplicaIsNotOpen)
+void Cases::Deactivate_LocalReplicaIsNotOpen()
 {
     RunStaleMessageTest<MessageType::Deactivate>(
         L"NotOpen FT",
@@ -4045,7 +4416,7 @@ BOOST_AUTO_TEST_CASE(Deactivate_LocalReplicaIsNotOpen)
         L"O None 000/000/411 1:1 S [N/N/S SB U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(Deactivate_LocalReplicaIsInCreate)
+void Cases::Deactivate_LocalReplicaIsInCreate()
 {
     RunStaleMessageTest<MessageType::Deactivate>(
         L"IC FT",
@@ -4055,7 +4426,7 @@ BOOST_AUTO_TEST_CASE(Deactivate_LocalReplicaIsInCreate)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(Deactivate_ConfigBodySanityTest)
+void Cases::Deactivate_ConfigBodySanityTest()
 {
     // Regression test for #1516714
     RunStaleMessageTest<MessageType::Deactivate>(
@@ -4070,7 +4441,7 @@ BOOST_AUTO_TEST_CASE(Deactivate_ConfigBodySanityTest)
 
 #pragma region Activate
 
-BOOST_AUTO_TEST_CASE(Activate_MessageEpochLessThanFTEpoch)
+void Cases::Activate_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::Activate>(
         L"MessageEpoch Test_Open FT",
@@ -4085,7 +4456,7 @@ BOOST_AUTO_TEST_CASE(Activate_MessageEpochLessThanFTEpoch)
         L"C None 000/000/412 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(Activate_LocalReplicaIsInTransition)
+void Cases::Activate_LocalReplicaIsInTransition()
 {
     RunStaleMessageTest<MessageType::Activate>(
         L"InClose",
@@ -4100,7 +4471,7 @@ BOOST_AUTO_TEST_CASE(Activate_LocalReplicaIsInTransition)
         L"O None 000/000/411 1:1 S [N/N/S IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(Activate_LocalReplicaIsNotOpen)
+void Cases::Activate_LocalReplicaIsNotOpen()
 {
     RunStaleMessageTest<MessageType::Activate>(
         L"Not Open FT",
@@ -4109,7 +4480,7 @@ BOOST_AUTO_TEST_CASE(Activate_LocalReplicaIsNotOpen)
         L"O None 000/000/411 1:1 S [N/N/S SB U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(Activate_LocalReplicaIsInCreate)
+void Cases::Activate_LocalReplicaIsInCreate()
 {
 }
 
@@ -4117,7 +4488,7 @@ BOOST_AUTO_TEST_CASE(Activate_LocalReplicaIsInCreate)
 
 #pragma region GetLSNReply
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_MessageEpochLessThanFTEpoch)
+void Cases::GetLSNReply_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::GetLSNReply>(
         L"MessageEpoch Test_Open FT",
@@ -4126,7 +4497,7 @@ BOOST_AUTO_TEST_CASE(GetLSNReply_MessageEpochLessThanFTEpoch)
         L"O Phase1_GetLSN 411/000/412 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_FTIsInIncorrectReconfigurationStage)
+void Cases::GetLSNReply_FTIsInIncorrectReconfigurationStage()
 {
     FailoverUnitReconfigurationStage::Enum incorrectReconfigStages[] =
     {
@@ -4151,7 +4522,7 @@ BOOST_AUTO_TEST_CASE(GetLSNReply_FTIsInIncorrectReconfigurationStage)
     }
 }
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_TargetReplicaInstanceIdMismatch)
+void Cases::GetLSNReply_TargetReplicaInstanceIdMismatch()
 {
     RunStaleMessageTest<MessageType::GetLSNReply>(
         L"TargetReplciaInstanceIdIsGreater_RemoteReplicaNotFound",
@@ -4172,7 +4543,7 @@ BOOST_AUTO_TEST_CASE(GetLSNReply_TargetReplicaInstanceIdMismatch)
         L"O Phase1_GetLSN 411/000/412 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:2]");
 }
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_FTIsClosed)
+void Cases::GetLSNReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::GetLSNReply>(
         L"FTIsClosed",
@@ -4182,7 +4553,7 @@ BOOST_AUTO_TEST_CASE(GetLSNReply_FTIsClosed)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_LocalReplicaIsInTransition)
+void Cases::GetLSNReply_LocalReplicaIsInTransition()
 {
     RunStaleMessageTest<MessageType::GetLSNReply>(
         L"LocalReplicaIsInClose",
@@ -4197,7 +4568,7 @@ BOOST_AUTO_TEST_CASE(GetLSNReply_LocalReplicaIsInTransition)
         L"O Phase1_GetLSN 411/000/412 1:1 S [N/N/P IC U N F 1:1] [N/N/S RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_LocalReplicaIsNotOpen)
+void Cases::GetLSNReply_LocalReplicaIsNotOpen()
 {
     RunStaleMessageTest<MessageType::GetLSNReply>(
         L"LocalReplicaIsNotOpen",
@@ -4211,7 +4582,7 @@ BOOST_AUTO_TEST_CASE(GetLSNReply_LocalReplicaIsNotOpen)
 
 #pragma region DeactivateReply
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_MessageEpochLessThanFTEpoch)
+void Cases::DeactivateReply_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::DeactivateReply>(
         L"MessageEpoch Test_Open FT",
@@ -4220,7 +4591,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_MessageEpochLessThanFTEpoch)
         L"O Phase3_Deactivate 411/411/413 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_TargetReplicaInstanceIdIsGreater)
+void Cases::DeactivateReply_TargetReplicaInstanceIdIsGreater()
 {
     RunStaleMessageTest<MessageType::DeactivateReply>(
         L"Target Replica Not Found",
@@ -4235,7 +4606,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_TargetReplicaInstanceIdIsGreater)
         L"O Phase3_Deactivate 411/411/412 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:2]");
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_FTIsClosed)
+void Cases::DeactivateReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::DeactivateReply>(
         L"FTIsClosed",
@@ -4245,7 +4616,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_FTIsClosed)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_LocalReplicaIsInClose)
+void Cases::DeactivateReply_LocalReplicaIsInClose()
 {
     RunStaleMessageTest<MessageType::DeactivateReply>(
         L"LocalReplicaIsInDrop",
@@ -4260,7 +4631,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_LocalReplicaIsInClose)
         L"O Phase3_Deactivate 411/411/412 1:1 S [N/N/P IC U N F 1:1] [N/N/S RD U N F 2:2]");
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_LocalReplicaIsNotOpen)
+void Cases::DeactivateReply_LocalReplicaIsNotOpen()
 {
     RunStaleMessageTest<MessageType::DeactivateReply>(
         L"LocalReplicaIsNotOpen",
@@ -4274,7 +4645,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_LocalReplicaIsNotOpen)
 
 #pragma region ActivateReply
 
-BOOST_AUTO_TEST_CASE(ActivateReply_MessageEpochLessThanFTEpoch)
+void Cases::ActivateReply_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::ActivateReply>(
         L"MessageEpoch Test_Open FT",
@@ -4283,7 +4654,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_MessageEpochLessThanFTEpoch)
         L"O None 000/000/412 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReply_TargetReplicaInstanceIdIsGreater)
+void Cases::ActivateReply_TargetReplicaInstanceIdIsGreater()
 {
     RunStaleMessageTest<MessageType::ActivateReply>(
         L"Target Replica Id is invalid",
@@ -4298,7 +4669,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_TargetReplicaInstanceIdIsGreater)
         L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReply_TargetReplicaMustBeInCorrectState)
+void Cases::ActivateReply_TargetReplicaMustBeInCorrectState()
 {
     // RemoteReplica is DD is stale
     RunStaleMessageTest<MessageType::ActivateReply>(
@@ -4323,7 +4694,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_TargetReplicaMustBeInCorrectState)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReply_FTIsClosed)
+void Cases::ActivateReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::ActivateReply>(
         L"FTIsClosed",
@@ -4333,7 +4704,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_FTIsClosed)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReply_LocalReplicaIsInClose)
+void Cases::ActivateReply_LocalReplicaIsInClose()
 {
     RunStaleMessageTest<MessageType::ActivateReply>(
         L"LocalReplicaIsInClose",
@@ -4348,7 +4719,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_LocalReplicaIsInClose)
         L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1] [N/N/S RD U N F 2:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReply_LocalReplicaIsNotOpen)
+void Cases::ActivateReply_LocalReplicaIsNotOpen()
 {
     RunStaleMessageTest<MessageType::ActivateReply>(
         L"LocalReplicaIsNotOpen",
@@ -4362,7 +4733,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_LocalReplicaIsNotOpen)
 
 #pragma region CreateReplicaReply
 
-BOOST_AUTO_TEST_CASE(CreateReplicaReply_MessageEpochLessThanFTEpoch)
+void Cases::CreateReplicaReply_MessageEpochLessThanFTEpoch()
 {
     RunStaleMessageTest<MessageType::CreateReplicaReply>(
         L"MessageEpoch Test_Open FT",
@@ -4371,7 +4742,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaReply_MessageEpochLessThanFTEpoch)
         L"O None 000/000/422 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplicaReply_TargetReplicaInstanceIdIsGreater)
+void Cases::CreateReplicaReply_TargetReplicaInstanceIdIsGreater()
 {
     RunStaleMessageTest<MessageType::CreateReplicaReply>(
         L"Target replica does not exist",
@@ -4386,7 +4757,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaReply_TargetReplicaInstanceIdIsGreater)
         L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:2]");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplicaReply_TargetReplicaIsDown)
+void Cases::CreateReplicaReply_TargetReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::CreateReplicaReply>(
         L"Target replica is down",
@@ -4396,7 +4767,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaReply_TargetReplicaIsDown)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplicaReply_FTIsClosed)
+void Cases::CreateReplicaReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::CreateReplicaReply>(
         L"FTIsClosed",
@@ -4406,7 +4777,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaReply_FTIsClosed)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplicaReply_LocalReplicaIsInTransition)
+void Cases::CreateReplicaReply_LocalReplicaIsInTransition()
 {
     RunStaleMessageTest<MessageType::CreateReplicaReply>(
         L"LocalReplicaIsInClose",
@@ -4421,7 +4792,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaReply_LocalReplicaIsInTransition)
         L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1] [N/N/S RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplicaReply_LocalReplicaIsNotOpen)
+void Cases::CreateReplicaReply_LocalReplicaIsNotOpen()
 {
     RunStaleMessageTest<MessageType::CreateReplicaReply>(
         L"LocalReplicaIsNotOpen",
@@ -4438,7 +4809,7 @@ BOOST_AUTO_TEST_CASE(CreateReplicaReply_LocalReplicaIsNotOpen)
 
 #pragma region Report Fault
 
-BOOST_AUTO_TEST_CASE(ReportFault_LocalReplicaInstanceIdGreaterThanIncoming)
+void Cases::ReportFault_LocalReplicaInstanceIdGreaterThanIncoming()
 {
     RunStaleMessageTest<MessageType::ReportFault>(
         L"FT instance id mismatch",
@@ -4447,7 +4818,7 @@ BOOST_AUTO_TEST_CASE(ReportFault_LocalReplicaInstanceIdGreaterThanIncoming)
         L"O None 000/000/411 1:2 CM [N/N/P RD U N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ReportFault_LocalReplicaIsInClose)
+void Cases::ReportFault_LocalReplicaIsInClose()
 {
     RunStaleMessageTest<MessageType::ReportFault>(
         L"LocalReplicaIsInClose",
@@ -4462,7 +4833,7 @@ BOOST_AUTO_TEST_CASE(ReportFault_LocalReplicaIsInClose)
         L"O None 000/000/411 1:1 CMHc [N/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReportFault_LocalReplicaIsDown)
+void Cases::ReportFault_LocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::ReportFault>(
         L"LocalReplicaIsDown",
@@ -4475,7 +4846,7 @@ BOOST_AUTO_TEST_CASE(ReportFault_LocalReplicaIsDown)
 
 #pragma region ReplicaOpenReply
 
-BOOST_AUTO_TEST_CASE(ReplicaOpenReply_FTIsClosed)
+void Cases::ReplicaOpenReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::ReplicaOpenReply>(
         L"FT is closed",
@@ -4484,7 +4855,7 @@ BOOST_AUTO_TEST_CASE(ReplicaOpenReply_FTIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaOpenReply_LocalReplicaIsNotInCreate)
+void Cases::ReplicaOpenReply_LocalReplicaIsNotInCreate()
 {
     RunStaleMessageTest<MessageType::ReplicaOpenReply>(
         L"Local Replica IB",
@@ -4507,7 +4878,7 @@ BOOST_AUTO_TEST_CASE(ReplicaOpenReply_LocalReplicaIsNotInCreate)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaOpenReply_LocalReplicaInstanceIdIsNotExactMatch)
+void Cases::ReplicaOpenReply_LocalReplicaInstanceIdIsNotExactMatch()
 {
     //RunStaleMessageTest<MessageType::ReplicaOpenReply>(
     //    L"Instance Id greater in msg",
@@ -4522,7 +4893,7 @@ BOOST_AUTO_TEST_CASE(ReplicaOpenReply_LocalReplicaInstanceIdIsNotExactMatch)
         L"O None 000/000/411 1:3 CM [N/N/P IC U N F 1:3]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaOpenReply_FTIsOpenAndLocalReplicaIsDown)
+void Cases::ReplicaOpenReply_FTIsOpenAndLocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::ReplicaOpenReply>(
         L"Local Replica Is Down",
@@ -4531,7 +4902,7 @@ BOOST_AUTO_TEST_CASE(ReplicaOpenReply_FTIsOpenAndLocalReplicaIsDown)
         L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaOpenReply_MessageEpochIsLesser)
+void Cases::ReplicaOpenReply_MessageEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::ReplicaOpenReply>(
         L"Message Epoch lesser FT open",
@@ -4546,7 +4917,7 @@ BOOST_AUTO_TEST_CASE(ReplicaOpenReply_MessageEpochIsLesser)
         L"C None 000/000/412 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaOpenReply_RuntimeDown)
+void Cases::ReplicaOpenReply_RuntimeDown()
 {
     // Regression Test for #1615958
     // If a stale ReplicaOpen arrives after the runtime has gone down it should be dropped
@@ -4567,7 +4938,7 @@ BOOST_AUTO_TEST_CASE(ReplicaOpenReply_RuntimeDown)
     scenarioTest.DumpFT(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaOpenReply_FTIsReadyToAbort)
+void Cases::ReplicaOpenReply_FTIsReadyToAbort()
 {
     RunFinalReplicaOpenStaleMessageTest<MessageType::ReplicaOpenReply>(
         L"SL1",
@@ -4580,7 +4951,7 @@ BOOST_AUTO_TEST_CASE(ReplicaOpenReply_FTIsReadyToAbort)
 
 #pragma region ReplicaCloseReply
 
-BOOST_AUTO_TEST_CASE(ReplicaCloseReply_LocalReplicaInstanceIdIsGreaterThanMessage)
+void Cases::ReplicaCloseReply_LocalReplicaInstanceIdIsGreaterThanMessage()
 {
     //RunStaleMessageTest<MessageType::ReplicaCloseReply>(
     //    L"Instance Id greater in msg",
@@ -4589,7 +4960,7 @@ BOOST_AUTO_TEST_CASE(ReplicaCloseReply_LocalReplicaInstanceIdIsGreaterThanMessag
     //    JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaCloseReply_MessageEpochIsLesser)
+void Cases::ReplicaCloseReply_MessageEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::ReplicaCloseReply>(
         L"Message Epoch lesser FT open",
@@ -4608,7 +4979,7 @@ BOOST_AUTO_TEST_CASE(ReplicaCloseReply_MessageEpochIsLesser)
 
 #pragma region Stateful Service Reopen Reply
 
-BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_FTIsClosed)
+void Cases::StatefulServiceReopenReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::StatefulServiceReopenReply>(
         L"FT is closed",
@@ -4617,7 +4988,7 @@ BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_FTIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_LocalReplicaInstanceIdIsGreaterThanMessage)
+void Cases::StatefulServiceReopenReply_LocalReplicaInstanceIdIsGreaterThanMessage()
 {
     //RunStaleMessageTest<MessageType::StatefulServiceReopenReply>(
     //    L"Instance Id greater in msg",
@@ -4626,7 +4997,7 @@ BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_LocalReplicaInstanceIdIsGreaterT
     //    JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_LocalReplicaIsInDrop)
+void Cases::StatefulServiceReopenReply_LocalReplicaIsInDrop()
 {
     RunStaleMessageTest<MessageType::StatefulServiceReopenReply>(
         L"Local Replica ID",
@@ -4635,7 +5006,7 @@ BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_LocalReplicaIsInDrop)
         L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_LocalReplicaIsDown)
+void Cases::StatefulServiceReopenReply_LocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::StatefulServiceReopenReply>(
         L"Local Replica ID",
@@ -4644,7 +5015,7 @@ BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_LocalReplicaIsDown)
         L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_MessageEpochIsLesser)
+void Cases::StatefulServiceReopenReply_MessageEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::StatefulServiceReopenReply>(
         L"Message Epoch lesser FT open",
@@ -4659,7 +5030,7 @@ BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_MessageEpochIsLesser)
         L"C None 000/000/412 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_FTIsReadyToAbort)
+void Cases::StatefulServiceReopenReply_FTIsReadyToAbort()
 {
     RunFinalReplicaOpenStaleMessageTest<MessageType::StatefulServiceReopenReply>(
         L"SP1",
@@ -4668,7 +5039,7 @@ BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_FTIsReadyToAbort)
         RetryableErrorStateName::ReplicaReopen);
 }
 
-BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_ReplicaIsNotSB)
+void Cases::StatefulServiceReopenReply_ReplicaIsNotSB()
 {
     RunStaleMessageTest<MessageType::StatefulServiceReopenReply>(
         L"StaleReopenReply for FT where CreateReplica is being processed",
@@ -4682,7 +5053,7 @@ BOOST_AUTO_TEST_CASE(StatefulServiceReopenReply_ReplicaIsNotSB)
 
 #pragma region UpdateConfigurationReply
 
-BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_FTIsClosed)
+void Cases::UpdateConfigurationReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::UpdateConfigurationReply>(
         L"FT is closed",
@@ -4691,7 +5062,7 @@ BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_FTIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_LocalReplicaInstanceIdIsGreaterThanMessage)
+void Cases::UpdateConfigurationReply_LocalReplicaInstanceIdIsGreaterThanMessage()
 {
     //RunStaleMessageTest<MessageType::UpdateConfigurationReply>(
     //    L"Instance Id greater in msg",
@@ -4700,7 +5071,7 @@ BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_LocalReplicaInstanceIdIsGreaterTha
     //    JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_LocalReplicaIsInDrop)
+void Cases::UpdateConfigurationReply_LocalReplicaIsInDrop()
 {
     RunStaleMessageTest<MessageType::UpdateConfigurationReply>(
         L"Local Replica ID",
@@ -4709,7 +5080,7 @@ BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_LocalReplicaIsInDrop)
         L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_LocalReplicaIsDown)
+void Cases::UpdateConfigurationReply_LocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::UpdateConfigurationReply>(
         L"Local Replica ID",
@@ -4718,7 +5089,7 @@ BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_LocalReplicaIsDown)
         L"O None 000/000/411 1:1 CM [N/N/P RD D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_MessageEpochIsLesser)
+void Cases::UpdateConfigurationReply_MessageEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::UpdateConfigurationReply>(
         L"Message Epoch lesser FT open",
@@ -4737,7 +5108,7 @@ BOOST_AUTO_TEST_CASE(UpdateConfigurationReply_MessageEpochIsLesser)
 
 #pragma region ReplicatorBuildIdleReplicaReply
 
-BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_FTIsClosed)
+void Cases::ReplicatorBuildIdleReplicaReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::ReplicatorBuildIdleReplicaReply>(
         L"FT is closed",
@@ -4746,7 +5117,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_FTIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage)
+void Cases::ReplicatorBuildIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage()
 {
     //RunStaleMessageTest<MessageType::ReplicatorBuildIdleReplicaReply>(
     //    L"Instance Id greater in msg",
@@ -4755,7 +5126,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_LocalReplicaInstanceIdIsGre
     //    JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_LocalReplicaIsInDrop)
+void Cases::ReplicatorBuildIdleReplicaReply_LocalReplicaIsInDrop()
 {
     RunStaleMessageTest<MessageType::ReplicatorBuildIdleReplicaReply>(
         L"Local Replica ID",
@@ -4764,7 +5135,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_LocalReplicaIsInDrop)
         L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_LocalReplicaIsDown)
+void Cases::ReplicatorBuildIdleReplicaReply_LocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::ReplicatorBuildIdleReplicaReply>(
         L"Local Replica ID",
@@ -4773,7 +5144,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_LocalReplicaIsDown)
         L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_RemoteReplicaInstanceIdMismatch)
+void Cases::ReplicatorBuildIdleReplicaReply_RemoteReplicaInstanceIdMismatch()
 {
     // remote instance id greater
     //RunStaleMessageTest<MessageType::ReplicatorBuildIdleReplicaReply>(
@@ -4787,7 +5158,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_RemoteReplicaInstanceIdMism
     L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/I RD U N F 2:1]");*/
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_RemoteReplicaDoesNotExist)
+void Cases::ReplicatorBuildIdleReplicaReply_RemoteReplicaDoesNotExist()
 {
     RunStaleMessageTest<MessageType::ReplicatorBuildIdleReplicaReply>(
         L"Remote replica does not exist",
@@ -4797,7 +5168,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_RemoteReplicaDoesNotExist)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_RemoteReplicaIsDown)
+void Cases::ReplicatorBuildIdleReplicaReply_RemoteReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::ReplicatorBuildIdleReplicaReply>(
         L"Remote replica is down",
@@ -4807,7 +5178,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_RemoteReplicaIsDown)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_MessagePrimaryEpochIsLesser)
+void Cases::ReplicatorBuildIdleReplicaReply_MessagePrimaryEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::ReplicatorBuildIdleReplicaReply>(
         L"Message Epoch lesser FT open",
@@ -4820,7 +5191,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorBuildIdleReplicaReply_MessagePrimaryEpochIsLesser
 
 #pragma region ReplicatorRemoveIdleReplicaReply
 
-BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_FTIsClosed)
+void Cases::ReplicatorRemoveIdleReplicaReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::ReplicatorRemoveIdleReplicaReply>(
         L"FT is closed",
@@ -4829,7 +5200,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_FTIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage)
+void Cases::ReplicatorRemoveIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage()
 {
     //RunStaleMessageTest<MessageType::ReplicatorRemoveIdleReplicaReply>(
     //    L"Instance Id greater in msg",
@@ -4838,7 +5209,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_LocalReplicaInstanceIdIsGr
     //    JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_LocalReplicaIsInDrop)
+void Cases::ReplicatorRemoveIdleReplicaReply_LocalReplicaIsInDrop()
 {
     RunStaleMessageTest<MessageType::ReplicatorRemoveIdleReplicaReply>(
         L"Local Replica ID",
@@ -4847,7 +5218,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_LocalReplicaIsInDrop)
         L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_LocalReplicaIsDown)
+void Cases::ReplicatorRemoveIdleReplicaReply_LocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::ReplicatorRemoveIdleReplicaReply>(
         L"Local Replica ID",
@@ -4856,7 +5227,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_LocalReplicaIsDown)
         L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_RemoteReplicaInstanceIdMismatch)
+void Cases::ReplicatorRemoveIdleReplicaReply_RemoteReplicaInstanceIdMismatch()
 {
     // remote instance id greater
     //RunStaleMessageTest<MessageType::ReplicatorRemoveIdleReplicaReply>(
@@ -4872,7 +5243,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_RemoteReplicaInstanceIdMis
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_RemoteReplicaDoesNotExist)
+void Cases::ReplicatorRemoveIdleReplicaReply_RemoteReplicaDoesNotExist()
 {
     RunStaleMessageTest<MessageType::ReplicatorRemoveIdleReplicaReply>(
         L"Remote replica does not exist",
@@ -4882,7 +5253,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_RemoteReplicaDoesNotExist)
         JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_MessageEpochIsLesser)
+void Cases::ReplicatorRemoveIdleReplicaReply_MessageEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::ReplicatorRemoveIdleReplicaReply>(
         L"Message Epoch lesser FT open",
@@ -4901,7 +5272,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorRemoveIdleReplicaReply_MessageEpochIsLesser)
 
 #pragma region ReplicatorGetStatusReply
 
-BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_FTIsClosed)
+void Cases::ReplicatorGetStatusReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::ReplicatorGetStatusReply>(
         L"FT is closed",
@@ -4910,7 +5281,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_FTIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_LocalReplicaIsInDrop)
+void Cases::ReplicatorGetStatusReply_LocalReplicaIsInDrop()
 {
     RunStaleMessageTest<MessageType::ReplicatorGetStatusReply>(
         L"Local Replica ID",
@@ -4919,7 +5290,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_LocalReplicaIsInDrop)
         L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_LocalReplicaInstanceIdIsNotExactMatch)
+void Cases::ReplicatorGetStatusReply_LocalReplicaInstanceIdIsNotExactMatch()
 {
     //RunStaleMessageTest<MessageType::ReplicatorGetStatusReply>(
     //    L"Instance Id greater in msg",
@@ -4934,7 +5305,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_LocalReplicaInstanceIdIsNotExactMa
         L"O None 000/000/411 1:3 CM [N/N/P RD U N F 1:3]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_FTIsOpenAndLocalReplicaIsDown)
+void Cases::ReplicatorGetStatusReply_FTIsOpenAndLocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::ReplicatorGetStatusReply>(
         L"Local Replica Is Down",
@@ -4943,7 +5314,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_FTIsOpenAndLocalReplicaIsDown)
         L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_MessageEpochIsLesser)
+void Cases::ReplicatorGetStatusReply_MessageEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::ReplicatorGetStatusReply>(
         L"Message Epoch lesser FT open",
@@ -4958,7 +5329,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_MessageEpochIsLesser)
         L"C None 000/000/412 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_LocalReplicaRoleIsPrimary)
+void Cases::ReplicatorGetStatusReply_LocalReplicaRoleIsPrimary()
 {
     // Regression test for 1784404
 
@@ -4978,7 +5349,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_LocalReplicaRoleIsPrimary)
 
 #pragma region ReplicatorUpdateEpochAndGetStatusReply
 
-BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_FTIsClosed)
+void Cases::ReplicatorUpdateEpochAndGetStatusReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::ReplicatorUpdateEpochAndGetStatusReply>(
         L"FT is closed",
@@ -4987,7 +5358,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_FTIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaInstanceIdIsGreaterThanMessage)
+void Cases::ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaInstanceIdIsGreaterThanMessage()
 {
     //RunStaleMessageTest<MessageType::ReplicatorUpdateEpochAndGetStatusReply>(
     //    L"Instance Id greater in msg",
@@ -4996,7 +5367,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaInstance
     //    JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsInDrop)
+void Cases::ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsInDrop()
 {
     RunStaleMessageTest<MessageType::ReplicatorUpdateEpochAndGetStatusReply>(
         L"Local Replica ID",
@@ -5005,7 +5376,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsInDrop
         L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsDown)
+void Cases::ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::ReplicatorUpdateEpochAndGetStatusReply>(
         L"Local Replica ID",
@@ -5014,7 +5385,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsDown)
         L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_MessageEpochIsLesser)
+void Cases::ReplicatorUpdateEpochAndGetStatusReply_MessageEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::ReplicatorUpdateEpochAndGetStatusReply>(
         L"Message Epoch lesser FT open",
@@ -5033,7 +5404,7 @@ BOOST_AUTO_TEST_CASE(ReplicatorUpdateEpochAndGetStatusReply_MessageEpochIsLesser
 
 #pragma region CancelCatchupReplicaSetReply
 
-BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_FTIsClosed)
+void Cases::CancelCatchupReplicaSetReply_FTIsClosed()
 {
     RunStaleMessageTest<MessageType::CancelCatchupReplicaSetReply>(
         L"FT is closed",
@@ -5042,7 +5413,7 @@ BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_FTIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_LocalReplicaInstanceIdIsGreaterThanMessage)
+void Cases::CancelCatchupReplicaSetReply_LocalReplicaInstanceIdIsGreaterThanMessage()
 {
     //RunStaleMessageTest<MessageType::CancelCatchupReplicaSetReply>(
     //    L"Instance Id greater in msg",
@@ -5051,7 +5422,7 @@ BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_LocalReplicaInstanceIdIsGreate
     //    JobItemType::ReadOnly);
 }
 
-BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_LocalReplicaIsInDrop)
+void Cases::CancelCatchupReplicaSetReply_LocalReplicaIsInDrop()
 {
     RunStaleMessageTest<MessageType::CancelCatchupReplicaSetReply>(
         L"Local Replica ID",
@@ -5060,7 +5431,7 @@ BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_LocalReplicaIsInDrop)
         L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_LocalReplicaIsDown)
+void Cases::CancelCatchupReplicaSetReply_LocalReplicaIsDown()
 {
     RunStaleMessageTest<MessageType::CancelCatchupReplicaSetReply>(
         L"Local Replica ID",
@@ -5069,7 +5440,7 @@ BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_LocalReplicaIsDown)
         L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_MessageEpochIsLesser)
+void Cases::CancelCatchupReplicaSetReply_MessageEpochIsLesser()
 {
     RunStaleMessageTest<MessageType::CancelCatchupReplicaSetReply>(
         L"Message Epoch lesser FT open",
@@ -5088,14 +5459,14 @@ BOOST_AUTO_TEST_CASE(CancelCatchupReplicaSetReply_MessageEpochIsLesser)
 
 #pragma endregion // IPC
 
-BOOST_AUTO_TEST_CASE(NewReplicasAreNotStale)
+void Cases::NewReplicasAreNotStale()
 {
     VerifyBodyIsNotStale(
         L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]",
         L"000/411 [N/P RD U 1:1] [N/S RD U 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaWithLowerInstanceIsStale)
+void Cases::ReplicaWithLowerInstanceIsStale()
 {
     VerifyBodyIsStale(
         L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:2]",
@@ -5114,7 +5485,7 @@ BOOST_AUTO_TEST_CASE(ReplicaWithLowerInstanceIsStale)
         L"000/411 [N/P RD D 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaWithEqualInstance)
+void Cases::ReplicaWithEqualInstance()
 {
     VerifyBodyIsNotStale(
         L"O None 000/000/411 1:2 CM [N/N/P RD U N F 1:2]",
@@ -5133,7 +5504,7 @@ BOOST_AUTO_TEST_CASE(ReplicaWithEqualInstance)
         L"000/411 [N/P RD D 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaWithHigherInstance)
+void Cases::ReplicaWithHigherInstance()
 {
     VerifyBodyIsNotStale(
         L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]",
@@ -5151,9 +5522,137 @@ BOOST_AUTO_TEST_CASE(ReplicaWithHigherInstance)
         L"O None 000/000/411 1:1 CM [N/N/P RD D N F 1:1]",
         L"000/411 [N/P RD D 1:2]");
 }
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_StalenessSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_StalenessSuite/MessageWithLowerGenerationNumberIsDropped_FM"_test = [] { Cases().MessageWithLowerGenerationNumberIsDropped_FM(); };
+    "StateMachine/TestStateMachine_StalenessSuite/MessageWithLowerGenerationNumberIsDropped_FMM"_test = [] { Cases().MessageWithLowerGenerationNumberIsDropped_FMM(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddInstance_MessageEpochLessThanFTEpoch"_test = [] { Cases().AddInstance_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddInstance_LocalReplicaInstanceIdGreaterThanMessage"_test = [] { Cases().AddInstance_LocalReplicaInstanceIdGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddInstance_LocalReplicaInstanceIdGreaterThanMessageFTClosed"_test = [] { Cases().AddInstance_LocalReplicaInstanceIdGreaterThanMessageFTClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddInstance_LocalReplicaIsTransitioning"_test = [] { Cases().AddInstance_LocalReplicaIsTransitioning(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddPrimary_MessageEpochLessThanFTEpoch"_test = [] { Cases().AddPrimary_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddPrimary_LocalReplicaInstanceIdGreaterThanMessage"_test = [] { Cases().AddPrimary_LocalReplicaInstanceIdGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddPrimary_LocalReplicaIsTransitioning"_test = [] { Cases().AddPrimary_LocalReplicaIsTransitioning(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddPrimary_LocalReplicaInstanceIdGreaterAndFTIsClosed"_test = [] { Cases().AddPrimary_LocalReplicaInstanceIdGreaterAndFTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddReplica_MessageEpochMismatch"_test = [] { Cases().AddReplica_MessageEpochMismatch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddReplica_FTIsClosed"_test = [] { Cases().AddReplica_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddReplica_LocalReplicaNotOpen"_test = [] { Cases().AddReplica_LocalReplicaNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddReplica_LocalReplicaIsTransitioning"_test = [] { Cases().AddReplica_LocalReplicaIsTransitioning(); };
+    "StateMachine/TestStateMachine_StalenessSuite/AddReplica_LocalReplicaStandBy"_test = [] { Cases().AddReplica_LocalReplicaStandBy(); };
+    "StateMachine/TestStateMachine_StalenessSuite/RemoveReplica_MessageEpochMismatch"_test = [] { Cases().RemoveReplica_MessageEpochMismatch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/RemoveReplica_FTIsClosed"_test = [] { Cases().RemoveReplica_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/RemoveReplica_LocalReplicaNotOpen"_test = [] { Cases().RemoveReplica_LocalReplicaNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/RemoveReplica_LocalReplicaIsTransitioning"_test = [] { Cases().RemoveReplica_LocalReplicaIsTransitioning(); };
+    "StateMachine/TestStateMachine_StalenessSuite/RemoveReplica_LocalReplicaStandBy"_test = [] { Cases().RemoveReplica_LocalReplicaStandBy(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DoReconfiguration_MessageEpochIsLessThanFTEpoch"_test = [] { Cases().DoReconfiguration_MessageEpochIsLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DoReconfiguration_LocalReplicaInstanceIdIsGreaterThanMessage"_test = [] { Cases().DoReconfiguration_LocalReplicaInstanceIdIsGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DoReconfiguration_LocalReplicaIsNotOpen"_test = [] { Cases().DoReconfiguration_LocalReplicaIsNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DoReconfiguration_LocalReplicaIsInTransition"_test = [] { Cases().DoReconfiguration_LocalReplicaIsInTransition(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DoReconfiguration_AbortPhase2_Retry"_test = [] { Cases().DoReconfiguration_AbortPhase2_Retry(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplica_MessageEpochLessThanFTEpoch"_test = [] { Cases().CreateReplica_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplica_LocalReplicaInstanceIdGreaterThanMessage"_test = [] { Cases().CreateReplica_LocalReplicaInstanceIdGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplica_LocalReplicaIsInTransition"_test = [] { Cases().CreateReplica_LocalReplicaIsInTransition(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosed"_test = [] { Cases().CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSN_MessageEpochLessThanFTEpoch"_test = [] { Cases().GetLSN_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSN_LocalReplicaInstanceIdGreaterThanMessage"_test = [] { Cases().GetLSN_LocalReplicaInstanceIdGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSN_LocalReplicaIsInTransition"_test = [] { Cases().GetLSN_LocalReplicaIsInTransition(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSN_LocalReplicaIsInCreate"_test = [] { Cases().GetLSN_LocalReplicaIsInCreate(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Deactivate_MessageEpochLessThanFTEpoch"_test = [] { Cases().Deactivate_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Deactivate_LocalReplicaIsInTransition"_test = [] { Cases().Deactivate_LocalReplicaIsInTransition(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Deactivate_LocalReplicaIsNotOpen"_test = [] { Cases().Deactivate_LocalReplicaIsNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Deactivate_LocalReplicaIsInCreate"_test = [] { Cases().Deactivate_LocalReplicaIsInCreate(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Deactivate_ConfigBodySanityTest"_test = [] { Cases().Deactivate_ConfigBodySanityTest(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Activate_MessageEpochLessThanFTEpoch"_test = [] { Cases().Activate_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Activate_LocalReplicaIsInTransition"_test = [] { Cases().Activate_LocalReplicaIsInTransition(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Activate_LocalReplicaIsNotOpen"_test = [] { Cases().Activate_LocalReplicaIsNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/Activate_LocalReplicaIsInCreate"_test = [] { Cases().Activate_LocalReplicaIsInCreate(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSNReply_MessageEpochLessThanFTEpoch"_test = [] { Cases().GetLSNReply_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSNReply_FTIsInIncorrectReconfigurationStage"_test = [] { Cases().GetLSNReply_FTIsInIncorrectReconfigurationStage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSNReply_TargetReplicaInstanceIdMismatch"_test = [] { Cases().GetLSNReply_TargetReplicaInstanceIdMismatch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSNReply_FTIsClosed"_test = [] { Cases().GetLSNReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSNReply_LocalReplicaIsInTransition"_test = [] { Cases().GetLSNReply_LocalReplicaIsInTransition(); };
+    "StateMachine/TestStateMachine_StalenessSuite/GetLSNReply_LocalReplicaIsNotOpen"_test = [] { Cases().GetLSNReply_LocalReplicaIsNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DeactivateReply_MessageEpochLessThanFTEpoch"_test = [] { Cases().DeactivateReply_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DeactivateReply_TargetReplicaInstanceIdIsGreater"_test = [] { Cases().DeactivateReply_TargetReplicaInstanceIdIsGreater(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DeactivateReply_FTIsClosed"_test = [] { Cases().DeactivateReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DeactivateReply_LocalReplicaIsInClose"_test = [] { Cases().DeactivateReply_LocalReplicaIsInClose(); };
+    "StateMachine/TestStateMachine_StalenessSuite/DeactivateReply_LocalReplicaIsNotOpen"_test = [] { Cases().DeactivateReply_LocalReplicaIsNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ActivateReply_MessageEpochLessThanFTEpoch"_test = [] { Cases().ActivateReply_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ActivateReply_TargetReplicaInstanceIdIsGreater"_test = [] { Cases().ActivateReply_TargetReplicaInstanceIdIsGreater(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ActivateReply_TargetReplicaMustBeInCorrectState"_test = [] { Cases().ActivateReply_TargetReplicaMustBeInCorrectState(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ActivateReply_FTIsClosed"_test = [] { Cases().ActivateReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ActivateReply_LocalReplicaIsInClose"_test = [] { Cases().ActivateReply_LocalReplicaIsInClose(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ActivateReply_LocalReplicaIsNotOpen"_test = [] { Cases().ActivateReply_LocalReplicaIsNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplicaReply_MessageEpochLessThanFTEpoch"_test = [] { Cases().CreateReplicaReply_MessageEpochLessThanFTEpoch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplicaReply_TargetReplicaInstanceIdIsGreater"_test = [] { Cases().CreateReplicaReply_TargetReplicaInstanceIdIsGreater(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplicaReply_TargetReplicaIsDown"_test = [] { Cases().CreateReplicaReply_TargetReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplicaReply_FTIsClosed"_test = [] { Cases().CreateReplicaReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplicaReply_LocalReplicaIsInTransition"_test = [] { Cases().CreateReplicaReply_LocalReplicaIsInTransition(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CreateReplicaReply_LocalReplicaIsNotOpen"_test = [] { Cases().CreateReplicaReply_LocalReplicaIsNotOpen(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReportFault_LocalReplicaInstanceIdGreaterThanIncoming"_test = [] { Cases().ReportFault_LocalReplicaInstanceIdGreaterThanIncoming(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReportFault_LocalReplicaIsInClose"_test = [] { Cases().ReportFault_LocalReplicaIsInClose(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReportFault_LocalReplicaIsDown"_test = [] { Cases().ReportFault_LocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaOpenReply_FTIsClosed"_test = [] { Cases().ReplicaOpenReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaOpenReply_LocalReplicaIsNotInCreate"_test = [] { Cases().ReplicaOpenReply_LocalReplicaIsNotInCreate(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaOpenReply_LocalReplicaInstanceIdIsNotExactMatch"_test = [] { Cases().ReplicaOpenReply_LocalReplicaInstanceIdIsNotExactMatch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaOpenReply_FTIsOpenAndLocalReplicaIsDown"_test = [] { Cases().ReplicaOpenReply_FTIsOpenAndLocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaOpenReply_MessageEpochIsLesser"_test = [] { Cases().ReplicaOpenReply_MessageEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaOpenReply_RuntimeDown"_test = [] { Cases().ReplicaOpenReply_RuntimeDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaOpenReply_FTIsReadyToAbort"_test = [] { Cases().ReplicaOpenReply_FTIsReadyToAbort(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaCloseReply_LocalReplicaInstanceIdIsGreaterThanMessage"_test = [] { Cases().ReplicaCloseReply_LocalReplicaInstanceIdIsGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaCloseReply_MessageEpochIsLesser"_test = [] { Cases().ReplicaCloseReply_MessageEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/StatefulServiceReopenReply_FTIsClosed"_test = [] { Cases().StatefulServiceReopenReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/StatefulServiceReopenReply_LocalReplicaInstanceIdIsGreaterThanMessage"_test = [] { Cases().StatefulServiceReopenReply_LocalReplicaInstanceIdIsGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/StatefulServiceReopenReply_LocalReplicaIsInDrop"_test = [] { Cases().StatefulServiceReopenReply_LocalReplicaIsInDrop(); };
+    "StateMachine/TestStateMachine_StalenessSuite/StatefulServiceReopenReply_LocalReplicaIsDown"_test = [] { Cases().StatefulServiceReopenReply_LocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/StatefulServiceReopenReply_MessageEpochIsLesser"_test = [] { Cases().StatefulServiceReopenReply_MessageEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/StatefulServiceReopenReply_FTIsReadyToAbort"_test = [] { Cases().StatefulServiceReopenReply_FTIsReadyToAbort(); };
+    "StateMachine/TestStateMachine_StalenessSuite/StatefulServiceReopenReply_ReplicaIsNotSB"_test = [] { Cases().StatefulServiceReopenReply_ReplicaIsNotSB(); };
+    "StateMachine/TestStateMachine_StalenessSuite/UpdateConfigurationReply_FTIsClosed"_test = [] { Cases().UpdateConfigurationReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/UpdateConfigurationReply_LocalReplicaInstanceIdIsGreaterThanMessage"_test = [] { Cases().UpdateConfigurationReply_LocalReplicaInstanceIdIsGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/UpdateConfigurationReply_LocalReplicaIsInDrop"_test = [] { Cases().UpdateConfigurationReply_LocalReplicaIsInDrop(); };
+    "StateMachine/TestStateMachine_StalenessSuite/UpdateConfigurationReply_LocalReplicaIsDown"_test = [] { Cases().UpdateConfigurationReply_LocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/UpdateConfigurationReply_MessageEpochIsLesser"_test = [] { Cases().UpdateConfigurationReply_MessageEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorBuildIdleReplicaReply_FTIsClosed"_test = [] { Cases().ReplicatorBuildIdleReplicaReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorBuildIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage"_test = [] { Cases().ReplicatorBuildIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorBuildIdleReplicaReply_LocalReplicaIsInDrop"_test = [] { Cases().ReplicatorBuildIdleReplicaReply_LocalReplicaIsInDrop(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorBuildIdleReplicaReply_LocalReplicaIsDown"_test = [] { Cases().ReplicatorBuildIdleReplicaReply_LocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorBuildIdleReplicaReply_RemoteReplicaInstanceIdMismatch"_test = [] { Cases().ReplicatorBuildIdleReplicaReply_RemoteReplicaInstanceIdMismatch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorBuildIdleReplicaReply_RemoteReplicaDoesNotExist"_test = [] { Cases().ReplicatorBuildIdleReplicaReply_RemoteReplicaDoesNotExist(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorBuildIdleReplicaReply_RemoteReplicaIsDown"_test = [] { Cases().ReplicatorBuildIdleReplicaReply_RemoteReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorBuildIdleReplicaReply_MessagePrimaryEpochIsLesser"_test = [] { Cases().ReplicatorBuildIdleReplicaReply_MessagePrimaryEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorRemoveIdleReplicaReply_FTIsClosed"_test = [] { Cases().ReplicatorRemoveIdleReplicaReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorRemoveIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage"_test = [] { Cases().ReplicatorRemoveIdleReplicaReply_LocalReplicaInstanceIdIsGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorRemoveIdleReplicaReply_LocalReplicaIsInDrop"_test = [] { Cases().ReplicatorRemoveIdleReplicaReply_LocalReplicaIsInDrop(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorRemoveIdleReplicaReply_LocalReplicaIsDown"_test = [] { Cases().ReplicatorRemoveIdleReplicaReply_LocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorRemoveIdleReplicaReply_RemoteReplicaInstanceIdMismatch"_test = [] { Cases().ReplicatorRemoveIdleReplicaReply_RemoteReplicaInstanceIdMismatch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorRemoveIdleReplicaReply_RemoteReplicaDoesNotExist"_test = [] { Cases().ReplicatorRemoveIdleReplicaReply_RemoteReplicaDoesNotExist(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorRemoveIdleReplicaReply_MessageEpochIsLesser"_test = [] { Cases().ReplicatorRemoveIdleReplicaReply_MessageEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorGetStatusReply_FTIsClosed"_test = [] { Cases().ReplicatorGetStatusReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorGetStatusReply_LocalReplicaIsInDrop"_test = [] { Cases().ReplicatorGetStatusReply_LocalReplicaIsInDrop(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorGetStatusReply_LocalReplicaInstanceIdIsNotExactMatch"_test = [] { Cases().ReplicatorGetStatusReply_LocalReplicaInstanceIdIsNotExactMatch(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorGetStatusReply_FTIsOpenAndLocalReplicaIsDown"_test = [] { Cases().ReplicatorGetStatusReply_FTIsOpenAndLocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorGetStatusReply_MessageEpochIsLesser"_test = [] { Cases().ReplicatorGetStatusReply_MessageEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorGetStatusReply_LocalReplicaRoleIsPrimary"_test = [] { Cases().ReplicatorGetStatusReply_LocalReplicaRoleIsPrimary(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorUpdateEpochAndGetStatusReply_FTIsClosed"_test = [] { Cases().ReplicatorUpdateEpochAndGetStatusReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaInstanceIdIsGreaterThanMessage"_test = [] { Cases().ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaInstanceIdIsGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsInDrop"_test = [] { Cases().ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsInDrop(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsDown"_test = [] { Cases().ReplicatorUpdateEpochAndGetStatusReply_LocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicatorUpdateEpochAndGetStatusReply_MessageEpochIsLesser"_test = [] { Cases().ReplicatorUpdateEpochAndGetStatusReply_MessageEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CancelCatchupReplicaSetReply_FTIsClosed"_test = [] { Cases().CancelCatchupReplicaSetReply_FTIsClosed(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CancelCatchupReplicaSetReply_LocalReplicaInstanceIdIsGreaterThanMessage"_test = [] { Cases().CancelCatchupReplicaSetReply_LocalReplicaInstanceIdIsGreaterThanMessage(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CancelCatchupReplicaSetReply_LocalReplicaIsInDrop"_test = [] { Cases().CancelCatchupReplicaSetReply_LocalReplicaIsInDrop(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CancelCatchupReplicaSetReply_LocalReplicaIsDown"_test = [] { Cases().CancelCatchupReplicaSetReply_LocalReplicaIsDown(); };
+    "StateMachine/TestStateMachine_StalenessSuite/CancelCatchupReplicaSetReply_MessageEpochIsLesser"_test = [] { Cases().CancelCatchupReplicaSetReply_MessageEpochIsLesser(); };
+    "StateMachine/TestStateMachine_StalenessSuite/NewReplicasAreNotStale"_test = [] { Cases().NewReplicasAreNotStale(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaWithLowerInstanceIsStale"_test = [] { Cases().ReplicaWithLowerInstanceIsStale(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaWithEqualInstance"_test = [] { Cases().ReplicaWithEqualInstance(); };
+    "StateMachine/TestStateMachine_StalenessSuite/ReplicaWithHigherInstance"_test = [] { Cases().ReplicaWithHigherInstance(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion //Staleness
 
@@ -5162,10 +5661,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_Reconfiguration
 {
 protected:
-    TestStateMachine_Reconfiguration() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_Reconfiguration() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_Reconfiguration() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_Reconfiguration() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
 public:
     void SwapPrimary_CancelCatchup_ResetReplicatorUpdateConfiguration();
@@ -5198,11 +5697,29 @@ bool TestStateMachine_Reconfiguration::TestCleanup()
     return scenarioTest_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReconfigurationSuite, TestStateMachine_Reconfiguration)
+namespace TestStateMachine_ReconfigurationSuite
+{
+struct Cases : TestStateMachine_Reconfiguration
+{
+    void ActivateClearsSenderNode();
+    void SwapPrimary_DemoteCompleted_UCReply();
+    void SwapPrimary_CancelCatchup_ResetReplicatorUpdateConfiguration();
+    void SwapPrimary_ChangeConfigurationNotPerformed();
+    void SwapPrimary_UpdateReplicatorConfigurationShouldBeReset();
+    void DeactivateMessageReceivedForStandByReplica();
+    void UpdateReplicatorConfigurationIsNotSetIfDoReconfigurationCompletesTheReconfiguration();
+    void CatchupCompleteInSwapPrimaryResetsUpdateReplicatorConfiguration();
+    void UCReplyInSwapShouldNotCompleteReconfig();
+    void ErrorOnCatchupCompleteInSwapPrimaryDoesNotResetUpdateReplicatorConfiguration();
+    void SwapPrimaryDoesNotResetUpdateReplicatorConfigurationIfItIsNotCatchupComplete();
+    void DroppedIdleSendsReplicatorRemoveReplica();
+    void ICIsSetInActivate();
+};
 
-BOOST_AUTO_TEST_CASE(ActivateClearsSenderNode)
+void Cases::ActivateClearsSenderNode()
 {
     /*
         0. I/S promotes this replica
@@ -5220,7 +5737,7 @@ BOOST_AUTO_TEST_CASE(ActivateClearsSenderNode)
 }
 
 
-BOOST_AUTO_TEST_CASE(SwapPrimary_DemoteCompleted_UCReply)
+void Cases::SwapPrimary_DemoteCompleted_UCReply()
 {
     /*
         1. During swap primary demote has completed on the old primary but there is a stale UC reply pending
@@ -5235,7 +5752,7 @@ BOOST_AUTO_TEST_CASE(SwapPrimary_DemoteCompleted_UCReply)
     scenarioTest_->ValidateFT(L"SP1", L"O None 411/000/422 1:1 CM [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(SwapPrimary_CancelCatchup_ResetReplicatorUpdateConfiguration)
+void Cases::SwapPrimary_CancelCatchup_ResetReplicatorUpdateConfiguration()
 {
     // If the update configuration flag is set on the FT while an abort catchup is pending during swap primary,
     // then the flag should be reset on receiving the reply from RAP, defect#:1236424
@@ -5247,7 +5764,7 @@ BOOST_AUTO_TEST_CASE(SwapPrimary_CancelCatchup_ResetReplicatorUpdateConfiguratio
     scenarioTest_->ValidateFT(L"SP1", L"O None 411/000/422 1:1 CM [P/N/P RD U N 0 1:1] [S/N/S DD D N 0 2:1] [S/N/S RD U N 0 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(SwapPrimary_ChangeConfigurationNotPerformed)
+void Cases::SwapPrimary_ChangeConfigurationNotPerformed()
 {
     // During SwapPrimary, ChangeConfiguration will not be performed if a replica exists with better catchup capability
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1] [N/N/P RD U N F 2:1] [N/N/S RD U N F 3:1] [N/N/S RD U N F 4:1]");
@@ -5273,7 +5790,7 @@ BOOST_AUTO_TEST_CASE(SwapPrimary_ChangeConfigurationNotPerformed)
 }
 
 
-BOOST_AUTO_TEST_CASE(SwapPrimary_UpdateReplicatorConfigurationShouldBeReset)
+void Cases::SwapPrimary_UpdateReplicatorConfigurationShouldBeReset()
 {
     // The UpdateReplicatorConfiguration flag should be reset when RA gets a UC Reply from RAP
     // and the replicator configuration matches the RA configuration
@@ -5303,7 +5820,7 @@ BOOST_AUTO_TEST_CASE(SwapPrimary_UpdateReplicatorConfigurationShouldBeReset)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase0_Demote 411/000/422 {411:0} 1:1 CMN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S RD D N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateMessageReceivedForStandByReplica)
+void Cases::DeactivateMessageReceivedForStandByReplica()
 {
     // Regression test for bug: 1456036
 
@@ -5314,7 +5831,7 @@ BOOST_AUTO_TEST_CASE(DeactivateMessageReceivedForStandByReplica)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/412 2:1 CM [N/N/I SB U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(UpdateReplicatorConfigurationIsNotSetIfDoReconfigurationCompletesTheReconfiguration)
+void Cases::UpdateReplicatorConfigurationIsNotSetIfDoReconfigurationCompletesTheReconfiguration()
 {
     // Regression test for bug#: 1461235
 
@@ -5326,7 +5843,7 @@ BOOST_AUTO_TEST_CASE(UpdateReplicatorConfigurationIsNotSetIfDoReconfigurationCom
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/422 1:1 CM [N/N/S RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/S RD D N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CatchupCompleteInSwapPrimaryResetsUpdateReplicatorConfiguration)
+void Cases::CatchupCompleteInSwapPrimaryResetsUpdateReplicatorConfiguration()
 {
     // Regression test for bug#: 1559085
     // 1. Swap primary with three replicas
@@ -5342,7 +5859,7 @@ BOOST_AUTO_TEST_CASE(CatchupCompleteInSwapPrimaryResetsUpdateReplicatorConfigura
     scenarioTest_->ValidateFT(L"SP1", L"O None 411/000/422 {411:0} 1:1 CMN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S DD D N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(UCReplyInSwapShouldNotCompleteReconfig)
+void Cases::UCReplyInSwapShouldNotCompleteReconfig()
 {
     /*
         Similar to above
@@ -5361,7 +5878,7 @@ BOOST_AUTO_TEST_CASE(UCReplyInSwapShouldNotCompleteReconfig)
     scenarioTest_->ValidateFT(L"SP1", L"O None 411/000/422 {411:0} 1:1 CMN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ErrorOnCatchupCompleteInSwapPrimaryDoesNotResetUpdateReplicatorConfiguration)
+void Cases::ErrorOnCatchupCompleteInSwapPrimaryDoesNotResetUpdateReplicatorConfiguration()
 {
     scenarioTest_->AddFT(L"SP1", L"O Phase2_Catchup 411/000/422 {411:0} 1:1 CMB [P/N/P RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S DD D N F 3:1]");
 
@@ -5371,7 +5888,7 @@ BOOST_AUTO_TEST_CASE(ErrorOnCatchupCompleteInSwapPrimaryDoesNotResetUpdateReplic
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 411/000/422 {411:0} 1:1 CMB [P/N/P RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S DD D N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(SwapPrimaryDoesNotResetUpdateReplicatorConfigurationIfItIsNotCatchupComplete)
+void Cases::SwapPrimaryDoesNotResetUpdateReplicatorConfigurationIfItIsNotCatchupComplete()
 {
     scenarioTest_->AddFT(L"SP1", L"O Phase2_Catchup 411/000/422 {411:0} 1:1 CMBN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S DD D N F 3:1]");
 
@@ -5380,7 +5897,7 @@ BOOST_AUTO_TEST_CASE(SwapPrimaryDoesNotResetUpdateReplicatorConfigurationIfItIsN
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 411/000/422 {411:0} 1:1 CMBN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S DD D N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(DroppedIdleSendsReplicatorRemoveReplica)
+void Cases::DroppedIdleSendsReplicatorRemoveReplica()
 {
     // Regression test for 1776050
     // RA has an Idle RD replica
@@ -5395,7 +5912,7 @@ BOOST_AUTO_TEST_CASE(DroppedIdleSendsReplicatorRemoveReplica)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 411/000/412 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S RD U N F 2:1] [I/N/S RD D N R 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ICIsSetInActivate)
+void Cases::ICIsSetInActivate()
 {
     /*
         Regression test for 10280268
@@ -5417,9 +5934,26 @@ BOOST_AUTO_TEST_CASE(ICIsSetInActivate)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase4_Activate 411/412/412 1:1 CMN [P/P/P RD U RAP F 1:1] [I/S/S RD U RA F 2:1]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReconfigurationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReconfigurationSuite/ActivateClearsSenderNode"_test = [] { Cases().ActivateClearsSenderNode(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/SwapPrimary_DemoteCompleted_UCReply"_test = [] { Cases().SwapPrimary_DemoteCompleted_UCReply(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/SwapPrimary_CancelCatchup_ResetReplicatorUpdateConfiguration"_test = [] { Cases().SwapPrimary_CancelCatchup_ResetReplicatorUpdateConfiguration(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/SwapPrimary_ChangeConfigurationNotPerformed"_test = [] { Cases().SwapPrimary_ChangeConfigurationNotPerformed(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/SwapPrimary_UpdateReplicatorConfigurationShouldBeReset"_test = [] { Cases().SwapPrimary_UpdateReplicatorConfigurationShouldBeReset(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/DeactivateMessageReceivedForStandByReplica"_test = [] { Cases().DeactivateMessageReceivedForStandByReplica(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/UpdateReplicatorConfigurationIsNotSetIfDoReconfigurationCompletesTheReconfiguration"_test = [] { Cases().UpdateReplicatorConfigurationIsNotSetIfDoReconfigurationCompletesTheReconfiguration(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/CatchupCompleteInSwapPrimaryResetsUpdateReplicatorConfiguration"_test = [] { Cases().CatchupCompleteInSwapPrimaryResetsUpdateReplicatorConfiguration(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/UCReplyInSwapShouldNotCompleteReconfig"_test = [] { Cases().UCReplyInSwapShouldNotCompleteReconfig(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/ErrorOnCatchupCompleteInSwapPrimaryDoesNotResetUpdateReplicatorConfiguration"_test = [] { Cases().ErrorOnCatchupCompleteInSwapPrimaryDoesNotResetUpdateReplicatorConfiguration(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/SwapPrimaryDoesNotResetUpdateReplicatorConfigurationIfItIsNotCatchupComplete"_test = [] { Cases().SwapPrimaryDoesNotResetUpdateReplicatorConfigurationIfItIsNotCatchupComplete(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/DroppedIdleSendsReplicatorRemoveReplica"_test = [] { Cases().DroppedIdleSendsReplicatorRemoveReplica(); };
+    "StateMachine/TestStateMachine_ReconfigurationSuite/ICIsSetInActivate"_test = [] { Cases().ICIsSetInActivate(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -5428,10 +5962,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_AddPrimary
 {
 protected:
-    TestStateMachine_AddPrimary() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_AddPrimary() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_AddPrimary() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_AddPrimary() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -5448,11 +5982,21 @@ bool TestStateMachine_AddPrimary::TestCleanup()
     return scenarioTest_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_AddPrimarySuite, TestStateMachine_AddPrimary)
+namespace TestStateMachine_AddPrimarySuite
+{
+struct Cases : TestStateMachine_AddPrimary
+{
+    void RAPReplicaOpenReply_ServiceTypeNotRegistered();
+    void RecreateOfReplicaOpenFailureShouldNotResultInReply();
+    void ReadyReplicaShouldSendBackReply();
+    void AddPrimaryIsDroppedIfNodeIsNotReady();
+    void AddInstanceIsDroppedIfNodeIsNotReady();
+};
 
-BOOST_AUTO_TEST_CASE(RAPReplicaOpenReply_ServiceTypeNotRegistered)
+void Cases::RAPReplicaOpenReply_ServiceTypeNotRegistered()
 {
     // If a retryable error is returned from RAP during replica open, then RA should retry the message
     // and not send the reply back to FM (which would mark the replica as dropped), defect#:1201758
@@ -5467,7 +6011,7 @@ BOOST_AUTO_TEST_CASE(RAPReplicaOpenReply_ServiceTypeNotRegistered)
     scenarioTest_->ValidateNoFMMessages();
 }
 
-BOOST_AUTO_TEST_CASE(RecreateOfReplicaOpenFailureShouldNotResultInReply)
+void Cases::RecreateOfReplicaOpenFailureShouldNotResultInReply()
 {
     // Regression test for 1184423
     // Failure to open a persisted replica that was SB (not reopen but change role)
@@ -5506,7 +6050,7 @@ BOOST_AUTO_TEST_CASE(RecreateOfReplicaOpenFailureShouldNotResultInReply)
     scenarioTest_->ValidateFT(L"SP1", L"O None 411/000/422 1:2 CMHa [N/N/P ID U N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ReadyReplicaShouldSendBackReply)
+void Cases::ReadyReplicaShouldSendBackReply()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
@@ -5515,7 +6059,7 @@ BOOST_AUTO_TEST_CASE(ReadyReplicaShouldSendBackReply)
     scenarioTest_->ValidateFMMessage<MessageType::AddPrimaryReply>(L"SP1", L"000/411 [N/P RD U 1:1] Success");
 }
 
-BOOST_AUTO_TEST_CASE(AddPrimaryIsDroppedIfNodeIsNotReady)
+void Cases::AddPrimaryIsDroppedIfNodeIsNotReady()
 {
     auto & test = *scenarioTest_;
 
@@ -5527,7 +6071,7 @@ BOOST_AUTO_TEST_CASE(AddPrimaryIsDroppedIfNodeIsNotReady)
     test.ValidateFMMessage<MessageType::AddPrimaryReply>();
 }
 
-BOOST_AUTO_TEST_CASE(AddInstanceIsDroppedIfNodeIsNotReady)
+void Cases::AddInstanceIsDroppedIfNodeIsNotReady()
 {
     auto & test = *scenarioTest_;
 
@@ -5539,9 +6083,18 @@ BOOST_AUTO_TEST_CASE(AddInstanceIsDroppedIfNodeIsNotReady)
     test.ValidateFMMessage<MessageType::AddInstanceReply>();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_AddPrimarySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_AddPrimarySuite/RAPReplicaOpenReply_ServiceTypeNotRegistered"_test = [] { Cases().RAPReplicaOpenReply_ServiceTypeNotRegistered(); };
+    "StateMachine/TestStateMachine_AddPrimarySuite/RecreateOfReplicaOpenFailureShouldNotResultInReply"_test = [] { Cases().RecreateOfReplicaOpenFailureShouldNotResultInReply(); };
+    "StateMachine/TestStateMachine_AddPrimarySuite/ReadyReplicaShouldSendBackReply"_test = [] { Cases().ReadyReplicaShouldSendBackReply(); };
+    "StateMachine/TestStateMachine_AddPrimarySuite/AddPrimaryIsDroppedIfNodeIsNotReady"_test = [] { Cases().AddPrimaryIsDroppedIfNodeIsNotReady(); };
+    "StateMachine/TestStateMachine_AddPrimarySuite/AddInstanceIsDroppedIfNodeIsNotReady"_test = [] { Cases().AddInstanceIsDroppedIfNodeIsNotReady(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -5550,10 +6103,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_RemoveReplica
 {
 protected:
-    TestStateMachine_RemoveReplica() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_RemoveReplica() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_RemoveReplica() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_RemoveReplica() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -5569,11 +6122,19 @@ bool TestStateMachine_RemoveReplica::TestCleanup()
     return scenarioTest_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RemoveReplicaSuite, TestStateMachine_RemoveReplica)
+namespace TestStateMachine_RemoveReplicaSuite
+{
+struct Cases : TestStateMachine_RemoveReplica
+{
+    void RemoveReplicaSanityTest();
+    void RemoveSendsReplyIfReplicaNotFound();
+    void RemoveReplicaWithHigherReplicaIdUsesReplicaIdOnTheFTAndNotInTheMessage();
+};
 
-BOOST_AUTO_TEST_CASE(RemoveReplicaSanityTest)
+void Cases::RemoveReplicaSanityTest()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/I IB U N F 2:1]");
 
@@ -5587,7 +6148,7 @@ BOOST_AUTO_TEST_CASE(RemoveReplicaSanityTest)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(RemoveSendsReplyIfReplicaNotFound)
+void Cases::RemoveSendsReplyIfReplicaNotFound()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
@@ -5597,7 +6158,7 @@ BOOST_AUTO_TEST_CASE(RemoveSendsReplyIfReplicaNotFound)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(RemoveReplicaWithHigherReplicaIdUsesReplicaIdOnTheFTAndNotInTheMessage)
+void Cases::RemoveReplicaWithHigherReplicaIdUsesReplicaIdOnTheFTAndNotInTheMessage()
 {
     // Regression test for #1732371
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/I IB U N F 2:1]");
@@ -5612,9 +6173,16 @@ BOOST_AUTO_TEST_CASE(RemoveReplicaWithHigherReplicaIdUsesReplicaIdOnTheFTAndNotI
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_RemoveReplicaSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_RemoveReplicaSuite/RemoveReplicaSanityTest"_test = [] { Cases().RemoveReplicaSanityTest(); };
+    "StateMachine/TestStateMachine_RemoveReplicaSuite/RemoveSendsReplyIfReplicaNotFound"_test = [] { Cases().RemoveSendsReplyIfReplicaNotFound(); };
+    "StateMachine/TestStateMachine_RemoveReplicaSuite/RemoveReplicaWithHigherReplicaIdUsesReplicaIdOnTheFTAndNotInTheMessage"_test = [] { Cases().RemoveReplicaWithHigherReplicaIdUsesReplicaIdOnTheFTAndNotInTheMessage(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -5623,10 +6191,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_Reopen
 {
 protected:
-    TestStateMachine_Reopen() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_Reopen() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_Reopen() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_Reopen() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void ReopenNegativeTestHelper(wstring const & ft, wstring const & initial);
 
@@ -5654,12 +6222,22 @@ bool TestStateMachine_Reopen::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReopenSuite, TestStateMachine_Reopen)
+namespace TestStateMachine_ReopenSuite
+{
+struct Cases : TestStateMachine_Reopen
+{
+    void ReopenNegativeTest();
+    void RestartNegativeTest();
+    void ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_NonFM();
+    void ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_FM();
+    void ReopenResetsLastMessageSendTimeForFT();
+};
 
 
-BOOST_AUTO_TEST_CASE(ReopenNegativeTest)
+void Cases::ReopenNegativeTest()
 {
     // Reopen on Up replicas is No-OP
     ReopenNegativeTestHelper(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
@@ -5670,23 +6248,23 @@ BOOST_AUTO_TEST_CASE(ReopenNegativeTest)
 }
 
 
-BOOST_AUTO_TEST_CASE(RestartNegativeTest)
+void Cases::RestartNegativeTest()
 {
     // Restart on down replicas
     RestartNegativeTestHelper(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_NonFM)
+void Cases::ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_NonFM()
 {
     ReopenWaitsUntilNodeIsReadyTestHelper(L"FM", true, false);
 }
 
-BOOST_AUTO_TEST_CASE(ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_FM)
+void Cases::ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_FM()
 {
     ReopenWaitsUntilNodeIsReadyTestHelper(L"SP1", false, true);
 }
 
-BOOST_AUTO_TEST_CASE(ReopenResetsLastMessageSendTimeForFT)
+void Cases::ReopenResetsLastMessageSendTimeForFT()
 {
     GetScenarioTest().SetFindServiceTypeRegistrationSuccess(L"SP1");
 
@@ -5715,9 +6293,18 @@ BOOST_AUTO_TEST_CASE(ReopenResetsLastMessageSendTimeForFT)
     GetScenarioTest().ProcessRAPMessageAndDrain<MessageType::StatefulServiceReopenReply>(L"SP1", L"000/411 [N/P SB U 1:3] Success -");
     GetScenarioTest().ValidateFMMessage<MessageType::ReplicaUp>(L"false false {SP1 000/000/411 [N/N/P SB U 1:3 -1 -1 (1.0:1.0:1)]} | ");
 }
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReopenSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReopenSuite/ReopenNegativeTest"_test = [] { Cases().ReopenNegativeTest(); };
+    "StateMachine/TestStateMachine_ReopenSuite/RestartNegativeTest"_test = [] { Cases().RestartNegativeTest(); };
+    "StateMachine/TestStateMachine_ReopenSuite/ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_NonFM"_test = [] { Cases().ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_NonFM(); };
+    "StateMachine/TestStateMachine_ReopenSuite/ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_FM"_test = [] { Cases().ReopenWaitsUntilNodeIsReadyBeforeSendingMessage_FM(); };
+    "StateMachine/TestStateMachine_ReopenSuite/ReopenResetsLastMessageSendTimeForFT"_test = [] { Cases().ReopenResetsLastMessageSendTimeForFT(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 void TestStateMachine_Reopen::ReopenNegativeTestHelper(wstring const & ftShortName, wstring const & initial)
 {
@@ -5773,10 +6360,10 @@ void TestStateMachine_Reopen::ReopenWaitsUntilNodeIsReadyTestHelper(wstring cons
 class TestStateMachine_FabricUpgrade
 {
 protected:
-    TestStateMachine_FabricUpgrade() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_FabricUpgrade() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_FabricUpgrade() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_FabricUpgrade() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void FabricUpgradeWaitsForCloseOfReplicasTest(std::wstring const & ft);
     void FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting(bool value);
@@ -5789,14 +6376,13 @@ protected:
         scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
         scenarioTest_->ProcessFMMessageAndDrain<TMsg>(message);
-        VERIFY_IS_TRUE(scenarioTest_->RA.UpgradeMessageProcessorObj.Test_UpgradeMap.empty());
+        expect(scenarioTest_->RA.UpgradeMessageProcessorObj.Test_UpgradeMap.empty()) << fatal;
     }
 
     void UpgradeShouldBeDroppedIfRAIsNotReadyTestHelper(bool isFM, bool isFmm);
 
     void CancelShouldBeDroppedIfRAIsNotReadyTestHelper(bool isFM, bool isFmm);
 
-    TEST_METHOD(Upgrade_TerminatesServiceHost);
     void SetupFTForEntityUpdateOnRollbackTest();
     void VerifyDeactivationInfoIsMarkedInvalid();
     void VerifyDeactivationInfoIsStillValid();
@@ -5929,11 +6515,44 @@ void TestStateMachine_FabricUpgrade::VerifyDeactivationInfoIsStillValid()
     Verify::IsTrue(ft.DeactivationInfo.IsDropped, wformatString("DeactivationInfo {0}", ft));
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_FabricUpgradeSuite, TestStateMachine_FabricUpgrade)
+namespace TestStateMachine_FabricUpgradeSuite
+{
+struct Cases : TestStateMachine_FabricUpgrade
+{
+    void NormalFabricUpgradeTest();
+    void FabricUpgradeWaitsForCloseOfReplicas();
+    void FabricUpgradeWaitsForCloseOfReplicas_IC();
+    void FabricUpgradeWaitsForCloseOfReplicas_IC2();
+    void FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp1();
+    void FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp2();
+    void LowerInstanceIdUpgradeIsDropped();
+    void EqualInstanceIdUpgradeIsDropped();
+    void StalenessSanityChecks();
+    void FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting1();
+    void FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting2();
+    void FabricUpgradeDoesNotWaitForDownReplicas();
+    void RetryOfNodeUpUpgradeCausesUpgradeReplyToBeSent();
+    void NodeUpAckWithZeroInstanceComparesCodeVersion();
+    void NodeUpAckWithZeroInstanceFMRequestsUpgrade();
+    void NodeUpWithMisMatchVersionInstance();
+    void CancelFabricUpgradeSanityTest();
+    void UpgradeShouldBeDroppedIfRAIsNotReady_Fmm();
+    void UpgradeShouldBeDroppedIfRAIsNotReady_FM();
+    void UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM();
+    void CancelShouldBeDroppedIfRAIsNotReady_Fmm();
+    void CancelShouldBeDroppedIfRAIsNotReady_FM();
+    void CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM();
+    void Upgrade_NodeUpAck_InformsFT();
+    void Upgrade_UpgradeMessage_InformsFT();
+    void Upgrade_UpgradeMessage_InformsFT_NegativeTest();
+    void Upgrade_UpgradeMessage_DoesNotInformFT_IfHostingDoesNotRestartReplica();
+    void Upgrade_TerminatesServiceHost();
+};
 
-BOOST_AUTO_TEST_CASE(NormalFabricUpgradeTest)
+void Cases::NormalFabricUpgradeTest()
 {
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeFabricUpgradeRequest>(L"2.0.0:cfg2:2 Rolling");
 
@@ -5942,42 +6561,42 @@ BOOST_AUTO_TEST_CASE(NormalFabricUpgradeTest)
     scenarioTest_->ValidateFabricUpgradeIsCompleted(2);
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradeWaitsForCloseOfReplicas)
+void Cases::FabricUpgradeWaitsForCloseOfReplicas()
 {
     FabricUpgradeWaitsForCloseOfReplicasTest(L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradeWaitsForCloseOfReplicas_IC)
+void Cases::FabricUpgradeWaitsForCloseOfReplicas_IC()
 {
     FabricUpgradeWaitsForCloseOfReplicasTest(L"O None 000/000/411 1:1 SM [N/N/P IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradeWaitsForCloseOfReplicas_IC2)
+void Cases::FabricUpgradeWaitsForCloseOfReplicas_IC2()
 {
     FabricUpgradeWaitsForCloseOfReplicasTest(L"O None 000/000/411 1:1 MS [N/N/P IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp1)
+void Cases::FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp1()
 {
     FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp(true);
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp2)
+void Cases::FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp2()
 {
     FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp(false);
 }
 
-BOOST_AUTO_TEST_CASE(LowerInstanceIdUpgradeIsDropped)
+void Cases::LowerInstanceIdUpgradeIsDropped()
 {
     UpgradeIsDroppedTestHelper(L"2.0.0:cfg1:1 Rolling", L"2.0.0:cfg1:1");
 }
 
-BOOST_AUTO_TEST_CASE(EqualInstanceIdUpgradeIsDropped)
+void Cases::EqualInstanceIdUpgradeIsDropped()
 {
     UpgradeIsDroppedTestHelper(L"2.0.0:cfg1:2 Rolling", L"2.0.0:cfg1:2");
 }
 
-BOOST_AUTO_TEST_CASE(StalenessSanityChecks)
+void Cases::StalenessSanityChecks()
 {
     // set this to false
     // if there is a bug and the RA actually does an upgrade it will cause this test to get stuck
@@ -6001,17 +6620,17 @@ BOOST_AUTO_TEST_CASE(StalenessSanityChecks)
     scenarioTest_->ValidateFMMessage<MessageType::NodeFabricUpgradeReply>(L"2.0.0:cfg2:2");
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting1)
+void Cases::FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting1()
 {
     FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting(true);
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting2)
+void Cases::FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting2()
 {
     FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting(false);
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradeDoesNotWaitForDownReplicas)
+void Cases::FabricUpgradeDoesNotWaitForDownReplicas()
 {
     scenarioTest_->UTContext.Hosting.ValidateFabricAsyncApi.SetCompleteSynchronouslyWithSuccess(true);
 
@@ -6031,7 +6650,7 @@ BOOST_AUTO_TEST_CASE(FabricUpgradeDoesNotWaitForDownReplicas)
     scenarioTest_->ValidateFabricUpgradeIsCompleted(2);
 }
 
-BOOST_AUTO_TEST_CASE(RetryOfNodeUpUpgradeCausesUpgradeReplyToBeSent)
+void Cases::RetryOfNodeUpUpgradeCausesUpgradeReplyToBeSent()
 {
     // Regression test: 1501082
     scenarioTest_->UTContext.Hosting.ValidateFabricAsyncApi.SetCompleteSynchronouslyWithSuccess(false);
@@ -6053,7 +6672,7 @@ BOOST_AUTO_TEST_CASE(RetryOfNodeUpUpgradeCausesUpgradeReplyToBeSent)
     scenarioTest_->ValidateFMMessage<MessageType::NodeFabricUpgradeReply>(L"2.0.0:cfg2:2");
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckWithZeroInstanceComparesCodeVersion)
+void Cases::NodeUpAckWithZeroInstanceComparesCodeVersion()
 {
     scenarioTest_->UTContext.Hosting.SetAllAsyncApisToCompleteAsynchronously();
 
@@ -6063,7 +6682,7 @@ BOOST_AUTO_TEST_CASE(NodeUpAckWithZeroInstanceComparesCodeVersion)
     Verify::AreEqual(0, scenarioTest_->UTContext.Reliability.NodeUpToFMCount, L"NodeUp should not be retried and upgrade started");
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckWithZeroInstanceFMRequestsUpgrade)
+void Cases::NodeUpAckWithZeroInstanceFMRequestsUpgrade()
 {
     scenarioTest_->UTContext.Hosting.SetAllAsyncApisToCompleteAsynchronously();
 
@@ -6076,7 +6695,7 @@ BOOST_AUTO_TEST_CASE(NodeUpAckWithZeroInstanceFMRequestsUpgrade)
     scenarioTest_->HostingHelper.HostingObj.DownloadFabricAsyncApi.FinishOperationWithSuccess(nullptr);
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpWithMisMatchVersionInstance)
+void Cases::NodeUpWithMisMatchVersionInstance()
 {
     // NodeConfig->NodeVersion = 1.0.1:cfg1:0
     // NodeUpAck comes with version 1.0.1:cfg1:1, this triggers upgrade
@@ -6107,7 +6726,7 @@ BOOST_AUTO_TEST_CASE(NodeUpWithMisMatchVersionInstance)
     scenarioTest_->UTContext.ProcessTerminationServiceStubObj.Calls.VerifyCallCount(1);
 }
 
-BOOST_AUTO_TEST_CASE(CancelFabricUpgradeSanityTest)
+void Cases::CancelFabricUpgradeSanityTest()
 {
     // Sanity to set instance id 3 as too high
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::CancelFabricUpgradeRequest>(L"2.0.0:cfg2:3 Rolling");
@@ -6120,37 +6739,37 @@ BOOST_AUTO_TEST_CASE(CancelFabricUpgradeSanityTest)
     scenarioTest_->ValidateNoMessages();
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeShouldBeDroppedIfRAIsNotReady_Fmm)
+void Cases::UpgradeShouldBeDroppedIfRAIsNotReady_Fmm()
 {
     UpgradeShouldBeDroppedIfRAIsNotReadyTestHelper(true, false);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeShouldBeDroppedIfRAIsNotReady_FM)
+void Cases::UpgradeShouldBeDroppedIfRAIsNotReady_FM()
 {
     UpgradeShouldBeDroppedIfRAIsNotReadyTestHelper(false, true);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM)
+void Cases::UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM()
 {
     UpgradeShouldBeDroppedIfRAIsNotReadyTestHelper(false, false);
 }
 
-BOOST_AUTO_TEST_CASE(CancelShouldBeDroppedIfRAIsNotReady_Fmm)
+void Cases::CancelShouldBeDroppedIfRAIsNotReady_Fmm()
 {
     CancelShouldBeDroppedIfRAIsNotReadyTestHelper(true, false);
 }
 
-BOOST_AUTO_TEST_CASE(CancelShouldBeDroppedIfRAIsNotReady_FM)
+void Cases::CancelShouldBeDroppedIfRAIsNotReady_FM()
 {
     CancelShouldBeDroppedIfRAIsNotReadyTestHelper(false, true);
 }
 
-BOOST_AUTO_TEST_CASE(CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM)
+void Cases::CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM()
 {
     CancelShouldBeDroppedIfRAIsNotReadyTestHelper(false, false);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_NodeUpAck_InformsFT)
+void Cases::Upgrade_NodeUpAck_InformsFT()
 {
     SetupFTForEntityUpdateOnRollbackTest();
 
@@ -6161,7 +6780,7 @@ BOOST_AUTO_TEST_CASE(Upgrade_NodeUpAck_InformsFT)
     VerifyDeactivationInfoIsMarkedInvalid();
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_UpgradeMessage_InformsFT)
+void Cases::Upgrade_UpgradeMessage_InformsFT()
 {
     SetupFTForEntityUpdateOnRollbackTest();
 
@@ -6170,7 +6789,7 @@ BOOST_AUTO_TEST_CASE(Upgrade_UpgradeMessage_InformsFT)
     VerifyDeactivationInfoIsMarkedInvalid();
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_UpgradeMessage_InformsFT_NegativeTest)
+void Cases::Upgrade_UpgradeMessage_InformsFT_NegativeTest()
 {
     SetupFTForEntityUpdateOnRollbackTest();
 
@@ -6179,7 +6798,7 @@ BOOST_AUTO_TEST_CASE(Upgrade_UpgradeMessage_InformsFT_NegativeTest)
     VerifyDeactivationInfoIsStillValid();
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_UpgradeMessage_DoesNotInformFT_IfHostingDoesNotRestartReplica)
+void Cases::Upgrade_UpgradeMessage_DoesNotInformFT_IfHostingDoesNotRestartReplica()
 {
     auto & test = *scenarioTest_;
 
@@ -6191,7 +6810,7 @@ BOOST_AUTO_TEST_CASE(Upgrade_UpgradeMessage_DoesNotInformFT_IfHostingDoesNotRest
     VerifyDeactivationInfoIsStillValid();
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_TerminatesServiceHost)
+void Cases::Upgrade_TerminatesServiceHost()
 {
     scenarioTest_->UTContext.Hosting.ValidateFabricAsyncApi.SetCompleteSynchronouslyWithSuccess(true);
     scenarioTest_->UTContext.Config.FabricUpgradeMaxReplicaCloseDuration = TimeSpan::FromSeconds(0);
@@ -6216,9 +6835,41 @@ BOOST_AUTO_TEST_CASE(Upgrade_TerminatesServiceHost)
     scenarioTest_->ValidateFabricUpgradeIsCompleted(2);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_FabricUpgradeSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/NormalFabricUpgradeTest"_test = [] { Cases().NormalFabricUpgradeTest(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/FabricUpgradeWaitsForCloseOfReplicas"_test = [] { Cases().FabricUpgradeWaitsForCloseOfReplicas(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/FabricUpgradeWaitsForCloseOfReplicas_IC"_test = [] { Cases().FabricUpgradeWaitsForCloseOfReplicas_IC(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/FabricUpgradeWaitsForCloseOfReplicas_IC2"_test = [] { Cases().FabricUpgradeWaitsForCloseOfReplicas_IC2(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp1"_test = [] { Cases().FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp1(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp2"_test = [] { Cases().FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp2(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/LowerInstanceIdUpgradeIsDropped"_test = [] { Cases().LowerInstanceIdUpgradeIsDropped(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/EqualInstanceIdUpgradeIsDropped"_test = [] { Cases().EqualInstanceIdUpgradeIsDropped(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/StalenessSanityChecks"_test = [] { Cases().StalenessSanityChecks(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting1"_test = [] { Cases().FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting1(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting2"_test = [] { Cases().FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting2(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/FabricUpgradeDoesNotWaitForDownReplicas"_test = [] { Cases().FabricUpgradeDoesNotWaitForDownReplicas(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/RetryOfNodeUpUpgradeCausesUpgradeReplyToBeSent"_test = [] { Cases().RetryOfNodeUpUpgradeCausesUpgradeReplyToBeSent(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/NodeUpAckWithZeroInstanceComparesCodeVersion"_test = [] { Cases().NodeUpAckWithZeroInstanceComparesCodeVersion(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/NodeUpAckWithZeroInstanceFMRequestsUpgrade"_test = [] { Cases().NodeUpAckWithZeroInstanceFMRequestsUpgrade(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/NodeUpWithMisMatchVersionInstance"_test = [] { Cases().NodeUpWithMisMatchVersionInstance(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/CancelFabricUpgradeSanityTest"_test = [] { Cases().CancelFabricUpgradeSanityTest(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/UpgradeShouldBeDroppedIfRAIsNotReady_Fmm"_test = [] { Cases().UpgradeShouldBeDroppedIfRAIsNotReady_Fmm(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/UpgradeShouldBeDroppedIfRAIsNotReady_FM"_test = [] { Cases().UpgradeShouldBeDroppedIfRAIsNotReady_FM(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM"_test = [] { Cases().UpgradeShouldBeDroppedIfRAIsNotReady_FmmAndFM(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/CancelShouldBeDroppedIfRAIsNotReady_Fmm"_test = [] { Cases().CancelShouldBeDroppedIfRAIsNotReady_Fmm(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/CancelShouldBeDroppedIfRAIsNotReady_FM"_test = [] { Cases().CancelShouldBeDroppedIfRAIsNotReady_FM(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM"_test = [] { Cases().CancelShouldBeDroppedIfRAIsNotReady_FmmAndFM(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/Upgrade_NodeUpAck_InformsFT"_test = [] { Cases().Upgrade_NodeUpAck_InformsFT(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/Upgrade_UpgradeMessage_InformsFT"_test = [] { Cases().Upgrade_UpgradeMessage_InformsFT(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/Upgrade_UpgradeMessage_InformsFT_NegativeTest"_test = [] { Cases().Upgrade_UpgradeMessage_InformsFT_NegativeTest(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/Upgrade_UpgradeMessage_DoesNotInformFT_IfHostingDoesNotRestartReplica"_test = [] { Cases().Upgrade_UpgradeMessage_DoesNotInformFT_IfHostingDoesNotRestartReplica(); };
+    "StateMachine/TestStateMachine_FabricUpgradeSuite/Upgrade_TerminatesServiceHost"_test = [] { Cases().Upgrade_TerminatesServiceHost(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -6227,10 +6878,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_BuildIdle
 {
 protected:
-    TestStateMachine_BuildIdle() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_BuildIdle() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_BuildIdle() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_BuildIdle() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -6245,11 +6896,18 @@ bool TestStateMachine_BuildIdle::TestCleanup()
 {
     return scenarioTest_->Cleanup();
 }
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_BuildIdleSuite, TestStateMachine_BuildIdle)
+namespace TestStateMachine_BuildIdleSuite
+{
+struct Cases : TestStateMachine_BuildIdle
+{
+    void DuplicateBuildIdleReplyAfterReplicatorHasChangedRoleCausesReplicaOnRAToGoFromIBToSB();
+    void BuildIdleReplyIsConsideredForSamePrimaryEpochButDifferentFailoverEpoch();
+};
 
-BOOST_AUTO_TEST_CASE(DuplicateBuildIdleReplyAfterReplicatorHasChangedRoleCausesReplicaOnRAToGoFromIBToSB)
+void Cases::DuplicateBuildIdleReplyAfterReplicatorHasChangedRoleCausesReplicaOnRAToGoFromIBToSB()
 {
     scenarioTest_->AddFT(L"SP1", L"O Phase2_Catchup 411/000/422 1:1 CM [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S SB U N F 3:1]");
 
@@ -6258,7 +6916,7 @@ BOOST_AUTO_TEST_CASE(DuplicateBuildIdleReplyAfterReplicatorHasChangedRoleCausesR
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 411/000/422 1:1 CM [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S SB U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildIdleReplyIsConsideredForSamePrimaryEpochButDifferentFailoverEpoch)
+void Cases::BuildIdleReplyIsConsideredForSamePrimaryEpochButDifferentFailoverEpoch()
 {
     /*
     Build started in epoch e1
@@ -6274,9 +6932,15 @@ BOOST_AUTO_TEST_CASE(BuildIdleReplyIsConsideredForSamePrimaryEpochButDifferentFa
     scenarioTest_->ValidateFMMessage<MessageType::AddReplicaReply>();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_BuildIdleSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_BuildIdleSuite/DuplicateBuildIdleReplyAfterReplicatorHasChangedRoleCausesReplicaOnRAToGoFromIBToSB"_test = [] { Cases().DuplicateBuildIdleReplyAfterReplicatorHasChangedRoleCausesReplicaOnRAToGoFromIBToSB(); };
+    "StateMachine/TestStateMachine_BuildIdleSuite/BuildIdleReplyIsConsideredForSamePrimaryEpochButDifferentFailoverEpoch"_test = [] { Cases().BuildIdleReplyIsConsideredForSamePrimaryEpochButDifferentFailoverEpoch(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -6285,10 +6949,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_BuildSecondary
 {
 protected:
-    TestStateMachine_BuildSecondary() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_BuildSecondary() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_BuildSecondary() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_BuildSecondary() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void SetupBuildSecondaryToBeActivatedTestFromNone(
         wstring const & incomingReplica, 
@@ -6314,11 +6978,36 @@ bool TestStateMachine_BuildSecondary::TestCleanup()
     return scenarioTest_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_BuildSecondarySuite, TestStateMachine_BuildSecondary)
+namespace TestStateMachine_BuildSecondarySuite
+{
+struct Cases : TestStateMachine_BuildSecondary
+{
+    void BuildSecondary_ChangeRoleIdleToSecondary();
+    void BuildSecondary_CreateReplicaSecondaryLocalReplicaIdle();
+    void BuildSecondary_StaleActivateMessage();
+    void BuildSecondary_NewerPCEpochActivateMessage();
+    void BuildSecondary_DuplicateCreateReplicaReply();
+    void BuildSecondary_SecondaryDownDuringBuild();
+    void BuildSecondary_SecondaryDroppedDuringBuild();
+    void BuildSecondary_SecondaryRestartAndStandByDuringBuild();
+    void BuildSecondary_SecondaryRestartAndInBuildDuringBuild();
+    void BuildSecondary_SecondaryRestartAndDroppedDuringBuild();
+    void BuildSecondary_TransitionToBuildDuringDeactivatePhase();
+    void BuildSecondary_TransitionToBuildDuringActivatePhase();
+    void BuildSecondary_EndToEnd();
+    void BuildSecondary_ToBeActivated_DoReconfiguration_IBSameInstance();
+    void BuildSecondary_ToBeActivated_DoReconfiguration_Down();
+    void BuildSecondary_ToBeActivated_DoReconfiguration_RestartSB();
+    void BuildSecondary_ToBeActivated_DoReconfiguration_RestartIB();
+    void BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBSameInstance();
+    void BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBNewInstance();
+    void BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBDown();
+};
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_ChangeRoleIdleToSecondary)
+void Cases::BuildSecondary_ChangeRoleIdleToSecondary()
 {
     // If a retryable error is returned from RAP during replica open, then RA should retry the message
     // and not send the reply back to FM (which would mark the replica as dropped), defect#:1201758
@@ -6338,7 +7027,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_ChangeRoleIdleToSecondary)
     scenarioTest_->ValidateFT(L"SP1", L"O None 411/000/411 1:1 CM [S/N/I IB U N 0 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_CreateReplicaSecondaryLocalReplicaIdle)
+void Cases::BuildSecondary_CreateReplicaSecondaryLocalReplicaIdle()
 {
     // Regression test: 1445159
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/412 2:1 CM [N/N/I SB U N 0 2:1]");
@@ -6348,7 +7037,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_CreateReplicaSecondaryLocalReplicaIdle)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/412 2:1 CMS (sender:1) [N/N/I IC U N 0 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_StaleActivateMessage)
+void Cases::BuildSecondary_StaleActivateMessage()
 {
     // Regression Test: 1456393
     scenarioTest_->AddFT(L"SP1", L"O None 412/000/412 2:1 CM [S/N/I IB U N F 2:1] [P/N/P RD U N F 1:1]");
@@ -6360,7 +7049,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_StaleActivateMessage)
     scenarioTest_->ValidateFT(L"SP1", L"O None 412/000/412 2:1 CM [S/N/I IB U N F 2:1] [P/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_NewerPCEpochActivateMessage)
+void Cases::BuildSecondary_NewerPCEpochActivateMessage()
 {
     // Regression Test: 1481480
     scenarioTest_->AddFT(L"SP1", L"O None 411/423/423 2:1 CM [S/S/I IB U N F 2:1] [S/S/S RD U N F 3:1] [P/I/I RD D N F 1:1] [S/S/S RD U N F 4:1] [S/P/P RD U N F 5:1]");
@@ -6370,7 +7059,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_NewerPCEpochActivateMessage)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/423 2:1 CM [N/N/S SB U N F 2:1] [N/N/P RD U N F 5:1] [N/N/S RD U N F 3:1] [N/N/S RD U N F 4:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_DuplicateCreateReplicaReply)
+void Cases::BuildSecondary_DuplicateCreateReplicaReply()
 {
     scenarioTest_->AddFT(L"SP1", L"O Phase4_Activate 412/412/412 1:1 CM [P/P/P RD U N F 1:1] [S/I/I RD U N F 2:1] [S/S/S RD U N F 3:1]");
 
@@ -6381,7 +7070,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_DuplicateCreateReplicaReply)
 
 // Regression tests for 1224588
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryDownDuringBuild)
+void Cases::BuildSecondary_SecondaryDownDuringBuild()
 {
     // Replica down during build
 
@@ -6391,7 +7080,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryDownDuringBuild)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 412/000/414 1:1 CM [P/N/P RD U N F 1:1] [S/N/S IB D N R 2:1] [I/N/S RD U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryDroppedDuringBuild)
+void Cases::BuildSecondary_SecondaryDroppedDuringBuild()
 {
     // Replica dropped during build
 
@@ -6407,7 +7096,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryDroppedDuringBuild)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 412/000/414 1:1 CM [P/N/P RD U N F 1:1] [S/N/S DD D N F 2:1] [I/N/S RD U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryRestartAndStandByDuringBuild)
+void Cases::BuildSecondary_SecondaryRestartAndStandByDuringBuild()
 {
     // Replica in StandBy (new instance) during build of previous instance
 
@@ -6423,7 +7112,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryRestartAndStandByDuringBuild)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 412/000/414 1:1 CMNB [P/N/P RD U N F 1:1] [S/N/S SB U N F 2:2] [I/N/S RD U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryRestartAndInBuildDuringBuild)
+void Cases::BuildSecondary_SecondaryRestartAndInBuildDuringBuild()
 {
     // Replica in InBuild (new instance) during build of previous instance
 
@@ -6439,7 +7128,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryRestartAndInBuildDuringBuild)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 412/000/414 1:1 CMNB [P/N/P RD U N F 1:1] [S/N/S IC U N F 2:2] [I/N/S RD U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryRestartAndDroppedDuringBuild)
+void Cases::BuildSecondary_SecondaryRestartAndDroppedDuringBuild()
 {
     // Replica dropped (new instance) during build of previous instance
 
@@ -6457,7 +7146,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_SecondaryRestartAndDroppedDuringBuild)
 
 // Regression tests for 1611441
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_TransitionToBuildDuringDeactivatePhase)
+void Cases::BuildSecondary_TransitionToBuildDuringDeactivatePhase()
 {
     scenarioTest_->AddFT(L"SP1", L"O Phase3_Deactivate 412/000/414 1:1 CM [P/N/P RD U N F 1:1] [S/N/S IC U RA F 2:1] [I/N/S RD U N F 3:1]");
 
@@ -6471,7 +7160,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_TransitionToBuildDuringDeactivatePhase)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase3_Deactivate 412/000/414 1:1 CMJ [P/N/P RD U N F 1:1] [S/N/S IB U RA F 2:1] [I/N/S RD U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_TransitionToBuildDuringActivatePhase)
+void Cases::BuildSecondary_TransitionToBuildDuringActivatePhase()
 {
     scenarioTest_->AddFT(L"SP1", L"O Phase4_Activate 412/000/414 1:1 CM [P/N/P RD U N F 1:1] [S/N/S IC U RA F 2:1] [I/N/S RD U N F 3:1]");
 
@@ -6485,7 +7174,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_TransitionToBuildDuringActivatePhase)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase4_Activate 412/000/414 1:1 CM [P/N/P RD U N F 1:1] [S/N/S IB U RA F 2:1] [I/N/S RD U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_EndToEnd)
+void Cases::BuildSecondary_EndToEnd()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/755 {522:3} 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD D N F 2:1]");
 
@@ -6508,35 +7197,35 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_EndToEnd)
 }
 
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeActivated_DoReconfiguration_IBSameInstance)
+void Cases::BuildSecondary_ToBeActivated_DoReconfiguration_IBSameInstance()
 {
     SetupBuildSecondaryToBeActivatedTestFromNone(
         L"[S/S IB U 2:1]",
         L"O Phase2_Catchup 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB U N T 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeActivated_DoReconfiguration_Down)
+void Cases::BuildSecondary_ToBeActivated_DoReconfiguration_Down()
 {
     SetupBuildSecondaryToBeActivatedTestFromNone(
         L"[S/I RD D 2:1]",
         L"O Phase2_Catchup 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/I IB D N R 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeActivated_DoReconfiguration_RestartSB)
+void Cases::BuildSecondary_ToBeActivated_DoReconfiguration_RestartSB()
 {
     SetupBuildSecondaryToBeActivatedTestFromNone(
         L"[S/S SB U 2:2]",
         L"O Phase2_Catchup 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB D N R 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeActivated_DoReconfiguration_RestartIB)
+void Cases::BuildSecondary_ToBeActivated_DoReconfiguration_RestartIB()
 {
     SetupBuildSecondaryToBeActivatedTestFromNone(
         L"[S/S IB U 2:2]",
         L"O Phase2_Catchup 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB D N R 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBSameInstance)
+void Cases::BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBSameInstance()
 {
     SetupBuildSecondaryToBeActivatedTestFromReconfigStage(
         L"O Phase3_Deactivate 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB U RA D 2:1] [S/N/S RD U RA F 3:1]",
@@ -6544,7 +7233,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBS
         L"O Phase3_Deactivate 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB U RA D 2:1] [S/N/S RD U RA F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBNewInstance)
+void Cases::BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBNewInstance()
 {
     SetupBuildSecondaryToBeActivatedTestFromReconfigStage(
         L"O Phase3_Deactivate 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB U RA D 2:1] [S/N/S RD U RA F 3:1]",
@@ -6552,7 +7241,7 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBN
         L"O Phase3_Deactivate 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB D RA R 2:1] [S/N/S RD U RA F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBDown)
+void Cases::BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBDown()
 {
     SetupBuildSecondaryToBeActivatedTestFromReconfigStage(
         L"O Phase3_Deactivate 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB U RA D 2:1] [S/N/S RD U RA F 3:1]",
@@ -6560,9 +7249,33 @@ BOOST_AUTO_TEST_CASE(BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBD
         L"O Phase3_Deactivate 411/000/412 {411:0} 1:1 CMN [P/N/P RD U N F 1:1] [S/N/S IB D RA R 2:1] [S/N/S RD U RA F 3:1]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_BuildSecondarySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_ChangeRoleIdleToSecondary"_test = [] { Cases().BuildSecondary_ChangeRoleIdleToSecondary(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_CreateReplicaSecondaryLocalReplicaIdle"_test = [] { Cases().BuildSecondary_CreateReplicaSecondaryLocalReplicaIdle(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_StaleActivateMessage"_test = [] { Cases().BuildSecondary_StaleActivateMessage(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_NewerPCEpochActivateMessage"_test = [] { Cases().BuildSecondary_NewerPCEpochActivateMessage(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_DuplicateCreateReplicaReply"_test = [] { Cases().BuildSecondary_DuplicateCreateReplicaReply(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_SecondaryDownDuringBuild"_test = [] { Cases().BuildSecondary_SecondaryDownDuringBuild(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_SecondaryDroppedDuringBuild"_test = [] { Cases().BuildSecondary_SecondaryDroppedDuringBuild(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_SecondaryRestartAndStandByDuringBuild"_test = [] { Cases().BuildSecondary_SecondaryRestartAndStandByDuringBuild(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_SecondaryRestartAndInBuildDuringBuild"_test = [] { Cases().BuildSecondary_SecondaryRestartAndInBuildDuringBuild(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_SecondaryRestartAndDroppedDuringBuild"_test = [] { Cases().BuildSecondary_SecondaryRestartAndDroppedDuringBuild(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_TransitionToBuildDuringDeactivatePhase"_test = [] { Cases().BuildSecondary_TransitionToBuildDuringDeactivatePhase(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_TransitionToBuildDuringActivatePhase"_test = [] { Cases().BuildSecondary_TransitionToBuildDuringActivatePhase(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_EndToEnd"_test = [] { Cases().BuildSecondary_EndToEnd(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_ToBeActivated_DoReconfiguration_IBSameInstance"_test = [] { Cases().BuildSecondary_ToBeActivated_DoReconfiguration_IBSameInstance(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_ToBeActivated_DoReconfiguration_Down"_test = [] { Cases().BuildSecondary_ToBeActivated_DoReconfiguration_Down(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_ToBeActivated_DoReconfiguration_RestartSB"_test = [] { Cases().BuildSecondary_ToBeActivated_DoReconfiguration_RestartSB(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_ToBeActivated_DoReconfiguration_RestartIB"_test = [] { Cases().BuildSecondary_ToBeActivated_DoReconfiguration_RestartIB(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBSameInstance"_test = [] { Cases().BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBSameInstance(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBNewInstance"_test = [] { Cases().BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBNewInstance(); };
+    "StateMachine/TestStateMachine_BuildSecondarySuite/BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBDown"_test = [] { Cases().BuildSecondary_ToBeDeactivated_Phase3_DoReconfiguration_IBDown(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 void TestStateMachine_BuildSecondary::SetupBuildSecondaryToBeActivatedTestFromNone(wstring const & incomingReplica, wstring const & expected)
 {
@@ -6594,10 +7307,10 @@ void TestStateMachine_BuildSecondary::SetupBuildSecondaryToBeActivatedTestFromRe
 class TestStateMachine_Endpoints
 {
 protected:
-    TestStateMachine_Endpoints() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_Endpoints() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_Endpoints() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_Endpoints() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -6614,11 +7327,17 @@ bool TestStateMachine_Endpoints::TestCleanup()
     return scenarioTest_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_EndpointsSuite, TestStateMachine_Endpoints)
+namespace TestStateMachine_EndpointsSuite
+{
+struct Cases : TestStateMachine_Endpoints
+{
+    void Endpoints_DoReconfiguration();
+};
 
-BOOST_AUTO_TEST_CASE(Endpoints_DoReconfiguration)
+void Cases::Endpoints_DoReconfiguration()
 {
     // defect#:1579052
 
@@ -6629,9 +7348,14 @@ BOOST_AUTO_TEST_CASE(Endpoints_DoReconfiguration)
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 411/000/412 1:1 CMN [P/N/P RD U N 0 1:1 s:s1 r:e1][S/N/S RD U N 0 2:1 s:s2 r:e2][I/N/S RD U N 0 3:1 s:s3 r:e3]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_EndpointsSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_EndpointsSuite/Endpoints_DoReconfiguration"_test = [] { Cases().Endpoints_DoReconfiguration(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -6640,10 +7364,10 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_CreateReplica
 {
 protected:
-    TestStateMachine_CreateReplica() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_CreateReplica() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_CreateReplica() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_CreateReplica() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void ValidateReplicaRecreateDueToEpochChangeInner(
         wstring const & log,
@@ -6744,11 +7468,29 @@ void TestStateMachine_CreateReplica::CreateReplicaTestHelper(wstring const & ini
     test.ValidateFT(shortName, expected);
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_CreateReplicaSuite, TestStateMachine_CreateReplica)
+namespace TestStateMachine_CreateReplicaSuite
+{
+struct Cases : TestStateMachine_CreateReplica
+{
+    void ReplicaRecreateDueToEpochChange();
+    void PersistedReplicaRestartInDataLoss();
+    void ReplicaCreateTest();
+    void OpenReplicaReturnsReplyImmediately();
+    void NewSecondaryInBuildReplica_DoesNotSetDeactivationEpoch();
+    void NewIdleInBuildReplica_SetsDeactivationEpoch();
+    void RebuildIdleReplica_SetsDeactivationEpoch();
+    void RebuildSecondaryReplica_DoesNotSetDeactivationEpoch();
+    void RebuildSecondaryReplica_NotInConfig_DoesNotSetDeactivationEpoch();
+    void CreateReplica_UpgradingNode_IsIgnored();
+    void CreateReplica_PCIsSaved();
+    void CreateReplica_PCIsResetForIdle();
+    void CreateReplica_PCIsResetIfIncomingRoleIsIdle();
+};
 
-BOOST_AUTO_TEST_CASE(ReplicaRecreateDueToEpochChange)
+void Cases::ReplicaRecreateDueToEpochChange()
 {
     wstring const NoPCEpochInitial = L"O None 000/000/411 1:1 CM [N/N/I IB U N F 1:1]";
     wstring const NoPCEpochMessage = L"000/422 [N/S IB U 1:1]";
@@ -6794,7 +7536,7 @@ BOOST_AUTO_TEST_CASE(ReplicaRecreateDueToEpochChange)
         CCEpochGreaterThanPCEpochVolatile);
 }
 
-BOOST_AUTO_TEST_CASE(PersistedReplicaRestartInDataLoss)
+void Cases::PersistedReplicaRestartInDataLoss()
 {
     // Regression Test: #1464139
     // Replica exists on secondary RA as I, IB in epoch 411
@@ -6830,21 +7572,21 @@ BOOST_AUTO_TEST_CASE(PersistedReplicaRestartInDataLoss)
     GetScenarioTest().ValidateFT(L"SP1", L"O None 000/000/522 {422:0} 1:2 CMS (sender:2) [N/N/I IC U N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaCreateTest)
+void Cases::ReplicaCreateTest()
 {
     ReplicaCreateTestHelper<MessageType::AddPrimary>(L"SP1", L"000/411 [N/P RD U 1:1]", L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]");
     ReplicaCreateTestHelper<MessageType::AddPrimary>(L"SV1", L"000/411 [N/P RD U 1:1]", L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]");
     ReplicaCreateTestHelper<MessageType::AddInstance>(L"SL1", L"000/411 [N/N RD U 1:1]", L"O None 000/000/411 {000:-1} 1:1 S [N/N/N IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(OpenReplicaReturnsReplyImmediately)
+void Cases::OpenReplicaReturnsReplyImmediately()
 {
     GetScenarioTest().AddFT(L"SP1", L"O None 000/000/422 1:1 CM [N/N/I IB U N F 1:1]");
     GetScenarioTest().ProcessRemoteRAMessageAndDrain<MessageType::CreateReplica>(2, L"SP1", L"000/422 [N/I IB U 1:1]");
     GetScenarioTest().ValidateRAMessage<MessageType::CreateReplicaReply>(2, L"SP1", L"000/422 [N/I IB U 1:1] Success");
 }
 
-BOOST_AUTO_TEST_CASE(NewSecondaryInBuildReplica_DoesNotSetDeactivationEpoch)
+void Cases::NewSecondaryInBuildReplica_DoesNotSetDeactivationEpoch()
 {
     CreateReplicaTestHelper(
         L"C None 000/000/411 1:1 -",
@@ -6852,7 +7594,7 @@ BOOST_AUTO_TEST_CASE(NewSecondaryInBuildReplica_DoesNotSetDeactivationEpoch)
         L"O None 000/000/413 {000:-2} 3:2 S (sender:2) [N/N/I IC U N F 1:1:3:2]");
 }
 
-BOOST_AUTO_TEST_CASE(NewIdleInBuildReplica_SetsDeactivationEpoch)
+void Cases::NewIdleInBuildReplica_SetsDeactivationEpoch()
 {
     CreateReplicaTestHelper(
         L"C None 000/000/411 1:1 -",
@@ -6860,7 +7602,7 @@ BOOST_AUTO_TEST_CASE(NewIdleInBuildReplica_SetsDeactivationEpoch)
         L"O None 000/000/413 3:2 S (sender:2) [N/N/I IC U N F 1:1:3:2]");
 }
 
-BOOST_AUTO_TEST_CASE(RebuildIdleReplica_SetsDeactivationEpoch)
+void Cases::RebuildIdleReplica_SetsDeactivationEpoch()
 {
     CreateReplicaTestHelper(
         L"O None 000/000/413 {413:0} 1:1 CM [N/N/I SB U N F 1:1:3:1]",
@@ -6868,7 +7610,7 @@ BOOST_AUTO_TEST_CASE(RebuildIdleReplica_SetsDeactivationEpoch)
         L"O None 000/000/533 {533:0} 1:1 CMS (sender:2) [N/N/I IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(RebuildSecondaryReplica_DoesNotSetDeactivationEpoch)
+void Cases::RebuildSecondaryReplica_DoesNotSetDeactivationEpoch()
 {
     CreateReplicaTestHelper(
         L"O None 000/000/413 {413:0} 1:1 CM [N/N/I SB U N F 1:1:3:1]",
@@ -6876,7 +7618,7 @@ BOOST_AUTO_TEST_CASE(RebuildSecondaryReplica_DoesNotSetDeactivationEpoch)
         L"O None 000/000/533 {413:0} 1:1 CMS (sender:2) [N/N/I IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(RebuildSecondaryReplica_NotInConfig_DoesNotSetDeactivationEpoch)
+void Cases::RebuildSecondaryReplica_NotInConfig_DoesNotSetDeactivationEpoch()
 {
     CreateReplicaTestHelper(
         L"O None 000/000/413 {413:0} 1:1 CM [N/N/S SB U N F 1:1] [N/N/P RD U N F 2:1]",
@@ -6884,7 +7626,7 @@ BOOST_AUTO_TEST_CASE(RebuildSecondaryReplica_NotInConfig_DoesNotSetDeactivationE
         L"O None 413/000/533 {413:0} 1:1 CMS (sender:2) [S/N/I IC U N F 1:1] [P/N/P RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica_UpgradingNode_IsIgnored)
+void Cases::CreateReplica_UpgradingNode_IsIgnored()
 {
     auto & test = GetScenarioTest();
     
@@ -6896,7 +7638,7 @@ BOOST_AUTO_TEST_CASE(CreateReplica_UpgradingNode_IsIgnored)
     test.ValidateRAMessage<MessageType::CreateReplicaReply>(2);
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica_PCIsSaved)
+void Cases::CreateReplica_PCIsSaved()
 {
     CreateReplicaTestHelper(
         L"O None 000/000/411 1:1 CM [N/N/S SB U N F 1:1] [N/N/P RD U N F 2:1]",
@@ -6904,7 +7646,7 @@ BOOST_AUTO_TEST_CASE(CreateReplica_PCIsSaved)
         L"O None 411/000/411 1:1 CMS [S/N/I IC U N F 1:1] [P/N/P RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica_PCIsResetForIdle)
+void Cases::CreateReplica_PCIsResetForIdle()
 {
     CreateReplicaTestHelper(
         L"O None 000/000/411 1:1 CM [N/N/S SB U N F 1:1] [N/N/P RD U N F 2:1]",
@@ -6912,7 +7654,7 @@ BOOST_AUTO_TEST_CASE(CreateReplica_PCIsResetForIdle)
         L"O None 000/000/411 1:1 CMS [N/N/I IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica_PCIsResetIfIncomingRoleIsIdle)
+void Cases::CreateReplica_PCIsResetIfIncomingRoleIsIdle()
 {
     CreateReplicaTestHelper(
         L"O None 411/000/411 1:1 CM [S/N/S SB U N F 1:1] [P/N/P RD U N F 2:1]",
@@ -6920,9 +7662,26 @@ BOOST_AUTO_TEST_CASE(CreateReplica_PCIsResetIfIncomingRoleIsIdle)
         L"O None 000/000/411 1:1 CMS [N/N/I IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_CreateReplicaSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_CreateReplicaSuite/ReplicaRecreateDueToEpochChange"_test = [] { Cases().ReplicaRecreateDueToEpochChange(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/PersistedReplicaRestartInDataLoss"_test = [] { Cases().PersistedReplicaRestartInDataLoss(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/ReplicaCreateTest"_test = [] { Cases().ReplicaCreateTest(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/OpenReplicaReturnsReplyImmediately"_test = [] { Cases().OpenReplicaReturnsReplyImmediately(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/NewSecondaryInBuildReplica_DoesNotSetDeactivationEpoch"_test = [] { Cases().NewSecondaryInBuildReplica_DoesNotSetDeactivationEpoch(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/NewIdleInBuildReplica_SetsDeactivationEpoch"_test = [] { Cases().NewIdleInBuildReplica_SetsDeactivationEpoch(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/RebuildIdleReplica_SetsDeactivationEpoch"_test = [] { Cases().RebuildIdleReplica_SetsDeactivationEpoch(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/RebuildSecondaryReplica_DoesNotSetDeactivationEpoch"_test = [] { Cases().RebuildSecondaryReplica_DoesNotSetDeactivationEpoch(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/RebuildSecondaryReplica_NotInConfig_DoesNotSetDeactivationEpoch"_test = [] { Cases().RebuildSecondaryReplica_NotInConfig_DoesNotSetDeactivationEpoch(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/CreateReplica_UpgradingNode_IsIgnored"_test = [] { Cases().CreateReplica_UpgradingNode_IsIgnored(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/CreateReplica_PCIsSaved"_test = [] { Cases().CreateReplica_PCIsSaved(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/CreateReplica_PCIsResetForIdle"_test = [] { Cases().CreateReplica_PCIsResetForIdle(); };
+    "StateMachine/TestStateMachine_CreateReplicaSuite/CreateReplica_PCIsResetIfIncomingRoleIsIdle"_test = [] { Cases().CreateReplica_PCIsResetIfIncomingRoleIsIdle(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -6980,11 +7739,18 @@ void TestStateMachine_LfumReply::ProcessLfumReplyTestHelper(GenerationNumberSour
     scenarioTest.GenerationStateHelper.VerifyGeneration(scenarioTest.GenerationStateHelper.GetOther(source), 1, otherInitialSendGeneration, otherInitialReceiveGeneration, otherInitialProposedGeneration);
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_LfumReplySuite, TestStateMachine_LfumReply)
+namespace TestStateMachine_LfumReplySuite
+{
+struct Cases : TestStateMachine_LfumReply
+{
+    void LfumReplyStalenessCheck();
+    void LfumReplySetsGeneration();
+};
 
-BOOST_AUTO_TEST_CASE(LfumReplyStalenessCheck)
+void Cases::LfumReplyStalenessCheck()
 {
     // All generation messages should be rejected except those that match the receive generation
     // The source receive generation is 2
@@ -7001,15 +7767,21 @@ BOOST_AUTO_TEST_CASE(LfumReplyStalenessCheck)
     ProcessLfumReplyStalenessCheckTestHelper(GenerationNumberSource::FMM, L"g:1:6,fmm");
 }
 
-BOOST_AUTO_TEST_CASE(LfumReplySetsGeneration)
+void Cases::LfumReplySetsGeneration()
 {
     ProcessLfumReplyTestHelper(GenerationNumberSource::FM, L"g:1:2,fm");
     ProcessLfumReplyTestHelper(GenerationNumberSource::FMM, L"g:1:2,fmm");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_LfumReplySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_LfumReplySuite/LfumReplyStalenessCheck"_test = [] { Cases().LfumReplyStalenessCheck(); };
+    "StateMachine/TestStateMachine_LfumReplySuite/LfumReplySetsGeneration"_test = [] { Cases().LfumReplySetsGeneration(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -7105,16 +7877,23 @@ void TestStateMachine_GenerationProposal::GenerationProposalUpdatesGenerationTes
     }
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_GenerationProposalSuite, TestStateMachine_GenerationProposal)
+namespace TestStateMachine_GenerationProposalSuite
+{
+struct Cases : TestStateMachine_GenerationProposal
+{
+    void GenerationProposalReplyMessageTest();
+    void GenerationProposalUpdatesGenerationTest1();
+};
 
-BOOST_AUTO_TEST_CASE(GenerationProposalReplyMessageTest)
+void Cases::GenerationProposalReplyMessageTest()
 {
     GenerationProposalReplyTestHelper(GenerationNumberSource::FMM, true);
     GenerationProposalReplyTestHelper(GenerationNumberSource::FM, false);
 }
-BOOST_AUTO_TEST_CASE(GenerationProposalUpdatesGenerationTest1)
+void Cases::GenerationProposalUpdatesGenerationTest1()
 {
     // the initial proposed generation is 3
     // so only a gen proposal with 4 should cause an update
@@ -7127,9 +7906,15 @@ BOOST_AUTO_TEST_CASE(GenerationProposalUpdatesGenerationTest1)
     GenerationProposalUpdatesGenerationTest(GenerationNumberSource::FM, 4, L"g:1:4,fm 1:4", true);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_GenerationProposalSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_GenerationProposalSuite/GenerationProposalReplyMessageTest"_test = [] { Cases().GenerationProposalReplyMessageTest(); };
+    "StateMachine/TestStateMachine_GenerationProposalSuite/GenerationProposalUpdatesGenerationTest1"_test = [] { Cases().GenerationProposalUpdatesGenerationTest1(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -7189,43 +7974,64 @@ public:
 
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_NullFTSuite, TestStateMachine_NullFT)
+namespace TestStateMachine_NullFTSuite
+{
+struct Cases : TestStateMachine_NullFT
+{
+    void AddInstance();
+    void CreateReplica();
+    void AddPrimary();
+    void RemoveInstance();
+    void DeleteReplica();
+    void GetLSN();
+};
 
-BOOST_AUTO_TEST_CASE(AddInstance)
+void Cases::AddInstance()
 {
     TestHelperForFMMessage<MessageType::AddInstance>(L"SL1", L"000/411 [N/N RD U 1:1]", L"O None 000/000/411 {000:-1} 1:1 S [N/N/N IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(CreateReplica)
+void Cases::CreateReplica()
 {
     TestHelperForRAMessage<MessageType::CreateReplica>(L"SV1", L"000/411 [N/I RD U 1:1]", L"O None 000/000/411 1:1 S (sender:2) [N/N/I IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(AddPrimary)
+void Cases::AddPrimary()
 {
     TestHelperForFMMessage<MessageType::AddPrimary>(L"SV1", L"000/411 [N/P RD U 1:1]", L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstance)
+void Cases::RemoveInstance()
 {
     TestHelperForFMMessage<MessageType::RemoveInstance>(L"SL1", L"000/411 [N/N RD U 1:1]", L"C None 000/000/411 1:1 LP");
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplica)
+void Cases::DeleteReplica()
 {
     TestHelperForFMMessage<MessageType::DeleteReplica>(L"SP1", L"000/411 [N/P RD U 1:1]", L"C None 000/000/411 1:1 LP");
 }
 
-BOOST_AUTO_TEST_CASE(GetLSN)
+void Cases::GetLSN()
 {
     TestHelperForRAMessage<MessageType::GetLSN>(L"SP1", L"000/411 [N/S RD U 1:1]", L"");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_NullFTSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_NullFTSuite/AddInstance"_test = [] { Cases().AddInstance(); };
+    "StateMachine/TestStateMachine_NullFTSuite/CreateReplica"_test = [] { Cases().CreateReplica(); };
+    "StateMachine/TestStateMachine_NullFTSuite/AddPrimary"_test = [] { Cases().AddPrimary(); };
+    "StateMachine/TestStateMachine_NullFTSuite/RemoveInstance"_test = [] { Cases().RemoveInstance(); };
+    "StateMachine/TestStateMachine_NullFTSuite/DeleteReplica"_test = [] { Cases().DeleteReplica(); };
+    "StateMachine/TestStateMachine_NullFTSuite/GetLSN"_test = [] { Cases().GetLSN(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
 
@@ -7234,10 +8040,10 @@ namespace UpdateReplicatorConfiguration
     class TestStateMachine_UpdateReplicatorConfiguration
     {
     protected:
-        TestStateMachine_UpdateReplicatorConfiguration() { BOOST_REQUIRE(TestSetup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        ~TestStateMachine_UpdateReplicatorConfiguration() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestStateMachine_UpdateReplicatorConfiguration() { expect(TestSetup()) << fatal; }
+        bool TestSetup();
+        ~TestStateMachine_UpdateReplicatorConfiguration() { expect(TestCleanup()) << fatal; }
+        bool TestCleanup();
 
         void RunRemoteReplicaComparisonTest(wstring const & ftRemoteReplicas, wstring const & replicatorRemoteReplicas, bool expected);
         void RunRemoteReplicaComparisonTestInner(wstring const & ftPrefix, wstring const & msg, bool expected);
@@ -7277,11 +8083,23 @@ namespace UpdateReplicatorConfiguration
         Verify::AreEqualLogOnError(expected, test.GetFT(L"SP1").IsUpdateReplicatorConfiguration, L"IsUpdateReplicatorConfiguration");
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateReplicatorConfigurationSuite, TestStateMachine_UpdateReplicatorConfiguration)
+namespace TestStateMachine_UpdateReplicatorConfigurationSuite
+{
+struct Cases : TestStateMachine_UpdateReplicatorConfiguration
+{
+    void Success();
+    void CatchupReplyMarksItAsUpdated();
+    void Replicator_ReplicaId_IsNotEqual_RA_ReplicaId();
+    void Replicator_InstanceId_IsNotEqual_RA_InstanceId();
+    void Replicator_IsUp_RA_IsDown();
+    void Replicator_IsOther_RA_IsDropped();
+    void Replicator_IsOther_RA_IsInBuild();
+};
 
-    BOOST_AUTO_TEST_CASE(Success)
+    void Cases::Success()
     {
         RunRemoteReplicaComparisonTest(
             L"[S/S/S RD U N F 2:1]",
@@ -7289,7 +8107,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateReplicatorConfigurationSuite, Te
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(CatchupReplyMarksItAsUpdated)
+    void Cases::CatchupReplyMarksItAsUpdated()
     {
         RunRemoteReplicaComparisonTestInner(
             L"O Phase0_Demote 411/000/422 1:1 CMB [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:2]",
@@ -7297,7 +8115,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateReplicatorConfigurationSuite, Te
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(Replicator_ReplicaId_IsNotEqual_RA_ReplicaId)
+    void Cases::Replicator_ReplicaId_IsNotEqual_RA_ReplicaId()
     {
         // Replicator has a different replica id for the same node as the RA
         RunRemoteReplicaComparisonTest(
@@ -7306,7 +8124,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateReplicatorConfigurationSuite, Te
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(Replicator_InstanceId_IsNotEqual_RA_InstanceId)
+    void Cases::Replicator_InstanceId_IsNotEqual_RA_InstanceId()
     {
         // Replicator has a different replica id for the same node as the RA
         RunRemoteReplicaComparisonTest(
@@ -7315,7 +8133,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateReplicatorConfigurationSuite, Te
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(Replicator_IsUp_RA_IsDown)
+    void Cases::Replicator_IsUp_RA_IsDown()
     {
         RunRemoteReplicaComparisonTest(
             L"[S/S/S RD D N F 2:1]",
@@ -7323,7 +8141,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateReplicatorConfigurationSuite, Te
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(Replicator_IsOther_RA_IsDropped)
+    void Cases::Replicator_IsOther_RA_IsDropped()
     {
         RunRemoteReplicaComparisonTest(
             L"[S/S/S DD D N F 2:1]",
@@ -7346,7 +8164,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateReplicatorConfigurationSuite, Te
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(Replicator_IsOther_RA_IsInBuild)
+    void Cases::Replicator_IsOther_RA_IsInBuild()
     {
         RunRemoteReplicaComparisonTest(
             L"[S/S/S RD U N F 2:1]",
@@ -7359,9 +8177,20 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateReplicatorConfigurationSuite, Te
             true);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_UpdateReplicatorConfigurationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_UpdateReplicatorConfigurationSuite/Success"_test = [] { Cases().Success(); };
+    "StateMachine/TestStateMachine_UpdateReplicatorConfigurationSuite/CatchupReplyMarksItAsUpdated"_test = [] { Cases().CatchupReplyMarksItAsUpdated(); };
+    "StateMachine/TestStateMachine_UpdateReplicatorConfigurationSuite/Replicator_ReplicaId_IsNotEqual_RA_ReplicaId"_test = [] { Cases().Replicator_ReplicaId_IsNotEqual_RA_ReplicaId(); };
+    "StateMachine/TestStateMachine_UpdateReplicatorConfigurationSuite/Replicator_InstanceId_IsNotEqual_RA_InstanceId"_test = [] { Cases().Replicator_InstanceId_IsNotEqual_RA_InstanceId(); };
+    "StateMachine/TestStateMachine_UpdateReplicatorConfigurationSuite/Replicator_IsUp_RA_IsDown"_test = [] { Cases().Replicator_IsUp_RA_IsDown(); };
+    "StateMachine/TestStateMachine_UpdateReplicatorConfigurationSuite/Replicator_IsOther_RA_IsDropped"_test = [] { Cases().Replicator_IsOther_RA_IsDropped(); };
+    "StateMachine/TestStateMachine_UpdateReplicatorConfigurationSuite/Replicator_IsOther_RA_IsInBuild"_test = [] { Cases().Replicator_IsOther_RA_IsInBuild(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 
 # pragma region Public API Report Fault
@@ -7369,11 +8198,11 @@ BOOST_AUTO_TEST_SUITE_END()
 class TestStateMachine_ClientReportFault
 {
 protected:
-    TestStateMachine_ClientReportFault() { BOOST_REQUIRE(TestSetup()); }
+    TestStateMachine_ClientReportFault() { expect(TestSetup()) << fatal; }
 
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_ClientReportFault() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    ~TestStateMachine_ClientReportFault() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void ObliterateWithAppHostDownTestHelper(wstring const & initial);
     void ObliterateDirectTestHelper(wstring const & shortName);
@@ -7526,18 +8355,37 @@ void TestStateMachine_ClientReportFault::ObliterateDirectTestHelper(wstring cons
     }
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ClientReportFaultSuite, TestStateMachine_ClientReportFault)
+namespace TestStateMachine_ClientReportFaultSuite
+{
+struct Cases : TestStateMachine_ClientReportFault
+{
+    void MissingPartitionReturnsReplicaNotFound();
+    void MissingReplicaReturnsReplicaNotFound();
+    void TransientFaultForStatelessCompletesWithUnsupported();
+    void TransientFaultForStatefulVolatileCompletesWithUnsupported();
+    void ForceNotSupportedForRestart();
+    void ForceNotSupportedForAdHoc();
+    void NotReadyTests();
+    void SuccessTests();
+    void Obliterate_DownReplicaTest();
+    void Obliterate_UpReplicaTest();
+    void Obliterate_ClosingReplicaTest();
+    void Obliterate_ICReplicaTest();
+    void Obliterate_SystemReplicaTest();
+    void FTDeleteRacingWithReportFaultCompletesContext();
+};
 
-BOOST_AUTO_TEST_CASE(MissingPartitionReturnsReplicaNotFound)
+void Cases::MissingPartitionReturnsReplicaNotFound()
 {
     auto & scenarioTest = GetScenarioTest();
     scenarioTest.ProcessRequestReceiverContextAndDrain<MessageType::ClientReportFaultRequest>(L"z", L"Node1 SL1 1 Permanent");
     scenarioTest.ValidateRequestReceiverContextReply<MessageType::ClientReportFaultReply>(L"z", L"FABRIC_E_REPLICA_DOES_NOT_EXIST Cannot close replica as provided partition does not exist.");
 }
 
-BOOST_AUTO_TEST_CASE(MissingReplicaReturnsReplicaNotFound)
+void Cases::MissingReplicaReturnsReplicaNotFound()
 {
     // Replica Id on node = 1
     // Replica Id in message = 2
@@ -7550,7 +8398,7 @@ BOOST_AUTO_TEST_CASE(MissingReplicaReturnsReplicaNotFound)
         L"Cannot close replica as provided ReplicaId do not match.");
 }
 
-BOOST_AUTO_TEST_CASE(TransientFaultForStatelessCompletesWithUnsupported)
+void Cases::TransientFaultForStatelessCompletesWithUnsupported()
 {
     TestScenarioWithError(
         L"SL1",
@@ -7560,7 +8408,7 @@ BOOST_AUTO_TEST_CASE(TransientFaultForStatelessCompletesWithUnsupported)
         L"Non persisted replica cannot be restarted. Please remove this replica.");
 }
 
-BOOST_AUTO_TEST_CASE(TransientFaultForStatefulVolatileCompletesWithUnsupported)
+void Cases::TransientFaultForStatefulVolatileCompletesWithUnsupported()
 {
     TestScenarioWithError(
         L"SV1",
@@ -7570,7 +8418,7 @@ BOOST_AUTO_TEST_CASE(TransientFaultForStatefulVolatileCompletesWithUnsupported)
         L"Non persisted replica cannot be restarted. Please remove this replica.");
 }
 
-BOOST_AUTO_TEST_CASE(ForceNotSupportedForRestart)
+void Cases::ForceNotSupportedForRestart()
 {
     TestScenarioWithError(
         L"SP1",
@@ -7580,7 +8428,7 @@ BOOST_AUTO_TEST_CASE(ForceNotSupportedForRestart)
         L"Force parameter not supported for restarting replica.");
 }
 
-BOOST_AUTO_TEST_CASE(ForceNotSupportedForAdHoc)
+void Cases::ForceNotSupportedForAdHoc()
 {
     TestScenarioWithError(
         L"ASP1",
@@ -7590,7 +8438,7 @@ BOOST_AUTO_TEST_CASE(ForceNotSupportedForAdHoc)
         L"Cannot close replica using Force for AdHoc type replica.");
 }
 
-BOOST_AUTO_TEST_CASE(NotReadyTests)
+void Cases::NotReadyTests()
 {
     // Stateless
     // Only Ready and Up and !Closing replicas can be report faulted on
@@ -7614,7 +8462,7 @@ BOOST_AUTO_TEST_CASE(NotReadyTests)
     TestNotReadyScenario(L"SP1", L"O None 000/000/411 1:1 1 S [N/N/P SB U N F 1:1]", L"Node1 SP1 1 Permanent");
 }
 
-BOOST_AUTO_TEST_CASE(SuccessTests)
+void Cases::SuccessTests()
 {
     TestSuccessScenario(
         L"SL1",
@@ -7641,32 +8489,32 @@ BOOST_AUTO_TEST_CASE(SuccessTests)
         L"O None 000/000/411 1:1 CMHr [N/N/P RD U N F 1:1");
 }
 
-BOOST_AUTO_TEST_CASE(Obliterate_DownReplicaTest)
+void Cases::Obliterate_DownReplicaTest()
 {
     ObliterateWithAppHostDownTestHelper(L"O None 000/000/411 1:1 - [N/N/P RD D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(Obliterate_UpReplicaTest)
+void Cases::Obliterate_UpReplicaTest()
 {
     ObliterateWithAppHostDownTestHelper(L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(Obliterate_ClosingReplicaTest)
+void Cases::Obliterate_ClosingReplicaTest()
 {
     ObliterateWithAppHostDownTestHelper(L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(Obliterate_ICReplicaTest)
+void Cases::Obliterate_ICReplicaTest()
 {
     ObliterateDirectTestHelper(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(Obliterate_SystemReplicaTest)
+void Cases::Obliterate_SystemReplicaTest()
 {
     ObliterateDirectTestHelper(L"FM");
 }
 
-BOOST_AUTO_TEST_CASE(FTDeleteRacingWithReportFaultCompletesContext)
+void Cases::FTDeleteRacingWithReportFaultCompletesContext()
 {
     // TODO: File bug to fix this
     //// In this test enqueue a job item but delete the FT before the job item runs
@@ -7687,9 +8535,27 @@ BOOST_AUTO_TEST_CASE(FTDeleteRacingWithReportFaultCompletesContext)
     //scenarioTest.ValidateRequestReceiverContextReply<MessageType::ClientReportFaultReply>(L"z", L"FABRIC_E_REPLICA_DOES_NOT_EXIST");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ClientReportFaultSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/MissingPartitionReturnsReplicaNotFound"_test = [] { Cases().MissingPartitionReturnsReplicaNotFound(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/MissingReplicaReturnsReplicaNotFound"_test = [] { Cases().MissingReplicaReturnsReplicaNotFound(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/TransientFaultForStatelessCompletesWithUnsupported"_test = [] { Cases().TransientFaultForStatelessCompletesWithUnsupported(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/TransientFaultForStatefulVolatileCompletesWithUnsupported"_test = [] { Cases().TransientFaultForStatefulVolatileCompletesWithUnsupported(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/ForceNotSupportedForRestart"_test = [] { Cases().ForceNotSupportedForRestart(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/ForceNotSupportedForAdHoc"_test = [] { Cases().ForceNotSupportedForAdHoc(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/NotReadyTests"_test = [] { Cases().NotReadyTests(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/SuccessTests"_test = [] { Cases().SuccessTests(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/Obliterate_DownReplicaTest"_test = [] { Cases().Obliterate_DownReplicaTest(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/Obliterate_UpReplicaTest"_test = [] { Cases().Obliterate_UpReplicaTest(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/Obliterate_ClosingReplicaTest"_test = [] { Cases().Obliterate_ClosingReplicaTest(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/Obliterate_ICReplicaTest"_test = [] { Cases().Obliterate_ICReplicaTest(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/Obliterate_SystemReplicaTest"_test = [] { Cases().Obliterate_SystemReplicaTest(); };
+    "StateMachine/TestStateMachine_ClientReportFaultSuite/FTDeleteRacingWithReportFaultCompletesContext"_test = [] { Cases().FTDeleteRacingWithReportFaultCompletesContext(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 
 # pragma endregion
@@ -7699,10 +8565,10 @@ namespace RuntimeDown
     class TestStateMachine_RuntimeDown
     {
     protected:
-        TestStateMachine_RuntimeDown() { BOOST_REQUIRE(TestSetup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        ~TestStateMachine_RuntimeDown() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestStateMachine_RuntimeDown() { expect(TestSetup()) << fatal; }
+        bool TestSetup();
+        ~TestStateMachine_RuntimeDown() { expect(TestCleanup()) << fatal; }
+        bool TestCleanup();
 
         ScenarioTestHolderUPtr holder_;
     };
@@ -7718,11 +8584,17 @@ namespace RuntimeDown
         holder_.reset();
         return true;
     }
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RuntimeDownSuite, TestStateMachine_RuntimeDown)
+namespace TestStateMachine_RuntimeDownSuite
+{
+struct Cases : TestStateMachine_RuntimeDown
+{
+    void RuntimeDownSanityTest();
+};
 
-    BOOST_AUTO_TEST_CASE(RuntimeDownSanityTest)
+    void Cases::RuntimeDownSanityTest()
     {
         auto & test = holder_->ScenarioTestObj;
 
@@ -7737,9 +8609,14 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RuntimeDownSuite, TestStateMachine_Run
         Verify::IsTrueLogOnError(persistedFT.LocalReplicaClosePending.IsSet, wformatString("Persisted should close {0}", persistedFT));
         test.ValidateNoFMMessages();
     }
-    BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_RuntimeDownSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_RuntimeDownSuite/RuntimeDownSanityTest"_test = [] { Cases().RuntimeDownSanityTest(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 
 namespace Deactivate
@@ -7747,10 +8624,10 @@ namespace Deactivate
     class TestStateMachine_Deactivate
     {
     protected:
-        TestStateMachine_Deactivate() { BOOST_REQUIRE(TestSetup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        ~TestStateMachine_Deactivate() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestStateMachine_Deactivate() { expect(TestSetup()) << fatal; }
+        bool TestSetup();
+        ~TestStateMachine_Deactivate() { expect(TestCleanup()) << fatal; }
+        bool TestCleanup();
 
         void AddFT(wstring const & deactivationInfo);
         void ValidateDeactivationInfo(wstring const & expected);
@@ -7795,11 +8672,22 @@ namespace Deactivate
         holder_->ScenarioTestObj.ProcessRemoteRAMessageAndDrain<MessageType::Deactivate>(2, L"SP1", L"411/633 {000:-1} false [S/S RD U 1:1 3 3] [P/S RD U 2:1 3 3] [S/P RD U 3:1 3 3]");
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DeactivateSuite, TestStateMachine_Deactivate)
+namespace TestStateMachine_DeactivateSuite
+{
+struct Cases : TestStateMachine_Deactivate
+{
+    void DeactivationEpoch_BackwardCompatibility_SwapPrimary_SetsForReadyReplicaIfNotSet();
+    void DeactivationEpoch_BackwardCompatibility_SwapPrimary_UpdatesForReadyReplicaIfSet();
+    void DeactivationEpoch_SwapPrimary_SetsFromDeactivationInfo();
+    void Deactivate_SI_Replica();
+    void Deactivate_NI_Replica_IS_Reconfig();
+    void Deactivate_NI_Replica_SS_Reconfig();
+};
 
-    BOOST_AUTO_TEST_CASE(DeactivationEpoch_BackwardCompatibility_SwapPrimary_SetsForReadyReplicaIfNotSet)
+    void Cases::DeactivationEpoch_BackwardCompatibility_SwapPrimary_SetsForReadyReplicaIfNotSet()
     {
         holder_->Recreate();
 
@@ -7810,7 +8698,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DeactivateSuite, TestStateMachine_Deac
         ValidateDeactivationInfo(L"633:3");
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivationEpoch_BackwardCompatibility_SwapPrimary_UpdatesForReadyReplicaIfSet)
+    void Cases::DeactivationEpoch_BackwardCompatibility_SwapPrimary_UpdatesForReadyReplicaIfSet()
     {
         holder_->Recreate();
 
@@ -7821,7 +8709,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DeactivateSuite, TestStateMachine_Deac
         ValidateDeactivationInfo(L"633:3");
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivationEpoch_SwapPrimary_SetsFromDeactivationInfo)
+    void Cases::DeactivationEpoch_SwapPrimary_SetsFromDeactivationInfo()
     {
         holder_->Recreate();
 
@@ -7832,7 +8720,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DeactivateSuite, TestStateMachine_Deac
         ValidateDeactivationInfo(L"522:7");
     }
 
-    BOOST_AUTO_TEST_CASE(Deactivate_SI_Replica)
+    void Cases::Deactivate_SI_Replica()
     {
         auto & test = holder_->Recreate();
 
@@ -7843,7 +8731,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DeactivateSuite, TestStateMachine_Deac
         test.ValidateFT(L"SP1", L"O None 522/522/522 {522:2} 1:1 CM [S/S/I RD U N F 1:1] [P/P/P RD U N F 2:2]");
     }
 
-    BOOST_AUTO_TEST_CASE(Deactivate_NI_Replica_IS_Reconfig)
+    void Cases::Deactivate_NI_Replica_IS_Reconfig()
     {
         auto & test = holder_->Recreate();
 
@@ -7854,7 +8742,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DeactivateSuite, TestStateMachine_Deac
         test.ValidateFT(L"SP1", L"O None 000/000/522 {522:2} 1:1 CM [N/N/I IB U N F 1:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(Deactivate_NI_Replica_SS_Reconfig)
+    void Cases::Deactivate_NI_Replica_SS_Reconfig()
     {
         auto & test = holder_->Recreate();
 
@@ -7865,9 +8753,19 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DeactivateSuite, TestStateMachine_Deac
         test.ValidateFT(L"SP1", L"O None 522/522/522 {522:2} 1:1 CM [S/S/I RD U N F 1:1] [P/P/P RD U N F 2:2]");
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_DeactivateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_DeactivateSuite/DeactivationEpoch_BackwardCompatibility_SwapPrimary_SetsForReadyReplicaIfNotSet"_test = [] { Cases().DeactivationEpoch_BackwardCompatibility_SwapPrimary_SetsForReadyReplicaIfNotSet(); };
+    "StateMachine/TestStateMachine_DeactivateSuite/DeactivationEpoch_BackwardCompatibility_SwapPrimary_UpdatesForReadyReplicaIfSet"_test = [] { Cases().DeactivationEpoch_BackwardCompatibility_SwapPrimary_UpdatesForReadyReplicaIfSet(); };
+    "StateMachine/TestStateMachine_DeactivateSuite/DeactivationEpoch_SwapPrimary_SetsFromDeactivationInfo"_test = [] { Cases().DeactivationEpoch_SwapPrimary_SetsFromDeactivationInfo(); };
+    "StateMachine/TestStateMachine_DeactivateSuite/Deactivate_SI_Replica"_test = [] { Cases().Deactivate_SI_Replica(); };
+    "StateMachine/TestStateMachine_DeactivateSuite/Deactivate_NI_Replica_IS_Reconfig"_test = [] { Cases().Deactivate_NI_Replica_IS_Reconfig(); };
+    "StateMachine/TestStateMachine_DeactivateSuite/Deactivate_NI_Replica_SS_Reconfig"_test = [] { Cases().Deactivate_NI_Replica_SS_Reconfig(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 
 namespace RefreshConfiguration
@@ -7875,10 +8773,10 @@ namespace RefreshConfiguration
     class TestStateMachine_RefreshConfiguration
     {
     protected:
-        TestStateMachine_RefreshConfiguration() { BOOST_REQUIRE(TestSetup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        ~TestStateMachine_RefreshConfiguration() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestStateMachine_RefreshConfiguration() { expect(TestSetup()) << fatal; }
+        bool TestSetup();
+        ~TestStateMachine_RefreshConfiguration() { expect(TestCleanup()) << fatal; }
+        bool TestCleanup();
 
         ScenarioTestHolderUPtr holder_;
     };
@@ -7895,11 +8793,22 @@ namespace RefreshConfiguration
         return true;
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RefreshConfigurationSuite, TestStateMachine_RefreshConfiguration)
+namespace TestStateMachine_RefreshConfigurationSuite
+{
+struct Cases : TestStateMachine_RefreshConfiguration
+{
+    void Deactivate_SI_Replica();
+    void Deactivate_SwapPrimary_Sanity();
+    void Deactivate_PSInBuild();
+    void Activate_PSInBuild();
+    void Activate_IS_Sanity();
+    void Activate_SS_Sanity();
+};
 
-    BOOST_AUTO_TEST_CASE(Deactivate_SI_Replica)
+    void Cases::Deactivate_SI_Replica()
     {
         auto & test = holder_->Recreate();
 
@@ -7910,7 +8819,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RefreshConfigurationSuite, TestStateMa
         test.ValidateFT(L"SP1", L"O None 522/522/522 {522:2} 1:1 CM [S/S/I RD U N F 1:1] [P/P/P RD U N F 2:2]");
     }
 
-    BOOST_AUTO_TEST_CASE(Deactivate_SwapPrimary_Sanity)
+    void Cases::Deactivate_SwapPrimary_Sanity()
     {
         auto & test = holder_->Recreate();
         test.AddFT(L"SP1", L"O None 000/000/411 2:1 CM [N/N/S RD U N F 2:1] [N/N/P RD U N F 1:1]");
@@ -7920,7 +8829,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RefreshConfigurationSuite, TestStateMa
         test.ValidateFT(L"SP1", L"O None 411/522/522 {411:0} 2:1 CM [S/P/P RD U N F 2:1] [P/S/S RD U N F 1:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(Deactivate_PSInBuild)
+    void Cases::Deactivate_PSInBuild()
     {
         auto & test = holder_->Recreate();
 
@@ -7931,7 +8840,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RefreshConfigurationSuite, TestStateMa
         test.ValidateFT(L"SP1", L"O None 411/422/422 {411:0} 2:1 CM [P/S/I RD U N F 2:1] [S/P/P RD U N F 1:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(Activate_PSInBuild)
+    void Cases::Activate_PSInBuild()
     {
         auto & test = holder_->Recreate();
 
@@ -7945,7 +8854,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RefreshConfigurationSuite, TestStateMa
         test.ValidateNoRAMessage(1);
     }
 
-    BOOST_AUTO_TEST_CASE(Activate_IS_Sanity)
+    void Cases::Activate_IS_Sanity()
     {
         auto & test = holder_->Recreate();
         test.AddFT(L"SP1", L"O None 000/000/411 2:1 CM [N/N/I IB U N F 2:1]");
@@ -7955,7 +8864,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RefreshConfigurationSuite, TestStateMa
         test.ValidateFT(L"SP1", L"O None 411/000/412 {411:0} 2:1 CM [I/N/S RD U RAP F 2:1] [P/N/P RD U N F 1:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(Activate_SS_Sanity)
+    void Cases::Activate_SS_Sanity()
     {
         auto & test = holder_->Recreate();
 
@@ -7969,9 +8878,19 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RefreshConfigurationSuite, TestStateMa
         test.ValidateNoRAMessage(1);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_RefreshConfigurationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_RefreshConfigurationSuite/Deactivate_SI_Replica"_test = [] { Cases().Deactivate_SI_Replica(); };
+    "StateMachine/TestStateMachine_RefreshConfigurationSuite/Deactivate_SwapPrimary_Sanity"_test = [] { Cases().Deactivate_SwapPrimary_Sanity(); };
+    "StateMachine/TestStateMachine_RefreshConfigurationSuite/Deactivate_PSInBuild"_test = [] { Cases().Deactivate_PSInBuild(); };
+    "StateMachine/TestStateMachine_RefreshConfigurationSuite/Activate_PSInBuild"_test = [] { Cases().Activate_PSInBuild(); };
+    "StateMachine/TestStateMachine_RefreshConfigurationSuite/Activate_IS_Sanity"_test = [] { Cases().Activate_IS_Sanity(); };
+    "StateMachine/TestStateMachine_RefreshConfigurationSuite/Activate_SS_Sanity"_test = [] { Cases().Activate_SS_Sanity(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 
 namespace Regression
@@ -7982,11 +8901,35 @@ namespace Regression
         TestStateMachine_Regression() : StateMachineTestBase(static_cast<int>(UnitTestContext::Option::StubJobQueueManager)) {}
     };
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regression)
+namespace TestStateMachine_RegressionSuite
+{
+struct Cases : TestStateMachine_Regression
+{
+    void AddReplica();
+    void FMNotReachingTargetReplicaSetSizeAfterRebuild();
+    void StaleActivateReplyShouldNotBeProcessed();
+    void AddPrimaryIsProcessed_LowerEpoch_ReplicaDeleted();
+    void CreateReplicaIsProcessed_LowerEpoch_ReplicaDeleted();
+    void StaleUCReplyShouldNotResetUpdateReplicatorConfiguration();
+    void RefreshConfigurationShouldTakeTheCorrectPC();
+    void RefreshConfigurationShouldConsiderCCIfIncomingMessageHasNoPC();
+    void DeactivateShouldNotHaveMultiplePrimaries();
+    void DeactivateShouldNotHaveMultiplePrimaries2();
+    void ActivateShouldClearConfiguration();
+    void RefreshConfigurationIdleReplicaActivate();
+    void DoReconfigurationShouldNotAddStaleReplicas();
+    void SwapPrimaryActivateShouldNotSendLSN();
+    void DeactivateShouldClearLocalPCIfItIsStale();
+    void DeactivateShouldUpdateInstanceOfDownReplica();
+    void PCRoleTest();
+    void StaleDeactivateAfterUCFailure();
+    void ReplicaDownShouldNotBeSentIfReplicaIsBeingDeleted();
+};
 
-    BOOST_AUTO_TEST_CASE(AddReplica)
+    void Cases::AddReplica()
     {
         Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
@@ -7995,7 +8938,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/I IC U N F 2:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(FMNotReachingTargetReplicaSetSizeAfterRebuild)
+    void Cases::FMNotReachingTargetReplicaSetSizeAfterRebuild()
     {
         // Regression test for 2101495
         /*
@@ -8107,7 +9050,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.StateItemHelpers.LastReplicaUpHelper.ValidateToBeUploadedReplicaSetIsEmpty(*FailoverManagerId::Fmm);
     }
 
-    BOOST_AUTO_TEST_CASE(StaleActivateReplyShouldNotBeProcessed)
+    void Cases::StaleActivateReplyShouldNotBeProcessed()
     {
         /*
             Regression Test: 1982577
@@ -8138,7 +9081,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 000/000/422 1:1 CM [N/N/P RD U N F 1:1] [N/N/S IB U RA A 2:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(AddPrimaryIsProcessed_LowerEpoch_ReplicaDeleted)
+    void Cases::AddPrimaryIsProcessed_LowerEpoch_ReplicaDeleted()
     {
         // Regression test: 1227380
         Test.AddFT(L"SP1", L"C None 000/000/633 1:1 PL");
@@ -8148,7 +9091,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 411/000/422 2:2 S [N/N/P IC U N F 1:1:2:2]");
     }
 
-    BOOST_AUTO_TEST_CASE(CreateReplicaIsProcessed_LowerEpoch_ReplicaDeleted)
+    void Cases::CreateReplicaIsProcessed_LowerEpoch_ReplicaDeleted()
     {
         Test.AddFT(L"SP1", L"C None 000/000/522 1:1 PL");
 
@@ -8157,7 +9100,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 000/000/411 2:2 S [N/N/I IC U N F 1:1:2:2]");
     }
 
-    BOOST_AUTO_TEST_CASE(StaleUCReplyShouldNotResetUpdateReplicatorConfiguration)
+    void Cases::StaleUCReplyShouldNotResetUpdateReplicatorConfiguration()
     {
         Test.AddFT(L"SP1", L"O Phase4_Activate 411/412/412 1:1 CMB [P/P/P RD U RAP F 1:1] [S/S/S RD U N F 2:1] [S/S/S RD U N F 3:1]");
 
@@ -8171,7 +9114,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 000/000/412 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/S RD U N F 3:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(RefreshConfigurationShouldTakeTheCorrectPC)
+    void Cases::RefreshConfigurationShouldTakeTheCorrectPC()
     {
 
         /*
@@ -8217,7 +9160,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 311/533/533 3:1 CM [S/S/S RD U N F 3:1] [S/P/P RD U N F 2:1] [P/I/I RD D N F 4:1] [S/S/S RD D N F 6:1] [S/S/S RD U N F 1:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(RefreshConfigurationShouldConsiderCCIfIncomingMessageHasNoPC)
+    void Cases::RefreshConfigurationShouldConsiderCCIfIncomingMessageHasNoPC()
     {
         /*
         1. Node has an older epoch 2f00056 and comes up. 
@@ -8292,7 +9235,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 412/000/412 2:1 CM (sender:1) [S/N/S RD U RAP F 2:1] [P/N/P RD U N F 1:1] [S/N/S RD U N F 3:1] [S/N/S RD U N F 5:1] [S/N/S RD U N F 6:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivateShouldNotHaveMultiplePrimaries)
+    void Cases::DeactivateShouldNotHaveMultiplePrimaries()
     {
         //00000000 - 0000 - 0000 - 0000 - 000000000001 130853853049714047:200000006 / 130853853049714047 : 400000008 1
         //    S / P RD U 30 : 130853852887320265 130853854030623385 : 130853854030623385 128 185 1.0 : 1.0 : 0
@@ -8322,7 +9265,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 422/644/644 2:1 CM [S/S/S RD U N F 2:1] [S/P/P RD U N F 3:1] [P/I/I RD D N F 4:1] [S/S/S RD U N F 6:1] [S/S/S RD U N F 1:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivateShouldNotHaveMultiplePrimaries2)
+    void Cases::DeactivateShouldNotHaveMultiplePrimaries2()
     {
         /*
         RA on node 500:130883124622673835 start processing message GetLSN [d44830e2-b145-479d-8e67-e6e375b06623:20347] with body 
@@ -8378,7 +9321,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.DumpFT(L"SP1");
     }
 
-    BOOST_AUTO_TEST_CASE(ActivateShouldClearConfiguration)
+    void Cases::ActivateShouldClearConfiguration()
     {
         /*
             2015-12-2 18:40:28.850	RA.FT@0f8ec1f5-4b86-471b-94fa-bb866426f3d5	6712	RA on node 100:130935511391433044 processed message ReplicaOpenReply:
@@ -8448,7 +9391,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 432/000/433 2:1 CM (sender:1) [S/N/S RD U RAP F 2:1] [P/N/P RD U N F 1:1] [S/N/S RD U N F 3:1] [S/N/I RD D N F 4:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(RefreshConfigurationIdleReplicaActivate)
+    void Cases::RefreshConfigurationIdleReplicaActivate()
     {
         /*
             1. Initial state = 0/e0 [N/P] [N/S] [N/I]
@@ -8467,7 +9410,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 412/000/533 3:1 CM (sender:2) [I/N/S RD U RAP F 3:1] [P/N/S RD D N F 1:1] [S/N/P RD U N F 2:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(DoReconfigurationShouldNotAddStaleReplicas)
+    void Cases::DoReconfigurationShouldNotAddStaleReplicas()
     {
         /*
         RA on node 3:130889044646747151 processed message DoReconfiguration:
@@ -8500,7 +9443,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O Phase1_GetLSN 422/000/755 {644:0} 3:1 CNM [S/N/P RD U RAP F 3:1] [S/N/S DD D N F 4:1] [S/N/S RD U RA F 5:1] [P/N/N DD D N F 2:1] [S/N/S DD D N F 1:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(SwapPrimaryActivateShouldNotSendLSN)
+    void Cases::SwapPrimaryActivateShouldNotSendLSN()
     {
         /*
             RA on node 20:130897889617060552 ReconfigurationMessageRetry
@@ -8533,7 +9476,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivateShouldClearLocalPCIfItIsStale)
+    void Cases::DeactivateShouldClearLocalPCIfItIsStale()
     {
         /*
             RA on node 1:130904316282402562 processed message Deactivate:
@@ -8564,7 +9507,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 522/633/633 1:1 CM [S/S/I RD U N F 1:1] [S/P/P RD U N F 5:1] [S/S/S DD D N F 2:1] [P/S/S RD U N F 3:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivateShouldUpdateInstanceOfDownReplica)
+    void Cases::DeactivateShouldUpdateInstanceOfDownReplica()
     {
         /*
             RA on node 1a0:130937992115935007 processed message Deactivate:
@@ -8594,7 +9537,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 411/433/433 2:1 CM [S/S/I RD U N F 2:1] [S/P/P IB U N F 1:1] [P/S/S SB D N F 3:1] [S/S/S SB D N F 4:1:4:2]");
     }
 
-    BOOST_AUTO_TEST_CASE(PCRoleTest)
+    void Cases::PCRoleTest()
     {
         /*
             a0fd6741-e13c-418a-b387-a3f9efde8457 130909442586713288:45000001e9/130909442586713288:47000001eb 7
@@ -8623,7 +9566,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateFT(L"SP1", L"O None 411/000/422 230:1 CM (sender:40) [S/N/S RD U RAP F 230:1] [S/N/P RD U N F 40:1] [P/N/I RD D N F 10:1] [S/N/S RD U N F 140:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(StaleDeactivateAfterUCFailure)
+    void Cases::StaleDeactivateAfterUCFailure()
     {
         /*
             Initial State:
@@ -8711,7 +9654,7 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
         Test.ValidateNoRAMessage();
     }
 
-    BOOST_AUTO_TEST_CASE(ReplicaDownShouldNotBeSentIfReplicaIsBeingDeleted)
+    void Cases::ReplicaDownShouldNotBeSentIfReplicaIsBeingDeleted()
     {
         Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
@@ -8723,7 +9666,30 @@ BOOST_FIXTURE_TEST_SUITE(TestStateMachine_RegressionSuite, TestStateMachine_Regr
 
         Test.ValidateNoFMMessages();
     }
-    BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_RegressionSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_RegressionSuite/AddReplica"_test = [] { Cases().AddReplica(); };
+    "StateMachine/TestStateMachine_RegressionSuite/FMNotReachingTargetReplicaSetSizeAfterRebuild"_test = [] { Cases().FMNotReachingTargetReplicaSetSizeAfterRebuild(); };
+    "StateMachine/TestStateMachine_RegressionSuite/StaleActivateReplyShouldNotBeProcessed"_test = [] { Cases().StaleActivateReplyShouldNotBeProcessed(); };
+    "StateMachine/TestStateMachine_RegressionSuite/AddPrimaryIsProcessed_LowerEpoch_ReplicaDeleted"_test = [] { Cases().AddPrimaryIsProcessed_LowerEpoch_ReplicaDeleted(); };
+    "StateMachine/TestStateMachine_RegressionSuite/CreateReplicaIsProcessed_LowerEpoch_ReplicaDeleted"_test = [] { Cases().CreateReplicaIsProcessed_LowerEpoch_ReplicaDeleted(); };
+    "StateMachine/TestStateMachine_RegressionSuite/StaleUCReplyShouldNotResetUpdateReplicatorConfiguration"_test = [] { Cases().StaleUCReplyShouldNotResetUpdateReplicatorConfiguration(); };
+    "StateMachine/TestStateMachine_RegressionSuite/RefreshConfigurationShouldTakeTheCorrectPC"_test = [] { Cases().RefreshConfigurationShouldTakeTheCorrectPC(); };
+    "StateMachine/TestStateMachine_RegressionSuite/RefreshConfigurationShouldConsiderCCIfIncomingMessageHasNoPC"_test = [] { Cases().RefreshConfigurationShouldConsiderCCIfIncomingMessageHasNoPC(); };
+    "StateMachine/TestStateMachine_RegressionSuite/DeactivateShouldNotHaveMultiplePrimaries"_test = [] { Cases().DeactivateShouldNotHaveMultiplePrimaries(); };
+    "StateMachine/TestStateMachine_RegressionSuite/DeactivateShouldNotHaveMultiplePrimaries2"_test = [] { Cases().DeactivateShouldNotHaveMultiplePrimaries2(); };
+    "StateMachine/TestStateMachine_RegressionSuite/ActivateShouldClearConfiguration"_test = [] { Cases().ActivateShouldClearConfiguration(); };
+    "StateMachine/TestStateMachine_RegressionSuite/RefreshConfigurationIdleReplicaActivate"_test = [] { Cases().RefreshConfigurationIdleReplicaActivate(); };
+    "StateMachine/TestStateMachine_RegressionSuite/DoReconfigurationShouldNotAddStaleReplicas"_test = [] { Cases().DoReconfigurationShouldNotAddStaleReplicas(); };
+    "StateMachine/TestStateMachine_RegressionSuite/SwapPrimaryActivateShouldNotSendLSN"_test = [] { Cases().SwapPrimaryActivateShouldNotSendLSN(); };
+    "StateMachine/TestStateMachine_RegressionSuite/DeactivateShouldClearLocalPCIfItIsStale"_test = [] { Cases().DeactivateShouldClearLocalPCIfItIsStale(); };
+    "StateMachine/TestStateMachine_RegressionSuite/DeactivateShouldUpdateInstanceOfDownReplica"_test = [] { Cases().DeactivateShouldUpdateInstanceOfDownReplica(); };
+    "StateMachine/TestStateMachine_RegressionSuite/PCRoleTest"_test = [] { Cases().PCRoleTest(); };
+    "StateMachine/TestStateMachine_RegressionSuite/StaleDeactivateAfterUCFailure"_test = [] { Cases().StaleDeactivateAfterUCFailure(); };
+    "StateMachine/TestStateMachine_RegressionSuite/ReplicaDownShouldNotBeSentIfReplicaIsBeingDeleted"_test = [] { Cases().ReplicaDownShouldNotBeSentIfReplicaIsBeingDeleted(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+    }
 }

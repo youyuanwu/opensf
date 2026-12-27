@@ -5,8 +5,11 @@
 
 #include "Test.Utility.ContextTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -23,16 +26,16 @@ class TestNodeDeactivationState
 protected:
     TestNodeDeactivationState()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~TestNodeDeactivationState()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void Start(NodeDeactivationInfo const & newInfo)
     {
@@ -84,7 +87,7 @@ protected:
         }
         else
         {
-            VERIFY_IS_NOT_NULL(prevOp);
+            expect(prevOp != nullptr) << fatal;
             Verify::IsTrueLogOnError(prevOp->IsCancelRequested, L"Prev op cancelled");
         }
 
@@ -120,72 +123,99 @@ bool TestNodeDeactivationState::TestCleanup()
     return utContext_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestNodeDeactivationStateSuite, TestNodeDeactivationState)
+namespace TestNodeDeactivationStateSuite
+{
+struct Cases : TestNodeDeactivationState
+{
+    void Start_HigherInstanceIdActivates();
+    void Start_SameInstanceIdDoesNotActivate();
+    void Start_LowerInstanceIdDoesNotChange();
+    void Start_MultipleActivationWithHigherInstanceId();
+    void Start_HigherInstanceReturnsTrue_DifferentIntent();
+    void Start_HigherInstanceReturnsTrue_SameIntent();
+    void Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario1();
+    void Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario2();
+    void Start_LowerInstanceReturnsFalse();
+    void Start_HigherInstanceButWithNodeUpAckNotProcessedUpdatesState();
+    void Start_MultipleCallsWithNodeUpAckNotProcessed();
+    void Start_NodeUpAckNotProcessedReturnsFalse();
+    void Finish_Deactivated_Deactivate_MatchingInstance_StartsCloseOperation();
+    void Finish_Activated_Deactivate_MatchingInstance_StartsCloseOperation();
+    void Finish_Deactivated_Activate_MatchingInstance_CancelClose();
+    void Finish_Activated_Activate_MatchingInstance_IsNoOp();
+    void Finish_LowerInstance_Activate_Ignored();
+    void Finish_LowerInstance_Deactivate_Ignored();
+    void Close_CancelsOperation();
+    void Close_WhenActivated();
+    void Close_AfterActivateStart_ButBeforeFinish();
+    void Close_AfterDeactivateStart_ButBeforeFinish();
+};
 
-BOOST_AUTO_TEST_CASE(Start_HigherInstanceIdActivates)
+void Cases::Start_HigherInstanceIdActivates()
 {
     StartAndVerifyState(NodeDeactivationInfo(true, 3), NodeDeactivationInfo(true, 3));
 }
 
-BOOST_AUTO_TEST_CASE(Start_SameInstanceIdDoesNotActivate)
+void Cases::Start_SameInstanceIdDoesNotActivate()
 {
     Start(NodeDeactivationInfo(true, 3));
 
     StartAndVerifyState(NodeDeactivationInfo(true, 3), NodeDeactivationInfo(true, 3));
 }
 
-BOOST_AUTO_TEST_CASE(Start_LowerInstanceIdDoesNotChange)
+void Cases::Start_LowerInstanceIdDoesNotChange()
 {
     Start(NodeDeactivationInfo(true, 3));
 
     StartAndVerifyState(NodeDeactivationInfo(true, 2), NodeDeactivationInfo(true, 3));
 }
 
-BOOST_AUTO_TEST_CASE(Start_MultipleActivationWithHigherInstanceId)
+void Cases::Start_MultipleActivationWithHigherInstanceId()
 {
     Start(NodeDeactivationInfo(true, 3));
 
     StartAndVerifyState(NodeDeactivationInfo(false, 4), NodeDeactivationInfo(false, 4));
 }
 
-BOOST_AUTO_TEST_CASE(Start_HigherInstanceReturnsTrue_DifferentIntent)
+void Cases::Start_HigherInstanceReturnsTrue_DifferentIntent()
 {
     Start(NodeDeactivationInfo(true, 4));
 
     StartAndVerifyReturnValue(NodeDeactivationInfo(false, 5), true);
 }
 
-BOOST_AUTO_TEST_CASE(Start_HigherInstanceReturnsTrue_SameIntent)
+void Cases::Start_HigherInstanceReturnsTrue_SameIntent()
 {
     Start(NodeDeactivationInfo(true, 4));
 
     StartAndVerifyReturnValue(NodeDeactivationInfo(true, 5), true);
 }
 
-BOOST_AUTO_TEST_CASE(Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario1)
+void Cases::Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario1()
 {
     Start(NodeDeactivationInfo(false, 4));
 
     StartAndVerifyReturnValue(NodeDeactivationInfo(true, 4), false);
 }
 
-BOOST_AUTO_TEST_CASE(Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario2)
+void Cases::Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario2()
 {
     Start(NodeDeactivationInfo(false, 4));
 
     StartAndVerifyReturnValue(NodeDeactivationInfo(false, 4), false);
 }
 
-BOOST_AUTO_TEST_CASE(Start_LowerInstanceReturnsFalse)
+void Cases::Start_LowerInstanceReturnsFalse()
 {
     Start(NodeDeactivationInfo(true, 4));
 
     StartAndVerifyReturnValue(NodeDeactivationInfo(true, 3), false);
 }
 
-BOOST_AUTO_TEST_CASE(Start_HigherInstanceButWithNodeUpAckNotProcessedUpdatesState)
+void Cases::Start_HigherInstanceButWithNodeUpAckNotProcessedUpdatesState()
 {
     SetNodeUpAckNotProcessed();
 
@@ -193,7 +223,7 @@ BOOST_AUTO_TEST_CASE(Start_HigherInstanceButWithNodeUpAckNotProcessedUpdatesStat
     StartAndVerifyState(value, value);
 }
 
-BOOST_AUTO_TEST_CASE(Start_MultipleCallsWithNodeUpAckNotProcessed)
+void Cases::Start_MultipleCallsWithNodeUpAckNotProcessed()
 {
     // consider node up ack for fmm arrives with true, 4. then node up ack for fm true, 2. true, 2 will also try to update which should fail
     SetNodeUpAckNotProcessed();
@@ -204,52 +234,52 @@ BOOST_AUTO_TEST_CASE(Start_MultipleCallsWithNodeUpAckNotProcessed)
     StartAndVerifyState(NodeDeactivationInfo(true, 2), initial);
 }
 
-BOOST_AUTO_TEST_CASE(Start_NodeUpAckNotProcessedReturnsFalse)
+void Cases::Start_NodeUpAckNotProcessedReturnsFalse()
 {
     SetNodeUpAckNotProcessed();
 
     StartAndVerifyReturnValue(NodeDeactivationInfo(true, 4), false);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_Deactivated_Deactivate_MatchingInstance_StartsCloseOperation)
+void Cases::Finish_Deactivated_Deactivate_MatchingInstance_StartsCloseOperation()
 {
     auto firstOp = StartAndFinish(NodeDeactivationInfo(false, 3));
 
     StartFinishAndVerify(NodeDeactivationInfo(false, 5), firstOp, false, false);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_Activated_Deactivate_MatchingInstance_StartsCloseOperation)
+void Cases::Finish_Activated_Deactivate_MatchingInstance_StartsCloseOperation()
 {
     auto firstOp = StartAndFinish(NodeDeactivationInfo(true, 3));
 
     StartFinishAndVerify(NodeDeactivationInfo(false, 5), firstOp, true, false);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_Deactivated_Activate_MatchingInstance_CancelClose)
+void Cases::Finish_Deactivated_Activate_MatchingInstance_CancelClose()
 {
     auto firstOp = StartAndFinish(NodeDeactivationInfo(false, 3));
 
     StartFinishAndVerify(NodeDeactivationInfo(true, 5), firstOp, false, true);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_Activated_Activate_MatchingInstance_IsNoOp)
+void Cases::Finish_Activated_Activate_MatchingInstance_IsNoOp()
 {
     auto firstOp = StartAndFinish(NodeDeactivationInfo(true, 3));
 
     StartFinishAndVerify(NodeDeactivationInfo(true, 5), firstOp, true, true);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_LowerInstance_Activate_Ignored)
+void Cases::Finish_LowerInstance_Activate_Ignored()
 {
     auto firstOp = StartAndFinish(NodeDeactivationInfo(false, 3));
 
     auto current = Finish(NodeDeactivationInfo(true, 2));
-    VERIFY_ARE_EQUAL(firstOp, current);
+    expect(firstOp == current) << fatal;
 
     Verify::IsTrueLogOnError(!current->IsCancelRequested, L"Should not be cancelled by lower");
 }
 
-BOOST_AUTO_TEST_CASE(Finish_LowerInstance_Deactivate_Ignored)
+void Cases::Finish_LowerInstance_Deactivate_Ignored()
 {
     StartAndFinish(NodeDeactivationInfo(true, 3));
 
@@ -257,7 +287,7 @@ BOOST_AUTO_TEST_CASE(Finish_LowerInstance_Deactivate_Ignored)
     Verify::IsTrueLogOnError(current == nullptr, L"should not have started async op");
 }
 
-BOOST_AUTO_TEST_CASE(Close_CancelsOperation)
+void Cases::Close_CancelsOperation()
 {
     auto op = StartAndFinish(NodeDeactivationInfo(false, 4));
 
@@ -266,28 +296,54 @@ BOOST_AUTO_TEST_CASE(Close_CancelsOperation)
     Verify::IsTrueLogOnError(op->IsCancelRequested, L"Is cancelled");
 }
 
-BOOST_AUTO_TEST_CASE(Close_WhenActivated)
+void Cases::Close_WhenActivated()
 {
     StartAndFinish(NodeDeactivationInfo(true, 4));
 
     Close();
 }
 
-BOOST_AUTO_TEST_CASE(Close_AfterActivateStart_ButBeforeFinish)
+void Cases::Close_AfterActivateStart_ButBeforeFinish()
 {
     Start(NodeDeactivationInfo(true, 1));
 
     Close();
 }
 
-BOOST_AUTO_TEST_CASE(Close_AfterDeactivateStart_ButBeforeFinish)
+void Cases::Close_AfterDeactivateStart_ButBeforeFinish()
 {
     Start(NodeDeactivationInfo(false, 1));
 
     Close();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestNodeDeactivationStateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestNodeDeactivationStateSuite/Start_HigherInstanceIdActivates"_test = [] { Cases().Start_HigherInstanceIdActivates(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_SameInstanceIdDoesNotActivate"_test = [] { Cases().Start_SameInstanceIdDoesNotActivate(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_LowerInstanceIdDoesNotChange"_test = [] { Cases().Start_LowerInstanceIdDoesNotChange(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_MultipleActivationWithHigherInstanceId"_test = [] { Cases().Start_MultipleActivationWithHigherInstanceId(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_HigherInstanceReturnsTrue_DifferentIntent"_test = [] { Cases().Start_HigherInstanceReturnsTrue_DifferentIntent(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_HigherInstanceReturnsTrue_SameIntent"_test = [] { Cases().Start_HigherInstanceReturnsTrue_SameIntent(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario1"_test = [] { Cases().Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario1(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario2"_test = [] { Cases().Start_EqualInstanceReturnsFalseIfPreviouslyDeactivatedScenario2(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_LowerInstanceReturnsFalse"_test = [] { Cases().Start_LowerInstanceReturnsFalse(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_HigherInstanceButWithNodeUpAckNotProcessedUpdatesState"_test = [] { Cases().Start_HigherInstanceButWithNodeUpAckNotProcessedUpdatesState(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_MultipleCallsWithNodeUpAckNotProcessed"_test = [] { Cases().Start_MultipleCallsWithNodeUpAckNotProcessed(); };
+    "Unit/TestNodeDeactivationStateSuite/Start_NodeUpAckNotProcessedReturnsFalse"_test = [] { Cases().Start_NodeUpAckNotProcessedReturnsFalse(); };
+    "Unit/TestNodeDeactivationStateSuite/Finish_Deactivated_Deactivate_MatchingInstance_StartsCloseOperation"_test = [] { Cases().Finish_Deactivated_Deactivate_MatchingInstance_StartsCloseOperation(); };
+    "Unit/TestNodeDeactivationStateSuite/Finish_Activated_Deactivate_MatchingInstance_StartsCloseOperation"_test = [] { Cases().Finish_Activated_Deactivate_MatchingInstance_StartsCloseOperation(); };
+    "Unit/TestNodeDeactivationStateSuite/Finish_Deactivated_Activate_MatchingInstance_CancelClose"_test = [] { Cases().Finish_Deactivated_Activate_MatchingInstance_CancelClose(); };
+    "Unit/TestNodeDeactivationStateSuite/Finish_Activated_Activate_MatchingInstance_IsNoOp"_test = [] { Cases().Finish_Activated_Activate_MatchingInstance_IsNoOp(); };
+    "Unit/TestNodeDeactivationStateSuite/Finish_LowerInstance_Activate_Ignored"_test = [] { Cases().Finish_LowerInstance_Activate_Ignored(); };
+    "Unit/TestNodeDeactivationStateSuite/Finish_LowerInstance_Deactivate_Ignored"_test = [] { Cases().Finish_LowerInstance_Deactivate_Ignored(); };
+    "Unit/TestNodeDeactivationStateSuite/Close_CancelsOperation"_test = [] { Cases().Close_CancelsOperation(); };
+    "Unit/TestNodeDeactivationStateSuite/Close_WhenActivated"_test = [] { Cases().Close_WhenActivated(); };
+    "Unit/TestNodeDeactivationStateSuite/Close_AfterActivateStart_ButBeforeFinish"_test = [] { Cases().Close_AfterActivateStart_ButBeforeFinish(); };
+    "Unit/TestNodeDeactivationStateSuite/Close_AfterDeactivateStart_ButBeforeFinish"_test = [] { Cases().Close_AfterDeactivateStart_ButBeforeFinish(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -6,28 +6,31 @@
 #include "Common/MutexHandle.h"
 #include <signal.h>
 #include <unistd.h>
+#include "Common/AssertWF.h"
 #include "Common/Guid.h"
 #include "Common/macro.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
 namespace Common
 {
-    BOOST_AUTO_TEST_SUITE2(MutexTest)
+    Common::StringLiteral const TraceType("MutexTest");
+    namespace MutexTest
+    {
 
     void BasicTest(wstring const& mutexName)
     {
         auto mutex = MutexHandle::CreateUPtr(mutexName);
-        BOOST_REQUIRE(mutex->WaitOne(TimeSpan::Zero).IsSuccess());
+        expect(mutex->WaitOne(TimeSpan::Zero).IsSuccess()) << fatal;
 
         AutoResetEvent completed(false);
         Threadpool::Post([&mutexName, &completed]
@@ -35,11 +38,11 @@ namespace Common
             auto mutex = MutexHandle::CreateUPtr(mutexName);
             auto error = mutex->WaitOne(TimeSpan::FromMilliseconds(100));
             Trace.WriteInfo(TraceType, "acquire on a different thread: {0}", error); 
-            BOOST_REQUIRE(!error.IsSuccess());
+            expect(!error.IsSuccess()) << fatal;
             completed.Set();
         });
 
-        BOOST_REQUIRE(completed.WaitOne(TimeSpan::FromSeconds(3)));
+        expect(completed.WaitOne(TimeSpan::FromSeconds(3))) << fatal;
         mutex->Release();
 
         Threadpool::Post([&mutexName, &completed]
@@ -47,46 +50,46 @@ namespace Common
             auto mutex = MutexHandle::CreateUPtr(mutexName);
             auto error = mutex->WaitOne(TimeSpan::FromSeconds(3));
             Trace.WriteInfo(TraceType, "acquire on a different thread after release on main thread: {0}", error);
-            BOOST_REQUIRE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             completed.Set();
         });
 
-        BOOST_REQUIRE(completed.WaitOne(TimeSpan::FromSeconds(5)));
+        expect(completed.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Basic)
+    static void Basic()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTest(L"Global\\MutexTestBasic");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Basic2)
+    static void Basic2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTest(L"Global/MutexTestBasic2");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Basic3)
+    static void Basic3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTest(L"/Global/MutexTest/Basic3");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Basic4)
+    static void Basic4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTest(L"Local\\Basic4`'~!@#$%^+_)(*&=-/.;[]|}{:>?<");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #ifdef PLATFORM_UNIX
 
-    BOOST_AUTO_TEST_CASE(MultiProcess)
+    static void MultiProcess()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring mutexName(L"MutexMultiProcessTest." + Guid::NewGuid().ToString());
 
@@ -104,14 +107,14 @@ namespace Common
             //Wait for parent process to lock first
             bool shouldStart = false;
             int retval = 0;
-            RetryOnEIntr(retval, read(pipeToChild[0], &shouldStart, sizeof(shouldStart)));
+            do { retval = read(pipeToChild[0], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && errno == EINTR);
 
             Trace.WriteInfo(TraceType, "child process read shouldStart: {0}", shouldStart);
             Invariant(shouldStart);
 
             auto mutex2 = MutexHandle::CreateUPtr(mutexName);
             bool locked = mutex2->WaitOne(TimeSpan::Zero).IsSuccess();
-            RetryOnEIntr(retval, write(pipeToParent[1], &locked, sizeof(locked)));
+            do { retval = write(pipeToParent[1], &locked, sizeof(locked)); } while (retval < 0 && errno == EINTR);
             Invariant(retval == sizeof(locked));
 
             Trace.WriteInfo(TraceType, "child process exiting");
@@ -123,18 +126,18 @@ namespace Common
 
         Trace.WriteInfo(TraceType, "parent acquiring mutex");
         auto mutex = MutexHandle::CreateUPtr(mutexName);
-        BOOST_REQUIRE(mutex->WaitOne(TimeSpan::Zero).IsSuccess());
+        expect(mutex->WaitOne(TimeSpan::Zero).IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "parent acquired mutex");
 
         bool shouldStart = true;
         int retval = 0;
-        RetryOnEIntr(retval, write(pipeToChild[1], &shouldStart, sizeof(shouldStart)));
-        VERIFY_ARE_EQUAL2(retval, sizeof(shouldStart));
+        do { retval = write(pipeToChild[1], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && errno == EINTR);
+        expect(retval == sizeof(shouldStart)) << fatal;
 
         bool childLockSuccess = true;
-        RetryOnEIntr(retval, read(pipeToParent[0], &childLockSuccess, sizeof(childLockSuccess)));
-        VERIFY_ARE_EQUAL2(retval, 1);
-        BOOST_REQUIRE(!childLockSuccess);
+        do { retval = read(pipeToParent[0], &childLockSuccess, sizeof(childLockSuccess)); } while (retval < 0 && errno == EINTR);
+        expect(retval == 1) << fatal;
+        expect(!childLockSuccess) << fatal;
 
         Trace.WriteInfo(TraceType, "parent releasing mutex");
         mutex.reset();
@@ -154,7 +157,7 @@ namespace Common
 
             auto mutex3 = MutexHandle::CreateUPtr(mutexName);
             bool locked = mutex3->WaitOne(TimeSpan::Zero).IsSuccess();
-            RetryOnEIntr(retval, write(pipeToParent[1], &locked, sizeof(locked)));
+            do { retval = write(pipeToParent[1], &locked, sizeof(locked)); } while (retval < 0 && errno == EINTR);
             Invariant(retval == sizeof(locked));
 
             Trace.WriteInfo(TraceType, "child process exiting");
@@ -166,16 +169,16 @@ namespace Common
         close(pipeToParent[1]);
 
         childLockSuccess = false;
-        RetryOnEIntr(retval, read(pipeToParent[0], &childLockSuccess, sizeof(childLockSuccess)));
-        VERIFY_ARE_EQUAL2(retval, 1);
-        BOOST_REQUIRE(childLockSuccess);
+        do { retval = read(pipeToParent[0], &childLockSuccess, sizeof(childLockSuccess)); } while (retval < 0 && errno == EINTR);
+        expect(retval == 1) << fatal;
+        expect(childLockSuccess) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(KillProcess)
+    static void KillProcess()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring mutexName(L"MutexTestKillProcess." + Guid::NewGuid().ToString());
 
@@ -196,14 +199,14 @@ namespace Common
 
             bool shouldStart = true;
             int retval = 0;
-            RetryOnEIntr(retval, write(pipeToParent[1], &shouldStart, sizeof(shouldStart)));
-            VERIFY_ARE_EQUAL2(retval, sizeof(shouldStart));
+            do { retval = write(pipeToParent[1], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && errno == EINTR);
+            expect(retval == sizeof(shouldStart)) << fatal;
 
             Trace.WriteInfo(TraceType, "child holding mutex, waiting to be killed");
             AutoResetEvent(false).WaitOne();
             _exit(1);
         }
-        BOOST_REQUIRE(pid > 0);
+        expect(pid > 0) << fatal;
 
         close(pipeToChild[0]);
         close(pipeToParent[1]);
@@ -211,24 +214,36 @@ namespace Common
         //Wait for child process to lock first
         bool shouldStart = false;
         int retval = 0;
-        RetryOnEIntr(retval, read(pipeToParent[0], &shouldStart, sizeof(shouldStart)));
-        BOOST_REQUIRE(shouldStart);
+        do { retval = read(pipeToParent[0], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && errno == EINTR);
+        expect(shouldStart) << fatal;
 
         Trace.WriteInfo(TraceType, "parent acquiring mutex");
         auto mutex = MutexHandle::CreateUPtr(mutexName);
-        BOOST_REQUIRE(!mutex->WaitOne(TimeSpan::Zero).IsSuccess());
+        expect(!mutex->WaitOne(TimeSpan::Zero).IsSuccess()) << fatal;
 
         // kill child process
-        BOOST_REQUIRE_EQUAL(kill(pid, SIGKILL), 0);
+        expect(kill(pid, SIGKILL) == 0) << fatal;
 
         Trace.WriteInfo(TraceType, "parent acquiring mutex after killing child process");
         mutex = MutexHandle::CreateUPtr(mutexName);
-        BOOST_REQUIRE(mutex->WaitOne(TimeSpan::FromSeconds(3)).IsSuccess());
+        expect(mutex->WaitOne(TimeSpan::FromSeconds(3)).IsSuccess()) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"MutexTest"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "MutexTest/Basic"_test = Basic;
+        "MutexTest/Basic2"_test = Basic2;
+        "MutexTest/Basic3"_test = Basic3;
+        "MutexTest/Basic4"_test = Basic4;
+#ifdef PLATFORM_UNIX
+        "MutexTest/MultiProcess"_test = MultiProcess;
+        "MutexTest/KillProcess"_test = KillProcess;
+#endif
+    };
+    }
 }

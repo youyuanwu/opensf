@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "FailoverUnitTypes.h"
 #include "Infrastructure.CommitTypeDescription.h"
 #include "Infrastructure.Clock.h"
@@ -16,7 +15,7 @@
 #include "Test.Utility.Clock.h"
 #include "Test.Utility.FMMessageStateHolder.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -75,18 +74,35 @@ protected:
     ReplicaUploadState uploadState_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestUnit_ReplicaUploadStateSuite, TestUnit_ReplicaUploadState)
+namespace TestUnit_ReplicaUploadStateSuite
+{
+struct Cases : TestUnit_ReplicaUploadState
+{
+    void InitialValues();
+    void MarkAsUploadPending_SetsFlag();
+    void MarkAsUploadPending_DoesNotChangeFMState();
+    void MarkAsUploadPendingWhenUploadAlreadyPendingAsserts();
+    void Upload_InformsMessageStageIfNeeded();
+    void Upload_NoOpIfRequestNotPending();
+    void Upload_DuplicateIsNoOp();
+    void Upload_NoOpIfAlreadyAcknowledged();
+    void Uploaded_NoOpIfNotPending();
+    void Uploaded_TellsFMMessageStageThatUploadIsCompleteIfPending();
+    void Uploaded_ClearsFlag();
+    void Uploaded_NoOpIfAlreadyAcknowledeged();
+};
 
-BOOST_AUTO_TEST_CASE(InitialValues)
+void Cases::InitialValues()
 {
     VerifyUploadPendingFlagIs(false);
 
     VerifyMessageStageIs(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(MarkAsUploadPending_SetsFlag)
+void Cases::MarkAsUploadPending_SetsFlag()
 {
     MarkUploadPending();
 
@@ -95,21 +111,21 @@ BOOST_AUTO_TEST_CASE(MarkAsUploadPending_SetsFlag)
     VerifyInMemoryCommit();
 }
 
-BOOST_AUTO_TEST_CASE(MarkAsUploadPending_DoesNotChangeFMState)
+void Cases::MarkAsUploadPending_DoesNotChangeFMState()
 {
     MarkUploadPending();
 
     VerifyMessageStageIs(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(MarkAsUploadPendingWhenUploadAlreadyPendingAsserts)
+void Cases::MarkAsUploadPendingWhenUploadAlreadyPendingAsserts()
 {
     MarkUploadPending();
 
     Verify::Asserts([&]() {MarkUploadPending(); }, L"Upload pending should assert");
 }
 
-BOOST_AUTO_TEST_CASE(Upload_InformsMessageStageIfNeeded)
+void Cases::Upload_InformsMessageStageIfNeeded()
 {
     MarkUploadPending();
 
@@ -118,7 +134,7 @@ BOOST_AUTO_TEST_CASE(Upload_InformsMessageStageIfNeeded)
     VerifyMessageStageIs(FMMessageStage::ReplicaUpload);
 }
 
-BOOST_AUTO_TEST_CASE(Upload_NoOpIfRequestNotPending)
+void Cases::Upload_NoOpIfRequestNotPending()
 {
     // Should not happen but no way to validate this without additional state
     Upload();
@@ -126,7 +142,7 @@ BOOST_AUTO_TEST_CASE(Upload_NoOpIfRequestNotPending)
     VerifyMessageStageIsNoneAndNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(Upload_DuplicateIsNoOp)
+void Cases::Upload_DuplicateIsNoOp()
 {
     MarkUploadPending();
 
@@ -139,7 +155,7 @@ BOOST_AUTO_TEST_CASE(Upload_DuplicateIsNoOp)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(Upload_NoOpIfAlreadyAcknowledged)
+void Cases::Upload_NoOpIfAlreadyAcknowledged()
 {
     MarkUploadPending();
 
@@ -150,7 +166,7 @@ BOOST_AUTO_TEST_CASE(Upload_NoOpIfAlreadyAcknowledged)
     VerifyMessageStageIsNoneAndNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(Uploaded_NoOpIfNotPending)
+void Cases::Uploaded_NoOpIfNotPending()
 {
     // Deleted replica gets a message from fm
     OnUploaded();
@@ -158,7 +174,7 @@ BOOST_AUTO_TEST_CASE(Uploaded_NoOpIfNotPending)
     VerifyMessageStageIsNoneAndNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(Uploaded_TellsFMMessageStageThatUploadIsCompleteIfPending)
+void Cases::Uploaded_TellsFMMessageStageThatUploadIsCompleteIfPending()
 {
     MarkUploadPending();
 
@@ -167,7 +183,7 @@ BOOST_AUTO_TEST_CASE(Uploaded_TellsFMMessageStageThatUploadIsCompleteIfPending)
     VerifyMessageStageIs(FMMessageStage::None);
 }
 
-BOOST_AUTO_TEST_CASE(Uploaded_ClearsFlag)
+void Cases::Uploaded_ClearsFlag()
 {
     MarkUploadPending();
 
@@ -178,7 +194,7 @@ BOOST_AUTO_TEST_CASE(Uploaded_ClearsFlag)
     VerifyInMemoryCommit();
 }
 
-BOOST_AUTO_TEST_CASE(Uploaded_NoOpIfAlreadyAcknowledeged)
+void Cases::Uploaded_NoOpIfAlreadyAcknowledeged()
 {
     MarkUploadPending();
 
@@ -191,6 +207,22 @@ BOOST_AUTO_TEST_CASE(Uploaded_NoOpIfAlreadyAcknowledeged)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestUnit_ReplicaUploadStateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestUnit_ReplicaUploadStateSuite/InitialValues"_test = [] { Cases().InitialValues(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/MarkAsUploadPending_SetsFlag"_test = [] { Cases().MarkAsUploadPending_SetsFlag(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/MarkAsUploadPending_DoesNotChangeFMState"_test = [] { Cases().MarkAsUploadPending_DoesNotChangeFMState(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/MarkAsUploadPendingWhenUploadAlreadyPendingAsserts"_test = [] { Cases().MarkAsUploadPendingWhenUploadAlreadyPendingAsserts(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/Upload_InformsMessageStageIfNeeded"_test = [] { Cases().Upload_InformsMessageStageIfNeeded(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/Upload_NoOpIfRequestNotPending"_test = [] { Cases().Upload_NoOpIfRequestNotPending(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/Upload_DuplicateIsNoOp"_test = [] { Cases().Upload_DuplicateIsNoOp(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/Upload_NoOpIfAlreadyAcknowledged"_test = [] { Cases().Upload_NoOpIfAlreadyAcknowledged(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/Uploaded_NoOpIfNotPending"_test = [] { Cases().Uploaded_NoOpIfNotPending(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/Uploaded_TellsFMMessageStageThatUploadIsCompleteIfPending"_test = [] { Cases().Uploaded_TellsFMMessageStageThatUploadIsCompleteIfPending(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/Uploaded_ClearsFlag"_test = [] { Cases().Uploaded_ClearsFlag(); };
+    "Unit/TestUnit_ReplicaUploadStateSuite/Uploaded_NoOpIfAlreadyAcknowledeged"_test = [] { Cases().Uploaded_NoOpIfAlreadyAcknowledeged(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

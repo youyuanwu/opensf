@@ -5,7 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -238,91 +238,132 @@ protected:
     TestValidator validator_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestMessageHandlerSuite, TestMessageHandler)
+namespace TestMessageHandlerSuite
+{
+struct Cases : TestMessageHandler
+{
+    void OneWay_Deprecated_IsRejected();
+    void OneWay_Unknown_IsRejected();
+    void OneWay_Known_IsAccepted();
+    void OneWay_NodeClosed_IsRejected();
+    void OneWay_NodeClosedProcessDuringClose_IsRejected();
+    void OneWay_NodeClosing_IsRejected();
+    void OneWay_NodeClosingProcessDuringClose_IsAccepted();
+    void OneWay_QueueFull_IsRejected();
+    void RequestReply_Deprecated_IsRejected();
+    void RequestReply_Unknown_IsRejected();
+    void RequestReply_Known_IsNoOp();
+    void RequestReply_NodeClosed_IsRejected();
+    void RequestReply_NodeClosedProcessDuringClose_IsRejected();
+    void RequestReply_NodeClosing_IsRejected();
+    void RequestReply_NodeClosingProcessDuringClose_IsAccepted();
+    void RequestReply_QueueFull_IsRejected();
+};
 
-BOOST_AUTO_TEST_CASE(OneWay_Deprecated_IsRejected)
+void Cases::OneWay_Deprecated_IsRejected()
 {
     RunAndVerify(DeprecatedAction, ContextType::OneWay, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(OneWay_Unknown_IsRejected)
+void Cases::OneWay_Unknown_IsRejected()
 {
     RunAndVerify(UnknownAction, ContextType::OneWay, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(OneWay_Known_IsAccepted)
+void Cases::OneWay_Known_IsAccepted()
 {
     // Important to call accept to stop federation retries
     RunAndVerify(NormalAction, ContextType::OneWay, State::Accepted);
 }
 
-BOOST_AUTO_TEST_CASE(OneWay_NodeClosed_IsRejected)
+void Cases::OneWay_NodeClosed_IsRejected()
 {
     NodeLifeCycleTestHelper(RALifeCycleState::Closed, NormalAction, ContextType::OneWay, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(OneWay_NodeClosedProcessDuringClose_IsRejected)
+void Cases::OneWay_NodeClosedProcessDuringClose_IsRejected()
 {
     NodeLifeCycleTestHelper(RALifeCycleState::Closed, ProcessDuringCloseAction, ContextType::OneWay, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(OneWay_NodeClosing_IsRejected)
+void Cases::OneWay_NodeClosing_IsRejected()
 {
     NodeLifeCycleTestHelper(RALifeCycleState::Closing, NormalAction, ContextType::OneWay, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(OneWay_NodeClosingProcessDuringClose_IsAccepted)
+void Cases::OneWay_NodeClosingProcessDuringClose_IsAccepted()
 {
     NodeLifeCycleTestHelper(RALifeCycleState::Closing, ProcessDuringCloseAction, ContextType::OneWay, State::Accepted);
 }
 
-BOOST_AUTO_TEST_CASE(OneWay_QueueFull_IsRejected)
+void Cases::OneWay_QueueFull_IsRejected()
 {
     RunMessageQueueFullTest(ContextType::OneWay, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(RequestReply_Deprecated_IsRejected)
+void Cases::RequestReply_Deprecated_IsRejected()
 {
     RunAndVerify(DeprecatedAction, ContextType::RequestReply, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(RequestReply_Unknown_IsRejected)
+void Cases::RequestReply_Unknown_IsRejected()
 {
     RunAndVerify(UnknownAction, ContextType::RequestReply, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(RequestReply_Known_IsNoOp)
+void Cases::RequestReply_Known_IsNoOp()
 {
     RunAndVerify(NormalAction, ContextType::RequestReply, State::None);
 }
 
-BOOST_AUTO_TEST_CASE(RequestReply_NodeClosed_IsRejected)
+void Cases::RequestReply_NodeClosed_IsRejected()
 {
     NodeLifeCycleTestHelper(RALifeCycleState::Closed, NormalAction, ContextType::RequestReply, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(RequestReply_NodeClosedProcessDuringClose_IsRejected)
+void Cases::RequestReply_NodeClosedProcessDuringClose_IsRejected()
 {
     NodeLifeCycleTestHelper(RALifeCycleState::Closed, ProcessDuringCloseAction, ContextType::RequestReply, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(RequestReply_NodeClosing_IsRejected)
+void Cases::RequestReply_NodeClosing_IsRejected()
 {
     NodeLifeCycleTestHelper(RALifeCycleState::Closing, NormalAction, ContextType::RequestReply, State::Rejected);
 }
 
-BOOST_AUTO_TEST_CASE(RequestReply_NodeClosingProcessDuringClose_IsAccepted)
+void Cases::RequestReply_NodeClosingProcessDuringClose_IsAccepted()
 {
     NodeLifeCycleTestHelper(RALifeCycleState::Closing, ProcessDuringCloseAction, ContextType::RequestReply, State::None);
 }
 
-BOOST_AUTO_TEST_CASE(RequestReply_QueueFull_IsRejected)
+void Cases::RequestReply_QueueFull_IsRejected()
 {
     RunMessageQueueFullTest(ContextType::RequestReply, State::Rejected);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestMessageHandlerSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestMessageHandlerSuite/OneWay_Deprecated_IsRejected"_test = [] { Cases().OneWay_Deprecated_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/OneWay_Unknown_IsRejected"_test = [] { Cases().OneWay_Unknown_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/OneWay_Known_IsAccepted"_test = [] { Cases().OneWay_Known_IsAccepted(); };
+    "Unit/TestMessageHandlerSuite/OneWay_NodeClosed_IsRejected"_test = [] { Cases().OneWay_NodeClosed_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/OneWay_NodeClosedProcessDuringClose_IsRejected"_test = [] { Cases().OneWay_NodeClosedProcessDuringClose_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/OneWay_NodeClosing_IsRejected"_test = [] { Cases().OneWay_NodeClosing_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/OneWay_NodeClosingProcessDuringClose_IsAccepted"_test = [] { Cases().OneWay_NodeClosingProcessDuringClose_IsAccepted(); };
+    "Unit/TestMessageHandlerSuite/OneWay_QueueFull_IsRejected"_test = [] { Cases().OneWay_QueueFull_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/RequestReply_Deprecated_IsRejected"_test = [] { Cases().RequestReply_Deprecated_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/RequestReply_Unknown_IsRejected"_test = [] { Cases().RequestReply_Unknown_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/RequestReply_Known_IsNoOp"_test = [] { Cases().RequestReply_Known_IsNoOp(); };
+    "Unit/TestMessageHandlerSuite/RequestReply_NodeClosed_IsRejected"_test = [] { Cases().RequestReply_NodeClosed_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/RequestReply_NodeClosedProcessDuringClose_IsRejected"_test = [] { Cases().RequestReply_NodeClosedProcessDuringClose_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/RequestReply_NodeClosing_IsRejected"_test = [] { Cases().RequestReply_NodeClosing_IsRejected(); };
+    "Unit/TestMessageHandlerSuite/RequestReply_NodeClosingProcessDuringClose_IsAccepted"_test = [] { Cases().RequestReply_NodeClosingProcessDuringClose_IsAccepted(); };
+    "Unit/TestMessageHandlerSuite/RequestReply_QueueFull_IsRejected"_test = [] { Cases().RequestReply_QueueFull_IsRejected(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -6,10 +6,12 @@
 #include "Common/ComponentConfig.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Federation/FederationConfig.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
@@ -21,28 +23,40 @@ namespace FederationUnitTests
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(FederationConfigTestsSuite,FederationConfigTests)
+    namespace FederationConfigTestsSuite
+    {
+    struct Cases : FederationConfigTests
+    {
+        void SmokeFederationConfig();
+        void ResetConfig();
+    };
 
-    BOOST_AUTO_TEST_CASE(SmokeFederationConfig)
+    void Cases::SmokeFederationConfig()
     {
         FederationConfig::Test_Reset();
         FederationConfig & federationConfig = FederationConfig::GetConfig();
 
-        VERIFY_IS_TRUE(2 == federationConfig.NeighborhoodSize);
-        VERIFY_IS_TRUE(TimeSpan::FromSeconds(15.3) == federationConfig.MessageTimeout);
+        expect(2 == federationConfig.NeighborhoodSize) << fatal;
+        expect(TimeSpan::FromSeconds(15.3) == federationConfig.MessageTimeout) << fatal;
             
         // Change some of the values in memory        
         federationConfig.NeighborhoodSize = 4;
             
         FederationConfig & federationConfig2 = FederationConfig::GetConfig();
-        VERIFY_IS_TRUE(4 == federationConfig2.NeighborhoodSize);
-        VERIFY_IS_TRUE(TimeSpan::FromSeconds(15.3) == federationConfig2.MessageTimeout);
+        expect(4 == federationConfig2.NeighborhoodSize) << fatal;
+        expect(TimeSpan::FromSeconds(15.3) == federationConfig2.MessageTimeout) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResetConfig)
+    void Cases::ResetConfig()
     {
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FederationConfigTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FederationConfigTestsSuite/SmokeFederationConfig"_test = [] { Cases().SmokeFederationConfig(); };
+        "FederationConfigTestsSuite/ResetConfig"_test = [] { Cases().ResetConfig(); };
+    };
+    }
 }

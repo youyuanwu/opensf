@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "Common/Atomics.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/Message.h"
@@ -12,8 +11,11 @@
 #include "Transport/MulticastSendTarget.h"
 #include "Transport/MulticastDatagramSender.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
@@ -22,7 +24,9 @@ namespace TransportUnitTest
 {
     using namespace Transport;
 
-    BOOST_AUTO_TEST_SUITE2(MulticastTransportTests)
+    Common::StringLiteral const TraceType("MulticastTransportTests");
+    namespace MulticastTransportTests
+    {
 
     class Receiver;
     class MulticastSender;
@@ -134,7 +138,7 @@ namespace TransportUnitTest
             size_t failureCount = 0;
             target_ = sender_->Resolve(namedTargets.begin(), namedTargets.end(), failureCount);
 
-            VERIFY_IS_TRUE(failureCount == 0);
+            expect(failureCount == 0) << fatal;
 
             for(size_t i = 0; i < testHeaders_.size(); i++)
             {
@@ -325,7 +329,7 @@ namespace TransportUnitTest
     {
         bool result = (sender->SentMessageCount == numExpected);
         Trace.WriteInfo(TraceType, "Verifying that {0} messages were sent: {1}", numExpected, result);
-        VERIFY_IS_TRUE(result);
+        expect(result) << fatal;
     }
 
     void Utility::VerifyReceived(
@@ -357,7 +361,7 @@ namespace TransportUnitTest
             result,
             receiver->ReceivedMessageCount);
 
-         VERIFY_IS_TRUE(result);
+         expect(result) << fatal;
 
          if (verifyBody || verifyHeaders)
          {
@@ -382,21 +386,21 @@ namespace TransportUnitTest
         TestMessageBody receivedBody;
         receivedMessage->GetBody<TestMessageBody>(receivedBody);
 
-        VERIFY_IS_TRUE(expectedBody.Value() == receivedBody.Value());
+        expect(expectedBody.Value() == receivedBody.Value()) << fatal;
     }
 
     void Utility::VerifyReceivedHeaders(MessageHeaders & expected, MessageUPtr const & receivedMessage)
     {
         // right now verify action and TestHeaders, later expand to be more generic
-        VERIFY_IS_TRUE(expected.Action == receivedMessage->Headers.Action);
+        expect(expected.Action == receivedMessage->Headers.Action) << fatal;
 
         TestHeader expectedTestHeader;
         if (expected.TryReadFirst(expectedTestHeader))
         {
             TestHeader receivedHeader;
-            VERIFY_IS_TRUE(receivedMessage->Headers.TryReadFirst(receivedHeader));
-            VERIFY_IS_TRUE(receivedHeader.Key() == expectedTestHeader.Key());
-            VERIFY_IS_TRUE(receivedHeader.Value() == expectedTestHeader.Value());
+            expect(receivedMessage->Headers.TryReadFirst(receivedHeader)) << fatal;
+            expect(receivedHeader.Key() == expectedTestHeader.Key()) << fatal;
+            expect(receivedHeader.Value() == expectedTestHeader.Value()) << fatal;
         }
     }
 
@@ -455,7 +459,7 @@ namespace TransportUnitTest
         sender->Stop();
     }
 
-    BOOST_AUTO_TEST_CASE(BasicScenarioTest)
+    static void BasicScenarioTest()
     {
         Config config;
         // TestNoHeaders(size_t numReceivers, int numMessages, bool verifyContent = false);
@@ -473,5 +477,10 @@ namespace TransportUnitTest
         //Tests::TestWithHeaders(128, 1000);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"MulticastTransportTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "MulticastTransportTests/BasicScenarioTest"_test = BasicScenarioTest;
+    };
+    }
 }

@@ -9,24 +9,25 @@
 #include "Common/IpAddressPrefix.h"
 #include "Common/StringLiteral.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
 
 Common::StringLiteral const TraceType("IpUtilityTest");
 
-BOOST_AUTO_TEST_SUITE(IpUtilityTest)
+namespace IpUtilityTest
+{
 
-BOOST_AUTO_TEST_CASE(GetDnsServersTest)
+static void GetDnsServersTest()
 {
     std::vector<std::wstring> dnsServers;
     ErrorCode error = IpUtility::GetDnsServers(/*out*/dnsServers);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
     Trace.WriteInfo(TraceType, "GetDnsServers {0}", dnsServers);
 
@@ -37,18 +38,18 @@ BOOST_AUTO_TEST_CASE(GetDnsServersTest)
         Common::Endpoint ep(address);
 
         // Validate this is ipv4 address
-        VERIFY_IS_TRUE(ep.IsIPV4());
+        expect(ep.IsIPV4()) << fatal;
     }
 }
 
-BOOST_AUTO_TEST_CASE(GetDnsServersPerAdapterTest)
+static void GetDnsServersPerAdapterTest()
 {
 #if !defined(PLATFORM_UNIX)
     typedef std::map<std::wstring, std::vector<std::wstring>> IpMap;
 
     IpMap map;
     ErrorCode error = IpUtility::GetDnsServersPerAdapter(/*out*/map);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
     Trace.WriteInfo(TraceType, "GetDnsServersPerAdapter {0}", map);
 
@@ -57,8 +58,8 @@ BOOST_AUTO_TEST_CASE(GetDnsServersPerAdapterTest)
         const std::wstring & adapterName = it->first;
         const std::vector<std::wstring> & dnsAddresses = it->second;
 
-        VERIFY_IS_TRUE(!adapterName.empty());
-        VERIFY_IS_TRUE(!dnsAddresses.empty());
+        expect(!adapterName.empty()) << fatal;
+        expect(!dnsAddresses.empty()) << fatal;
 
         for (int i = 0; i < dnsAddresses.size(); i++)
         {
@@ -66,19 +67,19 @@ BOOST_AUTO_TEST_CASE(GetDnsServersPerAdapterTest)
 
             Common::Endpoint ep(address);
             // Validate this is ipv4 address
-            VERIFY_IS_TRUE(ep.IsIPV4());
+            expect(ep.IsIPV4()) << fatal;
         }
     }
 #endif
 }
 
-BOOST_AUTO_TEST_CASE(GetIpAddressesPerAdapterTest)
+static void GetIpAddressesPerAdapterTest()
 {
     typedef std::map<std::wstring, std::vector<Common::IPPrefix>> IpMap;
 
     IpMap map;
     ErrorCode error = IpUtility::GetIpAddressesPerAdapter(/*out*/map);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
     Trace.WriteInfo(TraceType, "GetIpAddressesPerAdapter {0}", map);
 
@@ -87,19 +88,19 @@ BOOST_AUTO_TEST_CASE(GetIpAddressesPerAdapterTest)
         const std::wstring & adapterName = it->first;
         const std::vector<Common::IPPrefix> & ipAddresses = it->second;
 
-        VERIFY_IS_TRUE(!adapterName.empty());
-        VERIFY_IS_TRUE(!ipAddresses.empty());
+        expect(!adapterName.empty()) << fatal;
+        expect(!ipAddresses.empty()) << fatal;
 
         for (int i = 0; i < ipAddresses.size(); i++)
         {
             const Common::IPPrefix & prefix = ipAddresses[i];
 
-            VERIFY_IS_TRUE(prefix.IsIPV4());
+            expect(prefix.IsIPV4()) << fatal;
         }
     }
 }
 
-BOOST_AUTO_TEST_CASE(GetAdapterAddressOnTheSameNetworkTest)
+static void GetAdapterAddressOnTheSameNetworkTest()
 {
     typedef std::map<std::wstring, std::vector<Common::IPPrefix>> IpMap;
 
@@ -119,10 +120,18 @@ BOOST_AUTO_TEST_CASE(GetAdapterAddressOnTheSameNetworkTest)
                 "GetAdapterAddressOnTheSameNetwork adapter {0} IPPrefix {1} => Output {2}, error {3}",
                 adapterName, prefix, outputIp, error);
 
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
         }
 
     }
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"IpUtilityTest"> tests = []
+{
+    using boost::ut::operator""_test;
+    "IpUtilityTest/GetDnsServersTest"_test = GetDnsServersTest;
+    "IpUtilityTest/GetDnsServersPerAdapterTest"_test = GetDnsServersPerAdapterTest;
+    "IpUtilityTest/GetIpAddressesPerAdapterTest"_test = GetIpAddressesPerAdapterTest;
+    "IpUtilityTest/GetAdapterAddressOnTheSameNetworkTest"_test = GetAdapterAddressOnTheSameNetworkTest;
+};
+}

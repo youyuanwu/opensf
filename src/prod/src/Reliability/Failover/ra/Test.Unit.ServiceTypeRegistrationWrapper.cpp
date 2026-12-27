@@ -8,8 +8,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -32,16 +35,16 @@ class TestServiceTypeRegistrationWrapper
 protected:
     TestServiceTypeRegistrationWrapper()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestServiceTypeRegistrationWrapper()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void Initialize(bool isSharedActivationContext)
     {
@@ -264,18 +267,54 @@ bool TestServiceTypeRegistrationWrapper::TestCleanup()
     return utContext_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestServiceTypeRegistrationWrapperSuite, TestServiceTypeRegistrationWrapper)
+namespace TestServiceTypeRegistrationWrapperSuite
+{
+struct Cases : TestServiceTypeRegistrationWrapper
+{
+    void InitialObjectPropertiesTest();
+    void ReplicaDownWithNoRegistrationIsNoOp();
+    void ReplicaClosedWithNoRegistrationIsNoOp();
+    void AddClosedAndThenReplicaDownWithNoRegistrationIsNoOp();
+    void AddClosedAndThenReplicaClosedWithNoRegistrationIsNoOp();
+    void AddFromClosedIncrementsServiceTypeRegistration();
+    void DuplicateAddDoesNotIncrementAgain();
+    void IncrementHasActivationContext();
+    void PropertiesAreSetAfterStrIsAdded();
+    void DuplicateAddDoesNotUpdateRegistrationAgain();
+    void AddCausesHostingEvent();
+    void DuplicateAddDoesNotCauseHostingEvent();
+    void FailureToIncrementDoesNotChangeAnything();
+    void ReplicaDownAfterRegistrationHasBeenAddedDoesNotDecrementUsageCount();
+    void ReplicaDownAfterRegistrationDecrementsCodePackageCount();
+    void MultipleReplicaDownAfterRegistrationIsNoOp();
+    void ReplicaClosedAfterRegistrationDecrementsUsageCount();
+    void DecrementHasActivationContext();
+    void MultipleReplicaClosedAfterRegistrationIsNoOp();
+    void ReplicaClosedAfterReplicaDownDecrementsUsageCount();
+    void ReplicaClosedReducesCodePackageCount();
+    void MultipleReplicaClosedReducesCodePackageCount();
+    void FSRSuccessShouldReturnSucceessAndIncrementCalled();
+    void FSRSuccessWithFailureToIncrementShouldReturnRAServiceTypeNotRegistered();
+    void FSRSuccessShouldReturnSuccessAndClearWarningReportIfWarningReportAlreadyGenerated();
+    void FSRWithRetryableErrorShouldIncreaseFailureCount();
+    void FSRWithNonRetryableErrorShouldReturnActualErrorAndFailureCountNoChange();
+    void FSRWithRetryableErrorShouldIncreaseFailureCountAndReportWarningIfAtWarningThreshold();
+    void FSRWithRetryableErrorShouldIncreaseFailureCountAndNotReportWarningIfBeyondWarningThreshold();
+    void FSRWithRetryableErrorShouldIncreaseFailureCountAndReturnActualErrorIfAtDropThreshold();
+    void StartCallShouldSetRetryableErrorStateCorrectly();
+};
 
-BOOST_AUTO_TEST_CASE(InitialObjectPropertiesTest)
+void Cases::InitialObjectPropertiesTest()
 {
     Initialize(true);
 
     VerifyPropertiesAreInvalid();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDownWithNoRegistrationIsNoOp)
+void Cases::ReplicaDownWithNoRegistrationIsNoOp()
 {
     Initialize(true);
 
@@ -285,7 +324,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDownWithNoRegistrationIsNoOp)
     VerifyCodePackageCountIsZero();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaClosedWithNoRegistrationIsNoOp)
+void Cases::ReplicaClosedWithNoRegistrationIsNoOp()
 {
     Initialize(true);
 
@@ -295,7 +334,7 @@ BOOST_AUTO_TEST_CASE(ReplicaClosedWithNoRegistrationIsNoOp)
     VerifyCodePackageCountIsZero();
 }
 
-BOOST_AUTO_TEST_CASE(AddClosedAndThenReplicaDownWithNoRegistrationIsNoOp)
+void Cases::AddClosedAndThenReplicaDownWithNoRegistrationIsNoOp()
 {
     Initialize(true);
 
@@ -310,7 +349,7 @@ BOOST_AUTO_TEST_CASE(AddClosedAndThenReplicaDownWithNoRegistrationIsNoOp)
     VerifyCodePackageCountIsZero();
 }
 
-BOOST_AUTO_TEST_CASE(AddClosedAndThenReplicaClosedWithNoRegistrationIsNoOp)
+void Cases::AddClosedAndThenReplicaClosedWithNoRegistrationIsNoOp()
 {
     Initialize(true);
 
@@ -325,7 +364,7 @@ BOOST_AUTO_TEST_CASE(AddClosedAndThenReplicaClosedWithNoRegistrationIsNoOp)
     VerifyCodePackageCountIsZero();
 }
 
-BOOST_AUTO_TEST_CASE(AddFromClosedIncrementsServiceTypeRegistration)
+void Cases::AddFromClosedIncrementsServiceTypeRegistration()
 {
     Initialize(true);
 
@@ -334,7 +373,7 @@ BOOST_AUTO_TEST_CASE(AddFromClosedIncrementsServiceTypeRegistration)
     VerifyIncrement();
 }
 
-BOOST_AUTO_TEST_CASE(DuplicateAddDoesNotIncrementAgain)
+void Cases::DuplicateAddDoesNotIncrementAgain()
 {
     Initialize(true);
 
@@ -347,7 +386,7 @@ BOOST_AUTO_TEST_CASE(DuplicateAddDoesNotIncrementAgain)
     VerifyNoHostingAction();
 }
 
-BOOST_AUTO_TEST_CASE(IncrementHasActivationContext)
+void Cases::IncrementHasActivationContext()
 {
     Initialize(false);
 
@@ -356,7 +395,7 @@ BOOST_AUTO_TEST_CASE(IncrementHasActivationContext)
     VerifyIncrement();
 }
 
-BOOST_AUTO_TEST_CASE(PropertiesAreSetAfterStrIsAdded)
+void Cases::PropertiesAreSetAfterStrIsAdded()
 {
     Initialize(true);
 
@@ -365,7 +404,7 @@ BOOST_AUTO_TEST_CASE(PropertiesAreSetAfterStrIsAdded)
     VerifyPropertiesAreValid();
 }
 
-BOOST_AUTO_TEST_CASE(DuplicateAddDoesNotUpdateRegistrationAgain)
+void Cases::DuplicateAddDoesNotUpdateRegistrationAgain()
 {
     Initialize(true);
 
@@ -378,7 +417,7 @@ BOOST_AUTO_TEST_CASE(DuplicateAddDoesNotUpdateRegistrationAgain)
     Verify::AreEqualLogOnError(initial, strWrapper_->ServiceTypeRegistration, L"STR must not change");
 }
 
-BOOST_AUTO_TEST_CASE(AddCausesHostingEvent)
+void Cases::AddCausesHostingEvent()
 {
     Initialize(true);
 
@@ -387,7 +426,7 @@ BOOST_AUTO_TEST_CASE(AddCausesHostingEvent)
     VerifyCodePackageCountIsOne();
 }
 
-BOOST_AUTO_TEST_CASE(DuplicateAddDoesNotCauseHostingEvent)
+void Cases::DuplicateAddDoesNotCauseHostingEvent()
 {
     Initialize(true);
 
@@ -400,7 +439,7 @@ BOOST_AUTO_TEST_CASE(DuplicateAddDoesNotCauseHostingEvent)
     VerifyCodePackageCountIsOne();
 }
 
-BOOST_AUTO_TEST_CASE(FailureToIncrementDoesNotChangeAnything)
+void Cases::FailureToIncrementDoesNotChangeAnything()
 {
     Initialize(true);
 
@@ -414,7 +453,7 @@ BOOST_AUTO_TEST_CASE(FailureToIncrementDoesNotChangeAnything)
     VerifyPropertiesAreInvalid();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDownAfterRegistrationHasBeenAddedDoesNotDecrementUsageCount)
+void Cases::ReplicaDownAfterRegistrationHasBeenAddedDoesNotDecrementUsageCount()
 {
     Initialize(true);
 
@@ -427,7 +466,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDownAfterRegistrationHasBeenAddedDoesNotDecrementUsa
     VerifyNoHostingAction();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDownAfterRegistrationDecrementsCodePackageCount)
+void Cases::ReplicaDownAfterRegistrationDecrementsCodePackageCount()
 {
     Initialize(true);
 
@@ -440,7 +479,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDownAfterRegistrationDecrementsCodePackageCount)
     VerifyCodePackageCountIsZero();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleReplicaDownAfterRegistrationIsNoOp)
+void Cases::MultipleReplicaDownAfterRegistrationIsNoOp()
 {
     Initialize(true);
 
@@ -457,7 +496,7 @@ BOOST_AUTO_TEST_CASE(MultipleReplicaDownAfterRegistrationIsNoOp)
     VerifyCodePackageCountIsZero();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaClosedAfterRegistrationDecrementsUsageCount)
+void Cases::ReplicaClosedAfterRegistrationDecrementsUsageCount()
 {
     Initialize(true);
 
@@ -470,7 +509,7 @@ BOOST_AUTO_TEST_CASE(ReplicaClosedAfterRegistrationDecrementsUsageCount)
     VerifyDecrement();
 }
 
-BOOST_AUTO_TEST_CASE(DecrementHasActivationContext)
+void Cases::DecrementHasActivationContext()
 {
     Initialize(false);
 
@@ -483,7 +522,7 @@ BOOST_AUTO_TEST_CASE(DecrementHasActivationContext)
     VerifyDecrement();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleReplicaClosedAfterRegistrationIsNoOp)
+void Cases::MultipleReplicaClosedAfterRegistrationIsNoOp()
 {
     Initialize(true);
 
@@ -500,7 +539,7 @@ BOOST_AUTO_TEST_CASE(MultipleReplicaClosedAfterRegistrationIsNoOp)
     VerifyNoHostingAction();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaClosedAfterReplicaDownDecrementsUsageCount)
+void Cases::ReplicaClosedAfterReplicaDownDecrementsUsageCount()
 {
     Initialize(true);
 
@@ -515,7 +554,7 @@ BOOST_AUTO_TEST_CASE(ReplicaClosedAfterReplicaDownDecrementsUsageCount)
     VerifyDecrement();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaClosedReducesCodePackageCount)
+void Cases::ReplicaClosedReducesCodePackageCount()
 {
     Initialize(true);
 
@@ -528,7 +567,7 @@ BOOST_AUTO_TEST_CASE(ReplicaClosedReducesCodePackageCount)
     VerifyCodePackageCountIsZero();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleReplicaClosedReducesCodePackageCount)
+void Cases::MultipleReplicaClosedReducesCodePackageCount()
 {
     Initialize(true);
 
@@ -544,7 +583,7 @@ BOOST_AUTO_TEST_CASE(MultipleReplicaClosedReducesCodePackageCount)
 }
 
 
-BOOST_AUTO_TEST_CASE(FSRSuccessShouldReturnSucceessAndIncrementCalled)
+void Cases::FSRSuccessShouldReturnSucceessAndIncrementCalled()
 {
     Initialize(true, RetryableErrorStateName::FindServiceRegistrationAtOpen, 0, 2, 4);
 
@@ -554,7 +593,7 @@ BOOST_AUTO_TEST_CASE(FSRSuccessShouldReturnSucceessAndIncrementCalled)
     VerifyIncrement();
 }
 
-BOOST_AUTO_TEST_CASE(FSRSuccessWithFailureToIncrementShouldReturnRAServiceTypeNotRegistered)
+void Cases::FSRSuccessWithFailureToIncrementShouldReturnRAServiceTypeNotRegistered()
 {
     Initialize(true, RetryableErrorStateName::FindServiceRegistrationAtOpen, 0, 2, 4);
 
@@ -565,7 +604,7 @@ BOOST_AUTO_TEST_CASE(FSRSuccessWithFailureToIncrementShouldReturnRAServiceTypeNo
     TryGetAndAddSTRAndVerify(CreateRegistration(), expectedError, Health::ReplicaHealthEvent::OK, 0, L"FindServiceTypeRegistration should succeed");
 }
 
-BOOST_AUTO_TEST_CASE(FSRSuccessShouldReturnSuccessAndClearWarningReportIfWarningReportAlreadyGenerated)
+void Cases::FSRSuccessShouldReturnSuccessAndClearWarningReportIfWarningReportAlreadyGenerated()
 {
     Initialize(true, RetryableErrorStateName::FindServiceRegistrationAtOpen, 3, 2, INT_MAX);
 
@@ -574,7 +613,7 @@ BOOST_AUTO_TEST_CASE(FSRSuccessShouldReturnSuccessAndClearWarningReportIfWarning
 }
 
 
-BOOST_AUTO_TEST_CASE(FSRWithRetryableErrorShouldIncreaseFailureCount)
+void Cases::FSRWithRetryableErrorShouldIncreaseFailureCount()
 {
     Initialize(true, RetryableErrorStateName::FindServiceRegistrationAtOpen, 0, 2, 4);
 
@@ -584,7 +623,7 @@ BOOST_AUTO_TEST_CASE(FSRWithRetryableErrorShouldIncreaseFailureCount)
     TryGetAndAddSTRAndVerify(nullptr, expectedError, Health::ReplicaHealthEvent::OK, 1, L"FindServiceTypeRegistration should fail");
 }
 
-BOOST_AUTO_TEST_CASE(FSRWithNonRetryableErrorShouldReturnActualErrorAndFailureCountNoChange)
+void Cases::FSRWithNonRetryableErrorShouldReturnActualErrorAndFailureCountNoChange()
 {
     Initialize(true, RetryableErrorStateName::FindServiceRegistrationAtOpen, 0, 2, 4);
 
@@ -594,7 +633,7 @@ BOOST_AUTO_TEST_CASE(FSRWithNonRetryableErrorShouldReturnActualErrorAndFailureCo
     TryGetAndAddSTRAndVerify(nullptr, expectedError.get_Error(), Health::ReplicaHealthEvent::OK, 0, L"FindServiceTypeRegistration should fail");
 }
 
-BOOST_AUTO_TEST_CASE(FSRWithRetryableErrorShouldIncreaseFailureCountAndReportWarningIfAtWarningThreshold)
+void Cases::FSRWithRetryableErrorShouldIncreaseFailureCountAndReportWarningIfAtWarningThreshold()
 {
     Initialize(true, RetryableErrorStateName::FindServiceRegistrationAtOpen, 1, 2, 4);
 
@@ -604,7 +643,7 @@ BOOST_AUTO_TEST_CASE(FSRWithRetryableErrorShouldIncreaseFailureCountAndReportWar
     TryGetAndAddSTRAndVerify(nullptr, expectedError, Health::ReplicaHealthEvent::ServiceTypeRegistrationWarning, 2, L"FindServiceTypeRegistration should fail");
 }
 
-BOOST_AUTO_TEST_CASE(FSRWithRetryableErrorShouldIncreaseFailureCountAndNotReportWarningIfBeyondWarningThreshold)
+void Cases::FSRWithRetryableErrorShouldIncreaseFailureCountAndNotReportWarningIfBeyondWarningThreshold()
 {
     Initialize(true, RetryableErrorStateName::FindServiceRegistrationAtOpen, 2, 2, 4);
 
@@ -614,7 +653,7 @@ BOOST_AUTO_TEST_CASE(FSRWithRetryableErrorShouldIncreaseFailureCountAndNotReport
     TryGetAndAddSTRAndVerify(nullptr, expectedError, Health::ReplicaHealthEvent::OK, 3, L"FindServiceTypeRegistration should fail");
 }
 
-BOOST_AUTO_TEST_CASE(FSRWithRetryableErrorShouldIncreaseFailureCountAndReturnActualErrorIfAtDropThreshold)
+void Cases::FSRWithRetryableErrorShouldIncreaseFailureCountAndReturnActualErrorIfAtDropThreshold()
 {
     Initialize(true, RetryableErrorStateName::FindServiceRegistrationAtOpen, 3, INT_MAX, 4);
 
@@ -624,7 +663,7 @@ BOOST_AUTO_TEST_CASE(FSRWithRetryableErrorShouldIncreaseFailureCountAndReturnAct
     TryGetAndAddSTRAndVerify(nullptr, expectedError.get_Error(), Health::ReplicaHealthEvent::OK, 4, L"FindServiceTypeRegistration should fail");
 }
 
-BOOST_AUTO_TEST_CASE(StartCallShouldSetRetryableErrorStateCorrectly)
+void Cases::StartCallShouldSetRetryableErrorStateCorrectly()
 {
     Initialize(true);
 
@@ -641,7 +680,42 @@ BOOST_AUTO_TEST_CASE(StartCallShouldSetRetryableErrorStateCorrectly)
     ValidationRetryableStateInformation(RetryableErrorStateName::FindServiceRegistrationAtDrop);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestServiceTypeRegistrationWrapperSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestServiceTypeRegistrationWrapperSuite/InitialObjectPropertiesTest"_test = [] { Cases().InitialObjectPropertiesTest(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/ReplicaDownWithNoRegistrationIsNoOp"_test = [] { Cases().ReplicaDownWithNoRegistrationIsNoOp(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/ReplicaClosedWithNoRegistrationIsNoOp"_test = [] { Cases().ReplicaClosedWithNoRegistrationIsNoOp(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/AddClosedAndThenReplicaDownWithNoRegistrationIsNoOp"_test = [] { Cases().AddClosedAndThenReplicaDownWithNoRegistrationIsNoOp(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/AddClosedAndThenReplicaClosedWithNoRegistrationIsNoOp"_test = [] { Cases().AddClosedAndThenReplicaClosedWithNoRegistrationIsNoOp(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/AddFromClosedIncrementsServiceTypeRegistration"_test = [] { Cases().AddFromClosedIncrementsServiceTypeRegistration(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/DuplicateAddDoesNotIncrementAgain"_test = [] { Cases().DuplicateAddDoesNotIncrementAgain(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/IncrementHasActivationContext"_test = [] { Cases().IncrementHasActivationContext(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/PropertiesAreSetAfterStrIsAdded"_test = [] { Cases().PropertiesAreSetAfterStrIsAdded(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/DuplicateAddDoesNotUpdateRegistrationAgain"_test = [] { Cases().DuplicateAddDoesNotUpdateRegistrationAgain(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/AddCausesHostingEvent"_test = [] { Cases().AddCausesHostingEvent(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/DuplicateAddDoesNotCauseHostingEvent"_test = [] { Cases().DuplicateAddDoesNotCauseHostingEvent(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FailureToIncrementDoesNotChangeAnything"_test = [] { Cases().FailureToIncrementDoesNotChangeAnything(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/ReplicaDownAfterRegistrationHasBeenAddedDoesNotDecrementUsageCount"_test = [] { Cases().ReplicaDownAfterRegistrationHasBeenAddedDoesNotDecrementUsageCount(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/ReplicaDownAfterRegistrationDecrementsCodePackageCount"_test = [] { Cases().ReplicaDownAfterRegistrationDecrementsCodePackageCount(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/MultipleReplicaDownAfterRegistrationIsNoOp"_test = [] { Cases().MultipleReplicaDownAfterRegistrationIsNoOp(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/ReplicaClosedAfterRegistrationDecrementsUsageCount"_test = [] { Cases().ReplicaClosedAfterRegistrationDecrementsUsageCount(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/DecrementHasActivationContext"_test = [] { Cases().DecrementHasActivationContext(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/MultipleReplicaClosedAfterRegistrationIsNoOp"_test = [] { Cases().MultipleReplicaClosedAfterRegistrationIsNoOp(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/ReplicaClosedAfterReplicaDownDecrementsUsageCount"_test = [] { Cases().ReplicaClosedAfterReplicaDownDecrementsUsageCount(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/ReplicaClosedReducesCodePackageCount"_test = [] { Cases().ReplicaClosedReducesCodePackageCount(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/MultipleReplicaClosedReducesCodePackageCount"_test = [] { Cases().MultipleReplicaClosedReducesCodePackageCount(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FSRSuccessShouldReturnSucceessAndIncrementCalled"_test = [] { Cases().FSRSuccessShouldReturnSucceessAndIncrementCalled(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FSRSuccessWithFailureToIncrementShouldReturnRAServiceTypeNotRegistered"_test = [] { Cases().FSRSuccessWithFailureToIncrementShouldReturnRAServiceTypeNotRegistered(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FSRSuccessShouldReturnSuccessAndClearWarningReportIfWarningReportAlreadyGenerated"_test = [] { Cases().FSRSuccessShouldReturnSuccessAndClearWarningReportIfWarningReportAlreadyGenerated(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FSRWithRetryableErrorShouldIncreaseFailureCount"_test = [] { Cases().FSRWithRetryableErrorShouldIncreaseFailureCount(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FSRWithNonRetryableErrorShouldReturnActualErrorAndFailureCountNoChange"_test = [] { Cases().FSRWithNonRetryableErrorShouldReturnActualErrorAndFailureCountNoChange(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FSRWithRetryableErrorShouldIncreaseFailureCountAndReportWarningIfAtWarningThreshold"_test = [] { Cases().FSRWithRetryableErrorShouldIncreaseFailureCountAndReportWarningIfAtWarningThreshold(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FSRWithRetryableErrorShouldIncreaseFailureCountAndNotReportWarningIfBeyondWarningThreshold"_test = [] { Cases().FSRWithRetryableErrorShouldIncreaseFailureCountAndNotReportWarningIfBeyondWarningThreshold(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/FSRWithRetryableErrorShouldIncreaseFailureCountAndReturnActualErrorIfAtDropThreshold"_test = [] { Cases().FSRWithRetryableErrorShouldIncreaseFailureCountAndReturnActualErrorIfAtDropThreshold(); };
+    "Unit/TestServiceTypeRegistrationWrapperSuite/StartCallShouldSetRetryableErrorStateCorrectly"_test = [] { Cases().StartCallShouldSetRetryableErrorStateCorrectly(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

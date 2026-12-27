@@ -3,16 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
 #include "Common/EnumTrace.h"
 #include "ReconfigurationProgressStages.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -40,7 +45,7 @@ protected:
         reconfigurationStartTime_(Common::Stopwatch::Now()),
         reconfigurationPhaseStartTime_(Common::Stopwatch::Now() - Common::TimeSpan::FromMinutes(1))
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     void VerifyReplicaExists(ReconfigurationStuckDescriptorSPtr const desc, int64 replicaId)
@@ -58,11 +63,11 @@ protected:
 
     ~TestReconfigurationStuckHealthReportDescriptorFactory()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     ReconfigurationStuckDescriptorSPtr CreateStuckHealthReportDescriptor(ReconfigurationProgressStages::Enum stage, wstring ftId);
 
@@ -91,11 +96,28 @@ ReconfigurationStuckDescriptorSPtr TestReconfigurationStuckHealthReportDescripto
         reconfigurationPhaseStartTime_);
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestReconfigurationStuckHealthReportDescriptorFactorySuite, TestReconfigurationStuckHealthReportDescriptorFactory)
+namespace TestReconfigurationStuckHealthReportDescriptorFactorySuite
+{
+struct Cases : TestReconfigurationStuckHealthReportDescriptorFactory
+{
+    void ReconfigurationStuckHealthReportDescriptorFactoryGetLSNWaitingForReadQuorum();
+    void ReconfigurationStuckHealthReportDescriptorFactoryDataLoss();
+    void ReconfigurationStuckHealthReportDescriptorFactoryPhaseZeroNoReplyFromRAP();
+    void ReconfigurationStuckHealthReportDescriptorFactoryNoReplyFromRap();
+    void ReconfigurationStuckHealthReportDescriptorFactoryPCBelowReadQuorum();
+    void ReconfigurationStuckHealthReportDescriptorFactoryWaitingForReplicas();
+    void ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasPending();
+    void ReconfigurationStuckHealthReportDescriptorFactoryLocalReplicaNotReplied();
+    void ReconfigurationStuckHealthReportDescriptorFactoryReplicaPendingRestart();
+    void ReconfigurationStuckHealthReportDescriptorFactoryReplicaStuckIB();
+    void ReconfigurationStuckHealthReportDescriptorFactoryUpdateReplicatorConfigTrue();
+    void ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasActivated();
+};
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryGetLSNWaitingForReadQuorum)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryGetLSNWaitingForReadQuorum()
 {
     //Replica 2 has an LSN set, so it won't show up on the health report
     //Replica 4 is dropped so it won't be in the health report
@@ -111,7 +133,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryGetLSNWait
 
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryDataLoss)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryDataLoss()
 {
     Test.AddFT(L"SP1", L"O Phase1_GetLSN 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1 001 002] [P/I/I RD U N F 3:1] [I/S/S DD D N F 4:1]");
 
@@ -120,7 +142,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryDataLoss)
     VerifyDescriptorReasonAndReplicaSetSize(desc, 0, ReconfigurationProgressStages::Phase1_DataLoss);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryPhaseZeroNoReplyFromRAP)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryPhaseZeroNoReplyFromRAP()
 {
     Test.AddFT(L"SP1", L"O Phase0_Demote 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1 001 002] [P/I/I RD U N F 3:1] [I/S/S DD D N F 4:1]");
 
@@ -129,7 +151,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryPhaseZeroN
     VerifyDescriptorReasonAndReplicaSetSize(desc, 0, ReconfigurationProgressStages::Phase0_NoReplyFromRAP);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryNoReplyFromRap)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryNoReplyFromRap()
 {
     Test.AddFT(L"SP1", L"O Phase2_Catchup 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1 001 002] [P/I/I RD U N F 3:1] [I/S/S DD D N F 4:1]");
 
@@ -138,7 +160,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryNoReplyFro
     VerifyDescriptorReasonAndReplicaSetSize(desc, 0, ReconfigurationProgressStages::Phase2_NoReplyFromRap);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryPCBelowReadQuorum)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryPCBelowReadQuorum()
 {
     //Replica 1 is not waiting for RA reply. Replica 3 not on the PC. Replica 4 is dropped
     Test.AddFT(L"SP1", L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [I/S/S RD U RA F 3:1] [P/S/S DD D RA F 4:1]");
@@ -149,7 +171,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryPCBelowRea
     VerifyReplicaExists(desc, 2);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryWaitingForReplicas)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryWaitingForReplicas()
 {
     //Replica 2 is ToBeRestarted. Replica 3 is Down. Replica 4 is IB.
     Test.AddFT(L"SP1", L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N B 2:1] [I/S/S SB D N F 3:1] [P/S/S IB U N F 4:1]");
@@ -161,7 +183,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryWaitingFor
     VerifyReplicaExists(desc, 1);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasPending)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasPending()
 {
     //Replica 2 is ReplicatorRemovePending. Replica 3 is InBuild. Replica 4 is RestartPending. Replica 5 is Down. Replica 6 is StandBy. Replica 7 has messageStage = None. Replica 8 is not on the cc.
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U RA F 1:1] [S/S/S IB D RA R 2:1] [P/S/S IB U RA F 3:1] [I/S/S RD U RA B 4:1] [S/S/S SB D RA F 5:1] [S/S/S SB U RA F 6:1] [S/S/S RD U N F 7:1] [S/I/I RD U RA F 8:1]");
@@ -172,7 +194,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryUpReadyRep
     VerifyReplicaExists(desc, 1);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryLocalReplicaNotReplied)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryLocalReplicaNotReplied()
 {
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U RAP F 1:1] [S/S/S IB D RA R 2:1] [P/S/S IB U RA F 3:1] [I/S/S RD U RA B 4:1] [S/S/S SB D RA F 5:1] [S/S/S IB U RA F 6:1] [S/S/S RD U RA F 7:1]");
 
@@ -181,7 +203,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryLocalRepli
     VerifyDescriptorReasonAndReplicaSetSize(desc, 0, ReconfigurationProgressStages::Phase4_LocalReplicaNotReplied);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryReplicaPendingRestart)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryReplicaPendingRestart()
 {
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U RA F 1:1] [S/S/S IB D RA R 2:1] [P/S/S IB U RA F 3:1] [I/S/S RD U RA B 4:1] [S/S/S SB D RA F 5:1] [S/S/S RD U RA B 6:1] [S/S/S RD U RA F 7:1]");
 
@@ -192,7 +214,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryReplicaPen
     VerifyReplicaExists(desc, 6);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryReplicaStuckIB)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryReplicaStuckIB()
 {
     //Replica 2 is ReplicatorRemovePending. Replica 3 is not on the CC. Replica 4 is ToBeRestarted. Replica 5 is down. Replica 1 is Ready. Replica 7 is messagestage none.
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U RA F 1:1] [S/S/S IB D RA R 2:1] [P/I/I IB U RA F 3:1] [I/S/S RD U RA B 4:1] [S/S/S IB D RA F 5:1] [S/S/S IB U RA F 6:1] [S/S/S IB U N F 7:1]");
@@ -203,7 +225,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryReplicaStu
     VerifyReplicaExists(desc, 6);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryUpdateReplicatorConfigTrue)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryUpdateReplicatorConfigTrue()
 {
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P IB U RA F 1:1] [S/S/S IB D RA R 2:1] [P/I/I IB U RA F 3:1] [I/S/S RD U RA B 4:1] [S/S/S IB D RA F 5:1] [S/S/S RD U RA F 6:1] [S/S/S IB U N F 7:1]");
 
@@ -212,7 +234,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryUpdateRepl
     VerifyDescriptorReasonAndReplicaSetSize(desc, 0, ReconfigurationProgressStages::Phase4_ReplicatorConfigurationUpdatePending);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasActivated)
+void Cases::ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasActivated()
 {
     //Replica 3 is not on the CC. Replica 4 is Ready and Up. Replica 5 is Down. Replica 6 is Ready and Up. Replica is not pending message from the RA.
     Test.AddFT(L"SP1", L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P SB U RA F 1:1] [S/S/S IB D N R 2:1] [P/I/I SB U RA F 3:1] [I/S/S RD U RA B 4:1] [S/S/S SB D RA F 5:1] [S/S/S RD U RA F 6:1] [S/S/S SB U N F 7:1]");
@@ -225,7 +247,23 @@ BOOST_AUTO_TEST_CASE(ReconfigurationStuckHealthReportDescriptorFactoryUpReadyRep
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryGetLSNWaitingForReadQuorum"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryGetLSNWaitingForReadQuorum(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryDataLoss"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryDataLoss(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryPhaseZeroNoReplyFromRAP"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryPhaseZeroNoReplyFromRAP(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryNoReplyFromRap"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryNoReplyFromRap(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryPCBelowReadQuorum"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryPCBelowReadQuorum(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryWaitingForReplicas"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryWaitingForReplicas(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasPending"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasPending(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryLocalReplicaNotReplied"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryLocalReplicaNotReplied(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryReplicaPendingRestart"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryReplicaPendingRestart(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryReplicaStuckIB"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryReplicaStuckIB(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryUpdateReplicatorConfigTrue"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryUpdateReplicatorConfigTrue(); };
+    "Unit/TestReconfigurationStuckHealthReportDescriptorFactorySuite/ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasActivated"_test = [] { Cases().ReconfigurationStuckHealthReportDescriptorFactoryUpReadyReplicasActivated(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

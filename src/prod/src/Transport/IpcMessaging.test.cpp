@@ -3,16 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Transport/IpcTypes.h"
 #include "Transport/TransportConfig.h"
 #include "TestCommon.h"
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.transport.endpoints;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Transport
 {
@@ -29,10 +30,10 @@ namespace Transport
             : serverSideActor_(Actor::IpcTestActor1)
             , clientSideActor_(Actor::IpcTestActor2)
         {
-            BOOST_REQUIRE(Setup());
+            expect(Setup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(Setup)
+        bool Setup();
 
         Actor::Enum serverSideActor_;
         Actor::Enum clientSideActor_;
@@ -74,77 +75,92 @@ namespace Transport
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE2(IpcTests,IpcTestBase)
-
-    BOOST_AUTO_TEST_CASE(OnewayTestNonSecure)
+    Common::StringLiteral const TraceType("IpcTests");
+    namespace IpcTests
     {
-        ENTER;
+    struct Cases : IpcTestBase
+    {
+        void OnewayTestNonSecure();
+        void RequestReplyTestNonSecure();
+        void InvalidAddressTest();
+        void SecuredOnewayTest();
+        void SecuredRequestReplyTest();
+        void ClientNotFoundTest();
+        void ReconnectTestNonSecure();
+        void ReconnectTestSecure();
+        void RequestReplyMessageTooLongTest_WithWindowsSecurity();
+        void DualListener();
+    };
+
+    void Cases::OnewayTestNonSecure()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         OnewayTest(false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #ifndef PLATFORM_UNIX
-    BOOST_AUTO_TEST_CASE(RequestReplyTestNonSecure)
+    void Cases::RequestReplyTestNonSecure()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RequestReplyTest(false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 #endif
 
-    BOOST_AUTO_TEST_CASE(InvalidAddressTest)
+    void Cases::InvalidAddressTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring serverName;
         auto error = TcpTransportUtility::GetLocalFqdn(serverName);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         wstring localhost = L"localhost";
-        VERIFY_IS_FALSE(StringUtility::AreEqualCaseInsensitive(serverName, localhost));
+        expect(!(StringUtility::AreEqualCaseInsensitive(serverName, localhost))) << fatal;
 
         wstring serverAddress = serverName + L":1234";
         Trace.WriteInfo(TraceType, "test with invalid IPC address {0}", serverAddress);
         {
             auto server = std::make_shared<IpcServer>(
                 *root_, serverAddress, L"IpcServer", false /* disallow use of unreliable transport */, L"IpcTestBase::InvalidAddressTest");
-            VERIFY_IS_TRUE(server->Open().IsError(ErrorCodeValue::InvalidAddress));
+            expect(server->Open().IsError(ErrorCodeValue::InvalidAddress)) << fatal;
         }
 
 #ifndef PLATFORM_UNIX
         vector<Endpoint> addresses;
-        VERIFY_IS_TRUE(TcpTransportUtility::TryResolveHostNameAddress(serverAddress, ResolveOptions::Unspecified, addresses).IsSuccess());
+        expect(TcpTransportUtility::TryResolveHostNameAddress(serverAddress, ResolveOptions::Unspecified, addresses).IsSuccess()) << fatal;
         serverAddress = addresses[0].ToString();
         Trace.WriteInfo(TraceType, "test with invalid IPC address {0}", serverAddress);
         {
             auto server = std::make_shared<IpcServer>(
                 *root_, serverAddress, L"IpcServer", false /* disallow use of unreliable transport */, L"IpcTestBase::InvalidAddressTest");
-            VERIFY_IS_TRUE(server->Open().IsError(ErrorCodeValue::InvalidAddress));
+            expect(server->Open().IsError(ErrorCodeValue::InvalidAddress)) << fatal;
         }
 #endif
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #ifndef PLATFORM_UNIX
-    BOOST_AUTO_TEST_CASE(SecuredOnewayTest)
+    void Cases::SecuredOnewayTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         OnewayTest(true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SecuredRequestReplyTest)
+    void Cases::SecuredRequestReplyTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RequestReplyTest(true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 #endif
 
-    BOOST_AUTO_TEST_CASE(ClientNotFoundTest)
+    void Cases::ClientNotFoundTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         KFinally([this] { Cleanup(); });
 
@@ -154,7 +170,7 @@ namespace Transport
         server = OpenServer(serverListenAddress, false);
 
         ErrorCode errorCode = server->SendOneWay(L"NoSuchClient", CreateServerMessage(clientSideActor_));
-        VERIFY_IS_TRUE(errorCode.IsError(ErrorCodeValue::NotFound));
+        expect(errorCode.IsError(ErrorCodeValue::NotFound)) << fatal;
 
         Common::AutoResetEvent requestCompleted(false);
         server->BeginRequest(
@@ -165,36 +181,36 @@ namespace Transport
             {
                 MessageUPtr reply;
                 ErrorCode endRequestErrorCode = server->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsError(ErrorCodeValue::NotFound));
+                expect(endRequestErrorCode.IsError(ErrorCodeValue::NotFound)) << fatal;
                 requestCompleted.Set();
             },
             Common::AsyncOperationSPtr());
 
         requestCompleted.WaitOne(TimeSpan::FromSeconds(30));
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ReconnectTestNonSecure)
+    void Cases::ReconnectTestNonSecure()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ReconnectTest(false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #ifndef PLATFORM_UNIX
-    BOOST_AUTO_TEST_CASE(ReconnectTestSecure)
+    void Cases::ReconnectTestSecure()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ReconnectTest(true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     //message size checking only works in secure mode, but Windwos security (default security provider for IPC)
     //is not supported on Linux, thus OpenServer(secureMode=true) is not supproted on Linux.
-    BOOST_AUTO_TEST_CASE(RequestReplyMessageTooLongTest_WithWindowsSecurity)
+    void Cases::RequestReplyMessageTooLongTest_WithWindowsSecurity()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         KFinally([this] { Cleanup(); });
 
@@ -234,12 +250,12 @@ namespace Transport
             {
                 MessageUPtr reply;
                 auto endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess());
+                expect(endRequestErrorCode.IsSuccess()) << fatal;
                 isMessageHandled->Set();
             },
             Common::AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(isMessageHandled->WaitOne(TimeSpan::FromSeconds(10)));
+        expect(isMessageHandled->WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
         Common::Stopwatch timer;
         timer.Start();
@@ -252,29 +268,29 @@ namespace Transport
             {
                 MessageUPtr reply;
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE( endRequestErrorCode.IsError(Common::ErrorCodeValue::MessageTooLarge) );
+                expect(endRequestErrorCode.IsError(Common::ErrorCodeValue::MessageTooLarge)) << fatal;
                 isMessageHandled->Set();
             },
             Common::AsyncOperationSPtr());
 
         isMessageHandled->WaitOne( TimeSpan::FromSeconds(10) );
         timer.Stop();
-        VERIFY_IS_TRUE( timer.Elapsed < TimeSpan::FromSeconds(10) );  //verify that Timeout didn't occur.
+        expect(timer.Elapsed < TimeSpan::FromSeconds(10)) << fatal;  //verify that Timeout didn't occur.
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #endif
 
-    BOOST_AUTO_TEST_CASE(DualListener)
+    void Cases::DualListener()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         KFinally([this] { Cleanup(); });
 
         Endpoint ep;
         auto err = TcpTransportUtility::GetFirstLocalAddress(ep, ResolveOptions::IPv4);
-        VERIFY_IS_TRUE(err.IsSuccess());
+        expect(err.IsSuccess()) << fatal;
         vector<wstring> addresses = { TTestUtil::GetListenAddress(), wformatString("{0}", ep) };
 
         auto& server = root_->server_;
@@ -301,7 +317,7 @@ namespace Transport
                     }
                 }
 
-                VERIFY_IS_TRUE(foundClientId);
+                expect(foundClientId) << fatal;
 
                 if (message->Headers.ExpectsReply)
                 {
@@ -327,7 +343,7 @@ namespace Transport
                 [&](MessageUPtr & message, IpcReceiverContextUPtr & context)
                 {
                     Trace.WriteInfo(TraceType, "client got a message {0} {1}", message->TraceId(), message->IsReply());
-                    VERIFY_IS_TRUE(context->From.empty());
+                    expect(context->From.empty()) << fatal;
 
                     if (message->Headers.ExpectsReply)
                     {
@@ -346,7 +362,7 @@ namespace Transport
                 {
                     MessageUPtr reply;
                     ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                    VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got a reply");
+                    expect(endRequestErrorCode.IsSuccess()) << "Client got a reply" << fatal;
                     Trace.WriteInfo(TraceType, "client got a reply {0}", reply->TraceId());
                     if (++clientReplyCounter == numberOfClients)
                     {
@@ -372,7 +388,7 @@ namespace Transport
                 {
                     MessageUPtr reply;
                     ErrorCode endRequestErrorCode = server->EndRequest(operation, reply);
-                    VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"server got a reply");
+                    expect(endRequestErrorCode.IsSuccess()) << "server got a reply" << fatal;
                     Trace.WriteInfo(TraceType, "server got a reply {0}", reply->TraceId());
                     if (++serverReplyCounter == numberOfClients)
                     {
@@ -385,15 +401,36 @@ namespace Transport
         clientReceivedAllReplies.WaitOne(TimeSpan::FromMinutes(2));
         serverReceivedAllReplies.WaitOne(TimeSpan::FromMinutes(2));
 
-        VERIFY_ARE_EQUAL2(numberOfClients, serverRequestCounter.load());
-        VERIFY_ARE_EQUAL2(numberOfClients, serverReplyCounter.load());
-        VERIFY_ARE_EQUAL2(numberOfClients, clientRequestCounter.load());
-        VERIFY_ARE_EQUAL2(numberOfClients, clientReplyCounter.load());
+        expect(numberOfClients == serverRequestCounter.load()) << fatal;
+        expect(numberOfClients == serverReplyCounter.load()) << fatal;
+        expect(numberOfClients == clientRequestCounter.load()) << fatal;
+        expect(numberOfClients == clientReplyCounter.load()) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"IpcTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+        "IpcTests/OnewayTestNonSecure"_test = [] { Cases().OnewayTestNonSecure(); };
+#ifndef PLATFORM_UNIX
+        "IpcTests/RequestReplyTestNonSecure"_test = [] { Cases().RequestReplyTestNonSecure(); };
+#endif
+        "IpcTests/InvalidAddressTest"_test = [] { Cases().InvalidAddressTest(); };
+#ifndef PLATFORM_UNIX
+        "IpcTests/SecuredOnewayTest"_test = [] { Cases().SecuredOnewayTest(); };
+        "IpcTests/SecuredRequestReplyTest"_test = [] { Cases().SecuredRequestReplyTest(); };
+#endif
+        "IpcTests/ClientNotFoundTest"_test = [] { Cases().ClientNotFoundTest(); };
+        "IpcTests/ReconnectTestNonSecure"_test = [] { Cases().ReconnectTestNonSecure(); };
+#ifndef PLATFORM_UNIX
+        "IpcTests/ReconnectTestSecure"_test = [] { Cases().ReconnectTestSecure(); };
+        "IpcTests/RequestReplyMessageTooLongTest_WithWindowsSecurity"_test = [] { Cases().RequestReplyMessageTooLongTest_WithWindowsSecurity(); };
+#endif
+        boost::ut::tag("manual") / "IpcTests/DualListener"_test = [] { Cases().DualListener(); };
+    };
+    }
 
     bool IpcTestBase::Setup()
     {
@@ -432,7 +469,7 @@ namespace Transport
                     }
                 }
 
-                VERIFY_IS_TRUE(foundClientId);
+                expect(foundClientId) << fatal;
 
                 Trace.WriteInfo(TraceType, "server sending response");
                 server->SendOneWay(context->From, CreateServerMessage(clientSideActor_));
@@ -459,7 +496,7 @@ namespace Transport
                 clientSideActor_,
                 [&] (MessageUPtr &, IpcReceiverContextUPtr & context)
                 {
-                    VERIFY_IS_TRUE(context->From.empty());
+                    expect(context->From.empty()) << fatal;
                     ++ messageCounter;
                     if (++ clientMessageTotal == numberOfClients * 2)
                     {
@@ -477,7 +514,7 @@ namespace Transport
             client->SendOneWay(CreateClientMessage(serverSideActor_));
         }
 
-        VERIFY_IS_TRUE(serverReceiveDone.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(serverReceiveDone.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         Trace.WriteInfo(TraceType, "serverReceiveDone.WaitOne returned, serverRequestCounter = {0}", serverRequestCounter.load());
 
         // Send from server to clients
@@ -495,13 +532,13 @@ namespace Transport
             "clientReceivedAllRequests.WaitOne returned, serverRequestCounter = {0}, clientMessageTotal = {1}",
             serverRequestCounter.load(), clientMessageTotal.load());
 
-        VERIFY_ARE_EQUAL2(2, serverRequestCounter.load());
-        VERIFY_ARE_EQUAL2(numberOfClients * 2, clientMessageTotal.load());
+        expect(2 == serverRequestCounter.load()) << fatal;
+        expect(numberOfClients * 2 == clientMessageTotal.load()) << fatal;
         for (Common::atomic_long const & counter : clientMessageCounterArray)
         {
             auto value = counter.load();
             Trace.WriteInfo(TraceType, "counter = {0}", value);
-            VERIFY_ARE_EQUAL2(2, value);
+            expect(2 == value) << fatal;
         }
     }
 
@@ -545,7 +582,7 @@ namespace Transport
             [clientReceivedServerMessage] (MessageUPtr & message, IpcReceiverContextUPtr & context)
             {
                 Trace.WriteInfo(TraceType, "client got message {0} from {1}", message->TraceId(), context->From);
-                VERIFY_IS_TRUE(context->From.empty());
+                expect(context->From.empty()) << fatal;
                 clientReceivedServerMessage->Set();
             },
             false/*dispatchOnTransportThread*/);
@@ -557,7 +594,7 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "IpcClient sending first message");
         client->SendOneWay(CreateClientMessage(serverSideActor_));
-        VERIFY_IS_TRUE(serverReceivedClientRequest->WaitOne(TimeSpan::FromSeconds(30)));
+        expect(serverReceivedClientRequest->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         Trace.WriteInfo(TraceType, "IpcServer must have started resetting the connection, now send more messages to prove that IpcClient can send after connection reset");
         bool serverReceivedMessage = false;
@@ -572,7 +609,7 @@ namespace Transport
             }
         }
 
-        VERIFY_IS_TRUE(serverReceivedMessage);
+        expect(serverReceivedMessage) << fatal;
 
         Trace.WriteInfo(TraceType, "Enable reconnect timer to test reconnect without outgoing messages from IpcClient");
         TransportConfig::GetConfig().IpcReconnectDelay = TimeSpan::FromMilliseconds(100);
@@ -591,7 +628,7 @@ namespace Transport
             }
         }
 
-        VERIFY_IS_TRUE(serverClosedConnection);
+        expect(serverClosedConnection) << fatal;
 
         // sending from IpcServer to IpcClient will not succeed until IpcClient reconnect
         bool received = false;
@@ -604,7 +641,7 @@ namespace Transport
                 break;
             }
         }
-        VERIFY_IS_TRUE(received);
+        expect(received) << fatal;
     }
 
     void IpcTestBase::RequestReplyTest(bool secureMode)
@@ -636,7 +673,7 @@ namespace Transport
                     }
                 }
 
-                VERIFY_IS_TRUE(foundClientId);
+                expect(foundClientId) << fatal;
 
                 if (message->Headers.ExpectsReply)
                 {
@@ -662,7 +699,7 @@ namespace Transport
                 [&] (MessageUPtr & message, IpcReceiverContextUPtr & context)
                 {
                     Trace.WriteInfo(TraceType, "client got a message {0} {1}", message->TraceId(), message->IsReply());
-                    VERIFY_IS_TRUE(context->From.empty());
+                    expect(context->From.empty()) << fatal;
 
                     if (message->Headers.ExpectsReply)
                     {
@@ -681,7 +718,7 @@ namespace Transport
                 {
                     MessageUPtr reply;
                     ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                    VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got a reply");
+                    expect(endRequestErrorCode.IsSuccess()) << "Client got a reply" << fatal;
                     Trace.WriteInfo(TraceType, "client got a reply {0}", reply->TraceId());
                     if (++ clientReplyCounter == numberOfClients)
                     {
@@ -707,7 +744,7 @@ namespace Transport
                 {
                     MessageUPtr reply;
                     ErrorCode endRequestErrorCode = server->EndRequest(operation, reply);
-                    VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"server got a reply");
+                    expect(endRequestErrorCode.IsSuccess()) << "server got a reply" << fatal;
                     Trace.WriteInfo(TraceType, "server got a reply {0}", reply->TraceId());
                     if (++ serverReplyCounter == numberOfClients)
                     {
@@ -720,10 +757,10 @@ namespace Transport
         clientReceivedAllReplies.WaitOne(TimeSpan::FromMinutes(2));
         serverReceivedAllReplies.WaitOne(TimeSpan::FromMinutes(2));
 
-        VERIFY_ARE_EQUAL2(numberOfClients, serverRequestCounter.load());
-        VERIFY_ARE_EQUAL2(numberOfClients, serverReplyCounter.load());
-        VERIFY_ARE_EQUAL2(numberOfClients, clientRequestCounter.load());
-        VERIFY_ARE_EQUAL2(numberOfClients, clientReplyCounter.load());
+        expect(numberOfClients == serverRequestCounter.load()) << fatal;
+        expect(numberOfClients == serverReplyCounter.load()) << fatal;
+        expect(numberOfClients == clientRequestCounter.load()) << fatal;
+        expect(numberOfClients == clientReplyCounter.load()) << fatal;
     }
 
     void IpcTestBase::Cleanup()
@@ -758,13 +795,13 @@ namespace Transport
         {
             SecuritySettings securitySettings;
             auto error = SecuritySettings::CreateNegotiateServer(L"", securitySettings);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(server->SetSecurity(securitySettings).IsSuccess());
+            expect(server->SetSecurity(securitySettings).IsSuccess()) << fatal;
         }
 
         auto errorCode = server->Open();
-        VERIFY_IS_TRUE(errorCode.IsSuccess(), L"IpcServer opened.");
+        expect(errorCode.IsSuccess()) << "IpcServer opened." << fatal;
         
         return server;
     }
@@ -784,12 +821,12 @@ namespace Transport
                 TransportSecurity().LocalWindowsIdentity(),
                 securitySettings);
 
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             client->SecuritySettings = securitySettings;
         }
 
         auto errorCode = client->Open();
-        VERIFY_IS_TRUE(errorCode.IsSuccess(), L"IpcClient opened.");
+        expect(errorCode.IsSuccess()) << "IpcClient opened." << fatal;
       
         return client;
     }
@@ -797,13 +834,13 @@ namespace Transport
     void IpcTestBase::CloseClient(IpcClientSPtr client)
     {
         ErrorCode error = client->Close();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
     }
 
     void IpcTestBase::CloseServer(IpcServerSPtr server)
     {
         ErrorCode error = server->Close();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
     }
 
     MessageUPtr IpcTestBase::CreateServerMessage(Actor::Enum actor)

@@ -10,8 +10,11 @@
 #include "Test.Utility.TestBase.h"
 #include "Test.Utility.FMMessageStateHolder.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -42,16 +45,16 @@ class TestUnit_EndpointPublishState : public TestBase
 protected:
     TestUnit_EndpointPublishState()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestUnit_EndpointPublishState()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void InvokeStart()
     {
@@ -154,11 +157,35 @@ bool TestUnit_EndpointPublishState::TestCleanup()
     return utContext_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestUnit_EndpointPublishStateSuite, TestUnit_EndpointPublishState)
+namespace TestUnit_EndpointPublishStateSuite
+{
+struct Cases : TestUnit_EndpointPublishState
+{
+    void StartingAReconfigurationIsNoChange();
+    void FinishOfReconfigWithNoPrimaryEndpointIsNoChange();
+    void StartAfterMultipleReconfigurationsIsNoChange();
+    void EndpointUpdateBeforeTimerDoesNotSendMessage();
+    void EndpointUpdateAfterTimerSendsMessage();
+    void EndpointUpdateAfterEndpointUpdateAndPublishSendsMessage();
+    void MultipleEndpointUpdateAfterPublishSendsOnlyOneMessage();
+    void TimerBeforeEndpointUpdateIsNoop();
+    void MultipleTimerBeforeEndpointUpdateIsNoop();
+    void TimerAfterEndpointUpdateButBeforePublishInterval();
+    void MultipleTimerAfterEndpointUpdateButBeforePublishInterval();
+    void TimerAfterPublishIntervalSendsMessage();
+    void MultipleTimerAfterPublish();
+    void ClearAfterEndpointUpdate();
+    void TimerAfterFmReply();
+    void UpdateAfterFmReply();
+    void MultipleFmReply();
+    void NextReconfigurationAfterFmReply();
+    void NextReconfigurationAfterClear();
+};
 
-BOOST_AUTO_TEST_CASE(StartingAReconfigurationIsNoChange)
+void Cases::StartingAReconfigurationIsNoChange()
 {
     InvokeStart();
 
@@ -167,7 +194,7 @@ BOOST_AUTO_TEST_CASE(StartingAReconfigurationIsNoChange)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(FinishOfReconfigWithNoPrimaryEndpointIsNoChange)
+void Cases::FinishOfReconfigWithNoPrimaryEndpointIsNoChange()
 {
     InvokeStart();
 
@@ -178,7 +205,7 @@ BOOST_AUTO_TEST_CASE(FinishOfReconfigWithNoPrimaryEndpointIsNoChange)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(StartAfterMultipleReconfigurationsIsNoChange)
+void Cases::StartAfterMultipleReconfigurationsIsNoChange()
 {
     InvokeStart();
 
@@ -191,7 +218,7 @@ BOOST_AUTO_TEST_CASE(StartAfterMultipleReconfigurationsIsNoChange)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(EndpointUpdateBeforeTimerDoesNotSendMessage)
+void Cases::EndpointUpdateBeforeTimerDoesNotSendMessage()
 {
     InvokeStart();
 
@@ -202,7 +229,7 @@ BOOST_AUTO_TEST_CASE(EndpointUpdateBeforeTimerDoesNotSendMessage)
     VerifyMessageSent(false);
 }
 
-BOOST_AUTO_TEST_CASE(EndpointUpdateAfterTimerSendsMessage)
+void Cases::EndpointUpdateAfterTimerSendsMessage()
 {
     InvokeStart();
 
@@ -215,7 +242,7 @@ BOOST_AUTO_TEST_CASE(EndpointUpdateAfterTimerSendsMessage)
     VerifyMessageSent(true);
 }
 
-BOOST_AUTO_TEST_CASE(EndpointUpdateAfterEndpointUpdateAndPublishSendsMessage)
+void Cases::EndpointUpdateAfterEndpointUpdateAndPublishSendsMessage()
 {
     InvokeStart();
 
@@ -230,7 +257,7 @@ BOOST_AUTO_TEST_CASE(EndpointUpdateAfterEndpointUpdateAndPublishSendsMessage)
     VerifyMessageSent(true);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleEndpointUpdateAfterPublishSendsOnlyOneMessage)
+void Cases::MultipleEndpointUpdateAfterPublishSendsOnlyOneMessage()
 {
     InvokeStart();
 
@@ -245,7 +272,7 @@ BOOST_AUTO_TEST_CASE(MultipleEndpointUpdateAfterPublishSendsOnlyOneMessage)
     VerifyMessageSent(false);
 }
 
-BOOST_AUTO_TEST_CASE(TimerBeforeEndpointUpdateIsNoop)
+void Cases::TimerBeforeEndpointUpdateIsNoop()
 {
     InvokeStart();
 
@@ -256,7 +283,7 @@ BOOST_AUTO_TEST_CASE(TimerBeforeEndpointUpdateIsNoop)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleTimerBeforeEndpointUpdateIsNoop)
+void Cases::MultipleTimerBeforeEndpointUpdateIsNoop()
 {
     InvokeStart();
 
@@ -269,7 +296,7 @@ BOOST_AUTO_TEST_CASE(MultipleTimerBeforeEndpointUpdateIsNoop)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(TimerAfterEndpointUpdateButBeforePublishInterval)
+void Cases::TimerAfterEndpointUpdateButBeforePublishInterval()
 {
     InvokeStart();
 
@@ -282,7 +309,7 @@ BOOST_AUTO_TEST_CASE(TimerAfterEndpointUpdateButBeforePublishInterval)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleTimerAfterEndpointUpdateButBeforePublishInterval)
+void Cases::MultipleTimerAfterEndpointUpdateButBeforePublishInterval()
 {
     InvokeStart();
 
@@ -297,7 +324,7 @@ BOOST_AUTO_TEST_CASE(MultipleTimerAfterEndpointUpdateButBeforePublishInterval)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(TimerAfterPublishIntervalSendsMessage)
+void Cases::TimerAfterPublishIntervalSendsMessage()
 {
     InvokeStart();
 
@@ -312,7 +339,7 @@ BOOST_AUTO_TEST_CASE(TimerAfterPublishIntervalSendsMessage)
     VerifyInMemoryCommit();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleTimerAfterPublish)
+void Cases::MultipleTimerAfterPublish()
 {
     InvokeStart();
 
@@ -329,7 +356,7 @@ BOOST_AUTO_TEST_CASE(MultipleTimerAfterPublish)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(ClearAfterEndpointUpdate)
+void Cases::ClearAfterEndpointUpdate()
 {
     InvokeStart();
 
@@ -344,7 +371,7 @@ BOOST_AUTO_TEST_CASE(ClearAfterEndpointUpdate)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(TimerAfterFmReply)
+void Cases::TimerAfterFmReply()
 {
     InvokeStart();
 
@@ -363,7 +390,7 @@ BOOST_AUTO_TEST_CASE(TimerAfterFmReply)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(UpdateAfterFmReply)
+void Cases::UpdateAfterFmReply()
 {
     InvokeStart();
 
@@ -380,7 +407,7 @@ BOOST_AUTO_TEST_CASE(UpdateAfterFmReply)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleFmReply)
+void Cases::MultipleFmReply()
 {
     InvokeStart();
 
@@ -395,7 +422,7 @@ BOOST_AUTO_TEST_CASE(MultipleFmReply)
     VerifyNoCommit();
 }
 
-BOOST_AUTO_TEST_CASE(NextReconfigurationAfterFmReply)
+void Cases::NextReconfigurationAfterFmReply()
 {
     InvokeStart();
 
@@ -416,7 +443,7 @@ BOOST_AUTO_TEST_CASE(NextReconfigurationAfterFmReply)
     VerifyMessageSent(true);
 }
 
-BOOST_AUTO_TEST_CASE(NextReconfigurationAfterClear)
+void Cases::NextReconfigurationAfterClear()
 {
     InvokeStart();
 
@@ -438,7 +465,30 @@ BOOST_AUTO_TEST_CASE(NextReconfigurationAfterClear)
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestUnit_EndpointPublishStateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestUnit_EndpointPublishStateSuite/StartingAReconfigurationIsNoChange"_test = [] { Cases().StartingAReconfigurationIsNoChange(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/FinishOfReconfigWithNoPrimaryEndpointIsNoChange"_test = [] { Cases().FinishOfReconfigWithNoPrimaryEndpointIsNoChange(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/StartAfterMultipleReconfigurationsIsNoChange"_test = [] { Cases().StartAfterMultipleReconfigurationsIsNoChange(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/EndpointUpdateBeforeTimerDoesNotSendMessage"_test = [] { Cases().EndpointUpdateBeforeTimerDoesNotSendMessage(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/EndpointUpdateAfterTimerSendsMessage"_test = [] { Cases().EndpointUpdateAfterTimerSendsMessage(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/EndpointUpdateAfterEndpointUpdateAndPublishSendsMessage"_test = [] { Cases().EndpointUpdateAfterEndpointUpdateAndPublishSendsMessage(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/MultipleEndpointUpdateAfterPublishSendsOnlyOneMessage"_test = [] { Cases().MultipleEndpointUpdateAfterPublishSendsOnlyOneMessage(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/TimerBeforeEndpointUpdateIsNoop"_test = [] { Cases().TimerBeforeEndpointUpdateIsNoop(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/MultipleTimerBeforeEndpointUpdateIsNoop"_test = [] { Cases().MultipleTimerBeforeEndpointUpdateIsNoop(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/TimerAfterEndpointUpdateButBeforePublishInterval"_test = [] { Cases().TimerAfterEndpointUpdateButBeforePublishInterval(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/MultipleTimerAfterEndpointUpdateButBeforePublishInterval"_test = [] { Cases().MultipleTimerAfterEndpointUpdateButBeforePublishInterval(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/TimerAfterPublishIntervalSendsMessage"_test = [] { Cases().TimerAfterPublishIntervalSendsMessage(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/MultipleTimerAfterPublish"_test = [] { Cases().MultipleTimerAfterPublish(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/ClearAfterEndpointUpdate"_test = [] { Cases().ClearAfterEndpointUpdate(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/TimerAfterFmReply"_test = [] { Cases().TimerAfterFmReply(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/UpdateAfterFmReply"_test = [] { Cases().UpdateAfterFmReply(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/MultipleFmReply"_test = [] { Cases().MultipleFmReply(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/NextReconfigurationAfterFmReply"_test = [] { Cases().NextReconfigurationAfterFmReply(); };
+    "Unit/TestUnit_EndpointPublishStateSuite/NextReconfigurationAfterClear"_test = [] { Cases().NextReconfigurationAfterClear(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
     

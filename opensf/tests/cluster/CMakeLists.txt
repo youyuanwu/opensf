@@ -5,7 +5,7 @@ configure_file("${node_config}" single.cfg @ONLY)
 set(replicas 3)
 set(quorum 2)
 configure_sf_test_file("${node_config}" "${CMAKE_BINARY_DIR}/test/FabricNode.Test.cluster.cfg" @ONLY)
-add_sf_test(FabricNode.Test UT FabricNode.Test.cpp CONFIG "${CMAKE_CURRENT_BINARY_DIR}/single.cfg"
+add_sf_test(FabricNode.Test CUSTOM_MAIN FabricNode.Test.cpp CONFIG "${CMAKE_CURRENT_BINARY_DIR}/single.cfg"
     RESCAN ${SF_NODE_ARCHIVES})
 
 add_executable(FabricNode.TestHost ../hosting/StatelessTestHost.cpp)

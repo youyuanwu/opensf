@@ -4,15 +4,17 @@
 // ------------------------------------------------------------
 
 #include <deque>
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/DateTime.h"
 #include "Common/StopwatchTime.h"
+#include "Common/macro.h"
 #include "TimedCounter.h"
 #include "IntervalCounter.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -23,8 +25,8 @@ namespace PlacementAndLoadBalancingUnitTest
     class TestTimedCounter
     {
     protected:
-        TestTimedCounter() { BOOST_REQUIRE(TestSetup()); }
-        TEST_METHOD_SETUP(TestSetup);
+        TestTimedCounter() { expect(TestSetup()) << fatal; }
+        bool TestSetup();
 
         void Record(TimedCounter & counter, size_t count, wstring const & time)
         {
@@ -66,16 +68,29 @@ namespace PlacementAndLoadBalancingUnitTest
     StopwatchTime const TestTimedCounter::StartStopwatchTime(1000200000000LL);
 
 
-    BOOST_FIXTURE_TEST_SUITE(TestTimedCounterSuite,TestTimedCounter)
+    namespace TestTimedCounterSuite
+    {
+    struct Cases : TestTimedCounter
+    {
+        void AFewWindowsTest();
+        void ManyWindowsTest();
+        void OneWindowTest();
+        void MergeTest();
+        void SmallStartTimeTest();
+        void IntervalCounterBasicTest();
+        void IntervalCounterSameRecordTimeTest();
+        void IntervalCounterMoveAndCopyTest();
+        void IntervalCounterExtensiveTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(AFewWindowsTest)
+    void Cases::AFewWindowsTest()
     {
         TimedCounter counter(TimeSpan::FromMinutes(1), 10);
 
         Record(counter, 10, L"10:25:00");
-        VERIFY_ARE_EQUAL(10u, GetCount(counter, L"10:25:00"));
-        VERIFY_ARE_EQUAL(10u, GetCount(counter, L"10:25:10"));
-        VERIFY_ARE_EQUAL(0u, GetCount(counter, L"10:26:00"));
+        expect(10u == GetCount(counter, L"10:25:00")) << fatal;
+        expect(10u == GetCount(counter, L"10:25:10")) << fatal;
+        expect(0u == GetCount(counter, L"10:26:00")) << fatal;
 
         int64 expectedCount = 0;
         for (size_t i = 0; i < 60; i += 5)
@@ -84,7 +99,7 @@ namespace PlacementAndLoadBalancingUnitTest
             Record(counter, toAdd, wformatString("11:25:{0:02}", i));
             expectedCount += toAdd;
         }
-        VERIFY_ARE_EQUAL(static_cast<size_t>(expectedCount), GetCount(counter, L"11:25:59"));
+        expect(static_cast<size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
         
         for (size_t i = 0; i < 60; i += 5)
         {
@@ -96,10 +111,10 @@ namespace PlacementAndLoadBalancingUnitTest
             Record(counter, toAdd, wformatString("11:26:{0:02}", i));
             expectedCount += toAdd;
         }
-        VERIFY_ARE_EQUAL(static_cast<size_t>(expectedCount), GetCount(counter, L"11:26:59"));
+        expect(static_cast<size_t>(expectedCount) == GetCount(counter, L"11:26:59")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ManyWindowsTest)
+    void Cases::ManyWindowsTest()
     {
         TimedCounter counter(TimeSpan::FromMinutes(1), 120);
 
@@ -110,7 +125,7 @@ namespace PlacementAndLoadBalancingUnitTest
             Record(counter, toAdd, wformatString("11:25:{0:02}", i));
             expectedCount += toAdd;
         }
-        VERIFY_ARE_EQUAL(static_cast<size_t>(expectedCount), GetCount(counter, L"11:25:59"));
+        expect(static_cast<size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
         
         for (size_t i = 0; i < 60; i += 5)
         {
@@ -120,18 +135,18 @@ namespace PlacementAndLoadBalancingUnitTest
             Record(counter, toAdd, wformatString("11:26:{0:02}", i));
             expectedCount += toAdd;
 
-            VERIFY_ARE_EQUAL(static_cast<size_t>(expectedCount), GetCount(counter, wformatString("11:26:{0:02}", i + 1)));
+            expect(static_cast<size_t>(expectedCount) == GetCount(counter, wformatString("11:26:{0:02}", i + 1))) << fatal;
         }
         
         for (int i = 0; i < 60; i += 5)
         {
             expectedCount -= 101 + i / 5;
-            VERIFY_ARE_EQUAL(static_cast<size_t>(expectedCount), GetCount(counter, wformatString("11:27:{0:02}", i + 4)));
+            expect(static_cast<size_t>(expectedCount) == GetCount(counter, wformatString("11:27:{0:02}", i + 4))) << fatal;
         }
-        VERIFY_ARE_EQUAL(0u, GetCount(counter, L"11:28:00"));
+        expect(0u == GetCount(counter, L"11:28:00")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(OneWindowTest)
+    void Cases::OneWindowTest()
     {
         TimedCounter counter(TimeSpan::FromMinutes(1), 1);
 
@@ -144,11 +159,11 @@ namespace PlacementAndLoadBalancingUnitTest
             expectedCount += toAdd;
         }
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(expectedCount), GetCount(counter, L"11:25:59"));
-        VERIFY_ARE_EQUAL(0u, GetCount(counter, L"11:26:00"));
+        expect(static_cast<size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
+        expect(0u == GetCount(counter, L"11:26:00")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(MergeTest)
+    void Cases::MergeTest()
     {
         TimedCounter counterA(TimeSpan::FromMinutes(1), 10);
         
@@ -157,59 +172,59 @@ namespace PlacementAndLoadBalancingUnitTest
         Record(counterB, 20, L"10:25:30");
 
         counterA.Merge(counterB, GetTime(L"10:25:31"));
-        VERIFY_ARE_EQUAL(30u, GetCount(counterA, L"10:25:31"));
+        expect(30u == GetCount(counterA, L"10:25:31")) << fatal;
 
         TimedCounter counterC(TimeSpan::FromMinutes(1), 10);
         Record(counterC, 30, L"10:25:40");
         Record(counterC, 40, L"10:25:45");
 
         counterA.Merge(counterC, GetTime(L"10:26:01"));
-        VERIFY_ARE_EQUAL(90u, GetCount(counterA, L"10:26:01"));
+        expect(90u == GetCount(counterA, L"10:26:01")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SmallStartTimeTest)
+    void Cases::SmallStartTimeTest()
     {
         TimedCounter counter(TimeSpan::FromMinutes(60), 10);
         StopwatchTime start = StopwatchTime::Zero;
         counter.Record(11, start);
 
         counter.Refresh(start);
-        VERIFY_ARE_EQUAL(11u, counter.GetCount());
+        expect(11u == counter.GetCount()) << fatal;
         counter.Refresh(start + TimeSpan::FromMinutes(30));
-        VERIFY_ARE_EQUAL(11u, counter.GetCount());
+        expect(11u == counter.GetCount()) << fatal;
         counter.Refresh(start + TimeSpan::FromMinutes(59));
-        VERIFY_ARE_EQUAL(11u, counter.GetCount());
+        expect(11u == counter.GetCount()) << fatal;
         counter.Refresh(start + TimeSpan::FromMinutes(61));
-        VERIFY_ARE_EQUAL(0u, counter.GetCount());
+        expect(0u == counter.GetCount()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(IntervalCounterBasicTest)
+    void Cases::IntervalCounterBasicTest()
     {
         IntervalCounter counter(TimeSpan::FromSeconds(10));
 
         counter.Record(3000u, GetTime(L"10:10:10"));
         counter.Record(1u, GetTime(L"10:10:19"));
 
-        VERIFY_ARE_EQUAL(3001u, counter.GetCount());
-        VERIFY_ARE_EQUAL(2u, counter.GetCountsSize());
+        expect(3001u == counter.GetCount()) << fatal;
+        expect(2u == counter.GetCountsSize()) << fatal;
 
         counter.Record(5u, GetTime(L"10:10:21"));
 
-        VERIFY_ARE_EQUAL(6u, counter.GetCount());
-        VERIFY_ARE_EQUAL(2u, counter.GetCountsSize());
+        expect(6u == counter.GetCount()) << fatal;
+        expect(2u == counter.GetCountsSize()) << fatal;
 
         counter.Refresh(GetTime(L"10:10:30"));
 
-        VERIFY_ARE_EQUAL(1u, counter.GetCountsSize());
-        VERIFY_ARE_EQUAL(5u, counter.GetCount());
+        expect(1u == counter.GetCountsSize()) << fatal;
+        expect(5u == counter.GetCount()) << fatal;
 
         counter.Refresh(GetTime(L"11:10:31"));
 
-        VERIFY_ARE_EQUAL(0u, counter.GetCountsSize());
-        VERIFY_ARE_EQUAL(0u, counter.GetCount());
+        expect(0u == counter.GetCountsSize()) << fatal;
+        expect(0u == counter.GetCount()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(IntervalCounterSameRecordTimeTest)
+    void Cases::IntervalCounterSameRecordTimeTest()
     {
         IntervalCounter counter(TimeSpan::FromSeconds(1));
 
@@ -218,14 +233,14 @@ namespace PlacementAndLoadBalancingUnitTest
             counter.Record(i, GetTime(L"11:11:11"));
         }
 
-        VERIFY_ARE_EQUAL(1u, counter.GetCountsSize());
-        VERIFY_ARE_EQUAL(5050u, counter.GetCount());
+        expect(1u == counter.GetCountsSize()) << fatal;
+        expect(5050u == counter.GetCount()) << fatal;
 
         counter.Refresh(GetTime(L"11:11:12"));
-        VERIFY_ARE_EQUAL(0u, counter.GetCount());
+        expect(0u == counter.GetCount()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(IntervalCounterMoveAndCopyTest)
+    void Cases::IntervalCounterMoveAndCopyTest()
     {
         IntervalCounter counter(TimeSpan::FromMinutes(1));
 
@@ -238,23 +253,23 @@ namespace PlacementAndLoadBalancingUnitTest
         IntervalCounter copiedCounter(counter);
         IntervalCounter movedCounter(move(counter));
 
-        VERIFY_ARE_EQUAL(5u, copiedCounter.GetCountsSize());
-        VERIFY_ARE_EQUAL(15u, copiedCounter.GetCount());
+        expect(5u == copiedCounter.GetCountsSize()) << fatal;
+        expect(15u == copiedCounter.GetCount()) << fatal;
 
-        VERIFY_ARE_EQUAL(5u, movedCounter.GetCountsSize());
-        VERIFY_ARE_EQUAL(15u, movedCounter.GetCount());
+        expect(5u == movedCounter.GetCountsSize()) << fatal;
+        expect(15u == movedCounter.GetCount()) << fatal;
 
         counter.Refresh(GetTime(L"10:11:15"));
-        VERIFY_ARE_EQUAL(0u, counter.GetCountsSize());
+        expect(0u == counter.GetCountsSize()) << fatal;
 
-        VERIFY_ARE_EQUAL(5u, copiedCounter.GetCountsSize());
-        VERIFY_ARE_EQUAL(15u, copiedCounter.GetCount());
+        expect(5u == copiedCounter.GetCountsSize()) << fatal;
+        expect(15u == copiedCounter.GetCount()) << fatal;
 
-        VERIFY_ARE_EQUAL(5u, movedCounter.GetCountsSize());
-        VERIFY_ARE_EQUAL(15u, movedCounter.GetCount());
+        expect(5u == movedCounter.GetCountsSize()) << fatal;
+        expect(15u == movedCounter.GetCount()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(IntervalCounterExtensiveTest)
+    void Cases::IntervalCounterExtensiveTest()
     {
         IntervalCounter counter(TimeSpan::FromMinutes(1));
 
@@ -267,51 +282,64 @@ namespace PlacementAndLoadBalancingUnitTest
             counter.Record(i, StopwatchTime::Zero + TimeSpan::FromSeconds(static_cast<double>(i)));
         }
 
-        VERIFY_ARE_EQUAL(60u, counter.GetCountsSize());
-        VERIFY_ARE_EQUAL(4230u, counter.GetCount());
+        expect(60u == counter.GetCountsSize()) << fatal;
+        expect(4230u == counter.GetCount()) << fatal;
 
         for (int i = 0; i < 100; i++)
         {
             counter.Record(0u, StopwatchTime::Zero + TimeSpan::FromSeconds(100));
         }
 
-        VERIFY_ARE_EQUAL(60u, counter.GetCountsSize());
-        VERIFY_ARE_EQUAL(4230u, counter.GetCount());
+        expect(60u == counter.GetCountsSize()) << fatal;
+        expect(4230u == counter.GetCount()) << fatal;
 
         counter.Refresh(StopwatchTime::Zero + TimeSpan::FromSeconds(101));
 
-        VERIFY_ARE_EQUAL(59u, counter.GetCountsSize());
+        expect(59u == counter.GetCountsSize()) << fatal;
 
-        VERIFY_ARE_EQUAL(4189u, counter.GetCount());
+        expect(4189u == counter.GetCount()) << fatal;
 
         counter.Reset();
 
-        VERIFY_ARE_EQUAL(0u, counter.GetCountsSize());
+        expect(0u == counter.GetCountsSize()) << fatal;
 
         counter.Record(5u, StopwatchTime::Zero + TimeSpan::FromMinutes(3.141592));
         counter.Record(10u, StopwatchTime::Zero + TimeSpan::FromMinutes(4.141591));
 
-        VERIFY_ARE_EQUAL(15u, counter.GetCount());
+        expect(15u == counter.GetCount()) << fatal;
 
         counter.Refresh(StopwatchTime::Zero + TimeSpan::FromMinutes(4.15));
 
-        VERIFY_ARE_EQUAL(10u, counter.GetCount());
+        expect(10u == counter.GetCount()) << fatal;
 
         counter.Refresh(StopwatchTime::Zero + TimeSpan::FromMinutes(5.16));
 
-        VERIFY_ARE_EQUAL(0u, counter.GetCount());
+        expect(0u == counter.GetCount()) << fatal;
 
         counter.Record(1u, GetTime(L"10:59:59"));
         counter.Record(2u, GetTime(L"11:00:01"));
 
-        VERIFY_ARE_EQUAL(3u, counter.GetCount());
+        expect(3u == counter.GetCount()) << fatal;
 
         counter.Refresh(StopwatchTime::MaxValue);
 
-        VERIFY_ARE_EQUAL(0u, counter.GetCountsSize());
+        expect(0u == counter.GetCountsSize()) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestTimedCounterSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestTimedCounterSuite/AFewWindowsTest"_test = [] { Cases().AFewWindowsTest(); };
+        "TestTimedCounterSuite/ManyWindowsTest"_test = [] { Cases().ManyWindowsTest(); };
+        "TestTimedCounterSuite/OneWindowTest"_test = [] { Cases().OneWindowTest(); };
+        "TestTimedCounterSuite/MergeTest"_test = [] { Cases().MergeTest(); };
+        "TestTimedCounterSuite/SmallStartTimeTest"_test = [] { Cases().SmallStartTimeTest(); };
+        "TestTimedCounterSuite/IntervalCounterBasicTest"_test = [] { Cases().IntervalCounterBasicTest(); };
+        "TestTimedCounterSuite/IntervalCounterSameRecordTimeTest"_test = [] { Cases().IntervalCounterSameRecordTimeTest(); };
+        "TestTimedCounterSuite/IntervalCounterMoveAndCopyTest"_test = [] { Cases().IntervalCounterMoveAndCopyTest(); };
+        "TestTimedCounterSuite/IntervalCounterExtensiveTest"_test = [] { Cases().IntervalCounterExtensiveTest(); };
+    };
+    }
 
     bool TestTimedCounter::TestSetup()
     {

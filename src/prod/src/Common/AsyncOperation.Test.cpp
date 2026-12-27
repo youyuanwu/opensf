@@ -19,15 +19,16 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/WaitHandle.h"
 #include "CompletedAsyncOperation.h"
 #include "ComponentRoot.h"
 #include "RootedObject.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -137,11 +138,11 @@ namespace Common
             ErrorCode errorCode = componentAPtr->EndFooA(fooAOperation);
             if (CancelScenario == false)
             {
-                VERIFY_IS_TRUE(errorCode.IsSuccess());
+                expect(errorCode.IsSuccess()) << fatal;
             }
             else
             {
-                VERIFY_IS_TRUE(errorCode.ReadValue() == ErrorCodeValue::OperationCanceled);
+                expect(errorCode.ReadValue() == ErrorCodeValue::OperationCanceled) << fatal;
                 Trace.WriteInfo(TraceType, "Operation canceled successfully");
             }
 
@@ -515,9 +516,25 @@ namespace Common
 
 #pragma endregion
 
-    BOOST_FIXTURE_TEST_SUITE(TestAsyncOperationSuite,TestAsyncOperation)
+    namespace TestAsyncOperationSuite
+    {
+    struct Cases : TestAsyncOperation
+    {
+        void BasicScenarioTest();
+        void CancelScenarioTest();
+        void CallBeginButNotEnd();
+        void CheckChildrenCountOnCancelledParent();
+        void CheckChildrenCountOnCompletedParent();
+        void EnsureChildIsSignalledDuringLongrunningOnStartWhenParentCancels();
+        void CancelParentInStart();
+        void CancelParentObserveState();
+        void ComCancelAfterStart();
+        void ComSkipCompleteOnCancel();
+        void ComCancelParentInStart();
+        void ComSkipCompleteOnCancelInStart();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicScenarioTest)
+    void Cases::BasicScenarioTest()
     {
         auto componentA = make_shared<ComponentA>();
         auto componentAPtr = componentA.get();
@@ -533,7 +550,7 @@ namespace Common
         BasicScenarioTestDoneEvent.WaitOne(TimeSpan::MaxValue);
     }
 
-    BOOST_AUTO_TEST_CASE(CancelScenarioTest)
+    void Cases::CancelScenarioTest()
     {
         Common::CancelScenario = true;  // Will cause a cancel to occur partway through
 
@@ -553,7 +570,7 @@ namespace Common
         Common::CancelScenario = false;
     }
 
-    BOOST_AUTO_TEST_CASE(CallBeginButNotEnd)
+    void Cases::CallBeginButNotEnd()
     {
         auto componentA = make_shared<ComponentA>();
         auto operation = componentA->BeginFooA(
@@ -618,7 +635,7 @@ namespace Common
         }
     };
 
-    BOOST_AUTO_TEST_CASE(CheckChildrenCountOnCancelledParent)
+    void Cases::CheckChildrenCountOnCancelledParent()
     {
         // 1. Have a parent async op
         // 2. Create a child and cancel it synchronously.
@@ -647,7 +664,7 @@ namespace Common
         parent->TryComplete(parent);
     }
 
-    BOOST_AUTO_TEST_CASE(CheckChildrenCountOnCompletedParent)
+    void Cases::CheckChildrenCountOnCompletedParent()
     {
         // 1. Have a parent async op
         // 2. Create a child and cancel it synchronously.
@@ -676,7 +693,7 @@ namespace Common
         parent->TryComplete(parent);
     }
 
-    BOOST_AUTO_TEST_CASE(EnsureChildIsSignalledDuringLongrunningOnStartWhenParentCancels)
+    void Cases::EnsureChildIsSignalledDuringLongrunningOnStartWhenParentCancels()
     {
         // 1. Have a parent async op
         // 2. Create a child and have a long running event in it
@@ -720,7 +737,7 @@ namespace Common
     }
 
     // Verifies that child is canceled even if Cancel is called while/before child is starting
-    BOOST_AUTO_TEST_CASE(CancelParentInStart)
+    void Cases::CancelParentInStart()
     {
         std::shared_ptr<ManualResetEvent> childWasCanceledEvent = make_shared<ManualResetEvent>();
         AsyncCallback asyncCallback = [](AsyncOperationSPtr const &){};
@@ -745,7 +762,7 @@ namespace Common
         ASSERT_IFNOT(scriptableParent->ChildrenCount == 0, "No child must be attached");
     }
 
-    BOOST_AUTO_TEST_CASE(CancelParentObserveState)
+    void Cases::CancelParentObserveState()
     {
         bool childWasCanceled = false;
        
@@ -838,7 +855,7 @@ namespace Common
         }
     };
 
-    BOOST_AUTO_TEST_CASE(ComCancelAfterStart)
+    void Cases::ComCancelAfterStart()
     {
         bool childWasCanceled = false;
 
@@ -864,7 +881,7 @@ namespace Common
         ASSERT_IFNOT(childWasCanceled, "Child was not canceled");
     }
 
-    BOOST_AUTO_TEST_CASE(ComSkipCompleteOnCancel)
+    void Cases::ComSkipCompleteOnCancel()
     {
         bool childWasCanceled = false;
 
@@ -907,7 +924,7 @@ namespace Common
         ASSERT_IFNOT(parentCleanup->IsCompleted() == TRUE, "Parent should be completed");
     }
 
-    BOOST_AUTO_TEST_CASE(ComCancelParentInStart)
+    void Cases::ComCancelParentInStart()
     {
         bool childWasCanceled = false;
 
@@ -939,7 +956,7 @@ namespace Common
         ASSERT_IFNOT(childWasCanceled, "Child was not canceled");
     }
 
-    BOOST_AUTO_TEST_CASE(ComSkipCompleteOnCancelInStart)
+    void Cases::ComSkipCompleteOnCancelInStart()
     {
         bool childWasCanceled = false;
 
@@ -975,5 +992,21 @@ namespace Common
         ASSERT_IFNOT(parentCleanup->IsCompleted() == TRUE, "Parent should be completed");
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestAsyncOperationSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestAsyncOperationSuite/BasicScenarioTest"_test = [] { Cases().BasicScenarioTest(); };
+        "TestAsyncOperationSuite/CancelScenarioTest"_test = [] { Cases().CancelScenarioTest(); };
+        "TestAsyncOperationSuite/CallBeginButNotEnd"_test = [] { Cases().CallBeginButNotEnd(); };
+        "TestAsyncOperationSuite/CheckChildrenCountOnCancelledParent"_test = [] { Cases().CheckChildrenCountOnCancelledParent(); };
+        "TestAsyncOperationSuite/CheckChildrenCountOnCompletedParent"_test = [] { Cases().CheckChildrenCountOnCompletedParent(); };
+        "TestAsyncOperationSuite/EnsureChildIsSignalledDuringLongrunningOnStartWhenParentCancels"_test = [] { Cases().EnsureChildIsSignalledDuringLongrunningOnStartWhenParentCancels(); };
+        "TestAsyncOperationSuite/CancelParentInStart"_test = [] { Cases().CancelParentInStart(); };
+        "TestAsyncOperationSuite/CancelParentObserveState"_test = [] { Cases().CancelParentObserveState(); };
+        "TestAsyncOperationSuite/ComCancelAfterStart"_test = [] { Cases().ComCancelAfterStart(); };
+        "TestAsyncOperationSuite/ComSkipCompleteOnCancel"_test = [] { Cases().ComSkipCompleteOnCancel(); };
+        "TestAsyncOperationSuite/ComCancelParentInStart"_test = [] { Cases().ComCancelParentInStart(); };
+        "TestAsyncOperationSuite/ComSkipCompleteOnCancelInStart"_test = [] { Cases().ComSkipCompleteOnCancelInStart(); };
+    };
+    }
 }

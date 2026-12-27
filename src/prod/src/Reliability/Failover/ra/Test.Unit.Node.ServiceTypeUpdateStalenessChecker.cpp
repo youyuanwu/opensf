@@ -3,11 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Node.ServiceTypeUpdateTypes.h"
 
-import std;
+import boost.ut;
 import opensf.failover.ra.testing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -21,10 +23,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 class TestServiceTypeUpdateStalenessChecker
 {
 protected:
-    TestServiceTypeUpdateStalenessChecker() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestServiceTypeUpdateStalenessChecker() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestServiceTypeUpdateStalenessChecker() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestServiceTypeUpdateStalenessChecker() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     bool TryUpdateSeqNum(
         ServiceTypeIdentifier & serviceTypeId,
@@ -94,101 +96,122 @@ bool TestServiceTypeUpdateStalenessChecker::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestServiceTypeUpdateStalenessCheckerSuite, TestServiceTypeUpdateStalenessChecker)
+namespace TestServiceTypeUpdateStalenessCheckerSuite
+{
+struct Cases : TestServiceTypeUpdateStalenessChecker
+{
+    void ServiceType_Insert_New();
+    void Partition_Insert_New();
+    void ServiceType_Insert_OtherServiceType();
+    void Partition_Insert_OtherServiceType();
+    void ServiceType_Insert_HigherSeqNum();
+    void Partition_Insert_HigherSeqNum();
+    void ServiceType_Insert_LowerSeqNum();
+    void Partition_Insert_LowerSeqNum();
+    void ServiceType_Insert_EqualSeqNum();
+    void Partition_Insert_EqualSeqNum();
+    void ServiceType_Cleanup_NotExpired();
+    void Partition_Cleanup_NotExpired();
+    void ServiceType_Cleanup_Expired();
+    void Partition_Cleanup_Expired();
+    void ServiceType_Cleanup_SomeExpired();
+    void Partition_Cleanup_SomeExpired();
+};
 
-BOOST_AUTO_TEST_CASE(ServiceType_Insert_New)
+void Cases::ServiceType_Insert_New()
 {
     bool res = TryUpdateSeqNum(SP1, 0);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Partition_Insert_New)
+void Cases::Partition_Insert_New()
 {
     bool res = TryUpdateSeqNum(SP1_FUID, 0);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ServiceType_Insert_OtherServiceType)
+void Cases::ServiceType_Insert_OtherServiceType()
 {
     TryUpdateSeqNum(SP1, 0);
 
     bool res = TryUpdateSeqNum(SL1, 1);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Partition_Insert_OtherServiceType)
+void Cases::Partition_Insert_OtherServiceType()
 {
     TryUpdateSeqNum(SP1_FUID, 0);
 
     bool res = TryUpdateSeqNum(SL1_FUID, 1);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ServiceType_Insert_HigherSeqNum)
+void Cases::ServiceType_Insert_HigherSeqNum()
 {
     TryUpdateSeqNum(SP1, 0);
     bool res = TryUpdateSeqNum(SP1, 1);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Partition_Insert_HigherSeqNum)
+void Cases::Partition_Insert_HigherSeqNum()
 {
     TryUpdateSeqNum(SP1_FUID, 0);
     bool res = TryUpdateSeqNum(SP1_FUID, 1);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ServiceType_Insert_LowerSeqNum)
+void Cases::ServiceType_Insert_LowerSeqNum()
 {
     TryUpdateSeqNum(SP1, 1);
     bool res = TryUpdateSeqNum(SP1, 0);
-    VERIFY_IS_FALSE(res);
+    expect(!(res)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Partition_Insert_LowerSeqNum)
+void Cases::Partition_Insert_LowerSeqNum()
 {
     TryUpdateSeqNum(SP1_FUID, 1);
     bool res = TryUpdateSeqNum(SP1_FUID, 0);
-    VERIFY_IS_FALSE(res);
+    expect(!(res)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ServiceType_Insert_EqualSeqNum)
+void Cases::ServiceType_Insert_EqualSeqNum()
 {
     TryUpdateSeqNum(SP1, 1);
     bool res = TryUpdateSeqNum(SP1, 1);
-    VERIFY_IS_FALSE(res);
+    expect(!(res)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Partition_Insert_EqualSeqNum)
+void Cases::Partition_Insert_EqualSeqNum()
 {
     TryUpdateSeqNum(SP1_FUID, 1);
     bool res = TryUpdateSeqNum(SP1_FUID, 1);
-    VERIFY_IS_FALSE(res);
+    expect(!(res)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ServiceType_Cleanup_NotExpired)
+void Cases::ServiceType_Cleanup_NotExpired()
 {
     TryUpdateSeqNum(SP1, 1);
 
     PerformCleanup();
 
     bool res = TryUpdateSeqNum(SP1, 0);
-    VERIFY_IS_FALSE(res);
+    expect(!(res)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Partition_Cleanup_NotExpired)
+void Cases::Partition_Cleanup_NotExpired()
 {
     TryUpdateSeqNum(SP1_FUID, 1);
 
     PerformCleanup();
 
     bool res = TryUpdateSeqNum(SP1_FUID, 0);
-    VERIFY_IS_FALSE(res);
+    expect(!(res)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ServiceType_Cleanup_Expired)
+void Cases::ServiceType_Cleanup_Expired()
 {
     TryUpdateSeqNum(SP1, 1);
 
@@ -196,10 +219,10 @@ BOOST_AUTO_TEST_CASE(ServiceType_Cleanup_Expired)
     PerformCleanup();
 
     bool res = TryUpdateSeqNum(SP1, 0);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Partition_Cleanup_Expired)
+void Cases::Partition_Cleanup_Expired()
 {
     TryUpdateSeqNum(SP1_FUID, 1);
 
@@ -207,10 +230,10 @@ BOOST_AUTO_TEST_CASE(Partition_Cleanup_Expired)
     PerformCleanup();
 
     bool res = TryUpdateSeqNum(SP1_FUID, 0);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ServiceType_Cleanup_SomeExpired)
+void Cases::ServiceType_Cleanup_SomeExpired()
 {
     TryUpdateSeqNum(SP1, 1);
     AdvanceClock(KeepDuration/2 + 1);
@@ -223,13 +246,13 @@ BOOST_AUTO_TEST_CASE(ServiceType_Cleanup_SomeExpired)
     PerformCleanup();
 
     bool res = TryUpdateSeqNum(SP1, 0);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 
     res = TryUpdateSeqNum(SL1, 0);
-    VERIFY_IS_FALSE(res);
+    expect(!(res)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Partition_Cleanup_SomeExpired)
+void Cases::Partition_Cleanup_SomeExpired()
 {
     TryUpdateSeqNum(SP1_FUID, 1);
     AdvanceClock(KeepDuration/2 + 1);
@@ -242,13 +265,33 @@ BOOST_AUTO_TEST_CASE(Partition_Cleanup_SomeExpired)
     PerformCleanup();
 
     bool res = TryUpdateSeqNum(SP1_FUID, 0);
-    VERIFY_IS_TRUE(res);
+    expect(res) << fatal;
 
     res = TryUpdateSeqNum(SL1_FUID, 0);
-    VERIFY_IS_FALSE(res);
+    expect(!(res)) << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestServiceTypeUpdateStalenessCheckerSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/ServiceType_Insert_New"_test = [] { Cases().ServiceType_Insert_New(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/Partition_Insert_New"_test = [] { Cases().Partition_Insert_New(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/ServiceType_Insert_OtherServiceType"_test = [] { Cases().ServiceType_Insert_OtherServiceType(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/Partition_Insert_OtherServiceType"_test = [] { Cases().Partition_Insert_OtherServiceType(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/ServiceType_Insert_HigherSeqNum"_test = [] { Cases().ServiceType_Insert_HigherSeqNum(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/Partition_Insert_HigherSeqNum"_test = [] { Cases().Partition_Insert_HigherSeqNum(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/ServiceType_Insert_LowerSeqNum"_test = [] { Cases().ServiceType_Insert_LowerSeqNum(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/Partition_Insert_LowerSeqNum"_test = [] { Cases().Partition_Insert_LowerSeqNum(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/ServiceType_Insert_EqualSeqNum"_test = [] { Cases().ServiceType_Insert_EqualSeqNum(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/Partition_Insert_EqualSeqNum"_test = [] { Cases().Partition_Insert_EqualSeqNum(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/ServiceType_Cleanup_NotExpired"_test = [] { Cases().ServiceType_Cleanup_NotExpired(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/Partition_Cleanup_NotExpired"_test = [] { Cases().Partition_Cleanup_NotExpired(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/ServiceType_Cleanup_Expired"_test = [] { Cases().ServiceType_Cleanup_Expired(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/Partition_Cleanup_Expired"_test = [] { Cases().Partition_Cleanup_Expired(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/ServiceType_Cleanup_SomeExpired"_test = [] { Cases().ServiceType_Cleanup_SomeExpired(); };
+    "Unit/TestServiceTypeUpdateStalenessCheckerSuite/Partition_Cleanup_SomeExpired"_test = [] { Cases().Partition_Cleanup_SomeExpired(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

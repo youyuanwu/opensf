@@ -5,11 +5,12 @@
 
 #include "ComReplicatorTypes.h"
 #include "TestHeaders.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace TransactionalReplicatorTests
 {
@@ -62,22 +63,29 @@ namespace TransactionalReplicatorTests
         // Serialize the undoperationdata.
         TestStateProvider::UndoOperationData::CSPtr undoOperationData;
         status = TestStateProvider::UndoOperationData::Create(*pid, value, version, allocator, undoOperationData);
-        VERIFY_IS_TRUE(NT_SUCCESS(status));
+        expect(NT_SUCCESS(status)) << fatal;
 
         // Deserialize
         OperationData const * operationData = dynamic_cast<OperationData const *>(undoOperationData.RawPtr());
 
         TestStateProvider::UndoOperationData::CSPtr outputOperationData;
         status = TestStateProvider::UndoOperationData::Create(*pid, operationData, allocator, outputOperationData);
-        VERIFY_IS_TRUE(NT_SUCCESS(status));
+        expect(NT_SUCCESS(status)) << fatal;
 
-        VERIFY_IS_TRUE(outputOperationData->Value->Compare(value) == 0);
-        VERIFY_ARE_EQUAL(version, outputOperationData->Version);
+        expect(outputOperationData->Value->Compare(value) == 0) << fatal;
+        expect(version == outputOperationData->Version) << fatal;
     }
 
-    BOOST_FIXTURE_TEST_SUITE(TestStateProviderTestSuite, TestStateProviderTests)
+    namespace TestStateProviderTestSuite
+    {
+    struct Cases : TestStateProviderTests
+    {
+        void Undo_Empty_0_SUCCess();
+        void Undo_NotEmoty_10000_SUCCess();
+        void Undo_Large_MAX_SUCCess();
+    };
 
-    BOOST_AUTO_TEST_CASE(Undo_Empty_0_SUCCess)
+    void Cases::Undo_Empty_0_SUCCess()
     {
         KtlSystem* underlyingSystem;
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
@@ -96,7 +104,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Undo_NotEmoty_10000_SUCCess)
+    void Cases::Undo_NotEmoty_10000_SUCCess()
     {
         KtlSystem* underlyingSystem;
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
@@ -118,7 +126,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Undo_Large_MAX_SUCCess)
+    void Cases::Undo_Large_MAX_SUCCess()
     {
         KtlSystem* underlyingSystem;
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
@@ -178,5 +186,12 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestStateProviderTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestStateProviderTestSuite/Undo_Empty_0_SUCCess"_test = [] { Cases().Undo_Empty_0_SUCCess(); };
+        "TestStateProviderTestSuite/Undo_NotEmoty_10000_SUCCess"_test = [] { Cases().Undo_NotEmoty_10000_SUCCess(); };
+        "TestStateProviderTestSuite/Undo_Large_MAX_SUCCess"_test = [] { Cases().Undo_Large_MAX_SUCCess(); };
+    };
+    }
 }

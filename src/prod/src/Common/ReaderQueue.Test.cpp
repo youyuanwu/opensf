@@ -15,11 +15,11 @@
 #include "Common/Utility.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -34,16 +34,17 @@ namespace Common
     //
     // Basic enqueue/dequeue sequence
     //
-    BOOST_AUTO_TEST_SUITE(TestReaderQueue)
+    namespace TestReaderQueue
+    {
 
-    BOOST_AUTO_TEST_CASE(BasicEnqueueDequeue)
+    static void BasicEnqueueDequeue()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
         unique_ptr<int> resultSPtr;
 
         bool success = queue->EnqueueAndDispatch(make_unique<int>(142));
-        BOOST_TEST_MESSAGE(formatString("Enqueue result = '{0}'", success));
-        VERIFY_IS_TRUE(success);
+        std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
+        expect(success) << fatal;
 
         readerDoneEvent.Reset();
 
@@ -53,8 +54,8 @@ namespace Common
             {
                 ErrorCode err = queue->EndDequeue(operationSPtr, resultSPtr);
                     
-                BOOST_TEST_MESSAGE(formatString("Error code = '{0}'", static_cast<int>(err.ReadValue())));
-                VERIFY_IS_TRUE(err.IsError(ErrorCodeValue::Success));
+                std::clog << formatString("Error code = '{0}'", static_cast<int>(err.ReadValue())) << '\n';
+                expect(err.IsError(ErrorCodeValue::Success)) << fatal;
 
                 readerDoneEvent.Set();
             }, 
@@ -62,20 +63,20 @@ namespace Common
 
         readerDoneEvent.WaitOne(TimeSpan::MaxValue);
 
-        BOOST_TEST_MESSAGE(formatString("BeginDequeue use_count = '{0}'", contextSPtr.use_count()));
-        VERIFY_IS_TRUE(1 == contextSPtr.use_count());
+        std::clog << formatString("BeginDequeue use_count = '{0}'", contextSPtr.use_count()) << '\n';
+        expect(1 == contextSPtr.use_count()) << fatal;
 
         // Abort before accessing result
         queue->Abort();
 
-        BOOST_TEST_MESSAGE(formatString("Dequeue result = '{0}'", *resultSPtr.get()));
-        VERIFY_IS_TRUE(142 == *resultSPtr.get());
+        std::clog << formatString("Dequeue result = '{0}'", *resultSPtr.get()) << '\n';
+        expect(142 == *resultSPtr.get()) << fatal;
     }
         
     //
     // Basic dequeue/enqueue - dequeue completion should wait for enqueue
     //
-    BOOST_AUTO_TEST_CASE(BasicDequeueEnqueue)
+    static void BasicDequeueEnqueue()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
             
@@ -87,21 +88,21 @@ namespace Common
                 unique_ptr<int> resultSPtr;
                 ErrorCode err = queue->EndDequeue(contextSPtr, resultSPtr);
 
-                BOOST_TEST_MESSAGE(formatString("Dequeue result = '{0}'", *resultSPtr.get()));
-                VERIFY_IS_TRUE(242 == *resultSPtr.get());
+                std::clog << formatString("Dequeue result = '{0}'", *resultSPtr.get()) << '\n';
+                expect(242 == *resultSPtr.get()) << fatal;
 
-                BOOST_TEST_MESSAGE(formatString(
+                std::clog << formatString(
                     "Error code = '{0}'", 
-                    static_cast<int>(err.ReadValue())));
-                VERIFY_IS_TRUE(err.IsError(ErrorCodeValue::Success));
+                    static_cast<int>(err.ReadValue())) << '\n';
+                expect(err.IsError(ErrorCodeValue::Success)) << fatal;
             }, 
             AsyncOperationSPtr());
 
         // Don't need waitHandle in this testcase - the following call should dispatch in the same thread
         bool success = queue->EnqueueAndDispatch(make_unique<int>(242));
 
-        BOOST_TEST_MESSAGE(formatString("Enqueue result = '{0}'", success));
-        VERIFY_IS_TRUE(success);
+        std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
+        expect(success) << fatal;
 
         queue->Abort();
     }
@@ -109,19 +110,19 @@ namespace Common
     //
     // Basic abort behavior - blocks enqueues and dequeues
     //
-    BOOST_AUTO_TEST_CASE(BasicAbort)
+    static void BasicAbort()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
 
         for (int ix = 0; ix < 3; ++ix)
         {
             bool success = queue->EnqueueAndDispatch(make_unique<int>(3421 + ix));
-            BOOST_TEST_MESSAGE(formatString("Enqueue result = '{0}'", success));
-            VERIFY_IS_TRUE(success);
+            std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
+            expect(success) << fatal;
         }
 
-        BOOST_TEST_MESSAGE(formatString("Item Count = '{0}'", queue->ItemCount));
-        VERIFY_IS_TRUE(3 == queue->ItemCount);
+        std::clog << formatString("Item Count = '{0}'", queue->ItemCount) << '\n';
+        expect(3 == queue->ItemCount) << fatal;
 
         queue->Abort();
 
@@ -136,14 +137,12 @@ namespace Common
                 stopwatch.Stop();
 
                 ErrorCode err = queue->EndWaitForQueueToDrain(asyncOperation);
-                VERIFY_IS_TRUE(
-                    err.IsSuccess(),
-                    wformatString(
+                expect(err.IsSuccess()) << Common::formatString("{0}", wformatString(
                         "Scheduled WaitForQueueToDrain returned error code = '{0}'", 
-                        static_cast<int>(err.ReadValue())).c_str());
+                        static_cast<int>(err.ReadValue())).c_str()) << fatal;
                 queueDrainedEvent.Set();
 
-                VERIFY_IS_TRUE(queue->ItemCount == 0, L"Queue has 0 items after WaitForQueueToDrain returns");
+                expect(queue->ItemCount == 0) << "Queue has 0 items after WaitForQueueToDrain returns" << fatal;
             },
             AsyncOperationSPtr());
 
@@ -151,17 +150,17 @@ namespace Common
         // this should return immediately
         queueDrainedEvent.WaitOne();
         TimeSpan accuracyMargin = TimeSpan::FromMilliseconds(1000);
-        BOOST_TEST_MESSAGE(formatString(
+        std::clog << formatString(
             "Delay WaitForQueueToDrain = '{0}'. Acceptable delay = '{1}'", 
             stopwatch.ElapsedMilliseconds,
-            accuracyMargin));
-        VERIFY_IS_TRUE(stopwatch.Elapsed <= accuracyMargin, L"After Abort, WaitForQueueToDrain should return immediately");
+            accuracyMargin) << '\n';
+        expect(stopwatch.Elapsed <= accuracyMargin) << "After Abort, WaitForQueueToDrain should return immediately" << fatal;
                       
         for (int ix = 0; ix < 2; ++ix)
         {
             bool success = queue->EnqueueAndDispatch(make_unique<int>(3424 + ix));
-            BOOST_TEST_MESSAGE(formatString("Enqueue result = '{0}'", success));
-            VERIFY_IS_FALSE(success);
+            std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
+            expect(!(success)) << fatal;
 
             unique_ptr<int> resultSPtr;
             readerDoneEvent.Reset();
@@ -172,10 +171,10 @@ namespace Common
                 {
                     ErrorCode err = queue->EndDequeue(operationSPtr, resultSPtr);
         
-                    BOOST_TEST_MESSAGE(formatString(
+                    std::clog << formatString(
                         "Error code = '{0}'", 
-                        static_cast<int>(err.ReadValue())));
-                    VERIFY_IS_TRUE(err.IsError(ErrorCodeValue::Success));
+                        static_cast<int>(err.ReadValue())) << '\n';
+                    expect(err.IsError(ErrorCodeValue::Success)) << fatal;
 
                     readerDoneEvent.Set();
                 }, 
@@ -183,30 +182,28 @@ namespace Common
                 
             readerDoneEvent.WaitOne(TimeSpan::MaxValue);
 
-            BOOST_TEST_MESSAGE(formatString(
+            std::clog << formatString(
                 "Dequeue result = '{0}'", 
-                (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())));
-            VERIFY_IS_TRUE(nullptr == resultSPtr.get());
+                (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())) << '\n';
+            expect(nullptr == resultSPtr.get()) << fatal;
         }
 
-        BOOST_TEST_MESSAGE(formatString("Item Count = '{0}'", queue->ItemCount));
-        VERIFY_IS_TRUE(0 == queue->ItemCount);
+        std::clog << formatString("Item Count = '{0}'", queue->ItemCount) << '\n';
+        expect(0 == queue->ItemCount) << fatal;
     }
 
     //
     // Basic close behavior - blocks Enqueue(), allows Dequeue()
     // Basic abort behavior - blocks both operations
     //
-    BOOST_AUTO_TEST_CASE(BasicCloseAbort)
+    static void BasicCloseAbort()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
 
         for (int ix = 0; ix < 3; ++ix)
         {
             bool success = queue->EnqueueAndDispatch(make_unique<int>(3421 + ix));
-            VERIFY_IS_TRUE(
-                success, 
-                wformatString("Enqueue result = '{0}'", success).c_str());
+            expect(success) << Common::formatString("{0}", wformatString("Enqueue result = '{0}'", success).c_str()) << fatal;
         }
 
         queue->Close();
@@ -217,12 +214,10 @@ namespace Common
             [&queue, &queueDrainedTime, &queueDrainedEvent](AsyncOperationSPtr const & asyncOperation) -> void
             {
                 ErrorCode err = queue->EndWaitForQueueToDrain(asyncOperation);
-                VERIFY_IS_TRUE(
-                    err.IsSuccess(),
-                    wformatString(
+                expect(err.IsSuccess()) << Common::formatString("{0}", wformatString(
                         "Scheduled WaitForQueueToDrain returned error code = '{0}'", 
-                        static_cast<int>(err.ReadValue())).c_str());
-                VERIFY_IS_TRUE(queue->ItemCount == 0, L"Queue has 0 items after WaitForQueueToDrain returns");
+                        static_cast<int>(err.ReadValue())).c_str()) << fatal;
+                expect(queue->ItemCount == 0) << "Queue has 0 items after WaitForQueueToDrain returns" << fatal;
                 queueDrainedTime = DateTime::Now();
                 queueDrainedEvent.Set();
             },
@@ -231,7 +226,7 @@ namespace Common
         for (int ix = 0; ix < 2; ++ix)
         {
             bool success = queue->EnqueueAndDispatch(make_unique<int>(3424 + ix));
-            VERIFY_IS_FALSE(success, wformatString("Enqueue result = '{0}'", success).c_str());
+            expect(!(success)) << Common::formatString("{0}", wformatString("Enqueue result = '{0}'", success).c_str()) << fatal;
         }
 
         for (int ix = 0; ix < 5; ++ix)
@@ -245,11 +240,9 @@ namespace Common
                 [&queue, &resultSPtr](AsyncOperationSPtr const & operationSPtr) -> void 
                 {
                     ErrorCode err = queue->EndDequeue(operationSPtr, resultSPtr);
-                    VERIFY_IS_TRUE(
-                        err.IsError(ErrorCodeValue::Success), 
-                        wformatString(
+                    expect(err.IsError(ErrorCodeValue::Success)) << Common::formatString("{0}", wformatString(
                             "Error code = '{0}'", 
-                            static_cast<int>(err.ReadValue())).c_str());
+                            static_cast<int>(err.ReadValue())).c_str()) << fatal;
 
                     readerDoneEvent.Set();
                 }, 
@@ -257,31 +250,29 @@ namespace Common
 
             readerDoneEvent.WaitOne(TimeSpan::MaxValue);
 
-            BOOST_TEST_MESSAGE(formatString(
+            std::clog << formatString(
                 "Dequeue result = '{0}'", 
-                (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())));
+                (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())) << '\n';
 
             if (ix < 3)
             {
-                VERIFY_IS_TRUE((3421 + ix) == *resultSPtr.get(), L"Dequeue returned correct number");
+                expect((3421 + ix) == *resultSPtr.get()) << "Dequeue returned correct number" << fatal;
             }
             else
             {
-                VERIFY_IS_TRUE(nullptr == resultSPtr.get(), L"Dequeue returned expected null");
+                expect(nullptr == resultSPtr.get()) << "Dequeue returned expected null" << fatal;
             }
         }
 
         queueDrainedEvent.WaitOne();
-        VERIFY_IS_TRUE(queueDrainedTime <= DateTime::Now(), L"Queue should be drained when all items are dequeued");
+        expect(queueDrainedTime <= DateTime::Now()) << "Queue should be drained when all items are dequeued" << fatal;
         
         queue->Abort();
 
         for (int ix = 0; ix < 2; ++ix)
         {
             bool success = queue->EnqueueAndDispatch(make_unique<int>(3424 + ix));
-            VERIFY_IS_FALSE(
-                success, 
-                wformatString("Enqueue result = '{0}'", success).c_str());
+            expect(!(success)) << Common::formatString("{0}", wformatString("Enqueue result = '{0}'", success).c_str()) << fatal;
 
             unique_ptr<int> resultSPtr;
                 
@@ -293,9 +284,7 @@ namespace Common
                 {
                     ErrorCode err = queue->EndDequeue(operationSPtr, resultSPtr);
 
-                    VERIFY_IS_TRUE(
-                        err.IsError(ErrorCodeValue::Success), 
-                        wformatString("Error code = '{0}'", static_cast<int>(err.ReadValue())).c_str());
+                    expect(err.IsError(ErrorCodeValue::Success)) << Common::formatString("{0}", wformatString("Error code = '{0}'", static_cast<int>(err.ReadValue())).c_str()) << fatal;
                         
                     readerDoneEvent.Set();
                 },
@@ -303,16 +292,14 @@ namespace Common
 
             readerDoneEvent.WaitOne();
                 
-            VERIFY_IS_TRUE(
-                nullptr == resultSPtr.get(), 
-                wformatString("Dequeue result = '{0}'", (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())).c_str());
+            expect(nullptr == resultSPtr.get()) << Common::formatString("{0}", wformatString("Dequeue result = '{0}'", (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())).c_str()) << fatal;
         }
     }
 
     //
     // Asynchronous Timeout
     //
-    BOOST_AUTO_TEST_CASE(AsynchronousTimeout)
+    static void AsynchronousTimeout()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
 
@@ -331,32 +318,32 @@ namespace Common
 
                 unique_ptr<int> resultSPtr;
                 ErrorCode err = queue->EndDequeue(contextSPtr, resultSPtr);
-                BOOST_TEST_MESSAGE(formatString("Dequeue result = '{0}'", (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())));
-                BOOST_TEST_MESSAGE(formatString("Error code = '{0}'", static_cast<int>(err.ReadValue())));
+                std::clog << formatString("Dequeue result = '{0}'", (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())) << '\n';
+                std::clog << formatString("Error code = '{0}'", static_cast<int>(err.ReadValue())) << '\n';
 
-                VERIFY_IS_TRUE(nullptr == resultSPtr.get());
-                VERIFY_IS_TRUE(err.IsError(ErrorCodeValue::Timeout));
+                expect(nullptr == resultSPtr.get()) << fatal;
+                expect(err.IsError(ErrorCodeValue::Timeout)) << fatal;
                 waitHandle.Set();
             },
             AsyncOperationSPtr());
 
         waitHandle.WaitOne(TimeSpan::MaxValue);
 
-        BOOST_TEST_MESSAGE(formatString("Delay = '{0}'", stopwatch.ElapsedMilliseconds));
+        std::clog << formatString("Delay = '{0}'", stopwatch.ElapsedMilliseconds) << '\n';
         TimeSpan accuracyMargin = TimeSpan::FromMilliseconds(1000);
-        VERIFY_IS_TRUE((stopwatch.Elapsed + accuracyMargin) >= TimeSpan::FromSeconds(5));
+        expect((stopwatch.Elapsed + accuracyMargin) >= TimeSpan::FromSeconds(5)) << fatal;
 
-        BOOST_TEST_MESSAGE(formatString("Pending readers = '{0}'", queue->PendingReaderCount));
-        VERIFY_IS_TRUE(0 == queue->PendingReaderCount);
+        std::clog << formatString("Pending readers = '{0}'", queue->PendingReaderCount) << '\n';
+        expect(0 == queue->PendingReaderCount) << fatal;
 
-        BOOST_TEST_MESSAGE(formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount));
-        VERIFY_IS_TRUE(0 == queue->PendingDispatchCount);
+        std::clog << formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount) << '\n';
+        expect(0 == queue->PendingDispatchCount) << fatal;
     }
 
     //
     // Basic enqueue but dispatch later
     //
-    BOOST_AUTO_TEST_CASE(BasicEnqueueWithoutDispatch)
+    static void BasicEnqueueWithoutDispatch()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
 
@@ -368,38 +355,38 @@ namespace Common
                 unique_ptr<int> resultSPtr;
                 ErrorCode err = queue->EndDequeue(contextSPtr, resultSPtr);
 
-                BOOST_TEST_MESSAGE(formatString("Error code = '{0}'", static_cast<int>(err.ReadValue())));
-                VERIFY_IS_TRUE(err.IsError(ErrorCodeValue::Success));
+                std::clog << formatString("Error code = '{0}'", static_cast<int>(err.ReadValue())) << '\n';
+                expect(err.IsError(ErrorCodeValue::Success)) << fatal;
 
-                BOOST_TEST_MESSAGE(formatString("Dequeue result = '{0}'", *resultSPtr.get()));
-                VERIFY_IS_TRUE(442 == *resultSPtr.get());
+                std::clog << formatString("Dequeue result = '{0}'", *resultSPtr.get()) << '\n';
+                expect(442 == *resultSPtr.get()) << fatal;
 
             }, 
             AsyncOperationSPtr());
 
-        BOOST_TEST_MESSAGE(formatString("Pending readers = '{0}'", queue->PendingReaderCount));
-        VERIFY_IS_TRUE(1 == queue->PendingReaderCount);
+        std::clog << formatString("Pending readers = '{0}'", queue->PendingReaderCount) << '\n';
+        expect(1 == queue->PendingReaderCount) << fatal;
 
-        BOOST_TEST_MESSAGE(formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount));
-        VERIFY_IS_TRUE(0 == queue->PendingDispatchCount);
+        std::clog << formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount) << '\n';
+        expect(0 == queue->PendingDispatchCount) << fatal;
 
         bool success = queue->EnqueueWithoutDispatch(make_unique<int>(442));
-        BOOST_TEST_MESSAGE(formatString("Enqueue result = '{0}'", success));
-        VERIFY_IS_TRUE(success);
+        std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
+        expect(success) << fatal;
 
-        BOOST_TEST_MESSAGE(formatString("Pending readers = '{0}'", queue->PendingReaderCount));
-        VERIFY_IS_TRUE(0 == queue->PendingReaderCount);
+        std::clog << formatString("Pending readers = '{0}'", queue->PendingReaderCount) << '\n';
+        expect(0 == queue->PendingReaderCount) << fatal;
 
-        BOOST_TEST_MESSAGE(formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount));
-        VERIFY_IS_TRUE(1 == queue->PendingDispatchCount);
+        std::clog << formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount) << '\n';
+        expect(1 == queue->PendingDispatchCount) << fatal;
 
         queue->Dispatch();
 
-        BOOST_TEST_MESSAGE(formatString("Pending readers = '{0}'", queue->PendingReaderCount));
-        VERIFY_IS_TRUE(0 == queue->PendingReaderCount);
+        std::clog << formatString("Pending readers = '{0}'", queue->PendingReaderCount) << '\n';
+        expect(0 == queue->PendingReaderCount) << fatal;
 
-        BOOST_TEST_MESSAGE(formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount));
-        VERIFY_IS_TRUE(0 == queue->PendingDispatchCount);
+        std::clog << formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount) << '\n';
+        expect(0 == queue->PendingDispatchCount) << fatal;
 
         queue->Abort();
     }
@@ -407,7 +394,7 @@ namespace Common
     //
     // Basic multi-threaded test
     //
-    BOOST_AUTO_TEST_CASE(BasicMultiThreaded)
+    static void BasicMultiThreaded()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
         ManualResetEvent waitHandle(false);
@@ -440,7 +427,7 @@ namespace Common
                             readerDoneEvent.Set();
                             if(!err.IsSuccess()) 
                             {
-                                VERIFY_FAIL(L"EndDequeue returned error");
+                                expect(false) << "EndDequeue returned error" << fatal;
                             }
                         },
                         AsyncOperationSPtr());
@@ -456,18 +443,18 @@ namespace Common
                 waitHandle.Set();
             });
 
-        BOOST_TEST_MESSAGE(formatString("Waiting for queue to drain ..."));
+        std::clog << formatString("Waiting for queue to drain ...") << '\n';
         waitHandle.WaitOne();
 
-        BOOST_TEST_MESSAGE(formatString("Verifying item values ..."));
+        std::clog << formatString("Verifying item values ...") << '\n';
         for (int ix = 0; ix < numItems; ++ix)
         {
             if(ix != results[ix])
             {
-                BOOST_FAIL(formatString("Error: {0} != {1}", ix, results[ix]));
+                expect(false) << formatString("Error: {0} != {1}", ix, results[ix]) << fatal;
             }
         }
-        BOOST_TEST_MESSAGE(formatString("Queue drained. Item values verified."));
+        std::clog << formatString("Queue drained. Item values verified.") << '\n';
 
         queue->Abort();
     }
@@ -476,7 +463,7 @@ namespace Common
     // Slow readers multi-threaded test
     // Readers should continue to drain queue after writers are done
     //
-    BOOST_AUTO_TEST_CASE(SlowReadersMultiThreaded)
+    static void SlowReadersMultiThreaded()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
         ManualResetEvent waitHandle(false);
@@ -510,7 +497,7 @@ namespace Common
                             readerDoneEvent.Set();
                             if(!err.IsSuccess()) 
                             {
-                                VERIFY_FAIL(L"EndDequeue returned error");
+                                expect(false) << "EndDequeue returned error" << fatal;
                             }
                         },
                         AsyncOperationSPtr());
@@ -527,21 +514,33 @@ namespace Common
                 waitHandle.Set();
             });
 
-        BOOST_TEST_MESSAGE(formatString("Waiting for queue to drain ..."));
+        std::clog << formatString("Waiting for queue to drain ...") << '\n';
         waitHandle.WaitOne();
 
-        BOOST_TEST_MESSAGE(formatString("Verifying item values ..."));
+        std::clog << formatString("Verifying item values ...") << '\n';
         for (int ix = 0; ix < numItems; ++ix)
         {
             if(ix != results[ix])
             {
-                BOOST_FAIL(formatString("Error: {0} != {1}", ix, results[ix]));
+                expect(false) << formatString("Error: {0} != {1}", ix, results[ix]) << fatal;
             }
         }
-        BOOST_TEST_MESSAGE(formatString("Queue drained. Item values verified."));
+        std::clog << formatString("Queue drained. Item values verified.") << '\n';
 
         queue->Abort();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestReaderQueue"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestReaderQueue/BasicEnqueueDequeue"_test = BasicEnqueueDequeue;
+        "TestReaderQueue/BasicDequeueEnqueue"_test = BasicDequeueEnqueue;
+        "TestReaderQueue/BasicAbort"_test = BasicAbort;
+        "TestReaderQueue/BasicCloseAbort"_test = BasicCloseAbort;
+        "TestReaderQueue/AsynchronousTimeout"_test = AsynchronousTimeout;
+        "TestReaderQueue/BasicEnqueueWithoutDispatch"_test = BasicEnqueueWithoutDispatch;
+        "TestReaderQueue/BasicMultiThreaded"_test = BasicMultiThreaded;
+        "TestReaderQueue/SlowReadersMultiThreaded"_test = SlowReadersMultiThreaded;
+    };
+    }
 }

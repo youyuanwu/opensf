@@ -20,12 +20,12 @@
 #include "Common/X509PubKey.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.hosting.guest;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -38,7 +38,7 @@ using namespace Transport;
     wstring tmp; \
     StringWriter writer(tmp); \
     writer.Write(fmt, __VA_ARGS__); \
-    VERIFY_IS_TRUE( condition, tmp.c_str() ); \
+    expect(condition) << Common::formatString("{0}", tmp.c_str()) << fatal; \
 } \
 
 const StringLiteral TraceType("CodePackageActivationContextTest");
@@ -89,28 +89,44 @@ const wstring CodePackageActivationContextTest::CurrentCodePackageName = L"CodeA
 const wstring CodePackageActivationContextTest::ComSecurityCertIssuerThumbprint1 = L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62";
 const wstring CodePackageActivationContextTest::ComSecurityCertIssuerThumbprint2 = L"bc 21 ae 9f 0b 88 cf 6e a9 b4 d6 23 3f 97 2a 60 63 b2 25 a9";
 
-BOOST_FIXTURE_TEST_SUITE(CodePackageActivationContextTestSuite, CodePackageActivationContextTest)
+namespace CodePackageActivationContextTestSuite
+{
+struct Cases : CodePackageActivationContextTest
+{
+    void LoadSecurityCredentialsFromActivationContext();
+    void TestComSecurityCredentials();
+    void TestActivationContext();
+    void EndpointReservationLifecycle();
+    void SecurityUserFactory();
+    void GuestServiceEndpoints();
+    void SinglePackageActivatorSelection();
+    void GuestServicesOutliveFactories();
+    void GuestServiceCompletedOperation();
+    void PackagesOutliveActivationContext();
+    void TestActivationContextErrors();
+    void TestActivationRuntimeWorkDirectories();
+};
 
 #if defined(PLATFORM_UNIX)
-BOOST_AUTO_TEST_CASE(LoadSecurityCredentialsFromActivationContext)
+void Cases::LoadSecurityCredentialsFromActivationContext()
 {
     auto context = TestGetComActivationContextSecurityCredentials();
     ComPointer<IFabricSecurityCredentialsResult> result;
     auto hr = FabricLoadSecurityCredentials(
         context.GetRawPointer(), L"ConfigA", L"DummySecurityConfigWithoutIssuerStore", result.InitializationAddress());
-    BOOST_REQUIRE_EQUAL(hr, S_OK);
-    BOOST_REQUIRE(result.GetRawPointer() != nullptr);
+    expect(hr == S_OK) << fatal;
+    expect(result.GetRawPointer() != nullptr) << fatal;
     auto credentials = result->get_SecurityCredentials();
-    BOOST_REQUIRE(credentials != nullptr);
-    BOOST_REQUIRE_EQUAL(credentials->Kind, FABRIC_SECURITY_CREDENTIAL_KIND_X509);
+    expect(credentials != nullptr) << fatal;
+    expect(credentials->Kind == FABRIC_SECURITY_CREDENTIAL_KIND_X509) << fatal;
     SecuritySettings settings;
-    BOOST_REQUIRE(SecuritySettings::FromPublicApi(*credentials, settings).IsSuccess());
-    BOOST_CHECK(settings.ProtectionLevel() == ProtectionLevel::EncryptAndSign);
+    expect(SecuritySettings::FromPublicApi(*credentials, settings).IsSuccess()) << fatal;
+    expect(settings.ProtectionLevel() == ProtectionLevel::EncryptAndSign);
     auto const & names = settings.RemoteX509Names();
-    BOOST_CHECK(names.Find(L"WinFabric-Test-SAN1-Alice") != names.CEnd());
+    expect(names.Find(L"WinFabric-Test-SAN1-Alice") != names.CEnd());
 }
 #else
-BOOST_AUTO_TEST_CASE(TestComSecurityCredentials)
+void Cases::TestComSecurityCredentials()
 {
     ComPointer<ComCodePackageActivationContext> comCodePackageActivationContextCPtr = TestGetComActivationContextSecurityCredentials();
 
@@ -118,30 +134,30 @@ BOOST_AUTO_TEST_CASE(TestComSecurityCredentials)
     auto hr = comCodePackageActivationContextCPtr->QueryInterface(
         IID_IFabricCodePackageActivationContext2,
         activationContext2CPtr.VoidInitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     ComPointer<IFabricCodePackageActivationContext> activationContextCPtr;
     hr = comCodePackageActivationContextCPtr->QueryInterface(
         IID_IFabricCodePackageActivationContext,
         activationContextCPtr.VoidInitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     ComPointer<IFabricStringListResult> configStringListResult;
     hr = activationContext2CPtr->GetConfigurationPackageNames(configStringListResult.InitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
     if (configStringListResult.GetRawPointer() != NULL)
     {
         ULONG count;
         const LPCWSTR * configPackageName;
         hr = configStringListResult->GetStrings(&count, &configPackageName);
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
         if (count > 0)
         {
-            VERIFY_IS_FALSE(configPackageName == NULL);
+            expect(!(configPackageName == NULL)) << fatal;
             IFabricConfigurationPackage *configPackage = nullptr;
             hr = activationContext2CPtr->GetConfigurationPackage(*configPackageName, &configPackage);
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(configPackage != NULL);
+            expect(SUCCEEDED(hr)) << fatal;
+            expect(configPackage != NULL) << fatal;
 
             const FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION * configPackageDescription = configPackage->get_Description();
             const FABRIC_CONFIGURATION_SETTINGS* settings = configPackage->get_Settings();
@@ -152,10 +168,10 @@ BOOST_AUTO_TEST_CASE(TestComSecurityCredentials)
                 ComPointer<IFabricSecurityCredentialsResult> securityCredentialsResult;
                 ComSecurityCredentialsResult::FromConfig(activationContextCPtr, configPackageDescription->Name, section->Name, securityCredentialsResult.InitializationAddress());
                 const FABRIC_SECURITY_CREDENTIALS *credentials = securityCredentialsResult->get_SecurityCredentials();
-                VERIFY_IS_TRUE(credentials != NULL);
+                expect(credentials != NULL) << fatal;
                 SecuritySettings securitySettings;
                 auto error = SecuritySettings::FromPublicApi(*credentials, securitySettings);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 if (StringUtility::AreEqualCaseInsensitive(section->Name, L"DummySecurityConfigWithIssuerStore"))
                 {
@@ -166,7 +182,7 @@ BOOST_AUTO_TEST_CASE(TestComSecurityCredentials)
     }
 }
 
-BOOST_AUTO_TEST_CASE(TestActivationContext)
+void Cases::TestActivationContext()
 {
     ComPointer<ComCodePackageActivationContext> comCodePackageActivationContextCPtr = TestGetComActivationContext();
 
@@ -174,7 +190,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     auto hr = comCodePackageActivationContextCPtr->QueryInterface(
         IID_IFabricCodePackageActivationContext2,
         activationContext2CPtr.VoidInitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     wstring testOutputString;
     StringWriter testOutput(testOutputString);
@@ -206,10 +222,10 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     ComPointer<IFabricStringResult> serviceManifestVersion;
 
     hr = activationContext2CPtr->GetServiceManifestName(serviceManifestName.InitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     hr = activationContext2CPtr->GetServiceManifestVersion(serviceManifestVersion.InitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     testOutput.WriteLine("ServiceManifestName = {0}", wstring(serviceManifestName->get_String()));
     testOutput.WriteLine("ServiceManifestVersion = {0}", wstring(serviceManifestVersion->get_String()));
@@ -219,7 +235,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     {
         if (serviceTypes->Count > 0)
         {
-            VERIFY_IS_FALSE(serviceTypes->Items == NULL);
+            expect(!(serviceTypes->Items == NULL)) << fatal;
 
             testOutput.WriteLine();
             testOutput.WriteLine("Enumerating ServiceTypes...");
@@ -241,7 +257,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                 }
                 else
                 {
-                    VERIFY_FAIL(L"Invalid type");
+                    expect(false) << "Invalid type" << fatal;
                 }
             }
         }
@@ -252,7 +268,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     {
         if (serviceGroupTypes->Count > 0)
         {
-            VERIFY_IS_FALSE(serviceGroupTypes->Items == NULL);
+            expect(!(serviceGroupTypes->Items == NULL)) << fatal;
 
             testOutput.WriteLine();
             testOutput.WriteLine("Enumerating ServiceGroupTypes...");
@@ -274,7 +290,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                 }
                 else
                 {
-                    VERIFY_FAIL(L"Invalid type");
+                    expect(false) << "Invalid type" << fatal;
                 }
 
                 testOutput.WriteLine("UseImplicitFactory = {0}", typeDescription->UseImplicitFactory);
@@ -313,7 +329,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     {
         if (endpointResources->Count > 0)
         {
-            VERIFY_IS_FALSE(endpointResources->Items == NULL);
+            expect(!(endpointResources->Items == NULL)) << fatal;
             testOutput.WriteLine("Enumerating Endpoints...");
             for (ULONG i = 0; i < endpointResources->Count; ++i)
             {
@@ -336,12 +352,12 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 
                 const FABRIC_ENDPOINT_RESOURCE_DESCRIPTION* endpointResourceToRead = nullptr;
                 hr = activationContext2CPtr->GetServiceEndpointResource(endpointResource->Name, &endpointResourceToRead);
-                VERIFY_IS_TRUE(SUCCEEDED(hr));
+                expect(SUCCEEDED(hr)) << fatal;
 
                 wstring endpointResourceName(endpointResource->Name);
                 StringUtility::ToLower(endpointResourceName);
                 hr = activationContext2CPtr->GetServiceEndpointResource(endpointResourceName.c_str(), &endpointResourceToRead);
-                VERIFY_IS_TRUE(SUCCEEDED(hr));
+                expect(SUCCEEDED(hr)) << fatal;
             }
         }
     }
@@ -352,7 +368,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
         testOutput.WriteLine();
         if (applicationPrincipals->Users->Count > 0)
         {
-            VERIFY_IS_FALSE(applicationPrincipals->Users->Items == NULL);
+            expect(!(applicationPrincipals->Users->Items == NULL)) << fatal;
 
             testOutput.WriteLine("Enumerating Users...");
             for (ULONG i = 0; i < applicationPrincipals->Users->Count; ++i)
@@ -365,7 +381,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 
                 if (userDescription->ParentApplicationGroups->Count > 0)
                 {
-                    VERIFY_IS_FALSE(userDescription->ParentApplicationGroups->Items == NULL);
+                    expect(!(userDescription->ParentApplicationGroups->Items == NULL)) << fatal;
 
                     testOutput.Write("ParentApplicationGroups:");
                     for (ULONG j = 0; j < userDescription->ParentApplicationGroups->Count; ++j)
@@ -378,7 +394,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 
                 if (userDescription->ParentSystemGroups->Count > 0)
                 {
-                    VERIFY_IS_FALSE(userDescription->ParentSystemGroups->Items == NULL);
+                    expect(!(userDescription->ParentSystemGroups->Items == NULL)) << fatal;
 
                     testOutput.Write("ParentSystemGroups:");
                     for (ULONG j = 0; j < userDescription->ParentSystemGroups->Count; ++j)
@@ -395,7 +411,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 
         if (applicationPrincipals->Groups->Count > 0)
         {
-            VERIFY_IS_FALSE(applicationPrincipals->Groups->Items == NULL);
+            expect(!(applicationPrincipals->Groups->Items == NULL)) << fatal;
 
             testOutput.WriteLine("Enumerating Groups...");
             for (ULONG i = 0; i < applicationPrincipals->Groups->Count; ++i)
@@ -408,7 +424,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 
                 if (groupDescription->DomainGroupMembers->Count > 0)
                 {
-                    VERIFY_IS_FALSE(groupDescription->DomainGroupMembers->Items == NULL);
+                    expect(!(groupDescription->DomainGroupMembers->Items == NULL)) << fatal;
 
                     testOutput.Write("DomainGroupMembers:");
                     for (ULONG j = 0; j < groupDescription->DomainGroupMembers->Count; ++j)
@@ -421,7 +437,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 
                 if (groupDescription->DomainUserMembers->Count > 0)
                 {
-                    VERIFY_IS_FALSE(groupDescription->DomainUserMembers->Items == NULL);
+                    expect(!(groupDescription->DomainUserMembers->Items == NULL)) << fatal;
 
                     testOutput.Write("DomainUserMembers:");
                     for (ULONG j = 0; j < groupDescription->DomainUserMembers->Count; ++j)
@@ -434,7 +450,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 
                 if (groupDescription->SystemGroupMembers->Count > 0)
                 {
-                    VERIFY_IS_FALSE(groupDescription->SystemGroupMembers->Items == NULL);
+                    expect(!(groupDescription->SystemGroupMembers->Items == NULL)) << fatal;
 
                     testOutput.Write("SystemGroupMembers:");
                     for (ULONG j = 0; j < groupDescription->SystemGroupMembers->Count; ++j)
@@ -450,16 +466,16 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 
     ComPointer<IFabricStringListResult> stringListResult;
     hr = activationContext2CPtr->GetCodePackageNames(stringListResult.InitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
     if (stringListResult.GetRawPointer() != NULL)
     {
         ULONG count;
         const LPCWSTR * strings;
         hr = stringListResult->GetStrings(&count, &strings);
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
         if (count > 0)
         {
-            VERIFY_IS_FALSE(strings == NULL);
+            expect(!(strings == NULL)) << fatal;
 
             testOutput.WriteLine();
             testOutput.WriteLine("Enumerating CodePackages...");
@@ -468,8 +484,8 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                 const LPCWSTR * codePackageName1 = strings + i;
                 IFabricCodePackage *codePackage = nullptr;
                 hr = activationContext2CPtr->GetCodePackage(*codePackageName1, &codePackage);
-                VERIFY_IS_TRUE(SUCCEEDED(hr));
-                VERIFY_IS_TRUE(codePackage != NULL);
+                expect(SUCCEEDED(hr)) << fatal;
+                expect(codePackage != NULL) << fatal;
                 const FABRIC_CODE_PACKAGE_DESCRIPTION * codePackageDescription = codePackage->get_Description();
                 testOutput.WriteLine(
                     "CodePackageDescription: Name = {0}, Version = {1}, ServiceManifestName = {2}, ServiceManifestVersion = {3}, Path = {4}",
@@ -499,7 +515,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                     entryPointType = L"DllHost";
 
                     auto error = CodePackageIsolationPolicyType::FromPublicApi(dllHost->IsolationPolicyType, isolationPolicyType);
-                    VERIFY_IS_TRUE(error.IsSuccess());
+                    expect(error.IsSuccess()) << fatal;
 
                     for (ULONG j = 0; j < dllHost->HostedDlls->Count; ++j)
                     {
@@ -516,13 +532,13 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                         }
                         else
                         {
-                            VERIFY_FAIL(L"Invalid DllHostHostedDllKind");
+                            expect(false) << "Invalid DllHostHostedDllKind" << fatal;
                         }
                     }
                 }
                 else
                 {
-                    VERIFY_FAIL(L"Invalid EntryPointKind");
+                    expect(false) << "Invalid EntryPointKind" << fatal;
                 }
 
                 testOutput.WriteLine(
@@ -535,24 +551,24 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                 wstring packageName(*codePackageName1);
                 StringUtility::ToLower(packageName);
                 hr = activationContext2CPtr->GetCodePackage(packageName.c_str(), &codePackage);
-                VERIFY_IS_TRUE(SUCCEEDED(hr));
-                VERIFY_IS_TRUE(codePackage != NULL);
+                expect(SUCCEEDED(hr)) << fatal;
+                expect(codePackage != NULL) << fatal;
             }
         }
     }
 
     ComPointer<IFabricStringListResult> configStringListResult;
     hr = activationContext2CPtr->GetConfigurationPackageNames(configStringListResult.InitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
     if (configStringListResult.GetRawPointer() != NULL)
     {
         ULONG count;
         const LPCWSTR * strings;
         hr = configStringListResult->GetStrings(&count, &strings);
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
         if (count > 0)
         {
-            VERIFY_IS_FALSE(strings == NULL);
+            expect(!(strings == NULL)) << fatal;
 
             testOutput.WriteLine();
             testOutput.WriteLine("Enumerating ConfigPackages...");
@@ -561,8 +577,8 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                 const LPCWSTR * configPackageName = strings + i;
                 IFabricConfigurationPackage *configPackage = nullptr;
                 hr = activationContext2CPtr->GetConfigurationPackage(*configPackageName, &configPackage);
-                VERIFY_IS_TRUE(SUCCEEDED(hr));
-                VERIFY_IS_TRUE(configPackage != NULL);
+                expect(SUCCEEDED(hr)) << fatal;
+                expect(configPackage != NULL) << fatal;
                 const FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION * configPackageDescription = configPackage->get_Description();
                 testOutput.WriteLine(
                     "ConfigPackageDescription: Name = {0}, Version = {1}, Path = {2}",
@@ -586,24 +602,24 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                 wstring packageName(*configPackageName);
                 StringUtility::ToLower(packageName);
                 hr = activationContext2CPtr->GetConfigurationPackage(packageName.c_str(), &configPackage);
-                VERIFY_IS_TRUE(SUCCEEDED(hr));
-                VERIFY_IS_TRUE(configPackage != NULL);
+                expect(SUCCEEDED(hr)) << fatal;
+                expect(configPackage != NULL) << fatal;
             }
         }
     }
 
     ComPointer<IFabricStringListResult> dataStringListResult;
     hr = activationContext2CPtr->GetDataPackageNames(dataStringListResult.InitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
     if (dataStringListResult.GetRawPointer() != NULL)
     {
         ULONG count;
         const LPCWSTR * strings;
         hr = dataStringListResult->GetStrings(&count, &strings);
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
         if (count > 0)
         {
-            VERIFY_IS_FALSE(strings == NULL);
+            expect(!(strings == NULL)) << fatal;
 
             testOutput.WriteLine();
             testOutput.WriteLine("Enumerating DataPackages...");
@@ -612,8 +628,8 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                 const LPCWSTR * dataPackageName = strings + i;
                 IFabricDataPackage *dataPackage = nullptr;
                 hr = activationContext2CPtr->GetDataPackage(*dataPackageName, &dataPackage);
-                VERIFY_IS_TRUE(SUCCEEDED(hr));
-                VERIFY_IS_TRUE(dataPackage != NULL);
+                expect(SUCCEEDED(hr)) << fatal;
+                expect(dataPackage != NULL) << fatal;
                 const FABRIC_DATA_PACKAGE_DESCRIPTION * dataPackageDescription = dataPackage->get_Description();
                 testOutput.WriteLine(
                     "DataPackageDescription: Name = {0}, Version = {1}, Path = {2}",
@@ -624,8 +640,8 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
                 wstring packageName(*dataPackageName);
                 StringUtility::ToLower(packageName);
                 hr = activationContext2CPtr->GetDataPackage(packageName.c_str(), &dataPackage);
-                VERIFY_IS_TRUE(SUCCEEDED(hr));
-                VERIFY_IS_TRUE(dataPackage != NULL);
+                expect(SUCCEEDED(hr)) << fatal;
+                expect(dataPackage != NULL) << fatal;
             }
         }
     }
@@ -641,7 +657,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     {
         File fileReader;
         auto error = fileReader.TryOpen(resultsFile, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         int64 fileSize = fileReader.size();
         size_t size = static_cast<size_t>(fileSize);
@@ -655,7 +671,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
     }
     catch (std::exception const&)
     {
-        VERIFY_FAIL(L"File read failed");
+        expect(false) << "File read failed" << fatal;
     }
 
     StringUtility::Replace<wstring>(resultString, L"{0}", Path::GetDirectoryName(resultsFile));
@@ -681,7 +697,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContext)
 }
 #endif
 
-BOOST_AUTO_TEST_CASE(EndpointReservationLifecycle)
+void Cases::EndpointReservationLifecycle()
 {
     auto root = make_shared<ComponentRoot>();
     EndpointProvider provider(*root, L"node", 8100, 8101);
@@ -691,22 +707,22 @@ BOOST_AUTO_TEST_CASE(EndpointReservationLifecycle)
     auto second = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
     auto third = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
 
-    BOOST_CHECK(provider.AddEndpoint(first).IsError(ErrorCodeValue::OperationFailed));
-    BOOST_REQUIRE(provider.Open().IsSuccess());
-    BOOST_CHECK(EndpointProvider::IsHttpEndpoint(first));
-    BOOST_REQUIRE(provider.AddEndpoint(first).IsSuccess());
-    BOOST_REQUIRE(provider.AddEndpoint(second).IsSuccess());
-    BOOST_CHECK_EQUAL(first->Port, 8100);
-    BOOST_CHECK_EQUAL(second->Port, 8101);
-    BOOST_CHECK(provider.AddEndpoint(third).IsError(ErrorCodeValue::EndpointProviderPortRangeExhausted));
-    BOOST_REQUIRE(provider.RemoveEndpoint(first).IsSuccess());
-    BOOST_REQUIRE(provider.AddEndpoint(third).IsSuccess());
-    BOOST_CHECK_EQUAL(third->Port, 8100);
-    BOOST_REQUIRE(provider.Close().IsSuccess());
-    BOOST_CHECK(provider.RemoveEndpoint(third).IsError(ErrorCodeValue::OperationFailed));
+    expect(provider.AddEndpoint(first).IsError(ErrorCodeValue::OperationFailed));
+    expect(provider.Open().IsSuccess()) << fatal;
+    expect(EndpointProvider::IsHttpEndpoint(first));
+    expect(provider.AddEndpoint(first).IsSuccess()) << fatal;
+    expect(provider.AddEndpoint(second).IsSuccess()) << fatal;
+    expect(first->Port == 8100);
+    expect(second->Port == 8101);
+    expect(provider.AddEndpoint(third).IsError(ErrorCodeValue::EndpointProviderPortRangeExhausted));
+    expect(provider.RemoveEndpoint(first).IsSuccess()) << fatal;
+    expect(provider.AddEndpoint(third).IsSuccess()) << fatal;
+    expect(third->Port == 8100);
+    expect(provider.Close().IsSuccess()) << fatal;
+    expect(provider.RemoveEndpoint(third).IsError(ErrorCodeValue::OperationFailed));
 }
 
-BOOST_AUTO_TEST_CASE(SecurityUserFactory)
+void Cases::SecurityUserFactory()
 {
     SecurityUserDescription description;
     description.Name = L"RunAs";
@@ -716,26 +732,26 @@ BOOST_AUTO_TEST_CASE(SecurityUserFactory)
     description.PerformInteractiveLogon = true;
     auto user = SecurityUser::CreateSecurityUser(ApplicationId, description);
     auto principal = dynamic_pointer_cast<ISecurityPrincipal>(user);
-    BOOST_REQUIRE(principal);
+    expect(principal) << fatal;
     user.reset();
-    VERIFY_ARE_EQUAL(principal->AccountName, L"local");
+    expect(principal->AccountName == L"local") << fatal;
     auto local = dynamic_pointer_cast<SecurityUser>(principal);
-    BOOST_REQUIRE(local);
-    BOOST_CHECK(local->LoadProfile);
-    BOOST_CHECK(local->PerformInteractiveLogon);
+    expect(local) << fatal;
+    expect(local->LoadProfile);
+    expect(local->PerformInteractiveLogon);
 
     auto managed = SecurityUser::CreateSecurityUser(
         ApplicationId, L"Managed", L"worker@example", L"", false, false, false,
         NTLMAuthenticationPolicyDescription(), SecurityPrincipalAccountType::ManagedServiceAccount);
-    VERIFY_ARE_EQUAL(managed->AccountName, L"example\\worker$");
-    BOOST_CHECK(!dynamic_pointer_cast<ISecurityPrincipal>(managed));
+    expect(managed->AccountName == L"example\\worker$") << fatal;
+    expect(!dynamic_pointer_cast<ISecurityPrincipal>(managed));
 }
 
-BOOST_AUTO_TEST_CASE(GuestServiceEndpoints)
+void Cases::GuestServiceEndpoints()
 {
     wstring address;
-    BOOST_REQUIRE(EndpointsHelper::ConvertToJsonString(L"guest", {}, address).IsSuccess());
-    BOOST_CHECK(address.empty());
+    expect(EndpointsHelper::ConvertToJsonString(L"guest", {}, address).IsSuccess()) << fatal;
+    expect(address.empty());
 
     EndpointDescription tcp;
     tcp.Name = L"Tcp";
@@ -747,40 +763,38 @@ BOOST_AUTO_TEST_CASE(GuestServiceEndpoints)
     http.Port = 8080;
     http.UriScheme = L"http";
     http.PathSuffix = L"api";
-    BOOST_REQUIRE(EndpointsHelper::ConvertToJsonString(L"guest", {tcp, http}, address).IsSuccess());
-    BOOST_CHECK_MESSAGE(
-        address == LR"({"Endpoints":{"Http":"http:\/\/localhost:8080\/api","Tcp":"127.0.0.1:8000"}})",
-        StringUtility::Utf16ToUtf8(address));
+    expect(EndpointsHelper::ConvertToJsonString(L"guest", {tcp, http}, address).IsSuccess()) << fatal;
+    expect(address == LR"({"Endpoints":{"Http":"http:\/\/localhost:8080\/api","Tcp":"127.0.0.1:8000"}})") << StringUtility::Utf16ToUtf8(address);
 }
 
-BOOST_AUTO_TEST_CASE(SinglePackageActivatorSelection)
+void Cases::SinglePackageActivatorSelection()
 {
     for (bool enabled : {false, true})
     {
         ApplicationHostContext context(
             L"single", ApplicationHostType::Activated_SingleCodePackage, false, enabled);
         ApplicationHostSPtr host;
-        BOOST_REQUIRE(SingleCodePackageApplicationHost::Create(
-            context, L"127.0.0.1:0", nullptr, L"", CodePackageContext(), host).IsSuccess());
+        expect(SingleCodePackageApplicationHost::Create(
+            context, L"127.0.0.1:0", nullptr, L"", CodePackageContext(), host).IsSuccess()) << fatal;
         ApplicationHostCodePackageActivatorSPtr activator;
         auto error = host->GetCodePackageActivator(activator);
         if (enabled)
         {
-            BOOST_REQUIRE(error.IsSuccess());
-            BOOST_REQUIRE(activator);
+            expect(error.IsSuccess()) << fatal;
+            expect(activator) << fatal;
             ApplicationHostCodePackageActivatorSPtr second;
-            BOOST_REQUIRE(host->GetCodePackageActivator(second).IsSuccess());
-            BOOST_CHECK(second == activator);
+            expect(host->GetCodePackageActivator(second).IsSuccess()) << fatal;
+            expect(second == activator);
         }
         else
         {
-            BOOST_CHECK(error.IsError(ErrorCodeValue::InvalidOperation));
-            BOOST_CHECK(!activator);
+            expect(error.IsError(ErrorCodeValue::InvalidOperation));
+            expect(!activator);
         }
     }
 }
 
-BOOST_AUTO_TEST_CASE(GuestServicesOutliveFactories)
+void Cases::GuestServicesOutliveFactories()
 {
     struct Host : IGuestServiceTypeHost
     {
@@ -807,63 +821,63 @@ BOOST_AUTO_TEST_CASE(GuestServicesOutliveFactories)
         auto stateless = CreateStatelessGuestServiceFactory(host);
         auto stateful = CreateStatefulGuestServiceFactory(host);
         FABRIC_PARTITION_ID partition = {};
-        BOOST_REQUIRE_EQUAL(stateless->CreateInstance(
-            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 1, instance.InitializationAddress()), S_OK);
-        BOOST_REQUIRE_EQUAL(stateful->CreateReplica(
-            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 2, replica.InitializationAddress()), S_OK);
+        expect(stateless->CreateInstance(
+            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 1, instance.InitializationAddress()) == S_OK) << fatal;
+        expect(stateful->CreateReplica(
+            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 2, replica.InitializationAddress()) == S_OK) << fatal;
     }
 
     auto close = [](auto const & service)
     {
-        BOOST_REQUIRE(service.GetRawPointer());
+        expect(service.GetRawPointer()) << fatal;
         ComPointer<IFabricAsyncOperationContext> context;
-        BOOST_REQUIRE_EQUAL(service->BeginClose(nullptr, context.InitializationAddress()), S_OK);
-        BOOST_REQUIRE(context->CompletedSynchronously());
-        BOOST_CHECK_EQUAL(service->EndClose(context.GetRawPointer()), S_OK);
+        expect(service->BeginClose(nullptr, context.InitializationAddress()) == S_OK) << fatal;
+        expect(context->CompletedSynchronously()) << fatal;
+        expect(service->EndClose(context.GetRawPointer()) == S_OK);
     };
     close(instance);
     close(replica);
 }
 
-BOOST_AUTO_TEST_CASE(GuestServiceCompletedOperation)
+void Cases::GuestServiceCompletedOperation()
 {
     ComPointer<IFabricAsyncOperationContext> context;
-    BOOST_REQUIRE_EQUAL(ComCompletedOperationHelper::BeginCompletedComOperation(
-        nullptr, context.InitializationAddress()), S_OK);
-    BOOST_REQUIRE(context->IsCompleted());
-    BOOST_CHECK(context->CompletedSynchronously());
-    BOOST_CHECK_EQUAL(ComCompletedOperationHelper::EndCompletedComOperation(context.GetRawPointer()), S_OK);
+    expect(ComCompletedOperationHelper::BeginCompletedComOperation(
+        nullptr, context.InitializationAddress()) == S_OK) << fatal;
+    expect(context->IsCompleted()) << fatal;
+    expect(context->CompletedSynchronously());
+    expect(ComCompletedOperationHelper::EndCompletedComOperation(context.GetRawPointer()) == S_OK);
 }
 
-BOOST_AUTO_TEST_CASE(PackagesOutliveActivationContext)
+void Cases::PackagesOutliveActivationContext()
 {
     ComPointer<IFabricCodePackage> code;
     ComPointer<IFabricConfigurationPackage> config;
     ComPointer<IFabricDataPackage> data;
     {
         auto context = TestGetComActivationContext();
-        BOOST_REQUIRE_EQUAL(context->GetCodePackage(L"CodeA", code.InitializationAddress()), S_OK);
-        BOOST_REQUIRE_EQUAL(context->GetConfigurationPackage(L"ConfigA", config.InitializationAddress()), S_OK);
-        BOOST_REQUIRE_EQUAL(context->GetDataPackage(L"DataA", data.InitializationAddress()), S_OK);
+        expect(context->GetCodePackage(L"CodeA", code.InitializationAddress()) == S_OK) << fatal;
+        expect(context->GetConfigurationPackage(L"ConfigA", config.InitializationAddress()) == S_OK) << fatal;
+        expect(context->GetDataPackage(L"DataA", data.InitializationAddress()) == S_OK) << fatal;
     }
 
-    BOOST_CHECK(wstring(code->get_Description()->Name) == L"CodeA");
+    expect(wstring(code->get_Description()->Name) == L"CodeA");
     ComPointer<IFabricCodePackage2> code2;
-    BOOST_REQUIRE_EQUAL(code->QueryInterface(IID_IFabricCodePackage2, code2.VoidInitializationAddress()), S_OK);
+    expect(code->QueryInterface(IID_IFabricCodePackage2, code2.VoidInitializationAddress()) == S_OK) << fatal;
     auto policy = code2->get_EntryPointRunAsPolicy();
-    BOOST_REQUIRE(policy != nullptr);
-    BOOST_CHECK(wstring(policy->UserName) == L"UserA");
+    expect(policy != nullptr) << fatal;
+    expect(wstring(policy->UserName) == L"UserA");
 
     BOOLEAN encrypted = TRUE;
     LPCWSTR value = nullptr;
-    BOOST_REQUIRE_EQUAL(config->GetValue(L"SectionA", L"Param1", &encrypted, &value), S_OK);
-    BOOST_CHECK(!encrypted);
-    BOOST_CHECK(wstring(value) == L"Override_1000");
-    BOOST_CHECK(wstring(data->get_Description()->Name) == L"DataA");
-    BOOST_CHECK(wstring(data->get_Description()->Version) == L"1.0");
+    expect(config->GetValue(L"SectionA", L"Param1", &encrypted, &value) == S_OK) << fatal;
+    expect(!encrypted);
+    expect(wstring(value) == L"Override_1000");
+    expect(wstring(data->get_Description()->Name) == L"DataA");
+    expect(wstring(data->get_Description()->Version) == L"1.0");
 }
 
-BOOST_AUTO_TEST_CASE(TestActivationContextErrors)
+void Cases::TestActivationContextErrors()
 {
     ComPointer<ComCodePackageActivationContext> comCodePackageActivationContextCPtr = TestGetComActivationContext();
 
@@ -871,7 +885,7 @@ BOOST_AUTO_TEST_CASE(TestActivationContextErrors)
     auto hr = comCodePackageActivationContextCPtr->QueryInterface(
         IID_IFabricCodePackageActivationContext2,
         activationContext2CPtr.VoidInitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     wstring invalidPackage(L"Invalid");
     IFabricCodePackage *codePackage = nullptr;
@@ -879,23 +893,23 @@ BOOST_AUTO_TEST_CASE(TestActivationContextErrors)
     IFabricDataPackage *dataPackage = nullptr;
     FABRIC_ENDPOINT_RESOURCE_DESCRIPTION const* resource = nullptr;
 
-    VERIFY_IS_TRUE(activationContext2CPtr->GetCodePackage(invalidPackage.c_str(), &codePackage) == FABRIC_E_CODE_PACKAGE_NOT_FOUND);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetConfigurationPackage(invalidPackage.c_str(), &configPackage) == FABRIC_E_CONFIGURATION_PACKAGE_NOT_FOUND);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetDataPackage(invalidPackage.c_str(), &dataPackage) == FABRIC_E_DATA_PACKAGE_NOT_FOUND);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetServiceEndpointResource(invalidPackage.c_str(), &resource) == FABRIC_E_SERVICE_ENDPOINT_RESOURCE_NOT_FOUND);
+    expect(activationContext2CPtr->GetCodePackage(invalidPackage.c_str(), &codePackage) == FABRIC_E_CODE_PACKAGE_NOT_FOUND) << fatal;
+    expect(activationContext2CPtr->GetConfigurationPackage(invalidPackage.c_str(), &configPackage) == FABRIC_E_CONFIGURATION_PACKAGE_NOT_FOUND) << fatal;
+    expect(activationContext2CPtr->GetDataPackage(invalidPackage.c_str(), &dataPackage) == FABRIC_E_DATA_PACKAGE_NOT_FOUND) << fatal;
+    expect(activationContext2CPtr->GetServiceEndpointResource(invalidPackage.c_str(), &resource) == FABRIC_E_SERVICE_ENDPOINT_RESOURCE_NOT_FOUND) << fatal;
 
-    VERIFY_IS_TRUE(activationContext2CPtr->GetCodePackage(NULL, &codePackage) == E_POINTER);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetConfigurationPackage(NULL, &configPackage) == E_POINTER);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetDataPackage(NULL, &dataPackage) == E_POINTER);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetServiceEndpointResource(NULL, &resource) == E_POINTER);
+    expect(activationContext2CPtr->GetCodePackage(NULL, &codePackage) == E_POINTER) << fatal;
+    expect(activationContext2CPtr->GetConfigurationPackage(NULL, &configPackage) == E_POINTER) << fatal;
+    expect(activationContext2CPtr->GetDataPackage(NULL, &dataPackage) == E_POINTER) << fatal;
+    expect(activationContext2CPtr->GetServiceEndpointResource(NULL, &resource) == E_POINTER) << fatal;
 
-    VERIFY_IS_TRUE(activationContext2CPtr->GetCodePackage(invalidPackage.c_str(), NULL) == E_POINTER);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetConfigurationPackage(invalidPackage.c_str(), NULL) == E_POINTER);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetDataPackage(invalidPackage.c_str(), NULL) == E_POINTER);
-    VERIFY_IS_TRUE(activationContext2CPtr->GetServiceEndpointResource(invalidPackage.c_str(), NULL) == E_POINTER);
+    expect(activationContext2CPtr->GetCodePackage(invalidPackage.c_str(), NULL) == E_POINTER) << fatal;
+    expect(activationContext2CPtr->GetConfigurationPackage(invalidPackage.c_str(), NULL) == E_POINTER) << fatal;
+    expect(activationContext2CPtr->GetDataPackage(invalidPackage.c_str(), NULL) == E_POINTER) << fatal;
+    expect(activationContext2CPtr->GetServiceEndpointResource(invalidPackage.c_str(), NULL) == E_POINTER) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(TestActivationRuntimeWorkDirectories)
+void Cases::TestActivationRuntimeWorkDirectories()
 {
     // Test Case to test the Work Directories in Code Package Activation Context
     // We create some directories inside the work folder and then set the code package activation context.
@@ -916,14 +930,14 @@ BOOST_AUTO_TEST_CASE(TestActivationRuntimeWorkDirectories)
     auto hr = comCodePackageActivationContextCPtr->QueryInterface(
         IID_IFabricCodePackageActivationContext6,
         activationContext2CPtr.VoidInitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     std::wstring workDirectory = comCodePackageActivationContextCPtr->get_WorkDirectory();
 
     //This is a negative test case.
     hr = activationContext2CPtr->GetDirectory(L"Random", directoryPath.InitializationAddress());
     //shoudnot succeed as the directory is not present
-    VERIFY_IS_TRUE(!SUCCEEDED(hr));
+    expect(!SUCCEEDED(hr)) << fatal;
 
     //Add some directories into the map
     logicalApplicationDirectoryDirMap.insert(make_pair(L"ApplicationDedicatedDataLog", L"."));
@@ -932,11 +946,11 @@ BOOST_AUTO_TEST_CASE(TestActivationRuntimeWorkDirectories)
     //Create directories in work folder
     wstring appDedicatedDataLogDirectoryPath = Path::Combine(workDirectory, L"ApplicationDedicatedDataLog");
     auto error = Directory::Create2(appDedicatedDataLogDirectoryPath);
-    VERIFY_IS_TRUE(error.IsSuccess(), L"Unable to create directory work\\ApplicationDedicatedDataLog");
+    expect(error.IsSuccess()) << "Unable to create directory work\\ApplicationDedicatedDataLog" << fatal;
 
     wstring fooDirectory = Path::Combine(workDirectory, L"Foo");
     error = Directory::Create2(fooDirectory);
-    VERIFY_IS_TRUE(error.IsSuccess(), L"Unable to create directory work\\Foo");
+    expect(error.IsSuccess()) << "Unable to create directory work\\Foo" << fatal;
 
     config->Test_SetLogicalApplicationDirectories(move(logicalApplicationDirectoryDirMap));
     comCodePackageActivationContextCPtr = TestGetComActivationContext(config);
@@ -949,26 +963,47 @@ BOOST_AUTO_TEST_CASE(TestActivationRuntimeWorkDirectories)
     hr = comCodePackageActivationContextCPtr->QueryInterface(
         IID_IFabricCodePackageActivationContext6,
         activationContext2CPtr2.VoidInitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     hr = activationContext2CPtr2->GetDirectory(L"Foo", fooDirectoryPath.InitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     hr = activationContext2CPtr2->GetDirectory(L"ApplicationDedicatedDataLog", appDedicatedDataLogDirectoryPathResult.InitializationAddress());
-    VERIFY_IS_TRUE(SUCCEEDED(hr));
+    expect(SUCCEEDED(hr)) << fatal;
 
     //Try to get some UnknownDirectory. Should return error. This is a negative test case.
     hr = activationContext2CPtr2->GetDirectory(L"Unknown", unknownDirectoryPath.InitializationAddress());
-    VERIFY_IS_TRUE(!SUCCEEDED(hr));
+    expect(!SUCCEEDED(hr)) << fatal;
 
-    VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(wstring(fooDirectoryPath->get_String()), fooDirectory));
+    expect(StringUtility::AreEqualCaseInsensitive(wstring(fooDirectoryPath->get_String()), fooDirectory)) << fatal;
 
     //Delete the created work directories
     error = Directory::Delete(workDirectory, true, true/*deleteReadOnlyFiles*/);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+#if defined(PLATFORM_UNIX)
+    "CodePackageActivationContextTestSuite/LoadSecurityCredentialsFromActivationContext"_test = [] { Cases().LoadSecurityCredentialsFromActivationContext(); };
+#endif
+#if defined(PLATFORM_UNIX)
+#else
+    "CodePackageActivationContextTestSuite/TestComSecurityCredentials"_test = [] { Cases().TestComSecurityCredentials(); };
+    "CodePackageActivationContextTestSuite/TestActivationContext"_test = [] { Cases().TestActivationContext(); };
+#endif
+    "CodePackageActivationContextTestSuite/EndpointReservationLifecycle"_test = [] { Cases().EndpointReservationLifecycle(); };
+    "CodePackageActivationContextTestSuite/SecurityUserFactory"_test = [] { Cases().SecurityUserFactory(); };
+    "CodePackageActivationContextTestSuite/GuestServiceEndpoints"_test = [] { Cases().GuestServiceEndpoints(); };
+    "CodePackageActivationContextTestSuite/SinglePackageActivatorSelection"_test = [] { Cases().SinglePackageActivatorSelection(); };
+    "CodePackageActivationContextTestSuite/GuestServicesOutliveFactories"_test = [] { Cases().GuestServicesOutliveFactories(); };
+    "CodePackageActivationContextTestSuite/GuestServiceCompletedOperation"_test = [] { Cases().GuestServiceCompletedOperation(); };
+    "CodePackageActivationContextTestSuite/PackagesOutliveActivationContext"_test = [] { Cases().PackagesOutliveActivationContext(); };
+    "CodePackageActivationContextTestSuite/TestActivationContextErrors"_test = [] { Cases().TestActivationContextErrors(); };
+    "CodePackageActivationContextTestSuite/TestActivationRuntimeWorkDirectories"_test = [] { Cases().TestActivationRuntimeWorkDirectories(); };
+};
+}
 
 wstring CodePackageActivationContextTest::GetUnitTestFolder()
 {
@@ -1126,7 +1161,7 @@ void CodePackageActivationContextTest::PrintStatefulServiceType(FABRIC_STATEFUL_
 
     if (type.LoadMetrics->Count > 0)
     {
-        VERIFY_IS_FALSE(type.LoadMetrics->Items == NULL);
+        expect(!(type.LoadMetrics->Items == NULL)) << fatal;
 
         testOutput.Write("LoadMetrics: [");
         for (ULONG i = 0; i < type.LoadMetrics->Count; ++i)
@@ -1143,7 +1178,7 @@ void CodePackageActivationContextTest::PrintStatefulServiceType(FABRIC_STATEFUL_
 
     if (type.Extensions->Count > 0)
     {
-        VERIFY_IS_FALSE(type.Extensions->Items == NULL);
+        expect(!(type.Extensions->Items == NULL)) << fatal;
 
         testOutput.Write("Extensions: [");
         for (ULONG i = 0; i < type.Extensions->Count; ++i)
@@ -1164,7 +1199,7 @@ void CodePackageActivationContextTest::PrintStatelessServiceType(FABRIC_STATELES
 
     if (type.LoadMetrics->Count > 0)
     {
-        VERIFY_IS_FALSE(type.LoadMetrics->Items == NULL);
+        expect(!(type.LoadMetrics->Items == NULL)) << fatal;
 
         testOutput.Write("LoadMetrics: [");
         for (ULONG i = 0; i < type.LoadMetrics->Count; ++i)
@@ -1181,7 +1216,7 @@ void CodePackageActivationContextTest::PrintStatelessServiceType(FABRIC_STATELES
 
     if (type.Extensions->Count > 0)
     {
-        VERIFY_IS_FALSE(type.Extensions->Items == NULL);
+        expect(!(type.Extensions->Items == NULL)) << fatal;
 
         testOutput.Write("Extensions: [");
         for (ULONG i = 0; i < type.Extensions->Count; ++i)
@@ -1205,11 +1240,11 @@ void CodePackageActivationContextTest::VerifyComSecurityCredentials(SecuritySett
         L"Root",
         findValue,
         cert);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
     X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert.get());
     Thumbprint::SPtr certIssuerThumbprint;
     error = Thumbprint::Create(cert.get(), certIssuerThumbprint);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
     std::shared_ptr<Common::X509FindValue> findValue2;
     X509FindValue::Create(X509FindType::FindByThumbprint, CodePackageActivationContextTest::ComSecurityCertIssuerThumbprint2, findValue2);
@@ -1219,11 +1254,11 @@ void CodePackageActivationContextTest::VerifyComSecurityCredentials(SecuritySett
         L"Root",
         findValue,
         cert2);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
     X509PubKey::SPtr certIssuerPubKey2 = make_shared<X509PubKey>(cert2.get());
     Thumbprint::SPtr certIssuerThumbprint2;
     error = Thumbprint::Create(cert2.get(), certIssuerThumbprint2);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
     wstring certCName = L"WinFabric-Test-SAN1-Alice";
     SecurityConfig::X509NameMapBase::const_iterator match;
@@ -1232,21 +1267,21 @@ void CodePackageActivationContextTest::VerifyComSecurityCredentials(SecuritySett
         certIssuerPubKey,
         certIssuerThumbprint,
         match);
-    VERIFY_IS_TRUE(matched);
-    VERIFY_IS_TRUE(match->second.Size() == 2);
+    expect(matched) << fatal;
+    expect(match->second.Size() == 2) << fatal;
 
     matched = credentials.RemoteX509Names().Match(
         certCName,
         certIssuerPubKey,
         match);
-    VERIFY_IS_TRUE(matched);
-    VERIFY_IS_TRUE(match->second.Size() == 2);
+    expect(matched) << fatal;
+    expect(match->second.Size() == 2) << fatal;
 
     matched = credentials.RemoteX509Names().Match(
         certCName,
         certIssuerThumbprint,
         match);
-    VERIFY_IS_FALSE(matched);
+    expect(!(matched)) << fatal;
 
     matched = credentials.RemoteX509Names().Match(
     certCName,
@@ -1254,19 +1289,19 @@ void CodePackageActivationContextTest::VerifyComSecurityCredentials(SecuritySett
     certIssuerThumbprint2,
     match);
 
-    VERIFY_IS_TRUE(matched);
-    VERIFY_IS_TRUE(match->second.Size() == 2);
+    expect(matched) << fatal;
+    expect(match->second.Size() == 2) << fatal;
 
     matched = credentials.RemoteX509Names().Match(
     certCName,
     certIssuerPubKey2,
     match);
-    VERIFY_IS_TRUE(matched);
-    VERIFY_IS_TRUE(match->second.Size() == 2);
+    expect(matched) << fatal;
+    expect(match->second.Size() == 2) << fatal;
 
     matched = credentials.RemoteX509Names().Match(
     certCName,
     certIssuerThumbprint2,
     match);
-    VERIFY_IS_FALSE(matched);
+    expect(!(matched)) << fatal;
 }

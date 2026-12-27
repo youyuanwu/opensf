@@ -10,11 +10,11 @@
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -103,9 +103,20 @@ namespace ReplicationUnitTest
     * TestReliableOperationSender methods
     **********************************/
 
-    BOOST_FIXTURE_TEST_SUITE(TestReliableOperationSenderSuite,TestReliableOperationSender)
+    namespace TestReliableOperationSenderSuite
+    {
+    struct Cases : TestReliableOperationSender
+    {
+        void TestReceiveACKProgress();
+        void TestAddRemove();
+        void TestAddMoreThanContinuousSend();
+        void TestMaxSendingWindowSize1();
+        void TestMaxSendingWindowSize2();
+        void TestMaxSendingWindowSize3();
+        void TestOperationLatencyList();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestReceiveACKProgress)
+    void Cases::TestReceiveACKProgress()
     {
         ComTestOperation::WriteInfo(
             ReliableOperationSenderTestSource,
@@ -148,7 +159,7 @@ namespace ReplicationUnitTest
         wrapper.CheckSender(4, 4, L"", TimerDisabled, SwsIncreased);
     }
 
-    BOOST_AUTO_TEST_CASE(TestAddRemove)
+    void Cases::TestAddRemove()
     {
         ComTestOperation::WriteInfo(
             ReliableOperationSenderTestSource,
@@ -204,7 +215,7 @@ namespace ReplicationUnitTest
         wrapper.CheckSender(6, 6, L"", TimerDisabled, SwsIncreased);
     }
 
-    BOOST_AUTO_TEST_CASE(TestAddMoreThanContinuousSend)
+    void Cases::TestAddMoreThanContinuousSend()
     {
         ComTestOperation::WriteInfo(
             ReliableOperationSenderTestSource,
@@ -241,7 +252,7 @@ namespace ReplicationUnitTest
         wrapper.CheckSender(8, 8, L"", TimerDisabled);
     }
 
-    BOOST_AUTO_TEST_CASE(TestMaxSendingWindowSize1)
+    void Cases::TestMaxSendingWindowSize1()
     {
         ComTestOperation::WriteInfo(
             ReliableOperationSenderTestSource,
@@ -261,7 +272,7 @@ namespace ReplicationUnitTest
         wrapper.CheckSws(16, SendWindowSizeState::SwsIncreased);
     }
  
-    BOOST_AUTO_TEST_CASE(TestMaxSendingWindowSize2)
+    void Cases::TestMaxSendingWindowSize2()
     {
         ComTestOperation::WriteInfo(
             ReliableOperationSenderTestSource,
@@ -292,7 +303,7 @@ namespace ReplicationUnitTest
         wrapper.CheckSws(ReliableOperationSender::DEFAULT_MAX_SWS_FACTOR_WHEN_0 * 2048, SendWindowSizeState::SwsIncreased);
     }
 
-    BOOST_AUTO_TEST_CASE(TestMaxSendingWindowSize3)
+    void Cases::TestMaxSendingWindowSize3()
     {
         //Repeatitive acks with no progress should not increase the send window size.
         ComTestOperation::WriteInfo(
@@ -315,7 +326,7 @@ namespace ReplicationUnitTest
         wrapper.CheckSws(16, SendWindowSizeState::SwsIncreased);
     }
 
-    BOOST_AUTO_TEST_CASE(TestOperationLatencyList)
+    void Cases::TestOperationLatencyList()
     {
         auto temp1 = TimeSpan::Zero;
         auto temp2 = TimeSpan::Zero;
@@ -335,24 +346,24 @@ namespace ReplicationUnitTest
             testList.OnAck(4, 2);
             VerifyOperationListStopWatchesState(testList, 4, 2);
             testList.ComputeAverageAckDuration(temp1, temp2);
-            VERIFY_IS_TRUE(testList.Count == 98);
+            expect(testList.Count == 98) << fatal;
 
             testList.OnAck(100, 99);
             VerifyOperationListStopWatchesState(testList, 100, 99);
-            VERIFY_IS_TRUE(testList.Count == 98);
+            expect(testList.Count == 98) << fatal;
             testList.ComputeAverageAckDuration(temp1, temp2);
-            VERIFY_IS_TRUE(testList.Count == 1);
+            expect(testList.Count == 1) << fatal;
 
             // Duplicate ack is okay
             testList.OnAck(100, 99);
             VerifyOperationListStopWatchesState(testList, 100, 99);
-            VERIFY_IS_TRUE(testList.Count == 1);
+            expect(testList.Count == 1) << fatal;
 
             testList.OnAck(100, 100);
-            VERIFY_IS_TRUE(testList.Count == 1);
+            expect(testList.Count == 1) << fatal;
             VerifyOperationListStopWatchesState(testList, 100, 100);
             testList.ComputeAverageAckDuration(temp1, temp2);
-            VERIFY_IS_TRUE(testList.Count == 0);
+            expect(testList.Count == 0) << fatal;
         }
 
         { 
@@ -365,13 +376,13 @@ namespace ReplicationUnitTest
             testList.OnAck(100, 0);
             VerifyOperationListStopWatchesState(testList, 100, 0);
             testList.ComputeAverageAckDuration(temp1, temp2);
-            VERIFY_IS_TRUE(testList.Count == 100);
+            expect(testList.Count == 100) << fatal;
 
             testList.OnAck(100, 99);
             VerifyOperationListStopWatchesState(testList, 100, 99);
-            VERIFY_IS_TRUE(testList.Count == 100);
+            expect(testList.Count == 100) << fatal;
             testList.ComputeAverageAckDuration(temp1, temp2);
-            VERIFY_IS_TRUE(testList.Count == 1);
+            expect(testList.Count == 1) << fatal;
         }
  
         {
@@ -384,10 +395,21 @@ namespace ReplicationUnitTest
             testList.OnAck(100, 100);
             VerifyOperationListStopWatchesState(testList, 100, 100);
             testList.ComputeAverageAckDuration(temp1, temp2);
-            VERIFY_IS_TRUE(testList.Count == 0);
+            expect(testList.Count == 0) << fatal;
         }
     }
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestReliableOperationSenderSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestReliableOperationSenderSuite/TestReceiveACKProgress"_test = [] { Cases().TestReceiveACKProgress(); };
+        "TestReliableOperationSenderSuite/TestAddRemove"_test = [] { Cases().TestAddRemove(); };
+        "TestReliableOperationSenderSuite/TestAddMoreThanContinuousSend"_test = [] { Cases().TestAddMoreThanContinuousSend(); };
+        "TestReliableOperationSenderSuite/TestMaxSendingWindowSize1"_test = [] { Cases().TestMaxSendingWindowSize1(); };
+        "TestReliableOperationSenderSuite/TestMaxSendingWindowSize2"_test = [] { Cases().TestMaxSendingWindowSize2(); };
+        "TestReliableOperationSenderSuite/TestMaxSendingWindowSize3"_test = [] { Cases().TestMaxSendingWindowSize3(); };
+        "TestReliableOperationSenderSuite/TestOperationLatencyList"_test = [] { Cases().TestOperationLatencyList(); };
+    };
+    }
 
     ReliableOperationSender::OperationLatencyList TestReliableOperationSender::CreateOperationLatencyList(int itemCount)
     {
@@ -424,18 +446,18 @@ namespace ReplicationUnitTest
         {
             if (it->first <= applyWatchMustBeStoppedAfter)
             {
-                VERIFY_ARE_EQUAL2(it->second.first.IsRunning, false);
-                VERIFY_ARE_EQUAL2(it->second.second.IsRunning, false);
+                expect(it->second.first.IsRunning == false) << fatal;
+                expect(it->second.second.IsRunning == false) << fatal;
             }
             else if (it->first <= receiveWatchMustBeStoppedAfter)
             {
-                VERIFY_ARE_EQUAL2(it->second.first.IsRunning, false);
-                VERIFY_ARE_EQUAL2(it->second.second.IsRunning, true);
+                expect(it->second.first.IsRunning == false) << fatal;
+                expect(it->second.second.IsRunning == true) << fatal;
             }
             else
             {
-                VERIFY_ARE_EQUAL2(it->second.first.IsRunning, true);
-                VERIFY_ARE_EQUAL2(it->second.second.IsRunning, true);
+                expect(it->second.first.IsRunning == true) << fatal;
+                expect(it->second.second.IsRunning == true) << fatal;
             }
 
             ++it;
@@ -542,7 +564,7 @@ namespace ReplicationUnitTest
 
             ComOperationRawPtr opRawPtr = opPointer.GetRawPointer();
             ErrorCode error = queue_.TryEnqueue(opPointer);
-            VERIFY_IS_TRUE_FMT(error.IsSuccess(), "Enqueued {0} returned error {1}", i, error);
+            expect(error.IsSuccess()) << Common::formatString("Enqueued {0} returned error {1}", i, error) << fatal;
             ops.push_back(opRawPtr);
         }
 
@@ -588,7 +610,7 @@ namespace ReplicationUnitTest
 
         ComOperationRawPtr opRawPtr = opPointer.GetRawPointer();
         ErrorCode error = queue_.TryEnqueue(opPointer);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "Enqueued {0} returned error {1}", lsn, error);
+        expect(error.IsSuccess()) << Common::formatString("Enqueued {0} returned error {1}", lsn, error) << fatal;
 
         sender_.Add(opRawPtr, -1);
     }
@@ -599,11 +621,7 @@ namespace ReplicationUnitTest
         bool expectProgress)
     {
         bool progress = sender_.ProcessOnAck(ackedReceivedLSN, ackedQuorumLSN);
-        VERIFY_ARE_EQUAL_FMT(
-            progress,
-            expectProgress,
-            "Process ACK {0}.{1} returned {2}",
-                ackedReceivedLSN, ackedQuorumLSN, progress);
+        expect(progress == expectProgress) << Common::formatString("Process ACK {0}.{1} returned {2}", ackedReceivedLSN, ackedQuorumLSN, progress) << fatal;
     }
 
     void ReliableOperationSenderWrapper::CheckSender(
@@ -619,14 +637,8 @@ namespace ReplicationUnitTest
         Common::DateTime time;
         sender_.GetProgress(actualReceivedLSN, actualQuorumLSN, time);
 
-        VERIFY_ARE_EQUAL_FMT(
-            actualQuorumLSN,
-            quorumLSN,
-            "Quorum LSN: expected {0}, actual {1}", quorumLSN, actualQuorumLSN);
-        VERIFY_ARE_EQUAL_FMT(
-            actualReceivedLSN,
-            receivedLSN,
-            "Received LSN: expected {0}, actual {1}", receivedLSN, actualReceivedLSN);
+        expect(actualQuorumLSN == quorumLSN) << Common::formatString("Quorum LSN: expected {0}, actual {1}", quorumLSN, actualQuorumLSN) << fatal;
+        expect(actualReceivedLSN == receivedLSN) << Common::formatString("Received LSN: expected {0}, actual {1}", receivedLSN, actualReceivedLSN) << fatal;
 
         list<std::pair<ComOperationRawPtr, Common::DateTime>> ops;
         bool timerActive;
@@ -634,11 +646,11 @@ namespace ReplicationUnitTest
         sender_.Test_GetPendingOperationsCopy(ops, timerActive, sws);
         if (expectedTimerState == TimerEnabled)
         {
-            VERIFY_IS_TRUE(timerActive);
+            expect(timerActive) << fatal;
         }
         else if (expectedTimerState == TimerDisabled)
         {
-            VERIFY_IS_FALSE(timerActive);
+            expect(!(timerActive)) << fatal;
         }
 
         CheckSws(sws, expectedSwsState);
@@ -658,10 +670,7 @@ namespace ReplicationUnitTest
             writer << L';';
         }
 
-        VERIFY_ARE_EQUAL_FMT(
-            actualOps,
-            expectedOps,
-            "Pending ops: expected \"{0}\", actual \"{1}\"", expectedOps, actualOps);
+        expect(actualOps == expectedOps) << Common::formatString("Pending ops: expected \"{0}\", actual \"{1}\"", expectedOps, actualOps) << fatal;
 
         wstring actual;
         StringWriter writer2(actual);
@@ -701,14 +710,14 @@ namespace ReplicationUnitTest
                 sws != static_cast<size_t>(config_->InitialCopyQueueSize) &&
                 sws != sendWindowSize_ / 2 /*accept one extra callback*/)
             {
-                VERIFY_FAIL(L"sws is not constant or defaulted to start capacity");
+                expect(false) << "sws is not constant or defaulted to start capacity" << fatal;
             }
         }
         else if (expectedSwsState == SwsReduced)
         {
             if (sws >= sendWindowSize_ && sws != 1)
             {
-                VERIFY_FAIL(L"sws wasn't reduced");
+                expect(false) << "sws wasn't reduced" << fatal;
             }
         }
         else // increased
@@ -717,7 +726,7 @@ namespace ReplicationUnitTest
             // so accept == as valid here
             if (sws < sendWindowSize_)
             {
-                VERIFY_FAIL(L"sws wasn't increased or at least kept constant");
+                expect(false) << "sws wasn't increased or at least kept constant" << fatal;
             }
         }
 
@@ -741,9 +750,7 @@ namespace ReplicationUnitTest
             Trace.WriteInfo(ReliableOperationSenderTestSource, "Sleep {0} times in CheckRequestAck", retry + 1);
         }
 
-        VERIFY_IS_TRUE_FMT(
-            requestAckCount > minExpectedValue,
-            "requestAckCount is {0}", requestAckCount);
+        expect(requestAckCount > minExpectedValue) << Common::formatString("requestAckCount is {0}", requestAckCount) << fatal;
     }
 
     void ReliableOperationSenderWrapper::WaitUntilSWSReduced(size_t sws)
@@ -766,8 +773,6 @@ namespace ReplicationUnitTest
             Trace.WriteInfo(ReliableOperationSenderTestSource, "Sleep {0} times in WaitUntilSWSReduced", retry + 1);
         }
 
-        VERIFY_IS_TRUE_FMT(
-            sws > reducedSws,
-            "ReducedSWS is {0}", reducedSws);
+        expect(sws > reducedSws) << Common::formatString("ReducedSWS is {0}", reducedSws) << fatal;
     }
 }

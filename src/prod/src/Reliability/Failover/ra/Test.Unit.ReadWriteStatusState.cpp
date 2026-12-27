@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/EnumTrace.h"
 #include "Common/ErrorCode.h"
 #include "ServiceModel/PublicFabricTypes.h"
 #include "AccessStatus.h"
 #include "AccessStatusType.h"
 
+import boost.ut;
 import opensf.failover.ra.lifecycle;
 import opensf.failover.ra.testing;
 
@@ -67,11 +67,25 @@ protected:
     ReadWriteStatusState state_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(ReadWriteStatusStateTestSuite, ReadWriteStatusStateTest)
+namespace ReadWriteStatusStateTestSuite
+{
+struct Cases : ReadWriteStatusStateTest
+{
+    void InitialReadWriteStatusIsConsistent();
+    void TryUpdateWithDifferentReadStatusReturnsTrue();
+    void TryUpdateWithDifferentWriteStatusReturnsTrue();
+    void MultipleReadStatusUpdate();
+    void MultipleWriteStatusUpdate();
+    void BothChangeAtTheSameTime();
+    void CurrentAfterSuccessfulWriteUpdate();
+    void CurrentAfterSuccessfulReadUpdate();
+    void CurrentAfterNoChange();
+};
 
-BOOST_AUTO_TEST_CASE(InitialReadWriteStatusIsConsistent)
+void Cases::InitialReadWriteStatusIsConsistent()
 {
     // This test verifies that the initial read/write status of a partition
     // Is the same as the initial read write status of the FUP
@@ -80,38 +94,38 @@ BOOST_AUTO_TEST_CASE(InitialReadWriteStatusIsConsistent)
     VerifyWriteStatus(Get(expected, AccessStatusType::Read));
 }
 
-BOOST_AUTO_TEST_CASE(TryUpdateWithDifferentReadStatusReturnsTrue)
+void Cases::TryUpdateWithDifferentReadStatusReturnsTrue()
 {
     UpdateAndVerify(AccessStatus::Granted, AccessStatus::NotPrimary, true);
 }
 
-BOOST_AUTO_TEST_CASE(TryUpdateWithDifferentWriteStatusReturnsTrue)
+void Cases::TryUpdateWithDifferentWriteStatusReturnsTrue()
 {
     UpdateAndVerify(AccessStatus::NotPrimary, AccessStatus::Granted, true);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleReadStatusUpdate)
+void Cases::MultipleReadStatusUpdate()
 {
     TryUpdate(AccessStatus::Granted, AccessStatus::Granted);
 
     UpdateAndVerify(AccessStatus::NotPrimary, AccessStatus::Granted, true);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleWriteStatusUpdate)
+void Cases::MultipleWriteStatusUpdate()
 {
     TryUpdate(AccessStatus::Granted, AccessStatus::Granted);
 
     UpdateAndVerify(AccessStatus::Granted, AccessStatus::NotPrimary, true);
 }
 
-BOOST_AUTO_TEST_CASE(BothChangeAtTheSameTime)
+void Cases::BothChangeAtTheSameTime()
 {
     TryUpdate(AccessStatus::Granted, AccessStatus::Granted);
 
     UpdateAndVerify(AccessStatus::NotPrimary, AccessStatus::NotPrimary, true);
 }
 
-BOOST_AUTO_TEST_CASE(CurrentAfterSuccessfulWriteUpdate)
+void Cases::CurrentAfterSuccessfulWriteUpdate()
 {
     TryUpdate(AccessStatus::Granted, AccessStatus::Granted);
 
@@ -120,7 +134,7 @@ BOOST_AUTO_TEST_CASE(CurrentAfterSuccessfulWriteUpdate)
     Verify(AccessStatus::Granted, AccessStatus::NotPrimary);
 }
 
-BOOST_AUTO_TEST_CASE(CurrentAfterSuccessfulReadUpdate)
+void Cases::CurrentAfterSuccessfulReadUpdate()
 {
     TryUpdate(AccessStatus::Granted, AccessStatus::Granted);
 
@@ -129,7 +143,7 @@ BOOST_AUTO_TEST_CASE(CurrentAfterSuccessfulReadUpdate)
     Verify(AccessStatus::NotPrimary, AccessStatus::Granted);
 }
 
-BOOST_AUTO_TEST_CASE(CurrentAfterNoChange)
+void Cases::CurrentAfterNoChange()
 {
     TryUpdate(AccessStatus::Granted, AccessStatus::Granted);
 
@@ -138,6 +152,19 @@ BOOST_AUTO_TEST_CASE(CurrentAfterNoChange)
     Verify(AccessStatus::Granted, AccessStatus::Granted);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/ReadWriteStatusStateTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/ReadWriteStatusStateTestSuite/InitialReadWriteStatusIsConsistent"_test = [] { Cases().InitialReadWriteStatusIsConsistent(); };
+    "Unit/ReadWriteStatusStateTestSuite/TryUpdateWithDifferentReadStatusReturnsTrue"_test = [] { Cases().TryUpdateWithDifferentReadStatusReturnsTrue(); };
+    "Unit/ReadWriteStatusStateTestSuite/TryUpdateWithDifferentWriteStatusReturnsTrue"_test = [] { Cases().TryUpdateWithDifferentWriteStatusReturnsTrue(); };
+    "Unit/ReadWriteStatusStateTestSuite/MultipleReadStatusUpdate"_test = [] { Cases().MultipleReadStatusUpdate(); };
+    "Unit/ReadWriteStatusStateTestSuite/MultipleWriteStatusUpdate"_test = [] { Cases().MultipleWriteStatusUpdate(); };
+    "Unit/ReadWriteStatusStateTestSuite/BothChangeAtTheSameTime"_test = [] { Cases().BothChangeAtTheSameTime(); };
+    "Unit/ReadWriteStatusStateTestSuite/CurrentAfterSuccessfulWriteUpdate"_test = [] { Cases().CurrentAfterSuccessfulWriteUpdate(); };
+    "Unit/ReadWriteStatusStateTestSuite/CurrentAfterSuccessfulReadUpdate"_test = [] { Cases().CurrentAfterSuccessfulReadUpdate(); };
+    "Unit/ReadWriteStatusStateTestSuite/CurrentAfterNoChange"_test = [] { Cases().CurrentAfterNoChange(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

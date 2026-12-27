@@ -11,11 +11,12 @@
 #include "ReplicationFromHeader.h"
 #include "ComTestOperation.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
  
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -31,8 +32,8 @@ namespace ReplicationUnitTest
     class TestReplicationTransport
     {
     protected:
-        TestReplicationTransport() { BOOST_REQUIRE(Setup()); }
-        TEST_CLASS_SETUP(Setup)
+        TestReplicationTransport() { expect(Setup()) << fatal; }
+        bool Setup();
 
         wstring CreateEndpoint(int port, ReplicationEndpointId const & uniqueId);
 
@@ -132,7 +133,7 @@ namespace ReplicationUnitTest
             ReplicationFromHeader fromHeader;
             if (!message.Headers.TryReadFirst(fromHeader))
             {
-                VERIFY_FAIL(L"The message should contain \"from\" header");
+                expect(false) << Common::formatString("{0}", L"The message should contain \"from\" header") << fatal;
             }
 
             if (action == ReplicationTransport::ReplicationAckAction)
@@ -162,7 +163,7 @@ namespace ReplicationUnitTest
             else
             {
                 Trace.WriteInfo(TransportTestSource, "Received message with action unknown: {0}", action);
-                VERIFY_FAIL(L"Action unknown");
+                expect(false) << "Action unknown" << fatal;
             }
         }
 
@@ -215,7 +216,7 @@ namespace ReplicationUnitTest
             {
                 Trace.WriteInfo(TransportTestSource, "Expected messages: {0}", expected);
                 Trace.WriteInfo(TransportTestSource, "Received messages: {0}", received);
-                VERIFY_FAIL(L"Expected messages are not received");
+                expect(false) << "Expected messages are not received" << fatal;
             }
             else
             {
@@ -269,8 +270,7 @@ namespace ReplicationUnitTest
             }
             else
             {
-                VERIFY_FAIL_FMT("{0}: Received INVALID replication operation from {1}.",
-                    endpointUniqueId_, fromUniqueAddress);
+                expect(false) << Common::formatString("{0}: Received INVALID replication operation from {1}.", endpointUniqueId_, fromUniqueAddress) << fatal;
             }
 
             Trace.WriteInfo(TransportTestSource, "{0}: Send reply to {1}.", endpointUniqueId_, fromUniqueAddress);
@@ -336,8 +336,7 @@ namespace ReplicationUnitTest
             }
             else
             {
-                VERIFY_FAIL_FMT("{0}: Received INVALID copy operation from {1}.",
-                    endpointUniqueId_, fromUniqueAddress);
+                expect(false) << Common::formatString("{0}: Received INVALID copy operation from {1}.", endpointUniqueId_, fromUniqueAddress) << fatal;
             }
 
             Trace.WriteInfo(TransportTestSource, "{0}: Send ACK reply to {1}.", endpointUniqueId_, fromUniqueAddress);
@@ -355,7 +354,7 @@ namespace ReplicationUnitTest
             FABRIC_SEQUENCE_NUMBER copyQLSN;
             int errorCodeValue;
             ReplicationTransport::GetAckFromMessage(message, replicationRLSN, replicationQLSN, copyRLSN, copyQLSN, errorCodeValue);
-            VERIFY_ARE_EQUAL(errorCodeValue, 0, L"Error code value = 0");
+            expect(errorCodeValue == 0) << "Error code value = 0" << fatal;
 
             wstring op;
             StringWriter writer(op);
@@ -393,8 +392,7 @@ namespace ReplicationUnitTest
             }
             else
             {
-                VERIFY_FAIL_FMT("{0}: Received INVALID copy context operation from {1}",
-                    endpointUniqueId_, fromUniqueAddress);
+                expect(false) << Common::formatString("{0}: Received INVALID copy context operation from {1}", endpointUniqueId_, fromUniqueAddress) << fatal;
             }
 
             Trace.WriteInfo(TransportTestSource, "{0}: Send ACK reply to {1}.", endpointUniqueId_, fromUniqueAddress);
@@ -409,7 +407,7 @@ namespace ReplicationUnitTest
             FABRIC_SEQUENCE_NUMBER lsn;
             int errorCodeValue;
             ReplicationTransport::GetCopyContextAckFromMessage(message, lsn, errorCodeValue);
-            VERIFY_ARE_EQUAL(errorCodeValue, 0, L"ProcessCopyContextAckMessage: ErrorCodeValue should be 0");
+            expect(errorCodeValue == 0) << "ProcessCopyContextAckMessage: ErrorCodeValue should be 0" << fatal;
 
             wstring op;
             StringWriter writer(op);
@@ -434,9 +432,16 @@ namespace ReplicationUnitTest
     * TestReplicationTransport methods
     **********************************/
 
-    BOOST_FIXTURE_TEST_SUITE(TestReplicationTransportSuite,TestReplicationTransport)
+    namespace TestReplicationTransportSuite
+    {
+    struct Cases : TestReplicationTransport
+    {
+        void TestSendMessagesShareTransport();
+        void TestSendMessages();
+        void TestDropMessageToNotMatch();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestSendMessagesShareTransport)
+    void Cases::TestSendMessagesShareTransport()
     {
         ComTestOperation::WriteInfo(
             TransportTestSource,
@@ -478,7 +483,7 @@ namespace ReplicationUnitTest
         transport->Stop();
     }
 
-    BOOST_AUTO_TEST_CASE(TestSendMessages)
+    void Cases::TestSendMessages()
     {
         ComTestOperation::WriteInfo(
             TransportTestSource,
@@ -577,7 +582,7 @@ namespace ReplicationUnitTest
         transportSecondary2->Stop();
     }
 
-    BOOST_AUTO_TEST_CASE(TestDropMessageToNotMatch)
+    void Cases::TestDropMessageToNotMatch()
     {
         ComTestOperation::WriteInfo(
             TransportTestSource,
@@ -624,7 +629,14 @@ namespace ReplicationUnitTest
         transportSecondary1->Stop();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestReplicationTransportSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestReplicationTransportSuite/TestSendMessagesShareTransport"_test = [] { Cases().TestSendMessagesShareTransport(); };
+        "TestReplicationTransportSuite/TestSendMessages"_test = [] { Cases().TestSendMessages(); };
+        "TestReplicationTransportSuite/TestDropMessageToNotMatch"_test = [] { Cases().TestDropMessageToNotMatch(); };
+    };
+    }
 
     bool TestReplicationTransport::Setup()
     {

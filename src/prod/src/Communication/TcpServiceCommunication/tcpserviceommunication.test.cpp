@@ -11,8 +11,6 @@
 #include "Common/TestPortHelper.h"
 #include "Common/CryptoUtility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationListener.h"
 #include "ServiceCommunicationListenerFactory.h"
@@ -24,9 +22,12 @@
 #include "api/definitions/IServiceConnectionHandler.h"
 #include "dummyservice.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.communication.tcp.protocol;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Communication
 {
@@ -189,39 +190,59 @@ namespace Communication
         };
 
 
-        BOOST_FIXTURE_TEST_SUITE(TcpServiceCommunicationTestsSuite, TcpServiceCommunicationTests)
+        namespace TcpServiceCommunicationTestsSuite
+        {
+        struct Cases : TcpServiceCommunicationTests
+        {
+            void ProtocolHeadersRoundTrip();
+            void OpenListenerWithSamePort();
+            void OpenListenerWithSamePortUsingFactory();
+            void SimpleTcpTest();
+            void OpeningDifferentListenerWithSamePathTest();
+            void OpeningSameListenerAgainTest();
+            void AbortAfterClosingListenerTest();
+            void AbortListenerTest();
+            void TransportSecuredSettingsTest();
+            void SimpleNotificationTest();
+            void SimpleOneWayNotificationTest();
+            void ClientConnectionEventHandlerTest();
+            void ServiceFailsConnectionTest();
+            void ServiceConnectionHandlerTest();
+            void ConnectCallOnceForSameClientTest();
+            void ServerDisconnectTest();
+        };
 
-        BOOST_AUTO_TEST_CASE(ProtocolHeadersRoundTrip)
+        void Cases::ProtocolHeadersRoundTrip()
         {
             Message message;
             wstring clientId = L"legacy-target";
-            BOOST_REQUIRE(!Protocol::TryReadClientId(message.Headers, clientId));
-            BOOST_CHECK(clientId == L"legacy-target");
-            BOOST_CHECK(!Protocol::IsAsyncOperation(message.Headers));
+            expect(!Protocol::TryReadClientId(message.Headers, clientId)) << fatal;
+            expect(clientId == L"legacy-target");
+            expect(!Protocol::IsAsyncOperation(message.Headers));
 
             auto stream = FabricSerializer::CreateSerializableStream();
-            BOOST_REQUIRE(NT_SUCCESS(Protocol::SerializeServiceLocation(*stream, L"service,Connect")));
-            BOOST_REQUIRE(NT_SUCCESS(Protocol::SerializeClientId(*stream, L"worker")));
-            BOOST_REQUIRE(NT_SUCCESS(message.Headers.Add(*stream, false)));
-            BOOST_REQUIRE(NT_SUCCESS(Protocol::AddAsyncOperation(message.Headers, true)));
-            BOOST_REQUIRE(NT_SUCCESS(Protocol::AddError(message.Headers, ErrorCodeValue::ServiceTooBusy)));
+            expect(NT_SUCCESS(Protocol::SerializeServiceLocation(*stream, L"service,Connect"))) << fatal;
+            expect(NT_SUCCESS(Protocol::SerializeClientId(*stream, L"worker"))) << fatal;
+            expect(NT_SUCCESS(message.Headers.Add(*stream, false))) << fatal;
+            expect(NT_SUCCESS(Protocol::AddAsyncOperation(message.Headers, true))) << fatal;
+            expect(NT_SUCCESS(Protocol::AddError(message.Headers, ErrorCodeValue::ServiceTooBusy))) << fatal;
 
-            BOOST_REQUIRE(message.Headers.Contains(MessageHeaderId::ServiceLocationActor));
-            BOOST_REQUIRE(message.Headers.Contains(MessageHeaderId::TcpClientIdHeader));
-            BOOST_REQUIRE(message.Headers.Contains(MessageHeaderId::IsAsyncOperationHeader));
-            BOOST_REQUIRE(message.Headers.Contains(MessageHeaderId::ServiceCommunicationError));
+            expect(message.Headers.Contains(MessageHeaderId::ServiceLocationActor)) << fatal;
+            expect(message.Headers.Contains(MessageHeaderId::TcpClientIdHeader)) << fatal;
+            expect(message.Headers.Contains(MessageHeaderId::IsAsyncOperationHeader)) << fatal;
+            expect(message.Headers.Contains(MessageHeaderId::ServiceCommunicationError)) << fatal;
             wstring location;
-            BOOST_REQUIRE(Protocol::TryReadServiceLocation(message.Headers, location));
-            BOOST_CHECK(location == L"service,Connect");
-            BOOST_REQUIRE(Protocol::TryReadClientId(message.Headers, clientId));
-            BOOST_CHECK(clientId == L"worker");
-            BOOST_CHECK(Protocol::IsAsyncOperation(message.Headers));
+            expect(Protocol::TryReadServiceLocation(message.Headers, location)) << fatal;
+            expect(location == L"service,Connect");
+            expect(Protocol::TryReadClientId(message.Headers, clientId)) << fatal;
+            expect(clientId == L"worker");
+            expect(Protocol::IsAsyncOperation(message.Headers));
             ErrorCode error;
-            BOOST_REQUIRE(Protocol::TryReadError(message.Headers, error));
-            BOOST_CHECK(error.IsError(ErrorCodeValue::ServiceTooBusy));
+            expect(Protocol::TryReadError(message.Headers, error)) << fatal;
+            expect(error.IsError(ErrorCodeValue::ServiceTooBusy));
         }
 
-        BOOST_AUTO_TEST_CASE(OpenListenerWithSamePort)
+        void Cases::OpenListenerWithSamePort()
         {
             auto partitionId = Guid::NewGuid();
             Common::AutoResetEvent openEvent(false);
@@ -236,8 +257,8 @@ namespace Communication
             ErrorCode error = ServiceCommunicationTransport::Create(move(settings),
                 address_,
                 transportSPtr);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(transportSPtr->Open().IsSuccess());
+            expect(error.IsSuccess()) << fatal;
+            expect(transportSPtr->Open().IsSuccess()) << fatal;
             //Open Another Transport with same port.
 
             IServiceCommunicationTransportSPtr transportSPtr2;
@@ -246,7 +267,7 @@ namespace Communication
             ErrorCode error1 = ServiceCommunicationTransport::Create(move(settings2),
                 address_,
                 transportSPtr2);
-            VERIFY_IS_TRUE(error1.IsSuccess());
+            expect(error1.IsSuccess()) << fatal;
 
 
             auto errorcode = CreateAndOpenListenerWithNoFactory(partitionId.ToString(),
@@ -254,7 +275,7 @@ namespace Communication
                 service,
                 handler);
 
-            VERIFY_IS_TRUE(errorcode.IsError(ErrorCodeValue::AddressAlreadyInUse));
+            expect(errorcode.IsError(ErrorCodeValue::AddressAlreadyInUse)) << fatal;
 
             //open another listener with same transport
 
@@ -262,12 +283,12 @@ namespace Communication
                 transportSPtr2,
                 service,
                 handler);
-            VERIFY_IS_TRUE(errorcode1.IsError(ErrorCodeValue::ObjectClosed));
-            VERIFY_IS_TRUE(transportSPtr->Close().IsSuccess());
+            expect(errorcode1.IsError(ErrorCodeValue::ObjectClosed)) << fatal;
+            expect(transportSPtr->Close().IsSuccess()) << fatal;
 
         }
 
-        BOOST_AUTO_TEST_CASE(OpenListenerWithSamePortUsingFactory)
+        void Cases::OpenListenerWithSamePortUsingFactory()
         {
             auto partitionId = Guid::NewGuid();
             auto servicePtr = make_shared<DummyService>();
@@ -277,8 +298,8 @@ namespace Communication
             ErrorCode error = ServiceCommunicationTransport::Create(move(settings),
                 address_,
                 transportSPtr);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(transportSPtr->Open().IsSuccess());
+            expect(error.IsSuccess()) << fatal;
+            expect(transportSPtr->Open().IsSuccess()) << fatal;
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             ErrorCode alreadyExist = ErrorCodeValue::AddressAlreadyInUse;
             auto settings2 = make_unique<ServiceCommunicationTransportSettings>();
@@ -311,7 +332,7 @@ namespace Communication
         }
 
 
-        BOOST_AUTO_TEST_CASE(SimpleTcpTest)
+        void Cases::SimpleTcpTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -326,12 +347,12 @@ namespace Communication
             Api::IServiceConnectionHandlerPtr handler;
             auto const path = L"service+" + partitionId.ToString();
             auto endpointAddress = CreateAndOpen(path, false, TimeSpan::FromSeconds(0), service, handler, server);
-            BOOST_REQUIRE(endpointAddress == address_ + L"+" + path);
+            expect(endpointAddress == address_ + L"+" + path) << fatal;
 
             //Checking endpointAddress is Compatible with Uri
             Uri uri;
             bool uriParsingSucceded = Uri::TryParse(endpointAddress, uri);
-            VERIFY_IS_TRUE(uriParsingSucceded);
+            expect(uriParsingSucceded) << fatal;
 
             MessageUPtr   msg = make_unique<Message>();
             auto client = CreateClient(false, TimeSpan::FromSeconds(0), endpointAddress, IServiceCommunicationMessageHandlerPtr(), IServiceConnectionEventHandlerPtr());
@@ -345,24 +366,24 @@ namespace Communication
             },
                 client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             MessageUPtr reply = make_unique<Message>();
             ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-            VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+            expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
 
             auto closeoperation = server->BeginClose(
                 [&](AsyncOperationSPtr const & closeoperation)
             {
                 ErrorCode endRequestErrorCode = server->EndClose(closeoperation);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Closing The Connection");
+                expect(endRequestErrorCode.IsSuccess()) << "Closing The Connection" << fatal;
                 closeEvent.Set();
             }, Common::AsyncOperationSPtr());
-            VERIFY_IS_TRUE(closeEvent.WaitOne(TimeSpan::FromSeconds(3)));
+            expect(closeEvent.WaitOne(TimeSpan::FromSeconds(3))) << fatal;
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(OpeningDifferentListenerWithSamePathTest)
+        void Cases::OpeningDifferentListenerWithSamePathTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -395,16 +416,16 @@ namespace Communication
             },
                 client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
             MessageUPtr reply;
             ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-            VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+            expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
             server1->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(OpeningSameListenerAgainTest)
+        void Cases::OpeningSameListenerAgainTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -427,11 +448,11 @@ namespace Communication
             },
                 Common::AsyncOperationSPtr());
 
-            VERIFY_IS_TRUE(openEvent.WaitOne(TimeSpan::FromSeconds(5)));
+            expect(openEvent.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
             wstring endopintAddress2;
 
             auto errorcode = server->EndOpen(operation, endopintAddress2);
-            VERIFY_IS_FALSE(errorcode.IsSuccess(), L"Opening Listener Second Time Failed");
+            expect(!(errorcode.IsSuccess())) << "Opening Listener Second Time Failed" << fatal;
 
             //  Send request from client to server
             MessageUPtr   msg = make_unique<Message>();
@@ -444,16 +465,16 @@ namespace Communication
             },
                 client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             MessageUPtr reply;
             ErrorCode endRequestErrorCode = client->EndRequest(sendoperation, reply);
-            VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+            expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(AbortAfterClosingListenerTest)
+        void Cases::AbortAfterClosingListenerTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -470,18 +491,18 @@ namespace Communication
                 [&](AsyncOperationSPtr const & closeoperation)
             {
                 ErrorCode endRequestErrorCode = server->EndClose(closeoperation);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Closing The Connection");
+                expect(endRequestErrorCode.IsSuccess()) << "Closing The Connection" << fatal;
                 closeEvent.Set();
             }, Common::AsyncOperationSPtr());
 
-            VERIFY_IS_TRUE(closeEvent.WaitOne(TimeSpan::FromSeconds(5)));
+            expect(closeEvent.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
 
-        BOOST_AUTO_TEST_CASE(AbortListenerTest)
+        void Cases::AbortListenerTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -502,13 +523,13 @@ namespace Communication
                 address_,
                 transportSPtr);
             auto error = transportSPtr->Open();
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             transportSPtr->Close();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(TransportSecuredSettingsTest)
+        void Cases::TransportSecuredSettingsTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 #ifdef PLATFORM_UNIX
@@ -521,7 +542,7 @@ namespace Communication
                 wformatString(ProtectionLevel::EncryptAndSign), thumbprint,
                 SecurityConfig::X509NameMap(), SecurityConfig::IssuerStoreKeyValueMap(),
                 L"", L"", L"", L"", tlsSettings_);
-            BOOST_REQUIRE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 #endif
             auto partitionId = Guid::NewGuid();
             Common::AutoResetEvent isMessageHandled(false);
@@ -540,26 +561,26 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+                expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
                 isMessageHandled.Set();
             }, client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(20)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
 
             auto closeoperation = server->BeginClose(
                 [&](AsyncOperationSPtr const & closeoperation)
             {
                 ErrorCode endRequestErrorCode = server->EndClose(closeoperation);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Closing The Connection");
+                expect(endRequestErrorCode.IsSuccess()) << "Closing The Connection" << fatal;
                 closeEvent.Set();
             }, Common::AsyncOperationSPtr());
 
-            VERIFY_IS_TRUE(closeEvent.WaitOne(TimeSpan::FromSeconds(5)));
+            expect(closeEvent.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
         }
 
-        BOOST_AUTO_TEST_CASE(SimpleNotificationTest)
+        void Cases::SimpleNotificationTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -581,11 +602,11 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+                expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
                 isMessageHandled.Set();
             }, client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             auto callbackChannel = connectionHandler->getClientConnection();
             MessageUPtr   notificationmsg = make_unique<Message>();
             auto sendnotificationoperation = callbackChannel->BeginRequest(
@@ -594,17 +615,17 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = callbackChannel->EndRequest(sendnotificationoperation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Service got reply ");
+                expect(endRequestErrorCode.IsSuccess()) << "Service got reply " << fatal;
                 isNotificationHandled.Set();
             }, callbackChannel.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isNotificationHandled.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(isNotificationHandled.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(SimpleOneWayNotificationTest)
+        void Cases::SimpleOneWayNotificationTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -628,22 +649,22 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+                expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
                 isMessageHandled.Set();
             }, client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             auto callbackChannel = connectionHandler->getClientConnection();
             MessageUPtr   notificationmsg = make_unique<Message>();
             auto errorCode = callbackChannel->SendOneWay(move(notificationmsg));
-            VERIFY_IS_TRUE(errorCode.IsSuccess());
-            VERIFY_IS_TRUE(messageHandlerPtr->WaitForNotificationRecieved(TimeSpan::FromSeconds(10)), L"Notification Recieved");
+            expect(errorCode.IsSuccess()) << fatal;
+            expect(messageHandlerPtr->WaitForNotificationRecieved(TimeSpan::FromSeconds(10))) << "Notification Recieved" << fatal;
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(ClientConnectionEventHandlerTest)
+        void Cases::ClientConnectionEventHandlerTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -667,23 +688,23 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+                expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
                 //Connect Event Fired
-                VERIFY_IS_TRUE(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(3)));
+                expect(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(3))) << fatal;
                 isMessageHandled.Set();
             }, client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             auto closeoperation = server->BeginClose(
                 [&](AsyncOperationSPtr const & closeoperation)
             {
                 ErrorCode endRequestErrorCode = server->EndClose(closeoperation);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Closing The Connection");
+                expect(endRequestErrorCode.IsSuccess()) << "Closing The Connection" << fatal;
                 closeEvent.Set();
             }, Common::AsyncOperationSPtr());
 
 
-            VERIFY_IS_TRUE(closeEvent.WaitOne(TimeSpan::FromSeconds(3)));
+            expect(closeEvent.WaitOne(TimeSpan::FromSeconds(3))) << fatal;
             //Sending Message After CLosing Listener
             isMessageHandled.Reset();
             msg = make_unique<Message>();
@@ -694,17 +715,17 @@ namespace Communication
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(sendoperation, reply);
                 //Disconnect Event Fired
-                VERIFY_IS_TRUE(connectionHandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(2)), L"Disconnect Event Fired");
+                expect(connectionHandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(2))) << "Disconnect Event Fired" << fatal;
                 isMessageHandled.Set();
 
             }, client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(ServiceFailsConnectionTest)
+        void Cases::ServiceFailsConnectionTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
             auto partitionId = Guid::NewGuid();
@@ -729,27 +750,27 @@ namespace Communication
                 move(msg), TimeSpan::FromSeconds(10),
                 [&](AsyncOperationSPtr const & operation)
             {
-                VERIFY_IS_TRUE(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(2)), L"Service Connect Even Fired");
-                VERIFY_IS_FALSE(clientConnectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(2)), L"Client Connect Even not Fired");
-                VERIFY_IS_FALSE(connectionHandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(2)), L"Disconnect Event Not Fired as Service was not connected");
-                VERIFY_IS_FALSE(clientConnectionHandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(2)), L"Disconnect Event not Fired as Client was connected");
+                expect(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(2))) << "Service Connect Even Fired" << fatal;
+                expect(!(clientConnectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(2)))) << "Client Connect Even not Fired" << fatal;
+                expect(!(connectionHandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(2)))) << "Disconnect Event Not Fired as Service was not connected" << fatal;
+                expect(!(clientConnectionHandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(2)))) << "Disconnect Event not Fired as Client was connected" << fatal;
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
                 Trace.WriteInfo(TestSource, "endRequestErrorCode: {0}", endRequestErrorCode);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsError(ErrorCodeValue::ServiceCommunicationCannotConnect));
+                expect(endRequestErrorCode.IsError(ErrorCodeValue::ServiceCommunicationCannotConnect)) << fatal;
                 isMessageHandled.Set();
             },
                 client.get_Root()->CreateAsyncOperationRoot());
 
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(20)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
 
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(ServiceConnectionHandlerTest)
+        void Cases::ServiceConnectionHandlerTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -775,13 +796,13 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+                expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
                 isMessageHandled.Set();
             }, client.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(10)));
+            expect(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(10))) << fatal;
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
 
             //Closing the client 
             client->AbortClient();
@@ -792,20 +813,20 @@ namespace Communication
                 move(notificationmsg), TimeSpan::FromSeconds(3),
                 [&](AsyncOperationSPtr const & sendnotificationoperation)
             {
-                VERIFY_IS_TRUE(connectionHandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(3)));
+                expect(connectionHandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(3))) << fatal;
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = callbackChannel->EndRequest(sendnotificationoperation, reply);
-                VERIFY_IS_FALSE(endRequestErrorCode.IsSuccess());
+                expect(!(endRequestErrorCode.IsSuccess())) << fatal;
                 isNotificationHandled.Set();
             }, server.get_Root()->CreateAsyncOperationRoot());
 
-            VERIFY_IS_TRUE(isNotificationHandled.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(isNotificationHandled.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(ConnectCallOnceForSameClientTest)
+        void Cases::ConnectCallOnceForSameClientTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -831,13 +852,13 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+                expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
                 isMessageHandled.Set();
             }, Common::AsyncOperationSPtr());
 
-            VERIFY_IS_TRUE(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(10)));
+            expect(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(10))) << fatal;
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
 
             //Reset Events
             isMessageHandled.Reset();
@@ -851,19 +872,19 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Client got reply ");
+                expect(endRequestErrorCode.IsSuccess()) << "Client got reply " << fatal;
                 isMessageHandled.Set();
             }, client.get_Root()->CreateAsyncOperationRoot());
 
 
-            VERIFY_IS_FALSE(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(10)));
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15)));
+            expect(!(connectionHandler->WaitForConnectEvent(TimeSpan::FromSeconds(10)))) << fatal;
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
 
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
-        BOOST_AUTO_TEST_CASE(ServerDisconnectTest)
+        void Cases::ServerDisconnectTest()
         {
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 
@@ -886,13 +907,13 @@ namespace Communication
             {
 
                 ErrorCode endRequestErrorCode = server->EndClose(closeoperation);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsSuccess(), L"Closing The Connection");
+                expect(endRequestErrorCode.IsSuccess()) << "Closing The Connection" << fatal;
 
                 closeEvent.Set();
 
             }, Common::AsyncOperationSPtr());
 
-            VERIFY_IS_TRUE(closeEvent.WaitOne(TimeSpan::FromSeconds(5)));
+            expect(closeEvent.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
 
             //  Send request from client to server
             auto operation = client->BeginRequest(
@@ -901,20 +922,40 @@ namespace Communication
             {
                 MessageUPtr reply = make_unique<Message>();
                 ErrorCode endRequestErrorCode = client->EndRequest(operation, reply);
-                VERIFY_IS_TRUE(endRequestErrorCode.IsError(ErrorCodeValue::ServiceCommunicationCannotConnect), L"Cannot Connect  :");
+                expect(endRequestErrorCode.IsError(ErrorCodeValue::ServiceCommunicationCannotConnect)) << "Cannot Connect  :" << fatal;
                 isMessageHandled.Set();
             },
                 client.get_Root()->CreateAsyncOperationRoot());
 
 
-            VERIFY_IS_TRUE(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             client->AbortClient();
             server->AbortListener();
             Trace.WriteInfo(TestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_SUITE_END()
+        static const boost::ut::suite<"TcpServiceCommunicationTestsSuite"> tests = []
+        {
+            using boost::ut::operator""_test;
+            "TcpServiceCommunicationTestsSuite/ProtocolHeadersRoundTrip"_test = [] { Cases().ProtocolHeadersRoundTrip(); };
+            "TcpServiceCommunicationTestsSuite/OpenListenerWithSamePort"_test = [] { Cases().OpenListenerWithSamePort(); };
+            "TcpServiceCommunicationTestsSuite/OpenListenerWithSamePortUsingFactory"_test = [] { Cases().OpenListenerWithSamePortUsingFactory(); };
+            "TcpServiceCommunicationTestsSuite/SimpleTcpTest"_test = [] { Cases().SimpleTcpTest(); };
+            "TcpServiceCommunicationTestsSuite/OpeningDifferentListenerWithSamePathTest"_test = [] { Cases().OpeningDifferentListenerWithSamePathTest(); };
+            "TcpServiceCommunicationTestsSuite/OpeningSameListenerAgainTest"_test = [] { Cases().OpeningSameListenerAgainTest(); };
+            "TcpServiceCommunicationTestsSuite/AbortAfterClosingListenerTest"_test = [] { Cases().AbortAfterClosingListenerTest(); };
+            "TcpServiceCommunicationTestsSuite/AbortListenerTest"_test = [] { Cases().AbortListenerTest(); };
+            "TcpServiceCommunicationTestsSuite/TransportSecuredSettingsTest"_test = [] { Cases().TransportSecuredSettingsTest(); };
+            "TcpServiceCommunicationTestsSuite/SimpleNotificationTest"_test = [] { Cases().SimpleNotificationTest(); };
+            "TcpServiceCommunicationTestsSuite/SimpleOneWayNotificationTest"_test = [] { Cases().SimpleOneWayNotificationTest(); };
+            "TcpServiceCommunicationTestsSuite/ClientConnectionEventHandlerTest"_test = [] { Cases().ClientConnectionEventHandlerTest(); };
+            "TcpServiceCommunicationTestsSuite/ServiceFailsConnectionTest"_test = [] { Cases().ServiceFailsConnectionTest(); };
+            "TcpServiceCommunicationTestsSuite/ServiceConnectionHandlerTest"_test = [] { Cases().ServiceConnectionHandlerTest(); };
+            "TcpServiceCommunicationTestsSuite/ConnectCallOnceForSameClientTest"_test = [] { Cases().ConnectCallOnceForSameClientTest(); };
+            "TcpServiceCommunicationTestsSuite/ServerDisconnectTest"_test = [] { Cases().ServerDisconnectTest(); };
+        };
+        }
 
 
             IServiceCommunicationClientPtr TcpServiceCommunicationTests::CreateClient(bool secureMode, TimeSpan defaultTimeout, wstring const &  serverAddress, IServiceCommunicationMessageHandlerPtr messageHandler, IServiceConnectionEventHandlerPtr eventhandler)
@@ -932,7 +973,7 @@ namespace Communication
                 error = SecuritySettings::CreateNegotiateClient(
                     TransportSecurity().LocalWindowsIdentity(),
                     securitySettings);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 #endif
 
                 auto settings = make_unique<ServiceCommunicationTransportSettings>(433354, 0, 5, securitySettings, defaultTimeout, defaultTimeout, defaultTimeout);
@@ -941,7 +982,7 @@ namespace Communication
                     messageHandler,
                     eventhandler,
                     client);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
             }
             else
             {
@@ -951,7 +992,7 @@ namespace Communication
                     messageHandler,
                     eventhandler,
                     client);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
             }
 
             return client;
@@ -977,7 +1018,7 @@ namespace Communication
 #else
                 SecuritySettings securitySettings;
                 error = SecuritySettings::CreateNegotiateServer(L"", securitySettings);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 #endif
 
                 auto settings = make_unique<ServiceCommunicationTransportSettings>(10, 0, 5, securitySettings, defaultTimeout, defaultTimeout, defaultTimeout);
@@ -987,7 +1028,7 @@ namespace Communication
                     service,
                     connectionHandler,
                     server);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
             }
             else
             {
@@ -998,7 +1039,7 @@ namespace Communication
                     service,
                     connectionHandler,
                     server);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
             }
 
             auto operation = server->BeginOpen(
@@ -1007,10 +1048,10 @@ namespace Communication
                     openEvent.Set();
                 },
                 Common::AsyncOperationSPtr());
-            VERIFY_IS_TRUE(openEvent.WaitOne(TimeSpan::FromSeconds(3)));
+            expect(openEvent.WaitOne(TimeSpan::FromSeconds(3))) << fatal;
             wstring endopintAddress;
             auto errorcode = server->EndOpen(operation, endopintAddress);
-            VERIFY_IS_TRUE(errorcode.IsError(expectedErrorCode.ReadValue()));
+            expect(errorcode.IsError(expectedErrorCode.ReadValue())) << fatal;
             return endopintAddress;
         }
 
@@ -1035,7 +1076,7 @@ namespace Communication
             },
                 Common::AsyncOperationSPtr());
 
-            VERIFY_IS_TRUE(openEvent.WaitOne(TimeSpan::FromSeconds(3)));
+            expect(openEvent.WaitOne(TimeSpan::FromSeconds(3))) << fatal;
             wstring endopintAddress;
             return listenerSPtr->EndOpen(operation, endopintAddress);
 

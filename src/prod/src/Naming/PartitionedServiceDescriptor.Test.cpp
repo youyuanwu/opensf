@@ -6,11 +6,13 @@
 #include "Common/FabricSerializer.h"
 #include "ServiceModel/naming/NamingTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Naming
 {
@@ -22,7 +24,7 @@ namespace Naming
 
     StringLiteral const TestSource("PartitionedServiceDescriptorTest");    
 
-#define VERIFY(condition, ...) VERIFY_IS_TRUE(condition, wformatString(__VA_ARGS__).c_str());
+#define VERIFY(condition, ...) expect(condition) << Common::formatString("{0}", wformatString(__VA_ARGS__).c_str()) << fatal;
 
 #define GET_RC( ResourceName ) \
     Common::StringResource::Get( IDS_NAMING_##ResourceName ) \
@@ -30,8 +32,8 @@ namespace Naming
     class PartitionedServiceDescriptorTest
     {
     protected:
-        PartitionedServiceDescriptorTest() { BOOST_REQUIRE(ClassSetup()); }
-        TEST_CLASS_SETUP(ClassSetup)
+        PartitionedServiceDescriptorTest() { expect(ClassSetup()) << fatal; }
+        bool ClassSetup();
 
         ServiceDescription CreateServiceDescription(std::wstring const & name, int partitionCount);
         void PartitionedServiceDescriptorTest::CreateServiceGroupDescription(CServiceGroupDescription & description, bool hasPersistedState, size_t memberCount, size_t metricCount);
@@ -42,50 +44,75 @@ namespace Naming
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE(PartitionedServiceDescriptorTestSuite,PartitionedServiceDescriptorTest)
+    namespace PartitionedServiceDescriptorTestSuite
+    {
+    struct Cases : PartitionedServiceDescriptorTest
+    {
+        void TestServiceContains_UniformInt64();
+        void TestServiceContains_Singleton();
+        void TestServiceContains_Named();
+        void TestGetCuid_UniformInt64();
+        void TestGetCuid_Singleton();
+        void TestGetCuid_Named();
+        void TestGetCuidUnevenPartitions();
+        void TestGetCuidOneTinyPartition();
+        void TestGetCuidError();
+        void TestGetCuidTypeMismatch();
+        void TestGetPartitionInfo_UniformInt64();
+        void TestGetPartitionInfo_Singleton();
+        void TestGetPartitionInfo_Named();
+        void TestGetPartitionInfoUneven();
+        void TestGetVeryEvenPartitionInfo();
+        void TestGetPartitionInfoOneTinyPartition();
+        void TestCaseSensitivity();
+        void TestCreateFromDescriptions();
+        void TestValidations();
+        void TestGetAndRangeInLoop();
+        void TestCompareWithServiceGroup();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestServiceContains_UniformInt64)
+    void Cases::TestServiceContains_UniformInt64()
     {
         Trace.WriteInfo(TestSource, "*** TestServiceContains_UniformInt64");
         auto description = CreateServiceDescription(L"fabric:/Belltown", 4);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess());
-        VERIFY_IS_TRUE(psd.ServiceContains(PartitionKey(50)));
-        VERIFY_IS_TRUE(psd.ServiceContains(PartitionKey(100)));
-        VERIFY_IS_TRUE(psd.ServiceContains(PartitionKey(20)));
-        VERIFY_IS_FALSE(psd.ServiceContains(PartitionKey(19)));
-        VERIFY_IS_FALSE(psd.ServiceContains(PartitionKey(101)));
+        expect(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess()) << fatal;
+        expect(psd.ServiceContains(PartitionKey(50))) << fatal;
+        expect(psd.ServiceContains(PartitionKey(100))) << fatal;
+        expect(psd.ServiceContains(PartitionKey(20))) << fatal;
+        expect(!(psd.ServiceContains(PartitionKey(19)))) << fatal;
+        expect(!(psd.ServiceContains(PartitionKey(101)))) << fatal;
 
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess());
-        VERIFY_IS_TRUE(psd2.ServiceContains(PartitionKey(-100)));
-        VERIFY_IS_TRUE(psd2.ServiceContains(PartitionKey(-20)));
-        VERIFY_IS_TRUE(psd2.ServiceContains(PartitionKey(-21)));
-        VERIFY_IS_TRUE(psd2.ServiceContains(PartitionKey(-99)));
-        VERIFY_IS_FALSE(psd2.ServiceContains(PartitionKey(-101)));
-        VERIFY_IS_FALSE(psd2.ServiceContains(PartitionKey(-19)));
+        expect(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess()) << fatal;
+        expect(psd2.ServiceContains(PartitionKey(-100))) << fatal;
+        expect(psd2.ServiceContains(PartitionKey(-20))) << fatal;
+        expect(psd2.ServiceContains(PartitionKey(-21))) << fatal;
+        expect(psd2.ServiceContains(PartitionKey(-99))) << fatal;
+        expect(!(psd2.ServiceContains(PartitionKey(-101)))) << fatal;
+        expect(!(psd2.ServiceContains(PartitionKey(-19)))) << fatal;
 
         // type mismatch
-        VERIFY_IS_FALSE(psd.ServiceContains(PartitionKey()));
-        VERIFY_IS_FALSE(psd.ServiceContains(PartitionKey(L"NamedPartition")));
+        expect(!(psd.ServiceContains(PartitionKey()))) << fatal;
+        expect(!(psd.ServiceContains(PartitionKey(L"NamedPartition")))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestServiceContains_Singleton)
+    void Cases::TestServiceContains_Singleton()
     {
         Trace.WriteInfo(TestSource, "*** TestServiceContains_Singleton");
         auto description = CreateServiceDescription(L"fabric:/Georgetown", 1);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, psd).IsSuccess());
-        VERIFY_IS_TRUE(psd.ServiceContains(PartitionKey()));
+        expect(PartitionedServiceDescriptor::Create(description, psd).IsSuccess()) << fatal;
+        expect(psd.ServiceContains(PartitionKey())) << fatal;
 
         // type mismatch
-        VERIFY_IS_FALSE(psd.ServiceContains(PartitionKey(100)));
-        VERIFY_IS_FALSE(psd.ServiceContains(PartitionKey(L"NamedPartition")));
+        expect(!(psd.ServiceContains(PartitionKey(100)))) << fatal;
+        expect(!(psd.ServiceContains(PartitionKey(L"NamedPartition")))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestServiceContains_Named)
+    void Cases::TestServiceContains_Named()
     {
         Trace.WriteInfo(TestSource, "*** TestServiceContains_Named");
         auto description = CreateServiceDescription(L"fabric:/Eastlake", 3);
@@ -95,68 +122,68 @@ namespace Naming
         partitionNames.push_back(L"Fairview");
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess());
-        VERIFY_IS_TRUE(psd.ServiceContains(PartitionKey(L"Roanoke")));
-        VERIFY_IS_TRUE(psd.ServiceContains(PartitionKey(L"Yale")));
-        VERIFY_IS_TRUE(psd.ServiceContains(PartitionKey(L"Fairview")));
+        expect(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess()) << fatal;
+        expect(psd.ServiceContains(PartitionKey(L"Roanoke"))) << fatal;
+        expect(psd.ServiceContains(PartitionKey(L"Yale"))) << fatal;
+        expect(psd.ServiceContains(PartitionKey(L"Fairview"))) << fatal;
 
         // type mismatch
-        VERIFY_IS_FALSE(psd.ServiceContains(PartitionKey(100)));
-        VERIFY_IS_FALSE(psd.ServiceContains(PartitionKey()));
+        expect(!(psd.ServiceContains(PartitionKey(100)))) << fatal;
+        expect(!(psd.ServiceContains(PartitionKey()))) << fatal;
     }
         
-    BOOST_AUTO_TEST_CASE(TestGetCuid_UniformInt64)
+    void Cases::TestGetCuid_UniformInt64()
     {
         auto description = CreateServiceDescription(L"fabric:/QueenAnne", 4);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
         ConsistencyUnitId cuid;
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(20), cuid) && cuids[0] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(21), cuid) && cuids[0] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(28), cuid) && cuids[0] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(39), cuid) && cuids[0] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(40), cuid) && cuids[0] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(41), cuid) && cuids[1] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(59), cuid) && cuids[1] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(60), cuid) && cuids[1] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(61), cuid) && cuids[2] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(66), cuid) && cuids[2] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(79), cuid) && cuids[2] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(80), cuid) && cuids[2] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(81), cuid) && cuids[3] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(90), cuid) && cuids[3] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(99), cuid) && cuids[3] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(100), cuid) && cuids[3] == cuid);
+        expect(psd.TryGetCuid(PartitionKey(20), cuid) && cuids[0] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(21), cuid) && cuids[0] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(28), cuid) && cuids[0] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(39), cuid) && cuids[0] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(40), cuid) && cuids[0] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(41), cuid) && cuids[1] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(59), cuid) && cuids[1] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(60), cuid) && cuids[1] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(61), cuid) && cuids[2] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(66), cuid) && cuids[2] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(79), cuid) && cuids[2] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(80), cuid) && cuids[2] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(81), cuid) && cuids[3] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(90), cuid) && cuids[3] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(99), cuid) && cuids[3] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(100), cuid) && cuids[3] == cuid) << fatal;
 
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-100), cuid) && cuids2[0] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-80), cuid) && cuids2[0] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-79), cuid) && cuids2[1] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-60), cuid) && cuids2[1] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-59), cuid) && cuids2[2] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-40), cuid) && cuids2[2] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-39), cuid) && cuids2[3] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-20), cuid) && cuids2[3] == cuid);
+        expect(psd2.TryGetCuid(PartitionKey(-100), cuid) && cuids2[0] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-80), cuid) && cuids2[0] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-79), cuid) && cuids2[1] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-60), cuid) && cuids2[1] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-59), cuid) && cuids2[2] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-40), cuid) && cuids2[2] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-39), cuid) && cuids2[3] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-20), cuid) && cuids2[3] == cuid) << fatal;
     }
     
-    BOOST_AUTO_TEST_CASE(TestGetCuid_Singleton)
+    void Cases::TestGetCuid_Singleton()
     {
         auto description = CreateServiceDescription(L"fabric:/Interbay", 1);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
         ConsistencyUnitId cuid;
-        VERIFY_ARE_EQUAL(1U, cuids.size());
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(), cuid));
-        VERIFY_ARE_EQUAL(cuids[0], cuid);
+        expect(1U == cuids.size()) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(), cuid)) << fatal;
+        expect(cuids[0] == cuid) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetCuid_Named)
+    void Cases::TestGetCuid_Named()
     {
         auto description = CreateServiceDescription(L"fabric:/Wallingford", 3);
         vector<wstring> partitionNames;
@@ -165,94 +192,94 @@ namespace Naming
         partitionNames.push_back(L"Meridian");
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
-        VERIFY_ARE_EQUAL(3U, cuids.size());
+        expect(3U == cuids.size()) << fatal;
 
         ConsistencyUnitId cuid;
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(L"Stone"), cuid) && cuids[0] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(L"45th"), cuid) && cuids[1] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(L"Meridian"), cuid) && cuids[2] == cuid);
+        expect(psd.TryGetCuid(PartitionKey(L"Stone"), cuid) && cuids[0] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(L"45th"), cuid) && cuids[1] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(L"Meridian"), cuid) && cuids[2] == cuid) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetCuidUnevenPartitions)
+    void Cases::TestGetCuidUnevenPartitions()
     {
         auto description = CreateServiceDescription(L"fabric:/CapitolHill", 7);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 10, 20, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 10, 20, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
         ConsistencyUnitId cuid;
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(10), cuid) && cuids[0] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(11), cuid) && cuids[0] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(12), cuid) && cuids[1] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(13), cuid) && cuids[1] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(14), cuid) && cuids[2] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(15), cuid) && cuids[2] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(16), cuid) && cuids[3] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(17), cuid) && cuids[3] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(18), cuid) && cuids[4] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(19), cuid) && cuids[5] == cuid);
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(20), cuid) && cuids[6] == cuid);
+        expect(psd.TryGetCuid(PartitionKey(10), cuid) && cuids[0] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(11), cuid) && cuids[0] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(12), cuid) && cuids[1] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(13), cuid) && cuids[1] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(14), cuid) && cuids[2] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(15), cuid) && cuids[2] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(16), cuid) && cuids[3] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(17), cuid) && cuids[3] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(18), cuid) && cuids[4] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(19), cuid) && cuids[5] == cuid) << fatal;
+        expect(psd.TryGetCuid(PartitionKey(20), cuid) && cuids[6] == cuid) << fatal;
 
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, -20, -10, psd2).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, -20, -10, psd2).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-20), cuid) && cuids2[0] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-19), cuid) && cuids2[0] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-18), cuid) && cuids2[1] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-17), cuid) && cuids2[1] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-16), cuid) && cuids2[2] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-15), cuid) && cuids2[2] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-14), cuid) && cuids2[3] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-13), cuid) && cuids2[3] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-12), cuid) && cuids2[4] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-11), cuid) && cuids2[5] == cuid);
-        VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(-10), cuid) && cuids2[6] == cuid);
+        expect(psd2.TryGetCuid(PartitionKey(-20), cuid) && cuids2[0] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-19), cuid) && cuids2[0] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-18), cuid) && cuids2[1] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-17), cuid) && cuids2[1] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-16), cuid) && cuids2[2] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-15), cuid) && cuids2[2] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-14), cuid) && cuids2[3] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-13), cuid) && cuids2[3] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-12), cuid) && cuids2[4] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-11), cuid) && cuids2[5] == cuid) << fatal;
+        expect(psd2.TryGetCuid(PartitionKey(-10), cuid) && cuids2[6] == cuid) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetCuidOneTinyPartition)
+    void Cases::TestGetCuidOneTinyPartition()
     {
         auto description = CreateServiceDescription(L"fabric:/Magnolia", 1);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 7, 7, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 7, 7, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
         ConsistencyUnitId cuid;
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(7), cuid) && cuids[0] == cuid);
+        expect(psd.TryGetCuid(PartitionKey(7), cuid) && cuids[0] == cuid) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetCuidError)
+    void Cases::TestGetCuidError()
     {
         auto description = CreateServiceDescription(L"fabric:/Ballard", 4);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess()) << fatal;
         
         ConsistencyUnitId cuid;
-        VERIFY_IS_FALSE(psd.TryGetCuid(PartitionKey(19), cuid));
-        VERIFY_IS_FALSE(psd.TryGetCuid(PartitionKey(101), cuid));
+        expect(!(psd.TryGetCuid(PartitionKey(19), cuid))) << fatal;
+        expect(!(psd.TryGetCuid(PartitionKey(101), cuid))) << fatal;
 
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess());
-        VERIFY_IS_FALSE(psd.TryGetCuid(PartitionKey(-19), cuid));
-        VERIFY_IS_FALSE(psd.TryGetCuid(PartitionKey(-101), cuid));
+        expect(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess()) << fatal;
+        expect(!(psd.TryGetCuid(PartitionKey(-19), cuid))) << fatal;
+        expect(!(psd.TryGetCuid(PartitionKey(-101), cuid))) << fatal;
     }    
 
-    BOOST_AUTO_TEST_CASE(TestGetCuidTypeMismatch)
+    void Cases::TestGetCuidTypeMismatch()
     {
         auto description = CreateServiceDescription(L"fabric:/Montlake", 4);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 0, 100, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 0, 100, psd).IsSuccess()) << fatal;
         
         ConsistencyUnitId cuid;
-        VERIFY_IS_FALSE(psd.TryGetCuid(PartitionKey(), cuid));
-        VERIFY_IS_FALSE(psd.TryGetCuid(PartitionKey(L"Broadway"), cuid));
+        expect(!(psd.TryGetCuid(PartitionKey(), cuid))) << fatal;
+        expect(!(psd.TryGetCuid(PartitionKey(L"Broadway"), cuid))) << fatal;
         
         auto description2 = CreateServiceDescription(L"fabric:/Madrona", 1);
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description2, psd2).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description2, psd2).IsSuccess()) << fatal;
         
-        VERIFY_IS_FALSE(psd2.TryGetCuid(PartitionKey(0), cuid));
-        VERIFY_IS_FALSE(psd2.TryGetCuid(PartitionKey(L"Denny"), cuid));
+        expect(!(psd2.TryGetCuid(PartitionKey(0), cuid))) << fatal;
+        expect(!(psd2.TryGetCuid(PartitionKey(L"Denny"), cuid))) << fatal;
         
         auto description3 = CreateServiceDescription(L"fabric:/Broadview", 3);
         vector<wstring> partitionNames;
@@ -260,45 +287,45 @@ namespace Naming
         partitionNames.push_back(L"120th");
         partitionNames.push_back(L"Westminster");
         PartitionedServiceDescriptor psd3;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description3, partitionNames, psd3).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description3, partitionNames, psd3).IsSuccess()) << fatal;
         
-        VERIFY_IS_FALSE(psd3.TryGetCuid(PartitionKey(), cuid));
-        VERIFY_IS_FALSE(psd3.TryGetCuid(PartitionKey(0), cuid));
+        expect(!(psd3.TryGetCuid(PartitionKey(), cuid))) << fatal;
+        expect(!(psd3.TryGetCuid(PartitionKey(0), cuid))) << fatal;
     }    
 
-    BOOST_AUTO_TEST_CASE(TestGetPartitionInfo_UniformInt64)
+    void Cases::TestGetPartitionInfo_UniformInt64()
     {
         auto description = CreateServiceDescription(L"fabric:/SoDo", 4);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
-        VERIFY_ARE_EQUAL(PartitionInfo(20, 40), psd.GetPartitionInfo(cuids[0]));
-        VERIFY_ARE_EQUAL(PartitionInfo(41, 60), psd.GetPartitionInfo(cuids[1]));
-        VERIFY_ARE_EQUAL(PartitionInfo(61, 80), psd.GetPartitionInfo(cuids[2]));
-        VERIFY_ARE_EQUAL(PartitionInfo(81, 100), psd.GetPartitionInfo(cuids[3]));
+        expect(PartitionInfo(20, 40) == psd.GetPartitionInfo(cuids[0])) << fatal;
+        expect(PartitionInfo(41, 60) == psd.GetPartitionInfo(cuids[1])) << fatal;
+        expect(PartitionInfo(61, 80) == psd.GetPartitionInfo(cuids[2])) << fatal;
+        expect(PartitionInfo(81, 100) == psd.GetPartitionInfo(cuids[3])) << fatal;
 
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
-        VERIFY_ARE_EQUAL(PartitionInfo(-100, -80), psd2.GetPartitionInfo(cuids2[0]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-79, -60), psd2.GetPartitionInfo(cuids2[1]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-59, -40), psd2.GetPartitionInfo(cuids2[2]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-39, -20), psd2.GetPartitionInfo(cuids2[3]));
+        expect(PartitionInfo(-100, -80) == psd2.GetPartitionInfo(cuids2[0])) << fatal;
+        expect(PartitionInfo(-79, -60) == psd2.GetPartitionInfo(cuids2[1])) << fatal;
+        expect(PartitionInfo(-59, -40) == psd2.GetPartitionInfo(cuids2[2])) << fatal;
+        expect(PartitionInfo(-39, -20) == psd2.GetPartitionInfo(cuids2[3])) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetPartitionInfo_Singleton)
+    void Cases::TestGetPartitionInfo_Singleton()
     {
         auto description = CreateServiceDescription(L"fabric:/SewardPark", 1);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
-        VERIFY_ARE_EQUAL(PartitionInfo(), psd.GetPartitionInfo(cuids[0]));
-        VERIFY_ARE_EQUAL(PartitionInfo(FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_SINGLETON), psd.GetPartitionInfo(cuids[0]));
+        expect(PartitionInfo() == psd.GetPartitionInfo(cuids[0])) << fatal;
+        expect(PartitionInfo(FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_SINGLETON) == psd.GetPartitionInfo(cuids[0])) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetPartitionInfo_Named)
+    void Cases::TestGetPartitionInfo_Named()
     {
         auto description = CreateServiceDescription(L"fabric:/BeaconHill", 3);
         vector<wstring> partitionNames;
@@ -306,88 +333,88 @@ namespace Naming
         partitionNames.push_back(L"Spokane");
         partitionNames.push_back(L"Graham");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess()) << fatal;
 
         vector<ConsistencyUnitId> cuids = psd.Cuids;
-        VERIFY_ARE_EQUAL(PartitionInfo(L"McClellan"), psd.GetPartitionInfo(cuids[0]));
-        VERIFY_ARE_EQUAL(PartitionInfo(L"Spokane"), psd.GetPartitionInfo(cuids[1]));
-        VERIFY_ARE_EQUAL(PartitionInfo(L"Graham"), psd.GetPartitionInfo(cuids[2]));
+        expect(PartitionInfo(L"McClellan") == psd.GetPartitionInfo(cuids[0])) << fatal;
+        expect(PartitionInfo(L"Spokane") == psd.GetPartitionInfo(cuids[1])) << fatal;
+        expect(PartitionInfo(L"Graham") == psd.GetPartitionInfo(cuids[2])) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetPartitionInfoUneven)
+    void Cases::TestGetPartitionInfoUneven()
     {
         auto description = CreateServiceDescription(L"fabric:/UDistrict", 7);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 10, 20, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 10, 20, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
-        VERIFY_ARE_EQUAL(PartitionInfo(10, 11), psd.GetPartitionInfo(cuids[0]));
-        VERIFY_ARE_EQUAL(PartitionInfo(12, 13), psd.GetPartitionInfo(cuids[1]));
-        VERIFY_ARE_EQUAL(PartitionInfo(14, 15), psd.GetPartitionInfo(cuids[2]));
-        VERIFY_ARE_EQUAL(PartitionInfo(16, 17), psd.GetPartitionInfo(cuids[3]));
-        VERIFY_ARE_EQUAL(PartitionInfo(18, 18), psd.GetPartitionInfo(cuids[4]));
-        VERIFY_ARE_EQUAL(PartitionInfo(19, 19), psd.GetPartitionInfo(cuids[5]));
-        VERIFY_ARE_EQUAL(PartitionInfo(20, 20), psd.GetPartitionInfo(cuids[6]));
+        expect(PartitionInfo(10, 11) == psd.GetPartitionInfo(cuids[0])) << fatal;
+        expect(PartitionInfo(12, 13) == psd.GetPartitionInfo(cuids[1])) << fatal;
+        expect(PartitionInfo(14, 15) == psd.GetPartitionInfo(cuids[2])) << fatal;
+        expect(PartitionInfo(16, 17) == psd.GetPartitionInfo(cuids[3])) << fatal;
+        expect(PartitionInfo(18, 18) == psd.GetPartitionInfo(cuids[4])) << fatal;
+        expect(PartitionInfo(19, 19) == psd.GetPartitionInfo(cuids[5])) << fatal;
+        expect(PartitionInfo(20, 20) == psd.GetPartitionInfo(cuids[6])) << fatal;
 
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, -20, -10, psd2).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, -20, -10, psd2).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
-        VERIFY_ARE_EQUAL(PartitionInfo(-20, -19), psd2.GetPartitionInfo(cuids2[0]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-18, -17), psd2.GetPartitionInfo(cuids2[1]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-16, -15), psd2.GetPartitionInfo(cuids2[2]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-14, -13), psd2.GetPartitionInfo(cuids2[3]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-12, -12), psd2.GetPartitionInfo(cuids2[4]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-11, -11), psd2.GetPartitionInfo(cuids2[5]));
-        VERIFY_ARE_EQUAL(PartitionInfo(-10, -10), psd2.GetPartitionInfo(cuids2[6]));
+        expect(PartitionInfo(-20, -19) == psd2.GetPartitionInfo(cuids2[0])) << fatal;
+        expect(PartitionInfo(-18, -17) == psd2.GetPartitionInfo(cuids2[1])) << fatal;
+        expect(PartitionInfo(-16, -15) == psd2.GetPartitionInfo(cuids2[2])) << fatal;
+        expect(PartitionInfo(-14, -13) == psd2.GetPartitionInfo(cuids2[3])) << fatal;
+        expect(PartitionInfo(-12, -12) == psd2.GetPartitionInfo(cuids2[4])) << fatal;
+        expect(PartitionInfo(-11, -11) == psd2.GetPartitionInfo(cuids2[5])) << fatal;
+        expect(PartitionInfo(-10, -10) == psd2.GetPartitionInfo(cuids2[6])) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetVeryEvenPartitionInfo)
+    void Cases::TestGetVeryEvenPartitionInfo()
     {
         auto description = CreateServiceDescription(L"fabric:/Northgate", 5);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 50, 99, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 50, 99, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
 
-        VERIFY_ARE_EQUAL(PartitionInfo(50, 59), psd.GetPartitionInfo(cuids[0]));
-        VERIFY_ARE_EQUAL(PartitionInfo(60, 69), psd.GetPartitionInfo(cuids[1]));
-        VERIFY_ARE_EQUAL(PartitionInfo(70, 79), psd.GetPartitionInfo(cuids[2]));
-        VERIFY_ARE_EQUAL(PartitionInfo(80, 89), psd.GetPartitionInfo(cuids[3]));
-        VERIFY_ARE_EQUAL(PartitionInfo(90, 99), psd.GetPartitionInfo(cuids[4]));
+        expect(PartitionInfo(50, 59) == psd.GetPartitionInfo(cuids[0])) << fatal;
+        expect(PartitionInfo(60, 69) == psd.GetPartitionInfo(cuids[1])) << fatal;
+        expect(PartitionInfo(70, 79) == psd.GetPartitionInfo(cuids[2])) << fatal;
+        expect(PartitionInfo(80, 89) == psd.GetPartitionInfo(cuids[3])) << fatal;
+        expect(PartitionInfo(90, 99) == psd.GetPartitionInfo(cuids[4])) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetPartitionInfoOneTinyPartition)
+    void Cases::TestGetPartitionInfoOneTinyPartition()
     {
         auto description = CreateServiceDescription(L"fabric:/GreenLake", 1);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 21, 21, psd).IsSuccess());
-        VERIFY_ARE_EQUAL(PartitionInfo(21, 21), psd.GetPartitionInfo(psd.Cuids[0]));
+        expect(PartitionedServiceDescriptor::Create(description, 21, 21, psd).IsSuccess()) << fatal;
+        expect(PartitionInfo(21, 21) == psd.GetPartitionInfo(psd.Cuids[0])) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestCaseSensitivity)
+    void Cases::TestCaseSensitivity()
     {
         auto description = CreateServiceDescription(L"fabric:/Interlaken", 1);
         vector<wstring> partitionNames;
         partitionNames.push_back(L"Boyer");
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess()) << fatal;
         vector<ConsistencyUnitId> cuids = psd.Cuids;
-        VERIFY_ARE_EQUAL(1U, cuids.size());
+        expect(1U == cuids.size()) << fatal;
 
         ConsistencyUnitId cuid;
-        VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(L"Boyer"), cuid) && cuids[0] == cuid);
-        VERIFY_IS_FALSE(psd.TryGetCuid(PartitionKey(L"boyer"), cuid));
-        VERIFY_IS_FALSE(psd.TryGetCuid(PartitionKey(L"BOYER"), cuid));
+        expect(psd.TryGetCuid(PartitionKey(L"Boyer"), cuid) && cuids[0] == cuid) << fatal;
+        expect(!(psd.TryGetCuid(PartitionKey(L"boyer"), cuid))) << fatal;
+        expect(!(psd.TryGetCuid(PartitionKey(L"BOYER"), cuid))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestCreateFromDescriptions)
+    void Cases::TestCreateFromDescriptions()
     {
         Trace.WriteInfo(TestSource, "*** TestCreateFromDescriptions");
 
         auto description = CreateServiceDescription(L"fabric:/TestCreateFromDescriptions", 20);
 
         PartitionedServiceDescriptor psd1;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, 0, 199, psd1).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(description, 0, 199, psd1).IsSuccess()) << fatal;
 
         vector<ConsistencyUnitId> cuids = psd1.Cuids;
 
@@ -405,12 +432,12 @@ namespace Naming
 
         PartitionedServiceDescriptor psd2;
         ErrorCode error = PartitionedServiceDescriptor::Create(description, cuDescriptions, psd2);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         Trace.WriteInfo(TestSource, "psd1: {0}", psd1);
         Trace.WriteInfo(TestSource, "psd2: {0}", psd2);
 
-        VERIFY_IS_TRUE(psd1 == psd2);
+        expect(psd1 == psd2) << fatal;
 
         vector<ConsistencyUnitId> const & cuids2 = psd2.Cuids;
 
@@ -424,10 +451,10 @@ namespace Naming
                 break;
             }
         }
-        VERIFY_IS_TRUE(cuidsMatched);
+        expect(cuidsMatched) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestValidations)
+    void Cases::TestValidations()
     {
         
         Trace.WriteInfo(TestSource, "*** TestValidations");
@@ -569,7 +596,7 @@ namespace Naming
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Minimum_Target )), "{0}", error.Message);
     }
 
-    BOOST_AUTO_TEST_CASE(TestGetAndRangeInLoop)
+    void Cases::TestGetAndRangeInLoop()
     {
         // this test ensures the return values of GetCuid and
         // GetPartitionInfo are consistent with respect to each other
@@ -582,7 +609,7 @@ namespace Naming
                 for (__int64 high = low + partitionCount - 1; high <= partitionCount + 100U; ++high)
                 {
                     PartitionedServiceDescriptor psd;
-                    VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, low, high, psd).IsSuccess());
+                    expect(PartitionedServiceDescriptor::Create(description, low, high, psd).IsSuccess()) << fatal;
                     for (__int64 toTest = low; toTest <= high; ++toTest)
                     {
                         ConsistencyUnitId cuid;
@@ -591,7 +618,7 @@ namespace Naming
                         // Only print verification failures
                         if (!success)
                         {
-                            VERIFY_IS_TRUE(psd.TryGetCuid(PartitionKey(toTest), cuid));
+                            expect(psd.TryGetCuid(PartitionKey(toTest), cuid)) << fatal;
                         }
 
                         PartitionInfo range = psd.GetPartitionInfo(cuid);
@@ -599,7 +626,7 @@ namespace Naming
                         // Only print verification failures
                         if (!range.RangeContains(PartitionKey(toTest)))
                         {
-                            VERIFY_IS_TRUE(range.RangeContains(PartitionKey(toTest)));
+                            expect(range.RangeContains(PartitionKey(toTest))) << fatal;
                         }
                     }
 
@@ -607,7 +634,7 @@ namespace Naming
                     __int64 negativeHigh = high - 150;
 
                     PartitionedServiceDescriptor psd2;
-                    VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, negativeLow, negativeHigh, psd2).IsSuccess());
+                    expect(PartitionedServiceDescriptor::Create(description, negativeLow, negativeHigh, psd2).IsSuccess()) << fatal;
                     for (__int64 toTest = negativeLow; toTest <= negativeHigh; ++toTest)
                     {
                         ConsistencyUnitId cuid;
@@ -616,14 +643,14 @@ namespace Naming
                         // Only print verification failures
                         if (!success)
                         {
-                            VERIFY_IS_TRUE(psd2.TryGetCuid(PartitionKey(toTest), cuid));
+                            expect(psd2.TryGetCuid(PartitionKey(toTest), cuid)) << fatal;
                         }
                         PartitionInfo range = psd2.GetPartitionInfo(cuid);
 
                         // Only print verification failures
                         if (!range.RangeContains(PartitionKey(toTest)))
                         {
-                            VERIFY_IS_TRUE(range.RangeContains(PartitionKey(toTest)));
+                            expect(range.RangeContains(PartitionKey(toTest))) << fatal;
                         }
                     }
                 }
@@ -631,7 +658,7 @@ namespace Naming
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestCompareWithServiceGroup)
+    void Cases::TestCompareWithServiceGroup()
     {        
         // check equality
         for (size_t count = 1; count < 4; ++count)
@@ -642,34 +669,34 @@ namespace Naming
             CreateServiceGroupDescription(first, true, count, 2 * count);
             CreateServiceGroupDescription(second, true, count, 2 * count);
 
-            VERIFY_IS_TRUE(CServiceGroupDescription::Equals(first, first, TRUE).IsSuccess());
-            VERIFY_IS_TRUE(CServiceGroupDescription::Equals(second, second, TRUE).IsSuccess());
+            expect(CServiceGroupDescription::Equals(first, first, TRUE).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(second, second, TRUE).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess());
-            VERIFY_IS_TRUE(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess());
+            expect(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess()) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess());
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess());
+            expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
+            expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(CServiceGroupDescription::Equals(serializedFirst, serializedFirst, TRUE).IsSuccess());
-            VERIFY_IS_TRUE(CServiceGroupDescription::Equals(serializedSecond, serializedSecond, TRUE).IsSuccess());
+            expect(CServiceGroupDescription::Equals(serializedFirst, serializedFirst, TRUE).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(serializedSecond, serializedSecond, TRUE).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess());
-            VERIFY_IS_TRUE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess());
+            expect(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess()) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
             PartitionedServiceDescriptor firstPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess()) << fatal;
             PartitionedServiceDescriptor secondPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
 
             firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
             secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
@@ -677,8 +704,8 @@ namespace Naming
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
             
-            VERIFY_IS_TRUE(firstPSD == secondPSD);
-            VERIFY_IS_TRUE(secondPSD == firstPSD);
+            expect(firstPSD == secondPSD) << fatal;
+            expect(secondPSD == firstPSD) << fatal;
         }
 
         // check inequality (member missing)
@@ -692,28 +719,28 @@ namespace Naming
 
             second.ServiceGroupMemberData.erase(begin(second.ServiceGroupMemberData));
 
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess());
+            expect(!(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess());
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess());
+            expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
+            expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess());
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
             PartitionedServiceDescriptor firstPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess()) << fatal;
             PartitionedServiceDescriptor secondPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
             
             firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
             secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
@@ -721,8 +748,8 @@ namespace Naming
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
 
-            VERIFY_IS_FALSE(firstPSD == secondPSD);
-            VERIFY_IS_FALSE(secondPSD == firstPSD);
+            expect(!(firstPSD == secondPSD)) << fatal;
+            expect(!(secondPSD == firstPSD)) << fatal;
         }
 
         // check inequality (member different)
@@ -736,28 +763,28 @@ namespace Naming
 
             second.ServiceGroupMemberData[0].ServiceName = L"other";
 
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess());
+            expect(!(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess());
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess());
+            expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
+            expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess());
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
             PartitionedServiceDescriptor firstPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess()) << fatal;
             PartitionedServiceDescriptor secondPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
 
             firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
             secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
@@ -765,8 +792,8 @@ namespace Naming
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
             
-            VERIFY_IS_FALSE(firstPSD == secondPSD);
-            VERIFY_IS_FALSE(secondPSD == firstPSD);
+            expect(!(firstPSD == secondPSD)) << fatal;
+            expect(!(secondPSD == firstPSD)) << fatal;
         }
 
         // check inequality (metric missing)
@@ -780,28 +807,28 @@ namespace Naming
 
             second.ServiceGroupMemberData[0].Metrics.erase(begin(second.ServiceGroupMemberData[0].Metrics));
 
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess());
+            expect(!(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess());
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess());
+            expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
+            expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess());
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
             PartitionedServiceDescriptor firstPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess()) << fatal;
             PartitionedServiceDescriptor secondPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
 
             firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
             secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
@@ -809,8 +836,8 @@ namespace Naming
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
             
-            VERIFY_IS_FALSE(firstPSD == secondPSD);
-            VERIFY_IS_FALSE(secondPSD == firstPSD);
+            expect(!(firstPSD == secondPSD)) << fatal;
+            expect(!(secondPSD == firstPSD)) << fatal;
         }
 
         // check inequality (metric different)
@@ -824,28 +851,28 @@ namespace Naming
 
             second.ServiceGroupMemberData[0].Metrics[0].Name = L"other";
 
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess());
+            expect(!(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess());
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess());
+            expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
+            expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess());
-            VERIFY_IS_FALSE(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess());
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
             PartitionedServiceDescriptor firstPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, firstPSD).IsSuccess()) << fatal;
             PartitionedServiceDescriptor secondPSD;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess());
+            expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
 
             firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
             secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
@@ -853,12 +880,37 @@ namespace Naming
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
             
-            VERIFY_IS_FALSE(firstPSD == secondPSD);
-            VERIFY_IS_FALSE(secondPSD == firstPSD);
+            expect(!(firstPSD == secondPSD)) << fatal;
+            expect(!(secondPSD == firstPSD)) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"PartitionedServiceDescriptorTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "PartitionedServiceDescriptorTestSuite/TestServiceContains_UniformInt64"_test = [] { Cases().TestServiceContains_UniformInt64(); };
+        "PartitionedServiceDescriptorTestSuite/TestServiceContains_Singleton"_test = [] { Cases().TestServiceContains_Singleton(); };
+        "PartitionedServiceDescriptorTestSuite/TestServiceContains_Named"_test = [] { Cases().TestServiceContains_Named(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetCuid_UniformInt64"_test = [] { Cases().TestGetCuid_UniformInt64(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetCuid_Singleton"_test = [] { Cases().TestGetCuid_Singleton(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetCuid_Named"_test = [] { Cases().TestGetCuid_Named(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetCuidUnevenPartitions"_test = [] { Cases().TestGetCuidUnevenPartitions(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetCuidOneTinyPartition"_test = [] { Cases().TestGetCuidOneTinyPartition(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetCuidError"_test = [] { Cases().TestGetCuidError(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetCuidTypeMismatch"_test = [] { Cases().TestGetCuidTypeMismatch(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetPartitionInfo_UniformInt64"_test = [] { Cases().TestGetPartitionInfo_UniformInt64(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetPartitionInfo_Singleton"_test = [] { Cases().TestGetPartitionInfo_Singleton(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetPartitionInfo_Named"_test = [] { Cases().TestGetPartitionInfo_Named(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetPartitionInfoUneven"_test = [] { Cases().TestGetPartitionInfoUneven(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetVeryEvenPartitionInfo"_test = [] { Cases().TestGetVeryEvenPartitionInfo(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetPartitionInfoOneTinyPartition"_test = [] { Cases().TestGetPartitionInfoOneTinyPartition(); };
+        "PartitionedServiceDescriptorTestSuite/TestCaseSensitivity"_test = [] { Cases().TestCaseSensitivity(); };
+        "PartitionedServiceDescriptorTestSuite/TestCreateFromDescriptions"_test = [] { Cases().TestCreateFromDescriptions(); };
+        "PartitionedServiceDescriptorTestSuite/TestValidations"_test = [] { Cases().TestValidations(); };
+        "PartitionedServiceDescriptorTestSuite/TestGetAndRangeInLoop"_test = [] { Cases().TestGetAndRangeInLoop(); };
+        "PartitionedServiceDescriptorTestSuite/TestCompareWithServiceGroup"_test = [] { Cases().TestCompareWithServiceGroup(); };
+    };
+    }
 
     bool PartitionedServiceDescriptorTest::ClassSetup()
     {

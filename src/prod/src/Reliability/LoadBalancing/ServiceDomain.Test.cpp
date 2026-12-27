@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include <algorithm>
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -22,30 +23,66 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestServiceDomain() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestServiceDomain()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         shared_ptr<TestFM> fm_;
         void VerifyApplicationSumLoad(wstring const& appName, wstring const& metricName, int64 expectedLoad, int64 size);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestServiceDomainSuite,TestServiceDomain)
+    namespace TestServiceDomainSuite
+    {
+    struct Cases : TestServiceDomain
+    {
+        void BasicTest();
+        void DomainMergeTest();
+        void AddSameServiceLaterTest();
+        void AffinitizedServiceTest1();
+        void AffinitizedServiceTest2();
+        void AffinitizedServiceTest3();
+        void AffinitizedServiceTest4();
+        void AffinitizedServiceTest5();
+        void AffinityChainDetectionTest();
+        void InsufficientResourceDetectionTest();
+        void UpdateServiceDynamicAffinityTest1();
+        void UpdateServiceDynamicAffinityTest2();
+        void UpdateServiceDynamicMetricTest1();
+        void UpdateServiceDynamicMetricTest2();
+        void ApplicationGroupTest1();
+        void ApplicationGroupTest2();
+        void ApplicationGroupTest3();
+        void ApplicationGroupTest4();
+        void ApplicationMinNodeCapacityReservationTest1();
+        void AppGroupAndAffinityMetricConnectionTest();
+        void BasicRandomMetricConnectionTest();
+        void AdvancedRandomMetricConnectionTest();
+        void ApplicationLoadTestAssertMergeDomainWithMetricsAndApplication();
+        void ApplicationLoadTestAssertMergeDomainWithAffinity();
+        void ApplicationLoadTestAssertMergeSplitDomain();
+        void ApplicationLoadTestAssertMergeSplitDomainApplicationResevation();
+        void ApplicationLoadTestAssertMergeSplitDomainApplicationResevation2();
+        void MergeDomainsWithoutAppGroups();
+        void MergeDomainsWithoutAppGroupsWithAffinityAndMetric();
+        void MergeSplitDomainsCheckAppLoad();
+        void AppChangesDomainWithRemovingMetricsWithoutServices();
+        void AppChangesDomainWithRemovingMetrics();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicTest)
+    void Cases::BasicTest()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -55,21 +92,21 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
         plb.UpdateService(CreateServiceDescription(L"TestService", L"TestType", true));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescription(L"TestService2", L"TestType", true));
         plb.UpdateService(CreateServiceDescription(L"TestService3", L"TestType", true));
         plb.UpdateService(CreateServiceDescription(L"TestService4", L"TestType", true));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DomainMergeTest)
+    void Cases::DomainMergeTest()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
 
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -81,50 +118,50 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService1", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0,Metric2/1.0/0/0")));
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService2", L"TestType", true, CreateMetrics(L"Metric3/1.0/0/0,Metric4/1.0/0/0")));
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService3", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0,Metric4/1.0/0/0")));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.DeleteService(L"TestService3");
         //after delete, TestService1 and TestService2 will split
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.DeleteService(L"TestService2");
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.DeleteService(L"TestService1");
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService4", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService5", L"TestType", true, CreateMetrics(L"Metric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService6", L"TestType", true, CreateMetrics(L"Metric3/1.0/0/0")));
-        VERIFY_ARE_EQUAL(3u, plb.GetServiceDomains().size());
+        expect(3u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService7", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0,Metric2/1.0/0/0,Metric3/1.0/0/0,Metric4/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         //test split after deletion
         plb.DeleteService(L"TestService7");
-        VERIFY_ARE_EQUAL(3u, plb.GetServiceDomains().size());
+        expect(3u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService8", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0,Metric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.DeleteService(L"TestService8");
-        VERIFY_ARE_EQUAL(3u, plb.GetServiceDomains().size());
+        expect(3u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AddSameServiceLaterTest)
+    void Cases::AddSameServiceLaterTest()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -134,23 +171,23 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService1", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0,Metric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService2", L"TestType", true, CreateMetrics(L"Metric2/1.0/0/0,Metric3/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService3", L"TestType", true, CreateMetrics(L"Metric3/1.0/0/0,Metric4/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.DeleteService(L"TestService2");
         plb.DeleteService(L"TestService1");
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService1", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0,Metric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AffinitizedServiceTest1)
+    void Cases::AffinitizedServiceTest1()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
@@ -169,10 +206,10 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService2", L"TestType", true, vector<ServiceMetric>(metrics1)));
         plb.DeleteService(L"TestService1");
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestServiceN", L"TestType", true, vector<ServiceMetric>(metrics2)));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService1", L"TestType", true, L"TestServiceN", vector<ServiceMetric>(metrics1)));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.DeleteService(L"TestServiceN");
 
@@ -184,11 +221,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.DeleteService(L"TestService2");
 
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestServiceN", L"TestType", true, vector<ServiceMetric>(metrics2)));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
-        VERIFY_ARE_NOT_EQUAL(remainingDomainName, plb.GetServiceDomains().begin()->domainId_);
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
+        expect(remainingDomainName != plb.GetServiceDomains().begin()->domainId_) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AffinitizedServiceTest2)
+    void Cases::AffinitizedServiceTest2()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
@@ -207,11 +244,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescription(L"TestService3", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0,Metric2/1.0/0/0")));
 
         plb.UpdateService(CreateServiceDescription(L"TestServiceN", L"TestType", true, CreateMetrics(L"Metric3/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
-        VERIFY_ARE_EQUAL(4u, plb.GetServiceDomains().begin()->services_.size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
+        expect(4u == plb.GetServiceDomains().begin()->services_.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AffinitizedServiceTest3)
+    void Cases::AffinitizedServiceTest3()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
@@ -228,11 +265,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestServiceN", CreateMetrics(L"Metric2/1.0/0/0")));
         plb.UpdateService(CreateServiceDescription(L"TestServiceN", L"TestType", true, CreateMetrics(L"Metric3/1.0/0/0")));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
-        VERIFY_ARE_EQUAL(3u, plb.GetServiceDomains().begin()->services_.size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
+        expect(3u == plb.GetServiceDomains().begin()->services_.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AffinitizedServiceTest4)
+    void Cases::AffinitizedServiceTest4()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
@@ -248,13 +285,13 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescription(L"TestService1", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0")));
         // results in a merge of the two domains
         plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService1", CreateMetrics(L"Metric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
         //affinity removal should split services
         plb.UpdateService(CreateServiceDescription(L"TestService2", L"TestType", true, CreateMetrics(L"Metric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AffinitizedServiceTest5)
+    void Cases::AffinitizedServiceTest5()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
@@ -273,16 +310,16 @@ namespace PlacementAndLoadBalancingUnitTest
         //affinity removal should split services
         plb.UpdateService(CreateServiceDescription(L"TestService3", L"TestType", true, CreateMetrics(L"Metric1/1.0/0/0")));
         plb.UpdateService(CreateServiceDescription(L"TestService4", L"TestType", true, CreateMetrics(L"Metric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
         //this should split off testservice3 from the domain...
         plb.UpdateService(CreateServiceDescription(L"TestService1", L"TestType", true, CreateMetrics(L"Metric3/1.0/0/0")));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
         //this should split off testservice4 from the domain...
         plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService1", CreateMetrics(L"Metric4/1.0/0/0")));
-        VERIFY_ARE_EQUAL(3u, plb.GetServiceDomains().size());
+        expect(3u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AffinityChainDetectionTest)
+    void Cases::AffinityChainDetectionTest()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -297,26 +334,26 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<ServiceMetric> metrics2 = CreateMetrics(L"Metric2/1.0/0/0");
         vector<ServiceMetric> metrics3 = CreateMetrics(L"Metric3/1.0/0/0");
 
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService1", L"TestType", true, L"TestService2", vector<ServiceMetric>(metrics1))).IsSuccess());
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService1", vector<ServiceMetric>(metrics2))).IsSuccess());
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService3", vector<ServiceMetric>(metrics2))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService1", L"TestType", true, L"TestService2", vector<ServiceMetric>(metrics1))).IsSuccess()) << fatal;
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService1", vector<ServiceMetric>(metrics2))).IsSuccess())) << fatal;
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService3", vector<ServiceMetric>(metrics2))).IsSuccess())) << fatal;
 
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService3", L"TestType", true, L"TestServiceN", vector<ServiceMetric>(metrics3))).IsSuccess());
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService4", L"TestType", true, L"TestServiceN", vector<ServiceMetric>(metrics1))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService3", L"TestType", true, L"TestServiceN", vector<ServiceMetric>(metrics3))).IsSuccess()) << fatal;
+        expect(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService4", L"TestType", true, L"TestServiceN", vector<ServiceMetric>(metrics1))).IsSuccess()) << fatal;
 
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService5", L"TestType", true, L"TestService3", vector<ServiceMetric>(metrics2))).IsSuccess());
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService5", L"TestType", true, L"TestService4", vector<ServiceMetric>(metrics2))).IsSuccess());
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService5", L"TestType", true, L"TestService3", vector<ServiceMetric>(metrics2))).IsSuccess())) << fatal;
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService5", L"TestType", true, L"TestService4", vector<ServiceMetric>(metrics2))).IsSuccess())) << fatal;
 
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescription(L"TestServiceN", L"TestType", true, vector<ServiceMetric>(metrics2))).IsSuccess());
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService5", L"TestType", true, L"TestService3", vector<ServiceMetric>(metrics2))).IsSuccess());
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService5", L"TestType", true, L"TestService4", vector<ServiceMetric>(metrics2))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescription(L"TestServiceN", L"TestType", true, vector<ServiceMetric>(metrics2))).IsSuccess()) << fatal;
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService5", L"TestType", true, L"TestService3", vector<ServiceMetric>(metrics2))).IsSuccess())) << fatal;
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService5", L"TestType", true, L"TestService4", vector<ServiceMetric>(metrics2))).IsSuccess())) << fatal;
 
         auto domains = plb.GetServiceDomains();
-        VERIFY_ARE_EQUAL(1u, domains.size());
-        VERIFY_ARE_EQUAL(4u, domains.begin()->services_.size());
+        expect(1u == domains.size()) << fatal;
+        expect(4u == domains.begin()->services_.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(InsufficientResourceDetectionTest)
+    void Cases::InsufficientResourceDetectionTest()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -332,26 +369,26 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
 
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService1", L"TestType", true, 1, 3, CreateMetrics(L"Metric1/1.0/5/5"))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService1", L"TestType", true, 1, 3, CreateMetrics(L"Metric1/1.0/5/5"))).IsSuccess()) << fatal;
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
         map<Guid, FailoverUnitMovement> const& actions = fm_->MoveActions;
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
         fm_->Clear();
 
         // stateful
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService2", L"TestType", true, 1, 3, CreateMetrics(L"Metric1/1.0/6/6"))).IsSuccess());
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService2", L"TestType", true, 1, 3, CreateMetrics(L"Metric1/1.0/6/6"))).IsSuccess())) << fatal;
         // stateless should also be rejected
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService3", L"TestType", false, 1, 3, CreateMetrics(L"Metric1/1.0/6/6"))).IsSuccess());
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService3", L"TestType", false, 1, 3, CreateMetrics(L"Metric1/1.0/6/6"))).IsSuccess())) << fatal;
         // No metric2 load yet
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService4", L"TestType", true, 1, 3, CreateMetrics(L"Metric2/1.0/6/6"))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService4", L"TestType", true, 1, 3, CreateMetrics(L"Metric2/1.0/6/6"))).IsSuccess()) << fatal;
         // Node3 doesn't have capacity for Metrics3
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService5", L"TestType", true, 1, 3, CreateMetrics(L"Metric3/1.0/11/11"))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescriptionWithPartitionAndReplicaCount(L"TestService5", L"TestType", true, 1, 3, CreateMetrics(L"Metric3/1.0/11/11"))).IsSuccess()) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(UpdateServiceDynamicAffinityTest1)
+    void Cases::UpdateServiceDynamicAffinityTest1()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -367,20 +404,20 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<ServiceMetric> metrics3 = CreateMetrics(L"Metric3/1.0/0/0");
 
         // s1 -> s2
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService1", L"TestType", true, L"TestService2", vector<ServiceMetric>(metrics1))).IsSuccess());
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"", vector<ServiceMetric>(metrics2))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService1", L"TestType", true, L"TestService2", vector<ServiceMetric>(metrics1))).IsSuccess()) << fatal;
+        expect(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"", vector<ServiceMetric>(metrics2))).IsSuccess()) << fatal;
         // DO not update with chain
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService1", vector<ServiceMetric>(metrics2))).IsSuccess());
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService1", vector<ServiceMetric>(metrics2))).IsSuccess())) << fatal;
 
         // Do not allow chain when doing affinity dynamic update
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescription(L"TestService3", L"TestType", true, vector<ServiceMetric>(metrics3))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescription(L"TestService3", L"TestType", true, vector<ServiceMetric>(metrics3))).IsSuccess()) << fatal;
         // s2->s3, (s1->s2 existing)
-        VERIFY_IS_TRUE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService3", vector<ServiceMetric>(metrics2))).IsSuccess());
+        expect(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", L"TestType", true, L"TestService3", vector<ServiceMetric>(metrics2))).IsSuccess()) << fatal;
         // s3->s1 causing s3->s1->s2->s3 chain, so not allowed
-        VERIFY_IS_FALSE(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService3", L"TestType", true, L"TestService1", vector<ServiceMetric>(metrics3))).IsSuccess());
+        expect(!(plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService3", L"TestType", true, L"TestService1", vector<ServiceMetric>(metrics3))).IsSuccess())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UpdateServiceDynamicAffinityTest2)
+    void Cases::UpdateServiceDynamicAffinityTest2()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
@@ -397,24 +434,24 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateService(CreateServiceDescriptionWithAffinityWithEmptyApplication(L"UpdateServiceDynamicAffinityTest2TestService1", L"TestType", true, L"UpdateServiceDynamicAffinityTest2TestService2", vector<ServiceMetric>(metrics1)));
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"UpdateServiceDynamicAffinityTest2TestService2", L"TestType", true, vector<ServiceMetric>(metrics2)));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
         // Update existing service by changing its affinitized service to nothing
         plb.UpdateService(CreateServiceDescriptionWithAffinityWithEmptyApplication(L"UpdateServiceDynamicAffinityTest2TestService1", L"TestType", true, L"", vector<ServiceMetric>(metrics1)));
         // Service Domain split after updating affinity
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
         // Change it back, domain should merge
         plb.UpdateService(CreateServiceDescriptionWithAffinityWithEmptyApplication(L"UpdateServiceDynamicAffinityTest2TestService1", L"TestType", true, L"UpdateServiceDynamicAffinityTest2TestService2", vector<ServiceMetric>(metrics1)));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         // Add a new service that affinitized some unknown service
         plb.UpdateService(CreateServiceDescriptionWithAffinityWithEmptyApplication(L"UpdateServiceDynamicAffinityTest2TestService3", L"TestType", true, L"Foo", vector<ServiceMetric>(metrics3)));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
         // Update affinity, all 3 services will be in 1 domain
         plb.UpdateService(CreateServiceDescriptionWithAffinityWithEmptyApplication(L"UpdateServiceDynamicAffinityTest2TestService3", L"TestType", true, L"UpdateServiceDynamicAffinityTest2TestService2", vector<ServiceMetric>(metrics3)));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UpdateServiceDynamicMetricTest1)
+    void Cases::UpdateServiceDynamicMetricTest1()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -433,25 +470,25 @@ namespace PlacementAndLoadBalancingUnitTest
         // Each service begin with their own metric, so total # of service domains should be 2
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService1", L"TestType", true, vector<ServiceMetric>(metrics1)));
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService2", L"TestType", true, vector<ServiceMetric>(metrics2)));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         // Update service 1 to use metric2 and the service domain will be merged
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService1", L"TestType", true, vector<ServiceMetric>(metrics2)));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         // Change it back, domain should split
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService1", L"TestType", true, vector<ServiceMetric>(metrics1)));
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         // Add a new service3 with metric3. 3 service domains
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService3", L"TestType", true, vector<ServiceMetric>(metrics3)));
-        VERIFY_ARE_EQUAL(3u, plb.GetServiceDomains().size());
+        expect(3u == plb.GetServiceDomains().size()) << fatal;
         // Update service3 have metrics1 and metrics2. 3 services will be in one service domain
         plb.UpdateService(CreateServiceDescriptionWithEmptyApplication(L"TestService3", L"TestType", true, vector<ServiceMetric>(metrics12)));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UpdateServiceDynamicMetricTest2)
+    void Cases::UpdateServiceDynamicMetricTest2()
     {
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -467,7 +504,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateService(CreateServiceDescription(L"UpdateServiceDynamicMetricTest2_TestService1", L"TestType", true, vector<ServiceMetric>(metrics1)));
         plb.UpdateService(CreateServiceDescriptionWithAffinity(L"UpdateServiceDynamicMetricTest2_TestService2", L"TestType", false, L"UpdateServiceDynamicMetricTest2_TestService1", vector<ServiceMetric>(metrics2)));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"UpdateServiceDynamicMetricTest2_TestService1"), 0, CreateReplicas(L""), 4));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"UpdateServiceDynamicMetricTest2_TestService2"), 0, CreateReplicas(L""), 3));
@@ -475,21 +512,21 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(7u, actionList.size());
+        expect(7u == actionList.size()) << fatal;
 
         plb.UpdateService(CreateServiceDescription(L"UpdateServiceDynamicMetricTest2_TestService1", L"TestType", true, vector<ServiceMetric>(metrics2)));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationGroupTest1)
+    void Cases::ApplicationGroupTest1()
     {
         wstring testName = L"ApplicationGroupTest1";
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
 
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -506,12 +543,12 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescriptionWithApplication(serviceWithScaleoutCount1, testType, appName1, true, CreateMetrics(L"MyMetric1/1.0/6/2")));
         plb.UpdateService(CreateServiceDescriptionWithApplication(serviceWithScaleoutCount2, testType, appName1, true, CreateMetrics(L"MyMetric2/1.0/3/3")));
         // Without application, services are in different domain
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         int appScaleoutCount = 2;
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(wstring(appName1), appScaleoutCount, CreateApplicationCapacities(L"")));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         /*
         plb.DeleteService(L"TestService3");
@@ -519,7 +556,7 @@ namespace PlacementAndLoadBalancingUnitTest
         */
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationGroupTest2)
+    void Cases::ApplicationGroupTest2()
     {
         wstring testName = L"ApplicationGroupTest2";
         Trace.WriteInfo("PLBServiceDomainTestSource", "{0}", testName);
@@ -555,7 +592,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // we should have a single domain since all metrics connect somehow or another
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(
             applicationName,
@@ -563,7 +600,7 @@ namespace PlacementAndLoadBalancingUnitTest
             2,  // MaximumNodes
             CreateApplicationCapacities(L"")));
         // Now these should seperate...
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
 
         //connected to metric2 via application...
@@ -574,10 +611,10 @@ namespace PlacementAndLoadBalancingUnitTest
             true,
             CreateMetrics(L"ServiceMetric2/1.0/10/10")));
         // Now these should merge again...
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationGroupTest3)
+    void Cases::ApplicationGroupTest3()
     {
         wstring testName = L"ApplicationGroupTest3";
         Trace.WriteInfo("PLBServiceDomainTestSource", "{0}", testName);
@@ -636,7 +673,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescription(L"TestService4", L"TestType", true, CreateMetrics(L"ServiceMetric3/1.0/0/0")));
 
         // we should have a single domain since all metrics connect somehow or another
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(
             L"TestService",
@@ -646,18 +683,18 @@ namespace PlacementAndLoadBalancingUnitTest
             CreateMetrics(L"ServiceMetric1/1.0/10/10")));
 
         // TestService3 should become disconnected...
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.DeleteService(wstring(L"TestService3"));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescription(L"TestService3", L"TestType", true, CreateMetrics(L"ServiceMetric1/1.0/10/10,ServiceMetric3/1.0/10/10")));
         plb.DeleteService(wstring(L"TestService3"));
         //ServiceMetric1 & ServiceMetric3 are still connected via an application with scaleout...
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationGroupTest4)
+    void Cases::ApplicationGroupTest4()
     {
         wstring testName = L"ApplicationGroupTest4";
         Trace.WriteInfo("PLBServiceDomainTestSource", "{0}", testName);
@@ -691,10 +728,10 @@ namespace PlacementAndLoadBalancingUnitTest
             true,
             CreateMetrics(L"ServiceMetric3/1.0/10/10,ServiceMetric4/1.0/0/0,ServiceMetric5/1.0/10/10,ServiceMetric6/1.0/0/0")));
         // we should have a single domain since all metrics connect somehow or another
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationMinNodeCapacityReservationTest1)
+    void Cases::ApplicationMinNodeCapacityReservationTest1()
     {
         // This scenario test capacity with min load reservation
         wstring testName = L"ApplicationMinNodeCapacityReservationTest1";
@@ -726,13 +763,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // After the application creation, cluster remain resource is 50 - 25 - 3x5 = 10 and dummy service #2 should fail
         wstring dummyService2 = wformatString("{0}_dummy_2", testName);
-        VERIFY_IS_FALSE(plb.UpdateService(ServiceDescription(wstring(dummyService2), wstring(testType), wstring(L""), true, wstring(L""),
-            wstring(L""), true, CreateMetrics(L"MyMetric/1.0/5/5"), FABRIC_MOVE_COST_LOW, false, 1, 3)).IsSuccess());
+        expect(!(plb.UpdateService(ServiceDescription(wstring(dummyService2), wstring(testType), wstring(L""), true, wstring(L""),
+            wstring(L""), true, CreateMetrics(L"MyMetric/1.0/5/5"), FABRIC_MOVE_COST_LOW, false, 1, 3)).IsSuccess())) << fatal;
 
         wstring serviceWithApp1 = wformatString("{0}_{1}_App", testName, L"1");
         // Application service creation should succeed
-        VERIFY_IS_TRUE(plb.UpdateService(ServiceDescription(wstring(serviceWithApp1), wstring(testType), wstring(appName1), true, wstring(L""),
-            wstring(L""), true, CreateMetrics(L"MyMetric/1.0/5/5"), FABRIC_MOVE_COST_LOW, false, 1, 5)).IsSuccess());
+        expect(plb.UpdateService(ServiceDescription(wstring(serviceWithApp1), wstring(testType), wstring(appName1), true, wstring(L""),
+            wstring(L""), true, CreateMetrics(L"MyMetric/1.0/5/5"), FABRIC_MOVE_COST_LOW, false, 1, 5)).IsSuccess()) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(fuIndex++), wstring(serviceWithApp1), 0, CreateReplicas(L"P/1, S/2, S/3"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(dummyService1), 1, CreateReplicas(L""), 0));
@@ -743,15 +780,15 @@ namespace PlacementAndLoadBalancingUnitTest
 
         wstring serviceWithApp2 = wformatString("{0}_{1}_App", testName, L"2");
         // Application service creation should succeed
-        VERIFY_IS_TRUE(plb.UpdateService(ServiceDescription(wstring(serviceWithApp2), wstring(testType), wstring(appName1), true, wstring(L""),
-            wstring(L""), true, CreateMetrics(L"MyMetric/1.0/5/5"), FABRIC_MOVE_COST_LOW, false, 1, 5)).IsSuccess());
+        expect(plb.UpdateService(ServiceDescription(wstring(serviceWithApp2), wstring(testType), wstring(appName1), true, wstring(L""),
+            wstring(L""), true, CreateMetrics(L"MyMetric/1.0/5/5"), FABRIC_MOVE_COST_LOW, false, 1, 5)).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(plb.UpdateService(ServiceDescription(wstring(dummyService2), wstring(testType), wstring(L""), true, wstring(L""),
-            wstring(L""), true, CreateMetrics(L"MyMetric/1.0/5/5"), FABRIC_MOVE_COST_LOW, false, 1, 5)).IsSuccess());
+        expect(plb.UpdateService(ServiceDescription(wstring(dummyService2), wstring(testType), wstring(L""), true, wstring(L""),
+            wstring(L""), true, CreateMetrics(L"MyMetric/1.0/5/5"), FABRIC_MOVE_COST_LOW, false, 1, 5)).IsSuccess()) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(AppGroupAndAffinityMetricConnectionTest)
+    void Cases::AppGroupAndAffinityMetricConnectionTest()
     {
         wstring testName = L"AppGroupAndAffinityMetricConnectionTest";
         Trace.WriteInfo("PLBServiceDomainTestSource", "{0}", testName);
@@ -789,7 +826,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // we should have a single domain since all metrics connect somehow or another
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(
             applicationName,
@@ -798,10 +835,10 @@ namespace PlacementAndLoadBalancingUnitTest
             CreateApplicationCapacities(L"")));
         plb.ProcessPendingUpdatesPeriodicTask();
         //Now these should seperate...
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicRandomMetricConnectionTest)
+    void Cases::BasicRandomMetricConnectionTest()
     {
         wstring testName = L"BasicRandomMetricConnectionTest";
         Trace.WriteInfo("PLBServiceDomainTestSource", "{0}", testName);
@@ -863,10 +900,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(NumberOfDomains(metricSets), plb.GetServiceDomains().size());
+        expect(NumberOfDomains(metricSets) == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AdvancedRandomMetricConnectionTest)
+    void Cases::AdvancedRandomMetricConnectionTest()
     {
         wstring testName = L"AdvancedRandomMetricConnectionTest";
         int seed = PLBConfig::GetConfig().InitialRandomSeed;
@@ -1103,7 +1140,7 @@ namespace PlacementAndLoadBalancingUnitTest
                 {
                     Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", metricSets);
                 }
-                VERIFY_ARE_EQUAL(NumberOfDomains(metricSets), plb.GetServiceDomains().size());
+                expect(NumberOfDomains(metricSets) == plb.GetServiceDomains().size()) << fatal;
             }
             else
                 //one-sixth we spend removing...
@@ -1131,7 +1168,7 @@ namespace PlacementAndLoadBalancingUnitTest
                         {
                             Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", metricSets);
                         }
-                        VERIFY_ARE_EQUAL(NumberOfDomains(metricSets), plb.GetServiceDomains().size());
+                        expect(NumberOfDomains(metricSets) == plb.GetServiceDomains().size()) << fatal;
                     }
                 }
             }
@@ -1165,12 +1202,12 @@ namespace PlacementAndLoadBalancingUnitTest
                 {
                     Trace.WriteInfo("PLBAppGroupsTestSource", "{0}", metricSets);
                 }
-                VERIFY_ARE_EQUAL(NumberOfDomains(metricSets), plb.GetServiceDomains().size());
+                expect(NumberOfDomains(metricSets) == plb.GetServiceDomains().size()) << fatal;
             }
         }
     }
     
-    BOOST_AUTO_TEST_CASE(ApplicationLoadTestAssertMergeDomainWithMetricsAndApplication)
+    void Cases::ApplicationLoadTestAssertMergeDomainWithMetricsAndApplication()
     {
         // testing application load consistency when merging domains due to application update with certain metrics
         // verifying accumulated node load for certain materic and application
@@ -1181,7 +1218,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
         // Enable split domain logic
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1214,14 +1251,14 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check if there the number of service domains is 2
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService3", L"TestType", applicationName1, true, CreateMetrics(L"Metric1/1.0/40/35,Metric4/1.0/35/20")));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService3"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check if there the number of service domains is 1
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
@@ -1239,7 +1276,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyApplicationSumLoad(applicationName2, L"Metric4", 85, 2);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationLoadTestAssertMergeDomainWithAffinity)
+    void Cases::ApplicationLoadTestAssertMergeDomainWithAffinity()
     {
         //testing application load consistency when merging domains due to affinity between services
         wstring testName = L"ApplicationLoadTestAssertMergeDomainWithAffinity";
@@ -1249,7 +1286,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
         // Enable split domain logic
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1284,7 +1321,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check if there the number of service domains is 2
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithAffinityAndApplication(L"TestService3", L"TestType", true, L"", L"TestService1", CreateMetrics(L"Metric4/1.0/35/20,Metric5/1.0/20/15")));
 
@@ -1292,7 +1329,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check if there the number of service domains is 1
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
@@ -1308,7 +1345,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyApplicationSumLoad(applicationName2, L"Metric4", 85, 2);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationLoadTestAssertMergeSplitDomain)
+    void Cases::ApplicationLoadTestAssertMergeSplitDomain()
     {
         // testing application load consistency when merging and spliting domains
         wstring testName = L"ApplicationLoadTestAssertMergeSplitDomain";
@@ -1318,7 +1355,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
         // Enable split domain logic
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1359,7 +1396,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check if there the number of service domains is 1
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         //verifying accumulated node load for certain materic and application
         // also check the size of applicationLoadTable_ in ServiceDomain to see if merging was successful
@@ -1380,7 +1417,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check if there the number of service domains is 3
-        VERIFY_ARE_EQUAL(3u, plb.GetServiceDomains().size());
+        expect(3u == plb.GetServiceDomains().size()) << fatal;
         
         // verifying accumulated node load for certain materic and application
         // also check the size of applicationLoadTable_ in ServiceDomain to see if spliting was successful
@@ -1395,7 +1432,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyApplicationSumLoad(applicationName3, L"Metric5", 110, 1);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationLoadTestAssertMergeSplitDomainApplicationResevation)
+    void Cases::ApplicationLoadTestAssertMergeSplitDomainApplicationResevation()
     {
         // testing application load consistency when merging and spliting domains due to update of application reservation
         wstring testName = L"ApplicationLoadTestAssertMergeSplitDomainApplicationResevation";
@@ -1405,7 +1442,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
         // Enable split domain logic
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1437,7 +1474,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric1", 45, 1);
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 50, 1);
@@ -1455,7 +1492,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric1", 45, 2);
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 50, 2);
@@ -1473,7 +1510,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
         
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric1", 45, 1);
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 50, 1);
@@ -1482,7 +1519,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyApplicationSumLoad(applicationName2, L"Metric4", 85, 1);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationLoadTestAssertMergeSplitDomainApplicationResevation2)
+    void Cases::ApplicationLoadTestAssertMergeSplitDomainApplicationResevation2()
     {
         wstring testName = L"ApplicationLoadTestAssertMergeSplitDomainApplicationResevation2";
         Trace.WriteInfo("TestServiceDomain", "{0}", testName);
@@ -1491,7 +1528,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
         // Enable split domain logic
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1524,7 +1561,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric1", 45, 1);
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 50, 1);
@@ -1542,7 +1579,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric1", 45, 2);
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 50, 2);
@@ -1560,7 +1597,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric1", 45, 2);
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 50, 2);
@@ -1569,7 +1606,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyApplicationSumLoad(applicationName2, L"Metric4", 85, 2);
     }
 
-    BOOST_AUTO_TEST_CASE(MergeDomainsWithoutAppGroups)
+    void Cases::MergeDomainsWithoutAppGroups()
     {
         // testing the merging domains scenario
         // with application that doesn't have neither metrics nor scaleout => non-appgroup application
@@ -1608,7 +1645,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"StatelessParent"), 0, CreateReplicas(L"I/0"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
         VerifyApplicationSumLoad(applicationName, L"Memory", 15, 1);
 
         // Create volatile parent service with CPU metrics
@@ -1621,7 +1658,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"VolatileParent"), 0, CreateReplicas(L"P/0"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
         VerifyApplicationSumLoad(applicationName, L"CPU", 10, 1);
 
         plb.UpdateService(CreateServiceDescriptionWithAffinityAndApplication(
@@ -1634,12 +1671,12 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"StatelessChild"), 0, CreateReplicas(L"I/0"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
         VerifyApplicationSumLoad(applicationName, L"Memory", 30, 1);
         VerifyApplicationSumLoad(applicationName, L"CPU", 10, 1);
     }
 
-    BOOST_AUTO_TEST_CASE(MergeDomainsWithoutAppGroupsWithAffinityAndMetric)
+    void Cases::MergeDomainsWithoutAppGroupsWithAffinityAndMetric()
     {
         // testing different scenarios of merging domains using affinity and metric connections
         // there are 3 non-appgroup applications(no metrics and no scaleout)
@@ -1710,7 +1747,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"Service3"), 0, CreateReplicas(L"P/0"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(3u, plb.GetServiceDomains().size());
+        expect(3u == plb.GetServiceDomains().size()) << fatal;
         VerifyApplicationSumLoad(applicationName1, L"M1", 50, 1);
         VerifyApplicationSumLoad(applicationName2, L"M2", 25, 1);
         VerifyApplicationSumLoad(applicationName3, L"M3", 45, 1);
@@ -1726,7 +1763,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"Service4"), 0, CreateReplicas(L"I/0"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
         // domain1
         VerifyApplicationSumLoad(applicationName1, L"M1", 50, 1);
 
@@ -1739,7 +1776,7 @@ namespace PlacementAndLoadBalancingUnitTest
             0,  // No Scaleout
             CreateApplicationCapacities(L"M1/1.0/30/20")));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
         // in domain -> load for metric M1,M2 & M3 => size = 3
         VerifyApplicationSumLoad(applicationName1, L"M1", 50, 3);
         VerifyApplicationSumLoad(applicationName1, L"M3", 10, 3);
@@ -1747,7 +1784,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyApplicationSumLoad(applicationName3, L"M3", 45, 3);
     }
 
-    BOOST_AUTO_TEST_CASE(MergeSplitDomainsCheckAppLoad)
+    void Cases::MergeSplitDomainsCheckAppLoad()
     {
         // triggering merging and splitting through metric connections
 
@@ -1766,7 +1803,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
         // Enable split domain logic
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1797,7 +1834,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric1", 45, 1);
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 50, 1);
@@ -1815,7 +1852,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric1", 45, 2);
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 50, 2);
@@ -1830,7 +1867,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         VerifyApplicationSumLoad(applicationName1, L"Metric2", 40, 1);
         VerifyApplicationSumLoad(applicationName1, L"Metric1", -1, 1);
@@ -1841,7 +1878,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyApplicationSumLoad(applicationName2, L"Metric5", 85, 1);
     }
 
-    BOOST_AUTO_TEST_CASE(AppChangesDomainWithRemovingMetricsWithoutServices)
+    void Cases::AppChangesDomainWithRemovingMetricsWithoutServices()
     {
         // case where application has some metrics and belongs to one domain
         // Application doesn't have any services
@@ -1865,7 +1902,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
         // Enable split domain logic
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1899,7 +1936,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(
             applicationName,
@@ -1911,7 +1948,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(
             applicationName,
@@ -1923,10 +1960,10 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppChangesDomainWithRemovingMetrics)
+    void Cases::AppChangesDomainWithRemovingMetrics()
     {
         // case where application has some metrics and belongs to one domain
         // Application(M2) has a service with metric(M1)
@@ -1949,7 +1986,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, false);
         // Enable split domain logic
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
-        VERIFY_ARE_EQUAL(0u, plb.GetServiceDomains().size());
+        expect(0u == plb.GetServiceDomains().size()) << fatal;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1994,7 +2031,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService3"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
         VerifyApplicationSumLoad(applicationName, L"M1", 45, 1);
 
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(
@@ -2008,12 +2045,48 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService3"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
         VerifyApplicationSumLoad(applicationName, L"M1", 45, 1);
         VerifyApplicationSumLoad(applicationName, L"M3", -1, 1);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestServiceDomainSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestServiceDomainSuite/BasicTest"_test = [] { Cases().BasicTest(); };
+        "TestServiceDomainSuite/DomainMergeTest"_test = [] { Cases().DomainMergeTest(); };
+        "TestServiceDomainSuite/AddSameServiceLaterTest"_test = [] { Cases().AddSameServiceLaterTest(); };
+        "TestServiceDomainSuite/AffinitizedServiceTest1"_test = [] { Cases().AffinitizedServiceTest1(); };
+        "TestServiceDomainSuite/AffinitizedServiceTest2"_test = [] { Cases().AffinitizedServiceTest2(); };
+        "TestServiceDomainSuite/AffinitizedServiceTest3"_test = [] { Cases().AffinitizedServiceTest3(); };
+        "TestServiceDomainSuite/AffinitizedServiceTest4"_test = [] { Cases().AffinitizedServiceTest4(); };
+        "TestServiceDomainSuite/AffinitizedServiceTest5"_test = [] { Cases().AffinitizedServiceTest5(); };
+        "TestServiceDomainSuite/AffinityChainDetectionTest"_test = [] { Cases().AffinityChainDetectionTest(); };
+        "TestServiceDomainSuite/InsufficientResourceDetectionTest"_test = [] { Cases().InsufficientResourceDetectionTest(); };
+        "TestServiceDomainSuite/UpdateServiceDynamicAffinityTest1"_test = [] { Cases().UpdateServiceDynamicAffinityTest1(); };
+        "TestServiceDomainSuite/UpdateServiceDynamicAffinityTest2"_test = [] { Cases().UpdateServiceDynamicAffinityTest2(); };
+        "TestServiceDomainSuite/UpdateServiceDynamicMetricTest1"_test = [] { Cases().UpdateServiceDynamicMetricTest1(); };
+        "TestServiceDomainSuite/UpdateServiceDynamicMetricTest2"_test = [] { Cases().UpdateServiceDynamicMetricTest2(); };
+        "TestServiceDomainSuite/ApplicationGroupTest1"_test = [] { Cases().ApplicationGroupTest1(); };
+        "TestServiceDomainSuite/ApplicationGroupTest2"_test = [] { Cases().ApplicationGroupTest2(); };
+        "TestServiceDomainSuite/ApplicationGroupTest3"_test = [] { Cases().ApplicationGroupTest3(); };
+        "TestServiceDomainSuite/ApplicationGroupTest4"_test = [] { Cases().ApplicationGroupTest4(); };
+        "TestServiceDomainSuite/ApplicationMinNodeCapacityReservationTest1"_test = [] { Cases().ApplicationMinNodeCapacityReservationTest1(); };
+        "TestServiceDomainSuite/AppGroupAndAffinityMetricConnectionTest"_test = [] { Cases().AppGroupAndAffinityMetricConnectionTest(); };
+        "TestServiceDomainSuite/BasicRandomMetricConnectionTest"_test = [] { Cases().BasicRandomMetricConnectionTest(); };
+        "TestServiceDomainSuite/AdvancedRandomMetricConnectionTest"_test = [] { Cases().AdvancedRandomMetricConnectionTest(); };
+        "TestServiceDomainSuite/ApplicationLoadTestAssertMergeDomainWithMetricsAndApplication"_test = [] { Cases().ApplicationLoadTestAssertMergeDomainWithMetricsAndApplication(); };
+        "TestServiceDomainSuite/ApplicationLoadTestAssertMergeDomainWithAffinity"_test = [] { Cases().ApplicationLoadTestAssertMergeDomainWithAffinity(); };
+        "TestServiceDomainSuite/ApplicationLoadTestAssertMergeSplitDomain"_test = [] { Cases().ApplicationLoadTestAssertMergeSplitDomain(); };
+        "TestServiceDomainSuite/ApplicationLoadTestAssertMergeSplitDomainApplicationResevation"_test = [] { Cases().ApplicationLoadTestAssertMergeSplitDomainApplicationResevation(); };
+        "TestServiceDomainSuite/ApplicationLoadTestAssertMergeSplitDomainApplicationResevation2"_test = [] { Cases().ApplicationLoadTestAssertMergeSplitDomainApplicationResevation2(); };
+        "TestServiceDomainSuite/MergeDomainsWithoutAppGroups"_test = [] { Cases().MergeDomainsWithoutAppGroups(); };
+        "TestServiceDomainSuite/MergeDomainsWithoutAppGroupsWithAffinityAndMetric"_test = [] { Cases().MergeDomainsWithoutAppGroupsWithAffinityAndMetric(); };
+        "TestServiceDomainSuite/MergeSplitDomainsCheckAppLoad"_test = [] { Cases().MergeSplitDomainsCheckAppLoad(); };
+        "TestServiceDomainSuite/AppChangesDomainWithRemovingMetricsWithoutServices"_test = [] { Cases().AppChangesDomainWithRemovingMetricsWithoutServices(); };
+        "TestServiceDomainSuite/AppChangesDomainWithRemovingMetrics"_test = [] { Cases().AppChangesDomainWithRemovingMetrics(); };
+    };
+    }
 
     void TestServiceDomain::VerifyApplicationSumLoad(wstring const& appName, wstring const& metricName, int64 expectedLoad, int64 expectedSize)
     {
@@ -2028,8 +2101,8 @@ namespace PlacementAndLoadBalancingUnitTest
             expectedLoad,
             sumAppLoad);
 
-        VERIFY_ARE_EQUAL(sumAppLoad, expectedLoad);
-        VERIFY_ARE_EQUAL(size, expectedSize);
+        expect(sumAppLoad == expectedLoad) << fatal;
+        expect(size == expectedSize) << fatal;
     }
 
     bool TestServiceDomain::ClassSetup()

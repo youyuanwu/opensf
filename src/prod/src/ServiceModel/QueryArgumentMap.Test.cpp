@@ -3,15 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
-import std;
+import boost.ut;
 import opensf.servicemodel.query;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -73,118 +77,149 @@ protected:
     QueryArgumentMap queryArgumentMap_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestQueryRequestParameterParserUtilitySuite, TestQueryRequestParameterParserUtility)
+namespace TestQueryRequestParameterParserUtilitySuite
+{
+struct Cases : TestQueryRequestParameterParserUtility
+{
+    void WithStringValue();
+    void WithMissingStringValue();
+    void WithInt64Value();
+    void WithMissingInt64Value();
+    void WithInvalidInt64FormatValue();
+    void WithGuidValue();
+    void WithMissingGuidValue();
+    void WithEmptyStringGuidValue();
+    void WithInvalidGuidStringValue();
+    void WithPartitionId();
+    void WithReplicaId();
+};
 
-BOOST_AUTO_TEST_CASE(WithStringValue)
+void Cases::WithStringValue()
 {
     auto key = L"key";
     auto inputVal = L"applicationName";
     Insert(key, inputVal);
 
     wstring outVal;
-    VERIFY_IS_TRUE(TryGetValue(key, outVal));
-    VERIFY_ARE_EQUAL(inputVal, outVal);
+    expect(TryGetValue(key, outVal)) << fatal;
+    expect(inputVal == outVal) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithMissingStringValue)
+void Cases::WithMissingStringValue()
 {
     auto key = L"key";
     wstring outVal;
 
-    VERIFY_IS_FALSE(TryGetValue(key, outVal));
-    VERIFY_IS_TRUE(outVal.empty());
+    expect(!(TryGetValue(key, outVal))) << fatal;
+    expect(outVal.empty()) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithInt64Value)
+void Cases::WithInt64Value()
 {
     auto key = L"key";
     int64 inputVal = 123456789;
     Insert(key, inputVal);
     int64 outVal;
 
-    VERIFY_IS_TRUE(TryGetValue(key, outVal));
-    VERIFY_ARE_EQUAL(inputVal, outVal);
+    expect(TryGetValue(key, outVal)) << fatal;
+    expect(inputVal == outVal) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithMissingInt64Value)
+void Cases::WithMissingInt64Value()
 {
     auto key = L"key";
     int64 outVal;
 
-    VERIFY_IS_TRUE(!TryGetValue(key, outVal));
+    expect(!TryGetValue(key, outVal)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithInvalidInt64FormatValue)
+void Cases::WithInvalidInt64FormatValue()
 {
     auto key = L"key";
     wstring inputVal = L"invalidFormatValue";
     Insert(key, inputVal);
     int64 outVal;
      
-    VERIFY_IS_TRUE(!TryGetValue(key, outVal));
+    expect(!TryGetValue(key, outVal)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithGuidValue)
+void Cases::WithGuidValue()
 {
     auto key = L"key";
     auto inputVal = Guid::NewGuid();
     Insert(key, inputVal);
     Guid outVal;
 
-    VERIFY_IS_TRUE(TryGetValue(key, outVal));
-    VERIFY_ARE_EQUAL(inputVal, outVal);
+    expect(TryGetValue(key, outVal)) << fatal;
+    expect(inputVal == outVal) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithMissingGuidValue)
+void Cases::WithMissingGuidValue()
 {
     auto key = L"key";
     Guid outVal;
 
-    VERIFY_IS_FALSE(TryGetValue(key, outVal));
+    expect(!(TryGetValue(key, outVal))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithEmptyStringGuidValue)
+void Cases::WithEmptyStringGuidValue()
 {
     auto key = L"key";
     wstring inputVal = L"";
     Insert(key, inputVal);
     Guid outVal;
 
-    VERIFY_IS_FALSE(TryGetValue(key, outVal));
+    expect(!(TryGetValue(key, outVal))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithInvalidGuidStringValue)
+void Cases::WithInvalidGuidStringValue()
 {
     auto key = L"key";
     auto inputVal = L"invalidFormatValue";
     Insert(key, inputVal);
     Guid outVal;
 
-    VERIFY_IS_FALSE(TryGetValue(key, outVal));
+    expect(!(TryGetValue(key, outVal))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithPartitionId)
+void Cases::WithPartitionId()
 {
     auto inputVal = Guid::NewGuid();
     Insert(QueryResourceProperties::Partition::PartitionId, inputVal);
     Guid outVal;
 
-    VERIFY_IS_TRUE(TryGetPartitionId(outVal));
-    VERIFY_ARE_EQUAL(inputVal, outVal);
+    expect(TryGetPartitionId(outVal)) << fatal;
+    expect(inputVal == outVal) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(WithReplicaId)
+void Cases::WithReplicaId()
 {
     int64 inputVal = 123456789;
     Insert(QueryResourceProperties::Replica::ReplicaId, inputVal);
     int64 outVal;
 
-    VERIFY_IS_TRUE(TryGetReplicaId(outVal));
-    VERIFY_ARE_EQUAL(inputVal, outVal);
+    expect(TryGetReplicaId(outVal)) << fatal;
+    expect(inputVal == outVal) << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestQueryRequestParameterParserUtilitySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithStringValue"_test = [] { Cases().WithStringValue(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithMissingStringValue"_test = [] { Cases().WithMissingStringValue(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithInt64Value"_test = [] { Cases().WithInt64Value(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithMissingInt64Value"_test = [] { Cases().WithMissingInt64Value(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithInvalidInt64FormatValue"_test = [] { Cases().WithInvalidInt64FormatValue(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithGuidValue"_test = [] { Cases().WithGuidValue(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithMissingGuidValue"_test = [] { Cases().WithMissingGuidValue(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithEmptyStringGuidValue"_test = [] { Cases().WithEmptyStringGuidValue(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithInvalidGuidStringValue"_test = [] { Cases().WithInvalidGuidStringValue(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithPartitionId"_test = [] { Cases().WithPartitionId(); };
+    "Unit/TestQueryRequestParameterParserUtilitySuite/WithReplicaId"_test = [] { Cases().WithReplicaId(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

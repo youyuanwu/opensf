@@ -10,54 +10,55 @@
 #include "Common/StringLiteral.h"
 #include "Common/TestPortHelper.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
 
 StringLiteral const TraceType("EndpointTest");
 
-BOOST_AUTO_TEST_SUITE(EndpointTests)
+namespace EndpointTests
+{
 
-BOOST_AUTO_TEST_CASE(LoopbackTest)
+static void LoopbackTest()
 {
     Endpoint e1(L"127.0.0.1");
-    BOOST_REQUIRE(e1.IsLoopback());
+    expect(e1.IsLoopback()) << fatal;
 
     Endpoint e2(L"127.0.1.1");
-    BOOST_REQUIRE(e2.IsLoopback());
+    expect(e2.IsLoopback()) << fatal;
 
     Endpoint e3(L"127.255.255.255");
-    BOOST_REQUIRE(e3.IsLoopback());
+    expect(e3.IsLoopback()) << fatal;
 
     Endpoint e4(L"128.0.0.1");
-    BOOST_REQUIRE(!e4.IsLoopback());
+    expect(!e4.IsLoopback()) << fatal;
 
     Endpoint e5(L"1.0.0.127");
-    BOOST_REQUIRE(!e5.IsLoopback());
+    expect(!e5.IsLoopback()) << fatal;
 
     Endpoint e6(L"1.1.1.1");
-    BOOST_REQUIRE(!e6.IsLoopback());
+    expect(!e6.IsLoopback()) << fatal;
 
     Endpoint e7(L"10.0.0.1");
-    BOOST_REQUIRE(!e7.IsLoopback());
+    expect(!e7.IsLoopback()) << fatal;
 
     Endpoint e8(L"0.0.0.0");
-    BOOST_REQUIRE(!e8.IsLoopback());
+    expect(!e8.IsLoopback()) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(SmbNameIpV4)
+static void SmbNameIpV4()
 {
     {
         wstring ip = L"10.0.0.1";
         Endpoint e(L"10.0.0.1");
         wstring smbName = e.AsSmbServerName();
         Trace.WriteInfo(TraceType, "SmbNameIpV4(1): {0}", smbName);
-        BOOST_REQUIRE(smbName == wformatString("\\\\{0}", ip));
+        expect(smbName == wformatString("\\\\{0}", ip)) << fatal;
     }
 
     {
@@ -65,18 +66,18 @@ BOOST_AUTO_TEST_CASE(SmbNameIpV4)
         Endpoint e(L"10.0.0.1", 1234);
         wstring smbName = e.AsSmbServerName();
         Trace.WriteInfo(TraceType, "SmbNameIpV4(2): {0}", smbName);
-        BOOST_REQUIRE(smbName == wformatString("\\\\{0}", ip));
+        expect(smbName == wformatString("\\\\{0}", ip)) << fatal;
     }
 }
 
-BOOST_AUTO_TEST_CASE(SmbNameIpV6)
+static void SmbNameIpV6()
 {
     {
         wstring ip = L"fe80::20d:56ff:fec6:131b";
         Endpoint e(L"fe80::20d:56ff:fec6:131b");
         wstring smbName = e.AsSmbServerName();
         Trace.WriteInfo(TraceType, "SmbNameIpV6(1): {0}", smbName);
-        BOOST_REQUIRE(smbName == wformatString("\\\\[{0}]", ip));
+        expect(smbName == wformatString("\\\\[{0}]", ip)) << fatal;
     }
 
     {
@@ -84,7 +85,7 @@ BOOST_AUTO_TEST_CASE(SmbNameIpV6)
         Endpoint e(L"fe80::20d:56ff:fec6:131b", 1234);
         wstring smbName = e.AsSmbServerName();
         Trace.WriteInfo(TraceType, "SmbNameIpV6(2): {0}", smbName);
-        BOOST_REQUIRE(smbName == wformatString("\\\\[{0}]", ip));
+        expect(smbName == wformatString("\\\\[{0}]", ip)) << fatal;
     }
 }
 
@@ -95,27 +96,27 @@ static void ToStringTestFunc(const wstring & ip, unsigned short port)
     Trace.WriteInfo(TraceType, "ConversionTest: ip = {0}, port = {1}, ToString = {2}", ip, port, s);
     if (e.IsIPv4())
     {
-        BOOST_REQUIRE(s == wformatString("{0}:{1}", ip, port));
+        expect(s == wformatString("{0}:{1}", ip, port)) << fatal;
     }
     else
     {
-        BOOST_REQUIRE(s == wformatString("[{0}]:{1}", ip, port));
+        expect(s == wformatString("[{0}]:{1}", ip, port)) << fatal;
     }
 }
 
-BOOST_AUTO_TEST_CASE(ToStringTestIpV4)
+static void ToStringTestIpV4()
 {
     ToStringTestFunc(L"10.0.0.1", 1234);
     ToStringTestFunc(L"10.0.0.1", 0);
 }
 
-BOOST_AUTO_TEST_CASE(ToStringTestIpV6)
+static void ToStringTestIpV6()
 {
     ToStringTestFunc(L"fe80::20d:56ff:fec6:131b", 2345);
     ToStringTestFunc(L"fe80::20d:56ff:fec6:131b", 0);
 }
 
-BOOST_AUTO_TEST_CASE(GetPortsInUse)
+static void GetPortsInUse()
 {
     auto ports = TestPortHelper::GetPortsInUse();
     for(auto const & port : ports)
@@ -123,49 +124,49 @@ BOOST_AUTO_TEST_CASE(GetPortsInUse)
         Trace.WriteInfo(TraceType, "port 0x{0:x} is in use", port);
     }
 
-    BOOST_REQUIRE(!ports.empty());
+    expect(!ports.empty()) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(Comparisons)
+static void Comparisons()
 {
     Endpoint a(L"10.0.0.1", 1234);
     Endpoint b(L"10.0.0.2", 1234);
-    VERIFY_IS_FALSE( a == b );
+    expect(!(a == b)) << fatal;
 
     Endpoint c(L"10.0.0.1", 1234);
-    VERIFY_IS_TRUE( a == c );
-    VERIFY_IS_FALSE( b == c );
+    expect(a == c) << fatal;
+    expect(!(b == c)) << fatal;
 
     Endpoint d(L"10.0.0.1", 999);
-    VERIFY_IS_FALSE( d == a );
-    VERIFY_IS_TRUE( d != a );
+    expect(!(d == a)) << fatal;
+    expect(d != a) << fatal;
 
-    VERIFY_IS_TRUE( a.EqualPrefix( b, 24 ) );
-    VERIFY_IS_TRUE( a.EqualPrefix( b, 30 ) );
-    VERIFY_IS_FALSE( a.EqualPrefix( b, 31 ) );
+    expect(a.EqualPrefix( b, 24 )) << fatal;
+    expect(a.EqualPrefix( b, 30 )) << fatal;
+    expect(!(a.EqualPrefix( b, 31 ))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(IPv6Comparisons)
+static void IPv6Comparisons()
 {
     Endpoint a(L"fe80::20d:56ff:fec6:131b", 1234 );
     Endpoint b(L"fe80::20d:56ff:fec6:131a", 1234 );
-    VERIFY_IS_TRUE( a != b );
-    VERIFY_IS_TRUE( a.EqualPrefix( b, 126 ) );
-    VERIFY_IS_TRUE( a.EqualPrefix( b, 0 ) );
-    VERIFY_IS_TRUE( a.EqualPrefix( b, 127 ) );
-    VERIFY_IS_FALSE( a.EqualPrefix( b, 128 ) );
+    expect(a != b) << fatal;
+    expect(a.EqualPrefix( b, 126 )) << fatal;
+    expect(a.EqualPrefix( b, 0 )) << fatal;
+    expect(a.EqualPrefix( b, 127 )) << fatal;
+    expect(!(a.EqualPrefix( b, 128 ))) << fatal;
 
     // Differ in the 126th bit
     Endpoint c(L"fe80::20d:56ff:fec6:131f", 1234 );
-    VERIFY_IS_FALSE( a.EqualPrefix( c, 126 ) );
-    VERIFY_IS_TRUE( a.EqualPrefix( c, 125 ) );
+    expect(!(a.EqualPrefix( c, 126 ))) << fatal;
+    expect(a.EqualPrefix( c, 125 )) << fatal;
 
-    VERIFY_IS_TRUE( b.LessPrefix( a, 128 ) );
-    VERIFY_IS_TRUE( a.LessPrefix( c, 128 ) );
-    VERIFY_IS_FALSE( a.LessPrefix( c, 120 ) );
+    expect(b.LessPrefix( a, 128 )) << fatal;
+    expect(a.LessPrefix( c, 128 )) << fatal;
+    expect(!(a.LessPrefix( c, 120 ))) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ConstConstructors)
+static void ConstConstructors()
 {
     const sockaddr_in6 LinkLocal = { AF_INET6,
         0,
@@ -176,59 +177,59 @@ BOOST_AUTO_TEST_CASE(ConstConstructors)
     Trace.WriteNoise(TraceType, "{0}", e);
 }
 
-BOOST_AUTO_TEST_CASE(SmokeTest)
+static void SmokeTest()
 {
     Common::Endpoint address(std::wstring(L"FE80::1:2:3:4"));
     Trace.WriteNoise(TraceType, "{0}", address);
 
     Common::Endpoint address2(L"FE80::1:2:3:4");
-    VERIFY_IS_TRUE(address == address2);
+    expect(address == address2) << fatal;
 
-    VERIFY_IS_TRUE(address.IsLinkLocal());
-    VERIFY_IS_TRUE(address.IsIPV6());
-    VERIFY_IS_FALSE(address.IsIPV4());
+    expect(address.IsLinkLocal()) << fatal;
+    expect(address.IsIPV6()) << fatal;
+    expect(!(address.IsIPV4())) << fatal;
 
 
     Common::Endpoint address5(L"FE80::1:2:3:4:5");
-    VERIFY_IS_TRUE(address5.IsLinkLocal());
-    VERIFY_IS_FALSE(address5.IsSiteLocal());
+    expect(address5.IsLinkLocal()) << fatal;
+    expect(!(address5.IsSiteLocal())) << fatal;
 
     Common::Endpoint address3(std::wstring(L"127.128.129.130"));
     Trace.WriteNoise(TraceType, "{0}", address3);
 
     Common::Endpoint address4(L"127.128.129.130");
-    VERIFY_IS_TRUE(address3 == address4);
+    expect(address3 == address4) << fatal;
 
-    VERIFY_IS_TRUE(address3.IsIPV4());
-    VERIFY_IS_FALSE(address3.IsIPV6());
-    VERIFY_IS_FALSE(address3.IsLinkLocal());
+    expect(address3.IsIPV4()) << fatal;
+    expect(!(address3.IsIPV6())) << fatal;
+    expect(!(address3.IsLinkLocal())) << fatal;
 
     Common::Endpoint address6(L"169.254.0.0");
-    VERIFY_IS_TRUE(address6.IsLinkLocal());
+    expect(address6.IsLinkLocal()) << fatal;
 
     Common::Endpoint address7(L"10.11.10.23");
-    VERIFY_IS_TRUE(address7.IsSiteLocal());
+    expect(address7.IsSiteLocal()) << fatal;
 
     Common::Endpoint address8(L"192.168.0.1");
-    VERIFY_IS_TRUE(address8.IsSiteLocal());
+    expect(address8.IsSiteLocal()) << fatal;
 
     Common::Endpoint address9(L"172.32.254.254");
-    VERIFY_IS_FALSE(address9.IsSiteLocal());
+    expect(!(address9.IsSiteLocal())) << fatal;
     Common::Endpoint address10(L"172.31.0.0");
-    VERIFY_IS_TRUE(address10.IsSiteLocal());
+    expect(address10.IsSiteLocal()) << fatal;
 
     Common::Endpoint address11(L"fec0::f090:20b:dbff:fe44:ebda");
-    VERIFY_IS_FALSE(address11.IsLinkLocal());
-    VERIFY_IS_TRUE(address11.IsSiteLocal());
+    expect(!(address11.IsLinkLocal())) << fatal;
+    expect(address11.IsSiteLocal()) << fatal;
 
     Common::Endpoint address12(L"fec0::f70f:0:5efe:157.56.48.15");
-    VERIFY_IS_FALSE(address12.IsLinkLocal());
-    VERIFY_IS_TRUE(address12.IsSiteLocal());
+    expect(!(address12.IsLinkLocal())) << fatal;
+    expect(address12.IsSiteLocal()) << fatal;
 
 }
 
 #ifndef PLATFORM_UNIX
-BOOST_AUTO_TEST_CASE(SockaddrConstructor)
+static void SockaddrConstructor()
 {
     sockaddr_in6 in6Addr = { AF_INET6,
         htons(3343),
@@ -246,17 +247,34 @@ BOOST_AUTO_TEST_CASE(SockaddrConstructor)
     0xb6 },
     13 };
     Endpoint e( * reinterpret_cast<sockaddr*>( &in6Addr ) );
-    VERIFY_IS_TRUE( e.EqualAddress( Endpoint( L"fe80::d0:b7ff:fe82:42b6%13",
-        3343 ) ) );
-    VERIFY_IS_TRUE( e.Port == 3343 );
-    VERIFY_IS_TRUE( e.ScopeId == 13 );
-    VERIFY_IS_TRUE( e.IsLinkLocal() );
-    VERIFY_IS_TRUE( e.IsIPV6() );
-    VERIFY_IS_TRUE( e.AddressLength == sizeof( sockaddr_in6 ) );
+    expect(e.EqualAddress( Endpoint( L"fe80::d0:b7ff:fe82:42b6%13",
+        3343 ) )) << fatal;
+    expect(e.Port == 3343) << fatal;
+    expect(e.ScopeId == 13) << fatal;
+    expect(e.IsLinkLocal()) << fatal;
+    expect(e.IsIPV6()) << fatal;
+    expect(e.AddressLength == sizeof( sockaddr_in6 )) << fatal;
 };
 #endif
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"EndpointTests"> tests = []
+{
+    using boost::ut::operator""_test;
+    "EndpointTests/LoopbackTest"_test = LoopbackTest;
+    "EndpointTests/SmbNameIpV4"_test = SmbNameIpV4;
+    "EndpointTests/SmbNameIpV6"_test = SmbNameIpV6;
+    "EndpointTests/ToStringTestIpV4"_test = ToStringTestIpV4;
+    "EndpointTests/ToStringTestIpV6"_test = ToStringTestIpV6;
+    "EndpointTests/GetPortsInUse"_test = GetPortsInUse;
+    "EndpointTests/Comparisons"_test = Comparisons;
+    "EndpointTests/IPv6Comparisons"_test = IPv6Comparisons;
+    "EndpointTests/ConstConstructors"_test = ConstConstructors;
+    "EndpointTests/SmokeTest"_test = SmokeTest;
+#ifndef PLATFORM_UNIX
+    "EndpointTests/SockaddrConstructor"_test = SockaddrConstructor;
+#endif
+};
+}
 
 #if 0 // move to IpPrefix.Test.cpp
 void TestEndpoints::GeneratePrefixFromAddress()
@@ -266,17 +284,17 @@ void TestEndpoints::GeneratePrefixFromAddress()
 
         prefix.ZeroNonPrefixBits();
 
-        VERIFY_IS_TRUE( prefix.GetAddress() == Endpoint( L"FE80::1:2:3:0" ) );
+        expect(prefix.GetAddress() == Endpoint( L"FE80::1:2:3:0" )) << fatal;
     }
 
     {
         IPPrefix prefix1( Endpoint( L"172.24.1.2" ), 10 );
 
-        VERIFY_IS_FALSE( prefix1.GetAddress() == Endpoint( L"172.0.0.0" ) );
+        expect(!(prefix1.GetAddress() == Endpoint( L"172.0.0.0" ))) << fatal;
 
         prefix1.ZeroNonPrefixBits();
 
-        VERIFY_IS_TRUE( prefix1.GetAddress() == Endpoint( L"172.0.0.0" ) );
+        expect(prefix1.GetAddress() == Endpoint( L"172.0.0.0" )) << fatal;
     }
 
     {
@@ -284,7 +302,7 @@ void TestEndpoints::GeneratePrefixFromAddress()
 
         prefix2.ZeroNonPrefixBits();
 
-        VERIFY_IS_TRUE( prefix2.GetAddress() == Endpoint( L"fe80::1:2:3:4" ) );
+        expect(prefix2.GetAddress() == Endpoint( L"fe80::1:2:3:4" )) << fatal;
     }
 
     {
@@ -292,7 +310,7 @@ void TestEndpoints::GeneratePrefixFromAddress()
 
         prefix3.ZeroNonPrefixBits();
 
-        VERIFY_IS_TRUE( prefix3.GetAddress() == Endpoint( L"::" ) );
+        expect(prefix3.GetAddress() == Endpoint( L"::" )) << fatal;
     }
 
     {
@@ -300,7 +318,7 @@ void TestEndpoints::GeneratePrefixFromAddress()
 
         prefix4.ZeroNonPrefixBits();
 
-        VERIFY_IS_TRUE( prefix4.GetAddress() == Endpoint( L"fe80::1:2:0:0" ) );
+        expect(prefix4.GetAddress() == Endpoint( L"fe80::1:2:0:0" )) << fatal;
     }
 }
 #endif

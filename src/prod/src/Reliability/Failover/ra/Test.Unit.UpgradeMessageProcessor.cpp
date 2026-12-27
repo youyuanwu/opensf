@@ -6,8 +6,11 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include "Test.Utility.Upgrade.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -47,10 +50,10 @@ private:
 class TestUpgradeMessageProcessor
 {
 protected:
-    TestUpgradeMessageProcessor() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestUpgradeMessageProcessor() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestUpgradeMessageProcessor() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestUpgradeMessageProcessor() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
        
     void CancelWithInstanceIdAfterCancelSendsReplyTestHelper(uint64 initialInstanceId, uint64 newInstanceId);
     void UpgradeDropTestHelper(uint64 upgradeInstanceId, uint64 cancelInstanceId);
@@ -373,16 +376,59 @@ void TestUpgradeMessageProcessor::CancelWithHigherInstanceSendsReplyTestHelper(U
 	VerifyUpgradeIsInExpectedStateAndClosed(finalState, initialUpgrade);
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestUpgradeMessageProcessorSuite,TestUpgradeMessageProcessor)
+namespace TestUpgradeMessageProcessorSuite
+{
+struct Cases : TestUpgradeMessageProcessor
+{
+    void IsUpgrading_NotFoundEntry();
+    void IsUpgrading_Completed();
+    void IsUpgrading_AfterCancel();
+    void IsUpgrading_InProgress();
+    void IsUpgrading_InProgress_Closed();
+    void NewUpgradesAreAddedAndStarted();
+    void UpgradeMessageWithSmallerInstanceIdIsIgnored();
+    void CallingProcessUpgradeAfterCloseIsNoOpAndStateMachineIsClosed();
+    void CloseClosesAllStateMachines();
+    void UpgradeMessageWithEqualInstanceIdCausesReplyToBeSentIfComplete();
+    void UpgradeMessageWithEqualInstanceIdDoesNotSendReplyIfIncomplete();
+    void UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeCompleteStartsNewUpgradeAndIsNotARollback();
+    void UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeImmediatelyCancellableCancelsOldAndStartsNewUpgrade();
+    void UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNonCancellableIsQueuedAndResumed();
+    void UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNoRollbackAllowedIsDropped();
+    void QueuedUpgradesAreClosedWhenStateMachineIsClosed();
+    void UpgradeMessageWithEqualToQueuedInstanceIdIsIgnored();
+    void UpgradeMessageWithGreaterThenCurrentButLessThanQueuedIsIgnored();
+    void MultipleUpgradesCanBeStartedAtTheSameTime();
+    void CancelWithNoUpgradeSendsCancelReply();
+    void CancelWithLowerInstanceIdIsIgnoredAfterCancel();
+    void CancelWithLowerInstanceIdIsIgnoredAfterUpgrade();
+    void CancelWithEqualInstanceIdAfterCancelSendsReply();
+    void CancelWithHigherInstanceIdAfterCancelSendsReply();
+    void CancelWithEqualInstanceIdAfterCompletedUpgradeSendsCancelReply();
+    void CancelWithEqualInstanceIdWithUpgradeNonCancellableSendsCancelReply();
+    void CancelWithHigherInstanceIdAfterCompletedUpgradeSendsCancelReply();
+    void UpgradeWithLowerInstanceIdIsIgnoredAfterCancel();
+    void UpgradeWithEqualInstanceIdIsProcessedAfterCancel();
+    void UpgradeWithHigherInstanceIdIsProcessedAfterCancel();
+    void CancelWithInstanceIdLessThanInitialIsDroppedAfterQueuedUpgrade();
+    void CancelWithInstanceIdEqualToInitialIsDroppedAfterQueuedUpgrade();
+    void CancelWithInstanceIdGreaterThanInitialAndLessThanQueuedIsDroppedAfterQueuedUpgrade();
+    void CancelWithInstanceIdEqualToQueuedIsDroppedAfterQueuedUpgrade();
+    void CancelWithInstanceIdGreaterThanQueuedIsDroppedAfterQueuedUpgrade();
+    void CancelWithHigherInstanceIdWithUpgradeCompleteIsSentImmediately();
+    void CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIsSentImmediately();
+    void CancelWithHigherInstanceIdWithUpgradeNotCancellableIsDropped();
+};
 
-BOOST_AUTO_TEST_CASE(IsUpgrading_NotFoundEntry)
+void Cases::IsUpgrading_NotFoundEntry()
 {
     VerifyIsInProgress(App1Name, false);
 }
 
-BOOST_AUTO_TEST_CASE(IsUpgrading_Completed)
+void Cases::IsUpgrading_Completed()
 {
     auto sm = CreateStateMachineWithSingleSyncActionThatGoesToCompleted(1);
 
@@ -391,14 +437,14 @@ BOOST_AUTO_TEST_CASE(IsUpgrading_Completed)
     VerifyIsInProgress(App1Name, false);
 }
 
-BOOST_AUTO_TEST_CASE(IsUpgrading_AfterCancel)
+void Cases::IsUpgrading_AfterCancel()
 {
     CreateAndProcessCancelUpgradeContext(App1Name, 1);
 
     VerifyIsInProgress(App1Name, false);
 }
 
-BOOST_AUTO_TEST_CASE(IsUpgrading_InProgress)
+void Cases::IsUpgrading_InProgress()
 {
     AsyncStateActionCompleteCallback callback;
     auto upgrade = CreateStateMachineWithSingleAction(1, [&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
@@ -412,7 +458,7 @@ BOOST_AUTO_TEST_CASE(IsUpgrading_InProgress)
     VerifyIsInProgress(App1Name, true);
 }
 
-BOOST_AUTO_TEST_CASE(IsUpgrading_InProgress_Closed)
+void Cases::IsUpgrading_InProgress_Closed()
 {
     auto upgrade = CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(1);
 
@@ -423,7 +469,7 @@ BOOST_AUTO_TEST_CASE(IsUpgrading_InProgress_Closed)
     VerifyIsInProgress(App1Name, false);
 }
 
-BOOST_AUTO_TEST_CASE(NewUpgradesAreAddedAndStarted)
+void Cases::NewUpgradesAreAddedAndStarted()
 {
     auto sm = CreateStateMachineWithSingleSyncActionThatGoesToCompleted(1);
 
@@ -435,7 +481,7 @@ BOOST_AUTO_TEST_CASE(NewUpgradesAreAddedAndStarted)
     VerifyStateMachineReceivedNoRollbackSnapshot(sm);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithSmallerInstanceIdIsIgnored)
+void Cases::UpgradeMessageWithSmallerInstanceIdIsIgnored()
 {
     auto temp = CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(2);
     auto initialUpgrade = temp;
@@ -455,7 +501,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithSmallerInstanceIdIsIgnored)
     VerifyUpgradeMapContainsSingleApplicationWithNoCancellation(initialUpgrade.get());
 }
 
-BOOST_AUTO_TEST_CASE(CallingProcessUpgradeAfterCloseIsNoOpAndStateMachineIsClosed)
+void Cases::CallingProcessUpgradeAfterCloseIsNoOpAndStateMachineIsClosed()
 {
     auto sm = CreateStateMachineWithSingleSyncActionThatGoesToCompleted(1);
 
@@ -466,7 +512,7 @@ BOOST_AUTO_TEST_CASE(CallingProcessUpgradeAfterCloseIsNoOpAndStateMachineIsClose
     VerifyUpgradeMapIsEmpty();
 }
 
-BOOST_AUTO_TEST_CASE(CloseClosesAllStateMachines)
+void Cases::CloseClosesAllStateMachines()
 {
     auto sm = CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(1);
         
@@ -487,7 +533,7 @@ BOOST_AUTO_TEST_CASE(CloseClosesAllStateMachines)
     VerifyUpgradeMapIsEmpty();
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithEqualInstanceIdCausesReplyToBeSentIfComplete)
+void Cases::UpgradeMessageWithEqualInstanceIdCausesReplyToBeSentIfComplete()
 {
     bool oldUpgradeReplySent = false;
     bool newUpgradeReplySent = false;
@@ -518,7 +564,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithEqualInstanceIdCausesReplyToBeSentIfCompl
     VerifyUpgradeMapContainsSingleApplicationWithNoCancellation(sm.get());
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithEqualInstanceIdDoesNotSendReplyIfIncomplete)
+void Cases::UpgradeMessageWithEqualInstanceIdDoesNotSendReplyIfIncomplete()
 {
     bool oldUpgradeReplySent = false;
     bool newUpgradeReplySent = false;
@@ -547,7 +593,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithEqualInstanceIdDoesNotSendReplyIfIncomple
     VerifyUpgradeMapContainsSingleApplicationWithNoCancellation(sm.get());
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeCompleteStartsNewUpgradeAndIsNotARollback)
+void Cases::UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeCompleteStartsNewUpgradeAndIsNotARollback()
 {
     auto oldUpgrade = CreateStateMachineWithSingleSyncActionThatGoesToCompleted(1);
     auto newUpgrade = CreateStateMachineWithSingleSyncActionThatGoesToCompleted(2);
@@ -566,7 +612,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeComplet
     VerifyStateMachineReceivedNoRollbackSnapshot(newUpgrade);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeImmediatelyCancellableCancelsOldAndStartsNewUpgrade)
+void Cases::UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeImmediatelyCancellableCancelsOldAndStartsNewUpgrade()
 {
     // cancellable because the old upgrade is in an async state where it can be immediately cancelled
     // this also tests that it gets closed properly
@@ -607,7 +653,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeImmedia
     VerifyStateMachineReceivedCorrectRollbackSnapshot(newUpgrade, UpgradeStateName::Test1);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNonCancellableIsQueuedAndResumed)
+void Cases::UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNonCancellableIsQueuedAndResumed()
 {
     // Setup an upgrade which is in an async state
     AsyncStateActionCompleteCallback callback;
@@ -656,7 +702,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNonCanc
     VerifyIsInProgress(App1Name, false);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNoRollbackAllowedIsDropped)
+void Cases::UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNoRollbackAllowedIsDropped()
 {
     // Setup an upgrade which is in an async state
     AsyncStateActionCompleteCallback callback;
@@ -685,7 +731,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNoRollb
     callback(UpgradeStateName::Completed);
 }
 
-BOOST_AUTO_TEST_CASE(QueuedUpgradesAreClosedWhenStateMachineIsClosed)
+void Cases::QueuedUpgradesAreClosedWhenStateMachineIsClosed()
 {
     // Setup an upgrade which is in an async state
     AsyncStateActionCompleteCallback callback;
@@ -711,7 +757,7 @@ BOOST_AUTO_TEST_CASE(QueuedUpgradesAreClosedWhenStateMachineIsClosed)
     Verify::IsTrue(newUpgrade->IsClosed);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithEqualToQueuedInstanceIdIsIgnored)
+void Cases::UpgradeMessageWithEqualToQueuedInstanceIdIsIgnored()
 {
     // Setup an upgrade which is in an async state
     AsyncStateActionCompleteCallback callback;
@@ -736,7 +782,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithEqualToQueuedInstanceIdIsIgnored)
     VerifyUpgradeMapContainsSingleApplicationWithNoCancellationWithQueuedUpgrade(oldUpgrade.get(), newUpgrade.get());
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterThenCurrentButLessThanQueuedIsIgnored)
+void Cases::UpgradeMessageWithGreaterThenCurrentButLessThanQueuedIsIgnored()
 {
     // Setup an upgrade which is in an async state
     AsyncStateActionCompleteCallback callback;
@@ -763,7 +809,7 @@ BOOST_AUTO_TEST_CASE(UpgradeMessageWithGreaterThenCurrentButLessThanQueuedIsIgno
     VerifyUpgradeMapContainsSingleApplicationWithNoCancellationWithQueuedUpgrade(oldUpgrade.get(), newUpgrade.get());
 }
 
-BOOST_AUTO_TEST_CASE(MultipleUpgradesCanBeStartedAtTheSameTime)
+void Cases::MultipleUpgradesCanBeStartedAtTheSameTime()
 {
     auto u1 = CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(1);
     auto u2 = CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(1);
@@ -775,7 +821,7 @@ BOOST_AUTO_TEST_CASE(MultipleUpgradesCanBeStartedAtTheSameTime)
     Verify::AreEqual(UpgradeStateName::Test1, u2->CurrentState);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithNoUpgradeSendsCancelReply)
+void Cases::CancelWithNoUpgradeSendsCancelReply()
 {
     auto ptr = CreateAndProcessCancelUpgradeContext(App1Name, 1);
 
@@ -784,7 +830,7 @@ BOOST_AUTO_TEST_CASE(CancelWithNoUpgradeSendsCancelReply)
     VerifySendReplyExecutedOnce(ptr);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithLowerInstanceIdIsIgnoredAfterCancel)
+void Cases::CancelWithLowerInstanceIdIsIgnoredAfterCancel()
 {
     // initial with seq 4
     auto initial = CreateAndProcessCancelUpgradeContext(App1Name, 4);
@@ -796,7 +842,7 @@ BOOST_AUTO_TEST_CASE(CancelWithLowerInstanceIdIsIgnoredAfterCancel)
     VerifySendReplyNotExecuted(ptr);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithLowerInstanceIdIsIgnoredAfterUpgrade)
+void Cases::CancelWithLowerInstanceIdIsIgnoredAfterUpgrade()
 {
     // initial with seq 4
     auto u1 = CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(4);
@@ -810,21 +856,21 @@ BOOST_AUTO_TEST_CASE(CancelWithLowerInstanceIdIsIgnoredAfterUpgrade)
 }
 
 
-BOOST_AUTO_TEST_CASE(CancelWithEqualInstanceIdAfterCancelSendsReply)
+void Cases::CancelWithEqualInstanceIdAfterCancelSendsReply()
 {
     uint64 initial = 1;
     uint64 next = 1;
     CancelWithInstanceIdAfterCancelSendsReplyTestHelper(initial, next);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithHigherInstanceIdAfterCancelSendsReply)
+void Cases::CancelWithHigherInstanceIdAfterCancelSendsReply()
 {
     uint64 initial = 1;
     uint64 next = 2;
     CancelWithInstanceIdAfterCancelSendsReplyTestHelper(initial, next);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithEqualInstanceIdAfterCompletedUpgradeSendsCancelReply)
+void Cases::CancelWithEqualInstanceIdAfterCompletedUpgradeSendsCancelReply()
 {
     auto upgrade = CreateStateMachineWithSingleSyncActionThatGoesToCompleted(2);
 
@@ -836,7 +882,7 @@ BOOST_AUTO_TEST_CASE(CancelWithEqualInstanceIdAfterCompletedUpgradeSendsCancelRe
     VerifySendReplyExecutedOnce(cancelRequest);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithEqualInstanceIdWithUpgradeNonCancellableSendsCancelReply)
+void Cases::CancelWithEqualInstanceIdWithUpgradeNonCancellableSendsCancelReply()
 {
     AsyncStateActionCompleteCallback callback;
     auto initialUpgrade = CreateStateMachineWithSingleAction(2, [&] (UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
@@ -867,7 +913,7 @@ BOOST_AUTO_TEST_CASE(CancelWithEqualInstanceIdWithUpgradeNonCancellableSendsCanc
     VerifyUpgradeIsInExpectedStateAndOpen(UpgradeStateName::Completed, initialUpgrade);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithHigherInstanceIdAfterCompletedUpgradeSendsCancelReply)
+void Cases::CancelWithHigherInstanceIdAfterCompletedUpgradeSendsCancelReply()
 {
     int sendReplyCount = 0;
 
@@ -887,7 +933,7 @@ BOOST_AUTO_TEST_CASE(CancelWithHigherInstanceIdAfterCompletedUpgradeSendsCancelR
 }
 
 
-BOOST_AUTO_TEST_CASE(UpgradeWithLowerInstanceIdIsIgnoredAfterCancel)
+void Cases::UpgradeWithLowerInstanceIdIsIgnoredAfterCancel()
 {
     uint64 cancelInstanceId = 2;
     uint64 upgradeInstanceId = 1;
@@ -895,14 +941,14 @@ BOOST_AUTO_TEST_CASE(UpgradeWithLowerInstanceIdIsIgnoredAfterCancel)
 }
 
 
-BOOST_AUTO_TEST_CASE(UpgradeWithEqualInstanceIdIsProcessedAfterCancel)
+void Cases::UpgradeWithEqualInstanceIdIsProcessedAfterCancel()
 {
     uint64 cancelInstanceId = 1;
     uint64 upgradeInstanceId = 1;
     UpgradeProcessedAfterCancelTestHelper(upgradeInstanceId, cancelInstanceId);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradeWithHigherInstanceIdIsProcessedAfterCancel)
+void Cases::UpgradeWithHigherInstanceIdIsProcessedAfterCancel()
 {
     uint64 cancelInstanceId = 1;
     uint64 upgradeInstanceId =2;
@@ -910,44 +956,44 @@ BOOST_AUTO_TEST_CASE(UpgradeWithHigherInstanceIdIsProcessedAfterCancel)
 }
 
 
-BOOST_AUTO_TEST_CASE(CancelWithInstanceIdLessThanInitialIsDroppedAfterQueuedUpgrade)
+void Cases::CancelWithInstanceIdLessThanInitialIsDroppedAfterQueuedUpgrade()
 {
     uint64 initial = 2, queued = 4, cancel = 1;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithInstanceIdEqualToInitialIsDroppedAfterQueuedUpgrade)
+void Cases::CancelWithInstanceIdEqualToInitialIsDroppedAfterQueuedUpgrade()
 {
     uint64 initial = 2, queued = 4, cancel = 2;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithInstanceIdGreaterThanInitialAndLessThanQueuedIsDroppedAfterQueuedUpgrade)
+void Cases::CancelWithInstanceIdGreaterThanInitialAndLessThanQueuedIsDroppedAfterQueuedUpgrade()
 {
     uint64 initial = 2, queued = 4, cancel = 3;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithInstanceIdEqualToQueuedIsDroppedAfterQueuedUpgrade)
+void Cases::CancelWithInstanceIdEqualToQueuedIsDroppedAfterQueuedUpgrade()
 {
     uint64 initial = 2, queued = 4, cancel = 4;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithInstanceIdGreaterThanQueuedIsDroppedAfterQueuedUpgrade)
+void Cases::CancelWithInstanceIdGreaterThanQueuedIsDroppedAfterQueuedUpgrade()
 {
     uint64 initial = 2, queued = 4, cancel = 5;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
 
-BOOST_AUTO_TEST_CASE(CancelWithHigherInstanceIdWithUpgradeCompleteIsSentImmediately)
+void Cases::CancelWithHigherInstanceIdWithUpgradeCompleteIsSentImmediately()
 {
     uint64 const upgradeInstance = 2;
     CancelWithHigherInstanceSendsReplyTestHelper(CreateStateMachineWithSingleSyncActionThatGoesToCompleted(upgradeInstance));
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIsSentImmediately)
+void Cases::CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIsSentImmediately()
 {
     uint64 const upgradeInstance = 2;
 
@@ -968,7 +1014,7 @@ BOOST_AUTO_TEST_CASE(CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIs
     callback(UpgradeStateName::Completed);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWithHigherInstanceIdWithUpgradeNotCancellableIsDropped)
+void Cases::CancelWithHigherInstanceIdWithUpgradeNotCancellableIsDropped()
 {
     uint64 upgradeInstance = 1, cancelInstance = 2;
 
@@ -1008,6 +1054,48 @@ BOOST_AUTO_TEST_CASE(CancelWithHigherInstanceIdWithUpgradeNotCancellableIsDroppe
     VerifyUpgradeMapContainsSingleApplicationWithNoCancellation(initialUpgrade.get());
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestUpgradeMessageProcessorSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestUpgradeMessageProcessorSuite/IsUpgrading_NotFoundEntry"_test = [] { Cases().IsUpgrading_NotFoundEntry(); };
+    "Unit/TestUpgradeMessageProcessorSuite/IsUpgrading_Completed"_test = [] { Cases().IsUpgrading_Completed(); };
+    "Unit/TestUpgradeMessageProcessorSuite/IsUpgrading_AfterCancel"_test = [] { Cases().IsUpgrading_AfterCancel(); };
+    "Unit/TestUpgradeMessageProcessorSuite/IsUpgrading_InProgress"_test = [] { Cases().IsUpgrading_InProgress(); };
+    "Unit/TestUpgradeMessageProcessorSuite/IsUpgrading_InProgress_Closed"_test = [] { Cases().IsUpgrading_InProgress_Closed(); };
+    "Unit/TestUpgradeMessageProcessorSuite/NewUpgradesAreAddedAndStarted"_test = [] { Cases().NewUpgradesAreAddedAndStarted(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithSmallerInstanceIdIsIgnored"_test = [] { Cases().UpgradeMessageWithSmallerInstanceIdIsIgnored(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CallingProcessUpgradeAfterCloseIsNoOpAndStateMachineIsClosed"_test = [] { Cases().CallingProcessUpgradeAfterCloseIsNoOpAndStateMachineIsClosed(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CloseClosesAllStateMachines"_test = [] { Cases().CloseClosesAllStateMachines(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithEqualInstanceIdCausesReplyToBeSentIfComplete"_test = [] { Cases().UpgradeMessageWithEqualInstanceIdCausesReplyToBeSentIfComplete(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithEqualInstanceIdDoesNotSendReplyIfIncomplete"_test = [] { Cases().UpgradeMessageWithEqualInstanceIdDoesNotSendReplyIfIncomplete(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeCompleteStartsNewUpgradeAndIsNotARollback"_test = [] { Cases().UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeCompleteStartsNewUpgradeAndIsNotARollback(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeImmediatelyCancellableCancelsOldAndStartsNewUpgrade"_test = [] { Cases().UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeImmediatelyCancellableCancelsOldAndStartsNewUpgrade(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNonCancellableIsQueuedAndResumed"_test = [] { Cases().UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNonCancellableIsQueuedAndResumed(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNoRollbackAllowedIsDropped"_test = [] { Cases().UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNoRollbackAllowedIsDropped(); };
+    "Unit/TestUpgradeMessageProcessorSuite/QueuedUpgradesAreClosedWhenStateMachineIsClosed"_test = [] { Cases().QueuedUpgradesAreClosedWhenStateMachineIsClosed(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithEqualToQueuedInstanceIdIsIgnored"_test = [] { Cases().UpgradeMessageWithEqualToQueuedInstanceIdIsIgnored(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeMessageWithGreaterThenCurrentButLessThanQueuedIsIgnored"_test = [] { Cases().UpgradeMessageWithGreaterThenCurrentButLessThanQueuedIsIgnored(); };
+    "Unit/TestUpgradeMessageProcessorSuite/MultipleUpgradesCanBeStartedAtTheSameTime"_test = [] { Cases().MultipleUpgradesCanBeStartedAtTheSameTime(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithNoUpgradeSendsCancelReply"_test = [] { Cases().CancelWithNoUpgradeSendsCancelReply(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithLowerInstanceIdIsIgnoredAfterCancel"_test = [] { Cases().CancelWithLowerInstanceIdIsIgnoredAfterCancel(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithLowerInstanceIdIsIgnoredAfterUpgrade"_test = [] { Cases().CancelWithLowerInstanceIdIsIgnoredAfterUpgrade(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithEqualInstanceIdAfterCancelSendsReply"_test = [] { Cases().CancelWithEqualInstanceIdAfterCancelSendsReply(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithHigherInstanceIdAfterCancelSendsReply"_test = [] { Cases().CancelWithHigherInstanceIdAfterCancelSendsReply(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithEqualInstanceIdAfterCompletedUpgradeSendsCancelReply"_test = [] { Cases().CancelWithEqualInstanceIdAfterCompletedUpgradeSendsCancelReply(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithEqualInstanceIdWithUpgradeNonCancellableSendsCancelReply"_test = [] { Cases().CancelWithEqualInstanceIdWithUpgradeNonCancellableSendsCancelReply(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithHigherInstanceIdAfterCompletedUpgradeSendsCancelReply"_test = [] { Cases().CancelWithHigherInstanceIdAfterCompletedUpgradeSendsCancelReply(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeWithLowerInstanceIdIsIgnoredAfterCancel"_test = [] { Cases().UpgradeWithLowerInstanceIdIsIgnoredAfterCancel(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeWithEqualInstanceIdIsProcessedAfterCancel"_test = [] { Cases().UpgradeWithEqualInstanceIdIsProcessedAfterCancel(); };
+    "Unit/TestUpgradeMessageProcessorSuite/UpgradeWithHigherInstanceIdIsProcessedAfterCancel"_test = [] { Cases().UpgradeWithHigherInstanceIdIsProcessedAfterCancel(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithInstanceIdLessThanInitialIsDroppedAfterQueuedUpgrade"_test = [] { Cases().CancelWithInstanceIdLessThanInitialIsDroppedAfterQueuedUpgrade(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithInstanceIdEqualToInitialIsDroppedAfterQueuedUpgrade"_test = [] { Cases().CancelWithInstanceIdEqualToInitialIsDroppedAfterQueuedUpgrade(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithInstanceIdGreaterThanInitialAndLessThanQueuedIsDroppedAfterQueuedUpgrade"_test = [] { Cases().CancelWithInstanceIdGreaterThanInitialAndLessThanQueuedIsDroppedAfterQueuedUpgrade(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithInstanceIdEqualToQueuedIsDroppedAfterQueuedUpgrade"_test = [] { Cases().CancelWithInstanceIdEqualToQueuedIsDroppedAfterQueuedUpgrade(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithInstanceIdGreaterThanQueuedIsDroppedAfterQueuedUpgrade"_test = [] { Cases().CancelWithInstanceIdGreaterThanQueuedIsDroppedAfterQueuedUpgrade(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithHigherInstanceIdWithUpgradeCompleteIsSentImmediately"_test = [] { Cases().CancelWithHigherInstanceIdWithUpgradeCompleteIsSentImmediately(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIsSentImmediately"_test = [] { Cases().CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIsSentImmediately(); };
+    "Unit/TestUpgradeMessageProcessorSuite/CancelWithHigherInstanceIdWithUpgradeNotCancellableIsDropped"_test = [] { Cases().CancelWithHigherInstanceIdWithUpgradeNotCancellableIsDropped(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

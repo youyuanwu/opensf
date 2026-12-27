@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -22,27 +23,44 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestPLBBalancingWithConstraintViolation() { 
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestPLBBalancingWithConstraintViolation()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         shared_ptr<TestFM> fm_;
     };
 
 
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBBalancingWithConstraintViolationSuite,TestPLBBalancingWithConstraintViolation)
+    namespace TestPLBBalancingWithConstraintViolationSuite
+    {
+    struct Cases : TestPLBBalancingWithConstraintViolation
+    {
+        void BalancingWithBlockListViolationsTest();
+        void BalancingWithDomainViolationsTest();
+        void BalancingWithAffinityViolationsTest();
+        void BalancingWithAffinityViolationsChildTargetLargerTest();
+        void BalancingWithCapacityViolationTest();
+        void DefragWithCapacityViolationTest();
+        void DefragWithAffinityViolationTest();
+        void AffinityViolationWithoutIntermediateOvercommitTest();
+        void AffinityViolationWithoutIntermediateOvercommitTest2();
+        void BalancingWithMultipleViolationsTest();
+        void BalancingWithUnderloadedFaultDomainTest2();
+        void BalancingWithScaleoutCountViolationsTest1();
+        void BalancingMakesAffinityViolation();
+    };
 
-    BOOST_AUTO_TEST_CASE(BalancingWithBlockListViolationsTest)
+    void Cases::BalancingWithBlockListViolationsTest()
     {
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "BalancingWithBlockListViolationsTest");
         PLBConfigScopeChange(ConstraintCheckSearchTimeout, TimeSpan, TimeSpan::Zero);
@@ -80,11 +98,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(0u < actionList.size());
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"* move * *=>3", value)));
+        expect(0u < actionList.size()) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(L"* move * *=>3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithDomainViolationsTest)
+    void Cases::BalancingWithDomainViolationsTest()
     {
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "BalancingWithDomainViolationsTest");
         PLBConfigScopeChange(ConstraintCheckSearchTimeout, TimeSpan, TimeSpan::Zero);
@@ -124,10 +142,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(0u < actionList.size());
+        expect(0u < actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithAffinityViolationsTest)
+    void Cases::BalancingWithAffinityViolationsTest()
     {
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "BalancingWithAffinityViolationsTest");
         PLBConfigScopeChange(ConstraintCheckSearchTimeout, TimeSpan, TimeSpan::Zero);
@@ -168,10 +186,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(0u < actionList.size());
+        expect(0u < actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithAffinityViolationsChildTargetLargerTest)
+    void Cases::BalancingWithAffinityViolationsChildTargetLargerTest()
     {
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "BalancingWithAffinityViolationsChildTargetLargerTest");
         PLBConfigScopeChange(ConstraintCheckSearchTimeout, TimeSpan, TimeSpan::Zero);
@@ -212,10 +230,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // We should observe some replica balancing while improving (or not making worse) affinity violations
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(0u < actionList.size());
+        expect(0u < actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithCapacityViolationTest)
+    void Cases::BalancingWithCapacityViolationTest()
     {
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "BalancingWithCapacityViolationTest");
         PLBConfigScopeChange(ConstraintCheckSearchTimeout, TimeSpan, TimeSpan::Zero);
@@ -256,11 +274,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(10u, actionList.size());
-        VERIFY_ARE_EQUAL(10, CountIf(actionList, ActionMatch(L"* move instance 0=>1", value)));
+        expect(10u == actionList.size()) << fatal;
+        expect(10 == CountIf(actionList, ActionMatch(L"* move instance 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragWithCapacityViolationTest)
+    void Cases::DefragWithCapacityViolationTest()
     {
         wstring testName = L"DefragWithCapacityViolationTest";
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "{0}", testName);
@@ -309,11 +327,11 @@ namespace PlacementAndLoadBalancingUnitTest
         // PLB should do the defragmentation (balancing phase) but it should not fix Node0 capacity violation.
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(0u < actionList.size());
-        VERIFY_ARE_EQUAL(0u, CountIf(actionList, ActionMatch(L"* move primary 0=>*", value)));
+        expect(0u < actionList.size()) << fatal;
+        expect(0u == CountIf(actionList, ActionMatch(L"* move primary 0=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragWithAffinityViolationTest)
+    void Cases::DefragWithAffinityViolationTest()
     {
         wstring testName = L"DefragWithAffinityViolationTest";
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "{0}", testName);
@@ -379,7 +397,7 @@ namespace PlacementAndLoadBalancingUnitTest
         */
     }
 
-    BOOST_AUTO_TEST_CASE(AffinityViolationWithoutIntermediateOvercommitTest)
+    void Cases::AffinityViolationWithoutIntermediateOvercommitTest()
     {
         wstring testName = L"AffinityViolationWithoutIntermediateOvercommitTest";
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "{0}", testName);
@@ -455,10 +473,10 @@ namespace PlacementAndLoadBalancingUnitTest
         //VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"14 move primary 0=>*", value)));
         //VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"15 move primary 1=>*", value)));
 
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AffinityViolationWithoutIntermediateOvercommitTest2)
+    void Cases::AffinityViolationWithoutIntermediateOvercommitTest2()
     {
         wstring testName = L"AffinityViolationWithoutIntermediateOvercommitTest2";
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "{0}", testName);
@@ -540,7 +558,7 @@ namespace PlacementAndLoadBalancingUnitTest
         */
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithMultipleViolationsTest)
+    void Cases::BalancingWithMultipleViolationsTest()
     {
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "BalancingWithMultipleViolationsTest");
         PLBConfigScopeChange(ConstraintCheckSearchTimeout, TimeSpan, TimeSpan::Zero);
@@ -588,10 +606,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(0u < actionList.size());
+        expect(0u < actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithUnderloadedFaultDomainTest2)
+    void Cases::BalancingWithUnderloadedFaultDomainTest2()
     {
         wstring testName = L"BalancingWithUnderloadedFaultDomainTest2";
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "{0}", testName);
@@ -629,10 +647,10 @@ namespace PlacementAndLoadBalancingUnitTest
         // Second service cannot be moved to the first three nodes - not enough node capacity
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithScaleoutCountViolationsTest1)
+    void Cases::BalancingWithScaleoutCountViolationsTest1()
     {
         wstring testName = L"BalancingWithScaleoutCountViolationsTest1";
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "{0}", testName);
@@ -670,7 +688,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingMakesAffinityViolation)
+    void Cases::BalancingMakesAffinityViolation()
     {
         wstring testName = L"BalancingMakesAffinityViolation";
         Trace.WriteInfo("PLBBalancingWithConstraintViolationTestSource", "{0}", testName);
@@ -717,16 +735,33 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(actionList.size(), 0u);
+        expect(actionList.size() == 0u) << fatal;
 
         fm_->RefreshPLB(Stopwatch::Now());
 
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(actionList.size(), 0u);
+        expect(actionList.size() == 0u) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBBalancingWithConstraintViolationSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingWithBlockListViolationsTest"_test = [] { Cases().BalancingWithBlockListViolationsTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingWithDomainViolationsTest"_test = [] { Cases().BalancingWithDomainViolationsTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingWithAffinityViolationsTest"_test = [] { Cases().BalancingWithAffinityViolationsTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingWithAffinityViolationsChildTargetLargerTest"_test = [] { Cases().BalancingWithAffinityViolationsChildTargetLargerTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingWithCapacityViolationTest"_test = [] { Cases().BalancingWithCapacityViolationTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/DefragWithCapacityViolationTest"_test = [] { Cases().DefragWithCapacityViolationTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/DefragWithAffinityViolationTest"_test = [] { Cases().DefragWithAffinityViolationTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/AffinityViolationWithoutIntermediateOvercommitTest"_test = [] { Cases().AffinityViolationWithoutIntermediateOvercommitTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/AffinityViolationWithoutIntermediateOvercommitTest2"_test = [] { Cases().AffinityViolationWithoutIntermediateOvercommitTest2(); };
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingWithMultipleViolationsTest"_test = [] { Cases().BalancingWithMultipleViolationsTest(); };
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingWithUnderloadedFaultDomainTest2"_test = [] { Cases().BalancingWithUnderloadedFaultDomainTest2(); };
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingWithScaleoutCountViolationsTest1"_test = [] { Cases().BalancingWithScaleoutCountViolationsTest1(); };
+        "TestPLBBalancingWithConstraintViolationSuite/BalancingMakesAffinityViolation"_test = [] { Cases().BalancingMakesAffinityViolation(); };
+    };
+    }
 
     bool TestPLBBalancingWithConstraintViolation::ClassSetup()
     {

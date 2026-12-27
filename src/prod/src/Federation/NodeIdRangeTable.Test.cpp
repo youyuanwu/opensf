@@ -5,12 +5,13 @@
 
 #include "ServiceModel/federation/NodeId.h"
 #include "Federation/NodeIdRange.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.federation.ranges;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
@@ -22,50 +23,63 @@ namespace FederationUnitTests
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(NodeIdRangeTableTestsSuite,NodeIdRangeTableTests)
+    namespace NodeIdRangeTableTestsSuite
+    {
+    struct Cases : NodeIdRangeTableTests
+    {
+        void SimpleTestFull();
+        void SimpleTestWrap();
+        void SimpleTestAddPartialThenFull();
+        void BasicTest();
+        void DuplicateTest();
+        void WrappingRangeTest();
+        void FromFederationTest();
+        void OverlappedRangeTest();
+        void RandomTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(SimpleTestFull)
+    void Cases::SimpleTestFull()
     {
         NodeIdRangeTable table;
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
         table.AddRange(NodeIdRange::Full);
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        expect(table.AreAllRangesReceived) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTestWrap)
+    void Cases::SimpleTestWrap()
     {
         NodeIdRangeTable table;
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         NodeId end(LargeInteger::RandomLargeInteger_());
         NodeId start(end.IdValue + LargeInteger::One);
 
         table.AddRange(NodeIdRange(start, end));
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        expect(table.AreAllRangesReceived) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTestAddPartialThenFull)
+    void Cases::SimpleTestAddPartialThenFull()
     {
         NodeIdRangeTable table;
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         NodeId start(LargeInteger::RandomLargeInteger_());
         NodeId end(start.IdValue + LargeInteger(0, 100));
 
         table.AddRange(NodeIdRange(start, end));
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         table.AddRange(NodeIdRange::Full);
 
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        expect(table.AreAllRangesReceived) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicTest)
+    void Cases::BasicTest()
     {
         NodeIdRangeTable table;
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         NodeIdRange first(NodeId::MinNodeId, NodeId(LargeInteger(0, 150)));
         NodeIdRange second(first.End.IdValue + LargeInteger::One, NodeId(LargeInteger(150, 150)));
@@ -73,34 +87,34 @@ namespace FederationUnitTests
 
         table.AddRange(second);
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         auto snapshot = table;
-        BOOST_REQUIRE_EQUAL(std::distance(snapshot.begin(), snapshot.end()), 2);
-        VERIFY_IS_TRUE(*snapshot.begin() == first);
-        VERIFY_IS_TRUE(*std::next(snapshot.begin()) == third);
+        expect(std::distance(snapshot.begin(), snapshot.end()) == 2) << fatal;
+        expect(*snapshot.begin() == first) << fatal;
+        expect(*std::next(snapshot.begin()) == third) << fatal;
 
         table.AddRange(first);
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         for (auto range : table)
         {
-            VERIFY_IS_TRUE(range == third);
+            expect(range == third) << fatal;
         }
 
         table.AddRange(third);
 
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
-        VERIFY_IS_TRUE(table.begin() == table.end());
-        VERIFY_ARE_EQUAL(2, std::distance(snapshot.begin(), snapshot.end()));
+        expect(table.AreAllRangesReceived) << fatal;
+        expect(table.begin() == table.end()) << fatal;
+        expect(2 == std::distance(snapshot.begin(), snapshot.end())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DuplicateTest)
+    void Cases::DuplicateTest()
     {
         NodeIdRangeTable table;
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         NodeIdRange first(NodeId::MinNodeId, NodeId(LargeInteger(0, 150)));
         NodeIdRange second(first.End.IdValue + LargeInteger::One, NodeId(LargeInteger(150, 150)));
@@ -109,11 +123,11 @@ namespace FederationUnitTests
         table.AddRange(second);
         table.AddRange(second); // Add twice
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         for (auto range : table)
         {
-            VERIFY_IS_TRUE(range == first || range == third);
+            expect(range == first || range == third) << fatal;
         }
 
         table.AddRange(first);
@@ -122,50 +136,50 @@ namespace FederationUnitTests
 
         table.AddRange(overlapDuplicate);
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         for (auto range : table)
         {
-            VERIFY_IS_TRUE(range == third);
+            expect(range == third) << fatal;
         }
 
         table.AddRange(third);
 
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        expect(table.AreAllRangesReceived) << fatal;
 
         NodeIdRange overlapDuplicate2(NodeId(LargeInteger(80, 80)), NodeId(LargeInteger(0, 80)));
 
         table.AddRange(overlapDuplicate2);
 
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        expect(table.AreAllRangesReceived) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(WrappingRangeTest)
+    void Cases::WrappingRangeTest()
     {
         NodeIdRangeTable table;
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         NodeIdRange first(NodeId(LargeInteger(150, 150)), NodeId(LargeInteger(0, 150)));
         NodeIdRange second(first.End.IdValue + LargeInteger::One, first.Begin.IdValue - LargeInteger::One);
 
         table.AddRange(first);
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         for (auto range : table)
         {
-            VERIFY_IS_TRUE(range == second);
+            expect(range == second) << fatal;
         }
 
         table.AddRange(second);
 
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        expect(table.AreAllRangesReceived) << fatal;
     }
 
     // An FederationTest was failing because of a bug in the RangeTable, this CIT used traces
     // to recreate the scenario to find and fix the bug.
-    BOOST_AUTO_TEST_CASE(FromFederationTest)
+    void Cases::FromFederationTest()
     {
         NodeIdRangeTable table;
 
@@ -194,8 +208,8 @@ namespace FederationUnitTests
             NodeId id1;
             NodeId id2;
 
-            VERIFY_IS_TRUE(NodeId::TryParse(pair.first, id1));
-            VERIFY_IS_TRUE(NodeId::TryParse(pair.second, id2));
+            expect(NodeId::TryParse(pair.first, id1)) << fatal;
+            expect(NodeId::TryParse(pair.second, id2)) << fatal;
 
             NodeIdRange range(id1, id2);
 
@@ -203,22 +217,22 @@ namespace FederationUnitTests
 
             if (current < size)
             {
-                VERIFY_IS_FALSE(table.AreAllRangesReceived);
+                expect(!(table.AreAllRangesReceived)) << fatal;
             }
             else
             {
-                VERIFY_IS_TRUE(table.AreAllRangesReceived);
+                expect(table.AreAllRangesReceived) << fatal;
             }
         }
 
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        expect(table.AreAllRangesReceived) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(OverlappedRangeTest)
+    void Cases::OverlappedRangeTest()
     {
         NodeIdRangeTable table;
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         NodeIdRange first(NodeId::MinNodeId, NodeId(LargeInteger(0, 90)));
 
@@ -231,23 +245,23 @@ namespace FederationUnitTests
 
         NodeIdRange hole(first.End.IdValue + LargeInteger::One, third.Begin.IdValue - LargeInteger::One);
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         for (auto range : table)
         {
-            VERIFY_IS_TRUE(range == hole);
+            expect(range == hole) << fatal;
         }
 
         table.AddRange(second);
 
-        VERIFY_IS_TRUE(table.AreAllRangesReceived);
+        expect(table.AreAllRangesReceived) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RandomTest)
+    void Cases::RandomTest()
     {
         NodeIdRangeTable table;
 
-        VERIFY_IS_FALSE(table.AreAllRangesReceived);
+        expect(!(table.AreAllRangesReceived)) << fatal;
 
         int iterations = 0;
 
@@ -255,7 +269,7 @@ namespace FederationUnitTests
         {
             ++iterations;
 
-            VERIFY_IS_TRUE(iterations < 10000);
+            expect(iterations < 10000) << fatal;
 
             NodeId start(LargeInteger::RandomLargeInteger_());
             NodeId end(LargeInteger::RandomLargeInteger_());
@@ -265,5 +279,18 @@ namespace FederationUnitTests
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"NodeIdRangeTableTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "NodeIdRangeTableTestsSuite/SimpleTestFull"_test = [] { Cases().SimpleTestFull(); };
+        "NodeIdRangeTableTestsSuite/SimpleTestWrap"_test = [] { Cases().SimpleTestWrap(); };
+        "NodeIdRangeTableTestsSuite/SimpleTestAddPartialThenFull"_test = [] { Cases().SimpleTestAddPartialThenFull(); };
+        "NodeIdRangeTableTestsSuite/BasicTest"_test = [] { Cases().BasicTest(); };
+        "NodeIdRangeTableTestsSuite/DuplicateTest"_test = [] { Cases().DuplicateTest(); };
+        "NodeIdRangeTableTestsSuite/WrappingRangeTest"_test = [] { Cases().WrappingRangeTest(); };
+        "NodeIdRangeTableTestsSuite/FromFederationTest"_test = [] { Cases().FromFederationTest(); };
+        "NodeIdRangeTableTestsSuite/OverlappedRangeTest"_test = [] { Cases().OverlappedRangeTest(); };
+        "NodeIdRangeTableTestsSuite/RandomTest"_test = [] { Cases().RandomTest(); };
+    };
+    }
 }

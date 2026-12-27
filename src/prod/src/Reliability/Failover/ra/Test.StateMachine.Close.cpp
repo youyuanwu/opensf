@@ -5,7 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -352,21 +352,60 @@ void TestStateMachine_ReplicaClose::ReportFaultPermanentSanityTest(wstring const
     Dump();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReplicaCloseSuite, TestStateMachine_ReplicaClose)
+namespace TestStateMachine_ReplicaCloseSuite
+{
+struct Cases : TestStateMachine_ReplicaClose
+{
+    void DeleteReplicaCompletesDeleteAndSendsReply_SP();
+    void DeleteReplicaCompletesDeleteAndSendsReply_SV();
+    void RemoveInstanceSendsRemoveInstanceReply();
+    void ReportFaultPermanentDuringDeleteCompletesDelete();
+    void ReportFaultTransientDuringDeleteCompletesDelete();
+    void NodeDeactivateDuringDeleteCompletesDelete();
+    void AppHostDownDuringDeleteTestScenario();
+    void ObliterateDuringDeleteTestScenario();
+    void ReportFaultPermanentSanityTest_SP();
+    void ReportFaultPermanentSanityTest_SV();
+    void ReportFaultPermanentSanityTest_SL();
+    void ReportFaultPermanentWithAppHostDown();
+    void ReportFaultTransientWithAppHostDown();
+    void ReportFaultWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose();
+    void ReportFaultWithReadWriteStatusRevokedNotificationNotAcknowledgedBeforeClose();
+    void DeactivateNodeWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose();
+    void DeactivateNodeWithDelayedReadWriteStatusRevokedNotification();
+    void DeactivateNodeWithAppHostDownAfterReadWriteRevokedReply();
+    void DeactivateNodeWithReportFaultPermanentDeactivatesNode();
+    void DeactivateNodeWithAppHostDownCompletes();
+    void DeactivateNodeWithObliterate();
+    void DeactivateSNSanity();
+    void DeactivateReadWriteStautsRevoked();
+    void RuntimeClosedSanity();
+    void RuntimeClosedWithAppHostDownSanity();
+    void ReplicaCloseReplyWithErrorSanity();
+    void AppHostDownDuringReportFaultPermanent();
+    void AppHostDownDuringReportFaultPermanentDropReplicaIfDropThresholdHit();
+    void AppHostDownDuringReplicaDelete();
+    void AppHostDownWithReplicaCloseModeForceDelete();
+    void AppHostDownDuringDroppingFTWithNodeDeactivated();
+    void StaleReplicaOpenReply_AfterAppHostClosed();
+    void StaleReplicaReOpenReply_AfterAppHostClosed();
+    void SlowProgressAfterReadQuorumClearsMessageRetryFlag();
+};
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaCompletesDeleteAndSendsReply_SP)
+void Cases::DeleteReplicaCompletesDeleteAndSendsReply_SP()
 {
     StatefulSimpleDeleteScenarioTest(Persisted);
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaCompletesDeleteAndSendsReply_SV)
+void Cases::DeleteReplicaCompletesDeleteAndSendsReply_SV()
 {
     StatefulSimpleDeleteScenarioTest(Volatile);
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceSendsRemoveInstanceReply)
+void Cases::RemoveInstanceSendsRemoveInstanceReply()
 {
     TestSetup(Stateless);
 
@@ -385,17 +424,17 @@ BOOST_AUTO_TEST_CASE(RemoveInstanceSendsRemoveInstanceReply)
     Dump();
 }
 
-BOOST_AUTO_TEST_CASE(ReportFaultPermanentDuringDeleteCompletesDelete)
+void Cases::ReportFaultPermanentDuringDeleteCompletesDelete()
 {
     ReportFaultDuringDelete(FaultType::Permanent);
 }
 
-BOOST_AUTO_TEST_CASE(ReportFaultTransientDuringDeleteCompletesDelete)
+void Cases::ReportFaultTransientDuringDeleteCompletesDelete()
 {
     ReportFaultDuringDelete(FaultType::Transient);
 }
 
-BOOST_AUTO_TEST_CASE(NodeDeactivateDuringDeleteCompletesDelete)
+void Cases::NodeDeactivateDuringDeleteCompletesDelete()
 {
     TestSetup(Persisted);
 
@@ -412,7 +451,7 @@ BOOST_AUTO_TEST_CASE(NodeDeactivateDuringDeleteCompletesDelete)
     Dump();
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownDuringDeleteTestScenario)
+void Cases::AppHostDownDuringDeleteTestScenario()
 {
     TestSetup(Persisted);
 
@@ -443,7 +482,7 @@ BOOST_AUTO_TEST_CASE(AppHostDownDuringDeleteTestScenario)
     ValidateDeleteReplicaReply();
 } 
 
-BOOST_AUTO_TEST_CASE(ObliterateDuringDeleteTestScenario)
+void Cases::ObliterateDuringDeleteTestScenario()
 {
     TestSetup(Persisted);
 
@@ -465,23 +504,23 @@ BOOST_AUTO_TEST_CASE(ObliterateDuringDeleteTestScenario)
     ValidateDeleteReplicaReply();
 }
 
-BOOST_AUTO_TEST_CASE(ReportFaultPermanentSanityTest_SP)
+void Cases::ReportFaultPermanentSanityTest_SP()
 {
     ReportFaultPermanentSanityTest(Persisted);
 }
 
-BOOST_AUTO_TEST_CASE(ReportFaultPermanentSanityTest_SV)
+void Cases::ReportFaultPermanentSanityTest_SV()
 {
     ReportFaultPermanentSanityTest(Volatile);
 }
 
-BOOST_AUTO_TEST_CASE(ReportFaultPermanentSanityTest_SL)
+void Cases::ReportFaultPermanentSanityTest_SL()
 {
     ReportFaultPermanentSanityTest(Stateless);
 }
 
 
-BOOST_AUTO_TEST_CASE(ReportFaultPermanentWithAppHostDown)
+void Cases::ReportFaultPermanentWithAppHostDown()
 {
     TestSetup(Persisted);
 
@@ -507,7 +546,7 @@ BOOST_AUTO_TEST_CASE(ReportFaultPermanentWithAppHostDown)
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(ReportFaultTransientWithAppHostDown)
+void Cases::ReportFaultTransientWithAppHostDown()
 {
     TestSetup(Persisted);
 
@@ -526,7 +565,7 @@ BOOST_AUTO_TEST_CASE(ReportFaultTransientWithAppHostDown)
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(ReportFaultWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose)
+void Cases::ReportFaultWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose()
 {
     TestSetup(Persisted);
 
@@ -551,7 +590,7 @@ BOOST_AUTO_TEST_CASE(ReportFaultWithReadWriteStatusRevokedNotificationAcknowledg
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(ReportFaultWithReadWriteStatusRevokedNotificationNotAcknowledgedBeforeClose)
+void Cases::ReportFaultWithReadWriteStatusRevokedNotificationNotAcknowledgedBeforeClose()
 {
     TestSetup(Persisted);
 
@@ -572,7 +611,7 @@ BOOST_AUTO_TEST_CASE(ReportFaultWithReadWriteStatusRevokedNotificationNotAcknowl
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateNodeWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose)
+void Cases::DeactivateNodeWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose()
 {
     TestSetup(Persisted);
 
@@ -597,7 +636,7 @@ BOOST_AUTO_TEST_CASE(DeactivateNodeWithReadWriteStatusRevokedNotificationAcknowl
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateNodeWithDelayedReadWriteStatusRevokedNotification)
+void Cases::DeactivateNodeWithDelayedReadWriteStatusRevokedNotification()
 {
     TestSetup(Persisted);
 
@@ -620,7 +659,7 @@ BOOST_AUTO_TEST_CASE(DeactivateNodeWithDelayedReadWriteStatusRevokedNotification
     ValidateNoFMReplicaLifecycleMessage();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateNodeWithAppHostDownAfterReadWriteRevokedReply)
+void Cases::DeactivateNodeWithAppHostDownAfterReadWriteRevokedReply()
 {
     TestSetup(Persisted);
 
@@ -639,7 +678,7 @@ BOOST_AUTO_TEST_CASE(DeactivateNodeWithAppHostDownAfterReadWriteRevokedReply)
     ValidateNoFMReplicaLifecycleMessage();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateNodeWithReportFaultPermanentDeactivatesNode)
+void Cases::DeactivateNodeWithReportFaultPermanentDeactivatesNode()
 {
     TestSetup(Persisted);
 
@@ -656,7 +695,7 @@ BOOST_AUTO_TEST_CASE(DeactivateNodeWithReportFaultPermanentDeactivatesNode)
     ValidateReplicaDown();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateNodeWithAppHostDownCompletes)
+void Cases::DeactivateNodeWithAppHostDownCompletes()
 {
     TestSetup(Persisted);
 
@@ -671,7 +710,7 @@ BOOST_AUTO_TEST_CASE(DeactivateNodeWithAppHostDownCompletes)
     ValidateReplicaDown();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateNodeWithObliterate)
+void Cases::DeactivateNodeWithObliterate()
 {
     TestSetup(Persisted);
 
@@ -688,7 +727,7 @@ BOOST_AUTO_TEST_CASE(DeactivateNodeWithObliterate)
     ValidateReplicaDropped();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateSNSanity)
+void Cases::DeactivateSNSanity()
 {
     TestSetup(Persisted);
 
@@ -705,7 +744,7 @@ BOOST_AUTO_TEST_CASE(DeactivateSNSanity)
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReadWriteStautsRevoked)
+void Cases::DeactivateReadWriteStautsRevoked()
 {
     TestSetup(Persisted);
 
@@ -728,7 +767,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReadWriteStautsRevoked)
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(RuntimeClosedSanity)
+void Cases::RuntimeClosedSanity()
 {
     TestSetup(Persisted);
 
@@ -743,7 +782,7 @@ BOOST_AUTO_TEST_CASE(RuntimeClosedSanity)
     ValidateReplicaDown();
 }
 
-BOOST_AUTO_TEST_CASE(RuntimeClosedWithAppHostDownSanity)
+void Cases::RuntimeClosedWithAppHostDownSanity()
 {
     TestSetup(Persisted);
 
@@ -758,7 +797,7 @@ BOOST_AUTO_TEST_CASE(RuntimeClosedWithAppHostDownSanity)
     ValidateReplicaDown();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaCloseReplyWithErrorSanity)
+void Cases::ReplicaCloseReplyWithErrorSanity()
 {
     TestSetup(Persisted);
 
@@ -777,7 +816,7 @@ BOOST_AUTO_TEST_CASE(ReplicaCloseReplyWithErrorSanity)
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownDuringReportFaultPermanent)
+void Cases::AppHostDownDuringReportFaultPermanent()
 {
     TestSetup(Persisted);
 
@@ -796,7 +835,7 @@ BOOST_AUTO_TEST_CASE(AppHostDownDuringReportFaultPermanent)
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownDuringReportFaultPermanentDropReplicaIfDropThresholdHit)
+void Cases::AppHostDownDuringReportFaultPermanentDropReplicaIfDropThresholdHit()
 {
     TestSetup(Persisted);
 
@@ -813,7 +852,7 @@ BOOST_AUTO_TEST_CASE(AppHostDownDuringReportFaultPermanentDropReplicaIfDropThres
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownDuringReplicaDelete)
+void Cases::AppHostDownDuringReplicaDelete()
 {
     TestSetup(Persisted);
 
@@ -832,7 +871,7 @@ BOOST_AUTO_TEST_CASE(AppHostDownDuringReplicaDelete)
     DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownWithReplicaCloseModeForceDelete)
+void Cases::AppHostDownWithReplicaCloseModeForceDelete()
 {
 	TestSetup(Persisted);
 
@@ -856,7 +895,7 @@ BOOST_AUTO_TEST_CASE(AppHostDownWithReplicaCloseModeForceDelete)
 	DumpAndReset();
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownDuringDroppingFTWithNodeDeactivated)
+void Cases::AppHostDownDuringDroppingFTWithNodeDeactivated()
 {
     TestSetup(Persisted);
 
@@ -871,7 +910,7 @@ BOOST_AUTO_TEST_CASE(AppHostDownDuringDroppingFTWithNodeDeactivated)
     ValidateDown();
 }
 
-BOOST_AUTO_TEST_CASE(StaleReplicaOpenReply_AfterAppHostClosed)
+void Cases::StaleReplicaOpenReply_AfterAppHostClosed()
 {
     AddFT(L"SP1", L"O None 000/000/411 1:1 MS (sender:1) [N/N/I IC U N F 1:1]");
 
@@ -880,7 +919,7 @@ BOOST_AUTO_TEST_CASE(StaleReplicaOpenReply_AfterAppHostClosed)
     Test.ProcessRAPMessageAndDrain<MessageType::ReplicaOpenReply>(L"SP1", L"000/411 [N/I RD U 1:1] Success -");
 }
 
-BOOST_AUTO_TEST_CASE(StaleReplicaReOpenReply_AfterAppHostClosed)
+void Cases::StaleReplicaReOpenReply_AfterAppHostClosed()
 {
     AddFT(L"SP1", L"O None 000/000/411 1:1 MS (sender:1) [N/N/I IC U N F 1:1]");
 
@@ -889,7 +928,7 @@ BOOST_AUTO_TEST_CASE(StaleReplicaReOpenReply_AfterAppHostClosed)
     Test.ProcessRAPMessageAndDrain<MessageType::StatefulServiceReopenReply>(L"SP1", L"000/411 [N/I RD U 1:1] Success -");
 }
 
-BOOST_AUTO_TEST_CASE(SlowProgressAfterReadQuorumClearsMessageRetryFlag)
+void Cases::SlowProgressAfterReadQuorumClearsMessageRetryFlag()
 {
     // Regression test for 11232660
     Test.UTContext.Clock.SetManualMode();
@@ -911,6 +950,44 @@ BOOST_AUTO_TEST_CASE(SlowProgressAfterReadQuorumClearsMessageRetryFlag)
     Dump();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReplicaCloseSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeleteReplicaCompletesDeleteAndSendsReply_SP"_test = [] { Cases().DeleteReplicaCompletesDeleteAndSendsReply_SP(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeleteReplicaCompletesDeleteAndSendsReply_SV"_test = [] { Cases().DeleteReplicaCompletesDeleteAndSendsReply_SV(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/RemoveInstanceSendsRemoveInstanceReply"_test = [] { Cases().RemoveInstanceSendsRemoveInstanceReply(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultPermanentDuringDeleteCompletesDelete"_test = [] { Cases().ReportFaultPermanentDuringDeleteCompletesDelete(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultTransientDuringDeleteCompletesDelete"_test = [] { Cases().ReportFaultTransientDuringDeleteCompletesDelete(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/NodeDeactivateDuringDeleteCompletesDelete"_test = [] { Cases().NodeDeactivateDuringDeleteCompletesDelete(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/AppHostDownDuringDeleteTestScenario"_test = [] { Cases().AppHostDownDuringDeleteTestScenario(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ObliterateDuringDeleteTestScenario"_test = [] { Cases().ObliterateDuringDeleteTestScenario(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultPermanentSanityTest_SP"_test = [] { Cases().ReportFaultPermanentSanityTest_SP(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultPermanentSanityTest_SV"_test = [] { Cases().ReportFaultPermanentSanityTest_SV(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultPermanentSanityTest_SL"_test = [] { Cases().ReportFaultPermanentSanityTest_SL(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultPermanentWithAppHostDown"_test = [] { Cases().ReportFaultPermanentWithAppHostDown(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultTransientWithAppHostDown"_test = [] { Cases().ReportFaultTransientWithAppHostDown(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose"_test = [] { Cases().ReportFaultWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReportFaultWithReadWriteStatusRevokedNotificationNotAcknowledgedBeforeClose"_test = [] { Cases().ReportFaultWithReadWriteStatusRevokedNotificationNotAcknowledgedBeforeClose(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeactivateNodeWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose"_test = [] { Cases().DeactivateNodeWithReadWriteStatusRevokedNotificationAcknowledgedBeforeClose(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeactivateNodeWithDelayedReadWriteStatusRevokedNotification"_test = [] { Cases().DeactivateNodeWithDelayedReadWriteStatusRevokedNotification(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeactivateNodeWithAppHostDownAfterReadWriteRevokedReply"_test = [] { Cases().DeactivateNodeWithAppHostDownAfterReadWriteRevokedReply(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeactivateNodeWithReportFaultPermanentDeactivatesNode"_test = [] { Cases().DeactivateNodeWithReportFaultPermanentDeactivatesNode(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeactivateNodeWithAppHostDownCompletes"_test = [] { Cases().DeactivateNodeWithAppHostDownCompletes(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeactivateNodeWithObliterate"_test = [] { Cases().DeactivateNodeWithObliterate(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeactivateSNSanity"_test = [] { Cases().DeactivateSNSanity(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/DeactivateReadWriteStautsRevoked"_test = [] { Cases().DeactivateReadWriteStautsRevoked(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/RuntimeClosedSanity"_test = [] { Cases().RuntimeClosedSanity(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/RuntimeClosedWithAppHostDownSanity"_test = [] { Cases().RuntimeClosedWithAppHostDownSanity(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/ReplicaCloseReplyWithErrorSanity"_test = [] { Cases().ReplicaCloseReplyWithErrorSanity(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/AppHostDownDuringReportFaultPermanent"_test = [] { Cases().AppHostDownDuringReportFaultPermanent(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/AppHostDownDuringReportFaultPermanentDropReplicaIfDropThresholdHit"_test = [] { Cases().AppHostDownDuringReportFaultPermanentDropReplicaIfDropThresholdHit(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/AppHostDownDuringReplicaDelete"_test = [] { Cases().AppHostDownDuringReplicaDelete(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/AppHostDownWithReplicaCloseModeForceDelete"_test = [] { Cases().AppHostDownWithReplicaCloseModeForceDelete(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/AppHostDownDuringDroppingFTWithNodeDeactivated"_test = [] { Cases().AppHostDownDuringDroppingFTWithNodeDeactivated(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/StaleReplicaOpenReply_AfterAppHostClosed"_test = [] { Cases().StaleReplicaOpenReply_AfterAppHostClosed(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/StaleReplicaReOpenReply_AfterAppHostClosed"_test = [] { Cases().StaleReplicaReOpenReply_AfterAppHostClosed(); };
+    "StateMachine/TestStateMachine_ReplicaCloseSuite/SlowProgressAfterReadQuorumClearsMessageRetryFlag"_test = [] { Cases().SlowProgressAfterReadQuorumClearsMessageRetryFlag(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

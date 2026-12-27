@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include "Common/TimeSpan.h"
 
-import std;
+import boost.ut;
 import opensf.failover.ra.diagnostics;
 import opensf.failover.ra.testing;
 
@@ -54,11 +54,23 @@ protected:
     TestClock clock_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestReconfigurationPerformanceDataSuite, TestReconfigurationPerformanceData)
+namespace TestReconfigurationPerformanceDataSuite
+{
+struct Cases : TestReconfigurationPerformanceData
+{
+    void Other_Deactivate_Activate();
+    void Other_NoDeactivate_Activate();
+    void Swap_Continue();
+    void Swap_Abort();
+    void Failover_Deactivate_Activate();
+    void Failover_NoDeactivate_Activate();
+    void Failover_ChangeConfig();
+};
 
-BOOST_AUTO_TEST_CASE(Other_Deactivate_Activate)
+void Cases::Other_Deactivate_Activate()
 {
     Start();
 
@@ -77,7 +89,7 @@ BOOST_AUTO_TEST_CASE(Other_Deactivate_Activate)
     Verify(0, 0, 1, 2, 3, 6);
 }
 
-BOOST_AUTO_TEST_CASE(Other_NoDeactivate_Activate)
+void Cases::Other_NoDeactivate_Activate()
 {
     Start();
 
@@ -92,7 +104,7 @@ BOOST_AUTO_TEST_CASE(Other_NoDeactivate_Activate)
     Verify(0, 0, 1, 0, 2, 3);
 }
 
-BOOST_AUTO_TEST_CASE(Swap_Continue)
+void Cases::Swap_Continue()
 {
     Start(1);
 
@@ -115,7 +127,7 @@ BOOST_AUTO_TEST_CASE(Swap_Continue)
     Verify(1, 2, 3, 4, 5, 15);
 }
 
-BOOST_AUTO_TEST_CASE(Swap_Abort)
+void Cases::Swap_Abort()
 {
     Start();
 
@@ -126,7 +138,7 @@ BOOST_AUTO_TEST_CASE(Swap_Abort)
     Verify(1, 0, 0, 0, 0, 1);
 }
 
-BOOST_AUTO_TEST_CASE(Failover_Deactivate_Activate)
+void Cases::Failover_Deactivate_Activate()
 {
     Start();
 
@@ -149,7 +161,7 @@ BOOST_AUTO_TEST_CASE(Failover_Deactivate_Activate)
     Verify(0, 1, 2, 3, 4, 10);
 }
 
-BOOST_AUTO_TEST_CASE(Failover_NoDeactivate_Activate)
+void Cases::Failover_NoDeactivate_Activate()
 {
     Start();
 
@@ -168,7 +180,7 @@ BOOST_AUTO_TEST_CASE(Failover_NoDeactivate_Activate)
     Verify(0, 1, 2, 0, 4, 7);
 }
 
-BOOST_AUTO_TEST_CASE(Failover_ChangeConfig)
+void Cases::Failover_ChangeConfig()
 {
     Start();
 
@@ -179,7 +191,18 @@ BOOST_AUTO_TEST_CASE(Failover_ChangeConfig)
     Verify(0, 1, 0, 0, 0, 1);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestReconfigurationPerformanceDataSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestReconfigurationPerformanceDataSuite/Other_Deactivate_Activate"_test = [] { Cases().Other_Deactivate_Activate(); };
+    "Unit/TestReconfigurationPerformanceDataSuite/Other_NoDeactivate_Activate"_test = [] { Cases().Other_NoDeactivate_Activate(); };
+    "Unit/TestReconfigurationPerformanceDataSuite/Swap_Continue"_test = [] { Cases().Swap_Continue(); };
+    "Unit/TestReconfigurationPerformanceDataSuite/Swap_Abort"_test = [] { Cases().Swap_Abort(); };
+    "Unit/TestReconfigurationPerformanceDataSuite/Failover_Deactivate_Activate"_test = [] { Cases().Failover_Deactivate_Activate(); };
+    "Unit/TestReconfigurationPerformanceDataSuite/Failover_NoDeactivate_Activate"_test = [] { Cases().Failover_NoDeactivate_Activate(); };
+    "Unit/TestReconfigurationPerformanceDataSuite/Failover_ChangeConfig"_test = [] { Cases().Failover_ChangeConfig(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

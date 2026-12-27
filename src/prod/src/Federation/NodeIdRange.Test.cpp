@@ -5,11 +5,14 @@
 
 #include "ServiceModel/federation/NodeId.h"
 #include "Federation/NodeIdRange.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+#include "Common/StringLiteral.h"
+
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
@@ -29,9 +32,17 @@ namespace FederationUnitTests
         void TestSubtractRanges(NodeIdRange const & range, vector<NodeIdRange> const & excludes);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(NodeIdRangeTestsSuite,NodeIdRangeTests)
+    namespace NodeIdRangeTestsSuite
+    {
+    struct Cases : NodeIdRangeTests
+    {
+        void SimpleTest();
+        void MergeTest();
+        void SubtractTest();
+        void SubtractRangesTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(SimpleTest)
+    void Cases::SimpleTest()
     {
         NodeIdRange range1(LargeInteger(0, 100), LargeInteger(0, 200));
         NodeIdRange range2(LargeInteger(0, 50), LargeInteger(0, 250));
@@ -41,33 +52,33 @@ namespace FederationUnitTests
         NodeIdRange range6(LargeInteger(0, 250), LargeInteger(0, 50));
         NodeIdRange range7(LargeInteger(0, 250), LargeInteger(0, 250));
 
-        VERIFY_IS_TRUE(range1.Contains(range1));
-        VERIFY_IS_TRUE(!range1.Contains(range2));
-        VERIFY_IS_TRUE(range1.Contains(range3));
-        VERIFY_IS_TRUE(!range3.Contains(range4));
-        VERIFY_IS_TRUE(range4.Contains(range3));
-        VERIFY_IS_TRUE(range6.Contains(range7));
+        expect(range1.Contains(range1)) << fatal;
+        expect(!range1.Contains(range2)) << fatal;
+        expect(range1.Contains(range3)) << fatal;
+        expect(!range3.Contains(range4)) << fatal;
+        expect(range4.Contains(range3)) << fatal;
+        expect(range6.Contains(range7)) << fatal;
 
-        VERIFY_IS_TRUE(!range1.Contains(LargeInteger(0, 250)));
-        VERIFY_IS_TRUE(!NodeIdRange::Empty.Contains(LargeInteger(0, 250)));
-        VERIFY_IS_TRUE(range4.Contains(LargeInteger(0, 250)));
-        VERIFY_IS_TRUE(range6.Contains(LargeInteger(0, 250)));
-        VERIFY_IS_TRUE(range7.Contains(LargeInteger(0, 250)));
+        expect(!range1.Contains(LargeInteger(0, 250))) << fatal;
+        expect(!NodeIdRange::Empty.Contains(LargeInteger(0, 250))) << fatal;
+        expect(range4.Contains(LargeInteger(0, 250))) << fatal;
+        expect(range6.Contains(LargeInteger(0, 250))) << fatal;
+        expect(range7.Contains(LargeInteger(0, 250))) << fatal;
 
-        VERIFY_IS_TRUE(!range1.Disjoint(range1));
-        VERIFY_IS_TRUE(!range1.Disjoint(range4));
-        VERIFY_IS_TRUE(range1.Disjoint(range6));
-        VERIFY_IS_TRUE(range5.Disjoint(range6));
-        VERIFY_IS_TRUE(!range4.Disjoint(range6));
-        VERIFY_IS_TRUE(!range6.Disjoint(range7));
-        VERIFY_IS_TRUE(range1.Disjoint(range6));
+        expect(!range1.Disjoint(range1)) << fatal;
+        expect(!range1.Disjoint(range4)) << fatal;
+        expect(range1.Disjoint(range6)) << fatal;
+        expect(range5.Disjoint(range6)) << fatal;
+        expect(!range4.Disjoint(range6)) << fatal;
+        expect(!range6.Disjoint(range7)) << fatal;
+        expect(range1.Disjoint(range6)) << fatal;
 
-        VERIFY_IS_TRUE(NodeIdRange::Empty != NodeIdRange::Full);
-        VERIFY_IS_TRUE(NodeIdRange::Empty != NodeIdRange(NodeId(LargeInteger::One), NodeId::MinNodeId));
-        VERIFY_IS_TRUE(NodeIdRange::Full == NodeIdRange(NodeId(LargeInteger::One), NodeId::MinNodeId));
+        expect(NodeIdRange::Empty != NodeIdRange::Full) << fatal;
+        expect(NodeIdRange::Empty != NodeIdRange(NodeId(LargeInteger::One), NodeId::MinNodeId)) << fatal;
+        expect(NodeIdRange::Full == NodeIdRange(NodeId(LargeInteger::One), NodeId::MinNodeId)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(MergeTest)
+    void Cases::MergeTest()
     {
         TestMerge(NodeIdRange(LargeInteger(0, 100), LargeInteger(0, 200)), NodeIdRange(LargeInteger(0, 100), LargeInteger(0, 200)));
         TestMerge(NodeIdRange(LargeInteger(0, 100), LargeInteger(0, 200)), NodeIdRange(LargeInteger(0, 50), LargeInteger(0, 250)));
@@ -77,7 +88,7 @@ namespace FederationUnitTests
         TestMerge(NodeIdRange(LargeInteger(0, 100), LargeInteger(0, 200)), NodeIdRange(LargeInteger(0, 180), LargeInteger(0, 150)));
     }
 
-    BOOST_AUTO_TEST_CASE(SubtractTest)
+    void Cases::SubtractTest()
     {
         TestSubtract(NodeIdRange::Full, NodeIdRange::Full);
         TestSubtract(NodeIdRange::Full, NodeIdRange(LargeInteger(0, 100), LargeInteger(0, 200)));
@@ -98,7 +109,7 @@ namespace FederationUnitTests
         TestSubtract(NodeIdRange(LargeInteger(0, 200), LargeInteger(0, 100)), NodeIdRange(LargeInteger(0, 250), LargeInteger(0, 100)));
     }
 
-    BOOST_AUTO_TEST_CASE(SubtractRangesTest)
+    void Cases::SubtractRangesTest()
     {
         vector<NodeIdRange> excludes;
         excludes.push_back(NodeIdRange::Full);
@@ -127,7 +138,15 @@ namespace FederationUnitTests
         TestSubtractRanges(NodeIdRange(LargeInteger(0, 201), LargeInteger(0, 300)), excludes);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"NodeIdRangeTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "NodeIdRangeTestsSuite/SimpleTest"_test = [] { Cases().SimpleTest(); };
+        "NodeIdRangeTestsSuite/MergeTest"_test = [] { Cases().MergeTest(); };
+        "NodeIdRangeTestsSuite/SubtractTest"_test = [] { Cases().SubtractTest(); };
+        "NodeIdRangeTestsSuite/SubtractRangesTest"_test = [] { Cases().SubtractRangesTest(); };
+    };
+    }
 
     LargeInteger NodeIdRangeTests::GetRangeSize(NodeIdRange const & range)
     {
@@ -163,9 +182,9 @@ namespace FederationUnitTests
     void NodeIdRangeTests::TestMerge(NodeIdRange const & range1, NodeIdRange const & range2)
     {
         NodeIdRange result = NodeIdRange::Merge(range1, range2);
-        VERIFY_IS_TRUE(result.Contains(range1));
-        VERIFY_IS_TRUE(result.Contains(range2));
-        VERIFY_IS_TRUE(GetRangeSize(result) + GetOverlapSize(range1, range2) == GetRangeSize(range1) + GetRangeSize(range2));
+        expect(result.Contains(range1)) << fatal;
+        expect(result.Contains(range2)) << fatal;
+        expect(GetRangeSize(result) + GetOverlapSize(range1, range2) == GetRangeSize(range1) + GetRangeSize(range2)) << fatal;
     }
 
     void NodeIdRangeTests::TestSubtract(NodeIdRange const & range, NodeIdRange const & exclude)
@@ -178,19 +197,19 @@ namespace FederationUnitTests
 
         if (!range1.IsEmpty)
         {
-            VERIFY_IS_TRUE(range.Contains(range1) && exclude.Disjoint(range1));
+            expect(range.Contains(range1) && exclude.Disjoint(range1)) << fatal;
             if (!range2.IsEmpty)
             {
-                VERIFY_IS_TRUE(range1.Disjoint(range2) && !range1.IsSuccAdjacent(range2) && !range1.IsPredAdjacent(range2));
+                expect(range1.Disjoint(range2) && !range1.IsSuccAdjacent(range2) && !range1.IsPredAdjacent(range2)) << fatal;
             }
         }
 
         if (!range2.IsEmpty)
         {
-            VERIFY_IS_TRUE((range2.IsEmpty || range.Contains(range2)) && exclude.Disjoint(range2));
+            expect((range2.IsEmpty || range.Contains(range2)) && exclude.Disjoint(range2)) << fatal;
         }
 
-        VERIFY_IS_TRUE(GetRangeSize(range) == GetOverlapSize(range, exclude) + GetRangeSize(range1) + GetRangeSize(range2));
+        expect(GetRangeSize(range) == GetOverlapSize(range, exclude) + GetRangeSize(range1) + GetRangeSize(range2)) << fatal;
     }
 
     void NodeIdRangeTests::TestSubtractRanges(NodeIdRange const & range, vector<NodeIdRange> const & excludes)
@@ -204,12 +223,12 @@ namespace FederationUnitTests
         LargeInteger overlapSize = LargeInteger::Zero;
         for (size_t i = 0; i < result.size(); i++)
         {
-            VERIFY_IS_TRUE(!result[i].IsEmpty);
-            VERIFY_IS_TRUE(range.Contains(result[i]));
+            expect(!result[i].IsEmpty) << fatal;
+            expect(range.Contains(result[i])) << fatal;
 
             for (size_t j = 0; j < excludes.size(); j++)
             {
-                VERIFY_IS_TRUE(result[i].Disjoint(excludes[j]));
+                expect(result[i].Disjoint(excludes[j])) << fatal;
             }
 
             overlapSize = overlapSize + GetOverlapSize(range, result[i]);
@@ -219,7 +238,7 @@ namespace FederationUnitTests
         {
             for (size_t j = i + 1; j < result.size(); j++)
             {
-                VERIFY_IS_TRUE(result[i].Disjoint(result[j]));
+                expect(result[i].Disjoint(result[j])) << fatal;
             }
         }
 
@@ -228,6 +247,6 @@ namespace FederationUnitTests
             overlapSize = overlapSize + GetOverlapSize(range, excludes[i]);
         }
 
-        VERIFY_IS_TRUE(GetRangeSize(range) == overlapSize);
+        expect(GetRangeSize(range) == overlapSize) << fatal;
     }
 }

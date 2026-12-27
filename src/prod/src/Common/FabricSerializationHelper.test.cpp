@@ -18,16 +18,14 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
-#include <boost/test/unit_test.hpp>
+import boost.ut;
 
-import std;
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using std::vector;
 using std::wstring;
 
-#define VERIFY_IS_TRUE BOOST_REQUIRE
-#define VERIFY_ARE_EQUAL(a,b) BOOST_REQUIRE((a) == (b))
-#define VERIFY_FAIL BOOST_FAIL
 
 using namespace Common;
 using std::cout;
@@ -334,7 +332,7 @@ using std::unique_ptr;
     if (!expr) \
     { \
         DebugBreak(); \
-        VERIFY_IS_TRUE(expr); \
+        expect(expr) << fatal; \
     } \
 
 #define ForwardCompatibilityTest(TEST_OBJV2, TYPE, ...) \
@@ -432,9 +430,9 @@ using std::unique_ptr;
         VERIFY_AND_BREAK(success);
 
         vector<byte> buffer;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&objV2, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&objV2, buffer).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(objV1, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(objV1, buffer).IsSuccess()) << fatal;
 
         success = (objV1.Field1 == value2);
         VERIFY_AND_BREAK(success);
@@ -461,9 +459,9 @@ using std::unique_ptr;
     void SerializeFromTruncated(TestObjV1<T> const & objTruncated,  __out TestObjV2 & objResult)
     {
         vector<byte> buffer;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&objTruncated, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&objTruncated, buffer).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(objResult, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(objResult, buffer).IsSuccess()) << fatal;
 
         bool success = (objResult.Field1 == objTruncated.Field1);
         VERIFY_AND_BREAK(success);
@@ -476,22 +474,38 @@ using std::unique_ptr;
         TestObjV1<TPrimitive> raw(primitive);
         vector<byte> encoded;
         vector<byte> expected;
-        BOOST_REQUIRE(FabricSerializer::Serialize(&input, encoded).IsSuccess());
-        BOOST_REQUIRE(FabricSerializer::Serialize(&raw, expected).IsSuccess());
-        BOOST_REQUIRE(encoded == expected);
+        expect(FabricSerializer::Serialize(&input, encoded).IsSuccess()) << fatal;
+        expect(FabricSerializer::Serialize(&raw, expected).IsSuccess()) << fatal;
+        expect(encoded == expected) << fatal;
 
         TestObjV1<TValue> output;
-        BOOST_REQUIRE(FabricSerializer::Deserialize(output, expected).IsSuccess());
+        expect(FabricSerializer::Deserialize(output, expected).IsSuccess()) << fatal;
         return output.Field1;
     }
 
-    BOOST_FIXTURE_TEST_SUITE(FabricSerializationHelperSuite, TestFabricSerializationHelper)
+    namespace FabricSerializationHelperSuite
+    {
+    struct Cases : TestFabricSerializationHelper
+    {
+        void TimePrimitivesUseSignedTicks();
+        void GuidAndErrorCodeUsePrimitiveFields();
+        void MapTest();
+        void VectorTest();
+        void NullableFieldsRoundTrip();
+        void UniquePtrTest();
+        void LargeMessageTest();
+        void VersionCompatibilityTest1();
+        void VersionCompatibilityTest2();
+        void VersionCompatibilityTest3();
+        void VersionCompatibilityTest4();
+        void VersionCompatibilityTest5();
+    };
 
-    BOOST_AUTO_TEST_CASE(TimePrimitivesUseSignedTicks)
+    void Cases::TimePrimitivesUseSignedTicks()
     {
         auto checkTicks = [](auto value)
         {
-            BOOST_REQUIRE(CheckPrimitiveEncoding(value, value.Ticks) == value);
+            expect(CheckPrimitiveEncoding(value, value.Ticks) == value) << fatal;
         };
 
         checkTicks(TimeSpan::FromTicks(-12345678901LL));
@@ -499,19 +513,19 @@ using std::unique_ptr;
         checkTicks(StopwatchTime::MaxValue);
     }
 
-    BOOST_AUTO_TEST_CASE(GuidAndErrorCodeUsePrimitiveFields)
+    void Cases::GuidAndErrorCodeUsePrimitiveFields()
     {
         Guid id(L"12345678-90ab-cdef-0123-456789abcdef");
-        BOOST_REQUIRE(CheckPrimitiveEncoding(id, id.AsGUID()) == id);
+        expect(CheckPrimitiveEncoding(id, id.AsGUID()) == id) << fatal;
 
         ErrorCode error(ErrorCodeValue::InvalidArgument, L"local detail");
         auto decoded = CheckPrimitiveEncoding(error, error.ReadValue());
-        BOOST_REQUIRE(decoded.IsError(ErrorCodeValue::InvalidArgument));
-        BOOST_REQUIRE(decoded.Message.empty());
+        expect(decoded.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
+        expect(decoded.Message.empty()) << fatal;
     }
 
     //void TestFabricSerializationHelper::MapTest()
-    BOOST_AUTO_TEST_CASE(MapTest)
+    void Cases::MapTest()
     {
         map<wstring, wstring> myStrings;
         myStrings.insert(pair<wstring, wstring>(L"Hello", L"World"));
@@ -530,18 +544,18 @@ using std::unique_ptr;
 
         vector<byte> buffer;
 
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&body1, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&body1, buffer).IsSuccess()) << fatal;
 
         TestMapBody body2;
 
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(body2, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(body2, buffer).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(MapsAreEqual(body2.map1, myStrings));
-        VERIFY_IS_TRUE(MapsAreEqual(body2.map2, myStringAndInt));
+        expect(MapsAreEqual(body2.map1, myStrings)) << fatal;
+        expect(MapsAreEqual(body2.map2, myStringAndInt)) << fatal;
     }
 
     //void TestFabricSerializationHelper::VectorTest()
-    BOOST_AUTO_TEST_CASE(VectorTest)
+    void Cases::VectorTest()
     {
         vector<TestFlags::Enum> flags;
         flags.push_back(TestFlags::Test2);
@@ -560,25 +574,25 @@ using std::unique_ptr;
 
         vector<byte> buffer;
 
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&body1, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&body1, buffer).IsSuccess()) << fatal;
 
         TestEnumVector body2;
 
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(body2, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(body2, buffer).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(flags.size() == body2.flags.size());
+        expect(flags.size() == body2.flags.size()) << fatal;
 
         for (size_t i = 0; i < flags.size(); ++i)
         {
-            VERIFY_IS_TRUE(flags[i] == body2.flags[i]);
+            expect(flags[i] == body2.flags[i]) << fatal;
         }
 
-        VERIFY_IS_TRUE(TestFlags::TestMin == body2.enum1);
-        VERIFY_IS_TRUE(TestFlags::TestMax == body2.enum2);
-        VERIFY_IS_TRUE(TestFlags2::TestMax == body2.enum3);
+        expect(TestFlags::TestMin == body2.enum1) << fatal;
+        expect(TestFlags::TestMax == body2.enum2) << fatal;
+        expect(TestFlags2::TestMax == body2.enum3) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NullableFieldsRoundTrip)
+    void Cases::NullableFieldsRoundTrip()
     {
         NullableFields input;
         NullableFields output;
@@ -586,20 +600,20 @@ using std::unique_ptr;
         output.flag = std::make_shared<bool>(true);
         vector<byte> buffer;
 
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(output, buffer).IsSuccess());
-        VERIFY_IS_TRUE(!output.text && !output.flag);
+        expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
+        expect(FabricSerializer::Deserialize(output, buffer).IsSuccess()) << fatal;
+        expect(!output.text && !output.flag) << fatal;
 
         input.text = std::make_shared<wstring>();
         input.flag = std::make_shared<bool>(false);
         buffer.clear();
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(output, buffer).IsSuccess());
-        VERIFY_IS_TRUE(output.text && output.text->empty());
-        VERIFY_IS_TRUE(output.flag && !*output.flag);
+        expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
+        expect(FabricSerializer::Deserialize(output, buffer).IsSuccess()) << fatal;
+        expect(output.text && output.text->empty()) << fatal;
+        expect(output.flag && !*output.flag) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UniquePtrTest)
+    void Cases::UniquePtrTest()
     {
         WStringBody body;
         body.s = L"Hello, World!";
@@ -610,16 +624,16 @@ using std::unique_ptr;
 
         vector<byte> buffer;
 
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&body1, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&body1, buffer).IsSuccess()) << fatal;
 
         TestUniquePtrBody body2;
 
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(body2, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(body2, buffer).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(body1.s1 == nullptr);
-        VERIFY_IS_TRUE(body2.s1 == nullptr);
+        expect(body1.s1 == nullptr) << fatal;
+        expect(body2.s1 == nullptr) << fatal;
 
-        VERIFY_ARE_EQUAL(body1.s2->s, body2.s2->s);
+        expect(body1.s2->s == body2.s2->s) << fatal;
 
         // Forward compatibility
         {
@@ -628,15 +642,15 @@ using std::unique_ptr;
 
             buffer.clear();
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&objV1, buffer).IsSuccess());
+            expect(FabricSerializer::Serialize(&objV1, buffer).IsSuccess()) << fatal;
 
             wstring expectedField2 = objV2.Field2->Value;
 
-            VERIFY_IS_TRUE(FabricSerializer::Deserialize(objV2, buffer).IsSuccess());
+            expect(FabricSerializer::Deserialize(objV2, buffer).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(objV2.Field1->Value == objV1.Field1->Value);
-            VERIFY_IS_TRUE(objV2.Field2->Value != objV1.Field1->Value);
-            VERIFY_IS_TRUE(objV2.Field2->Value == expectedField2);
+            expect(objV2.Field1->Value == objV1.Field1->Value) << fatal;
+            expect(objV2.Field2->Value != objV1.Field1->Value) << fatal;
+            expect(objV2.Field2->Value == expectedField2) << fatal;
         }
 
         // Roundtrip compatibility
@@ -647,25 +661,25 @@ using std::unique_ptr;
 
             buffer.clear();
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&objV2, buffer).IsSuccess());
+            expect(FabricSerializer::Serialize(&objV2, buffer).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(FabricSerializer::Deserialize(objV1, buffer).IsSuccess());
+            expect(FabricSerializer::Deserialize(objV1, buffer).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(objV1.Field1->Value == objV2.Field1->Value);
+            expect(objV1.Field1->Value == objV2.Field1->Value) << fatal;
 
             buffer.clear();
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&objV1, buffer).IsSuccess());
+            expect(FabricSerializer::Serialize(&objV1, buffer).IsSuccess()) << fatal;
             
-            VERIFY_IS_TRUE(FabricSerializer::Deserialize(objV3, buffer).IsSuccess());
+            expect(FabricSerializer::Deserialize(objV3, buffer).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(objV3.Field1->Value == objV2.Field1->Value);
-            VERIFY_IS_TRUE(objV3.Field2->Value == objV2.Field2->Value);
+            expect(objV3.Field1->Value == objV2.Field1->Value) << fatal;
+            expect(objV3.Field2->Value == objV2.Field2->Value) << fatal;
         }
     }
 
     //void TestFabricSerializationHelper::LargeMessageTest()
-    BOOST_AUTO_TEST_CASE(LargeMessageTest)
+    void Cases::LargeMessageTest()
     {
         for (ULONG k = 0; k < 1000; ++k)
         {
@@ -675,58 +689,58 @@ using std::unique_ptr;
 
             vector<byte> buffer;
             //cout << "Serializing " << container1.operations_.size() << " operations..." << endl;
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&container1, buffer).IsSuccess());
+            expect(FabricSerializer::Serialize(&container1, buffer).IsSuccess()) << fatal;
 
             TestLargeObjectContainer container2;
 
-            VERIFY_IS_TRUE(FabricSerializer::Deserialize(container2, buffer).IsSuccess());
+            expect(FabricSerializer::Deserialize(container2, buffer).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(container1.name_ == container2.name_);
-            VERIFY_IS_TRUE(container1.operations_.size() == container2.operations_.size());
+            expect(container1.name_ == container2.name_) << fatal;
+            expect(container1.operations_.size() == container2.operations_.size()) << fatal;
 
             for (size_t i = 0; i < container1.operations_.size(); ++i)
             {
                 bool check1 = container1.operations_[i].guid_ ==       container2.operations_[i].guid_;
-                if(!check1) {VERIFY_FAIL("check1 failed");}
+                expect(check1) << "check1 failed" << fatal;
                 bool check2 = container1.operations_[i].checksum_ ==   container2.operations_[i].checksum_;
-                if(!check2) {VERIFY_FAIL("check2 failed");}
+                expect(check2) << "check2 failed" << fatal;
                 bool check3 = container1.operations_[i].id_ ==         container2.operations_[i].id_;
-                if(!check3) {VERIFY_FAIL("check3 failed");}
+                expect(check3) << "check3 failed" << fatal;
                 bool check4 = container1.operations_[i].name_ ==       container2.operations_[i].name_;
-                if(!check4) {VERIFY_FAIL("check4 failed");}
+                expect(check4) << "check4 failed" << fatal;
                 bool check5 = container1.operations_[i].bytes_ ==       container2.operations_[i].bytes_;
-                if(!check5) {VERIFY_FAIL("check5 failed");}
+                expect(check5) << "check5 failed" << fatal;
             }
         }
 
     }
 
     //void TestFabricSerializationHelper::VersionCompatibilityTest1()
-    BOOST_AUTO_TEST_CASE(VersionCompatibilityTest1)
+    void Cases::VersionCompatibilityTest1()
     {
         VersionCompatibilityTest( Forward, TestObjV2Extend ) 
     }
 
     //void TestFabricSerializationHelper::VersionCompatibilityTest2()
-    BOOST_AUTO_TEST_CASE(VersionCompatibilityTest2)
+    void Cases::VersionCompatibilityTest2()
     {
         VersionCompatibilityTest( Roundtrip, TestObjV2Extend ) 
     }
 
     //void TestFabricSerializationHelper::VersionCompatibilityTest3()
-    BOOST_AUTO_TEST_CASE(VersionCompatibilityTest3)
+    void Cases::VersionCompatibilityTest3()
     {
         VersionCompatibilityTest( Forward, TestObjV2Derive ) 
     }
 
     //void TestFabricSerializationHelper::VersionCompatibilityTest4()
-    BOOST_AUTO_TEST_CASE(VersionCompatibilityTest4)
+    void Cases::VersionCompatibilityTest4()
     {
         VersionCompatibilityTest( Roundtrip, TestObjV2Derive ) 
     }
 
     //void TestFabricSerializationHelper::VersionCompatibilityTest5()
-    BOOST_AUTO_TEST_CASE(VersionCompatibilityTest5)
+    void Cases::VersionCompatibilityTest5()
     {
         int value1 = 11;
         int value2 = 22;
@@ -761,9 +775,9 @@ using std::unique_ptr;
             TestObjV3Extend<int> objV3(value2, value3, value4);
 
             vector<byte> buffer;
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&objV3, buffer).IsSuccess());
+            expect(FabricSerializer::Serialize(&objV3, buffer).IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(FabricSerializer::Deserialize(objV1, buffer).IsSuccess());
+            expect(FabricSerializer::Deserialize(objV1, buffer).IsSuccess()) << fatal;
 
             TestObjV3Extend<int> objV4;
 
@@ -780,4 +794,20 @@ using std::unique_ptr;
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FabricSerializationHelperSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FabricSerializationHelperSuite/TimePrimitivesUseSignedTicks"_test = [] { Cases().TimePrimitivesUseSignedTicks(); };
+        "FabricSerializationHelperSuite/GuidAndErrorCodeUsePrimitiveFields"_test = [] { Cases().GuidAndErrorCodeUsePrimitiveFields(); };
+        "FabricSerializationHelperSuite/MapTest"_test = [] { Cases().MapTest(); };
+        "FabricSerializationHelperSuite/VectorTest"_test = [] { Cases().VectorTest(); };
+        "FabricSerializationHelperSuite/NullableFieldsRoundTrip"_test = [] { Cases().NullableFieldsRoundTrip(); };
+        "FabricSerializationHelperSuite/UniquePtrTest"_test = [] { Cases().UniquePtrTest(); };
+        "FabricSerializationHelperSuite/LargeMessageTest"_test = [] { Cases().LargeMessageTest(); };
+        "FabricSerializationHelperSuite/VersionCompatibilityTest1"_test = [] { Cases().VersionCompatibilityTest1(); };
+        "FabricSerializationHelperSuite/VersionCompatibilityTest2"_test = [] { Cases().VersionCompatibilityTest2(); };
+        "FabricSerializationHelperSuite/VersionCompatibilityTest3"_test = [] { Cases().VersionCompatibilityTest3(); };
+        "FabricSerializationHelperSuite/VersionCompatibilityTest4"_test = [] { Cases().VersionCompatibilityTest4(); };
+        "FabricSerializationHelperSuite/VersionCompatibilityTest5"_test = [] { Cases().VersionCompatibilityTest5(); };
+    };
+    }

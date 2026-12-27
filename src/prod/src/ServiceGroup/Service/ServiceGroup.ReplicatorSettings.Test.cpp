@@ -17,11 +17,11 @@
 #include "Common/StringUtility.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #ifdef SF_SERVICE_GROUP_TEST_NODE_CONTEXT
 // The standalone test process has no FabricRuntime or registered application host.
@@ -62,10 +62,10 @@ namespace ServiceGroupTests
     (flag == (flag & (replicatorSettings->Flags)))
 
 #define VERIFY_HAS_FLAG(replicatorSettings, flag) \
-    VERIFY_IS_TRUE(HAS_FLAG(replicatorSettings, flag))
+    expect(HAS_FLAG(replicatorSettings, flag)) << fatal;
 
 #define VERIFY_NOT_HAS_FLAG(replicatorSettings, flag) \
-    VERIFY_IS_FALSE(HAS_FLAG(replicatorSettings, flag))
+    expect(!(HAS_FLAG(replicatorSettings, flag))) << fatal;
 
     class DummyConfig : public IFabricConfigurationPackage2,
                         public IFabricCodePackageActivationContext,
@@ -443,9 +443,23 @@ namespace ServiceGroupTests
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(ReplicatorSettingsTestSuite,ReplicatorSettingsTest)
+    namespace ReplicatorSettingsTestSuite
+    {
+    struct Cases : ReplicatorSettingsTest
+    {
+        void CreateFromEmptyConfigurationPackage();
+        void CreateFromEmptyConfigurationPackageWithMissingSection();
+        void CreateWithInternalTcpEndpoint();
+        void CreateWithEndpointNoMatch();
+        void CreateWithInvalidEndpointSettings();
+        void CreateWithSecuritySettings();
+        void CreateWithSecuritySettingsWithIssuerStores();
+        void CreateWithInvalidSecuritySettings();
+        void CreateWithSettings();
+        void CreateWithInvalidSettings();
+    };
 
-    BOOST_AUTO_TEST_CASE(CreateFromEmptyConfigurationPackage)
+    void Cases::CreateFromEmptyConfigurationPackage()
     {
         Common::Guid partitionId;
         ReplicatorSettings settings(partitionId);
@@ -453,19 +467,19 @@ namespace ServiceGroupTests
         ComPointer<DummyConfig> config = make_com<DummyConfig>(L"ReplicatorSettings");
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-        VERIFY_IS_NULL(publicApiValue);
+        expect(publicApiValue == nullptr) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateFromEmptyConfigurationPackageWithMissingSection)
+    void Cases::CreateFromEmptyConfigurationPackageWithMissingSection()
     {
         Common::Guid partitionId;
         ReplicatorSettings settings(partitionId);
@@ -476,36 +490,36 @@ namespace ServiceGroupTests
         ComPointer<DummyConfig> config = make_com<DummyConfig>(L"SomeUnrelatedSection");
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-        VERIFY_IS_NULL(publicApiValue);
+        expect(publicApiValue == nullptr) << fatal;
     }
 
 #ifdef SF_SERVICE_GROUP_TEST_NODE_CONTEXT
-    BOOST_AUTO_TEST_CASE(CreateWithInternalTcpEndpoint)
+    void Cases::CreateWithInternalTcpEndpoint()
     {
         ReplicatorSettings settings(Guid::NewGuid());
         auto config = make_com<DummyConfig>(L"ReplicatorSettings");
         config->AddEndpoint(L"Replication", L"tcp", L"Internal", 40000, L"");
         config->AddValue(ReplicatorSettingsNames::ReplicatorEndpoint, L"Replication");
 
-        BOOST_REQUIRE_EQUAL(S_OK, settings.ReadFromConfigurationPackage(config.GetRawPointer(), config.GetRawPointer()));
+        expect(S_OK == settings.ReadFromConfigurationPackage(config.GetRawPointer(), config.GetRawPointer())) << fatal;
         auto result = settings.GetRawPointer();
-        BOOST_REQUIRE(result != nullptr);
+        expect(result != nullptr) << fatal;
         VERIFY_HAS_FLAG(result, FABRIC_REPLICATOR_ADDRESS);
-        BOOST_REQUIRE(result->ReplicatorAddress != nullptr);
-        BOOST_CHECK(wstring(result->ReplicatorAddress) == L"127.0.0.1:40000");
+        expect(result->ReplicatorAddress != nullptr) << fatal;
+        expect(wstring(result->ReplicatorAddress) == L"127.0.0.1:40000");
     }
 #endif
 
-    BOOST_AUTO_TEST_CASE(CreateWithEndpointNoMatch)
+    void Cases::CreateWithEndpointNoMatch()
     {
         Common::Guid partitionId;
         ReplicatorSettings settings(partitionId);
@@ -519,22 +533,22 @@ namespace ServiceGroupTests
         config->AddValue(ReplicatorSettingsNames::ReplicatorEndpoint, L"MyReplicatorEndpoint_WrongResourceName");
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         //
         // Specified endpoint is missing. This should fail.
         //
         HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_TRUE(FAILED(hr));
+        expect(FAILED(hr)) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-        VERIFY_IS_NULL(publicApiValue);
+        expect(publicApiValue == nullptr) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateWithInvalidEndpointSettings)
+    void Cases::CreateWithInvalidEndpointSettings()
     {
         Common::Guid partitionId;
         
@@ -542,10 +556,10 @@ namespace ServiceGroupTests
         ComPointer<DummyConfig> config = make_com<DummyConfig>(L"ReplicatorSettings");
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         //
         // Input endpoints are not supported as replicator endpoints
@@ -555,10 +569,10 @@ namespace ServiceGroupTests
 
         ReplicatorSettings settingsInputEndpoint(partitionId);
         HRESULT hr = settingsInputEndpoint.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_TRUE(FAILED(hr));
+        expect(FAILED(hr)) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settingsInputEndpoint.GetRawPointer();
-        VERIFY_IS_NULL(publicApiValue);
+        expect(publicApiValue == nullptr) << fatal;
 
         //
         // Non tcp endpoints are not supported as replicator endpoints
@@ -568,13 +582,13 @@ namespace ServiceGroupTests
         
         ReplicatorSettings settingsHttpEndpoint(partitionId);
         hr = settingsHttpEndpoint.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_TRUE(FAILED(hr));
+        expect(FAILED(hr)) << fatal;
 
         publicApiValue = settingsHttpEndpoint.GetRawPointer();
-        VERIFY_IS_NULL(publicApiValue);
+        expect(publicApiValue == nullptr) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateWithSecuritySettings)
+    void Cases::CreateWithSecuritySettings()
     {
         Common::Guid partitionId;
         ReplicatorSettings settings(partitionId);
@@ -591,38 +605,38 @@ namespace ServiceGroupTests
         config->AddValue(ReplicatorSettingsNames::ProtectionLevel, wformatString(Transport::ProtectionLevel::EncryptAndSign));
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-        VERIFY_IS_NOT_NULL(publicApiValue);
+        expect(publicApiValue != nullptr) << fatal;
 
         VERIFY_HAS_FLAG(publicApiValue, FABRIC_REPLICATOR_SECURITY);
-        VERIFY_IS_NOT_NULL(publicApiValue->SecurityCredentials);
+        expect(publicApiValue->SecurityCredentials != nullptr) << fatal;
 
-        VERIFY_IS_TRUE(FABRIC_SECURITY_CREDENTIAL_KIND_X509 == publicApiValue->SecurityCredentials->Kind);
-        VERIFY_IS_NOT_NULL(publicApiValue->SecurityCredentials->Value);
+        expect(FABRIC_SECURITY_CREDENTIAL_KIND_X509 == publicApiValue->SecurityCredentials->Kind) << fatal;
+        expect(publicApiValue->SecurityCredentials->Value != nullptr) << fatal;
 
         FABRIC_X509_CREDENTIALS const * credentials = (FABRIC_X509_CREDENTIALS const*)(publicApiValue->SecurityCredentials->Value);
         FABRIC_X509_CREDENTIALS_EX1 const * x509Ex1 = (FABRIC_X509_CREDENTIALS_EX1 const *)credentials->Reserved;
         FABRIC_X509_CREDENTIALS_EX2 const * x509Ex2 = (FABRIC_X509_CREDENTIALS_EX2 const *)x509Ex1->Reserved;
 
-        VERIFY_IS_NOT_NULL(credentials->StoreName);
-        VERIFY_IS_NOT_NULL(credentials->FindValue);
-        VERIFY_IS_TRUE(FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN == credentials->ProtectionLevel);
-        VERIFY_IS_TRUE(X509Default::StoreLocation_Public() == credentials->StoreLocation);
-        VERIFY_IS_TRUE(X509Default::StoreName() == wstring(credentials->StoreName));
-        VERIFY_IS_TRUE(wstring(L"CN=WinFabric-Test-SAN1-Alice") == wstring((LPCWSTR)credentials->FindValue));
-        VERIFY_IS_TRUE(wstring(L"CN=WinFabric-Test-SAN1-Bob") == wstring((LPCWSTR)x509Ex2->FindValueSecondary));
-        VERIFY_IS_TRUE(FABRIC_X509_FIND_TYPE_FINDBYSUBJECTNAME == credentials->FindType);
+        expect(credentials->StoreName != nullptr) << fatal;
+        expect(credentials->FindValue != nullptr) << fatal;
+        expect(FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN == credentials->ProtectionLevel) << fatal;
+        expect(X509Default::StoreLocation_Public() == credentials->StoreLocation) << fatal;
+        expect(X509Default::StoreName() == wstring(credentials->StoreName)) << fatal;
+        expect(wstring(L"CN=WinFabric-Test-SAN1-Alice") == wstring((LPCWSTR)credentials->FindValue)) << fatal;
+        expect(wstring(L"CN=WinFabric-Test-SAN1-Bob") == wstring((LPCWSTR)x509Ex2->FindValueSecondary)) << fatal;
+        expect(FABRIC_X509_FIND_TYPE_FINDBYSUBJECTNAME == credentials->FindType) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateWithSecuritySettingsWithIssuerStores)
+    void Cases::CreateWithSecuritySettingsWithIssuerStores()
     {
         Common::Guid partitionId;
         ReplicatorSettings settings(partitionId);
@@ -640,47 +654,47 @@ namespace ServiceGroupTests
         config->AddValue(ReplicatorSettingsNames::ProtectionLevel, wformatString(Transport::ProtectionLevel::EncryptAndSign));
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-        VERIFY_IS_NOT_NULL(publicApiValue);
+        expect(publicApiValue != nullptr) << fatal;
 
         VERIFY_HAS_FLAG(publicApiValue, FABRIC_REPLICATOR_SECURITY);
-        VERIFY_IS_NOT_NULL(publicApiValue->SecurityCredentials);
+        expect(publicApiValue->SecurityCredentials != nullptr) << fatal;
 
-        VERIFY_IS_TRUE(FABRIC_SECURITY_CREDENTIAL_KIND_X509 == publicApiValue->SecurityCredentials->Kind);
-        VERIFY_IS_NOT_NULL(publicApiValue->SecurityCredentials->Value);
+        expect(FABRIC_SECURITY_CREDENTIAL_KIND_X509 == publicApiValue->SecurityCredentials->Kind) << fatal;
+        expect(publicApiValue->SecurityCredentials->Value != nullptr) << fatal;
 
         FABRIC_X509_CREDENTIALS const * credentials = (FABRIC_X509_CREDENTIALS const*)(publicApiValue->SecurityCredentials->Value);
         FABRIC_X509_CREDENTIALS_EX1 const * x509Ex1 = (FABRIC_X509_CREDENTIALS_EX1 const *)credentials->Reserved;
         FABRIC_X509_CREDENTIALS_EX2 const * x509Ex2 = (FABRIC_X509_CREDENTIALS_EX2 const *)x509Ex1->Reserved;
         FABRIC_X509_CREDENTIALS_EX3 const * x509Ex3 = (FABRIC_X509_CREDENTIALS_EX3 const *)x509Ex2->Reserved;
 
-        VERIFY_IS_NOT_NULL(credentials->StoreName);
-        VERIFY_IS_NOT_NULL(credentials->FindValue);
-        VERIFY_IS_TRUE(FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN == credentials->ProtectionLevel);
-        VERIFY_IS_TRUE(X509Default::StoreLocation_Public() == credentials->StoreLocation);
-        VERIFY_IS_TRUE(X509Default::StoreName() == wstring(credentials->StoreName));
-        VERIFY_IS_TRUE(wstring(L"WinFabric-Test-SAN1-Alice") == wstring((LPCWSTR)credentials->FindValue));
-        VERIFY_IS_TRUE(FABRIC_X509_FIND_TYPE_FINDBYSUBJECTNAME == credentials->FindType);
-        VERIFY_IS_TRUE(x509Ex2->RemoteX509NameCount == 1);
+        expect(credentials->StoreName != nullptr) << fatal;
+        expect(credentials->FindValue != nullptr) << fatal;
+        expect(FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN == credentials->ProtectionLevel) << fatal;
+        expect(X509Default::StoreLocation_Public() == credentials->StoreLocation) << fatal;
+        expect(X509Default::StoreName() == wstring(credentials->StoreName)) << fatal;
+        expect(wstring(L"WinFabric-Test-SAN1-Alice") == wstring((LPCWSTR)credentials->FindValue)) << fatal;
+        expect(FABRIC_X509_FIND_TYPE_FINDBYSUBJECTNAME == credentials->FindType) << fatal;
+        expect(x509Ex2->RemoteX509NameCount == 1) << fatal;
 
-        VERIFY_IS_TRUE(x509Ex3->RemoteCertIssuerCount == 2);
-        VERIFY_IS_TRUE(x509Ex3->RemoteCertIssuers[0].IssuerStoreCount == 1);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3->RemoteCertIssuers[0].Name, L"WinFabric-Test-Expired"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3->RemoteCertIssuers[0].IssuerStores[0], L"Root"));
-        VERIFY_IS_TRUE(x509Ex3->RemoteCertIssuers[1].IssuerStoreCount == 1);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3->RemoteCertIssuers[1].Name, L"WinFabric-Test-TA-CA"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3->RemoteCertIssuers[1].IssuerStores[0], L"Root"));
+        expect(x509Ex3->RemoteCertIssuerCount == 2) << fatal;
+        expect(x509Ex3->RemoteCertIssuers[0].IssuerStoreCount == 1) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3->RemoteCertIssuers[0].Name, L"WinFabric-Test-Expired")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3->RemoteCertIssuers[0].IssuerStores[0], L"Root")) << fatal;
+        expect(x509Ex3->RemoteCertIssuers[1].IssuerStoreCount == 1) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3->RemoteCertIssuers[1].Name, L"WinFabric-Test-TA-CA")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3->RemoteCertIssuers[1].IssuerStores[0], L"Root")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateWithInvalidSecuritySettings)
+    void Cases::CreateWithInvalidSecuritySettings()
     {
         Common::Guid partitionId;
         ReplicatorSettings settings(partitionId);
@@ -699,19 +713,19 @@ namespace ServiceGroupTests
         config->AddValue(ReplicatorSettingsNames::ProtectionLevel, L"Pretend");
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-        VERIFY_IS_NULL(publicApiValue);
+        expect(publicApiValue == nullptr) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateWithSettings)
+    void Cases::CreateWithSettings()
     {
         Common::Guid partitionId;
         ReplicatorSettings settings(partitionId);
@@ -738,25 +752,25 @@ namespace ServiceGroupTests
         config->AddValue(ReplicatorSettingsNames::PrimaryWaitForPedingQuorumsTimeoutMilliseconds, L"78");
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-        VERIFY_IS_NOT_NULL(publicApiValue);
+        expect(publicApiValue != nullptr) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS_EX1* publicEx1ApiValue = (FABRIC_REPLICATOR_SETTINGS_EX1*)publicApiValue->Reserved;
-        VERIFY_IS_NOT_NULL(publicEx1ApiValue);
+        expect(publicEx1ApiValue != nullptr) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS_EX2* publicEx2ApiValue = (FABRIC_REPLICATOR_SETTINGS_EX2*)publicEx1ApiValue->Reserved;
-        VERIFY_IS_NOT_NULL(publicEx2ApiValue);
+        expect(publicEx2ApiValue != nullptr) << fatal;
 
         FABRIC_REPLICATOR_SETTINGS_EX3* publicEx3ApiValue = (FABRIC_REPLICATOR_SETTINGS_EX3*)publicEx2ApiValue->Reserved;
-        VERIFY_IS_NOT_NULL(publicEx3ApiValue);
+        expect(publicEx3ApiValue != nullptr) << fatal;
 
         VERIFY_HAS_FLAG(publicApiValue, FABRIC_REPLICATOR_BATCH_ACKNOWLEDGEMENT_INTERVAL);
         VERIFY_HAS_FLAG(publicApiValue, FABRIC_REPLICATOR_REPLICATION_QUEUE_INITIAL_SIZE);
@@ -780,29 +794,29 @@ namespace ServiceGroupTests
         VERIFY_NOT_HAS_FLAG(publicApiValue, FABRIC_REPLICATOR_SECURITY);
         VERIFY_NOT_HAS_FLAG(publicApiValue, FABRIC_REPLICATOR_ADDRESS);
 
-        VERIFY_IS_NULL(publicApiValue->SecurityCredentials);
+        expect(publicApiValue->SecurityCredentials == nullptr) << fatal;
 
-        VERIFY_IS_TRUE(20 == publicApiValue->BatchAcknowledgementIntervalMilliseconds);
-        VERIFY_IS_TRUE(30 == publicApiValue->InitialCopyQueueSize);
-        VERIFY_IS_TRUE(31 == publicApiValue->InitialReplicationQueueSize);
-        VERIFY_IS_TRUE(60 == publicApiValue->MaxCopyQueueSize);
-        VERIFY_IS_TRUE(61 == publicApiValue->MaxReplicationQueueSize);
-        VERIFY_IS_TRUE(TRUE == publicApiValue->RequireServiceAck);
-        VERIFY_IS_TRUE(70 == publicApiValue->RetryIntervalMilliseconds);
-        VERIFY_IS_TRUE(TRUE == publicEx1ApiValue->SecondaryClearAcknowledgedOperations);
-        VERIFY_IS_TRUE(1024 == publicEx1ApiValue->MaxReplicationQueueMemorySize);
-        VERIFY_IS_TRUE(9999 == publicEx1ApiValue->MaxReplicationMessageSize);
-        VERIFY_IS_TRUE(FALSE == publicEx2ApiValue->UseStreamFaultsAndEndOfStreamOperationAck);
-        VERIFY_IS_TRUE(1024 == publicEx3ApiValue->MaxSecondaryReplicationQueueMemorySize);
-        VERIFY_IS_TRUE(33 == publicEx3ApiValue->InitialSecondaryReplicationQueueSize);
-        VERIFY_IS_TRUE(63 == publicEx3ApiValue->MaxSecondaryReplicationQueueSize);
-        VERIFY_IS_TRUE(124 == publicEx3ApiValue->MaxPrimaryReplicationQueueMemorySize);
-        VERIFY_IS_TRUE(38 == publicEx3ApiValue->InitialPrimaryReplicationQueueSize);
-        VERIFY_IS_TRUE(43 == publicEx3ApiValue->MaxPrimaryReplicationQueueSize);
-        VERIFY_IS_TRUE(78 == publicEx3ApiValue->PrimaryWaitForPendingQuorumsTimeoutMilliseconds);
+        expect(20 == publicApiValue->BatchAcknowledgementIntervalMilliseconds) << fatal;
+        expect(30 == publicApiValue->InitialCopyQueueSize) << fatal;
+        expect(31 == publicApiValue->InitialReplicationQueueSize) << fatal;
+        expect(60 == publicApiValue->MaxCopyQueueSize) << fatal;
+        expect(61 == publicApiValue->MaxReplicationQueueSize) << fatal;
+        expect(TRUE == publicApiValue->RequireServiceAck) << fatal;
+        expect(70 == publicApiValue->RetryIntervalMilliseconds) << fatal;
+        expect(TRUE == publicEx1ApiValue->SecondaryClearAcknowledgedOperations) << fatal;
+        expect(1024 == publicEx1ApiValue->MaxReplicationQueueMemorySize) << fatal;
+        expect(9999 == publicEx1ApiValue->MaxReplicationMessageSize) << fatal;
+        expect(FALSE == publicEx2ApiValue->UseStreamFaultsAndEndOfStreamOperationAck) << fatal;
+        expect(1024 == publicEx3ApiValue->MaxSecondaryReplicationQueueMemorySize) << fatal;
+        expect(33 == publicEx3ApiValue->InitialSecondaryReplicationQueueSize) << fatal;
+        expect(63 == publicEx3ApiValue->MaxSecondaryReplicationQueueSize) << fatal;
+        expect(124 == publicEx3ApiValue->MaxPrimaryReplicationQueueMemorySize) << fatal;
+        expect(38 == publicEx3ApiValue->InitialPrimaryReplicationQueueSize) << fatal;
+        expect(43 == publicEx3ApiValue->MaxPrimaryReplicationQueueSize) << fatal;
+        expect(78 == publicEx3ApiValue->PrimaryWaitForPendingQuorumsTimeoutMilliseconds) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateWithInvalidSettings)
+    void Cases::CreateWithInvalidSettings()
     {
         Common::Guid partitionId;
 
@@ -811,20 +825,20 @@ namespace ServiceGroupTests
         config->AddValue(ReplicatorSettingsNames::RetryIntervalMilliseconds, L"70");
 
         ComPointer<IFabricCodePackageActivationContext> context;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricCodePackageActivationContext, context.VoidInitializationAddress()))) << fatal;
 
         ComPointer<IFabricConfigurationPackage> package;
-        VERIFY_IS_TRUE(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress())));
+        expect(SUCCEEDED(config->QueryInterface(IID_IFabricConfigurationPackage, package.VoidInitializationAddress()))) << fatal;
 
         {
             config->AddValue(ReplicatorSettingsNames::BatchAcknowledgementIntervalMilliseconds, L"twenty");
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::BatchAcknowledgementIntervalMilliseconds);
         }
@@ -834,10 +848,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::InitialCopyQueueSize);
         }
@@ -847,10 +861,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::InitialReplicationQueueSize);
         }
@@ -860,10 +874,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::InitialCopyQueueSize);
         }
@@ -873,10 +887,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::MaxReplicationQueueSize);
         }
@@ -886,10 +900,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::RequireServiceAck);
         }
@@ -899,10 +913,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::RetryIntervalMilliseconds);
         }
@@ -912,10 +926,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::MaxReplicationQueueMemorySize);
         }
@@ -925,10 +939,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::SecondaryClearAcknowledgedOperations);
         }
@@ -938,10 +952,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::MaxReplicationMessageSize);
         }
@@ -951,10 +965,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::UseStreamFaultsAndEndOfStreamOperationAck);
         }
@@ -964,10 +978,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::UseStreamFaultsAndEndOfStreamOperationAck);
         }
@@ -977,10 +991,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::MaxSecondaryReplicationQueueMemorySize);
         }
@@ -990,10 +1004,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::MaxSecondaryReplicationQueueSize);
         }
@@ -1003,10 +1017,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::InitialSecondaryReplicationQueueSize);
         }
@@ -1016,10 +1030,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::MaxPrimaryReplicationQueueMemorySize);
         }
@@ -1029,10 +1043,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::MaxPrimaryReplicationQueueSize);
         }
@@ -1042,10 +1056,10 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::InitialPrimaryReplicationQueueSize);
         }
@@ -1055,14 +1069,30 @@ namespace ServiceGroupTests
 
             ReplicatorSettings settings(partitionId);
             HRESULT hr = settings.ReadFromConfigurationPackage(package.GetRawPointer(), context.GetRawPointer());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
+            expect(!(SUCCEEDED(hr))) << fatal;
 
             FABRIC_REPLICATOR_SETTINGS* publicApiValue = settings.GetRawPointer();
-            VERIFY_IS_NULL(publicApiValue);
+            expect(publicApiValue == nullptr) << fatal;
 
             config->RemoveValue(ReplicatorSettingsNames::PrimaryWaitForPedingQuorumsTimeoutMilliseconds);
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ReplicatorSettingsTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ReplicatorSettingsTestSuite/CreateFromEmptyConfigurationPackage"_test = [] { Cases().CreateFromEmptyConfigurationPackage(); };
+        "ReplicatorSettingsTestSuite/CreateFromEmptyConfigurationPackageWithMissingSection"_test = [] { Cases().CreateFromEmptyConfigurationPackageWithMissingSection(); };
+#ifdef SF_SERVICE_GROUP_TEST_NODE_CONTEXT
+        "ReplicatorSettingsTestSuite/CreateWithInternalTcpEndpoint"_test = [] { Cases().CreateWithInternalTcpEndpoint(); };
+#endif
+        "ReplicatorSettingsTestSuite/CreateWithEndpointNoMatch"_test = [] { Cases().CreateWithEndpointNoMatch(); };
+        "ReplicatorSettingsTestSuite/CreateWithInvalidEndpointSettings"_test = [] { Cases().CreateWithInvalidEndpointSettings(); };
+        "ReplicatorSettingsTestSuite/CreateWithSecuritySettings"_test = [] { Cases().CreateWithSecuritySettings(); };
+        "ReplicatorSettingsTestSuite/CreateWithSecuritySettingsWithIssuerStores"_test = [] { Cases().CreateWithSecuritySettingsWithIssuerStores(); };
+        "ReplicatorSettingsTestSuite/CreateWithInvalidSecuritySettings"_test = [] { Cases().CreateWithInvalidSecuritySettings(); };
+        "ReplicatorSettingsTestSuite/CreateWithSettings"_test = [] { Cases().CreateWithSettings(); };
+        "ReplicatorSettingsTestSuite/CreateWithInvalidSettings"_test = [] { Cases().CreateWithInvalidSettings(); };
+    };
+    }
 }

@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 namespace TStoreTests
@@ -509,87 +507,127 @@ namespace TStoreTests
     #pragma endregion
    };
 
-   BOOST_FIXTURE_TEST_SUITE(RecoveryApplyTestSuite, RecoveryApplyTest)
+   namespace RecoveryApplyTestSuite
+   {
+   struct Cases : RecoveryApplyTest
+   {
+       void Recover_AddOperation_ShouldSucceed();
+       void Recover_UpdateOperation_ShouldSucceed();
+       void Recover_RemoveOperation_ShouldSucceed();
+       void RecoverAdd_Checkpoint_Recover_ShouldSucceed();
+       void Add_RecoverUpdate_Checkpoint_Recover_ShouldSucceed();
+       void Add_RecoverRemove_Checkpoint_Recover_ShouldSucceed();
+       void Add_RecoverUpdate_Remove_Checkpoint_Recover_ShouldSucceed();
+       void Add_RecoverAddDifferent_Checkpoint_Recover_ShouldSucceed();
+       void RecoveryApply_MultipleTimes_ShouldSucceed();
+       void Checkpoint_AddMany_RecoverRemoveMany_ShouldSucceed();
+       void Recover_AddNotInCheckpoint_ShouldSucceed();
+       void Recover_UpdateNotInCheckpoint_ShouldSucceed();
+       void Recover_RemoveNotInCheckpoint_ShouldSucceed();
+       void Recover_DuplicateAdd_ShouldSucceed();
+       void Recover_DuplicateUpdate_ShouldSucceed();
+       void Recover_DuplicateRemove_ShouldSucceed();
+   };
 
-   BOOST_AUTO_TEST_CASE(Recover_AddOperation_ShouldSucceed)
+   void Cases::Recover_AddOperation_ShouldSucceed()
    {
        SyncAwait(Recover_AddOperation_ShouldSucceed_Test());
    }
 
-    BOOST_AUTO_TEST_CASE(Recover_UpdateOperation_ShouldSucceed)
+    void Cases::Recover_UpdateOperation_ShouldSucceed()
     {
         SyncAwait(Recover_UpdateOperation_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_RemoveOperation_ShouldSucceed)
+    void Cases::Recover_RemoveOperation_ShouldSucceed()
     {
         SyncAwait(Recover_RemoveOperation_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(RecoverAdd_Checkpoint_Recover_ShouldSucceed)
+    void Cases::RecoverAdd_Checkpoint_Recover_ShouldSucceed()
     {
         SyncAwait(RecoverAdd_Checkpoint_Recover_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Add_RecoverUpdate_Checkpoint_Recover_ShouldSucceed)
+    void Cases::Add_RecoverUpdate_Checkpoint_Recover_ShouldSucceed()
     {
         SyncAwait(Add_RecoverUpdate_Checkpoint_Recover_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Add_RecoverRemove_Checkpoint_Recover_ShouldSucceed)
+    void Cases::Add_RecoverRemove_Checkpoint_Recover_ShouldSucceed()
     {
         SyncAwait(Add_RecoverRemove_Checkpoint_Recover_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Add_RecoverUpdate_Remove_Checkpoint_Recover_ShouldSucceed)
+    void Cases::Add_RecoverUpdate_Remove_Checkpoint_Recover_ShouldSucceed()
     {
         SyncAwait(Add_RecoverUpdate_Remove_Checkpoint_Recover_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Add_RecoverAddDifferent_Checkpoint_Recover_ShouldSucceed)
+    void Cases::Add_RecoverAddDifferent_Checkpoint_Recover_ShouldSucceed()
     {
         SyncAwait(Add_RecoverAddDifferent_Checkpoint_Recover_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(RecoveryApply_MultipleTimes_ShouldSucceed)
+    void Cases::RecoveryApply_MultipleTimes_ShouldSucceed()
     {
         SyncAwait(RecoveryApply_MultipleTimes_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_AddMany_RecoverRemoveMany_ShouldSucceed)
+    void Cases::Checkpoint_AddMany_RecoverRemoveMany_ShouldSucceed()
     {
         SyncAwait(Checkpoint_AddMany_RecoverRemoveMany_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_AddNotInCheckpoint_ShouldSucceed)
+    void Cases::Recover_AddNotInCheckpoint_ShouldSucceed()
     {
         SyncAwait(Recover_AddNotInCheckpoint_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_UpdateNotInCheckpoint_ShouldSucceed)
+    void Cases::Recover_UpdateNotInCheckpoint_ShouldSucceed()
     {
         SyncAwait(Recover_UpdateNotInCheckpoint_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_RemoveNotInCheckpoint_ShouldSucceed)
+    void Cases::Recover_RemoveNotInCheckpoint_ShouldSucceed()
     {
         SyncAwait(Recover_RemoveNotInCheckpoint_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_DuplicateAdd_ShouldSucceed)
+    void Cases::Recover_DuplicateAdd_ShouldSucceed()
     {
         SyncAwait(Recover_DuplicateAdd_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_DuplicateUpdate_ShouldSucceed)
+    void Cases::Recover_DuplicateUpdate_ShouldSucceed()
     {
         SyncAwait(Recover_DuplicateUpdate_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_DuplicateRemove_ShouldSucceed)
+    void Cases::Recover_DuplicateRemove_ShouldSucceed()
     {
         SyncAwait(Recover_DuplicateRemove_ShouldSucceed_Test());
     }
 
-   BOOST_AUTO_TEST_SUITE_END()
+   static const boost::ut::suite<"RecoveryApplyTestSuite"> tests = []
+   {
+       using boost::ut::operator""_test;
+       "RecoveryApplyTestSuite/Recover_AddOperation_ShouldSucceed"_test = [] { Cases().Recover_AddOperation_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Recover_UpdateOperation_ShouldSucceed"_test = [] { Cases().Recover_UpdateOperation_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Recover_RemoveOperation_ShouldSucceed"_test = [] { Cases().Recover_RemoveOperation_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/RecoverAdd_Checkpoint_Recover_ShouldSucceed"_test = [] { Cases().RecoverAdd_Checkpoint_Recover_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Add_RecoverUpdate_Checkpoint_Recover_ShouldSucceed"_test = [] { Cases().Add_RecoverUpdate_Checkpoint_Recover_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Add_RecoverRemove_Checkpoint_Recover_ShouldSucceed"_test = [] { Cases().Add_RecoverRemove_Checkpoint_Recover_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Add_RecoverUpdate_Remove_Checkpoint_Recover_ShouldSucceed"_test = [] { Cases().Add_RecoverUpdate_Remove_Checkpoint_Recover_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Add_RecoverAddDifferent_Checkpoint_Recover_ShouldSucceed"_test = [] { Cases().Add_RecoverAddDifferent_Checkpoint_Recover_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/RecoveryApply_MultipleTimes_ShouldSucceed"_test = [] { Cases().RecoveryApply_MultipleTimes_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Checkpoint_AddMany_RecoverRemoveMany_ShouldSucceed"_test = [] { Cases().Checkpoint_AddMany_RecoverRemoveMany_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Recover_AddNotInCheckpoint_ShouldSucceed"_test = [] { Cases().Recover_AddNotInCheckpoint_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Recover_UpdateNotInCheckpoint_ShouldSucceed"_test = [] { Cases().Recover_UpdateNotInCheckpoint_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Recover_RemoveNotInCheckpoint_ShouldSucceed"_test = [] { Cases().Recover_RemoveNotInCheckpoint_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Recover_DuplicateAdd_ShouldSucceed"_test = [] { Cases().Recover_DuplicateAdd_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Recover_DuplicateUpdate_ShouldSucceed"_test = [] { Cases().Recover_DuplicateUpdate_ShouldSucceed(); };
+       "RecoveryApplyTestSuite/Recover_DuplicateRemove_ShouldSucceed"_test = [] { Cases().Recover_DuplicateRemove_ShouldSucceed(); };
+   };
+   }
 }

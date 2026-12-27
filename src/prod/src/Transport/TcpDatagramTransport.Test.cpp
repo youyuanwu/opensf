@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Environment.h"
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"
@@ -18,9 +16,12 @@
 #include "TestCommon.h"
 #include <thread>
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
@@ -52,11 +53,78 @@ namespace Transport
             size_t expected);
     };
 
-    BOOST_FIXTURE_TEST_SUITE2(TcpSuite,TcpTransportTests)
-
-    BOOST_AUTO_TEST_CASE(IncomingConnectionThrottle_SingleListener)
+    Common::StringLiteral const TraceType("TcpSuite");
+    namespace TcpSuite
     {
-        ENTER;
+    struct Cases : TcpTransportTests
+    {
+        void IncomingConnectionThrottle_SingleListener();
+        void IncomingConnectionThrottle_3Listeners();
+        void IncomingConnectionThrottle_ConcurrentClients();
+        void IncomingConnectionThrottle_RandomClients();
+        void TargetInstanceTest();
+        void ReceiveThreadDeadlockDetectionTest1();
+        void ReceiveThreadDeadlockDetectionTest2();
+        void ReceiveThreadDeadlockDetectionTest3();
+        void ListenEndpointTest();
+        void ConcurrentClientStart();
+        void TargetIdentityTest();
+        void IdleTimeoutTestBasic();
+        void IdleTimeoutTestWithExternalRefCount();
+        void TcpGracefulShutdownByClient();
+        void TcpGracefulShutdownByServer();
+        void SimpleIPv4TcpTest();
+        void SimpleIPv6TcpTest();
+        void SimpleTcpTestWithLocalhost();
+        void SimpleTcpTestWithLocalhost1();
+        void SimpleTcpTestWithLocalhost2();
+        void SimpleTcpTestWithLocalhost3();
+        void SimpleTcpTestWithLocalFqdn();
+        void SimpleTcpTestWithLocalFqdnResolvedToIPv4Only();
+        void SimpleTcpTestWithLocalFqdnResolvedToIPv6Only();
+        void MixedAddressTestWithIPv4Receiver();
+        void MixedAddressTestWithIPv6Receiver();
+        void TestListenPort0WithIPv6();
+        void TestListenPort0WithIPv4();
+        void DrainCompleteTest();
+        void DrainFailTest();
+        void DrainFailTest2();
+        void BindToSameAddress();
+        void SimpleTcpTestWithAbortInCallback();
+        void SimpleTcpTestWithUserBuffer();
+        void ClientModeTestWithIPv4Server();
+        void ClientModeTestWithIPv6Server();
+        void RequestSendFailureTest();
+        void RequestReplyQueueFullTest();
+        void RequestReplyTimeoutWithSendFailed();
+        void RequestReplyTimeoutTestWhenReplyNotRecieved();
+        void RequestReply_ConnectionClosedByRemoteAfterRequestSent();
+        void DuplexRequestReplyTest();
+        void ConnectionFaultTest_ConnectionRefused();
+        void ConnectionFaultTest_SenderCloseConnection();
+        void ConnectionFaultTest_SenderAbortConnection();
+        void ConnectionFaultTest_ReceiverCloseConnection();
+        void ConnectionFaultTest_ReceiverAbortConnection();
+        void ManyMessagesTest();
+        void AbortReceiver();
+        void AbortReceiverWithManyClients();
+        void ConnectionRecoveryTest();
+        void TargetResetTest();
+        void TargetCloseTest();
+        void SendTimeoutTest();
+        void SendQueueFullTest();
+        void LeaseTransportMode();
+        void SendBeyond_IOV_MAX();
+        void SendQueueExpirationTest_ZeroExpiration();
+        void SendQueueExpirationTest1();
+        void SendQueueExpirationTest2();
+        void SendQueueExpirationTest3();
+        void SendQueueExpirationTest4();
+    };
+
+    void Cases::IncomingConnectionThrottle_SingleListener()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         AcceptThrottle::GetThrottle()->Test_SetThrottle(17);
         KFinally([] { AcceptThrottle::GetThrottle()->Test_SetThrottle(); });
@@ -74,17 +142,17 @@ namespace Transport
                 messageReceived->Set();
             });
 
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
 
         vector<IDatagramTransportSPtr> clients;
         vector<ISendTarget::SPtr> targets;
         while (targets.size() < AcceptThrottle::GetThrottle()->Test_GetThrottle() * 3)
         {
             auto client = TcpDatagramTransport::CreateClient();
-            VERIFY_IS_TRUE(client->Start().IsSuccess());
+            expect(client->Start().IsSuccess()) << fatal;
 
             ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
-            VERIFY_IS_TRUE(target);
+            expect(target) << fatal;
 
             auto oneway(make_unique<Message>());
             oneway->Headers.Add(ActionHeader(testAction));
@@ -97,23 +165,23 @@ namespace Transport
 
             if (targets.size() < (AcceptThrottle::GetThrottle()->Test_GetThrottle() -1))
             {
-                VERIFY_ARE_EQUAL2(AcceptThrottle::GetThrottle()->ConnectionDropCount(), 0);
-                VERIFY_ARE_EQUAL2(TcpConnection::ConnectionFailureCount(), 0);
+                expect(AcceptThrottle::GetThrottle()->ConnectionDropCount() == 0) << fatal;
+                expect(TcpConnection::ConnectionFailureCount() == 0) << fatal;
             }
         }
 
-        VERIFY_IS_TRUE(messageReceived->WaitOne(TimeSpan::FromSeconds(3)));
+        expect(messageReceived->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
 
         Trace.WriteInfo(TraceType, "AcceptThrottle dump: {0}", *AcceptThrottle::GetThrottle());
         auto connectionGroups = AcceptThrottle::GetThrottle()->Test_ConnectionGroups();
-        VERIFY_IS_TRUE(connectionGroups.size() == 1);
-        VERIFY_IS_TRUE(connectionGroups.cbegin()->second.size() < AcceptThrottle::GetThrottle()->Test_GetThrottle());
+        expect(connectionGroups.size() == 1) << fatal;
+        expect(connectionGroups.cbegin()->second.size() < AcceptThrottle::GetThrottle()->Test_GetThrottle()) << fatal;
 
         Trace.WriteInfo(
             TraceType, "client count = {0}, incoming connection count = {1}, IncomingConnectionThrottle = {2}", 
             clients.size(), AcceptThrottle::GetThrottle()->IncomingConnectionCount(), AcceptThrottle::GetThrottle()->Test_GetThrottle());
 
-        VERIFY_IS_TRUE(AcceptThrottle::GetThrottle()->IncomingConnectionCount() < AcceptThrottle::Test_IncomingConnectionUpperBound());
+        expect(AcceptThrottle::GetThrottle()->IncomingConnectionCount() < AcceptThrottle::Test_IncomingConnectionUpperBound()) << fatal;
 
         auto expectedConnectionDropCountMin = targets.size() - AcceptThrottle::GetThrottle()->Test_GetThrottle() + 1;
         Trace.WriteInfo(
@@ -123,19 +191,18 @@ namespace Transport
             AcceptThrottle::GetThrottle()->ConnectionDropCount(),
             TcpConnection::ConnectionFailureCount());
 
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil(
+        expect(TTestUtil::WaitUntil(
             [=] { return (AcceptThrottle::GetThrottle()->ConnectionDropCount() + TcpConnection::ConnectionFailureCount()) >= expectedConnectionDropCountMin; },
-            TimeSpan::FromSeconds(3)));
+            TimeSpan::FromSeconds(3))) << fatal;
 
         Trace.WriteInfo(TraceType, "waiting for incoming connection count to drop below throttle");
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil(
+        expect(TTestUtil::WaitUntil(
             [] { return AcceptThrottle::GetThrottle()->IncomingConnectionCount() < AcceptThrottle::GetThrottle()->Test_GetThrottle(); },
-            TimeSpan::FromSeconds(3)));
+            TimeSpan::FromSeconds(3))) << fatal;
 
-        VERIFY_IS_TRUE(
-            TTestUtil::WaitUntil(
+        expect(TTestUtil::WaitUntil(
                 [=] { return ((TcpDatagramTransport const&)(*server)).Test_AcceptSuspended() == false; },
-                TimeSpan::FromSeconds(30)));
+                TimeSpan::FromSeconds(30))) << fatal;
 
         server->Stop();
 
@@ -144,12 +211,12 @@ namespace Transport
             client->Stop();
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IncomingConnectionThrottle_3Listeners)
+    void Cases::IncomingConnectionThrottle_3Listeners()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         AcceptThrottle::GetThrottle()->Test_SetThrottle(21);
         KFinally([] { AcceptThrottle::GetThrottle()->Test_SetThrottle(); });
@@ -182,7 +249,7 @@ namespace Transport
                 connectionFaulted.Set();
             });
 
-            VERIFY_IS_TRUE(server->Start().IsSuccess());
+            expect(server->Start().IsSuccess()) << fatal;
             servers.push_back(server);
         }
 
@@ -190,11 +257,11 @@ namespace Transport
         vector<ISendTarget::SPtr> targets;
 
         auto client = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(client->Start().IsSuccess());
+        expect(client->Start().IsSuccess()) << fatal;
         for (auto const & server : servers)
         {
             ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
-            VERIFY_IS_TRUE(target);
+            expect(target) << fatal;
 
             auto oneway(make_unique<Message>());
             oneway->Headers.Add(ActionHeader(testAction));
@@ -207,17 +274,17 @@ namespace Transport
         }
 
         // There should be no throttle so far
-        VERIFY_ARE_EQUAL2(AcceptThrottle::GetThrottle()->ConnectionDropCount(), 0);
-        VERIFY_ARE_EQUAL2(TcpConnection::ConnectionFailureCount(), 0);
+        expect(AcceptThrottle::GetThrottle()->ConnectionDropCount() == 0) << fatal;
+        expect(TcpConnection::ConnectionFailureCount() == 0) << fatal;
 
         // Add more connections to the first listeners
         while (targets.size() < (AcceptThrottle::GetThrottle()->Test_GetThrottle() - 1))
         {
             auto client1 = TcpDatagramTransport::CreateClient();
-            VERIFY_IS_TRUE(client1->Start().IsSuccess());
+            expect(client1->Start().IsSuccess()) << fatal;
 
             ISendTarget::SPtr target = client1->ResolveTarget(servers.front()->ListenAddress());
-            VERIFY_IS_TRUE(target);
+            expect(target) << fatal;
 
             auto oneway(make_unique<Message>());
             oneway->Headers.Add(ActionHeader(testAction));
@@ -231,20 +298,20 @@ namespace Transport
         }
 
         // There should be no throttle so far
-        VERIFY_ARE_EQUAL2(AcceptThrottle::GetThrottle()->ConnectionDropCount(), 0);
-        VERIFY_ARE_EQUAL2(TcpConnection::ConnectionFailureCount(), 0);
+        expect(AcceptThrottle::GetThrottle()->ConnectionDropCount() == 0) << fatal;
+        expect(TcpConnection::ConnectionFailureCount() == 0) << fatal;
 
         Trace.WriteInfo(TraceType, "messages sent previously should all be received as throttle will not be hit");
-        VERIFY_IS_TRUE(receivedAllTracked.WaitOne(TimeSpan::FromSeconds(3)));
+        expect(receivedAllTracked.WaitOne(TimeSpan::FromSeconds(3))) << fatal;
 
         Trace.WriteInfo(TraceType, "creating more cliens to the first listener to trigger throttle");
         for (uint i = 0; i < AcceptThrottle::GetThrottle()->Test_GetThrottle() * 2; ++i)
         {
             auto client1 = TcpDatagramTransport::CreateClient();
-            VERIFY_IS_TRUE(client1->Start().IsSuccess());
+            expect(client1->Start().IsSuccess()) << fatal;
 
             ISendTarget::SPtr target = client1->ResolveTarget(servers.front()->ListenAddress());
-            VERIFY_IS_TRUE(target);
+            expect(target) << fatal;
 
             auto oneway(make_unique<Message>());
             oneway->Headers.Add(ActionHeader(testAction));
@@ -257,25 +324,25 @@ namespace Transport
         }
 
         Trace.WriteInfo(TraceType, "waiting for throttle to abort connections on the first listener");
-        VERIFY_IS_TRUE(connectionFaulted.WaitOne(TimeSpan::FromSeconds(1)));
+        expect(connectionFaulted.WaitOne(TimeSpan::FromSeconds(1))) << fatal;
 
         Trace.WriteInfo(TraceType, "connection faults should happen to the first listener at least");
-        VERIFY_IS_TRUE(connectionFaultOnFirstListener.load());
+        expect(connectionFaultOnFirstListener.load()) << fatal;
 
         Trace.WriteInfo(TraceType, "AcceptThrottle dump: {0}", *AcceptThrottle::GetThrottle());
         auto connectionGroups = AcceptThrottle::GetThrottle()->Test_ConnectionGroups();
-        VERIFY_IS_TRUE(connectionGroups.size() == servers.size());
+        expect(connectionGroups.size() == servers.size()) << fatal;
         uint totalConnectionInAllGroups = 0;
         for (auto const & connectionGroup : connectionGroups)
         {
             totalConnectionInAllGroups += static_cast<uint>(connectionGroup.second.size());
         }
 
-        VERIFY_IS_TRUE(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle());
+        expect(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle()) << fatal;
 
         auto incomingCurrent = AcceptThrottle::GetThrottle()->IncomingConnectionCount();
         Trace.WriteInfo(TraceType, "incoming connection count = {0}", incomingCurrent);
-        VERIFY_IS_TRUE(incomingCurrent < (AcceptThrottle::GetThrottle()->Test_GetThrottle() + servers.size()));
+        expect(incomingCurrent < (AcceptThrottle::GetThrottle()->Test_GetThrottle() + servers.size())) << fatal;
 
         auto expectedConnectionDropCountMin = targets.size() - AcceptThrottle::GetThrottle()->Test_GetThrottle() + 1;
         Trace.WriteInfo(
@@ -285,21 +352,20 @@ namespace Transport
             AcceptThrottle::GetThrottle()->ConnectionDropCount(),
             TcpConnection::ConnectionFailureCount());
 
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil(
+        expect(TTestUtil::WaitUntil(
             [=] { return (AcceptThrottle::GetThrottle()->ConnectionDropCount() + TcpConnection::ConnectionFailureCount()) >= expectedConnectionDropCountMin; },
-            TimeSpan::FromSeconds(3)));
+            TimeSpan::FromSeconds(3))) << fatal;
 
         Trace.WriteInfo(TraceType, "waiting for incoming connection count to drop below throttle");
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil(
+        expect(TTestUtil::WaitUntil(
             [] { return AcceptThrottle::GetThrottle()->IncomingConnectionCount() < AcceptThrottle::GetThrottle()->Test_GetThrottle(); },
-            TimeSpan::FromSeconds(3)));
+            TimeSpan::FromSeconds(3))) << fatal;
 
         for (auto const & server : servers)
         {
-            VERIFY_IS_TRUE(
-                TTestUtil::WaitUntil(
+            expect(TTestUtil::WaitUntil(
                     [=] { return ((TcpDatagramTransport const&)(*server)).Test_AcceptSuspended() == false; },
-                    TimeSpan::FromSeconds(30)));
+                    TimeSpan::FromSeconds(30))) << fatal;
 
             server->Stop();
         }
@@ -309,12 +375,12 @@ namespace Transport
             c->Stop();
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IncomingConnectionThrottle_ConcurrentClients)
+    void Cases::IncomingConnectionThrottle_ConcurrentClients()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         AcceptThrottle::GetThrottle()->Test_SetThrottle(16);
         auto saved2 = TransportConfig::GetConfig().TcpFastLoopbackEnabled;
@@ -339,7 +405,7 @@ namespace Transport
                 testAction,
                 [](MessageUPtr &, ISendTarget::SPtr const &) -> void {});
 
-            VERIFY_IS_TRUE(server->Start().IsSuccess());
+            expect(server->Start().IsSuccess()) << fatal;
             servers.push_back(server);
         }
 
@@ -370,12 +436,12 @@ namespace Transport
                 {
                     auto client = TcpDatagramTransport::CreateClient();
                     client->SetKeepAliveTimeout(TimeSpan::FromSeconds(1));
-                    VERIFY_IS_TRUE(client->Start().IsSuccess());
+                    expect(client->Start().IsSuccess()) << fatal;
 
                     for (auto const & server : servers)
                     {
                         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
-                        VERIFY_IS_TRUE(target);
+                        expect(target) << fatal;
 
                         auto oneway(make_unique<Message>());
                         oneway->Headers.Add(ActionHeader(testAction));
@@ -404,24 +470,24 @@ namespace Transport
         shouldStart.Set();
 
         Trace.WriteInfo(TraceType, "wait for all clients to complete");
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil(
+        expect(TTestUtil::WaitUntil(
             [&] { return completed.load() == clientThreadCount; },
-            TimeSpan::FromMinutes(1)));
+            TimeSpan::FromMinutes(1))) << fatal;
 
         Trace.WriteInfo(TraceType, "AcceptThrottle dump: {0}", *AcceptThrottle::GetThrottle());
         auto connectionGroups = AcceptThrottle::GetThrottle()->Test_ConnectionGroups();
-        VERIFY_IS_TRUE(connectionGroups.size() <= servers.size());
+        expect(connectionGroups.size() <= servers.size()) << fatal;
         uint totalConnectionInAllGroups = 0;
         for (auto const & connectionGroup : connectionGroups)
         {
             totalConnectionInAllGroups += static_cast<uint>(connectionGroup.second.size());
         }
 
-        VERIFY_IS_TRUE(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle());
+        expect(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle()) << fatal;
 
         auto incomingCurrent = AcceptThrottle::GetThrottle()->IncomingConnectionCount();
         Trace.WriteInfo(TraceType, "incoming connection count = {0}", incomingCurrent);
-        VERIFY_IS_TRUE(incomingCurrent < (AcceptThrottle::GetThrottle()->Test_GetThrottle() + servers.size()));
+        expect(incomingCurrent < (AcceptThrottle::GetThrottle()->Test_GetThrottle() + servers.size())) << fatal;
 
         auto expectedConnectionDropCountMin = targets.size() - AcceptThrottle::GetThrottle()->Test_GetThrottle() + 1;
         Trace.WriteInfo(
@@ -431,8 +497,7 @@ namespace Transport
             AcceptThrottle::GetThrottle()->ConnectionDropCount(),
             TcpConnection::ConnectionFailureCount());
 
-        VERIFY_IS_TRUE(
-            TTestUtil::WaitUntil([=]
+        expect(TTestUtil::WaitUntil([=]
                 {
                     Trace.WriteInfo(
                         TraceType,
@@ -442,20 +507,19 @@ namespace Transport
 
                     return (AcceptThrottle::GetThrottle()->ConnectionDropCount() + TcpConnection::ConnectionFailureCount()) >= expectedConnectionDropCountMin;
                 },
-                TimeSpan::FromSeconds(60)));
+                TimeSpan::FromSeconds(60))) << fatal;
 
         Trace.WriteInfo(TraceType, "waiting for incoming connection count to drop below throttle");
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil(
+        expect(TTestUtil::WaitUntil(
             [] { return AcceptThrottle::GetThrottle()->IncomingConnectionCount() < AcceptThrottle::GetThrottle()->Test_GetThrottle(); },
-            TimeSpan::FromSeconds(60)));
+            TimeSpan::FromSeconds(60))) << fatal;
 
         Trace.WriteInfo(TraceType, "clean up");
         for (auto const & server : servers)
         {
-            VERIFY_IS_TRUE(
-                TTestUtil::WaitUntil(
+            expect(TTestUtil::WaitUntil(
                     [=] { return ((TcpDatagramTransport const&)(*server)).Test_AcceptSuspended() == false; },
-                    TimeSpan::FromSeconds(30)));
+                    TimeSpan::FromSeconds(30))) << fatal;
 
             server->Stop();
         }
@@ -465,12 +529,12 @@ namespace Transport
             client->Stop();
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IncomingConnectionThrottle_RandomClients)
+    void Cases::IncomingConnectionThrottle_RandomClients()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         AcceptThrottle::GetThrottle()->Test_SetThrottle(16);
         auto saved2 = TransportConfig::GetConfig().TcpFastLoopbackEnabled;
@@ -492,7 +556,7 @@ namespace Transport
                 testAction,
                 [](MessageUPtr &, ISendTarget::SPtr const &) -> void {});
 
-            VERIFY_IS_TRUE(server->Start().IsSuccess());
+            expect(server->Start().IsSuccess()) << fatal;
             servers.push_back(server);
         }
 
@@ -518,10 +582,10 @@ namespace Transport
                 {
                     auto client = TcpDatagramTransport::CreateClient();
                     client->SetKeepAliveTimeout(TimeSpan::FromSeconds(1));
-                    VERIFY_IS_TRUE(client->Start().IsSuccess());
+                    expect(client->Start().IsSuccess()) << fatal;
 
                     ISendTarget::SPtr target = client->ResolveTarget(servers[r.Next(0, static_cast<int>(servers.size()))]->ListenAddress());
-                    VERIFY_IS_TRUE(target);
+                    expect(target) << fatal;
 
                     auto oneway(make_unique<Message>());
                     oneway->Headers.Add(ActionHeader(testAction));
@@ -549,22 +613,22 @@ namespace Transport
             [&] { return completed.load() == clientThreadCount; },
             TimeSpan::FromMinutes(1));
 
-        VERIFY_IS_TRUE(w);
+        expect(w) << fatal;
 
         Trace.WriteInfo(TraceType, "AcceptThrottle dump: {0}", *AcceptThrottle::GetThrottle());
         auto connectionGroups = AcceptThrottle::GetThrottle()->Test_ConnectionGroups();
-        VERIFY_IS_TRUE(connectionGroups.size() <= servers.size());
+        expect(connectionGroups.size() <= servers.size()) << fatal;
         uint totalConnectionInAllGroups = 0;
         for (auto const & connectionGroup : connectionGroups)
         {
             totalConnectionInAllGroups += static_cast<uint>(connectionGroup.second.size());
         }
 
-        VERIFY_IS_TRUE(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle());
+        expect(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle()) << fatal;
 
         auto incomingCurrent = AcceptThrottle::GetThrottle()->IncomingConnectionCount();
         Trace.WriteInfo(TraceType, "incoming connection count = {0}", incomingCurrent);
-        VERIFY_IS_TRUE(incomingCurrent < (AcceptThrottle::GetThrottle()->Test_GetThrottle() + servers.size()));
+        expect(incomingCurrent < (AcceptThrottle::GetThrottle()->Test_GetThrottle() + servers.size())) << fatal;
 
         auto expectedConnectionDropCountMin = targets.size() - AcceptThrottle::GetThrottle()->Test_GetThrottle() + 1;
         Trace.WriteInfo(
@@ -574,8 +638,7 @@ namespace Transport
             AcceptThrottle::GetThrottle()->ConnectionDropCount(),
             TcpConnection::ConnectionFailureCount());
 
-        VERIFY_IS_TRUE(
-            TTestUtil::WaitUntil([=]
+        expect(TTestUtil::WaitUntil([=]
                 {
                     for (auto const & client : clients)
                     {
@@ -590,22 +653,21 @@ namespace Transport
 
                     return (AcceptThrottle::GetThrottle()->ConnectionDropCount() + TcpConnection::ConnectionFailureCount()) >= expectedConnectionDropCountMin;
                 },
-                TimeSpan::FromSeconds(60)));
+                TimeSpan::FromSeconds(60))) << fatal;
 
         Trace.WriteInfo(TraceType, "waiting for incoming connection count to drop below throttle");
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil(
+        expect(TTestUtil::WaitUntil(
             [] { return AcceptThrottle::GetThrottle()->IncomingConnectionCount() < AcceptThrottle::GetThrottle()->Test_GetThrottle(); },
-            TimeSpan::FromSeconds(60)));
+            TimeSpan::FromSeconds(60))) << fatal;
 
         Trace.WriteInfo(TraceType, "clean up");
         targets.clear();
 
         for (auto const & server : servers)
         {
-            VERIFY_IS_TRUE(
-                TTestUtil::WaitUntil(
+            expect(TTestUtil::WaitUntil(
                     [=] { return ((TcpDatagramTransport const&)(*server)).Test_AcceptSuspended() == false; },
-                    TimeSpan::FromSeconds(30)));
+                    TimeSpan::FromSeconds(30))) << fatal;
             server->Stop();
         }
 
@@ -614,12 +676,12 @@ namespace Transport
             client->Stop();
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TargetInstanceTest)
+    void Cases::TargetInstanceTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "test TargetDown on inbound send target");
         {
@@ -641,7 +703,7 @@ namespace Transport
                         "node2 received {0} from {1} at {2}",
                         message->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
 
-                    VERIFY_IS_TRUE(target->Address() == node1->ListenAddress());
+                    expect(target->Address() == node1->ListenAddress()) << fatal;
                     inboundSendTarget = target;
 
                     // reply
@@ -655,7 +717,7 @@ namespace Transport
                     node2->SendOneWay(target, move(reply));
                 });
 
-            VERIFY_IS_TRUE(node2->Start().IsSuccess());
+            expect(node2->Start().IsSuccess()) << fatal;
 
             AutoResetEvent replyReceived(false);
             TTestUtil::SetMessageHandler(
@@ -668,17 +730,17 @@ namespace Transport
                         "node1 received {0} from {1} at {2}",
                         reply->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
 
-                    VERIFY_IS_TRUE(target->Address() == node2->ListenAddress());
+                    expect(target->Address() == node2->ListenAddress()) << fatal;
                     replyReceived.Set();
                 });
 
-            VERIFY_IS_TRUE(node1->Start().IsSuccess());
+            expect(node1->Start().IsSuccess()) << fatal;
 
             auto outboundSendTarget = node1->ResolveTarget(node2->ListenAddress());
             TargetInstanceTestSendRequest(node1, outboundSendTarget, testAction);
 
             Trace.WriteInfo(TraceType, "wait for node1 getting ListenInstance from node2, which comes before reply");
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
             TargetInstanceTestCheckConnecitonCount(outboundSendTarget, L"outbound", 1);
             TargetInstanceTestCheckConnecitonCount(inboundSendTarget, L"inbound", 1);
@@ -696,7 +758,7 @@ namespace Transport
             node1->SetInstance(node1->Instance() + 1);
             TargetInstanceTestCheckConnecitonCount(outboundSendTarget, L"outbound", 0);
             TargetInstanceTestSendRequest(node1, outboundSendTarget, testAction);
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "test TargetDown on outbound send target");
@@ -719,7 +781,7 @@ namespace Transport
                         "node2 received {0} from {1} at {2}",
                         message->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
 
-                    VERIFY_IS_TRUE(target->Address() == node1->ListenAddress());
+                    expect(target->Address() == node1->ListenAddress()) << fatal;
                     inboundSendTarget = target;
 
                     // reply
@@ -733,7 +795,7 @@ namespace Transport
                     node2->SendOneWay(target, move(reply));
                 });
 
-            VERIFY_IS_TRUE(node2->Start().IsSuccess());
+            expect(node2->Start().IsSuccess()) << fatal;
 
             AutoResetEvent replyReceived(false);
             TTestUtil::SetMessageHandler(
@@ -746,17 +808,17 @@ namespace Transport
                         "node1 received {0} from {1} at {2}",
                         reply->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
 
-                    VERIFY_IS_TRUE(target->Address() == node2->ListenAddress());
+                    expect(target->Address() == node2->ListenAddress()) << fatal;
                     replyReceived.Set();
                 });
 
-            VERIFY_IS_TRUE(node1->Start().IsSuccess());
+            expect(node1->Start().IsSuccess()) << fatal;
 
             auto outboundSendTarget = node1->ResolveTarget(node2->ListenAddress());
             TargetInstanceTestSendRequest(node1, outboundSendTarget, testAction);
 
             Trace.WriteInfo(TraceType, "wait for node1 getting ListenInstance from node2, which comes before reply");
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
             TargetInstanceTestCheckConnecitonCount(outboundSendTarget, L"outbound", 1);
             TargetInstanceTestCheckConnecitonCount(inboundSendTarget, L"inbound", 1);
@@ -774,7 +836,7 @@ namespace Transport
             node2->SetInstance(node2->Instance() + 2);
             TargetInstanceTestCheckConnecitonCount(inboundSendTarget, L"inbound", 0);
             TargetInstanceTestSendRequest(node1, outboundSendTarget, testAction);
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "test ResolveTarget with different instances on outboundTarget");
@@ -797,7 +859,7 @@ namespace Transport
                         "node2 received {0} from {1} at {2}",
                         message->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
 
-                    VERIFY_IS_TRUE(target->Address() == node1->ListenAddress());
+                    expect(target->Address() == node1->ListenAddress()) << fatal;
                     inboundSendTarget = target;
 
                     // reply
@@ -811,7 +873,7 @@ namespace Transport
                     node2->SendOneWay(target, move(reply));
                 });
 
-            VERIFY_IS_TRUE(node2->Start().IsSuccess());
+            expect(node2->Start().IsSuccess()) << fatal;
 
             AutoResetEvent replyReceived(false);
             TTestUtil::SetMessageHandler(
@@ -824,17 +886,17 @@ namespace Transport
                         "node1 received {0} from {1} at {2}",
                         reply->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
 
-                    VERIFY_IS_TRUE(target->Address() == node2->ListenAddress());
+                    expect(target->Address() == node2->ListenAddress()) << fatal;
                     replyReceived.Set();
                 });
 
-            VERIFY_IS_TRUE(node1->Start().IsSuccess());
+            expect(node1->Start().IsSuccess()) << fatal;
 
             auto outboundSendTarget = node1->ResolveTarget(node2->ListenAddress());
             TargetInstanceTestSendRequest(node1, outboundSendTarget, testAction);
 
             Trace.WriteInfo(TraceType, "wait for node1 getting ListenInstance from node2, which comes before reply");
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
             TargetInstanceTestCheckConnecitonCount(outboundSendTarget, L"outbound", 1);
             TargetInstanceTestCheckConnecitonCount(inboundSendTarget, L"inbound", 1);
@@ -858,7 +920,7 @@ namespace Transport
             node2->SetInstance(node2->Instance() + 1);
             TargetInstanceTestCheckConnecitonCount(inboundSendTarget, L"inbound", 0);
             TargetInstanceTestSendRequest(node1, outboundSendTarget, testAction);
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "test ResolveTarget with different instances on inboundTarget");
@@ -880,7 +942,7 @@ namespace Transport
                         "node2 received {0} from {1} at {2}",
                         message->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
 
-                    VERIFY_IS_TRUE(target->Address() == node1->ListenAddress());
+                    expect(target->Address() == node1->ListenAddress()) << fatal;
                     inboundSendTarget = target;
 
                     // reply
@@ -905,18 +967,18 @@ namespace Transport
                         "node1 received {0} from {1} at {2}",
                         reply->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
 
-                    VERIFY_IS_TRUE(target->Address() == node2->ListenAddress());
+                    expect(target->Address() == node2->ListenAddress()) << fatal;
                     replyReceived.Set();
                 });
 
-            VERIFY_IS_TRUE(node1->Start().IsSuccess());
-            VERIFY_IS_TRUE(node2->Start().IsSuccess());
+            expect(node1->Start().IsSuccess()) << fatal;
+            expect(node2->Start().IsSuccess()) << fatal;
 
             auto outboundSendTarget = node1->ResolveTarget(node2->ListenAddress());
 
             TargetInstanceTestSendRequest(node1, outboundSendTarget, testAction);
             Trace.WriteInfo(TraceType, "wait for node1 getting ListenInstance from node2, which comes before reply");
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
             TargetInstanceTestCheckConnecitonCount(outboundSendTarget, L"outbound", 1);
             TargetInstanceTestCheckConnecitonCount(inboundSendTarget, L"inbound", 1);
@@ -942,38 +1004,38 @@ namespace Transport
             node1->SetInstance(node1->Instance() + 1);
             TargetInstanceTestCheckConnecitonCount(outboundSendTarget, L"outbound", 0);
             TargetInstanceTestSendRequest(node1, outboundSendTarget, testAction);
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ReceiveThreadDeadlockDetectionTest1)
+    void Cases::ReceiveThreadDeadlockDetectionTest1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ReceiveThreadDeadlockDetectionTest(SecurityProvider::None);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #ifndef PLATFORM_UNIX
-    BOOST_AUTO_TEST_CASE(ReceiveThreadDeadlockDetectionTest2)
+    void Cases::ReceiveThreadDeadlockDetectionTest2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ReceiveThreadDeadlockDetectionTest(SecurityProvider::Ssl);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ReceiveThreadDeadlockDetectionTest3)
+    void Cases::ReceiveThreadDeadlockDetectionTest3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ReceiveThreadDeadlockDetectionTest(SecurityProvider::Negotiate);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 #endif
 
-    BOOST_AUTO_TEST_CASE(ListenEndpointTest)
+    void Cases::ListenEndpointTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         TransportConfig & config = TransportConfig::GetConfig();
 
@@ -983,62 +1045,62 @@ namespace Transport
 
         {
             auto transport = TcpDatagramTransport::Create(L"127.0.0.1:0", L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_TRUE(listenEndpoints.size() == 1);
-            VERIFY_IS_TRUE(listenEndpoints[0].IsLoopback());
+            expect(listenEndpoints.size() == 1) << fatal;
+            expect(listenEndpoints[0].IsLoopback()) << fatal;
         }
 
         {
             auto transport = TcpDatagramTransport::Create(L"[::1]:0", L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_TRUE(listenEndpoints.size() == 1);
-            VERIFY_IS_TRUE(listenEndpoints[0].IsLoopback());
+            expect(listenEndpoints.size() == 1) << fatal;
+            expect(listenEndpoints[0].IsLoopback()) << fatal;
         }
 
         {
             auto transport = TcpDatagramTransport::Create(L"localhost:0", L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_FALSE(listenEndpoints.empty());
+            expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
             {
-                VERIFY_IS_FALSE(listenEndpoints.empty());
+                expect(!(listenEndpoints.empty())) << fatal;
                 for (auto iter1 = listenEndpoints.cbegin(); iter1 != listenEndpoints.cend(); ++ iter1)
                 {
-                    VERIFY_IS_TRUE(iter1->IsLoopback());
+                    expect(iter1->IsLoopback()) << fatal;
                 }
             }
         }
 
         wstring hostname;
-        VERIFY_IS_TRUE(TcpTransportUtility::GetLocalFqdn(hostname).IsSuccess());
+        expect(TcpTransportUtility::GetLocalFqdn(hostname).IsSuccess()) << fatal;
         wstring hostnameAddress = hostname + L":0";
         {
             auto transport = TcpDatagramTransport::Create(hostnameAddress, L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_FALSE(listenEndpoints.empty());
+            expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
             {
                 if (iter->IsIPv4())
                 {
-                    VERIFY_IS_TRUE(memcmp(
+                    expect(memcmp(
                         &iter->as_sockaddr_in()->sin_addr,
                         &in4addr_any,
-                        sizeof(in4addr_any)) == 0);
+                        sizeof(in4addr_any)) == 0) << fatal;
                 }
                 else if (iter->IsIPv6())
                 {
-                    VERIFY_IS_TRUE(memcmp(
+                    expect(memcmp(
                         &iter->as_sockaddr_in6()->sin6_addr,
                         &in6addr_any,
-                        sizeof(in6addr_any)) == 0);
+                        sizeof(in6addr_any)) == 0) << fatal;
                 }
             }
         }
@@ -1048,45 +1110,45 @@ namespace Transport
 
         {
             auto transport = TcpDatagramTransport::Create(L"127.0.0.1:0", L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_TRUE(listenEndpoints.size() == 1);
-            VERIFY_IS_TRUE(listenEndpoints[0].IsIPv4());
-            VERIFY_IS_TRUE(listenEndpoints[0].IsLoopback());
+            expect(listenEndpoints.size() == 1) << fatal;
+            expect(listenEndpoints[0].IsIPv4()) << fatal;
+            expect(listenEndpoints[0].IsLoopback()) << fatal;
         }
 
         {
             auto transport = TcpDatagramTransport::Create(L"localhost:0", L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_FALSE(listenEndpoints.empty());
+            expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
             {
-                VERIFY_IS_FALSE(listenEndpoints.empty());
+                expect(!(listenEndpoints.empty())) << fatal;
                 for (auto iter1 = listenEndpoints.cbegin(); iter1 != listenEndpoints.cend(); ++ iter1)
                 {
-                    VERIFY_IS_TRUE(iter1->IsIPv4());
-                    VERIFY_IS_TRUE(iter1->IsLoopback());
+                    expect(iter1->IsIPv4()) << fatal;
+                    expect(iter1->IsLoopback()) << fatal;
                 }
             }
         }
 
         {
             auto transport = TcpDatagramTransport::Create(hostnameAddress, L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_FALSE(listenEndpoints.empty());
+            expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
             {
-                VERIFY_IS_TRUE(iter->IsIPv4());
+                expect(iter->IsIPv4()) << fatal;
 
-                VERIFY_IS_TRUE(memcmp(
+                expect(memcmp(
                     &iter->as_sockaddr_in()->sin_addr,
                     &in4addr_any,
-                    sizeof(in4addr_any)) == 0);
+                    sizeof(in4addr_any)) == 0) << fatal;
             }
         }
 
@@ -1095,57 +1157,57 @@ namespace Transport
 
         {
             auto transport = TcpDatagramTransport::Create(L"[::1]:0", L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_TRUE(listenEndpoints.size() == 1);
-            VERIFY_IS_TRUE(listenEndpoints[0].IsIPv6());
-            VERIFY_IS_TRUE(listenEndpoints[0].IsLoopback());
+            expect(listenEndpoints.size() == 1) << fatal;
+            expect(listenEndpoints[0].IsIPv6()) << fatal;
+            expect(listenEndpoints[0].IsLoopback()) << fatal;
         }
 
 #ifndef PLATFORM_UNIX //LINUXTODO Xubuntu maps ::1 to ipv6-localhost, need to check if this is true for other distros 
         {
             auto transport = TcpDatagramTransport::Create(L"localhost:0", L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_FALSE(listenEndpoints.empty());
+            expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
             {
-                VERIFY_IS_FALSE(listenEndpoints.empty());
+                expect(!(listenEndpoints.empty())) << fatal;
                 for (auto iter1 = listenEndpoints.cbegin(); iter1 != listenEndpoints.cend(); ++ iter1)
                 {
                     Trace.WriteInfo(TraceType, "localhost endpoint: {0}", *iter1); 
-                    VERIFY_IS_TRUE(iter1->IsIPv6());
-                    VERIFY_IS_TRUE(iter1->IsLoopback());
+                    expect(iter1->IsIPv6()) << fatal;
+                    expect(iter1->IsLoopback()) << fatal;
                 }
             }
         }
 
         {
             auto transport = TcpDatagramTransport::Create(hostnameAddress, L"");
-            VERIFY_IS_TRUE(transport->Start().IsSuccess());
+            expect(transport->Start().IsSuccess()) << fatal;
             vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
-            VERIFY_IS_FALSE(listenEndpoints.empty());
+            expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
             {
-                VERIFY_IS_TRUE(iter->IsIPv6());
-                VERIFY_IS_TRUE(memcmp(
+                expect(iter->IsIPv6()) << fatal;
+                expect(memcmp(
                     &iter->as_sockaddr_in6()->sin6_addr,
                     &in6addr_any,
-                    sizeof(in6addr_any)) == 0);
+                    sizeof(in6addr_any)) == 0) << fatal;
             }
         }
 #endif
 
         config.ResolveOption = resolveOptionSaved;
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ConcurrentClientStart)
+    void Cases::ConcurrentClientStart()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto client = DatagramTransportFactory::CreateTcpClient();
 
@@ -1157,7 +1219,7 @@ namespace Transport
             {
                 auto error = client->Start();
                 Trace.WriteInfo(TraceType, "start returned {0}", error);
-                VERIFY_IS_TRUE(error.IsSuccess() || error.IsError(ErrorCodeValue::InvalidState));
+                expect(error.IsSuccess() || error.IsError(ErrorCodeValue::InvalidState)) << fatal;
                 if (--count == 0)
                 {
                     completed.Set();
@@ -1165,72 +1227,74 @@ namespace Transport
             });
         }
 
-        VERIFY_IS_TRUE(completed.WaitOne(TimeSpan::FromSeconds(10)));
+        expect(completed.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TargetIdentityTest)
+    void Cases::TargetIdentityTest()
     {
         auto transport = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(transport->Start().IsSuccess());
+        expect(transport->Start().IsSuccess()) << fatal;
 
         auto target1 = transport->ResolveTarget(L"localhost:20000", L"");
-        VERIFY_IS_TRUE(target1);
+        expect(target1) << fatal;
 
         auto target2 = transport->ResolveTarget(L"localhost:20000", L"");
-        VERIFY_IS_TRUE(target2);
-        VERIFY_IS_TRUE(target2 == target1);
+        expect(target2) << fatal;
+        expect(target2 == target1) << fatal;
 
         auto target3 = transport->ResolveTarget(L"localhost:20000/blahblah", L"");
-        VERIFY_IS_TRUE(target3);
-        VERIFY_IS_TRUE(target3 == target1);
+        expect(target3) << fatal;
+        expect(target3 == target1) << fatal;
 
         auto target4 = transport->ResolveTarget(L"localhost:20001", L"");
-        VERIFY_IS_TRUE(target4);
-        VERIFY_IS_FALSE(target4 == target1);
+        expect(target4) << fatal;
+        expect(!(target4 == target1)) << fatal;
 
         auto target5 = transport->ResolveTarget(L"10.0.0.1:20000", L"");
-        VERIFY_IS_TRUE(target5);
-        VERIFY_IS_FALSE(target5 == target1);
+        expect(target5) << fatal;
+        expect(!(target5 == target1)) << fatal;
 
         auto target6 = transport->ResolveTarget(L"www.bing.com:80", L"");
-        VERIFY_IS_TRUE(target6);
+        expect(target6) << fatal;
 
         auto target7 = transport->ResolveTarget(L"WWW.Bing.com:80", L"");
-        VERIFY_IS_TRUE(target7);
-        VERIFY_IS_TRUE(target6 == target7);
+        expect(target7) << fatal;
+        expect(target6 == target7) << fatal;
 
-        VERIFY_IS_TRUE(static_cast<TcpDatagramTransport*>(transport.get())->SendTargetCount() == 4);
+        expect(static_cast<TcpDatagramTransport*>(transport.get())->SendTargetCount() == 4) << fatal;
 
         transport->Stop();
     }
 
-    BOOST_AUTO_TEST_CASE(IdleTimeoutTestBasic)
+    void Cases::IdleTimeoutTestBasic()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         IdleTimeoutTest(true, false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IdleTimeoutTestWithExternalRefCount)
+    void Cases::IdleTimeoutTestWithExternalRefCount()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         IdleTimeoutTest(true, true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpGracefulShutdownByClient)
+    void Cases::TcpGracefulShutdownByClient()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
 #ifdef DBG
+        // The counters are process-wide; an earlier test may still be draining sockets.
+        expect(TTestUtil::WaitUntil([] { return TcpConnection::GetObjCount() == 0; }, TimeSpan::FromSeconds(3))) << fatal;
         auto sendShutdownBefore = TcpConnection::socketSendShutdownCount_.load();
         auto receiveDrainedBefore = TcpConnection::socketReceiveDrainedCount_.load();
 #endif
 
         auto client = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(client->Start().IsSuccess());
+        expect(client->Start().IsSuccess()) << fatal;
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
@@ -1245,10 +1309,10 @@ namespace Transport
             messageReceived.Set();
         });
 
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto oneway(make_unique<Message>());
         oneway->Headers.Add(ActionHeader(testAction));
@@ -1258,36 +1322,37 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "waiting for messageReceived");
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(5));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         Trace.WriteInfo(TraceType, "closing the connection from client side");
         target->Reset();
 
         Trace.WriteInfo(TraceType, "waiting for connection object destruction");
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil([] { return TcpConnection::GetObjCount() == 0; }, TimeSpan::FromSeconds(3)));
+        expect(TTestUtil::WaitUntil([] { return TcpConnection::GetObjCount() == 0; }, TimeSpan::FromSeconds(3))) << fatal;
 
 #ifdef DBG
         auto sendShutdownAfter = TcpConnection::socketSendShutdownCount_.load();
         auto receiveDrainedAfter = TcpConnection::socketReceiveDrainedCount_.load();
 
-        VERIFY_ARE_EQUAL2(sendShutdownAfter - sendShutdownBefore, 2);
-        VERIFY_ARE_EQUAL2(receiveDrainedAfter - receiveDrainedBefore, 2);
+        expect(sendShutdownAfter - sendShutdownBefore == 2) << fatal;
+        expect(receiveDrainedAfter - receiveDrainedBefore == 2) << fatal;
 #endif
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpGracefulShutdownByServer)
+    void Cases::TcpGracefulShutdownByServer()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
 #ifdef DBG
+        expect(TTestUtil::WaitUntil([] { return TcpConnection::GetObjCount() == 0; }, TimeSpan::FromSeconds(3))) << fatal;
         auto sendShutdownBefore = TcpConnection::socketSendShutdownCount_.load();
         auto receiveDrainedBefore = TcpConnection::socketReceiveDrainedCount_.load();
 #endif
 
         auto client = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(client->Start().IsSuccess());
+        expect(client->Start().IsSuccess()) << fatal;
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
@@ -1305,10 +1370,10 @@ namespace Transport
             st->Reset();
         });
 
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto oneway(make_unique<Message>());
         oneway->Headers.Add(ActionHeader(testAction));
@@ -1318,80 +1383,80 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "waiting for messageReceived");
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(5));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         Trace.WriteInfo(TraceType, "waiting for connection object destruction");
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil([] { return TcpConnection::GetObjCount() == 0; }, TimeSpan::FromSeconds(3)));
+        expect(TTestUtil::WaitUntil([] { return TcpConnection::GetObjCount() == 0; }, TimeSpan::FromSeconds(3))) << fatal;
 
 #ifdef DBG
         auto sendShutdownAfter = TcpConnection::socketSendShutdownCount_.load();
         auto receiveDrainedAfter = TcpConnection::socketReceiveDrainedCount_.load();
 
-        VERIFY_ARE_EQUAL2(sendShutdownAfter - sendShutdownBefore, 2);
-        VERIFY_ARE_EQUAL2(receiveDrainedAfter - receiveDrainedBefore, 2);
+        expect(sendShutdownAfter - sendShutdownBefore == 2) << fatal;
+        expect(receiveDrainedAfter - receiveDrainedBefore == 2) << fatal;
 #endif
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 
-    BOOST_AUTO_TEST_CASE(SimpleIPv4TcpTest)
+    void Cases::SimpleIPv4TcpTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(TTestUtil::GetListenAddress(), TTestUtil::GetListenAddress());
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleIPv6TcpTest)
+    void Cases::SimpleIPv6TcpTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(
             TTestUtil::GetListenAddress(ListenAddressType::LoopbackIpv6),
             TTestUtil::GetListenAddress(L"[0:0:0:0:0:0:0:1]"));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithLocalhost)
+    void Cases::SimpleTcpTestWithLocalhost()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(L"localhost:0", L"localhost:0"); // Test dynamic listen port
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithLocalhost1)
+    void Cases::SimpleTcpTestWithLocalhost1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(TTestUtil::GetListenAddress(ListenAddressType::Localhost), TTestUtil::GetListenAddress(ListenAddressType::Localhost));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithLocalhost2)
+    void Cases::SimpleTcpTestWithLocalhost2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(L"localhost:0", L"127.0.0.1:0"); // Test dynamic listen port
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithLocalhost3)
+    void Cases::SimpleTcpTestWithLocalhost3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(TTestUtil::GetListenAddress(ListenAddressType::LoopbackIpv4), TTestUtil::GetListenAddress(ListenAddressType::Localhost));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithLocalFqdn)
+    void Cases::SimpleTcpTestWithLocalFqdn()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         wstring thisHost;
-        VERIFY_IS_TRUE(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess());
+        expect(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess()) << fatal;
         thisHost += L":0";
         SimpleTcpTest(thisHost, thisHost);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithLocalFqdnResolvedToIPv4Only)
+    void Cases::SimpleTcpTestWithLocalFqdnResolvedToIPv4Only()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         TransportConfig & config = TransportConfig::GetConfig();
         wstring savedResolveOption = config.ResolveOption;
         config.ResolveOption = L"ipv4";
@@ -1399,14 +1464,14 @@ namespace Transport
 
         SimpleTcpTest(TTestUtil::GetListenAddress(ListenAddressType::Fqdn), TTestUtil::GetListenAddress(ListenAddressType::Fqdn));
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 //LINUXTODO
 #ifndef PLATFORM_UNIX
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithLocalFqdnResolvedToIPv6Only)
+    void Cases::SimpleTcpTestWithLocalFqdnResolvedToIPv6Only()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         TransportConfig & config = TransportConfig::GetConfig();
         wstring savedResolveOption = config.ResolveOption;
         config.ResolveOption = L"ipv6";
@@ -1414,84 +1479,84 @@ namespace Transport
 
         SimpleTcpTest(TTestUtil::GetListenAddress(ListenAddressType::Fqdn), TTestUtil::GetListenAddress(ListenAddressType::Fqdn));
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 #endif
 
-    BOOST_AUTO_TEST_CASE(MixedAddressTestWithIPv4Receiver)
+    void Cases::MixedAddressTestWithIPv4Receiver()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(L"[::1]:0", L"127.0.0.1:0");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(MixedAddressTestWithIPv6Receiver)
+    void Cases::MixedAddressTestWithIPv6Receiver()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(L"127.0.0.1:0", L"[::1]:0");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestListenPort0WithIPv6)
+    void Cases::TestListenPort0WithIPv6()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(L"[::1]:0", L"[::1]:0");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestListenPort0WithIPv4)
+    void Cases::TestListenPort0WithIPv4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SimpleTcpTest(L"127.0.0.1:0", L"127.0.0.1:0");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(DrainCompleteTest)
+    void Cases::DrainCompleteTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         this->DrainTest(1024*1024, true, TimeSpan::FromMinutes(5));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(DrainFailTest)
+    void Cases::DrainFailTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         this->DrainTest(10*1024*1024, false, TimeSpan::FromSeconds(0));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(DrainFailTest2)
+    void Cases::DrainFailTest2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         this->DrainTest(1024 * 1024, false, TimeSpan::FromMilliseconds(1000));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(BindToSameAddress)
+    void Cases::BindToSameAddress()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         std::wstring ipv4Address = TTestUtil::GetListenAddress(ListenAddressType::LoopbackIpv4);
         std::wstring ipv6Address = TTestUtil::GetListenAddress(ListenAddressType::LoopbackIpv6);
 
         auto ipv4Sender1 = TcpDatagramTransport::Create(ipv4Address);
-        VERIFY_IS_TRUE(ipv4Sender1->Start().IsSuccess());
+        expect(ipv4Sender1->Start().IsSuccess()) << fatal;
 
         auto ipv4Sender2 = TcpDatagramTransport::Create(ipv4Address);
-        VERIFY_IS_FALSE(ipv4Sender2->Start().IsSuccess());
+        expect(!(ipv4Sender2->Start().IsSuccess())) << fatal;
 
         auto ipv6Sender1 = TcpDatagramTransport::Create(ipv6Address);
-        VERIFY_IS_TRUE(ipv6Sender1->Start().IsSuccess());
+        expect(ipv6Sender1->Start().IsSuccess()) << fatal;
 
         auto ipv6Sender2 = TcpDatagramTransport::Create(ipv6Address);
-        VERIFY_IS_FALSE(ipv6Sender2->Start().IsSuccess());
+        expect(!(ipv6Sender2->Start().IsSuccess())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithAbortInCallback)
+    void Cases::SimpleTcpTestWithAbortInCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto sender = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
@@ -1520,8 +1585,8 @@ namespace Transport
             messageReceived.Set();
         });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(receiver->ListenAddress());
 
@@ -1530,23 +1595,23 @@ namespace Transport
         sender->SendOneWay(target, std::move(oneway));
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedReplyOne);
+        expect(receivedReplyOne) << fatal;
 
         Sleep(3000); // wait for the Receiver to react to the connection break
 
         target.reset();
-        VERIFY_IS_TRUE(sender->SendTargetCount() == 0);
-        VERIFY_IS_TRUE(receiver->SendTargetCount() == 0);
+        expect(sender->SendTargetCount() == 0) << fatal;
+        expect(receiver->SendTargetCount() == 0) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleTcpTestWithUserBuffer)
+    void Cases::SimpleTcpTestWithUserBuffer()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto sender = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
@@ -1569,7 +1634,7 @@ namespace Transport
             {
                 Trace.WriteInfo(TraceType, "[receiver] got a message {0} {1}", sender->ListenAddress(), st->Address());
 
-                VERIFY_IS_TRUE(sender->ListenAddress() == st->Address());
+                expect(sender->ListenAddress() == st->Address()) << fatal;
 
                 vector<const_buffer> buffers;
                 message->GetBody(buffers);
@@ -1580,13 +1645,13 @@ namespace Transport
                     bufferSizeTotal += buffers[i].len;
                 }
 
-                VERIFY_IS_TRUE(message->SerializedBodySize() == bufferSizeTotal);
+                expect(message->SerializedBodySize() == bufferSizeTotal) << fatal;
 
                 size_t offset = 0;
                 auto stringBuffer = reinterpret_cast<::byte const *>(myString.c_str());
                 for (int i = 0; i < buffers.size(); ++ i)
                 {
-                    VERIFY_IS_TRUE(memcmp(stringBuffer + offset, buffers[i].buf, buffers[i].len) == 0);
+                    expect(memcmp(stringBuffer + offset, buffers[i].buf, buffers[i].len) == 0) << fatal;
                     offset += buffers[i].len;
                 }
 
@@ -1596,14 +1661,14 @@ namespace Transport
                 receiver->SendOneWay(st, make_unique<Message>());
             });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(1));
-        VERIFY_IS_FALSE(receivedReplyOne);
+        expect(!(receivedReplyOne)) << fatal;
 
         AutoResetEvent messageSent(false);
 
@@ -1614,14 +1679,14 @@ namespace Transport
         auto oneway = make_unique<Message>(buffers,
             [&myString, &messageSent](std::vector<const_buffer> const & buffers, void * state)
             {
-                VERIFY_IS_TRUE(state == &myString);
-                VERIFY_IS_TRUE(buffers.size() == 1);
-                VERIFY_IS_TRUE(buffers[0].buf == (char *)myString.c_str());
+                expect(state == &myString) << fatal;
+                expect(buffers.size() == 1) << fatal;
+                expect(buffers[0].buf == (char *)myString.c_str()) << fatal;
 
                 std::wstring receiverString((wchar_t*)buffers[0].buf);
 
-                VERIFY_IS_TRUE(receiverString == myString);
-                VERIFY_IS_TRUE(receiverString.c_str() != myString.c_str());
+                expect(receiverString == myString) << fatal;
+                expect(receiverString.c_str() != myString.c_str()) << fatal;
 
                 messageSent.Set();
             },
@@ -1631,43 +1696,43 @@ namespace Transport
         oneway->Headers.Add(MessageIdHeader());
         sender->SendOneWay(target, std::move(oneway));
 
-        VERIFY_IS_TRUE(messageSent.WaitOne(4000));
+        expect(messageSent.WaitOne(4000)) << fatal;
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedReplyOne);
+        expect(receivedReplyOne) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClientModeTestWithIPv4Server)
+    void Cases::ClientModeTestWithIPv4Server()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ClientTcpTest(TTestUtil::GetListenAddress());
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClientModeTestWithIPv6Server)
+    void Cases::ClientModeTestWithIPv6Server()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ClientTcpTest(TTestUtil::GetListenAddress(ListenAddressType::LoopbackIpv6));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RequestSendFailureTest)
+    void Cases::RequestSendFailureTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto sender = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto noneListening = sender->ResolveTarget(TTestUtil::GetListenAddress());
-        VERIFY_IS_TRUE(noneListening != nullptr);
+        expect(noneListening != nullptr) << fatal;
 
         auto rrw = RequestReplyWrapper::Create(sender);
         auto requestReply = rrw->InitRequestReply();
@@ -1690,32 +1755,32 @@ namespace Transport
             },
             rrw->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(requestCompleted.WaitOne(timeout));
+        expect(requestCompleted.WaitOne(timeout)) << fatal;
         Trace.WriteInfo(TraceType, "request&reply result: {0}", error);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::CannotConnect));
+        expect(error.IsError(ErrorCodeValue::CannotConnect)) << fatal;
 
         sender->Stop();
         requestReply->Close();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 
-    BOOST_AUTO_TEST_CASE(RequestReplyQueueFullTest)
+    void Cases::RequestReplyQueueFullTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
         auto sender = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
         const ULONG sendQueueLimit = 1024;
         sender->SetPerTargetSendQueueLimit(sendQueueLimit);
         ULONG messageBodySize = sendQueueLimit * 2;
         auto request = (make_unique<Message>(TestMessageBody(messageBodySize)));
         request->Headers.Add(MessageIdHeader());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
         auto address = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(address != nullptr);
+        expect(address != nullptr) << fatal;
 
         auto rrw = RequestReplyWrapper::Create(sender);
         auto requestReply = rrw->InitRequestReply();
@@ -1735,33 +1800,33 @@ namespace Transport
             },
             rrw->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(requestCompleted.WaitOne(timeout));
+        expect(requestCompleted.WaitOne(timeout)) << fatal;
         Trace.WriteInfo(TraceType, "request&reply result: {0}", error);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::TransportSendQueueFull));
+        expect(error.IsError(ErrorCodeValue::TransportSendQueueFull)) << fatal;
 
         sender->Stop();
         requestReply->Close();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RequestReplyTimeoutWithSendFailed)
+    void Cases::RequestReplyTimeoutWithSendFailed()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = TransportConfig::GetConfig().EventLoopCleanupDelay;
         TransportConfig::GetConfig().EventLoopCleanupDelay = TimeSpan::FromSeconds(3);
         KFinally([=] { TransportConfig::GetConfig().EventLoopCleanupDelay = saved; }); 
 
         auto sender = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto request = (make_unique<Message>(TestMessageBody()));
         request->Headers.Add(MessageIdHeader());
         auto address = sender->ResolveTarget(TTestUtil::GetListenAddress(), L"");
 
-        VERIFY_IS_TRUE(address != nullptr);
+        expect(address != nullptr) << fatal;
 
         auto rrw = RequestReplyWrapper::Create(sender);
         auto requestReply = rrw->InitRequestReply();
@@ -1782,19 +1847,19 @@ namespace Transport
             },
             rrw->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(requestCompleted.WaitOne(TimeSpan::FromSeconds(10)));
+        expect(requestCompleted.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
         Trace.WriteInfo(TraceType, "request&reply result: {0}", error);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::SendFailed) || error.IsError(ErrorCodeValue::CannotConnect));
+        expect(error.IsError(ErrorCodeValue::SendFailed) || error.IsError(ErrorCodeValue::CannotConnect)) << fatal;
 
         sender->Stop();
         requestReply->Close();
         
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RequestReplyTimeoutTestWhenReplyNotRecieved)
+    void Cases::RequestReplyTimeoutTestWhenReplyNotRecieved()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
         receiver->SetMessageHandler([](MessageUPtr &, ISendTarget::SPtr const &) -> void
@@ -1802,12 +1867,12 @@ namespace Transport
             Sleep(30000);
         });
         auto sender = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
         auto request = (make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
         auto address = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(address != nullptr);
+        expect(address != nullptr) << fatal;
 
         auto rrw = RequestReplyWrapper::Create(sender);
         auto requestReply = rrw->InitRequestReply();
@@ -1827,19 +1892,19 @@ namespace Transport
             },
             rrw->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(requestCompleted.WaitOne(TimeSpan::FromSeconds(50)));
+        expect(requestCompleted.WaitOne(TimeSpan::FromSeconds(50))) << fatal;
         Trace.WriteInfo(TraceType, "request&reply result: {0}", error);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::Timeout));
+        expect(error.IsError(ErrorCodeValue::Timeout)) << fatal;
 
         sender->Stop();
         requestReply->Close();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RequestReply_ConnectionClosedByRemoteAfterRequestSent)
+    void Cases::RequestReply_ConnectionClosedByRemoteAfterRequestSent()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto faultyReceiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         wstring testAction = TTestUtil::GetGuidAction();
@@ -1852,7 +1917,7 @@ namespace Transport
                 st->Reset();
             });
 
-        VERIFY_IS_TRUE(faultyReceiver->Start().IsSuccess());
+        expect(faultyReceiver->Start().IsSuccess()) << fatal;
 
         auto goodReceiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         TTestUtil::SetMessageHandler(
@@ -1867,7 +1932,7 @@ namespace Transport
                 goodReceiver->SendOneWay(st, move(reply));
             });
 
-        VERIFY_IS_TRUE(goodReceiver->Start().IsSuccess());
+        expect(goodReceiver->Start().IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
         auto senderRootSPtr = make_shared<ComponentRoot>();
@@ -1878,11 +1943,11 @@ namespace Transport
         auto senderDemuxer = make_shared<Demuxer>(*senderRootSPtr, sender);
         senderDemuxer->SetReplyHandler(*requestReply);
 
-        VERIFY_IS_TRUE(senderDemuxer->Open().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(senderDemuxer->Open().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto goodTarget = sender->ResolveTarget(goodReceiver->ListenAddress());
-        VERIFY_IS_TRUE(goodTarget != nullptr);
+        expect(goodTarget != nullptr) << fatal;
 
         ManualResetEvent requestSucceeded(false);
         ErrorCode requestResult;
@@ -1906,7 +1971,7 @@ namespace Transport
             rrw->CreateAsyncOperationRoot());
 
         auto faultyTarget = sender->ResolveTarget(faultyReceiver->ListenAddress());
-        VERIFY_IS_TRUE(faultyTarget != nullptr);
+        expect(faultyTarget != nullptr) << fatal;
 
         auto requestWillFail = make_unique<Message>();
         requestWillFail->Headers.Add(MessageIdHeader());
@@ -1926,27 +1991,27 @@ namespace Transport
             },
             rrw->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(requestFailed.WaitOne(testWait));
+        expect(requestFailed.WaitOne(testWait)) << fatal;
         Trace.WriteInfo(TraceType, "request to faulty receiver: result: {0}", error);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::ConnectionClosedByRemoteEnd));
+        expect(error.IsError(ErrorCodeValue::ConnectionClosedByRemoteEnd)) << fatal;
 
-        VERIFY_IS_TRUE(requestSucceeded.WaitOne(testWait));
+        expect(requestSucceeded.WaitOne(testWait)) << fatal;
 
         goodReceiver->Stop();
         faultyReceiver->Stop();
 
-        VERIFY_IS_TRUE(senderDemuxer->Close().IsSuccess());
+        expect(senderDemuxer->Close().IsSuccess()) << fatal;
         requestReply->Close();
         sender->Stop();
 
         // connection fault with faulty receiver should not affect request-reply with the good receiver
         Trace.WriteInfo(TraceType, "request to good receiver: result: {0}", requestResult);
-        VERIFY_IS_TRUE(requestResult.IsSuccess());
+        expect(requestResult.IsSuccess()) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(DuplexRequestReplyTest)
+    void Cases::DuplexRequestReplyTest()
     {
         LONG notificationCount = 100;
 
@@ -1959,8 +2024,8 @@ namespace Transport
         auto senderDemuxer = make_shared<Demuxer>(*senderRootSPtr, sender);
         senderDemuxer->SetReplyHandler(*senderRequestReply);
 
-        VERIFY_IS_TRUE(senderDemuxer->Open().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(senderDemuxer->Open().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         auto receiverRootSPtr = make_shared<ComponentRoot>();
@@ -2003,8 +2068,8 @@ namespace Transport
                     MessageUPtr receiverReply;
                     auto error = receiverRequestReply->EndNotification(operation, receiverReply);
 
-                    VERIFY_IS_TRUE(error.IsSuccess());
-                    VERIFY_IS_TRUE(receiverReply);
+                    expect(error.IsSuccess()) << fatal;
+                    expect(static_cast<bool>(receiverReply)) << fatal;
 
                     Trace.WriteInfo(TraceType, "[receiver] got a reply {0}", *receiverReply);
 
@@ -2016,8 +2081,8 @@ namespace Transport
             },
             false);
 
-        VERIFY_IS_TRUE(receiverDemuxer->Open().IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiverDemuxer->Open().IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         ManualResetEvent notificationEvent(false);
         Common::atomic_long pendingNotifications(notificationCount);
@@ -2036,7 +2101,7 @@ namespace Transport
         true);
 
         auto sendTarget = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(sendTarget);
+        expect(sendTarget) << fatal;
 
         ManualResetEvent requestReplyEvent(false);
 
@@ -2056,8 +2121,8 @@ namespace Transport
         MessageUPtr reply;
         auto error = senderRequestReply->EndRequest(operation, reply);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(reply);
+        expect(error.IsSuccess()) << fatal;
+        expect(static_cast<bool>(reply)) << fatal;
 
         Trace.WriteInfo(TraceType, "[sender] got a reply {0}", *reply);
 
@@ -2072,18 +2137,18 @@ namespace Transport
         Trace.WriteInfo(TraceType, "[receiver] got {0} notification replies", notificationCount);
 
         receiver->Stop();
-        VERIFY_IS_TRUE(receiverDemuxer->Close().IsSuccess());
+        expect(receiverDemuxer->Close().IsSuccess()) << fatal;
         receiverRequestReply->Close();
 
         sender->Stop();
-        VERIFY_IS_TRUE(senderDemuxer->Close().IsSuccess());
+        expect(senderDemuxer->Close().IsSuccess()) << fatal;
         senderRequestReply->Close();
     }
 
 
-    BOOST_AUTO_TEST_CASE(ConnectionFaultTest_ConnectionRefused)
+    void Cases::ConnectionFaultTest_ConnectionRefused()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto sender = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
@@ -2093,58 +2158,58 @@ namespace Transport
             [&waitHandle, &invalidAddress](ISendTarget const & target, ErrorCode lastError) -> void
             {
                 // ERROR_CONNECTION_REFUSED = 1225 = The remote computer refused the network connection.
-                VERIFY_IS_TRUE(lastError.IsError(ErrorCodeValue::CannotConnect));
-                VERIFY_IS_TRUE(invalidAddress == target.Address());
+                expect(lastError.IsError(ErrorCodeValue::CannotConnect)) << fatal;
+                expect(invalidAddress == target.Address()) << fatal;
                 waitHandle.Set();
             });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(invalidAddress);
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         TcpTestMessage body(L"Message message message message oh yeah");
         auto oneway(make_unique<Message>(body));
         sender->SendOneWay(target, std::move(oneway));
 
-        VERIFY_IS_TRUE(waitHandle.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(waitHandle.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ConnectionFaultTest_SenderCloseConnection)
+    void Cases::ConnectionFaultTest_SenderCloseConnection()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ConnectionFaultTest_SenderClose(false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ConnectionFaultTest_SenderAbortConnection)
+    void Cases::ConnectionFaultTest_SenderAbortConnection()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ConnectionFaultTest_SenderClose(true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 
-    BOOST_AUTO_TEST_CASE(ConnectionFaultTest_ReceiverCloseConnection)
+    void Cases::ConnectionFaultTest_ReceiverCloseConnection()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ConnectionFaultTest_ReceiverClose(false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ConnectionFaultTest_ReceiverAbortConnection)
+    void Cases::ConnectionFaultTest_ReceiverAbortConnection()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ConnectionFaultTest_ReceiverClose(true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 
-    BOOST_AUTO_TEST_CASE(ManyMessagesTest)
+    void Cases::ManyMessagesTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         LONG TotalMessageCount = 100;
         LONG messageCount = 0;
@@ -2164,11 +2229,11 @@ namespace Transport
             }
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         for (LONG i = 0; i < TotalMessageCount; ++i)
         {
@@ -2178,19 +2243,19 @@ namespace Transport
         }
 
         bool receivedMessages = messagesReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessages);
+        expect(receivedMessages) << fatal;
             
-        VERIFY_IS_TRUE(messageCount == TotalMessageCount);
+        expect(messageCount == TotalMessageCount) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AbortReceiver)
+    void Cases::AbortReceiver()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const int TotalMessageCount = 50;
 
@@ -2205,11 +2270,11 @@ namespace Transport
             // No Need to do anything
         });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
         Common::Threadpool::Post(
             [sender, target, &readyToAbortWaitHandle, &messagesSentWaitHandle, TotalMessageCount]() mutable
             {
@@ -2233,19 +2298,19 @@ namespace Transport
             });
 
         bool readyToAbort = readyToAbortWaitHandle.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(readyToAbort);
+        expect(readyToAbort) << fatal;
 
         receiver->Stop();
 
         bool sentMessages = messagesSentWaitHandle.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(sentMessages);
+        expect(sentMessages) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AbortReceiverWithManyClients)
+    void Cases::AbortReceiverWithManyClients()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const int TotalClientCount = 50;
         const int TotalMessageCount = 50;
@@ -2260,7 +2325,7 @@ namespace Transport
         for (int i = 0; i < TotalClientCount; ++i)
         {
             auto sender = TcpDatagramTransport::CreateClient();
-            VERIFY_IS_TRUE(sender->Start().IsSuccess());
+            expect(sender->Start().IsSuccess()) << fatal;
 
             clients.push_back(sender);
 
@@ -2276,7 +2341,7 @@ namespace Transport
             // No Need to do anything
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         Common::Threadpool::Post(
             [&clients, &targets, &readyToAbortWaitHandle, &messagesSentWaitHandle, TotalMessageCount, TotalClientCount]() mutable
@@ -2305,19 +2370,19 @@ namespace Transport
             });
 
         bool readyToAbort = readyToAbortWaitHandle.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(readyToAbort);
+        expect(readyToAbort) << fatal;
 
         receiver->Stop();
 
         bool sentMessages = messagesSentWaitHandle.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(sentMessages);
+        expect(sentMessages) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ConnectionRecoveryTest)
+    void Cases::ConnectionRecoveryTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto sender = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
@@ -2350,7 +2415,7 @@ namespace Transport
                     },
                     TimeSpan::FromSeconds(30));
 
-                VERIFY_IS_TRUE(allConnectionsClosed);
+                expect(allConnectionsClosed) << fatal;
 
                 // Need to increment instance to allow new connections to be established
                 sender->SetInstance(sender->Instance() + 1);
@@ -2363,11 +2428,11 @@ namespace Transport
             });
         });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         Trace.WriteInfo(TraceType, "[sender] sending request 1");
         TcpTestMessage body(L"Message message message message oh yeah");
@@ -2375,10 +2440,10 @@ namespace Transport
         sender->SendOneWay(target, std::move(testMessage));
 
         bool receivedMessages = messageReceived.WaitOne(TimeSpan::FromSeconds(60));
-        VERIFY_IS_TRUE(receivedMessages);
+        expect(receivedMessages) << fatal;
 
         bool receivedReply = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedReply);
+        expect(receivedReply) << fatal;
 
         target->TargetDown(receiver->Instance());
 
@@ -2399,7 +2464,7 @@ namespace Transport
         replyReceived.Reset();
 
         receivedReply = replyReceived.WaitOne(TimeSpan::FromSeconds(1));
-        VERIFY_IS_FALSE(receivedReply);
+        expect(!(receivedReply)) << fatal;
 
         // Need to increment instance to allow new connections to be established
         receiver->SetInstance(receiver->Instance() + 1);
@@ -2410,20 +2475,20 @@ namespace Transport
         sender->SendOneWay(target, std::move(testMessage2));
 
         receivedMessages = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessages);
+        expect(receivedMessages) << fatal;
             
         receivedReply = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedReply);
+        expect(receivedReply) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TargetResetTest)
+    void Cases::TargetResetTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
@@ -2435,22 +2500,22 @@ namespace Transport
         });
 
         auto error = receiver->Start();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
         error = sender->Start();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto sendTarget = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(sendTarget != nullptr);
+        expect(sendTarget != nullptr) << fatal;
 
         auto message = make_unique<Message>();
         message->Headers.Add(MessageIdHeader());
 
         error = sender->SendOneWay(sendTarget, move(message));
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         sendTarget->Reset();
 
@@ -2458,19 +2523,19 @@ namespace Transport
         message->Headers.Add(MessageIdHeader());
 
         error = sender->SendOneWay(sendTarget, move(message));
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         sender.reset();
         receiver.reset();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TargetCloseTest)
+    void Cases::TargetCloseTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
@@ -2482,22 +2547,22 @@ namespace Transport
         });
 
         auto error = receiver->Start();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
         error = sender->Start();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto sendTarget = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(sendTarget != nullptr);
+        expect(sendTarget != nullptr) << fatal;
 
         auto message = make_unique<Message>();
         message->Headers.Add(MessageIdHeader());
 
         error = sender->SendOneWay(sendTarget, move(message));
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         ((TcpSendTarget&)(*sendTarget)).Close();
 
@@ -2505,14 +2570,14 @@ namespace Transport
         message->Headers.Add(MessageIdHeader());
 
         error = sender->SendOneWay(sendTarget, move(message));
-        VERIFY_IS_FALSE(error.IsSuccess());
+        expect(!(error.IsSuccess())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SendTimeoutTest)
+    void Cases::SendTimeoutTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved1 = TransportConfig::GetConfig().SendTimeout;
         TransportConfig::GetConfig().SendTimeout = TimeSpan::FromSeconds(1);
@@ -2532,13 +2597,13 @@ namespace Transport
             Trace.WriteInfo(TraceType, "node1: disconnected: target={0}, fault={1}", e.Target->TraceId(), e.Fault);
             if (!connectionFaulted1->IsSet())
             {
-                VERIFY_IS_TRUE(e.Fault.IsError(ErrorCodeValue::OperationCanceled));
+                expect(e.Fault.IsError(ErrorCodeValue::OperationCanceled)) << fatal;
                 connectionFaulted1->Set();
             }
         });
 
 
-        VERIFY_IS_TRUE(node1->Start().IsSuccess());
+        expect(node1->Start().IsSuccess()) << fatal;
 
         auto node2 = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         auto node2Received = make_shared<ManualResetEvent>(false);
@@ -2558,13 +2623,13 @@ namespace Transport
             connectionFaulted2->Set();
         });
 
-        VERIFY_IS_TRUE(node2->Start().IsSuccess());
+        expect(node2->Start().IsSuccess()) << fatal;
 
         auto target1 = node2->ResolveTarget(node1->ListenAddress());
-        VERIFY_IS_TRUE(target1);
+        expect(target1) << fatal;
 
         auto target2 = node1->ResolveTarget(node2->ListenAddress());
-        VERIFY_IS_TRUE(target2);
+        expect(target2) << fatal;
 
         TestMessageBody body(64 * 1024);
         auto firstMsg = make_unique<Message>(body);
@@ -2573,7 +2638,7 @@ namespace Transport
         node1->SendOneWay(target2, move(firstMsg));
 
         //Ensure a connection is set up before node2 starts sending to avoid duplicate connections
-        VERIFY_IS_TRUE(node2Received->WaitOne(TimeSpan::FromSeconds(5)));
+        expect(node2Received->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
 
         auto startTime = Stopwatch::Now();
         while ((Stopwatch::Now() - startTime) < TimeSpan::FromMinutes(1))
@@ -2609,19 +2674,19 @@ namespace Transport
         }
 
         Trace.WriteInfo(TraceType, "connectionFaulted1->IsSet() = {0}", connectionFaulted1->IsSet());
-        VERIFY_IS_TRUE(connectionFaulted1->IsSet());
+        expect(connectionFaulted1->IsSet()) << fatal;
         Trace.WriteInfo(TraceType, "connectionFaulted2->IsSet() = {0}", connectionFaulted2->IsSet());
-        VERIFY_IS_TRUE(connectionFaulted2->IsSet());
+        expect(connectionFaulted2->IsSet()) << fatal;
 
         node1->Stop(TimeSpan::FromSeconds(10));
         node2->Stop(TimeSpan::FromSeconds(10));
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SendQueueFullTest)
+    void Cases::SendQueueFullTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
@@ -2632,31 +2697,31 @@ namespace Transport
             messageReceived.Set();
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
         const ULONG sendQueueLimit = 1024;
         sender->SetPerTargetSendQueueLimit(sendQueueLimit);
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         ULONG messageBodySize = sendQueueLimit * 2;
         auto testMsg(make_unique<Message>(TestMessageBody(messageBodySize)));
         testMsg->Headers.Add(MessageIdHeader());
         ULONG newSendQueueSizeLimit = testMsg->SerializedSize() * 2;
-        VERIFY_IS_TRUE(sender->SendOneWay(target, std::move(testMsg)).IsError(ErrorCodeValue::TransportSendQueueFull));
+        expect(sender->SendOneWay(target, std::move(testMsg)).IsError(ErrorCodeValue::TransportSendQueueFull)) << fatal;
 
-        VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)));
+        expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)))) << fatal;
 
         sender->SetPerTargetSendQueueLimit(newSendQueueSizeLimit);
 
         auto testMsg2(make_unique<Message>(TestMessageBody(messageBodySize)));
         testMsg2->Headers.Add(MessageIdHeader());
         auto err = sender->SendOneWay(target, std::move(testMsg2));
-        VERIFY_IS_TRUE(err.IsSuccess());
-        VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(err.IsSuccess()) << fatal;
+        expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         // Sending completes on a different thread than receiving, thus we might 
         // need to wait a bit before verifying that send queue becomes empty
@@ -2672,20 +2737,20 @@ namespace Transport
             ::Sleep(100);
         }
 
-        VERIFY_IS_TRUE(target->BytesPendingForSend() == 0);
+        expect(target->BytesPendingForSend() == 0) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 
 #ifdef PLATFORM_UNIX
 
-    BOOST_AUTO_TEST_CASE(LeaseTransportMode)
+    void Cases::LeaseTransportMode()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto sender = TcpDatagramTransport::Create(L"127.0.0.1:0");
         sender->DisableListenInstanceMessage();
@@ -2769,15 +2834,15 @@ namespace Transport
 
                 Trace.WriteInfo(TraceType, "[receiver] sending reply {0}", replyBody->MessageIdentifier.QuadPart); 
                 ISendTarget::SPtr target = receiver->ResolveTarget(sender->ListenAddress());
-                VERIFY_IS_TRUE(target);
+                expect(target) << fatal;
                 receiver->SendOneWay(target, std::move(reply));
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         TestLeaseMessage testLeaseMessage(requestId);
         vector<const_buffer> bufferList(1, const_buffer(&testLeaseMessage, sizeof(testLeaseMessage)));
@@ -2790,23 +2855,23 @@ namespace Transport
         sender->SendOneWay(target, std::move(oneway));
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedReplyOne);
+        expect(receivedReplyOne) << fatal;
 
-        VERIFY_IS_TRUE(sender->SendTargetCount() > 0);
-        VERIFY_IS_TRUE(receiver->SendTargetCount() > 0);
+        expect(sender->SendTargetCount() > 0) << fatal;
+        expect(receiver->SendTargetCount() > 0) << fatal;
 
         sender->Stop(TimeSpan::FromSeconds(10));
         receiver->Stop(TimeSpan::FromSeconds(10));
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SendBeyond_IOV_MAX)
+    void Cases::SendBeyond_IOV_MAX()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto sender = TcpDatagramTransport::CreateClient();
         auto receiver = TcpDatagramTransport::Create(L"127.0.0.1:0");
@@ -2827,11 +2892,11 @@ namespace Transport
                 }
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         for(size_t bodySize = 1024*1024; ; bodySize += bodySize)
         {
@@ -2871,19 +2936,19 @@ namespace Transport
         }
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #else //LINUXTODO: enable the following tests for Linux
 
-    BOOST_AUTO_TEST_CASE(SendQueueExpirationTest_ZeroExpiration)
+    void Cases::SendQueueExpirationTest_ZeroExpiration()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved1 = TransportConfig::GetConfig().OutgoingMessageExpirationCheckInterval;
         TransportConfig::GetConfig().OutgoingMessageExpirationCheckInterval = TimeSpan::FromMilliseconds(1);
@@ -2905,7 +2970,7 @@ namespace Transport
                 Threadpool::Post([target] { target->Test_ResumeReceive(); }, TimeSpan::FromSeconds(30));
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
         sender->SetPerTargetSendQueueLimit(4096 * 1024);
@@ -2916,10 +2981,10 @@ namespace Transport
             connectionFault.Set();
         });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         ULONG messageBodySize = 4096;
         shared_ptr<ManualResetEvent> messageExpired = make_shared<ManualResetEvent>(false);
@@ -2945,48 +3010,124 @@ namespace Transport
             this_thread::yield();
         }
 
-        VERIFY_IS_TRUE(messageExpired->WaitOne(TimeSpan::Zero));
+        expect(messageExpired->WaitOne(TimeSpan::Zero)) << fatal;
 
         stopwatch.Stop();
 
-        VERIFY_IS_FALSE(connectionFault.WaitOne(TimeSpan::FromMilliseconds(300)));
+        expect(!(connectionFault.WaitOne(TimeSpan::FromMilliseconds(300)))) << fatal;
         sender->RemoveConnectionFaultHandler();
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SendQueueExpirationTest1)
+    void Cases::SendQueueExpirationTest1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SendQueueExpirationTest(SecurityProvider::None);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SendQueueExpirationTest2)
+    void Cases::SendQueueExpirationTest2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SendQueueExpirationTest(SecurityProvider::Ssl);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SendQueueExpirationTest3)
+    void Cases::SendQueueExpirationTest3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SendQueueExpirationTest(SecurityProvider::Kerberos);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SendQueueExpirationTest4)
+    void Cases::SendQueueExpirationTest4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SendQueueExpirationTest(SecurityProvider::Negotiate);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TcpSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+        boost::ut::tag("manual") / "TcpSuite/IncomingConnectionThrottle_SingleListener"_test = [] { Cases().IncomingConnectionThrottle_SingleListener(); };
+        boost::ut::tag("manual") / "TcpSuite/IncomingConnectionThrottle_3Listeners"_test = [] { Cases().IncomingConnectionThrottle_3Listeners(); };
+        boost::ut::tag("manual") / "TcpSuite/IncomingConnectionThrottle_ConcurrentClients"_test = [] { Cases().IncomingConnectionThrottle_ConcurrentClients(); };
+        boost::ut::tag("manual") / "TcpSuite/IncomingConnectionThrottle_RandomClients"_test = [] { Cases().IncomingConnectionThrottle_RandomClients(); };
+        "TcpSuite/TargetInstanceTest"_test = [] { Cases().TargetInstanceTest(); };
+        "TcpSuite/ReceiveThreadDeadlockDetectionTest1"_test = [] { Cases().ReceiveThreadDeadlockDetectionTest1(); };
+#ifndef PLATFORM_UNIX
+        "TcpSuite/ReceiveThreadDeadlockDetectionTest2"_test = [] { Cases().ReceiveThreadDeadlockDetectionTest2(); };
+        "TcpSuite/ReceiveThreadDeadlockDetectionTest3"_test = [] { Cases().ReceiveThreadDeadlockDetectionTest3(); };
+#endif
+        boost::ut::tag("manual") / "TcpSuite/ListenEndpointTest"_test = [] { Cases().ListenEndpointTest(); };
+        "TcpSuite/ConcurrentClientStart"_test = [] { Cases().ConcurrentClientStart(); };
+        "TcpSuite/TargetIdentityTest"_test = [] { Cases().TargetIdentityTest(); };
+        "TcpSuite/IdleTimeoutTestBasic"_test = [] { Cases().IdleTimeoutTestBasic(); };
+        "TcpSuite/IdleTimeoutTestWithExternalRefCount"_test = [] { Cases().IdleTimeoutTestWithExternalRefCount(); };
+        "TcpSuite/TcpGracefulShutdownByClient"_test = [] { Cases().TcpGracefulShutdownByClient(); };
+        "TcpSuite/TcpGracefulShutdownByServer"_test = [] { Cases().TcpGracefulShutdownByServer(); };
+        "TcpSuite/SimpleIPv4TcpTest"_test = [] { Cases().SimpleIPv4TcpTest(); };
+        "TcpSuite/SimpleIPv6TcpTest"_test = [] { Cases().SimpleIPv6TcpTest(); };
+        boost::ut::tag("manual") / "TcpSuite/SimpleTcpTestWithLocalhost"_test = [] { Cases().SimpleTcpTestWithLocalhost(); };
+        boost::ut::tag("manual") / "TcpSuite/SimpleTcpTestWithLocalhost1"_test = [] { Cases().SimpleTcpTestWithLocalhost1(); };
+        boost::ut::tag("manual") / "TcpSuite/SimpleTcpTestWithLocalhost2"_test = [] { Cases().SimpleTcpTestWithLocalhost2(); };
+        boost::ut::tag("manual") / "TcpSuite/SimpleTcpTestWithLocalhost3"_test = [] { Cases().SimpleTcpTestWithLocalhost3(); };
+        boost::ut::tag("manual") / "TcpSuite/SimpleTcpTestWithLocalFqdn"_test = [] { Cases().SimpleTcpTestWithLocalFqdn(); };
+        boost::ut::tag("manual") / "TcpSuite/SimpleTcpTestWithLocalFqdnResolvedToIPv4Only"_test = [] { Cases().SimpleTcpTestWithLocalFqdnResolvedToIPv4Only(); };
+#ifndef PLATFORM_UNIX
+        boost::ut::tag("manual") / "TcpSuite/SimpleTcpTestWithLocalFqdnResolvedToIPv6Only"_test = [] { Cases().SimpleTcpTestWithLocalFqdnResolvedToIPv6Only(); };
+#endif
+        "TcpSuite/MixedAddressTestWithIPv4Receiver"_test = [] { Cases().MixedAddressTestWithIPv4Receiver(); };
+        "TcpSuite/MixedAddressTestWithIPv6Receiver"_test = [] { Cases().MixedAddressTestWithIPv6Receiver(); };
+        "TcpSuite/TestListenPort0WithIPv6"_test = [] { Cases().TestListenPort0WithIPv6(); };
+        "TcpSuite/TestListenPort0WithIPv4"_test = [] { Cases().TestListenPort0WithIPv4(); };
+        boost::ut::tag("manual") / "TcpSuite/DrainCompleteTest"_test = [] { Cases().DrainCompleteTest(); };
+        boost::ut::tag("manual") / "TcpSuite/DrainFailTest"_test = [] { Cases().DrainFailTest(); };
+        boost::ut::tag("manual") / "TcpSuite/DrainFailTest2"_test = [] { Cases().DrainFailTest2(); };
+        "TcpSuite/BindToSameAddress"_test = [] { Cases().BindToSameAddress(); };
+        "TcpSuite/SimpleTcpTestWithAbortInCallback"_test = [] { Cases().SimpleTcpTestWithAbortInCallback(); };
+        "TcpSuite/SimpleTcpTestWithUserBuffer"_test = [] { Cases().SimpleTcpTestWithUserBuffer(); };
+        "TcpSuite/ClientModeTestWithIPv4Server"_test = [] { Cases().ClientModeTestWithIPv4Server(); };
+        "TcpSuite/ClientModeTestWithIPv6Server"_test = [] { Cases().ClientModeTestWithIPv6Server(); };
+        "TcpSuite/RequestSendFailureTest"_test = [] { Cases().RequestSendFailureTest(); };
+        "TcpSuite/RequestReplyQueueFullTest"_test = [] { Cases().RequestReplyQueueFullTest(); };
+        "TcpSuite/RequestReplyTimeoutWithSendFailed"_test = [] { Cases().RequestReplyTimeoutWithSendFailed(); };
+        "TcpSuite/RequestReplyTimeoutTestWhenReplyNotRecieved"_test = [] { Cases().RequestReplyTimeoutTestWhenReplyNotRecieved(); };
+        "TcpSuite/RequestReply_ConnectionClosedByRemoteAfterRequestSent"_test = [] { Cases().RequestReply_ConnectionClosedByRemoteAfterRequestSent(); };
+        "TcpSuite/DuplexRequestReplyTest"_test = [] { Cases().DuplexRequestReplyTest(); };
+        "TcpSuite/ConnectionFaultTest_ConnectionRefused"_test = [] { Cases().ConnectionFaultTest_ConnectionRefused(); };
+        "TcpSuite/ConnectionFaultTest_SenderCloseConnection"_test = [] { Cases().ConnectionFaultTest_SenderCloseConnection(); };
+        "TcpSuite/ConnectionFaultTest_SenderAbortConnection"_test = [] { Cases().ConnectionFaultTest_SenderAbortConnection(); };
+        "TcpSuite/ConnectionFaultTest_ReceiverCloseConnection"_test = [] { Cases().ConnectionFaultTest_ReceiverCloseConnection(); };
+        "TcpSuite/ConnectionFaultTest_ReceiverAbortConnection"_test = [] { Cases().ConnectionFaultTest_ReceiverAbortConnection(); };
+        "TcpSuite/ManyMessagesTest"_test = [] { Cases().ManyMessagesTest(); };
+        "TcpSuite/AbortReceiver"_test = [] { Cases().AbortReceiver(); };
+        "TcpSuite/AbortReceiverWithManyClients"_test = [] { Cases().AbortReceiverWithManyClients(); };
+        "TcpSuite/ConnectionRecoveryTest"_test = [] { Cases().ConnectionRecoveryTest(); };
+        "TcpSuite/TargetResetTest"_test = [] { Cases().TargetResetTest(); };
+        "TcpSuite/TargetCloseTest"_test = [] { Cases().TargetCloseTest(); };
+        "TcpSuite/SendTimeoutTest"_test = [] { Cases().SendTimeoutTest(); };
+        "TcpSuite/SendQueueFullTest"_test = [] { Cases().SendQueueFullTest(); };
+#ifdef PLATFORM_UNIX
+        "TcpSuite/LeaseTransportMode"_test = [] { Cases().LeaseTransportMode(); };
+        "TcpSuite/SendBeyond_IOV_MAX"_test = [] { Cases().SendBeyond_IOV_MAX(); };
+#endif
+#ifdef PLATFORM_UNIX
+#else //LINUXTODO: enable the following tests for Linux
+        "TcpSuite/SendQueueExpirationTest_ZeroExpiration"_test = [] { Cases().SendQueueExpirationTest_ZeroExpiration(); };
+        "TcpSuite/SendQueueExpirationTest1"_test = [] { Cases().SendQueueExpirationTest1(); };
+        "TcpSuite/SendQueueExpirationTest2"_test = [] { Cases().SendQueueExpirationTest2(); };
+        "TcpSuite/SendQueueExpirationTest3"_test = [] { Cases().SendQueueExpirationTest3(); };
+        "TcpSuite/SendQueueExpirationTest4"_test = [] { Cases().SendQueueExpirationTest4(); };
+#endif
+    };
+    }
 
     void TcpTransportTests::ReceiveThreadDeadlockDetectionTest(SecurityProvider::Enum securityProvider)
     {
@@ -3004,8 +3145,8 @@ namespace Transport
                 securityProvider,
                 ProtectionLevel::EncryptAndSign);
 
-            VERIFY_IS_TRUE(sender->SetSecurity(securitySettings).IsSuccess());
-            VERIFY_IS_TRUE(receiver->SetSecurity(securitySettings).IsSuccess());
+            expect(sender->SetSecurity(securitySettings).IsSuccess()) << fatal;
+            expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
         }
 
         wstring testAction = L"BlockMe";
@@ -3020,11 +3161,11 @@ namespace Transport
                 Trace.WriteInfo(TraceType, "[receiver] receive thread unblocked");
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         TcpTestMessage body(L"test message for receive thread deadlock detection");
         auto oneway(make_unique<Message>(body));
@@ -3048,7 +3189,7 @@ namespace Transport
 
             if (totalWaitTime > TimeSpan::FromSeconds(60))
             {
-                VERIFY_IS_TRUE(false, L"Receive thread deadlock detection failed");
+                expect(false) << "Receive thread deadlock detection failed" << fatal;
                 break;
             }
         }
@@ -3069,7 +3210,7 @@ namespace Transport
         auto idleTimeout = TimeSpan::FromSeconds(6);
         sender->SetConnectionIdleTimeout(idleTimeout);
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
@@ -3080,7 +3221,7 @@ namespace Transport
             messageReceived.Set();
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(receiver->ListenAddress());
         auto msg(make_unique<Message>());
@@ -3091,7 +3232,7 @@ namespace Transport
             target.reset(); // Remove external refcount on the send target
         }
 
-        VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         TTestUtil::WaitUntil(
             [&]
@@ -3116,7 +3257,7 @@ namespace Transport
             [&replyReceived](MessageUPtr & reply, ISendTarget::SPtr const &) -> void
         {
             Trace.WriteInfo(TraceType, "sender got a reply, which is supposed to be set idempotent");
-            VERIFY_IS_TRUE(reply->Idempotent);
+            expect(reply->Idempotent) << fatal;
             replyReceived.Set();
         });
 
@@ -3127,8 +3268,8 @@ namespace Transport
             [testAction, &receiver, &sender, &messageReceived](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
         {
             Trace.WriteInfo(TraceType, "receiver got a message {0} {1}, it should be non-idempotent", sender->ListenAddress(), st->Address());
-            VERIFY_IS_TRUE(sender->ListenAddress() == st->Address());
-            VERIFY_IS_FALSE(msg->Idempotent);
+            expect(sender->ListenAddress() == st->Address()) << fatal;
+            expect(!(msg->Idempotent)) << fatal;
             messageReceived.Set();
 
             // ping back
@@ -3140,14 +3281,14 @@ namespace Transport
             receiver->SendOneWay(st, move(reply));
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(1));
-        VERIFY_IS_FALSE(receivedReplyOne);
+        expect(!(receivedReplyOne)) << fatal;
 
         TcpTestMessage body(L"Message message message message oh yeah");
         auto request(make_unique<Message>(body));
@@ -3165,13 +3306,13 @@ namespace Transport
         sender->SendOneWay(target, std::move(request));
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedReplyOne);
+        expect(receivedReplyOne) << fatal;
 
-        VERIFY_IS_TRUE(sender->SendTargetCount() > 0);
-        VERIFY_IS_TRUE(receiver->SendTargetCount() > 0);
+        expect(sender->SendTargetCount() > 0) << fatal;
+        expect(receiver->SendTargetCount() > 0) << fatal;
         // Verify SendTarget cleanup
 
         target->TargetDown(); // break connection for receiver
@@ -3194,11 +3335,11 @@ namespace Transport
         }
 
         Trace.WriteInfo(TraceType, "sender->SendTargetCount(): {0}", targetCountInSender);
-        VERIFY_IS_TRUE(targetCountInSender == 0);
+        expect(targetCountInSender == 0) << fatal;
         Trace.WriteInfo(TraceType, "receiver->SendTargetCount(): {0}", targetCountInReceiver);
-        VERIFY_IS_TRUE(targetCountInReceiver == 0);
+        expect(targetCountInReceiver == 0) << fatal;
 
-        VERIFY_ARE_EQUAL2(sender->Start().ReadValue(), ErrorCodeValue::InvalidState);
+        expect(sender->Start().ReadValue() == ErrorCodeValue::InvalidState) << fatal;
 
         sender->Stop(TimeSpan::FromSeconds(10));
         receiver->Stop(TimeSpan::FromSeconds(10));
@@ -3248,13 +3389,13 @@ namespace Transport
 
                 //verify message body
                 vector<const_buffer> buffers;
-                BOOST_REQUIRE(msg->GetBody(buffers));
+                expect(msg->GetBody(buffers)) << fatal;
                 int byteCount = 0;
                 for(auto const & buffer : buffers)
                 {
                     if(memcmp(bodyByteBlock->data() + byteCount, buffer.buf, buffer.size()) != 0)
                     {
-                        BOOST_FAIL("body verification failed");
+                        expect(false) << "body verification failed" << fatal;
                     }
                     
                     byteCount += static_cast<int>(buffer.size());
@@ -3277,8 +3418,8 @@ namespace Transport
                 }
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(receiver->ListenAddress());
 
@@ -3317,7 +3458,7 @@ namespace Transport
         Trace.WriteInfo(TraceType, "Sender has been stopped, draining in progress ...");
 
         bool waitSucceeded = receivedEnoughMessages.WaitOne(TimeSpan::FromSeconds(5) + drainTimeout);
-        VERIFY_IS_TRUE(waitSucceeded == successExpected);
+        expect(waitSucceeded == successExpected) << fatal;
 
         if (successExpected)
         {
@@ -3356,22 +3497,22 @@ namespace Transport
             receiver->SendOneWay(st, make_unique<Message>());
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(1));
-        VERIFY_IS_FALSE(receivedReplyOne);
+        expect(!(receivedReplyOne)) << fatal;
             
         TcpTestMessage body(L"Message message message message oh yeah");
         sender->SendOneWay(target, make_unique<Message>(body));
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedReplyOne);
+        expect(receivedReplyOne) << fatal;
 
         sender->Stop();
         receiver->Stop();
@@ -3401,7 +3542,7 @@ namespace Transport
             receiver->SendOneWay(st, std::move(msg));
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
 
@@ -3422,18 +3563,18 @@ namespace Transport
             senderGotMessage.Set();
         });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto msg(make_unique<Message>());
         msg->Headers.Add(MessageIdHeader());
         Trace.WriteInfo(TraceType, "[sender] sending message {0}", msg->TraceId());
         sender->SendOneWay(target, std::move(msg));
 
-        VERIFY_IS_TRUE(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(15)));
-        VERIFY_IS_TRUE(senderGotMessage.WaitOne(TimeSpan::FromSeconds(15)));
+        expect(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
+        expect(senderGotMessage.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
 
         if (abortConnection)
         {
@@ -3446,11 +3587,11 @@ namespace Transport
             target->Reset();
         }
 
-        VERIFY_IS_TRUE(receiverGotConnectionFault.WaitOne(TimeSpan::FromSeconds(15)));
-        VERIFY_IS_TRUE(senderGotConnectionFault.WaitOne(TimeSpan::FromSeconds(15)));
+        expect(receiverGotConnectionFault.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
+        expect(senderGotConnectionFault.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
 
 #ifndef PLATFORM_UNIX
-        VERIFY_IS_TRUE(senderConnectionFault.ReadValue() == (abortConnection? ErrorCodeValue::OperationCanceled : ErrorCodeValue::Success));
+        expect(senderConnectionFault.ReadValue() == (abortConnection? ErrorCodeValue::OperationCanceled : ErrorCodeValue::Success)) << fatal;
 #endif
 
         receiver->Stop();
@@ -3485,7 +3626,7 @@ namespace Transport
             }
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
 
@@ -3499,19 +3640,19 @@ namespace Transport
             senderGotConnectionFault.Set();
         });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto msg(make_unique<Message>());
         msg->Headers.Add(MessageIdHeader());
         Trace.WriteInfo(TraceType, "[sender] sending message {0}", msg->TraceId());
         sender->SendOneWay(target, std::move(msg));
 
-        VERIFY_IS_TRUE(receiverGotConnectionFault.WaitOne(TimeSpan::FromSeconds(15)));
-        VERIFY_IS_TRUE(senderGotConnectionFault.WaitOne(TimeSpan::FromSeconds(15)));
-        VERIFY_ARE_EQUAL2(senderConnectionFault.ReadValue(), ErrorCodeValue::ConnectionClosedByRemoteEnd);
+        expect(receiverGotConnectionFault.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
+        expect(senderGotConnectionFault.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
+        expect(senderConnectionFault.ReadValue() == ErrorCodeValue::ConnectionClosedByRemoteEnd) << fatal;
     }
 
 
@@ -3562,8 +3703,8 @@ namespace Transport
         });
 
         SecuritySettings securitySettings = TTestUtil::CreateTestSecuritySettings(provider);
-        VERIFY_IS_TRUE(receiver->SetSecurity(securitySettings).IsSuccess());
-        VERIFY_IS_TRUE(sender->SetSecurity(securitySettings).IsSuccess());
+        expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
+        expect(sender->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         ManualResetEvent connectionFaulted(false);
         sender->SetConnectionFaultHandler([&connectionFaulted](ISendTarget const &, ErrorCode fault)
@@ -3572,17 +3713,17 @@ namespace Transport
             connectionFaulted.Set();
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", TransportSecurity().LocalWindowsIdentity());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto firstMsg = make_unique<Message>();
         firstMsg->Headers.Add(ActionHeader(testAction));
         firstMsg->Headers.Add(MessageIdHeader());
         sender->SendOneWay(target, std::move(firstMsg));
-        VERIFY_IS_TRUE(messageReceived.WaitOne(outgoingMessageExpiration + TimeSpan::FromSeconds(30)));
+        expect(messageReceived.WaitOne(outgoingMessageExpiration + TimeSpan::FromSeconds(30))) << fatal;
 
         shared_ptr<ManualResetEvent> messageExpired = make_shared<ManualResetEvent>(false);
         Stopwatch stopwatch;
@@ -3609,7 +3750,7 @@ namespace Transport
 
         stopwatch.Stop();
 
-        VERIFY_IS_TRUE(messageExpired->WaitOne(TimeSpan::Zero));
+        expect(messageExpired->WaitOne(TimeSpan::Zero)) << fatal;
 
         // verify message can reach destination after message expiration happens, without having connection fault
         for (int i = 0; i < 2000; ++ i)
@@ -3626,7 +3767,7 @@ namespace Transport
             }
         }
 
-        VERIFY_IS_FALSE(connectionFaulted.WaitOne(TimeSpan::FromSeconds(1)));
+        expect(!(connectionFaulted.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
         sender->RemoveConnectionFaultHandler();
 
         sender->Stop();
@@ -3660,6 +3801,6 @@ namespace Transport
             "{0} connection count = {1}, expected = {2}",
             connectionType, connectionCount, expected);
 
-        VERIFY_IS_TRUE(connectionCount == expected);
+        expect(connectionCount == expected) << fatal;
     }
 }

@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestTypes.h"
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
@@ -17,8 +15,11 @@
 #include "Reliability/Failover/common/ServiceTypeNotificationReplyMessageBody.h"
 #include "EventSource.Message.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FailoverManagerUnitTest
 {
@@ -33,19 +34,25 @@ namespace FailoverManagerUnitTest
     {
     protected:
 
-        TestServiceCache() { BOOST_REQUIRE(MethodSetup()); }
-        TEST_METHOD_SETUP(MethodSetup);
+        TestServiceCache() { expect(MethodSetup()) << fatal; }
+        bool MethodSetup();
 
-        ~TestServiceCache() { BOOST_REQUIRE(MethodCleanup()); }
-        TEST_METHOD_CLEANUP(MethodCleanup);
+        ~TestServiceCache() { expect(MethodCleanup()) << fatal; }
+        bool MethodCleanup();
 
         ComponentRootSPtr root_;
         FailoverManagerSPtr fm_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestServiceCacheSuite,TestServiceCache)
+    namespace TestServiceCacheSuite
+    {
+    struct Cases : TestServiceCache
+    {
+        void CreateServiceTest();
+        void CreateServiceAsyncTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(CreateServiceTest)
+    void Cases::CreateServiceTest()
     {
         FailoverManager & fm = *fm_;
 
@@ -113,7 +120,7 @@ namespace FailoverManagerUnitTest
         wait.WaitOne();
     }
 
-    BOOST_AUTO_TEST_CASE(CreateServiceAsyncTest)
+    void Cases::CreateServiceAsyncTest()
     {
         FailoverManager & fm = *fm_;
 
@@ -198,7 +205,13 @@ namespace FailoverManagerUnitTest
         serviceWait.WaitOne();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestServiceCacheSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestServiceCacheSuite/CreateServiceTest"_test = [] { Cases().CreateServiceTest(); };
+        "TestServiceCacheSuite/CreateServiceAsyncTest"_test = [] { Cases().CreateServiceAsyncTest(); };
+    };
+    }
 
     bool TestServiceCache::MethodSetup()
     {

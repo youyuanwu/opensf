@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "Common/SystemHealthReportCode.h"
 #include "IReplicatorHealthClient.h"
 
@@ -60,33 +59,7 @@ namespace ReplicationUnitTest
             wstring const & dynamicProperty,
             wstring const & extraDescription,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
-            TimeSpan const & timeToLive)
-        {
-            UNREFERENCED_PARAMETER(reportCode);
-            UNREFERENCED_PARAMETER(dynamicProperty);
-            UNREFERENCED_PARAMETER(extraDescription);
-            UNREFERENCED_PARAMETER(sequenceNumber);
-            UNREFERENCED_PARAMETER(timeToLive);
-
-            numberOfReportsSent_ += 1;
-
-            if (!expectReports_)
-            {
-                VERIFY_FAIL(L"No health report expected");
-            }
-            else
-            {
-                reports_.push_back(TestHealthClientReportEntry(
-                    reportCode,
-                    dynamicProperty,
-                    extraDescription,
-                    sequenceNumber,
-                    timeToLive
-                ));
-            }
-
-            return ErrorCode();
-        }
+            TimeSpan const & timeToLive) override;
 
         __declspec(property(get = get_NumberofReportsSent)) int NumberofReportsSent;
         int get_NumberofReportsSent() const

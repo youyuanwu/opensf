@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -23,27 +24,37 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestPLBAssert() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestPLBAssert()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         void FailoverUnitWithoutService();
 
         shared_ptr<TestFM> fm_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBAssertSuite, TestPLBAssert)
+    namespace TestPLBAssertSuite
+    {
+    struct Cases : TestPLBAssert
+    {
+        void ConstraintCheckWithoutServiceType();
+        void ConstraintCheckWithoutApplication();
+        void ConstraintCheckAffinityViolationsNoParent();
+        void UseSeparateSecondaryLoadChange();
+        void PlacementAffinityParentMultiplePartitions();
+        void CompareNodeForPromotionAsserts();
+    };
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckWithoutServiceType)
+    void Cases::ConstraintCheckWithoutServiceType()
     {
         wstring testName = L"ConstraintCheckWithoutServiceType";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
@@ -78,7 +89,7 @@ namespace PlacementAndLoadBalancingUnitTest
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckWithoutApplication)
+    void Cases::ConstraintCheckWithoutApplication()
     {
         wstring testName = L"ConstraintCheckWithoutApplication";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
@@ -121,12 +132,12 @@ namespace PlacementAndLoadBalancingUnitTest
             fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinConstraintCheckInterval);
 
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-            VERIFY_ARE_EQUAL(actionList.size(), 1u);
+            expect(actionList.size() == 1u) << fatal;
             VerifyPLBAction(plb, L"ConstraintCheck");
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckAffinityViolationsNoParent)
+    void Cases::ConstraintCheckAffinityViolationsNoParent()
     {
         Trace.WriteInfo(PLBAssertTestSource, "ConstraintCheckAffinityViolationsNoParent");
 
@@ -156,7 +167,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinConstraintCheckInterval);
     }
 
-    BOOST_AUTO_TEST_CASE(UseSeparateSecondaryLoadChange)
+    void Cases::UseSeparateSecondaryLoadChange()
     {
         Trace.WriteInfo(PLBAssertTestSource, "UseSeparateSecondaryLoadChange");
 
@@ -188,7 +199,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementAffinityParentMultiplePartitions)
+    void Cases::PlacementAffinityParentMultiplePartitions()
     {
         wstring testName = L"PlacementAffinitParentMultiplePartitions";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
@@ -217,11 +228,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         //we should not place the child but we should not assert
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"2 add * 0|1|2", value)));
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"3 add * 0|1|2", value)));
+        expect(0 == CountIf(actionList, ActionMatch(L"2 add * 0|1|2", value))) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"3 add * 0|1|2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CompareNodeForPromotionAsserts)
+    void Cases::CompareNodeForPromotionAsserts()
     {
         wstring testName = L"CompareNodeForPromotionAsserts";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
@@ -242,7 +253,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestServiceParent"), 0, CreateReplicas(L"P/0,S/1,S/2"), 0));
 
         // This was asserting before.
-        VERIFY_IS_TRUE(0 == plb.CompareNodeForPromotion(serviceName, CreateGuid(0), CreateNodeId(2), CreateNodeId(2)));
+        expect(0 == plb.CompareNodeForPromotion(serviceName, CreateGuid(0), CreateNodeId(2), CreateNodeId(2))) << fatal;
 
         // Service 3.14 does not exist, assert in test mode
         VerifySystemErrorThrown(plb.CompareNodeForPromotion(L"fabric:/3.14", CreateGuid(22), CreateNodeId(1), CreateNodeId(2)));
@@ -250,11 +261,21 @@ namespace PlacementAndLoadBalancingUnitTest
         {
             Assert::DisableTestAssertInThisScope disableAssert;
             // Just return 0 if some of the nodes is not present
-            VERIFY_IS_TRUE(0 == plb.CompareNodeForPromotion(L"fabric:/3.14", CreateGuid(22), CreateNodeId(1), CreateNodeId(2)));
+            expect(0 == plb.CompareNodeForPromotion(L"fabric:/3.14", CreateGuid(22), CreateNodeId(1), CreateNodeId(2))) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBAssertSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPLBAssertSuite/ConstraintCheckWithoutServiceType"_test = [] { Cases().ConstraintCheckWithoutServiceType(); };
+        "TestPLBAssertSuite/ConstraintCheckWithoutApplication"_test = [] { Cases().ConstraintCheckWithoutApplication(); };
+        "TestPLBAssertSuite/ConstraintCheckAffinityViolationsNoParent"_test = [] { Cases().ConstraintCheckAffinityViolationsNoParent(); };
+        "TestPLBAssertSuite/UseSeparateSecondaryLoadChange"_test = [] { Cases().UseSeparateSecondaryLoadChange(); };
+        "TestPLBAssertSuite/PlacementAffinityParentMultiplePartitions"_test = [] { Cases().PlacementAffinityParentMultiplePartitions(); };
+        "TestPLBAssertSuite/CompareNodeForPromotionAsserts"_test = [] { Cases().CompareNodeForPromotionAsserts(); };
+    };
+    }
 
     void TestPLBAssert::FailoverUnitWithoutService()
     {

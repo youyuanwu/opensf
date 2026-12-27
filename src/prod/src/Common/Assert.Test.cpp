@@ -5,11 +5,13 @@
 
 #include <system_error>
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "AssertWF.h"
 
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #pragma warning (disable:4702)
 
@@ -19,22 +21,34 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(AssertTestsSuite,AssertTests)
+    namespace AssertTestsSuite
+    {
+    struct Cases : AssertTests
+    {
+        void ThrowCodingErrorTest();
+        void AssertTextFormattingTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(ThrowCodingErrorTest)
+    void Cases::ThrowCodingErrorTest()
     {    
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Assert::CodingError("A"), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Assert::CodingError("A"); })) << fatal;
     }    
 
-    BOOST_AUTO_TEST_CASE(AssertTextFormattingTest)
+    void Cases::AssertTextFormattingTest()
     {
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         // Formatting cannot be validated during this test. Perhaps trace validation can properly test this.
-        VERIFY_THROWS(Common::Assert::CodingError("Text {0}, {1}, {2}", "D", "E", 7), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Common::Assert::CodingError("Text {0}, {1}, {2}", "D", "E", 7); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"AssertTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "AssertTestsSuite/ThrowCodingErrorTest"_test = [] { Cases().ThrowCodingErrorTest(); };
+        "AssertTestsSuite/AssertTextFormattingTest"_test = [] { Cases().AssertTextFormattingTest(); };
+    };
+    }
 }
 
 #pragma warning (default:4702)

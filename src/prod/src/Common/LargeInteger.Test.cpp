@@ -9,11 +9,12 @@
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 
-
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "LargeInteger.Test.Constants.h"
 
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -29,605 +30,616 @@ namespace Common
 
     // Tests to ensure that the constants defined in the LargeInteger class are correct.
     // It also tests the TryParse method.
-    BOOST_FIXTURE_TEST_SUITE(LargeIntegerTestsSuite,LargeIntegerTests)
+    namespace LargeIntegerTestsSuite
+    {
+    struct Cases : LargeIntegerTests
+    {
+        void ConstantsAreCorrectTest();
+        void ComparisonOperatrsAreCorrectTest();
+        void MathematicalOperatrsAreCorrectTest();
+        void ShiftOperatrsAreCorrectTest();
+        void LogicalOperatrsAreCorrectTest();
+        void IsSmallerPartTest();
+        void MultiplicationIsCorrectTestRandom();
+    };
 
-    BOOST_AUTO_TEST_CASE(ConstantsAreCorrectTest)
+    void Cases::ConstantsAreCorrectTest()
     {
         // Test for LargeInteger::MaxValue
         LargeIntegerTestConstants consts;
         LargeInteger maxFromString;
         bool retVal = LargeInteger::TryParse(L"ffffffffffffffffffffffffffffffff", maxFromString);
 
-        VERIFY_IS_TRUE(retVal);
-        VERIFY_IS_TRUE(consts.MaxMax == maxFromString);
+        expect(retVal) << fatal;
+        expect(consts.MaxMax == maxFromString) << fatal;
 
         // Test for LargeInteger::Zero
         LargeInteger zeroFromString;
         retVal = LargeInteger::TryParse(L"0", zeroFromString);
-        VERIFY_IS_TRUE(retVal);
-        VERIFY_IS_TRUE(consts.ZeroZero == zeroFromString);
+        expect(retVal) << fatal;
+        expect(consts.ZeroZero == zeroFromString) << fatal;
 
         // Test for LargeInteger::One
         LargeInteger oneFromString;
         retVal = LargeInteger::TryParse(L"1", oneFromString);
-        VERIFY_IS_TRUE(retVal);
-        VERIFY_IS_TRUE(consts.ZeroOne == oneFromString);
+        expect(retVal) << fatal;
+        expect(consts.ZeroOne == oneFromString) << fatal;
     }
 
 
     // Tests to ensure that the comparison operators are correct.
-    BOOST_AUTO_TEST_CASE(ComparisonOperatrsAreCorrectTest)
+    void Cases::ComparisonOperatrsAreCorrectTest()
     {
         LargeIntegerTestConstants consts;
 
-        VERIFY_IS_TRUE(consts.MaxMax > consts.MaxZero);
-        VERIFY_IS_TRUE(consts.MaxMax >= consts.MaxZero);
-        VERIFY_IS_TRUE(consts.MaxMax > consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.MaxMax >= consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.MaxMax > consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.MaxMax >= consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.MaxMax == consts.MaxMax);
-        VERIFY_IS_TRUE(consts.MaxMax <= consts.MaxMax);
-        VERIFY_IS_TRUE(consts.MaxMax >= consts.MaxMax);
-        VERIFY_IS_TRUE(consts.MaxMax > consts.Test1);
-        VERIFY_IS_TRUE(consts.MaxMax >= consts.Test1);
-        VERIFY_IS_TRUE(consts.MaxMax > consts.Test2);
-        VERIFY_IS_TRUE(consts.MaxMax >= consts.Test2);
-        VERIFY_IS_TRUE(consts.MaxMax > consts.Test3);
-        VERIFY_IS_TRUE(consts.MaxMax >= consts.Test3);
+        expect(consts.MaxMax > consts.MaxZero) << fatal;
+        expect(consts.MaxMax >= consts.MaxZero) << fatal;
+        expect(consts.MaxMax > consts.ZeroMax) << fatal;
+        expect(consts.MaxMax >= consts.ZeroMax) << fatal;
+        expect(consts.MaxMax > consts.ZeroZero) << fatal;
+        expect(consts.MaxMax >= consts.ZeroZero) << fatal;
+        expect(consts.MaxMax == consts.MaxMax) << fatal;
+        expect(consts.MaxMax <= consts.MaxMax) << fatal;
+        expect(consts.MaxMax >= consts.MaxMax) << fatal;
+        expect(consts.MaxMax > consts.Test1) << fatal;
+        expect(consts.MaxMax >= consts.Test1) << fatal;
+        expect(consts.MaxMax > consts.Test2) << fatal;
+        expect(consts.MaxMax >= consts.Test2) << fatal;
+        expect(consts.MaxMax > consts.Test3) << fatal;
+        expect(consts.MaxMax >= consts.Test3) << fatal;
 
-        VERIFY_IS_TRUE(consts.Test3 > consts.MaxZero);
-        VERIFY_IS_TRUE(consts.Test3 >= consts.MaxZero);
-        VERIFY_IS_TRUE(consts.Test3 > consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.Test3 >= consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.Test3 > consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.Test3 >= consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.Test3 == consts.Test3);
-        VERIFY_IS_TRUE(consts.Test3 <= consts.Test3);
-        VERIFY_IS_TRUE(consts.Test3 >= consts.Test3);
-        VERIFY_IS_TRUE(consts.Test3 > consts.Test1);
-        VERIFY_IS_TRUE(consts.Test3 >= consts.Test1);
-        VERIFY_IS_TRUE(consts.Test3 > consts.Test2);
-        VERIFY_IS_TRUE(consts.Test3 >= consts.Test2);
-        VERIFY_IS_TRUE(consts.Test3 <= consts.MaxMax);
-        VERIFY_IS_TRUE(consts.Test3 < consts.MaxMax);
+        expect(consts.Test3 > consts.MaxZero) << fatal;
+        expect(consts.Test3 >= consts.MaxZero) << fatal;
+        expect(consts.Test3 > consts.ZeroMax) << fatal;
+        expect(consts.Test3 >= consts.ZeroMax) << fatal;
+        expect(consts.Test3 > consts.ZeroZero) << fatal;
+        expect(consts.Test3 >= consts.ZeroZero) << fatal;
+        expect(consts.Test3 == consts.Test3) << fatal;
+        expect(consts.Test3 <= consts.Test3) << fatal;
+        expect(consts.Test3 >= consts.Test3) << fatal;
+        expect(consts.Test3 > consts.Test1) << fatal;
+        expect(consts.Test3 >= consts.Test1) << fatal;
+        expect(consts.Test3 > consts.Test2) << fatal;
+        expect(consts.Test3 >= consts.Test2) << fatal;
+        expect(consts.Test3 <= consts.MaxMax) << fatal;
+        expect(consts.Test3 < consts.MaxMax) << fatal;
 
-        VERIFY_IS_TRUE(consts.MaxZero <= consts.MaxZero);
-        VERIFY_IS_TRUE(consts.MaxZero == consts.MaxZero);
-        VERIFY_IS_TRUE(consts.MaxZero >= consts.MaxZero);
-        VERIFY_IS_TRUE(consts.MaxZero > consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.MaxZero >= consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.MaxZero > consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.MaxZero >= consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.MaxZero <= consts.Test3);
-        VERIFY_IS_TRUE(consts.MaxZero < consts.Test3);
-        VERIFY_IS_TRUE(consts.MaxZero > consts.Test1);
-        VERIFY_IS_TRUE(consts.MaxZero >= consts.Test1);
-        VERIFY_IS_TRUE(consts.MaxZero > consts.Test2);
-        VERIFY_IS_TRUE(consts.MaxZero >= consts.Test2);
-        VERIFY_IS_TRUE(consts.MaxZero <= consts.MaxMax);
+        expect(consts.MaxZero <= consts.MaxZero) << fatal;
+        expect(consts.MaxZero == consts.MaxZero) << fatal;
+        expect(consts.MaxZero >= consts.MaxZero) << fatal;
+        expect(consts.MaxZero > consts.ZeroMax) << fatal;
+        expect(consts.MaxZero >= consts.ZeroMax) << fatal;
+        expect(consts.MaxZero > consts.ZeroZero) << fatal;
+        expect(consts.MaxZero >= consts.ZeroZero) << fatal;
+        expect(consts.MaxZero <= consts.Test3) << fatal;
+        expect(consts.MaxZero < consts.Test3) << fatal;
+        expect(consts.MaxZero > consts.Test1) << fatal;
+        expect(consts.MaxZero >= consts.Test1) << fatal;
+        expect(consts.MaxZero > consts.Test2) << fatal;
+        expect(consts.MaxZero >= consts.Test2) << fatal;
+        expect(consts.MaxZero <= consts.MaxMax) << fatal;
 
-        VERIFY_IS_TRUE(consts.Test2 <= consts.MaxZero);
-        VERIFY_IS_TRUE(consts.Test2 < consts.MaxZero);
-        VERIFY_IS_TRUE(consts.Test2 > consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.Test2 >= consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.Test2 > consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.Test2 >= consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.Test2 == consts.Test2);
-        VERIFY_IS_TRUE(consts.Test2 <= consts.Test2);
-        VERIFY_IS_TRUE(consts.Test2 >= consts.Test2);
-        VERIFY_IS_TRUE(consts.Test2 > consts.Test1);
-        VERIFY_IS_TRUE(consts.Test2 >= consts.Test1);
-        VERIFY_IS_TRUE(consts.Test2 <= consts.Test3);
-        VERIFY_IS_TRUE(consts.Test2 < consts.Test3);
-        VERIFY_IS_TRUE(consts.Test2 <= consts.MaxMax);
-        VERIFY_IS_TRUE(consts.Test2 < consts.MaxMax);
+        expect(consts.Test2 <= consts.MaxZero) << fatal;
+        expect(consts.Test2 < consts.MaxZero) << fatal;
+        expect(consts.Test2 > consts.ZeroMax) << fatal;
+        expect(consts.Test2 >= consts.ZeroMax) << fatal;
+        expect(consts.Test2 > consts.ZeroZero) << fatal;
+        expect(consts.Test2 >= consts.ZeroZero) << fatal;
+        expect(consts.Test2 == consts.Test2) << fatal;
+        expect(consts.Test2 <= consts.Test2) << fatal;
+        expect(consts.Test2 >= consts.Test2) << fatal;
+        expect(consts.Test2 > consts.Test1) << fatal;
+        expect(consts.Test2 >= consts.Test1) << fatal;
+        expect(consts.Test2 <= consts.Test3) << fatal;
+        expect(consts.Test2 < consts.Test3) << fatal;
+        expect(consts.Test2 <= consts.MaxMax) << fatal;
+        expect(consts.Test2 < consts.MaxMax) << fatal;
 
-        VERIFY_IS_TRUE(consts.ZeroMax <= consts.MaxZero);
-        VERIFY_IS_TRUE(consts.ZeroMax < consts.MaxZero);
-        VERIFY_IS_TRUE(consts.ZeroMax == consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.ZeroMax <= consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.ZeroMax >= consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.ZeroMax > consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.ZeroMax <= consts.Test3);
-        VERIFY_IS_TRUE(consts.ZeroMax < consts.Test3);
-        VERIFY_IS_TRUE(consts.ZeroMax <= consts.Test2);
-        VERIFY_IS_TRUE(consts.ZeroMax < consts.Test2);
-        VERIFY_IS_TRUE(consts.ZeroMax > consts.Test1);
-        VERIFY_IS_TRUE(consts.ZeroMax >= consts.Test1);
-        VERIFY_IS_TRUE(consts.ZeroMax <= consts.MaxMax);
-        VERIFY_IS_TRUE(consts.ZeroMax < consts.MaxMax);
+        expect(consts.ZeroMax <= consts.MaxZero) << fatal;
+        expect(consts.ZeroMax < consts.MaxZero) << fatal;
+        expect(consts.ZeroMax == consts.ZeroMax) << fatal;
+        expect(consts.ZeroMax <= consts.ZeroMax) << fatal;
+        expect(consts.ZeroMax >= consts.ZeroMax) << fatal;
+        expect(consts.ZeroMax > consts.ZeroZero) << fatal;
+        expect(consts.ZeroMax <= consts.Test3) << fatal;
+        expect(consts.ZeroMax < consts.Test3) << fatal;
+        expect(consts.ZeroMax <= consts.Test2) << fatal;
+        expect(consts.ZeroMax < consts.Test2) << fatal;
+        expect(consts.ZeroMax > consts.Test1) << fatal;
+        expect(consts.ZeroMax >= consts.Test1) << fatal;
+        expect(consts.ZeroMax <= consts.MaxMax) << fatal;
+        expect(consts.ZeroMax < consts.MaxMax) << fatal;
 
-        VERIFY_IS_TRUE(consts.Test1 <= consts.MaxZero);
-        VERIFY_IS_TRUE(consts.Test1 < consts.MaxZero);
-        VERIFY_IS_TRUE(consts.Test1 <= consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.Test1 < consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.Test1 > consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.Test1 >= consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.Test1 == consts.Test1);
-        VERIFY_IS_TRUE(consts.Test1 <= consts.Test1);
-        VERIFY_IS_TRUE(consts.Test1 >= consts.Test1);
-        VERIFY_IS_TRUE(consts.Test1 <= consts.Test2);
-        VERIFY_IS_TRUE(consts.Test1 < consts.Test2);
-        VERIFY_IS_TRUE(consts.Test1 <= consts.Test3);
-        VERIFY_IS_TRUE(consts.Test1 < consts.Test3);
-        VERIFY_IS_TRUE(consts.Test1 <= consts.MaxMax);
-        VERIFY_IS_TRUE(consts.Test1 < consts.MaxMax);
+        expect(consts.Test1 <= consts.MaxZero) << fatal;
+        expect(consts.Test1 < consts.MaxZero) << fatal;
+        expect(consts.Test1 <= consts.ZeroMax) << fatal;
+        expect(consts.Test1 < consts.ZeroMax) << fatal;
+        expect(consts.Test1 > consts.ZeroZero) << fatal;
+        expect(consts.Test1 >= consts.ZeroZero) << fatal;
+        expect(consts.Test1 == consts.Test1) << fatal;
+        expect(consts.Test1 <= consts.Test1) << fatal;
+        expect(consts.Test1 >= consts.Test1) << fatal;
+        expect(consts.Test1 <= consts.Test2) << fatal;
+        expect(consts.Test1 < consts.Test2) << fatal;
+        expect(consts.Test1 <= consts.Test3) << fatal;
+        expect(consts.Test1 < consts.Test3) << fatal;
+        expect(consts.Test1 <= consts.MaxMax) << fatal;
+        expect(consts.Test1 < consts.MaxMax) << fatal;
 
-        VERIFY_IS_TRUE(consts.ZeroZero <= consts.MaxZero);
-        VERIFY_IS_TRUE(consts.ZeroZero < consts.MaxZero);
-        VERIFY_IS_TRUE(consts.ZeroZero <= consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.ZeroZero < consts.ZeroMax);
-        VERIFY_IS_TRUE(consts.ZeroZero == consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.ZeroZero >= consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.ZeroZero <= consts.ZeroZero);
-        VERIFY_IS_TRUE(consts.ZeroZero <= consts.Test3);
-        VERIFY_IS_TRUE(consts.ZeroZero < consts.Test3);
-        VERIFY_IS_TRUE(consts.ZeroZero <= consts.Test2);
-        VERIFY_IS_TRUE(consts.ZeroZero < consts.Test2);
-        VERIFY_IS_TRUE(consts.ZeroZero <= consts.Test1);
-        VERIFY_IS_TRUE(consts.ZeroZero < consts.Test1);
-        VERIFY_IS_TRUE(consts.ZeroZero <= consts.MaxMax);
-        VERIFY_IS_TRUE(consts.ZeroZero < consts.MaxMax);
+        expect(consts.ZeroZero <= consts.MaxZero) << fatal;
+        expect(consts.ZeroZero < consts.MaxZero) << fatal;
+        expect(consts.ZeroZero <= consts.ZeroMax) << fatal;
+        expect(consts.ZeroZero < consts.ZeroMax) << fatal;
+        expect(consts.ZeroZero == consts.ZeroZero) << fatal;
+        expect(consts.ZeroZero >= consts.ZeroZero) << fatal;
+        expect(consts.ZeroZero <= consts.ZeroZero) << fatal;
+        expect(consts.ZeroZero <= consts.Test3) << fatal;
+        expect(consts.ZeroZero < consts.Test3) << fatal;
+        expect(consts.ZeroZero <= consts.Test2) << fatal;
+        expect(consts.ZeroZero < consts.Test2) << fatal;
+        expect(consts.ZeroZero <= consts.Test1) << fatal;
+        expect(consts.ZeroZero < consts.Test1) << fatal;
+        expect(consts.ZeroZero <= consts.MaxMax) << fatal;
+        expect(consts.ZeroZero < consts.MaxMax) << fatal;
     }
 
     // Tests to ensure that the mathematical operators are correct.
-    BOOST_AUTO_TEST_CASE(MathematicalOperatrsAreCorrectTest)
+    void Cases::MathematicalOperatrsAreCorrectTest()
     {
         LargeIntegerTestConstants consts;
         LargeInteger temp = consts.MaxMax;
-        VERIFY_IS_TRUE(temp++ == consts.MaxMax);
-        VERIFY_IS_TRUE(temp == consts.MaxMaxPOne);
+        expect(temp++ == consts.MaxMax) << fatal;
+        expect(temp == consts.MaxMaxPOne) << fatal;
         temp = consts.MaxMax;
-        VERIFY_IS_TRUE(++temp == consts.MaxMaxPOne);
+        expect(++temp == consts.MaxMaxPOne) << fatal;
         temp = consts.MaxMax;
-        VERIFY_IS_TRUE(temp-- == consts.MaxMax);
-        VERIFY_IS_TRUE(temp == consts.MaxMaxMOne);
+        expect(temp-- == consts.MaxMax) << fatal;
+        expect(temp == consts.MaxMaxMOne) << fatal;
         temp = consts.MaxMax;
-        VERIFY_IS_TRUE(--temp == consts.MaxMaxMOne);
+        expect(--temp == consts.MaxMaxMOne) << fatal;
 
         temp = consts.Test3;
-        VERIFY_IS_TRUE(temp++ == consts.Test3);
-        VERIFY_IS_TRUE(temp == consts.Test3POne);
+        expect(temp++ == consts.Test3) << fatal;
+        expect(temp == consts.Test3POne) << fatal;
         temp = consts.Test3;
-        VERIFY_IS_TRUE(++temp == consts.Test3POne);
+        expect(++temp == consts.Test3POne) << fatal;
         temp = consts.Test3;
-        VERIFY_IS_TRUE(temp-- == consts.Test3);
-        VERIFY_IS_TRUE(temp == consts.Test3MOne);
+        expect(temp-- == consts.Test3) << fatal;
+        expect(temp == consts.Test3MOne) << fatal;
         temp = consts.Test3;
-        VERIFY_IS_TRUE(--temp == consts.Test3MOne);
+        expect(--temp == consts.Test3MOne) << fatal;
 
         temp = consts.MaxZero;
-        VERIFY_IS_TRUE(temp++ == consts.MaxZero);
-        VERIFY_IS_TRUE(temp == consts.MaxZeroPOne);
+        expect(temp++ == consts.MaxZero) << fatal;
+        expect(temp == consts.MaxZeroPOne) << fatal;
         temp = consts.MaxZero;
-        VERIFY_IS_TRUE(++temp == consts.MaxZeroPOne);
+        expect(++temp == consts.MaxZeroPOne) << fatal;
         temp = consts.MaxZero;
-        VERIFY_IS_TRUE(temp-- == consts.MaxZero);
-        VERIFY_IS_TRUE(temp == consts.MaxZeroMOne);
+        expect(temp-- == consts.MaxZero) << fatal;
+        expect(temp == consts.MaxZeroMOne) << fatal;
         temp = consts.MaxZero;
-        VERIFY_IS_TRUE(--temp == consts.MaxZeroMOne);
+        expect(--temp == consts.MaxZeroMOne) << fatal;
 
         temp = consts.Test2;
-        VERIFY_IS_TRUE(temp++ == consts.Test2);
-        VERIFY_IS_TRUE(temp == consts.Test2POne);
+        expect(temp++ == consts.Test2) << fatal;
+        expect(temp == consts.Test2POne) << fatal;
         temp = consts.Test2;
-        VERIFY_IS_TRUE(++temp == consts.Test2POne);
+        expect(++temp == consts.Test2POne) << fatal;
         temp = consts.Test2;
-        VERIFY_IS_TRUE(temp-- == consts.Test2);
-        VERIFY_IS_TRUE(temp == consts.Test2MOne);
+        expect(temp-- == consts.Test2) << fatal;
+        expect(temp == consts.Test2MOne) << fatal;
         temp = consts.Test2;
-        VERIFY_IS_TRUE(--temp == consts.Test2MOne);
+        expect(--temp == consts.Test2MOne) << fatal;
 
         temp = consts.ZeroMax;
-        VERIFY_IS_TRUE(temp++ == consts.ZeroMax);
-        VERIFY_IS_TRUE(temp == consts.ZeroMaxPOne);
+        expect(temp++ == consts.ZeroMax) << fatal;
+        expect(temp == consts.ZeroMaxPOne) << fatal;
         temp = consts.ZeroMax;
-        VERIFY_IS_TRUE(++temp == consts.ZeroMaxPOne);
+        expect(++temp == consts.ZeroMaxPOne) << fatal;
         temp = consts.ZeroMax;
-        VERIFY_IS_TRUE(temp-- == consts.ZeroMax);
-        VERIFY_IS_TRUE(temp == consts.ZeroMaxMOne);
+        expect(temp-- == consts.ZeroMax) << fatal;
+        expect(temp == consts.ZeroMaxMOne) << fatal;
         temp = consts.ZeroMax;
-        VERIFY_IS_TRUE(--temp == consts.ZeroMaxMOne);
+        expect(--temp == consts.ZeroMaxMOne) << fatal;
 
         temp = consts.Test1;
-        VERIFY_IS_TRUE(temp++ == consts.Test1);
-        VERIFY_IS_TRUE(temp == consts.Test1POne);
+        expect(temp++ == consts.Test1) << fatal;
+        expect(temp == consts.Test1POne) << fatal;
         temp = consts.Test1;
-        VERIFY_IS_TRUE(++temp == consts.Test1POne);
+        expect(++temp == consts.Test1POne) << fatal;
         temp = consts.Test1;
-        VERIFY_IS_TRUE(temp-- == consts.Test1);
-        VERIFY_IS_TRUE(temp == consts.Test1MOne);
+        expect(temp-- == consts.Test1) << fatal;
+        expect(temp == consts.Test1MOne) << fatal;
         temp = consts.Test1;
-        VERIFY_IS_TRUE(--temp == consts.Test1MOne);
+        expect(--temp == consts.Test1MOne) << fatal;
 
         temp = consts.ZeroZero;
-        VERIFY_IS_TRUE(temp++ == consts.ZeroZero);
-        VERIFY_IS_TRUE(temp == consts.ZeroZeroPOne);
+        expect(temp++ == consts.ZeroZero) << fatal;
+        expect(temp == consts.ZeroZeroPOne) << fatal;
         temp = consts.ZeroZero;
-        VERIFY_IS_TRUE(++temp == consts.ZeroZeroPOne);
+        expect(++temp == consts.ZeroZeroPOne) << fatal;
         temp = consts.ZeroZero;
-        VERIFY_IS_TRUE(temp-- == consts.ZeroZero);
-        VERIFY_IS_TRUE(temp == consts.ZeroZeroMOne);
+        expect(temp-- == consts.ZeroZero) << fatal;
+        expect(temp == consts.ZeroZeroMOne) << fatal;
         temp = consts.ZeroZero;
-        VERIFY_IS_TRUE(--temp == consts.ZeroZeroMOne);
+        expect(--temp == consts.ZeroZeroMOne) << fatal;
 
-        VERIFY_IS_TRUE(consts.MaxMax + consts.F == consts.MaxMaxPF);
-        VERIFY_IS_TRUE(consts.Test3 + consts.F == consts.Test3PF);
-        VERIFY_IS_TRUE(consts.MaxZero + consts.F == consts.MaxZeroPF);
-        VERIFY_IS_TRUE(consts.Test2 + consts.F == consts.Test2PF);
-        VERIFY_IS_TRUE(consts.ZeroMax + consts.F == consts.ZeroMaxPF);
-        VERIFY_IS_TRUE(consts.Test1 + consts.F == consts.Test1PF);
-        VERIFY_IS_TRUE(consts.ZeroZero + consts.F == consts.ZeroZeroPF);
+        expect(consts.MaxMax + consts.F == consts.MaxMaxPF) << fatal;
+        expect(consts.Test3 + consts.F == consts.Test3PF) << fatal;
+        expect(consts.MaxZero + consts.F == consts.MaxZeroPF) << fatal;
+        expect(consts.Test2 + consts.F == consts.Test2PF) << fatal;
+        expect(consts.ZeroMax + consts.F == consts.ZeroMaxPF) << fatal;
+        expect(consts.Test1 + consts.F == consts.Test1PF) << fatal;
+        expect(consts.ZeroZero + consts.F == consts.ZeroZeroPF) << fatal;
 
         temp = consts.MaxMax;
         temp += consts.F;
-        VERIFY_IS_TRUE(temp == consts.MaxMaxPF);
+        expect(temp == consts.MaxMaxPF) << fatal;
         temp = consts.Test3;
         temp += consts.F;
-        VERIFY_IS_TRUE(temp == consts.Test3PF);
+        expect(temp == consts.Test3PF) << fatal;
         temp = consts.MaxZero;
         temp += consts.F;
-        VERIFY_IS_TRUE(temp == consts.MaxZeroPF);
+        expect(temp == consts.MaxZeroPF) << fatal;
         temp = consts.Test2;
         temp += consts.F;
-        VERIFY_IS_TRUE(temp == consts.Test2PF);
+        expect(temp == consts.Test2PF) << fatal;
         temp = consts.ZeroMax;
         temp += consts.F;
-        VERIFY_IS_TRUE(temp == consts.ZeroMaxPF);
+        expect(temp == consts.ZeroMaxPF) << fatal;
         temp = consts.Test1;
         temp += consts.F;
-        VERIFY_IS_TRUE(temp == consts.Test1PF);
+        expect(temp == consts.Test1PF) << fatal;
         temp = consts.ZeroZero;
         temp += consts.F;
-        VERIFY_IS_TRUE(temp == consts.ZeroZeroPF);
+        expect(temp == consts.ZeroZeroPF) << fatal;
 
-        VERIFY_IS_TRUE(consts.MaxMax * consts.F == consts.MaxMaxTF);
-        VERIFY_IS_TRUE(consts.Test3 * consts.F == consts.Test3TF);
-        VERIFY_IS_TRUE(consts.MaxZero * consts.F == consts.MaxZeroTF);
-        VERIFY_IS_TRUE(consts.Test2 * consts.F == consts.Test2TF);
-        VERIFY_IS_TRUE(consts.ZeroMax * consts.F == consts.ZeroMaxTF);
-        VERIFY_IS_TRUE(consts.Test1 * consts.F == consts.Test1TF);
-        VERIFY_IS_TRUE(consts.ZeroZero * consts.F == consts.ZeroZeroTF);
-        VERIFY_IS_TRUE(consts.ZeroOne * consts.F == consts.ZeroOneTF);
-        VERIFY_IS_TRUE(consts.Test2 * consts.Test3 == consts.Test3 * consts.Test2);
-        VERIFY_IS_TRUE(consts.Test1 * (consts.Test2 * consts.Test3) == (consts.Test1 * consts.Test2) * consts.Test3);
-        VERIFY_IS_TRUE(consts.Test1 * (consts.Test2 + consts.Test3) == consts.Test1 * consts.Test2 + consts.Test1 * consts.Test3);
+        expect(consts.MaxMax * consts.F == consts.MaxMaxTF) << fatal;
+        expect(consts.Test3 * consts.F == consts.Test3TF) << fatal;
+        expect(consts.MaxZero * consts.F == consts.MaxZeroTF) << fatal;
+        expect(consts.Test2 * consts.F == consts.Test2TF) << fatal;
+        expect(consts.ZeroMax * consts.F == consts.ZeroMaxTF) << fatal;
+        expect(consts.Test1 * consts.F == consts.Test1TF) << fatal;
+        expect(consts.ZeroZero * consts.F == consts.ZeroZeroTF) << fatal;
+        expect(consts.ZeroOne * consts.F == consts.ZeroOneTF) << fatal;
+        expect(consts.Test2 * consts.Test3 == consts.Test3 * consts.Test2) << fatal;
+        expect(consts.Test1 * (consts.Test2 * consts.Test3) == (consts.Test1 * consts.Test2) * consts.Test3) << fatal;
+        expect(consts.Test1 * (consts.Test2 + consts.Test3) == consts.Test1 * consts.Test2 + consts.Test1 * consts.Test3) << fatal;
     }
 
     // Tests to ensure that the shift operators are correct.
-    BOOST_AUTO_TEST_CASE(ShiftOperatrsAreCorrectTest)
+    void Cases::ShiftOperatrsAreCorrectTest()
     {
         LargeIntegerTestConstants consts;
-        VERIFY_IS_TRUE(consts.MaxMax << 4 == consts.MaxMaxL4);
-        VERIFY_IS_TRUE(consts.Test3 << 4 == consts.Test3L4);
-        VERIFY_IS_TRUE(consts.MaxZero << 4 == consts.MaxZeroL4);
-        VERIFY_IS_TRUE(consts.Test2 << 4 == consts.Test2L4);
-        VERIFY_IS_TRUE(consts.ZeroMax << 4 == consts.ZeroMaxL4);
-        VERIFY_IS_TRUE(consts.Test1 << 4 == consts.Test1L4);
-        VERIFY_IS_TRUE(consts.ZeroZero << 4 == consts.ZeroZeroL4);
-        VERIFY_IS_TRUE(consts.MaxMax >> 4 == consts.MaxMaxR4);
-        VERIFY_IS_TRUE(consts.Test3 >> 4 == consts.Test3R4);
-        VERIFY_IS_TRUE(consts.MaxZero >> 4 == consts.MaxZeroR4);
-        VERIFY_IS_TRUE(consts.Test2 >> 4 == consts.Test2R4);
-        VERIFY_IS_TRUE(consts.ZeroMax >> 4 == consts.ZeroMaxR4);
-        VERIFY_IS_TRUE(consts.Test1 >> 4 == consts.Test1R4);
-        VERIFY_IS_TRUE(consts.ZeroZero >> 4 == consts.ZeroZeroR4);
+        expect(consts.MaxMax << 4 == consts.MaxMaxL4) << fatal;
+        expect(consts.Test3 << 4 == consts.Test3L4) << fatal;
+        expect(consts.MaxZero << 4 == consts.MaxZeroL4) << fatal;
+        expect(consts.Test2 << 4 == consts.Test2L4) << fatal;
+        expect(consts.ZeroMax << 4 == consts.ZeroMaxL4) << fatal;
+        expect(consts.Test1 << 4 == consts.Test1L4) << fatal;
+        expect(consts.ZeroZero << 4 == consts.ZeroZeroL4) << fatal;
+        expect(consts.MaxMax >> 4 == consts.MaxMaxR4) << fatal;
+        expect(consts.Test3 >> 4 == consts.Test3R4) << fatal;
+        expect(consts.MaxZero >> 4 == consts.MaxZeroR4) << fatal;
+        expect(consts.Test2 >> 4 == consts.Test2R4) << fatal;
+        expect(consts.ZeroMax >> 4 == consts.ZeroMaxR4) << fatal;
+        expect(consts.Test1 >> 4 == consts.Test1R4) << fatal;
+        expect(consts.ZeroZero >> 4 == consts.ZeroZeroR4) << fatal;
 
         LargeInteger temp = consts.MaxMax;
         temp <<= 4;
-        VERIFY_IS_TRUE(temp == consts.MaxMaxL4);
+        expect(temp == consts.MaxMaxL4) << fatal;
         temp = consts.Test3;
         temp <<= 4;
-        VERIFY_IS_TRUE(temp == consts.Test3L4);
+        expect(temp == consts.Test3L4) << fatal;
         temp = consts.MaxZero;
         temp <<= 4;
-        VERIFY_IS_TRUE(temp == consts.MaxZeroL4);
+        expect(temp == consts.MaxZeroL4) << fatal;
         temp = consts.Test2;
         temp <<= 4;
-        VERIFY_IS_TRUE(temp == consts.Test2L4);
+        expect(temp == consts.Test2L4) << fatal;
         temp = consts.ZeroMax;
         temp <<= 4;
-        VERIFY_IS_TRUE(temp == consts.ZeroMaxL4);
+        expect(temp == consts.ZeroMaxL4) << fatal;
         temp = consts.Test1;
         temp <<= 4;
-        VERIFY_IS_TRUE(temp == consts.Test1L4);
+        expect(temp == consts.Test1L4) << fatal;
         temp = consts.ZeroZero;
         temp <<= 4;
-        VERIFY_IS_TRUE(temp == consts.ZeroZeroL4);
+        expect(temp == consts.ZeroZeroL4) << fatal;
         temp = consts.MaxMax;
         temp >>= 4;
-        VERIFY_IS_TRUE(temp == consts.MaxMaxR4);
+        expect(temp == consts.MaxMaxR4) << fatal;
         temp = consts.Test3;
         temp >>= 4;
-        VERIFY_IS_TRUE(temp == consts.Test3R4);
+        expect(temp == consts.Test3R4) << fatal;
         temp = consts.MaxZero;
         temp >>= 4;
-        VERIFY_IS_TRUE(temp == consts.MaxZeroR4);
+        expect(temp == consts.MaxZeroR4) << fatal;
         temp = consts.Test2;
         temp >>= 4;
-        VERIFY_IS_TRUE(temp == consts.Test2R4);
+        expect(temp == consts.Test2R4) << fatal;
         temp = consts.ZeroMax;
         temp >>= 4;
-        VERIFY_IS_TRUE(temp == consts.ZeroMaxR4);
+        expect(temp == consts.ZeroMaxR4) << fatal;
         temp = consts.Test1;
         temp >>= 4;
-        VERIFY_IS_TRUE(temp == consts.Test1R4);
+        expect(temp == consts.Test1R4) << fatal;
         temp = consts.ZeroZero;
         temp >>= 4;
-        VERIFY_IS_TRUE(temp == consts.ZeroZeroR4);
+        expect(temp == consts.ZeroZeroR4) << fatal;
     }
 
     // Tests to ensure that the logical operators are correct.
-    BOOST_AUTO_TEST_CASE(LogicalOperatrsAreCorrectTest)
+    void Cases::LogicalOperatrsAreCorrectTest()
     {
         LargeIntegerTestConstants consts;
 
-        VERIFY_IS_TRUE((consts.MaxMax & consts.MaxMax) == consts.MaxMax);
-        VERIFY_IS_TRUE((consts.MaxMax & consts.MaxZero) == consts.MaxZero);
-        VERIFY_IS_TRUE((consts.MaxMax & consts.ZeroMax) == consts.ZeroMax);
-        VERIFY_IS_TRUE((consts.MaxMax & consts.ZeroZero) == consts.ZeroZero);
-        VERIFY_IS_TRUE((consts.MaxMax & consts.Test1) == consts.Test1);
-        VERIFY_IS_TRUE((consts.MaxMax & consts.Test2) == consts.Test2);
-        VERIFY_IS_TRUE((consts.MaxMax & consts.Test3) == consts.Test3);
+        expect((consts.MaxMax & consts.MaxMax) == consts.MaxMax) << fatal;
+        expect((consts.MaxMax & consts.MaxZero) == consts.MaxZero) << fatal;
+        expect((consts.MaxMax & consts.ZeroMax) == consts.ZeroMax) << fatal;
+        expect((consts.MaxMax & consts.ZeroZero) == consts.ZeroZero) << fatal;
+        expect((consts.MaxMax & consts.Test1) == consts.Test1) << fatal;
+        expect((consts.MaxMax & consts.Test2) == consts.Test2) << fatal;
+        expect((consts.MaxMax & consts.Test3) == consts.Test3) << fatal;
 
-        VERIFY_IS_TRUE((consts.Test1 & consts.MaxZero) == consts.Test1AndMaxZero);
-        VERIFY_IS_TRUE((consts.Test1 & consts.ZeroMax) == consts.Test1AndZeroMax);
-        VERIFY_IS_TRUE((consts.Test1 & consts.ZeroZero) == consts.ZeroZero);
-        VERIFY_IS_TRUE((consts.Test1 & consts.Test1) == consts.Test1);
-        VERIFY_IS_TRUE((consts.Test1 & consts.Test2) == consts.Test1AndTest2);
-        VERIFY_IS_TRUE((consts.Test1 & consts.Test3) == consts.Test1AndTest3);
+        expect((consts.Test1 & consts.MaxZero) == consts.Test1AndMaxZero) << fatal;
+        expect((consts.Test1 & consts.ZeroMax) == consts.Test1AndZeroMax) << fatal;
+        expect((consts.Test1 & consts.ZeroZero) == consts.ZeroZero) << fatal;
+        expect((consts.Test1 & consts.Test1) == consts.Test1) << fatal;
+        expect((consts.Test1 & consts.Test2) == consts.Test1AndTest2) << fatal;
+        expect((consts.Test1 & consts.Test3) == consts.Test1AndTest3) << fatal;
 
-        VERIFY_IS_TRUE((consts.MaxZero & consts.MaxZero) == consts.MaxZero);
-        VERIFY_IS_TRUE((consts.MaxZero & consts.ZeroMax) == consts.ZeroZero);
-        VERIFY_IS_TRUE((consts.MaxZero & consts.ZeroZero) == consts.ZeroZero);
-        VERIFY_IS_TRUE((consts.MaxZero & consts.Test2) == consts.Test2AndMaxZero);
-        VERIFY_IS_TRUE((consts.MaxZero & consts.Test3) == consts.Test3AndMaxZero);
+        expect((consts.MaxZero & consts.MaxZero) == consts.MaxZero) << fatal;
+        expect((consts.MaxZero & consts.ZeroMax) == consts.ZeroZero) << fatal;
+        expect((consts.MaxZero & consts.ZeroZero) == consts.ZeroZero) << fatal;
+        expect((consts.MaxZero & consts.Test2) == consts.Test2AndMaxZero) << fatal;
+        expect((consts.MaxZero & consts.Test3) == consts.Test3AndMaxZero) << fatal;
 
-        VERIFY_IS_TRUE((consts.ZeroMax & consts.ZeroMax) == consts.ZeroMax);
-        VERIFY_IS_TRUE((consts.ZeroMax & consts.ZeroZero) == consts.ZeroZero);
-        VERIFY_IS_TRUE((consts.ZeroMax & consts.Test2) == consts.Test2AndZeroMax);
-        VERIFY_IS_TRUE((consts.ZeroMax & consts.Test3) == consts.Test3AndZeroMax);
+        expect((consts.ZeroMax & consts.ZeroMax) == consts.ZeroMax) << fatal;
+        expect((consts.ZeroMax & consts.ZeroZero) == consts.ZeroZero) << fatal;
+        expect((consts.ZeroMax & consts.Test2) == consts.Test2AndZeroMax) << fatal;
+        expect((consts.ZeroMax & consts.Test3) == consts.Test3AndZeroMax) << fatal;
 
-        VERIFY_IS_TRUE((consts.ZeroZero & consts.ZeroZero) == consts.ZeroZero);
-        VERIFY_IS_TRUE((consts.ZeroZero & consts.Test2) == consts.ZeroZero);
-        VERIFY_IS_TRUE((consts.ZeroZero & consts.Test3) == consts.ZeroZero);
+        expect((consts.ZeroZero & consts.ZeroZero) == consts.ZeroZero) << fatal;
+        expect((consts.ZeroZero & consts.Test2) == consts.ZeroZero) << fatal;
+        expect((consts.ZeroZero & consts.Test3) == consts.ZeroZero) << fatal;
 
-        VERIFY_IS_TRUE((consts.Test2 & consts.Test2) == consts.Test2);
-        VERIFY_IS_TRUE((consts.Test2 & consts.Test3) == consts.Test2AndTest3);
+        expect((consts.Test2 & consts.Test2) == consts.Test2) << fatal;
+        expect((consts.Test2 & consts.Test3) == consts.Test2AndTest3) << fatal;
 
-        VERIFY_IS_TRUE((consts.Test3 & consts.Test3) == consts.Test3);
+        expect((consts.Test3 & consts.Test3) == consts.Test3) << fatal;
 
-        VERIFY_IS_TRUE((consts.MaxMax | consts.MaxMax) == consts.MaxMax);
-        VERIFY_IS_TRUE((consts.MaxMax | consts.MaxZero) == consts.MaxMax);
-        VERIFY_IS_TRUE((consts.MaxMax | consts.ZeroMax) == consts.MaxMax);
-        VERIFY_IS_TRUE((consts.MaxMax | consts.ZeroZero) == consts.MaxMax);
-        VERIFY_IS_TRUE((consts.MaxMax | consts.Test1) == consts.MaxMax);
-        VERIFY_IS_TRUE((consts.MaxMax | consts.Test2) == consts.MaxMax);
-        VERIFY_IS_TRUE((consts.MaxMax | consts.Test3) == consts.MaxMax);
+        expect((consts.MaxMax | consts.MaxMax) == consts.MaxMax) << fatal;
+        expect((consts.MaxMax | consts.MaxZero) == consts.MaxMax) << fatal;
+        expect((consts.MaxMax | consts.ZeroMax) == consts.MaxMax) << fatal;
+        expect((consts.MaxMax | consts.ZeroZero) == consts.MaxMax) << fatal;
+        expect((consts.MaxMax | consts.Test1) == consts.MaxMax) << fatal;
+        expect((consts.MaxMax | consts.Test2) == consts.MaxMax) << fatal;
+        expect((consts.MaxMax | consts.Test3) == consts.MaxMax) << fatal;
 
-        VERIFY_IS_TRUE((consts.Test1 | consts.MaxZero) == consts.Test1OrMaxZero);
-        VERIFY_IS_TRUE((consts.Test1 | consts.ZeroMax) == consts.Test1OrZeroMax);
-        VERIFY_IS_TRUE((consts.Test1 | consts.ZeroZero) == consts.Test1);
-        VERIFY_IS_TRUE((consts.Test1 | consts.Test1) == consts.Test1);
-        VERIFY_IS_TRUE((consts.Test1 | consts.Test2) == consts.Test1OrTest2);
-        VERIFY_IS_TRUE((consts.Test1 | consts.Test3) == consts.Test1OrTest3);
+        expect((consts.Test1 | consts.MaxZero) == consts.Test1OrMaxZero) << fatal;
+        expect((consts.Test1 | consts.ZeroMax) == consts.Test1OrZeroMax) << fatal;
+        expect((consts.Test1 | consts.ZeroZero) == consts.Test1) << fatal;
+        expect((consts.Test1 | consts.Test1) == consts.Test1) << fatal;
+        expect((consts.Test1 | consts.Test2) == consts.Test1OrTest2) << fatal;
+        expect((consts.Test1 | consts.Test3) == consts.Test1OrTest3) << fatal;
 
-        VERIFY_IS_TRUE((consts.MaxZero | consts.MaxZero) == consts.MaxZero);
-        VERIFY_IS_TRUE((consts.MaxZero | consts.ZeroMax) == consts.MaxMax);
-        VERIFY_IS_TRUE((consts.MaxZero | consts.ZeroZero) == consts.MaxZero);
-        VERIFY_IS_TRUE((consts.MaxZero | consts.Test2) == consts.Test2OrMaxZero);
-        VERIFY_IS_TRUE((consts.MaxZero | consts.Test3) == consts.Test3OrMaxZero);
+        expect((consts.MaxZero | consts.MaxZero) == consts.MaxZero) << fatal;
+        expect((consts.MaxZero | consts.ZeroMax) == consts.MaxMax) << fatal;
+        expect((consts.MaxZero | consts.ZeroZero) == consts.MaxZero) << fatal;
+        expect((consts.MaxZero | consts.Test2) == consts.Test2OrMaxZero) << fatal;
+        expect((consts.MaxZero | consts.Test3) == consts.Test3OrMaxZero) << fatal;
 
-        VERIFY_IS_TRUE((consts.ZeroMax | consts.ZeroMax) == consts.ZeroMax);
-        VERIFY_IS_TRUE((consts.ZeroMax | consts.ZeroZero) == consts.ZeroMax);
-        VERIFY_IS_TRUE((consts.ZeroMax | consts.Test2) == consts.Test2OrZeroMax);
-        VERIFY_IS_TRUE((consts.ZeroMax | consts.Test3) == consts.Test3OrZeroMax);
+        expect((consts.ZeroMax | consts.ZeroMax) == consts.ZeroMax) << fatal;
+        expect((consts.ZeroMax | consts.ZeroZero) == consts.ZeroMax) << fatal;
+        expect((consts.ZeroMax | consts.Test2) == consts.Test2OrZeroMax) << fatal;
+        expect((consts.ZeroMax | consts.Test3) == consts.Test3OrZeroMax) << fatal;
 
-        VERIFY_IS_TRUE((consts.ZeroZero | consts.ZeroZero) == consts.ZeroZero);
-        VERIFY_IS_TRUE((consts.ZeroZero | consts.Test2) == consts.Test2);
-        VERIFY_IS_TRUE((consts.ZeroZero | consts.Test3) == consts.Test3);
+        expect((consts.ZeroZero | consts.ZeroZero) == consts.ZeroZero) << fatal;
+        expect((consts.ZeroZero | consts.Test2) == consts.Test2) << fatal;
+        expect((consts.ZeroZero | consts.Test3) == consts.Test3) << fatal;
 
-        VERIFY_IS_TRUE((consts.Test2 | consts.Test2) == consts.Test2);
-        VERIFY_IS_TRUE((consts.Test2 | consts.Test3) == consts.Test2OrTest3);
+        expect((consts.Test2 | consts.Test2) == consts.Test2) << fatal;
+        expect((consts.Test2 | consts.Test3) == consts.Test2OrTest3) << fatal;
 
-        VERIFY_IS_TRUE((consts.Test3 | consts.Test3) == consts.Test3);
+        expect((consts.Test3 | consts.Test3) == consts.Test3) << fatal;
 
         LargeInteger temp = consts.MaxMax;
         temp &= consts.MaxMax;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
         temp = consts.MaxMax;
         temp &= consts.MaxZero;
-        VERIFY_IS_TRUE(temp == consts.MaxZero);
+        expect(temp == consts.MaxZero) << fatal;
         temp = consts.MaxMax;
         temp &= consts.ZeroMax;
-        VERIFY_IS_TRUE(temp == consts.ZeroMax);
+        expect(temp == consts.ZeroMax) << fatal;
         temp = consts.MaxMax;
         temp &= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
         temp = consts.MaxMax;
         temp &= consts.Test1;
-        VERIFY_IS_TRUE(temp == consts.Test1);
+        expect(temp == consts.Test1) << fatal;
         temp = consts.MaxMax;
         temp &= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test2);
+        expect(temp == consts.Test2) << fatal;
         temp = consts.MaxMax;
         temp &= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test3);
+        expect(temp == consts.Test3) << fatal;
 
         temp = consts.Test1;
         temp &= consts.MaxZero;
-        VERIFY_IS_TRUE(temp == consts.Test1AndMaxZero);
+        expect(temp == consts.Test1AndMaxZero) << fatal;
         temp = consts.Test1;
         temp &= consts.ZeroMax;
-        VERIFY_IS_TRUE(temp == consts.Test1AndZeroMax);
+        expect(temp == consts.Test1AndZeroMax) << fatal;
         temp = consts.Test1;
         temp &= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
         temp = consts.Test1;
         temp &= consts.Test1;
-        VERIFY_IS_TRUE(temp == consts.Test1);
+        expect(temp == consts.Test1) << fatal;
         temp = consts.Test1;
         temp &= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test1AndTest2);
+        expect(temp == consts.Test1AndTest2) << fatal;
         temp = consts.Test1;
         temp &= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test1AndTest3);
+        expect(temp == consts.Test1AndTest3) << fatal;
 
         temp = consts.MaxZero;
         temp &= consts.MaxZero;
-        VERIFY_IS_TRUE(temp == consts.MaxZero);
+        expect(temp == consts.MaxZero) << fatal;
         temp = consts.MaxZero;
         temp &= consts.ZeroMax;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
         temp = consts.MaxZero;
         temp &= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
         temp = consts.MaxZero;
         temp &= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test2AndMaxZero);
+        expect(temp == consts.Test2AndMaxZero) << fatal;
         temp = consts.MaxZero;
         temp &= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test3AndMaxZero);
+        expect(temp == consts.Test3AndMaxZero) << fatal;
 
         temp = consts.ZeroMax;
         temp &= consts.ZeroMax;
-        VERIFY_IS_TRUE(temp == consts.ZeroMax);
+        expect(temp == consts.ZeroMax) << fatal;
         temp = consts.ZeroMax;
         temp &= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
         temp = consts.ZeroMax;
         temp &= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test2AndZeroMax);
+        expect(temp == consts.Test2AndZeroMax) << fatal;
         temp = consts.ZeroMax;
         temp &= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test3AndZeroMax);
+        expect(temp == consts.Test3AndZeroMax) << fatal;
 
         temp = consts.ZeroZero;
         temp &= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
         temp = consts.ZeroZero;
         temp &= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
         temp = consts.ZeroZero;
         temp &= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
 
         temp = consts.Test2;
         temp &= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test2);
+        expect(temp == consts.Test2) << fatal;
         temp = consts.Test2;
         temp &= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test2AndTest3);
+        expect(temp == consts.Test2AndTest3) << fatal;
 
         temp = consts.Test3;
         temp &= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test3);
+        expect(temp == consts.Test3) << fatal;
 
         temp = consts.MaxMax;
         temp |= consts.MaxMax;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
         temp = consts.MaxMax;
         temp |= consts.MaxZero;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
         temp = consts.MaxMax;
         temp |= consts.MaxZero;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
         temp = consts.MaxMax;
         temp |= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
         temp = consts.MaxMax;
         temp |= consts.Test1;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
         temp = consts.MaxMax;
         temp |= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
         temp = consts.MaxMax;
         temp |= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
 
         temp = consts.Test1;
         temp |= consts.MaxZero;
-        VERIFY_IS_TRUE(temp == consts.Test1OrMaxZero);
+        expect(temp == consts.Test1OrMaxZero) << fatal;
         temp = consts.Test1;
         temp |= consts.ZeroMax;
-        VERIFY_IS_TRUE(temp == consts.Test1OrZeroMax);
+        expect(temp == consts.Test1OrZeroMax) << fatal;
         temp = consts.Test1;
         temp |= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.Test1);
+        expect(temp == consts.Test1) << fatal;
         temp = consts.Test1;
         temp |= consts.Test1;
-        VERIFY_IS_TRUE(temp == consts.Test1);
+        expect(temp == consts.Test1) << fatal;
         temp = consts.Test1;
         temp |= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test1OrTest2);
+        expect(temp == consts.Test1OrTest2) << fatal;
         temp = consts.Test1;
         temp |= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test1OrTest3);
+        expect(temp == consts.Test1OrTest3) << fatal;
 
         temp = consts.MaxZero;
         temp |= consts.MaxZero;
-        VERIFY_IS_TRUE(temp == consts.MaxZero);
+        expect(temp == consts.MaxZero) << fatal;
         temp = consts.MaxZero;
         temp |= consts.ZeroMax;
-        VERIFY_IS_TRUE(temp == consts.MaxMax);
+        expect(temp == consts.MaxMax) << fatal;
         temp = consts.MaxZero;
         temp |= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.MaxZero);
+        expect(temp == consts.MaxZero) << fatal;
         temp = consts.MaxZero;
         temp |= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test2OrMaxZero);
+        expect(temp == consts.Test2OrMaxZero) << fatal;
         temp = consts.MaxZero;
         temp |= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test3OrMaxZero);
+        expect(temp == consts.Test3OrMaxZero) << fatal;
 
         temp = consts.ZeroMax;
         temp |= consts.ZeroMax;
-        VERIFY_IS_TRUE(temp == consts.ZeroMax);
+        expect(temp == consts.ZeroMax) << fatal;
         temp = consts.ZeroMax;
         temp |= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroMax);
+        expect(temp == consts.ZeroMax) << fatal;
         temp = consts.ZeroMax;
         temp |= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test2OrZeroMax);
+        expect(temp == consts.Test2OrZeroMax) << fatal;
         temp = consts.ZeroMax;
         temp |= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test3OrZeroMax);
+        expect(temp == consts.Test3OrZeroMax) << fatal;
 
         temp = consts.ZeroZero;
         temp |= consts.ZeroZero;
-        VERIFY_IS_TRUE(temp == consts.ZeroZero);
+        expect(temp == consts.ZeroZero) << fatal;
         temp = consts.ZeroZero;
         temp |= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test2);
+        expect(temp == consts.Test2) << fatal;
         temp = consts.ZeroZero;
         temp |= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test3);
+        expect(temp == consts.Test3) << fatal;
 
         temp = consts.Test2;
         temp |= consts.Test2;
-        VERIFY_IS_TRUE(temp == consts.Test2);
+        expect(temp == consts.Test2) << fatal;
         temp = consts.Test2;
         temp |= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test2OrTest3);
+        expect(temp == consts.Test2OrTest3) << fatal;
 
         temp = consts.Test3;
         temp |= consts.Test3;
-        VERIFY_IS_TRUE(temp == consts.Test3);
+        expect(temp == consts.Test3) << fatal;
     }
 
     // Tests to ensure that the IsSmallerPart function is correct.
-    BOOST_AUTO_TEST_CASE(IsSmallerPartTest)
+    void Cases::IsSmallerPartTest()
     {
         LargeIntegerTestConstants consts;
-        VERIFY_IS_TRUE(!consts.MaxMax.IsSmallerPart());
-        VERIFY_IS_TRUE(consts.ZeroMax.IsSmallerPart());
-        VERIFY_IS_TRUE(!consts.MaxZero.IsSmallerPart());
-        VERIFY_IS_TRUE(consts.ZeroZero.IsSmallerPart());
+        expect(!consts.MaxMax.IsSmallerPart()) << fatal;
+        expect(consts.ZeroMax.IsSmallerPart()) << fatal;
+        expect(!consts.MaxZero.IsSmallerPart()) << fatal;
+        expect(consts.ZeroZero.IsSmallerPart()) << fatal;
     }
 
     // Tests if multiplication is correct by comparing against products of random multi-word integers
-    BOOST_AUTO_TEST_CASE(MultiplicationIsCorrectTestRandom)
+    void Cases::MultiplicationIsCorrectTestRandom()
     {
         StopwatchTime stopwatchTime(Stopwatch::Now() + TimeSpan::FromMilliseconds(100));
         TimeSpan remain = stopwatchTime.RemainingDuration();
@@ -648,8 +660,19 @@ namespace Common
             remain = stopwatchTime.RemainingDuration();
         }
 
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"LargeIntegerTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "LargeIntegerTestsSuite/ConstantsAreCorrectTest"_test = [] { Cases().ConstantsAreCorrectTest(); };
+        "LargeIntegerTestsSuite/ComparisonOperatrsAreCorrectTest"_test = [] { Cases().ComparisonOperatrsAreCorrectTest(); };
+        "LargeIntegerTestsSuite/MathematicalOperatrsAreCorrectTest"_test = [] { Cases().MathematicalOperatrsAreCorrectTest(); };
+        "LargeIntegerTestsSuite/ShiftOperatrsAreCorrectTest"_test = [] { Cases().ShiftOperatrsAreCorrectTest(); };
+        "LargeIntegerTestsSuite/LogicalOperatrsAreCorrectTest"_test = [] { Cases().LogicalOperatrsAreCorrectTest(); };
+        "LargeIntegerTestsSuite/IsSmallerPartTest"_test = [] { Cases().IsSmallerPartTest(); };
+        "LargeIntegerTestsSuite/MultiplicationIsCorrectTestRandom"_test = [] { Cases().MultiplicationIsCorrectTestRandom(); };
+    };
+    }
 }

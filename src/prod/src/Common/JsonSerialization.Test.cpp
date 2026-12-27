@@ -23,8 +23,6 @@
 #include "Common/Uri.h"
 #include "Common/Utility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "ServiceModel/QueryResultTypes.h"
 #include "ServiceModel/ContainerInfoData.h"
 #include "ServiceModel/LoadMetricInformation.h"
@@ -36,9 +34,12 @@
 #include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
 #include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace ServiceModel;
@@ -874,9 +875,51 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(JSonSerializationTestSuite,JSonSerializationTest)
+    namespace JSonSerializationTestSuite
+    {
+    struct Cases : JSonSerializationTest
+    {
+        void SimpleMapWithVectorTest();
+        void JsonTestNull();
+        void PSDTest();
+        void OutofOrderFieldsTest();
+        void NestedObjectTest();
+        void MapTest();
+        void NestedObjectArraySerializationTest();
+        void NestedObjectArraySerializationFailureTest();
+        void SimpleArrayTest();
+        void EmptyVector();
+        void WrongDataTest();
+        void NodesTest();
+        void ApplicationsTest();
+        void StatefulServicesTest();
+        void StatelessServicesTest();
+        void StatelessServicePartitionTest();
+        void StatefulServicePartitionTest();
+        void StatefulReplicaTest();
+        void StatelessInstanceTest();
+        void SerializationToWideCharTest();
+        void HealthEventsTest();
+        void SerializationOfObjectWithSPtr();
+        void DynamicActivationWithSPtr();
+        void DynamicActivationOfSPtr();
+        void DynamicActivationWithSPtrRoot();
+        void TestSerializeIntFromQuotedString();
+        void CompatibilityTest();
+        void SimpleMapTest();
+        void WStringMapTest();
+        void EnumToStringTest();
+        void ConditionalConstantStringTest();
+        void Int64AsNumTest();
+        void NumValuesLowerBoundsTest();
+        void NumValuesUpperBoundsTest();
+        void LoadInformationTest();
+        void NodeLoadInformationTest();
+        void ControlCharactersEscapeTest();
+        void VectorOfObjects();
+    };
 
-    BOOST_AUTO_TEST_CASE(SimpleMapWithVectorTest)
+    void Cases::SimpleMapWithVectorTest()
     {
         SimpleMapTestObject2 test;
         test.map1_[L"random"].push_back(L"val1");
@@ -885,15 +928,15 @@ namespace Common
         wstring jsonString;
 
         auto error = JsonHelper::Serialize(test, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         SimpleMapTestObject2 test2;
         error = JsonHelper::Deserialize(test2, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(test.map1_ == test2.map1_);
+        expect(error.IsSuccess()) << fatal;
+        expect(test.map1_ == test2.map1_) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(JsonTestNull)
+    void Cases::JsonTestNull()
     {
         TestObjectV2 test;
         test.j_ = 2;
@@ -901,24 +944,24 @@ namespace Common
 
         auto error = JsonHelper::Deserialize(test, jsonInput);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(test.foo_ == L"");
-        VERIFY_IS_TRUE(test.nestedObjectArray_.size() == 0);
-        VERIFY_IS_TRUE(test.i_ == 3);
-        VERIFY_IS_TRUE(test.j_ == 2);
+        expect(error.IsSuccess()) << fatal;
+        expect(test.foo_ == L"") << fatal;
+        expect(test.nestedObjectArray_.size() == 0) << fatal;
+        expect(test.i_ == 3) << fatal;
+        expect(test.j_ == 2) << fatal;
 
         ObjectWithSPtr test2;
         jsonInput = L"{\"ObjectName\":\"name\", \"SPtr\":{\"Kind\":null, \"ObjectName\":null, \"ObjectValue\":\"value\"}}";
 
         error = JsonHelper::Deserialize(test2, jsonInput);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(test2.name_ == L"name");
-        VERIFY_IS_TRUE(test2.tempObjSPtr_->name_ == L"");
-        VERIFY_IS_TRUE(test2.tempObjSPtr_->val_ == 0);
-        VERIFY_IS_TRUE(test2.tempObjSPtr_->kind_ == ObjectKind::OBJECT_KIND_1);
+        expect(error.IsSuccess()) << fatal;
+        expect(test2.name_ == L"name") << fatal;
+        expect(test2.tempObjSPtr_->name_ == L"") << fatal;
+        expect(test2.tempObjSPtr_->val_ == 0) << fatal;
+        expect(test2.tempObjSPtr_->kind_ == ObjectKind::OBJECT_KIND_1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PSDTest)
+    void Cases::PSDTest()
     {
         Reliability::ServiceCorrelationDescription correlation(L"temp", FABRIC_SERVICE_CORRELATION_SCHEME_AFFINITY);
         vector<Reliability::ServiceCorrelationDescription> correlations;
@@ -980,19 +1023,19 @@ namespace Common
 
         wstring serializedString;
         auto error = JsonHelper::Serialize(psdWrapper, serializedString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         PartitionedServiceDescWrapper psdWrapper1;
         error = JsonHelper::Deserialize(psdWrapper1, serializedString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         psd.FromWrapper(psdWrapper);
         psd1.FromWrapper(psdWrapper1);
 
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(psd.ToString(), psd1.ToString()));
-        VERIFY_IS_TRUE(psd.Service.ScalingPolicies == psd1.Service.ScalingPolicies);
+        expect(StringUtility::AreEqualCaseInsensitive(psd.ToString(), psd1.ToString())) << fatal;
+        expect(psd.Service.ScalingPolicies == psd1.Service.ScalingPolicies) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(OutofOrderFieldsTest)
+    void Cases::OutofOrderFieldsTest()
     {
         ObjectA objA(3);
         OutOfOrderObjectA oobjA(0);
@@ -1002,17 +1045,17 @@ namespace Common
         //
         wstring data;
         auto error = JsonHelper::Serialize(objA, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(oobjA, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(oobjA == objA);
+        expect(error.IsSuccess()) << fatal;
+        expect(oobjA == objA) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NestedObjectTest)
+    void Cases::NestedObjectTest()
     {
         NestedObject obj1(L"NestedObject", 1);
         wstring data;
@@ -1021,18 +1064,18 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(obj1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Verify successful DeSerialization.
         //
         NestedObject obj2;
         error = JsonHelper::Deserialize(obj2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(obj1 == obj2);
+        expect(error.IsSuccess()) << fatal;
+        expect(obj1 == obj2) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(MapTest)
+    void Cases::MapTest()
     {
         ObjectWithMap obj1(2);
 
@@ -1041,7 +1084,7 @@ namespace Common
         //
         wstring data;
         auto error = JsonHelper::Serialize(obj1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ObjectWithMap obj2(0);
 
@@ -1049,12 +1092,12 @@ namespace Common
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(obj2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(obj1 == obj2);
+        expect(obj1 == obj2) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NestedObjectArraySerializationTest)
+    void Cases::NestedObjectArraySerializationTest()
     {
         NestedObjectArray objArray(2);
         wstring data;
@@ -1063,19 +1106,19 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(objArray, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Verify successful DeSerialization.
         //
         NestedObjectArray objArray1(0);
         error = JsonHelper::Deserialize(objArray1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(objArray == objArray1);
+        expect(objArray == objArray1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NestedObjectArraySerializationFailureTest)
+    void Cases::NestedObjectArraySerializationFailureTest()
     {
         NestedObjectArray objArray(1);
 
@@ -1087,7 +1130,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        VERIFY_IS_TRUE(!FAILED(objArray.VisitSerializable(&writerVisitor, nullptr)));
+        expect(!FAILED(objArray.VisitSerializable(&writerVisitor, nullptr))) << fatal;
         jsonWriter->GetBytes(*bufferSPtr.get());
 
         //
@@ -1104,24 +1147,24 @@ namespace Common
         //
         // Verify Unsuccessful DeSerialization.
         //
-        VERIFY_IS_TRUE(FAILED(readerVisitor.Deserialize(objArray1)));
+        expect(FAILED(readerVisitor.Deserialize(objArray1))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleArrayTest)
+    void Cases::SimpleArrayTest()
     {
         SimpleArray obj(2);
         wstring data;
 
         auto error = JsonHelper::Serialize(obj, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         SimpleArray objArray1(0);
         error = JsonHelper::Deserialize(objArray1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(obj == objArray1);
+        expect(error.IsSuccess()) << fatal;
+        expect(obj == objArray1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(EmptyVector)
+    void Cases::EmptyVector()
     {
         NestedObjectArray objArray(0);
         wstring data;
@@ -1130,15 +1173,15 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(objArray, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         NestedObjectArray objArray1(0);
         error = JsonHelper::Deserialize(objArray1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(objArray1.nestedArray1_.size() == 0 && objArray1.nestedArray_.size() == 0);
+        expect(error.IsSuccess()) << fatal;
+        expect(objArray1.nestedArray1_.size() == 0 && objArray1.nestedArray_.size() == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(WrongDataTest)
+    void Cases::WrongDataTest()
     {
         ObjectSimilarToNestedObjectArray obj(2);
         wstring data;
@@ -1153,10 +1196,10 @@ namespace Common
         //
         NestedObjectArray objArray1(0);
         error = JsonHelper::Deserialize(objArray1, data);
-        VERIFY_IS_TRUE(!error.IsSuccess());
+        expect(!error.IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NodesTest)
+    void Cases::NodesTest()
     {
         wstring name = L"Node1";
         wstring ip = L"localhost";
@@ -1196,19 +1239,19 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(nodeResult, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         NodeQueryResult nodeResult2;
         error = JsonHelper::Deserialize(nodeResult2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(nodeResult2.ToString(), nodeResult.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(nodeResult2.ToString(), nodeResult.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationsTest)
+    void Cases::ApplicationsTest()
     {
         Uri uri(L"fabric:" L"tempName", L"tempPath");
         wstring appTypeName = L"appType1";
@@ -1222,7 +1265,7 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(appQueryResult, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ApplicationQueryResult appQueryResult2;
 
@@ -1230,15 +1273,15 @@ namespace Common
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(appQueryResult2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(appQueryResult2.ToString(), appQueryResult.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(appQueryResult2.ToString(), appQueryResult.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatefulServicesTest)
+    void Cases::StatefulServicesTest()
     {
         Uri uri(L"fabric:" L"tempName", L"tempPath");
 
@@ -1250,7 +1293,7 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(statefulQueryResult, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ServiceQueryResult statefulQueryResult2;
 
@@ -1258,15 +1301,15 @@ namespace Common
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(statefulQueryResult2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(statefulQueryResult2.ToString(), statefulQueryResult.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(statefulQueryResult2.ToString(), statefulQueryResult.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatelessServicesTest)
+    void Cases::StatelessServicesTest()
     {
         Uri uri(L"fabric:" L"tempName", L"tempPath");
 
@@ -1278,7 +1321,7 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(statelessQueryResult, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ServiceQueryResult statelessQueryResult2;
 
@@ -1286,15 +1329,15 @@ namespace Common
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(statelessQueryResult2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(statelessQueryResult2.ToString(), statelessQueryResult.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(statelessQueryResult2.ToString(), statelessQueryResult.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatelessServicePartitionTest)
+    void Cases::StatelessServicePartitionTest()
     {
         Guid partitionId = Guid::NewGuid();
         ServicePartitionInformation int64Partition = ServicePartitionInformation(partitionId, -1, 1);
@@ -1306,7 +1349,7 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(statelessPartQueryResult, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ServicePartitionQueryResult statelessPartQueryResult2;
 
@@ -1314,15 +1357,15 @@ namespace Common
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(statelessPartQueryResult2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(statelessPartQueryResult2.ToString(), statelessPartQueryResult.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(statelessPartQueryResult2.ToString(), statelessPartQueryResult.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatefulServicePartitionTest)
+    void Cases::StatefulServicePartitionTest()
     {
         Guid partitionId = Guid::NewGuid();
         Reliability::Epoch primaryEpoch(2, 2);
@@ -1335,7 +1378,7 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(statefulPartQueryResult, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ServicePartitionQueryResult statefulPartQueryResult2;
 
@@ -1343,15 +1386,15 @@ namespace Common
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(statefulPartQueryResult2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(statefulPartQueryResult2.ToString(), statefulPartQueryResult.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(statefulPartQueryResult2.ToString(), statefulPartQueryResult.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatefulReplicaTest)
+    void Cases::StatefulReplicaTest()
     {
         ServiceReplicaQueryResult statefulReplicaResult = ServiceReplicaQueryResult::CreateStatefulServiceReplicaQueryResult(
             -1,
@@ -1366,7 +1409,7 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(statefulReplicaResult, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ServiceReplicaQueryResult statefulReplicaResult2;
 
@@ -1374,15 +1417,15 @@ namespace Common
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(statefulReplicaResult2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(statefulReplicaResult2.ToString(), statefulReplicaResult.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(statefulReplicaResult2.ToString(), statefulReplicaResult.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatelessInstanceTest)
+    void Cases::StatelessInstanceTest()
     {
         ServiceReplicaQueryResult statelessInstanceResult = ServiceReplicaQueryResult::CreateStatelessServiceInstanceQueryResult(
             -1,
@@ -1396,7 +1439,7 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(statelessInstanceResult, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ServiceReplicaQueryResult statelessInstanceResult2;
 
@@ -1404,27 +1447,27 @@ namespace Common
         // Verify successful DeSerialization.
         //
         error = JsonHelper::Deserialize(statelessInstanceResult2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(statelessInstanceResult2.ToString(), statelessInstanceResult.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(statelessInstanceResult2.ToString(), statelessInstanceResult.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SerializationToWideCharTest)
+    void Cases::SerializationToWideCharTest()
     {
         wstring data;
         ObjectWithMap obj1(3);
 
         auto error = JsonHelper::Serialize(obj1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ObjectWithMap obj2(0);
 
         error = JsonHelper::Deserialize(obj2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(obj1 == obj2);
+        expect(error.IsSuccess()) << fatal;
+        expect(obj1 == obj2) << fatal;
 
         ApplicationHealthPolicy policy1;
         ApplicationHealthPolicy policy2;
@@ -1432,17 +1475,17 @@ namespace Common
         wstring policy1String = policy1.ToString();
         wstring policy2String = policy2.ToString();
 
-        VERIFY_IS_TRUE(!policy1String.empty());
-        VERIFY_IS_TRUE(!policy2String.empty());
-        VERIFY_IS_TRUE((policy1String == policy2String));
+        expect(!policy1String.empty()) << fatal;
+        expect(!policy2String.empty()) << fatal;
+        expect((policy1String == policy2String)) << fatal;
 
         error = ApplicationHealthPolicy::FromString(policy1String, policy1);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         error = ApplicationHealthPolicy::FromString(policy2String, policy2);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(HealthEventsTest)
+    void Cases::HealthEventsTest()
     {
         wstring data;
         FILETIME time;
@@ -1498,52 +1541,52 @@ namespace Common
             move(healthStats));
 
         auto error = JsonHelper::Serialize(obj1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ApplicationHealth obj2;
 
         error = JsonHelper::Deserialize(obj2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         wstring string1 = obj1.ToString();
         wstring string2 = obj2.ToString();
-        VERIFY_IS_TRUE(Common::StringUtility::AreEqualCaseInsensitive(string1, string2));
+        expect(Common::StringUtility::AreEqualCaseInsensitive(string1, string2)) << fatal;
 
         string1 = obj1.Events[0].ToString();
         string2 = obj2.Events[0].ToString();
-        VERIFY_IS_TRUE(Common::StringUtility::AreEqualCaseInsensitive(string1, string2));
+        expect(Common::StringUtility::AreEqualCaseInsensitive(string1, string2)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SerializationOfObjectWithSPtr)
+    void Cases::SerializationOfObjectWithSPtr()
     {
         ObjectWithoutSPtr object1(L"objectOne");
         wstring data;
         auto error = JsonHelper::Serialize(object1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ObjectWithSPtr object2;
         error = JsonHelper::Deserialize(object2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(object1.name_ == object2.name_);
-        VERIFY_IS_TRUE(object2.tempObjSPtr_ == nullptr);
+        expect(error.IsSuccess()) << fatal;
+        expect(object1.name_ == object2.name_) << fatal;
+        expect(object2.tempObjSPtr_ == nullptr) << fatal;
 
         wstring data1;
         error = JsonHelper::Serialize(object2, data1);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(data == data1);
+        expect(error.IsSuccess()) << fatal;
+        expect(data == data1) << fatal;
 
         object2.tempObjSPtr_ = make_shared<TempObject>(L"object2", 1);
 
         error = JsonHelper::Serialize(object2, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ObjectWithSPtr object3;
         error = JsonHelper::Deserialize(object3, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(*object2.tempObjSPtr_ == *object3.tempObjSPtr_);
+        expect(error.IsSuccess()) << fatal;
+        expect(*object2.tempObjSPtr_ == *object3.tempObjSPtr_) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DynamicActivationWithSPtr)
+    void Cases::DynamicActivationWithSPtr()
     {
         ObjectWithSPtrArray object(L"ObjectWithSPtrArray");
 
@@ -1553,96 +1596,96 @@ namespace Common
 
         wstring data;
         auto error = JsonHelper::Serialize(object, data, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ObjectWithSPtrArray object1;
         error = JsonHelper::Deserialize(object1, data, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         wstring data1;
         error = JsonHelper::Serialize(object1, data1, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(data == data1);
+        expect(data == data1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DynamicActivationOfSPtr)
+    void Cases::DynamicActivationOfSPtr()
     {
         shared_ptr<TempObject> object = make_shared<TempObject>(L"1.TempObject", 0xA5A5);
         wstring data;
         auto error = JsonHelper::Serialize(*object, data, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         shared_ptr<ObjectBase> objectBase;
         error = JsonHelper::Deserialize(objectBase, data, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         shared_ptr<TempObject> tempObj = dynamic_pointer_cast<TempObject>(objectBase);
-        VERIFY_IS_TRUE(tempObj != nullptr);
+        expect(tempObj != nullptr) << fatal;
 
         wstring data1;
         error = JsonHelper::Serialize(*tempObj, data1, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(data1 == data);
+        expect(error.IsSuccess()) << fatal;
+        expect(data1 == data) << fatal;
 
         // Test if we are handling newlines correctly when parsing the object for dynamic activation.
         data = L"{\"Kind\":\"OBJECT_KIND_3\",\"ObjectId\":\"SpBYuHd0Mi\",\"Array\": \r\n[\r\n      1,\r\n 2,\r\n 3\r\n]\r\n}";
         error = JsonHelper::Deserialize(objectBase, data, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         vector<int> numbers{1, 2, 3};
         TempObjectWithArray tmpObjWithArray(L"SpBYuHd0Mi", move(numbers));
         shared_ptr<TempObjectWithArray> tempObj1 = dynamic_pointer_cast<TempObjectWithArray>(objectBase);
 
-        VERIFY_IS_TRUE(tmpObjWithArray == *tempObj1);
+        expect(tmpObjWithArray == *tempObj1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DynamicActivationWithSPtrRoot)
+    void Cases::DynamicActivationWithSPtrRoot()
     {
         TempObject1 originalDerivedObject(false, 0xDEADBEEF);
         ObjectBase& baseRef = originalDerivedObject;
 
         wstring data;
         auto error = JsonHelper::Serialize(baseRef, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         TempObject1SPtr deserializedDerivedPtr;
         error = JsonHelper::Deserialize(deserializedDerivedPtr, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(originalDerivedObject == *deserializedDerivedPtr);
+        expect(originalDerivedObject == *deserializedDerivedPtr) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestSerializeIntFromQuotedString)
+    void Cases::TestSerializeIntFromQuotedString()
     {
         // Serialize instance of "SimilarToTempObject" which will produce json string where json property "ObjectValue" is a quoted string.
         // Then deserialize that json to instance of "TempObject" which will convert proptery "ObjectValue" to type int.
         SimilarToTempObject obj1WithString(L"testObject1", L"123");
         wstring jsonString;
         auto error = JsonHelper::Serialize(obj1WithString, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         // DeSerialization of json to instance of "TempObject"
         TempObject obj2WithInt;
         error = JsonHelper::Deserialize(obj2WithInt, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         // Compare field corresponding to json property "ObjectValue"
         // Assert that "123" was read as integer 123 was read correctly.
-        VERIFY_ARE_EQUAL(123, obj2WithInt.val_);
+        expect(123 == obj2WithInt.val_) << fatal;
 
         // Compare all other fields.
-        VERIFY_ARE_EQUAL(obj1WithString.name_, obj2WithInt.name_);
-        VERIFY_ARE_EQUAL(obj1WithString.id_, obj2WithInt.id_);
-        VERIFY_ARE_EQUAL(obj1WithString.kind_, obj2WithInt.kind_);
+        expect(obj1WithString.name_ == obj2WithInt.name_) << fatal;
+        expect(obj1WithString.id_ == obj2WithInt.id_) << fatal;
+        expect(obj1WithString.kind_ == obj2WithInt.kind_) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CompatibilityTest)
+    void Cases::CompatibilityTest()
     {
         TestObjectV1 object1(1, 2);
         wstring jsonString;
         auto error = JsonHelper::Serialize(object1, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // This tests if the new version of the object can deserialize
@@ -1650,99 +1693,99 @@ namespace Common
         //
         TestObjectV2 object2;
         error = JsonHelper::Deserialize(object2, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         TestObjectV2 object3(2, 3, L"Foo");
         error = JsonHelper::Serialize(object3, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // This tests if the old version of the object can deserialize
         // the new version of the object.
         //
         error = JsonHelper::Deserialize(object1, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(object1.i_ == object3.i_);
-        VERIFY_IS_TRUE(object1.j_ == object3.j_);
+        expect(object1.i_ == object3.i_) << fatal;
+        expect(object1.j_ == object3.j_) << fatal;
 
         //
         // This is just a sanity test for the V2 object serialization.
         //
         TestObjectV2 object4;
         error = JsonHelper::Deserialize(object4, jsonString);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         wstring jsonString1;
         error = JsonHelper::Serialize(object4, jsonString1);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(jsonString == jsonString1);
+        expect(jsonString == jsonString1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleMapTest)
+    void Cases::SimpleMapTest()
     {
         SimpleMapTestObject object;
 
         wstring jsonInput = L"{\"StartMarkerObject\":{\"ObjectName\":\"MyTest\"},\"TestMap\":{\"MyKey1\":\"MyValue1\",\"MyKey2\":\"MyValue2\",\"MyKey3\":\"MyValue3\"},\"EndMarkerObject\":{\"ObjectName\":\"MyTest\"}}";
 
         auto error = JsonHelper::Deserialize(object, jsonInput);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(object.startMarkerObject_.name_ == L"MyTest");
-        VERIFY_IS_TRUE(object.endMarkerObject_.name_ == L"MyTest");
-        VERIFY_IS_TRUE(object.map1_.size() == 3);
-        VERIFY_IS_TRUE(object.map1_[L"MyKey1"] == L"MyValue1");
-        VERIFY_IS_TRUE(object.map1_[L"MyKey2"] == L"MyValue2");
-        VERIFY_IS_TRUE(object.map1_[L"MyKey3"] == L"MyValue3");
+        expect(object.startMarkerObject_.name_ == L"MyTest") << fatal;
+        expect(object.endMarkerObject_.name_ == L"MyTest") << fatal;
+        expect(object.map1_.size() == 3) << fatal;
+        expect(object.map1_[L"MyKey1"] == L"MyValue1") << fatal;
+        expect(object.map1_[L"MyKey2"] == L"MyValue2") << fatal;
+        expect(object.map1_[L"MyKey3"] == L"MyValue3") << fatal;
 
         wstring jsonOutput;
         error = JsonHelper::Serialize(object, jsonOutput);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         Trace.WriteInfo("SimpleMapTest", "input={0} output={1}", jsonInput, jsonOutput);
 
-        VERIFY_IS_TRUE(jsonInput == jsonOutput);
+        expect(jsonInput == jsonOutput) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(WStringMapTest)
+    void Cases::WStringMapTest()
     {
         WStringMapTestObject object;
 
         wstring jsonInput = L"{\"WStringMap\":{\"MyKey1\":\"MyValue1\",\"MyKey2\":\"MyValue2\",\"MyKey3\":\"MyValue3\"}}";
 
         auto error = JsonHelper::Deserialize(object, jsonInput);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(object.map1_.size() == 3);
-        VERIFY_IS_TRUE(object.map1_[L"MyKey1"] == L"MyValue1");
-        VERIFY_IS_TRUE(object.map1_[L"MyKey2"] == L"MyValue2");
-        VERIFY_IS_TRUE(object.map1_[L"MyKey3"] == L"MyValue3");
+        expect(object.map1_.size() == 3) << fatal;
+        expect(object.map1_[L"MyKey1"] == L"MyValue1") << fatal;
+        expect(object.map1_[L"MyKey2"] == L"MyValue2") << fatal;
+        expect(object.map1_[L"MyKey3"] == L"MyValue3") << fatal;
 
         wstring jsonOutput;
         error = JsonHelper::Serialize(object, jsonOutput);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         Trace.WriteInfo("WStringMapTest", "input={0} output={1}", jsonInput, jsonOutput);
 
-        VERIFY_IS_TRUE(jsonInput == jsonOutput);
+        expect(jsonInput == jsonOutput) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(EnumToStringTest)
+    void Cases::EnumToStringTest()
     {
         wstring jsonOutput;
         TempObject object(L"TempObject", 10);
         auto error = JsonHelper::Serialize(object, jsonOutput, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo("EnumToStringTest", "output = {0}", jsonOutput);
         wprintf(L"%s", jsonOutput.c_str());
 
         TempObject object1;
         error = JsonHelper::Deserialize(object1, jsonOutput, JsonSerializerFlags::EnumInStringFormat);
-        VERIFY_IS_TRUE(object == object1);
+        expect(object == object1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ConditionalConstantStringTest)
+    void Cases::ConditionalConstantStringTest()
     {
         {
             wstring jsonOutput;
@@ -1751,10 +1794,10 @@ namespace Common
                 object,
                 jsonOutput);
 
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("ConditionalConstantStringTest(false)", "output = {0}", jsonOutput);
-            VERIFY_IS_TRUE(StringUtility::Contains(jsonOutput, wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsFalse\"}")));
+            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsFalse\"}"))) << fatal;
         }
         {
             wstring jsonOutput;
@@ -1763,14 +1806,14 @@ namespace Common
                 object,
                 jsonOutput);
 
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("ConditionalConstantStringTest(true)", "output = {0}", jsonOutput);
-            VERIFY_IS_TRUE(StringUtility::Contains(jsonOutput, wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsTrue\"}")));
+            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsTrue\"}"))) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Int64AsNumTest)
+    void Cases::Int64AsNumTest()
     {
         {
             wstring jsonOutput;
@@ -1782,15 +1825,15 @@ namespace Common
             auto error = JsonHelper::Serialize(
                 object,
                 jsonOutput);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            VERIFY_IS_TRUE(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":5000000000,\"Int64\":5000000000}")));
+            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":5000000000,\"Int64\":5000000000}"))) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);
             Trace.WriteInfo("Int64AsNumTest", "deserialize = {0},{1}", object1.int64_, object1.uint64_);
-            VERIFY_IS_TRUE(object == object1);
+            expect(object == object1) << fatal;
         }
         {
             wstring jsonOutput;
@@ -1802,15 +1845,15 @@ namespace Common
             auto error = JsonHelper::Serialize(
                 object,
                 jsonOutput);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            VERIFY_IS_TRUE(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":10,\"Int64\":20}")));
+            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":10,\"Int64\":20}"))) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);
             Trace.WriteInfo("Int64AsNumTest", "deserialize = {0},{1}", object1.int64_, object1.uint64_);
-            VERIFY_IS_TRUE(object == object1);
+            expect(object == object1) << fatal;
         }
         {
             wstring jsonOutput;
@@ -1822,10 +1865,10 @@ namespace Common
             auto error = JsonHelper::Serialize(
                 object,
                 jsonOutput);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            VERIFY_IS_TRUE(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":-9223372036854775808}")));
+            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":-9223372036854775808}"))) << fatal;
         }
         {
             wstring jsonOutput;
@@ -1837,10 +1880,10 @@ namespace Common
             auto error = JsonHelper::Serialize(
                 object,
                 jsonOutput);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            VERIFY_IS_TRUE(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":9223372036854775807}")));
+            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":9223372036854775807}"))) << fatal;
         }
         {
             wstring jsonOutput;
@@ -1852,19 +1895,19 @@ namespace Common
             auto error = JsonHelper::Serialize(
                 object,
                 jsonOutput);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            VERIFY_IS_TRUE(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":10,\"Int64\":-20}")));
+            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":10,\"Int64\":-20}"))) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);
             Trace.WriteInfo("Int64AsNumTest", "deserialize = {0},{1}", object1.int64_, object1.uint64_);
-            VERIFY_IS_TRUE(object == object1);
+            expect(object == object1) << fatal;
         }
     }
     
-    BOOST_AUTO_TEST_CASE(NumValuesLowerBoundsTest)
+    void Cases::NumValuesLowerBoundsTest()
     {
         {
             // All valid values
@@ -1880,8 +1923,8 @@ namespace Common
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             ObjectWithNums expected(1, 1, 1, 1, 1, 1, 1);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(object == expected);
+            expect(error.IsSuccess()) << fatal;
+            expect(object == expected) << fatal;
         }
         {
             // Byte out-of-bounds
@@ -1896,7 +1939,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // Int out-of-bounds
@@ -1911,7 +1954,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // UInt out-of-bounds
@@ -1926,7 +1969,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // LONG out-of-bounds
@@ -1941,7 +1984,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // ULONG out-of-bounds
@@ -1956,7 +1999,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // Int64 out-of-bounds
@@ -1977,7 +2020,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // UInt64 out-of-bounds
@@ -1992,7 +2035,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
 
         {
@@ -2000,16 +2043,16 @@ namespace Common
             ObjectWithNums object(0, 0, 0, 0, 0, 0x8000000000000000, 0);
             wstring data;
             auto error = JsonHelper::Serialize(object, data);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             ObjectWithNums object1;
             error = JsonHelper::Deserialize(object1, data);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(object == object1);  
+            expect(error.IsSuccess()) << fatal;
+            expect(object == object1) << fatal;
         }
     }
     
-    BOOST_AUTO_TEST_CASE(NumValuesUpperBoundsTest)
+    void Cases::NumValuesUpperBoundsTest()
     {
         {
             // All valid values
@@ -2025,8 +2068,8 @@ namespace Common
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             ObjectWithNums expected(1, 1, 1, 1, 1, 1, 1);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(object == expected);
+            expect(error.IsSuccess()) << fatal;
+            expect(object == expected) << fatal;
         }
         {
             // Byte out-of-bounds
@@ -2041,7 +2084,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // Int out-of-bounds
@@ -2056,7 +2099,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // UInt out-of-bounds
@@ -2071,7 +2114,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // LONG out-of-bounds
@@ -2086,7 +2129,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // ULONG out-of-bounds
@@ -2101,7 +2144,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
         {
             // Int64 out-of-bounds
@@ -2122,7 +2165,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
 
         {
@@ -2138,7 +2181,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             auto error = JsonHelper::Deserialize(object, jsonInput);
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
 
         {
@@ -2146,12 +2189,12 @@ namespace Common
             ObjectWithNums object(0, 0, 0, 0, 0, 0x7FFFFFFFFFFFFFFF, 0);
             wstring data;
             auto error = JsonHelper::Serialize(object, data);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             ObjectWithNums object1;
             error = JsonHelper::Deserialize(object1, data);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(object == object1);  
+            expect(error.IsSuccess()) << fatal;
+            expect(object == object1) << fatal;
         }
 
         {
@@ -2159,16 +2202,16 @@ namespace Common
             ObjectWithNums object {0, 0, 0, 0, 0, 0, 0xFFFFFFFFFFFFFFFF};
             wstring data;
             auto error = JsonHelper::Serialize(object, data);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             
             ObjectWithNums object1;
             error = JsonHelper::Deserialize(object1, data);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(object == object1);
+            expect(error.IsSuccess()) << fatal;
+            expect(object == object1) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(LoadInformationTest) 
+    void Cases::LoadInformationTest()
     {
         LoadMetricInformation loadMetricInformation;
         loadMetricInformation.Name = L"Metric1";
@@ -2202,19 +2245,19 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(loadMetricInformation, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         LoadMetricInformation loadMetricInformationDeserialized;
         error = JsonHelper::Deserialize(loadMetricInformationDeserialized, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(loadMetricInformation.ToString(), loadMetricInformationDeserialized.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(loadMetricInformation.ToString(), loadMetricInformationDeserialized.ToString())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NodeLoadInformationTest)
+    void Cases::NodeLoadInformationTest()
     {
         NodeLoadMetricInformation nodeLoadInformation;
         nodeLoadInformation.Name = L"Node1";
@@ -2234,20 +2277,20 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(nodeLoadInformation, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         NodeLoadMetricInformation nodeLoadInformationDeserialized;
         error = JsonHelper::Deserialize(nodeLoadInformationDeserialized, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(nodeLoadInformation.ToString(), nodeLoadInformationDeserialized.ToString()));
+        expect(StringUtility::AreEqualCaseInsensitive(nodeLoadInformation.ToString(), nodeLoadInformationDeserialized.ToString())) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(ControlCharactersEscapeTest)
+    void Cases::ControlCharactersEscapeTest()
     {
         wstring testData = L"\x1b""[40m""\x1b""[1m""\x1b""[33myellow""\x1b""[39m""\x1b""[22m""\x1b""[49m ""\x1b""[2J""\x1b""[H""\x1b""[37;40m ""\x01""\x02""\x03""\x04""\x05""\x06""\x07""\b\f\n\r\v\t""\x0e""\x0f""\x10""\x11""\x12""\x13""\x14""\x15""\x16""\x17""\x18""\x19""\x1a""\x1b""\x1c""\x1d""\x1e""\x1f"" abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-=[]\\;',./`~!@#$%^&*()_+{}|:\"<>?""\x00";
         ContainerInfoData containerInfoData(move(testData));
@@ -2257,19 +2300,19 @@ namespace Common
         // Verify successful Serialization.
         //
         auto error = JsonHelper::Serialize(containerInfoData, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ContainerInfoData containerInfoDataDeserialized;
         error = JsonHelper::Deserialize(containerInfoDataDeserialized, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         //
         // Validate the deserialized data.
         //
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(containerInfoData.Content, containerInfoDataDeserialized.Content));
+        expect(StringUtility::AreEqualCaseInsensitive(containerInfoData.Content, containerInfoDataDeserialized.Content)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(VectorOfObjects)
+    void Cases::VectorOfObjects()
     {
         vector<TempObject> vectorObject;
         vectorObject.push_back(move(TempObject(L"TempObject", 10)));
@@ -2277,12 +2320,54 @@ namespace Common
 
         ByteBufferUPtr data;
         auto error = JsonHelper::Serialize(vectorObject, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         vector<TempObject> vectorObject1;
         error = JsonHelper::Deserialize(vectorObject1, data);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"JSonSerializationTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "JSonSerializationTestSuite/SimpleMapWithVectorTest"_test = [] { Cases().SimpleMapWithVectorTest(); };
+        "JSonSerializationTestSuite/JsonTestNull"_test = [] { Cases().JsonTestNull(); };
+        "JSonSerializationTestSuite/PSDTest"_test = [] { Cases().PSDTest(); };
+        "JSonSerializationTestSuite/OutofOrderFieldsTest"_test = [] { Cases().OutofOrderFieldsTest(); };
+        "JSonSerializationTestSuite/NestedObjectTest"_test = [] { Cases().NestedObjectTest(); };
+        "JSonSerializationTestSuite/MapTest"_test = [] { Cases().MapTest(); };
+        "JSonSerializationTestSuite/NestedObjectArraySerializationTest"_test = [] { Cases().NestedObjectArraySerializationTest(); };
+        "JSonSerializationTestSuite/NestedObjectArraySerializationFailureTest"_test = [] { Cases().NestedObjectArraySerializationFailureTest(); };
+        "JSonSerializationTestSuite/SimpleArrayTest"_test = [] { Cases().SimpleArrayTest(); };
+        "JSonSerializationTestSuite/EmptyVector"_test = [] { Cases().EmptyVector(); };
+        "JSonSerializationTestSuite/WrongDataTest"_test = [] { Cases().WrongDataTest(); };
+        "JSonSerializationTestSuite/NodesTest"_test = [] { Cases().NodesTest(); };
+        "JSonSerializationTestSuite/ApplicationsTest"_test = [] { Cases().ApplicationsTest(); };
+        "JSonSerializationTestSuite/StatefulServicesTest"_test = [] { Cases().StatefulServicesTest(); };
+        "JSonSerializationTestSuite/StatelessServicesTest"_test = [] { Cases().StatelessServicesTest(); };
+        "JSonSerializationTestSuite/StatelessServicePartitionTest"_test = [] { Cases().StatelessServicePartitionTest(); };
+        "JSonSerializationTestSuite/StatefulServicePartitionTest"_test = [] { Cases().StatefulServicePartitionTest(); };
+        "JSonSerializationTestSuite/StatefulReplicaTest"_test = [] { Cases().StatefulReplicaTest(); };
+        "JSonSerializationTestSuite/StatelessInstanceTest"_test = [] { Cases().StatelessInstanceTest(); };
+        "JSonSerializationTestSuite/SerializationToWideCharTest"_test = [] { Cases().SerializationToWideCharTest(); };
+        "JSonSerializationTestSuite/HealthEventsTest"_test = [] { Cases().HealthEventsTest(); };
+        "JSonSerializationTestSuite/SerializationOfObjectWithSPtr"_test = [] { Cases().SerializationOfObjectWithSPtr(); };
+        "JSonSerializationTestSuite/DynamicActivationWithSPtr"_test = [] { Cases().DynamicActivationWithSPtr(); };
+        "JSonSerializationTestSuite/DynamicActivationOfSPtr"_test = [] { Cases().DynamicActivationOfSPtr(); };
+        "JSonSerializationTestSuite/DynamicActivationWithSPtrRoot"_test = [] { Cases().DynamicActivationWithSPtrRoot(); };
+        "JSonSerializationTestSuite/TestSerializeIntFromQuotedString"_test = [] { Cases().TestSerializeIntFromQuotedString(); };
+        "JSonSerializationTestSuite/CompatibilityTest"_test = [] { Cases().CompatibilityTest(); };
+        "JSonSerializationTestSuite/SimpleMapTest"_test = [] { Cases().SimpleMapTest(); };
+        "JSonSerializationTestSuite/WStringMapTest"_test = [] { Cases().WStringMapTest(); };
+        "JSonSerializationTestSuite/EnumToStringTest"_test = [] { Cases().EnumToStringTest(); };
+        "JSonSerializationTestSuite/ConditionalConstantStringTest"_test = [] { Cases().ConditionalConstantStringTest(); };
+        "JSonSerializationTestSuite/Int64AsNumTest"_test = [] { Cases().Int64AsNumTest(); };
+        "JSonSerializationTestSuite/NumValuesLowerBoundsTest"_test = [] { Cases().NumValuesLowerBoundsTest(); };
+        "JSonSerializationTestSuite/NumValuesUpperBoundsTest"_test = [] { Cases().NumValuesUpperBoundsTest(); };
+        "JSonSerializationTestSuite/LoadInformationTest"_test = [] { Cases().LoadInformationTest(); };
+        "JSonSerializationTestSuite/NodeLoadInformationTest"_test = [] { Cases().NodeLoadInformationTest(); };
+        "JSonSerializationTestSuite/ControlCharactersEscapeTest"_test = [] { Cases().ControlCharactersEscapeTest(); };
+        "JSonSerializationTestSuite/VectorOfObjects"_test = [] { Cases().VectorOfObjects(); };
+    };
+    }
 }

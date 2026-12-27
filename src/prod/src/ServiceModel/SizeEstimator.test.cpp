@@ -3,15 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "ServiceModel/naming/NamingTypes.h"
 #include "ServiceModel/QueryResultTypes.h"
 #include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/EntityHealthTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
@@ -64,9 +65,37 @@ namespace ServiceModelTests
 
     INITIALIZE_SIZE_ESTIMATION(TestEstimator)
 
-    BOOST_FIXTURE_TEST_SUITE(SizeEstimatorTestSuite,SizeEstimatorTest)
+    namespace SizeEstimatorTestSuite
+    {
+    struct Cases : SizeEstimatorTest
+    {
+        void TestEstimatorTest();
+        void UriTest();
+        void PartitionKeyTest();
+        void PartitionInfoTest();
+        void AddressDetectionFailureTest();
+        void ServiceLocationNotificationRequestDataTest();
+        void ServiceReplicaSetTest();
+        void ConsistencyUnitIdTest();
+        void ServiceTableEntryTest();
+        void ResolvedServicePartitionTest();
+        void NamePropertyTest();
+        void EnumeratePropertiesResultTest();
+        void AttributeListTest();
+        void AggregatedHealthStateTest();
+        void HealthEvaluationTest();
+        void EntityHealthTest();
+        void EntityHealthInformationTest();
+        void HealthReportTest();
+        void NodeQueryResultTest();
+        void ApplicationQueryResultTest();
+        void ServiceQueryResultTest();
+        void ServicePartitionQueryResultTest();
+        void ServiceReplicaQueryResultTest();
+        void ServicePartitionInformationTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestEstimatorTest)
+    void Cases::TestEstimatorTest()
     {
         TestEstimator test;
         CheckSize(test, L"TestEstimator-Default");
@@ -88,19 +117,19 @@ namespace ServiceModelTests
         CheckSize(test, L"TestEstimator-WithVectorItems");
     }
 
-    BOOST_AUTO_TEST_CASE(UriTest)
+    void Cases::UriTest()
     {
         NamingUri name(L"fabric:/MyApp/MyService/With/Long/Path/With/Many/Segments/To/Avoid/Issues/Due/To/Allowed/Overhead/Being/Too/Small");
         CheckSize(name, L"NamingUri");
     }
 
-    BOOST_AUTO_TEST_CASE(PartitionKeyTest)
+    void Cases::PartitionKeyTest()
     {
         PartitionKey partitionKey2(L"partitionkeyinputstring");
         CheckSize(partitionKey2, L"PartitionKey-String");
     }
 
-    BOOST_AUTO_TEST_CASE(PartitionInfoTest)
+    void Cases::PartitionInfoTest()
     {
         PartitionInfo pi;
         CheckSize(pi, L"PartitionInfo-Default");
@@ -109,7 +138,7 @@ namespace ServiceModelTests
         CheckSize(pi3, L"PartitionInfo-string");
     }
 
-    BOOST_AUTO_TEST_CASE(AddressDetectionFailureTest)
+    void Cases::AddressDetectionFailureTest()
     {
         AddressDetectionFailure adf(
             NamingUri(L"fabric:/test/name/AddressDetectionFailureTest"),
@@ -119,7 +148,7 @@ namespace ServiceModelTests
         CheckSize(adf, L"AddressDetectionFailure");
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceLocationNotificationRequestDataTest)
+    void Cases::ServiceLocationNotificationRequestDataTest()
     {
         AddressDetectionFailureSPtr adf = make_shared<AddressDetectionFailure>(
             NamingUri(L"fabric:/test/name/ServiceLocationNotificationRequestDataTest"),
@@ -139,7 +168,7 @@ namespace ServiceModelTests
         CheckSize(reqData, L"ServiceLocationNotificationRequestData");
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceReplicaSetTest)
+    void Cases::ServiceReplicaSetTest()
     {
         ServiceReplicaSet srs1;
         CheckSize(srs1, L"ServiceReplicaSet-Default");
@@ -160,7 +189,7 @@ namespace ServiceModelTests
         CheckSize(srs2, L"ServiceReplicaSet");
     }
 
-    BOOST_AUTO_TEST_CASE(ConsistencyUnitIdTest)
+    void Cases::ConsistencyUnitIdTest()
     {
         ConsistencyUnitId cuid1;
         CheckSize(cuid1, L"ConsistencyUnitId-Default");
@@ -169,7 +198,7 @@ namespace ServiceModelTests
         CheckSize(cuid3, L"ConsistencyUnitId-guid");
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceTableEntryTest)
+    void Cases::ServiceTableEntryTest()
     {
         ServiceTableEntry ste;
         CheckSize(ste, L"ServiceTableEntry-Default");
@@ -195,7 +224,7 @@ namespace ServiceModelTests
         CheckSize(ste2, L"ServiceTableEntry");
     }
 
-    BOOST_AUTO_TEST_CASE(ResolvedServicePartitionTest)
+    void Cases::ResolvedServicePartitionTest()
     {
         ResolvedServicePartition rsp1;
         CheckSize(rsp1, L"ResolvedServicePartition-Default");
@@ -228,7 +257,7 @@ namespace ServiceModelTests
         CheckSize(rsp2, L"ResolvedServicePartition");
     }
 
-    BOOST_AUTO_TEST_CASE(NamePropertyTest)
+    void Cases::NamePropertyTest()
     {
         NamePropertyMetadata metadata(
             L"PropertyNameForNamePropertyTest",
@@ -256,7 +285,7 @@ namespace ServiceModelTests
         CheckSize(npr, L"NamePropertyResult");
     }
 
-    BOOST_AUTO_TEST_CASE(EnumeratePropertiesResultTest)
+    void Cases::EnumeratePropertiesResultTest()
     {
         EnumeratePropertiesToken token1;
         CheckSize(token1, L"EnumeratePropertiesToken-Default");
@@ -292,7 +321,7 @@ namespace ServiceModelTests
         CheckSize(result2, L"EnumeratePropertiesResult");
     }
 
-    BOOST_AUTO_TEST_CASE(AttributeListTest)
+    void Cases::AttributeListTest()
     {
         AttributeList attribs;
         CheckSize(attribs, L"AttributeList-Default");
@@ -307,7 +336,7 @@ namespace ServiceModelTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(AggregatedHealthStateTest)
+    void Cases::AggregatedHealthStateTest()
     {
         int i = 10;
         PartitionAggregatedHealthState partition(Guid::NewGuid(), FABRIC_HEALTH_STATE_ERROR);
@@ -347,7 +376,7 @@ namespace ServiceModelTests
         CheckSize(app, L"ApplicationAggregatedHealthState");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthEvaluationTest)
+    void Cases::HealthEvaluationTest()
     {
         wstring serviceName(L"fabric:/HealthEvaluationTestApp/Service");
         wstring appName(L"fabric:/HealthEvaluationTestApp");
@@ -519,7 +548,7 @@ namespace ServiceModelTests
         CheckSize(systemAppEval1, L"SystemApplicationHealthEvaluation1");
     }
 
-    BOOST_AUTO_TEST_CASE(EntityHealthTest)
+    void Cases::EntityHealthTest()
     {
         wstring serviceName(L"fabric:/HealthEvaluationTestApp/Service");
         wstring appName(L"fabric:/HealthEvaluationTestApp");
@@ -634,7 +663,7 @@ namespace ServiceModelTests
         CheckSize(applicationHealth, L"ApplicationHealth");
     }
 
-    BOOST_AUTO_TEST_CASE(EntityHealthInformationTest)
+    void Cases::EntityHealthInformationTest()
     {
         wstring nodeName(L"EntityHealthInformationTestNode");
         wstring serviceName(L"fabric:/EntityHealthInformationTestApp/Service");
@@ -665,7 +694,7 @@ namespace ServiceModelTests
         CheckSize(instanceEntity, L"InstanceEntity");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportTest)
+    void Cases::HealthReportTest()
     {
         wstring nodeName(L"HealthReportTestNode");
         AttributeList attribs;
@@ -682,7 +711,7 @@ namespace ServiceModelTests
         CheckSize(nodeReport, L"NodeHealthReport");
     }
 
-    BOOST_AUTO_TEST_CASE(NodeQueryResultTest)
+    void Cases::NodeQueryResultTest()
     {
         NodeDeactivationTaskId taskId1(L"taskId1", FABRIC_NODE_DEACTIVATION_TASK_TYPE_REPAIR);
         CheckSize(taskId1, L"NodeDeactivationTaskId");
@@ -722,7 +751,7 @@ namespace ServiceModelTests
         CheckSize(queryResult, L"NodeQueryResult");
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationQueryResultTest)
+    void Cases::ApplicationQueryResultTest()
     {
         map<wstring, wstring> params;
         for (int i = 0; i < 10; ++i)
@@ -742,7 +771,7 @@ namespace ServiceModelTests
         CheckSize(queryResult, L"ApplicationQueryResult");
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceQueryResultTest)
+    void Cases::ServiceQueryResultTest()
     {
         ServiceQueryResult queryResult = ServiceQueryResult::CreateStatefulServiceQueryResult(
             NamingUri(L"fabric:/MyApp/MyService"),
@@ -753,7 +782,7 @@ namespace ServiceModelTests
         CheckSize(queryResult, L"ServiceQueryResult");
     }
 
-    BOOST_AUTO_TEST_CASE(ServicePartitionQueryResultTest)
+    void Cases::ServicePartitionQueryResultTest()
     {
         ServicePartitionInformation partitionInfo(
             Guid::NewGuid(),
@@ -768,7 +797,7 @@ namespace ServiceModelTests
         CheckSize(queryResult, L"ServicePartitionQueryResult");
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceReplicaQueryResultTest)
+    void Cases::ServiceReplicaQueryResultTest()
     {
         ServicePartitionInformation partitionInfo(
             Guid::NewGuid(),
@@ -783,7 +812,7 @@ namespace ServiceModelTests
         CheckSize(queryResult, L"ServiceReplicaQueryResult");
     }
 
-    BOOST_AUTO_TEST_CASE(ServicePartitionInformationTest)
+    void Cases::ServicePartitionInformationTest()
     {
         ServicePartitionInformation partitionInfo(
             Guid::NewGuid(),
@@ -791,7 +820,35 @@ namespace ServiceModelTests
         CheckSize(partitionInfo, L"ServicePartitionInformation");
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"SizeEstimatorTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "SizeEstimatorTestSuite/TestEstimatorTest"_test = [] { Cases().TestEstimatorTest(); };
+        "SizeEstimatorTestSuite/UriTest"_test = [] { Cases().UriTest(); };
+        "SizeEstimatorTestSuite/PartitionKeyTest"_test = [] { Cases().PartitionKeyTest(); };
+        "SizeEstimatorTestSuite/PartitionInfoTest"_test = [] { Cases().PartitionInfoTest(); };
+        "SizeEstimatorTestSuite/AddressDetectionFailureTest"_test = [] { Cases().AddressDetectionFailureTest(); };
+        "SizeEstimatorTestSuite/ServiceLocationNotificationRequestDataTest"_test = [] { Cases().ServiceLocationNotificationRequestDataTest(); };
+        "SizeEstimatorTestSuite/ServiceReplicaSetTest"_test = [] { Cases().ServiceReplicaSetTest(); };
+        "SizeEstimatorTestSuite/ConsistencyUnitIdTest"_test = [] { Cases().ConsistencyUnitIdTest(); };
+        "SizeEstimatorTestSuite/ServiceTableEntryTest"_test = [] { Cases().ServiceTableEntryTest(); };
+        "SizeEstimatorTestSuite/ResolvedServicePartitionTest"_test = [] { Cases().ResolvedServicePartitionTest(); };
+        "SizeEstimatorTestSuite/NamePropertyTest"_test = [] { Cases().NamePropertyTest(); };
+        "SizeEstimatorTestSuite/EnumeratePropertiesResultTest"_test = [] { Cases().EnumeratePropertiesResultTest(); };
+        "SizeEstimatorTestSuite/AttributeListTest"_test = [] { Cases().AttributeListTest(); };
+        "SizeEstimatorTestSuite/AggregatedHealthStateTest"_test = [] { Cases().AggregatedHealthStateTest(); };
+        "SizeEstimatorTestSuite/HealthEvaluationTest"_test = [] { Cases().HealthEvaluationTest(); };
+        "SizeEstimatorTestSuite/EntityHealthTest"_test = [] { Cases().EntityHealthTest(); };
+        "SizeEstimatorTestSuite/EntityHealthInformationTest"_test = [] { Cases().EntityHealthInformationTest(); };
+        "SizeEstimatorTestSuite/HealthReportTest"_test = [] { Cases().HealthReportTest(); };
+        "SizeEstimatorTestSuite/NodeQueryResultTest"_test = [] { Cases().NodeQueryResultTest(); };
+        "SizeEstimatorTestSuite/ApplicationQueryResultTest"_test = [] { Cases().ApplicationQueryResultTest(); };
+        "SizeEstimatorTestSuite/ServiceQueryResultTest"_test = [] { Cases().ServiceQueryResultTest(); };
+        "SizeEstimatorTestSuite/ServicePartitionQueryResultTest"_test = [] { Cases().ServicePartitionQueryResultTest(); };
+        "SizeEstimatorTestSuite/ServiceReplicaQueryResultTest"_test = [] { Cases().ServiceReplicaQueryResultTest(); };
+        "SizeEstimatorTestSuite/ServicePartitionInformationTest"_test = [] { Cases().ServicePartitionInformationTest(); };
+    };
+    }
 
     template <class T>
     void SizeEstimatorTest::CheckSize(T const & obj, wstring const & objType)
@@ -817,8 +874,7 @@ namespace ServiceModelTests
     {
         size_t diff = actualSize > expectedSize ? actualSize - expectedSize : expectedSize - actualSize;
         size_t maxThreshold = std::max<size_t>(expectedSize / 5, 20);
-        BOOST_REQUIRE_MESSAGE(diff <= maxThreshold,
-            formatString("{0} diff: actual {1}, max tolerated {2}", objType, diff, maxThreshold));
+        expect(diff <= maxThreshold) << formatString("{0} diff: actual {1}, max tolerated {2}", objType, diff, maxThreshold) << fatal;
     }
 
     vector<HealthEvent> SizeEstimatorTest::GenerateRadomEvents(int count)

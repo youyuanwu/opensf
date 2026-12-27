@@ -9,11 +9,12 @@
 #include "Federation/FederationSubsystem.h"
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
@@ -47,9 +48,18 @@ namespace FederationUnitTests
 
     //This is a basic Single node leak test. Most FederationTest open multiple nodes and verify there are no leaks after Close/Abort
     //which gives us coverage for the multi node leak.
-    BOOST_FIXTURE_TEST_SUITE(SiteNodeTestsSuite,SiteNodeTests)
+    namespace SiteNodeTestsSuite
+    {
+    struct Cases : SiteNodeTests
+    {
+        void SiteNodeMemoryLeak();
+        void SiteNodeOpenFailsWithAddressAlreadyInUse();
+        void MisconfiguredHost();
+        void MisconfiguredPort();
+        void MisconfiguredSmallPort();
+    };
 
-    BOOST_AUTO_TEST_CASE(SiteNodeMemoryLeak)
+    void Cases::SiteNodeMemoryLeak()
     {
         FederationConfig::Test_Reset();
 
@@ -94,7 +104,7 @@ namespace FederationUnitTests
         SiteNodeHelper::DeleteTicketFile(NodeId::MinNodeId);
     }
 
-    BOOST_AUTO_TEST_CASE(SiteNodeOpenFailsWithAddressAlreadyInUse)
+    void Cases::SiteNodeOpenFailsWithAddressAlreadyInUse()
     {
         FederationConfig::Test_Reset();
 
@@ -158,23 +168,32 @@ namespace FederationUnitTests
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(MisconfiguredHost) //, microsoft::windows_error::assertion_failure)
+    void Cases::MisconfiguredHost() //, microsoft::windows_error::assertion_failure)
     {
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(MisconfigurationTestHelper(L"137.0.0.1", L"12345"), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { MisconfigurationTestHelper(L"137.0.0.1", L"12345"); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(MisconfiguredPort) //, microsoft::windows_error::assertion_failure)
+    void Cases::MisconfiguredPort() //, microsoft::windows_error::assertion_failure)
     {
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(MisconfigurationTestHelper(L"127.0.0.1", L"22345"), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { MisconfigurationTestHelper(L"127.0.0.1", L"22345"); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(MisconfiguredSmallPort) //, microsoft::windows_error::assertion_failure)
+    void Cases::MisconfiguredSmallPort() //, microsoft::windows_error::assertion_failure)
     {
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(MisconfigurationTestHelper(L"127.0.0.1", L"2345"), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { MisconfigurationTestHelper(L"127.0.0.1", L"2345"); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"SiteNodeTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "SiteNodeTestsSuite/SiteNodeMemoryLeak"_test = [] { Cases().SiteNodeMemoryLeak(); };
+        "SiteNodeTestsSuite/SiteNodeOpenFailsWithAddressAlreadyInUse"_test = [] { Cases().SiteNodeOpenFailsWithAddressAlreadyInUse(); };
+        "SiteNodeTestsSuite/MisconfiguredHost"_test = [] { Cases().MisconfiguredHost(); };
+        "SiteNodeTestsSuite/MisconfiguredPort"_test = [] { Cases().MisconfiguredPort(); };
+        "SiteNodeTestsSuite/MisconfiguredSmallPort"_test = [] { Cases().MisconfiguredSmallPort(); };
+    };
+    }
 }

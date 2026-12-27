@@ -10,11 +10,11 @@
 #include "Common/FileWriter.h"
 #include "Common/Path.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ClientTest
 {
@@ -49,15 +49,21 @@ namespace ClientTest
     class FabricClientImplTest
     {
     protected:
-        ~FabricClientImplTest() { BOOST_REQUIRE(MethodCleanup()); }
-        TEST_METHOD_CLEANUP( MethodCleanup );
+        ~FabricClientImplTest() { expect(MethodCleanup()) << fatal; }
+        bool MethodCleanup();
 
     };
 
             
-    BOOST_FIXTURE_TEST_SUITE(FabricClientImplTestSuite,FabricClientImplTest)
+    namespace FabricClientImplTestSuite
+    {
+    struct Cases : FabricClientImplTest
+    {
+        void FabricClientSettingsTest();
+        void FabricImageStoreClientTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(FabricClientSettingsTest)
+    void Cases::FabricClientSettingsTest()
     {
         Trace.WriteInfo(FabricClientImplTestSource, "*** FabricClientSettingsTest");
         
@@ -86,29 +92,29 @@ namespace ClientTest
         
         // Check fabric client settings match config values
         FabricClientInternalSettingsSPtr crtSettings = client->Settings;
-        VERIFY_IS_FALSE(crtSettings->IsStale);
-        VERIFY_ARE_EQUAL(connectionInitializationTimeout, crtSettings->ConnectionInitializationTimeout);
-        VERIFY_ARE_EQUAL(serviceChangePollInterval, crtSettings->ServiceChangePollInterval);
-        VERIFY_ARE_EQUAL(partitionLocationCacheLimit, crtSettings->PartitionLocationCacheLimit);
-        VERIFY_ARE_EQUAL(keepAliveIntervalInSeconds, crtSettings->KeepAliveIntervalInSeconds);
-        VERIFY_ARE_EQUAL(healthOperationTimeout, crtSettings->HealthOperationTimeout);
-        VERIFY_ARE_EQUAL(healthReportSendInterval, crtSettings->HealthReportSendInterval);
-        VERIFY_ARE_EQUAL(0, crtSettings->ConnectionIdleTimeoutInSeconds);
+        expect(!(crtSettings->IsStale)) << fatal;
+        expect(connectionInitializationTimeout == crtSettings->ConnectionInitializationTimeout) << fatal;
+        expect(serviceChangePollInterval == crtSettings->ServiceChangePollInterval) << fatal;
+        expect(partitionLocationCacheLimit == crtSettings->PartitionLocationCacheLimit) << fatal;
+        expect(keepAliveIntervalInSeconds == crtSettings->KeepAliveIntervalInSeconds) << fatal;
+        expect(healthOperationTimeout == crtSettings->HealthOperationTimeout) << fatal;
+        expect(healthReportSendInterval == crtSettings->HealthReportSendInterval) << fatal;
+        expect(0 == crtSettings->ConnectionIdleTimeoutInSeconds) << fatal;
 
         FabricClientInternalSettingsSPtr initialSettings = move(crtSettings);
 
         // Change the KeepAliveInterval through "IFabricClientSettings" methods
         keepAliveIntervalInSeconds = 66;
-        VERIFY_IS_TRUE(client->SetKeepAlive(keepAliveIntervalInSeconds).IsSuccess());
+        expect(client->SetKeepAlive(keepAliveIntervalInSeconds).IsSuccess()) << fatal;
         crtSettings = client->Settings;
-        VERIFY_IS_TRUE(initialSettings->IsStale);
-        VERIFY_IS_FALSE(crtSettings->IsStale);
-        VERIFY_ARE_EQUAL(connectionInitializationTimeout, crtSettings->ConnectionInitializationTimeout);
-        VERIFY_ARE_EQUAL(serviceChangePollInterval, crtSettings->ServiceChangePollInterval);
-        VERIFY_ARE_EQUAL(partitionLocationCacheLimit, crtSettings->PartitionLocationCacheLimit);
-        VERIFY_ARE_EQUAL(keepAliveIntervalInSeconds, crtSettings->KeepAliveIntervalInSeconds);
-        VERIFY_ARE_EQUAL(healthOperationTimeout, crtSettings->HealthOperationTimeout);
-        VERIFY_ARE_EQUAL(healthReportSendInterval, crtSettings->HealthReportSendInterval);
+        expect(initialSettings->IsStale) << fatal;
+        expect(!(crtSettings->IsStale)) << fatal;
+        expect(connectionInitializationTimeout == crtSettings->ConnectionInitializationTimeout) << fatal;
+        expect(serviceChangePollInterval == crtSettings->ServiceChangePollInterval) << fatal;
+        expect(partitionLocationCacheLimit == crtSettings->PartitionLocationCacheLimit) << fatal;
+        expect(keepAliveIntervalInSeconds == crtSettings->KeepAliveIntervalInSeconds) << fatal;
+        expect(healthOperationTimeout == crtSettings->HealthOperationTimeout) << fatal;
+        expect(healthReportSendInterval == crtSettings->HealthReportSendInterval) << fatal;
         
         // Change settings through new method
         ULONG connectionInitializationTimeoutInSeconds = 22u;
@@ -129,23 +135,23 @@ namespace ClientTest
                 connectionIdleTimeoutInSeconds);
 
             auto error = client->SetSettings(move(newSettings));
-            VERIFY_IS_TRUE(error.IsSuccess(), L"client.SetSettings returned success");
+            expect(error.IsSuccess()) << "client.SetSettings returned success" << fatal;
 
             initialSettings = move(crtSettings);
             crtSettings = client->Settings;
-            VERIFY_IS_TRUE(initialSettings->IsStale);
-            VERIFY_IS_FALSE(crtSettings->IsStale);
-            VERIFY_ARE_EQUAL(connectionInitializationTimeoutInSeconds, crtSettings->ConnectionInitializationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(serviceChangePollIntervalInSeconds, crtSettings->ServiceChangePollInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(partitionLocationCacheLimit, crtSettings->PartitionLocationCacheLimit);
-            VERIFY_ARE_EQUAL(keepAliveIntervalInSeconds, crtSettings->KeepAliveIntervalInSeconds);
-            VERIFY_ARE_EQUAL(healthOperationTimeoutInSeconds, crtSettings->HealthOperationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(healthReportSendIntervalInSeconds, crtSettings->HealthReportSendInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(connectionIdleTimeoutInSeconds, crtSettings->ConnectionIdleTimeoutInSeconds);
+            expect(initialSettings->IsStale) << fatal;
+            expect(!(crtSettings->IsStale)) << fatal;
+            expect(connectionInitializationTimeoutInSeconds == crtSettings->ConnectionInitializationTimeout.TotalSeconds()) << fatal;
+            expect(serviceChangePollIntervalInSeconds == crtSettings->ServiceChangePollInterval.TotalSeconds()) << fatal;
+            expect(partitionLocationCacheLimit == crtSettings->PartitionLocationCacheLimit) << fatal;
+            expect(keepAliveIntervalInSeconds == crtSettings->KeepAliveIntervalInSeconds) << fatal;
+            expect(healthOperationTimeoutInSeconds == crtSettings->HealthOperationTimeout.TotalSeconds()) << fatal;
+            expect(healthReportSendIntervalInSeconds == crtSettings->HealthReportSendInterval.TotalSeconds()) << fatal;
+            expect(connectionIdleTimeoutInSeconds == crtSettings->ConnectionIdleTimeoutInSeconds) << fatal;
         }
         
         // Open the client
-        VERIFY_IS_TRUE(client->Open().IsSuccess());
+        expect(client->Open().IsSuccess()) << fatal;
         
         // Setting new cache size not allowed
         {
@@ -159,19 +165,19 @@ namespace ClientTest
                 connectionIdleTimeoutInSeconds);
 
             auto error = client->SetSettings(move(newSettings));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidState), L"client.SetSettings returned InvalidArgument: cache size not dynamic");
+            expect(error.IsError(ErrorCodeValue::InvalidState)) << "client.SetSettings returned InvalidArgument: cache size not dynamic" << fatal;
         
             initialSettings = move(crtSettings);
             crtSettings = client->Settings;
-            VERIFY_IS_FALSE(initialSettings->IsStale);
-            VERIFY_IS_FALSE(crtSettings->IsStale);
-            VERIFY_ARE_EQUAL(connectionInitializationTimeoutInSeconds, crtSettings->ConnectionInitializationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(serviceChangePollIntervalInSeconds, crtSettings->ServiceChangePollInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(partitionLocationCacheLimit, crtSettings->PartitionLocationCacheLimit);
-            VERIFY_ARE_EQUAL(keepAliveIntervalInSeconds, crtSettings->KeepAliveIntervalInSeconds);
-            VERIFY_ARE_EQUAL(healthOperationTimeoutInSeconds, crtSettings->HealthOperationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(healthReportSendIntervalInSeconds, crtSettings->HealthReportSendInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(connectionIdleTimeoutInSeconds, crtSettings->ConnectionIdleTimeoutInSeconds);
+            expect(!(initialSettings->IsStale)) << fatal;
+            expect(!(crtSettings->IsStale)) << fatal;
+            expect(connectionInitializationTimeoutInSeconds == crtSettings->ConnectionInitializationTimeout.TotalSeconds()) << fatal;
+            expect(serviceChangePollIntervalInSeconds == crtSettings->ServiceChangePollInterval.TotalSeconds()) << fatal;
+            expect(partitionLocationCacheLimit == crtSettings->PartitionLocationCacheLimit) << fatal;
+            expect(keepAliveIntervalInSeconds == crtSettings->KeepAliveIntervalInSeconds) << fatal;
+            expect(healthOperationTimeoutInSeconds == crtSettings->HealthOperationTimeout.TotalSeconds()) << fatal;
+            expect(healthReportSendIntervalInSeconds == crtSettings->HealthReportSendInterval.TotalSeconds()) << fatal;
+            expect(connectionIdleTimeoutInSeconds == crtSettings->ConnectionIdleTimeoutInSeconds) << fatal;
         }
 
         // Setting new keep alive interval is not allowed
@@ -185,19 +191,19 @@ namespace ClientTest
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds);
             auto error = client->SetSettings(move(newSettings));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidState), L"client.SetSettings returned InvalidArgument: KeepAlive not dynamic");
+            expect(error.IsError(ErrorCodeValue::InvalidState)) << "client.SetSettings returned InvalidArgument: KeepAlive not dynamic" << fatal;
 
             initialSettings = move(crtSettings);
             crtSettings = client->Settings;
-            VERIFY_IS_FALSE(initialSettings->IsStale);
-            VERIFY_IS_FALSE(crtSettings->IsStale);
-            VERIFY_ARE_EQUAL(connectionInitializationTimeoutInSeconds, crtSettings->ConnectionInitializationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(serviceChangePollIntervalInSeconds, crtSettings->ServiceChangePollInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(partitionLocationCacheLimit, crtSettings->PartitionLocationCacheLimit);
-            VERIFY_ARE_EQUAL(keepAliveIntervalInSeconds, crtSettings->KeepAliveIntervalInSeconds);
-            VERIFY_ARE_EQUAL(healthOperationTimeoutInSeconds, crtSettings->HealthOperationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(healthReportSendIntervalInSeconds, crtSettings->HealthReportSendInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(connectionIdleTimeoutInSeconds, crtSettings->ConnectionIdleTimeoutInSeconds);
+            expect(!(initialSettings->IsStale)) << fatal;
+            expect(!(crtSettings->IsStale)) << fatal;
+            expect(connectionInitializationTimeoutInSeconds == crtSettings->ConnectionInitializationTimeout.TotalSeconds()) << fatal;
+            expect(serviceChangePollIntervalInSeconds == crtSettings->ServiceChangePollInterval.TotalSeconds()) << fatal;
+            expect(partitionLocationCacheLimit == crtSettings->PartitionLocationCacheLimit) << fatal;
+            expect(keepAliveIntervalInSeconds == crtSettings->KeepAliveIntervalInSeconds) << fatal;
+            expect(healthOperationTimeoutInSeconds == crtSettings->HealthOperationTimeout.TotalSeconds()) << fatal;
+            expect(healthReportSendIntervalInSeconds == crtSettings->HealthReportSendInterval.TotalSeconds()) << fatal;
+            expect(connectionIdleTimeoutInSeconds == crtSettings->ConnectionIdleTimeoutInSeconds) << fatal;
         }
         
         // Setting new connection idle timeout is not allowed
@@ -211,19 +217,19 @@ namespace ClientTest
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds + 1);
             auto error = client->SetSettings(move(newSettings));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidState), L"client.SetSettings returned InvalidArgument: idle timeout not dynamic");
+            expect(error.IsError(ErrorCodeValue::InvalidState)) << "client.SetSettings returned InvalidArgument: idle timeout not dynamic" << fatal;
 
             initialSettings = move(crtSettings);
             crtSettings = client->Settings;
-            VERIFY_IS_FALSE(initialSettings->IsStale);
-            VERIFY_IS_FALSE(crtSettings->IsStale);
-            VERIFY_ARE_EQUAL(connectionInitializationTimeoutInSeconds, crtSettings->ConnectionInitializationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(serviceChangePollIntervalInSeconds, crtSettings->ServiceChangePollInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(partitionLocationCacheLimit, crtSettings->PartitionLocationCacheLimit);
-            VERIFY_ARE_EQUAL(keepAliveIntervalInSeconds, crtSettings->KeepAliveIntervalInSeconds);
-            VERIFY_ARE_EQUAL(healthOperationTimeoutInSeconds, crtSettings->HealthOperationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(healthReportSendIntervalInSeconds, crtSettings->HealthReportSendInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(connectionIdleTimeoutInSeconds, crtSettings->ConnectionIdleTimeoutInSeconds);
+            expect(!(initialSettings->IsStale)) << fatal;
+            expect(!(crtSettings->IsStale)) << fatal;
+            expect(connectionInitializationTimeoutInSeconds == crtSettings->ConnectionInitializationTimeout.TotalSeconds()) << fatal;
+            expect(serviceChangePollIntervalInSeconds == crtSettings->ServiceChangePollInterval.TotalSeconds()) << fatal;
+            expect(partitionLocationCacheLimit == crtSettings->PartitionLocationCacheLimit) << fatal;
+            expect(keepAliveIntervalInSeconds == crtSettings->KeepAliveIntervalInSeconds) << fatal;
+            expect(healthOperationTimeoutInSeconds == crtSettings->HealthOperationTimeout.TotalSeconds()) << fatal;
+            expect(healthReportSendIntervalInSeconds == crtSettings->HealthReportSendInterval.TotalSeconds()) << fatal;
+            expect(connectionIdleTimeoutInSeconds == crtSettings->ConnectionIdleTimeoutInSeconds) << fatal;
         }
 
 
@@ -239,20 +245,20 @@ namespace ClientTest
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds);
             auto error = client->SetSettings(move(newSettings));
-            VERIFY_IS_TRUE(error.IsSuccess(), L"client.SetSettings returned success");
+            expect(error.IsSuccess()) << "client.SetSettings returned success" << fatal;
 
             initialSettings = move(crtSettings);
             crtSettings = client->Settings;
-            VERIFY_IS_TRUE(initialSettings->IsStale);
-            VERIFY_IS_FALSE(crtSettings->IsStale);
+            expect(initialSettings->IsStale) << fatal;
+            expect(!(crtSettings->IsStale)) << fatal;
 
-            VERIFY_ARE_EQUAL(connectionInitializationTimeoutInSeconds, crtSettings->ConnectionInitializationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(serviceChangePollIntervalInSeconds, crtSettings->ServiceChangePollInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(partitionLocationCacheLimit, crtSettings->PartitionLocationCacheLimit);
-            VERIFY_ARE_EQUAL(keepAliveIntervalInSeconds, crtSettings->KeepAliveIntervalInSeconds);
-            VERIFY_ARE_EQUAL(healthOperationTimeoutInSeconds, crtSettings->HealthOperationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(healthReportSendIntervalInSeconds, crtSettings->HealthReportSendInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(connectionIdleTimeoutInSeconds, crtSettings->ConnectionIdleTimeoutInSeconds);
+            expect(connectionInitializationTimeoutInSeconds == crtSettings->ConnectionInitializationTimeout.TotalSeconds()) << fatal;
+            expect(serviceChangePollIntervalInSeconds == crtSettings->ServiceChangePollInterval.TotalSeconds()) << fatal;
+            expect(partitionLocationCacheLimit == crtSettings->PartitionLocationCacheLimit) << fatal;
+            expect(keepAliveIntervalInSeconds == crtSettings->KeepAliveIntervalInSeconds) << fatal;
+            expect(healthOperationTimeoutInSeconds == crtSettings->HealthOperationTimeout.TotalSeconds()) << fatal;
+            expect(healthReportSendIntervalInSeconds == crtSettings->HealthReportSendInterval.TotalSeconds()) << fatal;
+            expect(connectionIdleTimeoutInSeconds == crtSettings->ConnectionIdleTimeoutInSeconds) << fatal;
         }
 
         // Changing health operation timeout and send report interval is allowed
@@ -268,26 +274,26 @@ namespace ClientTest
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds);
             auto error = client->SetSettings(move(newSettings));
-            VERIFY_IS_TRUE(error.IsSuccess(), L"client.SetSettings returned success");
+            expect(error.IsSuccess()) << "client.SetSettings returned success" << fatal;
 
             initialSettings = move(crtSettings);
             crtSettings = client->Settings;
-            VERIFY_IS_TRUE(initialSettings->IsStale);
-            VERIFY_IS_FALSE(crtSettings->IsStale);
+            expect(initialSettings->IsStale) << fatal;
+            expect(!(crtSettings->IsStale)) << fatal;
 
-            VERIFY_ARE_EQUAL(connectionInitializationTimeoutInSeconds, crtSettings->ConnectionInitializationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(serviceChangePollIntervalInSeconds, crtSettings->ServiceChangePollInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(partitionLocationCacheLimit, crtSettings->PartitionLocationCacheLimit);
-            VERIFY_ARE_EQUAL(keepAliveIntervalInSeconds, crtSettings->KeepAliveIntervalInSeconds);
-            VERIFY_ARE_EQUAL(healthOperationTimeoutInSeconds, crtSettings->HealthOperationTimeout.TotalSeconds());
-            VERIFY_ARE_EQUAL(healthReportSendIntervalInSeconds, crtSettings->HealthReportSendInterval.TotalSeconds());
-            VERIFY_ARE_EQUAL(connectionIdleTimeoutInSeconds, crtSettings->ConnectionIdleTimeoutInSeconds);
+            expect(connectionInitializationTimeoutInSeconds == crtSettings->ConnectionInitializationTimeout.TotalSeconds()) << fatal;
+            expect(serviceChangePollIntervalInSeconds == crtSettings->ServiceChangePollInterval.TotalSeconds()) << fatal;
+            expect(partitionLocationCacheLimit == crtSettings->PartitionLocationCacheLimit) << fatal;
+            expect(keepAliveIntervalInSeconds == crtSettings->KeepAliveIntervalInSeconds) << fatal;
+            expect(healthOperationTimeoutInSeconds == crtSettings->HealthOperationTimeout.TotalSeconds()) << fatal;
+            expect(healthReportSendIntervalInSeconds == crtSettings->HealthReportSendInterval.TotalSeconds()) << fatal;
+            expect(connectionIdleTimeoutInSeconds == crtSettings->ConnectionIdleTimeoutInSeconds) << fatal;
         }
         
-        VERIFY_IS_TRUE(client->Close().IsSuccess());
+        expect(client->Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(FabricImageStoreClientTest)
+    void Cases::FabricImageStoreClientTest()
     {
         Trace.WriteInfo(FabricClientImplTestSource, "*** FabricImageStoreClientTest");
 
@@ -295,7 +301,7 @@ namespace ClientTest
         wstring imageStoreConnectionString = wformatString("file:{0}", imageStoreDirectory);
 
         auto error = Directory::Create2(imageStoreDirectory);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"Create ImageStore directory");
+        expect(error.IsSuccess()) << "Create ImageStore directory" << fatal;
 
         vector<wstring> entreeServiceAddresses;
         entreeServiceAddresses.push_back(L"127.0.0.1:22222");
@@ -314,20 +320,26 @@ namespace ClientTest
             sourceFullPath,
             destinationRelativePath,
             true);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ImageStoreClient Upload.");
-        VERIFY_IS_TRUE(File::Exists(Path::Combine(imageStoreDirectory, destinationRelativePath)), L"File Exists after upload");
+        expect(error.IsSuccess()) << "ImageStoreClient Upload." << fatal;
+        expect(File::Exists(Path::Combine(imageStoreDirectory, destinationRelativePath))) << "File Exists after upload" << fatal;
 
         error = client->Delete(
             imageStoreConnectionString,
             destinationRelativePath);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ImageStoreClient Delete");
-        VERIFY_IS_TRUE(!File::Exists(Path::Combine(imageStoreDirectory, destinationRelativePath)), L"File Exists after delete");
+        expect(error.IsSuccess()) << "ImageStoreClient Delete" << fatal;
+        expect(!File::Exists(Path::Combine(imageStoreDirectory, destinationRelativePath))) << "File Exists after delete" << fatal;
 
         File::Delete2(sourceFullPath);
         Directory::Delete(imageStoreDirectory, true, true);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FabricClientImplTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FabricClientImplTestSuite/FabricClientSettingsTest"_test = [] { Cases().FabricClientSettingsTest(); };
+        "FabricClientImplTestSuite/FabricImageStoreClientTest"_test = [] { Cases().FabricImageStoreClientTest(); };
+    };
+    }
 
     bool FabricClientImplTest::MethodCleanup()
     {

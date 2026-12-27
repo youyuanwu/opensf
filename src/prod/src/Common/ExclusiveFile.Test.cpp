@@ -7,13 +7,16 @@
 #include <memory>
 #include <stddef.h>
 #include <windows.h>
+#include "Common/AssertWF.h"
 #include "Common/Atomics.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -60,16 +63,26 @@ namespace Common
             threads.push_back(CreateThread(NULL, 0, TestAccessThreadCallback, NULL, 0, NULL));
         }
 
-        BOOST_REQUIRE(allThreadsCompleted->WaitOne(TimeSpan::FromSeconds(60)));
+        expect(allThreadsCompleted->WaitOne(TimeSpan::FromSeconds(60))) << fatal;
     }
 
-    BOOST_FIXTURE_TEST_SUITE(ExclusiveFileTest,TestExclusiveFile)
+    namespace ExclusiveFileTest
+    {
+    struct Cases : TestExclusiveFile
+    {
+        void TestAccess();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestAccess)
+    void Cases::TestAccess()
     {
         TestAccessForThreadCount(1);
         TestAccessForThreadCount(5);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ExclusiveFileTest"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ExclusiveFileTest/TestAccess"_test = [] { Cases().TestAccess(); };
+    };
+    }
 }

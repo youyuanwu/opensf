@@ -14,12 +14,12 @@
 #include "Common/Path.h"
 #include <sys/stat.h>
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -30,7 +30,7 @@ using namespace Common;
         StringWriter writer(tmp); \
         writer.Write(fmt, __VA_ARGS__); \
         Trace.WriteError(TraceType, "{0}", tmp); \
-        VERIFY_IS_TRUE( false, tmp.c_str() ); \
+        expect(false) << Common::formatString("{0}", tmp.c_str()) << fatal; \
     } \
 
 class CertDirMonitorTest
@@ -54,13 +54,19 @@ wstring CertDirMonitorTest::TestDirectoryName = L"CertDirMonitorTest.Data";
 wstring CertDirMonitorTest::TestSrcDirectoryName = L"waagent";
 wstring CertDirMonitorTest::TestDestDirectoryName = L"waagent_mirror";
 
-BOOST_FIXTURE_TEST_SUITE2(CertDirMonitorSuite, CertDirMonitorTest)
-
-BOOST_AUTO_TEST_CASE(CertMonitorTest1)
+Common::StringLiteral const TraceType("CertDirMonitorSuite");
+namespace CertDirMonitorSuite
 {
-    ENTER;
-    BOOST_REQUIRE(SetupTestCase());
-    KFinally([this] { BOOST_REQUIRE(CleanupTestCase()); });
+struct Cases : CertDirMonitorTest
+{
+    void CertMonitorTest1();
+};
+
+void Cases::CertMonitorTest1()
+{
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
+    expect(SetupTestCase()) << fatal;
+    KFinally([this] { expect(CleanupTestCase()) << fatal; });
 
     CertDirMonitor &monitor = CertDirMonitor::GetSingleton();
 
@@ -150,10 +156,15 @@ BOOST_AUTO_TEST_CASE(CertMonitorTest1)
         }
     }
 
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"CertDirMonitorSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "CertDirMonitorSuite/CertMonitorTest1"_test = [] { Cases().CertMonitorTest1(); };
+};
+}
 
 bool CertDirMonitorTest::SetupTestCase()
 {

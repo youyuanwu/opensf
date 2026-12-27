@@ -13,9 +13,10 @@
 #include "Common/WaitHandle.h"
 #include "ComPointer.h"
 
+import boost.ut;
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -263,8 +264,8 @@ namespace Common
         ComPointer<IPlant> plant(unknown, IID_IPlant);
 
         plant->GetPlantImplementor(&actualImplementor, &actualIID);
-        VERIFY_ARE_EQUAL(actualImplementor, expectedImplementor);
-        VERIFY_ARE_EQUAL(actualIID, IID_IPlant);
+        expect(actualImplementor == expectedImplementor) << fatal;
+        expect(actualIID == IID_IPlant) << fatal;
     }
 
     void CheckFruit(
@@ -276,8 +277,8 @@ namespace Common
         ComPointer<IFruit> fruit(unknown, IID_IFruit);
 
         fruit->GetFruitImplementor(&actualImplementor, &actualIID);
-        VERIFY_ARE_EQUAL(actualImplementor, expectedImplementor);
-        VERIFY_ARE_EQUAL(actualIID, IID_IFruit);
+        expect(actualImplementor == expectedImplementor) << fatal;
+        expect(actualIID == IID_IFruit) << fatal;
     }
 
     void CheckColor(
@@ -289,8 +290,8 @@ namespace Common
         ComPointer<IColor> color(unknown, IID_IColor);
 
         color->GetColorImplementor(&actualImplementor, &actualIID);
-        VERIFY_ARE_EQUAL(actualImplementor, expectedImplementor);
-        VERIFY_ARE_EQUAL(actualIID, IID_IColor);
+        expect(actualImplementor == expectedImplementor) << fatal;
+        expect(actualIID == IID_IColor) << fatal;
     }
 
     void CheckOrange(
@@ -302,31 +303,42 @@ namespace Common
         ComPointer<ComOrange> orange(unknown, IID_ComOrange);
 
         orange->GetOrangeImplementor(&actualImplementor, &actualIID);
-        VERIFY_ARE_EQUAL(actualImplementor, expectedImplementor);
-        VERIFY_ARE_EQUAL(actualIID, IID_ComOrange);
+        expect(actualImplementor == expectedImplementor) << fatal;
+        expect(actualIID == IID_ComOrange) << fatal;
     }
 
     void CheckNotFruit(__in ComPointer<IUnknown> & unknown)
     {
         ComPointer<IFruit> fruit(unknown, IID_IFruit);
-        VERIFY_IS_FALSE(fruit);
+        expect(!(fruit)) << fatal;
     }
 
     void CheckNotColor(__in ComPointer<IUnknown> & unknown)
     {
         ComPointer<IColor> color(unknown, IID_IColor);
-        VERIFY_IS_FALSE(color);
+        expect(!(color)) << fatal;
     }
 
     void CheckNotOrange(__in ComPointer<IUnknown> & unknown)
     {
         ComPointer<ComOrange> orange(unknown, IID_ComOrange);
-        VERIFY_IS_FALSE(orange);
+        expect(!(orange)) << fatal;
     }
 
-    BOOST_FIXTURE_TEST_SUITE(ComUnknownBaseTestSuite,ComUnknownBaseTest)
+    namespace ComUnknownBaseTestSuite
+    {
+    struct Cases : ComUnknownBaseTest
+    {
+        void PlantTest();
+        void Fruit1Test();
+        void Fruit2Test();
+        void OrangeTest();
+        void Eggplant1Test();
+        void Eggplant2Test();
+        void STATest();
+    };
 
-    BOOST_AUTO_TEST_CASE(PlantTest)
+    void Cases::PlantTest()
     {
         auto unknown = make_com<ComPlant,IUnknown>();
 
@@ -336,7 +348,7 @@ namespace Common
         CheckNotOrange(unknown);
     }
 
-    BOOST_AUTO_TEST_CASE(Fruit1Test)
+    void Cases::Fruit1Test()
     {
         auto unknown = make_com<ComFruit1,IUnknown>();
 
@@ -346,7 +358,7 @@ namespace Common
         CheckNotOrange(unknown);
     }
 
-    BOOST_AUTO_TEST_CASE(Fruit2Test)
+    void Cases::Fruit2Test()
     {
         auto fruit = make_com<ComFruit2>();
         ComPointer<IUnknown> unknown(fruit, IID_IUnknown);
@@ -357,7 +369,7 @@ namespace Common
         CheckNotOrange(unknown);
     }
 
-    BOOST_AUTO_TEST_CASE(OrangeTest)
+    void Cases::OrangeTest()
     {
         auto orange = make_com<ComOrange>();
         ComPointer<IUnknown> unknown(orange, IID_IUnknown);
@@ -368,7 +380,7 @@ namespace Common
         CheckOrange(unknown, Implementor::ComOrange);
     }
 
-    BOOST_AUTO_TEST_CASE(Eggplant1Test)
+    void Cases::Eggplant1Test()
     {
         auto eggplant = make_com<ComEggplant1,IColor>();
         ComPointer<IUnknown> unknown(eggplant, IID_IUnknown);
@@ -379,7 +391,7 @@ namespace Common
         CheckNotOrange(unknown);
     }
 
-    BOOST_AUTO_TEST_CASE(Eggplant2Test)
+    void Cases::Eggplant2Test()
     {
         auto eggplant = make_com<ComEggplant2,IColor>();
         ComPointer<IUnknown> unknown(eggplant, IID_IUnknown);
@@ -393,20 +405,20 @@ namespace Common
 #ifndef  PLATFORM_UNIX  //LINUXTODO: move COM runtime related code to separate file
     static DWORD __stdcall RunSTAThreadCallback(void *)
     {
-        VERIFY_SUCCEEDED(::CoInitializeEx(NULL, COINIT_APARTMENTTHREADED));
-        VERIFY_IS_FALSE(ComUtility::CheckMTA().IsSuccess());
+        expect(SUCCEEDED(::CoInitializeEx(NULL, COINIT_APARTMENTTHREADED))) << fatal;
+        expect(!(ComUtility::CheckMTA().IsSuccess())) << fatal;
         ::CoUninitialize();
         return 0;
     }
 
-    BOOST_AUTO_TEST_CASE(STATest)
+    void Cases::STATest()
     {
-        VERIFY_IS_TRUE(ComUtility::CheckMTA().IsSuccess());
-        VERIFY_SUCCEEDED(::CoInitializeEx(NULL, COINIT_MULTITHREADED));
-        VERIFY_IS_TRUE(ComUtility::CheckMTA().IsSuccess());
+        expect(ComUtility::CheckMTA().IsSuccess()) << fatal;
+        expect(SUCCEEDED(::CoInitializeEx(NULL, COINIT_MULTITHREADED))) << fatal;
+        expect(ComUtility::CheckMTA().IsSuccess()) << fatal;
 
         HANDLE staThread = CreateThread(NULL, 0, RunSTAThreadCallback, NULL, 0, NULL);
-        VERIFY_IS_NOT_NULL(staThread);
+        expect(staThread != nullptr) << fatal;
 #if !defined(PLATFORM_UNIX)
         WaitForSingleObject(staThread, INFINITE);
 #else
@@ -416,5 +428,18 @@ namespace Common
         ::CoUninitialize();
     }
 #endif
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ComUnknownBaseTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ComUnknownBaseTestSuite/PlantTest"_test = [] { Cases().PlantTest(); };
+        "ComUnknownBaseTestSuite/Fruit1Test"_test = [] { Cases().Fruit1Test(); };
+        "ComUnknownBaseTestSuite/Fruit2Test"_test = [] { Cases().Fruit2Test(); };
+        "ComUnknownBaseTestSuite/OrangeTest"_test = [] { Cases().OrangeTest(); };
+        "ComUnknownBaseTestSuite/Eggplant1Test"_test = [] { Cases().Eggplant1Test(); };
+        "ComUnknownBaseTestSuite/Eggplant2Test"_test = [] { Cases().Eggplant2Test(); };
+#ifndef  PLATFORM_UNIX  //LINUXTODO: move COM runtime related code to separate file
+        "ComUnknownBaseTestSuite/STATest"_test = [] { Cases().STATest(); };
+#endif
+    };
+    }
 }

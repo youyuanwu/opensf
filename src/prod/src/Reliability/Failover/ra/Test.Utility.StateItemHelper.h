@@ -409,7 +409,7 @@ namespace Reliability
 
                     typename StateManagement::MessageTypeTraits<T>::BodyType actualBody;
                     bool isBodyValid = actualMessage.GetBody<typename StateManagement::MessageTypeTraits<T>::BodyType>(actualBody);
-                    VERIFY_IS_TRUE(isBodyValid);
+                    Verify::IsTrueLogOnError(isBodyValid, L"isBodyValid");
 
                     Verify::Compare(body, actualBody, context);
                 }

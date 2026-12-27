@@ -16,12 +16,11 @@
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
 
-
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -37,7 +36,7 @@ const StringLiteral TraceType("CachedFileTest");
         StringWriter writer(tmp); \
         writer.Write(fmt, __VA_ARGS__); \
         Trace.WriteError(TraceType, "{0}", tmp); \
-        VERIFY_IS_TRUE( false, tmp.c_str() ); \
+        expect(false) << Common::formatString("{0}", tmp.c_str()) << fatal; \
     } \
 
 #define LOG_INFO( fmt, ...) \
@@ -51,11 +50,11 @@ const StringLiteral TraceType("CachedFileTest");
 class CachedFileTest
 {
 protected:
-    CachedFileTest() { BOOST_REQUIRE(SetupTestCase()); }
-    ~CachedFileTest() { BOOST_REQUIRE(CleanupTestCase()); }
+    CachedFileTest() { expect(SetupTestCase()) << fatal; }
+    ~CachedFileTest() { expect(CleanupTestCase()) << fatal; }
 
-    TEST_METHOD_SETUP(SetupTestCase);
-    TEST_METHOD_CLEANUP(CleanupTestCase);
+    bool SetupTestCase();
+    bool CleanupTestCase();
 
     // TEST_METHOD(CachedFileTest2);  /* Checks the consistency of reader's data with one writer and multiple readers */
 
@@ -77,9 +76,14 @@ wstring CachedFileTest::TestFileName = L"CachedFile.txt";
 wstring CachedFileTest::TestFileContents = L"This is a Cached file.";
 
 
-BOOST_FIXTURE_TEST_SUITE(CachedFileTestSuite,CachedFileTest)
+namespace CachedFileTestSuite
+{
+struct Cases : CachedFileTest
+{
+    void CachedFileTest1();
+};
 
-BOOST_AUTO_TEST_CASE(CachedFileTest1)
+void Cases::CachedFileTest1()
 {
     wstring testFilePath = Path::Combine(TestDirectoryName, TestFileName);
     wstring expectedContent = TestFileContents;
@@ -97,7 +101,12 @@ BOOST_AUTO_TEST_CASE(CachedFileTest1)
     VerifyContent(expectedContent, TimeSpan::FromSeconds(30));
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"CachedFileTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "CachedFileTestSuite/CachedFileTest1"_test = [] { Cases().CachedFileTest1(); };
+};
+}
 
 bool CachedFileTest::SetupTestCase()
 {

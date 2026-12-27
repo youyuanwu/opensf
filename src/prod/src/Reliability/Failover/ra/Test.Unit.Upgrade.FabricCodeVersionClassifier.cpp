@@ -3,13 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/FabricCodeVersion.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.lifecycle;
 import opensf.failover.ra.testing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -29,16 +31,22 @@ void TestFabricCodeVersionClassifier::TestDeactivationInfo(wstring const & versi
 {
 	FabricCodeVersionClassifier classifier;
     FabricCodeVersion version;
-    BOOST_REQUIRE(FabricCodeVersion::TryParse(versionStr + L".0", version));
+    expect(FabricCodeVersion::TryParse(versionStr + L".0", version)) << fatal;
 	bool actual = classifier.Classify(version).IsDeactivationInfoSupported;
 	Verify::AreEqualLogOnError(expected, actual, wformatString("CodeVersion {0}", version));
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestFabricCodeVersionClassifierSuite,TestFabricCodeVersionClassifier)
+namespace TestFabricCodeVersionClassifierSuite
+{
+struct Cases : TestFabricCodeVersionClassifier
+{
+    void DeactivationInfoTest();
+};
 
-BOOST_AUTO_TEST_CASE(DeactivationInfoTest)
+void Cases::DeactivationInfoTest()
 {
     // Anything >= 4.0.1402 is supported
     TestDeactivationInfo(L"4.0.1403", true);
@@ -54,7 +62,12 @@ BOOST_AUTO_TEST_CASE(DeactivationInfoTest)
     TestDeactivationInfo(L"2.0.1", false);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestFabricCodeVersionClassifierSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestFabricCodeVersionClassifierSuite/DeactivationInfoTest"_test = [] { Cases().DeactivationInfoTest(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -8,11 +8,11 @@
 #include "Common/Config.h"
 #include "Common/StringLiteral.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -27,8 +27,8 @@ namespace Common
         typedef EmbeddedListEntry<int> ListEntry;
         typedef shared_ptr<ListEntry> ListEntrySPtr;
 
-        EmbeddedListTest() { BOOST_REQUIRE(TestcaseSetup()); }
-        TEST_METHOD_SETUP(TestcaseSetup)
+        EmbeddedListTest() { expect(TestcaseSetup()) << fatal; }
+        bool TestcaseSetup();
 
         void VerifyEmpty(List const &);
         ListEntrySPtr VerifySingleton(List const &, int expectedValue);
@@ -44,9 +44,15 @@ namespace Common
 
     // Tests growing and shrinking the list.
     //
-    BOOST_FIXTURE_TEST_SUITE(EmbeddedListTestSuite,EmbeddedListTest)
+    namespace EmbeddedListTestSuite
+    {
+    struct Cases : EmbeddedListTest
+    {
+        void AddRemoveTest();
+        void TrimTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(AddRemoveTest)
+    void Cases::AddRemoveTest()
     {
         Trace.WriteWarning(TraceComponent, "AddRemoveTest");
 
@@ -223,7 +229,7 @@ namespace Common
 
     // Tests maintenance of list size limit
     //
-    BOOST_AUTO_TEST_CASE(TrimTest)
+    void Cases::TrimTest()
     {
         Trace.WriteWarning(TraceComponent, "TrimTest");
 
@@ -400,7 +406,13 @@ namespace Common
         VerifyTail(list, entry);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"EmbeddedListTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "EmbeddedListTestSuite/AddRemoveTest"_test = [] { Cases().AddRemoveTest(); };
+        "EmbeddedListTestSuite/TrimTest"_test = [] { Cases().TrimTest(); };
+    };
+    }
 
     bool EmbeddedListTest::TestcaseSetup()
     {
@@ -410,45 +422,45 @@ namespace Common
     void EmbeddedListTest::VerifyEmpty(List const & list)
     {
         auto size = list.GetSize();
-        VERIFY_IS_TRUE_FMT(size == 0, "size = {0}", size);
+        expect(size == 0) << Common::formatString("size = {0}", size) << fatal;
 
         auto entry = list.GetHead();
-        VERIFY_IS_TRUE_FMT(!entry, "head = {0}", entry.get());
+        expect(!entry) << Common::formatString("head = {0}", entry.get()) << fatal;
 
         auto tail = list.GetTail();
-        VERIFY_IS_TRUE_FMT(!tail, "tail = {0}", tail.get());
+        expect(!tail) << Common::formatString("tail = {0}", tail.get()) << fatal;
     }
     EmbeddedListTest::ListEntrySPtr EmbeddedListTest::VerifySingleton(List const & list, int expectedValue)
     {
         auto size = list.GetSize();
-        VERIFY_IS_TRUE_FMT(size == 1, "size = {0}", size);
+        expect(size == 1) << Common::formatString("size = {0}", size) << fatal;
 
         auto entry = list.GetHead();
-        VERIFY_IS_TRUE_FMT(entry, "head = {0}", entry.get());
+        expect(entry) << Common::formatString("head = {0}", entry.get()) << fatal;
 
         auto tail = list.GetTail();
-        VERIFY_IS_TRUE_FMT(tail == entry, "tail = {0}", tail.get());
+        expect(tail == entry) << Common::formatString("tail = {0}", tail.get()) << fatal;
 
         auto value = *(entry->GetListEntry());
-        VERIFY_IS_TRUE_FMT(value == expectedValue, "value = {0}", value);
+        expect(value == expectedValue) << Common::formatString("value = {0}", value) << fatal;
 
-        VERIFY_IS_TRUE_FMT(!entry->GetPrev(), "prev = {0}", entry->GetPrev().get());
-        VERIFY_IS_TRUE_FMT(!entry->GetNext(), "next = {0}", entry->GetNext().get());
+        expect(!entry->GetPrev()) << Common::formatString("prev = {0}", entry->GetPrev().get()) << fatal;
+        expect(!entry->GetNext()) << Common::formatString("next = {0}", entry->GetNext().get()) << fatal;
 
         return entry;
     }
     EmbeddedListTest::ListEntrySPtr EmbeddedListTest::VerifyAndGetHead(EmbeddedListTest::List const & list, int expectedSize, int expectedValue)
     {
         auto size = list.GetSize();
-        VERIFY_IS_TRUE_FMT(size == expectedSize, "size = {0}", size);
+        expect(size == expectedSize) << Common::formatString("size = {0}", size) << fatal;
 
         auto entry = list.GetHead();
-        VERIFY_IS_TRUE_FMT(entry, "entry = {0}", entry.get());
+        expect(entry) << Common::formatString("entry = {0}", entry.get()) << fatal;
 
         auto value = *(entry->GetListEntry());
-        VERIFY_IS_TRUE_FMT(value == expectedValue, "value = {0}", value);
+        expect(value == expectedValue) << Common::formatString("value = {0}", value) << fatal;
 
-        VERIFY_IS_TRUE_FMT(!entry->GetPrev(), "prev = {0}", entry->GetPrev().get());
+        expect(!entry->GetPrev()) << Common::formatString("prev = {0}", entry->GetPrev().get()) << fatal;
 
         return entry;
     }
@@ -456,21 +468,21 @@ namespace Common
     {
         auto prev = entry;
         auto next = entry->GetNext();
-        VERIFY_IS_TRUE_FMT(next, "next = {0}", next.get());
-        VERIFY_IS_TRUE_FMT(prev == next->GetPrev(), "prev = {0}", next->GetPrev().get());
+        expect(next) << Common::formatString("next = {0}", next.get()) << fatal;
+        expect(prev == next->GetPrev()) << Common::formatString("prev = {0}", next->GetPrev().get()) << fatal;
 
         auto value = *(next->GetListEntry());
-        VERIFY_IS_TRUE_FMT(value == expectedValue, "value = {0}", value);
+        expect(value == expectedValue) << Common::formatString("value = {0}", value) << fatal;
 
         return next;
     }
     void EmbeddedListTest::VerifyTail(List const & list, EmbeddedListTest::ListEntrySPtr const & entry)
     {
         auto tail = list.GetTail();
-        VERIFY_IS_TRUE_FMT(tail == entry, "tail = {0}", tail.get());
+        expect(tail == entry) << Common::formatString("tail = {0}", tail.get()) << fatal;
 
         auto next = entry->GetNext();
-        VERIFY_IS_TRUE_FMT(!next, "next = {0}", next.get());
+        expect(!next) << Common::formatString("next = {0}", next.get()) << fatal;
     }
     void EmbeddedListTest::UpdateHead(List & list, int value)
     {

@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include <functional>
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
 #include "AccumulatorWithMinMax.h"
 #include "DynamicBitSet.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -25,54 +30,62 @@ namespace PlacementAndLoadBalancingUnitTest
         void CompareSets(DynamicBitSet const& set, std::set<size_t> const& controlSet);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestAuxiliaryStructuresSuite, TestAuxiliaryStructures)
+    namespace TestAuxiliaryStructuresSuite
+    {
+    struct Cases : TestAuxiliaryStructures
+    {
+        void AccumulatorBasicTest();
+        void EmptyTest();
+        void DynamicBitSetBasicTest();
+        void DynamicBitSetForEachTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(AccumulatorBasicTest)
+    void Cases::AccumulatorBasicTest()
     {
         AccumulatorWithMinMax s(false);
         Federation::NodeId id;
         Federation::NodeIdGenerator::GenerateFromString(L"WorkerRole1.0", id);
-        VERIFY_ARE_EQUAL(L"6e2eb710b98296decd1fb3d31b6e54df", id.ToString());
+        expect(L"6e2eb710b98296decd1fb3d31b6e54df" == id.ToString()) << fatal;
 
         s.AddOneValue(1, 0, Federation::NodeId::MinNodeId);
         s.AddOneValue(2, 0, Federation::NodeId::MaxNodeId);
         s.AddOneValue(3, 0, id);
 
-        VERIFY_ARE_EQUAL(2.0, s.Average);
-        VERIFY_ARE_EQUAL(6.0, s.Sum);
-        VERIFY_ARE_EQUAL(14.0, s.SquaredSum);
-        VERIFY_ARE_EQUAL(1.0, s.Min);
-        VERIFY_ARE_EQUAL(3.0, s.Max);
-        VERIFY_ARE_EQUAL(Federation::NodeId::MinNodeId, s.MinNode);
-        VERIFY_ARE_EQUAL(id, s.MaxNode);
+        expect(2.0 == s.Average) << fatal;
+        expect(6.0 == s.Sum) << fatal;
+        expect(14.0 == s.SquaredSum) << fatal;
+        expect(1.0 == s.Min) << fatal;
+        expect(3.0 == s.Max) << fatal;
+        expect(Federation::NodeId::MinNodeId == s.MinNode) << fatal;
+        expect(id == s.MaxNode) << fatal;
 
         s.AdjustOneValue(1, 3, 0, Federation::NodeId::MinNodeId);
         s.AdjustOneValue(3, 10, 0, Federation::NodeId::MinNodeId);
 
-        VERIFY_ARE_EQUAL(5.0, s.Average);
-        VERIFY_ARE_EQUAL(15.0, s.Sum);
-        VERIFY_ARE_EQUAL(113.0, s.SquaredSum);
-        VERIFY_ARE_EQUAL(10.0, s.Max);
+        expect(5.0 == s.Average) << fatal;
+        expect(15.0 == s.Sum) << fatal;
+        expect(113.0 == s.SquaredSum) << fatal;
+        expect(10.0 == s.Max) << fatal;
     }
 
 
-    BOOST_AUTO_TEST_CASE(EmptyTest)
+    void Cases::EmptyTest()
     {
         AccumulatorWithMinMax s(false);
-        VERIFY_ARE_EQUAL(0.0, s.NormStdDev);
+        expect(0.0 == s.NormStdDev) << fatal;
         AccumulatorWithMinMax s2(true);
-        VERIFY_ARE_EQUAL(0.0, s2.NormStdDev);
+        expect(0.0 == s2.NormStdDev) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DynamicBitSetBasicTest)
+    void Cases::DynamicBitSetBasicTest()
     {
         // This set will grow
         DynamicBitSet set1(0);
         // This set will never grow
         DynamicBitSet set2(1042);
 
-        VERIFY_ARE_EQUAL(set1.Count, 0);
-        VERIFY_ARE_EQUAL(set2.Count, 0);
+        expect(set1.Count == 0) << fatal;
+        expect(set2.Count == 0) << fatal;
 
         // Control structures (we trust in std::set)
         std::set<size_t> controlSet;
@@ -106,7 +119,7 @@ namespace PlacementAndLoadBalancingUnitTest
         CompareSets(set2, controlSet);
     }
 
-    BOOST_AUTO_TEST_CASE(DynamicBitSetForEachTest)
+    void Cases::DynamicBitSetForEachTest()
     {
         // This set will grow
         DynamicBitSet bitSet(0);
@@ -137,24 +150,32 @@ namespace PlacementAndLoadBalancingUnitTest
         bitSet.ForEach([&forEachOutput](size_t element) -> void
         {
             // Sanity check: can't have the same element 2 times
-            VERIFY_IS_FALSE(forEachOutput.find(element) != forEachOutput.end());
+            expect(!(forEachOutput.find(element) != forEachOutput.end())) << fatal;
             forEachOutput.insert(element);
         });
 
         // All sets must be the same
         CompareSets(bitSet, controlSet);
         CompareSets(bitSet, forEachOutput);
-        VERIFY_ARE_EQUAL(controlSet, forEachOutput);
+        expect(controlSet == forEachOutput) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestAuxiliaryStructuresSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestAuxiliaryStructuresSuite/AccumulatorBasicTest"_test = [] { Cases().AccumulatorBasicTest(); };
+        "TestAuxiliaryStructuresSuite/EmptyTest"_test = [] { Cases().EmptyTest(); };
+        "TestAuxiliaryStructuresSuite/DynamicBitSetBasicTest"_test = [] { Cases().DynamicBitSetBasicTest(); };
+        "TestAuxiliaryStructuresSuite/DynamicBitSetForEachTest"_test = [] { Cases().DynamicBitSetForEachTest(); };
+    };
+    }
 
     void TestAuxiliaryStructures::CompareSets(DynamicBitSet const& set, std::set<size_t> const& controlSet)
     {
-        VERIFY_ARE_EQUAL(set.Count, controlSet.size());
+        expect(set.Count == controlSet.size()) << fatal;
         for (size_t element : controlSet)
         {
-            VERIFY_IS_TRUE(set.Check(element));
+            expect(set.Check(element)) << fatal;
         }
     }
 }

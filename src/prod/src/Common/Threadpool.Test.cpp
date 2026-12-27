@@ -10,11 +10,11 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -25,7 +25,8 @@ namespace Common
     //
     // Basic Threadpool test
     //
-    BOOST_AUTO_TEST_SUITE(ThreadpoolTest)
+    namespace ThreadpoolTest
+    {
 
 //     // Intentional infinite recursion
 //#pragma warning ( disable : 717)
@@ -65,7 +66,7 @@ namespace Common
 //        waitHandle.WaitOne(TimeSpan::MaxValue);
 //    }
     
-    BOOST_AUTO_TEST_CASE(BasicThreadpoolTest)
+    static void BasicThreadpoolTest()
     {
         ManualResetEvent waitHandle(false);
 
@@ -82,7 +83,7 @@ namespace Common
     //
     // Basic Threadpool test with state
     //
-    BOOST_AUTO_TEST_CASE(BasicThreadpoolTestWithState)
+    static void BasicThreadpoolTestWithState()
     {
         ManualResetEvent waitHandle(false);
 
@@ -104,7 +105,7 @@ namespace Common
     //
     // Delayed callback test
     //
-    BOOST_AUTO_TEST_CASE(DelayedCallbackTest)
+    static void DelayedCallbackTest()
     {
         ManualResetEvent waitHandle(false);
 
@@ -126,8 +127,15 @@ namespace Common
 
         Trace.WriteInfo(TraceType, "Delay = {0}", stopwatch.Elapsed);
         TimeSpan accuracyMargin = TimeSpan::FromMilliseconds(1000);
-        VERIFY_IS_TRUE(TimeSpan::FromSeconds(3) <= (stopwatch.Elapsed + accuracyMargin));
+        expect(TimeSpan::FromSeconds(3) <= (stopwatch.Elapsed + accuracyMargin)) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ThreadpoolTest"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ThreadpoolTest/BasicThreadpoolTest"_test = BasicThreadpoolTest;
+        "ThreadpoolTest/BasicThreadpoolTestWithState"_test = BasicThreadpoolTestWithState;
+        "ThreadpoolTest/DelayedCallbackTest"_test = DelayedCallbackTest;
+    };
+    }
 }

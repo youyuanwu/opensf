@@ -3,16 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
 #include "ServiceModel/InternalFabricTypes.h"
 #include <FabricCommon_.h>
 #include "Common/ComPointer.h"
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.imagemodel;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #if defined(PLATFORM_UNIX)
 #define DLABEL
@@ -30,40 +32,41 @@ namespace ImageModelTests
 	using namespace ImageModel;
 
 
-	struct ModuleSetup {
-		ModuleSetup()
-		{
-			// load tracing configuration
-			Config cfg;
-			Common::TraceProvider::LoadConfiguration(cfg);
-
-			//return TRUE;
-		}
-	};
-
     const StringLiteral TestSource = "ImageModelTest";
 
     class ImageModelTest
     {
     };
 
-	BOOST_GLOBAL_FIXTURE(ModuleSetup);
 
-    BOOST_FIXTURE_TEST_SUITE(ImageModelTestSuite,ImageModelTest)
+    namespace ImageModelTestSuite
+    {
+    struct Cases : ImageModelTest
+    {
+        void BuildLayoutThroughComFactory();
+        void RelativeBuildLayoutTest();
+        void AbsoluteLocalBuildLayoutTest();
+        void AbsoluteServerBuildLayoutTest();
+        void RelativeStoreLayoutTest();
+        void AboluteLocalStoreLayoutTest();
+        void AboluteServerStoreLayoutTest();
+        void RelativeRunLayoutTest();
+        void AbsoluteLocalRunLayoutTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(BuildLayoutThroughComFactory)
+    void Cases::BuildLayoutThroughComFactory()
     {
         ComPointer<IFabricBuildLayoutSpecification2> layout;
-        BOOST_REQUIRE_EQUAL(S_OK, CreateBuildLayoutSpecification(
-            IID_IFabricBuildLayoutSpecification2, layout.VoidInitializationAddress()));
-        BOOST_REQUIRE_EQUAL(S_OK, layout->SetRoot(L"packages"));
+        expect(S_OK == CreateBuildLayoutSpecification(
+            IID_IFabricBuildLayoutSpecification2, layout.VoidInitializationAddress())) << fatal;
+        expect(S_OK == layout->SetRoot(L"packages")) << fatal;
 
         ComPointer<IFabricStringResult> path;
-        BOOST_REQUIRE_EQUAL(S_OK, layout->GetServiceManifestFile(L"Calculator", path.InitializationAddress()));
-        BOOST_REQUIRE(wstring(path->get_String()) == L"packages" PATHSEP L"Calculator" PATHSEP L"ServiceManifest.xml");
+        expect(S_OK == layout->GetServiceManifestFile(L"Calculator", path.InitializationAddress())) << fatal;
+        expect(wstring(path->get_String()) == L"packages" PATHSEP L"Calculator" PATHSEP L"ServiceManifest.xml") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RelativeBuildLayoutTest)
+    void Cases::RelativeBuildLayoutTest()
     {
 
         // tests the build layout for the following canned application
@@ -80,145 +83,145 @@ namespace ImageModelTests
 
         Trace.WriteNoise(TestSource, "GetApplicationManifestFile()={0}", 
             bl.GetApplicationManifestFile());
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetApplicationManifestFile(), 
-            L"ApplicationManifest.xml"));
+            L"ApplicationManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetServiceManifestFile(TestServiceManifest1)={0}", 
             bl.GetServiceManifestFile(L"TestServiceManifest1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetServiceManifestFile(L"TestServiceManifest1"), 
-            L"TestServiceManifest1" PATHSEP L"ServiceManifest.xml"));
+            L"TestServiceManifest1" PATHSEP L"ServiceManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetServiceManifestFile(TestServiceManifest2)={0}", 
             bl.GetServiceManifestFile(L"TestServiceManifest2"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetServiceManifestFile(L"TestServiceManifest2"), 
-            L"TestServiceManifest2" PATHSEP L"ServiceManifest.xml"));
+            L"TestServiceManifest2" PATHSEP L"ServiceManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetCodePackageFolder(TestServiceManifest1, Code1)={0}", 
             bl.GetCodePackageFolder(L"TestServiceManifest1", L"Code1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetCodePackageFolder(L"TestServiceManifest1", L"Code1"), 
-            L"TestServiceManifest1" PATHSEP L"Code1"));
+            L"TestServiceManifest1" PATHSEP L"Code1")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetConfigPackageFolder(TestServiceManifest1, Code1.Config)={0}", 
             bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config"), 
-            L"TestServiceManifest1" PATHSEP L"Code1.Config"));
+            L"TestServiceManifest1" PATHSEP L"Code1.Config")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetDataPackageFolder(TestServiceManifest1, Data1)={0}", 
             bl.GetDataPackageFolder(L"TestServiceManifest1", L"Data1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetDataPackageFolder(L"TestServiceManifest1", L"Data1"), 
-            L"TestServiceManifest1" PATHSEP L"Data1"));
+            L"TestServiceManifest1" PATHSEP L"Data1")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetSettingsFile(bl.GetConfigPackageFolder(TestServiceManifest1, Code1.Config))={0}", 
             bl.GetSettingsFile(bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config")));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetSettingsFile(bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config")), 
-            L"TestServiceManifest1" PATHSEP L"Code1.Config" PATHSEP L"Settings.xml"));
+            L"TestServiceManifest1" PATHSEP L"Code1.Config" PATHSEP L"Settings.xml")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AbsoluteLocalBuildLayoutTest)
+    void Cases::AbsoluteLocalBuildLayoutTest()
     {
         ImageModel::BuildLayoutSpecification bl(DLABEL PATHSEP L"Resources" PATHSEP L"WAFab");
         bl.GetApplicationManifestFile();
 
         Trace.WriteNoise(TestSource, "GetApplicationManifestFile()={0}", 
             bl.GetApplicationManifestFile());
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetApplicationManifestFile(), 
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"ApplicationManifest.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"ApplicationManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetServiceManifestFile(TestServiceManifest1)={0}", 
             bl.GetServiceManifestFile(L"TestServiceManifest1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetServiceManifestFile(L"TestServiceManifest1"), 
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"ServiceManifest.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"ServiceManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetServiceManifestFile(TestServiceManifest2)={0}", 
             bl.GetServiceManifestFile(L"TestServiceManifest2"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetServiceManifestFile(L"TestServiceManifest2"), 
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest2" PATHSEP L"ServiceManifest.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest2" PATHSEP L"ServiceManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetCodePackageFolder(TestServiceManifest1, Code1)={0}", 
             bl.GetCodePackageFolder(L"TestServiceManifest1", L"Code1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetCodePackageFolder(L"TestServiceManifest1", L"Code1"), 
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"Code1"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"Code1")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetConfigPackageFolder(TestServiceManifest1, Code1.Config)={0}", 
             bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config"), 
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"Code1.Config"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"Code1.Config")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetDataPackageFolder(TestServiceManifest1, Data1)={0}", 
             bl.GetDataPackageFolder(L"TestServiceManifest1", L"Data1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetDataPackageFolder(L"TestServiceManifest1", L"Data1"), 
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"Data1"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"Data1")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetSettingsFile(bl.GetConfigPackageFolder(TestServiceManifest1, Code1.Config))={0}", 
             bl.GetSettingsFile(bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config")));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetSettingsFile(bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config")), 
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"Code1.Config" PATHSEP L"Settings.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"TestServiceManifest1" PATHSEP L"Code1.Config" PATHSEP L"Settings.xml")) << fatal;
     }
 
 #if !defined(PLATFORM_UNIX)
-    BOOST_AUTO_TEST_CASE(AbsoluteServerBuildLayoutTest)
+    void Cases::AbsoluteServerBuildLayoutTest()
     {
         ImageModel::BuildLayoutSpecification bl(L"\\winfabfs\\ImageStore\\");
         bl.GetApplicationManifestFile();
 
         Trace.WriteNoise(TestSource, "GetApplicationManifestFile()={0}", 
             bl.GetApplicationManifestFile());
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetApplicationManifestFile(), 
-            L"\\winfabfs\\ImageStore\\ApplicationManifest.xml"));
+            L"\\winfabfs\\ImageStore\\ApplicationManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetServiceManifestFile(TestServiceManifest1)={0}", 
             bl.GetServiceManifestFile(L"TestServiceManifest1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetServiceManifestFile(L"TestServiceManifest1"), 
-            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\ServiceManifest.xml"));
+            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\ServiceManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetServiceManifestFile(TestServiceManifest2)={0}", 
             bl.GetServiceManifestFile(L"TestServiceManifest2"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetServiceManifestFile(L"TestServiceManifest2"), 
-            L"\\winfabfs\\ImageStore\\TestServiceManifest2\\ServiceManifest.xml"));
+            L"\\winfabfs\\ImageStore\\TestServiceManifest2\\ServiceManifest.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetCodePackageFolder(TestServiceManifest1, Code1)={0}", 
             bl.GetCodePackageFolder(L"TestServiceManifest1", L"Code1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetCodePackageFolder(L"TestServiceManifest1", L"Code1"), 
-            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\Code1"));
+            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\Code1")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetConfigPackageFolder(TestServiceManifest1, Code1.Config)={0}", 
             bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config"), 
-            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\Code1.Config"));
+            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\Code1.Config")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetDataPackageFolder(TestServiceManifest1, Data1)={0}", 
             bl.GetDataPackageFolder(L"TestServiceManifest1", L"Data1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetDataPackageFolder(L"TestServiceManifest1", L"Data1"), 
-            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\Data1"));
+            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\Data1")) << fatal;
 
         Trace.WriteNoise(TestSource, "GetSettingsFile(bl.GetConfigPackageFolder(TestServiceManifest1, Code1.Config))={0}", 
             bl.GetSettingsFile(bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config")));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             bl.GetSettingsFile(bl.GetConfigPackageFolder(L"TestServiceManifest1", L"Code1.Config")), 
-            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\Code1.Config\\Settings.xml"));
+            L"\\winfabfs\\ImageStore\\TestServiceManifest1\\Code1.Config\\Settings.xml")) << fatal;
     }
 #endif
-    BOOST_AUTO_TEST_CASE(RelativeStoreLayoutTest)
+    void Cases::RelativeStoreLayoutTest()
     {
         // WinFabTestTeamAppType (Version: 3.0)
         //     ServiceManifest: WinFabTestTeamService (Version: 2.0)
@@ -231,53 +234,53 @@ namespace ImageModelTests
 
         Trace.WriteNoise(TestSource, "sl.GetApplicationManifestFile(L\"WinFabTestTeamAppType\", L\"3.0\")={0}", 
             sl.GetApplicationManifestFile(L"WinFabTestTeamAppType", L"3.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetApplicationManifestFile(L"WinFabTestTeamAppType", L"3.0"),
-            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"ApplicationManifest.3.0.xml"));
+            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"ApplicationManifest.3.0.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetServiceManifestFile(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"2.0\")={0}", 
             sl.GetServiceManifestFile(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetServiceManifestFile(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"2.0"),
-            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.Manifest.2.0.xml"));
+            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.Manifest.2.0.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"UserServiceHost\", L\"Nylon_1.1\")={0}", 
             sl.GetCodePackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetCodePackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1"),
-            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Nylon_1.1"));
+            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Nylon_1.1")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"UserServiceHost.Config\", L\"Cotton\")={0}", 
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"),
-            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton"));
+            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
         wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetSettingsFile(configFolder),
-            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml"));
+            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"Data\", L\"2.0\")={0}", 
             sl.GetDataPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetDataPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0"),
-            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Data.2.0"));
+            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Data.2.0")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetApplicationInstanceFile(L\"WinFabTestTeamAppType\", L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"Rollout6521\")={0}", 
             sl.GetApplicationInstanceFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"Rollout6521"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetApplicationInstanceFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"Rollout6521"),
-            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"apps" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"ApplicationInstance.Rollout6521.xml"));
+            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"apps" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"ApplicationInstance.Rollout6521.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetServicePackageFile(L\"WinFabTestTeamAppType\", L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"Rollout6521\")={0}", 
             sl.GetServicePackageFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetServicePackageFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"),
-            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"apps" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Rollout6521.xml"));
+            L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"apps" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Rollout6521.xml")) << fatal;
     }
 
-     BOOST_AUTO_TEST_CASE(AboluteLocalStoreLayoutTest)
+     void Cases::AboluteLocalStoreLayoutTest()
     {
         // WinFabTestTeamAppType (Version: 3.0)
         //     ServiceManifest: WinFabTestTeamService (Version: 2.0)
@@ -290,54 +293,54 @@ namespace ImageModelTests
 
         Trace.WriteNoise(TestSource, "sl.GetApplicationManifestFile(L\"WinFabTestTeamAppType\", L\"3.0\")={0}", 
             sl.GetApplicationManifestFile(L"WinFabTestTeamAppType", L"3.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetApplicationManifestFile(L"WinFabTestTeamAppType", L"3.0"),
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"ApplicationManifest.3.0.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"ApplicationManifest.3.0.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetServiceManifestFile(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"2.0\")={0}", 
             sl.GetServiceManifestFile(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetServiceManifestFile(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"2.0"),
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.Manifest.2.0.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.Manifest.2.0.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"UserServiceHost\", L\"Nylon_1.1\")={0}", 
             sl.GetCodePackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetCodePackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1"),
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Nylon_1.1"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Nylon_1.1")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"UserServiceHost.Config\", L\"Cotton\")={0}", 
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"),
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
         wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetSettingsFile(configFolder),
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml")) << fatal;
         
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"Data\", L\"2.0\")={0}", 
             sl.GetDataPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetDataPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0"),
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Data.2.0"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Data.2.0")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetApplicationInstanceFile(L\"WinFabTestTeamAppType\", L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"Rollout6521\")={0}", 
             sl.GetApplicationInstanceFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"Rollout6521"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetApplicationInstanceFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"Rollout6521"),
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"apps" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"ApplicationInstance.Rollout6521.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"apps" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"ApplicationInstance.Rollout6521.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetServicePackageFile(L\"WinFabTestTeamAppType\", L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"Rollout6521\")={0}", 
             sl.GetServicePackageFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetServicePackageFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"),
-            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"apps" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Rollout6521.xml"));
+            DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"apps" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Rollout6521.xml")) << fatal;
     }
 
 #if !defined(PLATFORM_UNIX)
-    BOOST_AUTO_TEST_CASE(AboluteServerStoreLayoutTest)
+    void Cases::AboluteServerStoreLayoutTest()
     {
         // WinFabTestTeamAppType (Version: 3.0)
         //     ServiceManifest: WinFabTestTeamService (Version: 2.0)
@@ -350,54 +353,54 @@ namespace ImageModelTests
 
         Trace.WriteNoise(TestSource, "sl.GetApplicationManifestFile(L\"WinFabTestTeamAppType\", L\"3.0\")={0}", 
             sl.GetApplicationManifestFile(L"WinFabTestTeamAppType", L"3.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetApplicationManifestFile(L"WinFabTestTeamAppType", L"3.0"),
-            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\ApplicationManifest.3.0.xml"));
+            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\ApplicationManifest.3.0.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetServiceManifestFile(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"2.0\")={0}", 
             sl.GetServiceManifestFile(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetServiceManifestFile(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"2.0"),
-            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.Manifest.2.0.xml"));
+            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.Manifest.2.0.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"UserServiceHost\", L\"Nylon_1.1\")={0}", 
             sl.GetCodePackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetCodePackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1"),
-            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Nylon_1.1"));
+            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Nylon_1.1")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"UserServiceHost.Config\", L\"Cotton\")={0}", 
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"),
-            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Config.Cotton"));
+            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
         wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetSettingsFile(configFolder),
-            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Config.Cotton\\Settings.xml"));
+            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Config.Cotton\\Settings.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetCodePackageFolder(L\"WinFabTestTeamAppType\", L\"WinFabTestTeamService\", L\"Data\", L\"2.0\")={0}", 
             sl.GetDataPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetDataPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0"),
-            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Data.2.0"));
+            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Data.2.0")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetApplicationInstanceFile(L\"WinFabTestTeamAppType\", L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"Rollout6521\")={0}", 
             sl.GetApplicationInstanceFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"Rollout6521"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetApplicationInstanceFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"Rollout6521"),
-            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\apps\\B80DF87E-D725-45EA-A73B-6CB60E654121\\ApplicationInstance.Rollout6521.xml"));
+            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\apps\\B80DF87E-D725-45EA-A73B-6CB60E654121\\ApplicationInstance.Rollout6521.xml")) << fatal;
 
         Trace.WriteNoise(TestSource, "sl.GetServicePackageFile(L\"WinFabTestTeamAppType\", L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"Rollout6521\")={0}", 
             sl.GetServicePackageFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetServicePackageFile(L"WinFabTestTeamAppType", L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"),
-            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\apps\\B80DF87E-D725-45EA-A73B-6CB60E654121\\WinFabTestTeamService.Package.Rollout6521.xml"));
+            L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\apps\\B80DF87E-D725-45EA-A73B-6CB60E654121\\WinFabTestTeamService.Package.Rollout6521.xml")) << fatal;
     }
 #endif
 
-    BOOST_AUTO_TEST_CASE(RelativeRunLayoutTest)
+    void Cases::RelativeRunLayoutTest()
     {
         // WinFabTestTeamAppType (Version: 3.0)
         //     ServiceManifest: WinFabTestTeamService (Version: 2.0)
@@ -413,90 +416,90 @@ namespace ImageModelTests
             "rl.GetApplicationFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\")={0}",
             rl.GetApplicationFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"));
 
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetApplicationFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetApplicationLogFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\")={0}",
             rl.GetApplicationLogFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetApplicationLogFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"log"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"log")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetApplicationWorkFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\")={0}",
             rl.GetApplicationWorkFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetApplicationWorkFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"work"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"work")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetCodePackageFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"UserServiceHost\", L\"Nylon_1.1\")={0}",
             rl.GetCodePackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1", false));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetCodePackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1", false),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Nylon_1.1"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Nylon_1.1")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetConfigPackageFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"UserServiceHost.Config\", L\"Cotton\")={0}",
             rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
         wstring configFolder = rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetSettingsFile(configFolder),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetDataPackageFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"UserServiceHost.Data\", L\"2.0\")={0}",
             rl.GetDataPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0", false));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetDataPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0", false),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Data.2.0"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Data.2.0")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetServiceManifestFile(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"2.0\")={0}",
             rl.GetServiceManifestFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetServiceManifestFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"2.0"),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Manifest.2.0.xml"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Manifest.2.0.xml")) << fatal;
 
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetServicePackageFile(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"Rollout6521\")={0}",
             rl.GetServicePackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetServicePackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Rollout6521.xml"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Rollout6521.xml")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetServicePackageContextFile(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\")={0}",
             rl.GetCurrentServicePackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L""));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetCurrentServicePackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L""),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Current.xml"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Current.xml")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetApplicationInstanceFile(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"2.0\")={0}",
             rl.GetApplicationPackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetApplicationPackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"2.0"),
-            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"App.2.0.xml"));
+            L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"App.2.0.xml")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AbsoluteLocalRunLayoutTest)
+    void Cases::AbsoluteLocalRunLayoutTest()
     {
         // WinFabTestTeamAppType (Version: 3.0)
         //     ServiceManifest: WinFabTestTeamService (Version: 2.0)
@@ -512,79 +515,96 @@ namespace ImageModelTests
             "rl.GetApplicationFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\")={0}",
             rl.GetApplicationFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"));
 
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetApplicationFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetApplicationLogFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\")={0}",
             rl.GetApplicationLogFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetApplicationLogFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"log"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"log")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetApplicationWorkFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\")={0}",
             rl.GetApplicationWorkFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetApplicationWorkFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121"),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"work"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"work")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetCodePackageFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"UserServiceHost\", L\"Nylon_1.1\")={0}",
             rl.GetCodePackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1", false));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetCodePackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost", L"Nylon_1.1", false),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Nylon_1.1"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Nylon_1.1")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetConfigPackageFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"UserServiceHost.Config\", L\"Cotton\")={0}",
             rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
         wstring configFolder = rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetSettingsFile(configFolder),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetDataPackageFolder(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"UserServiceHost.Data\", L\"2.0\")={0}",
             rl.GetDataPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0", false));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetDataPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Data", L"2.0", false),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Data.2.0"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Data.2.0")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetServiceManifestFile(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"2.0\")={0}",
             rl.GetServiceManifestFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"2.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetServiceManifestFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"2.0"),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Manifest.2.0.xml"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Manifest.2.0.xml")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetServicePackageFile(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\", L\"Rollout6521\")={0}",
             rl.GetServicePackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetServicePackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"Rollout6521"),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Rollout6521.xml"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Rollout6521.xml")) << fatal;
 
         Trace.WriteNoise(
             TestSource,
             "rl.GetServicePackageContextFile(L\"B80DF87E-D725-45EA-A73B-6CB60E654121\", L\"WinFabTestTeamService\")={0}",
             rl.GetCurrentServicePackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L""));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(
+        expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetCurrentServicePackageFile(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L""),
-            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Current.xml"));
+            DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.Package.Current.xml")) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ImageModelTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ImageModelTestSuite/BuildLayoutThroughComFactory"_test = [] { Cases().BuildLayoutThroughComFactory(); };
+        "ImageModelTestSuite/RelativeBuildLayoutTest"_test = [] { Cases().RelativeBuildLayoutTest(); };
+        "ImageModelTestSuite/AbsoluteLocalBuildLayoutTest"_test = [] { Cases().AbsoluteLocalBuildLayoutTest(); };
+#if !defined(PLATFORM_UNIX)
+        "ImageModelTestSuite/AbsoluteServerBuildLayoutTest"_test = [] { Cases().AbsoluteServerBuildLayoutTest(); };
+#endif
+        "ImageModelTestSuite/RelativeStoreLayoutTest"_test = [] { Cases().RelativeStoreLayoutTest(); };
+        "ImageModelTestSuite/AboluteLocalStoreLayoutTest"_test = [] { Cases().AboluteLocalStoreLayoutTest(); };
+#if !defined(PLATFORM_UNIX)
+        "ImageModelTestSuite/AboluteServerStoreLayoutTest"_test = [] { Cases().AboluteServerStoreLayoutTest(); };
+#endif
+        "ImageModelTestSuite/RelativeRunLayoutTest"_test = [] { Cases().RelativeRunLayoutTest(); };
+        "ImageModelTestSuite/AbsoluteLocalRunLayoutTest"_test = [] { Cases().AbsoluteLocalRunLayoutTest(); };
+    };
+    }
 }

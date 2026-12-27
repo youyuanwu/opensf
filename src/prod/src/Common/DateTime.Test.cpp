@@ -8,10 +8,12 @@
 #include "Common/IntegerTypes.h"
 #include "Common/TimeSpan.h"
 
-#include <boost/test/unit_test.hpp>
-#include <boost/test/unit_test_parameters.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Random.h"
+
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -22,17 +24,25 @@ namespace Common
     static int64 const TicksPerMillisecond = 10000;
     static int64 const TicksPerSecond = TicksPerMillisecond * 1000;
 
-    BOOST_FIXTURE_TEST_SUITE(TestDateTimeSuite,TestDateTime)
+    namespace TestDateTimeSuite
+    {
+    struct Cases : TestDateTime
+    {
+        void BasicDateTimeTest();
+        void AddDateTimeTest();
+        void SubtractDateTimeTest();
+        void IsoStringTest();
+    };
 
 
-    BOOST_AUTO_TEST_CASE(BasicDateTimeTest)
+    void Cases::BasicDateTimeTest()
     {
         DateTime dateTime = DateTime::Now();
-        VERIFY_IS_TRUE(dateTime > DateTime::Zero);
-        VERIFY_IS_TRUE(dateTime < DateTime::MaxValue);
+        expect(dateTime > DateTime::Zero) << fatal;
+        expect(dateTime < DateTime::MaxValue) << fatal;
     }
     
-    BOOST_AUTO_TEST_CASE(AddDateTimeTest)
+    void Cases::AddDateTimeTest()
     {
         Random random = Random();
         //Testing unsafe add. 
@@ -43,18 +53,18 @@ namespace Common
 
         int64 dateTimeTicks = dateTime.Ticks;
         DateTime result = dateTime + timeSpan;
-        VERIFY_IS_TRUE(result.Ticks == (dateTimeTicks + (static_cast<int64>(seconds) * TicksPerSecond)));
+        expect(result.Ticks == (dateTimeTicks + (static_cast<int64>(seconds) * TicksPerSecond))) << fatal;
         
         //Testing checked add
         dateTime = DateTime::MaxValue;
         timeSpan = TimeSpan::FromSeconds(seconds);
 
         result = dateTime.AddWithMaxValueCheck(timeSpan);
-        VERIFY_IS_TRUE(result == DateTime::MaxValue);
+        expect(result == DateTime::MaxValue) << fatal;
     }
 
    
-    BOOST_AUTO_TEST_CASE(SubtractDateTimeTest)
+    void Cases::SubtractDateTimeTest()
     {
         Random random = Random();
         //Testing unsafe add. 
@@ -65,35 +75,43 @@ namespace Common
 
         int64 dateTimeTicks = dateTime.Ticks;
         DateTime result = dateTime - timeSpan;
-        VERIFY_IS_TRUE(result.Ticks == (dateTimeTicks - (static_cast<int64>(seconds) * TicksPerSecond)));
+        expect(result.Ticks == (dateTimeTicks - (static_cast<int64>(seconds) * TicksPerSecond))) << fatal;
 
         //Testing checked subtract
         dateTime = DateTime::MaxValue;
 
         result = dateTime.SubtractWithMaxValueCheck(timeSpan);
-        VERIFY_IS_TRUE(result == DateTime::MaxValue);
+        expect(result == DateTime::MaxValue) << fatal;
 
         DateTime dateTime1 = DateTime::Now();
         DateTime dateTime2 = DateTime::MaxValue;
         TimeSpan timeSpanResult = dateTime1.SubtractWithMaxValueCheck(dateTime2);
-        VERIFY_IS_TRUE(timeSpanResult == TimeSpan::MinValue);
+        expect(timeSpanResult == TimeSpan::MinValue) << fatal;
 
         dateTime = dateTime1 + timeSpan;
         timeSpanResult = dateTime - dateTime1;
-        VERIFY_IS_TRUE(timeSpanResult == timeSpan);
+        expect(timeSpanResult == timeSpan) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(IsoStringTest)
+    void Cases::IsoStringTest()
     {
         DateTime dateTime = DateTime::Now();
         std::wstring isoStr = dateTime.ToIsoString();
         DateTime dateTime2 = DateTime(isoStr);
         std::wstring isoStr2 = dateTime2.ToIsoString();
-        VERIFY_ARE_EQUAL(isoStr, isoStr2);
+        expect(isoStr == isoStr2) << fatal;
         std::wstring str = dateTime.ToString(true);
         DateTime dateTime3 = DateTime(str);
-        VERIFY_ARE_EQUAL(isoStr, dateTime3.ToIsoString());
+        expect(isoStr == dateTime3.ToIsoString()) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestDateTimeSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestDateTimeSuite/BasicDateTimeTest"_test = [] { Cases().BasicDateTimeTest(); };
+        "TestDateTimeSuite/AddDateTimeTest"_test = [] { Cases().AddDateTimeTest(); };
+        "TestDateTimeSuite/SubtractDateTimeTest"_test = [] { Cases().SubtractDateTimeTest(); };
+        "TestDateTimeSuite/IsoStringTest"_test = [] { Cases().IsoStringTest(); };
+    };
+    }
 }

@@ -6,8 +6,7 @@
 #ifndef TESTCHANGEROLE_H
 #define TESTCHANGEROLE_H
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
@@ -42,8 +41,8 @@ namespace ReplicationUnitTest
         static void Close(__in Replicator & repl);
 
     protected:        
-        TestChangeRole() { BOOST_REQUIRE(Setup()); }
-        TEST_CLASS_SETUP(Setup)
+        TestChangeRole();
+        bool Setup();
 
         static void StartCopyOperationPump(__in Replicator & repl);
 

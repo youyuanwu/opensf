@@ -8,11 +8,11 @@
 #include "SecondaryReplicatorTraceInfo.h"
 #include "SecondaryReplicatorTraceHandler.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -26,7 +26,7 @@ namespace ReplicationUnitTest
     class TestSecondaryTraceHandler
     {
     protected:
-        TestSecondaryTraceHandler() { BOOST_REQUIRE(Setup()); }
+        TestSecondaryTraceHandler() { expect(Setup()) << fatal; }
 
         void CreateAndEnqueueOp(FABRIC_SEQUENCE_NUMBER sequenceNumber)
         {
@@ -151,9 +151,15 @@ namespace ReplicationUnitTest
         FABRIC_SEQUENCE_NUMBER currentLsn_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestSecondaryTraceHandlerSuite,TestSecondaryTraceHandler)
+    namespace TestSecondaryTraceHandlerSuite
+    {
+    struct Cases : TestSecondaryTraceHandler
+    {
+        void Populate_LessThanOrEqualTo_MaxConfiguredValue();
+        void Populate_Overflow_MaxConfiguredValue();
+    };
     
-    BOOST_AUTO_TEST_CASE(Populate_LessThanOrEqualTo_MaxConfiguredValue)
+    void Cases::Populate_LessThanOrEqualTo_MaxConfiguredValue()
     {
         // Add 1 operation and confirm size is expected
         this->CreateAndEnqueueOp(1);
@@ -188,7 +194,7 @@ namespace ReplicationUnitTest
                 config_->SecondaryReplicatorBatchTracingArraySize));
     }
 
-    BOOST_AUTO_TEST_CASE(Populate_Overflow_MaxConfiguredValue)
+    void Cases::Populate_Overflow_MaxConfiguredValue()
     {
         // Add maximum configured operations and validate size
         this->AddPendingTraceMessages(
@@ -220,5 +226,11 @@ namespace ReplicationUnitTest
                 config_->SecondaryReplicatorBatchTracingArraySize + additionalOperationCount));
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestSecondaryTraceHandlerSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestSecondaryTraceHandlerSuite/Populate_LessThanOrEqualTo_MaxConfiguredValue"_test = [] { Cases().Populate_LessThanOrEqualTo_MaxConfiguredValue(); };
+        "TestSecondaryTraceHandlerSuite/Populate_Overflow_MaxConfiguredValue"_test = [] { Cases().Populate_Overflow_MaxConfiguredValue(); };
+    };
+    }
 }

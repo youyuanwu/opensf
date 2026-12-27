@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/Stopwatch.h"
 #include "Common/ConfigEntry.h"
 
-import std;
+import boost.ut;
 import opensf.failover.ra.retry;
 import opensf.failover.ra.testing;
 
@@ -64,16 +63,28 @@ TestLinearRetryPolicy::TestLinearRetryPolicy() : policy_(config_)
     config_.Test_SetValue(TimeSpan::FromSeconds(Interval));
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestLinearRetryPolicySuite, TestLinearRetryPolicy)
+namespace TestLinearRetryPolicySuite
+{
+struct Cases : TestLinearRetryPolicy
+{
+    void FirstRetryWithTimeLessThanInterval();
+    void RetryAtClockOriginStillStartsTheInterval();
+    void FirstRetryWithTimeEqualToInterval();
+    void FirstRetryWithTimeGreaterThanInterval();
+    void OnRetryShouldUpdateTheTime();
+    void OnRetryWithGreaterThanInterval();
+    void ClearShouldResetTheState();
+};
 
-BOOST_AUTO_TEST_CASE(FirstRetryWithTimeLessThanInterval)
+void Cases::FirstRetryWithTimeLessThanInterval()
 {
     VerifyShouldRetry(1, true);
 }
 
-BOOST_AUTO_TEST_CASE(RetryAtClockOriginStillStartsTheInterval)
+void Cases::RetryAtClockOriginStillStartsTheInterval()
 {
     VerifyShouldRetry(0, true);
     OnRetry(0);
@@ -81,37 +92,48 @@ BOOST_AUTO_TEST_CASE(RetryAtClockOriginStillStartsTheInterval)
     VerifyShouldRetry(Interval, true);
 }
 
-BOOST_AUTO_TEST_CASE(FirstRetryWithTimeEqualToInterval)
+void Cases::FirstRetryWithTimeEqualToInterval()
 {
     VerifyShouldRetry(5, true);
 }
 
-BOOST_AUTO_TEST_CASE(FirstRetryWithTimeGreaterThanInterval)
+void Cases::FirstRetryWithTimeGreaterThanInterval()
 {
     VerifyShouldRetry(6, true);
 }
 
-BOOST_AUTO_TEST_CASE(OnRetryShouldUpdateTheTime)
+void Cases::OnRetryShouldUpdateTheTime()
 {
     OnRetry(4);
 
     VerifyShouldRetry(8, false);
 }
 
-BOOST_AUTO_TEST_CASE(OnRetryWithGreaterThanInterval)
+void Cases::OnRetryWithGreaterThanInterval()
 {
     OnRetry(4);
 
     VerifyShouldRetry(9, true);
 }
 
-BOOST_AUTO_TEST_CASE(ClearShouldResetTheState)
+void Cases::ClearShouldResetTheState()
 {
     OnRetry(1);
     Clear();
     VerifyShouldRetry(2, true);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestLinearRetryPolicySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestLinearRetryPolicySuite/FirstRetryWithTimeLessThanInterval"_test = [] { Cases().FirstRetryWithTimeLessThanInterval(); };
+    "Unit/TestLinearRetryPolicySuite/RetryAtClockOriginStillStartsTheInterval"_test = [] { Cases().RetryAtClockOriginStillStartsTheInterval(); };
+    "Unit/TestLinearRetryPolicySuite/FirstRetryWithTimeEqualToInterval"_test = [] { Cases().FirstRetryWithTimeEqualToInterval(); };
+    "Unit/TestLinearRetryPolicySuite/FirstRetryWithTimeGreaterThanInterval"_test = [] { Cases().FirstRetryWithTimeGreaterThanInterval(); };
+    "Unit/TestLinearRetryPolicySuite/OnRetryShouldUpdateTheTime"_test = [] { Cases().OnRetryShouldUpdateTheTime(); };
+    "Unit/TestLinearRetryPolicySuite/OnRetryWithGreaterThanInterval"_test = [] { Cases().OnRetryWithGreaterThanInterval(); };
+    "Unit/TestLinearRetryPolicySuite/ClearShouldResetTheState"_test = [] { Cases().ClearShouldResetTheState(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

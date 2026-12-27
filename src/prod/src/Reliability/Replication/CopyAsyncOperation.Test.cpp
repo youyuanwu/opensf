@@ -5,13 +5,11 @@
 
 #include "SenderTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 namespace ReplicationUnitTest
@@ -321,9 +319,17 @@ namespace ReplicationUnitTest
         const TimeSpan MaxTestDuration = TimeSpan::FromSeconds(5);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestCopyAsyncOperationSuite, CopyAsyncOperationUnitTests);
+    namespace TestCopyAsyncOperationSuite
+    {
+    struct Cases : CopyAsyncOperationUnitTests
+    {
+        void CopyAsync_QueueDrained_Success();
+        void CopyAsync_QueueDrained_Cancelled();
+        void CopyAsync_QueueDraining_Cancelled();
+        void CopyAsync_QueueFull_Cancelled();
+    };
 
-    BOOST_AUTO_TEST_CASE(CopyAsync_QueueDrained_Success)
+    void Cases::CopyAsync_QueueDrained_Success()
     {
         auto testComponent = make_shared<TestCopyComponent>(
             12,
@@ -352,7 +358,7 @@ namespace ReplicationUnitTest
         testCompletedEvent->WaitOne(MaxTestDuration);
     }
 
-    BOOST_AUTO_TEST_CASE(CopyAsync_QueueDrained_Cancelled)
+    void Cases::CopyAsync_QueueDrained_Cancelled()
     {
         auto testComponent = make_shared<TestCopyComponent>(
             12,
@@ -385,7 +391,7 @@ namespace ReplicationUnitTest
         testCompletedEvent->WaitOne(MaxTestDuration);
     }
 
-    BOOST_AUTO_TEST_CASE(CopyAsync_QueueDraining_Cancelled)
+    void Cases::CopyAsync_QueueDraining_Cancelled()
     {
         auto testComponent = make_shared<TestCopyComponent>(
             12,
@@ -418,7 +424,7 @@ namespace ReplicationUnitTest
         testCompletedEvent->WaitOne(MaxTestDuration);
     }
 
-    BOOST_AUTO_TEST_CASE(CopyAsync_QueueFull_Cancelled)
+    void Cases::CopyAsync_QueueFull_Cancelled()
     {
         auto testComponent = make_shared<TestCopyComponent>(
             15,
@@ -451,5 +457,13 @@ namespace ReplicationUnitTest
         testCompletedEvent->WaitOne(MaxTestDuration);
     }
 
-    BOOST_AUTO_TEST_SUITE_END();
+    static const boost::ut::suite<"TestCopyAsyncOperationSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestCopyAsyncOperationSuite/CopyAsync_QueueDrained_Success"_test = [] { Cases().CopyAsync_QueueDrained_Success(); };
+        "TestCopyAsyncOperationSuite/CopyAsync_QueueDrained_Cancelled"_test = [] { Cases().CopyAsync_QueueDrained_Cancelled(); };
+        "TestCopyAsyncOperationSuite/CopyAsync_QueueDraining_Cancelled"_test = [] { Cases().CopyAsync_QueueDraining_Cancelled(); };
+        "TestCopyAsyncOperationSuite/CopyAsync_QueueFull_Cancelled"_test = [] { Cases().CopyAsync_QueueFull_Cancelled(); };
+    };
+    }
 }

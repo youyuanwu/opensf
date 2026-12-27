@@ -9,7 +9,7 @@
 #include "Test.Utility.StubUpdateContext.h"
 #include "Test.Utility.TestBase.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -38,11 +38,17 @@ protected:
     UnitTestContextUPtr utContext_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestFailoverUnitPreCommitValidatorSuite, TestFailoverUnitPreCommitValidator)
+namespace TestFailoverUnitPreCommitValidatorSuite
+{
+struct Cases : TestFailoverUnitPreCommitValidator
+{
+    void SanityTest();
+};
 
-BOOST_AUTO_TEST_CASE(SanityTest)
+void Cases::SanityTest()
 {    
     auto ftContext = Default::GetInstance().SP1_FTContext;
     ftContext.RA = &utContext_->RA;
@@ -63,7 +69,12 @@ BOOST_AUTO_TEST_CASE(SanityTest)
     Verify::Asserts([&]() { validator.OnPreCommit(entry, description); }, L"pre commit assert");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestFailoverUnitPreCommitValidatorSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestFailoverUnitPreCommitValidatorSuite/SanityTest"_test = [] { Cases().SanityTest(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

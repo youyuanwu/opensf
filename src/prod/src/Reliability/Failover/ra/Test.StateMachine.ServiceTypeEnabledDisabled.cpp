@@ -3,13 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
+#include "Common/Config.h"
 #include "Common/ConfigEntry.h"
 #include "Common/FormatHandler.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -22,10 +28,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_ServiceTypeEnabledDisabled
 {
 protected:
-    TestStateMachine_ServiceTypeEnabledDisabled() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup) ;
-    ~TestStateMachine_ServiceTypeEnabledDisabled() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup) ;
+    TestStateMachine_ServiceTypeEnabledDisabled() { expect(TestSetup()) << fatal; }
+    bool TestSetup(); ;
+    ~TestStateMachine_ServiceTypeEnabledDisabled() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup(); ;
 
     void PerformAddPrimary(wstring const & shortName) const;
 
@@ -156,15 +162,39 @@ void TestStateMachine_ServiceTypeEnabledDisabled::RequestAndDrain() const
     Drain();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ServiceTypeEnabledDisabledSuite, TestStateMachine_ServiceTypeEnabledDisabled)
+namespace TestStateMachine_ServiceTypeEnabledDisabledSuite
+{
+struct Cases : TestStateMachine_ServiceTypeEnabledDisabled
+{
+    void ServiceTypeUpdate_MessageIsSent_Disabled();
+    void ServiceTypeUpdate_MessageIsSent_Enabled();
+    void ServiceTypeUpdate_EnabledMessageNotSent_Disabled();
+    void ServiceTypeUpdate_DisabledMessageNotSent_Enabled();
+    void ServiceTypeUpdate_HigherSequenceNumEnable_Disabled();
+    void ServiceTypeUpdate_HigherSequenceNumDisable_Enabled();
+    void ServiceTypeUpdate_LowerSequenceNumEnable_Disabled();
+    void ServiceTypeUpdate_LowerSequenceNumDisable_Enabled();
+    void ServiceTypeUpdate_RetriesMessage_Disabled();
+    void ServiceTypeUpdate_RetriesMessage_Enabled();
+    void ServiceTypeUpdate_ClearsPendingAfterReply_Disabled();
+    void ServiceTypeUpdate_ClearsPendingAfterReply_Enabled();
+    void ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Disabled();
+    void ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Enabled();
+    void ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst();
+    void ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst2();
+    void ServiceTypeUpdate_MessageShortCircuit_SendsEnabledAfterDisabledCleared();
+    void ServiceTypeUpdate_MessageShortCircuit_SendsDisabledAfterEnabledUpdate();
+    void ServiceTypeUpdate_MessageShortCircuit_DoesNotIncrementWhenUnnecessary();
+};
 
 /*
     Test messages are/aren't sent
 */
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageIsSent_Disabled)
+void Cases::ServiceTypeUpdate_MessageIsSent_Disabled()
 {
     ProcessServiceTypeDisabled(L"SP1", 1); // msg sn: 1
     Drain();
@@ -172,7 +202,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageIsSent_Disabled)
     ValidateDisabledMessage(L"SP1", 2);
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageIsSent_Enabled)
+void Cases::ServiceTypeUpdate_MessageIsSent_Enabled()
 {
     ProcessServiceTypeEnabled(L"SP1", 1); // msg sn: 1
     Drain();
@@ -180,7 +210,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageIsSent_Enabled)
     ValidateEnabledMessage(L"SP1", 2);
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_EnabledMessageNotSent_Disabled)
+void Cases::ServiceTypeUpdate_EnabledMessageNotSent_Disabled()
 {
     ProcessServiceTypeDisabled(L"SP1", 1);
     Drain();
@@ -188,7 +218,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_EnabledMessageNotSent_Disabled)
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_DisabledMessageNotSent_Enabled)
+void Cases::ServiceTypeUpdate_DisabledMessageNotSent_Enabled()
 {
     ProcessServiceTypeEnabled(L"SP1", 1);
     Drain();
@@ -200,7 +230,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_DisabledMessageNotSent_Enabled)
     Test for handling of updates with different sequence numbers
 */
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_HigherSequenceNumEnable_Disabled)
+void Cases::ServiceTypeUpdate_HigherSequenceNumEnable_Disabled()
 {
     ProcessServiceTypeDisabled(L"SP1", 1); // msg sn: 1
     ProcessServiceTypeEnabled(L"SP1", 2);  // msg sn: 2
@@ -210,7 +240,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_HigherSequenceNumEnable_Disabled)
     ValidateNoDisabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_HigherSequenceNumDisable_Enabled)
+void Cases::ServiceTypeUpdate_HigherSequenceNumDisable_Enabled()
 {
     ProcessServiceTypeEnabled(L"SP1", 1);  // msg sn: 1
     ProcessServiceTypeDisabled(L"SP1", 2); // msg sn: 2
@@ -220,7 +250,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_HigherSequenceNumDisable_Enabled)
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_LowerSequenceNumEnable_Disabled)
+void Cases::ServiceTypeUpdate_LowerSequenceNumEnable_Disabled()
 {
     ProcessServiceTypeDisabled(L"SP1", 2); // msg sn: 1
     ProcessServiceTypeEnabled(L"SP1", 1);  // msg sn: 1
@@ -230,7 +260,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_LowerSequenceNumEnable_Disabled)
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_LowerSequenceNumDisable_Enabled)
+void Cases::ServiceTypeUpdate_LowerSequenceNumDisable_Enabled()
 {
     ProcessServiceTypeEnabled(L"SP1", 2);  // msg sn: 1
     ProcessServiceTypeDisabled(L"SP1", 1); // msg sn: 1
@@ -244,7 +274,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_LowerSequenceNumDisable_Enabled)
     Tests for message retries
 */
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_RetriesMessage_Disabled)
+void Cases::ServiceTypeUpdate_RetriesMessage_Disabled()
 {
     ProcessServiceTypeDisabled(L"SP1", 1); // msg sn: 1
 
@@ -255,7 +285,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_RetriesMessage_Disabled)
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_RetriesMessage_Enabled)
+void Cases::ServiceTypeUpdate_RetriesMessage_Enabled()
 {
     ProcessServiceTypeEnabled(L"SP1", 1); // msg sn: 1
 
@@ -270,7 +300,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_RetriesMessage_Enabled)
     Tests for reply handling
 */
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_ClearsPendingAfterReply_Disabled)
+void Cases::ServiceTypeUpdate_ClearsPendingAfterReply_Disabled()
 {
     ProcessServiceTypeDisabled(L"SP1", 1); // msg sn: 1
     ProcessDisabledReply(1);
@@ -282,7 +312,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_ClearsPendingAfterReply_Disabled)
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_ClearsPendingAfterReply_Enabled)
+void Cases::ServiceTypeUpdate_ClearsPendingAfterReply_Enabled()
 {
     ProcessServiceTypeEnabled(L"SP1", 1); // msg sn: 1
     ProcessEnabledReply(1);
@@ -294,7 +324,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_ClearsPendingAfterReply_Enabled)
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Disabled)
+void Cases::ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Disabled()
 {
     ProcessServiceTypeDisabled(L"SP1", 1); // msg sn: 1
     ProcessDisabledReply(0);
@@ -304,7 +334,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Disabled)
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Enabled)
+void Cases::ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Enabled()
 {
     ProcessServiceTypeEnabled(L"SP1", 1);  // msg sn: 1
     ProcessEnabledReply(0);
@@ -318,7 +348,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Enabled)
     Tests for message short-circuiting
 */
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst)
+void Cases::ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst()
 {
     ProcessServiceTypeEnabled(L"SP2", 1);  // msg sn: 1
     ProcessServiceTypeDisabled(L"SP1", 2); // msg sn: 2
@@ -328,7 +358,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMess
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst2)
+void Cases::ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst2()
 {
     ProcessServiceTypeDisabled(L"SP1", 1); // msg sn: 1
     ProcessServiceTypeEnabled(L"SP2", 2);  // msg sn: 1
@@ -338,7 +368,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMess
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_SendsEnabledAfterDisabledCleared)
+void Cases::ServiceTypeUpdate_MessageShortCircuit_SendsEnabledAfterDisabledCleared()
 {
     GetConfig().PerServiceTypeMinimumIntervalBetweenMessageToFM = TimeSpan::FromSeconds(0);
     GetConfig().PerNodeMinimumIntervalBetweenServiceTypeMessageToFM = TimeSpan::FromSeconds(0);
@@ -356,7 +386,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_SendsEnabledAfterDisa
     ValidateNoDisabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_SendsDisabledAfterEnabledUpdate)
+void Cases::ServiceTypeUpdate_MessageShortCircuit_SendsDisabledAfterEnabledUpdate()
 {
 
     ProcessServiceTypeDisabled(L"SP1", 1); // msg sn: 1
@@ -372,7 +402,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_SendsDisabledAfterEna
     ValidateNoEnabledMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_DoesNotIncrementWhenUnnecessary)
+void Cases::ServiceTypeUpdate_MessageShortCircuit_DoesNotIncrementWhenUnnecessary()
 {
     GetConfig().PerServiceTypeMinimumIntervalBetweenMessageToFM = TimeSpan::FromSeconds(0);
     GetConfig().PerNodeMinimumIntervalBetweenServiceTypeMessageToFM = TimeSpan::FromSeconds(0);
@@ -401,6 +431,29 @@ BOOST_AUTO_TEST_CASE(ServiceTypeUpdate_MessageShortCircuit_DoesNotIncrementWhenU
     ValidateNoDisabledMessage();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_MessageIsSent_Disabled"_test = [] { Cases().ServiceTypeUpdate_MessageIsSent_Disabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_MessageIsSent_Enabled"_test = [] { Cases().ServiceTypeUpdate_MessageIsSent_Enabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_EnabledMessageNotSent_Disabled"_test = [] { Cases().ServiceTypeUpdate_EnabledMessageNotSent_Disabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_DisabledMessageNotSent_Enabled"_test = [] { Cases().ServiceTypeUpdate_DisabledMessageNotSent_Enabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_HigherSequenceNumEnable_Disabled"_test = [] { Cases().ServiceTypeUpdate_HigherSequenceNumEnable_Disabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_HigherSequenceNumDisable_Enabled"_test = [] { Cases().ServiceTypeUpdate_HigherSequenceNumDisable_Enabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_LowerSequenceNumEnable_Disabled"_test = [] { Cases().ServiceTypeUpdate_LowerSequenceNumEnable_Disabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_LowerSequenceNumDisable_Enabled"_test = [] { Cases().ServiceTypeUpdate_LowerSequenceNumDisable_Enabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_RetriesMessage_Disabled"_test = [] { Cases().ServiceTypeUpdate_RetriesMessage_Disabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_RetriesMessage_Enabled"_test = [] { Cases().ServiceTypeUpdate_RetriesMessage_Enabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_ClearsPendingAfterReply_Disabled"_test = [] { Cases().ServiceTypeUpdate_ClearsPendingAfterReply_Disabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_ClearsPendingAfterReply_Enabled"_test = [] { Cases().ServiceTypeUpdate_ClearsPendingAfterReply_Enabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Disabled"_test = [] { Cases().ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Disabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Enabled"_test = [] { Cases().ServiceTypeUpdate_LowerSequenceNumberReplyIgnored_Enabled(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst"_test = [] { Cases().ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst2"_test = [] { Cases().ServiceTypeUpdate_MessageShortCircuit_SendsOnlyDisabledMessageFirst2(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_MessageShortCircuit_SendsEnabledAfterDisabledCleared"_test = [] { Cases().ServiceTypeUpdate_MessageShortCircuit_SendsEnabledAfterDisabledCleared(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_MessageShortCircuit_SendsDisabledAfterEnabledUpdate"_test = [] { Cases().ServiceTypeUpdate_MessageShortCircuit_SendsDisabledAfterEnabledUpdate(); };
+    "StateMachine/TestStateMachine_ServiceTypeEnabledDisabledSuite/ServiceTypeUpdate_MessageShortCircuit_DoesNotIncrementWhenUnnecessary"_test = [] { Cases().ServiceTypeUpdate_MessageShortCircuit_DoesNotIncrementWhenUnnecessary(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

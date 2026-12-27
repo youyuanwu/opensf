@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Common/boost-taef.h"
+#include <iostream>
+#include "Common/Config.h"
 #include "Common/ConfigEntry.h"
 #include "Common/FormatHandler.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -23,10 +28,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_PartitionEnabledDisabled
 {
 protected:
-    TestStateMachine_PartitionEnabledDisabled() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup) ;
-    ~TestStateMachine_PartitionEnabledDisabled() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup) ;
+    TestStateMachine_PartitionEnabledDisabled() { expect(TestSetup()) << fatal; }
+    bool TestSetup(); ;
+    ~TestStateMachine_PartitionEnabledDisabled() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup(); ;
 
     void PerformAddPrimary(wstring const & shortName) const;
 
@@ -216,11 +221,25 @@ void TestStateMachine_PartitionEnabledDisabled::RequestAndDrain() const
     Drain();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_PartitionEnabledDisabledSuite, TestStateMachine_PartitionEnabledDisabled)
+namespace TestStateMachine_PartitionEnabledDisabledSuite
+{
+struct Cases : TestStateMachine_PartitionEnabledDisabled
+{
+    void PartitionEnabled_MessageIsSent();
+    void PartitionDisabled_MessageIsSent();
+    void PartitionEnabled_HigherSequenceNumDisable();
+    void PartitionDisabled_HigherSequenceNumEnable();
+    void PartitionEnabled_LowerSequenceNumDisable();
+    void PartitionDisabled_LowerSequenceNumEnable();
+    void PartitionDisabled_ReplyClearsPending();
+    void PartitionDisabled_LowerSequenceNumReplyIgnored();
+    void PartitionDisabled_RetriesMessage();
+};
 
-BOOST_AUTO_TEST_CASE(PartitionEnabled_MessageIsSent)
+void Cases::PartitionEnabled_MessageIsSent()
 {
     ProcessPartitionEnabled(L"SP1", 1); // msg sn: 1
 
@@ -230,7 +249,7 @@ BOOST_AUTO_TEST_CASE(PartitionEnabled_MessageIsSent)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PartitionDisabled_MessageIsSent)
+void Cases::PartitionDisabled_MessageIsSent()
 {
     ProcessPartitionDisabled(L"SP1", 1); // msg sn: 1
 
@@ -240,7 +259,7 @@ BOOST_AUTO_TEST_CASE(PartitionDisabled_MessageIsSent)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PartitionEnabled_HigherSequenceNumDisable)
+void Cases::PartitionEnabled_HigherSequenceNumDisable()
 {
     ProcessPartitionEnabled(L"SP1", 1);  // msg sn: 1
     ProcessPartitionDisabled(L"SP1", 2); // msg sn: 2
@@ -251,7 +270,7 @@ BOOST_AUTO_TEST_CASE(PartitionEnabled_HigherSequenceNumDisable)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PartitionDisabled_HigherSequenceNumEnable)
+void Cases::PartitionDisabled_HigherSequenceNumEnable()
 {
     ProcessPartitionDisabled(L"SP1", 1); // msg sn: 1
     ProcessPartitionEnabled(L"SP1", 2);  // msg sn: 2
@@ -262,7 +281,7 @@ BOOST_AUTO_TEST_CASE(PartitionDisabled_HigherSequenceNumEnable)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PartitionEnabled_LowerSequenceNumDisable)
+void Cases::PartitionEnabled_LowerSequenceNumDisable()
 {
     ProcessPartitionEnabled(L"SP1", 2);  // msg sn: 1
     ProcessPartitionDisabled(L"SP1", 1); // msg sn: 1
@@ -273,7 +292,7 @@ BOOST_AUTO_TEST_CASE(PartitionEnabled_LowerSequenceNumDisable)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PartitionDisabled_LowerSequenceNumEnable)
+void Cases::PartitionDisabled_LowerSequenceNumEnable()
 {
     ProcessPartitionDisabled(L"SP1", 2); // msg sn: 1
     ProcessPartitionEnabled(L"SP1", 1);  // msg sn: 1
@@ -284,7 +303,7 @@ BOOST_AUTO_TEST_CASE(PartitionDisabled_LowerSequenceNumEnable)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PartitionDisabled_ReplyClearsPending)
+void Cases::PartitionDisabled_ReplyClearsPending()
 {
     ProcessPartitionDisabled(L"SP1", 1); // msg sn: 1
     ProcessDisabledReply(1);
@@ -295,7 +314,7 @@ BOOST_AUTO_TEST_CASE(PartitionDisabled_ReplyClearsPending)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PartitionDisabled_LowerSequenceNumReplyIgnored)
+void Cases::PartitionDisabled_LowerSequenceNumReplyIgnored()
 {
     ProcessPartitionDisabled(L"SP1", 1); // msg sn: 1
     ProcessDisabledReply(0);
@@ -306,7 +325,7 @@ BOOST_AUTO_TEST_CASE(PartitionDisabled_LowerSequenceNumReplyIgnored)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PartitionDisabled_RetriesMessage)
+void Cases::PartitionDisabled_RetriesMessage()
 {
     GetConfig().PerServiceTypeMinimumIntervalBetweenMessageToFM = TimeSpan::Zero;
     GetConfig().PerNodeMinimumIntervalBetweenServiceTypeMessageToFM = TimeSpan::Zero;
@@ -322,6 +341,19 @@ BOOST_AUTO_TEST_CASE(PartitionDisabled_RetriesMessage)
     ValidateNoPartitionMessage();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_PartitionEnabledDisabledSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionEnabled_MessageIsSent"_test = [] { Cases().PartitionEnabled_MessageIsSent(); };
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionDisabled_MessageIsSent"_test = [] { Cases().PartitionDisabled_MessageIsSent(); };
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionEnabled_HigherSequenceNumDisable"_test = [] { Cases().PartitionEnabled_HigherSequenceNumDisable(); };
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionDisabled_HigherSequenceNumEnable"_test = [] { Cases().PartitionDisabled_HigherSequenceNumEnable(); };
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionEnabled_LowerSequenceNumDisable"_test = [] { Cases().PartitionEnabled_LowerSequenceNumDisable(); };
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionDisabled_LowerSequenceNumEnable"_test = [] { Cases().PartitionDisabled_LowerSequenceNumEnable(); };
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionDisabled_ReplyClearsPending"_test = [] { Cases().PartitionDisabled_ReplyClearsPending(); };
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionDisabled_LowerSequenceNumReplyIgnored"_test = [] { Cases().PartitionDisabled_LowerSequenceNumReplyIgnored(); };
+    "StateMachine/TestStateMachine_PartitionEnabledDisabledSuite/PartitionDisabled_RetriesMessage"_test = [] { Cases().PartitionDisabled_RetriesMessage(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

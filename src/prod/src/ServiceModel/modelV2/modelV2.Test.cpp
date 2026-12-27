@@ -2,8 +2,6 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Directory.h"
 #include "Common/Environment.h"
 #include "Common/FabricSerializer.h"
@@ -11,8 +9,11 @@
 #include "Common/Path.h"
 #include "ServiceModel/modelV2/ModelV2Types.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
@@ -51,13 +52,9 @@ namespace ServiceModelTests
             {
                 wstring unitTestsFolder;
 #if !defined(PLATFORM_UNIX)
-                VERIFY_IS_TRUE(
-                    Environment::ExpandEnvironmentStringsW(L"%_NTTREE%\\FabricUnitTests", unitTestsFolder),
-                    L"ExpandEnvironmentStringsW");
+                expect(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%\\FabricUnitTests", unitTestsFolder)) << "ExpandEnvironmentStringsW" << fatal;
 #else
-                VERIFY_IS_TRUE(
-                    Environment::ExpandEnvironmentStringsW(L"%_NTTREE%/FabricUnitTests", unitTestsFolder),
-                    L"ExpandEnvironmentStringsW");
+                expect(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%/FabricUnitTests", unitTestsFolder)) << "ExpandEnvironmentStringsW" << fatal;
 #endif
                 return Path::Combine(unitTestsFolder, TestFilesDirectory);
             }
@@ -71,30 +68,37 @@ namespace ServiceModelTests
         {
             File testFile;
             auto error = testFile.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::None, FileAttributes::Normal);
-            VERIFY_IS_TRUE_FMT(error.IsSuccess(), "TryOpen {0} failed: {1}", fileName, error);
+            expect(error.IsSuccess()) << Common::formatString("TryOpen {0} failed: {1}", fileName, error) << fatal;
 
             int64 size = 0;
             error = testFile.GetSize(size);
-            VERIFY_IS_TRUE_FMT(error.IsSuccess(), "GetSize {0} failed: {1}", fileName, error);
+            expect(error.IsSuccess()) << Common::formatString("GetSize {0} failed: {1}", fileName, error) << fatal;
 
             bytes = make_unique<ByteBuffer>(size);
 
             DWORD bytesRead;
             error = testFile.TryRead2(bytes->data(), static_cast<int>(size), bytesRead);
-            VERIFY_IS_TRUE_FMT(error.IsSuccess(), "TryRead2 failed: {0}", error);
+            expect(error.IsSuccess()) << Common::formatString("TryRead2 failed: {0}", error) << fatal;
         }
 
     };
 
-    BOOST_FIXTURE_TEST_SUITE(ModelV2TestSuite,ModelV2Test)
+    namespace ModelV2TestSuite
+    {
+    struct Cases : ModelV2Test
+    {
+        void ApplicationDescriptionTest();
+        void ResourceNameValidationTest();
+        void VolumeRefTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(ApplicationDescriptionTest)
+    void Cases::ApplicationDescriptionTest()
     {
         auto testFilesFolder = GetTestFilesDirectory();
-        VERIFY_IS_TRUE_FMT(Directory::Exists(testFilesFolder), "Test files directory {0} does not exist", testFilesFolder);
+        expect(Directory::Exists(testFilesFolder)) << Common::formatString("Test files directory {0} does not exist", testFilesFolder) << fatal;
 
         auto testFiles = Directory::GetFiles(testFilesFolder);
-        VERIFY_IS_FALSE(testFiles.empty());
+        expect(!(testFiles.empty())) << fatal;
         for (auto &fileName : testFiles)
         {
             ByteBufferUPtr bytes;
@@ -103,66 +107,75 @@ namespace ServiceModelTests
             Application application;
 
             auto error = JsonHelper::Deserialize(application, bytes);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             error = application.applicationDescription.TryValidate(fileName);           
             if (StringUtility::ContainsCaseInsensitive<wstring>(fileName, L"invalid"))
             {
-                VERIFY_IS_FALSE_FMT(error.IsSuccess(), error.Message);
+                expect(!(error.IsSuccess())) << Common::formatString(error.Message) << fatal;
             }
             else
             {
-                VERIFY_IS_TRUE_FMT(error.IsSuccess(), error.Message);
+                expect(error.IsSuccess()) << Common::formatString(error.Message) << fatal;
             }
 
             // Serialize and then deserialize to stream
             vector<::byte> buffer;
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&application, buffer).IsSuccess());
+            expect(FabricSerializer::Serialize(&application, buffer).IsSuccess()) << fatal;
 
             Application deserialized;
-            VERIFY_IS_TRUE(FabricSerializer::Deserialize(deserialized, buffer).IsSuccess());
+            expect(FabricSerializer::Deserialize(deserialized, buffer).IsSuccess()) << fatal;
             // AutoScalingPolicy equality compares pointer identities, not the serialized values.
             vector<::byte> roundTrip;
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&deserialized, roundTrip).IsSuccess());
-            VERIFY_IS_TRUE(roundTrip == buffer);
+            expect(FabricSerializer::Serialize(&deserialized, roundTrip).IsSuccess()) << fatal;
+            expect(roundTrip == buffer) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ResourceNameValidationTest)
+    void Cases::ResourceNameValidationTest()
     {
         ResourceDescription description(*Constants::ModelV2ReservedDnsNameCharacters);
 
         description.Name = L"myService";
         auto error = description.TryValidate(L"");
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), description.Name);
+        expect(error.IsSuccess()) << Common::formatString(description.Name) << fatal;
 
         description.Name = L"myService.myApp";
         error = description.TryValidate(L"");
-        VERIFY_IS_FALSE_FMT(error.IsSuccess(), description.Name);
+        expect(!(error.IsSuccess())) << Common::formatString(description.Name) << fatal;
     }
 
 #if !defined(PLATFORM_UNIX)
 
-    BOOST_AUTO_TEST_CASE(VolumeRefTest)
+    void Cases::VolumeRefTest()
     {
         IndependentVolumeRef volRef(L"myVol", L"c:\\");
-        VERIFY_IS_TRUE(volRef.TryValidate(L"").IsSuccess())
+        expect(volRef.TryValidate(L"").IsSuccess()) << fatal;
     
         volRef.Test_SetDestinationPath(L"c:");
-        VERIFY_IS_TRUE(volRef.TryValidate(L"").IsSuccess())
+        expect(volRef.TryValidate(L"").IsSuccess()) << fatal;
 
         volRef.Test_SetDestinationPath(L"c:\\path");
-        VERIFY_IS_TRUE(volRef.TryValidate(L"").IsSuccess())
+        expect(volRef.TryValidate(L"").IsSuccess()) << fatal;
 
         volRef.Test_SetDestinationPath(L"c");
-        VERIFY_IS_FALSE(volRef.TryValidate(L"").IsSuccess())
+        expect(!(volRef.TryValidate(L"").IsSuccess())) << fatal;
 
         volRef.Test_SetDestinationPath(L"/data");        
-        VERIFY_IS_FALSE(volRef.TryValidate(L"").IsSuccess())
+        expect(!(volRef.TryValidate(L"").IsSuccess())) << fatal;
     }
 
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ModelV2TestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ModelV2TestSuite/ApplicationDescriptionTest"_test = [] { Cases().ApplicationDescriptionTest(); };
+        "ModelV2TestSuite/ResourceNameValidationTest"_test = [] { Cases().ResourceNameValidationTest(); };
+#if !defined(PLATFORM_UNIX)
+        "ModelV2TestSuite/VolumeRefTest"_test = [] { Cases().VolumeRefTest(); };
+#endif
+    };
+    }
 }
 

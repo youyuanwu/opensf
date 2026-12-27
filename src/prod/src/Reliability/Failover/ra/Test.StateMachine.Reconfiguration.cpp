@@ -3,15 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -29,16 +34,16 @@ class TestStateMachine_Reconfiguration2
 protected:
     TestStateMachine_Reconfiguration2()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestStateMachine_Reconfiguration2()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
 protected:
     ScenarioTest& GetScenarioTest()
@@ -61,11 +66,21 @@ bool TestStateMachine_Reconfiguration2::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_Reconfiguration2Suite, TestStateMachine_Reconfiguration2)
+namespace TestStateMachine_Reconfiguration2Suite
+{
+struct Cases : TestStateMachine_Reconfiguration2
+{
+    void SToIInBuildReconfiguration();
+    void SToIIDownReconfiguration();
+    void IToPWithChangeConfiguration();
+    void PrimaryInBuildReconfiguration();
+    void ActivateMustUpdateDeactivationInfoIfMessageToRAPIsPendingAndFailoverHasHappened();
+};
 
-BOOST_AUTO_TEST_CASE(SToIInBuildReconfiguration)
+void Cases::SToIInBuildReconfiguration()
 {
     auto & test = GetScenarioTest();
 
@@ -100,7 +115,7 @@ BOOST_AUTO_TEST_CASE(SToIInBuildReconfiguration)
     test.ValidateFT(L"SP1", L"O None 000/000/412 1:1 CMN [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/I RD U N F 3:1:3:2]");
 }
 
-BOOST_AUTO_TEST_CASE(SToIIDownReconfiguration)
+void Cases::SToIIDownReconfiguration()
 {
     auto & test = GetScenarioTest();
 
@@ -123,7 +138,7 @@ BOOST_AUTO_TEST_CASE(SToIIDownReconfiguration)
     test.ValidateFT(L"SP1", L"O None 000/000/412 1:1 CMN [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(IToPWithChangeConfiguration)
+void Cases::IToPWithChangeConfiguration()
 {
     auto & test = GetScenarioTest();
 
@@ -135,7 +150,7 @@ BOOST_AUTO_TEST_CASE(IToPWithChangeConfiguration)
     test.ValidateFT(L"SP1", L"O None 411/000/422 1:1 CM [I/N/I RD U N F 1:1] [P/N/P SB D N F 2:1] [S/N/S RD U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(PrimaryInBuildReconfiguration)
+void Cases::PrimaryInBuildReconfiguration()
 {
     auto & test = GetScenarioTest();
 
@@ -152,7 +167,7 @@ BOOST_AUTO_TEST_CASE(PrimaryInBuildReconfiguration)
     Verify::AreEqual(ReconfigurationAgentComponent::ReplicaStates::InBuild, ft.LocalReplica.State, L"Local Replica state");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateMustUpdateDeactivationInfoIfMessageToRAPIsPendingAndFailoverHasHappened)
+void Cases::ActivateMustUpdateDeactivationInfoIfMessageToRAPIsPendingAndFailoverHasHappened()
 {
     auto & test = GetScenarioTest();
 
@@ -169,7 +184,16 @@ BOOST_AUTO_TEST_CASE(ActivateMustUpdateDeactivationInfoIfMessageToRAPIsPendingAn
     Verify::AreEqual(StateManagement::Reader::ReadHelper<Epoch>(L"422"), ft.DeactivationInfo.DeactivationEpoch, L"Deactivation epoch");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_Reconfiguration2Suite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_Reconfiguration2Suite/SToIInBuildReconfiguration"_test = [] { Cases().SToIInBuildReconfiguration(); };
+    "StateMachine/TestStateMachine_Reconfiguration2Suite/SToIIDownReconfiguration"_test = [] { Cases().SToIIDownReconfiguration(); };
+    "StateMachine/TestStateMachine_Reconfiguration2Suite/IToPWithChangeConfiguration"_test = [] { Cases().IToPWithChangeConfiguration(); };
+    "StateMachine/TestStateMachine_Reconfiguration2Suite/PrimaryInBuildReconfiguration"_test = [] { Cases().PrimaryInBuildReconfiguration(); };
+    "StateMachine/TestStateMachine_Reconfiguration2Suite/ActivateMustUpdateDeactivationInfoIfMessageToRAPIsPendingAndFailoverHasHappened"_test = [] { Cases().ActivateMustUpdateDeactivationInfoIfMessageToRAPIsPendingAndFailoverHasHappened(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/WaitHandle.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/Message.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Transport;
 using namespace Common;
@@ -18,15 +19,17 @@ using namespace std;
 
 namespace TransportUnitTest
 {
-    BOOST_AUTO_TEST_SUITE2(MemoryTransportTests)
-
-    BOOST_AUTO_TEST_CASE(SimpleMessageTest)
+    Common::StringLiteral const TraceType("MemoryTransportTests");
+    namespace MemoryTransportTests
     {
-        ENTER;
+
+    static void SimpleMessageTest()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"sender");
-        VERIFY_IS_TRUE(sender);
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         AutoResetEvent replyReceived;
         sender->SetMessageHandler([&replyReceived](MessageUPtr &, ISendTarget::SPtr const &) -> void
@@ -37,8 +40,8 @@ namespace TransportUnitTest
         });
 
         shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"receiver");
-        VERIFY_IS_TRUE(receiver);
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
         receiver->SetMessageHandler([&receiver, &messageReceived](MessageUPtr &, ISendTarget::SPtr const & sender) -> void
@@ -51,49 +54,49 @@ namespace TransportUnitTest
         });
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(1));
-        VERIFY_IS_FALSE(receivedReplyOne);
+        expect(!(receivedReplyOne)) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(L"receiver");
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         sender->SendOneWay(target, make_unique<Message>());
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(5));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(5));
-        VERIFY_IS_TRUE(receivedReplyOne);
+        expect(receivedReplyOne) << fatal;
 
         receiver->Stop();
         sender->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(InvalidTargetTest)
+    static void InvalidTargetTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"invalidTargetTestSender");
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(L"second banana");
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
         shared_ptr<IDatagramTransport> secondBanana = DatagramTransportFactory::CreateMem(L"second banana");
-        VERIFY_IS_TRUE(secondBanana->Start().IsSuccess());
+        expect(secondBanana->Start().IsSuccess()) << fatal;
 
         sender->SendOneWay(target, make_unique<Message>());
 
         shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"invalidTargetTestSender");
-        VERIFY_IS_TRUE(receiver);
-        VERIFY_IS_FALSE(receiver->Start().IsSuccess());
+        expect(receiver) << fatal;
+        expect(!(receiver->Start().IsSuccess())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ManyMessagesTest)
+    static void ManyMessagesTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const int TotalMessageCount = 100;
         Common::atomic_long messageCount(0);
@@ -101,8 +104,8 @@ namespace TransportUnitTest
         shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"manyMessagesTestSender");
         shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"manyMessagesTestReceiver");
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         AutoResetEvent messagesReceived;
 
@@ -118,7 +121,7 @@ namespace TransportUnitTest
         });
 
         ISendTarget::SPtr target = sender->ResolveTarget(L"manyMessagesTestReceiver");
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         for (int i = 0; i < TotalMessageCount; ++i)
         {
@@ -131,20 +134,20 @@ namespace TransportUnitTest
         bool receivedMessages = messagesReceived.WaitOne(TimeSpan::FromSeconds(15));
         ASSERT_IFNOT(receivedMessages, "Need to debug this");
 
-        VERIFY_IS_TRUE(receivedMessages);
+        expect(receivedMessages) << fatal;
 
-        VERIFY_IS_TRUE(messageCount.load() == TotalMessageCount);
+        expect(messageCount.load() == TotalMessageCount) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SendToSelfTest)
+    static void SendToSelfTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"loopback");
-        VERIFY_IS_TRUE(sender);
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
         sender->SetMessageHandler([&messageReceived](MessageUPtr &, ISendTarget::SPtr const &) -> void
@@ -155,15 +158,23 @@ namespace TransportUnitTest
         });
 
         ISendTarget::SPtr target = sender->ResolveTarget(L"loopback");
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         sender->SendOneWay(target, make_unique<Message>());
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(5));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"MemoryTransportTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "MemoryTransportTests/SimpleMessageTest"_test = SimpleMessageTest;
+        "MemoryTransportTests/InvalidTargetTest"_test = InvalidTargetTest;
+        "MemoryTransportTests/ManyMessagesTest"_test = ManyMessagesTest;
+        "MemoryTransportTests/SendToSelfTest"_test = SendToSelfTest;
+    };
+    }
 }

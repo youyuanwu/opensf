@@ -5,7 +5,7 @@
 
 #include "Test.Utility.ContextTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace std;
@@ -210,28 +210,39 @@ protected:
     }
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(FabricUpgradeStalenessCheckerTestSuite,FabricUpgradeStalenessCheckerTest)
+namespace FabricUpgradeStalenessCheckerTestSuite
+{
+struct Cases : FabricUpgradeStalenessCheckerTest
+{
+    void NodeUp_UpgradeNotRequired_IncomingIsDefault();
+    void NodeUp_UpgradeV1FMWithNoInstance();
+    void NodeUp_IncomingHasInstanceTest();
+    void Upgrade_UpgradeNotRequired_IncomingIsDefault();
+    void Upgrade_UpgradeV1FMWithNoInstance();
+    void Upgrade_IncomingHasInstanceTest();
+};
 
 // If incoming is default then no-op
 // If incoming has instance then matching is done on instance
 // If incoming does not have instance then matching is done on version
-BOOST_AUTO_TEST_CASE(NodeUp_UpgradeNotRequired_IncomingIsDefault)
+void Cases::NodeUp_UpgradeNotRequired_IncomingIsDefault()
 {
     GetNodeUpTestRunner().ExecuteAndVerifyWithBaselineAndWithoutBaseline(
         FabricVersionInstance::Default,
         FabricUpgradeStalenessCheckResult::UpgradeNotRequired);
 }
 
-BOOST_AUTO_TEST_CASE(NodeUp_UpgradeV1FMWithNoInstance)
+void Cases::NodeUp_UpgradeV1FMWithNoInstance()
 {
     GetNodeUpTestRunner().ExecuteAndVerifyWithBaselineAndWithoutBaseline(
         FabricVersionInstance(),
         FabricUpgradeStalenessCheckResult::UpgradeNotRequired);
 }
 
-BOOST_AUTO_TEST_CASE(NodeUp_IncomingHasInstanceTest)
+void Cases::NodeUp_IncomingHasInstanceTest()
 {
     // In all these tests incoming upgrade has an instance and is for vn
     auto incoming = Version::GetVersion(Version::Vn, 2);
@@ -295,21 +306,21 @@ BOOST_AUTO_TEST_CASE(NodeUp_IncomingHasInstanceTest)
         FabricUpgradeStalenessCheckResult::Assert);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_UpgradeNotRequired_IncomingIsDefault)
+void Cases::Upgrade_UpgradeNotRequired_IncomingIsDefault()
 {
     GetUpgradeTestRunner().ExecuteAndVerifyWithBaselineAndWithoutBaseline(
         FabricVersionInstance::Default,
         FabricUpgradeStalenessCheckResult::Assert);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_UpgradeV1FMWithNoInstance)
+void Cases::Upgrade_UpgradeV1FMWithNoInstance()
 {
     GetUpgradeTestRunner().ExecuteAndVerifyWithBaselineAndWithoutBaseline(
         FabricVersionInstance(),
         FabricUpgradeStalenessCheckResult::Assert);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_IncomingHasInstanceTest)
+void Cases::Upgrade_IncomingHasInstanceTest()
 {
     auto incoming = Version::GetVersion(Version::Vn, 2);
     auto runner = GetUpgradeTestRunner();
@@ -373,7 +384,17 @@ BOOST_AUTO_TEST_CASE(Upgrade_IncomingHasInstanceTest)
         FabricUpgradeStalenessCheckResult::Assert);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/FabricUpgradeStalenessCheckerTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/FabricUpgradeStalenessCheckerTestSuite/NodeUp_UpgradeNotRequired_IncomingIsDefault"_test = [] { Cases().NodeUp_UpgradeNotRequired_IncomingIsDefault(); };
+    "Unit/FabricUpgradeStalenessCheckerTestSuite/NodeUp_UpgradeV1FMWithNoInstance"_test = [] { Cases().NodeUp_UpgradeV1FMWithNoInstance(); };
+    "Unit/FabricUpgradeStalenessCheckerTestSuite/NodeUp_IncomingHasInstanceTest"_test = [] { Cases().NodeUp_IncomingHasInstanceTest(); };
+    "Unit/FabricUpgradeStalenessCheckerTestSuite/Upgrade_UpgradeNotRequired_IncomingIsDefault"_test = [] { Cases().Upgrade_UpgradeNotRequired_IncomingIsDefault(); };
+    "Unit/FabricUpgradeStalenessCheckerTestSuite/Upgrade_UpgradeV1FMWithNoInstance"_test = [] { Cases().Upgrade_UpgradeV1FMWithNoInstance(); };
+    "Unit/FabricUpgradeStalenessCheckerTestSuite/Upgrade_IncomingHasInstanceTest"_test = [] { Cases().Upgrade_IncomingHasInstanceTest(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

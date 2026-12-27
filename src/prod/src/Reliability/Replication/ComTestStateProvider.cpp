@@ -8,11 +8,12 @@
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
  
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -352,7 +353,7 @@ namespace ReplicationUnitTest
                     isLast);
                 if (isLast && comEnumeratorPointer_->numberOfInnerOperations_ > 0)
                 {
-                    VERIFY_FAIL(L"Inner enumerator: There should be no operations left when done");
+                    expect(false) << "Inner enumerator: There should be no operations left when done" << fatal;
                 }
                 --comEnumeratorPointer_->numberOfInnerOperations_;
                 GenerateOp(asyncOperation->Parent);

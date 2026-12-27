@@ -4,14 +4,15 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/ApplicationIdentifier.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
@@ -28,9 +29,16 @@ namespace ServiceModelTests
         void VerifyConversion(ApplicationIdentifier const & appId);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(ApplicationIdentifierTestSuite,ApplicationIdentifierTest)
+    namespace ApplicationIdentifierTestSuite
+    {
+    struct Cases : ApplicationIdentifierTest
+    {
+        void ToStringTest();
+        void ConversionTest();
+        void ComparisionTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(ToStringTest)
+    void Cases::ToStringTest()
     {
         VerifyToString(ApplicationIdentifier(), L"");
         VerifyToString(ApplicationIdentifier(L"CalculatorApp", 0), L"CalculatorApp_App0");
@@ -40,7 +48,7 @@ namespace ServiceModelTests
     }
 
 
-    BOOST_AUTO_TEST_CASE(ConversionTest)
+    void Cases::ConversionTest()
     {
         VerifyConversion(ApplicationIdentifier());
         VerifyConversion(ApplicationIdentifier(L"CalculatorApp", 0));
@@ -50,40 +58,47 @@ namespace ServiceModelTests
 
         ApplicationIdentifier convertedAppId;
         auto error = ApplicationIdentifier::FromString(L"SomeThing", convertedAppId);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument), L"ApplicationIdentifier::FromString(SomeThing)");
+        expect(error.IsError(ErrorCodeValue::InvalidArgument)) << "ApplicationIdentifier::FromString(SomeThing)" << fatal;
 
         error = ApplicationIdentifier::FromString(L"SomeThing_App", convertedAppId);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument), L"ApplicationIdentifier::FromString(SomeThing_App)");
+        expect(error.IsError(ErrorCodeValue::InvalidArgument)) << "ApplicationIdentifier::FromString(SomeThing_App)" << fatal;
 
         error = ApplicationIdentifier::FromString(L"SomeThing_AppX", convertedAppId);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument), L"ApplicationIdentifier::FromString(SomeThing_AppX)");
+        expect(error.IsError(ErrorCodeValue::InvalidArgument)) << "ApplicationIdentifier::FromString(SomeThing_AppX)" << fatal;
 
         error = ApplicationIdentifier::FromString(L"SomeThing_AppX_App345", convertedAppId);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ApplicationIdentifier::FromString(SomeThing_AppX_App345)");
+        expect(error.IsSuccess()) << "ApplicationIdentifier::FromString(SomeThing_AppX_App345)" << fatal;
 
         error = ApplicationIdentifier::FromString(L"SomeThing_App0_App1", convertedAppId);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ApplicationIdentifier::FromString(SomeThing_App0_App1)");
-        VERIFY_IS_TRUE(convertedAppId.ApplicationNumber == 1, L"convertedAppId.ApplicationNumber == 1");
+        expect(error.IsSuccess()) << "ApplicationIdentifier::FromString(SomeThing_App0_App1)" << fatal;
+        expect(convertedAppId.ApplicationNumber == 1) << "convertedAppId.ApplicationNumber == 1" << fatal;
 
         error = ApplicationIdentifier::FromString(L"SomeThing_App0_AppX", convertedAppId);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument), L"ApplicationIdentifier::FromString(SomeThing_App0_AppX)");
+        expect(error.IsError(ErrorCodeValue::InvalidArgument)) << "ApplicationIdentifier::FromString(SomeThing_App0_AppX)" << fatal;
     }
 
 
 
-    BOOST_AUTO_TEST_CASE(ComparisionTest)
+    void Cases::ComparisionTest()
     {
-        VERIFY_IS_TRUE(ApplicationIdentifier() < ApplicationIdentifier(L"MyAppType",0), L"ApplicationIdentifier() < ApplicationIdentifier(L\"MyAppType\",0)");
-        VERIFY_IS_FALSE(ApplicationIdentifier(L"MyAppType",0) < ApplicationIdentifier(L"MyAppType",0), L"ApplicationIdentifier(L\"MyAppType\",0) < ApplicationIdentifier(L\"MyAppType\",0)");
-        VERIFY_IS_TRUE(ApplicationIdentifier(L"MyAppType",0) < ApplicationIdentifier(L"MyAppType",3), L"ApplicationIdentifier(L\"MyAppType\",0) < ApplicationIdentifier(L\"MyAppType\",3)");
-        VERIFY_IS_FALSE(ApplicationIdentifier(L"ZyAppType",3) < ApplicationIdentifier(L"MyAppType",3), L"ApplicationIdentifier(L\"MyAppType\",5) < ApplicationIdentifier(L\"MyAppType\",3)");
+        expect(ApplicationIdentifier() < ApplicationIdentifier(L"MyAppType",0)) << Common::formatString("{0}", L"ApplicationIdentifier() < ApplicationIdentifier(L\"MyAppType\",0)") << fatal;
+        expect(!(ApplicationIdentifier(L"MyAppType",0) < ApplicationIdentifier(L"MyAppType",0))) << Common::formatString("{0}", L"ApplicationIdentifier(L\"MyAppType\",0) < ApplicationIdentifier(L\"MyAppType\",0)") << fatal;
+        expect(ApplicationIdentifier(L"MyAppType",0) < ApplicationIdentifier(L"MyAppType",3)) << Common::formatString("{0}", L"ApplicationIdentifier(L\"MyAppType\",0) < ApplicationIdentifier(L\"MyAppType\",3)") << fatal;
+        expect(!(ApplicationIdentifier(L"ZyAppType",3) < ApplicationIdentifier(L"MyAppType",3))) << Common::formatString("{0}", L"ApplicationIdentifier(L\"MyAppType\",5) < ApplicationIdentifier(L\"MyAppType\",3)") << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ApplicationIdentifierTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ApplicationIdentifierTestSuite/ToStringTest"_test = [] { Cases().ToStringTest(); };
+        "ApplicationIdentifierTestSuite/ConversionTest"_test = [] { Cases().ConversionTest(); };
+        "ApplicationIdentifierTestSuite/ComparisionTest"_test = [] { Cases().ComparisionTest(); };
+    };
+    }
 
     void ApplicationIdentifierTest::VerifyToString(ApplicationIdentifier const & appId, wstring const & expectedToString)
     {
-        VERIFY_ARE_EQUAL(appId.ToString(), expectedToString);
+        expect(appId.ToString() == expectedToString) << fatal;
     }
 
     void ApplicationIdentifierTest::VerifyConversion(ApplicationIdentifier const & originalAppId)
@@ -92,14 +107,14 @@ namespace ServiceModelTests
 
         ApplicationIdentifier convertedAppId;
         auto error = ApplicationIdentifier::FromString(originalAppIdString, convertedAppId);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ApplicationIdentifier::FromString");
+        expect(error.IsSuccess()) << "ApplicationIdentifier::FromString" << fatal;
         wstring convertedAppIdString = convertedAppId.ToString();
 
         Trace.WriteNoise(TestSource, "OriginalAppIdString={0}, ConvertedAppIdString={1}", error);
 
-        VERIFY_IS_TRUE(originalAppId == convertedAppId, L"OriginalAppId == ConvertedAppId");
-        VERIFY_IS_TRUE(convertedAppId == originalAppId, L"ConvertedAppId == OriginalAppId");
-        VERIFY_IS_TRUE(originalAppIdString == convertedAppIdString, L"OriginalAppIdString == ConvertedAppIdString");
+        expect(originalAppId == convertedAppId) << "OriginalAppId == ConvertedAppId" << fatal;
+        expect(convertedAppId == originalAppId) << "ConvertedAppId == OriginalAppId" << fatal;
+        expect(originalAppIdString == convertedAppIdString) << "OriginalAppIdString == ConvertedAppIdString" << fatal;
     }
 
 }

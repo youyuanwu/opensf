@@ -7,10 +7,11 @@
 #include <windows.h>
 #include "Common/StringLiteral.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 Common::StringLiteral const TraceType("IntrusiveListTest");
 
@@ -40,9 +41,15 @@ namespace Common
 
     };
 
-    BOOST_FIXTURE_TEST_SUITE(IntrusiveListTestSuite,IntrusiveListTest)
+    namespace IntrusiveListTestSuite
+    {
+    struct Cases : IntrusiveListTest
+    {
+        void SmokeTest();
+        void SwapTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(SmokeTest)
+    void Cases::SmokeTest()
     {
         intrusive::list<Item> x;
         intrusive::list<Item, Item_Hook1 > y;
@@ -69,7 +76,7 @@ namespace Common
         Trace.WriteInfo(TraceType, "{0}", z);
     }
 
-    BOOST_AUTO_TEST_CASE(SwapTest)
+    void Cases::SwapTest()
     {
         {
             intrusive::list<Item> x;
@@ -78,8 +85,8 @@ namespace Common
             swap(x, y);
             Trace.WriteInfo(TraceType, "{0}", x);
             Trace.WriteInfo(TraceType, "{0}", y);
-            VERIFY_IS_TRUE(x.empty());
-            VERIFY_IS_TRUE(y.empty());
+            expect(x.empty()) << fatal;
+            expect(y.empty()) << fatal;
         }
 
         Item a('a');
@@ -97,10 +104,10 @@ namespace Common
             swap(x, y);
             Trace.WriteInfo(TraceType, "{0}", x);
             Trace.WriteInfo(TraceType, "{0}", y);
-            VERIFY_IS_TRUE(x.empty());
-            VERIFY_IS_TRUE(y.pop_front()->value() == 'a');
-            VERIFY_IS_TRUE(y.pop_front()->value() == 'b');
-            VERIFY_IS_TRUE(y.pop_front()->value() == 'c');
+            expect(x.empty()) << fatal;
+            expect(y.pop_front()->value() == 'a') << fatal;
+            expect(y.pop_front()->value() == 'b') << fatal;
+            expect(y.pop_front()->value() == 'c') << fatal;
         }
 
         {
@@ -114,10 +121,10 @@ namespace Common
             swap(x, y);
             Trace.WriteInfo(TraceType, "{0}", x);
             Trace.WriteInfo(TraceType, "{0}", y);
-            VERIFY_IS_TRUE(y.empty());
-            VERIFY_IS_TRUE(x.pop_front()->value() == 'a');
-            VERIFY_IS_TRUE(x.pop_front()->value() == 'b');
-            VERIFY_IS_TRUE(x.pop_front()->value() == 'c');
+            expect(y.empty()) << fatal;
+            expect(x.pop_front()->value() == 'a') << fatal;
+            expect(x.pop_front()->value() == 'b') << fatal;
+            expect(x.pop_front()->value() == 'c') << fatal;
         }
 
         {
@@ -131,11 +138,17 @@ namespace Common
             swap(x, y);
             Trace.WriteInfo(TraceType, "{0}", x);
             Trace.WriteInfo(TraceType, "{0}", y);
-            VERIFY_IS_TRUE(y.pop_front()->value() == 'a');
-            VERIFY_IS_TRUE(y.pop_front()->value() == 'b');
-            VERIFY_IS_TRUE(x.pop_front()->value() == 'c');
+            expect(y.pop_front()->value() == 'a') << fatal;
+            expect(y.pop_front()->value() == 'b') << fatal;
+            expect(x.pop_front()->value() == 'c') << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"IntrusiveListTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "IntrusiveListTestSuite/SmokeTest"_test = [] { Cases().SmokeTest(); };
+        "IntrusiveListTestSuite/SwapTest"_test = [] { Cases().SwapTest(); };
+    };
+    }
 }

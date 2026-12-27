@@ -14,16 +14,17 @@
 #include "Common/Path.h"
 #include "Common/TraceTaskCodes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #if !defined(PLATFORM_UNIX)
 #include "fabriccommon_.h"
 #include "fabricruntime_.h"
 #include "fabricclient_.h"
 #endif
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -35,36 +36,46 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(EnvironmentTestSuite,EnvironmentTest)
+    namespace EnvironmentTestSuite
+    {
+    struct Cases : EnvironmentTest
+    {
+        void GetEnviromentMapTest();
+        void CopyAssignmentEnvironmentTest();
+        void ProcessorCountTest();
+        void ToEnvironmentBlockTest();
+        void FileVersionTest();
+        void LastRebootTimeTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(GetEnviromentMapTest)
+    void Cases::GetEnviromentMapTest()
     {
 #if defined(PLATFORM_UNIX)
-        VERIFY_ARE_EQUAL(setenv("_TestEnvVariable1_", "_TestEnvValue1", 1), 0);
+        expect(setenv("_TestEnvVariable1_", "_TestEnvValue1", 1) == 0) << fatal;
 #else
-        VERIFY_ARE_NOT_EQUAL(::SetEnvironmentVariableW(L"_TestEnvVariable1_", L"_TestEnvValue1"), 0);
+        expect(::SetEnvironmentVariableW(L"_TestEnvVariable1_", L"_TestEnvValue1") != 0) << fatal;
 #endif
 
         EnvironmentMap envMap;
-        VERIFY_IS_TRUE(Environment::GetEnvironmentMap(envMap), L"GetEnvironmentMap");
-        VERIFY_ARE_EQUAL2(envMap[L"_TestEnvVariable1_"], L"_TestEnvValue1");
+        expect(Environment::GetEnvironmentMap(envMap)) << "GetEnvironmentMap" << fatal;
+        expect(envMap[L"_TestEnvVariable1_"] == L"_TestEnvValue1") << fatal;
     }
     
-    BOOST_AUTO_TEST_CASE(CopyAssignmentEnvironmentTest)
+    void Cases::CopyAssignmentEnvironmentTest()
     {
         EnvironmentVariable ev(L"TestKey1", L"TestVal1");
         ev = L"TestVal2";
         EnvironmentMap envMap1;
-        VERIFY_IS_TRUE(Environment::GetEnvironmentMap(envMap1), L"GetEnvironmentMap");
-        VERIFY_ARE_EQUAL2(envMap1[L"TestKey1"], L"TestVal2");
+        expect(Environment::GetEnvironmentMap(envMap1)) << "GetEnvironmentMap" << fatal;
+        expect(envMap1[L"TestKey1"] == L"TestVal2") << fatal;
         ev = L"TestVal1";
         EnvironmentMap envMap2;
-        VERIFY_IS_TRUE(Environment::GetEnvironmentMap(envMap2), L"GetEnvironmentMap");
-        VERIFY_ARE_EQUAL2(envMap2[L"TestKey1"], L"TestVal1");
+        expect(Environment::GetEnvironmentMap(envMap2)) << "GetEnvironmentMap" << fatal;
+        expect(envMap2[L"TestKey1"] == L"TestVal1") << fatal;
     }
 
 #if defined(PLATFORM_UNIX)
-    BOOST_AUTO_TEST_CASE(ProcessorCountTest)
+    void Cases::ProcessorCountTest()
     {
         std::shared_ptr<FILE> pipe(popen("grep -w \"core id\" /proc/cpuinfo | wc -l", "r"), pclose);
         char buffer[128];
@@ -73,72 +84,86 @@ namespace Common
         {
             result += buffer;
         }
-        VERIFY_ARE_EQUAL(Environment::GetNumberOfProcessors(), atoi(result.c_str()));
+        expect(Environment::GetNumberOfProcessors() == atoi(result.c_str())) << fatal;
     }
 #endif
     
 #if !defined(PLATFORM_UNIX)
-    BOOST_AUTO_TEST_CASE(ToEnvironmentBlockTest)
+    void Cases::ToEnvironmentBlockTest()
     {
         EnvironmentMap envMap;
-        VERIFY_IS_TRUE(Environment::GetEnvironmentMap(envMap), L"GetEnvironmentMap");
+        expect(Environment::GetEnvironmentMap(envMap)) << "GetEnvironmentMap" << fatal;
 
         envMap[L"_TestEnvVariable2_"] = L"_TestEnvValue2";
 
         vector<wchar_t> envBlock;
         Environment::ToEnvironmentBlock(envMap, envBlock);
         
-        VERIFY_ARE_NOT_EQUAL(::SetEnvironmentStringsW(&(envBlock.front())), 0);
+        expect(::SetEnvironmentStringsW(&(envBlock.front())) != 0) << fatal;
 
         vector<wchar_t> buffer;
         buffer.resize(36);
 
         DWORD result = ::GetEnvironmentVariableW(L"_TestEnvVariable2_", &buffer.front(), 36);
-        VERIFY_ARE_NOT_EQUAL(result, (DWORD)0);
+        expect(result != (DWORD)0) << fatal;
 
         wstring testEnvValue2(&buffer.front());
 
-        VERIFY_ARE_EQUAL2(testEnvValue2, L"_TestEnvValue2");
+        expect(testEnvValue2 == L"_TestEnvValue2") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(FileVersionTest)
+    void Cases::FileVersionTest()
     {
         ComPointer<IFabricStringResult> commonDllVersion;
         auto hr  = ::FabricGetCommonDllVersion(commonDllVersion.InitializationAddress());
         
-        VERIFY_ARE_EQUAL2(SUCCEEDED(hr), true);
+        expect(SUCCEEDED(hr) == true) << fatal;
         WriteInfo(EnvironmentTraceType, "CommonDllVersion: {0}", commonDllVersion->get_String());
 
          
         ComPointer<IFabricStringResult> runtimeDllVersion;
         hr  = ::FabricGetRuntimeDllVersion(runtimeDllVersion.InitializationAddress());
          
-        VERIFY_ARE_EQUAL2(SUCCEEDED(hr), true);
+        expect(SUCCEEDED(hr) == true) << fatal;
         WriteInfo(EnvironmentTraceType, "RuntimeDllVersion: {0}", runtimeDllVersion->get_String());
 
         ComPointer<IFabricStringResult> clientDllVersion;
         hr  = ::FabricGetClientDllVersion(clientDllVersion.InitializationAddress());
          
-        VERIFY_ARE_EQUAL2(SUCCEEDED(hr), true);
+        expect(SUCCEEDED(hr) == true) << fatal;
         WriteInfo(EnvironmentTraceType, "ClientDllVersion: {0}", clientDllVersion->get_String());
      }
 
-     BOOST_AUTO_TEST_CASE(LastRebootTimeTest)
+     void Cases::LastRebootTimeTest()
      {
          ErrorCode error(ErrorCodeValue::Success);
          DateTime nowTime = DateTime::Now();
          DateTime lastRebootTime = Environment::GetLastRebootTime();
-         VERIFY_IS_TRUE(nowTime > lastRebootTime);
+         expect(nowTime > lastRebootTime) << fatal;
 
          wstring pathToOldFile;
          DateTime oldFileWriteTime;
          Environment::GetEnvironmentVariableW(L"SystemRoot", pathToOldFile);
          Path::CombineInPlace(pathToOldFile, L"System32\\rundll32.exe");
          error = File::GetLastWriteTime(pathToOldFile, oldFileWriteTime);
-         VERIFY_IS_TRUE(error.IsSuccess());
-         VERIFY_IS_TRUE(oldFileWriteTime < lastRebootTime);
+         expect(error.IsSuccess()) << fatal;
+         expect(oldFileWriteTime < lastRebootTime) << fatal;
      }
 #endif
 
-     BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"EnvironmentTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "EnvironmentTestSuite/GetEnviromentMapTest"_test = [] { Cases().GetEnviromentMapTest(); };
+        "EnvironmentTestSuite/CopyAssignmentEnvironmentTest"_test = [] { Cases().CopyAssignmentEnvironmentTest(); };
+#if defined(PLATFORM_UNIX)
+        "EnvironmentTestSuite/ProcessorCountTest"_test = [] { Cases().ProcessorCountTest(); };
+#endif
+#if !defined(PLATFORM_UNIX)
+        "EnvironmentTestSuite/ToEnvironmentBlockTest"_test = [] { Cases().ToEnvironmentBlockTest(); };
+        "EnvironmentTestSuite/FileVersionTest"_test = [] { Cases().FileVersionTest(); };
+        "EnvironmentTestSuite/LastRebootTimeTest"_test = [] { Cases().LastRebootTimeTest(); };
+#endif
+    };
+    }
 }

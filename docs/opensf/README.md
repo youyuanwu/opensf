@@ -25,7 +25,7 @@ On Ubuntu 26.04 x86-64, install the build prerequisites and run from the reposit
 ```sh
 sudo apt install git curl zip unzip tar build-essential pkg-config cmake ninja-build clang lld libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
-    libboost-dev libcgroup-dev libicu-dev perl
+    libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
 ctest --preset linux-dev --parallel
@@ -233,9 +233,9 @@ For scanned objects it also compares Clang's import requirements with
 CMake's module maps. Leave standalone registrations, PAL sources and other
 header-only consumers unscanned when they do not import modules.
 
-`Common/boost-taef.h` provides the test macros but not the trace or formatting
-definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and
-`VERIFY_ARE_EQUAL2`, or tracing for `ENTER`, `LEAVE` and trace calls.
+Native tests import `boost.ut` for registration and assertions. Import
+`opensf.common.formatting` for SF formatting or `opensf.common.tracing`
+for trace calls.
 When a source is compiled by two targets, enable module scanning in both
 CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.cpp).
 
@@ -243,9 +243,8 @@ The native `ServiceModel` library and `ServiceModel.Test` build without
 PCHs. Module scanning is on for both targets, except for six configuration,
 resource and registration sources in the library that need only headers.
 New implementations should import the relevant domain modules rather than
-include `ServiceModel.h`. The Boost parser, serializer, size estimator and
-ModelV2 tests use focused model headers with Common imports because delayed
-module declarations can conflict with Boost's stream templates.
+include `ServiceModel.h`. The parser, serializer, size estimator and
+ModelV2 tests use focused model headers with Common imports.
 
 [opensf.servicemodel.configstores](../../opensf/modules/servicemodel/configstores.cppm)
 owns `PackageConfigStore` and `FileXmlSettingsStore`. Their `.cpp` files are
@@ -648,13 +647,13 @@ cmake --build --preset linux-release --target OpenSF.TextTraceWriter.Test
 
 ### Header diagnostics
 
-Clang 21 can suggest private PAL, glibc and Boost.Test headers instead of
+Clang 21 can suggest private PAL and glibc headers instead of
 their public interfaces, or flag `windows.h` as unused when PAL supplies its
 declarations indirectly. Keep the public includes. For those sources, add
 the following argument to the `clang-tidy-21` command:
 
 ```sh
--config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
+-config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
 ```
 
 If Clang attributes a SAL annotation to a private PAL header, keep the public
@@ -699,8 +698,9 @@ inputs, not logs or node data left by earlier runs.
 
 ## Test layout
 
-OpenSF unit and integration tests use [Boost.UT](https://github.com/boost-ext/ut)
-(`bext-ut`), a separate framework from Boost.Test. Use `import boost.ut;`
+OpenSF unit and integration tests and the inherited native suites use
+[bext-ut](https://github.com/boost-ext/ut). The native build does not need
+system Boost headers or libraries. Use `import boost.ut;`
 after any headers. The module re-exports `std`, so no separate standard
 library import is needed. Register standalone SDK tests in `common/Name.Test.cpp` with
 `add_opensf_test(Name timeout_seconds dependencies...)` in
@@ -716,11 +716,13 @@ the same libc++ module as Common without linking Common itself.
 [OpenSF.Net.Test](../../opensf/tests/common/Net.Test.cpp)
 do not use the SF test host or require a running cluster under CTest.
 
-For tests that need native SF configuration and tracing, use
-`add_sf_test(Name UT source.cpp CONFIG path/to/fixture.exe.cfg)` and define
-`main()` in the test source. This shares the native test host without linking
-the Boost.Test runner. The inherited SF suites in `src/prod/` still use
-Boost.Test. The KTL timer test uses the KTL build settings.
+For tests that need the native SF test host, use
+`add_sf_test(Name source.cpp CONFIG path/to/fixture.exe.cfg)`.
+Register cases in `boost::ut::suite` with names like `"Suite/Case"_test`.
+Construct a new fixture inside each case, not during registration.
+`LOAD_CONFIG` initializes SF configuration before the tests run;
+`LOAD_TRACING` also loads trace settings. Use `CUSTOM_MAIN` for executables
+with their own `main()`. The KTL timer test uses the KTL build settings.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 The Linux PAL keeps the `InitOnceExecuteOnce` interface and pointer-sized
@@ -1583,17 +1585,18 @@ cases are built but excluded from the default run:
   installation tests that write to the user's CoreFX store.
 - Transport: dual and wildcard/hostname listeners, TCP drain and connection
   throttle stress tests. The original manual cross-platform and CA-signed
-  certificate suites remain disabled by Boost.Test.
+  certificate suites are also opt-in.
 - ImageStore: `TestParallelUploads` and `TestParallelUploadsAndDownloads`
   create and copy multi-gigabyte files. The parallel archive download test
   runs by default.
 
-To run an opt-in Boost.Test case, invoke its executable with `--run_test` from the
-corresponding working directory, for example:
+The `manual` tag excludes these cases from default runs. Use
+`--list-test-names-only` to list a suite's cases. To run one, pass its
+full name from the corresponding working directory, for example:
 
 ```sh
 (cd out/build/linux-release/src/prod/src/Common/test &&
-    ../../../../../test/Common.Test --run_test=TimerTests/ScaleTest)
+    ../../../../../test/Common.Test TimerTests/ScaleTest)
 ```
 
 KTL coverage remains selective. `Common.Test` runs `KtlProxyTestSuite` to
@@ -1937,8 +1940,8 @@ index. Use `SubsystemTypes.h` for subsystem wiring rather than
 Native `objects_FailoverCommon` scans all implementations for modules and
 uses no PCH. [opensf.failover.requests](../../opensf/modules/failover/requests.cppm)
 shares FM identity, node-up package selection and retry declarations with
-RA tests. It forward declares the serialized values so Boost's stream
-templates do not depend on KTL's delayed parsing. Include
+RA tests. It forward declares serialized values to avoid a dependency on
+KTL's delayed parsing. Include
 [FailoverUnitIdTypes.h](../../src/prod/src/ServiceModel/reliability/failover/FailoverUnitIdTypes.h)
 when a test needs the complete partition identifier.
 
@@ -1973,8 +1976,7 @@ and PCH injection off for both compilations. Do not include `stdafx.h`,
 `fm.public.h` or `FM.Internal.h` in module consumers.
 
 Native `objects_FailoverRA` and `RA.Test` also build without PCHs. Both
-scan target-wide except for the standalone Boost initialization function
-in `stdafx.cpp`. Do not include `Ra.Stdafx.h`, `stdafx.h`, `ra.public.h`,
+scan target-wide. Do not include `Ra.Stdafx.h`, `stdafx.h`, `ra.public.h`,
 `RA.Internal.h` or `RATestHeaders.h` in these targets.
 
 The [RA interfaces](../../opensf/modules/failover/ra) share scheduling,
@@ -1987,9 +1989,8 @@ and `ProxyEventSource.cpp`, and preserve the explicit state labels, especially
 
 For tests, import `opensf.failover.ra.testing` for assertions, clocks and
 update fixtures, or `opensf.failover.ra.scenarios` for message-driven
-scenarios. Keep `Common/boost-taef.h` in each test for registration macros.
-The scenarios module instantiates representative message, verification,
-entity and Boost.Test templates before import. For tests needing concrete types from delayed
+scenarios. The scenarios module instantiates representative message,
+verification and entity templates before import. For tests needing concrete types from delayed
 templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
 stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
 `Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).
@@ -2034,7 +2035,7 @@ Native `LoadBalancing.Test` scans all 19 sources without a PCH. Use
 the mock Failover Manager and `PLBConfigScope.h` for scoped PLB settings.
 Import `opensf.failover.config` when a test adjusts failover settings.
 The suite runs the original Linux placement and balancing tests in their
-default configuration using the shared Boost.Test host. Allow about two
+default configuration using the shared native test host. Allow about two
 minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers
 configuration, throttling, rebuild, state transitions and service and failover
 unit caches. `RA.Test` exercises reconfiguration, replica lifecycle, queries,

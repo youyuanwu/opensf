@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -22,19 +23,19 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestPLBBalancing() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestPLBBalancing()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
             Trace.WriteInfo("PLBBalancingTestSource", "Destructor called.");
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         void BalancingWithStandByReplicaHelper(wstring testName, PlacementAndLoadBalancing & plb);
 
@@ -63,7 +64,165 @@ namespace PlacementAndLoadBalancingUnitTest
         shared_ptr<TestFM> fm_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBBalancingSuite, TestPLBBalancing)
+    namespace TestPLBBalancingSuite
+    {
+    struct Cases : TestPLBBalancing
+    {
+        void BalancingBasicTest();
+        void BalancingMultipleServiceDomainsBasicTest();
+        void BalancingPreferredPrimary();
+        void BalancingWithBuiltInMetricTest();
+        void BalancingWithCapacityTest();
+        void BalancingWithCustomMetricTest();
+        void BalancingWithBalancingThresholdTest();
+        void BalancingWithBalancingThresholdTest2();
+        void BalancingWithScopedBalancingThresholdTest();
+        void BalancingWithActivityThresholdTest();
+        void BalancingWithActivityThresholdTest2();
+        void BalancingWithFaultDomainTest();
+        void BalancingWithFaultAndUpgradeDomainTest1();
+        void BalancingWithQuorumBasedSfrpCaseFdWithSixthNodeTest();
+        void BalancingWithQuorumBasedSfrpCaseUdWithSixthNodeTest();
+        void BalancingWithQuorumBasedFaultDomainTest();
+        void BalancingWithQuorumBasedFaultAndUpgradeDomainTest();
+        void BalancingByPercentage();
+        void ReservationOfLoadWithBalancingByPercentage();
+        void BalancingWithAffinityTest();
+        void BalancingWithAffinityTest2();
+        void BalancingWithAffinityTest3();
+        void BalancingWithNonMovableReplicasTest();
+        void BalancingWithManySingletonServicesTest();
+        void BalancingWithManySingletonServicesMixedWithPartitionedServicesTest();
+        void BalancingWithEmptyPlacementObjectTest();
+        void BalancingWithScoreImprovementThresholdTest();
+        void BalancingWithSwapPrimaryThrottlingTest();
+        void BalancingUnstableFUsTest();
+        void BalancingMinimizeUnnecessaryMovementsTest();
+        void BalancingMinimizeUnnecessaryMovementsTest2();
+        void BalancingMinimizeUnnecessaryMovementsOptimalTest();
+        void BalancingWithInvalidFaultDomainTest();
+        void BalancingWithInvalidFaultDomainTestWithDelay();
+        void BalancingWithServiceTypeBlockListTest();
+        void BalancingWithServiceTypeBlockListTest2();
+        void BalancingInitialTemperatureTest();
+        void BalancingPlacementObjectCreationVerificationTest();
+        void BalancingWithPrimaryReplicaFDConstraintsTest();
+        void BalancingWithPrimaryReplicaFDConstraintsTest2();
+        void BalancingWithFDNonpackingDistributionTest();
+        void BalancingWithFailoverUnitVersionChangeEverythingDropped();
+        void BalancingShouldSwapTest();
+        void BalancingShouldNotSwapTest();
+        void DefragShouldNotWorkTest();
+        void ResetPartitionLoadTest();
+        void DefragShouldWorkWithoutBalancingPartitionsTest();
+        void DefragShouldWorkTest();
+        void DefragShouldSwapTest();
+        void DefragShouldNotSwapTest();
+        void DefragWithHighMoveCost();
+        void DefragTogetherWithBalancingTest();
+        void DefragTogetherWithBalancingPerformDefragSwapToOverloadedTest();
+        void DefragTogetherWithBalancingPerformBalancingSwapToOverloadedTest();
+        void DefragMoveOvercommitInIntermediateStateTest();
+        void DefragSwapOvercommitInIntermediateStateTest();
+        void BalancingWithMoveCost();
+        void BalancingWithMoveCostIgnored();
+        void BalancingWithZeroSwapCost();
+        void BalancingWithHighSwapCost();
+        void BalancingWithDeletingServiceSplitDomainTest1();
+        void BalancingWithDeletingServiceSplitDomainTest2();
+        void BalancingWithSeparateSecondaryLoadTest();
+        void BalancingNodeLoadsTrace();
+        void BalancingNodeLoadsTrace2();
+        void BalancingWithToBeDroppedReplicasTest();
+        void BalancingWithNodeDeactivationTest();
+        void BalancingNotNeededWithDeactivatedNodeBelowAvgTest();
+        void BalancingNotNeededWithDeactivatedNodeAboveAvgTest();
+        void BalancingNeededWithDeactivatedNodeBelowAvgTest();
+        void BalancingNeededWithDeactivatedNodeAboveAvgTest();
+        void DefragNotNeededWithEmptyDeactivatedNodeTest();
+        void DefragNotNeededWithNotEmptyDeactivatedNodeTest();
+        void DefragNeededWithEmptyDeactivatedNodeTest();
+        void DefragNeededWithNotEmptyDeactivatedNodeTest();
+        void DefragmentationAssertsWhenNodeRestarts();
+        void DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest();
+        void DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest();
+        void DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest();
+        void DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest();
+        void DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesLessThenNumberOfDomainsTest();
+        void DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesMoreThenNumberOfDomainsTest();
+        void DefragPercentOfEmptyNodesInClusterNotTriggeringDefragTest();
+        void DefragNumberOfEmptyNodesInClusterTriggeringDefragTest();
+        void BalancingWithLocalDomainsOnly();
+        void BalancingWithLocalDomainsAndGlobalDomain();
+        void BalancingWithImbalancedLocalDomains();
+        void BalancingWithApplicationBasicTest1();
+        void BalancingWithoutApplicationBasicTest1();
+        void BalancingWithApplicationCommonMetricsTest();
+        void DefragWithAppGroupsCapacity();
+        void BalancingNotInterruptedByCriticalInTransitionFuUpdatesTest();
+        void BalancingNotInterruptedByNonCriticalFuUpdatesTest();
+        void BalancingWithLimitedMaxPercentageToMoveTest();
+        void BalancingWithGlobalMovementThrottlingTest();
+        void BalancingWithGlobalPercentageThrottlingTest();
+        void BalancingWithBalancingThresholdThrottlingTest();
+        void BalancingWithBalancingPercentageThrottlingTest();
+        void BalancingWithGlobalMovementThrottlingAndMultipleServiceDomainsTest();
+        void BalancingWithStandByReplicaTest();
+        void BalancingWithStandByReplicaAndNoTransientOvercommitTest();
+        void BalancingWithThrottlingMultipleRefreshTest();
+        void BalancingWithBigLoads();
+        void BalancingWithStaticConstraintsTest();
+        void BalancingPartitionInQuorumLostTest();
+        void BalancingWithAffinityAndReportLoadTest();
+        void BalancingWithDownNodes();
+        void BalancingWithDownNodesAndReplicasOnThem();
+        void BalancingInterruptedByFuUpdatesTest();
+        void BalancingInterruptedByServiceTypeUpdateExistingServiceTypeTest();
+        void BalancingInterruptedByServiceTypeUpdateBlockListTest();
+        void BalancingInterruptedByServiceTypeUpdateBlockListEmptyTest();
+        void BalancingInterruptedByApplicationUpdateScaleoutTest();
+        void BalancingInterruptedByApplicationUpdateNoScaleoutTest();
+        void DefragNotNeededWithBlocklistedMetricTest();
+        void DefragNeededWithBlocklistedMetricTest();
+        void PercentageOfEmptyNodesDefragNeededTest();
+        void BalancingNeededWithBlocklistedMetricTest();
+        void BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest();
+        void BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest1();
+        void BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeComplexTest();
+        void BalancingNeededWithBlocklistedMetricStatelessTest();
+        void BalancingNotNeededWithBlocklistedMetricStatelessTest1();
+        void BalancingNotNeededWithBlocklistedMetricAndAppOnEveryNodeTest();
+        void BalancingNeededWithBlocklistedMetricAndAppOnEveryNodeTest();
+        void DefragBalancedStartVerifyEmptyNodes();
+        void DefragBalancedStartVerifyEmptyNodesWithEmptyNodeThreshold();
+        void DefragOneMoreEmptyNodeNeeded();
+        void DefragBalancedStartVerifyEmptyNodesInDifferentDomains();
+        void DefragNodesWithReservationOverlapping();
+        void DefragTelemetryTest();
+        void DefragMultiplePartitionsServicesOverlappingWithBlocklistedNodes();
+        void DefragReservationWithNodesWithLowerCapacityThanRequired();
+        void DefragReservationWithBlocklistedNodes();
+        void DefragMultipleMetricsPickMaxCapacityForReservation();
+        void DefragBalancedStartVerifyEmptyNodesInDifferentDomainsMultiplePartitionServices();
+        void LoadReservationWithDifferentNodeCapacityTest();
+        void DefragScopedTriggeringEmptyNodesPositive();
+        void DefragScopedTriggeringEmptyNodesNegative();
+        void DefragScopedTriggeringBalancingThresholdNegative();
+        void DefragScopedTriggeringBalancingThresholdNegative2();
+        void DefragScopedTriggeringBalancingThresholdPositive();
+        void DefragScopedNonEmptyNodesWeightTest();
+        void RestrictedDefragBasicTest();
+        void RestrictedDefragTestEmptyNodes();
+        void RestrictedDefragTestEmptyNodesAcrossDomains();
+        void RestrictedDefragTestWithDeactivatedNodes();
+        void BalancingDuringApplicationUpgrade();
+        void BalancingDuringMultipleApplicationUpgrade();
+        void BalancingDuringApplicationUpgradeDifferentDomains();
+        void BalancingStartTemperatureTest();
+        void StatelessServicesPlacementAndBalancingTest();
+        void LoadBalancingWithShouldDisappearLoadTest();
+        void LoadBalancingWithShouldDisappearLoadTestFeatureSwitchOff();
+    };
         /*
         BOOST_AUTO_TEST_CASE(BalancingWithGlobalAndIsolatedMetricTest2)
         {
@@ -74,7 +233,7 @@ namespace PlacementAndLoadBalancingUnitTest
         BalancingWithToBePlacedReplicasTest();
         }*/
 
-        BOOST_AUTO_TEST_CASE(BalancingBasicTest)
+        void Cases::BalancingBasicTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingBasicTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -101,13 +260,13 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //simply spread primary replicas first, then spread secondary replicas
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary *=>2", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary *=>4", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move secondary *=>0", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary *=>2", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary *=>4", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move secondary *=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingMultipleServiceDomainsBasicTest)
+    void Cases::BalancingMultipleServiceDomainsBasicTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingMultipleServiceDomainsBasicTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -135,11 +294,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(static_cast<uint64>(plb.GetServiceDomains().size()), fm_->numberOfUpdatesFromPLB);
+        expect(4u == actionList.size()) << fatal;
+        expect(static_cast<uint64>(plb.GetServiceDomains().size()) == fm_->numberOfUpdatesFromPLB) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingPreferredPrimary)
+    void Cases::BalancingPreferredPrimary()
     {
         Trace.WriteInfo("PLBBalancingTestSource", " BalancingPreferredPrimary ");
 
@@ -161,7 +320,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"* swap primary 0<=>1", value)));
+        expect(2 == CountIf(actionList, ActionMatch(L"* swap primary 0<=>1", value))) << fatal;
 
         fm_->Clear();
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 1, CreateReplicas(L"S/0/L,P/1"), 0, upgradingFlag));
@@ -175,7 +334,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NoActionNeeded");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithBuiltInMetricTest)
+    void Cases::BalancingWithBuiltInMetricTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithBuiltInMetricTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -216,12 +375,12 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //every node will have 1 replica and 2 replica+instance
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move * 1=>3", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2|3 move * 3=>1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move * 1=>3", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"2|3 move * 3=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithCapacityTest)
+    void Cases::BalancingWithCapacityTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithCapacityTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -245,11 +404,11 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //node0 has a capacity of 25, so there should only have 25 move
-        VERIFY_ARE_EQUAL(25u, actionList.size());
-        VERIFY_ARE_EQUAL(25, CountIf(actionList, ActionMatch(L"* move instance 1=>0", value)));
+        expect(25u == actionList.size()) << fatal;
+        expect(25 == CountIf(actionList, ActionMatch(L"* move instance 1=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithCustomMetricTest)
+    void Cases::BalancingWithCustomMetricTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithCustomMetricTest");
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, false);
@@ -300,7 +459,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyNodeLoadQuery(plb, 2, L"MyMetric", 10);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithBalancingThresholdTest)
+    void Cases::BalancingWithBalancingThresholdTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithBalancingThresholdTest");
         PLBConfig::KeyDoubleValueMap balancingThresholds;
@@ -351,7 +510,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
 
         fm_->Clear();
 
@@ -366,10 +525,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_IS_TRUE(actions.size() > 0u);
+        expect(actions.size() > 0u) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithBalancingThresholdTest2)
+    void Cases::BalancingWithBalancingThresholdTest2()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithBalancingThresholdTest2");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -409,7 +568,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
 
         fm_->Clear();
 
@@ -420,10 +579,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_IS_TRUE(actions.size() > 0u);
+        expect(actions.size() > 0u) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithScopedBalancingThresholdTest)
+    void Cases::BalancingWithScopedBalancingThresholdTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithScopedBalancingThresholdTest");
         PLBConfig::KeyDoubleValueMap balancingThresholds;
@@ -481,7 +640,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
 
         fm_->Clear();
 
@@ -497,10 +656,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_IS_TRUE(actions.size() > 0u);
+        expect(actions.size() > 0u) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithActivityThresholdTest)
+    void Cases::BalancingWithActivityThresholdTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithActivityThresholdTest");
         PLBConfig::KeyIntegerValueMap activityThresholds;
@@ -537,7 +696,7 @@ namespace PlacementAndLoadBalancingUnitTest
         map<Guid, FailoverUnitMovement> const& actions = fm_->MoveActions;
 
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
 
         fm_->Clear();
 
@@ -548,10 +707,10 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType2"), set<NodeId>()));
 
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_IS_TRUE(actions.size() > 0u);
+        expect(actions.size() > 0u) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithActivityThresholdTest2)
+    void Cases::BalancingWithActivityThresholdTest2()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithActivityThresholdTest2");
         PLBConfig::KeyIntegerValueMap activityThresholds;
@@ -607,7 +766,7 @@ namespace PlacementAndLoadBalancingUnitTest
         map<Guid, FailoverUnitMovement> const& actions = fm_->MoveActions;
 
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
 
         fm_->Clear();
 
@@ -618,10 +777,10 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType2"), set<NodeId>()));
 
         fm_->RefreshPLB(Stopwatch::Now());
-        VERIFY_IS_TRUE(actions.size() > 0u);
+        expect(actions.size() > 0u) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithFaultDomainTest)
+    void Cases::BalancingWithFaultDomainTest()
     {
         wstring testName = L"BalancingWithFaultDomainTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -704,7 +863,7 @@ namespace PlacementAndLoadBalancingUnitTest
         }
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithFaultAndUpgradeDomainTest1)
+    void Cases::BalancingWithFaultAndUpgradeDomainTest1()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithFaultAndUpgradeDomainTest1");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -737,11 +896,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() > 0u);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * *=>*", value)) > 0);
+        expect(actionList.size() > 0u) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * *=>*", value)) > 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithQuorumBasedSfrpCaseFdWithSixthNodeTest)
+    void Cases::BalancingWithQuorumBasedSfrpCaseFdWithSixthNodeTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithQuorumBasedSfrpCaseFdWithSixthNodeTest");
         PLBConfigScopeChange(QuorumBasedReplicaDistributionPerUpgradeDomains, bool, true);
@@ -781,13 +940,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() > 0u);
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary *=>5", value)));
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move secondary *=>5", value)) > 2);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move secondary 2|3|4=>5", value)) > 1);
+        expect(actionList.size() > 0u) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary *=>5", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move secondary *=>5", value)) > 2) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move secondary 2|3|4=>5", value)) > 1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithQuorumBasedSfrpCaseUdWithSixthNodeTest)
+    void Cases::BalancingWithQuorumBasedSfrpCaseUdWithSixthNodeTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithQuorumBasedSfrpCaseUdWithSixthNodeTest");
         PLBConfigScopeChange(QuorumBasedReplicaDistributionPerUpgradeDomains, bool, true);
@@ -827,13 +986,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() > 0u);
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary *=>5", value)));
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move secondary *=>5", value)) > 2);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move secondary 2|3|4=>5", value)) > 1);
+        expect(actionList.size() > 0u) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary *=>5", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move secondary *=>5", value)) > 2) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move secondary 2|3|4=>5", value)) > 1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithQuorumBasedFaultDomainTest)
+    void Cases::BalancingWithQuorumBasedFaultDomainTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithQuorumBasedFaultDomainTest");
         PLBConfigScopeChange(MaxSimulatedAnnealingIterations, int, 50);
@@ -890,7 +1049,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() < 23u);
+        expect(actionList.size() < 23u) << fatal;
 
         fm_->ApplyActions();
         fm_->UpdatePlb();
@@ -918,7 +1077,7 @@ namespace PlacementAndLoadBalancingUnitTest
         }
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithQuorumBasedFaultAndUpgradeDomainTest)
+    void Cases::BalancingWithQuorumBasedFaultAndUpgradeDomainTest()
     {
         wstring testName = L"BalancingWithQuorumBasedFaultAndUpgradeDomainTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -1023,7 +1182,7 @@ namespace PlacementAndLoadBalancingUnitTest
         }
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingByPercentage)
+    void Cases::BalancingByPercentage()
     {
         // Test scenario there are 4 types of nodes with capacities 10/20/30/40
         // All replicas are on node 3, and they suppose to get balanced
@@ -1092,17 +1251,17 @@ namespace PlacementAndLoadBalancingUnitTest
         // Ideal balance would be 1/1/2/2/3/3/4/4 replicas on nodes 0-7, and in the start all replicas were on node 3
         // Small deviations from ideal balance are allowed
 
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 3=>0|1", value)) >= 1);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 3=>0|1", value)) <= 3);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 3=>2", value)) >= 1);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 3=>2", value)) <= 3);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 3=>4|5", value)) >= 5);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 3=>4|5", value)) <= 7);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 3=>6|7", value)) >= 7);
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 3=>6|7", value)) <= 9);
+        expect(CountIf(actionList, ActionMatch(L"* move * 3=>0|1", value)) >= 1) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * 3=>0|1", value)) <= 3) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * 3=>2", value)) >= 1) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * 3=>2", value)) <= 3) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * 3=>4|5", value)) >= 5) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * 3=>4|5", value)) <= 7) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * 3=>6|7", value)) >= 7) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * 3=>6|7", value)) <= 9) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ReservationOfLoadWithBalancingByPercentage)
+    void Cases::ReservationOfLoadWithBalancingByPercentage()
     {
         // Scenario:
         // Nodes:        0   1   2   3   4   5   6   7   8   9  10  11
@@ -1266,13 +1425,13 @@ namespace PlacementAndLoadBalancingUnitTest
             }
         }
         // Nodes must be emptied. Expectation is that all the other nodes will be perfectly balanced, but criteria os lowered to 9/10
-        VERIFY_IS_TRUE(emptyNodes == 2);
-        VERIFY_IS_TRUE(balancedNodes >= 9);
+        expect(emptyNodes == 2) << fatal;
+        expect(balancedNodes >= 9) << fatal;
         // Prem services shouldn't be moved
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"60|61 move * *=>*", value)), 0);
+        expect(CountIf(actionList, ActionMatch(L"60|61 move * *=>*", value)) == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithAffinityTest)
+    void Cases::BalancingWithAffinityTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithAffinityTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -1300,14 +1459,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"0 move primary *=>2", value)), CountIf(actionList, ActionMatch(L"1 move primary *=>2", value)));
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"0 move secondary *=>2", value)), CountIf(actionList, ActionMatch(L"1 move secondary *=>2", value)));
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"2 move primary *=>2", value)), CountIf(actionList, ActionMatch(L"3 move primary *=>2", value)));
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"2 move secondary *=>2", value)), CountIf(actionList, ActionMatch(L"3 move secondary *=>2", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"0 move primary *=>2", value)) == CountIf(actionList, ActionMatch(L"1 move primary *=>2", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"0 move secondary *=>2", value)) == CountIf(actionList, ActionMatch(L"1 move secondary *=>2", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"2 move primary *=>2", value)) == CountIf(actionList, ActionMatch(L"3 move primary *=>2", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"2 move secondary *=>2", value)) == CountIf(actionList, ActionMatch(L"3 move secondary *=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithAffinityTest2)
+    void Cases::BalancingWithAffinityTest2()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithAffinityTest2: simulate lync's 3 nodes scenario");
         vector<ServiceMetric> metrics;
@@ -1360,11 +1519,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(4, CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(4 == CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithAffinityTest3)
+    void Cases::BalancingWithAffinityTest3()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithAffinityTest3");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -1393,11 +1552,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"* move primary 0=>*", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(L"* move primary 0=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithNonMovableReplicasTest)
+    void Cases::BalancingWithNonMovableReplicasTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithNonMovableReplicasTest");
 
@@ -1436,10 +1595,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(0u, fm_->MoveActions.size());
+        expect(0u == fm_->MoveActions.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithManySingletonServicesTest)
+    void Cases::BalancingWithManySingletonServicesTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithManySingletonServicesTest");
         PLBConfigScopeChange(FastBalancingTemperatureDecayRate, double, 0.6);
@@ -1465,7 +1624,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // TODO: more robust validation
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithManySingletonServicesMixedWithPartitionedServicesTest)
+    void Cases::BalancingWithManySingletonServicesMixedWithPartitionedServicesTest()
     {
         wstring testName = L"BalancingWithManySingletonServicesMixedWithPartitionedServicesTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -1538,10 +1697,10 @@ namespace PlacementAndLoadBalancingUnitTest
         int totalPartitionCount = singletonServiceCount + partitionedServiceCount * partitionCount;
         int replicaPerNode = totalPartitionCount / nodeCount;
 
-        VERIFY_ARE_EQUAL(replicaPerNode, CountIf(actionList, ActionMatch(L"* move primary *=>1", value)));
-        VERIFY_ARE_EQUAL(replicaPerNode, CountIf(actionList, ActionMatch(L"* move primary *=>2", value)));
-        VERIFY_ARE_EQUAL(replicaPerNode, CountIf(actionList, ActionMatch(L"* move primary *=>3", value)));
-        VERIFY_ARE_EQUAL(replicaPerNode, CountIf(actionList, ActionMatch(L"* move primary *=>4", value)));
+        expect(replicaPerNode == CountIf(actionList, ActionMatch(L"* move primary *=>1", value))) << fatal;
+        expect(replicaPerNode == CountIf(actionList, ActionMatch(L"* move primary *=>2", value))) << fatal;
+        expect(replicaPerNode == CountIf(actionList, ActionMatch(L"* move primary *=>3", value))) << fatal;
+        expect(replicaPerNode == CountIf(actionList, ActionMatch(L"* move primary *=>4", value))) << fatal;
 
         // verify the local domain for one of the partitioned service is balanced
         int replicaPerNodeForPartitionedService = partitionCount / nodeCount;
@@ -1550,13 +1709,13 @@ namespace PlacementAndLoadBalancingUnitTest
         {
             partitionIdPattern += (i == 0 ? L"" : L"|") + StringUtility::ToWString(i + singletonServiceCount / 2);
         }
-        VERIFY_ARE_EQUAL(replicaPerNodeForPartitionedService, CountIf(actionList, ActionMatch(partitionIdPattern + L" move primary *=>1", value)));
-        VERIFY_ARE_EQUAL(replicaPerNodeForPartitionedService, CountIf(actionList, ActionMatch(partitionIdPattern + L" move primary *=>2", value)));
-        VERIFY_ARE_EQUAL(replicaPerNodeForPartitionedService, CountIf(actionList, ActionMatch(partitionIdPattern + L" move primary *=>3", value)));
-        VERIFY_ARE_EQUAL(replicaPerNodeForPartitionedService, CountIf(actionList, ActionMatch(partitionIdPattern + L" move primary *=>4", value)));
+        expect(replicaPerNodeForPartitionedService == CountIf(actionList, ActionMatch(partitionIdPattern + L" move primary *=>1", value))) << fatal;
+        expect(replicaPerNodeForPartitionedService == CountIf(actionList, ActionMatch(partitionIdPattern + L" move primary *=>2", value))) << fatal;
+        expect(replicaPerNodeForPartitionedService == CountIf(actionList, ActionMatch(partitionIdPattern + L" move primary *=>3", value))) << fatal;
+        expect(replicaPerNodeForPartitionedService == CountIf(actionList, ActionMatch(partitionIdPattern + L" move primary *=>4", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithEmptyPlacementObjectTest)
+    void Cases::BalancingWithEmptyPlacementObjectTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithEmptyPlacementObjectTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -1578,10 +1737,10 @@ namespace PlacementAndLoadBalancingUnitTest
         // The placement object will contain no services, partitions or replicas
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(0u, GetActionRawCount(fm_->MoveActions));
+        expect(0u == GetActionRawCount(fm_->MoveActions)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithScoreImprovementThresholdTest)
+    void Cases::BalancingWithScoreImprovementThresholdTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithScoreImprovementThresholdTest");
         PLBConfigScopeChange(ScoreImprovementThreshold, double, 0.1);
@@ -1620,10 +1779,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(0u, actions.size());
+        expect(0u == actions.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithSwapPrimaryThrottlingTest)
+    void Cases::BalancingWithSwapPrimaryThrottlingTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithSwapPrimaryThrottlingTest");
         PLBConfigScopeChange(SwapPrimaryThrottlingEnabled, bool, true);
@@ -1661,11 +1820,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(5u, CountIf(
-            actionList, ActionMatch(L"* move primary *=>*", value) + ActionMatch(L"* swap primary *<=>*", value)));
+        expect(5u == CountIf(
+            actionList, ActionMatch(L"* move primary *=>*", value) + ActionMatch(L"* swap primary *<=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingUnstableFUsTest)
+    void Cases::BalancingUnstableFUsTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingUnstableFUsTest");
         PLBConfigScopeChange(MoveExistingReplicaForPlacement, bool, false);
@@ -1706,11 +1865,11 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         //should have 3 movements
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(3, CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(3 == CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingMinimizeUnnecessaryMovementsTest)
+    void Cases::BalancingMinimizeUnnecessaryMovementsTest()
     {
         wstring testName = L"BalancingMinimizeUnnecessaryMovementsTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -1764,15 +1923,15 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(30u, actionList.size());
-        VERIFY_ARE_EQUAL(20, CountIf(actionList, ActionMatch(L"* move primary 0=>*", value)));
-        VERIFY_ARE_EQUAL(10, CountIf(actionList, ActionMatch(L"* move primary 1=>*", value)));
-        VERIFY_ARE_EQUAL(10, CountIf(actionList, ActionMatch(L"* move primary *=>7", value)));
-        VERIFY_ARE_EQUAL(10, CountIf(actionList, ActionMatch(L"* move primary *=>8", value)));
-        VERIFY_ARE_EQUAL(10, CountIf(actionList, ActionMatch(L"* move primary *=>9", value)));
+        expect(30u == actionList.size()) << fatal;
+        expect(20 == CountIf(actionList, ActionMatch(L"* move primary 0=>*", value))) << fatal;
+        expect(10 == CountIf(actionList, ActionMatch(L"* move primary 1=>*", value))) << fatal;
+        expect(10 == CountIf(actionList, ActionMatch(L"* move primary *=>7", value))) << fatal;
+        expect(10 == CountIf(actionList, ActionMatch(L"* move primary *=>8", value))) << fatal;
+        expect(10 == CountIf(actionList, ActionMatch(L"* move primary *=>9", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingMinimizeUnnecessaryMovementsTest2)
+    void Cases::BalancingMinimizeUnnecessaryMovementsTest2()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingMinimizeUnnecessaryMovementsTest2");
         PLBConfigScopeChange(MaxPercentageToMove, double, 0.5);
@@ -1799,10 +1958,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(200u, fm_->MoveActions.size());
+        expect(200u == fm_->MoveActions.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingMinimizeUnnecessaryMovementsOptimalTest)
+    void Cases::BalancingMinimizeUnnecessaryMovementsOptimalTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingMinimizeUnnecessaryMovementsOptimalTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -1843,10 +2002,10 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         // this solution will not be discovered by the overflow->underflow only search, but will be found by the more exhaustive search
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithInvalidFaultDomainTest)
+    void Cases::BalancingWithInvalidFaultDomainTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithInvalidFaultDomainTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -1865,14 +2024,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, count_if(actionList.begin(), actionList.end(), [](wstring const& a)
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == count_if(actionList.begin(), actionList.end(), [](wstring const& a)
         {
             return ActionMatch(L"* move * *=>0", a);
-        }));
+        })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithInvalidFaultDomainTestWithDelay)
+    void Cases::BalancingWithInvalidFaultDomainTestWithDelay()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithInvalidFaultDomainTestWithDelay");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -1898,7 +2057,7 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList0 = GetActionListString(fm_->MoveActions);
 
         //System is bootstrapping so NewNode Throttling partially delays FD/UD violation-fixes.
-        VERIFY_ARE_EQUAL(0u, actionList0.size());
+        expect(0u == actionList0.size()) << fatal;
 
         {
             PLBConfigScopeChange(ConstraintFixPartialDelayAfterNodeDown, Common::TimeSpan, Common::TimeSpan::FromSeconds(0));
@@ -1910,15 +2069,15 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(1, count_if(actionList.begin(), actionList.end(), [](wstring const& a)
+        expect(1 == count_if(actionList.begin(), actionList.end(), [](wstring const& a)
         {
             return ActionMatch(L"* move * *=>0", a);
-        }));
+        })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithServiceTypeBlockListTest)
+    void Cases::BalancingWithServiceTypeBlockListTest()
     {
         wstring testName = L"BalancingWithServiceTypeBlockListTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -1973,12 +2132,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(12u, actionList.size());
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"* move * *=>4", value)));
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"* move * *=>5", value)));
+        expect(12u == actionList.size()) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(L"* move * *=>4", value))) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(L"* move * *=>5", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithServiceTypeBlockListTest2)
+    void Cases::BalancingWithServiceTypeBlockListTest2()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithServiceTypeBlockListTest2: should not move service type disabled replicas for balancing");
 
@@ -2019,11 +2178,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"* move * 0=>*", value)));
-        VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(L"* move * 1=>*", value)) > 0);
+        expect(0 == CountIf(actionList, ActionMatch(L"* move * 0=>*", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move * 1=>*", value)) > 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingInitialTemperatureTest)
+    void Cases::BalancingInitialTemperatureTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingInitialTemperatureTest");
         PLBConfig & config = PLBConfig::GetConfig();
@@ -2107,10 +2266,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_TRUE(actionList.size() > 0);
+        expect(actionList.size() > 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingPlacementObjectCreationVerificationTest)
+    void Cases::BalancingPlacementObjectCreationVerificationTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingPlacementObjectCreationVerificationTest");
         PLBConfigScopeChange(MaxMovementExecutionTime, TimeSpan, TimeSpan::FromTicks(0));
@@ -2139,7 +2298,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithPrimaryReplicaFDConstraintsTest)
+    void Cases::BalancingWithPrimaryReplicaFDConstraintsTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithPrimaryReplicaFDConstraintsTest");
         PLBConfigScopeChange(MaxSimulatedAnnealingIterations, int, 50);
@@ -2175,13 +2334,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_TRUE(actionList.size() > 0);
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"* move primary 0=>*", value)));
+        expect(actionList.size() > 0) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(L"* move primary 0=>*", value))) << fatal;
 
     }
 
     // Test with all nodes down in the preferred domain scenarios
-    BOOST_AUTO_TEST_CASE(BalancingWithPrimaryReplicaFDConstraintsTest2)
+    void Cases::BalancingWithPrimaryReplicaFDConstraintsTest2()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithPrimaryReplicaFDConstraintsTest2");
         PLBConfigScopeChange(MaxSimulatedAnnealingIterations, int, 50);
@@ -2201,12 +2360,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
-        VERIFY_IS_TRUE(plb.GetServiceDomains().begin()->schedulerAction_.Action >  PLBSchedulerActionType::ConstraintCheck);
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
+        expect(plb.GetServiceDomains().begin()->schedulerAction_.Action >  PLBSchedulerActionType::ConstraintCheck) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithFDNonpackingDistributionTest)
+    void Cases::BalancingWithFDNonpackingDistributionTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithFDNonpackingDistributionTest");
         PLBConfigScopeChange(MaxSimulatedAnnealingIterations, int, 50);
@@ -2228,10 +2387,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithFailoverUnitVersionChangeEverythingDropped)
+    void Cases::BalancingWithFailoverUnitVersionChangeEverythingDropped()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithFailoverUnitVersionChangeEverythingDropped");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -2272,10 +2431,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingShouldSwapTest)
+    void Cases::BalancingShouldSwapTest()
     {
         wstring testName = L"BalancingShouldSwapTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -2329,12 +2488,12 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"3 swap primary 3<=>2", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"3 swap primary 3<=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingShouldNotSwapTest)
+    void Cases::BalancingShouldNotSwapTest()
     {
         wstring testName = L"BalancingShouldNotSwapTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -2386,10 +2545,10 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragShouldNotWorkTest)
+    void Cases::DefragShouldNotWorkTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "DefragShouldNotWorkTest");
         wstring defragMetric = L"DefragMetric";
@@ -2441,9 +2600,9 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
-    BOOST_AUTO_TEST_CASE(ResetPartitionLoadTest)
+    void Cases::ResetPartitionLoadTest()
     {
         wstring testName = L"ResetPartitionLoadTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -2469,7 +2628,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
         fm_->Clear();
 
         // Update move cost
@@ -2480,8 +2639,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         actionList = GetActionListString(fm_->MoveActions);
         // 1 move is needed (any partition is OK, loads are the same).
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 1=>3", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 1=>3", value))) << fatal;
 
         // reset to default load
         fm_->Clear();
@@ -2493,10 +2652,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         actionList = GetActionListString(fm_->MoveActions);
         // there should be no movement after reset because default load are all-0
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragShouldWorkWithoutBalancingPartitionsTest)
+    void Cases::DefragShouldWorkWithoutBalancingPartitionsTest()
     {
         wstring testName = L"DefragShouldWorkWithoutBalancingPartitionsTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -2570,12 +2729,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move primary *=>*", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move secondary *=>*", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move primary *=>*", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move secondary *=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragShouldWorkTest)
+    void Cases::DefragShouldWorkTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "DefragShouldWorkTest");
         wstring defragMetric = L"DefragMetric";
@@ -2636,11 +2795,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragShouldSwapTest)
+    void Cases::DefragShouldSwapTest()
     {
         wstring testName = L"DefragShouldSwapTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -2696,12 +2855,12 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 swap primary 1<=>0", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"3 swap primary 2<=>3", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 swap primary 1<=>0", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"3 swap primary 2<=>3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragShouldNotSwapTest)
+    void Cases::DefragShouldNotSwapTest()
     {
         wstring testName = L"DefragShouldNotSwapTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -2756,10 +2915,10 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragWithHighMoveCost)
+    void Cases::DefragWithHighMoveCost()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "DefragWithHighMoveCost");
         wstring defragMetric = L"DefragMetric";
@@ -2817,10 +2976,10 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing");
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragTogetherWithBalancingTest)
+    void Cases::DefragTogetherWithBalancingTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "DefragTogetherWithBalancingTest");
         wstring defragMetric = L"DefragMetric";
@@ -2948,11 +3107,11 @@ namespace PlacementAndLoadBalancingUnitTest
             }
         }
 
-        VERIFY_IS_TRUE(nodesWithMoreThan3Replicas > 0);
-        VERIFY_ARE_EQUAL(nodesWith1PrimaryReplica, nodes);
+        expect(nodesWithMoreThan3Replicas > 0) << fatal;
+        expect(nodesWith1PrimaryReplica == nodes) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragTogetherWithBalancingPerformDefragSwapToOverloadedTest)
+    void Cases::DefragTogetherWithBalancingPerformDefragSwapToOverloadedTest()
     {
         wstring testName = L"DefragTogetherWithBalancingPerformDefragSwapToOverloadedTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3007,11 +3166,11 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragTogetherWithBalancingPerformBalancingSwapToOverloadedTest)
+    void Cases::DefragTogetherWithBalancingPerformBalancingSwapToOverloadedTest()
     {
         wstring testName = L"DefragTogetherWithBalancingPerformBalancingSwapToOverloadedTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3074,11 +3233,11 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragMoveOvercommitInIntermediateStateTest)
+    void Cases::DefragMoveOvercommitInIntermediateStateTest()
     {
         wstring testName = L"DefragMoveOvercommitInIntermediateStateTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3128,12 +3287,12 @@ namespace PlacementAndLoadBalancingUnitTest
         // Defrag should aim to have node loads 70 and 20 but it should NOT overcommit nodes in intermediate state.
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"0 move primary 0 => 1", value)));
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"2 move primary 1 => 0", value)));
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(0 == CountIf(actionList, ActionMatch(L"0 move primary 0 => 1", value))) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(L"2 move primary 1 => 0", value))) << fatal;
+        expect(1u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragSwapOvercommitInIntermediateStateTest)
+    void Cases::DefragSwapOvercommitInIntermediateStateTest()
     {
         wstring testName = L"DefragSwapOvercommitInIntermediateStateTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3198,12 +3357,12 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() > 0);
-        VERIFY_IS_TRUE(actionList.size() < 6);
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value)));
+        expect(actionList.size() > 0) << fatal;
+        expect(actionList.size() < 6) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithMoveCost)
+    void Cases::BalancingWithMoveCost()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithMoveCost");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -3247,8 +3406,8 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         // We should move only replicas with low move cost
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(L"0 move primary *=>*", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(L"0 move primary *=>*", value))) << fatal;
 
         fm_->Clear();
 
@@ -3260,11 +3419,11 @@ namespace PlacementAndLoadBalancingUnitTest
         actionList = GetActionListString(fm_->MoveActions);
 
         // We should move only one replica with zero move cost
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move primary *=>*", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move primary *=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithMoveCostIgnored)
+    void Cases::BalancingWithMoveCostIgnored()
     {
         // Test to verify that PLB is ignoring move cost reports when feature is off.
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithMoveCost");
@@ -3309,11 +3468,11 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         // Since we ignore move cost report, we should make smallest number of moves possible and move the replica with high cost
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 move primary *=>*", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 move primary *=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithZeroSwapCost)
+    void Cases::BalancingWithZeroSwapCost()
     {
         // Test case: move has high cost, swap has zero - prefer swap
         wstring testName = L"BalancingWithZeroSwapCost";
@@ -3330,11 +3489,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 0<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithHighSwapCost)
+    void Cases::BalancingWithHighSwapCost()
     {
         // Test case: move has high cost, swap has zero - prefer swap
         wstring testName = L"BalancingWithZeroSwapCost";
@@ -3351,11 +3510,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_TRUE(actionList.size() > 0u);
-        VERIFY_ARE_EQUAL(0u, CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value)));
+        expect(actionList.size() > 0u) << fatal;
+        expect(0u == CountIf(actionList, ActionMatch(L"* swap primary *<=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithDeletingServiceSplitDomainTest1)
+    void Cases::BalancingWithDeletingServiceSplitDomainTest1()
     {
         // this will test a delete service senario without domain split
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithDeletingServiceSplitDomainTest1");
@@ -3385,7 +3544,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"BalancingWithDeletingServiceSplitDomainTest1_Service2"),
             0, CreateReplicas(L"P/0, S/1, S/2"), 0));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"BalancingWithDeletingServiceSplitDomainTest1_Service0", L"MyMetric", 11, 5));
 
@@ -3393,7 +3552,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.DeleteService(L"BalancingWithDeletingServiceSplitDomainTest1_Service1");
 
         // split domain will run, no domain should be splited
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         // node 0 would be over capacity, primary can only be swapped with S/3 to correct the capacity violation
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -3401,10 +3560,10 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithDeletingServiceSplitDomainTest2)
+    void Cases::BalancingWithDeletingServiceSplitDomainTest2()
     {
         // this will test a delete service senario with domain split
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithDeletingServiceSplitDomainTest2");
@@ -3422,13 +3581,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"BalancingWithDeletingServiceSplitDomainTest2_Service0",
             L"ServiceType0", L"DummyApp0", true, CreateMetrics(L"MyMetric1/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"BalancingWithDeletingServiceSplitDomainTest2_Service1",
             L"ServiceType0", L"DummyApp1", true, CreateMetrics(L"MyMetric1/1.0/0/0,MyMetric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"BalancingWithDeletingServiceSplitDomainTest2_Service2",
             L"ServiceType0", L"DummyApp2", true, CreateMetrics(L"MyMetric2/1.0/0/0")));
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"BalancingWithDeletingServiceSplitDomainTest2_Service0"),
             0, CreateReplicas(L"P/0, S/1, S/2"), 0));
@@ -3437,14 +3596,14 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"BalancingWithDeletingServiceSplitDomainTest2_Service2"),
             0, CreateReplicas(L"P/0, S/1, S/2"), 0));
 
-        VERIFY_ARE_EQUAL(1u, plb.GetServiceDomains().size());
+        expect(1u == plb.GetServiceDomains().size()) << fatal;
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"BalancingWithDeletingServiceSplitDomainTest2_Service0", L"MyMetric1", 11, 5));
 
         plb.DeleteFailoverUnit(L"BalancingWithDeletingServiceSplitDomainTest2_Service1", CreateGuid(1));
         plb.DeleteService(L"BalancingWithDeletingServiceSplitDomainTest2_Service1");
 
-        VERIFY_ARE_EQUAL(2u, plb.GetServiceDomains().size());
+        expect(2u == plb.GetServiceDomains().size()) << fatal;
 
         // node 0 would be over capacity, primary can only be swapped with S/3 to correct the capacity violation
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -3452,11 +3611,11 @@ namespace PlacementAndLoadBalancingUnitTest
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithSeparateSecondaryLoadTest)
+    void Cases::BalancingWithSeparateSecondaryLoadTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithSeparateSecondaryLoadTest");
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, true);
@@ -3487,10 +3646,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move secondary 1=>2", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"* move secondary 1=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNodeLoadsTrace)
+    void Cases::BalancingNodeLoadsTrace()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingNodeLoadsTrace");
         PLBConfigScopeChange(NodeLoadsTracingInterval, TimeSpan, TimeSpan::FromSeconds(0.1));
@@ -3516,10 +3675,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNodeLoadsTrace2)
+    void Cases::BalancingNodeLoadsTrace2()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingNodeLoadsTrace2");
         PLBConfigScopeChange(NodeLoadsTracingInterval, TimeSpan, TimeSpan::FromSeconds(0.1));
@@ -3546,10 +3705,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithToBeDroppedReplicasTest)
+    void Cases::BalancingWithToBeDroppedReplicasTest()
     {
         wstring testName = L"BalancingWithToBeDroppedReplicasTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3595,14 +3754,14 @@ namespace PlacementAndLoadBalancingUnitTest
         // as load from ToBeDropped/MoveInProgress replicas should not be used for standard deviation calculations
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(3u, actionList.size());
+        expect(3u == actionList.size()) << fatal;
         // PLB should not move ToBeDropped or InBuild or MoveInProgress replicas
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2|3|4 move primary 2=>*", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2|3|4 move secondary 4=>*", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2|3|4 move secondary 6=>*", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"2|3|4 move primary 2=>*", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2|3|4 move secondary 4=>*", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2|3|4 move secondary 6=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithNodeDeactivationTest)
+    void Cases::BalancingWithNodeDeactivationTest()
     {
         wstring testName = L"BalancingWithNodeDeactivationTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3684,10 +3843,10 @@ namespace PlacementAndLoadBalancingUnitTest
         // 27                           200         Allow         RemoveNode          None
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, CountIf(actionList, ActionMatch(L"* move * *=>4|5|6|7|9|10|11|12|14|15|16|17|19|20|21|22", value)));
+        expect(0u == CountIf(actionList, ActionMatch(L"* move * *=>4|5|6|7|9|10|11|12|14|15|16|17|19|20|21|22", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotNeededWithDeactivatedNodeBelowAvgTest)
+    void Cases::BalancingNotNeededWithDeactivatedNodeBelowAvgTest()
     {
         wstring testName = L"BalancingNotNeededWithDeactivatedNodeBelowAvgTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3710,11 +3869,11 @@ namespace PlacementAndLoadBalancingUnitTest
         // 2        5           100     200         None                None
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0, actionList.size());
+        expect(0 == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotNeededWithDeactivatedNodeAboveAvgTest)
+    void Cases::BalancingNotNeededWithDeactivatedNodeAboveAvgTest()
     {
         wstring testName = L"BalancingNotNeededWithDeactivatedNodeAboveAvgTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3740,11 +3899,11 @@ namespace PlacementAndLoadBalancingUnitTest
         // 2        5           100     200         None                None
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0, actionList.size());
+        expect(0 == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNeededWithDeactivatedNodeBelowAvgTest)
+    void Cases::BalancingNeededWithDeactivatedNodeBelowAvgTest()
     {
         wstring testName = L"BalancingNeededWithDeactivatedNodeBelowAvgTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3773,11 +3932,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(1, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move * 2=>1", value)));
+        expect(1 == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move * 2=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNeededWithDeactivatedNodeAboveAvgTest)
+    void Cases::BalancingNeededWithDeactivatedNodeAboveAvgTest()
     {
         wstring testName = L"BalancingNeededWithDeactivatedNodeAboveAvgTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3810,11 +3969,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(1, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move * 2=>1", value)));
+        expect(1 == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move * 2=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNotNeededWithEmptyDeactivatedNodeTest)
+    void Cases::DefragNotNeededWithEmptyDeactivatedNodeTest()
     {
         wstring testName = L"DefragNotNeededWithEmptyDeactivatedNodeTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3837,11 +3996,11 @@ namespace PlacementAndLoadBalancingUnitTest
         // 2        4           80      100         None                None
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0, actionList.size());
+        expect(0 == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNotNeededWithNotEmptyDeactivatedNodeTest)
+    void Cases::DefragNotNeededWithNotEmptyDeactivatedNodeTest()
     {
         wstring testName = L"DefragNotNeededWithNotEmptyDeactivatedNodeTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3868,11 +4027,11 @@ namespace PlacementAndLoadBalancingUnitTest
         // 2        4           80      100         None                None
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0, actionList.size());
+        expect(0 == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNeededWithEmptyDeactivatedNodeTest)
+    void Cases::DefragNeededWithEmptyDeactivatedNodeTest()
     {
         wstring testName = L"DefragNeededWithEmptyDeactivatedNodeTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3900,11 +4059,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(1, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 1=>2", value)));
+        expect(1 == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 1=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNeededWithNotEmptyDeactivatedNodeTest)
+    void Cases::DefragNeededWithNotEmptyDeactivatedNodeTest()
     {
         wstring testName = L"DefragNeededWithNotEmptyDeactivatedNodeTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -3934,11 +4093,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(1, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 1=>2", value)));
+        expect(1 == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 1=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragmentationAssertsWhenNodeRestarts)
+    void Cases::DefragmentationAssertsWhenNodeRestarts()
     {
         wstring testName = L"DefragmentationAssertsWhenNodeRestarts";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -4119,7 +4278,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // We just want to make sure that PLB will not assert, so this test is not checking anything.
     }
 
-    BOOST_AUTO_TEST_CASE(DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest)
+    void Cases::DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest()
     {
         // Cluster have 5 fds/uds and in every domain it has 4 nodes
         //  ---FD0-----FD1------FD2-------FD3--------FD4---
@@ -4186,12 +4345,12 @@ namespace PlacementAndLoadBalancingUnitTest
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
             // Verify that defrag occured
-            VERIFY_IS_FALSE(actionList.empty(), L"Defrag should have triggered actions to defragment the cluster");
+            expect(!(actionList.empty())) << "Defrag should have triggered actions to defragment the cluster" << fatal;
             VerifyPLBAction(plb, L"LoadBalancing");
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest)
+    void Cases::DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest()
     {
         // Cluster have 5 fds/uds and in every domain it has 4 nodes
         //  ---FD0-----FD1------FD2-------FD3--------FD4---
@@ -4258,12 +4417,12 @@ namespace PlacementAndLoadBalancingUnitTest
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
             // Verify that defrag occured
-            VERIFY_IS_FALSE(actionList.empty(), L"Defrag should have triggered actions to defragment the cluster");
+            expect(!(actionList.empty())) << "Defrag should have triggered actions to defragment the cluster" << fatal;
             VerifyPLBAction(plb, L"LoadBalancing");
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest)
+    void Cases::DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest()
     {
         // Cluster have 5 fds/uds and in every domain it has 4 nodes
         //  ---FD0-----FD1------FD2-------FD3--------FD4---
@@ -4330,12 +4489,12 @@ namespace PlacementAndLoadBalancingUnitTest
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
             // Verify that defrag occured
-            VERIFY_IS_FALSE(actionList.empty(), L"Defrag should have triggered actions to defragment the cluster");
+            expect(!(actionList.empty())) << "Defrag should have triggered actions to defragment the cluster" << fatal;
             VerifyPLBAction(plb, L"LoadBalancing");
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest)
+    void Cases::DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest()
     {
         // Cluster have 5 fds/uds and in every domain it has 4 nodes
         //  ---FD0-----FD1------FD2-------FD3--------FD4---
@@ -4402,12 +4561,12 @@ namespace PlacementAndLoadBalancingUnitTest
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
             // Verify that defrag occured
-            VERIFY_IS_FALSE(actionList.empty(), L"Defrag should have triggered actions to defragment the cluster");
+            expect(!(actionList.empty())) << "Defrag should have triggered actions to defragment the cluster" << fatal;
             VerifyPLBAction(plb, L"LoadBalancing");
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesLessThenNumberOfDomainsTest)
+    void Cases::DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesLessThenNumberOfDomainsTest()
     {
         // Cluster have 5 fds/uds and in every domain it has 4 nodes
         //  ---FD0-----FD1------FD2-------FD3--------FD4---
@@ -4472,12 +4631,12 @@ namespace PlacementAndLoadBalancingUnitTest
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
             // Verify that defrag occured
-            VERIFY_IS_FALSE(actionList.empty(), L"Defrag should have triggered actions to defragment the cluster");
+            expect(!(actionList.empty())) << "Defrag should have triggered actions to defragment the cluster" << fatal;
             VerifyPLBAction(plb, L"LoadBalancing");
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesMoreThenNumberOfDomainsTest)
+    void Cases::DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesMoreThenNumberOfDomainsTest()
     {
         // Cluster have 5 fds/uds and in every domain it has 4 nodes
         //  ---FD0-----FD1------FD2-------FD3--------FD4---
@@ -4546,12 +4705,12 @@ namespace PlacementAndLoadBalancingUnitTest
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
             // Verify that defrag occured
-            VERIFY_IS_FALSE(actionList.empty(), L"Defrag should have triggered actions to defragment the cluster");
+            expect(!(actionList.empty())) << "Defrag should have triggered actions to defragment the cluster" << fatal;
             VerifyPLBAction(plb, L"LoadBalancing");
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DefragPercentOfEmptyNodesInClusterNotTriggeringDefragTest)
+    void Cases::DefragPercentOfEmptyNodesInClusterNotTriggeringDefragTest()
     {
         // Creates 10 node cluster and one replica on first 9 nodes. All nodes are in different FDs.
         // Last one is empty which should make defrag not issue any actions
@@ -4610,13 +4769,13 @@ namespace PlacementAndLoadBalancingUnitTest
             fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinLoadBalancingInterval + PLBConfig::GetConfig().MinLoadBalancingInterval);
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-            VERIFY_IS_FALSE(actionList.empty(), L"Defrag should have triggered actions to defragment the cluster");
+            expect(!(actionList.empty())) << "Defrag should have triggered actions to defragment the cluster" << fatal;
             VerifyPLBAction(plb, L"LoadBalancing");
             //VerifyPLBStatusBefore(plb, defragMetric, false);
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNumberOfEmptyNodesInClusterTriggeringDefragTest)
+    void Cases::DefragNumberOfEmptyNodesInClusterTriggeringDefragTest()
     {
         // Creates 10 node cluster and one replica on first 8 nodes. All nodes are in different FDs and UDs.
         // Last two nodes are empty.
@@ -4659,11 +4818,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinLoadBalancingInterval);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_FALSE(actionList.empty(), L"Defrag should have triggered actions to defragment the cluster");
+        expect(!(actionList.empty())) << "Defrag should have triggered actions to defragment the cluster" << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithLocalDomainsOnly)
+    void Cases::BalancingWithLocalDomainsOnly()
     {
         // Two services, each with two partitions, each with 3 relpicas.
         // All 12 replicas are evenly distributed across 6 nodes, and there are 2 empty nodes.
@@ -4698,10 +4857,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0, actionList.size());
+        expect(0 == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithLocalDomainsAndGlobalDomain)
+    void Cases::BalancingWithLocalDomainsAndGlobalDomain()
     {
         // Two services, each with two partitions, each with 3 relpicas.
         // All 12 replicas are evenly distributed across 6 nodes, and there are 2 empty nodes.
@@ -4735,10 +4894,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2, actionList.size());
+        expect(2 == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithImbalancedLocalDomains)
+    void Cases::BalancingWithImbalancedLocalDomains()
     {
         // Two services, each with two partitions, each with 1 relpica.
         // Two primaries of the same service are on the same node.
@@ -4773,12 +4932,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2|3 move primary 1=>0", value)));
+        expect(2 == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move primary 0=>1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"2|3 move primary 1=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithApplicationBasicTest1)
+    void Cases::BalancingWithApplicationBasicTest1()
     {
         // Multiple applications on the same set of node and some replicas need to be moved
         wstring testName = L"BalancingWithApplicationBasicTest1";
@@ -4822,13 +4981,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
         //VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2 move primary 0=>3|4", value)));
         //VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"2 move secondary 1=>3|4", value)));
 
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithoutApplicationBasicTest1)
+    void Cases::BalancingWithoutApplicationBasicTest1()
     {
         // Same set of services as above test but with no application
         wstring testName = L"BalancingWithoutApplicationBasicTest1";
@@ -4863,12 +5022,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"3 move primary 0=>3|4", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"3 move secondary 1=>3|4", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"3 move primary 0=>3|4", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"3 move secondary 1=>3|4", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithApplicationCommonMetricsTest)
+    void Cases::BalancingWithApplicationCommonMetricsTest()
     {
         // Multiple applications on the same set of node and some replicas need to be moved
         wstring testName = L"BalancingWithApplicationCommonMetricsTest";
@@ -4902,14 +5061,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move * *=>3", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move * *=>4", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move * *=>5", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move * *=>3", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move * *=>4", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move * *=>5", value))) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(DefragWithAppGroupsCapacity)
+    void Cases::DefragWithAppGroupsCapacity()
     {
         wstring testName = L"DefragWithAppGroupsCapacity";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -4967,10 +5126,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotInterruptedByCriticalInTransitionFuUpdatesTest)
+    void Cases::BalancingNotInterruptedByCriticalInTransitionFuUpdatesTest()
     {
         // InTransition partitions should not be moved
         wstring testName = L"BalancingNotInterruptedByCriticalInTransitionFuUpdatesTest";
@@ -5056,15 +5215,15 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // only last FT is movable
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() > 0u);
+        expect(actionList.size() > 0u) << fatal;
         // First 10 FTs will not be movable due to updates
         for (int i = 0; i < 10; ++i)
         {
-            VERIFY_IS_TRUE(CountIf(actionList, ActionMatch(wformatString(L"{0} move * *=>*", i), value)) == 0u);
+            expect(CountIf(actionList, ActionMatch(wformatString(L"{0} move * *=>*", i), value)) == 0u) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotInterruptedByNonCriticalFuUpdatesTest)
+    void Cases::BalancingNotInterruptedByNonCriticalFuUpdatesTest()
     {
         wstring testName = L"BalancingNotInterruptedByNonCriticalFuUpdatesTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5150,11 +5309,11 @@ namespace PlacementAndLoadBalancingUnitTest
         thread0->Cancel();
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() > 0u);
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, ActionMatch(wformatString(L"{0} move * *=>*", fus), value)));
+        expect(actionList.size() > 0u) << fatal;
+        expect(0 == CountIf(actionList, ActionMatch(wformatString(L"{0} move * *=>*", fus), value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithLimitedMaxPercentageToMoveTest)
+    void Cases::BalancingWithLimitedMaxPercentageToMoveTest()
     {
         wstring testName = L"BalancingWithGlobalMovementThrottlingTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5170,7 +5329,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithGlobalMovementThrottlingTest)
+    void Cases::BalancingWithGlobalMovementThrottlingTest()
     {
         wstring testName = L"BalancingWithGlobalMovementThrottlingTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5183,7 +5342,7 @@ namespace PlacementAndLoadBalancingUnitTest
         BalancingThrottlingHelper(23);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithGlobalPercentageThrottlingTest)
+    void Cases::BalancingWithGlobalPercentageThrottlingTest()
     {
         wstring testName = L"BalancingWithGlobalPercentageThrottlingTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5197,7 +5356,7 @@ namespace PlacementAndLoadBalancingUnitTest
         BalancingThrottlingHelper(2);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithBalancingThresholdThrottlingTest)
+    void Cases::BalancingWithBalancingThresholdThrottlingTest()
     {
         wstring testName = L"BalancingWithBalancingThresholdThrottlingTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5211,7 +5370,7 @@ namespace PlacementAndLoadBalancingUnitTest
         BalancingThrottlingHelper(2);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithBalancingPercentageThrottlingTest)
+    void Cases::BalancingWithBalancingPercentageThrottlingTest()
     {
         wstring testName = L"BalancingWithBalancingPercentageThrottlingTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5225,7 +5384,7 @@ namespace PlacementAndLoadBalancingUnitTest
         BalancingThrottlingHelper(2);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithGlobalMovementThrottlingAndMultipleServiceDomainsTest)
+    void Cases::BalancingWithGlobalMovementThrottlingAndMultipleServiceDomainsTest()
     {
         wstring testName = L"BalancingWithGlobalMovementThrottlingAndMultipleServiceDomainsTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5264,11 +5423,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_TRUE(actionList.size() <= 23u);
-        VERIFY_IS_TRUE(actionList.size() > 0u);
+        expect(actionList.size() <= 23u) << fatal;
+        expect(actionList.size() > 0u) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithStandByReplicaTest)
+    void Cases::BalancingWithStandByReplicaTest()
     {
         wstring testName = L"BalancingWithStandByReplicaTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5277,7 +5436,7 @@ namespace PlacementAndLoadBalancingUnitTest
         BalancingWithStandByReplicaHelper(testName, plb);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithStandByReplicaAndNoTransientOvercommitTest)
+    void Cases::BalancingWithStandByReplicaAndNoTransientOvercommitTest()
     {
         wstring testName = L"BalancingWithStandByReplicaAndNoTransientOvercommitTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5288,7 +5447,7 @@ namespace PlacementAndLoadBalancingUnitTest
         BalancingWithStandByReplicaHelper(testName, plb);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithThrottlingMultipleRefreshTest)
+    void Cases::BalancingWithThrottlingMultipleRefreshTest()
     {
         wstring testName = L"BalancingWithThrottlingMultipleRefreshTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5320,7 +5479,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(actionList.size(), 6u);
+        expect(actionList.size() == 6u) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
 
         fm_->ApplyActions();
@@ -5340,11 +5499,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(actionList.size(), 4u);
+        expect(actionList.size() == 4u) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithBigLoads)
+    void Cases::BalancingWithBigLoads()
     {
         wstring testName = L"BalancingWithBigLoads";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5375,11 +5534,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(actionList.size(), 2u);
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"* move primary 0=>1", value)), 2u);
+        expect(actionList.size() == 2u) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"* move primary 0=>1", value)) == 2u) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithStaticConstraintsTest)
+    void Cases::BalancingWithStaticConstraintsTest()
     {
         // Bug: 6748288
         // Setup of the test:
@@ -5499,10 +5658,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() > 35u);
+        expect(actionList.size() > 35u) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingPartitionInQuorumLostTest)
+    void Cases::BalancingPartitionInQuorumLostTest()
     {
         wstring testName = L"BalancingPartitionInQuorumLostTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5543,10 +5702,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithAffinityAndReportLoadTest)
+    void Cases::BalancingWithAffinityAndReportLoadTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingWithAffinityAndReportLoadTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -5583,24 +5742,24 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"0 move primary *=>2", value)), CountIf(actionList, ActionMatch(L"1 move primary *=>2", value)));
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"0 move secondary *=>2", value)), CountIf(actionList, ActionMatch(L"1 move secondary *=>2", value)));
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"2 move primary *=>2", value)), CountIf(actionList, ActionMatch(L"3 move primary *=>2", value)));
-        VERIFY_ARE_EQUAL(CountIf(actionList, ActionMatch(L"2 move secondary *=>2", value)), CountIf(actionList, ActionMatch(L"3 move secondary *=>2", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"0 move primary *=>2", value)) == CountIf(actionList, ActionMatch(L"1 move primary *=>2", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"0 move secondary *=>2", value)) == CountIf(actionList, ActionMatch(L"1 move secondary *=>2", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"2 move primary *=>2", value)) == CountIf(actionList, ActionMatch(L"3 move primary *=>2", value))) << fatal;
+        expect(CountIf(actionList, ActionMatch(L"2 move secondary *=>2", value)) == CountIf(actionList, ActionMatch(L"3 move secondary *=>2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithDownNodes)
+    void Cases::BalancingWithDownNodes()
     {
         BalancingWithDownNodesHelper(L"BalancingWithDownNodes", false);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithDownNodesAndReplicasOnThem)
+    void Cases::BalancingWithDownNodesAndReplicasOnThem()
     {
         BalancingWithDownNodesHelper(L"BalancingWithDownNodesAndReplicasOnThem", true);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingInterruptedByFuUpdatesTest)
+    void Cases::BalancingInterruptedByFuUpdatesTest()
     {
         wstring testName = L"BalancingInterruptedByFuUpdatesTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5654,7 +5813,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
             VerifyPLBAction(plb, L"LoadBalancing");
-            VERIFY_ARE_EQUAL(0u, actionList.size());
+            expect(0u == actionList.size()) << fatal;
         };
 
         VerifyNoBalancingMovements([&]() -> void
@@ -5692,7 +5851,7 @@ namespace PlacementAndLoadBalancingUnitTest
         });
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingInterruptedByServiceTypeUpdateExistingServiceTypeTest)
+    void Cases::BalancingInterruptedByServiceTypeUpdateExistingServiceTypeTest()
     {
         wstring testName = L"BalancingInterruptedByServiceTypeUpdateExistingServiceTypeTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5749,7 +5908,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
             VerifyPLBAction(plb, L"LoadBalancing");
 
-            VERIFY_ARE_NOT_EQUAL(0u, actionList.size());
+            expect(0u != actionList.size()) << fatal;
         };
 
         VerifyBalancingMovements([&]() -> void
@@ -5760,7 +5919,7 @@ namespace PlacementAndLoadBalancingUnitTest
         });
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingInterruptedByServiceTypeUpdateBlockListTest)
+    void Cases::BalancingInterruptedByServiceTypeUpdateBlockListTest()
     {
         wstring testName = L"BalancingInterruptedByServiceTypeUpdateBlockListTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5817,7 +5976,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
             VerifyPLBAction(plb, L"LoadBalancing");
 
-            VERIFY_ARE_EQUAL(0u, actionList.size());
+            expect(0u == actionList.size()) << fatal;
         };
 
         VerifyBalancingMovements([&]() -> void
@@ -5832,7 +5991,7 @@ namespace PlacementAndLoadBalancingUnitTest
         });
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingInterruptedByServiceTypeUpdateBlockListEmptyTest)
+    void Cases::BalancingInterruptedByServiceTypeUpdateBlockListEmptyTest()
     {
         wstring testName = L"BalancingInterruptedByServiceTypeUpdateBlockListEmptyTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5889,7 +6048,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
             VerifyPLBAction(plb, L"LoadBalancing");
 
-            VERIFY_ARE_NOT_EQUAL(0u, actionList.size());
+            expect(0u != actionList.size()) << fatal;
         };
 
         VerifyBalancingMovements([&]() -> void
@@ -5900,7 +6059,7 @@ namespace PlacementAndLoadBalancingUnitTest
         });
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingInterruptedByApplicationUpdateScaleoutTest)
+    void Cases::BalancingInterruptedByApplicationUpdateScaleoutTest()
     {
         wstring testName = L"BalancingInterruptedByApplicationUpdateScaleoutTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -5957,10 +6116,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingInterruptedByApplicationUpdateNoScaleoutTest)
+    void Cases::BalancingInterruptedByApplicationUpdateNoScaleoutTest()
     {
         wstring testName = L"BalancingInterruptedByApplicationUpdateNoScaleoutTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -6016,10 +6175,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_NOT_EQUAL(0u, actionList.size());
+        expect(0u != actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNotNeededWithBlocklistedMetricTest)
+    void Cases::DefragNotNeededWithBlocklistedMetricTest()
     {
         // Replicas with the placement constraint are defragmented on the first node - defrag should NOT be triggered.
         // If we add stateless service with replicas on every node (without placement constraint) - defrag should NOT be triggered.
@@ -6093,7 +6252,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         fm_->Clear();
 
@@ -6120,10 +6279,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNeededWithBlocklistedMetricTest)
+    void Cases::DefragNeededWithBlocklistedMetricTest()
     {
         // Replicas with the placement constraint are fragmented on first two nodes - defrag SHOULD be triggered.
         // If we add stateless service with replicas on every node (without placement constraint) - defrag SHOULD be triggered.
@@ -6197,8 +6356,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move * 0|1=>0|1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move * 0|1=>0|1", value))) << fatal;
 
         fm_->Clear();
 
@@ -6225,11 +6384,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0|1 move * 0|1=>0|1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0|1 move * 0|1=>0|1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PercentageOfEmptyNodesDefragNeededTest)
+    void Cases::PercentageOfEmptyNodesDefragNeededTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "PercentageOfEmptyNodesDefragNeededTest");
 
@@ -6300,7 +6459,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Test1 |             |             |             |      P      |             |             |
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNeededWithBlocklistedMetricTest)
+    void Cases::BalancingNeededWithBlocklistedMetricTest()
     {
         // Replicas with the placement constraint are defragmented on the first node - balancing SHOULD be triggered.
         // If we add stateless service with replicas on every node (without placement constraint) - balancing SHOULD be triggered.
@@ -6369,8 +6528,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"0|1|2|3 move * 0=>1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"0|1|2|3 move * 0=>1", value))) << fatal;
 
         fm_->Clear();
 
@@ -6397,11 +6556,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"0|1|2|3 move * 0=>1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"0|1|2|3 move * 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest)
+    void Cases::BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest()
     {
         // Replicas with the placement constraint are perfectly balanced on first two nodes - balancing should NOT be triggered.
         // If we add stateless service with replicas on every node (without placement constraint) - balancing should NOT be triggered.
@@ -6438,10 +6597,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest1)
+    void Cases::BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest1()
     {
         // Replicas with the placement constraint are perfectly balanced on first two nodes - balancing should NOT be triggered.
         // If we add stateless service with replicas on every node with the same placement constraint - balancing should NOT be triggered.
@@ -6478,10 +6637,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeComplexTest)
+    void Cases::BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeComplexTest()
     {
         // Replicas with the placement constraint are perfectly balanced on first two nodes - balancing should NOT be triggered.
         // If we add couple of stateless services
@@ -6546,10 +6705,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNeededWithBlocklistedMetricStatelessTest)
+    void Cases::BalancingNeededWithBlocklistedMetricStatelessTest()
     {
         // Replicas with the placement constraint are perfectly balanced on first two nodes - balancing should NOT be triggered.
         // If we add stateless service
@@ -6587,10 +6746,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"LoadBalancing");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotNeededWithBlocklistedMetricStatelessTest1)
+    void Cases::BalancingNotNeededWithBlocklistedMetricStatelessTest1()
     {
         // Replicas with the placement constraint are perfectly balanced on first two nodes - balancing should NOT be triggered.
         // If we add stateless service
@@ -6628,10 +6787,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNotNeededWithBlocklistedMetricAndAppOnEveryNodeTest)
+    void Cases::BalancingNotNeededWithBlocklistedMetricAndAppOnEveryNodeTest()
     {
         // Replicas with the placement constraint are perfectly balanced on first two nodes - balancing should NOT be triggered.
         // If we add stateless service
@@ -6679,10 +6838,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         VerifyPLBAction(plb, L"NoActionNeeded");
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingNeededWithBlocklistedMetricAndAppOnEveryNodeTest)
+    void Cases::BalancingNeededWithBlocklistedMetricAndAppOnEveryNodeTest()
     {
         // Replicas with the placement constraint are perfectly balanced on first two nodes - balancing should NOT be triggered.
         // If we add stateless service
@@ -6745,7 +6904,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.DeleteService(L"StatelessOnEveryNode");
     }
 
-    BOOST_AUTO_TEST_CASE(DefragBalancedStartVerifyEmptyNodes)
+    void Cases::DefragBalancedStartVerifyEmptyNodes()
     {
         wstring testName = L"DefragBalancedStartVerifyEmptyNodes";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -6875,10 +7034,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         int emptyNodeCount = countEmptyNodes();
 
-        VERIFY_IS_TRUE(emptyNodeCount == freeNodesTarget);
+        expect(emptyNodeCount == freeNodesTarget) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragBalancedStartVerifyEmptyNodesWithEmptyNodeThreshold)
+    void Cases::DefragBalancedStartVerifyEmptyNodesWithEmptyNodeThreshold()
     {
         wstring testName = L"DefragBalancedStartVerifyEmptyNodesWithEmptyNodeThreshold";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -7015,10 +7174,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         int emptyNodeCount = countEmptyNodes();
 
-        VERIFY_IS_TRUE(emptyNodeCount == freeNodesTarget);
+        expect(emptyNodeCount == freeNodesTarget) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragOneMoreEmptyNodeNeeded)
+    void Cases::DefragOneMoreEmptyNodeNeeded()
     {
         wstring testName = L"DefragOneMoreEmptyNodeNeeded";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -7148,10 +7307,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         int emptyNodeCount = countEmptyNodes();
 
-        VERIFY_IS_TRUE(emptyNodeCount == freeNodesTarget);
+        expect(emptyNodeCount == freeNodesTarget) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragBalancedStartVerifyEmptyNodesInDifferentDomains)
+    void Cases::DefragBalancedStartVerifyEmptyNodesInDifferentDomains()
     {
         wstring testName = L"DefragBalancedStartVerifyEmptyNodesInDifferentDomains";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -7303,12 +7462,12 @@ namespace PlacementAndLoadBalancingUnitTest
         int emptyNodeCount = 0, FDCount = 0, UDCount = 0;
         countEmptyNodes(emptyNodeCount, FDCount, UDCount);
 
-        VERIFY_IS_TRUE(emptyNodeCount == freeNodesTarget);
-        VERIFY_IS_TRUE(FDCount == freeNodesTarget);
-        VERIFY_IS_TRUE(UDCount == freeNodesTarget);
+        expect(emptyNodeCount == freeNodesTarget) << fatal;
+        expect(FDCount == freeNodesTarget) << fatal;
+        expect(UDCount == freeNodesTarget) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragNodesWithReservationOverlapping)
+    void Cases::DefragNodesWithReservationOverlapping()
     {
         wstring testName = L"DefragNodesWithReservationOverlapping";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -7508,10 +7667,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         int emptyNodeCount = countEmptyNodes();
 
-        VERIFY_IS_TRUE(emptyNodeCount == freeNodesTarget);
+        expect(emptyNodeCount == freeNodesTarget) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragTelemetryTest)
+    void Cases::DefragTelemetryTest()
     {
         wstring testName = L"DefragMultiplePartitionsServicesOverlappingWithBlocklistedNodes";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -7620,11 +7779,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckDefragStatistics(2, 2, 1, 0, 1));
+        expect(plbTestHelper.CheckDefragStatistics(2, 2, 1, 0, 1)) << fatal;
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckDefragStatistics(2, 2, 1, 0, 1));
+        expect(plbTestHelper.CheckDefragStatistics(2, 2, 1, 0, 1)) << fatal;
 
         PLBConfig::KeyIntegerValueMap placementStrategyUpgrade;
         placementStrategyUpgrade.insert(make_pair(metric0, 0));
@@ -7634,10 +7793,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckDefragStatistics(2, 2, 0, 1, 1));
+        expect(plbTestHelper.CheckDefragStatistics(2, 2, 0, 1, 1)) << fatal;
 
     }
-    BOOST_AUTO_TEST_CASE(DefragMultiplePartitionsServicesOverlappingWithBlocklistedNodes)
+    void Cases::DefragMultiplePartitionsServicesOverlappingWithBlocklistedNodes()
     {
         // Test scenario, 10 nodes with 100 capacity for both metrics, and 2 node types with loads as below:
         // Node/type   0/A  1/A  2/A  3/A  4/A  5/B  6/B  7/B  8/B  9/B  
@@ -7835,14 +7994,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
 
-        VERIFY_IS_TRUE(plbTestHelper.CheckDefragStatistics(0, 2, 0, 0, 0));
+        expect(plbTestHelper.CheckDefragStatistics(0, 2, 0, 0, 0)) << fatal;
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.size() == 2);
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"* move * 9=>*", value)));
+        expect(actionList.size() == 2) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"* move * 9=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragReservationWithNodesWithLowerCapacityThanRequired)
+    void Cases::DefragReservationWithNodesWithLowerCapacityThanRequired()
     {
         // Test scenario, 9 nodes with capacity for both metrics and 3 node types with loads as below:
         // Node/type         0/A  1/A  2/A  3/B  4/B  5/B  6/C  7/C  8/C    
@@ -7982,10 +8141,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Only 3 replicas should be moved from node 0 or 1, no additional moves should be made
-        VERIFY_IS_TRUE(actionList.size() == 3);
+        expect(actionList.size() == 3) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragReservationWithBlocklistedNodes)
+    void Cases::DefragReservationWithBlocklistedNodes()
     {
         // Test scenario, 8 nodes of 2 types, with capacity and with loads as below:
         // Node/type         0/A  1/A  2/A  3/A  4/B  5/B  6/B  7/B    
@@ -8120,10 +8279,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(5, CountIf(actionList, ActionMatch(L"* move * 2=>0|1", value)));
+        expect(5 == CountIf(actionList, ActionMatch(L"* move * 2=>0|1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragMultipleMetricsPickMaxCapacityForReservation)
+    void Cases::DefragMultipleMetricsPickMaxCapacityForReservation()
     {
         // Test scenario, 8 nodes of 2 types, with capacity and with loads as below:
         // Node/type         0/A  1/A  2/A  3/A  4/A  5/A  6/B  7/B    
@@ -8268,12 +8427,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Low temperature should pick next move for defrag.
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"30 move primary 4=>*", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"30 move primary 4=>*", value))) << fatal;
         // There will be more moves because of balancing also
-        VERIFY_IS_TRUE(actionList.size() > 0);
+        expect(actionList.size() > 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragBalancedStartVerifyEmptyNodesInDifferentDomainsMultiplePartitionServices)
+    void Cases::DefragBalancedStartVerifyEmptyNodesInDifferentDomainsMultiplePartitionServices()
     {
         wstring testName = L"DefragBalancedStartVerifyEmptyNodesInDifferentDomainsMultiplePartitionServices";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -8430,12 +8589,12 @@ namespace PlacementAndLoadBalancingUnitTest
         int emptyNodeCount = 0, FDCount = 0, UDCount = 0;
         countEmptyNodes(emptyNodeCount, FDCount, UDCount);
 
-        VERIFY_IS_TRUE(emptyNodeCount == freeNodesTarget);
-        VERIFY_IS_TRUE(FDCount == freeNodesTarget);
-        VERIFY_IS_TRUE(UDCount == freeNodesTarget);
+        expect(emptyNodeCount == freeNodesTarget) << fatal;
+        expect(FDCount == freeNodesTarget) << fatal;
+        expect(UDCount == freeNodesTarget) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(LoadReservationWithDifferentNodeCapacityTest)
+    void Cases::LoadReservationWithDifferentNodeCapacityTest()
     {
         // Test scenario:
         // Node/type   0/A  1/A  2/A  3/A  4/A  5/B  6/B  7/B  8/B  9/B  
@@ -8557,10 +8716,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(1 <= CountIf(actionList, ActionMatch(L"* move * 5|6|7|8|9=>*", value)));
+        expect(1 <= CountIf(actionList, ActionMatch(L"* move * 5|6|7|8|9=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragScopedTriggeringEmptyNodesPositive)
+    void Cases::DefragScopedTriggeringEmptyNodesPositive()
     {
         wstring testName = L"DefragScopedTriggeringEmptyNodesPositive";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -8651,10 +8810,10 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing");
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_FALSE(actionList.empty());
+        expect(!(actionList.empty())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragScopedTriggeringEmptyNodesNegative)
+    void Cases::DefragScopedTriggeringEmptyNodesNegative()
     {
         wstring testName = L"DefragScopedTriggeringEmptyNodesNegative";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -8745,10 +8904,10 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.empty());
+        expect(actionList.empty()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragScopedTriggeringBalancingThresholdNegative)
+    void Cases::DefragScopedTriggeringBalancingThresholdNegative()
     {
         wstring testName = L"DefragScopedTriggeringBalancingThresholdNegative";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -8843,10 +9002,10 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.empty());
+        expect(actionList.empty()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragScopedTriggeringBalancingThresholdNegative2)
+    void Cases::DefragScopedTriggeringBalancingThresholdNegative2()
     {
         wstring testName = L"DefragScopedTriggeringBalancingThresholdNegative2";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -8941,10 +9100,10 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_TRUE(actionList.empty());
+        expect(actionList.empty()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragScopedTriggeringBalancingThresholdPositive)
+    void Cases::DefragScopedTriggeringBalancingThresholdPositive()
     {
         wstring testName = L"DefragScopedTriggeringBalancingThresholdPositive";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -9045,10 +9204,10 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing");
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_IS_FALSE(actionList.empty());
+        expect(!(actionList.empty())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DefragScopedNonEmptyNodesWeightTest)
+    void Cases::DefragScopedNonEmptyNodesWeightTest()
     {
         wstring testName = L"DefragScopedNonEmptyNodesWeightTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
@@ -9163,11 +9322,11 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing");
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"7 move primary 3=>*", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"7 move primary 3=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RestrictedDefragBasicTest)
+    void Cases::RestrictedDefragBasicTest()
     {
         // There are 50 nodes, each with 8 replicas
         // Replicas on 7 nodes (one node in each FD and UD) have low move cost and higher load, while on the other moveCost is high but load is lower
@@ -9292,10 +9451,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_TRUE(actionList.size() == 40);
+        expect(actionList.size() == 40) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RestrictedDefragTestEmptyNodes)
+    void Cases::RestrictedDefragTestEmptyNodes()
     {
         // Testing restricted defrag when emptying nodes, without taking care of FD and UD
         // 100 nodes, 15 nodes with more replicas and more load but with low move cost, the other nodes with less replicas, although some have high movecost
@@ -9424,10 +9583,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_TRUE(actionList.size() == 60);
+        expect(actionList.size() == 60) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RestrictedDefragTestEmptyNodesAcrossDomains)
+    void Cases::RestrictedDefragTestEmptyNodesAcrossDomains()
     {
         // Testing restricted defrag when emptying nodes in different FDs and UDs while also efficiency
         // 100 nodes are distributed in 10 FDs and 10 UDs, 10 nodes in each
@@ -9564,10 +9723,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_TRUE(actionList.size() == 64);
+        expect(actionList.size() == 64) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RestrictedDefragTestWithDeactivatedNodes)
+    void Cases::RestrictedDefragTestWithDeactivatedNodes()
     {
         // Test checks if nodes with Deactivation intent, while safety check in progress can be picked for emptying in defrag
 
@@ -9667,11 +9826,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(3, CountIf(actionList, ActionMatch(L"* move * 7=>6", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(3 == CountIf(actionList, ActionMatch(L"* move * 7=>6", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingDuringApplicationUpgrade)
+    void Cases::BalancingDuringApplicationUpgrade()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingDuringApplicationUpgrade");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -9718,7 +9877,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingDuringMultipleApplicationUpgrade)
+    void Cases::BalancingDuringMultipleApplicationUpgrade()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingDuringMultipleApplicationUpgrade");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -9783,7 +9942,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingDuringApplicationUpgradeDifferentDomains)
+    void Cases::BalancingDuringApplicationUpgradeDifferentDomains()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingDuringApplicationUpgradeDifferentDomains");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -9845,7 +10004,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing", L"Memory");
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingStartTemperatureTest)
+    void Cases::BalancingStartTemperatureTest()
     {
         // Scenario is testing effectiveness of different initial temperature calculation on small cluster.
         // It verifies the situation when heuristic moves can be picked to balance cluster as best solution.
@@ -9902,15 +10061,15 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         //testing if it will choose heuristic moves
-        VERIFY_ARE_EQUAL(5u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 0=>*", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 1=>*", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 2=>*", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 3=>*", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 4=>*", value)));
+        expect(5u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 0=>*", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 1=>*", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 2=>*", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 3=>*", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 4=>*", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatelessServicesPlacementAndBalancingTest)
+    void Cases::StatelessServicesPlacementAndBalancingTest()
     {
         Trace.WriteInfo("PLBBalancingTestSource", "StatelessServicesPlacementAndBalancingTest");
 
@@ -9972,7 +10131,7 @@ namespace PlacementAndLoadBalancingUnitTest
             actionList = GetActionListString(fm_->MoveActions);
         }
 
-        VERIFY_ARE_EQUAL(instanceCount, CountIf(actionList, ActionMatch(L"0 add * *", value)));
+        expect(instanceCount == CountIf(actionList, ActionMatch(L"0 add * *", value))) << fatal;
 
         fm_->ClearMoveActions();
         wstring distribution = L"";
@@ -9999,17 +10158,17 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing");
         if (!(fdCount == 3 && udCount == 3 && nodeCount == 7 && instanceCount == 6))
         {
-            VERIFY_ARE_NOT_EQUAL(0, fm_->MoveActions.size());
+            expect(0 != fm_->MoveActions.size()) << fatal;
         }
 
     }
 
-    BOOST_AUTO_TEST_CASE(LoadBalancingWithShouldDisappearLoadTest)
+    void Cases::LoadBalancingWithShouldDisappearLoadTest()
     {
         LoadBalancingWithShouldDisappearLoadTestHelper(L"LoadBalancingWithShouldDisappearLoadTest", true);
     }
 
-    BOOST_AUTO_TEST_CASE(LoadBalancingWithShouldDisappearLoadTestFeatureSwitchOff)
+    void Cases::LoadBalancingWithShouldDisappearLoadTestFeatureSwitchOff()
     {
         LoadBalancingWithShouldDisappearLoadTestHelper(L"LoadBalancingWithShouldDisappearLoadTestFeatureSwitchOff", false);
     }
@@ -10136,7 +10295,165 @@ namespace PlacementAndLoadBalancingUnitTest
         }
     }
     */
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBBalancingSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPLBBalancingSuite/BalancingBasicTest"_test = [] { Cases().BalancingBasicTest(); };
+        "TestPLBBalancingSuite/BalancingMultipleServiceDomainsBasicTest"_test = [] { Cases().BalancingMultipleServiceDomainsBasicTest(); };
+        "TestPLBBalancingSuite/BalancingPreferredPrimary"_test = [] { Cases().BalancingPreferredPrimary(); };
+        "TestPLBBalancingSuite/BalancingWithBuiltInMetricTest"_test = [] { Cases().BalancingWithBuiltInMetricTest(); };
+        "TestPLBBalancingSuite/BalancingWithCapacityTest"_test = [] { Cases().BalancingWithCapacityTest(); };
+        "TestPLBBalancingSuite/BalancingWithCustomMetricTest"_test = [] { Cases().BalancingWithCustomMetricTest(); };
+        "TestPLBBalancingSuite/BalancingWithBalancingThresholdTest"_test = [] { Cases().BalancingWithBalancingThresholdTest(); };
+        "TestPLBBalancingSuite/BalancingWithBalancingThresholdTest2"_test = [] { Cases().BalancingWithBalancingThresholdTest2(); };
+        "TestPLBBalancingSuite/BalancingWithScopedBalancingThresholdTest"_test = [] { Cases().BalancingWithScopedBalancingThresholdTest(); };
+        "TestPLBBalancingSuite/BalancingWithActivityThresholdTest"_test = [] { Cases().BalancingWithActivityThresholdTest(); };
+        "TestPLBBalancingSuite/BalancingWithActivityThresholdTest2"_test = [] { Cases().BalancingWithActivityThresholdTest2(); };
+        "TestPLBBalancingSuite/BalancingWithFaultDomainTest"_test = [] { Cases().BalancingWithFaultDomainTest(); };
+        "TestPLBBalancingSuite/BalancingWithFaultAndUpgradeDomainTest1"_test = [] { Cases().BalancingWithFaultAndUpgradeDomainTest1(); };
+        "TestPLBBalancingSuite/BalancingWithQuorumBasedSfrpCaseFdWithSixthNodeTest"_test = [] { Cases().BalancingWithQuorumBasedSfrpCaseFdWithSixthNodeTest(); };
+        "TestPLBBalancingSuite/BalancingWithQuorumBasedSfrpCaseUdWithSixthNodeTest"_test = [] { Cases().BalancingWithQuorumBasedSfrpCaseUdWithSixthNodeTest(); };
+        "TestPLBBalancingSuite/BalancingWithQuorumBasedFaultDomainTest"_test = [] { Cases().BalancingWithQuorumBasedFaultDomainTest(); };
+        "TestPLBBalancingSuite/BalancingWithQuorumBasedFaultAndUpgradeDomainTest"_test = [] { Cases().BalancingWithQuorumBasedFaultAndUpgradeDomainTest(); };
+        "TestPLBBalancingSuite/BalancingByPercentage"_test = [] { Cases().BalancingByPercentage(); };
+        "TestPLBBalancingSuite/ReservationOfLoadWithBalancingByPercentage"_test = [] { Cases().ReservationOfLoadWithBalancingByPercentage(); };
+        "TestPLBBalancingSuite/BalancingWithAffinityTest"_test = [] { Cases().BalancingWithAffinityTest(); };
+        "TestPLBBalancingSuite/BalancingWithAffinityTest2"_test = [] { Cases().BalancingWithAffinityTest2(); };
+        "TestPLBBalancingSuite/BalancingWithAffinityTest3"_test = [] { Cases().BalancingWithAffinityTest3(); };
+        "TestPLBBalancingSuite/BalancingWithNonMovableReplicasTest"_test = [] { Cases().BalancingWithNonMovableReplicasTest(); };
+        "TestPLBBalancingSuite/BalancingWithManySingletonServicesTest"_test = [] { Cases().BalancingWithManySingletonServicesTest(); };
+        "TestPLBBalancingSuite/BalancingWithManySingletonServicesMixedWithPartitionedServicesTest"_test = [] { Cases().BalancingWithManySingletonServicesMixedWithPartitionedServicesTest(); };
+        "TestPLBBalancingSuite/BalancingWithEmptyPlacementObjectTest"_test = [] { Cases().BalancingWithEmptyPlacementObjectTest(); };
+        "TestPLBBalancingSuite/BalancingWithScoreImprovementThresholdTest"_test = [] { Cases().BalancingWithScoreImprovementThresholdTest(); };
+        "TestPLBBalancingSuite/BalancingWithSwapPrimaryThrottlingTest"_test = [] { Cases().BalancingWithSwapPrimaryThrottlingTest(); };
+        "TestPLBBalancingSuite/BalancingUnstableFUsTest"_test = [] { Cases().BalancingUnstableFUsTest(); };
+        "TestPLBBalancingSuite/BalancingMinimizeUnnecessaryMovementsTest"_test = [] { Cases().BalancingMinimizeUnnecessaryMovementsTest(); };
+        "TestPLBBalancingSuite/BalancingMinimizeUnnecessaryMovementsTest2"_test = [] { Cases().BalancingMinimizeUnnecessaryMovementsTest2(); };
+        "TestPLBBalancingSuite/BalancingMinimizeUnnecessaryMovementsOptimalTest"_test = [] { Cases().BalancingMinimizeUnnecessaryMovementsOptimalTest(); };
+        "TestPLBBalancingSuite/BalancingWithInvalidFaultDomainTest"_test = [] { Cases().BalancingWithInvalidFaultDomainTest(); };
+        "TestPLBBalancingSuite/BalancingWithInvalidFaultDomainTestWithDelay"_test = [] { Cases().BalancingWithInvalidFaultDomainTestWithDelay(); };
+        "TestPLBBalancingSuite/BalancingWithServiceTypeBlockListTest"_test = [] { Cases().BalancingWithServiceTypeBlockListTest(); };
+        "TestPLBBalancingSuite/BalancingWithServiceTypeBlockListTest2"_test = [] { Cases().BalancingWithServiceTypeBlockListTest2(); };
+        "TestPLBBalancingSuite/BalancingInitialTemperatureTest"_test = [] { Cases().BalancingInitialTemperatureTest(); };
+        "TestPLBBalancingSuite/BalancingPlacementObjectCreationVerificationTest"_test = [] { Cases().BalancingPlacementObjectCreationVerificationTest(); };
+        "TestPLBBalancingSuite/BalancingWithPrimaryReplicaFDConstraintsTest"_test = [] { Cases().BalancingWithPrimaryReplicaFDConstraintsTest(); };
+        "TestPLBBalancingSuite/BalancingWithPrimaryReplicaFDConstraintsTest2"_test = [] { Cases().BalancingWithPrimaryReplicaFDConstraintsTest2(); };
+        "TestPLBBalancingSuite/BalancingWithFDNonpackingDistributionTest"_test = [] { Cases().BalancingWithFDNonpackingDistributionTest(); };
+        "TestPLBBalancingSuite/BalancingWithFailoverUnitVersionChangeEverythingDropped"_test = [] { Cases().BalancingWithFailoverUnitVersionChangeEverythingDropped(); };
+        "TestPLBBalancingSuite/BalancingShouldSwapTest"_test = [] { Cases().BalancingShouldSwapTest(); };
+        "TestPLBBalancingSuite/BalancingShouldNotSwapTest"_test = [] { Cases().BalancingShouldNotSwapTest(); };
+        "TestPLBBalancingSuite/DefragShouldNotWorkTest"_test = [] { Cases().DefragShouldNotWorkTest(); };
+        "TestPLBBalancingSuite/ResetPartitionLoadTest"_test = [] { Cases().ResetPartitionLoadTest(); };
+        "TestPLBBalancingSuite/DefragShouldWorkWithoutBalancingPartitionsTest"_test = [] { Cases().DefragShouldWorkWithoutBalancingPartitionsTest(); };
+        "TestPLBBalancingSuite/DefragShouldWorkTest"_test = [] { Cases().DefragShouldWorkTest(); };
+        "TestPLBBalancingSuite/DefragShouldSwapTest"_test = [] { Cases().DefragShouldSwapTest(); };
+        "TestPLBBalancingSuite/DefragShouldNotSwapTest"_test = [] { Cases().DefragShouldNotSwapTest(); };
+        "TestPLBBalancingSuite/DefragWithHighMoveCost"_test = [] { Cases().DefragWithHighMoveCost(); };
+        "TestPLBBalancingSuite/DefragTogetherWithBalancingTest"_test = [] { Cases().DefragTogetherWithBalancingTest(); };
+        "TestPLBBalancingSuite/DefragTogetherWithBalancingPerformDefragSwapToOverloadedTest"_test = [] { Cases().DefragTogetherWithBalancingPerformDefragSwapToOverloadedTest(); };
+        "TestPLBBalancingSuite/DefragTogetherWithBalancingPerformBalancingSwapToOverloadedTest"_test = [] { Cases().DefragTogetherWithBalancingPerformBalancingSwapToOverloadedTest(); };
+        "TestPLBBalancingSuite/DefragMoveOvercommitInIntermediateStateTest"_test = [] { Cases().DefragMoveOvercommitInIntermediateStateTest(); };
+        "TestPLBBalancingSuite/DefragSwapOvercommitInIntermediateStateTest"_test = [] { Cases().DefragSwapOvercommitInIntermediateStateTest(); };
+        "TestPLBBalancingSuite/BalancingWithMoveCost"_test = [] { Cases().BalancingWithMoveCost(); };
+        "TestPLBBalancingSuite/BalancingWithMoveCostIgnored"_test = [] { Cases().BalancingWithMoveCostIgnored(); };
+        "TestPLBBalancingSuite/BalancingWithZeroSwapCost"_test = [] { Cases().BalancingWithZeroSwapCost(); };
+        "TestPLBBalancingSuite/BalancingWithHighSwapCost"_test = [] { Cases().BalancingWithHighSwapCost(); };
+        "TestPLBBalancingSuite/BalancingWithDeletingServiceSplitDomainTest1"_test = [] { Cases().BalancingWithDeletingServiceSplitDomainTest1(); };
+        "TestPLBBalancingSuite/BalancingWithDeletingServiceSplitDomainTest2"_test = [] { Cases().BalancingWithDeletingServiceSplitDomainTest2(); };
+        "TestPLBBalancingSuite/BalancingWithSeparateSecondaryLoadTest"_test = [] { Cases().BalancingWithSeparateSecondaryLoadTest(); };
+        "TestPLBBalancingSuite/BalancingNodeLoadsTrace"_test = [] { Cases().BalancingNodeLoadsTrace(); };
+        "TestPLBBalancingSuite/BalancingNodeLoadsTrace2"_test = [] { Cases().BalancingNodeLoadsTrace2(); };
+        "TestPLBBalancingSuite/BalancingWithToBeDroppedReplicasTest"_test = [] { Cases().BalancingWithToBeDroppedReplicasTest(); };
+        "TestPLBBalancingSuite/BalancingWithNodeDeactivationTest"_test = [] { Cases().BalancingWithNodeDeactivationTest(); };
+        "TestPLBBalancingSuite/BalancingNotNeededWithDeactivatedNodeBelowAvgTest"_test = [] { Cases().BalancingNotNeededWithDeactivatedNodeBelowAvgTest(); };
+        "TestPLBBalancingSuite/BalancingNotNeededWithDeactivatedNodeAboveAvgTest"_test = [] { Cases().BalancingNotNeededWithDeactivatedNodeAboveAvgTest(); };
+        "TestPLBBalancingSuite/BalancingNeededWithDeactivatedNodeBelowAvgTest"_test = [] { Cases().BalancingNeededWithDeactivatedNodeBelowAvgTest(); };
+        "TestPLBBalancingSuite/BalancingNeededWithDeactivatedNodeAboveAvgTest"_test = [] { Cases().BalancingNeededWithDeactivatedNodeAboveAvgTest(); };
+        "TestPLBBalancingSuite/DefragNotNeededWithEmptyDeactivatedNodeTest"_test = [] { Cases().DefragNotNeededWithEmptyDeactivatedNodeTest(); };
+        "TestPLBBalancingSuite/DefragNotNeededWithNotEmptyDeactivatedNodeTest"_test = [] { Cases().DefragNotNeededWithNotEmptyDeactivatedNodeTest(); };
+        "TestPLBBalancingSuite/DefragNeededWithEmptyDeactivatedNodeTest"_test = [] { Cases().DefragNeededWithEmptyDeactivatedNodeTest(); };
+        "TestPLBBalancingSuite/DefragNeededWithNotEmptyDeactivatedNodeTest"_test = [] { Cases().DefragNeededWithNotEmptyDeactivatedNodeTest(); };
+        "TestPLBBalancingSuite/DefragmentationAssertsWhenNodeRestarts"_test = [] { Cases().DefragmentationAssertsWhenNodeRestarts(); };
+        "TestPLBBalancingSuite/DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest"_test = [] { Cases().DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest(); };
+        "TestPLBBalancingSuite/DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest"_test = [] { Cases().DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesLessThenNumberOfDomainsTest(); };
+        "TestPLBBalancingSuite/DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest"_test = [] { Cases().DefragPercentOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest(); };
+        "TestPLBBalancingSuite/DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest"_test = [] { Cases().DefragNumberOfEmptyNodesAcrossFDsUDsNumberOfEmptyNodesMoreThenNumberOfDomainsTest(); };
+        "TestPLBBalancingSuite/DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesLessThenNumberOfDomainsTest"_test = [] { Cases().DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesLessThenNumberOfDomainsTest(); };
+        "TestPLBBalancingSuite/DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesMoreThenNumberOfDomainsTest"_test = [] { Cases().DefragNumberOfEmptyNodesWithoutDistributionNumberOfEmptyNodesMoreThenNumberOfDomainsTest(); };
+        "TestPLBBalancingSuite/DefragPercentOfEmptyNodesInClusterNotTriggeringDefragTest"_test = [] { Cases().DefragPercentOfEmptyNodesInClusterNotTriggeringDefragTest(); };
+        "TestPLBBalancingSuite/DefragNumberOfEmptyNodesInClusterTriggeringDefragTest"_test = [] { Cases().DefragNumberOfEmptyNodesInClusterTriggeringDefragTest(); };
+        "TestPLBBalancingSuite/BalancingWithLocalDomainsOnly"_test = [] { Cases().BalancingWithLocalDomainsOnly(); };
+        "TestPLBBalancingSuite/BalancingWithLocalDomainsAndGlobalDomain"_test = [] { Cases().BalancingWithLocalDomainsAndGlobalDomain(); };
+        "TestPLBBalancingSuite/BalancingWithImbalancedLocalDomains"_test = [] { Cases().BalancingWithImbalancedLocalDomains(); };
+        "TestPLBBalancingSuite/BalancingWithApplicationBasicTest1"_test = [] { Cases().BalancingWithApplicationBasicTest1(); };
+        "TestPLBBalancingSuite/BalancingWithoutApplicationBasicTest1"_test = [] { Cases().BalancingWithoutApplicationBasicTest1(); };
+        "TestPLBBalancingSuite/BalancingWithApplicationCommonMetricsTest"_test = [] { Cases().BalancingWithApplicationCommonMetricsTest(); };
+        "TestPLBBalancingSuite/DefragWithAppGroupsCapacity"_test = [] { Cases().DefragWithAppGroupsCapacity(); };
+        "TestPLBBalancingSuite/BalancingNotInterruptedByCriticalInTransitionFuUpdatesTest"_test = [] { Cases().BalancingNotInterruptedByCriticalInTransitionFuUpdatesTest(); };
+        "TestPLBBalancingSuite/BalancingNotInterruptedByNonCriticalFuUpdatesTest"_test = [] { Cases().BalancingNotInterruptedByNonCriticalFuUpdatesTest(); };
+        "TestPLBBalancingSuite/BalancingWithLimitedMaxPercentageToMoveTest"_test = [] { Cases().BalancingWithLimitedMaxPercentageToMoveTest(); };
+        "TestPLBBalancingSuite/BalancingWithGlobalMovementThrottlingTest"_test = [] { Cases().BalancingWithGlobalMovementThrottlingTest(); };
+        "TestPLBBalancingSuite/BalancingWithGlobalPercentageThrottlingTest"_test = [] { Cases().BalancingWithGlobalPercentageThrottlingTest(); };
+        "TestPLBBalancingSuite/BalancingWithBalancingThresholdThrottlingTest"_test = [] { Cases().BalancingWithBalancingThresholdThrottlingTest(); };
+        "TestPLBBalancingSuite/BalancingWithBalancingPercentageThrottlingTest"_test = [] { Cases().BalancingWithBalancingPercentageThrottlingTest(); };
+        "TestPLBBalancingSuite/BalancingWithGlobalMovementThrottlingAndMultipleServiceDomainsTest"_test = [] { Cases().BalancingWithGlobalMovementThrottlingAndMultipleServiceDomainsTest(); };
+        "TestPLBBalancingSuite/BalancingWithStandByReplicaTest"_test = [] { Cases().BalancingWithStandByReplicaTest(); };
+        "TestPLBBalancingSuite/BalancingWithStandByReplicaAndNoTransientOvercommitTest"_test = [] { Cases().BalancingWithStandByReplicaAndNoTransientOvercommitTest(); };
+        "TestPLBBalancingSuite/BalancingWithThrottlingMultipleRefreshTest"_test = [] { Cases().BalancingWithThrottlingMultipleRefreshTest(); };
+        "TestPLBBalancingSuite/BalancingWithBigLoads"_test = [] { Cases().BalancingWithBigLoads(); };
+        "TestPLBBalancingSuite/BalancingWithStaticConstraintsTest"_test = [] { Cases().BalancingWithStaticConstraintsTest(); };
+        "TestPLBBalancingSuite/BalancingPartitionInQuorumLostTest"_test = [] { Cases().BalancingPartitionInQuorumLostTest(); };
+        "TestPLBBalancingSuite/BalancingWithAffinityAndReportLoadTest"_test = [] { Cases().BalancingWithAffinityAndReportLoadTest(); };
+        "TestPLBBalancingSuite/BalancingWithDownNodes"_test = [] { Cases().BalancingWithDownNodes(); };
+        "TestPLBBalancingSuite/BalancingWithDownNodesAndReplicasOnThem"_test = [] { Cases().BalancingWithDownNodesAndReplicasOnThem(); };
+        "TestPLBBalancingSuite/BalancingInterruptedByFuUpdatesTest"_test = [] { Cases().BalancingInterruptedByFuUpdatesTest(); };
+        "TestPLBBalancingSuite/BalancingInterruptedByServiceTypeUpdateExistingServiceTypeTest"_test = [] { Cases().BalancingInterruptedByServiceTypeUpdateExistingServiceTypeTest(); };
+        "TestPLBBalancingSuite/BalancingInterruptedByServiceTypeUpdateBlockListTest"_test = [] { Cases().BalancingInterruptedByServiceTypeUpdateBlockListTest(); };
+        "TestPLBBalancingSuite/BalancingInterruptedByServiceTypeUpdateBlockListEmptyTest"_test = [] { Cases().BalancingInterruptedByServiceTypeUpdateBlockListEmptyTest(); };
+        "TestPLBBalancingSuite/BalancingInterruptedByApplicationUpdateScaleoutTest"_test = [] { Cases().BalancingInterruptedByApplicationUpdateScaleoutTest(); };
+        "TestPLBBalancingSuite/BalancingInterruptedByApplicationUpdateNoScaleoutTest"_test = [] { Cases().BalancingInterruptedByApplicationUpdateNoScaleoutTest(); };
+        "TestPLBBalancingSuite/DefragNotNeededWithBlocklistedMetricTest"_test = [] { Cases().DefragNotNeededWithBlocklistedMetricTest(); };
+        "TestPLBBalancingSuite/DefragNeededWithBlocklistedMetricTest"_test = [] { Cases().DefragNeededWithBlocklistedMetricTest(); };
+        "TestPLBBalancingSuite/PercentageOfEmptyNodesDefragNeededTest"_test = [] { Cases().PercentageOfEmptyNodesDefragNeededTest(); };
+        "TestPLBBalancingSuite/BalancingNeededWithBlocklistedMetricTest"_test = [] { Cases().BalancingNeededWithBlocklistedMetricTest(); };
+        "TestPLBBalancingSuite/BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest"_test = [] { Cases().BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest(); };
+        "TestPLBBalancingSuite/BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest1"_test = [] { Cases().BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeTest1(); };
+        "TestPLBBalancingSuite/BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeComplexTest"_test = [] { Cases().BalancingNotNeededWithBlocklistedMetricStatelessOnEveryNodeComplexTest(); };
+        "TestPLBBalancingSuite/BalancingNeededWithBlocklistedMetricStatelessTest"_test = [] { Cases().BalancingNeededWithBlocklistedMetricStatelessTest(); };
+        "TestPLBBalancingSuite/BalancingNotNeededWithBlocklistedMetricStatelessTest1"_test = [] { Cases().BalancingNotNeededWithBlocklistedMetricStatelessTest1(); };
+        "TestPLBBalancingSuite/BalancingNotNeededWithBlocklistedMetricAndAppOnEveryNodeTest"_test = [] { Cases().BalancingNotNeededWithBlocklistedMetricAndAppOnEveryNodeTest(); };
+        "TestPLBBalancingSuite/BalancingNeededWithBlocklistedMetricAndAppOnEveryNodeTest"_test = [] { Cases().BalancingNeededWithBlocklistedMetricAndAppOnEveryNodeTest(); };
+        "TestPLBBalancingSuite/DefragBalancedStartVerifyEmptyNodes"_test = [] { Cases().DefragBalancedStartVerifyEmptyNodes(); };
+        "TestPLBBalancingSuite/DefragBalancedStartVerifyEmptyNodesWithEmptyNodeThreshold"_test = [] { Cases().DefragBalancedStartVerifyEmptyNodesWithEmptyNodeThreshold(); };
+        "TestPLBBalancingSuite/DefragOneMoreEmptyNodeNeeded"_test = [] { Cases().DefragOneMoreEmptyNodeNeeded(); };
+        "TestPLBBalancingSuite/DefragBalancedStartVerifyEmptyNodesInDifferentDomains"_test = [] { Cases().DefragBalancedStartVerifyEmptyNodesInDifferentDomains(); };
+        "TestPLBBalancingSuite/DefragNodesWithReservationOverlapping"_test = [] { Cases().DefragNodesWithReservationOverlapping(); };
+        "TestPLBBalancingSuite/DefragTelemetryTest"_test = [] { Cases().DefragTelemetryTest(); };
+        "TestPLBBalancingSuite/DefragMultiplePartitionsServicesOverlappingWithBlocklistedNodes"_test = [] { Cases().DefragMultiplePartitionsServicesOverlappingWithBlocklistedNodes(); };
+        "TestPLBBalancingSuite/DefragReservationWithNodesWithLowerCapacityThanRequired"_test = [] { Cases().DefragReservationWithNodesWithLowerCapacityThanRequired(); };
+        "TestPLBBalancingSuite/DefragReservationWithBlocklistedNodes"_test = [] { Cases().DefragReservationWithBlocklistedNodes(); };
+        "TestPLBBalancingSuite/DefragMultipleMetricsPickMaxCapacityForReservation"_test = [] { Cases().DefragMultipleMetricsPickMaxCapacityForReservation(); };
+        "TestPLBBalancingSuite/DefragBalancedStartVerifyEmptyNodesInDifferentDomainsMultiplePartitionServices"_test = [] { Cases().DefragBalancedStartVerifyEmptyNodesInDifferentDomainsMultiplePartitionServices(); };
+        "TestPLBBalancingSuite/LoadReservationWithDifferentNodeCapacityTest"_test = [] { Cases().LoadReservationWithDifferentNodeCapacityTest(); };
+        "TestPLBBalancingSuite/DefragScopedTriggeringEmptyNodesPositive"_test = [] { Cases().DefragScopedTriggeringEmptyNodesPositive(); };
+        "TestPLBBalancingSuite/DefragScopedTriggeringEmptyNodesNegative"_test = [] { Cases().DefragScopedTriggeringEmptyNodesNegative(); };
+        "TestPLBBalancingSuite/DefragScopedTriggeringBalancingThresholdNegative"_test = [] { Cases().DefragScopedTriggeringBalancingThresholdNegative(); };
+        "TestPLBBalancingSuite/DefragScopedTriggeringBalancingThresholdNegative2"_test = [] { Cases().DefragScopedTriggeringBalancingThresholdNegative2(); };
+        "TestPLBBalancingSuite/DefragScopedTriggeringBalancingThresholdPositive"_test = [] { Cases().DefragScopedTriggeringBalancingThresholdPositive(); };
+        "TestPLBBalancingSuite/DefragScopedNonEmptyNodesWeightTest"_test = [] { Cases().DefragScopedNonEmptyNodesWeightTest(); };
+        "TestPLBBalancingSuite/RestrictedDefragBasicTest"_test = [] { Cases().RestrictedDefragBasicTest(); };
+        "TestPLBBalancingSuite/RestrictedDefragTestEmptyNodes"_test = [] { Cases().RestrictedDefragTestEmptyNodes(); };
+        "TestPLBBalancingSuite/RestrictedDefragTestEmptyNodesAcrossDomains"_test = [] { Cases().RestrictedDefragTestEmptyNodesAcrossDomains(); };
+        "TestPLBBalancingSuite/RestrictedDefragTestWithDeactivatedNodes"_test = [] { Cases().RestrictedDefragTestWithDeactivatedNodes(); };
+        "TestPLBBalancingSuite/BalancingDuringApplicationUpgrade"_test = [] { Cases().BalancingDuringApplicationUpgrade(); };
+        "TestPLBBalancingSuite/BalancingDuringMultipleApplicationUpgrade"_test = [] { Cases().BalancingDuringMultipleApplicationUpgrade(); };
+        "TestPLBBalancingSuite/BalancingDuringApplicationUpgradeDifferentDomains"_test = [] { Cases().BalancingDuringApplicationUpgradeDifferentDomains(); };
+        "TestPLBBalancingSuite/BalancingStartTemperatureTest"_test = [] { Cases().BalancingStartTemperatureTest(); };
+        "TestPLBBalancingSuite/StatelessServicesPlacementAndBalancingTest"_test = [] { Cases().StatelessServicesPlacementAndBalancingTest(); };
+        "TestPLBBalancingSuite/LoadBalancingWithShouldDisappearLoadTest"_test = [] { Cases().LoadBalancingWithShouldDisappearLoadTest(); };
+        "TestPLBBalancingSuite/LoadBalancingWithShouldDisappearLoadTestFeatureSwitchOff"_test = [] { Cases().LoadBalancingWithShouldDisappearLoadTestFeatureSwitchOff(); };
+    };
+    }
 
     void TestPLBBalancing::LoadBalancingWithShouldDisappearLoadTestHelper(wstring const& testName, bool featureSwitch)
     {
@@ -10176,7 +10493,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         size_t expectedMoves = featureSwitch ? 0 : 1;
-        VERIFY_ARE_EQUAL(expectedMoves, actionList.size());
+        expect(expectedMoves == actionList.size()) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
@@ -10209,8 +10526,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_IS_TRUE(actionList.size() <= limit);
-        VERIFY_IS_TRUE(actionList.size() > 0u);
+        expect(actionList.size() <= limit) << fatal;
+        expect(actionList.size() > 0u) << fatal;
     }
 
     void TestPLBBalancing::BalancingWithDownNodesHelper(wstring const& testName, bool replicasOnDownNode)
@@ -10264,7 +10581,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(actionList.size(), 0u);
+        expect(actionList.size() == 0u) << fatal;
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         // Add one more node and make sure that balancing moves 2 instances to it!
@@ -10273,9 +10590,9 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinLoadBalancingInterval);
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(actionList.size(), 2u);
+        expect(actionList.size() == 2u) << fatal;
 
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"* move instance 0|1 => 3", value)));
+        expect(2 == CountIf(actionList, ActionMatch(L"* move instance 0|1 => 3", value))) << fatal;
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
@@ -10329,8 +10646,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 0=>1", value))) << fatal;
     }
 
     int TestPLBBalancing::BalancingWithDeactivatedNodeHelper(wstring testName, PlacementAndLoadBalancing & plb)
@@ -10470,7 +10787,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
             VerifyPLBAction(plb, L"NoActionNeeded");
-            VERIFY_ARE_EQUAL(0u, actionList.size());
+            expect(0u == actionList.size()) << fatal;
         }
 
         return now;
@@ -10540,8 +10857,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         map<Guid, FailoverUnitMovement> const& actionList = fm_->MoveActions;
 
-        VERIFY_ARE_EQUAL(0, CountIf(actionList, value.first.AsGUID().Data1 < 200));
-        VERIFY_IS_TRUE(0 <  actionList.size());
+        expect(0 == (CountIf(actionList, value.first.AsGUID().Data1 < 200))) << fatal;
+        expect(0 <  actionList.size()) << fatal;
     }
 
     void TestPLBBalancing::BalancingWithToBePlacedReplicasTest()
@@ -10579,12 +10896,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         //should have 3 movements
         // the two primary moves could be 3->4,1->2 or 3->2,1->4
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* add secondary 3", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary *=>4", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary *=>2", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 3=>*", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move primary 1=>*", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"* move secondary 1=>0", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* add secondary 3", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary *=>4", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary *=>2", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 3=>*", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move primary 1=>*", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"* move secondary 1=>0", value))) << fatal;
     }
 }

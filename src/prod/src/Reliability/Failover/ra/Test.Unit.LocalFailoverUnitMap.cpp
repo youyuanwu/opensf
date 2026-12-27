@@ -6,8 +6,11 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.ReaderTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -19,10 +22,10 @@ using namespace std;
 class TestLocalFailoverUnitMap
 {
 protected:
-    TestLocalFailoverUnitMap() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestLocalFailoverUnitMap() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestLocalFailoverUnitMap() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestLocalFailoverUnitMap() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
     
     struct AddEntriesResult
     {
@@ -175,95 +178,114 @@ LocalFailoverUnitMapEntrySPtr TestLocalFailoverUnitMap::GetOrCreate(bool createF
     return dynamic_pointer_cast<LocalFailoverUnitMapEntry>(utContext_->LFUM.GetOrCreateEntityMapEntry(GetFTId(ftShortName), createFlag));
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestLocalFailoverUnitMapSuite,TestLocalFailoverUnitMap)
+namespace TestLocalFailoverUnitMapSuite
+{
+struct Cases : TestLocalFailoverUnitMap
+{
+    void GetAllTest_ExcludeFMTrue_OnlyFMEntries();
+    void GetAllTest_ExcludeFMTrue_NoEntries();
+    void GetAllTest_ExcludeFMTrue_BothEntries();
+    void GetAllTest_ExcludeFMTrue_OnlyNonFMEntries();
+    void GetAllTest_ExcludeFMFalse_OnlyFMEntries();
+    void GetAllTest_ExcludeFMFalse_NoEntries();
+    void GetAllTest_ExcludeFMFalse_BothEntries();
+    void GetAllTest_ExcludeFMFalse_OnlyNonFMEntries();
+    void GetFMEntries_OnlyFM();
+    void GetFMEntries_Both();
+    void GetFMEntries_None();
+    void GetFMEntries_OnlyOtherEntries();
+    void GetByOwner_Fmm();
+    void GetByOwner_Fm();
+};
 
-BOOST_AUTO_TEST_CASE(GetAllTest_ExcludeFMTrue_OnlyFMEntries)
+void Cases::GetAllTest_ExcludeFMTrue_OnlyFMEntries()
 {
     auto addResult = AddEntries(true, false);
 
     ExecuteGetAllAndVerifyResult(true, false, false, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetAllTest_ExcludeFMTrue_NoEntries)
+void Cases::GetAllTest_ExcludeFMTrue_NoEntries()
 {
     auto addResult = AddEntries(false, false);
 
     ExecuteGetAllAndVerifyResult(true, false, false, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetAllTest_ExcludeFMTrue_BothEntries)
+void Cases::GetAllTest_ExcludeFMTrue_BothEntries()
 {
     auto addResult = AddEntries(true, true);
 
     ExecuteGetAllAndVerifyResult(true, false, true, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetAllTest_ExcludeFMTrue_OnlyNonFMEntries)
+void Cases::GetAllTest_ExcludeFMTrue_OnlyNonFMEntries()
 {
     auto addResult = AddEntries(false, true);
 
     ExecuteGetAllAndVerifyResult(true, false, true, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetAllTest_ExcludeFMFalse_OnlyFMEntries)
+void Cases::GetAllTest_ExcludeFMFalse_OnlyFMEntries()
 {
     auto addResult = AddEntries(true, false);
 
     ExecuteGetAllAndVerifyResult(false, true, false, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetAllTest_ExcludeFMFalse_NoEntries)
+void Cases::GetAllTest_ExcludeFMFalse_NoEntries()
 {
     auto addResult = AddEntries(false, false);
 
     ExecuteGetAllAndVerifyResult(false, false, false, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetAllTest_ExcludeFMFalse_BothEntries)
+void Cases::GetAllTest_ExcludeFMFalse_BothEntries()
 {
     auto addResult = AddEntries(true, true);
 
     ExecuteGetAllAndVerifyResult(false, true, true, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetAllTest_ExcludeFMFalse_OnlyNonFMEntries)
+void Cases::GetAllTest_ExcludeFMFalse_OnlyNonFMEntries()
 {
     auto addResult = AddEntries(false, true);
 
     ExecuteGetAllAndVerifyResult(false, false, true, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetFMEntries_OnlyFM)
+void Cases::GetFMEntries_OnlyFM()
 {
     auto addResult = AddEntries(true, false);
 
     ExecuteGetFMEntriesAndVerifyResult(true, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetFMEntries_Both)
+void Cases::GetFMEntries_Both()
 {
     auto addResult = AddEntries(true, true);
 
     ExecuteGetFMEntriesAndVerifyResult(true, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetFMEntries_None)
+void Cases::GetFMEntries_None()
 {
     auto addResult = AddEntries(false, false);
 
     ExecuteGetFMEntriesAndVerifyResult(false, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetFMEntries_OnlyOtherEntries)
+void Cases::GetFMEntries_OnlyOtherEntries()
 {
     auto addResult = AddEntries(false, true);
 
     ExecuteGetFMEntriesAndVerifyResult(false, addResult);
 }
 
-BOOST_AUTO_TEST_CASE(GetByOwner_Fmm)
+void Cases::GetByOwner_Fmm()
 {
     auto addResult = AddEntries(true, true);
 
@@ -274,7 +296,7 @@ BOOST_AUTO_TEST_CASE(GetByOwner_Fmm)
     Verify::Vector(expected, casted);
 }
 
-BOOST_AUTO_TEST_CASE(GetByOwner_Fm)
+void Cases::GetByOwner_Fm()
 {
     auto addResult = AddEntries(true, true);
 
@@ -285,6 +307,24 @@ BOOST_AUTO_TEST_CASE(GetByOwner_Fm)
     Verify::Vector(expected, casted);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestLocalFailoverUnitMapSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestLocalFailoverUnitMapSuite/GetAllTest_ExcludeFMTrue_OnlyFMEntries"_test = [] { Cases().GetAllTest_ExcludeFMTrue_OnlyFMEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetAllTest_ExcludeFMTrue_NoEntries"_test = [] { Cases().GetAllTest_ExcludeFMTrue_NoEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetAllTest_ExcludeFMTrue_BothEntries"_test = [] { Cases().GetAllTest_ExcludeFMTrue_BothEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetAllTest_ExcludeFMTrue_OnlyNonFMEntries"_test = [] { Cases().GetAllTest_ExcludeFMTrue_OnlyNonFMEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetAllTest_ExcludeFMFalse_OnlyFMEntries"_test = [] { Cases().GetAllTest_ExcludeFMFalse_OnlyFMEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetAllTest_ExcludeFMFalse_NoEntries"_test = [] { Cases().GetAllTest_ExcludeFMFalse_NoEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetAllTest_ExcludeFMFalse_BothEntries"_test = [] { Cases().GetAllTest_ExcludeFMFalse_BothEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetAllTest_ExcludeFMFalse_OnlyNonFMEntries"_test = [] { Cases().GetAllTest_ExcludeFMFalse_OnlyNonFMEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetFMEntries_OnlyFM"_test = [] { Cases().GetFMEntries_OnlyFM(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetFMEntries_Both"_test = [] { Cases().GetFMEntries_Both(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetFMEntries_None"_test = [] { Cases().GetFMEntries_None(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetFMEntries_OnlyOtherEntries"_test = [] { Cases().GetFMEntries_OnlyOtherEntries(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetByOwner_Fmm"_test = [] { Cases().GetByOwner_Fmm(); };
+    "Unit/TestLocalFailoverUnitMapSuite/GetByOwner_Fm"_test = [] { Cases().GetByOwner_Fm(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

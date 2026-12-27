@@ -9,15 +9,16 @@
 #include "OperationTypes.h"
 #include "OperationStream.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 #include "TestChangeRole.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -27,29 +28,38 @@ namespace ReplicationUnitTest
 
     typedef std::shared_ptr<REConfig> REConfigSPtr;
 
-    BOOST_FIXTURE_TEST_SUITE(TestChangeRoleSuite,TestChangeRole)
+    namespace TestChangeRoleSuite
+    {
+    struct Cases : TestChangeRole
+    {
+        void TestChangeRolePrimaryDown1();
+        void TestChangeRolePrimaryDown2();
+        void TestSimpleChangeRole1();
+        void TestSimpleChangeRole2();
+        void TestChangeRoleUpdateConfigWithPrevious();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestChangeRolePrimaryDown1)
+    void Cases::TestChangeRolePrimaryDown1()
     {
         TestChangeRolePrimaryDown(true);
     }
 
-    BOOST_AUTO_TEST_CASE(TestChangeRolePrimaryDown2)
+    void Cases::TestChangeRolePrimaryDown2()
     {
         TestChangeRolePrimaryDown(false);
     }
 
-    BOOST_AUTO_TEST_CASE(TestSimpleChangeRole1)
+    void Cases::TestSimpleChangeRole1()
     {
         TestSimpleChangeRole(true);
     }
 
-    BOOST_AUTO_TEST_CASE(TestSimpleChangeRole2)
+    void Cases::TestSimpleChangeRole2()
     {
         TestSimpleChangeRole(false);
     }
 
-    BOOST_AUTO_TEST_CASE(TestChangeRoleUpdateConfigWithPrevious)
+    void Cases::TestChangeRoleUpdateConfigWithPrevious()
     {
         bool hasPersistedState = false;
         ComTestOperation::WriteInfo(
@@ -119,7 +129,7 @@ namespace ReplicationUnitTest
         
         ErrorCode error = p.UpdateCatchUpReplicaSetConfiguration(
             previousReplicas, previousQuorum, currentReplicas, currentQuorum);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "UpdateCatchUpReplicaSetConfiguration completed with {0}", error);
+        expect(error.IsSuccess()) << Common::formatString("UpdateCatchUpReplicaSetConfiguration completed with {0}", error) << fatal;
         
         // Since the previous config doesn't have quorum,
         // replicate should be stuck, but catchup should complete fine
@@ -131,9 +141,9 @@ namespace ReplicationUnitTest
         vector<ReplicaInformation> emptyReplicas;
         error = p.UpdateCatchUpReplicaSetConfiguration(
             emptyReplicas, 0 /*previousQuorum*/, currentReplicas, currentQuorum);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "UpdateCatchUpReplicaSetConfiguration - done reconfig completed with {0}", error);
+        expect(error.IsSuccess()) << Common::formatString("UpdateCatchUpReplicaSetConfiguration - done reconfig completed with {0}", error) << fatal;
         error = p.UpdateCurrentReplicaSetConfiguration(currentReplicas, currentQuorum);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "UpdateCurrentReplicaSetConfiguration - done reconfig completed with {0}", error);
+        expect(error.IsSuccess()) << Common::formatString("UpdateCurrentReplicaSetConfiguration - done reconfig completed with {0}", error) << fatal;
         
         EndReplicate(replicateDoneEvent, replicateDoneTime, beforeConfigCompletedTime);
 
@@ -149,7 +159,7 @@ namespace ReplicationUnitTest
         currentQuorum = static_cast<ULONG>((newCurrentReplicas.size() + 1) / 2 + 1);
         error = p.UpdateCatchUpReplicaSetConfiguration(
             previousReplicas, previousQuorum, newCurrentReplicas, currentQuorum);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "UpdateCatchUpReplicaSetConfiguration completed with {0}", error);
+        expect(error.IsSuccess()) << Common::formatString("UpdateCatchUpReplicaSetConfiguration completed with {0}", error) << fatal;
         
         replicateDoneEvent.Reset();
         StartReplicate(p, replicateDoneEvent, replicateDoneTime, 2);
@@ -158,9 +168,9 @@ namespace ReplicationUnitTest
 
         error = p.UpdateCatchUpReplicaSetConfiguration(
             emptyReplicas, 0  /*previousQuorum*/, newCurrentReplicas, currentQuorum);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "UpdateCatchUpReplicaSetConfiguration - done reconfig completed with {0}", error);
+        expect(error.IsSuccess()) << Common::formatString("UpdateCatchUpReplicaSetConfiguration - done reconfig completed with {0}", error) << fatal;
         error = p.UpdateCurrentReplicaSetConfiguration(newCurrentReplicas, currentQuorum);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "UpdateCurrentReplicaSetConfiguration - done reconfig completed with {0}", error);
+        expect(error.IsSuccess()) << Common::formatString("UpdateCurrentReplicaSetConfiguration - done reconfig completed with {0}", error) << fatal;
         
         EndReplicate(replicateDoneEvent, replicateDoneTime, beforeConfigCompletedTime);
 
@@ -172,7 +182,16 @@ namespace ReplicationUnitTest
         transportSecondary1->Stop();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestChangeRoleSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestChangeRoleSuite/TestChangeRolePrimaryDown1"_test = [] { Cases().TestChangeRolePrimaryDown1(); };
+        "TestChangeRoleSuite/TestChangeRolePrimaryDown2"_test = [] { Cases().TestChangeRolePrimaryDown2(); };
+        "TestChangeRoleSuite/TestSimpleChangeRole1"_test = [] { Cases().TestSimpleChangeRole1(); };
+        "TestChangeRoleSuite/TestSimpleChangeRole2"_test = [] { Cases().TestSimpleChangeRole2(); };
+        "TestChangeRoleSuite/TestChangeRoleUpdateConfigWithPrevious"_test = [] { Cases().TestChangeRoleUpdateConfigWithPrevious(); };
+    };
+    }
 
     REConfigSPtr TestChangeRole::CreateGenericConfig()
     {
@@ -186,6 +205,11 @@ namespace ReplicationUnitTest
     {
         static std::shared_ptr<DummyRoot> root = std::make_shared<DummyRoot>();
         return *root;
+    }
+
+    TestChangeRole::TestChangeRole()
+    {
+        expect(Setup()) << fatal;
     }
 
     bool TestChangeRole::Setup()
@@ -253,7 +277,7 @@ namespace ReplicationUnitTest
         ErrorCode errorRemoveIdleReplica = p.RemoveReplica(s2Id);
         if (!errorRemoveIdleReplica.IsSuccess())
         {
-            VERIFY_FAIL(L"RemoveReplica should have succeeded");
+            expect(false) << "RemoveReplica should have succeeded" << fatal;
         }
         
         // Change role I1 -> S1, I2 -> S2
@@ -408,8 +432,8 @@ namespace ReplicationUnitTest
         ReplicatorUpdateEpoch(s1, epoch);
         
         FABRIC_SEQUENCE_NUMBER last;
-        VERIFY_IS_TRUE(s1.GetCurrentProgress(last).IsSuccess(), L"GetCurrentProgress succeeds");
-        VERIFY_ARE_EQUAL(last, 1, L"s1 last progress is correct");
+        expect(s1.GetCurrentProgress(last).IsSuccess()) << "GetCurrentProgress succeeds" << fatal;
+        expect(last == 1) << "s1 last progress is correct" << fatal;
 
         vector<ReplicaInformation> replicas4;
         AddReplicaInfo(
@@ -444,7 +468,7 @@ namespace ReplicationUnitTest
         
         Common::Guid partitionId = PartitionId;
 
-        VERIFY_IS_TRUE(transport->Start(L"localhost:0").IsSuccess());
+        expect(transport->Start(L"localhost:0").IsSuccess()) << fatal;
 
         ComProxyStatefulServicePartition ra(
             make_com<ComTestStatefulServicePartition,IFabricStatefulServicePartition>(partitionId));
@@ -509,7 +533,7 @@ namespace ReplicationUnitTest
                     ErrorCode error = repl.EndBuildReplica(operation);
                     if (!error.IsSuccess())
                     {
-                        VERIFY_FAIL_FMT("Copy failed with error {0}.", error);
+                        expect(false) << Common::formatString("Copy failed with error {0}.", error) << fatal;
                     }
 
                     Trace.WriteInfo(ChangeRoleTestSource, "Copy done for replica {0}.", replicaId);
@@ -532,7 +556,7 @@ namespace ReplicationUnitTest
             [&repl, &completeEvent](AsyncOperationSPtr const& operation) -> void
             {
                 ErrorCode error = repl.EndWaitForCatchUpQuorum(operation);
-                VERIFY_IS_TRUE(error.IsSuccess(), L"Wait for full progress completed successfully.");
+                expect(error.IsSuccess()) << "Wait for full progress completed successfully." << fatal;
                 completeEvent.Set();
             }, AsyncOperationSPtr());
 
@@ -551,7 +575,7 @@ namespace ReplicationUnitTest
             [&repl, &completeEvent](AsyncOperationSPtr const& operation) -> void
             {
                 ErrorCode error = repl.EndChangeRole(operation);
-                VERIFY_IS_TRUE(error.IsSuccess(), L"Replication engine ChangeRole completed successfully.");
+                expect(error.IsSuccess()) << "Replication engine ChangeRole completed successfully." << fatal;
                 completeEvent.Set();
             }, AsyncOperationSPtr());
 
@@ -569,7 +593,7 @@ namespace ReplicationUnitTest
     {
         OperationStreamSPtr stream;
         ErrorCode error = repl.GetCopyStream(stream);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "{0}: GetCopyStream returned error {1}", repl.ReplicaId, error);
+        expect(error.IsSuccess()) << Common::formatString("{0}: GetCopyStream returned error {1}", repl.ReplicaId, error) << fatal;
         StartGetOperation(repl, stream);
     }
 
@@ -577,7 +601,7 @@ namespace ReplicationUnitTest
     {
         OperationStreamSPtr stream;
         ErrorCode error = repl.GetReplicationStream(stream);
-        VERIFY_IS_TRUE_FMT(error.IsSuccess(), "{0}: GetReplicationStream returned error {1}", repl.ReplicaId, error);
+        expect(error.IsSuccess()) << Common::formatString("{0}: GetReplicationStream returned error {1}", repl.ReplicaId, error) << fatal;
         StartGetOperation(repl, stream);
     }
 
@@ -610,7 +634,7 @@ namespace ReplicationUnitTest
     {
         IFabricOperation * operation = nullptr;
         ErrorCode error = stream->EndGetOperation(asyncOp, operation); 
-        VERIFY_IS_TRUE(error.IsSuccess(), L"GetOperation completed successfully.");
+        expect(error.IsSuccess()) << "GetOperation completed successfully." << fatal;
         if (operation != nullptr && operation->get_Metadata()->Type != FABRIC_OPERATION_TYPE_END_OF_STREAM)
         {
             FABRIC_OPERATION_METADATA const *opMetadata = operation->get_Metadata();
@@ -624,11 +648,11 @@ namespace ReplicationUnitTest
             ULONG bufferCount = 0;
             FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
 
-            VERIFY_SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers));
+            expect(SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers))) << fatal;
 
             if (opMetadata->SequenceNumber <= 0)
             {
-                VERIFY_FAIL(L"EndGetOperation returned non-null op with invalid lsn");
+                expect(false) << "EndGetOperation returned non-null op with invalid lsn" << fatal;
             }
 
             // ACK and release the operation
@@ -668,12 +692,12 @@ namespace ReplicationUnitTest
                 }
                 else
                 {
-                    VERIFY_FAIL(L"Error opening replication engine");
+                    expect(false) << "Error opening replication engine" << fatal;
                 }
                 openCompleteEvent.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(openCompleteEvent.WaitOne(10000), L"Open should succeed");
+        expect(openCompleteEvent.WaitOne(10000)) << "Open should succeed" << fatal;
     }
 
     void TestChangeRole::Close(__in Replicator & repl)
@@ -685,12 +709,12 @@ namespace ReplicationUnitTest
                 ErrorCode error = repl.EndClose(operation);
                 if (!error.IsSuccess())
                 {
-                    VERIFY_FAIL(L"Error closing replication engine");
+                    expect(false) << "Error closing replication engine" << fatal;
                 }
                 closeCompleteEvent.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(closeCompleteEvent.WaitOne(10000), L"Close should succeed");
+        expect(closeCompleteEvent.WaitOne(10000)) << "Close should succeed" << fatal;
     }
 
     void TestChangeRole::Replicate(
@@ -708,15 +732,14 @@ namespace ReplicationUnitTest
                 ErrorCode error = repl.EndReplicate(operation);
                 if (!error.IsSuccess())
                 {
-                    VERIFY_FAIL_FMT("Replication failed with error {0}.", error);
+                    expect(false) << Common::formatString("Replication failed with error {0}.", error) << fatal;
                 }
 
                 replicateDoneEvent.Set();
             }, AsyncOperationSPtr());
 
         Trace.WriteInfo(ChangeRoleTestSource, "Replicate operation returned {0} sequence number.", sequenceNumber);
-        VERIFY_ARE_EQUAL(expectedSequenceNumber, sequenceNumber, 
-            L"Replicate operation returned expected sequence number");
+        expect(expectedSequenceNumber == sequenceNumber) << "Replicate operation returned expected sequence number" << fatal;
                 
         replicateDoneEvent.WaitOne();            
     }
@@ -732,14 +755,13 @@ namespace ReplicationUnitTest
             sequenceNumber,
             [&repl](AsyncOperationSPtr const&) -> void
         {
-            VERIFY_FAIL(L"User callback must not be called.");
+            expect(false) << "User callback must not be called." << fatal;
         }, AsyncOperationSPtr());
 
-        VERIFY_ARE_EQUAL(ptr->Error.ReadValue(), expectedError.ReadValue(), L"Unexpected Error code.")
+        expect(ptr->Error.ReadValue() == expectedError.ReadValue()) << "Unexpected Error code." << fatal;
 
         Trace.WriteInfo(ChangeRoleTestSource, "Replicate operation returned {0} sequence number.", sequenceNumber);
-        VERIFY_ARE_EQUAL(-1, sequenceNumber,
-            L"Replicate operation returned expected sequence number");
+        expect(-1 == sequenceNumber) << "Replicate operation returned expected sequence number" << fatal;
     }
 
     void TestChangeRole::StartReplicate(
@@ -758,7 +780,7 @@ namespace ReplicationUnitTest
                 ErrorCode error = repl.EndReplicate(operation);
                 if (!error.IsSuccess())
                 {
-                    VERIFY_FAIL_FMT("Replication failed with error {0}.", error);
+                    expect(false) << Common::formatString("Replication failed with error {0}.", error) << fatal;
                 }
 
                 replicateDoneTime = DateTime::Now();
@@ -766,8 +788,7 @@ namespace ReplicationUnitTest
             }, AsyncOperationSPtr());
 
         Trace.WriteInfo(ChangeRoleTestSource, "Replicate operation returned {0} sequence number.", sequenceNumber);
-        VERIFY_ARE_EQUAL(expectedSequenceNumber, sequenceNumber, 
-            L"Replicate operation returned expected sequence number");
+        expect(expectedSequenceNumber == sequenceNumber) << "Replicate operation returned expected sequence number" << fatal;
                
         // Do not wait for replicate to finish, it's probably stuck
     }
@@ -778,10 +799,7 @@ namespace ReplicationUnitTest
         DateTime const & compareTime)
     {
         replicateDoneEvent.WaitOne();
-        VERIFY_IS_TRUE_FMT(replicateDoneTime >= compareTime,
-                "Replicate completed at {0}, compare time is {0}", 
-                replicateDoneTime, 
-                compareTime);
+        expect(replicateDoneTime >= compareTime) << Common::formatString("Replicate completed at {0}, compare time is {0}", replicateDoneTime, compareTime) << fatal;
     }
 
     void TestChangeRole::UpdateCatchUpReplicaSetConfiguration(
@@ -794,12 +812,12 @@ namespace ReplicationUnitTest
         ErrorCode error = repl.UpdateCatchUpReplicaSetConfiguration(previousReplicas, previousQuorum, replicas, quorum);
         if (!error.IsSuccess())
         {
-            VERIFY_FAIL_FMT("UpdateCatchUpReplicaSetConfiguration failed with {0}", error);
+            expect(false) << Common::formatString("UpdateCatchUpReplicaSetConfiguration failed with {0}", error) << fatal;
         }
         error = repl.UpdateCurrentReplicaSetConfiguration(replicas, quorum);
         if (!error.IsSuccess())
         {
-            VERIFY_FAIL_FMT("UpdateCurrentReplicaSetConfiguration failed with {0}", error);
+            expect(false) << Common::formatString("UpdateCurrentReplicaSetConfiguration failed with {0}", error) << fatal;
         }
     }
 
@@ -809,7 +827,7 @@ namespace ReplicationUnitTest
     {
         wstring progressVector = sp->GetProgressVectorString();
         Trace.WriteInfo(ChangeRoleTestSource, "Expected progress vector: \"{0}\", received: \"{1}\"", expectedProgressVector, progressVector);
-        VERIFY_ARE_EQUAL(expectedProgressVector, progressVector);
+        expect(expectedProgressVector == progressVector) << fatal;
     }
 
     void TestChangeRole::ReplicatorUpdateEpoch(
@@ -822,10 +840,10 @@ namespace ReplicationUnitTest
             [&updateEpochCompleteEvent, &replicator](AsyncOperationSPtr const & asyncOperation)
             {
                 ErrorCode error = replicator.EndUpdateEpoch(asyncOperation);
-                VERIFY_IS_TRUE(error.IsSuccess(), L"Replication engine UpdateEpoch successfully.");
+                expect(error.IsSuccess()) << "Replication engine UpdateEpoch successfully." << fatal;
                 updateEpochCompleteEvent.Set();
             },
             AsyncOperationSPtr());
-        VERIFY_IS_TRUE(updateEpochCompleteEvent.WaitOne(10000), L"UpdateEpoch should succeed");
+        expect(updateEpochCompleteEvent.WaitOne(10000)) << "UpdateEpoch should succeed" << fatal;
     }
 }

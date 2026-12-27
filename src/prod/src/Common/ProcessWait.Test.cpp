@@ -25,11 +25,11 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 Common::StringLiteral const TraceType("ProcessWaitTest");
 
@@ -40,11 +40,13 @@ namespace Common
     //
     // Basic test for a thread pool based async wait
     //
-    BOOST_AUTO_TEST_SUITE2(ProcessWaitTest)
-
-    BOOST_AUTO_TEST_CASE(Basic)
+    Common::StringLiteral const TraceType("ProcessWaitTest");
+    namespace ProcessWaitTest
     {
-        ENTER;
+
+    static void Basic()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         ProcessWait::Setup();
         ProcessWait::Test_Reset();
@@ -79,24 +81,24 @@ namespace Common
             string cmdline;
             cmdline.append(formatString("/bin/ps -f -q {0}", childPid));
             system(cmdline.c_str());
-            BOOST_FAIL("wait failed");
+            expect(false) << "wait failed" << fatal;
         }
         Trace.WriteInfo(TraceType, "errorReported = {0}", *errorReported);
 
-        VERIFY_ARE_EQUAL2(childPid, *pidReported);
-        BOOST_REQUIRE(errorReported->IsSuccess());
-        BOOST_REQUIRE(WIFEXITED(*exitCodeReported));
-        VERIFY_ARE_EQUAL2(*exitCodeReported, 0);
+        expect(childPid == *pidReported) << fatal;
+        expect(errorReported->IsSuccess()) << fatal;
+        expect(WIFEXITED(*exitCodeReported)) << fatal;
+        expect(*exitCodeReported == 0) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
  
-    BOOST_AUTO_TEST_CASE(NonChildHandle)
+    static void NonChildHandle()
     {
         int ready[2];
         int release[2];
-        BOOST_REQUIRE_EQUAL(pipe(ready), 0);
-        BOOST_REQUIRE_EQUAL(pipe(release), 0);
+        expect(pipe(ready) == 0) << fatal;
+        expect(pipe(release) == 0) << fatal;
         auto child = fork();
         if (child == 0)
         {
@@ -126,14 +128,14 @@ namespace Common
                 int status;
                 pid_t result;
                 do { result = waitpid(child, &status, 0); } while (result < 0 && errno == EINTR);
-                BOOST_CHECK(result == child && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+                expect(result == child && WIFEXITED(status) && WEXITSTATUS(status) == 0);
             }
         });
-        BOOST_REQUIRE(child > 0);
+        expect(child > 0) << fatal;
         pid_t peer;
-        BOOST_REQUIRE_EQUAL(read(ready[0], &peer, sizeof(peer)), sizeof(peer));
+        expect(read(ready[0], &peer, sizeof(peer)) == sizeof(peer)) << fatal;
         HandleUPtr handle;
-        BOOST_REQUIRE(ProcessUtility::OpenProcess(SYNCHRONIZE, FALSE, peer, handle).IsSuccess());
+        expect(ProcessUtility::OpenProcess(SYNCHRONIZE, FALSE, peer, handle).IsSuccess()) << fatal;
         auto exited = make_shared<AutoResetEvent>();
         auto result = make_shared<ErrorCode>();
         auto callback = [exited, result](pid_t, ErrorCode const & error, DWORD)
@@ -143,18 +145,18 @@ namespace Common
         };
         auto timeout = ProcessWait::CreateAndStart(Handle(*handle, Handle::DUPLICATE()), peer, callback,
             TimeSpan::FromMilliseconds(100));
-        BOOST_REQUIRE(exited->WaitOne(TimeSpan::FromSeconds(5)));
-        BOOST_REQUIRE(result->IsError(ErrorCodeValue::Timeout));
+        expect(exited->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(result->IsError(ErrorCodeValue::Timeout)) << fatal;
         auto monitor = ProcessWait::CreateAndStart(move(*handle), peer, callback);
         close(release[1]);
         release[1] = -1;
-        BOOST_REQUIRE(exited->WaitOne(TimeSpan::FromSeconds(5)));
-        BOOST_REQUIRE(result->IsSuccess());
+        expect(exited->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(result->IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Kill)
+    static void Kill()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto childPid = fork();
         if (childPid == 0)
@@ -162,7 +164,7 @@ namespace Common
             sleep(300);
             _exit(1);
         }
-        BOOST_REQUIRE(childPid > 0);
+        expect(childPid > 0) << fatal;
 
         Trace.WriteInfo(TraceType, "created child process {0}", childPid);
 
@@ -182,21 +184,21 @@ namespace Common
                 childExit->Set();
             });
 
-        BOOST_REQUIRE_EQUAL(kill(childPid, SIGKILL), 0);
+        expect(kill(childPid, SIGKILL) == 0) << fatal;
 
-        BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(3)));
+        expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
         Trace.WriteInfo(TraceType, "errorReported = {0}", *errorReported);
-        VERIFY_ARE_EQUAL2(childPid, *pidReported);
-        BOOST_REQUIRE(errorReported->IsSuccess());
-        BOOST_REQUIRE(WIFSIGNALED(*exitCodeReported));
-        VERIFY_ARE_EQUAL2(WTERMSIG(*exitCodeReported), SIGKILL);
+        expect(childPid == *pidReported) << fatal;
+        expect(errorReported->IsSuccess()) << fatal;
+        expect(WIFSIGNALED(*exitCodeReported)) << fatal;
+        expect(WTERMSIG(*exitCodeReported) == SIGKILL) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(System)
+    static void System()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto childPid = fork();
         if (childPid == 0)
@@ -204,7 +206,7 @@ namespace Common
             sleep(300);
             _exit(1);
         }
-        BOOST_REQUIRE(childPid > 0);
+        expect(childPid > 0) << fatal;
 
         Trace.WriteInfo(TraceType, "created child process {0}", childPid);
 
@@ -225,23 +227,23 @@ namespace Common
             });
 
         Trace.WriteInfo(TraceType, "verify system() still works, system calls waitpid()");
-        BOOST_REQUIRE_EQUAL(system("/bin/true"), 0);
+        expect(system("/bin/true") == 0) << fatal;
 
-        BOOST_REQUIRE_EQUAL(kill(childPid, SIGKILL), 0);
+        expect(kill(childPid, SIGKILL) == 0) << fatal;
 
-        BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(3)));
+        expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
         Trace.WriteInfo(TraceType, "errorReported = {0}", *errorReported);
-        VERIFY_ARE_EQUAL2(childPid, *pidReported);
-        BOOST_REQUIRE(errorReported->IsSuccess());
-        BOOST_REQUIRE(WIFSIGNALED(*exitCodeReported));
-        VERIFY_ARE_EQUAL2(WTERMSIG(*exitCodeReported), SIGKILL);
+        expect(childPid == *pidReported) << fatal;
+        expect(errorReported->IsSuccess()) << fatal;
+        expect(WIFSIGNALED(*exitCodeReported)) << fatal;
+        expect(WTERMSIG(*exitCodeReported) == SIGKILL) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SPtr)
+    static void SPtr()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto childPid = fork();
         int const exitCode = 1;
@@ -268,19 +270,19 @@ namespace Common
                 childExit->Set();
             });
 
-        BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(3)));
+        expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
         Trace.WriteInfo(TraceType, "errorReported = {0}", *errorReported);
-        VERIFY_ARE_EQUAL2(childPid, *pidReported);
-        BOOST_REQUIRE(errorReported->IsSuccess());
-        BOOST_REQUIRE(WIFEXITED(*exitCodeReported));
-        VERIFY_ARE_EQUAL2(WEXITSTATUS(*exitCodeReported), exitCode);
+        expect(childPid == *pidReported) << fatal;
+        expect(errorReported->IsSuccess()) << fatal;
+        expect(WIFEXITED(*exitCodeReported)) << fatal;
+        expect(WEXITSTATUS(*exitCodeReported) == exitCode) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ExplicitStart)
+    static void ExplicitStart()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto childPid = fork();
         if (childPid == 0)
@@ -301,16 +303,16 @@ namespace Common
                 childExit->Set();
             });
 
-        BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(3)));
+        expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
         Trace.WriteInfo(TraceType, "error = {0}", *error);
-        BOOST_REQUIRE(error->IsSuccess());
+        expect(error->IsSuccess()) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TimeoutTest)
+    static void TimeoutTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto childExit = make_shared<AutoResetEvent>(false);
         auto error = make_shared<ErrorCode>();
@@ -323,14 +325,14 @@ namespace Common
                 childExit->Set();
             });
 
-        BOOST_REQUIRE(!childExit->WaitOne(TimeSpan::FromSeconds(0.1)));
+        expect(!childExit->WaitOne(TimeSpan::FromSeconds(0.1))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Cancel)
+    static void Cancel()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto childExit = make_shared<AutoResetEvent>(false);
         auto error = make_shared<ErrorCode>();
@@ -345,16 +347,16 @@ namespace Common
 
         pwait->Cancel();
 
-        BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(1)));
+        expect(childExit->WaitOne(TimeSpan::FromSeconds(1))) << fatal;
         Trace.WriteInfo(TraceType, "error = {0}", *error);
-        BOOST_REQUIRE(error->IsError(ErrorCodeValue::OperationCanceled));
+        expect(error->IsError(ErrorCodeValue::OperationCanceled)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoCancel)
+    static void AutoCancel()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto childExit = make_shared<AutoResetEvent>(false);
         auto error = make_shared<ErrorCode>();
@@ -370,16 +372,16 @@ namespace Common
             pwait.StartWait();
         }
 
-        BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(1)));
+        expect(childExit->WaitOne(TimeSpan::FromSeconds(1))) << fatal;
         Trace.WriteInfo(TraceType, "error = {0}", *error);
-        BOOST_REQUIRE(error->IsError(ErrorCodeValue::OperationCanceled));
+        expect(error->IsError(ErrorCodeValue::OperationCanceled)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Repeat)
+    static void Repeat()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<ProcessWaitSPtr> waiters;
         for(uint i = 0; i < 3; ++i)
@@ -405,17 +407,17 @@ namespace Common
 
             waiters.emplace_back(move(pwait));
 
-            BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(3)));
+            expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
             Trace.WriteInfo(TraceType, "error = {0}", *error);
-            BOOST_REQUIRE(error->IsSuccess());
+            expect(error->IsSuccess()) << fatal;
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Concurrent)
+    static void Concurrent()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<pid_t> children;
         const uint total = 3;
@@ -451,9 +453,9 @@ namespace Common
 
                 waiters->emplace_back(move(pwait));
 
-                BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(10)));
+                expect(childExit->WaitOne(TimeSpan::FromSeconds(10))) << fatal;
                 Trace.WriteInfo(TraceType, "error = {0}", *error);
-                BOOST_REQUIRE(error->IsSuccess());
+                expect(error->IsSuccess()) << fatal;
 
                 if(++(*completeCount) == total)
                 {
@@ -462,14 +464,14 @@ namespace Common
             });
         }
 
-        BOOST_REQUIRE(allCompleted->WaitOne(TimeSpan::FromSeconds(30)));
+        expect(allCompleted->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(LateWait)
+    static void LateWait()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<pid_t> children;
         for(uint i = 0; i < 3; ++i)
@@ -497,17 +499,17 @@ namespace Common
                     childExit->Set();
                 });
 
-            BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(3)));
+            expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
             Trace.WriteInfo(TraceType, "error = {0}", *error);
-            BOOST_REQUIRE(error->IsSuccess());
+            expect(error->IsSuccess()) << fatal;
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(DuplicateWait)
+    static void DuplicateWait()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto childPid = fork();
         const int exitCode = 2; 
@@ -535,21 +537,21 @@ namespace Common
                     childExit->Set();
                 });
 
-            BOOST_REQUIRE(childExit->WaitOne(TimeSpan::FromSeconds(3)));
+            expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
             Trace.WriteInfo(TraceType, "errorReported = {0}", *errorReported);
-            VERIFY_ARE_EQUAL2(childPid, *pidReported);
-            BOOST_REQUIRE(errorReported->IsSuccess());
-            BOOST_REQUIRE(WIFEXITED(*exitCodeReported));
-            VERIFY_ARE_EQUAL2(WEXITSTATUS(*exitCodeReported), exitCode);
+            expect(childPid == *pidReported) << fatal;
+            expect(errorReported->IsSuccess()) << fatal;
+            expect(WIFEXITED(*exitCodeReported)) << fatal;
+            expect(WEXITSTATUS(*exitCodeReported) == exitCode) << fatal;
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 
     }
 
-    BOOST_AUTO_TEST_CASE(SizeLimit)
+    static void SizeLimit()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         
         ProcessWait::Test_Reset();
 
@@ -593,7 +595,7 @@ namespace Common
         }
         
         Trace.WriteInfo(TraceType, "first round wait should all succeed");
-        VERIFY_ARE_EQUAL2(successCount->load(), children.size());
+        expect(successCount->load() == children.size()) << fatal;
 
         auto successCount2 = make_shared<atomic_uint>(0);
         for(auto const childPid : children)
@@ -618,10 +620,10 @@ namespace Common
         }
  
         Trace.WriteInfo(TraceType, "second round wait should see {0} failure", delta);
-        VERIFY_ARE_EQUAL2(successCount2->load(), children.size() - delta);
-        VERIFY_ARE_EQUAL2(ProcessWait::Test_CacheSize(), sizeLimit);
+        expect(successCount2->load() == children.size() - delta) << fatal;
+        expect(ProcessWait::Test_CacheSize() == sizeLimit) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     void AgeLimitTest(TimeSpan ageLimit)
@@ -665,7 +667,7 @@ namespace Common
         }
 
         Trace.WriteInfo(TraceType, "first round wait should all succeed");
-        VERIFY_ARE_EQUAL2(successCount->load(), children.size()); 
+        expect(successCount->load() == children.size()) << fatal;
 
         AutoResetEvent(false).WaitOne(ageLimit + TimeSpan::FromSeconds(1));
 
@@ -689,30 +691,51 @@ namespace Common
         }
 
         Trace.WriteInfo(TraceType, "second round wait should all fail due to event aging");
-        VERIFY_ARE_EQUAL2(successCount->load(), 0);
-        VERIFY_ARE_EQUAL2(ProcessWait::Test_CacheSize(), 0);
+        expect(successCount->load() == 0) << fatal;
+        expect(ProcessWait::Test_CacheSize() == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AgeLimit)
+    static void AgeLimit()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AgeLimitTest(TimeSpan::Zero);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AgeLimit2)
+    static void AgeLimit2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AgeLimitTest(TimeSpan::FromMilliseconds(1));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AgeLimit3)
+    static void AgeLimit3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AgeLimitTest(TimeSpan::FromSeconds(1));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ProcessWaitTest"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ProcessWaitTest/Basic"_test = Basic;
+        "ProcessWaitTest/NonChildHandle"_test = NonChildHandle;
+        "ProcessWaitTest/Kill"_test = Kill;
+        "ProcessWaitTest/System"_test = System;
+        "ProcessWaitTest/SPtr"_test = SPtr;
+        "ProcessWaitTest/ExplicitStart"_test = ExplicitStart;
+        "ProcessWaitTest/TimeoutTest"_test = TimeoutTest;
+        "ProcessWaitTest/Cancel"_test = Cancel;
+        "ProcessWaitTest/AutoCancel"_test = AutoCancel;
+        "ProcessWaitTest/Repeat"_test = Repeat;
+        "ProcessWaitTest/Concurrent"_test = Concurrent;
+        "ProcessWaitTest/LateWait"_test = LateWait;
+        "ProcessWaitTest/DuplicateWait"_test = DuplicateWait;
+        "ProcessWaitTest/SizeLimit"_test = SizeLimit;
+        "ProcessWaitTest/AgeLimit"_test = AgeLimit;
+        "ProcessWaitTest/AgeLimit2"_test = AgeLimit2;
+        "ProcessWaitTest/AgeLimit3"_test = AgeLimit3;
+    };
+    }
 }

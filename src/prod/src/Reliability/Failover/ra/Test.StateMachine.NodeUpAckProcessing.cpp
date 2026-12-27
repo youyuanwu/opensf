@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Federation;
@@ -217,71 +219,93 @@ protected:
     CommitTypeDescriptionUtility commitDescriptionUtility_;
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_NodeUpAckProcessingSuite, TestStateMachine_NodeUpAckProcessing)
+namespace TestStateMachine_NodeUpAckProcessingSuite
+{
+struct Cases : TestStateMachine_NodeUpAckProcessing
+{
+    void ReplicaUpload_ClosedFT_IsAdded();
+    void ReplicaUpload_DeletedClosedFT_IsNotAdded();
+    void ReplicaUpload_ClosedFT_IsAdded_NodeDeactivated();
+    void ReplicaUpload_DeletedClosedFT_IsNotAdded_NodeDeactivated();
+    void LifeCycle_ClosedFTStaysClosed();
+    void LifeCycle_ClosedFTStaysClosed_NodeDeactivated();
+    void LifeCycle_OpenFT_IsUp_Activated();
+    void LifeCycle_OpenFT_IsDown_Deactivated();
+    void ReplicaUpload_OpenFT_IsAdded();
+    void ReplicaUpload_DeletedOpenFT_IsNotAdded();
+    void ReplicaUpload_OpenFT_IsAdded_Deactivated();
+    void ReplicaUpload_DeletedOpenFT_IsNotAdded_Deactivated();
+    void Upgrade_VersionIsUpgraded();
+    void Upgrade_DifferentPackage_IsNoOp();
+    void Upgrade_DifferentApp_IsNoOp();
+    void Upgrade_AppIdIsConsideredForInvalidInstanceDrop();
+    void Upgrade_InvalidInstanceCauses_Drop();
+};
 
-BOOST_AUTO_TEST_CASE(ReplicaUpload_ClosedFT_IsAdded)
+void Cases::ReplicaUpload_ClosedFT_IsAdded()
 {
     RunClosedFTReplicaUploadTest(false, true, ExpectedReplicaUploadState::ImmediateUpload);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpload_DeletedClosedFT_IsNotAdded)
+void Cases::ReplicaUpload_DeletedClosedFT_IsNotAdded()
 {
     RunClosedFTReplicaUploadTest(true, true, ExpectedReplicaUploadState::None);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpload_ClosedFT_IsAdded_NodeDeactivated)
+void Cases::ReplicaUpload_ClosedFT_IsAdded_NodeDeactivated()
 {
     RunClosedFTReplicaUploadTest(false, false, ExpectedReplicaUploadState::ImmediateUpload);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpload_DeletedClosedFT_IsNotAdded_NodeDeactivated)
+void Cases::ReplicaUpload_DeletedClosedFT_IsNotAdded_NodeDeactivated()
 {
     RunClosedFTReplicaUploadTest(true, false, ExpectedReplicaUploadState::None);
 }
 
-BOOST_AUTO_TEST_CASE(LifeCycle_ClosedFTStaysClosed)
+void Cases::LifeCycle_ClosedFTStaysClosed()
 {
     RunFTReplicaLifecycleTest(true, true, ExpectedFTState::Closed);
 }
 
-BOOST_AUTO_TEST_CASE(LifeCycle_ClosedFTStaysClosed_NodeDeactivated)
+void Cases::LifeCycle_ClosedFTStaysClosed_NodeDeactivated()
 {
     RunFTReplicaLifecycleTest(true, false, ExpectedFTState::Closed);
 }
 
-BOOST_AUTO_TEST_CASE(LifeCycle_OpenFT_IsUp_Activated)
+void Cases::LifeCycle_OpenFT_IsUp_Activated()
 {
     RunFTReplicaLifecycleTest(false, true, ExpectedFTState::Up);
 }
 
-BOOST_AUTO_TEST_CASE(LifeCycle_OpenFT_IsDown_Deactivated)
+void Cases::LifeCycle_OpenFT_IsDown_Deactivated()
 {
     RunFTReplicaLifecycleTest(false, false, ExpectedFTState::Down);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpload_OpenFT_IsAdded)
+void Cases::ReplicaUpload_OpenFT_IsAdded()
 {
     RunOpenFTReplicaUploadTest(false, true, ExpectedReplicaUploadState::DeferredUpload);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpload_DeletedOpenFT_IsNotAdded)
+void Cases::ReplicaUpload_DeletedOpenFT_IsNotAdded()
 {
     RunOpenFTReplicaUploadTest(true, true, ExpectedReplicaUploadState::None);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpload_OpenFT_IsAdded_Deactivated)
+void Cases::ReplicaUpload_OpenFT_IsAdded_Deactivated()
 {
     RunOpenFTReplicaUploadTest(false, false, ExpectedReplicaUploadState::ImmediateUpload);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpload_DeletedOpenFT_IsNotAdded_Deactivated)
+void Cases::ReplicaUpload_DeletedOpenFT_IsNotAdded_Deactivated()
 {
     RunOpenFTReplicaUploadTest(true, false, ExpectedReplicaUploadState::None);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_VersionIsUpgraded)
+void Cases::Upgrade_VersionIsUpgraded()
 {
     AddOpenFT(false);
 
@@ -290,7 +314,7 @@ BOOST_AUTO_TEST_CASE(Upgrade_VersionIsUpgraded)
     VerifyPackageVersionInstance(2);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_DifferentPackage_IsNoOp)
+void Cases::Upgrade_DifferentPackage_IsNoOp()
 {
     AddOpenFT(false);
 
@@ -299,7 +323,7 @@ BOOST_AUTO_TEST_CASE(Upgrade_DifferentPackage_IsNoOp)
     VerifyPackageVersionInstance(1);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_DifferentApp_IsNoOp)
+void Cases::Upgrade_DifferentApp_IsNoOp()
 {
     AddOpenFT(false);
     
@@ -308,7 +332,7 @@ BOOST_AUTO_TEST_CASE(Upgrade_DifferentApp_IsNoOp)
     VerifyFTState(ExpectedFTState::Up);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_AppIdIsConsideredForInvalidInstanceDrop)
+void Cases::Upgrade_AppIdIsConsideredForInvalidInstanceDrop()
 {
     AddOpenFT(false);
 
@@ -319,7 +343,7 @@ BOOST_AUTO_TEST_CASE(Upgrade_AppIdIsConsideredForInvalidInstanceDrop)
     VerifyPackageVersionInstance(2);
 }
 
-BOOST_AUTO_TEST_CASE(Upgrade_InvalidInstanceCauses_Drop)
+void Cases::Upgrade_InvalidInstanceCauses_Drop()
 {
     AddOpenFT(false);
 
@@ -328,6 +352,27 @@ BOOST_AUTO_TEST_CASE(Upgrade_InvalidInstanceCauses_Drop)
     VerifyFTState(ExpectedFTState::Closed);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_NodeUpAckProcessingSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/ReplicaUpload_ClosedFT_IsAdded"_test = [] { Cases().ReplicaUpload_ClosedFT_IsAdded(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/ReplicaUpload_DeletedClosedFT_IsNotAdded"_test = [] { Cases().ReplicaUpload_DeletedClosedFT_IsNotAdded(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/ReplicaUpload_ClosedFT_IsAdded_NodeDeactivated"_test = [] { Cases().ReplicaUpload_ClosedFT_IsAdded_NodeDeactivated(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/ReplicaUpload_DeletedClosedFT_IsNotAdded_NodeDeactivated"_test = [] { Cases().ReplicaUpload_DeletedClosedFT_IsNotAdded_NodeDeactivated(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/LifeCycle_ClosedFTStaysClosed"_test = [] { Cases().LifeCycle_ClosedFTStaysClosed(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/LifeCycle_ClosedFTStaysClosed_NodeDeactivated"_test = [] { Cases().LifeCycle_ClosedFTStaysClosed_NodeDeactivated(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/LifeCycle_OpenFT_IsUp_Activated"_test = [] { Cases().LifeCycle_OpenFT_IsUp_Activated(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/LifeCycle_OpenFT_IsDown_Deactivated"_test = [] { Cases().LifeCycle_OpenFT_IsDown_Deactivated(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/ReplicaUpload_OpenFT_IsAdded"_test = [] { Cases().ReplicaUpload_OpenFT_IsAdded(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/ReplicaUpload_DeletedOpenFT_IsNotAdded"_test = [] { Cases().ReplicaUpload_DeletedOpenFT_IsNotAdded(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/ReplicaUpload_OpenFT_IsAdded_Deactivated"_test = [] { Cases().ReplicaUpload_OpenFT_IsAdded_Deactivated(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/ReplicaUpload_DeletedOpenFT_IsNotAdded_Deactivated"_test = [] { Cases().ReplicaUpload_DeletedOpenFT_IsNotAdded_Deactivated(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/Upgrade_VersionIsUpgraded"_test = [] { Cases().Upgrade_VersionIsUpgraded(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/Upgrade_DifferentPackage_IsNoOp"_test = [] { Cases().Upgrade_DifferentPackage_IsNoOp(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/Upgrade_DifferentApp_IsNoOp"_test = [] { Cases().Upgrade_DifferentApp_IsNoOp(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/Upgrade_AppIdIsConsideredForInvalidInstanceDrop"_test = [] { Cases().Upgrade_AppIdIsConsideredForInvalidInstanceDrop(); };
+    "StateMachine/TestStateMachine_NodeUpAckProcessingSuite/Upgrade_InvalidInstanceCauses_Drop"_test = [] { Cases().Upgrade_InvalidInstanceCauses_Drop(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

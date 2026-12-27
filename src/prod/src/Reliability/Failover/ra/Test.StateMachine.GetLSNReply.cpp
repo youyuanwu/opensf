@@ -3,12 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -21,10 +26,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_GetLSNReply
 {
 protected:
-        TestStateMachine_GetLSNReply() { BOOST_REQUIRE(TestSetup()); }
-        TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_GetLSNReply() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+        TestStateMachine_GetLSNReply() { expect(TestSetup()) << fatal; }
+        bool TestSetup();
+    ~TestStateMachine_GetLSNReply() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void RunUpReplicaReplyGetLSNTest(wstring const & replicaInitial, wstring const & reply, wstring const & replicaExpected);
     void RunUpReplicaReplyGetLSNTest(wstring const & reply, wstring const & replicaExpected);
@@ -62,35 +67,54 @@ void TestStateMachine_GetLSNReply::RunUpReplicaReplyGetLSNTest(wstring const & r
     RunUpReplicaReplyGetLSNTest(L"[S/N/S RD U RA F 2:1:2:1]", reply, replicaExpected);
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_GetLSNReplySuite, TestStateMachine_GetLSNReply)
+namespace TestStateMachine_GetLSNReplySuite
+{
+struct Cases : TestStateMachine_GetLSNReply
+{
+    void NoDeactivationInfo_SetsLSN();
+    void DeactivationInfo_SetsLSN();
+    void Dropped_MarksReplicaAsDropped();
+    void NotFound_MarksReplicaAsNotFound();
+    void NotFound_DoesNotChangeReplicaState();
+};
 
-BOOST_AUTO_TEST_CASE(NoDeactivationInfo_SetsLSN)
+void Cases::NoDeactivationInfo_SetsLSN()
 {
     RunUpReplicaReplyGetLSNTest(L"411/522 {000:-1} [N/N RD U 2:1 5 5] Success", L"[S/N/S RD U N F 2:1 5 5 000:-1]");
 }
 
-BOOST_AUTO_TEST_CASE(DeactivationInfo_SetsLSN)
+void Cases::DeactivationInfo_SetsLSN()
 {
     RunUpReplicaReplyGetLSNTest(L"411/522 {411:7} [N/N RD U 2:1 5 5] Success", L"[S/N/S RD U N F 2:1 5 5 411:7]");
 }
 
-BOOST_AUTO_TEST_CASE(Dropped_MarksReplicaAsDropped)
+void Cases::Dropped_MarksReplicaAsDropped()
 {
     RunUpReplicaReplyGetLSNTest(L"411/522 {000:-1} [N/N DD U 2:1 -1 -1] Success", L"[S/N/S DD D N F 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(NotFound_MarksReplicaAsNotFound)
+void Cases::NotFound_MarksReplicaAsNotFound()
 {
     RunUpReplicaReplyGetLSNTest(L"411/522 {000:-1} [N/N RD U 2:1:3:1 -1 -1] NotFound", L"[S/N/S RD U N F 2:1 -2 -2]");
 }
 
-BOOST_AUTO_TEST_CASE(NotFound_DoesNotChangeReplicaState)
+void Cases::NotFound_DoesNotChangeReplicaState()
 {
     RunUpReplicaReplyGetLSNTest(L"[S/N/S IB U RA F 2:1:2:1]", L"411/522 {000:-1} [N/N RD U 2:1:3:1 -1 -1] NotFound", L"[S/N/S IB U N F 2:1 -2 -2]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_GetLSNReplySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_GetLSNReplySuite/NoDeactivationInfo_SetsLSN"_test = [] { Cases().NoDeactivationInfo_SetsLSN(); };
+    "StateMachine/TestStateMachine_GetLSNReplySuite/DeactivationInfo_SetsLSN"_test = [] { Cases().DeactivationInfo_SetsLSN(); };
+    "StateMachine/TestStateMachine_GetLSNReplySuite/Dropped_MarksReplicaAsDropped"_test = [] { Cases().Dropped_MarksReplicaAsDropped(); };
+    "StateMachine/TestStateMachine_GetLSNReplySuite/NotFound_MarksReplicaAsNotFound"_test = [] { Cases().NotFound_MarksReplicaAsNotFound(); };
+    "StateMachine/TestStateMachine_GetLSNReplySuite/NotFound_DoesNotChangeReplicaState"_test = [] { Cases().NotFound_DoesNotChangeReplicaState(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

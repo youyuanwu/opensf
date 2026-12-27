@@ -16,11 +16,11 @@
 #include "Common/Utility.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
@@ -327,9 +327,21 @@ namespace Common
     //
     // TEST METHODS
     //
-    BOOST_FIXTURE_TEST_SUITE(JobQueueTestSuite,JobQueueTest)
+    namespace JobQueueTestSuite
+    {
+    struct Cases : JobQueueTest
+    {
+        void AsyncJobQueueTest();
+        void JobItemsTimeoutTest();
+        void QueueFullMethodCallTest();
+        void QueueFullMethodCallTestNoMethodInJobItem();
+        void QueueFullTest();
+        void FifoTest();
+        void LifoTest();
+        void FifoLifoTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(AsyncJobQueueTest)
+    void Cases::AsyncJobQueueTest()
     {
         Config cfg;
 
@@ -348,7 +360,7 @@ namespace Common
             while (!isTestComplete)
             {
                 auto count = activeJobCounter.load();
-                VERIFY_IS_TRUE(count <= throttleLimit);
+                expect(count <= throttleLimit) << fatal;
 
                 Sleep(500);
             }
@@ -367,7 +379,7 @@ namespace Common
                 jobItems.push_back(make_shared<AsyncJobItem>(*jobQueue, activeJobCounter, jobItemDelayMillis));
             }
 
-            VERIFY_IS_TRUE(activeJobCounter.load() == 0);
+            expect(activeJobCounter.load() == 0) << fatal;
 
             for (auto const & jobItem : jobItems)
             {
@@ -380,9 +392,9 @@ namespace Common
                 jobItem->WaitForCompletion();
             }
 
-            VERIFY_IS_TRUE(activeJobCounter.load() == 0);
+            expect(activeJobCounter.load() == 0) << fatal;
 
-            VERIFY_IS_TRUE(jobQueue->Test_HighestActiveThreads == throttleLimit);
+            expect(jobQueue->Test_HighestActiveThreads == throttleLimit) << fatal;
 
             jobQueue->Test_ResetHighestActiveThreads();
         }
@@ -392,7 +404,7 @@ namespace Common
         verifyEvent.WaitOne();
     }
 
-    BOOST_AUTO_TEST_CASE(JobItemsTimeoutTest)
+    void Cases::JobItemsTimeoutTest()
     {
         shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
         unique_ptr<CommonTimedJobQueue<JobRoot>> jobQueue;
@@ -409,12 +421,12 @@ namespace Common
         }
 
         Sleep(1000 * 30);
-        VERIFY_IS_TRUE(jobRoot->processedJobs_.load() == 0);
-        VERIFY_IS_TRUE(jobRoot->timedoutJobs_.load() == 1000);
+        expect(jobRoot->processedJobs_.load() == 0) << fatal;
+        expect(jobRoot->timedoutJobs_.load() == 1000) << fatal;
         jobQueue->Close();
     }
 
-    BOOST_AUTO_TEST_CASE(QueueFullMethodCallTest)
+    void Cases::QueueFullMethodCallTest()
     {
         shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
         unique_ptr<JobQueue<JobRoot::TestJobItemWithOnQueueFullMethod, JobRoot>> jobQueueNonEncapsulated;
@@ -432,7 +444,7 @@ namespace Common
         std::shared_ptr<ManualResetEvent> jobProcessingStarted = make_shared<ManualResetEvent>();
         std::shared_ptr<AutoResetEvent> event = make_shared<AutoResetEvent>();
         
-        VERIFY_IS_TRUE(jobQueueNonEncapsulated->Enqueue(JobRoot::TestJobItemWithOnQueueFullMethod(jobRoot, jobProcessingStarted, event)));
+        expect(jobQueueNonEncapsulated->Enqueue(JobRoot::TestJobItemWithOnQueueFullMethod(jobRoot, jobProcessingStarted, event))) << fatal;
         //
         // Wait for the job queue thread pickup the first job and block, so that additional items get queued in the jobqueue
         //
@@ -446,8 +458,8 @@ namespace Common
             }
         }
 
-        VERIFY_IS_TRUE(enqueueFailuresWithMethod == 4);
-        VERIFY_IS_TRUE(jobRoot->queueFullJobs_.load() == 4);
+        expect(enqueueFailuresWithMethod == 4) << fatal;
+        expect(jobRoot->queueFullJobs_.load() == 4) << fatal;
         event->Set();
         Sleep(1000 * 10);
         jobQueueNonEncapsulated->Close();
@@ -477,7 +489,7 @@ namespace Common
     }
 */
 
-    BOOST_AUTO_TEST_CASE(QueueFullMethodCallTestNoMethodInJobItem)
+    void Cases::QueueFullMethodCallTestNoMethodInJobItem()
     {
         shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
 
@@ -496,7 +508,7 @@ namespace Common
         std::shared_ptr<ManualResetEvent> jobProcessingStarted = make_shared<ManualResetEvent>();
         std::shared_ptr<AutoResetEvent> event = make_shared<AutoResetEvent>();
 
-        VERIFY_IS_TRUE(jobQueueNonEncapsulatedNoMethod->Enqueue(JobRoot::TestJobItemWithoutOnQueueFullMethod(jobRoot, jobProcessingStarted, event)));
+        expect(jobQueueNonEncapsulatedNoMethod->Enqueue(JobRoot::TestJobItemWithoutOnQueueFullMethod(jobRoot, jobProcessingStarted, event))) << fatal;
 
         //
         // Wait for the job queue thread pickup the first job and block, so that additional items get queued in the jobqueue
@@ -511,14 +523,14 @@ namespace Common
             }
         }
 
-        VERIFY_IS_TRUE(enqueueFailuresNoMethod == 4);
-        VERIFY_IS_TRUE(jobRoot->queueFullJobs_.load() == 0);
+        expect(enqueueFailuresNoMethod == 4) << fatal;
+        expect(jobRoot->queueFullJobs_.load() == 0) << fatal;
         event->Set();
         Sleep(1000 * 10);
         jobQueueNonEncapsulatedNoMethod->Close();
     }
 
-    BOOST_AUTO_TEST_CASE(QueueFullTest)
+    void Cases::QueueFullTest()
     {
         shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
         unique_ptr<CommonTimedJobQueue<JobRoot>> jobQueue;
@@ -534,7 +546,7 @@ namespace Common
         int enqueueFailures = 0;
         ManualResetEvent jobProcessingStarted;
         shared_ptr<ManualResetEvent> event = make_shared<ManualResetEvent>();
-        VERIFY_IS_TRUE(jobQueue->Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, 0, jobProcessingStarted, event)));
+        expect(jobQueue->Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, 0, jobProcessingStarted, event))) << fatal;
         
         //
         // Wait for the job queue thread pickup the first job and block, so that additional items get queued in the jobqueue
@@ -549,14 +561,14 @@ namespace Common
             }
         }
 
-        VERIFY_IS_TRUE(enqueueFailures == 4);
-        VERIFY_IS_TRUE(jobRoot->queueFullJobs_.load() == 4);
+        expect(enqueueFailures == 4) << fatal;
+        expect(jobRoot->queueFullJobs_.load() == 4) << fatal;
         event->Set();
         Sleep(1000 * 10);
         jobQueue->Close();
     }
 
-    BOOST_AUTO_TEST_CASE(FifoTest)
+    void Cases::FifoTest()
     {
         shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
 
@@ -573,7 +585,7 @@ namespace Common
         shared_ptr<ManualResetEvent> jobProcessingBlocked = make_shared<ManualResetEvent>();
 
         int numberOfEnqueuedItems = 0;
-        VERIFY_IS_TRUE(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked)));
+        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         //
@@ -594,8 +606,8 @@ namespace Common
 
         Sleep(1000 * 10);
 
-        VERIFY_ARE_EQUAL(jobRoot->ProcessedItems.size(), numberOfEnqueuedItems);
-        VERIFY_ARE_EQUAL(wformatString(jobRoot->ProcessedItems), L"(1 2 3 4 5 6)");
+        expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
+        expect(wformatString(jobRoot->ProcessedItems) == L"(1 2 3 4 5 6)") << fatal;
 
         //
         // Enqueue some some items to the job queue. The processing order should remain Fifo
@@ -603,7 +615,7 @@ namespace Common
         jobProcessingStarted.Reset();
         jobProcessingBlocked->Reset();
 
-        VERIFY_IS_TRUE(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked)));
+        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         jobProcessingStarted.WaitOne();
@@ -620,14 +632,14 @@ namespace Common
 
         Sleep(1000 * 10);
 
-        VERIFY_ARE_EQUAL(jobRoot->ProcessedItems.size(), numberOfEnqueuedItems);
-        VERIFY_ARE_EQUAL(wformatString(jobRoot->ProcessedItems), L"(1 2 3 4 5 6 7 8 9 10)");
+        expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
+        expect(wformatString(jobRoot->ProcessedItems) == L"(1 2 3 4 5 6 7 8 9 10)") << fatal;
 
         jobQueue.Close();
 
     }
 
-    BOOST_AUTO_TEST_CASE(LifoTest)
+    void Cases::LifoTest()
     {
         shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
 
@@ -644,7 +656,7 @@ namespace Common
         shared_ptr<ManualResetEvent> jobProcessingBlocked = make_shared<ManualResetEvent>();
 
         int numberOfEnqueuedItems = 0;
-        VERIFY_IS_TRUE(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked)));
+        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         //
@@ -665,8 +677,8 @@ namespace Common
 
         Sleep(1000 * 10);
 
-        VERIFY_ARE_EQUAL(jobRoot->ProcessedItems.size(), numberOfEnqueuedItems);
-        VERIFY_ARE_EQUAL(wformatString(jobRoot->ProcessedItems), L"(1 6 5 4 3 2)");
+        expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
+        expect(wformatString(jobRoot->ProcessedItems) == L"(1 6 5 4 3 2)") << fatal;
 
         //
         // Enqueue some some items to the job queue. The processing order should remain Lifo
@@ -674,7 +686,7 @@ namespace Common
         jobProcessingStarted.Reset();
         jobProcessingBlocked->Reset();
 
-        VERIFY_IS_TRUE(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked)));
+        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         jobProcessingStarted.WaitOne();
@@ -691,14 +703,14 @@ namespace Common
 
         Sleep(1000 * 10);
 
-        VERIFY_ARE_EQUAL(jobRoot->ProcessedItems.size(), numberOfEnqueuedItems);
-        VERIFY_ARE_EQUAL(wformatString(jobRoot->ProcessedItems), L"(1 6 5 4 3 2 7 10 9 8)");
+        expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
+        expect(wformatString(jobRoot->ProcessedItems) == L"(1 6 5 4 3 2 7 10 9 8)") << fatal;
 
         jobQueue.Close();
 
     }
 
-    BOOST_AUTO_TEST_CASE(FifoLifoTest)
+    void Cases::FifoLifoTest()
     {
         shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
 
@@ -715,7 +727,7 @@ namespace Common
         shared_ptr<ManualResetEvent> jobProcessingBlocked = make_shared<ManualResetEvent>();
 
         int numberOfEnqueuedItems = 0;
-        VERIFY_IS_TRUE(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked)));
+        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         //
@@ -736,8 +748,8 @@ namespace Common
 
         Sleep(1000 * 10);
 
-        VERIFY_ARE_EQUAL(jobRoot->ProcessedItems.size(), numberOfEnqueuedItems);
-        VERIFY_ARE_EQUAL(wformatString(jobRoot->ProcessedItems), L"(1 6 5 4 3 2)");
+        expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
+        expect(wformatString(jobRoot->ProcessedItems) == L"(1 6 5 4 3 2)") << fatal;
 
         //
         // Enqueue some items to the job queue. The processing order should remain should back to Fifo
@@ -745,7 +757,7 @@ namespace Common
         jobProcessingStarted.Reset();
         jobProcessingBlocked->Reset();
 
-        VERIFY_IS_TRUE(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked)));
+        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         jobProcessingStarted.WaitOne();
@@ -762,12 +774,24 @@ namespace Common
 
         Sleep(1000 * 10);
 
-        VERIFY_ARE_EQUAL(jobRoot->ProcessedItems.size(), numberOfEnqueuedItems);
-        VERIFY_ARE_EQUAL(wformatString(jobRoot->ProcessedItems), L"(1 6 5 4 3 2 7 8 9 10)");
+        expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
+        expect(wformatString(jobRoot->ProcessedItems) == L"(1 6 5 4 3 2 7 8 9 10)") << fatal;
 
         jobQueue.Close();
 
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"JobQueueTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "JobQueueTestSuite/AsyncJobQueueTest"_test = [] { Cases().AsyncJobQueueTest(); };
+        "JobQueueTestSuite/JobItemsTimeoutTest"_test = [] { Cases().JobItemsTimeoutTest(); };
+        "JobQueueTestSuite/QueueFullMethodCallTest"_test = [] { Cases().QueueFullMethodCallTest(); };
+        "JobQueueTestSuite/QueueFullMethodCallTestNoMethodInJobItem"_test = [] { Cases().QueueFullMethodCallTestNoMethodInJobItem(); };
+        "JobQueueTestSuite/QueueFullTest"_test = [] { Cases().QueueFullTest(); };
+        "JobQueueTestSuite/FifoTest"_test = [] { Cases().FifoTest(); };
+        "JobQueueTestSuite/LifoTest"_test = [] { Cases().LifoTest(); };
+        "JobQueueTestSuite/FifoLifoTest"_test = [] { Cases().FifoLifoTest(); };
+    };
+    }
 }

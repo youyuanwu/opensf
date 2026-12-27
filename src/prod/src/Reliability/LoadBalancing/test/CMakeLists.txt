@@ -25,7 +25,6 @@ set(LOAD_BALANCING_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(LoadBalancing.Test ${LOAD_BALANCING_TEST_SOURCES})
     target_link_libraries(LoadBalancing.Test PRIVATE LoadBalancing)
-    set_property(TARGET LoadBalancing.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     set_tests_properties(LoadBalancing.Test PROPERTIES TIMEOUT 240)
     return()
 endif()

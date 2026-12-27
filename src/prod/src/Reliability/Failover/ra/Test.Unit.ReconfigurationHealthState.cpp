@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
@@ -13,9 +13,14 @@
 #include "Infrastructure.LockType.h"
 #include "Storage.Api.OperationType.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -39,13 +44,13 @@ protected:
         reconfigurationStartTime_(627741666350000000),
         reconfigurationPhaseStartTime_(627741666340000000)
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
 
     ~TestReconfigurationHealthState()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
     void AddReplicas(wstring const & s)
@@ -89,8 +94,8 @@ protected:
             reconfigurationPhaseStartTime_);
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     ReconfigurationHealthState rhs_;
     int64 localReplicaId_;
@@ -117,11 +122,20 @@ bool TestReconfigurationHealthState::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestReconfigurationHealthStateSuite, TestReconfigurationHealthState)
+namespace TestReconfigurationHealthStateSuite
+{
+struct Cases : TestReconfigurationHealthState
+{
+    void ReconfigurationHealthStateQueueSanityTest();
+    void ReconfigurationHealthStateStateChange();
+    void ReconfigurationHealthStateSameDescriptor();
+    void ReconfigurationHealthStateSameDescriptorAfterReset();
+};
 
-BOOST_AUTO_TEST_CASE(ReconfigurationHealthStateQueueSanityTest)
+void Cases::ReconfigurationHealthStateQueueSanityTest()
 {
     StateMachineActionQueue queue;
 
@@ -140,7 +154,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationHealthStateQueueSanityTest)
     VerifyHealthReportType(0, Health::ReplicaHealthEvent::ReconfigurationStuckWarning);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationHealthStateStateChange)
+void Cases::ReconfigurationHealthStateStateChange()
 {
     StateMachineActionQueue queue;
 
@@ -163,7 +177,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationHealthStateStateChange)
     VerifyHealthReportType(1, Health::ReplicaHealthEvent::ClearReconfigurationStuckWarning);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationHealthStateSameDescriptor)
+void Cases::ReconfigurationHealthStateSameDescriptor()
 {
     StateMachineActionQueue queue;
 
@@ -189,7 +203,7 @@ BOOST_AUTO_TEST_CASE(ReconfigurationHealthStateSameDescriptor)
     VerifyHealthReportType(0, Health::ReplicaHealthEvent::ReconfigurationStuckWarning);
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationHealthStateSameDescriptorAfterReset)
+void Cases::ReconfigurationHealthStateSameDescriptorAfterReset()
 {
     StateMachineActionQueue queue;
 
@@ -219,7 +233,15 @@ BOOST_AUTO_TEST_CASE(ReconfigurationHealthStateSameDescriptorAfterReset)
     VerifyHealthReportType(2, Health::ReplicaHealthEvent::ReconfigurationStuckWarning);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestReconfigurationHealthStateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestReconfigurationHealthStateSuite/ReconfigurationHealthStateQueueSanityTest"_test = [] { Cases().ReconfigurationHealthStateQueueSanityTest(); };
+    "Unit/TestReconfigurationHealthStateSuite/ReconfigurationHealthStateStateChange"_test = [] { Cases().ReconfigurationHealthStateStateChange(); };
+    "Unit/TestReconfigurationHealthStateSuite/ReconfigurationHealthStateSameDescriptor"_test = [] { Cases().ReconfigurationHealthStateSameDescriptor(); };
+    "Unit/TestReconfigurationHealthStateSuite/ReconfigurationHealthStateSameDescriptorAfterReset"_test = [] { Cases().ReconfigurationHealthStateSameDescriptorAfterReset(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

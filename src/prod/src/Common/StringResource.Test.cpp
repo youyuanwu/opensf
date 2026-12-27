@@ -9,11 +9,11 @@
 #include "Common/CommonConfig.h"
 #include "Common/StringLiteral.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -24,10 +24,10 @@ namespace Common
     class StringResourceTest
     {
     protected:
-        StringResourceTest() { BOOST_REQUIRE(TestReset()); }
-        ~StringResourceTest() { BOOST_REQUIRE(TestReset()); }
+        StringResourceTest() { expect(TestReset()) << fatal; }
+        ~StringResourceTest() { expect(TestReset()) << fatal; }
 
-        TEST_METHOD_SETUP(TestReset);
+        bool TestReset();
     };
 
     // *****************************************************
@@ -59,9 +59,20 @@ namespace Common
     //
     // End .cpp
 
-    BOOST_FIXTURE_TEST_SUITE(StringResourceTestSuite,StringResourceTest)
+    namespace StringResourceTestSuite
+    {
+    struct Cases : StringResourceTest
+    {
+        void BasicGet();
+        void BasicGetBufferIncrease();
+        void BasicGetTruncation();
+        void BasicGetInvalid();
+        void ResourceComponent();
+        void ResourceComponentBufferIncrease();
+        void ResourceComponentTruncation();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicGet)
+    void Cases::BasicGet()
     {
         auto id1 = IDS_COMMON_RESERVED1;
         auto id2 = IDS_COMMON_RESERVED2;
@@ -69,13 +80,13 @@ namespace Common
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", StringResource::Get(id1));
         Trace.WriteWarning(TraceComponent, "Value 2: '{0}'", StringResource::Get(id2));
 
-        VERIFY_IS_TRUE(!StringResource::Get(id1).empty());
-        VERIFY_IS_TRUE(!StringResource::Get(id2).empty());
+        expect(!StringResource::Get(id1).empty()) << fatal;
+        expect(!StringResource::Get(id2).empty()) << fatal;
 
-        VERIFY_IS_TRUE(StringResource::Get(id1) != StringResource::Get(id2));
+        expect(StringResource::Get(id1) != StringResource::Get(id2)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicGetBufferIncrease)
+    void Cases::BasicGetBufferIncrease()
     {
         CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars = 2;
         CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars = 128;
@@ -86,19 +97,19 @@ namespace Common
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", StringResource::Get(id1));
         Trace.WriteWarning(TraceComponent, "Value 2: '{0}'", StringResource::Get(id2));
 
-        VERIFY_IS_TRUE(!StringResource::Get(id1).empty());
-        VERIFY_IS_TRUE(!StringResource::Get(id2).empty());
+        expect(!StringResource::Get(id1).empty()) << fatal;
+        expect(!StringResource::Get(id2).empty()) << fatal;
 
-        VERIFY_IS_TRUE(StringResource::Get(id1).size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars));
-        VERIFY_IS_TRUE(StringResource::Get(id2).size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars));
+        expect(StringResource::Get(id1).size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
+        expect(StringResource::Get(id2).size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
 
-        VERIFY_IS_TRUE(StringResource::Get(id1).size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars));
-        VERIFY_IS_TRUE(StringResource::Get(id2).size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars));
+        expect(StringResource::Get(id1).size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
+        expect(StringResource::Get(id2).size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
 
-        VERIFY_IS_TRUE(StringResource::Get(id1) != StringResource::Get(id2));
+        expect(StringResource::Get(id1) != StringResource::Get(id2)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicGetTruncation)
+    void Cases::BasicGetTruncation()
     {
         CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars = 2;
         CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars = 16;
@@ -109,33 +120,33 @@ namespace Common
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", StringResource::Get(id1));
         Trace.WriteWarning(TraceComponent, "Value 2: '{0}'", StringResource::Get(id2));
 
-        VERIFY_IS_TRUE(StringResource::Get(id1).size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1));
-        VERIFY_IS_TRUE(StringResource::Get(id2).size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1));
+        expect(StringResource::Get(id1).size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
+        expect(StringResource::Get(id2).size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
 
-        VERIFY_IS_TRUE(StringResource::Get(id1) != StringResource::Get(id2));
+        expect(StringResource::Get(id1) != StringResource::Get(id2)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BasicGetInvalid)
+    void Cases::BasicGetInvalid()
     {
         auto id1 = 0;
 
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", StringResource::Get(id1));
 
-        VERIFY_IS_TRUE(StringResource::Get(id1).empty());
+        expect(StringResource::Get(id1).empty()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResourceComponent)
+    void Cases::ResourceComponent()
     {
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", TestResource::GetResources().Reserved1);
         Trace.WriteWarning(TraceComponent, "Value 2: '{0}'", TestResource::GetResources().Reserved2);
 
-        VERIFY_IS_TRUE(!TestResource::GetResources().Reserved1.empty());
-        VERIFY_IS_TRUE(!TestResource::GetResources().Reserved2.empty());
+        expect(!TestResource::GetResources().Reserved1.empty()) << fatal;
+        expect(!TestResource::GetResources().Reserved2.empty()) << fatal;
 
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved1 != TestResource::GetResources().Reserved2);
+        expect(TestResource::GetResources().Reserved1 != TestResource::GetResources().Reserved2) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResourceComponentBufferIncrease)
+    void Cases::ResourceComponentBufferIncrease()
     {
         CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars = 2;
         CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars = 128;
@@ -143,19 +154,19 @@ namespace Common
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", TestResource::GetResources().Reserved1);
         Trace.WriteWarning(TraceComponent, "Value 2: '{0}'", TestResource::GetResources().Reserved2);
 
-        VERIFY_IS_TRUE(!TestResource::GetResources().Reserved1.empty());
-        VERIFY_IS_TRUE(!TestResource::GetResources().Reserved2.empty());
+        expect(!TestResource::GetResources().Reserved1.empty()) << fatal;
+        expect(!TestResource::GetResources().Reserved2.empty()) << fatal;
 
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved1.size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars));
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved2.size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars));
+        expect(TestResource::GetResources().Reserved1.size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
+        expect(TestResource::GetResources().Reserved2.size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
 
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved1.size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars));
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved2.size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars));
+        expect(TestResource::GetResources().Reserved1.size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
+        expect(TestResource::GetResources().Reserved2.size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
 
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved1 != TestResource::GetResources().Reserved2);
+        expect(TestResource::GetResources().Reserved1 != TestResource::GetResources().Reserved2) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResourceComponentTruncation)
+    void Cases::ResourceComponentTruncation()
     {
         CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars = 2;
         CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars = 16;
@@ -163,13 +174,24 @@ namespace Common
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", TestResource::GetResources().Reserved1);
         Trace.WriteWarning(TraceComponent, "Value 2: '{0}'", TestResource::GetResources().Reserved2);
 
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved1.size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1));
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved2.size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1));
+        expect(TestResource::GetResources().Reserved1.size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
+        expect(TestResource::GetResources().Reserved2.size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
 
-        VERIFY_IS_TRUE(TestResource::GetResources().Reserved1 != TestResource::GetResources().Reserved2);
+        expect(TestResource::GetResources().Reserved1 != TestResource::GetResources().Reserved2) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StringResourceTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StringResourceTestSuite/BasicGet"_test = [] { Cases().BasicGet(); };
+        "StringResourceTestSuite/BasicGetBufferIncrease"_test = [] { Cases().BasicGetBufferIncrease(); };
+        "StringResourceTestSuite/BasicGetTruncation"_test = [] { Cases().BasicGetTruncation(); };
+        "StringResourceTestSuite/BasicGetInvalid"_test = [] { Cases().BasicGetInvalid(); };
+        "StringResourceTestSuite/ResourceComponent"_test = [] { Cases().ResourceComponent(); };
+        "StringResourceTestSuite/ResourceComponentBufferIncrease"_test = [] { Cases().ResourceComponentBufferIncrease(); };
+        "StringResourceTestSuite/ResourceComponentTruncation"_test = [] { Cases().ResourceComponentTruncation(); };
+    };
+    }
 
     bool StringResourceTest::TestReset()
     {

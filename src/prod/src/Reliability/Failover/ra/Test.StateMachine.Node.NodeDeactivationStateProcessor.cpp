@@ -5,8 +5,11 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -25,16 +28,16 @@ class TestNodeDeactivationStateProcessor
 protected:
     TestNodeDeactivationStateProcessor()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~TestNodeDeactivationStateProcessor()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void AddOpenFT()
     {
@@ -113,11 +116,24 @@ bool TestNodeDeactivationStateProcessor::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestNodeDeactivationStateProcessorSuite, TestNodeDeactivationStateProcessor)
+namespace TestNodeDeactivationStateProcessorSuite
+{
+struct Cases : TestNodeDeactivationStateProcessor
+{
+    void Deactivate_Closes_FTs();
+    void Activate_Opens_FTs();
+    void Stale_Activate_Is_Rejected();
+    void Stale_Deactivate_Is_Rejected();
+    void Stale_EnqueuedActivate_Is_Rejected();
+    void Stale_EnqueuedDeactivate_Is_Rejected();
+    void End_Calls_Finish();
+    void End_Calls_Finish_Staleness();
+};
 
-BOOST_AUTO_TEST_CASE(Deactivate_Closes_FTs)
+void Cases::Deactivate_Closes_FTs()
 {
     AddOpenFT();
 
@@ -126,7 +142,7 @@ BOOST_AUTO_TEST_CASE(Deactivate_Closes_FTs)
     VerifyClosing();
 }
 
-BOOST_AUTO_TEST_CASE(Activate_Opens_FTs)
+void Cases::Activate_Opens_FTs()
 {
     AddDownFT();
 
@@ -135,7 +151,7 @@ BOOST_AUTO_TEST_CASE(Activate_Opens_FTs)
     VerifyOpening();
 }
 
-BOOST_AUTO_TEST_CASE(Stale_Activate_Is_Rejected)
+void Cases::Stale_Activate_Is_Rejected()
 {
     AddDownFT();
 
@@ -146,7 +162,7 @@ BOOST_AUTO_TEST_CASE(Stale_Activate_Is_Rejected)
     VerifyDown();
 }
 
-BOOST_AUTO_TEST_CASE(Stale_Deactivate_Is_Rejected)
+void Cases::Stale_Deactivate_Is_Rejected()
 {
     AddDownFT();
 
@@ -157,7 +173,7 @@ BOOST_AUTO_TEST_CASE(Stale_Deactivate_Is_Rejected)
     VerifyOpening();
 }
 
-BOOST_AUTO_TEST_CASE(Stale_EnqueuedActivate_Is_Rejected)
+void Cases::Stale_EnqueuedActivate_Is_Rejected()
 {
     AddDownFT();
 
@@ -168,7 +184,7 @@ BOOST_AUTO_TEST_CASE(Stale_EnqueuedActivate_Is_Rejected)
     VerifyDown();
 }
 
-BOOST_AUTO_TEST_CASE(Stale_EnqueuedDeactivate_Is_Rejected)
+void Cases::Stale_EnqueuedDeactivate_Is_Rejected()
 {
     AddOpenFT();
 
@@ -179,14 +195,14 @@ BOOST_AUTO_TEST_CASE(Stale_EnqueuedDeactivate_Is_Rejected)
     VerifyNotClosing();
 }
 
-BOOST_AUTO_TEST_CASE(End_Calls_Finish)
+void Cases::End_Calls_Finish()
 {
     PerformStateChangeAndDrain(NodeDeactivationInfo(false, 5));
 
     Verify::IsTrueLogOnError(state_->Test_GetAsyncOp() != nullptr, L"deactivate op should start");
 }
 
-BOOST_AUTO_TEST_CASE(End_Calls_Finish_Staleness)
+void Cases::End_Calls_Finish_Staleness()
 {
     PerformStateChange(NodeDeactivationInfo(false, 5));
     
@@ -194,7 +210,19 @@ BOOST_AUTO_TEST_CASE(End_Calls_Finish_Staleness)
 
     Verify::IsTrueLogOnError(state_->Test_GetAsyncOp() == nullptr, L"deactivate op should be null");
 }
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestNodeDeactivationStateProcessorSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestNodeDeactivationStateProcessorSuite/Deactivate_Closes_FTs"_test = [] { Cases().Deactivate_Closes_FTs(); };
+    "StateMachine/TestNodeDeactivationStateProcessorSuite/Activate_Opens_FTs"_test = [] { Cases().Activate_Opens_FTs(); };
+    "StateMachine/TestNodeDeactivationStateProcessorSuite/Stale_Activate_Is_Rejected"_test = [] { Cases().Stale_Activate_Is_Rejected(); };
+    "StateMachine/TestNodeDeactivationStateProcessorSuite/Stale_Deactivate_Is_Rejected"_test = [] { Cases().Stale_Deactivate_Is_Rejected(); };
+    "StateMachine/TestNodeDeactivationStateProcessorSuite/Stale_EnqueuedActivate_Is_Rejected"_test = [] { Cases().Stale_EnqueuedActivate_Is_Rejected(); };
+    "StateMachine/TestNodeDeactivationStateProcessorSuite/Stale_EnqueuedDeactivate_Is_Rejected"_test = [] { Cases().Stale_EnqueuedDeactivate_Is_Rejected(); };
+    "StateMachine/TestNodeDeactivationStateProcessorSuite/End_Calls_Finish"_test = [] { Cases().End_Calls_Finish(); };
+    "StateMachine/TestNodeDeactivationStateProcessorSuite/End_Calls_Finish_Staleness"_test = [] { Cases().End_Calls_Finish_Staleness(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

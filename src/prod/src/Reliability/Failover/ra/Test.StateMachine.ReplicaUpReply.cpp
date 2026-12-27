@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Federation;
@@ -208,11 +210,34 @@ protected:
     }
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReplicaUpReplySuite, TestStateMachine_ReplicaUpReply)
+namespace TestStateMachine_ReplicaUpReplySuite
+{
+struct Cases : TestStateMachine_ReplicaUpReply
+{
+    void ReplicaUp_SuccessEndToEnd();
+    void ReplicaUp_SuccessOnFTUpdates();
+    void ReplicaUp_MismatchReplicaInstanceIsNoOp();
+    void ReplicaDropped_StaleStateIsNoOp();
+    void ReplicaDropped_Success();
+    void ReplicaDown_SuccessEndToEnd();
+    void ReplicaDown_Volatile_Success();
+    void ReplicaDown_Volatile_MismatchInstanceId_NoOp();
+    void ReplicaDown_Volatile_DownReplyNotPending_NoOp();
+    void ReplicaDown_Persisted_DownReplyPending_Success();
+    void ReplicaDown_Persisted_DownReplyPending_PreReopen_Success();
+    void ReplicaDown_Persisted_DownReplyPending_MismatchInstance();
+    void ReplicaDown_Persisted_DownReplyPending_ReplicaIsUp();
+    void ReplicaDown_Persisted_DownReplyPending_PreReopen_MismatchInstance();
+    void ReplicaDown_Persisted_DownReplyPending_PreReopen_NotPending();
+    void Tests_NodeActivated();
+    void Tests_NodeDeactivated();
+    void FTInNormalListButDownIsIgnored();
+};
 
-BOOST_AUTO_TEST_CASE(ReplicaUp_SuccessEndToEnd)
+void Cases::ReplicaUp_SuccessEndToEnd()
 {
     AddReplicaUpReplyPendingFT();
 
@@ -221,7 +246,7 @@ BOOST_AUTO_TEST_CASE(ReplicaUp_SuccessEndToEnd)
     VerifyCleared();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUp_SuccessOnFTUpdates)
+void Cases::ReplicaUp_SuccessOnFTUpdates()
 {
     AddReplicaUpReplyPendingFT();
 
@@ -230,14 +255,14 @@ BOOST_AUTO_TEST_CASE(ReplicaUp_SuccessOnFTUpdates)
     VerifyCleared();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUp_MismatchReplicaInstanceIsNoOp)
+void Cases::ReplicaUp_MismatchReplicaInstanceIsNoOp()
 {
     AddReplicaUpReplyPendingFT();
 
     ProcessOnFT(L"SB 1:2").VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDropped_StaleStateIsNoOp)
+void Cases::ReplicaDropped_StaleStateIsNoOp()
 {
     AddReplicaDroppedReplyPendingFT();
 
@@ -247,7 +272,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDropped_StaleStateIsNoOp)
     VerifyReplicaDroppedPending();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDropped_Success)
+void Cases::ReplicaDropped_Success()
 {
     AddReplicaDroppedReplyPendingFT();
 
@@ -256,7 +281,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDropped_Success)
     VerifyCleared();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_SuccessEndToEnd)
+void Cases::ReplicaDown_SuccessEndToEnd()
 {
     AddClosedDownReplyPendingFT(Volatile);
 
@@ -265,7 +290,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDown_SuccessEndToEnd)
     VerifyCleared(Volatile);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Volatile_Success)
+void Cases::ReplicaDown_Volatile_Success()
 {
     AddClosedDownReplyPendingFT(Volatile);
 
@@ -274,21 +299,21 @@ BOOST_AUTO_TEST_CASE(ReplicaDown_Volatile_Success)
     VerifyCleared(Volatile);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Volatile_MismatchInstanceId_NoOp)
+void Cases::ReplicaDown_Volatile_MismatchInstanceId_NoOp()
 {
     AddClosedDownReplyPendingFT(Volatile);
 
     ProcessOnFT(Volatile, L"DD 1:2 false").VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Volatile_DownReplyNotPending_NoOp)
+void Cases::ReplicaDown_Volatile_DownReplyNotPending_NoOp()
 {
     AddFT(Volatile, L"C None 000/000/411 1:1 -");
 
     ProcessOnFT(Volatile, L"DD 1:1 false").VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_Success)
+void Cases::ReplicaDown_Persisted_DownReplyPending_Success()
 {
     AddDownDownReplyPendingFT(Persisted);
 
@@ -297,7 +322,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_Success)
     VerifyCleared(Persisted);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_PreReopen_Success)
+void Cases::ReplicaDown_Persisted_DownReplyPending_PreReopen_Success()
 {
     AddReopeningDownReplyPendingFT(Persisted);
 
@@ -306,14 +331,14 @@ BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_PreReopen_Success)
     VerifyCleared(Persisted);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_MismatchInstance)
+void Cases::ReplicaDown_Persisted_DownReplyPending_MismatchInstance()
 {
     AddDownDownReplyPendingFT(Persisted);
 
     ProcessOnFT(Persisted, L"SB 1:2 true").VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_ReplicaIsUp)
+void Cases::ReplicaDown_Persisted_DownReplyPending_ReplicaIsUp()
 {
     // Replica up for down replica
     AddDownDownReplyPendingFT(Persisted);
@@ -323,14 +348,14 @@ BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_ReplicaIsUp)
     Verify(Persisted, FMMessageStage::ReplicaDown);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_PreReopen_MismatchInstance)
+void Cases::ReplicaDown_Persisted_DownReplyPending_PreReopen_MismatchInstance()
 {
     AddReopeningDownReplyPendingFT(Persisted);
 
     ProcessOnFT(Persisted, L"SB 1:2").VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_PreReopen_NotPending)
+void Cases::ReplicaDown_Persisted_DownReplyPending_PreReopen_NotPending()
 {
     AddReopeningDownReplyPendingFT(Persisted);
 
@@ -340,7 +365,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDown_Persisted_DownReplyPending_PreReopen_NotPending
 }
 
 
-BOOST_AUTO_TEST_CASE(Tests_NodeActivated)
+void Cases::Tests_NodeActivated()
 {
     // Closed FT when received as replica up reply should be marked as deleted if dropped on FM
     RunReplicaUpReplyTestWithNodeActivated(
@@ -425,7 +450,7 @@ BOOST_AUTO_TEST_CASE(Tests_NodeActivated)
         L"O None 000/000/411 1:2 MLHf [N/N/P ID U N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(Tests_NodeDeactivated)
+void Cases::Tests_NodeDeactivated()
 {
     // Closed FT when received as replica up reply should be marked as deleted if dropped on FM
     RunReplicaUpReplyTestWithNodeDeactivated(
@@ -463,7 +488,7 @@ BOOST_AUTO_TEST_CASE(Tests_NodeDeactivated)
         L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(FTInNormalListButDownIsIgnored)
+void Cases::FTInNormalListButDownIsIgnored()
 {
     // ReplicaUp was sent for last replica up and the replica was SB D 1:1 (because reopen success wait interval expired)
     // ReplicaUpRpely from FM acknowledges this
@@ -473,7 +498,29 @@ BOOST_AUTO_TEST_CASE(FTInNormalListButDownIsIgnored)
     Verify::AreEqual(FMMessageStage::ReplicaUp, Test.GetFT(L"SP1").FMMessageStage, L"ReplicaUp should be pending");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReplicaUpReplySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaUp_SuccessEndToEnd"_test = [] { Cases().ReplicaUp_SuccessEndToEnd(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaUp_SuccessOnFTUpdates"_test = [] { Cases().ReplicaUp_SuccessOnFTUpdates(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaUp_MismatchReplicaInstanceIsNoOp"_test = [] { Cases().ReplicaUp_MismatchReplicaInstanceIsNoOp(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDropped_StaleStateIsNoOp"_test = [] { Cases().ReplicaDropped_StaleStateIsNoOp(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDropped_Success"_test = [] { Cases().ReplicaDropped_Success(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_SuccessEndToEnd"_test = [] { Cases().ReplicaDown_SuccessEndToEnd(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Volatile_Success"_test = [] { Cases().ReplicaDown_Volatile_Success(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Volatile_MismatchInstanceId_NoOp"_test = [] { Cases().ReplicaDown_Volatile_MismatchInstanceId_NoOp(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Volatile_DownReplyNotPending_NoOp"_test = [] { Cases().ReplicaDown_Volatile_DownReplyNotPending_NoOp(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Persisted_DownReplyPending_Success"_test = [] { Cases().ReplicaDown_Persisted_DownReplyPending_Success(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Persisted_DownReplyPending_PreReopen_Success"_test = [] { Cases().ReplicaDown_Persisted_DownReplyPending_PreReopen_Success(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Persisted_DownReplyPending_MismatchInstance"_test = [] { Cases().ReplicaDown_Persisted_DownReplyPending_MismatchInstance(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Persisted_DownReplyPending_ReplicaIsUp"_test = [] { Cases().ReplicaDown_Persisted_DownReplyPending_ReplicaIsUp(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Persisted_DownReplyPending_PreReopen_MismatchInstance"_test = [] { Cases().ReplicaDown_Persisted_DownReplyPending_PreReopen_MismatchInstance(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/ReplicaDown_Persisted_DownReplyPending_PreReopen_NotPending"_test = [] { Cases().ReplicaDown_Persisted_DownReplyPending_PreReopen_NotPending(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/Tests_NodeActivated"_test = [] { Cases().Tests_NodeActivated(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/Tests_NodeDeactivated"_test = [] { Cases().Tests_NodeDeactivated(); };
+    "StateMachine/TestStateMachine_ReplicaUpReplySuite/FTInNormalListButDownIsIgnored"_test = [] { Cases().FTInNormalListButDownIsIgnored(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

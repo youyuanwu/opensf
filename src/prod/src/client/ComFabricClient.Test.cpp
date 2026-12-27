@@ -28,12 +28,13 @@
 
 #include "TestClientFactory.h"
 #include "Naming/ComCallbackWaiter.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.api.proxies;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ClientTest
 {
@@ -49,8 +50,8 @@ namespace ClientTest
     class ComFabricClientTest
     {
     protected:
-        ~ComFabricClientTest() { BOOST_REQUIRE(MethodCleanup()); }
-        TEST_METHOD_CLEANUP( MethodCleanup );
+        ~ComFabricClientTest() { expect(MethodCleanup()) << fatal; }
+        bool MethodCleanup();
 
     };
 
@@ -59,9 +60,19 @@ namespace ClientTest
     // This test verifies that the comfabricclient reference count is properly maintained
     // across begin and end calls.
     //
-    BOOST_FIXTURE_TEST_SUITE(ComFabricClientTestSuite,ComFabricClientTest)
+    namespace ComFabricClientTestSuite
+    {
+    struct Cases : ComFabricClientTest
+    {
+        void PagedApplicationTypesOwnPublicItems();
+        void ImageStoreProgressProxyRetainsHandler();
+        void SecondaryCallbackRetainsEnumerators();
+        void ServiceAgentRetainsProxyUntilUnregister();
+        void InvalidNetworkCompletesWithoutDispatch();
+        void RefCountTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(PagedApplicationTypesOwnPublicItems)
+    void Cases::PagedApplicationTypesOwnPublicItems()
     {
         ComPointer<IFabricGetApplicationTypePagedListResult> result;
         {
@@ -72,32 +83,32 @@ namespace ClientTest
                 ApplicationTypeStatus::Available, L"");
             auto paging = make_unique<PagingStatus>(L"page+2");
             auto wrapper = make_com<ComGetApplicationTypePagedListResult>(move(types), move(paging));
-            BOOST_REQUIRE_EQUAL(wrapper->QueryInterface(
-                IID_IFabricGetApplicationTypePagedListResult, result.VoidInitializationAddress()), S_OK);
+            expect(wrapper->QueryInterface(
+                IID_IFabricGetApplicationTypePagedListResult, result.VoidInitializationAddress()) == S_OK) << fatal;
         }
 
         auto list = result->get_ApplicationTypePagedList();
-        BOOST_REQUIRE(list != nullptr);
-        BOOST_REQUIRE_EQUAL(list->Count, 2u);
-        BOOST_REQUIRE(list->Items != nullptr);
-        BOOST_CHECK(wstring(list->Items[0].ApplicationTypeName) == L"Worker");
-        BOOST_CHECK(wstring(list->Items[1].ApplicationTypeVersion) == L"3.0");
+        expect(list != nullptr) << fatal;
+        expect(list->Count == 2u) << fatal;
+        expect(list->Items != nullptr) << fatal;
+        expect(wstring(list->Items[0].ApplicationTypeName) == L"Worker");
+        expect(wstring(list->Items[1].ApplicationTypeVersion) == L"3.0");
         auto parameters = list->Items[0].DefaultParameters;
-        BOOST_REQUIRE(parameters != nullptr);
-        BOOST_REQUIRE_EQUAL(parameters->Count, 1u);
-        BOOST_CHECK(wstring(parameters->Items[0].Value) == L"8080");
-        BOOST_REQUIRE(result->get_PagingStatus() != nullptr);
-        BOOST_CHECK(wstring(result->get_PagingStatus()->ContinuationToken) == L"page+2");
+        expect(parameters != nullptr) << fatal;
+        expect(parameters->Count == 1u) << fatal;
+        expect(wstring(parameters->Items[0].Value) == L"8080");
+        expect(result->get_PagingStatus() != nullptr) << fatal;
+        expect(wstring(result->get_PagingStatus()->ContinuationToken) == L"page+2");
 
         auto empty = make_com<ComGetApplicationTypePagedListResult>(
             vector<ApplicationTypeQueryResult>{}, PagingStatusUPtr{});
-        BOOST_REQUIRE(empty->get_ApplicationTypePagedList() != nullptr);
-        BOOST_CHECK_EQUAL(empty->get_ApplicationTypePagedList()->Count, 0u);
-        BOOST_CHECK(empty->get_ApplicationTypePagedList()->Items == nullptr);
-        BOOST_CHECK(empty->get_PagingStatus() == nullptr);
+        expect(empty->get_ApplicationTypePagedList() != nullptr) << fatal;
+        expect(empty->get_ApplicationTypePagedList()->Count == 0u);
+        expect(empty->get_ApplicationTypePagedList()->Items == nullptr);
+        expect(empty->get_PagingStatus() == nullptr);
     }
 
-    BOOST_AUTO_TEST_CASE(ImageStoreProgressProxyRetainsHandler)
+    void Cases::ImageStoreProgressProxyRetainsHandler()
     {
         class ProgressHandler final : public IFabricNativeImageStoreProgressEventHandler, private ComUnknownBase
         {
@@ -117,9 +128,9 @@ namespace ClientTest
             HRESULT STDMETHODCALLTYPE OnUpdateProgress(
                 ULONGLONG completed, ULONGLONG total, FABRIC_PROGRESS_UNIT_TYPE unit) override
             {
-                BOOST_CHECK_EQUAL(completed, 0x100000001ULL);
-                BOOST_CHECK_EQUAL(total, 0x200000002ULL);
-                BOOST_CHECK(unit == FABRIC_PROGRESS_UNIT_TYPE_BYTES);
+                expect(completed == 0x100000001ULL);
+                expect(total == 0x200000002ULL);
+                expect(unit == FABRIC_PROGRESS_UNIT_TYPE_BYTES);
                 return E_ABORT;
             }
 
@@ -127,23 +138,23 @@ namespace ClientTest
             bool & destroyed_;
         };
 
-        BOOST_CHECK(ComProxyNativeImageStoreProgressEventHandler::Create(nullptr).get() == nullptr);
+        expect(ComProxyNativeImageStoreProgressEventHandler::Create(nullptr).get() == nullptr);
         bool destroyed = false;
         {
             auto handler = make_com<ProgressHandler>(destroyed);
             auto proxy = ComProxyNativeImageStoreProgressEventHandler::Create(handler.GetRawPointer());
             handler.Release();
-            BOOST_REQUIRE(!destroyed);
+            expect(!destroyed) << fatal;
             TimeSpan interval;
-            BOOST_REQUIRE(proxy->GetUpdateInterval(interval).IsSuccess());
-            BOOST_CHECK(interval == TimeSpan::FromMilliseconds(125));
-            BOOST_CHECK_EQUAL(proxy->OnUpdateProgress(
-                0x100000001ULL, 0x200000002ULL, ProgressUnitType::Bytes).ToHResult(), E_ABORT);
+            expect(proxy->GetUpdateInterval(interval).IsSuccess()) << fatal;
+            expect(interval == TimeSpan::FromMilliseconds(125));
+            expect(proxy->OnUpdateProgress(
+                0x100000001ULL, 0x200000002ULL, ProgressUnitType::Bytes).ToHResult() == E_ABORT);
         }
-        BOOST_CHECK(destroyed);
+        expect(destroyed);
     }
 
-    BOOST_AUTO_TEST_CASE(SecondaryCallbackRetainsEnumerators)
+    void Cases::SecondaryCallbackRetainsEnumerators()
     {
         class EmptyStore final : public ComponentRoot, public IStoreEnumerator, public IStoreNotificationEnumerator
         {
@@ -158,16 +169,16 @@ namespace ClientTest
             }
             ErrorCode EnumerateKeyValueStore(wstring const & prefix, bool strict, IStoreItemEnumeratorPtr & items) override
             {
-                BOOST_CHECK(prefix == L"orders");
-                BOOST_CHECK(!strict);
+                expect(prefix == L"orders");
+                expect(!strict);
                 items = IStoreItemEnumeratorPtr(this, CreateComponentRoot());
                 return ErrorCodeValue::Success;
             }
             ErrorCode EnumerateKeyValueStoreMetadata(
                 wstring const & prefix, bool strict, IStoreItemMetadataEnumeratorPtr & items) override
             {
-                BOOST_CHECK(prefix == L"stock");
-                BOOST_CHECK(strict);
+                expect(prefix == L"stock");
+                expect(strict);
                 items = IStoreItemMetadataEnumeratorPtr(this, CreateComponentRoot());
                 return ErrorCodeValue::Success;
             }
@@ -208,32 +219,32 @@ namespace ClientTest
             borrowed = store;
             auto proxy = CreateRootedProxy<ISecondaryEventHandler, ComProxySecondaryEventHandler>(
                 static_cast<IFabricSecondaryEventHandler *>(handler.GetRawPointer()));
-            BOOST_REQUIRE(proxy->OnCopyComplete(IStoreEnumeratorPtr(store.get(), store)).IsSuccess());
-            BOOST_REQUIRE(proxy->OnReplicationOperation(IStoreNotificationEnumeratorPtr(store.get(), store)).IsSuccess());
+            expect(proxy->OnCopyComplete(IStoreEnumeratorPtr(store.get(), store)).IsSuccess()) << fatal;
+            expect(proxy->OnReplicationOperation(IStoreNotificationEnumeratorPtr(store.get(), store)).IsSuccess()) << fatal;
         }
 
-        BOOST_REQUIRE(!borrowed.expired());
+        expect(!borrowed.expired()) << fatal;
         BOOLEAN more = TRUE;
-        BOOST_REQUIRE_EQUAL(handler->notifications->TryMoveNext(&more), S_OK);
-        BOOST_CHECK(!more);
+        expect(handler->notifications->TryMoveNext(&more) == S_OK) << fatal;
+        expect(!more);
         handler->notifications->Reset();
-        BOOST_CHECK_EQUAL(borrowed.lock()->resets, 1);
+        expect(borrowed.lock()->resets == 1);
         handler->notifications.Release();
 
         ComPointer<IFabricKeyValueStoreItemEnumerator> items;
         ComPointer<IFabricKeyValueStoreItemMetadataEnumerator> metadata;
-        BOOST_REQUIRE_EQUAL(handler->copy->EnumerateByKey2(L"orders", FALSE, items.InitializationAddress()), S_OK);
-        BOOST_REQUIRE_EQUAL(handler->copy->EnumerateMetadataByKey(L"stock", metadata.InitializationAddress()), S_OK);
+        expect(handler->copy->EnumerateByKey2(L"orders", FALSE, items.InitializationAddress()) == S_OK) << fatal;
+        expect(handler->copy->EnumerateMetadataByKey(L"stock", metadata.InitializationAddress()) == S_OK) << fatal;
         handler->copy.Release();
-        BOOST_CHECK_EQUAL(items->MoveNext(), FABRIC_E_ENUMERATION_COMPLETED);
-        BOOST_CHECK_EQUAL(metadata->MoveNext(), FABRIC_E_ENUMERATION_COMPLETED);
+        expect(items->MoveNext() == FABRIC_E_ENUMERATION_COMPLETED);
+        expect(metadata->MoveNext() == FABRIC_E_ENUMERATION_COMPLETED);
         items.Release();
-        BOOST_CHECK(!borrowed.expired());
+        expect(!borrowed.expired());
         metadata.Release();
-        BOOST_CHECK(borrowed.expired());
+        expect(borrowed.expired());
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceAgentRetainsProxyUntilUnregister)
+    void Cases::ServiceAgentRetainsProxyUntilUnregister()
     {
         class Service final : public IFabricTokenValidationService, private ComUnknownBase
         {
@@ -271,7 +282,7 @@ namespace ClientTest
             void RegisterTokenValidationService(
                 FABRIC_PARTITION_ID, FABRIC_REPLICA_ID id, ITokenValidationServicePtr const & handler, wstring & address) override
             {
-                BOOST_CHECK_EQUAL(id, 0x100000007LL);
+                expect(id == 0x100000007LL);
                 service = handler;
                 address = L"service-address";
             }
@@ -289,50 +300,50 @@ namespace ClientTest
         auto native = make_shared<Agent>();
         ComTokenValidationServiceAgentFactory factory(ITokenValidationServiceAgentFactoryPtr(native.get(), native));
         ComPointer<IFabricTokenValidationServiceAgent> agent;
-        BOOST_REQUIRE_EQUAL(factory.CreateFabricTokenValidationServiceAgent(
-            IID_IFabricTokenValidationServiceAgent, agent.VoidInitializationAddress()), S_OK);
+        expect(factory.CreateFabricTokenValidationServiceAgent(
+            IID_IFabricTokenValidationServiceAgent, agent.VoidInitializationAddress()) == S_OK) << fatal;
         auto service = make_com<Service>(destroyed);
         ComPointer<IFabricStringResult> address;
-        BOOST_REQUIRE_EQUAL(agent->RegisterTokenValidationService(
-            {}, 0x100000007LL, service.GetRawPointer(), address.InitializationAddress()), S_OK);
+        expect(agent->RegisterTokenValidationService(
+            {}, 0x100000007LL, service.GetRawPointer(), address.InitializationAddress()) == S_OK) << fatal;
         service.Release();
-        BOOST_REQUIRE(!destroyed);
-        BOOST_REQUIRE(native->service.get() != nullptr);
+        expect(!destroyed) << fatal;
+        expect(native->service.get() != nullptr) << fatal;
         ComPointer<IFabricTokenServiceMetadataResult> metadata;
-        BOOST_CHECK_EQUAL(native->service->GetTokenServiceMetadata(metadata.InitializationAddress()).ToHResult(), E_ABORT);
-        BOOST_REQUIRE_EQUAL(agent->UnregisterTokenValidationService({}, 0x100000007LL), S_OK);
-        BOOST_CHECK(destroyed);
+        expect(native->service->GetTokenServiceMetadata(metadata.InitializationAddress()).ToHResult() == E_ABORT);
+        expect(agent->UnregisterTokenValidationService({}, 0x100000007LL) == S_OK) << fatal;
+        expect(destroyed);
         agent.Release();
-        BOOST_CHECK_EQUAL(native->releases, 1);
-        BOOST_CHECK(wstring(address->get_String()) == L"service-address");
+        expect(native->releases == 1);
+        expect(wstring(address->get_String()) == L"service-address");
     }
 
-    BOOST_AUTO_TEST_CASE(InvalidNetworkCompletesWithoutDispatch)
+    void Cases::InvalidNetworkCompletesWithoutDispatch()
     {
         auto client = make_com<ComFabricClient>(IClientFactoryPtr{});
         auto callback = make_com<ComCallbackWaiter>();
         ComPointer<IFabricAsyncOperationContext> context;
         FABRIC_NETWORK_DESCRIPTION description{};
         description.NetworkType = FABRIC_NETWORK_TYPE_LOCAL;
-        BOOST_REQUIRE_EQUAL(client->BeginCreateNetwork(L"test", &description, 1000,
-            callback.GetRawPointer(), context.InitializationAddress()), S_OK);
-        BOOST_REQUIRE(context.GetRawPointer() != nullptr);
-        BOOST_CHECK(context->IsCompleted());
-        BOOST_CHECK(callback->WaitOne(1000));
-        BOOST_CHECK_EQUAL(client->EndCreateNetwork(context.GetRawPointer()), E_INVALIDARG);
+        expect(client->BeginCreateNetwork(L"test", &description, 1000,
+            callback.GetRawPointer(), context.InitializationAddress()) == S_OK) << fatal;
+        expect(context.GetRawPointer() != nullptr) << fatal;
+        expect(context->IsCompleted());
+        expect(callback->WaitOne(1000));
+        expect(client->EndCreateNetwork(context.GetRawPointer()) == E_INVALIDARG);
     }
 
-    BOOST_AUTO_TEST_CASE(RefCountTest)
+    void Cases::RefCountTest()
     {
         FabricNodeConfigSPtr config = make_shared<FabricNodeConfig>();
         IClientFactoryPtr factoryPtr;
         DWORD timeout = 2000;
         auto error = TestClientFactory::CreateLocalClientFactory(config, factoryPtr);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         ComPointer<ComFabricClient> comClient;
         auto hr = ComFabricClient::CreateComFabricClient(factoryPtr, comClient);
-        VERIFY_IS_TRUE(!FAILED(hr));
+        expect(!FAILED(hr)) << fatal;
 
         ComPointer<ComCallbackWaiter> callbackWaiter = make_com<ComCallbackWaiter>();
         ComPointer<IFabricAsyncOperationContext> asyncOperation;
@@ -352,10 +363,20 @@ namespace ClientTest
         // wait for 10 seconds for the callback to finish successfully.
         bool callbackSuccessful = callbackWaiter->WaitOne(timeout + 8000);
 
-        VERIFY_IS_TRUE(callbackSuccessful);
+        expect(callbackSuccessful) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ComFabricClientTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ComFabricClientTestSuite/PagedApplicationTypesOwnPublicItems"_test = [] { Cases().PagedApplicationTypesOwnPublicItems(); };
+        "ComFabricClientTestSuite/ImageStoreProgressProxyRetainsHandler"_test = [] { Cases().ImageStoreProgressProxyRetainsHandler(); };
+        "ComFabricClientTestSuite/SecondaryCallbackRetainsEnumerators"_test = [] { Cases().SecondaryCallbackRetainsEnumerators(); };
+        "ComFabricClientTestSuite/ServiceAgentRetainsProxyUntilUnregister"_test = [] { Cases().ServiceAgentRetainsProxyUntilUnregister(); };
+        "ComFabricClientTestSuite/InvalidNetworkCompletesWithoutDispatch"_test = [] { Cases().InvalidNetworkCompletesWithoutDispatch(); };
+        "ComFabricClientTestSuite/RefCountTest"_test = [] { Cases().RefCountTest(); };
+    };
+    }
 
     bool ComFabricClientTest::MethodCleanup()
     {

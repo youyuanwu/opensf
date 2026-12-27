@@ -3,16 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestTypes.h"
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
 #include "ApplicationTypes.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FailoverManagerUnitTest
 {
@@ -26,11 +27,11 @@ namespace FailoverManagerUnitTest
     {
     protected:
 
-        FailoverUnitTest() { BOOST_REQUIRE(ClassSetup()); }
-        ~FailoverUnitTest() { BOOST_REQUIRE(ClassCleanup()); }
+        FailoverUnitTest() { expect(ClassSetup()) << fatal; }
+        ~FailoverUnitTest() { expect(ClassCleanup()) << fatal; }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
+        bool ClassSetup();
+        bool ClassCleanup();
 
         void TestSafeReplicaCloseCount(wstring const& testName, wstring const& failoverUnitStr, int expectedCount);
 
@@ -44,14 +45,31 @@ namespace FailoverManagerUnitTest
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE(FailoverUnitTestSuite, FailoverUnitTest)
+    namespace FailoverUnitTestSuite
+    {
+    struct Cases : FailoverUnitTest
+    {
+        void TestFailoverUnit();
+        void HealthReportShowDroppedReplicasOnStatefulFt();
+        void HealthReportDontShowDroppedReplicasNotOnConfigurationOnStatefulFt();
+        void HealthReportShowNotInConfigurationNotDroppedReplicaStatefulFt();
+        void HealthReportLimitReplicasStatelessFt();
+        void HealthReportIBReplicaCountStatelessFt();
+        void HealthReportFillAvailableLimitStatelessFt();
+        void HealthReportLimitHigherThanAvailableReplicasStatelessFt();
+        void HealthReportNoAvailableReplicasStatelessFt();
+        void HealthReportNoUnavailableReplicasStatelessFt();
+        void StatelessSafeReplicaCloseCountTest();
+        void StatefulSafeReplicaCloseCountTest();
+        void StrongSafetyCheckEnabledTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestFailoverUnit)
+    void Cases::TestFailoverUnit()
     {
         FailoverUnitUPtr failoverUnit = TestHelper::FailoverUnitFromString(L"3 2 SP 000/111");
 
         failoverUnit->VerifyConsistency();
-        VERIFY_ARE_EQUAL(PersistenceState::ToBeInserted, failoverUnit->PersistenceState);
+        expect(PersistenceState::ToBeInserted == failoverUnit->PersistenceState) << fatal;
 
         for (int i = 0; i < 10; i++)
         {
@@ -60,14 +78,14 @@ namespace FailoverManagerUnitTest
             failoverUnit->VerifyConsistency();
         }
 
-        VERIFY_ARE_EQUAL(10u, failoverUnit->UpReplicaCount);
-        VERIFY_ARE_EQUAL(0u, failoverUnit->PreviousConfiguration.ReplicaCount);
-        VERIFY_ARE_EQUAL(0u, failoverUnit->CurrentConfiguration.ReplicaCount);
-        VERIFY_ARE_EQUAL(PersistenceState::ToBeInserted, failoverUnit->PersistenceState);
+        expect(10u == failoverUnit->UpReplicaCount) << fatal;
+        expect(0u == failoverUnit->PreviousConfiguration.ReplicaCount) << fatal;
+        expect(0u == failoverUnit->CurrentConfiguration.ReplicaCount) << fatal;
+        expect(PersistenceState::ToBeInserted == failoverUnit->PersistenceState) << fatal;
 
         failoverUnit->PostUpdate(DateTime::Now());
         failoverUnit->PostCommit(failoverUnit->OperationLSN + 1);
-        VERIFY_ARE_EQUAL(PersistenceState::NoChange, failoverUnit->PersistenceState);
+        expect(PersistenceState::NoChange == failoverUnit->PersistenceState) << fatal;
 
         int i = 0;
         for (ReplicaIterator it = failoverUnit->BeginIterator; it != failoverUnit->EndIterator; it++, i++)
@@ -90,11 +108,11 @@ namespace FailoverManagerUnitTest
             failoverUnit->VerifyConsistency();
         }
 
-        VERIFY_ARE_EQUAL(10u, failoverUnit->UpReplicaCount);
-        VERIFY_ARE_EQUAL(10u, failoverUnit->PreviousConfiguration.ReplicaCount);
-        VERIFY_ARE_EQUAL(9u, failoverUnit->PreviousConfiguration.SecondaryCount);
-        VERIFY_ARE_EQUAL(10u, failoverUnit->CurrentConfiguration.ReplicaCount);
-        VERIFY_ARE_EQUAL(9u, failoverUnit->CurrentConfiguration.SecondaryCount);
+        expect(10u == failoverUnit->UpReplicaCount) << fatal;
+        expect(10u == failoverUnit->PreviousConfiguration.ReplicaCount) << fatal;
+        expect(9u == failoverUnit->PreviousConfiguration.SecondaryCount) << fatal;
+        expect(10u == failoverUnit->CurrentConfiguration.ReplicaCount) << fatal;
+        expect(9u == failoverUnit->CurrentConfiguration.SecondaryCount) << fatal;
 
         i = 0;
         for (ReplicaIterator it = failoverUnit->BeginIterator; it != failoverUnit->EndIterator; it++, i++)
@@ -110,26 +128,26 @@ namespace FailoverManagerUnitTest
         failoverUnit->PostUpdate(DateTime::Now());
         failoverUnit->PostCommit(failoverUnit->OperationLSN + 1);
 
-        VERIFY_ARE_EQUAL(10u, failoverUnit->UpReplicaCount);
-        VERIFY_ARE_EQUAL(5u, failoverUnit->PreviousConfiguration.ReplicaCount);
-        VERIFY_ARE_EQUAL(4u, failoverUnit->PreviousConfiguration.SecondaryCount);
-        VERIFY_ARE_EQUAL(5u, failoverUnit->CurrentConfiguration.ReplicaCount);
-        VERIFY_ARE_EQUAL(4u, failoverUnit->CurrentConfiguration.SecondaryCount);
+        expect(10u == failoverUnit->UpReplicaCount) << fatal;
+        expect(5u == failoverUnit->PreviousConfiguration.ReplicaCount) << fatal;
+        expect(4u == failoverUnit->PreviousConfiguration.SecondaryCount) << fatal;
+        expect(5u == failoverUnit->CurrentConfiguration.ReplicaCount) << fatal;
+        expect(4u == failoverUnit->CurrentConfiguration.SecondaryCount) << fatal;
 
         // copy to a new partition
         FailoverUnitUPtr failoverUnit2 = make_unique<FailoverUnit>(FailoverUnit(*failoverUnit));
         failoverUnit2->VerifyConsistency();
-        VERIFY_ARE_EQUAL(10u, failoverUnit2->UpReplicaCount);
-        VERIFY_ARE_EQUAL(5u, failoverUnit2->PreviousConfiguration.ReplicaCount);
-        VERIFY_ARE_EQUAL(4u, failoverUnit2->PreviousConfiguration.SecondaryCount);
-        VERIFY_ARE_EQUAL(5u, failoverUnit2->CurrentConfiguration.ReplicaCount);
-        VERIFY_ARE_EQUAL(4u, failoverUnit2->CurrentConfiguration.SecondaryCount);
+        expect(10u == failoverUnit2->UpReplicaCount) << fatal;
+        expect(5u == failoverUnit2->PreviousConfiguration.ReplicaCount) << fatal;
+        expect(4u == failoverUnit2->PreviousConfiguration.SecondaryCount) << fatal;
+        expect(5u == failoverUnit2->CurrentConfiguration.ReplicaCount) << fatal;
+        expect(4u == failoverUnit2->CurrentConfiguration.SecondaryCount) << fatal;
 
         failoverUnit2->SetToBeDeleted();
-        VERIFY_ARE_EQUAL(true, failoverUnit2->IsToBeDeleted);
+        expect(true == failoverUnit2->IsToBeDeleted) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportShowDroppedReplicasOnStatefulFt)
+    void Cases::HealthReportShowDroppedReplicasOnStatefulFt()
     {
         //Limit should not count for Stateful Fts
         SetupConfigsForHealthReportTest(0, 10);
@@ -144,7 +162,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"P/S Ready  4");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportDontShowDroppedReplicasNotOnConfigurationOnStatefulFt)
+    void Cases::HealthReportDontShowDroppedReplicasNotOnConfigurationOnStatefulFt()
     {
         //Limit should not count for Stateful Fts
         SetupConfigsForHealthReportTest(0, 10);
@@ -158,7 +176,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"P/S Ready  4");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportShowNotInConfigurationNotDroppedReplicaStatefulFt)
+    void Cases::HealthReportShowNotInConfigurationNotDroppedReplicaStatefulFt()
     {
         //Limit should not count for Stateful Fts
         SetupConfigsForHealthReportTest(0, 10);
@@ -172,7 +190,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"I/I Down  3");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportLimitReplicasStatelessFt)
+    void Cases::HealthReportLimitReplicasStatelessFt()
     {
         SetupConfigsForHealthReportTest(1, 10);
 
@@ -184,7 +202,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"(Showing 1 out of 3 instances. Total available instances: 2)");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportIBReplicaCountStatelessFt)
+    void Cases::HealthReportIBReplicaCountStatelessFt()
     {
         SetupConfigsForHealthReportTest(2, 10);
 
@@ -197,7 +215,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"(Showing 2 out of 3 instances. Total available instances: 1)");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportFillAvailableLimitStatelessFt)
+    void Cases::HealthReportFillAvailableLimitStatelessFt()
     {
         SetupConfigsForHealthReportTest(3, 10);
 
@@ -211,7 +229,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"(Showing 3 out of 4 instances. Total available instances: 2)");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportLimitHigherThanAvailableReplicasStatelessFt)
+    void Cases::HealthReportLimitHigherThanAvailableReplicasStatelessFt()
     {
         SetupConfigsForHealthReportTest(10, 10);
 
@@ -226,7 +244,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"(Showing 4 out of 4 instances. Total available instances: 2)");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportNoAvailableReplicasStatelessFt)
+    void Cases::HealthReportNoAvailableReplicasStatelessFt()
     {
         SetupConfigsForHealthReportTest(10, 10);
 
@@ -239,7 +257,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"(Showing 2 out of 2 instances. Total available instances: 0)");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthReportNoUnavailableReplicasStatelessFt)
+    void Cases::HealthReportNoUnavailableReplicasStatelessFt()
     {
         SetupConfigsForHealthReportTest(10, 10);
 
@@ -253,7 +271,7 @@ namespace FailoverManagerUnitTest
         TestHelper::VerifyStringContains(failoverUnit->ExtraDescription, L"(Showing 3 out of 3 instances. Total available instances: 3)");
     }
 
-    BOOST_AUTO_TEST_CASE(StatelessSafeReplicaCloseCountTest)
+    void Cases::StatelessSafeReplicaCloseCountTest()
     {
         FailoverConfig::GetConfig().IsStrongSafetyCheckEnabled = false;
 
@@ -303,7 +321,7 @@ namespace FailoverManagerUnitTest
             1);
     }
 
-    BOOST_AUTO_TEST_CASE(StatefulSafeReplicaCloseCountTest)
+    void Cases::StatefulSafeReplicaCloseCountTest()
     {
         FailoverConfig::GetConfig().IsStrongSafetyCheckEnabled = false;
 
@@ -428,7 +446,7 @@ namespace FailoverManagerUnitTest
             0);
     }
 
-    BOOST_AUTO_TEST_CASE(StrongSafetyCheckEnabledTest)
+    void Cases::StrongSafetyCheckEnabledTest()
     {
         FailoverConfig::GetConfig().IsStrongSafetyCheckEnabled = true;
 
@@ -463,7 +481,24 @@ namespace FailoverManagerUnitTest
             0);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FailoverUnitTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FailoverUnitTestSuite/TestFailoverUnit"_test = [] { Cases().TestFailoverUnit(); };
+        "FailoverUnitTestSuite/HealthReportShowDroppedReplicasOnStatefulFt"_test = [] { Cases().HealthReportShowDroppedReplicasOnStatefulFt(); };
+        "FailoverUnitTestSuite/HealthReportDontShowDroppedReplicasNotOnConfigurationOnStatefulFt"_test = [] { Cases().HealthReportDontShowDroppedReplicasNotOnConfigurationOnStatefulFt(); };
+        "FailoverUnitTestSuite/HealthReportShowNotInConfigurationNotDroppedReplicaStatefulFt"_test = [] { Cases().HealthReportShowNotInConfigurationNotDroppedReplicaStatefulFt(); };
+        "FailoverUnitTestSuite/HealthReportLimitReplicasStatelessFt"_test = [] { Cases().HealthReportLimitReplicasStatelessFt(); };
+        "FailoverUnitTestSuite/HealthReportIBReplicaCountStatelessFt"_test = [] { Cases().HealthReportIBReplicaCountStatelessFt(); };
+        "FailoverUnitTestSuite/HealthReportFillAvailableLimitStatelessFt"_test = [] { Cases().HealthReportFillAvailableLimitStatelessFt(); };
+        "FailoverUnitTestSuite/HealthReportLimitHigherThanAvailableReplicasStatelessFt"_test = [] { Cases().HealthReportLimitHigherThanAvailableReplicasStatelessFt(); };
+        "FailoverUnitTestSuite/HealthReportNoAvailableReplicasStatelessFt"_test = [] { Cases().HealthReportNoAvailableReplicasStatelessFt(); };
+        "FailoverUnitTestSuite/HealthReportNoUnavailableReplicasStatelessFt"_test = [] { Cases().HealthReportNoUnavailableReplicasStatelessFt(); };
+        "FailoverUnitTestSuite/StatelessSafeReplicaCloseCountTest"_test = [] { Cases().StatelessSafeReplicaCloseCountTest(); };
+        "FailoverUnitTestSuite/StatefulSafeReplicaCloseCountTest"_test = [] { Cases().StatefulSafeReplicaCloseCountTest(); };
+        "FailoverUnitTestSuite/StrongSafetyCheckEnabledTest"_test = [] { Cases().StrongSafetyCheckEnabledTest(); };
+    };
+    }
 
     void FailoverUnitTest::TestSafeReplicaCloseCount(wstring const& testName, wstring const& failoverUnitStr, int expectedCount)
     {

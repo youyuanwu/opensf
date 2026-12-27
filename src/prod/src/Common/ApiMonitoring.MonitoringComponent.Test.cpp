@@ -19,9 +19,12 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/ApiMonitoring.MonitoringTesting.h"
+
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
@@ -85,7 +88,7 @@ namespace
     public:
         void VerifyCount(int expected)
         {
-            VERIFY_ARE_EQUAL(expected, events_.size(), L"Size");
+            expect(expected == events_.size()) << "Size" << fatal;
         }
 
         void VerifySequenceNumberIsGreater(size_t earlierEventIndex, size_t laterEventIndex)
@@ -93,7 +96,7 @@ namespace
             auto const & earlierEvent = GetEvent(earlierEventIndex);
             auto const & laterEvent = GetEvent(laterEventIndex);
 
-            VERIFY_IS_TRUE(earlierEvent.SequenceNumber < laterEvent.SequenceNumber, L"Sequence Number");
+            expect(earlierEvent.SequenceNumber < laterEvent.SequenceNumber) << "Sequence Number" << fatal;
         }
 
         void Clear()
@@ -103,7 +106,7 @@ namespace
 
         void HealthCallback(EventName::Enum name, MonitoringHealthEventList const & events)
         {
-            VERIFY_IS_FALSE(events.empty(), L"Events cannot be empty");
+            expect(!(events.empty())) << "Events cannot be empty" << fatal;
 
             for (auto const & i : events)
             {
@@ -153,7 +156,7 @@ namespace
 
         void VerifyNoEvents()
         {
-            VERIFY_ARE_EQUAL(0, events_.size(), L"EventSize");
+            expect(0 == events_.size()) << "EventSize" << fatal;
         }
 
         Event const & GetEvent(size_t index) const
@@ -168,11 +171,11 @@ namespace
             EventName::Enum expectedName, 
             ApiCallDescriptionSPtr const & expected)
         {
-            VERIFY_IS_TRUE(index < events_.size(), L"Event not found");
+            expect(index < events_.size()) << "Event not found" << fatal;
             
             auto const & actual = GetEvent(index);
-            VERIFY_ARE_EQUAL(expectedName, actual.Name, L"Event Type");
-            VERIFY_ARE_EQUAL(expected->Data.ReplicaId, actual.Data->ReplicaId, L"ReplicaId");
+            expect(expectedName == actual.Name) << "Event Type" << fatal;
+            expect(expected->Data.ReplicaId == actual.Data->ReplicaId) << "ReplicaId" << fatal;
         }
 
         vector<Event> events_;
@@ -185,8 +188,8 @@ protected:
     void ApiStartIsTracedIfEnabledTestHelper(EnabledTraceFlags::Enum flags);
     void ApiEndIsTracedIfEnabledTestHelper(EnabledTraceFlags::Enum flags);
     void ApiSlowIsTracedTestHelper(EnabledTraceFlags::Enum flags);
-    ~TestMonitoringComponent() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    ~TestMonitoringComponent() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void TestSetup();
     void CreateComponent();
@@ -346,19 +349,19 @@ void TestMonitoringComponent::Close()
 
 void TestMonitoringComponent::VerifyTimerIsSet()
 {
-    VERIFY_IS_TRUE(component_->Test_GetTimer != nullptr, L"Timer: Not null");
-    VERIFY_IS_TRUE(component_->Test_GetTimer->Test_IsSet(), L"Timer: IsSet");
+    expect(component_->Test_GetTimer != nullptr) << "Timer: Not null" << fatal;
+    expect(component_->Test_GetTimer->Test_IsSet()) << "Timer: IsSet" << fatal;
 }
 
 void TestMonitoringComponent::VerifyTimerIsNotSet()
 {
-    VERIFY_IS_TRUE(component_->Test_GetTimer != nullptr, L"Timer: IsNotSet");
-    VERIFY_IS_TRUE(!component_->Test_GetTimer->Test_IsSet(), L"Timer: IsNotSet");
+    expect(component_->Test_GetTimer != nullptr) << "Timer: IsNotSet" << fatal;
+    expect(!component_->Test_GetTimer->Test_IsSet()) << "Timer: IsNotSet" << fatal;
 }
 
 void TestMonitoringComponent::VerifyTimerIsNull()
 {
-    VERIFY_IS_TRUE(component_->Test_GetTimer == nullptr, L"Timer: IsNull");
+    expect(component_->Test_GetTimer == nullptr) << "Timer: IsNull" << fatal;
 }
 
 ApiCallDescriptionSPtr TestMonitoringComponent::Start(function<ApiCallDescriptionSPtr()> factory)
@@ -410,8 +413,8 @@ void TestMonitoringComponent::ApiEndIsTracedIfEnabledTestHelper(EnabledTraceFlag
     Stop(desc, error);
 
     eventList_.VerifyApiEnd(0, desc);
-    VERIFY_ARE_EQUAL(error, eventList_.GetEvent(0).Error.ReadValue(), L"ErrorCode");
-    VERIFY_IS_TRUE(eventList_.GetEvent(0).Elapsed >= duration, L"Duration");
+    expect(error == eventList_.GetEvent(0).Error.ReadValue()) << "ErrorCode" << fatal;
+    expect(eventList_.GetEvent(0).Elapsed >= duration) << "Duration" << fatal;
 }
 
 void TestMonitoringComponent::ApiSlowIsTracedTestHelper(EnabledTraceFlags::Enum flags)
@@ -425,21 +428,52 @@ void TestMonitoringComponent::ApiSlowIsTracedTestHelper(EnabledTraceFlags::Enum 
     eventList_.VerifyApiSlow(0, desc);
 }
 
-BOOST_FIXTURE_TEST_SUITE(TestMonitoringComponentSuite,TestMonitoringComponent)
+namespace TestMonitoringComponentSuite
+{
+struct Cases : TestMonitoringComponent
+{
+    void Monitoring_Tracing_ApiStartIsTraced_IfEnabled();
+    void Monitoring_Tracing_ApiEndIsTraced_IfEnabled();
+    void Monitoring_Tracing_HappensEvenIfClosedIfIsEnabled();
+    void Monitoring_Timer_IsNotArmedAtStart();
+    void Monitoring_Timer_IsArmedIfReportsArePresent();
+    void Monitoring_Timer_IsCancelledIfNoReportsArePresent();
+    void Monitoring_Timer_IsNotCancelledIfReportsArePresent();
+    void Monitoring_Timer_IsCancelledOnClose();
+    void Monitoring_Timer_IsArmedAfterCallback();
+    void Monitoring_Tracing_ApiSlowIsTraced();
+    void Monitoring_Expiry_NoActionIfNotSlow();
+    void Monitoring_Expiry_BothActionsIfBothEnabled();
+    void Monitoring_Expiry_ActionsPerformedOnlyOnce();
+    void Monitoring_Expiry_OnlyExpiredActionsAreRaised();
+    void Monitoring_Expiry_NoOpIfClosed();
+    void Monitoring_Health_NoEventReportedIfCompletedWithoutExpiry();
+    void Monitoring_Health_SlowEventReportedOnSlow();
+    void Monitoring_Health_MultipleSlowAreCoalesced();
+    void Monitoring_Health_ClearSlowEventReportedOnCompleteOfSlowApi();
+    void Monitoring_Health_ClearSlowEventNotReportedOnCompleteOfSlowApi_HealthTracingDisabled();
+    void Monitoring_Health_SequenceNumber_ClearEventHasHigherSequenceNumber();
+    void Monitoring_Health_SequenceNumber_SlowEventsHaveUniqueSequenceNumber();
+    void Monitoring_PeriodicSlowTrace_MultipleTraces();
+    void Monitoring_PeriodicSlowTrace_TraceOnlyOnce();
+    void Monitoring_PeriodicSlowTrace_OnlyOneHealth();
+    void Monitoring_PeriodicSlowTrace_NoDoubleTrace();
+    void Monitoring_PeriodicSlowTrace_ClearSlow();
+};
 
-BOOST_AUTO_TEST_CASE(Monitoring_Tracing_ApiStartIsTraced_IfEnabled)
+void Cases::Monitoring_Tracing_ApiStartIsTraced_IfEnabled()
 {
     ApiStartIsTracedIfEnabledTestHelper(EnabledTraceFlags::All);
     ApiStartIsTracedIfEnabledTestHelper(EnabledTraceFlags::LifeCycle);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Tracing_ApiEndIsTraced_IfEnabled)
+void Cases::Monitoring_Tracing_ApiEndIsTraced_IfEnabled()
 {
     ApiEndIsTracedIfEnabledTestHelper(EnabledTraceFlags::All);
     ApiEndIsTracedIfEnabledTestHelper(EnabledTraceFlags::LifeCycle);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Tracing_HappensEvenIfClosedIfIsEnabled)
+void Cases::Monitoring_Tracing_HappensEvenIfClosedIfIsEnabled()
 {
     TestSetup();
 
@@ -455,13 +489,13 @@ BOOST_AUTO_TEST_CASE(Monitoring_Tracing_HappensEvenIfClosedIfIsEnabled)
     eventList_.VerifyApiEnd(0, desc);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsNotArmedAtStart)
+void Cases::Monitoring_Timer_IsNotArmedAtStart()
 {
     CreateComponent();
     VerifyTimerIsNull();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsArmedIfReportsArePresent)
+void Cases::Monitoring_Timer_IsArmedIfReportsArePresent()
 {
     TestSetup();
     
@@ -470,7 +504,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsArmedIfReportsArePresent)
     VerifyTimerIsSet();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsCancelledIfNoReportsArePresent)
+void Cases::Monitoring_Timer_IsCancelledIfNoReportsArePresent()
 {
     TestSetup();
 
@@ -481,7 +515,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsCancelledIfNoReportsArePresent)
     VerifyTimerIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsNotCancelledIfReportsArePresent)
+void Cases::Monitoring_Timer_IsNotCancelledIfReportsArePresent()
 {
     TestSetup();
 
@@ -493,7 +527,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsNotCancelledIfReportsArePresent)
     VerifyTimerIsSet();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsCancelledOnClose)
+void Cases::Monitoring_Timer_IsCancelledOnClose()
 {
     TestSetup();
 
@@ -504,7 +538,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsCancelledOnClose)
     VerifyTimerIsNull();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsArmedAfterCallback)
+void Cases::Monitoring_Timer_IsArmedAfterCallback()
 {
     TestSetup();
 
@@ -515,13 +549,13 @@ BOOST_AUTO_TEST_CASE(Monitoring_Timer_IsArmedAfterCallback)
     VerifyTimerIsSet();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Tracing_ApiSlowIsTraced)
+void Cases::Monitoring_Tracing_ApiSlowIsTraced()
 {
     ApiSlowIsTracedTestHelper(EnabledTraceFlags::Slow);
     ApiSlowIsTracedTestHelper(EnabledTraceFlags::All);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Expiry_NoActionIfNotSlow)
+void Cases::Monitoring_Expiry_NoActionIfNotSlow()
 {
     TestSetup();
 
@@ -532,7 +566,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Expiry_NoActionIfNotSlow)
     eventList_.VerifyNoEvents();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Expiry_BothActionsIfBothEnabled)
+void Cases::Monitoring_Expiry_BothActionsIfBothEnabled()
 {
     TestSetup();
 
@@ -544,7 +578,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Expiry_BothActionsIfBothEnabled)
     eventList_.VerifyCount(4);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Expiry_ActionsPerformedOnlyOnce)
+void Cases::Monitoring_Expiry_ActionsPerformedOnlyOnce()
 {
     TestSetup();
 
@@ -560,7 +594,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Expiry_ActionsPerformedOnlyOnce)
     eventList_.VerifyNoEvents();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Expiry_OnlyExpiredActionsAreRaised)
+void Cases::Monitoring_Expiry_OnlyExpiredActionsAreRaised()
 {
     auto smallDuration = TimeSpan::FromMilliseconds(5);
     auto largeDuration = TimeSpan::FromMilliseconds(15);
@@ -593,7 +627,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Expiry_OnlyExpiredActionsAreRaised)
     eventList_.VerifyApiSlow(0, desc1);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Expiry_NoOpIfClosed)
+void Cases::Monitoring_Expiry_NoOpIfClosed()
 {
     auto duration = TimeSpan::FromSeconds(5);
     auto start = Stopwatch::Now();
@@ -612,7 +646,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Expiry_NoOpIfClosed)
     eventList_.VerifyNoEvents();    
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Health_NoEventReportedIfCompletedWithoutExpiry)
+void Cases::Monitoring_Health_NoEventReportedIfCompletedWithoutExpiry()
 {
     TestSetup();
 
@@ -623,7 +657,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Health_NoEventReportedIfCompletedWithoutExpiry)
     eventList_.VerifyNoEvents();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Health_SlowEventReportedOnSlow)
+void Cases::Monitoring_Health_SlowEventReportedOnSlow()
 {
     TestSetup();
 
@@ -633,7 +667,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Health_SlowEventReportedOnSlow)
     eventList_.VerifyHealthSlow(0, desc1);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Health_MultipleSlowAreCoalesced)
+void Cases::Monitoring_Health_MultipleSlowAreCoalesced()
 {
     TestSetup();
 
@@ -645,7 +679,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Health_MultipleSlowAreCoalesced)
     eventList_.VerifyCount(2);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Health_ClearSlowEventReportedOnCompleteOfSlowApi)
+void Cases::Monitoring_Health_ClearSlowEventReportedOnCompleteOfSlowApi()
 {
     TestSetup();
 
@@ -659,7 +693,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Health_ClearSlowEventReportedOnCompleteOfSlowApi
     eventList_.VerifyClearHealthSlow(0, desc);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Health_ClearSlowEventNotReportedOnCompleteOfSlowApi_HealthTracingDisabled)
+void Cases::Monitoring_Health_ClearSlowEventNotReportedOnCompleteOfSlowApi_HealthTracingDisabled()
 {
     TestSetup();
 
@@ -673,7 +707,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Health_ClearSlowEventNotReportedOnCompleteOfSlow
     eventList_.VerifyNoEvents();
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Health_SequenceNumber_ClearEventHasHigherSequenceNumber)
+void Cases::Monitoring_Health_SequenceNumber_ClearEventHasHigherSequenceNumber()
 {
     TestSetup();
 
@@ -685,7 +719,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Health_SequenceNumber_ClearEventHasHigherSequenc
     eventList_.VerifySequenceNumberIsGreater(0, 1);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_Health_SequenceNumber_SlowEventsHaveUniqueSequenceNumber)
+void Cases::Monitoring_Health_SequenceNumber_SlowEventsHaveUniqueSequenceNumber()
 {
     TestSetup();
 
@@ -697,7 +731,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_Health_SequenceNumber_SlowEventsHaveUniqueSequen
     eventList_.VerifySequenceNumberIsGreater(0, 1);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_MultipleTraces)
+void Cases::Monitoring_PeriodicSlowTrace_MultipleTraces()
 {
 	TestSetup();
 
@@ -711,7 +745,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_MultipleTraces)
 	eventList_.VerifyApiSlow(2, desc);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_TraceOnlyOnce)
+void Cases::Monitoring_PeriodicSlowTrace_TraceOnlyOnce()
 {
 	TestSetup();
 
@@ -723,7 +757,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_TraceOnlyOnce)
 	eventList_.VerifyApiSlow(0, desc);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_OnlyOneHealth)
+void Cases::Monitoring_PeriodicSlowTrace_OnlyOneHealth()
 {
 	TestSetup();
 
@@ -735,7 +769,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_OnlyOneHealth)
 	eventList_.VerifyHealthSlow(0, desc);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_NoDoubleTrace)
+void Cases::Monitoring_PeriodicSlowTrace_NoDoubleTrace()
 {
 	TestSetup();
 
@@ -747,7 +781,7 @@ BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_NoDoubleTrace)
 	eventList_.VerifyApiSlow(0, desc);
 }
 
-BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_ClearSlow)
+void Cases::Monitoring_PeriodicSlowTrace_ClearSlow()
 {
 	TestSetup();
 
@@ -763,4 +797,35 @@ BOOST_AUTO_TEST_CASE(Monitoring_PeriodicSlowTrace_ClearSlow)
 	eventList_.VerifyClearHealthSlow(0, desc);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"TestMonitoringComponentSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "TestMonitoringComponentSuite/Monitoring_Tracing_ApiStartIsTraced_IfEnabled"_test = [] { Cases().Monitoring_Tracing_ApiStartIsTraced_IfEnabled(); };
+    "TestMonitoringComponentSuite/Monitoring_Tracing_ApiEndIsTraced_IfEnabled"_test = [] { Cases().Monitoring_Tracing_ApiEndIsTraced_IfEnabled(); };
+    "TestMonitoringComponentSuite/Monitoring_Tracing_HappensEvenIfClosedIfIsEnabled"_test = [] { Cases().Monitoring_Tracing_HappensEvenIfClosedIfIsEnabled(); };
+    "TestMonitoringComponentSuite/Monitoring_Timer_IsNotArmedAtStart"_test = [] { Cases().Monitoring_Timer_IsNotArmedAtStart(); };
+    "TestMonitoringComponentSuite/Monitoring_Timer_IsArmedIfReportsArePresent"_test = [] { Cases().Monitoring_Timer_IsArmedIfReportsArePresent(); };
+    "TestMonitoringComponentSuite/Monitoring_Timer_IsCancelledIfNoReportsArePresent"_test = [] { Cases().Monitoring_Timer_IsCancelledIfNoReportsArePresent(); };
+    "TestMonitoringComponentSuite/Monitoring_Timer_IsNotCancelledIfReportsArePresent"_test = [] { Cases().Monitoring_Timer_IsNotCancelledIfReportsArePresent(); };
+    "TestMonitoringComponentSuite/Monitoring_Timer_IsCancelledOnClose"_test = [] { Cases().Monitoring_Timer_IsCancelledOnClose(); };
+    "TestMonitoringComponentSuite/Monitoring_Timer_IsArmedAfterCallback"_test = [] { Cases().Monitoring_Timer_IsArmedAfterCallback(); };
+    "TestMonitoringComponentSuite/Monitoring_Tracing_ApiSlowIsTraced"_test = [] { Cases().Monitoring_Tracing_ApiSlowIsTraced(); };
+    "TestMonitoringComponentSuite/Monitoring_Expiry_NoActionIfNotSlow"_test = [] { Cases().Monitoring_Expiry_NoActionIfNotSlow(); };
+    "TestMonitoringComponentSuite/Monitoring_Expiry_BothActionsIfBothEnabled"_test = [] { Cases().Monitoring_Expiry_BothActionsIfBothEnabled(); };
+    "TestMonitoringComponentSuite/Monitoring_Expiry_ActionsPerformedOnlyOnce"_test = [] { Cases().Monitoring_Expiry_ActionsPerformedOnlyOnce(); };
+    "TestMonitoringComponentSuite/Monitoring_Expiry_OnlyExpiredActionsAreRaised"_test = [] { Cases().Monitoring_Expiry_OnlyExpiredActionsAreRaised(); };
+    "TestMonitoringComponentSuite/Monitoring_Expiry_NoOpIfClosed"_test = [] { Cases().Monitoring_Expiry_NoOpIfClosed(); };
+    "TestMonitoringComponentSuite/Monitoring_Health_NoEventReportedIfCompletedWithoutExpiry"_test = [] { Cases().Monitoring_Health_NoEventReportedIfCompletedWithoutExpiry(); };
+    "TestMonitoringComponentSuite/Monitoring_Health_SlowEventReportedOnSlow"_test = [] { Cases().Monitoring_Health_SlowEventReportedOnSlow(); };
+    "TestMonitoringComponentSuite/Monitoring_Health_MultipleSlowAreCoalesced"_test = [] { Cases().Monitoring_Health_MultipleSlowAreCoalesced(); };
+    "TestMonitoringComponentSuite/Monitoring_Health_ClearSlowEventReportedOnCompleteOfSlowApi"_test = [] { Cases().Monitoring_Health_ClearSlowEventReportedOnCompleteOfSlowApi(); };
+    "TestMonitoringComponentSuite/Monitoring_Health_ClearSlowEventNotReportedOnCompleteOfSlowApi_HealthTracingDisabled"_test = [] { Cases().Monitoring_Health_ClearSlowEventNotReportedOnCompleteOfSlowApi_HealthTracingDisabled(); };
+    "TestMonitoringComponentSuite/Monitoring_Health_SequenceNumber_ClearEventHasHigherSequenceNumber"_test = [] { Cases().Monitoring_Health_SequenceNumber_ClearEventHasHigherSequenceNumber(); };
+    "TestMonitoringComponentSuite/Monitoring_Health_SequenceNumber_SlowEventsHaveUniqueSequenceNumber"_test = [] { Cases().Monitoring_Health_SequenceNumber_SlowEventsHaveUniqueSequenceNumber(); };
+    "TestMonitoringComponentSuite/Monitoring_PeriodicSlowTrace_MultipleTraces"_test = [] { Cases().Monitoring_PeriodicSlowTrace_MultipleTraces(); };
+    "TestMonitoringComponentSuite/Monitoring_PeriodicSlowTrace_TraceOnlyOnce"_test = [] { Cases().Monitoring_PeriodicSlowTrace_TraceOnlyOnce(); };
+    "TestMonitoringComponentSuite/Monitoring_PeriodicSlowTrace_OnlyOneHealth"_test = [] { Cases().Monitoring_PeriodicSlowTrace_OnlyOneHealth(); };
+    "TestMonitoringComponentSuite/Monitoring_PeriodicSlowTrace_NoDoubleTrace"_test = [] { Cases().Monitoring_PeriodicSlowTrace_NoDoubleTrace(); };
+    "TestMonitoringComponentSuite/Monitoring_PeriodicSlowTrace_ClearSlow"_test = [] { Cases().Monitoring_PeriodicSlowTrace_ClearSlow(); };
+};
+}

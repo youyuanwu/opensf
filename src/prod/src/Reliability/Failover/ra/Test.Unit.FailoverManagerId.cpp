@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.requests;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -19,16 +21,16 @@ class TestFailoverManagerId
 protected:
     TestFailoverManagerId()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~TestFailoverManagerId()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
 private:
 };
@@ -45,15 +47,21 @@ bool TestFailoverManagerId::TestCleanup()
 
 void RunTest(FailoverManagerId const & fmId, Guid const & g, bool expected, wstring const & tag)
 {
-    BOOST_REQUIRE_MESSAGE(expected == fmId.IsOwnerOf(g), formatString(tag));
-    BOOST_REQUIRE_MESSAGE(expected == fmId.IsOwnerOf(FailoverUnitId(g)), formatString("FTId Test: {0}", tag));
+    expect(expected == fmId.IsOwnerOf(g)) << formatString(tag) << fatal;
+    expect(expected == fmId.IsOwnerOf(FailoverUnitId(g))) << formatString("FTId Test: {0}", tag) << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestFailoverManagerIdSuite, TestFailoverManagerId)
+namespace TestFailoverManagerIdSuite
+{
+struct Cases : TestFailoverManagerId
+{
+    void FMPartitionIdIsOwnedByFmm();
+};
 
-BOOST_AUTO_TEST_CASE(FMPartitionIdIsOwnedByFmm)
+void Cases::FMPartitionIdIsOwnedByFmm()
 {
     Guid g;
     RunTest(*FailoverManagerId::Fmm, Reliability::Constants::FMServiceGuid, true, L"Fmm, Fmm");
@@ -63,7 +71,12 @@ BOOST_AUTO_TEST_CASE(FMPartitionIdIsOwnedByFmm)
     RunTest(*FailoverManagerId::Fm, g, true, L"Fm, other");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestFailoverManagerIdSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestFailoverManagerIdSuite/FMPartitionIdIsOwnedByFmm"_test = [] { Cases().FMPartitionIdIsOwnedByFmm(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

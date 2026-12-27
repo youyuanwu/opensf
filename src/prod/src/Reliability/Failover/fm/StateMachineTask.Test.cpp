@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestTypes.h"
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
@@ -25,8 +23,11 @@
 #include "StateUpdateTask.h"
 #include "StatelessCheckTask.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FailoverManagerUnitTest
 {
@@ -41,11 +42,11 @@ namespace FailoverManagerUnitTest
     {
     protected:
 
-        TestStateMachineTask() { BOOST_REQUIRE(ClassSetup()); }
-        TEST_CLASS_SETUP(ClassSetup);
+        TestStateMachineTask() { expect(ClassSetup()) << fatal; }
+        bool ClassSetup();
 
-        ~TestStateMachineTask() { BOOST_REQUIRE(ClassCleanup()); }
-        TEST_CLASS_CLEANUP(ClassCleanup);
+        ~TestStateMachineTask() { expect(ClassCleanup()) << fatal; }
+        bool ClassCleanup();
 
         void CheckState(
             wstring const &testName,
@@ -142,11 +143,11 @@ namespace FailoverManagerUnitTest
 
         if (inputFailoverUnitStr == expectedOutputFailoverUnitStr)
         {
-            VERIFY_IS_TRUE((!failoverUnit.IsUpdating || actualReplicaDifference != 0) && failoverUnit->PersistenceState == PersistenceState::NoChange);
+            expect((!failoverUnit.IsUpdating || actualReplicaDifference != 0) && failoverUnit->PersistenceState == PersistenceState::NoChange) << fatal;
         }
         else
         {
-            VERIFY_IS_TRUE(failoverUnit.IsUpdating && failoverUnit->PersistenceState != PersistenceState::NoChange);
+            expect(failoverUnit.IsUpdating && failoverUnit->PersistenceState != PersistenceState::NoChange) << fatal;
         }
     }
 
@@ -198,7 +199,7 @@ namespace FailoverManagerUnitTest
             msgAction == RSMessage::GetRemoveReplicaReply().Action ||
             msgAction == RSMessage::GetDeleteReplicaReply().Action)
         {
-            VERIFY_ARE_EQUAL(msgReplicaDescriptions.size(), 1u);
+            expect(msgReplicaDescriptions.size() == 1u) << fatal;
 
             auto body = make_unique<ReplicaReplyMessageBody>(
                 msgFailoverUnit->FailoverUnitDescription,
@@ -354,11 +355,11 @@ namespace FailoverManagerUnitTest
 
         if (inputFailoverUnitStr == expectedOutputFailoverUnitStr)
         {
-            VERIFY_IS_TRUE((!failoverUnit.IsUpdating || actualReplicaDifference != 0) && failoverUnit->PersistenceState == PersistenceState::NoChange);
+            expect((!failoverUnit.IsUpdating || actualReplicaDifference != 0) && failoverUnit->PersistenceState == PersistenceState::NoChange) << fatal;
         }
         else
         {
-            VERIFY_IS_TRUE(failoverUnit.IsUpdating && failoverUnit->PersistenceState != PersistenceState::NoChange);
+            expect(failoverUnit.IsUpdating && failoverUnit->PersistenceState != PersistenceState::NoChange) << fatal;
         }
     }
 
@@ -410,9 +411,28 @@ namespace FailoverManagerUnitTest
         TestHelper::AssertEqual(failoverUnit.Current->TargetReplicaSetSize, expectedTargetCount, testName);
     }
 
-    BOOST_FIXTURE_TEST_SUITE(TestStateMachineTaskSuite,TestStateMachineTask)
+    namespace TestStateMachineTaskSuite
+    {
+    struct Cases : TestStateMachineTask
+    {
+        void BasicTest();
+        void StatelessTest();
+        void StatefulPlacementTest();
+        void StatefulAddRemoveReplicaTest();
+        void StatefulSwapPrimaryTest();
+        void StatefulFailoverTest();
+        void PreferredPrimaryTest();
+        void PersistentServicePrimaryUpBeforeReconfiguration();
+        void PersistentServicePrimaryDownBeforeReconfiguration();
+        void PersistentServiceInReconfiguration();
+        void PersistentServicePrimaryStandBy();
+        void DataLoss();
+        void PersistentServiceMessageProcessing();
+        void MovementTask();
+        void AutoScaling();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicTest)
+    void Cases::BasicTest()
     {
         // test if the text parser works
         ServiceModel::ApplicationIdentifier appId;
@@ -470,28 +490,28 @@ namespace FailoverManagerUnitTest
 
         failoverUnit2->VerifyConsistency();
 
-        VERIFY_ARE_EQUAL(failoverUnit1->ServiceInfoObj->Name, failoverUnit2->ServiceInfoObj->Name);
-        VERIFY_ARE_EQUAL(failoverUnit1->ServiceInfoObj->ServiceDescription.TargetReplicaSetSize, failoverUnit2->ServiceInfoObj->ServiceDescription.TargetReplicaSetSize);
-        VERIFY_ARE_EQUAL(failoverUnit1->ServiceInfoObj->ServiceDescription.MinReplicaSetSize, failoverUnit2->ServiceInfoObj->ServiceDescription.MinReplicaSetSize);
-        VERIFY_ARE_EQUAL(failoverUnit1->TargetReplicaSetSize, failoverUnit2->TargetReplicaSetSize);
-        VERIFY_ARE_EQUAL(failoverUnit1->MinReplicaSetSize, failoverUnit2->MinReplicaSetSize);
-        VERIFY_ARE_EQUAL(failoverUnit1->FailoverUnitFlags.Value, failoverUnit2->FailoverUnitFlags.Value);
-        VERIFY_ARE_EQUAL(failoverUnit1->PreviousConfigurationEpoch, failoverUnit2->PreviousConfigurationEpoch);
-        VERIFY_ARE_EQUAL(failoverUnit1->CurrentConfigurationEpoch, failoverUnit2->CurrentConfigurationEpoch);
-        VERIFY_ARE_EQUAL(failoverUnit1->UpReplicaCount, failoverUnit2->UpReplicaCount);
+        expect(failoverUnit1->ServiceInfoObj->Name == failoverUnit2->ServiceInfoObj->Name) << fatal;
+        expect(failoverUnit1->ServiceInfoObj->ServiceDescription.TargetReplicaSetSize == failoverUnit2->ServiceInfoObj->ServiceDescription.TargetReplicaSetSize) << fatal;
+        expect(failoverUnit1->ServiceInfoObj->ServiceDescription.MinReplicaSetSize == failoverUnit2->ServiceInfoObj->ServiceDescription.MinReplicaSetSize) << fatal;
+        expect(failoverUnit1->TargetReplicaSetSize == failoverUnit2->TargetReplicaSetSize) << fatal;
+        expect(failoverUnit1->MinReplicaSetSize == failoverUnit2->MinReplicaSetSize) << fatal;
+        expect(failoverUnit1->FailoverUnitFlags.Value == failoverUnit2->FailoverUnitFlags.Value) << fatal;
+        expect(failoverUnit1->PreviousConfigurationEpoch == failoverUnit2->PreviousConfigurationEpoch) << fatal;
+        expect(failoverUnit1->CurrentConfigurationEpoch == failoverUnit2->CurrentConfigurationEpoch) << fatal;
+        expect(failoverUnit1->UpReplicaCount == failoverUnit2->UpReplicaCount) << fatal;
 
         Replica const* replica1 = failoverUnit1->GetReplica(nodeInstance.Id);
         Replica const* replica2 = failoverUnit2->GetReplica(nodeInstance.Id);
 
-        VERIFY_ARE_EQUAL(replica1->FederationNodeInstance, replica2->FederationNodeInstance);
-        VERIFY_ARE_EQUAL(replica1->ReplicaId, replica2->ReplicaId);
-        VERIFY_ARE_EQUAL(replica1->Flags, replica2->Flags);
-        VERIFY_ARE_EQUAL(replica1->PreviousConfigurationRole, replica2->PreviousConfigurationRole);
-        VERIFY_ARE_EQUAL(replica1->CurrentConfigurationRole, replica2->CurrentConfigurationRole);
-        VERIFY_ARE_EQUAL(replica1->NodeInfoObj->IsUp, replica2->NodeInfoObj->IsUp);
+        expect(replica1->FederationNodeInstance == replica2->FederationNodeInstance) << fatal;
+        expect(replica1->ReplicaId == replica2->ReplicaId) << fatal;
+        expect(replica1->Flags == replica2->Flags) << fatal;
+        expect(replica1->PreviousConfigurationRole == replica2->PreviousConfigurationRole) << fatal;
+        expect(replica1->CurrentConfigurationRole == replica2->CurrentConfigurationRole) << fatal;
+        expect(replica1->NodeInfoObj->IsUp == replica2->NodeInfoObj->IsUp) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatelessTest)
+    void Cases::StatelessTest()
     {
         CheckState(
             L"Stateless: Empty FailoverUnit",
@@ -602,7 +622,7 @@ namespace FailoverManagerUnitTest
             L"AddInstance->4 [4 N/N]|RemoveInstance->5 [5 N/N]");
     }
 
-    BOOST_AUTO_TEST_CASE(StatefulPlacementTest)
+    void Cases::StatefulPlacementTest()
     {
         CheckState(
             L"Empty FailoverUnit",
@@ -732,7 +752,7 @@ namespace FailoverManagerUnitTest
             -1);
     }
 
-    BOOST_AUTO_TEST_CASE(StatefulAddRemoveReplicaTest)
+    void Cases::StatefulAddRemoveReplicaTest()
     {
         CheckState(
             L"RemoveReplica for ToBeDropped/PendingRemove IB Idle replica",
@@ -956,7 +976,7 @@ namespace FailoverManagerUnitTest
             L"DoReconfiguration->1 [1 P/P] [2 S/S] [3 S/S]");
     }
 
-    BOOST_AUTO_TEST_CASE(StatefulSwapPrimaryTest)
+    void Cases::StatefulSwapPrimaryTest()
     {
         CheckState(
             L"Sufficient Secondary Replicas: A Secondary replica is marked as ToBePromoted",
@@ -992,7 +1012,7 @@ namespace FailoverManagerUnitTest
             L"AddReplica->1 [4 N/S]");
     }
 
-    BOOST_AUTO_TEST_CASE(StatefulFailoverTest)
+    void Cases::StatefulFailoverTest()
     {
         CheckState(
             L"Primary replica down",
@@ -1025,7 +1045,7 @@ namespace FailoverManagerUnitTest
             L"DoReconfiguration->1 [1 P/P] [2 I/S]");
     }
 
-    BOOST_AUTO_TEST_CASE(PreferredPrimaryTest)
+    void Cases::PreferredPrimaryTest()
     {
         CheckState(
             L"Ready secondary replica is marked as PreferredPrimary",
@@ -1047,7 +1067,7 @@ namespace FailoverManagerUnitTest
             L"AddReplica->3 [1 N/S]");
     }
 
-    BOOST_AUTO_TEST_CASE(PersistentServicePrimaryUpBeforeReconfiguration)
+    void Cases::PersistentServicePrimaryUpBeforeReconfiguration()
     {
         CheckState(
             L"Quorum available with down replica",
@@ -1118,7 +1138,7 @@ namespace FailoverManagerUnitTest
             1);
     }
 
-    BOOST_AUTO_TEST_CASE(PersistentServicePrimaryDownBeforeReconfiguration)
+    void Cases::PersistentServicePrimaryDownBeforeReconfiguration()
     {
         CheckState(
             L"Quorum available with SB replica",
@@ -1176,7 +1196,7 @@ namespace FailoverManagerUnitTest
             L"DeleteReplica->1 [1 N/P]|DeleteReplica->2 [2 N/S]|QuorumLost");
     }
 
-    BOOST_AUTO_TEST_CASE(PersistentServiceInReconfiguration)
+    void Cases::PersistentServiceInReconfiguration()
     {
         CheckState(
             L"Primary up SB replica in PC",
@@ -1281,7 +1301,7 @@ namespace FailoverManagerUnitTest
             L"DoReconfiguration->3 [1 P/S] [2 S/S] [3 S/P]");
     }
 
-    BOOST_AUTO_TEST_CASE(PersistentServicePrimaryStandBy)
+    void Cases::PersistentServicePrimaryStandBy()
     {
         CheckState(
             L"Single primary restart",
@@ -1332,7 +1352,7 @@ namespace FailoverManagerUnitTest
             L"DoReconfiguration->1 [0 P/S] [1 S/P] [2 S/S]");
     }
 
-    BOOST_AUTO_TEST_CASE(DataLoss)
+    void Cases::DataLoss()
     {
         CheckState(
             L"All the replicas in the configuration are dropped and idle replica is down",
@@ -1354,7 +1374,7 @@ namespace FailoverManagerUnitTest
             L"DataLoss:2|DeleteReplica->1 [1 N/N]|DeleteReplica->2 [2 N/N]");
     }
 
-    BOOST_AUTO_TEST_CASE(PersistentServiceMessageProcessing)
+    void Cases::PersistentServiceMessageProcessing()
     {
         CheckMessage(
             L"DoReconfigurationReply for restarted primary",
@@ -1483,7 +1503,7 @@ namespace FailoverManagerUnitTest
             L"1");
     }
 
-    BOOST_AUTO_TEST_CASE(MovementTask)
+    void Cases::MovementTask()
     {
         CheckPlbMovement(
             L"Swap primary/secondary when another ToBePromoted replica already exists",
@@ -1518,7 +1538,7 @@ namespace FailoverManagerUnitTest
             -1);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScaling)
+    void Cases::AutoScaling()
     {
         CheckPlbAutoScale(
             L"AutoScaling: Target increase",
@@ -1533,7 +1553,26 @@ namespace FailoverManagerUnitTest
             0);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestStateMachineTaskSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestStateMachineTaskSuite/BasicTest"_test = [] { Cases().BasicTest(); };
+        "TestStateMachineTaskSuite/StatelessTest"_test = [] { Cases().StatelessTest(); };
+        "TestStateMachineTaskSuite/StatefulPlacementTest"_test = [] { Cases().StatefulPlacementTest(); };
+        "TestStateMachineTaskSuite/StatefulAddRemoveReplicaTest"_test = [] { Cases().StatefulAddRemoveReplicaTest(); };
+        "TestStateMachineTaskSuite/StatefulSwapPrimaryTest"_test = [] { Cases().StatefulSwapPrimaryTest(); };
+        "TestStateMachineTaskSuite/StatefulFailoverTest"_test = [] { Cases().StatefulFailoverTest(); };
+        "TestStateMachineTaskSuite/PreferredPrimaryTest"_test = [] { Cases().PreferredPrimaryTest(); };
+        "TestStateMachineTaskSuite/PersistentServicePrimaryUpBeforeReconfiguration"_test = [] { Cases().PersistentServicePrimaryUpBeforeReconfiguration(); };
+        "TestStateMachineTaskSuite/PersistentServicePrimaryDownBeforeReconfiguration"_test = [] { Cases().PersistentServicePrimaryDownBeforeReconfiguration(); };
+        "TestStateMachineTaskSuite/PersistentServiceInReconfiguration"_test = [] { Cases().PersistentServiceInReconfiguration(); };
+        "TestStateMachineTaskSuite/PersistentServicePrimaryStandBy"_test = [] { Cases().PersistentServicePrimaryStandBy(); };
+        "TestStateMachineTaskSuite/DataLoss"_test = [] { Cases().DataLoss(); };
+        "TestStateMachineTaskSuite/PersistentServiceMessageProcessing"_test = [] { Cases().PersistentServiceMessageProcessing(); };
+        "TestStateMachineTaskSuite/MovementTask"_test = [] { Cases().MovementTask(); };
+        "TestStateMachineTaskSuite/AutoScaling"_test = [] { Cases().AutoScaling(); };
+    };
+    }
 
     bool TestStateMachineTask::ClassSetup()
     {

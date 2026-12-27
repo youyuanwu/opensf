@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/Guid.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -41,11 +46,18 @@ protected:
     }
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_QueryHelperSuite, TestStateMachine_Query)
+namespace TestStateMachine_QueryHelperSuite
+{
+struct Cases : TestStateMachine_Query
+{
+    void QueryHelper_InvalidQueryName();
+    void QueryHelper_QueryTypeParallel();
+};
 
-BOOST_AUTO_TEST_CASE(QueryHelper_InvalidQueryName)
+void Cases::QueryHelper_InvalidQueryName()
 {
     // Invalid Query name should return invalid operation
     Test.ProcessRequestReceiverContextAndDrain<MessageType::DeployedServiceReplicaQueryRequest>(L"z", L"InvalidQueryName");
@@ -53,7 +65,7 @@ BOOST_AUTO_TEST_CASE(QueryHelper_InvalidQueryName)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"FABRIC_E_INVALID_OPERATION");
 }
 
-BOOST_AUTO_TEST_CASE(QueryHelper_QueryTypeParallel)
+void Cases::QueryHelper_QueryTypeParallel()
 {
     // RA Query doesn't support parallel query type. This should return invalid operation.
     Test.ProcessRequestReceiverContextAndDrain<MessageType::DeployedServiceReplicaQueryRequest>(L"z", L"QueryTypeParallel");
@@ -61,11 +73,32 @@ BOOST_AUTO_TEST_CASE(QueryHelper_QueryTypeParallel)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"FABRIC_E_INVALID_OPERATION");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_QueryHelperSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_QueryHelperSuite/QueryHelper_InvalidQueryName"_test = [] { Cases().QueryHelper_InvalidQueryName(); };
+    "StateMachine/TestStateMachine_QueryHelperSuite/QueryHelper_QueryTypeParallel"_test = [] { Cases().QueryHelper_QueryTypeParallel(); };
+};
+}
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_QueryDeployedServiceReplicaSuite, TestStateMachine_Query)
+namespace TestStateMachine_QueryDeployedServiceReplicaSuite
+{
+struct Cases : TestStateMachine_Query
+{
+    void ReplicaListQuery_NoApplicationNameParameter();
+    void ReplicaListQuery_EmptyGuidForPartitionId();
+    void ReplicaListQuery_EmptyApplicationCache();
+    void ReplicaListQuery_NoPartitons();
+    void ReplicaListQuery_PartitionIdNotFound();
+    void ReplicaListQuery_ClosedFT();
+    void ReplicaListQuery_InternalServiceAppName();
+    void ReplicaListQuery_NoMatchApplicationName();
+    void ReplicaListQuery_NoMatchServiceManifestName();
+    void ReplicaListQuery_ServiceManifestFilteringTest();
+    void ReplicaListQuery_TranslationTest();
+};
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_NoApplicationNameParameter)
+void Cases::ReplicaListQuery_NoApplicationNameParameter()
 {
     // ApplicationName is a mandatory parameter. This should return invalid argument
     Test.ProcessRequestReceiverContextAndDrain<MessageType::DeployedServiceReplicaQueryRequest>(L"z", L"DeployedServiceQueryRequest");
@@ -73,7 +106,7 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_NoApplicationNameParameter)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"E_INVALIDARG");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_EmptyGuidForPartitionId)
+void Cases::ReplicaListQuery_EmptyGuidForPartitionId()
 {
     // Empty guid for partitionId should return invalid argument
     Test.AddFT(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]");
@@ -83,21 +116,21 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_EmptyGuidForPartitionId)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"E_INVALIDARG");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_EmptyApplicationCache)
+void Cases::ReplicaListQuery_EmptyApplicationCache()
 {
     // There are no partitions. Query should return empty list.
     Test.ProcessRequestReceiverContextAndDrain<MessageType::DeployedServiceReplicaQueryRequest>(L"z", L"DeployedServiceQueryRequest fooApp barServiceType");
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"Success DeployedServiceQueryResult");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_NoPartitons)
+void Cases::ReplicaListQuery_NoPartitons()
 {
     // There are no partitons. Query parameter partitionId will have no matching partition. Query should return empty list.
     Test.ProcessRequestReceiverContextAndDrain<MessageType::DeployedServiceReplicaQueryRequest>(L"z", L"DeployedServiceQueryRequest AppName SP1 AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA");
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"Success DeployedServiceQueryResult");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_PartitionIdNotFound)
+void Cases::ReplicaListQuery_PartitionIdNotFound()
 {
     // Provided partitionId parameter does not match with existing partitions. Query should return empty list.
     Test.AddFT(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]");
@@ -111,7 +144,7 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_PartitionIdNotFound)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z1", L"Success DeployedServiceQueryResult");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_ClosedFT)
+void Cases::ReplicaListQuery_ClosedFT()
 {
     // closed FT
     TranslationTestHelper(L"SP1", L"C None 000/000/411 1:1 -", L"Success DeployedServiceQueryResult [SP1 true 1 U DD]");
@@ -120,7 +153,7 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_ClosedFT)
     TranslationTestHelper(L"SP1", L"C None 000/000/411 1:1 LP", L"Success DeployedServiceQueryResult");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_InternalServiceAppName)
+void Cases::ReplicaListQuery_InternalServiceAppName()
 {
     Test.AddFT(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]");
 
@@ -129,7 +162,7 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_InternalServiceAppName)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"Success DeployedServiceQueryResult");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_NoMatchApplicationName)
+void Cases::ReplicaListQuery_NoMatchApplicationName()
 {
     Test.AddFT(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]");
 
@@ -140,7 +173,7 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_NoMatchApplicationName)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"Success DeployedServiceQueryResult");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_NoMatchServiceManifestName)
+void Cases::ReplicaListQuery_NoMatchServiceManifestName()
 {
     Test.AddFT(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]");
 
@@ -152,7 +185,7 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_NoMatchServiceManifestName)
 }
 
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_ServiceManifestFilteringTest)
+void Cases::ReplicaListQuery_ServiceManifestFilteringTest()
 {
     Test.AddFT(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]");
     Test.AddFT(L"SV1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
@@ -166,7 +199,7 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_ServiceManifestFilteringTest)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaQueryResult>(L"z", L"Success DeployedServiceQueryResult [SL2 false 1 N RD] [SV2 true 1 P RD]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaListQuery_TranslationTest)
+void Cases::ReplicaListQuery_TranslationTest()
 {
     // Stateful
     TranslationTestHelper(L"SV1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]", L"Success DeployedServiceQueryResult [SV1 true 1 P RD]");
@@ -194,15 +227,30 @@ BOOST_AUTO_TEST_CASE(ReplicaListQuery_TranslationTest)
     TranslationTestHelper(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N IB U N F 1:1]", L"Success DeployedServiceQueryResult [SL1 false 1 N IB]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_NoApplicationNameParameter"_test = [] { Cases().ReplicaListQuery_NoApplicationNameParameter(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_EmptyGuidForPartitionId"_test = [] { Cases().ReplicaListQuery_EmptyGuidForPartitionId(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_EmptyApplicationCache"_test = [] { Cases().ReplicaListQuery_EmptyApplicationCache(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_NoPartitons"_test = [] { Cases().ReplicaListQuery_NoPartitons(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_PartitionIdNotFound"_test = [] { Cases().ReplicaListQuery_PartitionIdNotFound(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_ClosedFT"_test = [] { Cases().ReplicaListQuery_ClosedFT(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_InternalServiceAppName"_test = [] { Cases().ReplicaListQuery_InternalServiceAppName(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_NoMatchApplicationName"_test = [] { Cases().ReplicaListQuery_NoMatchApplicationName(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_NoMatchServiceManifestName"_test = [] { Cases().ReplicaListQuery_NoMatchServiceManifestName(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_ServiceManifestFilteringTest"_test = [] { Cases().ReplicaListQuery_ServiceManifestFilteringTest(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaSuite/ReplicaListQuery_TranslationTest"_test = [] { Cases().ReplicaListQuery_TranslationTest(); };
+};
+}
 
 class TestStateMachine_QueryDeployedServiceReplicaDetail
 {
 protected:
-    TestStateMachine_QueryDeployedServiceReplicaDetail() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_QueryDeployedServiceReplicaDetail() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_QueryDeployedServiceReplicaDetail() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_QueryDeployedServiceReplicaDetail() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     __declspec(property(get = get_Test)) ScenarioTest & Test;
     ScenarioTest & get_Test() { return holder_->ScenarioTestObj; }
@@ -278,22 +326,33 @@ void TestStateMachine_QueryDeployedServiceReplicaDetail::InvalidFTStateTestHelpe
     ProcessMessageAndValidateError(msg, error);
 }
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_QueryDeployedServiceReplicaDetailSuite, TestStateMachine_QueryDeployedServiceReplicaDetail)
+namespace TestStateMachine_QueryDeployedServiceReplicaDetailSuite
+{
+struct Cases : TestStateMachine_QueryDeployedServiceReplicaDetail
+{
+    void ReplicaDetailQuery__NonExistantPartition();
+    void ReplicaDetailQuery__ReplicaIdMismatch();
+    void ReplicaDetailQuery_RegistrationNotFoundTestCases();
+    void ReplicaDetailQuery_IncomingQuerySendsMessageToRAP();
+    void ReplicaDetailQuery_FailureFromTransportSendsBackFailure();
+    void ReplicaDetailQuery_FailureFromRAPSendsBackFailure();
+    void ReplicaDetailQuery_SuccessFromRAPSendsBackReply();
+};
 
-BOOST_AUTO_TEST_CASE(ReplicaDetailQuery__NonExistantPartition)
+void Cases::ReplicaDetailQuery__NonExistantPartition()
 {
     // PartitionId parameter does not match any partitions. Query should return Invalid Argument.
     Recreate();
     ProcessMessageAndValidateError(L"DeployedServiceReplicaDetailQueryRequest SP1 1", L"InvalidArgument");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDetailQuery__ReplicaIdMismatch)
+void Cases::ReplicaDetailQuery__ReplicaIdMismatch()
 {
     // Provided replicaId parameter does not match local replicaId. Query should return REReplicaDoesNotExist error.
     InvalidFTStateTestHelper(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]", L"DeployedServiceReplicaDetailQueryRequest SP1 2", L"FABRIC_E_REPLICA_DOES_NOT_EXIST");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_RegistrationNotFoundTestCases)
+void Cases::ReplicaDetailQuery_RegistrationNotFoundTestCases()
 {
     // FT is closed. Query should return ObjectClosed error.
     InvalidFTStateTestHelper(L"SP1", L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]", L"DeployedServiceReplicaDetailQueryRequest SP1 1", L"FABRIC_E_OBJECT_CLOSED");
@@ -302,7 +361,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_RegistrationNotFoundTestCases)
     InvalidFTStateTestHelper(L"SP1", L"C None 000/000/411 1:1 -", L"DeployedServiceReplicaDetailQueryRequest SP1 1", L"FABRIC_E_OBJECT_CLOSED");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_IncomingQuerySendsMessageToRAP)
+void Cases::ReplicaDetailQuery_IncomingQuerySendsMessageToRAP()
 {
     AddFTAndProcess(L"SP1", L"z");
 
@@ -311,7 +370,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_IncomingQuerySendsMessageToRAP)
     Test.ValidateRAPRequestReplyMessage<MessageType::ProxyDeployedServiceReplicaDetailQueryRequest>(L"SP1", L"000/411 [N/P RD U 1:1] -");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_FailureFromTransportSendsBackFailure)
+void Cases::ReplicaDetailQuery_FailureFromTransportSendsBackFailure()
 {
     auto & rapTransport = Test.UTContext.RapTransport;
     rapTransport.RequestReplyApi.SetCompleteSynchronouslyWithError(Common::ErrorCodeValue::GlobalLeaseLost);
@@ -321,7 +380,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_FailureFromTransportSendsBackFailure)
     ValidateErrorForRequest(L"z", L"GlobalLeaseLost");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_FailureFromRAPSendsBackFailure)
+void Cases::ReplicaDetailQuery_FailureFromRAPSendsBackFailure()
 {
     auto & rapTransport = Test.UTContext.RapTransport;
     rapTransport.RequestReplyApi.SetCompleteAsynchronously();
@@ -333,7 +392,7 @@ BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_FailureFromRAPSendsBackFailure)
     ValidateErrorForRequest(L"z", L"GlobalLeaseLost");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_SuccessFromRAPSendsBackReply)
+void Cases::ReplicaDetailQuery_SuccessFromRAPSendsBackReply()
 {
     auto & rapTransport = Test.UTContext.RapTransport;
     rapTransport.RequestReplyApi.SetCompleteAsynchronously();
@@ -346,8 +405,19 @@ BOOST_AUTO_TEST_CASE(ReplicaDetailQuery_SuccessFromRAPSendsBackReply)
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaDetailQueryReply>(L"z", L"Success DeployedServiceReplicaDetailQueryResult [abc]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_QueryDeployedServiceReplicaDetailSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaDetailSuite/ReplicaDetailQuery__NonExistantPartition"_test = [] { Cases().ReplicaDetailQuery__NonExistantPartition(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaDetailSuite/ReplicaDetailQuery__ReplicaIdMismatch"_test = [] { Cases().ReplicaDetailQuery__ReplicaIdMismatch(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaDetailSuite/ReplicaDetailQuery_RegistrationNotFoundTestCases"_test = [] { Cases().ReplicaDetailQuery_RegistrationNotFoundTestCases(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaDetailSuite/ReplicaDetailQuery_IncomingQuerySendsMessageToRAP"_test = [] { Cases().ReplicaDetailQuery_IncomingQuerySendsMessageToRAP(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaDetailSuite/ReplicaDetailQuery_FailureFromTransportSendsBackFailure"_test = [] { Cases().ReplicaDetailQuery_FailureFromTransportSendsBackFailure(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaDetailSuite/ReplicaDetailQuery_FailureFromRAPSendsBackFailure"_test = [] { Cases().ReplicaDetailQuery_FailureFromRAPSendsBackFailure(); };
+    "StateMachine/TestStateMachine_QueryDeployedServiceReplicaDetailSuite/ReplicaDetailQuery_SuccessFromRAPSendsBackReply"_test = [] { Cases().ReplicaDetailQuery_SuccessFromRAPSendsBackReply(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion
