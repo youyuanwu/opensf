@@ -4,6 +4,7 @@
 #include "Common/ComUnknownBase.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
+#include "Common/File.h"
 #include "Common/Global.h"
 #include "Common/IntrusivePtr.h"
 #include "Common/PerformanceCounterData.h"
@@ -118,6 +119,29 @@ int main()
         });
         expect(result.wait_for(5s) == std::future_status::ready) << fatal;
         expect(result.get());
+    };
+
+    "ScpSetupFailureReleasesConcurrentAndSubsequentCallers"_test = []
+    {
+        auto copy = []
+        {
+            // A malformed destination fails address resolution before any transfer.
+            return File::Copy(L"unused", L"invalid host:/unused", L"", L"").IsError(ErrorCodeValue::ObjectClosed);
+        };
+        std::latch start(4);
+        std::atomic<int> closed = 0;
+        std::vector<std::thread> callers;
+        for (int i = 0; i < 4; ++i)
+        {
+            callers.emplace_back([&]
+            {
+                start.arrive_and_wait();
+                if (copy()) ++closed;
+            });
+        }
+        for (auto & caller : callers) { caller.join(); }
+        expect(closed.load() == 4);
+        expect(copy());
     };
 
     "ConcurrentPerformanceUpdatesUseRegisteredStorage"_test = []

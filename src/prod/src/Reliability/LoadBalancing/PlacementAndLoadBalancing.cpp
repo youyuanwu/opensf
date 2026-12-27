@@ -3813,7 +3813,7 @@ void PlacementAndLoadBalancing::AddDependedServiceToDomain(std::wstring const& s
 void PlacementAndLoadBalancing::DeleteDependedServiceToDomain(DependedServiceToDomainType::iterator itDependedService, ServiceDomainTable::iterator itDomain)
 {
     auto &v = itDependedService->second;
-    v.erase(remove(v.begin(), v.end(), itDomain), v.end());
+    std::erase(v, itDomain);
     if (v.empty())
     {
         dependedServiceToDomainTable_.erase(itDependedService);

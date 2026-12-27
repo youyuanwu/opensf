@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 namespace Transport
 {
     class IpcClient;
@@ -40,11 +42,12 @@ namespace Hosting2
         void PollLeaseExpiration();
         void OnLeaseRequestComplete(Common::AsyncOperationSPtr const & operation, Common::StopwatchTime requestTime);
         bool IsLeaseExpired_DirectRead();
+        bool TryExtendExpiration(int64 newExpiration, int64 & storedExpiration);
 
         const std::wstring traceId_;
         const HANDLE leaseHandle_;
         Transport::IpcClient & ipcClient_;
-        volatile int64 expirationInTicks_;
+        std::atomic<int64> expirationInTicks_;
         Common::TimerSPtr pollTimer_;
         bool useDirectLease_;
         const double minLeaseRenewInterval = 1000;

@@ -6,12 +6,12 @@
 module;
 
 #include "Hosting2/ProcessActivator.Linux.h"
+#include "Common/Global.h"
 #include <libcgroup.h>
 #include <sys/prctl.h>
 #include <sys/wait.h>
 #include <signal.h>
 #include <dirent.h>
-#include <semaphore.h>
 #include <termios.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
@@ -48,10 +48,9 @@ private:
         bool detach_;
         ProcessWait::WaitCallback callback_;
 
-        sem_t sema_;
-        ErrorCode error_;
-        bool processed_;
-        pid_t processId_;
+        std::binary_semaphore completed_{0};
+        ErrorCode error_{ErrorCodeValue::Success};
+        pid_t processId_ = 0;
 
         const ResourceGovernancePolicyDescription * resourceGovernanceDescription_;
         const ServicePackageResourceGovernanceDescription * servicePackageResourceDescription_;
@@ -61,123 +60,59 @@ private:
         ProcessStartupInfoItem(char* filename, char** argv, char** envp, char* workdir, uid_t uid, bool detach, ProcessWait::WaitCallback const & callback, const ResourceGovernancePolicyDescription * resourceGovernanceDescription, const ServicePackageResourceGovernanceDescription * servicePackageResourceDescription, const std::string & cgroupName) :
             filename_(filename), argv_(argv), envp_(envp), workdir_(workdir), uid_(uid), detach_(detach), callback_(callback), resourceGovernanceDescription_(resourceGovernanceDescription), servicePackageResourceDescription_(servicePackageResourceDescription), cgroupName_(cgroupName)
         {
-            processed_ = false;
-            processId_ = 0;
-            sem_init(&sema_, 0, 0);
-            error_ = ErrorCodeValue::Success;
         }
-
-        bool IsProcessed()   { return processed_; }
-
-        void SetProcessed()  { processed_ = true; }
-
-        pid_t GetProcessId() { return processId_; }
-
-        void WaitForCompletion()
-        {
-            int ret = 0;
-            do
-            {
-                ret = sem_wait(&sema_);
-            } while (ret != 0 && errno == EINTR);
-        }
-
-        void SetCompleted() { sem_post(&sema_); }
-
-        ErrorCode GetError() { return error_; }
     };
 
 public:
     static ProcessActivatorThreadSingleton* GetSingleton()
     {
-        static ProcessActivatorThreadSingleton* pSingleton = Create();
-        return pSingleton;
+        static auto singleton = make_global<ProcessActivatorThreadSingleton>();
+        return singleton.get();
     }
 
     ErrorCode CreateProcess(char* filename, char** argv, char** envp, char* workdir, uid_t uid, bool detach,
-      ProcessWait::WaitCallback const & callback, pid_t &processid, const ResourceGovernancePolicyDescription * rg,  const ServicePackageResourceGovernanceDescription * spRg, const std::string cgroupName)
+      ProcessWait::WaitCallback const & callback, pid_t &processid, const ResourceGovernancePolicyDescription * rg,  const ServicePackageResourceGovernanceDescription * spRg, const std::string & cgroupName)
     {
-        ProcessStartupInfoItem * item = new ProcessStartupInfoItem(filename, argv, envp, workdir, uid, detach, callback, rg, spRg, cgroupName);
+        auto item = make_shared<ProcessStartupInfoItem>(filename, argv, envp, workdir, uid, detach, callback, rg, spRg, cgroupName);
+        {
+            std::lock_guard lock(queueLock_);
+            queue_.push(item);
+        }
+        ready_.notify_one();
 
-        // push into queue
-        pthread_mutex_lock(&queueLock_);
-        queue_.push_back(item);
-        pthread_mutex_unlock(&queueLock_);
-
-        // ask the Thread to process
-        sem_post(&queueSema_);
-
-        // wait till process activation is finished
-        item->WaitForCompletion();
-        ErrorCode error = item->GetError();
-        processid = item->GetProcessId();
-
-        pthread_mutex_lock(&queueLock_);
-        queue_.remove(item);
-        pthread_mutex_unlock(&queueLock_);
-        delete item;
-
-        return error;
+        // The worker borrows argv, envp and the governance descriptions until completion.
+        item->completed_.acquire();
+        processid = item->processId_;
+        return item->error_;
     }
 
 private:
-    sem_t queueSema_;
-    pthread_mutex_t queueLock_;
-    list<ProcessStartupInfoItem *> queue_;
+    friend Common::Global<ProcessActivatorThreadSingleton> Common::make_global<ProcessActivatorThreadSingleton>();
+    std::mutex queueLock_;
+    std::condition_variable ready_;
+    std::queue<std::shared_ptr<ProcessStartupInfoItem>> queue_;
+    // Keep fork on one dedicated, process-lifetime thread (PR_SET_PDEATHSIG).
+    std::thread worker_;
 
     ProcessActivatorThreadSingleton()
+        : worker_(&ProcessActivatorThreadSingleton::ThreadStart, this)
     {
-        pthread_mutex_init(&queueLock_, NULL);
-        sem_init(&queueSema_, 0, 0);
-
-        // start the Thread
-        int err;
-        pthread_t pthread;
-        pthread_attr_t attr;
-
-        err = pthread_attr_init(&attr);
-        _ASSERTE(err == 0);
-
-        err = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-        _ASSERTE(err == 0);
-
-        err = pthread_create(&pthread, &attr, ThreadStart, this);
-        _ASSERTE(err == 0);
-
-        err = pthread_attr_destroy(&attr);
-        _ASSERTE(err == 0);
     }
 
-    static ProcessActivatorThreadSingleton* Create()
+    void ThreadStart()
     {
-        ProcessActivatorThreadSingleton* pSingleton = new ProcessActivatorThreadSingleton();
-
-        return pSingleton;
-    }
-
-    static void* ThreadStart(void* arg)
-    {
-        ProcessActivatorThreadSingleton *pObj = (ProcessActivatorThreadSingleton*)arg;
         ProcessWaitSPtr pwait;
 
-        while(true) {
-            int ret = 0;
-            do {
-                ret = sem_wait(&pObj->queueSema_);
-            } while (ret != 0 && errno == EINTR);
-
-            pthread_mutex_lock(&pObj->queueLock_);
-            ProcessStartupInfoItem *item = 0;
-            for (auto i = pObj->queue_.begin(); i != pObj->queue_.end(); ++i)
+        while (true)
+        {
+            std::shared_ptr<ProcessStartupInfoItem> item;
             {
-                if (!(*i)->IsProcessed())
-                {
-                    item = (*i);  break;
-                }
+                std::unique_lock lock(queueLock_);
+                ready_.wait(lock, [this] { return !queue_.empty(); });
+                item = std::move(queue_.front());
+                queue_.pop();
             }
-            pthread_mutex_unlock(&pObj->queueLock_);
 
-            if (item)
             {
                 // get gid in parent to avoid deadlock
                 long ngroups_max;
@@ -358,11 +293,8 @@ Cleanup:
                 {
                     cgroup_free(&cgroupObj);
                 }
-
-                // no matter success or not, it has been processed.
-                item->processed_ = true;
-                sem_post(&item->sema_);
             }
+            item->completed_.release();
         }
     }
 };

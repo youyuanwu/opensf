@@ -81,9 +81,10 @@ void MigrateDataAsyncOperation::MigrateApplicationTypes(AsyncOperationSPtr const
         }
     }
 
-    applicationTypesToMigrate_.erase(remove_if(applicationTypesToMigrate_.begin(), applicationTypesToMigrate_.end(),
-        [this](ApplicationTypeContext const & context) { return (context.ManifestDataInStore || !context.IsComplete); }),
-        applicationTypesToMigrate_.end());
+    std::erase_if(applicationTypesToMigrate_, [](ApplicationTypeContext const & context)
+    {
+        return context.ManifestDataInStore || !context.IsComplete;
+    });
 
     if (applicationTypesToMigrate_.empty())
     {
@@ -193,9 +194,10 @@ void MigrateDataAsyncOperation::MigrateApplications(AsyncOperationSPtr const & t
         }
     }
 
-    applicationsToMigrate_.erase(remove_if(applicationsToMigrate_.begin(), applicationsToMigrate_.end(),
-        [this](ApplicationContext const & context) -> bool { return (context.HasReportedHealthEntity || (!context.IsComplete && !context.IsUpgrading)); }),
-        applicationsToMigrate_.end());
+    std::erase_if(applicationsToMigrate_, [](ApplicationContext const & context)
+    {
+        return context.HasReportedHealthEntity || (!context.IsComplete && !context.IsUpgrading);
+    });
 
     if (applicationsToMigrate_.empty())
     {

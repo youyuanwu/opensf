@@ -52,7 +52,7 @@ LeaseMonitor::LeaseMonitor(
     , useDirectLease_(useDirectLease)
 {
     leaseDuration; // ignored, because this is from a dynamic config, may change 
-    CODING_ERROR_ASSERT(expirationInTicks_ >= 0);
+    CODING_ERROR_ASSERT(initialLeaseExpirationInTicks >= 0);
     CODING_ERROR_ASSERT((leaseHandle_ != nullptr) && (leaseHandle_ != INVALID_HANDLE_VALUE));
 
     if (useDirectLease_ || disableIpcLeasePolling)
@@ -69,7 +69,7 @@ LeaseMonitor::LeaseMonitor(
             "LeaseMonitor",
             [root = Root.CreateComponentRoot(), this](TimerSPtr const &) { PollLeaseExpiration(); });
 
-        auto expiration = StopwatchTime(expirationInTicks_);
+        auto expiration = StopwatchTime(initialLeaseExpirationInTicks);
         SetPollTimer(expiration - Stopwatch::Now(), true);
     }
 }
@@ -135,22 +135,37 @@ void LeaseMonitor::SetPollTimer(Common::TimeSpan leaseTtl, bool isForceSet)
 void LeaseMonitor::Close()
 {
     WriteInfo(TraceType, traceId_, "closing");
-    expirationInTicks_ = -1; // mark close
+    expirationInTicks_.store(-1);
     if (pollTimer_)
     {
         pollTimer_->Cancel();
     }
 }
 
+bool LeaseMonitor::TryExtendExpiration(int64 newExpiration, int64 & storedExpiration)
+{
+    // A concurrent close (-1) is final, even if the renewal started before Close().
+    storedExpiration = expirationInTicks_.load();
+    while (storedExpiration >= 0 && storedExpiration < newExpiration)
+    {
+        if (expirationInTicks_.compare_exchange_strong(storedExpiration, newExpiration))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool LeaseMonitor::IsLeaseExpired_DirectRead()
 {
     StopwatchTime now = Stopwatch::Now();
-    if (now.Ticks < expirationInTicks_)
+    auto storedExpiration = expirationInTicks_.load();
+    if (now.Ticks < storedExpiration)
     {
         return false;
     }
 
-    if (expirationInTicks_ < 0) return true; //closed
+    if (storedExpiration < 0) return true; //closed
 
     LONG ttlInMilliseconds = 0;
     LONGLONG kernelNow = 0;
@@ -179,13 +194,8 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
         newExpiration = now + TimeSpan::FromMilliseconds(static_cast<double>(ttlInMilliseconds));
     }
 
-    auto storedExpiration = expirationInTicks_;
-    if (storedExpiration < newExpiration.Ticks) //ensure expirationInTicks_ never decrease
-    {
-        InterlockedCompareExchange64(&expirationInTicks_, newExpiration.Ticks, storedExpiration);
-    }
-
-    return now.Ticks >= expirationInTicks_;
+    TryExtendExpiration(newExpiration.Ticks, storedExpiration);
+    return now.Ticks >= expirationInTicks_.load();
 }
 
 void LeaseMonitor::OnLeaseRequestComplete(AsyncOperationSPtr const & operation, StopwatchTime requestTime)
@@ -211,51 +221,19 @@ void LeaseMonitor::OnLeaseRequestComplete(AsyncOperationSPtr const & operation, 
         "OnLeaseRequestComplete: requestTime = {0}, ttl = {1}, new newExpiration = {2}",
         requestTime, leaseReply.TTL(), newExpiration);
 
-    auto storedExpiration = expirationInTicks_;
-    if (storedExpiration < 0)
+    int64 storedExpiration;
+    if (TryExtendExpiration(newExpiration.Ticks, storedExpiration))
+    {
+        SetPollTimer(leaseReply.TTL(), false);
+    }
+    else if (storedExpiration < 0)
     {
         WriteInfo(TraceType, traceId_, "already closed, ignore new expiration");
-        return;
     }
-
-    if (newExpiration.Ticks <= storedExpiration)
+    else
     {
         WriteInfo(TraceType, traceId_, "stored expiration {0} is newer, ignoring {1}", StopwatchTime(storedExpiration), newExpiration);
-
-        auto expiration = StopwatchTime(expirationInTicks_);
-        SetPollTimer(expiration - Stopwatch::Now(), false);
-
-        return;
-    }
-
-    for (;;)
-    {
-        auto initialValue = InterlockedCompareExchange64(&expirationInTicks_, newExpiration.Ticks, storedExpiration);
-        
-        if (initialValue == storedExpiration)// Successfully exchanged
-        {
-            SetPollTimer(leaseReply.TTL(), false);
-
-            return;
-        }
-
-        storedExpiration = initialValue;
-        WriteInfo(TraceType, traceId_, "InterlockedCompareExchange64 needs to be retried");
-
-        if (storedExpiration < 0)
-        {
-            WriteInfo(TraceType, traceId_, "already closed, ignore new expiration");
-            return;
-        }
-
-        if (newExpiration.Ticks <= storedExpiration)
-        {
-            WriteInfo(TraceType, traceId_, "stored expiration {0} is newer, ignoring {1}", StopwatchTime(storedExpiration), newExpiration);
-            auto expiration = StopwatchTime(storedExpiration);
-            SetPollTimer(expiration - Stopwatch::Now(), false);
-
-            return;
-        }
+        SetPollTimer(StopwatchTime(storedExpiration) - Stopwatch::Now(), false);
     }
 }
 
@@ -279,6 +257,6 @@ bool LeaseMonitor::IsLeaseExpired()
     }
 
     StopwatchTime now = Stopwatch::Now();
-    return expirationInTicks_ <= now.Ticks;
+    return expirationInTicks_.load() <= now.Ticks;
 }
 

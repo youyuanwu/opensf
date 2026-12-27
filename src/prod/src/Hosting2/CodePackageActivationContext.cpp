@@ -665,12 +665,7 @@ void CodePackageActivationContext::UnregisterCodePackageChangeHandler(LONGLONG h
 {
     AcquireWriteLock lock(handlersLock_);
 
-    codeChangeHandlers_.erase(remove_if(codeChangeHandlers_.begin(), codeChangeHandlers_.end(),
-        [handlerId](shared_ptr<PackageChangeHandler<IFabricCodePackageChangeHandler>> const & handler)
-    {
-        return (handler->Id == handlerId);
-    }),
-        codeChangeHandlers_.end());
+    std::erase_if(codeChangeHandlers_, [handlerId](auto const & handler) { return handler->Id == handlerId; });
 }
 
 LONGLONG CodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
@@ -697,12 +692,7 @@ void CodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(L
 {
     AcquireWriteLock lock(handlersLock_);
 
-    configChangeHandlers_.erase(remove_if(configChangeHandlers_.begin(), configChangeHandlers_.end(),
-        [handlerId](shared_ptr<PackageChangeHandler<IFabricConfigurationPackageChangeHandler>> const & handler)
-    {
-        return (handler->Id == handlerId);
-    }),
-        configChangeHandlers_.end());
+    std::erase_if(configChangeHandlers_, [handlerId](auto const & handler) { return handler->Id == handlerId; });
 }
 
 LONGLONG CodePackageActivationContext::RegisterDataPackageChangeHandler(
@@ -729,12 +719,7 @@ void CodePackageActivationContext::UnregisterDataPackageChangeHandler(LONGLONG h
 {
     AcquireWriteLock lock(handlersLock_);
 
-    dataChangeHandlers_.erase(remove_if(dataChangeHandlers_.begin(), dataChangeHandlers_.end(),
-        [handlerId](shared_ptr<PackageChangeHandler<IFabricDataPackageChangeHandler>> const & handler)
-    {
-        return (handler->Id == handlerId);
-    }),
-        dataChangeHandlers_.end());
+    std::erase_if(dataChangeHandlers_, [handlerId](auto const & handler) { return handler->Id == handlerId; });
 }
 
 void CodePackageActivationContext::OnServicePackageChanged()

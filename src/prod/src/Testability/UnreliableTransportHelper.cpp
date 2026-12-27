@@ -281,7 +281,7 @@ ErrorCode UnreliableTransportHelper::RemoveUnreliableTransportBehavior(
     }
     {
         AcquireWriteLock lock(transportBehaviorsListLock_);
-        transportBehaviors_.erase(std::remove(transportBehaviors_.begin(), transportBehaviors_.end(), name), transportBehaviors_.end());
+        std::erase(transportBehaviors_, name);
     }
 
     WriteInfo(TraceType, TraceId, "Removing behavior:{0} from settings", name);

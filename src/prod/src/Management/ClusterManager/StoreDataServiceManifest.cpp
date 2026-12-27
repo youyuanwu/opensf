@@ -88,12 +88,10 @@ void StoreDataServiceManifest::TrimDuplicateManifestsAndPackages(vector<StoreDat
 
     for (auto const & toErase : itemsToErase)
     {
-        serviceManifests_.erase(remove_if(serviceManifests_.begin(), serviceManifests_.end(),
-            [&toErase](ServiceModelServiceManifestDescription const & item)
-            { 
-                return (item.Name == toErase.first && item.Version == toErase.second); 
-            }),
-            serviceManifests_.end());
+        std::erase_if(serviceManifests_, [&toErase](ServiceModelServiceManifestDescription const & item)
+        {
+            return item.Name == toErase.first && item.Version == toErase.second;
+        });
     }
 }
 
