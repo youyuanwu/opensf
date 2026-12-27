@@ -1,79 +1,74 @@
-#include <synchapi.h>
-#include <windows.h>
+#include "DecimalPrefix.h"
+#include "RetryOnce.h"
 #include "Common/Atomics.h"
 
 import std;
 import boost.ut;
 
-namespace
-{
-    struct Initialization
-    {
-        static constexpr int callers = 8;
-        std::latch arriving{callers};
-        std::atomic<int> attempts{0};
-        int published = 0;
-
-        static BOOL CALLBACK Run(PINIT_ONCE, PVOID parameter, PVOID *)
-        {
-            auto & state = *static_cast<Initialization *>(parameter);
-            if (++state.attempts == 1)
-            {
-                state.arriving.wait();
-                return FALSE;
-            }
-            state.published = 42;
-            return TRUE;
-        }
-    };
-}
-
 int main()
 {
     using namespace boost::ut;
+    using opensf::compat::decimal_prefix;
+    using opensf::compat::try_once;
 
-    "ParseTests/PalDecimalPrefix"_test = []
+    "ParseTests/DecimalPrefix"_test = []
     {
-        expect(_wtoi(L"\t +123ms") == 123);
-        expect(_wtoi(L" -42.5") == -42);
-        expect(_wtoi(L"+-42") == 0);
-        expect(_wtoi(L"0xff") == 0);
+        expect(decimal_prefix("\t +123ms") == 123);
+        expect(decimal_prefix(" -42.5") == -42);
+        expect(decimal_prefix("+-42") == 0);
+        expect(decimal_prefix("0xff") == 0);
+        expect(decimal_prefix(" \t") == 0);
+        expect(decimal_prefix("+") == 0);
+        expect(decimal_prefix("2147483648") == 0);
     };
 
     "InitOnceRetriesFailureAndPublishesToAllWaiters"_test = []
     {
-        INIT_ONCE once = INIT_ONCE_STATIC_INIT;
-        Initialization state;
-        std::array<int, Initialization::callers> results{};
+        constexpr int count = 8;
+        std::latch arriving{count};
+        std::atomic<int> attempts{0};
+        int published = 0;
+        void * once = nullptr;
+        auto initialize = [&] {
+            if (++attempts == 1)
+            {
+                arriving.wait();
+                return false;
+            }
+            published = 42;
+            return true;
+        };
+
+        std::array<int, count> results{};
         {
-            std::array<std::jthread, Initialization::callers> callers;
+            std::array<std::jthread, count> callers;
             for (std::size_t i = 0; i < callers.size(); ++i)
             {
                 callers[i] = std::jthread([&, i]
                 {
-                    state.arriving.count_down();
-                    if (InitOnceExecuteOnce(&once, Initialization::Run, &state, nullptr))
-                    {
-                        results[i] = state.published;
-                    }
+                    arriving.count_down();
+                    if (try_once(once, initialize)) results[i] = published;
                 });
             }
         }
         expect(eq(std::count(results.begin(), results.end(), 0), 1));
-        expect(eq(std::count(results.begin(), results.end(), 42), Initialization::callers - 1));
-        expect(InitOnceExecuteOnce(&once, Initialization::Run, &state, nullptr) != FALSE);
-        expect(eq(state.attempts.load(), 2));
+        expect(eq(std::count(results.begin(), results.end(), 42), count - 1));
+        expect(try_once(once, initialize));
+        expect(eq(attempts.load(), 2));
     };
 
     "ThrowingInitializerDoesNotStrandTheNextCaller"_test = []
     {
-        INIT_ONCE once = INIT_ONCE_STATIC_INIT;
-        auto fail = [](PINIT_ONCE, PVOID, PVOID *) -> BOOL { throw std::runtime_error("init failed"); };
-        expect(throws<std::runtime_error>([&] { InitOnceExecuteOnce(&once, fail, nullptr, nullptr); }));
+        void * once = nullptr;
+        auto fail = []() -> bool { throw std::runtime_error("init failed"); };
+        expect(throws<std::runtime_error>([&] { try_once(once, fail); }));
         int value = 7;
-        PVOID result = nullptr;
-        auto succeed = [](PINIT_ONCE, PVOID input, PVOID * output) -> BOOL { *output = input; return TRUE; };
-        expect(InitOnceExecuteOnce(&once, succeed, &value, &result) != FALSE);
+        int * result = nullptr;
+        auto status = try_once(once, [&] {
+            result = &value;
+            return value;
+        });
+        expect(status == value);
         expect(result == &value);
     };
 

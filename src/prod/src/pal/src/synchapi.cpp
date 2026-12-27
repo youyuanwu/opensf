@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <atomic>
+#include "RetryOnce.h"
 #include "synchapi.h"
 #include <pthread.h>
 
@@ -17,46 +17,8 @@ InitOnceExecuteOnce(
     _Outptr_opt_result_maybenull_ LPVOID * Context
     )
 {
-    // RTL_RUN_ONCE_INIT initializes Ptr. Keep the PAL's pointer-sized storage
-    // and state values without mixing plain reads and 32-bit interlocked writes.
     static_assert(alignof(INIT_ONCE) >= std::atomic_ref<PVOID>::required_alignment);
-    std::atomic_ref state(InitOnce->Ptr);
-    auto const initializing = reinterpret_cast<PVOID>(1);
-    auto const complete = reinterpret_cast<PVOID>(2);
-
-    for (;;)
-    {
-        auto current = state.load(std::memory_order_acquire);
-        if (current == complete)
-        {
-            return TRUE;
-        }
-        if (current == initializing)
-        {
-            state.wait(initializing, std::memory_order_relaxed);
-            continue;
-        }
-        if (state.compare_exchange_strong(current, initializing, std::memory_order_acquire))
-        {
-            break;
-        }
-    }
-
-    BOOL success;
-    try
-    {
-        success = InitFn(InitOnce, Parameter, Context);
-    }
-    catch (...)
-    {
-        state.store(nullptr, std::memory_order_release);
-        state.notify_all();
-        throw;
-    }
-
-    state.store(success ? complete : nullptr, std::memory_order_release);
-    state.notify_all();
-    return success;
+    return opensf::compat::try_once(InitOnce->Ptr, [&] { return InitFn(InitOnce, Parameter, Context); });
 }
 
 WINBASEAPI

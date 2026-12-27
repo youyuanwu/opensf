@@ -1,6 +1,6 @@
 # Native Linux build
 
-The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
+The root project builds `ktlcore`, `ktlfull`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
 `Query`, `ManagementRepairManager`, `ResourceManager`, `CentralSecretService`,
@@ -764,9 +764,7 @@ Construct a new fixture inside each case, not during registration.
 with their own `main()`. The KTL timer test uses the KTL build settings.
 Use `ctest --preset linux-dev -N` to list the test names.
 
-The Linux PAL keeps the `InitOnceExecuteOnce` interface and pointer-sized
-`INIT_ONCE` storage. Contending callers use C++20 atomic wait/notify and
-retry after failed initialization. [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
+[Common's atomic shims](../../src/prod/src/Common/Atomics.h)
 use `std::atomic` internally but retain SF's `LONG` width and the original
 return values: `+=` and `-=` return the value **before** the operation.
 PAL bit scans use C++20 `<bit>` for C++ callers and leave the index unchanged
@@ -792,8 +790,11 @@ pointee. Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.
 
-`OpenSF.Synchronization.Test` checks the PAL initialization and atomic
-shims and the `_wtoi` decimal-prefix contract without the full SF test host:
+`OpenSF.Synchronization.Test` checks Common atomics, bit scans and the
+[portable algorithms](../../opensf/compat) behind the legacy
+`InitOnceExecuteOnce` and `_wtoi` entry points without linking PAL or the
+SF test host. Contending callers retry after a failed or throwing initializer.
+Decimal-prefix parsing remains separate from Common's strict integer parser.
 
 ```sh
 cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
@@ -908,11 +909,10 @@ Archives listed in `REQUIRED_ARCHIVES` in [check_pal.py](../../opensf/tools/chec
 must also be present. Common uses the generated `FabricUUID` and
 `InternalFabricUUID` archives for SF interface IDs and `__uuidof` for XmlLite.
 Weak ID definitions are not covered by the strong-symbol check, so CI also
-checks the actual Ninja link inputs. No retail binary, SDK library or sample
-links `libPal.a`. Configuring with `-DBUILD_TESTING=OFF` omits the PAL
-runtime target entirely. Only `OpenSF.Synchronization.Test` links it, to
-test `InitOnceExecuteOnce` and `_wtoi` themselves. Keep `Pal` out of
-`SF_BASE_ARCHIVES` and the SF test suites.
+checks the actual Ninja link inputs. No executable, test or shared library
+may link `libPal.a`. With testing enabled the default build produces `Pal`
+only as a symbol reference for this audit. Configuring with
+`-DBUILD_TESTING=OFF` omits the PAL runtime target entirely.
 
 For a focused check of the runtime and service-host boundaries:
 

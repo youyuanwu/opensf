@@ -1,4 +1,4 @@
-"""Reject SF PAL runtime dependencies outside its compatibility tests."""
+"""Reject SF PAL runtime dependencies in all native libraries, programs and tests."""
 
 import argparse
 from pathlib import Path
@@ -20,11 +20,11 @@ REQUIRED_ARCHIVES = {
 REQUIRED_LINKS = {
     "src/prod/SerializationRoundTrip", "test/KTimerAwaitableTest",
     "test/OpenSF.CommonPrimitives.Test", "test/OpenSF.Os.Test", "test/OpenSF.StructuredTrace.Test",
+    "test/OpenSF.Synchronization.Test",
     "lib/libFabricCommon.so", "lib/libFabricRuntime.so",
     "bin/Fabric", "bin/FabricHost", "bin/FabricGateway", "bin/FabricTypeHost",
     "bin/FabricCSS", "bin/FabricRM", "bin/FileStoreService", "bin/FabricDnsService",
 }
-PAL_COMPAT_TEST = "test/OpenSF.Synchronization.Test"
 
 
 def symbols(option, kinds, *files):
@@ -70,7 +70,7 @@ def audit(build, snapshot):
         if refs:
             errors.append(f"{name}: unexpected PAL references: {', '.join(sorted(refs))}")
 
-    for target in sorted((REQUIRED_LINKS | {PAL_COMPAT_TEST}) - links):
+    for target in sorted(REQUIRED_LINKS - links):
         errors.append(f"{target}: missing link target")
 
     # Inspect actual link inputs, not the order-only dependencies of packaging steps.
@@ -79,18 +79,15 @@ def audit(build, snapshot):
         query = subprocess.check_output(["ninja", "-t", "query", target], cwd=build, text=True)
         inputs = query.split("  outputs:", 1)[0].splitlines()[2:]
         paths = [line.strip().removeprefix("| ") for line in inputs if not line.startswith("    ||")]
-        if "lib/libPal.a" in paths:
+        if any(Path(path).name == "libPal.a" for path in paths):
             pal_links.add(target)
-            if target != PAL_COMPAT_TEST:
-                errors.append(f"{target}: unexpected libPal.a link")
+            errors.append(f"{target}: unexpected libPal.a link")
 
         # Direct test and product objects can also bind to weak KTL fallbacks.
         objects = [build / path for path in paths if path.endswith(".o")]
         if not objects:
             continue
         refs = exports.intersection(symbols("--undefined-only", "U", *objects))
-        if target == PAL_COMPAT_TEST:
-            refs.difference_update({"InitOnceExecuteOnce", "_wtoi"})
         if refs:
             if snapshot:
                 print(target, *sorted(refs))

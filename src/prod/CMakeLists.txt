@@ -332,6 +332,7 @@ if(BUILD_SF_NATIVE)
     endfunction()
 
     if(BUILD_TESTING)
+        # Reference definitions for check_pal.py only. No native target links Pal.
         add_subdirectory(src/pal)
         include("${OPENSF_TEST_DIR}/SfTest.cmake")
 
