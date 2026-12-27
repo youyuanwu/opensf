@@ -22,8 +22,6 @@ namespace Common
     using Common::Environment;
     using Common::StringUtility;
 
-    volatile LONG Config::assertAndTracingConfigInitialized = 0;
-
     template<>
     bool Config::TryParse<std::string>(std::string & result, std::wstring const & value)
     {
@@ -107,7 +105,8 @@ namespace Common
 
     void Config::InitAssertAndTracingConfig()
     {
-        if (InterlockedIncrement(&assertAndTracingConfigInitialized) == 1)
+        static std::atomic_flag initialized{};
+        if (!initialized.test_and_set())
         {
             Assert::LoadConfiguration(*this);
             TraceProvider::LoadConfiguration(*this);

@@ -96,8 +96,6 @@ namespace
 
     using BN_UPtr = std::unique_ptr<BIGNUM, decltype(&::BN_free)>;
 
-    INIT_ONCE initOnce = INIT_ONCE_STATIC_INIT;
-
     Global<vector<RwLock>> openSslLocks;
 
     Global<RwLock> x509FolderLock;
@@ -128,7 +126,7 @@ namespace
         return pthread_self();
     }
 
-    BOOL OpenSslStartup(PINIT_ONCE, PVOID, PVOID*)
+    void OpenSslStartup()
     {
         SSL_library_init();
         SSL_load_error_strings();
@@ -141,8 +139,6 @@ namespace
         CRYPTO_set_id_callback(OpenSslThreadIdFunc);
 
         x509FolderLock = make_global<RwLock>();
-
-        return TRUE;
     }
 
     void EnsureFolder(string const & folder)
@@ -298,12 +294,9 @@ LinuxCryptUtil::LinuxCryptUtil()
 
 bool LinuxCryptUtil::Startup()
 {
-    PVOID context = NULL;
-    return ::InitOnceExecuteOnce(
-        &initOnce,
-        OpenSslStartup,
-        NULL,
-        &context) != 0 ;       
+    static std::once_flag once;
+    std::call_once(once, OpenSslStartup);
+    return true;
 }
 
 ErrorCode LinuxCryptUtil::GetSHA1Thumbprint(PCCertContext x, ByteBuffer & md_valueV) const

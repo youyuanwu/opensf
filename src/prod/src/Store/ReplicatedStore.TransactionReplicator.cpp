@@ -724,7 +724,7 @@ namespace Store
                 this->TraceId,
                 delay);
 
-            Sleep(static_cast<DWORD>(delay.TotalMilliseconds()));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(delay.TotalMilliseconds())));
         }
 
         ReplicatedStoreEventSource::Trace->PrimaryFlushCommits(

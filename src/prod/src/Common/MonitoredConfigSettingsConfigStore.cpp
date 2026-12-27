@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/MonitoredConfigSettingsConfigStore.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ConfigSettingsConfigStore.h"
 #include "Common/ConfigStore.h"
@@ -165,7 +164,7 @@ ErrorCode MonitoredConfigSettingsConfigStore::LoadConfigSettings_WithRetry(__out
         else
         {
             lastError.Overwrite(error);
-            ::Sleep(rand.Next(MonitoredConfigSettingsConfigStore::MaxRetryIntervalInMillis));
+            std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(MonitoredConfigSettingsConfigStore::MaxRetryIntervalInMillis)));
         }
     }
 

@@ -62,12 +62,12 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::QueryInterface(REFIID riid, _COM_Outptr
 
 ULONG STDMETHODCALLTYPE XmlLiteReader::AddRef(void)
 {
-    return InterlockedIncrement(&refCount_);
+    return ++refCount_;
 }
 
 ULONG STDMETHODCALLTYPE XmlLiteReader::Release(void)
 {
-    LONG result = InterlockedDecrement(&refCount_);
+    LONG result = --refCount_;
     ASSERT(result >= 0);
 
     if (result == 0)

@@ -29,9 +29,5 @@ namespace Hosting2
         std::wstring osBuildNumber_;
         bool isInitialized_;
         Common::RwLock lock_;
-
-        static ContainerHelper * singleton_;
-        static INIT_ONCE initOnceContainerHelper_;
-        static BOOL CALLBACK InitContainerHelper(PINIT_ONCE, PVOID, PVOID *);
     };
 }

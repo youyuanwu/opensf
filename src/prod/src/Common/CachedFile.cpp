@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/CachedFile.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -192,7 +191,7 @@ ErrorCode CachedFile::ReadFile_WithRetry()
         {
             // Retry if last operation resulted in an error.
                 lastError.Overwrite(error);
-            ::Sleep(rand.Next(CachedFile::MaxRetryIntervalInMillis));
+            std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(CachedFile::MaxRetryIntervalInMillis)));
         }
     }
 

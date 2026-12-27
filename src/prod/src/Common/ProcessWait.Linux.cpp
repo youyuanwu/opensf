@@ -9,7 +9,6 @@
 #include <pthread.h>
 #include <signal.h>
 #include <stddef.h>
-#include <synchapi.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -101,9 +100,8 @@ namespace Common
         void OnCompleted() override;
 
     private:
-        static BOOL InitWaitLoop(PINIT_ONCE, PVOID, PVOID*);
+        static void InitWaitLoop();
         static void* WaitLoop(void*);
-        static INIT_ONCE initOnce_;
 
         static void SigChildHandler(int sig, siginfo_t *si, void*);
         static int pipeFd_[2];
@@ -136,7 +134,6 @@ namespace Common
     typedef BYTE SigChildInfo;
 #endif
 
-    INIT_ONCE ProcessWaitImpl::initOnce_ = INIT_ONCE_STATIC_INIT;
     int ProcessWaitImpl::pipeFd_[2];
     decltype(ProcessWaitImpl::waiters_) ProcessWaitImpl::waiters_ = make_global<map<pid_t, set<AsyncOperationSPtr>>>();
     Global<ProcessExitCache> ProcessWaitImpl::processExitCache_ = make_global<ProcessExitCache>();
@@ -420,7 +417,7 @@ void ProcessWaitImpl::SigChildHandler(int sig, siginfo_t *si, void*)
     errno = savedErrno;
 }
 
-BOOL ProcessWaitImpl::InitWaitLoop(PINIT_ONCE, PVOID, PVOID*)
+void ProcessWaitImpl::InitWaitLoop()
 {
     ProcessWait::WriteInfo(TraceType, "enter InitWaitLoop");
 
@@ -444,16 +441,12 @@ BOOL ProcessWaitImpl::InitWaitLoop(PINIT_ONCE, PVOID, PVOID*)
     ZeroRetValAssert(sigprocmask(SIG_UNBLOCK, &mask, nullptr));
 
     ProcessWait::WriteInfo(TraceType, "leave InitWaitLoop");
-    return TRUE;
 }
 
 void ProcessWaitImpl::InitOnce()
 {
-    Invariant(::InitOnceExecuteOnce(
-        &initOnce_,
-        InitWaitLoop,
-        nullptr,
-        nullptr));
+    static std::once_flag once;
+    std::call_once(once, InitWaitLoop);
 }
 
 void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)

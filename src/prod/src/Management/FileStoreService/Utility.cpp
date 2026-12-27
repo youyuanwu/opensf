@@ -196,7 +196,7 @@ ErrorCode Utility::RetriableOperation(std::function<ErrorCode()> const & operati
     ErrorCode result;
     do
     {
-        ::Sleep(retryCount * 1000);
+        std::this_thread::sleep_for(std::chrono::seconds(retryCount));
 
         result = operation();
 

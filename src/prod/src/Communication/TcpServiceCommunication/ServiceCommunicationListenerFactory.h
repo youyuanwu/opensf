@@ -6,9 +6,7 @@
 #pragma once
 
 #include <map>
-#include <synchapi.h>
 #include "Common/ComponentRoot.h"
-#include "Common/Global.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
@@ -38,10 +36,6 @@ namespace Communication
 
             ServiceCommunicationListenerFactory();
         private:
-            static BOOL CALLBACK InitalizeCommunicationListenerFactory(PINIT_ONCE, PVOID, PVOID *);
-            static INIT_ONCE initOnce_;
-            static Common::Global<ServiceCommunicationListenerFactory> singletonComunicationListenerFactory_;
-
             Common::ErrorCode CreateServiceCommunicationTransportCallerHoldsLock(
                 ServiceCommunicationTransportSettingsUPtr && setting,
                 std::wstring const& address,

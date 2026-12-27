@@ -9,7 +9,6 @@
 #include <string>
 #include <utility>
 #include <stddef.h>
-#include <synchapi.h>
 #include <windef.h>
 
 namespace Common
@@ -64,35 +63,22 @@ public: \
 	} \
 	
 #define INITIALIZE_COUNTER_SET(className) \
-	namespace \
+	Common::PerformanceCounterSet & className::GetCounterSet() \
 	{ \
-		static std::shared_ptr<Common::PerformanceCounterSet> className##__CounterSet; \
-		static INIT_ONCE initOnce_##className; \
-		static BOOL CALLBACK InitOnce##className(PINIT_ONCE, PVOID, PVOID*) \
+		static auto counterSet = [] \
 		{ \
 			Common::PerformanceCounterSetDefinition const & definition = className::Initialize(); \
-			className##__CounterSet = std::make_shared<Common::PerformanceCounterSet>( \
+			auto result = std::make_shared<Common::PerformanceCounterSet>( \
 				Common::PerformanceProviderDefinition::Singleton()->Identifier, \
 				definition.Identifier, \
 				definition.InstanceType); \
-			auto counters = definition.CounterDefinitions; \
-			for (auto it = begin(counters); end(counters) != it; ++it) \
+			for (auto const & entry : definition.CounterDefinitions) \
 			{ \
-				className##__CounterSet->AddCounter(it->second.Identifier, it->second.Type); \
+				result->AddCounter(entry.second.Identifier, entry.second.Type); \
 			} \
-			return TRUE; \
-		} \
-	} \
-	Common::PerformanceCounterSet & className::GetCounterSet(void) \
-    { \
-		BOOL  bStatus = FALSE; \
-		PVOID lpContext = NULL; \
-		bStatus = ::InitOnceExecuteOnce( \
-			&initOnce_##className, \
-			InitOnce##className, \
-			NULL, \
-			&lpContext); \
-		return *className##__CounterSet; \
-    } \
+			return result; \
+		}(); \
+		return *counterSet; \
+	}
 
 }

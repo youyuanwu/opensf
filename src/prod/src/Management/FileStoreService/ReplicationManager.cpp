@@ -486,7 +486,7 @@ bool ReplicationManager::ReplicateFile(FileMetadata const & metadata)
             metadata.CurrentVersion,
             retryDelay);
 
-        ::Sleep(retryDelay);
+        std::this_thread::sleep_for(std::chrono::milliseconds(retryDelay));
 
         this->TryRefreshShareLocations(metadata.StoreRelativeLocation);
 

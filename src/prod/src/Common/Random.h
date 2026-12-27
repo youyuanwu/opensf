@@ -8,7 +8,6 @@
 #include <climits>
 #include <vector>
 #include <rpcndr.h>
-#include <windef.h>
 
 namespace Common
 {
@@ -31,7 +30,6 @@ namespace Common
         int inext, inextp;
         int SeedArray[56];
         int initialSeed;
-        static __volatile LONG StaticSeed;
 
     public:
 

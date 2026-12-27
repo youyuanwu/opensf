@@ -2273,7 +2273,7 @@ public:
         {
             operation_->Owner.WriteInfo(TraceComponent, "ClusterManager/ImageBuilderJobQueueDelay config set: delay={0}", delay);
 
-            Sleep(static_cast<DWORD>(delay.TotalPositiveMilliseconds()));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(delay.TotalPositiveMilliseconds())));
         }
 
         operation_->OnProcessJob(operation_);

@@ -532,13 +532,6 @@ CheckAndTraceDurationList(PLEASE_CONFIG_DURATIONS LeaseConfigDurations)
     return STATUS_SUCCESS;
 }
 VOID MaintenanceWorkerThread();
-static INIT_ONCE initOnceMaintenanceEventSource;
-static BOOL CALLBACK InitOnceMaintenanceEventSourceFunction(PINIT_ONCE, PVOID, PVOID *)
-{
-    Common::Threadpool::Post([] { MaintenanceWorkerThread(); });
-
-    return TRUE;
-}
 
 NTSTATUS
 CreateLeaseAgent(
@@ -587,7 +580,6 @@ Return Value:
 
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
 
-    PVOID lpContext = NULL;
     //
     // Retrieve the input buffer from the request.
     //
@@ -961,11 +953,8 @@ Return Value:
 End:
     Request->outputLength = BytesTransferred;
 
-    ::InitOnceExecuteOnce(
-            &initOnceMaintenanceEventSource,
-            InitOnceMaintenanceEventSourceFunction,
-            NULL,
-            &lpContext);
+    static std::once_flag maintenanceOnce;
+    std::call_once(maintenanceOnce, [] { Common::Threadpool::Post(MaintenanceWorkerThread); });
     return Status;
 }
 
@@ -6358,8 +6347,7 @@ Return Value:
         ); 
 
     while (!StopThread) {
-    // Sleep instead of sleep, which can return due to signal
-    Sleep(MAINTENANCE_INTERVAL * 1000);
+        std::this_thread::sleep_for(std::chrono::seconds(MAINTENANCE_INTERVAL));
         //
         // Wait for the shutdown event to be signaled.
         //

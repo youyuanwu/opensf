@@ -1,9 +1,13 @@
+#include <algorithm>
+#include <array>
 #include <memory>
 #include <windows.h>
 #include "Common/ComUnknownBase.h"
+#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/IntrusivePtr.h"
 #include "Common/RwLock.h"
+#include "Common/SequenceNumber.h"
 #include "Common/TimeSpan.h"
 #include <boost/test/unit_test.hpp>
 #include <latch>
@@ -12,6 +16,51 @@
 namespace Common
 {
     BOOST_AUTO_TEST_SUITE(CommonPrimitivesTests)
+
+    BOOST_AUTO_TEST_CASE(ConcurrentSequenceNumbersAreUniqueAndIncreasing)
+    {
+        constexpr size_t workerCount = 4;
+        constexpr size_t count = 512;
+        std::array<int64, workerCount * count> values;
+        std::latch start(workerCount);
+        {
+            std::array<std::jthread, workerCount> workers;
+            for (size_t i = 0; i < workers.size(); ++i)
+            {
+                workers[i] = std::jthread([&, i]
+                {
+                    start.arrive_and_wait();
+                    std::generate_n(values.begin() + i * count, count, SequenceNumber::GetNext);
+                });
+            }
+        }
+        for (size_t i = 0; i < values.size(); i += count)
+        {
+            BOOST_REQUIRE(std::is_sorted(values.begin() + i, values.begin() + i + count));
+        }
+        std::sort(values.begin(), values.end());
+        BOOST_REQUIRE(std::adjacent_find(values.begin(), values.end()) == values.end());
+    }
+
+    BOOST_AUTO_TEST_CASE(ConcurrentErrorsKeepTheFirstFailure)
+    {
+        FirstErrorTracker tracker;
+        std::latch start(2);
+        auto update = [&](ErrorCodeValue::Enum error)
+        {
+            start.arrive_and_wait();
+            tracker.Update(error);
+            return tracker.ReadValue();
+        };
+        ErrorCodeValue::Enum observed;
+        std::jthread worker([&] { observed = update(ErrorCodeValue::Timeout); });
+        auto const first = update(ErrorCodeValue::StaleRequest);
+        worker.join();
+        BOOST_REQUIRE(first == ErrorCodeValue::Timeout || first == ErrorCodeValue::StaleRequest);
+        BOOST_REQUIRE(observed == first);
+        tracker.Update(ErrorCodeValue::ObjectClosed);
+        BOOST_REQUIRE(tracker.ReadValue() == first);
+    }
 
     BOOST_AUTO_TEST_CASE(GlobalForwardsArgumentsAndPreservesBorrowedPointers)
     {

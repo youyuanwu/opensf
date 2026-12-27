@@ -419,7 +419,7 @@ AsyncOperationSPtr FileUploadAsyncOperation::OnBeginFileOperation(
         ++chaosCount;
         if (chaosCount % 11 == 0 && this->StoreRelativePath.find(L"xml") != std::string::npos)
         {
-            Sleep(35000);
+            std::this_thread::sleep_for(std::chrono::seconds(35));
         }
     }
 

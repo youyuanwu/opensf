@@ -274,7 +274,7 @@ ErrorCode UnreliableTransportConfig::WriteToINI(std::wstring const & fileName, v
     }
        
     // File notifications may come in faster than FileChangeMonitor's differentiating logic.  8638641 is tracking the bigger fix.
-    Sleep(10);
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
        
     return retWriteFile;
 }

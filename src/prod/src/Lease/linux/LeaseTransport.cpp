@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Endpoint.h"
+#include "Common/Global.h"
 #include "Common/Socket.h"
 #include "LeaseTypes.h"
 #include "Transport/TcpTransportUtility.h"
@@ -25,29 +26,13 @@ namespace
 {
     const StringLiteral TraceType("LeaseTransport");
 
-    EventLoopPool* eventLoopPool = nullptr;
-    INIT_ONCE initPoolOnce = INIT_ONCE_STATIC_INIT;
-
-    BOOL CALLBACK InitEventLoopPool(PINIT_ONCE, PVOID, PVOID*)
+    EventLoopPool* GetEventLoopPool()
     {
         // create a dedicated EventLoopPool for isolation, also, dispatch socket events
         // synchronously to avoid potential delay in thread pool, assuming the number
         // of socket events for lease transport is small and their processing is fast
-        eventLoopPool = new EventLoopPool(L"lease");
-        return TRUE;
-    }
-
-    EventLoopPool* GetEventLoopPool()
-    {
-        PVOID lpContext = NULL;
-        BOOL  bStatus = ::InitOnceExecuteOnce(
-            &initPoolOnce,
-            InitEventLoopPool,
-            nullptr,
-            nullptr);
-
-        ASSERT_IF(!bStatus, "Failed to initialize EventLoopPool for LeaseTransport");
-        return eventLoopPool; 
+        static auto eventLoopPool = make_global<EventLoopPool>(L"lease");
+        return eventLoopPool.get();
     }
 }
 

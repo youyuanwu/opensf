@@ -71,16 +71,6 @@ namespace
     namespace CrlOffline
     {
         StringLiteral Trace = "CrlOfflineErrCache";
-
-        INIT_ONCE initOnce = INIT_ONCE_STATIC_INIT;
-        Global<shared_ptr<CrlOfflineErrCache>> defaultCache;
-
-        BOOL InitFunction(PINIT_ONCE, PVOID, PVOID*)
-        {
-            defaultCache = make_global<shared_ptr<CrlOfflineErrCache>>();
-            *defaultCache = make_shared<CrlOfflineErrCache>();
-            return TRUE;
-        }
     }
 
     using CertContextMap = multimap<DateTime, CertContextUPtr>;
@@ -119,13 +109,8 @@ CrlOfflineErrCache::ErrorRecord::ErrorRecord(CertContext const * cert, uint cert
 
 CrlOfflineErrCache& CrlOfflineErrCache::GetDefault()
 {
-    Invariant(::InitOnceExecuteOnce(
-        &CrlOffline::initOnce,
-        CrlOffline::InitFunction,
-        nullptr,
-        nullptr));
-
-    return *(*CrlOffline::defaultCache);
+    static auto defaultCache = make_global<shared_ptr<CrlOfflineErrCache>>(make_shared<CrlOfflineErrCache>());
+    return **defaultCache;
 }
 
 CrlOfflineErrCache::CrlOfflineErrCache()

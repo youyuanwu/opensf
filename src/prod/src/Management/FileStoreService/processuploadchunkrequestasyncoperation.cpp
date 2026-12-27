@@ -93,7 +93,7 @@ protected:
             if (this->startPosition_ == fileChunkSize * 3)
             {
                 // TO handle multiple request
-                Sleep(15000);
+                std::this_thread::sleep_for(std::chrono::seconds(15));
             }
         }
 

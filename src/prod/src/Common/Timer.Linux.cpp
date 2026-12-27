@@ -144,7 +144,7 @@ private:
         Timer::WriteNoise(FinalizerTrace, "starting loop with delay {0}", delay);
         for(;;)
         {
-            Sleep(delay.TotalPositiveMilliseconds());
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(delay.TotalPositiveMilliseconds())));
             auto now = Stopwatch::Now();
 
             timersToDispose.reserve(capacity_);
@@ -191,7 +191,6 @@ namespace
     TimeSpan disposeSafetyMarginTimeSpan;
 
     int pipeFd[2];
-    INIT_ONCE initOnce = INIT_ONCE_STATIC_INIT;
 
     atomic_uint64 posixTimerCount;
 
@@ -206,14 +205,11 @@ Timer::Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcur
     Invariant(tag.size()); // empty tag is not allowed
     trace->Created(TraceThis, tag, ++ObjCount);
 
-    Invariant(::InitOnceExecuteOnce(
-        &initOnce,
-        InitOnceFunction,
-        nullptr,
-        nullptr));
+    static std::once_flag once;
+    std::call_once(once, Initialize);
 }
 
-BOOL Timer::InitOnceFunction(PINIT_ONCE, PVOID, PVOID*)
+void Timer::Initialize()
 {
     rlimit rlim = {};
     ZeroRetValAssert(getrlimit(RLIMIT_SIGPENDING, &rlim));
@@ -248,8 +244,6 @@ BOOL Timer::InitOnceFunction(PINIT_ONCE, PVOID, PVOID*)
     posixTimerCount.store(0);
 
     timerQueue = &TimerQueue::GetDefault();
-
-    return TRUE;
 }
 
 void Timer::Dispose()

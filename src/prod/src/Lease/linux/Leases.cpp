@@ -11,26 +11,10 @@ import opensf.common.tracing;
 
 using namespace Common;
 
-namespace
-{
-    INIT_ONCE initOnce;
-    Global<TimerQueue> singleton;
-
-    BOOL CALLBACK InitOnceFunc(PINIT_ONCE, PVOID, PVOID *)
-    {
-        //Timer callback dispatch is made synchronous to avoid scheduling delays. This is fine
-        //because lease timer callback never blocks and the number of lease timers is low.
-        singleton = make_global<TimerQueue>(false);
-        return TRUE;
-    }
-
-}
-
 TimerQueue & GetLeaseTimerQueue()
 {
-    PVOID lpContext = NULL;
-    BOOL result = ::InitOnceExecuteOnce(&initOnce, InitOnceFunc, NULL, &lpContext);
-    Invariant(result);
+    // Lease callbacks never block; dispatch synchronously to avoid scheduling delays.
+    static auto singleton = make_global<TimerQueue>(false);
     return *singleton;
 }
 

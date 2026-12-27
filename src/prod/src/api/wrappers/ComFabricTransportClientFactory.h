@@ -27,9 +27,6 @@ namespace Api
 
     private:
         IServiceCommunicationClientFactoryPtr impl_;
-        static BOOL CALLBACK InitalizeComFabricTransportClientFactory(PINIT_ONCE, PVOID, PVOID *);
-        static INIT_ONCE initOnce_;
-        static Common::Global<ComFabricTransportClientFactory> singeltoncomFabricTransportClientFactory;
         std::unique_ptr<Common::BatchJobQueue<ComFabricTransportMessageCPtr, Common::ComponentRoot>> disposeQueue_;
         Common::ComPointer<IFabricTransportMessageDisposer>  comDisposerImpl_;
 

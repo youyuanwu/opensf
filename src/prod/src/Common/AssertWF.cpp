@@ -148,8 +148,6 @@ void Assert::DoTestAssert(string const & message)
 
 void Assert::DoFailFast(string const & message)
 {
-    // Compilers we use have thread safe static initialization.
-    static LONG hasFailFastBeenInvoked = 0;
     void * crashLeasingApplicationPtr = nullptr;
     ::FabricGetCrashLeasingApplicationCallback(&crashLeasingApplicationPtr);
     if (crashLeasingApplicationPtr)
@@ -185,16 +183,15 @@ void Assert::DoFailFast(string const & message)
     else
     {
         // WER may have problems collecting the dump if there are multiple fail fasts.  This is a workaround.
-        InterlockedIncrement(&hasFailFastBeenInvoked);
-
-        if (hasFailFastBeenInvoked > 1)
+        static std::atomic_flag hasFailFastBeenInvoked{};
+        if (hasFailFastBeenInvoked.test_and_set())
         {
             // Sleep for a limited time and then call fail fast.  We are still calling fail fast in case there's a problem with the first fail fast.
             Trace.WriteWarning(
                 TraceCategory,
                 "Another assert has already been observed, sleeping 30 minutes");
 
-            Sleep(60*30*1000);
+            std::this_thread::sleep_for(std::chrono::minutes(30));
         }
 
         ::RaiseFailFastException(NULL, NULL, 1);

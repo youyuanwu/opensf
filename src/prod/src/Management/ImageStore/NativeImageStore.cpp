@@ -918,7 +918,7 @@ protected:
             {
                 if (delay > TimeSpan::Zero)
                 {
-                    Sleep(static_cast<DWORD>(delay.TotalPositiveMilliseconds()));
+                    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(delay.TotalPositiveMilliseconds())));
                 }
                 
                 auto src = sources_.empty() ? L"" : sources_[ix];

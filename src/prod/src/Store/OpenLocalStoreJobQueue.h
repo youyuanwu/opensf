@@ -25,10 +25,6 @@ namespace Store
             Common::AsyncOperationSPtr const &);
 
     private:
-        static BOOL CALLBACK CreateGlobalQueue(PINIT_ONCE, PVOID, PVOID *);
-        static Common::Global<OpenLocalStoreJobQueue> GlobalQueue;
-
-    private:
         friend class OpenLocalStoreAsyncOperation;
 
         OpenLocalStoreJobQueue(

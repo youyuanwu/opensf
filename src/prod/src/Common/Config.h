@@ -193,7 +193,6 @@ namespace Common
 
     private:        
         void InitAssertAndTracingConfig();
-        static LONG volatile assertAndTracingConfigInitialized;
         static ConfigStoreSPtr defaultStore_;
 
         ConfigStoreSPtr store_;
