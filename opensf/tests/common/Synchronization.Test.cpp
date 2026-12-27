@@ -1,6 +1,8 @@
 #include <synchapi.h>
+#include <windows.h>
 #include "Common/Atomics.h"
 
+import std;
 import boost.ut;
 
 namespace
@@ -29,6 +31,14 @@ namespace
 int main()
 {
     using namespace boost::ut;
+
+    "ParseTests/PalDecimalPrefix"_test = []
+    {
+        expect(_wtoi(L"\t +123ms") == 123);
+        expect(_wtoi(L" -42.5") == -42);
+        expect(_wtoi(L"+-42") == 0);
+        expect(_wtoi(L"0xff") == 0);
+    };
 
     "InitOnceRetriesFailureAndPublishesToAllWaiters"_test = []
     {

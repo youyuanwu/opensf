@@ -107,7 +107,7 @@ set(RA_TEST_SOURCES
 
 if(BUILD_SF_NATIVE)
     add_sf_test(RA.Test ${RA_TEST_SOURCES} CONFIG ../RA.Test.exe.cfg
-        RESCAN Pal Failover FailoverFM ResourceMonitorConfig ${SF_FAILOVER_TEST_ARCHIVES})
+        RESCAN Failover FailoverFM ResourceMonitorConfig ${SF_FAILOVER_TEST_ARCHIVES})
     set(ra_testing "${CMAKE_SOURCE_DIR}/opensf/modules/failover/ra/testing.cppm")
     set(ra_scenarios "${CMAKE_SOURCE_DIR}/opensf/modules/failover/ra/scenarios.cppm")
     set_property(TARGET RA.Test PROPERTY CXX_COMPILER_LAUNCHER "")

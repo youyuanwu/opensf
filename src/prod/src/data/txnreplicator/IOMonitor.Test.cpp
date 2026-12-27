@@ -7,7 +7,9 @@
 #include "Common/ConfigSettingsConfigStore.h"
 #include "TestHeaders.h"
 #include "Common/Config.h"
+#include "Common/Random.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -31,8 +33,7 @@ namespace TransactionalReplicatorTests
             healthClient_ = TestHealthClient::Create(true);
             CommonConfig config; // load config object for tracing functionality
 
-            int seed = GetTickCount();
-            Common::Random r(seed);
+            Common::Random r;
             rId_ = r.Next();
             pId_.CreateNew();
 
@@ -107,8 +108,7 @@ namespace TransactionalReplicatorTests
 
         Awaitable<void> RandomSlowIO(int count, int minDelayMs, int maxDelayMs)
         {
-            DWORD tSeed = GetTickCount();
-            Common::Random random(tSeed);
+            Common::Random random;
 
             KTimer::SPtr localTimer;
             NTSTATUS status = KTimer::Create(localTimer, underlyingSystem_->NonPagedAllocator(), KTL_TAG_TEST);

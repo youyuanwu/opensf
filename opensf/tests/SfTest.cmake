@@ -42,7 +42,7 @@ function(add_sf_test name)
     elseif(NOT test_CUSTOM_MAIN)
         target_link_libraries(${name} PRIVATE SfTestMain)
     endif()
-    # The static archives have mutual dependencies. Tests using PAL opt in via RESCAN.
+    # The static archives have mutual dependencies.
     set(archives ${SF_BASE_ARCHIVES} ${test_RESCAN})
     list(JOIN archives "," group)
     target_link_libraries(${name} PRIVATE OpenSFTestModules SfTestHost

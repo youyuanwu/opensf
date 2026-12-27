@@ -1,4 +1,4 @@
-"""Reject PAL use in native products and restrict PAL linkage to legacy tests."""
+"""Reject SF PAL runtime dependencies outside its compatibility tests."""
 
 import argparse
 from pathlib import Path
@@ -24,11 +24,7 @@ REQUIRED_LINKS = {
     "bin/Fabric", "bin/FabricHost", "bin/FabricGateway", "bin/FabricTypeHost",
     "bin/FabricCSS", "bin/FabricRM", "bin/FileStoreService", "bin/FabricDnsService",
 }
-PAL_TESTS = {
-    "test/Common.Test", "test/Hosting2.Test", "test/Lease.Test", "test/LoadBalancing.Test",
-    "test/Naming.Test", "test/OpenSF.Synchronization.Test", "test/RA.Test",
-    "test/Transport.Test", "test/tstore.test", "test/txnreplicator.test",
-}
+PAL_COMPAT_TEST = "test/OpenSF.Synchronization.Test"
 
 
 def symbols(option, kinds, *files):
@@ -74,7 +70,7 @@ def audit(build, snapshot):
         if refs:
             errors.append(f"{name}: unexpected PAL references: {', '.join(sorted(refs))}")
 
-    for target in sorted(REQUIRED_LINKS - links):
+    for target in sorted((REQUIRED_LINKS | {PAL_COMPAT_TEST}) - links):
         errors.append(f"{target}: missing link target")
 
     # Inspect actual link inputs, not the order-only dependencies of packaging steps.
@@ -85,23 +81,25 @@ def audit(build, snapshot):
         paths = [line.strip().removeprefix("| ") for line in inputs if not line.startswith("    ||")]
         if "lib/libPal.a" in paths:
             pal_links.add(target)
-            if target not in PAL_TESTS:
+            if target != PAL_COMPAT_TEST:
                 errors.append(f"{target}: unexpected libPal.a link")
 
-        # Entry points are compiled directly into the product, not into an archive.
-        if not target.startswith("test/"):
-            objects = [build / path for path in paths if path.endswith(".o")]
-            if objects:
-                refs = exports.intersection(symbols("--undefined-only", "U", *objects))
-                if refs:
-                    if snapshot:
-                        print(target, *sorted(refs))
-                    else:
-                        errors.append(f"{target}: unexpected PAL references: {', '.join(sorted(refs))}")
+        # Direct test and product objects can also bind to weak KTL fallbacks.
+        objects = [build / path for path in paths if path.endswith(".o")]
+        if not objects:
+            continue
+        refs = exports.intersection(symbols("--undefined-only", "U", *objects))
+        if target == PAL_COMPAT_TEST:
+            refs.difference_update({"InitOnceExecuteOnce", "_wtoi"})
+        if refs:
+            if snapshot:
+                print(target, *sorted(refs))
+            else:
+                errors.append(f"{target}: unexpected PAL references: {', '.join(sorted(refs))}")
 
     if not snapshot:
         print(f"Checked {len(archives)} archives: {count} archive/symbol pairs. "
-              f"Checked {len(links)} link targets: {len(pal_links)} PAL links.")
+              f"Checked {len(links)} link targets: {len(pal_links)} linked to PAL.")
 
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
@@ -113,7 +111,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path, default=Path("out/build/linux-dev"))
     parser.add_argument("--snapshot", action="store_true",
-                        help="print direct archive and product object references instead of checking them")
+                        help="print unexpected direct archive and object references instead of checking them")
     args = parser.parse_args()
     try:
         return audit(args.build_dir, args.snapshot)

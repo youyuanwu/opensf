@@ -15,6 +15,7 @@
 
 #include <stdlib.h>
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.common.strings;
@@ -331,14 +332,6 @@ namespace Common
         expect(!TryParseDouble("1e-999", value));
     }
 
-    static void PalDecimalPrefix()
-    {
-        expect(_wtoi(L"\t +123ms") == 123);
-        expect(_wtoi(L" -42.5") == -42);
-        expect(_wtoi(L"+-42") == 0);
-        expect(_wtoi(L"0xff") == 0);
-    }
-	
     static void Overflow_Int64()
     {
         std::string s = "27670116110564327422";  //0X26666,6666,6666,6666*0xa+2        		
@@ -420,7 +413,6 @@ namespace Common
         "ParseTests/Int64Boundaries"_test = Int64Boundaries;
         "ParseTests/IntegerSyntax"_test = IntegerSyntax;
         "ParseTests/DecimalSyntax"_test = DecimalSyntax;
-        "ParseTests/PalDecimalPrefix"_test = PalDecimalPrefix;
         "ParseTests/Overflow_Int64"_test = Overflow_Int64;
         "ParseTests/Underflow_Int16_W"_test = Underflow_Int16_W;
         "ParseTests/Overflow_Int16_W"_test = Overflow_Int16_W;

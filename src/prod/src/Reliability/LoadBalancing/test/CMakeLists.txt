@@ -23,7 +23,7 @@ set(LOAD_BALANCING_TEST_SOURCES
 )
 
 if(BUILD_SF_NATIVE)
-    add_sf_test(LoadBalancing.Test ${LOAD_BALANCING_TEST_SOURCES} RESCAN Pal)
+    add_sf_test(LoadBalancing.Test ${LOAD_BALANCING_TEST_SOURCES})
     target_link_libraries(LoadBalancing.Test PRIVATE LoadBalancing)
     set_tests_properties(LoadBalancing.Test PROPERTIES TIMEOUT 240)
     return()

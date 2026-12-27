@@ -4,12 +4,14 @@
 // ------------------------------------------------------------
 
 #include "TestUtility.h"
+#include "Common/Parse.h"
 #include "EngineTypes.h"
 #include "ServiceModel/reliability/failover/AddRemoveIncrementalNamedPartitionScalingMechanism.h"
 #include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
 #include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
 #include "ServiceModel/reliability/failover/AverageServiceLoadScalingTrigger.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -279,7 +281,7 @@ vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplicas(wst
             state = Reliability::ReplicaStates::Dropped;
         }
 
-        int nodeIndex = _wtoi(replicaFields[1].c_str());
+        int nodeIndex = Int32_Parse(replicaFields[1]);
         Reliability::ReplicaFlags::Enum flags = Reliability::ReplicaFlags::None;
 
         if (replicaFields.size() >= 3)
@@ -381,7 +383,8 @@ vector<ServiceMetric> PlacementAndLoadBalancingUnitTest::CreateMetrics(wstring m
 
         ASSERT_IFNOT(metricProperties.size() == 4, "Metric error");
 
-        metricList.push_back(ServiceMetric(move(metricProperties[0]), Common::Double_Parse(metricProperties[1]), _wtoi(metricProperties[2].c_str()), _wtoi(metricProperties[3].c_str())));
+        metricList.emplace_back(move(metricProperties[0]), Common::Double_Parse(metricProperties[1]),
+            Int32_Parse(metricProperties[2]), Int32_Parse(metricProperties[3]));
     }
 
     return metricList;
@@ -400,7 +403,7 @@ map<wstring, uint> PlacementAndLoadBalancingUnitTest::CreateCapacities(std::wstr
             StringUtility::Split<wstring>(capacityCollection[i], capacityPair, PairDelimiter);
 
             ASSERT_IFNOT(capacityPair.size() == 2, "Capacity error");
-            capacities.insert(make_pair(capacityPair[0], _wtoi(capacityPair[1].c_str())));
+            capacities.emplace(capacityPair[0], Int32_Parse(capacityPair[1]));
         }
     }
 
@@ -420,9 +423,14 @@ map<wstring, ApplicationCapacitiesDescription> PlacementAndLoadBalancingUnitTest
 
         ASSERT_IFNOT(metricProperties.size() == 4, "CreateApplicationCapacities metric error");
 
+        // Service-domain fixtures also spell integral capacities as "1.0".
+        auto parseCapacity = [](wstring const & text) {
+            return Int32_Parse(text.substr(0, text.find(L'.')));
+        };
         wstring metricName = metricProperties[0];
         capacityDesc.insert(make_pair(metricName,
-            ApplicationCapacitiesDescription(move(metricProperties[0]), _wtoi(metricProperties[1].c_str()), _wtoi(metricProperties[2].c_str()), _wtoi(metricProperties[3].c_str()))));
+            ApplicationCapacitiesDescription(move(metricProperties[0]), parseCapacity(metricProperties[1]),
+                parseCapacity(metricProperties[2]), parseCapacity(metricProperties[3]))));
     }
 
     return capacityDesc;

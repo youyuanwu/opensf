@@ -160,8 +160,8 @@ src/prod/src/Hosting2/SetupContainerGroupRequest.cpp 4
 src/prod/src/Hosting2/SingleCodePackageApplicationHostProxy.cpp 10
 src/prod/src/Hosting2/TraceSessionManager.cpp 4
 src/prod/src/Hosting2/VersionedApplication.cpp 3
-src/prod/src/Lease/LeaseLayerApi.Test.cpp 8
-src/prod/src/Lease/LeaseLayerTestCommon.cpp 3
+src/prod/src/Lease/LeaseLayerApi.Test.cpp 6
+src/prod/src/Lease/LeaseLayerTestCommon.cpp 1
 src/prod/src/LeaseAgent/LeaseAgent.cpp 12
 src/prod/src/Management/CentralSecretService/CentralSecretServiceFactory.cpp 1
 src/prod/src/Management/ClusterManager/ClusterBaselineAsyncOperation.cpp 1
@@ -270,8 +270,6 @@ src/prod/src/data/logicallog/PhysicalLog.cpp 1
 src/prod/src/data/tstore/CheckpointFile.Test.cpp 1
 src/prod/src/data/tstore/CheckpointFileComprehensive.Test.cpp 1
 src/prod/src/data/tstore/Diagnostics.cpp 1
-src/prod/src/data/tstore/DiskMetdata.Test.cpp 1
-src/prod/src/data/tstore/MetadataFile.Test.cpp 1
 src/prod/src/data/tstore/MockStateManager.cpp 1
 src/prod/src/data/tstore/RecoveryStoreComponent.Test.cpp 1
 src/prod/src/data/tstore/Store.Backup.Test.cpp 1

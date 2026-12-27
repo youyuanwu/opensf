@@ -12,6 +12,7 @@
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -29,7 +30,8 @@ using namespace Client;
 using namespace ClientServerTransport;
 using namespace Naming;
 
-#define VERIFY(condition, ...) if (!(condition)) { DebugBreak(); } expect(condition) << Common::formatString("{0}", wformatString(__VA_ARGS__).c_str()) << fatal;
+#define VERIFY(condition, ...) \
+    expect(condition) << Common::formatString("{0}", wformatString(__VA_ARGS__).c_str()) << fatal
 
 StringLiteral const TraceComponent("ServiceNotificationManagerTest");
 

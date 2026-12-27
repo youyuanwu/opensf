@@ -11,7 +11,7 @@ set(TXNREPLICATOR_TEST_SOURCES
 )
 
 if(BUILD_SF_NATIVE)
-    add_sf_test(txnreplicator.test ${TXNREPLICATOR_TEST_SOURCES} RESCAN Pal)
+    add_sf_test(txnreplicator.test ${TXNREPLICATOR_TEST_SOURCES})
     set_target_properties(txnreplicator.test PROPERTIES
         CXX_COMPILER_LAUNCHER "")
     target_link_libraries(txnreplicator.test PRIVATE txnreplicator.testcommon)

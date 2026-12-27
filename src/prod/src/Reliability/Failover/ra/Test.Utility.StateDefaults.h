@@ -59,11 +59,8 @@ namespace Reliability
                 {
 
                 public:
-                    static BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*);
-
                     static Default & GetInstance();
                     static Default * singleton_;
-                    static INIT_ONCE initOnce_;
 
                     static std::wstring const Delimiter;
 
@@ -179,6 +176,8 @@ namespace Reliability
                     SingleFTReadContext const & LookupFTContext(std::wstring const & shortName) const;
 
                 private:
+                    static void Init();
+
                     Default()
                     {
                     }

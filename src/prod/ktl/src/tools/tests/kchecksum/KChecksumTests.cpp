@@ -156,8 +156,6 @@ KChecksumTestX(
     ULONGLONG hash64first;
     ULONGLONG hash64;
 
-    EventRegisterMicrosoft_Windows_KTL();
-
     KTestPrintf("Starting KChecksumTest test");
 
     //
@@ -253,8 +251,6 @@ KChecksumTestX(
 
 Finish:
 
-    EventUnregisterMicrosoft_Windows_KTL();
-
     return status;
 }
 
@@ -272,25 +268,26 @@ KChecksumTest(
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
+#else
+    EventRegisterMicrosoft_Windows_KTL();
 #endif
     
     KTestPrintf("KChecksumTest: STARTED\n");
 
     status = KtlSystem::Initialize();
 
-    if (!NT_SUCCESS(status)) {
-        return status;
+    if (NT_SUCCESS(status))
+    {
+        status = KChecksumTestX(argc, args);
+        KtlSystem::Shutdown();
+        KTestPrintf("KChecksumTest: COMPLETED\n");
     }
-
-    status = KChecksumTestX(argc, args);
-
-    KtlSystem::Shutdown();
-
-    KTestPrintf("KChecksumTest: COMPLETED\n");
 
 #if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif  
+#else
+    EventUnregisterMicrosoft_Windows_KTL();
+#endif
     
     return status;
 }

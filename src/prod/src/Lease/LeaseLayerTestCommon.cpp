@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/Endpoint.h"
-#include <winbase.h>
+#include "Common/Environment.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 #include "LeaseLayerTestCommon.h"
 
-#include <stdio.h>
-#include <string.h>
-
+import std;
+import opensf.asio;
+import opensf.common.strings;
 import opensf.common.tracing;
 
 namespace LeaseLayerTestCommon
@@ -39,102 +39,41 @@ namespace LeaseLayerTestCommon
        bool & foundV6
        )    
     {
-        WCHAR LocalComputerName[ENDPOINT_ADDR_CCH_MAX] = {0};
-        DWORD dwSize = ENDPOINT_ADDR_CCH_MAX;
-        GetComputerNameEx(
-            ComputerNameDnsFullyQualified,
-            (LPWSTR)&LocalComputerName, &dwSize);
-
-        // Setup hints
-        ADDRINFOW hints = {};
-        hints.ai_flags    = AI_ADDRCONFIG;
-        hints.ai_family   = AF_UNSPEC;
-        hints.ai_socktype = SOCK_STREAM;
-        hints.ai_protocol = IPPROTO_TCP;
-
-        ADDRINFOW *result = nullptr;
-        ADDRINFOW *ptr = nullptr;
-#if defined(PLATFORM_UNIX)
-        DWORD dwRetval = GetAddrInfoW(L"localhost", nullptr, &hints, &result);
-#else
-        DWORD dwRetval = GetAddrInfoW(LocalComputerName, nullptr, &hints, &result);
+        std::wstring host = L"localhost";
+#if !defined(PLATFORM_UNIX)
+        Common::Environment::GetMachineFQDN(host);
 #endif
-        if (dwRetval != 0) 
+        asio::io_context io;
+        asio::ip::tcp::resolver resolver(io);
+        std::error_code error;
+        auto addresses = resolver.resolve(Common::StringUtility::Utf16ToUtf8(host), "",
+            asio::ip::tcp::resolver::address_configured, error);
+        if (error)
         {
-            Trace.WriteInfo(TraceType, "GetAddrInfoW failed with error: {0}\n", dwRetval);
-            return false; 
-        }
-
-        if (result == nullptr)
-        {
-            Trace.WriteInfo(TraceType, "GetAddrInfoW succeeded but result is null");
+            Trace.WriteInfo(TraceType, "Cannot resolve {0}: {1}", host, error.message());
             return false;
         }
 
-        const u_short port = 20017;
-        for (ptr = result; (ptr != nullptr) && !(foundV4 && foundV6); ptr = ptr->ai_next) 
+        for (auto const & entry : addresses)
         {
-            if (ptr->ai_family == AF_INET)
-            {
-                if (foundV4)
-                {
-                    Trace.WriteInfo(TraceType, "Already found v4, skipping");
-                    continue;
-                }
+            auto address = entry.endpoint().address();
+            bool ipv4 = address.is_v4();
+            auto & found = ipv4 ? foundV4 : foundV6;
+            if (found) continue;
 
-                Trace.WriteInfo(TraceType, "AF_INET (IPv4)");
-                socketAddress1.ResolveType = (ADDRESS_FAMILY)ptr->ai_family;
-                socketAddress1.Port = port + 1;
-
-#if defined(PLATFORM_UNIX)
-                Common::Endpoint endpoint(*ptr);
-                wcsncpy(socketAddress1.Address, endpoint.GetIpString2().c_str(), ENDPOINT_ADDR_CCH_MAX);
-                socketAddress1.Address[ENDPOINT_ADDR_CCH_MAX - 1] = '\0';
-#else
-#pragma warning(suppress : 24007) // Dealing with IPv4 specifically
-                RtlIpv4AddressToStringW(&((PSOCKADDR_IN)ptr->ai_addr)->sin_addr, socketAddress1.Address);
-#endif
-
-                Trace.WriteInfo(TraceType, "\tIPv4 address {0}\n", socketAddress1.Address);
-
-                socketAddress2 = socketAddress1;
-                socketAddress2.Port = port + 2;
-
-                foundV4 = true;
-            }
-            else if (ptr->ai_family == AF_INET6)
-            {
-                if(foundV6) 
-                {
-                    Trace.WriteInfo(TraceType, "Already found v6, skipping");
-                    continue;
-                }
-
-                Trace.WriteInfo(TraceType, "AF_INET (IPv6)");
-                socketAddress6_1.ResolveType = (ADDRESS_FAMILY)ptr->ai_family;
-                socketAddress6_1.Port = port + 1;
-
-#if defined(PLATFORM_UNIX)
-                Common::Endpoint endpoint(*ptr);
-                wcsncpy(socketAddress6_1.Address, endpoint.GetIpString2().c_str(), ENDPOINT_ADDR_CCH_MAX);
-                socketAddress6_1.Address[ENDPOINT_ADDR_CCH_MAX - 1] = '\0';
-#else
-                RtlIpv6AddressToStringW(&((PSOCKADDR_IN6)ptr->ai_addr)->sin6_addr, socketAddress6_1.Address);
-#endif
-
-                Trace.WriteInfo(TraceType, "\tIPv6 address {0}\n", socketAddress6_1.Address);
-
-                socketAddress6_2 = socketAddress6_1;
-                socketAddress6_2.Port = port + 2;
-
-                foundV6 = true;
-            }
+            auto & first = ipv4 ? socketAddress1 : socketAddress6_1;
+            auto & second = ipv4 ? socketAddress2 : socketAddress6_2;
+            auto text = Common::StringUtility::Utf8ToUtf16(address.to_string());
+            if (text.size() >= std::size(first.Address)) return false;
+            first = {};
+            std::ranges::copy(text, first.Address);
+            first.ResolveType = ipv4 ? AF_INET : AF_INET6;
+            first.Port = 20018;
+            second = first;
+            second.Port = 20019;
+            found = true;
+            if (foundV4 && foundV6) break;
         }
-       
-        Trace.WriteInfo(TraceType, "DEBUG foundv4:{0}", foundV4);
-        Trace.WriteInfo(TraceType, "DEBUG foundv6:{0}", foundV6);
-
-        FreeAddrInfoW(result);
         return foundV4 || foundV6;
     }
 

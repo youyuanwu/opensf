@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <algorithm>
-#include <charconv>
 #include <chrono>
 #include "pal.h"
 #include "util/pal_string_util.h"
@@ -749,21 +748,4 @@ PALIMPORT int __cdecl swprintf(WCHAR *s, size_t n, const WCHAR *format, ...)
     }
     va_end(arg);
     return r;
-}
-
-PALIMPORT int __cdecl _wtoi(const WCHAR *s)
-{
-    // Unlike SF's integer parser, the CRT accepts whitespace and a decimal prefix.
-    string text = utf16to8(s);
-    auto first = text.find_first_not_of(" \t\n\r\f\v");
-    if (first == string::npos) return 0;
-    if (text[first] == '+')
-    {
-        ++first;
-        if (first == text.size() || text[first] == '-') return 0;
-    }
-
-    int value = 0;
-    from_chars(text.data() + first, text.data() + text.size(), value);
-    return value;
 }

@@ -4,15 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/ExclusiveFile.h"
-#include <memory>
-#include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
-#include "Common/Atomics.h"
-#include "Common/macro.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -26,44 +22,31 @@ namespace Common
     {
     };    
 
-    static atomic_long counter(0);
-    static atomic_long runningThreads(0);
-    static shared_ptr<AutoResetEvent> allThreadsCompleted;
-
-    DWORD _stdcall TestAccessThreadCallback(void *)
-    {
-        const int iterationCount = 10;
-        wstring path = L"ExclusiveFile.lock";
-
-        for (int i=0; i<iterationCount; i++)
-        {
-            ExclusiveFile lock(path);
-            lock.Acquire(TimeSpan::MaxValue);
-
-            ++counter;
-            CODING_ERROR_ASSERT(counter.load() == 1);
-            std::this_thread::sleep_for(std::chrono::milliseconds(200));
-            CODING_ERROR_ASSERT(counter.load() == 1);
-            --counter;
-        }
-
-        if (--runningThreads == 0) allThreadsCompleted->Set();
-
-        return 0;
-    }
-
     void TestAccessForThreadCount(int threadCount)
     {
-        runningThreads.store(threadCount);
-        allThreadsCompleted = make_shared<AutoResetEvent>(false);
-
-        vector<HANDLE> threads;
-        for (int i=0; i<threadCount; i++)
+        std::atomic<int> counter{0};
+        std::atomic<int> running{threadCount};
+        AutoResetEvent completed;
+        vector<jthread> threads;
+        for (int i = 0; i < threadCount; ++i)
         {
-            threads.push_back(CreateThread(NULL, 0, TestAccessThreadCallback, NULL, 0, NULL));
+            threads.emplace_back([&]
+            {
+                for (int iteration = 0; iteration < 10; ++iteration)
+                {
+                    ExclusiveFile lock(L"ExclusiveFile.lock");
+                    auto error = lock.Acquire(TimeSpan::MaxValue);
+                    CODING_ERROR_ASSERT(error.IsSuccess());
+                    ++counter;
+                    CODING_ERROR_ASSERT(counter.load() == 1);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+                    CODING_ERROR_ASSERT(counter.load() == 1);
+                    --counter;
+                }
+                if (--running == 0) completed.Set();
+            });
         }
-
-        expect(allThreadsCompleted->WaitOne(TimeSpan::FromSeconds(60))) << fatal;
+        expect(completed.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
     }
 
     namespace ExclusiveFileTest

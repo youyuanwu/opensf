@@ -72,8 +72,6 @@ KNodeTableTestX(
     ULONG i;
     Node* priorNode;
 
-    EventRegisterMicrosoft_Windows_KTL();
-
     KTestPrintf("Starting KNodeTableTest test");
 
     //
@@ -301,8 +299,6 @@ Finish:
         node = table.First();
     }
 
-    EventUnregisterMicrosoft_Windows_KTL();
-
     return status;
 }
 
@@ -321,25 +317,26 @@ KNodeTableTest(
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
+#else
+    EventRegisterMicrosoft_Windows_KTL();
 #endif
     
     KTestPrintf("KNodeTableTest: STARTED\n");
 
     status = KtlSystem::Initialize();
 
-    if (!NT_SUCCESS(status)) {
-        return status;
+    if (NT_SUCCESS(status))
+    {
+        status = KNodeTableTestX(argc, args);
+        KtlSystem::Shutdown();
+        KTestPrintf("KNodeTableTest: COMPLETED\n");
     }
-
-    status = KNodeTableTestX(argc, args);
-
-    KtlSystem::Shutdown();
-
-    KTestPrintf("KNodeTableTest: COMPLETED\n");
 
 #if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif  
+#else
+    EventUnregisterMicrosoft_Windows_KTL();
+#endif
     
     return status;
 }

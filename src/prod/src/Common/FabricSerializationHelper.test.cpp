@@ -18,6 +18,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -328,12 +329,7 @@ using std::unique_ptr;
 
     // Helper macros
 
-#define VERIFY_AND_BREAK(expr) \
-    if (!expr) \
-    { \
-        DebugBreak(); \
-        expect(expr) << fatal; \
-    } \
+#define VERIFY_AND_BREAK(expr) expect(expr) << fatal
 
 #define ForwardCompatibilityTest(TEST_OBJV2, TYPE, ...) \
     ForwardCompatibilityTestHelper<TYPE, TEST_OBJV2<TYPE>>(__VA_ARGS__);

@@ -14,8 +14,8 @@
 #include "Transport/LTBufferFactory.h"
 #include "Transport/Demuxer.h"
 #include "TestCommon.h"
-#include <thread>
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -1090,17 +1090,11 @@ namespace Transport
             {
                 if (iter->IsIPv4())
                 {
-                    expect(memcmp(
-                        &iter->as_sockaddr_in()->sin_addr,
-                        &in4addr_any,
-                        sizeof(in4addr_any)) == 0) << fatal;
+                    expect(iter->EqualAddress(IPv4AnyAddress)) << fatal;
                 }
                 else if (iter->IsIPv6())
                 {
-                    expect(memcmp(
-                        &iter->as_sockaddr_in6()->sin6_addr,
-                        &in6addr_any,
-                        sizeof(in6addr_any)) == 0) << fatal;
+                    expect(iter->EqualAddress(IPv6AnyAddress)) << fatal;
                 }
             }
         }
@@ -1145,10 +1139,7 @@ namespace Transport
             {
                 expect(iter->IsIPv4()) << fatal;
 
-                expect(memcmp(
-                    &iter->as_sockaddr_in()->sin_addr,
-                    &in4addr_any,
-                    sizeof(in4addr_any)) == 0) << fatal;
+                expect(iter->EqualAddress(IPv4AnyAddress)) << fatal;
             }
         }
 
@@ -1193,10 +1184,7 @@ namespace Transport
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
             {
                 expect(iter->IsIPv6()) << fatal;
-                expect(memcmp(
-                    &iter->as_sockaddr_in6()->sin6_addr,
-                    &in6addr_any,
-                    sizeof(in6addr_any)) == 0) << fatal;
+                expect(iter->EqualAddress(IPv6AnyAddress)) << fatal;
             }
         }
 #endif

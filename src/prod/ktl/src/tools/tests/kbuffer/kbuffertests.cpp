@@ -49,8 +49,6 @@ KBufferTestX(
     UCHAR* buf2;
     ULONG i;
 
-    EventRegisterMicrosoft_Windows_KTL();
-
     KTestPrintf("Starting KBufferTest test");
 
     // Prove Creation and dtor from a KUniquePtr works
@@ -254,8 +252,6 @@ KBufferTestX(
 
 Finish:
 
-    EventUnregisterMicrosoft_Windows_KTL();
-
     return status;
 }
 
@@ -274,23 +270,24 @@ KBufferTest(
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
+#else
+    EventRegisterMicrosoft_Windows_KTL();
 #endif
 	
     status = KtlSystem::Initialize();
 
-    if (!NT_SUCCESS(status)) {
-        return status;
+    if (NT_SUCCESS(status))
+    {
+        status = KBufferTestX(argc, args);
+        KtlSystem::Shutdown();
+        KTestPrintf("KBufferTest: COMPLETED\n");
     }
-
-    status = KBufferTestX(argc, args);
-
-    KtlSystem::Shutdown();
-
-    KTestPrintf("KBufferTest: COMPLETED\n");
 
 #if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif  
+#else
+    EventUnregisterMicrosoft_Windows_KTL();
+#endif
 	
     return status;
 }

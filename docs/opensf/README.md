@@ -792,7 +792,8 @@ pointee. Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.
 
-To check the PAL and atomic shims without building the full SF test host:
+`OpenSF.Synchronization.Test` checks the PAL initialization and atomic
+shims and the `_wtoi` decimal-prefix contract without the full SF test host:
 
 ```sh
 cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
@@ -883,7 +884,7 @@ the affected counts. This guard is separate from the PAL symbol audit.
 
 After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
 CI rejects direct PAL references in static archives under `lib/` and in
-objects linked directly into product executables and shared libraries.
+objects linked directly into executables, tests and shared libraries.
 The check compares undefined references with strong global definitions in
 `libPal.a`. It counts references even when another archive member provides
 a weak fallback. It does not measure header usage.
@@ -894,9 +895,9 @@ must also be present. Common uses the generated `FabricUUID` and
 Weak ID definitions are not covered by the strong-symbol check, so CI also
 checks the actual Ninja link inputs. No retail binary, SDK library or sample
 links `libPal.a`. Configuring with `-DBUILD_TESTING=OFF` omits the PAL
-runtime target entirely. Only tests listed in `PAL_TESTS` may link it. Keep `Pal`
-out of `SF_BASE_ARCHIVES`; remove the explicit `RESCAN Pal` and the test's
-allowlist entry together when migrating the last call in a suite.
+runtime target entirely. Only `OpenSF.Synchronization.Test` links it, to
+test `InitOnceExecuteOnce` and `_wtoi` themselves. Keep `Pal` out of
+`SF_BASE_ARCHIVES` and the SF test suites.
 
 For a focused check of the runtime and service-host boundaries:
 
@@ -905,7 +906,7 @@ cmake --build --preset linux-dev --target FabricCommon FabricRuntimeShared OpenS
 ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
 ```
 
-`check_pal.py --snapshot` prints only direct references and should be empty.
+`check_pal.py --snapshot` prints unexpected direct references and should be empty.
 Replace PAL calls at their use sites. Do not move Windows API
 wrappers into another library. KTL's own `ktlpal.cpp` and the shared PAL
 headers are separate dependencies still to retire. Keep the 16-bit `WCHAR`
