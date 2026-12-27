@@ -339,6 +339,7 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules} ${delayed_modules})
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_import_serialization(../ApplicationHostContext.cpp ../ApplicationHostIsolationContext.cpp)
     set_source_files_properties(
         ../ComHostingSettingsResult.cpp ../ContainerActivatorServiceConfig.cpp ../ContainerLogDriverConfig.cpp
         ../NodeAvailableImages.cpp ../RunAsConfig.cpp ../SetupConfig.cpp

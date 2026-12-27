@@ -132,6 +132,20 @@ Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
 
 Use `import opensf.common.serialization;` for `Common::FabricSerializer`.
 Include `Common/SizeEstimationMacros.h` for `INITIALIZE_SIZE_ESTIMATION`.
+Value headers that define `FABRIC_FIELDS_*` should include
+[`Common/FabricSerialization.h`](../../src/prod/src/Common/FabricSerialization.h).
+It defaults to the header implementation. For implementations that do not
+otherwise need KTL, call `opensf_import_serialization(../MyValue.cpp)` in
+the native CMake branch, as for `ActivityId.cpp` and `NodeInstance.cpp`.
+This enables scanning and sets `OPENSF_IMPORT_SERIALIZATION` per source.
+The wrapper then imports the helper and stream types and includes only the
+field macros and their prerequisites. `check_modules.py` rejects transitive
+`ktl.h` or `FabricSerializationHelper.h` dependencies on these sources.
+Keep this opt-in off module providers and unscanned consumers.
+Clang 21 can select a delayed template from the module if its definition
+is not visible yet. Include prerequisites such as `Common/StringUtility.h`
+before the value header in implementations that instantiate those templates.
+
 Use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
 strings. These call the existing JSON serializer with the supplied flags.
@@ -555,6 +569,10 @@ include `Common/VariableArgument.h` where a global's value is formatted.
 Include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
 Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
 checking an error does not require the serialization framework.
+`Common/SizeEstimatorHelper.h` forward-declares `Federation::NodeId` and
+`Common::LargeInteger`. The two-word estimate and high-word-first
+serialization for `LargeInteger` live in `Common/LargeInteger.cpp` so that
+neither header pulls in KTL.
 
 Include `Common/TimeSpan.h`, `Common/DateTime.h` or `Common/StopwatchTime.h`
 directly for the corresponding time value. Their signed 64-bit tick encoding

@@ -151,6 +151,8 @@ def main():
             errors.append(f"{obj}: compiler command uses a PCH")
         # Keep each compilation of shared sources, not just one per filename.
         objects[obj] = FORBIDDEN
+        if "-DOPENSF_IMPORT_SERIALIZATION" in command:
+            objects[obj] += ("/ktl.h", "/Common/FabricSerializationHelper.h")
         target = re.search(r"CMakeFiles/([^/]+)\.dir/", entry["output"])
         if target:
             seen.add(target[1])

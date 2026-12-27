@@ -9,9 +9,10 @@
 #include <FabricTypes.h>
 #include <stddef.h>
 #include <windows.h>
-#include "Common/FabricSerializationHelper.h"
 #include "Common/IntegerTypes.h"
 #include <random>
+
+struct FabricSerializationHelper;
 
 namespace Common
 {
@@ -178,7 +179,8 @@ namespace Common
         FABRIC_NODE_ID ToPublicApi() const;
         void FromPublicApi(FABRIC_NODE_ID const& nodeId);
 
-        FABRIC_PRIMITIVE_FIELDS_02(high_, low_);
+        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
+        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
 
         struct Hasher
         {

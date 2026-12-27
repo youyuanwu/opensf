@@ -97,6 +97,7 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties("${store_modules}/config.cppm" "${store_modules}/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_store PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_import_serialization(../ReplicaActivityId.cpp ../StoreData.cpp)
 else()
     add_precompiled_header(objects_store ../stdafx.h)
 endif()
