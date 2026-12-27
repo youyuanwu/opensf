@@ -1,14 +1,10 @@
-ApiWrappers memcpy_s
 CentralSecretService RtlSecureZeroMemory swprintf
-DnsService CharLowerBuffW GetLastError MultiByteToWideChar RtlZeroMemory WideCharToMultiByte memcpy_s swprintf
+DnsService CharLowerBuffW GetLastError MultiByteToWideChar RtlZeroMemory WideCharToMultiByte swprintf
 DnsServiceConfig WideCharToMultiByte
 FabricCommonStatic EventWrite RaiseFailFastException
 FabricRuntime EventUnregister InitOnceExecuteOnce
 ImageStore GetLastError RtlSecureZeroMemory
-Lease GetLastError RtlZeroMemory SetLastError memcpy_s
+Lease GetLastError RtlZeroMemory SetLastError
 LeaseAgent CloseHandle GetLastError RaiseException SetLastError
 NetworkInventoryManager SetLastError WSAGetLastError
-Replication memcpy_s
-ServiceGroup memcpy_s
 TestHooks InitOnceExecuteOnce
-data.utilities memcpy_s

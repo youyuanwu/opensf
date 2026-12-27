@@ -87,6 +87,21 @@ namespace
             });
         };
 
+        "BufferOperations/ComProxyOwnsCopiesAndAcceptsEmptySegments"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                BYTE bytes[]{1, 2};
+                FABRIC_OPERATION_DATA_BUFFER buffers[]{{2, bytes}, {0, nullptr}};
+                OperationData::CSPtr copy;
+                expect(NT_SUCCESS(ComProxyOperationData::Create(2, buffers, allocator, copy))) << fatal;
+                bytes[0] = 3;
+                expect(copy->BufferCount == 2 && (*copy)[1]->QuerySize() == 0);
+                expect(static_cast<BYTE const *>((*copy)[0]->GetBuffer())[0] == 1);
+                buffers[1].BufferSize = 1;
+                expect(ComProxyOperationData::Create(2, buffers, allocator, copy) == STATUS_ACCESS_VIOLATION);
+            });
+        };
+
         "BufferOperations/ComAliasOverlappingMoveAndZero"_test = []
         {
             WithAllocator([](KAllocator & allocator) {

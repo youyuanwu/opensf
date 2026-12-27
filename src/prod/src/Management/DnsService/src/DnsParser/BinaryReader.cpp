@@ -3,10 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <arpa/inet.h>
 #include "Common/Types.h"
 #include <ktl.h>
 #include "BinaryReader.h"
+
+import std;
 
 using namespace DNS;
 
@@ -33,6 +34,22 @@ BinaryReader::~BinaryReader()
 {
 }
 
+bool BinaryReader::CanRead(ULONG length) const
+{
+    auto limit = (std::min)(Size(), _buffer.QuerySize());
+    return _readPosition <= limit && length <= limit - _readPosition;
+}
+
+template<class T>
+bool BinaryReader::Peek(__out T& value) const
+{
+    if (!CanRead(sizeof(T))) return false;
+    std::memcpy(&value, GetReadBuffer(), sizeof(T));
+    if constexpr (std::endian::native == std::endian::little)
+        value = std::byteswap(value);
+    return true;
+}
+
 bool BinaryReader::PeekByte(
     __out char& value
 ) const
@@ -51,28 +68,14 @@ bool BinaryReader::ReadUInt16(
     __out USHORT& value
 )
 {
-    USHORT nvalue;
-    if (Read(/*out*/nvalue))
-    {
-        value = ntohs(nvalue);
-        return true;
-    }
-
-    return false;
+    return Read(value);
 }
 
 bool BinaryReader::ReadUInt32(
     __out ULONG& value
 )
 {
-    ULONG nvalue;
-    if (Read(/*out*/nvalue))
-    {
-        value = ntohl(nvalue);
-        return true;
-    }
-
-    return false;
+    return Read(value);
 }
 
 bool BinaryReader::ReadBytes(
@@ -80,14 +83,12 @@ bool BinaryReader::ReadBytes(
     __in ULONG readLength
 )
 {
-    KInvariant(readLength <= outBuffer.QuerySize());
-
-    if (GetReadPosition() + readLength > Size())
+    if (readLength > outBuffer.QuerySize() || !CanRead(readLength))
     {
         return false;
     }
 
-    memcpy_s(outBuffer.GetBuffer(), outBuffer.QuerySize(), static_cast<const void*>(GetReadBuffer()), readLength);
+    if (readLength) std::memmove(outBuffer.GetBuffer(), GetReadBuffer(), readLength);
     IncrementReadPositionBy(readLength);
 
     return true;
@@ -97,7 +98,7 @@ bool BinaryReader::Skip(
     __in ULONG length
 )
 {
-    if (GetReadPosition() + length > Size())
+    if (!CanRead(length))
     {
         return false;
     }

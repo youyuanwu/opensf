@@ -39,20 +39,10 @@ namespace DNS
         const char* GetReadBuffer() const { return static_cast<char*>(_buffer.GetBuffer()) + _readPosition; }
 
     private:
+        bool CanRead(ULONG length) const;
+
         template<class T>
-        bool Peek(
-            __out T& value
-        ) const
-        {
-            if (GetReadPosition() + sizeof(T) > Size())
-            {
-                return false;
-            }
-
-            value = *reinterpret_cast<const T*>(GetReadBuffer());
-
-            return true;
-        }
+        bool Peek(__out T& value) const;
 
         template<class T>
         bool Read(

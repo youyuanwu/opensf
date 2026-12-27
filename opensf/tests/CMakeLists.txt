@@ -3,6 +3,7 @@ target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
 target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/BufferOperations.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)
     target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
     target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ImageBuilderProcesses.Linux.Test.cpp)
 endif()
@@ -37,6 +38,9 @@ add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRE
 
 add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN NO_PAL common/CommonPrimitives.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+add_sf_test(OpenSF.DnsWire.Test CUSTOM_MAIN dns/Wire.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+target_link_libraries(OpenSF.DnsWire.Test PRIVATE DnsService)
 foreach(name IN ITEMS OpenSsl TextTraceWriter)
     add_sf_test(OpenSF.${name}.Test CUSTOM_MAIN common/${name}.Test.cpp
         CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")

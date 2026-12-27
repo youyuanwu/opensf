@@ -1,0 +1,55 @@
+#include "Lease/linux/LeaseTypes.h"
+
+import std;
+import boost.ut;
+
+namespace
+{
+    using namespace boost::ut;
+
+    const suite<"LeaseWire"> tests = []
+    {
+        "LeaseWire/EndpointKeepsItsUtf16TerminatorAndPort"_test = []
+        {
+            TRANSPORT_LISTEN_ENDPOINT endpoint{};
+            endpoint.Address[0] = L'a';
+            endpoint.ResolveType = AF_INET;
+            endpoint.Port = 20018;
+            constexpr ULONG size = 2 * sizeof(WCHAR) + sizeof(ADDRESS_FAMILY) + sizeof(USHORT);
+            BYTE storage[size + 1]{};
+            auto bytes = storage + 1;
+            expect(NT_SUCCESS(SerializeMessageListenEndPoint(&endpoint, bytes, size))) << fatal;
+            TRANSPORT_LISTEN_ENDPOINT restored{};
+            expect(NT_SUCCESS(DeserializeMessageListenEndPoint(&restored, bytes, size))) << fatal;
+            expect(restored.Address[0] == L'a' && restored.Address[1] == 0);
+            expect(restored.ResolveType == AF_INET && restored.Port == endpoint.Port);
+            expect(!NT_SUCCESS(SerializeMessageListenEndPoint(&endpoint, bytes, 1)));
+            expect(!NT_SUCCESS(DeserializeMessageListenEndPoint(&restored, bytes, size - 1)));
+        };
+
+        "LeaseWire/IdentifierListHonorsDeclaredBounds"_test = []
+        {
+            LEASE_RELATIONSHIP_IDENTIFIER_SET input, output;
+            auto item = LeaseRelationshipIdentifierConstructor(L"a", L"bb");
+            expect(item != nullptr) << fatal;
+            KFinally([&] {
+                LeaseRelationshipIdentifierDestructor(item);
+                for (auto id : output) LeaseRelationshipIdentifierDestructor(id);
+            });
+            input.insert(item);
+            constexpr ULONG size = 4 * sizeof(ULONG) + sizeof(L"a") + sizeof(L"bb");
+            BYTE storage[size + 1]{};
+            auto bytes = storage + 1;
+            expect(!NT_SUCCESS(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size - 1)));
+            expect(NT_SUCCESS(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size))) << fatal;
+            for (ULONG length = 0; length < size; ++length)
+                expect(!NT_SUCCESS(DeserializeLeaseRelationshipIdentifierList(output, bytes, length)));
+            expect(output.empty());
+            expect(NT_SUCCESS(DeserializeLeaseRelationshipIdentifierList(output, bytes, size))) << fatal;
+            expect(output.size() == 1 && output.find(item) != output.end());
+            ULONG truncated = size - 1;
+            std::memcpy(bytes, &truncated, sizeof(truncated));
+            expect(!NT_SUCCESS(DeserializeLeaseRelationshipIdentifierList(output, bytes, size)));
+        };
+    };
+}

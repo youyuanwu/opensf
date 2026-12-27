@@ -152,8 +152,6 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
     ULONG certStoreNameLength = 0;
-    ULONG listenEndPointSize = sizeof(TRANSPORT_LISTEN_ENDPOINT);
-    ULONG configDurationsSize = sizeof(LEASE_CONFIG_DURATIONS);
 
     auto LeaseAgentContext = new LEASE_AGENT_CONTEXT();
     LeaseAgentContext->State = OPEN; 
@@ -166,19 +164,13 @@ Return Value:
         goto Error;
     }
 
-    //RtlZeroMemory(LeaseAgentContext, sizeof(LEASE_AGENT_CONTEXT));
-    if (memcpy_s(&LeaseAgentContext->ListenAddress, listenEndPointSize, SocketAddress, listenEndPointSize))
-    {
-        goto Error;
-    }
+    if (!SocketAddress) goto Error;
+    LeaseAgentContext->ListenAddress = *SocketAddress;
 
     // Initialize the lease config durations in lease agent
     if (LeaseDurations != NULL)
     {
-        if(memcpy_s(&LeaseAgentContext->LeaseConfigDurations, configDurationsSize, LeaseDurations, configDurationsSize))
-        {
-            goto Error;
-        }
+        LeaseAgentContext->LeaseConfigDurations = *LeaseDurations;
     }
 
     //
@@ -491,6 +483,7 @@ Return Value:
     //
     // Construct lease socket context identifier.
     //
+    if (!RemoteSocketAddress) goto Error;
     status = ListenEndpointToWString(
         RemoteSocketAddress, 
         RemoteLeaseAgentContext->RemoteLeaseAgentIdentifier, 
@@ -504,15 +497,7 @@ Return Value:
     //
     // Store the address of the remote lease agent.
     //
-    if (memcpy_s(
-        &RemoteLeaseAgentContext->RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        goto Error;
-    }
+    RemoteLeaseAgentContext->RemoteSocketAddress = *RemoteSocketAddress;
 
     //
     // Construct lease context.
@@ -4796,11 +4781,12 @@ Routine Description:
         LeaseMessageHeader->MessageIdentifier.QuadPart
         );
 
-    GetListenEndPointSize(
-    (PTRANSPORT_LISTEN_ENDPOINT)&RemoteLeaseAgentContext->LeaseAgentContext->ListenAddress,
+    Status = GetListenEndPointSize(
+        &RemoteLeaseAgentContext->LeaseAgentContext->ListenAddress,
         &LocalListenEndpointAddressSize,
         &LocalListenEndpointSize
         );
+    if (!NT_SUCCESS(Status)) return Status;
 
     Status = RtlULongSub(
         ForwardMsgSize,
@@ -4816,6 +4802,12 @@ Routine Description:
 
         return Status;
     }
+
+    if (!ForwardMsgBuf || MsgSourceSocketAddressSize > RelayMsgSize)
+        return STATUS_DATA_ERROR;
+    ULONG prefixSize = RelayMsgSize - MsgSourceSocketAddressSize;
+    if (LeaseMessageHeader->MessageListenEndPointDescriptor.StartOffset > prefixSize)
+        return STATUS_DATA_ERROR;
 
     Status = RtlULongAdd(
         RelayMsgSize,
@@ -4854,15 +4846,7 @@ Routine Description:
     //
     // First copy the forward message without the address section
     //
-    if (memcpy_s(
-        RelayMsgBuf,
-        ForwardMsgSize,
-        ForwardMsgBuf,
-        ForwardMsgSize - MsgSourceSocketAddressSize - LeaseSocketAddressSize))
-    {
-        Status = STATUS_DATA_ERROR;
-        return Status;
-    }
+    std::memcpy(RelayMsgBuf, ForwardMsgBuf, prefixSize);
 
     // Changes the fields in the header: 1st, update the MsgType from FORWARD to RELAY
     //
@@ -4910,7 +4894,7 @@ Routine Description:
 
     RelayMsgStartBuffer += RelayMsgHeader->MessageListenEndPointDescriptor.Size;
 
-    SerializeMessageListenEndPoint(
+    Status = SerializeMessageListenEndPoint(
         MsgSourceSocketAddress,
         RelayMsgStartBuffer,
         MsgSourceSocketAddressSize

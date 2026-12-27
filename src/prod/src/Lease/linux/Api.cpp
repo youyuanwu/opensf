@@ -841,26 +841,9 @@ Return Value:
     //
     // Initialize device IOCTL input buffer.
     //
-    if (memcpy_s(
-        &DeviceIoctlInputBuffer.SocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        SocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return NULL;
-    }
-
-    // Initialize lease config durations struct
-    if (memcpy_s(
-        &DeviceIoctlInputBuffer.LeaseConfigDurations,
-        sizeof(LEASE_CONFIG_DURATIONS),
-        LeaseConfigDurations,
-        sizeof(LEASE_CONFIG_DURATIONS)
-        ))
-    {
-        return NULL;
-    }
+    if (!LeaseConfigDurations) return NULL;
+    DeviceIoctlInputBuffer.SocketAddress = *SocketAddress;
+    DeviceIoctlInputBuffer.LeaseConfigDurations = *LeaseConfigDurations;
 
     DeviceIoctlInputBuffer.LeaseSuspendDurationMilliseconds = LeaseSuspendDurationMilliseconds;
     DeviceIoctlInputBuffer.ArbitrationDurationMilliseconds = ArbitrationDurationMilliseconds;
@@ -966,15 +949,7 @@ Return Value:
     //
     // Initialize device IOCTL input buffer.
     //
-    if (memcpy_s(
-        &DeviceIoctlInputBuffer.SocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        SocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return FALSE;
-    }
+    DeviceIoctlInputBuffer.SocketAddress = *SocketAddress;
 
     //
     // Create a device IOCTL and send it to the device.
@@ -1514,15 +1489,7 @@ Return Value:
     //
     
     DeviceIoctlEstablishInputBuffer.LeasingApplicationHandle = LeasingApplication;
-    if (memcpy_s(
-        &DeviceIoctlEstablishInputBuffer.RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return NULL;
-    }
+    DeviceIoctlEstablishInputBuffer.RemoteSocketAddress = *RemoteSocketAddress;
 
     WcharStringResult = StringCchCopy(
         DeviceIoctlEstablishInputBuffer.RemoteLeasingApplicationIdentifier,
@@ -1952,15 +1919,7 @@ Return Value:
 
     DeviceIoctlInputBuffer.LeaseAgentInstance = localInstance;
     DeviceIoctlInputBuffer.RemoteLeaseAgentInstance = remoteInstance;
-    if (memcpy_s(
-        &DeviceIoctlInputBuffer.RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        remoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return FALSE;
-    }
+    DeviceIoctlInputBuffer.RemoteSocketAddress = *remoteSocketAddress;
 
     //
     // Create a device IOCTL and send it to the device.
@@ -2216,25 +2175,8 @@ Return Value:
     //
     // Initialize device IOCTL input buffer.
     //
-    if (memcpy_s(
-        &DeviceIoctlInputBuffer.LocalSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        LocalSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return FALSE;
-    }
-
-    if (memcpy_s(
-        &DeviceIoctlInputBuffer.RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return FALSE;
-    }
+    DeviceIoctlInputBuffer.LocalSocketAddress = *LocalSocketAddress;
+    DeviceIoctlInputBuffer.RemoteSocketAddress = *RemoteSocketAddress;
 
     DeviceIoctlInputBuffer.IsBlocking = BOOLEAN(IsBlocking);
     //
@@ -2294,15 +2236,8 @@ Return Value:
 
     DeviceIoctlUpdateLeaseDurationInputBuffer.LeaseAgentHandle = LeaseAgentHandle;
 
-    if (memcpy_s(
-        &DeviceIoctlUpdateLeaseDurationInputBuffer.UpdatedLeaseDurations,
-        sizeof(LEASE_CONFIG_DURATIONS),
-        LeaseDurations,
-        sizeof(LEASE_CONFIG_DURATIONS)
-        ))
-    {
-        return ret;
-    }
+    if (!LeaseDurations) return ret;
+    DeviceIoctlUpdateLeaseDurationInputBuffer.UpdatedLeaseDurations = *LeaseDurations;
 
     LeaseLayerEvents.UpdateLeaseDuration(
         LONGLONG(LeaseAgentHandle),
@@ -2347,25 +2282,8 @@ Routine Description: Retrieve the existing lease relationship duration from driv
         return FALSE;
     }
 
-    if (memcpy_s(
-        &DeviceIoctlQueryDurationInputBuffer.LocalSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        LocalSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return FALSE;
-    }
-
-    if (memcpy_s(
-        &DeviceIoctlQueryDurationInputBuffer.RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return FALSE;
-    }
+    DeviceIoctlQueryDurationInputBuffer.LocalSocketAddress = *LocalSocketAddress;
+    DeviceIoctlQueryDurationInputBuffer.RemoteSocketAddress = *RemoteSocketAddress;
 
     auto DeviceIoctlReturn = DeviceIoControl(
         IOCTL_QUERY_LEASE_DURATION,
@@ -2443,34 +2361,16 @@ Call GetLastError to retrieve the actual error that occured.
     //
     // Initialize device IOCTL input buffer.
     //
-    if (memcpy_s(
-        &DeviceIoctlInputBuffer.LocalSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        LocalSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
+    if (alias.size() >= std::size(DeviceIoctlInputBuffer.Alias))
     {
+        SetLastError(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
-
-    if (memcpy_s(
-        &DeviceIoctlInputBuffer.RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT),
-        RemoteSocketAddress,
-        sizeof(TRANSPORT_LISTEN_ENDPOINT)
-        ))
-    {
-        return FALSE;
-    }
-
+    DeviceIoctlInputBuffer.LocalSocketAddress = *LocalSocketAddress;
+    DeviceIoctlInputBuffer.RemoteSocketAddress = *RemoteSocketAddress;
     DeviceIoctlInputBuffer.FromAny = (BOOLEAN)FromAny;
     DeviceIoctlInputBuffer.ToAny = (BOOLEAN)ToAny;
-    int i = 0;
-    for (; i < alias.size(); ++i)
-    {
-        DeviceIoctlInputBuffer.Alias[i] = alias[i];
-    }
-    DeviceIoctlInputBuffer.Alias[i] = L'\0';
+    std::ranges::copy(alias, DeviceIoctlInputBuffer.Alias);
 
     //
     // Create a device IOCTL and send it to the device.
@@ -2510,13 +2410,12 @@ Call GetLastError to retrieve the actual error that occured.
 
     TRANSPORT_BEHAVIOR_BUFFER DeviceIoctlInputBuffer{};
 
-    int i = 0;
-    for (; i < alias.size(); ++i)
+    if (alias.size() >= std::size(DeviceIoctlInputBuffer.Alias))
     {
-        DeviceIoctlInputBuffer.Alias[i] = alias[i];
+        SetLastError(ERROR_INVALID_PARAMETER);
+        return FALSE;
     }
-
-    DeviceIoctlInputBuffer.Alias[i] = L'\0';
+    std::ranges::copy(alias, DeviceIoctlInputBuffer.Alias);
 
     if (!IsInitializeCalled)
     {

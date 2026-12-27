@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
-#include <tuple>
 
 import std;
 import opensf.common.tracing;
@@ -784,11 +783,7 @@ Return Value:
                 //
                 // Update the Lease Duration before destory the temporary lease agent
                 //
-                if (memcpy_s(&LeaseAgentContextIter->LeaseConfigDurations, sizeof(LEASE_CONFIG_DURATIONS), &LeaseAgentContext->LeaseConfigDurations, sizeof(LEASE_CONFIG_DURATIONS)))
-                {
-                    Status = STATUS_DATA_ERROR;
-                    goto End;
-                }
+                LeaseAgentContextIter->LeaseConfigDurations = LeaseAgentContext->LeaseConfigDurations;
            
                 LeaseAgentContextIter->LeaseSuspendDuration = LeaseAgentContext->LeaseSuspendDuration;
                 LeaseAgentContextIter->ArbitrationDuration = LeaseAgentContext->ArbitrationDuration;
@@ -2529,8 +2524,7 @@ addLeaseBehavior(
     desc->RemoteSocketAddress = LeaseAgentInputBuffer->RemoteSocketAddress;
     desc->BlockingType = LeaseAgentInputBuffer->BlockingType;
     
-    Status = memcpy_s(&desc->Alias, TEST_TRANSPORT_ALIAS_LENGTH, &LeaseAgentInputBuffer->Alias, TEST_TRANSPORT_ALIAS_LENGTH);
-    LAssert(STATUS_SUCCESS == Status);
+    std::ranges::copy(LeaseAgentInputBuffer->Alias, desc->Alias);
 
     desc->Instance = GetInstance();
 

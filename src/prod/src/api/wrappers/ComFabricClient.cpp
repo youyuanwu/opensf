@@ -18902,7 +18902,7 @@ HRESULT ComFabricClient::NodeIdFromNameOwnerAddress(
     auto error = testClient_->NodeIdFromNameOwnerAddress(address, nodeId);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
 
-    memcpy_s(federationNodeId, sizeof(Federation::NodeId), &nodeId, sizeof(nodeId));
+    std::memcpy(federationNodeId, &nodeId, sizeof(nodeId));
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 
@@ -18919,7 +18919,7 @@ HRESULT ComFabricClient::NodeIdFromFMAddress(
     auto error = testClient_->NodeIdFromFMAddress(address, nodeId);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
 
-    memcpy_s(federationNodeId, sizeof(Federation::NodeId), &nodeId, sizeof(nodeId));
+    std::memcpy(federationNodeId, &nodeId, sizeof(nodeId));
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 

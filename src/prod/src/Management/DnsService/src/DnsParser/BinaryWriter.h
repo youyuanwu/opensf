@@ -33,20 +33,7 @@ namespace DNS
 
     private:
         template<class T>
-        bool Write(
-            __in T value
-        )
-        {
-            if (GetWritePosition() + sizeof(T) > Size())
-            {
-                return false;
-            }
-
-            memcpy_s(GetWriteBuffer(), FreeSpace(), reinterpret_cast<PVOID>(&value), sizeof(T));
-            IncrementWritePositionBy(sizeof(T));
-
-            return true;
-        }
+        bool Write(__in T value);
 
         char* GetBuffer() { return static_cast<char*>(_buffer.GetBuffer()); }
 

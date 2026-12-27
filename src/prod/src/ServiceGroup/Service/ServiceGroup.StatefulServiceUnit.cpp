@@ -1319,12 +1319,15 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicate2(
     /* [out, retval] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber,
     /* [out, retval] */ IFabricAsyncOperationContext ** context)
 {
+    if (bufferCount && !buffers) return Common::ComUtility::OnPublicApiReturn(E_POINTER);
     for (ULONG count = 0; count < bufferCount; count++)
     {
         if (buffers[count].Buffer == NULL || buffers[count].Count == 0)
         {
             return Common::ComUtility::OnPublicApiReturn(E_POINTER);
         }
+        if (buffers[count].Offset > (std::numeric_limits<ULONG>::max)() - buffers[count].Count)
+            return Common::ComUtility::OnPublicApiReturn(E_INVALIDARG);
     }
 
     Common::ComPointer<IFabricOperationData> operationData;

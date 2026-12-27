@@ -1747,7 +1747,8 @@ test source lists. Each executable using the SF test host reads its own
 of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
 fixtures staged in its CTest working directory. `Lease.Test` uses localhost
 ports 20018 and 20019 and takes about 65 seconds per address family because
-it waits for lease renewals and duration changes.
+it waits for lease renewals and duration changes. Its `LeaseWire` cases
+also check unaligned endpoint and identifier records and truncated lists.
 
 CTest runs the local functional cases by default. Allow several minutes for
 the queue, timeout and lease tests. Common, Transport and TcpServiceCommunication use separate test
@@ -1937,6 +1938,9 @@ and SMB dependencies shared by the client and replica.
 node impact, its text writer, and repair history with the task-state flag
 operators. [`opensf.dns.wire`](../../opensf/modules/dns/wire.cppm) exposes
 DNS header serialization through forward-declared readers and writers.
+`OpenSF.DnsWire.Test` checks network byte order, unaligned fields and exact
+buffer boundaries without opening a socket. The reader and writer use
+`std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
 
 Native `Query`, `HealthManager` and `ClusterManager` build without PCHs.

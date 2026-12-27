@@ -34,9 +34,12 @@ NTSTATUS ComProxyOperationData::Create(
 
     for (ULONG i = 0; i < count; i++)
     {
+        auto const & source = buffers[i];
+        if (source.BufferSize && !source.Buffer) return STATUS_ACCESS_VIOLATION;
+
         KBuffer::SPtr buffer;
         status = KBuffer::Create(
-            buffers[i].BufferSize,
+            source.BufferSize,
             buffer,
             allocator,
             OPERATIONDATA_TAG);
@@ -46,13 +49,8 @@ NTSTATUS ComProxyOperationData::Create(
             return status;
         }
 
-        errno_t err = memcpy_s(
-            buffer->GetBuffer(),
-            buffer->QuerySize(),
-            buffers[i].Buffer,
-            buffers[i].BufferSize);
-
-        ASSERT_IF(err != 0, "Failed to memcpy_s with error {0} while creating ComProxyOperationData", err);
+        if (source.BufferSize)
+            std::memcpy(buffer->GetBuffer(), source.Buffer, source.BufferSize);
 
         status = bufferArray.Append(buffer.RawPtr());
 

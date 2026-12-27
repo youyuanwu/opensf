@@ -91,7 +91,7 @@ HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsInt64(
         return ComUtility::OnPublicApiReturn(E_FAIL);
     }
 
-    memcpy_s(value, sizeof(*value), property_->Value, sizeof(*value));
+    std::memcpy(value, bytes_.data(), sizeof(*value));
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 
@@ -118,7 +118,7 @@ HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsDouble(
         return ComUtility::OnPublicApiReturn(E_FAIL);
     }
 
-    memcpy_s(value, sizeof(*value), property_->Value, sizeof(*value));
+    std::memcpy(value, bytes_.data(), sizeof(*value));
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 
@@ -180,7 +180,7 @@ HRESULT STDMETHODCALLTYPE ComNamedProperty::GetValueAsGuid(
         return ComUtility::OnPublicApiReturn(E_FAIL);
     }
 
-    memcpy_s(value, sizeof(*value), property_->Value, sizeof(*value));
+    std::memcpy(value, bytes_.data(), sizeof(*value));
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 
