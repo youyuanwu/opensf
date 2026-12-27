@@ -1985,8 +1985,12 @@ The inherited suite covers service-name serialization, package reference countin
 temporary directory cleanup, health policies and upgrade API conversions.
 `OpenSF.ManagementSubsystem.Test` checks the configured Cluster Manager service description and the
 node health threshold. Seven inherited cases that launch the external
-managed ImageBuilder are excluded from CTest. Despite the suite name,
-these tests do not boot a FabricNode.
+managed ImageBuilder are excluded from CTest. The native proxy continues to
+reject unsupported external operations. The Linux `ImageBuilderProcesses`
+cases exercise the external launch, abort, disable and timeout paths with
+local child processes instead. `ProcessUtility` owns platform-specific launch
+and termination; `ProcessWait` reaps children even after a timeout.
+Despite the suite name, these tests do not boot a FabricNode.
 
 ## Service groups
 

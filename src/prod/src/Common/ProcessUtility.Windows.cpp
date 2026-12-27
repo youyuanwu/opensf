@@ -72,8 +72,6 @@ ErrorCode ProcessUtility::CreateProcess(
     processId = 0;
     processHandle.reset();
     threadHandle.reset();
-    auto retval = ErrorCode(ErrorCodeValue::OperationFailed);
-
     // prepare parameters for CreateProcess
     LPCTSTR lpApplicationName = NULL;
     auto mutableCommandLine = commandLine;
@@ -111,33 +109,26 @@ ErrorCode ProcessUtility::CreateProcess(
         &startupInfo,
         &processInfo);
 
+    DWORD error = success ? ERROR_SUCCESS : ::GetLastError();
+    SecureZeroMemory(mutableCommandLine.data(), mutableCommandLine.size() * sizeof(wchar_t));
+    if (!success)
+    {
+        WriteError(TraceType_ProcessUtility, "CreateProcess failed with {0}", error);
+        return ErrorCode::FromWin32Error(error);
+    }
+
     try
     {
-        if (success)
-        {
-            processHandle = make_unique<Handle>(processInfo.hProcess);
-            threadHandle = make_unique<Handle>(processInfo.hThread);
+        processHandle = make_unique<Handle>(processInfo.hProcess);
+        threadHandle = make_unique<Handle>(processInfo.hThread);
 
-            WriteInfo(
-                TraceType_ProcessUtility,
-                "CreateProcess Successful for CommandLine:{0}. ProcessId:{1} MainThreadId:{2} ProcessHandle:{3}",
-                commandLine,
-                processInfo.dwProcessId,
-                processInfo.dwThreadId,
-                processInfo.hProcess);
-
-            retval = ErrorCode(ErrorCodeValue::Success);
-            processId = processInfo.dwProcessId;
-        }
-        else
-        {
-            DWORD error = ::GetLastError();
-            WriteError(
-                TraceType_ProcessUtility,
-                "CreateProcess failed with {0}: CommandLine:{1}",
-                error,
-                commandLine);
-        }
+        WriteInfo(
+            TraceType_ProcessUtility,
+            "CreateProcess successful. ProcessId:{0} MainThreadId:{1} ProcessHandle:{2}",
+            processInfo.dwProcessId,
+            processInfo.dwThreadId,
+            processInfo.hProcess);
+        processId = processInfo.dwProcessId;
     }
     catch(...)
     {
@@ -146,7 +137,7 @@ ErrorCode ProcessUtility::CreateProcess(
         throw;
     }
 
-    return retval;
+    return ErrorCodeValue::Success;
 }
 
 ErrorCode ProcessUtility::ExecuteCommandLine(wstring const & commandLine, DWORD timeoutInMilliseconds)

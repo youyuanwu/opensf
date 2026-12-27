@@ -1,6 +1,5 @@
 ApiWrappers memcpy_s
 CentralSecretService RtlSecureZeroMemory swprintf
-ClusterManager CloseHandle GetCurrentThreadId TerminateProcess
 DnsService CharLowerBuffW GetLastError MultiByteToWideChar RtlZeroMemory WideCharToMultiByte memcpy_s swprintf
 DnsServiceConfig WideCharToMultiByte
 EntreeService ExitProcess
@@ -15,11 +14,10 @@ KtlLoggerShimUnify InterlockedAdd64
 Lease GetLastError RtlZeroMemory SetLastError memcpy_s
 LeaseAgent CloseHandle GetLastError RaiseException SetLastError
 LoggingReplicator GetCurrentThreadId RtlZeroMemory
-NetworkInventoryManager GetCurrentThreadId SetLastError WSAGetLastError
+NetworkInventoryManager SetLastError WSAGetLastError
 ReliableConcurrentQueue GetCurrentThreadId InterlockedAdd64
 Replication memcpy_s
 ServiceGroup memcpy_s
-StoreService GetCurrentThreadId
 TStore GetCurrentThreadId InterlockedAdd64 RtlZeroMemory
 TestHooks InitOnceExecuteOnce
 Testability ExitProcess

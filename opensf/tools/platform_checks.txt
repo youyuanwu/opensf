@@ -166,7 +166,7 @@ src/prod/src/Lease/LeaseLayerTestCommon.cpp 3
 src/prod/src/LeaseAgent/LeaseAgent.cpp 15
 src/prod/src/Management/CentralSecretService/CentralSecretServiceFactory.cpp 1
 src/prod/src/Management/ClusterManager/ClusterBaselineAsyncOperation.cpp 1
-src/prod/src/Management/ClusterManager/ImageBuilderProxy.cpp 6
+src/prod/src/Management/ClusterManager/ImageBuilderProxy.cpp 3
 src/prod/src/Management/DnsService/config/DnsValidateName.cpp 2
 src/prod/src/Management/DnsService/src/DnsHealthMonitor.cpp 1
 src/prod/src/Management/DnsService/src/DnsNodeCacheMonitor.cpp 6

@@ -10,6 +10,7 @@ BASELINE = Path(__file__).with_name("pal_dependencies.txt")
 PAL_FREE = {
     "Serialization", "ktlcore", "ktlfull", "Federation", "ServiceModel", "Transport",
     "Common", "opensf_os_module", "Hosting2", "LogRecordLib", "LogicalLog", "ReliableCollectionRuntimeImpl",
+    "ClusterManager", "StoreService",
     "Store", "TransactionalReplicator", "data.testcommon", "txnreplicator.common",
 }
 STANDALONE = ("src/prod/SerializationRoundTrip", "test/KTimerAwaitableTest",

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "ImageBuilderProcesses.h"
+
 namespace Management
 {
     namespace ClusterManager
@@ -458,8 +460,7 @@ namespace Management
                 __inout Common::TimeSpan & timeout,
                 __out std::wstring & tempWorkingDirectory,
                 __out std::wstring & errorDetailsFile,
-                __out HANDLE & hProcess,
-                __out HANDLE & hThread,
+                __out Common::HandleUPtr & process,
                 __out pid_t & pid);
 
             Common::ErrorCode FinishImageBuilderProcess(
@@ -467,8 +468,8 @@ namespace Management
                 DWORD exitCode,
                 std::wstring const & tempWorkingDirectory,
                 std::wstring const & errorDetailsFile,
-                HANDLE hProcess,
-                HANDLE hThread);
+                Common::HandleUPtr & process,
+                pid_t pid);
 
             std::wstring GetImageBuilderTempWorkingDirectory();
 
@@ -615,8 +616,6 @@ namespace Management
 
             static int64 HandleToInt(HANDLE);
 
-            bool TryRemoveProcessHandle(HANDLE);
-
             std::wstring GetServiceManifestFileName(
                 Management::ImageModel::BuildLayoutSpecification const&,
                 std::wstring const &appTypeName,
@@ -641,9 +640,7 @@ namespace Management
             std::wstring appOutputBaseDirectory_;
             std::wstring fabricOutputBaseDirectory_;
 
-            bool isEnabled_;
-            std::vector<HANDLE> processHandles_;
-            Common::ExclusiveLock processHandlesLock_;
+            ImageBuilderProcesses processes_;
 
             Transport::SecuritySettings securitySettings_;
             Common::RwLock securitySettingsLock_;
