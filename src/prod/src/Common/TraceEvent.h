@@ -118,12 +118,7 @@ namespace Common
             return format_;
         }
 
-        bool IsETWSinkEnabled() const
-        {
-            return (((filterStates_[TraceSinkType::ETW]) ||
-                     ((samplingRatio_ > 0) && (++SamplingCount % samplingRatio_ == 0))) &&
-                    EventEnabled(etwHandle_, &descriptor_));
-        }
+        bool IsETWSinkEnabled() const;
 
         bool IsFileSinkEnabled() const;
 

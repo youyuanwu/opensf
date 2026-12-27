@@ -43,6 +43,13 @@ namespace Common
     ULONGLONG TraceEvent::AnalyticChannelKeywordMask = 0x2000000000000000;
     ULONGLONG TraceEvent::DebugChannelKeywordMask = 0x1000000000000000;
 
+    bool TraceEvent::IsETWSinkEnabled() const
+    {
+        return (filterStates_[TraceSinkType::ETW] ||
+                (samplingRatio_ > 0 && ++SamplingCount % samplingRatio_ == 0)) &&
+               EventEnabled(etwHandle_, &descriptor_);
+    }
+
     bool TraceEvent::IsFileSinkEnabled() const
     {
         return filterStates_[TraceSinkType::TextFile] && TraceTextFileSink::IsEnabled();
