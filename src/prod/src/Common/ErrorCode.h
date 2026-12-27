@@ -7,12 +7,11 @@
 
 #include <string>
 #include <utility>
-#include <windows.h>
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
+#include "Common/Win32Types.h"
 
 struct FabricSerializationHelper;
 
@@ -49,8 +48,8 @@ namespace Common
 
         bool IsSuccess() const;
         bool IsError(ErrorCodeValue::Enum value) const;
-        bool IsWin32Error(DWORD win32Error) const;
-        bool IsNtStatus(NTSTATUS status) const;
+        bool IsWin32Error(Win32ULong win32Error) const;
+        bool IsNtStatus(NtStatus status) const;
         bool IsErrno(int error) const;
 
         void SetThreadErrorMessage() const;
@@ -64,14 +63,14 @@ namespace Common
         void WriteToEtw(uint16 contextSequenceId) const;
         std::wstring ErrorCodeValueToString() const;
 
-        HRESULT ToHResult() const;
-        NTSTATUS ToNTStatus() const;
-        static ErrorCode FromHResult(HRESULT);
-        static ErrorCode FromHResult(HRESULT, std::wstring && message);
-        static ErrorCode FromHResult(HRESULT hr, bool captureThreadErrorMessage);
+        Win32Long ToHResult() const;
+        NtStatus ToNTStatus() const;
+        static ErrorCode FromHResult(Win32Long);
+        static ErrorCode FromHResult(Win32Long, std::wstring && message);
+        static ErrorCode FromHResult(Win32Long hr, bool captureThreadErrorMessage);
         static ErrorCode FromWin32Error();
-        static ErrorCode FromWin32Error(DWORD win32Error);
-        static ErrorCode FromNtStatus(NTSTATUS status);
+        static ErrorCode FromWin32Error(Win32ULong win32Error);
+        static ErrorCode FromNtStatus(NtStatus status);
         static ErrorCode FromErrno();
         static ErrorCode FromErrno(int error);
 
@@ -93,8 +92,8 @@ namespace Common
             LogLevel::Enum errorLevel = LogLevel::Warning,
             LogLevel::Enum successLevel = LogLevel::Noise);
 
-        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
-        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
+        NtStatus FabricSerialize(FabricSerializationHelper * helper);
+        NtStatus FabricDeserialize(FabricSerializationHelper * helper);
 
     private:
         static std::wstring GetThreadErrorMessage(bool clear);
@@ -103,7 +102,7 @@ namespace Common
         ErrorCodeValue::Enum value_;
 
         std::wstring message_;
-        mutable DWORD messageTid_;
+        mutable Win32ULong messageTid_;
         mutable bool read_;
 
         // This is set to true whenever we initialize or assign this from another ErrorCode.

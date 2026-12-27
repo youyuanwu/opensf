@@ -5,6 +5,7 @@
 
 #include <ntstatus.h>
 #include "Common/AssertWF.h"
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
@@ -12,7 +13,6 @@
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceModel/HMResource.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.formatting;

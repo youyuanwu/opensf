@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include <functional>
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "AccumulatorWithMinMax.h"
 #include "DynamicBitSet.h"
+#include "Common/ErrorCode.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"
 
 import boost.ut;

@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/FormatHandler.h"
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
-#include "Common/FormatHandler.h"
 
 import std;
 import opensf.common.formatting;

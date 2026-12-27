@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/AsyncOperation.h"
 #include "Common/RwLock.h"
 #include "ServiceModel/ServiceTypeIdentifier.h"
 #include "ServiceModel/federation/NodeId.h"
+#include "Common/AsyncOperation.h"
 #include "ServiceModel/reliability/failover/ServiceTypeUpdateKind.h"
 
 import std;

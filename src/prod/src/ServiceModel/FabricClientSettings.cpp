@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/FabricClientSettings.h"
 
 import std;

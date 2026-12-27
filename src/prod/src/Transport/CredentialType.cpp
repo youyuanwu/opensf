@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/EnumTrace.h"
 #include "Common/ErrorCode.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/transport/SecurityProvider.h"
 #include "Transport/CredentialType.h"
 

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.storage;

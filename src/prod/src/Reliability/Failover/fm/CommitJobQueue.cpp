@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/JobQueue.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
-#include "Common/JobQueue.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/macro.h"
 

@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "ServiceModel/InternalFabricTypes.h"
+#include "Common/ErrorCode.h"
 #include "ServiceModel/PartitionSchemeDescription.h"
 
 import std;

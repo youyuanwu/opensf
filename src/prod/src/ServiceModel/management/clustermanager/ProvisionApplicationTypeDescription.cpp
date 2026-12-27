@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "ServiceModel/management/clustermanager/ApplicationPackageCleanupPolicy.h"
 

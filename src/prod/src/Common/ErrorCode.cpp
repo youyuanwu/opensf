@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ProcessUtility.h"
 #include <FabricCommon.h>
 #include <FabricCommon_.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/CommonEventSource.h"
 #include "Common/ComPointer.h"

@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
-#include <ntstatus.h>
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
@@ -39,7 +39,7 @@ bool AutoScalingTrigger::operator == (AutoScalingTriggerSPtr const & other) cons
 
 bool AutoScalingTrigger::Equals(AutoScalingTriggerSPtr const & other, bool ignoreDynamicContent) const
 {
-    UNREFERENCED_PARAMETER(ignoreDynamicContent);
+    (void)ignoreDynamicContent;
     if (other == nullptr)
     {
         return false;
@@ -67,12 +67,12 @@ Serialization::IFabricSerializable * AutoScalingTrigger::FabricSerializerActivat
     }
 }
 
-NTSTATUS AutoScalingTrigger::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Common::NtStatus AutoScalingTrigger::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return 0;
 }
 
  AutoScalingTriggerSPtr AutoScalingTrigger::CreateSPtr(AutoScalingTriggerKind::Enum kind)

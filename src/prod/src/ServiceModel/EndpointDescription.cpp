@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/File.h"
 #include "Common/FileWriter.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/EndpointType.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/ProtocolType.h"
 
 import std;

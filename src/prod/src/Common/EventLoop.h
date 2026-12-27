@@ -13,7 +13,6 @@
 #include <pthread.h>
 #include <stddef.h>
 #include <sys/epoll.h>
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceComponent.h"
@@ -21,6 +20,8 @@
 
 namespace Common
 {
+    class ErrorCode;
+
     class EventLoop : public Common::TextTraceComponent<Common::TraceTaskCodes::Common>
     {
     public:

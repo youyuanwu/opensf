@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.tracing;

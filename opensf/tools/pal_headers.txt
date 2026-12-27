@@ -28,8 +28,8 @@ FabricUpgradeOrchestrationService 1
 Federation.Test 11
 FederationLoopback.Test 2
 FileStoreServiceExe 1
-Hosting2 188
-Hosting2.Test 6
+Hosting2 186
+Hosting2.Test 5
 ImageModel.Test 2
 ImageStore.Test 2
 KTimerAwaitableTest 1
@@ -60,7 +60,7 @@ ServiceModel.Test 10
 SfApiModules 2
 SfConfigTestMain 1
 SfFailoverModules 3
-SfFormatting 7
+SfFormatting 6
 SfHostingGuest 1
 SfHostingNetwork 1
 SfImageModelModules 1
@@ -80,8 +80,8 @@ objects_ApiWrappers 162
 objects_CentralSecretService 17
 objects_Client 47
 objects_ClientServerTransport 40
-objects_ClusterManager 65
-objects_Common 185
+objects_ClusterManager 61
+objects_Common 182
 objects_Common_Threadpool 1
 objects_Communication 2
 objects_DnsService 37
@@ -93,8 +93,8 @@ objects_FabricRuntime 2
 objects_FabricUUID 3
 objects_Failover 14
 objects_FailoverCommon 18
-objects_FailoverFM 84
-objects_FailoverRA 149
+objects_FailoverFM 81
+objects_FailoverRA 143
 objects_FaultAnalysisService 7
 objects_Federation 54
 objects_FileStoreService 39
@@ -120,7 +120,7 @@ objects_ManagementRepairManager 35
 objects_ManagementSubsystem 5
 objects_NamingCommon 9
 objects_NetworkInventoryManager 12
-objects_Query 24
+objects_Query 23
 objects_ReliableCollectionRuntimeImpl 23
 objects_ReliableConcurrentQueue 1
 objects_ResourceManager 10
@@ -129,7 +129,7 @@ objects_ServiceGroup 21
 objects_StoreService 36
 objects_SystemServices 12
 objects_TStore 41
-objects_TcpServiceCommunication 12
+objects_TcpServiceCommunication 11
 objects_TestHooks 3
 objects_Testability 5
 objects_TokenValidationService 4
@@ -146,9 +146,9 @@ objects_ktlcore 9
 objects_ktlfull 63
 objects_replication 69
 objects_serialization 4
-objects_servicemodel 336
+objects_servicemodel 315
 objects_statemanager 32
-objects_store 70
+objects_store 67
 objects_store_repairpolicy 1
 objects_txnreplicator_common 25
 objects_txnreplicator_testcommon 16

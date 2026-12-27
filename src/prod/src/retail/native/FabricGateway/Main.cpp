@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessInfo.h"
+#include "Common/CommonConfig.h"
 #include "Common/AsyncOperation.h"
 #include "Common/StopwatchTime.h"
-#include "Common/CommonConfig.h"
 #include "Common/RealConsole.Linux.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/StackTrace.h"

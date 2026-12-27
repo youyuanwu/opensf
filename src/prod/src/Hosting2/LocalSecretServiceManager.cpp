@@ -2,8 +2,8 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "Common/AsyncOperation.h"
 #include "Common/TimeoutHelper.h"
+#include "Common/AsyncOperation.h"
 #include "Common/TraceTaskCodes.h"
 
 import std;

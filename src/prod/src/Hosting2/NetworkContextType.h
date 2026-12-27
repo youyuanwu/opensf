@@ -17,6 +17,6 @@ namespace Hosting2
         };
 
         std::wstring ToString(Enum const & val);
-        Common::ErrorCode FromString(std::wstring const & str, __out Enum & val);
+        Common::ErrorCode FromString(std::wstring const & str, Enum & val);
     }
 }

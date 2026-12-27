@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 // Parse COM UUIDs before the identifier header imports serialization.
-#include "Common/ErrorCode.h"
+#include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
@@ -13,6 +13,7 @@
 #include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 

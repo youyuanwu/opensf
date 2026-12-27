@@ -1,3 +1,4 @@
+import std;
 import boost.ut;
 import opensf.common.error;
 import opensf.fabrictypes;
@@ -29,6 +30,16 @@ namespace
             ErrorCode error(ErrorCodeValue::HostingServiceTypeAlreadyRegisteredToSameRuntime);
             expect(error.ToHResult() == static_cast<int>(FABRIC_ERROR_CODE::FABRIC_E_SERVICE_TYPE_ALREADY_REGISTERED));
             expect(error.ReadValue() == ErrorCodeValue::HostingServiceTypeAlreadyRegisteredToSameRuntime);
+        };
+
+        "ErrorCodeModule/StringValidationPreservesBounds"_test = []
+        {
+            expect(ParameterValidator::IsValid(nullptr).IsError(ErrorCodeValue::ArgumentNull));
+            expect(ParameterValidator::IsValid(L"abc", 3, 4).IsSuccess());
+            expect(ParameterValidator::IsValid(L"abcd", 3, 4).IsError(ErrorCodeValue::InvalidArgument));
+            std::size_t length = 0;
+            expect(ParameterValidator::IsValidTruncated(L"abc\0def", 3, length).IsSuccess());
+            expect(length == 3u);
         };
     };
 }

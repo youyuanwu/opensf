@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/ErrorCode.h"
 #include "ServiceModel/PublicFabricTypes.h"
+#include "Common/ErrorCode.h"
 #include "ServiceModel/naming/PropertyBatchInfoType.h"
 
 import std;

@@ -4,15 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/ParameterValidator.h"
-#include <stddef.h>
-#include <strsafe.h>
-#include <windows.h>
+#include <climits>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 
 import opensf.common.tracing;
 
@@ -30,7 +28,7 @@ namespace Common
     StringLiteral const TraceCategory("ParameterValidator");
 
     ErrorCode ParameterValidator::IsValid(
-        LPCWSTR param,
+        wchar_t const * param,
         size_t minAllowedLength,
         size_t maxAllowedLength)
     {
@@ -39,21 +37,21 @@ namespace Common
     }
 
     ErrorCode ParameterValidator::IsValidTruncated(
-        LPCWSTR param,
+        wchar_t const * param,
         size_t minAllowedLength,
-        __inout size_t & length)
+        size_t & length)
     {
-        // Compare with max allowed string size to get the actual string length
-        return IsValid(param, minAllowedLength, STRSAFE_MAX_CCH, length);
+        // Keep the original StrSafe character limit for truncated input.
+        return IsValid(param, minAllowedLength, INT_MAX, length);
     }
 
     ErrorCode ParameterValidator::IsValid(
-        LPCWSTR param, 
+        wchar_t const * param,
         size_t minAllowedLength, 
         size_t maxAllowedLength,
-        __inout size_t & length) 
+        size_t & length)
     {
-        if (param == NULL)
+        if (param == nullptr)
         {
             return ErrorCodeValue::ArgumentNull;
         }
@@ -77,9 +75,9 @@ namespace Common
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode ParameterValidator::ValidatePercentValue(BYTE percentValue, Common::WStringLiteral const & parameterName)
+    ErrorCode ParameterValidator::ValidatePercentValue(unsigned char percentValue, Common::WStringLiteral const & parameterName)
     {
-        if ((percentValue < 0) || (percentValue > 100))
+        if (percentValue > 100)
         {
             return TraceAndCreateError(
                 ErrorCodeValue::InvalidArgument, 

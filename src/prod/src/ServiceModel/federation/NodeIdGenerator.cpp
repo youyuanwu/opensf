@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/StringCollection.h"
 #include "Common/StringUtility.h"
@@ -16,6 +15,7 @@
 #endif
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.servicemodel.federation;
 

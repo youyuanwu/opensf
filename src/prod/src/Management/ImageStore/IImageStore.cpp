@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ImageStoreTypes.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "Common/ExclusiveFile.h"
 #include "Common/FileLock.h"
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
-#include "ImageStoreTypes.h"
 
 import std;
 import opensf.common.tracing;

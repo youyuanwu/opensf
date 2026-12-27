@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "api/definitions/InterfacePointers.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
-#include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IStoreEventHandler.h"
 
 import std;
@@ -16,7 +16,7 @@ using namespace Common;
 namespace Store
 {
     ReplicatedStore::OnDataLossAsyncOperation::OnDataLossAsyncOperation(
-        __in Api::IStoreEventHandlerPtr const & storeEventHandler,
+        Api::IStoreEventHandlerPtr const & storeEventHandler,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -42,7 +42,7 @@ namespace Store
         thisSPtr);
     }
 
-    ErrorCode ReplicatedStore::OnDataLossAsyncOperation::End(AsyncOperationSPtr const & operation, __out bool & isStateChanged)
+    ErrorCode ReplicatedStore::OnDataLossAsyncOperation::End(AsyncOperationSPtr const & operation, bool & isStateChanged)
     {
         OnDataLossAsyncOperation* onDataLossAsyncOperationPtr = AsyncOperation::End<OnDataLossAsyncOperation>(operation);
 

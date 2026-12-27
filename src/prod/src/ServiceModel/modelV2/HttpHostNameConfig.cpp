@@ -2,13 +2,13 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
@@ -41,7 +41,7 @@ ErrorCode HttpHostNameConfig::TryValidate(wstring const &traceId) const
     return error;
 }
 
-void HttpHostNameConfig::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void HttpHostNameConfig::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

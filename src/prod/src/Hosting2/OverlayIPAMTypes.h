@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ServiceModel/InternalFabricTypes.h"
 #include <deque>
 #include <unordered_set>
 #include "Common/AsyncOperation.h"
@@ -16,7 +17,6 @@
 #include "Common/TimeoutHelper.h"
 #include "Common/Timer.h"
 #include "Common/VariableArgument.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Hosting2/HostingPointers.h"
 #include "Hosting2/HostingConfig.h"
 #include "Hosting2/OverlayNetworkResource.h"

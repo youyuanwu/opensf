@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
@@ -10,7 +11,6 @@
 #include "Common/TraceEventWriter.h"
 #include "resources/Resources.h"
 #include "ServiceModel/HMResource.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/management/HealthManager/EntityKind.h"
 
 import std;

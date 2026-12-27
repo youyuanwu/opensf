@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/ParameterValidator.h"
@@ -10,7 +11,6 @@
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.json;

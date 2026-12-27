@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.formatting;

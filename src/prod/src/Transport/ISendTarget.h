@@ -6,10 +6,10 @@
 #pragma once
 
 #include "Common/EnumTrace.h"
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/TimeSpan.h"
 #include "Common/flags.h"
+#include "Common/ErrorCode.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/TransportFlags.h"
 #include "Transport/TransportPriority.h"

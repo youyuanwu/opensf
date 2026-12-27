@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include <algorithm>
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/management/clustermanager/NodeTask.h"
 
 import std;

@@ -5,11 +5,11 @@
 
 #include <map>
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/TraceEventWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.servicemodel.naming;
 

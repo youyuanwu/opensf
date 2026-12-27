@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/naming/NamePropertyOperationType.h"
 
 import std;

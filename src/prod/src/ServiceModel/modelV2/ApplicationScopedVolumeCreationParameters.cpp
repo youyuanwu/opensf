@@ -4,14 +4,14 @@
 
 #include <memory>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include <ntstatus.h>
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
@@ -65,12 +65,12 @@ Serialization::IFabricSerializable * ApplicationScopedVolumeCreationParameters::
     }
 }
 
-NTSTATUS ApplicationScopedVolumeCreationParameters::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Common::NtStatus ApplicationScopedVolumeCreationParameters::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&provider_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&provider_);
     typeInformation.length = sizeof(provider_);
-    return STATUS_SUCCESS;
+    return 0;
 }
 
 ApplicationScopedVolumeCreationParametersSPtr ApplicationScopedVolumeCreationParameters::CreateSPtr(ApplicationScopedVolumeProvider::Enum provider)
@@ -100,7 +100,7 @@ ErrorCode ApplicationScopedVolumeCreationParameters::Validate() const
 
 ErrorCode ApplicationScopedVolumeCreationParameters::Validate(std::wstring const & volumeName) const
 {
-    UNREFERENCED_PARAMETER(volumeName);
+    (void)volumeName;
     return this->Validate();
 }
 

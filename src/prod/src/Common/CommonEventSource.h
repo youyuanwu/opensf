@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/TraceEventWriter.h"
 #include "Common/ErrorCode.h"
 #include <string>
 #include <stddef.h>
@@ -12,7 +13,6 @@
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
 #include "Common/TraceTaskCodes.h"
 
 namespace Common

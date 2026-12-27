@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include <ntstatus.h>
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
 
 import std;

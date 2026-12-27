@@ -3,12 +3,12 @@
 //-----------------------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
 #include "ServiceModel/reliability/failover/ScalingTriggerKind.h"

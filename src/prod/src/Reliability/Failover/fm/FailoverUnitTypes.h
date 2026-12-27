@@ -1,8 +1,8 @@
 #pragma once
 
+#include "ReplicaTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/RwLock.h"
-#include "ReplicaTypes.h"
 #include "Reliability/Failover/common/FailoverUnitFlags.h"
 #include "RepartitionType.h"
 #include "RepartitionInfo.h"

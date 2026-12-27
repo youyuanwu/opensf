@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include <map>
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 #include "ServiceModel/ContainerIsolationMode.h"
 

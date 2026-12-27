@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include <map>
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.formatting;

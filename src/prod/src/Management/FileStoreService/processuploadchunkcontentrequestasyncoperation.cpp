@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "RequestManagerTypes.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "Common/FileLock.h"
 #include "Common/FileWriterLock.h"
-#include "RequestManagerTypes.h"
 #include "processuploadchunkcontentrequestasyncoperation.h"
 
 import std;

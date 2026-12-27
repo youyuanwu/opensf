@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/Expression.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
 #include "Common/TraceEventWriter.h"
 #include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "ServiceModel/ServicePackageActivationContext.h"
 

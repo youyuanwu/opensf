@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "ServiceModel/ApplicationStatus.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
 
 import std;

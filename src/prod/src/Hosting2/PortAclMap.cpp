@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/HostingPointers.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
 #include "Common/StringResource.h"
 #include "Common/TextTraceComponent.h"
-#include "resources/Resources.h"
-#include "Hosting2/HostingPointers.h"
+#include "inc/resourceids.h"
 #include "Hosting2/PortAclRef.h"
 #include "Hosting2/portcertref.h"
 #include "Hosting2/PortAclMap.h"

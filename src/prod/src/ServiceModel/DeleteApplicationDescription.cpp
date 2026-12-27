@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.tracing;

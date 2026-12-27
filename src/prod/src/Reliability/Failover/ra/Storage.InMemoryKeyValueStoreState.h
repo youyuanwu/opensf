@@ -17,7 +17,7 @@ namespace Reliability
             public:
                 Common::ErrorCode Enumerate(
                     Storage::Api::RowType::Enum type,
-                    __out std::vector<Storage::Api::Row>&  rows);
+                    std::vector<Storage::Api::Row>&  rows);
 
                 Common::ErrorCode PerformOperation(
                     Storage::Api::OperationType::Enum operationType,

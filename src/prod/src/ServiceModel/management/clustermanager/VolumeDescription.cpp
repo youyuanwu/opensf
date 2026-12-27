@@ -3,15 +3,15 @@
 //------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include <ntstatus.h>
-#include "resources/Resources.h"
+#include "Common/Win32Types.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "ServiceModel/management/clustermanager/VolumeProvider.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.upgrades;
@@ -51,12 +51,12 @@ Serialization::IFabricSerializable * VolumeDescription::FabricSerializerActivato
     }
 }
 
-NTSTATUS VolumeDescription::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Common::NtStatus VolumeDescription::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&provider_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&provider_);
     typeInformation.length = sizeof(provider_);
-    return STATUS_SUCCESS;
+    return 0;
 }
 
 VolumeDescriptionSPtr VolumeDescription::CreateSPtr(VolumeProvider::Enum provider)

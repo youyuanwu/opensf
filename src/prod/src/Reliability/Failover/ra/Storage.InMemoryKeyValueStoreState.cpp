@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/TimeSpan.h"
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
 #include "Common/RwLock.h"
-#include "Common/TimeSpan.h"
 #include "Storage.Api.RowType.h"
 #include "Storage.Api.OperationType.h"
 
@@ -24,7 +24,7 @@ using namespace Storage::Api;
 
 ErrorCode InMemoryKeyValueStoreState::Enumerate(
     RowType::Enum type,
-    __out std::vector<Row>&  rows)
+    std::vector<Row>&  rows)
 {
     for (auto const & it : state_)
     {

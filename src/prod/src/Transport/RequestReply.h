@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include "Transport/IDatagramTransport.h"
 #include "Common/AsyncOperation.h"
 #include <memory>
 #include "Common/RootedObject.h"
-#include "Transport/IDatagramTransport.h"
 #include "Transport/RequestTable.h"
 
 namespace Transport

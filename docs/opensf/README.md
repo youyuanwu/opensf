@@ -154,6 +154,14 @@ SDK errors, `import opensf.fabrictypes;` and qualify enumerators such as
 `FABRIC_ERROR_CODE::FABRIC_E_TIMEOUT`. Use `ErrorCode::ToHResult()` for
 public results: internal error values can map to a different public code.
 
+The native error headers import the SDK directly, without including Windows
+headers. `Common::HResultValues` retains the platform's HRESULT constants
+for error-code declarations. In mixed sources include any required PAL or COM
+headers **before** `Common/ErrorCode.h` or `Common/ErrorCodeValue.h`, including
+when they arrive through `Common/AsyncOperation.h`. Otherwise Clang can parse
+libc++ and PAL definitions a second time after the import. Prefer importing
+`opensf.common.error` after the includes when no header needs the declarations.
+
 Use `import opensf.common.tracing;` for `Trace`, the text writers,
 `TraceProvider`, `TraceEvent` and `TraceEventContext`. It re-exports formatting.
 Headers that only derive from `TextTraceComponent` can include

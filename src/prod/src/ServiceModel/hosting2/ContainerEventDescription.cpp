@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "Common/ErrorCode.h"
 #include "ServiceModel/InternalFabricTypes.h"
+#include "Common/ErrorCode.h"
 
 import std;
 import opensf.common.strings;

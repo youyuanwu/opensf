@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/CompletedAsyncOperation.h"
 #include "Common/FabricComponent.h"
+#include "Common/CompletedAsyncOperation.h"
 #include "Common/FabricNodeConfig.h"
 #include "Common/FabricSerializer.h"
 #include "Common/Path.h"

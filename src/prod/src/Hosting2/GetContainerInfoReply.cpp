@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 
+#include "Common/FabricSerialization.h"
 #include "Common/ErrorCode.h"
 #include "Common/CommonConfig.h"
 #include "Common/ComponentConfig.h"
-#include "Common/FabricSerialization.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "Hosting2/GetContainerInfoReply.h"
 

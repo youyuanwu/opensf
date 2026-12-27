@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/StringUtility.h"
 #include <map>
 #include "Common/AsyncOperation.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
-#include "Common/StringUtility.h"
 #include "Hosting2/OperationStatus.h"
 #include "Hosting2/PendingOperationMap.h"
 

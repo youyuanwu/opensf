@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Naming
 {
     class EnumeratePropertiesToken 
@@ -16,24 +18,24 @@ namespace Naming
 
         EnumeratePropertiesToken(
             std::wstring const & lastEnumeratedPropertyName,
-            _int64 propertiesVersion);
+            int64 propertiesVersion);
 
-        static Common::ErrorCode Create(std::wstring const & escapedToken, __out EnumeratePropertiesToken & token);
+        static Common::ErrorCode Create(std::wstring const & escapedToken, EnumeratePropertiesToken & token);
 
         __declspec(property(get=get_PropertyName)) std::wstring const & LastEnumeratedPropertyName;
         std::wstring const & get_PropertyName() const { return lastEnumeratedPropertyName_; }
 
-        __declspec(property(get=get_PropertiesVersion)) _int64 PropertiesVersion;
-        _int64 get_PropertiesVersion() const { return propertiesVersion_; }
+        __declspec(property(get=get_PropertiesVersion)) int64 PropertiesVersion;
+        int64 get_PropertiesVersion() const { return propertiesVersion_; }
 
         __declspec(property(get=get_IsValid)) bool IsValid;
         bool get_IsValid() const { return isValid_; }
 
-        Common::ErrorCode ToEscapedString(__out std::wstring & escapedToken) const;
+        Common::ErrorCode ToEscapedString(std::wstring & escapedToken) const;
 
         FABRIC_FIELDS_03(lastEnumeratedPropertyName_, propertiesVersion_, isValid_);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(lastEnumeratedPropertyName_)
@@ -43,7 +45,7 @@ namespace Naming
         static std::wstring const Delimiter;
 
         std::wstring lastEnumeratedPropertyName_;
-        _int64 propertiesVersion_;
+        int64 propertiesVersion_;
         bool isValid_;
     };
 }

@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/TraceEvent.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.serialization;

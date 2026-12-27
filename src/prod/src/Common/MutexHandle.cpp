@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/Environment.h"
 #include "Common/MutexHandle.h"
 #include <cctype>
 #include <limits.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
-#include "Common/Environment.h"
 #include "Common/ErrorCode.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"

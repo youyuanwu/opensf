@@ -10,9 +10,9 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
+#include "Common/Stopwatch.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
-#include "Common/Stopwatch.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
 

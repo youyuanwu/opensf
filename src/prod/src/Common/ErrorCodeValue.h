@@ -6,13 +6,11 @@
 #pragma once
 
 #include "Common/EnumTrace.h"
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wignored-attributes"
-#endif
-#include <FabricTypes.h>
-#ifdef __clang__
-#pragma clang diagnostic pop
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.fabrictypes;
+#else
+#include "Common/HResultValues.h"
+#include "ServiceModel/PublicFabricTypes.h"
 #endif
 
 namespace Common
@@ -27,10 +25,10 @@ namespace Common
         enum Enum : int
         {
             // Public ErrorCodes
-            Success = S_OK,
-            InvalidArgument = E_INVALIDARG,
-            AccessDenied = E_ACCESSDENIED,
-            ArgumentNull = E_POINTER,
+            Success = HResultValues::Success,
+            InvalidArgument = HResultValues::InvalidArgument,
+            AccessDenied = HResultValues::AccessDenied,
+            ArgumentNull = HResultValues::ArgumentNull,
             FabricComponentAborted = (int)FABRIC_E_OBJECT_CLOSED,
             GatewayUnreachable = (int)FABRIC_E_GATEWAY_NOT_REACHABLE,
             UserRoleClientCertificateNotConfigured = (int)FABRIC_E_USER_ROLE_CLIENT_CERTIFICATE_NOT_CONFIGURED,
@@ -53,17 +51,17 @@ namespace Common
             NotReady = (int)FABRIC_E_NOT_READY,
             NoWriteQuorum = (int)FABRIC_E_NO_WRITE_QUORUM,
             ObjectClosed = (int)FABRIC_E_OBJECT_CLOSED,
-            OperationCanceled = E_ABORT,
-            OperationFailed = E_FAIL,
+            OperationCanceled = HResultValues::OperationCanceled,
+            OperationFailed = HResultValues::OperationFailed,
             AsyncOperationNotComplete = (int)FABRIC_E_OPERATION_NOT_COMPLETE,
-            OutOfMemory = E_OUTOFMEMORY,
-            NotImplemented = E_NOTIMPL,
+            OutOfMemory = HResultValues::OutOfMemory,
+            NotImplemented = HResultValues::NotImplemented,
             PropertyNotFound = (int)FABRIC_E_PROPERTY_DOES_NOT_EXIST,
             PropertyTooLarge = (int)FABRIC_E_VALUE_TOO_LARGE,
             PropertyValueEmpty = (int)FABRIC_E_VALUE_EMPTY,
             PropertyCheckFailed = (int)FABRIC_E_PROPERTY_CHECK_FAILED,
             EntryTooLarge = (int)FABRIC_E_VALUE_TOO_LARGE,
-            REInvalidEpoch = E_INVALIDARG, // do we need to round trip this through HRESULT?
+            REInvalidEpoch = InvalidArgument, // do we need to round trip this through HRESULT?
             ReconfigurationPending = (int)FABRIC_E_RECONFIGURATION_PENDING,
             REQueueFull = (int)FABRIC_E_REPLICATION_QUEUE_FULL,
             REReplicaAlreadyExists = (int)FABRIC_E_INVALID_OPERATION, // do we need to round trip this through HRESULT?

@@ -5,8 +5,8 @@
 
 module;
 
-#include "Common/ErrorCode.h"
 #include "Transport/Message.h"
+#include "Common/ErrorCode.h"
 
 module opensf.communication.tcp.protocol;
 

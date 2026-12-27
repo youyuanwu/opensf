@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/Timer.h"
 #include <map>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationWaiter.h"
 #include "Common/IpUtility.h"
 #include "Common/RegistryKey.h"
 #include "Common/StringUtility.h"
-#include "Common/Timer.h"
 #include "Common/TraceTaskCodes.h"
 #include "Management/DnsService/config/DnsServiceConfig.h"
 

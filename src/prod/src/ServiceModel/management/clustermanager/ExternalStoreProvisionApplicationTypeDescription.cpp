@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/ParameterValidator.h"
@@ -11,7 +12,6 @@
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
 #include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
 
 import std;

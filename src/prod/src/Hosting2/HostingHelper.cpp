@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/FormatHandler.h"
 #include <map>
 #include "Common/AsyncOperation.h"
 #include "Common/ConfigSettings.h"
 #include "Common/File.h"
 #include "Common/FileWriter.h"
-#include "Common/FormatHandler.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
 #include "Common/TextTraceWriter.h"

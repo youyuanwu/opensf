@@ -1,11 +1,11 @@
 module;
 
 #include "../common/AsyncCallback.h"
+#include "ServiceModel/HealthQueryTypes.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/HMResource.h"
-#include "ServiceModel/HealthQueryTypes.h"
 
 export module opensf.servicemodel.health;
 

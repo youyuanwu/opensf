@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/StringUtility.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationWaiter.h"
 #include "Common/Path.h"
-#include "Common/StringUtility.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/TimeoutHelper.h"
 #include "Common/TraceTaskCodes.h"

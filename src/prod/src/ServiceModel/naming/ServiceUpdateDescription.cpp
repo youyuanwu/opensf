@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <memory>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/StringLiteral.h"
@@ -11,7 +12,6 @@
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/naming/PartitionKind.h"
 
 import std;

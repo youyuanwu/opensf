@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/TraceEventWriter.h"
 #include "TestTypes.h"
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
 #include "ApplicationTypes.h"
 #include "CacheTypes.h"
 #include "Common/WaitHandle.h"
-#include "Common/TraceEventWriter.h"
 #include "Reliability/Failover/common/ReplicaListMessageBody.h"
 #include "Reliability/Failover/common/ServiceTypeNotificationRequestMessageBody.h"
 #include "Reliability/Failover/common/ServiceTypeNotificationReplyMessageBody.h"

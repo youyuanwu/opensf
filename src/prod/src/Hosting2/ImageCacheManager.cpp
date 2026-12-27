@@ -2,11 +2,11 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
+#include "Common/StringUtility.h"
 #include <map>
 #include "Common/AsyncOperation.h"
 #include "Common/Guid.h"
 #include "Common/LinkableAsyncOperation.h"
-#include "Common/StringUtility.h"
 #include "Common/TraceTaskCodes.h"
 
 import std;

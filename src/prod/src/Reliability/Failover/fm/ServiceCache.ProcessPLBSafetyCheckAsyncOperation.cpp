@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCodeValue.h"
 #include "Common/Utility.h"
 #include "Common/macro.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.failover.fm.operations;
 
