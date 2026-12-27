@@ -55,12 +55,7 @@ namespace Naming
 
         std::set<NamingUri> serviceInstanceNames;
 
-        memcpy_s(
-            serviceDescription_.GetRawPointer(),
-            sizeof(FABRIC_SERVICE_DESCRIPTION),
-            description.Description,
-            sizeof(FABRIC_SERVICE_DESCRIPTION)
-            );
+        *serviceDescription_.GetRawPointer() = *description.Description;
 
         switch (description.Description->Kind)
         {
@@ -68,12 +63,9 @@ namespace Naming
             {
                 auto statelessServiceDescription = heap_.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION>();
 
-                memcpy_s(
-                    statelessServiceDescription.GetRawPointer(),
-                    sizeof(FABRIC_STATELESS_SERVICE_DESCRIPTION),
-                    description.Description->Value,
-                    sizeof(FABRIC_STATELESS_SERVICE_DESCRIPTION)
-                    );
+                if (!description.Description->Value) return E_POINTER;
+                *statelessServiceDescription.GetRawPointer() =
+                    *static_cast<FABRIC_STATELESS_SERVICE_DESCRIPTION const *>(description.Description->Value);
 
                 initializationData = statelessServiceDescription->InitializationData;
                 initializationDataSize = statelessServiceDescription->InitializationDataSize;
@@ -100,12 +92,9 @@ namespace Naming
             {
                 auto statefulServiceDescription = heap_.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION>();
 
-                memcpy_s(
-                    statefulServiceDescription.GetRawPointer(),
-                    sizeof(FABRIC_STATEFUL_SERVICE_DESCRIPTION),
-                    description.Description->Value,
-                    sizeof(FABRIC_STATEFUL_SERVICE_DESCRIPTION)
-                    );
+                if (!description.Description->Value) return E_POINTER;
+                *statefulServiceDescription.GetRawPointer() =
+                    *static_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION const *>(description.Description->Value);
 
                 initializationData = statefulServiceDescription->InitializationData;
                 initializationDataSize = statefulServiceDescription->InitializationDataSize;

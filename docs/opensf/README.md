@@ -797,8 +797,10 @@ compares undefined references in each static archive under `lib/` with strong
 global definitions in `libPal.a`. It counts references even when another
 archive member provides a weak fallback. It does not measure header usage.
 
-`Serialization`, `ktlcore` and `ktlfull` must have zero such references.
-Their standalone tests also link without `libPal.a`:
+`Serialization`, `ktlcore`, `ktlfull`, `Federation`, `ServiceModel` and
+`Transport` must have zero direct references. The latter three still link
+against `Common`, which uses `libPal.a`. The standalone serialization and
+KTL tests must also link without `libPal.a`:
 
 ```sh
 cmake --build --preset linux-dev --target SerializationRoundTrip KTimerAwaitableTest

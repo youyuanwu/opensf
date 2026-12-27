@@ -7,6 +7,7 @@
 
 #include <map>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include <ktl.h>
@@ -592,50 +593,21 @@ namespace Common
         template<typename T>
         static ErrorCode Serialize(T &object, __out_opt std::wstring &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
-            ComPointer<JsonWriter> jsonWriter = make_com<JsonWriter>();
-            ByteBufferUPtr bufferUPtr = make_unique<ByteBuffer>();
-            JsonWriterVisitor visitor(jsonWriter.GetRawPointer(), serializerFlags);
+            ByteBufferUPtr bytes;
+            auto error = Serialize(object, bytes, serializerFlags);
+            if (!error.IsSuccess())
+            {
+                return error;
+            }
 
-            HRESULT hr = object.ToJson(visitor);
-            if (FAILED(hr))
+            try
+            {
+                StringUtility::Utf8ToUtf16(std::string(bytes->begin(), bytes->end()), jsonString);
+            }
+            catch (std::range_error const &)
             {
                 return ErrorCodeValue::SerializationError;
             }
-
-            hr = jsonWriter->GetBytes(*bufferUPtr.get());
-            if (FAILED(hr))
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            int ret = MultiByteToWideChar(
-                CP_UTF8,
-                MB_ERR_INVALID_CHARS,
-                (char*)(bufferUPtr->data()),
-                (int)bufferUPtr->size(),
-                nullptr,
-                0);
-
-            if (ret == 0)
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            jsonString.resize(ret, '\0');
-
-            ret = MultiByteToWideChar(
-                CP_UTF8,
-                MB_ERR_INVALID_CHARS,
-                (char*)(bufferUPtr->data()),
-                (int)bufferUPtr->size(),
-                const_cast<WCHAR *>(jsonString.c_str()),
-                ret);
-
-            if (ret == 0)
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
             return ErrorCode::Success();
         }
 
@@ -664,56 +636,23 @@ namespace Common
         template<typename T>
         static ErrorCode Deserialize(T &object, __in std::wstring const &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
-            ByteBufferUPtr bufferUPtr = make_unique<ByteBuffer>();
-#if !defined(PLATFORM_UNIX)
-            DWORD flags = WC_ERR_INVALID_CHARS;
-#else
-            DWORD flags = 0; // CLR PAL does not support WC_ERR_INVALID_CHARS.
-#endif                        
-
-            int ret = WideCharToMultiByte(
-                CP_UTF8,
-                flags,
-                jsonString.c_str(),
-                (int)jsonString.length(),
-                nullptr,
-                0,
-                NULL,
-                NULL);
-
-            if (ret == 0)
+            if (jsonString.empty() || jsonString.find(L'\0') != std::wstring::npos)
             {
                 return ErrorCodeValue::SerializationError;
             }
 
-            bufferUPtr->resize(ret);
-
-            ret = WideCharToMultiByte(
-                CP_UTF8,
-                flags,
-                jsonString.c_str(),
-                (int)jsonString.length(),
-                (char*)(bufferUPtr->data()),
-                ret,
-                NULL,
-                NULL);
-
-            if (ret == 0)
+            std::string utf8;
+            try
+            {
+                StringUtility::Utf16ToUtf8(jsonString, utf8);
+            }
+            catch (std::range_error const &)
             {
                 return ErrorCodeValue::SerializationError;
             }
 
-            JsonReader::InitParams initParams((char*)(bufferUPtr->data()), static_cast<ULONG>(bufferUPtr->size()));
-            ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
-            JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
-
-            HRESULT hr = readerVisitor.Deserialize(object);
-            if (FAILED(hr))
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            return ErrorCode::Success();
+            auto bytes = std::make_unique<ByteBuffer>(utf8.begin(), utf8.end());
+            return Deserialize(object, bytes, serializerFlags);
         }
 
         template<typename T>
@@ -754,47 +693,7 @@ namespace Common
             __in std::wstring const &jsonString,
             JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
-            auto bufferUPtr = make_unique<ByteBuffer>();
-#if !defined(PLATFORM_UNIX)
-            DWORD flags = WC_ERR_INVALID_CHARS;
-#else
-            DWORD flags = 0; // CLR PAL does not support WC_ERR_INVALID_CHARS.
-#endif                        
-
-            int ret = WideCharToMultiByte(
-                CP_UTF8,
-                flags,
-                jsonString.c_str(),
-                (int)jsonString.length(),
-                nullptr,
-                0,
-                NULL,
-                NULL);
-
-            if (ret == 0)
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            bufferUPtr->resize(ret);
-
-            ret = WideCharToMultiByte(
-                CP_UTF8,
-                flags,
-                jsonString.c_str(),
-                (int)jsonString.length(),
-                (char*)(bufferUPtr->data()),
-                ret,
-                NULL,
-                NULL);
-
-            if (ret == 0)
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            Deserialize(object, bufferUPtr, serializerFlags);
-            return ErrorCodeValue::Success;
+            return Deserialize<std::vector<T>>(object, jsonString, serializerFlags);
         }
     };
 }

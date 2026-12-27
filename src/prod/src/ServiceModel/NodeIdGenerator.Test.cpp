@@ -73,6 +73,10 @@ using boost::ut::fatal;
         NodeId id;
         NodeIdGenerator::GenerateFromString(L"WorkerRole1.0", id, L"", true, L"");
         expect(L"f900ff7068c852abf91905604888ed3b" == id.ToString()) << fatal;
+
+        // V2 reverses the low byte of the decimal prefix (12 -> 0x30).
+        expect(NodeIdGenerator::GenerateFromString(L"WorkerRole1. +12suffix", id, L"", true, L"").IsSuccess()) << fatal;
+        expect(((id.IdValue.High >> 48) & 0xff) == 0x30);
     }
 
     void Cases::GenerateV1NodeIdReadRoles()

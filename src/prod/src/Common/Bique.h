@@ -8,9 +8,11 @@
 #include <algorithm>
 #include <atomic>
 #include <iterator>
+#include <limits>
+#include <memory>
+#include <new>
 #include <ranges>
 #include <utility>
-#include <intsafe.h>
 #include <stddef.h>
 #include <winnt.h>
 #include "Common/AssertWF.h"
@@ -19,7 +21,6 @@
 #include "Common/Utility.h"
 #include "Common/IntrusiveList.h"
 #include "Common/IntrusivePtr.h"
-#include "Common/HeapAllocAllocator.h"
 #include "Common/Serialization.h"
 
 #define BIQUE_DEBUG_ASSERT( expr ) ASSERT_IFNOT( expr, COMMON_STRINGIFY( expr ) " is false" )
@@ -87,26 +88,20 @@ namespace Common
             DENY_COPY( BufferListEntry );
             typedef BufferListEntry<T> this_type;
 
+            static constexpr auto allocationAlignment = std::align_val_t{std::max(alignof(BufferData), alignof(T))};
+
             ~BufferListEntry() {}
         public:
             intrusive::list_entry link_;
 
             static this_type * Create( sequence_t start, size_t num_elements )
             {
-                // Workaround for PREfast bug; use static_cast<size_t> here
-                size_t offset = std::max( sizeof( this_type ), static_cast<size_t>(__alignof( T )));
-
-                size_t allocationSize;
-                if (FAILED(SizeTMult(sizeof(T), num_elements, &allocationSize)))
+                // The entry and its aligned element storage share one allocation.
+                constexpr size_t offset = (sizeof(this_type) + alignof(T) - 1) & ~(alignof(T) - 1);
+                if (num_elements > (std::numeric_limits<size_t>::max() - offset) / sizeof(T))
                     throw std::bad_alloc();
 
-                if (FAILED(SizeTAdd(offset, allocationSize, &allocationSize)))
-                    throw std::bad_alloc();
-
-                void* mem = HeapAlloc( GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS, allocationSize);
-                if ( mem == nullptr )
-                    throw std::bad_alloc();
-
+                void* mem = ::operator new(offset + num_elements * sizeof(T), allocationAlignment);
                 T * data = reinterpret_cast<T*>(( byte* )mem + offset );
 
                 return new( mem ) this_type( start, num_elements, data );
@@ -135,7 +130,7 @@ namespace Common
             void OnDestroy()
             {
                 this->~BufferListEntry();
-                HeapFree( GetProcessHeap(), 0, this );
+                ::operator delete(this, allocationAlignment);
             }
 
         private:
@@ -662,68 +657,18 @@ namespace Common
             coding_error_assert( end_.sequence() >= base_type::sequence() );
         }
 
-        template <class t0>
-        void emplace_back( t0 && a0 )
-        {
-            reserve_back( 1 );
-            //end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), std::forward<t0>( a0 ));
-            ++end_; //.increment_do_not_advance();
-        }
-
-        template <class t0, class t1>
-        void emplace_back( t0 && a0, t1 && a1 )
-        {
-            reserve_back( 1 );
-            //end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), std::forward<t0>( a0 ), std::forward<t1>( a1 ));
-            ++end_; //.increment_do_not_advance();
-        }
-
-        template <class t0, class t1, class t2>
-        void emplace_back( t0 && a0, t1 && a1, t2 && a2 )
-        {
-            reserve_back( 1 );
-            //end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), 
-                std::forward<t0>( a0 ), std::forward<t1>( a1 ), std::forward<t2>( a2 ));
-            ++end_; //.increment_do_not_advance();
-        }
-
-        template <class t0, class t1, class t2, class t3>
-        void emplace_back(t0 && a0, t1 && a1, t2 && a2, t3 && a3)
+        template <class... Args>
+        void emplace_back(Args &&... args)
         {
             reserve_back(1);
-            //end_.advance_if_at_end();
-            allocator_.construct(end_.fragment_begin(),
-                std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3));
-            ++end_; //.increment_do_not_advance();
+            std::construct_at(end_.fragment_begin(), std::forward<Args>(args)...);
+            ++end_;
         }
 
         void push_back( T && value )
         {
-            reserve_back( 1 );
-            //end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), std::forward<T>( value ));
-            ++end_; //.increment_do_not_advance();
+            emplace_back(std::move(value));
         }
-        /*
-        void push_back( T const & value )
-        {
-            bool wasEmpty = ( sequence() + capacity() == 0 );
-
-            reserve_after( end(), 1 );
-            if ( wasEmpty )
-            {
-                begin_ = uninitialized_begin();
-                end_ = uninitialized_begin();
-            }
-
-            end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), value );
-            end_.increment_do_not_advance();
-        }
-        */
 
         T const & front() const { return *begin(); }
         T const & back() const { return *--end(); }
@@ -736,7 +681,7 @@ namespace Common
 
         void pop_front()
         {
-            allocator_.destroy( begin().fragment_begin() );
+            std::destroy_at(begin().fragment_begin());
             ++begin_;
         }
 
@@ -844,7 +789,6 @@ namespace Common
 
     private:
         typename bique_base<T, BufferQueue>::iterator begin_, end_;
-        HeapAlloc_allocator<T> allocator_;
 
         friend void UnsafeClearForMove(bique && b)
         {

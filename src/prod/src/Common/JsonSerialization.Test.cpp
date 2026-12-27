@@ -952,7 +952,9 @@ namespace Common
 
         ObjectWithSPtr test2;
         jsonInput = L"{\"ObjectName\":\"name\", \"SPtr\":{\"Kind\":null, \"ObjectName\":null, \"ObjectValue\":\"value\"}}";
+        expect(JsonHelper::Deserialize(test2, jsonInput).IsError(ErrorCodeValue::SerializationError));
 
+        jsonInput = L"{\"ObjectName\":\"name\", \"SPtr\":{\"Kind\":null, \"ObjectName\":null, \"ObjectValue\":\"0\"}}";
         error = JsonHelper::Deserialize(test2, jsonInput);
         expect(error.IsSuccess()) << fatal;
         expect(test2.name_ == L"name") << fatal;
@@ -2316,7 +2318,7 @@ namespace Common
     {
         vector<TempObject> vectorObject;
         vectorObject.push_back(move(TempObject(L"TempObject", 10)));
-        vectorObject.push_back(move(TempObject(L"TempObject1", 11)));
+        vectorObject.push_back(move(TempObject(L"TempObject\u4e2d\U0001f680", 11)));
 
         ByteBufferUPtr data;
         auto error = JsonHelper::Serialize(vectorObject, data);
@@ -2325,6 +2327,13 @@ namespace Common
         vector<TempObject> vectorObject1;
         error = JsonHelper::Deserialize(vectorObject1, data);
         expect(error.IsSuccess()) << fatal;
+
+        wstring text;
+        expect(JsonHelper::Serialize(vectorObject, text).IsSuccess()) << fatal;
+        vector<TempObject> restored;
+        expect(JsonHelper::Deserialize(restored, text).IsSuccess()) << fatal;
+        expect(restored == vectorObject) << fatal;
+        expect(JsonHelper::Deserialize(restored, L"[").IsError(ErrorCodeValue::SerializationError));
     }
 
     static const boost::ut::suite<"JSonSerializationTestSuite"> tests = []

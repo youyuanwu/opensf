@@ -18,6 +18,7 @@
 #include "Transport/FabricActivityHeader.h"
 #include "Transport/AcceptThrottle.h"
 #include "Common/ProcessInfo.h"
+#include "Common/ProcessUtility.h"
 #include "Transport/Throttle.h"
 
 import std;
@@ -816,12 +817,13 @@ void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
         lastReceivedMessages_[1].Id,
         lastReceivedMessages_[1].Actor);
 
+    auto processId = static_cast<DWORD>(ProcessUtility::GetProcessId());
     trace.ReceiveMissingDetected(
         traceId_,
         localAddress_,
         targetAddress_,
         receiveMissingThreshold_,
-        GetCurrentProcessId(),
+        processId,
         lastDispatchedMessages);
 
     if (TcpDatagramTransport::Test_ReceiveMissingAssertDisabled)
@@ -838,7 +840,7 @@ void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
         localAddress_,
         targetAddress_,
         receiveMissingThreshold_,
-        GetCurrentProcessId(),
+        processId,
         lastDispatchedMessages);
 }
 

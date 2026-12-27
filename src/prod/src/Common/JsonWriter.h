@@ -497,6 +497,17 @@ namespace Common
                 m_strBuffer += c1;
                 m_strBuffer += c2;
             }
+            else if ((c & 0xf800) == 0xd800)
+            {
+                // JSON represents a UTF-16 surrogate pair as two \uXXXX escapes.
+                // Encoding either code unit alone as UTF-8 is invalid.
+                static constexpr char hex[] = "0123456789abcdef";
+                m_strBuffer += "\\u";
+                for (int shift = 12; shift >= 0; shift -= 4)
+                {
+                    m_strBuffer += hex[(c >> shift) & 0xf];
+                }
+            }
             else
             {
                 char c1 = (char)(0xe0 | (c >> 12));

@@ -161,6 +161,20 @@ int main()
         expect(eq(registered.load(), -1));
     };
 
+    "BiqueAlignsElementsAndRejectsOversizedBuffers"_test = []
+    {
+        struct alignas(64) Element { int value; };
+        bique<Element> queue(2);
+        queue.emplace_back(42);
+        expect(reinterpret_cast<std::uintptr_t>(&queue.front()) % alignof(Element) == 0);
+        expect(queue.front().value == 42);
+        queue.pop_front();
+
+        expect(throws<std::bad_alloc>([] {
+            Common::detail::BufferListEntry<Element>::Create(0, std::numeric_limits<size_t>::max());
+        }));
+    };
+
     "BiqueRetainsOnlyUnsharedBuffersForReuse"_test = []
     {
         struct Buffer : Common::detail::BufferData

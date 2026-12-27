@@ -12,6 +12,7 @@
 #include "Transport/ListenSocket.h"
 #include "Transport/AcceptThrottle.h"
 #include "Common/ProcessInfo.h"
+#include "Common/ProcessUtility.h"
 #include "Transport/Throttle.h"
 #include "Common/PerformanceCounterSet.h"
 #include "Common/PerformanceProviderDefinition.h"
@@ -99,7 +100,7 @@ void TcpDatagramTransport::Initialize()
     trace.ConnectionIdleTimeoutSet(traceId_, connectionIdleTimeout_.TotalSeconds());
     WriteInfo(Constants::TcpTrace, traceId_, "setting compact threshold to {0}", InitOnceMessageHeaderCompactThreshold());
 
-    auto pci = wformatString("{0}-{1}-{2}-{3}", ::GetCurrentProcessId(), owner_, traceId_, Guid::NewGuid());
+    auto pci = wformatString("{0}-{1}-{2}-{3}", ProcessUtility::GetProcessId(), owner_, traceId_, Guid::NewGuid());
     WriteNoise(Constants::TcpTrace, traceId_, "perf counter: {0}", pci); 
     perfCounters_ = PerfCounters::CreateInstance(pci);
 
@@ -915,7 +916,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
                     SOCKADDR_IN sockAddrIn = {};
                     sockAddrIn.sin_family = AF_INET;
                     sockAddrIn.sin_port = htons(port);
-                    sockAddrIn.sin_addr = in4addr_any;
+                    sockAddrIn.sin_addr.s_addr = htonl(INADDR_ANY);
 
                     Endpoint anyEndpoint((::sockaddr&)sockAddrIn);
                     listenEndpoints_.push_back(anyEndpoint);

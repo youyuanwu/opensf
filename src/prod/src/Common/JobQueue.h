@@ -12,6 +12,9 @@
 #include <utility>
 #include <stddef.h>
 #include <stdint.h>
+#if defined(PLATFORM_UNIX)
+#include <unistd.h>
+#endif
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationFwd.h"
@@ -400,7 +403,11 @@ namespace Common
 
         void Process()
         {
+#if defined(PLATFORM_UNIX)
+            int crtThread = ::gettid();
+#else
             int crtThread = GetCurrentThreadId();
+#endif
 
             if (traceProcessingThreads_)
             {

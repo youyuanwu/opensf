@@ -7,7 +7,7 @@ import sys
 
 
 BASELINE = Path(__file__).with_name("pal_dependencies.txt")
-PAL_FREE = {"Serialization", "ktlcore", "ktlfull"}
+PAL_FREE = {"Serialization", "ktlcore", "ktlfull", "Federation", "ServiceModel", "Transport"}
 STANDALONE = ("src/prod/SerializationRoundTrip", "test/KTimerAwaitableTest")
 
 

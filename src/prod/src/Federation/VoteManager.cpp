@@ -14,6 +14,7 @@
 #include "Common/Threadpool.h"
 #include "Common/ThreadRandom.h"
 #include "Common/File.h"
+#include "Common/WinErrorCategory.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "ktllogger/KtlLoggerPointers.h"
 #include "Store/StoreType.h"
@@ -350,7 +351,7 @@ void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
     LONGLONG kernelCurrentTime;
     if (!leaseAgent.GetLeasingApplicationExpirationTime(&ttlInMilliseconds, &kernelCurrentTime))
     {
-        WriteError(TraceGlobalTickets, "{0}: GetLeasingApplicationExpirationTime() failed with {1}", siteNode_.Id, ::GetLastError());
+        WriteError(TraceGlobalTickets, "{0}: GetLeasingApplicationExpirationTime() failed with {1}", siteNode_.Id, microsoft::GetLastErrorCode().value());
         return;
     }
 
@@ -379,7 +380,7 @@ void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
             TraceTTL,
             "{0}: SetLeasingApplicationExpirationTime() failed with {1}",
             siteNode_.Id,
-            ::GetLastError());
+            microsoft::GetLastErrorCode().value());
     }
     else
     {
