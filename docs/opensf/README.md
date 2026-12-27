@@ -539,8 +539,15 @@ owns local, managed service and token accounts. `SecurityUser` and
 `ISecurityPrincipal` keep their shared identities so existing activation
 managers can use the factory results and cross-cast local users. Domain
 and built-in accounts still have concrete callers outside the factory.
-Use `Common/SecurityPrincipalHelper.h` for the principal operations,
-including those implemented in Hosting.
+Use `Common/SecurityPrincipalHelper.h` for principal operations. Common
+selects Linux or Windows implementations in CMake. Linux SF account policy
+lives in `Common/LinuxAccounts.cpp`, including `WF-Int-` shadow users for
+group comments and the File Store primary-group rules. A group without its
+shadow user returns `InvalidState`: reading a comment neither deletes the
+group nor tells Hosting to create a duplicate. The Linux backend
+passes arguments directly to the account tools and supplies `chpasswd`
+input over stdin. The Hosting2 tests inject a command runner so they never
+provision or delete system accounts.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
@@ -816,8 +823,11 @@ legacy error mapping. Provisioning and shadow-user metadata for Linux group
 comments are not part of `opensf.os`.
 
 `run_process` takes an argument vector starting with the executable, an
-optional environment map (empty by default, not inherited), and an optional
-working directory. It inherits standard streams and waits for the child. A
+optional environment map (empty by default, not inherited), an optional
+working directory and optional stdin data. It inherits standard streams
+unless given nonempty input, which replaces stdin with a pipe followed by
+EOF. Input is limited to `max_process_input` (4096 bytes) because reproc
+writes it before launching the child. The call waits for the child. A
 nonzero exit status is a result, not a launch error. Do not register this
 child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
 user and cgroup setup keep their own process lifecycle.

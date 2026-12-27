@@ -16,6 +16,30 @@ using namespace Common;
 
 StringLiteral const TraceSecurityPrincipalHelper("SecurityPrincipalHelper");
 
+ErrorCode SecurityPrincipalHelper::AcquireMutex(wstring const & mutexName, __out MutexHandleUPtr & mutex)
+{
+    mutex = MutexHandle::CreateUPtr(mutexName);
+    WriteNoise(TraceSecurityPrincipalHelper, "{0}: Wait for mutex", mutexName);
+    auto error = mutex->WaitOne();
+    if (!error.IsSuccess())
+    {
+        WriteTrace(error.ToLogLevel(), TraceSecurityPrincipalHelper,
+            "{0}: Error waiting for mutex: error={1}", mutexName, error);
+    }
+    return error;
+}
+
+wstring SecurityPrincipalHelper::GetMembershipString(vector<wstring> const & membership)
+{
+    wstring result(L"Membership = ");
+    for (size_t i = 0; i < membership.size(); ++i)
+    {
+        if (i) result += L",";
+        result += membership[i];
+    }
+    return result;
+}
+
 ErrorCode SecurityPrincipalHelper::GetMembers(wstring const & accountName, __out vector<wstring> & members)
 {
     auto result = opensf::os::group_members(LookupName(accountName));

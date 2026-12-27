@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityPrincipalHelper.h"
+#include "Common/LinuxAccounts.h"
+#include <cerrno>
 #include <pwd.h>
 
 import std;
@@ -27,23 +29,109 @@ ErrorCode SecurityPrincipalHelper::MissingMembershipError()
 
 namespace
 {
-    // Use argv, not a shell: user and group names are data, not command text.
-    ErrorCode UpdateMembership(vector<string> const & args, bool removing = false)
+    LinuxAccounts Accounts()
     {
-        for (int attempt = 0; attempt <= 5; ++attempt)
-        {
-            if (attempt) this_thread::sleep_for(chrono::milliseconds(100));
-            auto result = opensf::os::run_process(args);
-            if (!result) return ErrorCode::FromErrno(result.error().value());
-            int code = *result;
-            // reproc reports signal termination as 128 + signal; don't retry it.
-            if (code > 128) return ErrorCodeValue::OperationFailed;
-            // Deletion is idempotent; a primary group cannot be removed this way.
-            if (code == 0 || (removing && (code == 3 || code == 6 || code == 7 || code == 8)))
-                return ErrorCodeValue::Success;
-        }
-        return ErrorCodeValue::OperationFailed;
+        return {[](LinuxAccounts::Arguments const & args, string_view input) {
+            return opensf::os::run_process(args, {}, {}, input);
+        }};
     }
+
+    ErrorCode CheckGroup(string const & group)
+    {
+        auto members = opensf::os::group_members(group);
+        if (members) return ErrorCodeValue::Success;
+        if (members.error() == errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
+        return ErrorCode::FromErrno(members.error().value());
+    }
+
+    ErrorCode RemoveProfile(string const & name, SidSPtr const & sid, bool ignoreProfileError)
+    {
+        // A stale SID must not remove a new account that reused the same name.
+        vector<char> storage(1024);
+        passwd entry{}, *user = nullptr;
+        int rc;
+        while ((rc = ::getpwnam_r(name.c_str(), &entry, storage.data(), storage.size(), &user)) == ERANGE)
+            storage.resize(storage.size() * 2);
+        if (rc) return ErrorCode::FromErrno(rc);
+        if (!user) return ErrorCodeValue::Success;
+        if (user->pw_uid == 0 || (sid &&
+            (sid->GetSubAuthority(SID_SUBAUTH_ARRAY_DOMAIN) != SECURITY_LINUX_DOMAIN_RID ||
+             sid->GetSubAuthority(SID_SUBAUTH_ARRAY_UID) != user->pw_uid)))
+        {
+            return ErrorCodeValue::InvalidArgument;
+        }
+        return Accounts().DeleteProfile(name, ignoreProfileError);
+    }
+}
+
+ErrorCode SecurityPrincipalHelper::CreateUserAccount(wstring const & name, wstring const & password, wstring const & comment)
+{
+    return Accounts().CreateUser(LookupName(name), password, StringUtility::Utf16ToUtf8(comment));
+}
+
+ErrorCode SecurityPrincipalHelper::CreateGroupAccount(wstring const & name, wstring const & comment)
+{
+    return Accounts().CreateGroup(LookupName(name), StringUtility::Utf16ToUtf8(comment));
+}
+
+ErrorCode SecurityPrincipalHelper::DeleteUserAccount(wstring const & name)
+{
+    return Accounts().DeleteUser(LookupName(name));
+}
+
+ErrorCode SecurityPrincipalHelper::DeleteUserProfile(wstring const & name, SidSPtr const & sid)
+{
+    return RemoveProfile(LookupName(name), sid, false);
+}
+
+ErrorCode SecurityPrincipalHelper::DeleteUserAccountIgnoreDeleteProfileError(wstring const & name, SidSPtr const & sid)
+{
+    return RemoveProfile(LookupName(name), sid, true);
+}
+
+ErrorCode SecurityPrincipalHelper::DeleteGroupAccount(wstring const & name)
+{
+    return Accounts().DeleteGroup(LookupName(name));
+}
+
+ErrorCode SecurityPrincipalHelper::GetGroupComment(wstring const & accountName, __out wstring & comment)
+{
+    auto name = LookupName(accountName);
+    auto error = CheckGroup(name);
+    if (!error.IsSuccess()) return error;
+    auto result = opensf::os::user_comment(LinuxAccounts::ShadowUser(name));
+    if (!result)
+    {
+        // NotFound tells Hosting to create a new group. This group already exists,
+        // but without its metadata we cannot establish SF ownership.
+        if (result.error() == errc::no_such_file_or_directory) return ErrorCodeValue::InvalidState;
+        return ErrorCode::FromErrno(result.error().value());
+    }
+    comment = StringUtility::Utf8ToUtf16(*result);
+    return ErrorCodeValue::Success;
+}
+
+ErrorCode SecurityPrincipalHelper::UpdateUserComment(wstring const & name, wstring const & comment)
+{
+    return Accounts().UpdateComment(LookupName(name), StringUtility::Utf16ToUtf8(comment));
+}
+
+ErrorCode SecurityPrincipalHelper::UpdateGroupComment(wstring const & accountName, wstring const & comment)
+{
+    auto name = LookupName(accountName);
+    auto error = CheckGroup(name);
+    if (!error.IsSuccess()) return error;
+    return Accounts().UpdateComment(LinuxAccounts::ShadowUser(name), StringUtility::Utf16ToUtf8(comment));
+}
+
+ErrorCode SecurityPrincipalHelper::AddMemberToLocalGroup(wstring const & group, wstring const & user)
+{
+    return Accounts().AddMember(LookupName(group), LookupName(user));
+}
+
+ErrorCode SecurityPrincipalHelper::RemoveMemberFromLocalGroup(wstring const & group, wstring const & user)
+{
+    return Accounts().RemoveMember(LookupName(group), LookupName(user));
 }
 
 ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupName, vector<PSID> const & membersToSet)
@@ -69,24 +157,17 @@ ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupNam
         if (current.error() == errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
         return ErrorCode::FromErrno(current.error().value());
     }
+    auto accounts = Accounts();
     for (auto const & member : *current)
     {
         if (requested.erase(member)) continue;
-        auto error = UpdateMembership({"/usr/bin/gpasswd", "-d", member, "--", name}, true);
+        auto error = accounts.RemoveMember(name, member);
         if (!error.IsSuccess()) return error;
     }
     for (auto const & user : requested)
     {
-        auto error = UpdateMembership({"/usr/sbin/usermod", "-a", "-G", name, "--", user});
+        auto error = accounts.AddMember(name, user, true);
         if (!error.IsSuccess()) return error;
-
-        // File Store service accounts keep their primary group outside the FSS group.
-        bool fileStore = user == "P_FSSUserffffffff" || user == "S_FSSUserffffffff";
-        if (user != "sfuser" && (!fileStore || name == "FSSGroupffffffff"))
-        {
-            error = UpdateMembership({"/usr/sbin/usermod", "-g", name, "--", user});
-            if (!error.IsSuccess()) return error;
-        }
     }
     return ErrorCodeValue::Success;
 }

@@ -22,8 +22,32 @@ namespace
             expect(SecurityPrincipalHelper::GetMembers(missing, names).IsError(ErrorCodeValue::NotFound));
             expect(SecurityPrincipalHelper::GetMembership(missing, names).IsErrno(ERROR_INVALID_PARAMETER));
             expect(SecurityPrincipalHelper::GetUserComment(missing, comment).IsError(ErrorCodeValue::NotFound));
+            expect(SecurityPrincipalHelper::GetGroupComment(missing, comment).IsError(ErrorCodeValue::NotFound));
             expect(names.size() == 1 && names.front() == L"existing");
             expect(comment == L"unchanged");
+        };
+
+        "PrincipalQueries/ExistingGroupWithoutMetadataIsNotMissing"_test = []
+        {
+            std::vector<char> storage(16384);
+            group record{}, *info = nullptr;
+            expect(::getgrgid_r(::getegid(), &record, storage.data(), storage.size(), &info) == 0 && info) << fatal;
+            std::string name = info->gr_name;
+            auto shadow = ("WF-Int-" + name).substr(0, 32);
+            passwd entry{}, *metadata = nullptr;
+            expect(::getpwnam_r(shadow.c_str(), &entry, storage.data(), storage.size(), &metadata) == 0) << fatal;
+            std::wstring comment = L"unchanged";
+            auto error = SecurityPrincipalHelper::GetGroupComment(StringUtility::Utf8ToUtf16(name), comment);
+            if (metadata)
+            {
+                expect(error.IsSuccess());
+                expect(comment == StringUtility::Utf8ToUtf16(metadata->pw_gecos ? metadata->pw_gecos : ""));
+            }
+            else
+            {
+                expect(error.IsError(ErrorCodeValue::InvalidState));
+                expect(comment == L"unchanged");
+            }
         };
 
         "PrincipalQueries/PrimaryGroupAndExplicitMembershipAreDistinct"_test = []

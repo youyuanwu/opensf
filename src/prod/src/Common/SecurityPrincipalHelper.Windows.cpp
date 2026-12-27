@@ -10,7 +10,6 @@
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextWriter.h"
 #include "Common/TraceTaskCodes.h"
 
 import std;
@@ -463,43 +462,6 @@ ErrorCode SecurityPrincipalHelper::UpdateGroupComment(wstring const & accountNam
         return error;
     }
     return ErrorCode(ErrorCodeValue::Success);
-}
-
-ErrorCode SecurityPrincipalHelper::AcquireMutex(wstring const& mutexName, __out MutexHandleUPtr & mutex)
-{
-    mutex = MutexHandle::CreateUPtr(mutexName);
-    WriteNoise(TraceSecurityPrincipalHelper, "{0}: Wait for mutex", mutexName);
-    auto error = mutex->WaitOne();
-    if (!error.IsSuccess())
-    {
-        WriteTrace(
-            error.ToLogLevel(),
-            TraceSecurityPrincipalHelper,
-            "{0}: Error waiting for mutex: error={1}",
-            mutexName,
-            error);
-    }
-
-    return error;
-}
-
-wstring SecurityPrincipalHelper::GetMembershipString(vector<wstring> const& membership)
-{
-    wstring membershipString(L"Membership = ");
-    StringWriter writer(membershipString);
-    for (auto it = membership.begin(); it != membership.end(); ++it)
-    {
-        if(it == membership.begin())
-        {
-            writer.Write("{0}", *it);
-        }
-        else
-        {
-            writer.Write(",{0}", *it);
-        }
-    }
-
-    return membershipString;
 }
 
 ErrorCode SecurityPrincipalHelper::DeleteUsersWithCommentPrefix(wstring const & prefix)

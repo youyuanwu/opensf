@@ -224,7 +224,8 @@ set( LINUX_SOURCES
 if(WIN32)
     set(common_os_sources ../Environment.Windows.cpp ../ProcessUtility.Windows.cpp ../SecurityPrincipalHelper.Windows.cpp)
 else()
-    set(common_os_sources ../Environment.Linux.cpp ../ProcessUtility.Linux.cpp ../SecurityPrincipalHelper.Linux.cpp)
+    set(common_os_sources ../Environment.Linux.cpp ../ProcessUtility.Linux.cpp
+        ../SecurityPrincipalHelper.Linux.cpp ../LinuxAccounts.cpp)
 endif()
 list(APPEND LINUX_SOURCES ${common_os_sources})
 

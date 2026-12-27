@@ -11,6 +11,12 @@ int main(int argc, char ** argv)
     {
         if (os::getenv("OPENSF_PARENT_ONLY")) return 1;
         auto value = os::getenv("OPENSF_CHILD");
+        if (std::string_view(argv[2]) == "stdin")
+        {
+            std::string line;
+            std::getline(std::cin, line);
+            return line == "hello $HOME ; *" && std::cin.get() == std::char_traits<char>::eof() ? 0 : 5;
+        }
         if (std::string_view(argv[2]) == "empty") return value ? 2 : 0;
         if (std::string_view(argv[2]) != "literal $HOME ; *") return 3;
         return value && fs::equivalent(*value, fs::current_path()) ? 37 : 4;
@@ -89,6 +95,17 @@ int main(int argc, char ** argv)
         args.back() = std::string("empty\0more", 10);
         auto invalid = os::run_process(args);
         expect(!invalid && invalid.error() == std::errc::invalid_argument);
+    };
+
+    "ChildReceivesBoundedInputAndEof"_test = []
+    {
+        auto exe = os::executable_path();
+        expect(exe.has_value()) << fatal;
+        std::vector<std::string> args{exe->string(), "--child", "stdin"};
+        auto status = os::run_process(args, {}, {}, "hello $HOME ; *\n");
+        expect(status && *status == 0);
+        auto invalid = os::run_process(args, {}, {}, std::string(os::max_process_input + 1, 'x'));
+        expect(!invalid && invalid.error() == std::errc::message_size);
     };
 
     "ProcessAndThreadIdentity"_test = []

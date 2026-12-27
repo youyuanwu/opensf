@@ -282,10 +282,6 @@ set( LINUX_SOURCES
     ../NodeAvailableImages.cpp
     )
 
-if(NOT WIN32)
-    list(APPEND LINUX_SOURCES ../SecurityPrincipalHelper.cpp)
-endif()
-
 set( LINUX_SOURCES_CRI
     ../ContainerRuntimeHandler.cpp
     ../cri-api.grpc.pb.cc
