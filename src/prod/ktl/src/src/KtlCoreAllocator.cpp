@@ -19,11 +19,6 @@ KtlCoreAllocator::KtlCoreAllocator(KtlSystemBase* const System)
         _HeapEmptyEvent(nullptr),
         _IsLocked(FALSE)
 {
-	#if KTL_USER_MODE
-		#if defined(TRACK_ALLOCATIONS)
-			_TotalAllocations = 0;
-		#endif
-	#endif
 }
 
 KtlCoreAllocator::~KtlCoreAllocator()
@@ -126,7 +121,7 @@ KtlCorePageAlignedAllocator::AllocWithTag(__in size_t Size, __in ULONG Tag)
         InterlockedIncrement64(&_AllocationCount);
 		#if KTL_USER_MODE
 			#if defined(TRACK_ALLOCATIONS)
-				InterlockedAdd64(&_TotalAllocations, Size);;
+				_TotalAllocations += Size;
 			#endif
 		#endif
     }

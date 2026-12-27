@@ -788,6 +788,29 @@ ctest --preset linux-dev -R '^OpenSF\.Synchronization\.Test$'
 `OpenSF.CommonPrimitives.Test` exercises the Common lock, reference-counting
 and threadpool implementations.
 
+## Removing the SF PAL runtime
+
+After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
+CI rejects new archive/symbol pairs against the
+[remaining dependencies](../../opensf/tools/pal_dependencies.txt). The check
+compares undefined references in each static archive under `lib/` with strong
+global definitions in `libPal.a`. It counts references even when another
+archive member provides a weak fallback. It does not measure header usage.
+
+`Serialization`, `ktlcore` and `ktlfull` must have zero such references.
+Their standalone tests also link without `libPal.a`:
+
+```sh
+cmake --build --preset linux-dev --target SerializationRoundTrip KTimerAwaitableTest
+ctest --preset linux-dev -R '^(SerializationRoundTrip|KTimerAwaitable)$'
+```
+
+Replace PAL calls at their use sites, then compare `check_pal.py --snapshot`
+with the inventory and remove the retired entries. Do not move Windows API
+wrappers into another library. KTL's own `ktlpal.cpp` and the shared PAL
+headers are separate dependencies still to retire. Keep the 16-bit `WCHAR`
+wire format and the SDK's COM types and calling conventions intact.
+
 ## Native worker pools
 
 Linux `Common::Threadpool` and KTL system work use separate process-lifetime

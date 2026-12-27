@@ -16,6 +16,8 @@
 
 #if defined(K_UseResumable)
 
+#include <atomic>
+
 namespace ktl
 {
     using ::_delete;
@@ -259,44 +261,31 @@ namespace ktl
     protected:
         template<typename _RetT> friend class AwaitableCompletionSource;
 
-        #pragma warning(disable:4201)
-        union SetState
-        {
-            SHORT volatile   _Value;
-            struct
-            {
-                bool    _ValueWasSet : 1;
-                bool    _ExceptionWasSet : 1;
-                bool    _CancelWasSet : 1;
-            };
-
-            SetState() { _Value = 0; }
-            static __forceinline SetState MakeValueWasSet()      { SetState x; x._ValueWasSet = true; return x; }
-            static __forceinline SetState MakeExceptionWasSet() { SetState x; x._ExceptionWasSet = true; return x; }
-            static __forceinline SetState MakeCancelWasSet()     { SetState x; x._CancelWasSet = true; return x; }
-        };
-        #pragma warning(default:4201)
+        enum class SetState : SHORT { Pending, Value, Exception, Canceled };
 
         //* Common instance state for all AwaitableCompletionSources
     protected:
-        SetState            _setState;
+        std::atomic<SetState> _setState{SetState::Pending};
         KAsyncEvent         _completionSignal;
         std::exception_ptr  _caughtExecption;
 
     protected:
         __forceinline bool TrySetState(SetState NewState) noexcept
         {
-            return (InterlockedCompareExchange16(&_setState._Value, NewState._Value, 0) == 0) ? true : false;
+            // Claim the single writer here; the event publishes its result to waiters.
+            auto expected = SetState::Pending;
+            return _setState.compare_exchange_strong(expected, NewState);
         }
 
         __declspec(noinline) void ThrowIfExcpetionResult()
         {
             KInvariant(_completionSignal.IsSignaled());         // 06/09/2016
-            if (_setState._ExceptionWasSet)
+            auto state = _setState.load();
+            if (state == SetState::Exception)
             {
                 rethrow_exception(_caughtExecption);
             }
-            if (_setState._CancelWasSet)
+            if (state == SetState::Canceled)
             {
                 throw(ktl::Exception(STATUS_CANCELLED));
             }
@@ -315,7 +304,7 @@ namespace ktl
 
         void SetException(const ktl::Exception& Exception)
         {
-            if (TrySetState(SetState::MakeExceptionWasSet()) == false)
+            if (!TrySetState(SetState::Exception))
             {
                 throw ktl::Exception(K_STATUS_API_CLOSED);
             }
@@ -326,7 +315,7 @@ namespace ktl
 
         bool TrySetException(const ktl::Exception& Exception) noexcept
         {
-            if (TrySetState(SetState::MakeExceptionWasSet()) == false)
+            if (!TrySetState(SetState::Exception))
             {
                 return false;
             }
@@ -338,7 +327,7 @@ namespace ktl
 
         void SetCanceled()
         {
-            if (TrySetState(SetState::MakeCancelWasSet()) == false)
+            if (!TrySetState(SetState::Canceled))
             {
                 throw ktl::Exception(K_STATUS_API_CLOSED);
             }
@@ -348,7 +337,7 @@ namespace ktl
 
         bool TrySetCanceled() noexcept
         {
-            if (TrySetState(SetState::MakeCancelWasSet()) == false)
+            if (!TrySetState(SetState::Canceled))
             {
                 return false;
             }
@@ -359,7 +348,7 @@ namespace ktl
 
         bool IsExceptionSet() const noexcept
         {
-            return _setState._ExceptionWasSet;
+            return _setState.load() == SetState::Exception;
         }
     };
 
@@ -379,7 +368,7 @@ namespace ktl
         //* AwaitableCompletionSource<T> specific APIs
         void SetResult(_RetT Result)
         {
-            if (TrySetState(SetState::MakeValueWasSet()) == false)
+            if (!TrySetState(SetState::Value))
             {
                 throw ktl::Exception(K_STATUS_API_CLOSED);
             }
@@ -390,7 +379,7 @@ namespace ktl
 
         bool TrySetResult(_RetT Result) noexcept
         {
-            if (TrySetState(SetState::MakeValueWasSet()) == false)
+            if (!TrySetState(SetState::Value))
             {
                 return false;
             }
@@ -461,7 +450,7 @@ namespace ktl
         //** AwaitableCompletionSource<void> specoific APIs
         void Set()
         {
-            if (TrySetState(SetState::MakeValueWasSet()) == false)
+            if (!TrySetState(SetState::Value))
             {
                 throw ktl::Exception(K_STATUS_API_CLOSED);
             }
@@ -471,7 +460,7 @@ namespace ktl
 
         bool TrySet() noexcept
         {
-            if (TrySetState(SetState::MakeValueWasSet()) == false)
+            if (!TrySetState(SetState::Value))
             {
                 return false;
             }

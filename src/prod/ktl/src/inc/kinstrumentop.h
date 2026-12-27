@@ -36,6 +36,8 @@
 
 #pragma once
 
+#include <atomic>
+
 class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KObject<KInstrumentedComponent>
 {
     K_FORCE_SHARED(KInstrumentedComponent);
@@ -75,13 +77,13 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
             KDbgPrintfInformational("%s: %d Operations, %lld Total Size, %lld Min Size, %lld Max Size, %lld Total ms, %lld Min ms, %lld Max ms, %lld Between Total ms, %lld Between Min ms, %lld Between Max ms",
                                     (PCHAR)(*_ComponentName),
                                     _OperationCount,
-                                    _OperationTotalSize,
+                                    _OperationTotalSize.load(),
                                     _OperationMinSize,
                                     _OperationMaxSize,
-                                    _OperationTotalTime,
+                                    _OperationTotalTime.load(),
                                     _OperationMinTime,
                                     _OperationMaxTime,
-                                    _BetweenOperationTotalTime,
+                                    _BetweenOperationTotalTime.load(),
                                     _BetweenOperationMinTime,
                                     _BetweenOperationMaxTime                                                                        
                                    );
@@ -155,7 +157,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
 
             _LastOperationTime = now;
             
-            InterlockedAdd64(&_BetweenOperationTotalTime, between);
+            _BetweenOperationTotalTime += between;
             
             if (between < _BetweenOperationMinTime)
             {
@@ -180,7 +182,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
 
             InterlockedIncrement(&_OperationCount);
             
-            InterlockedAdd64(&_OperationTotalTime, OperationTime);
+            _OperationTotalTime += OperationTime;
             
             if (OperationTime < _OperationMinTime)
             {
@@ -192,7 +194,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
                 _OperationMaxTime = OperationTime;
             }
             
-            InterlockedAdd64(&_OperationTotalSize, OperationSize);
+            _OperationTotalSize += OperationSize;
 
             if (OperationSize < _OperationMinSize)
             {
@@ -219,17 +221,17 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         ULONGLONG _LastReportTime;
 
         volatile ULONGLONG _SampleStartTime;
-        volatile LONGLONG _OperationTotalTime;
+        std::atomic<LONGLONG> _OperationTotalTime{0};
         volatile ULONGLONG _OperationMinTime;
         volatile ULONGLONG _OperationMaxTime;
 
         volatile LONG _OperationCount;
-        volatile LONGLONG _OperationTotalSize;
+        std::atomic<LONGLONG> _OperationTotalSize{0};
         volatile ULONGLONG _OperationMinSize;
         volatile ULONGLONG _OperationMaxSize;
 
         volatile LONGLONG _LastOperationTime;
-        volatile LONGLONG _BetweenOperationTotalTime;
+        std::atomic<LONGLONG> _BetweenOperationTotalTime{0};
         volatile ULONGLONG _BetweenOperationMinTime;
         volatile ULONGLONG _BetweenOperationMaxTime;
 };

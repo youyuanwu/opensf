@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include <cstring>
+
 // KArray can be instantiated with a type that has overloaded operator &.
 // __builtin_addressof is used to take the address to avoid issues with the overloaded operator.
 // __builtin_addressof is implemented in both VC and Clang/GCC.
@@ -949,9 +951,8 @@ BOOLEAN KArray<T>::RemoveRange(__in ULONG Index, __in ULONG ForCountOf)
             if ((Index + ForCountOf) < _Count)
             {
                 // Blit all elements in the range of [Index + ForCountOf, Count) to [Index, Count - ForCountOf]
-                // __movsb should be safe for this class of overlapped copy
-                __movsb(reinterpret_cast<PUCHAR>(__builtin_addressof(_Array[Index])), 
-                    reinterpret_cast<PUCHAR>(__builtin_addressof(_Array[Index + ForCountOf])), (_Count - Index - ForCountOf) * sizeof(T));
+                std::memmove(__builtin_addressof(_Array[Index]), __builtin_addressof(_Array[Index + ForCountOf]),
+                    (_Count - Index - ForCountOf) * sizeof(T));
             }
 
             // In-place ctor any elements in the interval [_Count - ForCountOf, _Count)

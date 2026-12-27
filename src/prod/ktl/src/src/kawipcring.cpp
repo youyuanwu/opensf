@@ -259,7 +259,7 @@ NTSTATUS KAWIpcRing::LockInternal(
 {
     NTSTATUS status;
     static const ULONGLONG lockAbortThreshold = (60 * 1000);   // one minute
-    ULONGLONG startTicks = GetTickCount64();
+    ULONGLONG startTicks = KNt::GetTickCount64();
     LONG result;
 
     do
@@ -267,7 +267,7 @@ NTSTATUS KAWIpcRing::LockInternal(
         result = InterlockedCompareExchange(&_Ring->Lock, OwnerId, 0);
         if (result != 0) 
         {
-            if ((GetTickCount64() - startTicks) > lockAbortThreshold)
+            if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
             {
                 //
                 // If a lock cannot be acquired within a minute then
