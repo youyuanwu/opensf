@@ -225,7 +225,6 @@ set( LINUX_SOURCES
     ../RuntimeSharingHelper.cpp
     ../SecurityGroup.cpp
     ../SecurityIdentityMap.cpp
-    ../SecurityPrincipalHelper.cpp
     ../SecurityPrincipalInformation.cpp
     ../SecurityPrincipalsProvider.cpp
     ../SecurityUser.cpp
@@ -282,6 +281,10 @@ set( LINUX_SOURCES
     ../GetImagesReply.cpp
     ../NodeAvailableImages.cpp
     )
+
+if(NOT WIN32)
+    list(APPEND LINUX_SOURCES ../SecurityPrincipalHelper.cpp)
+endif()
 
 set( LINUX_SOURCES_CRI
     ../ContainerRuntimeHandler.cpp

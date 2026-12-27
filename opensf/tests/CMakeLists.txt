@@ -1,6 +1,9 @@
 # Upstream tests still use the model round-trip helper and the API proxy module.
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp)
+endif()
 target_link_libraries(Client.Test PRIVATE SfApiModules)
 
 find_package(CLI11 CONFIG REQUIRED)

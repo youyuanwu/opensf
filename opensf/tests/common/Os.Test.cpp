@@ -49,6 +49,23 @@ int main(int argc, char ** argv)
         expect(user && !user->name.empty() && !user->home_directory.empty());
     };
 
+    "AccountQueriesDistinguishMissingAndInvalidNames"_test = []
+    {
+        auto check = [](std::string const & name, std::errc error) {
+            auto groups = os::user_groups(name);
+            auto members = os::group_members(name);
+            auto comment = os::user_comment(name);
+            expect(!groups && groups.error() == error);
+            expect(!members && members.error() == error);
+            expect(!comment && comment.error() == error);
+        };
+        check("os-miss-" + std::to_string(os::process_id()), std::errc::no_such_file_or_directory);
+        check("", std::errc::invalid_argument);
+        auto user = os::current_user();
+        expect(user.has_value()) << fatal;
+        check(user->name + '\0' + "suffix", std::errc::invalid_argument);
+    };
+
     "ChildReceivesOnlyExplicitArgumentsEnvironmentAndDirectory"_test = []
     {
         auto exe = os::executable_path();

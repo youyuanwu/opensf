@@ -44,7 +44,7 @@ target_link_libraries(opensf_os_module PRIVATE asio::asio reproc++ unofficial::w
 if(WIN32)
     set(backend windows)
     target_compile_definitions(opensf_os_module PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(opensf_os_module PRIVATE advapi32 shell32 ole32 uuid)
+    target_link_libraries(opensf_os_module PRIVATE advapi32 netapi32 shell32 ole32 uuid)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE)
     set(backend posix)
 else()

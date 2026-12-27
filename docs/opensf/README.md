@@ -799,13 +799,21 @@ and SF's UTF-16 strings at the Common boundary.
 | --- | --- |
 | `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime and processor count |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
-| `opensf.os.identity` | Effective user's name and home directory, not account provisioning |
+| `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
 
 `opensf::os::getenv` distinguishes an empty value from a missing variable.
 `setenv` stores an empty string; use `unsetenv` to remove a variable. Common
 keeps its historical empty-means-delete behavior.
+
+`group_members`, `user_groups` and `user_comment` are read-only and take
+exact UTF-8 names. A missing account returns `std::errc::no_such_file_or_directory`;
+an empty group or comment is a successful result. On POSIX, `user_groups`
+includes the primary group, while `group_members` lists only explicit members.
+Common's `SecurityPrincipalHelper` retains SF's Linux 32-byte name limit and
+legacy error mapping. Provisioning and shadow-user metadata for Linux group
+comments are not part of `opensf.os`.
 
 `run_process` takes an argument vector starting with the executable, an
 optional environment map (empty by default, not inherited), and an optional

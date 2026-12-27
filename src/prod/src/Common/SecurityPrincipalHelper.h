@@ -48,5 +48,9 @@ namespace Common
         static std::wstring GetMembershipString(std::vector<std::wstring> const& membership);
 
         static Common::ErrorCode AcquireMutex(std::wstring const& mutexName, __out Common::MutexHandleUPtr & mutex);
+
+    private:
+        static std::string LookupName(std::wstring const & name);
+        static Common::ErrorCode MissingMembershipError();
     };
 }
