@@ -1,7 +1,7 @@
-#include <exec/task.hpp>
-#include <opensf/async_com.h>
+#include <FabricCommon.h>
 
 import boost.ut;
+import opensf.async;
 
 namespace
 {
@@ -47,7 +47,7 @@ namespace
         int * destroyed = nullptr;
     };
 
-    auto scalar(com_ptr<Context> context)
+    stdexec::sender auto scalar(com_ptr<Context> context)
     {
         return async_com<int>(
             [context](auto cb, auto out) { return context->begin(cb, out); },

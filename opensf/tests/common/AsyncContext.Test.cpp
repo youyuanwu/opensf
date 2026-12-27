@@ -1,9 +1,7 @@
-#include <exec/static_thread_pool.hpp>
-#include <exec/task.hpp>
-#include <opensf/async_context.h>
-#include <opensf/async_com.h>
+#include <FabricCommon.h>
 
 import boost.ut;
+import opensf.async;
 
 namespace
 {

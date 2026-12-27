@@ -1,11 +1,10 @@
 module;
 
-#include <exec/asio/asio_thread_pool.hpp>
-#include <exec/async_scope.hpp>
-#include <exec/task.hpp>
+#include <asio.hpp>
 
 export module opensf.samples.tcpserver;
 import std;
+import opensf.net;
 
 export namespace OpenSF
 {

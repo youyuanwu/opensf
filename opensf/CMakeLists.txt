@@ -16,15 +16,6 @@ add_library(opensf_net INTERFACE)
 add_library(opensf::net ALIAS opensf_net)
 target_link_libraries(opensf_net INTERFACE opensf::async STDEXEC::asioexec)
 
-add_library(OpenSFTcpServer STATIC samples/TcpServer.cpp)
-set_property(TARGET OpenSFTcpServer PROPERTY CXX_COMPILER_LAUNCHER "")
-set_property(TARGET OpenSFTcpServer PROPERTY CXX_SCAN_FOR_MODULES ON)
-set_source_files_properties(modules/samples/tcpserver.cppm PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
-target_sources(OpenSFTcpServer PUBLIC FILE_SET CXX_MODULES
-    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
-    FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/samples/tcpserver.cppm")
-target_link_libraries(OpenSFTcpServer PUBLIC opensf::net)
-
 add_library(opensf_client INTERFACE)
 add_library(opensf::client ALIAS opensf_client)
 target_link_libraries(opensf_client INTERFACE opensf::async FabricClient)
@@ -34,6 +25,39 @@ add_library(opensf_runtime INTERFACE)
 add_library(opensf::runtime ALIAS opensf_runtime)
 target_include_directories(opensf_runtime INTERFACE "${PROJECT_SOURCE_DIR}/src/prebuilt/internal")
 target_link_libraries(opensf_runtime INTERFACE opensf::async FabricRuntimeShared PkgConfig::ICU_UC)
+
+function(opensf_sdk_module name)
+    set(target "opensf_${name}_module")
+    add_library(${target} STATIC)
+    add_library(opensf::${name}_module ALIAS ${target})
+    target_compile_features(${target} PUBLIC cxx_std_23)
+    set_property(TARGET ${target} PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_compile_options(${target} PRIVATE -fno-delayed-template-parsing)
+    # Match stdexec's workaround for Clang module codegen (llvm/llvm-project#214780).
+    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 24 AND NOT name STREQUAL "com")
+        target_compile_options(${target} PRIVATE -Wno-builtin-macro-redefined -U__cpp_pack_indexing)
+    endif()
+    target_sources(${target} PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/${name}.cppm")
+    target_link_libraries(${target} PUBLIC ${ARGN})
+endfunction()
+
+opensf_sdk_module(stdexec STDEXEC::stdexec)
+opensf_sdk_module(com opensf::com)
+opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)
+opensf_sdk_module(client opensf::client opensf::async_module)
+opensf_sdk_module(runtime opensf::runtime opensf::async_module)
+opensf_sdk_module(net opensf::net opensf::stdexec_module)
+
+add_library(OpenSFTcpServer STATIC samples/TcpServer.cpp)
+set_property(TARGET OpenSFTcpServer PROPERTY CXX_COMPILER_LAUNCHER "")
+set_property(TARGET OpenSFTcpServer PROPERTY CXX_SCAN_FOR_MODULES ON)
+set_source_files_properties(modules/samples/tcpserver.cppm PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+target_sources(OpenSFTcpServer PUBLIC FILE_SET CXX_MODULES
+    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/samples/tcpserver.cppm")
+target_link_libraries(OpenSFTcpServer PUBLIC opensf::net_module)
 
 add_subdirectory(cli)
 add_subdirectory(samples/EchoService)

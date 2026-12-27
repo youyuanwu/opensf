@@ -1,8 +1,7 @@
-#include <exec/asio/asio_thread_pool.hpp>
-#include <exec/asio/use_sender.hpp>
-#include <exec/task.hpp>
+#include <asio.hpp>
 
 import boost.ut;
+import opensf.net;
 import opensf.samples.tcpserver;
 
 namespace

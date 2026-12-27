@@ -1,11 +1,12 @@
 #include <cstdio>
-#include <exec/asio/use_sender.hpp>
-#include <exec/task.hpp>
-#include <opensf/fabric_runtime.h>
+#include <asio.hpp>
+#include <FabricRuntime.h>
 
 #include "retail/native/ShutdownSignal.h"
 
 import std;
+import opensf.net;
+import opensf.runtime;
 import opensf.samples.tcpserver;
 
 namespace

@@ -1,10 +1,8 @@
 #include <cstdio>
 #include <cstdint>
-#include <exec/asio/use_sender.hpp>
-#include <exec/task.hpp>
+#include <asio.hpp>
 #include <asio/experimental/channel.hpp>
-#include <opensf/fabric_runtime.h>
-#include <opensf/key_value_store.h>
+#include <FabricRuntime_.h>
 
 #include "Common/File.h"
 #include "Common/Guid.h"
@@ -15,6 +13,8 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.net;
+import opensf.runtime;
 import opensf.samples.tcpserver;
 
 namespace

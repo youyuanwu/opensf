@@ -1,7 +1,7 @@
-#include <opensf/com.h>
 #include <FabricCommon.h>
 
 import boost.ut;
+import opensf.com;
 
 namespace
 {

@@ -813,6 +813,41 @@ These are build targets, not a deployment. The service processes need
 runtime IPC and the appropriate activation context. The build does not
 stage system application packages or start a daemon.
 
+## Use the OpenSF SDK as C++23 modules
+
+The native build provides module targets alongside the C++20 header targets.
+Enable scanning on the consuming target and link only the layers it uses:
+
+```cmake
+add_executable(my_service main.cpp)
+set_property(TARGET my_service PROPERTY CXX_SCAN_FOR_MODULES ON)
+target_link_libraries(my_service PRIVATE opensf::runtime_module opensf::net_module)
+```
+
+```cpp
+#include <asio.hpp>
+
+import std;
+import opensf.runtime;
+import opensf.net;
+```
+
+| CMake target | Import | API |
+| --- | --- | --- |
+| `opensf::com_module` | `opensf.com` | COM ownership, implementation and HRESULT helpers |
+| `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
+| `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
+| `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
+| `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
+| `opensf::net_module` | `opensf.net` | Asio thread pool and `use_sender`, re-exporting stdexec |
+
+[`opensf.stdexec`](../../opensf/modules/stdexec.cppm) exposes the subset of
+NVIDIA stdexec used by the SDK, not the entire upstream library. Use the
+module imports **instead of** including the corresponding OpenSF, `stdexec/`
+or `exec/` headers in the same translation unit. Include Asio or generated
+Fabric headers before imports when using their raw types or macros.
+See [EchoService](../../opensf/samples/EchoService/main.cpp) for a complete example.
+
 ## Author COM objects in C++20
 
 The header-only [OpenSF COM helpers](../../opensf/include/opensf/com.h)
