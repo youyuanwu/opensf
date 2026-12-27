@@ -11,6 +11,7 @@
 #include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/EntityHealthTypes.h"
 #include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/ReplicatorQueueStatus.h"
 #include "ServiceModel/QueryArgumentMap.h"
 #include "ServiceModel/ClusterHealthQueryDescription.h"
 #include "ServiceModel/NodeHealthQueryDescription.h"
@@ -1960,6 +1961,7 @@ namespace ServiceModelTests
         void HealthChunkPreservesTotalCount();
         void ReplicaHealthStatePublicRoundTrip();
         void HealthSequenceStreamRoundTrip();
+        void ReplicatorQueueStatusRoundTrip();
         void NodeHealthEvaluationRoundTrip();
         void FaultAnalysisNamedPartitionRoundTrip();
         void NodeStopTransitionPublicRoundTrip();
@@ -2216,6 +2218,32 @@ namespace ServiceModelTests
 
         SequenceStreamInformation range(FABRIC_HEALTH_REPORT_KIND_NODE, L"source", instance, 0, 1, 1, 0);
         expect(!range.IsForInstanceUpdate());
+    }
+
+    void Cases::ReplicatorQueueStatusRoundTrip()
+    {
+        FABRIC_REPLICATOR_QUEUE_STATUS input{};
+        input.QueueUtilizationPercentage = 73;
+        input.QueueMemorySize = 0x100000001LL;
+        input.FirstSequenceNumber = FABRIC_INVALID_SEQUENCE_NUMBER;
+        input.CompletedSequenceNumber = 0x100000002LL;
+        input.CommittedSequenceNumber = 0x100000003LL;
+        input.LastSequenceNumber = 0x100000004LL;
+        ReplicatorQueueStatus queue;
+        expect(queue.FromPublicApi(input).IsSuccess()) << fatal;
+        vector<::byte> bytes;
+        expect(FabricSerializer::Serialize(&queue, bytes).IsSuccess()) << fatal;
+        ReplicatorQueueStatus restored;
+        expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
+        ScopedHeap heap;
+        FABRIC_REPLICATOR_QUEUE_STATUS output{};
+        expect(restored.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.QueueUtilizationPercentage == input.QueueUtilizationPercentage);
+        expect(output.QueueMemorySize == input.QueueMemorySize);
+        expect(output.FirstSequenceNumber == input.FirstSequenceNumber);
+        expect(output.CompletedSequenceNumber == input.CompletedSequenceNumber);
+        expect(output.CommittedSequenceNumber == input.CommittedSequenceNumber);
+        expect(output.LastSequenceNumber == input.LastSequenceNumber);
     }
 
     void Cases::NodeHealthEvaluationRoundTrip()
@@ -2651,6 +2679,7 @@ namespace ServiceModelTests
         "ServiceModelSerializerTestSuite/HealthChunkPreservesTotalCount"_test = [] { Cases().HealthChunkPreservesTotalCount(); };
         "ServiceModelSerializerTestSuite/ReplicaHealthStatePublicRoundTrip"_test = [] { Cases().ReplicaHealthStatePublicRoundTrip(); };
         "ServiceModelSerializerTestSuite/HealthSequenceStreamRoundTrip"_test = [] { Cases().HealthSequenceStreamRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ReplicatorQueueStatusRoundTrip"_test = [] { Cases().ReplicatorQueueStatusRoundTrip(); };
         "ServiceModelSerializerTestSuite/NodeHealthEvaluationRoundTrip"_test = [] { Cases().NodeHealthEvaluationRoundTrip(); };
         "ServiceModelSerializerTestSuite/FaultAnalysisNamedPartitionRoundTrip"_test = [] { Cases().FaultAnalysisNamedPartitionRoundTrip(); };
         "ServiceModelSerializerTestSuite/NodeStopTransitionPublicRoundTrip"_test = [] { Cases().NodeStopTransitionPublicRoundTrip(); };

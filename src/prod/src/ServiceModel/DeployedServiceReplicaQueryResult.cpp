@@ -6,10 +6,10 @@
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -82,8 +82,8 @@ DeployedServiceReplicaQueryResult::DeployedServiceReplicaQueryResult(
 }
 
 void DeployedServiceReplicaQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicDeployedServiceReplica) const 
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicDeployedServiceReplica) const
 {
     publicDeployedServiceReplica.Kind = serviceResultKind_;
     if (serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
@@ -101,8 +101,8 @@ void DeployedServiceReplicaQueryResult::ToPublicApi(
 }
 
 void DeployedServiceReplicaQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_QUERY_RESULT_ITEM & statefulService) const
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_QUERY_RESULT_ITEM & statefulService) const
 {
     statefulService.Address = heap.AddString(address_);
     statefulService.CodePackageName = heap.AddString(codePackageName_);
@@ -137,8 +137,8 @@ void DeployedServiceReplicaQueryResult::ToPublicApi(
 }
 
 void DeployedServiceReplicaQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_STATELESS_SERVICE_INSTANCE_QUERY_RESULT_ITEM & statelessService) const
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_STATELESS_SERVICE_INSTANCE_QUERY_RESULT_ITEM & statelessService) const
 {
         statelessService.Address = heap.AddString(address_);
         statelessService.CodePackageName = heap.AddString(codePackageName_);

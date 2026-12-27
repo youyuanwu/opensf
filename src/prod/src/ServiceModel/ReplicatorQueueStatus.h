@@ -16,7 +16,7 @@ namespace ServiceModel
 
         ReplicatorQueueStatus(
             uint queueUtilizationPercentage,
-            LONGLONG queueMemorySize,
+            decltype(FABRIC_REPLICATOR_QUEUE_STATUS::QueueMemorySize) queueMemorySize,
             FABRIC_SEQUENCE_NUMBER firstSequenceNumber,
             FABRIC_SEQUENCE_NUMBER completedSequenceNumber,
             FABRIC_SEQUENCE_NUMBER committedSequenceNumber,
@@ -27,11 +27,11 @@ namespace ServiceModel
         ReplicatorQueueStatus const & operator = (ReplicatorQueueStatus && other);
         
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_REPLICATOR_QUEUE_STATUS & publicResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_REPLICATOR_QUEUE_STATUS & publicResult) const ;
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_REPLICATOR_QUEUE_STATUS & publicResult) ;
+            FABRIC_REPLICATOR_QUEUE_STATUS & publicResult) ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
@@ -55,7 +55,7 @@ namespace ServiceModel
 
     private:
         uint queueUtilizationPercentage_;
-        LONGLONG queueMemorySize_;
+        decltype(FABRIC_REPLICATOR_QUEUE_STATUS::QueueMemorySize) queueMemorySize_;
         FABRIC_SEQUENCE_NUMBER firstSequenceNumber_;
         FABRIC_SEQUENCE_NUMBER completedSequenceNumber_;
         FABRIC_SEQUENCE_NUMBER committedSequenceNumber_;

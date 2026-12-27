@@ -4,9 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -31,13 +32,13 @@ ServiceGroupMemberTypeQueryResult::ServiceGroupMemberTypeQueryResult(
 }
 
 void ServiceGroupMemberTypeQueryResult::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_ITEM & publicServiceGroupMemberTypeQueryResult) const
+    ScopedHeap & heap,
+    FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_ITEM & publicServiceGroupMemberTypeQueryResult) const
 {
     publicServiceGroupMemberTypeQueryResult.ServiceManifestVersion = heap.AddString(serviceManifestVersion_);
 
     auto memberList = heap.AddItem<FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION_LIST>();
-    ULONG const memberListSize = static_cast<const ULONG>(serviceGroupMembers_.size());
+    Common::Win32ULong const memberListSize = static_cast<Common::Win32ULong>(serviceGroupMembers_.size());
     memberList->Count = memberListSize;
 
     if (memberListSize > 0)
@@ -52,7 +53,7 @@ void ServiceGroupMemberTypeQueryResult::ToPublicApi(
     }
     else
     {
-        memberList->Items = NULL;
+        memberList->Items = nullptr;
     }
 
     publicServiceGroupMemberTypeQueryResult.ServiceGroupMemberTypeDescription = memberList.GetRawPointer();

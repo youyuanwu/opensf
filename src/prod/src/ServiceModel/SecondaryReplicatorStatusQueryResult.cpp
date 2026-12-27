@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -101,8 +101,8 @@ SecondaryReplicatorStatusQueryResult const & SecondaryReplicatorStatusQueryResul
 }
 
 ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
+    ScopedHeap & heap,
+    FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
 {
     ErrorCode ec;
 
@@ -126,7 +126,7 @@ ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
                 secondaryResult->LastReplicationOperationReceivedTimeUtc = this->lastReplicationOperationReceivedTime_.AsFileTime;
                 secondaryResult->LastCopyOperationReceivedTimeUtc = this->lastCopyOperationReceivedTime_.AsFileTime;
                 secondaryResult->LastAcknowledgementSentTimeUtc = this->lastAcknowledgementSentTime_.AsFileTime;
-                secondaryResult->IsInBuild = this->isInBuild_ ? TRUE : FALSE;
+                secondaryResult->IsInBuild = this->isInBuild_;
 
                 publicResult.Role = this->role_;
                 publicResult.Value = secondaryResult.GetRawPointer();
@@ -142,7 +142,7 @@ ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
 }
 
 ErrorCode SecondaryReplicatorStatusQueryResult::FromPublicApi(
-    __in FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
+    FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
 {
     if (publicResult.Value == nullptr)
     {

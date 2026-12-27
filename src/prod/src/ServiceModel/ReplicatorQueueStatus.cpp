@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -18,16 +19,16 @@ using namespace ServiceModel;
 ReplicatorQueueStatus::ReplicatorQueueStatus()
     : queueUtilizationPercentage_(0)
     , queueMemorySize_(0)
-    , firstSequenceNumber_(-1)
-    , completedSequenceNumber_(-1)
-    , committedSequenceNumber_(-1)
-    , lastSequenceNumber_(-1)
+    , firstSequenceNumber_(opensf::invalid_sequence_number)
+    , completedSequenceNumber_(opensf::invalid_sequence_number)
+    , committedSequenceNumber_(opensf::invalid_sequence_number)
+    , lastSequenceNumber_(opensf::invalid_sequence_number)
 {
 }
 
 ReplicatorQueueStatus::ReplicatorQueueStatus(
     uint queueUtilizationPercentage,
-    LONGLONG queueMemorySize,
+    decltype(FABRIC_REPLICATOR_QUEUE_STATUS::QueueMemorySize) queueMemorySize,
     FABRIC_SEQUENCE_NUMBER firstSequenceNumber,
     FABRIC_SEQUENCE_NUMBER completedSequenceNumber,
     FABRIC_SEQUENCE_NUMBER committedSequenceNumber,
@@ -67,10 +68,10 @@ ReplicatorQueueStatus const & ReplicatorQueueStatus::operator = (ReplicatorQueue
 }
 
 ErrorCode ReplicatorQueueStatus::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_REPLICATOR_QUEUE_STATUS & publicResult) const
+    ScopedHeap & heap,
+    FABRIC_REPLICATOR_QUEUE_STATUS & publicResult) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     publicResult.QueueUtilizationPercentage = this->queueUtilizationPercentage_;
     publicResult.CommittedSequenceNumber = this->committedSequenceNumber_;
     publicResult.CompletedSequenceNumber = this->completedSequenceNumber_;
@@ -82,7 +83,7 @@ ErrorCode ReplicatorQueueStatus::ToPublicApi(
 }
 
 ErrorCode ReplicatorQueueStatus::FromPublicApi(
-    __in FABRIC_REPLICATOR_QUEUE_STATUS & publicResult)
+    FABRIC_REPLICATOR_QUEUE_STATUS & publicResult)
 {
     this->committedSequenceNumber_ = publicResult.CommittedSequenceNumber;
     this->completedSequenceNumber_ = publicResult.CompletedSequenceNumber;

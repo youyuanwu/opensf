@@ -57,8 +57,8 @@ namespace ServiceModel
         void put_IsServiceGroup(bool isServiceGroup) { isServiceGroup_ = isServiceGroup; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_SERVICE_QUERY_RESULT_ITEM & publicServiceQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_SERVICE_QUERY_RESULT_ITEM & publicServiceQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
@@ -68,7 +68,7 @@ namespace ServiceModel
         //
         std::wstring CreateContinuationToken() const override;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_SERVICE_QUERY_RESULT_ITEM const& publiServiceQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_QUERY_RESULT_ITEM const& publiServiceQueryResult);
 
         __declspec(property(get=get_ServiceName)) Common::Uri const &ServiceName;
         Common::Uri const& get_ServiceName() const { return serviceName_; }

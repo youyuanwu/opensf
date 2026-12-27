@@ -26,10 +26,10 @@ namespace ServiceModel
         ReplicaLoadInformationQueryResult const & operator = (ReplicaLoadInformationQueryResult && other);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_REPLICA_LOAD_INFORMATION & ) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_REPLICA_LOAD_INFORMATION & ) const ;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_REPLICA_LOAD_INFORMATION const& );
+        Common::ErrorCode FromPublicApi(FABRIC_REPLICA_LOAD_INFORMATION const& );
              
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)

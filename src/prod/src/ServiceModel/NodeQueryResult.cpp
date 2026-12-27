@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -62,7 +62,7 @@ NodeQueryResult::NodeQueryResult(
     uint64 instanceId,
     NodeDeactivationQueryResult && nodeDeactivationInfo,
     unsigned short httpGatewayPort,
-    ULONG clusterConnectionPort,
+    Common::Win32ULong clusterConnectionPort,
     bool isStopped)
     : nodeName_(nodeName)
     , ipAddressOrFQDN_(ipAddressOrFQDN)
@@ -152,8 +152,8 @@ NodeQueryResult::~NodeQueryResult()
 }
 
 void NodeQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_NODE_QUERY_RESULT_ITEM & publicNodeQueryResult) const
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_QUERY_RESULT_ITEM & publicNodeQueryResult) const
 {
     publicNodeQueryResult.NodeName = heap.AddString(nodeName_);
     publicNodeQueryResult.IpAddressOrFQDN = heap.AddString(ipAddressOrFQDN_);
@@ -163,7 +163,7 @@ void NodeQueryResult::ToPublicApi(
     publicNodeQueryResult.NodeStatus = nodeStatus_;
     publicNodeQueryResult.NodeUpTimeInSeconds = nodeUpTimeInSeconds_;
     publicNodeQueryResult.AggregatedHealthState = healthState_;
-    publicNodeQueryResult.IsSeedNode = isSeedNode_ ? TRUE : FALSE;
+    publicNodeQueryResult.IsSeedNode = isSeedNode_;
     publicNodeQueryResult.UpgradeDomain = heap.AddString(upgradeDomain_);
     publicNodeQueryResult.FaultDomain = heap.AddString(faultDomain_);
 
@@ -189,7 +189,7 @@ void NodeQueryResult::ToPublicApi(
     auto publicNodeQueryResultEx6 = heap.AddItem<FABRIC_NODE_QUERY_RESULT_ITEM_EX6>();
     publicNodeQueryResultEx6->NodeUpAt = nodeUpAt_.get_AsFileTime();
     publicNodeQueryResultEx6->NodeDownAt = nodeDownAt_.get_AsFileTime();
-    publicNodeQueryResultEx6->Reserved = NULL;
+    publicNodeQueryResultEx6->Reserved = nullptr;
 
     publicNodeQueryResultEx5->Reserved = publicNodeQueryResultEx6.GetRawPointer();
     publicNodeQueryResultEx4->Reserved = publicNodeQueryResultEx5.GetRawPointer();
@@ -198,7 +198,7 @@ void NodeQueryResult::ToPublicApi(
     publicNodeQueryResult.Reserved = publicNodeQueryResultEx1.GetRawPointer();
 }
 
-ErrorCode NodeQueryResult::FromPublicApi(__in FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult)
+ErrorCode NodeQueryResult::FromPublicApi(FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult)
 {
     nodeName_ = publicNodeQueryResult.NodeName;
     ipAddressOrFQDN_ = publicNodeQueryResult.IpAddressOrFQDN;
@@ -212,17 +212,17 @@ ErrorCode NodeQueryResult::FromPublicApi(__in FABRIC_NODE_QUERY_RESULT_ITEM cons
     upgradeDomain_ = publicNodeQueryResult.UpgradeDomain;
     faultDomain_ = publicNodeQueryResult.FaultDomain;
 
-    if (publicNodeQueryResult.Reserved != NULL)
+    if (publicNodeQueryResult.Reserved != nullptr)
     {
         FABRIC_NODE_QUERY_RESULT_ITEM_EX1 * publicNodeQueryResultEx1 = (FABRIC_NODE_QUERY_RESULT_ITEM_EX1*) publicNodeQueryResult.Reserved;
         nodeId_.FromPublicApi(publicNodeQueryResultEx1->NodeId);
 
-        if(publicNodeQueryResultEx1->Reserved != NULL)
+        if(publicNodeQueryResultEx1->Reserved != nullptr)
         {
             FABRIC_NODE_QUERY_RESULT_ITEM_EX2 * publicNodeQueryResultEx2 = (FABRIC_NODE_QUERY_RESULT_ITEM_EX2*) publicNodeQueryResultEx1->Reserved;
             instanceId_ = publicNodeQueryResultEx2->NodeInstanceId;
 
-            if (publicNodeQueryResultEx2->Reserved != NULL)
+            if (publicNodeQueryResultEx2->Reserved != nullptr)
             {
                 FABRIC_NODE_QUERY_RESULT_ITEM_EX3 * publicNodeQueryResultEx3 = (FABRIC_NODE_QUERY_RESULT_ITEM_EX3*)publicNodeQueryResultEx2->Reserved;
                 ErrorCode error = nodeDeactivationInfo_.FromPublicApi(*publicNodeQueryResultEx3->NodeDeactivationInfo);
@@ -231,17 +231,17 @@ ErrorCode NodeQueryResult::FromPublicApi(__in FABRIC_NODE_QUERY_RESULT_ITEM cons
                     return error;
                 }
 
-                if(publicNodeQueryResultEx3->Reserved != NULL)
+                if(publicNodeQueryResultEx3->Reserved != nullptr)
                 {
                     FABRIC_NODE_QUERY_RESULT_ITEM_EX4 * publicNodeQueryResultEx4 = (FABRIC_NODE_QUERY_RESULT_ITEM_EX4*)publicNodeQueryResultEx3->Reserved;
                     isStopped_ = publicNodeQueryResultEx4->IsStopped ? true : false;
 
-                    if(publicNodeQueryResultEx4->Reserved != NULL)
+                    if(publicNodeQueryResultEx4->Reserved != nullptr)
                     {
                         FABRIC_NODE_QUERY_RESULT_ITEM_EX5 * publicNodeQueryResultEx5 = (FABRIC_NODE_QUERY_RESULT_ITEM_EX5*)publicNodeQueryResultEx4->Reserved;
                         nodeDownTimeInSeconds_ = publicNodeQueryResultEx5->NodeDownTimeInSeconds;
 
-                        if(publicNodeQueryResultEx5->Reserved != NULL)
+                        if(publicNodeQueryResultEx5->Reserved != nullptr)
                         {
                             FABRIC_NODE_QUERY_RESULT_ITEM_EX6 * publicNodeQueryResultEx6 = (FABRIC_NODE_QUERY_RESULT_ITEM_EX6*)publicNodeQueryResultEx5->Reserved;
                             nodeUpAt_ =  DateTime(publicNodeQueryResultEx6->NodeUpAt);

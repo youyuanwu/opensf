@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -128,8 +128,8 @@ void ServicePartitionQueryResult::SetRenameAsPrimaryEpoch(bool renameAsPrimaryEp
 }
 
 void ServicePartitionQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM & publicServicePartitionQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM & publicServicePartitionQueryResult) const
 {
     publicServicePartitionQueryResult.Kind = serviceResultKind_;
 
@@ -165,7 +165,7 @@ void ServicePartitionQueryResult::ToPublicApi(
     }
 }
 
-ErrorCode ServicePartitionQueryResult::FromPublicApi(__in FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM const& partitionQueryResult)
+ErrorCode ServicePartitionQueryResult::FromPublicApi(FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM const& partitionQueryResult)
 {
     ErrorCode error = ErrorCode::Success();
     serviceResultKind_ = partitionQueryResult.Kind;

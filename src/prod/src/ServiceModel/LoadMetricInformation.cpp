@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -143,11 +143,11 @@ LoadMetricInformation const & LoadMetricInformation::operator=(LoadMetricInforma
     return *this;
 }
 
-void LoadMetricInformation::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_LOAD_METRIC_INFORMATION & publicValue) const
+void LoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_LOAD_METRIC_INFORMATION & publicValue) const
 {
     publicValue.Name = heap.AddString(name_);
-    publicValue.IsBalancedAfter = isBlanacedAfter_ ? TRUE : FALSE;
-    publicValue.IsBalancedBefore = isBlanacedBefore_ ? TRUE : FALSE;
+    publicValue.IsBalancedAfter = isBlanacedAfter_;
+    publicValue.IsBalancedBefore = isBlanacedBefore_;
     publicValue.DeviationAfter = deviationAfter_;
     publicValue.DeviationBefore = deviationBefore_;
     publicValue.BalancingThreshold = balancingThreshold_;
@@ -178,15 +178,15 @@ void LoadMetricInformation::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_LOA
     publicValueEx3->ClusterCapacityRemaining = clusterCapacityRemaining_;
     publicValueEx3->MaximumNodeLoad = maximumNodeLoad_;
     publicValueEx3->MinimumNodeLoad = minimumNodeLoad_;
-    publicValueEx3->Reserved = NULL;
+    publicValueEx3->Reserved = nullptr;
 
     publicValueEx2->Reserved = publicValueEx3.GetRawPointer();
 }
 
-Common::ErrorCode LoadMetricInformation::FromPublicApi(__in FABRIC_LOAD_METRIC_INFORMATION const & publicValue)
+Common::ErrorCode LoadMetricInformation::FromPublicApi(FABRIC_LOAD_METRIC_INFORMATION const & publicValue)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicValue.Name, false, name_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ErrorCode::FromHResult(hr);
     }
@@ -198,12 +198,12 @@ Common::ErrorCode LoadMetricInformation::FromPublicApi(__in FABRIC_LOAD_METRIC_I
     balancingThreshold_ = publicValue.BalancingThreshold;
 
     hr = StringUtility::LpcwstrToWstring(publicValue.Action, false, action_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ErrorCode::FromHResult(hr);
     }
 
-    if (publicValue.Reserved != NULL)
+    if (publicValue.Reserved != nullptr)
     {
         FABRIC_LOAD_METRIC_INFORMATION_EX1 const & publicValueEx1 =
             *(static_cast<FABRIC_LOAD_METRIC_INFORMATION_EX1*>(publicValue.Reserved));
@@ -211,7 +211,7 @@ Common::ErrorCode LoadMetricInformation::FromPublicApi(__in FABRIC_LOAD_METRIC_I
         clusterCapacity_ = publicValueEx1.ClusterCapacity;
         clusterLoad_ = publicValueEx1.ClusterLoad;
 
-        if (publicValueEx1.Reserved != NULL)
+        if (publicValueEx1.Reserved != nullptr)
         {
             FABRIC_LOAD_METRIC_INFORMATION_EX2 const & publicValueEx2 =
                 *(static_cast<FABRIC_LOAD_METRIC_INFORMATION_EX2*>(publicValueEx1.Reserved));
@@ -226,7 +226,7 @@ Common::ErrorCode LoadMetricInformation::FromPublicApi(__in FABRIC_LOAD_METRIC_I
             maxNodeLoadValue_ = publicValueEx2.MaxNodeLoadValue;
             maxNodeLoadNodeId_.FromPublicApi(publicValueEx2.MaxNodeLoadNodeId);
 
-            if (publicValueEx2.Reserved != NULL)
+            if (publicValueEx2.Reserved != nullptr)
             {
                 FABRIC_LOAD_METRIC_INFORMATION_EX3 const & publicValueEx3 =
                     *(static_cast<FABRIC_LOAD_METRIC_INFORMATION_EX3*>(publicValueEx2.Reserved));

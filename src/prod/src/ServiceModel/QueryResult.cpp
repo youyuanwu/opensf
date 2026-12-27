@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -72,7 +72,7 @@ QueryResult::~QueryResult()
 {
 }
 
-void QueryResult::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_QUERY_RESULT & queryResult)
+void QueryResult::ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT & queryResult)
 {
     queryResult.Kind = resultKind_;
    
@@ -90,6 +90,6 @@ void QueryResult::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_QUERY
     }
     else
     {
-        queryResult.Value = NULL;
+        queryResult.Value = nullptr;
     }
 }

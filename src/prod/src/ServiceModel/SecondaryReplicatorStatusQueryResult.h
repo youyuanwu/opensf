@@ -35,11 +35,11 @@ namespace ServiceModel
         SecondaryReplicatorStatusQueryResult const & operator = (SecondaryReplicatorStatusQueryResult && other);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const ;
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult) ;
+            FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult) ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

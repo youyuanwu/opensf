@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -36,8 +35,8 @@ ServiceTypeQueryResult::ServiceTypeQueryResult(
 }
 
 void ServiceTypeQueryResult::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM & publicServiceTypeQueryResult) const
+    ScopedHeap & heap,
+    FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM & publicServiceTypeQueryResult) const
 {
     publicServiceTypeQueryResult.ServiceManifestVersion = heap.AddString(serviceManifestVersion_);
 
@@ -52,10 +51,10 @@ void ServiceTypeQueryResult::ToPublicApi(
 
     auto publicServiceTypeQueryResultEx2 = heap.AddItem<FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM_EX2>();
     publicServiceTypeQueryResultEx1->Reserved = publicServiceTypeQueryResultEx2.GetRawPointer();
-    publicServiceTypeQueryResultEx2->IsServiceGroup = isServiceGroup_ ? TRUE : FALSE;
+    publicServiceTypeQueryResultEx2->IsServiceGroup = isServiceGroup_;
 }
 
-ErrorCode ServiceTypeQueryResult::FromPublicApi(__in FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM const& publicServiceTypeQueryResult)
+ErrorCode ServiceTypeQueryResult::FromPublicApi(FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM const& publicServiceTypeQueryResult)
 {
     auto hr = StringUtility::LpcwstrToWstring(
         publicServiceTypeQueryResult.ServiceManifestVersion,
@@ -63,9 +62,9 @@ ErrorCode ServiceTypeQueryResult::FromPublicApi(__in FABRIC_SERVICE_TYPE_QUERY_R
         ParameterValidator::MinStringSize,
         ParameterValidator::MaxFilePathSize,
         serviceManifestVersion_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-    if (publicServiceTypeQueryResult.Reserved != NULL)
+    if (publicServiceTypeQueryResult.Reserved != nullptr)
     {
         auto publicServiceTypeQueryResultEx = reinterpret_cast<FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM_EX1 *>(publicServiceTypeQueryResult.Reserved);
 
@@ -75,9 +74,9 @@ ErrorCode ServiceTypeQueryResult::FromPublicApi(__in FABRIC_SERVICE_TYPE_QUERY_R
             ParameterValidator::MinStringSize,
             ParameterValidator::MaxFilePathSize,
             serviceManifestName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-        if (publicServiceTypeQueryResultEx->Reserved != NULL)
+        if (publicServiceTypeQueryResultEx->Reserved != nullptr)
         {
             auto publicServiceTypeQueryResultEx2 = reinterpret_cast<FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM_EX2 *>(publicServiceTypeQueryResultEx->Reserved);
 

@@ -4,9 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -45,12 +46,12 @@ ServiceGroupMemberQueryResult const & ServiceGroupMemberQueryResult::operator = 
 }
 
 void ServiceGroupMemberQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_ITEM & publicServiceGroupMemberQueryResult) const
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_ITEM & publicServiceGroupMemberQueryResult) const
 {
     publicServiceGroupMemberQueryResult.ServiceName = heap.AddString(serviceName_.ToString());
     
-    ULONG length = static_cast<ULONG>(serviceGroupMemberDescriptions_.size());
+    Common::Win32ULong length = static_cast<Common::Win32ULong>(serviceGroupMemberDescriptions_.size());
     auto publicArray = heap.AddArray<FABRIC_SERVICE_GROUP_MEMBER_MEMBER_QUERY_RESULT_ITEM>(length);
 
     for (int i = 0; i < serviceGroupMemberDescriptions_.size(); i++)

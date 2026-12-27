@@ -35,8 +35,8 @@ namespace ServiceModel
         FABRIC_TEST_COMMAND_TYPE get_TestCommandType() const { return testCommandType_; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out TEST_COMMAND_QUERY_RESULT_ITEM & publicApplicationQueryResult) const ;
+            Common::ScopedHeap & heap,
+            TEST_COMMAND_QUERY_RESULT_ITEM & publicApplicationQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

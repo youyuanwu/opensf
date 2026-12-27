@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -35,10 +35,10 @@ ReconfigurationInformation::ReconfigurationInformation(
 }
 
 void ReconfigurationInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT & reconfigurationInformationQueryResult) const
+    Common::ScopedHeap & heap,
+    FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT & reconfigurationInformationQueryResult) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     reconfigurationInformationQueryResult.PreviousConfigurationRole = previousConfigurationRole_;
     reconfigurationInformationQueryResult.ReconfigurationPhase = reconfigurationPhase_;
     reconfigurationInformationQueryResult.ReconfigurationType = reconfigurationType_;

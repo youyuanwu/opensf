@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -87,7 +87,7 @@ NodeLoadMetricInformation const & NodeLoadMetricInformation::operator=(NodeLoadM
     return *this;
 }
 
-void NodeLoadMetricInformation::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_NODE_LOAD_METRIC_INFORMATION & publicValue) const
+void NodeLoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_NODE_LOAD_METRIC_INFORMATION & publicValue) const
 {
     publicValue.Name = heap.AddString(name_);
     publicValue.NodeCapacity = nodeCapacity_;
@@ -105,15 +105,15 @@ void NodeLoadMetricInformation::ToPublicApi(__in ScopedHeap & heap, __out FABRIC
     publicValueEx2->CurrentNodeLoad = currentNodeLoad_;
     publicValueEx2->NodeCapacityRemaining = nodeCapacityRemaining_;
     publicValueEx2->BufferedNodeCapacityRemaining = bufferedNodeCapacityRemaining_;
-    publicValueEx2->Reserved = NULL;
+    publicValueEx2->Reserved = nullptr;
 
     publicValueEx1->Reserved = publicValueEx2.GetRawPointer();
 }
 
-Common::ErrorCode NodeLoadMetricInformation::FromPublicApi(__in FABRIC_NODE_LOAD_METRIC_INFORMATION const & publicValue)
+Common::ErrorCode NodeLoadMetricInformation::FromPublicApi(FABRIC_NODE_LOAD_METRIC_INFORMATION const & publicValue)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicValue.Name, false, name_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ErrorCode::FromHResult(hr);
     }
@@ -123,7 +123,7 @@ Common::ErrorCode NodeLoadMetricInformation::FromPublicApi(__in FABRIC_NODE_LOAD
     nodeRemainingCapacity_ = publicValue.NodeRemainingCapacity;
     isCapacityViolation_ = publicValue.IsCapacityViolation ? true : false;;
 
-    if (publicValue.Reserved != NULL)
+    if (publicValue.Reserved != nullptr)
     {
         FABRIC_NODE_LOAD_METRIC_INFORMATION_EX1 const & publicValueEx1 =
             *(static_cast<FABRIC_NODE_LOAD_METRIC_INFORMATION_EX1*>(publicValue.Reserved));
@@ -131,7 +131,7 @@ Common::ErrorCode NodeLoadMetricInformation::FromPublicApi(__in FABRIC_NODE_LOAD
         nodeBufferedCapacity_ = publicValueEx1.NodeBufferedCapacity;
         nodeRemainingBufferedCapacity_ = publicValueEx1.NodeRemainingBufferedCapacity;
 
-        if (publicValueEx1.Reserved != NULL)
+        if (publicValueEx1.Reserved != nullptr)
         {
             // get double values
             FABRIC_NODE_LOAD_METRIC_INFORMATION_EX2 const & publicValueEx2 =

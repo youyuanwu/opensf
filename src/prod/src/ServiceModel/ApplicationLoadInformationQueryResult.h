@@ -48,10 +48,10 @@ namespace ServiceModel
         void put_ApplicationLoadMetricInformation(std::vector<ServiceModel::ApplicationLoadMetricInformation> && applicationLoadMetricInformation) { applicationLoadMetricInformation_ = move(applicationLoadMetricInformation); }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_APPLICATION_LOAD_INFORMATION & publicApplicationQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_APPLICATION_LOAD_INFORMATION & publicApplicationQueryResult) const ;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_APPLICATION_LOAD_INFORMATION const& publicApplicationQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_LOAD_INFORMATION const& publicApplicationQueryResult);
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

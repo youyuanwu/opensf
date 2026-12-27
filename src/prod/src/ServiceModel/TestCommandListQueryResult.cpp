@@ -4,10 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -51,8 +52,8 @@ TestCommandListQueryResult & TestCommandListQueryResult::operator = (TestCommand
 }
 
 void TestCommandListQueryResult::ToPublicApi(
-    __in Common::ScopedHeap &, 
-    __out TEST_COMMAND_QUERY_RESULT_ITEM & publicResult) const 
+    Common::ScopedHeap &,
+    TEST_COMMAND_QUERY_RESULT_ITEM & publicResult) const
 {
     publicResult.OperationId = operationId_.AsGUID();
     publicResult.TestCommandState = testCommandState_;
@@ -68,8 +69,8 @@ std::wstring TestCommandListQueryResult::ToString() const
 {   
     return wformatString("OperationId = '{0}', State = '{1}', ActionType = '{2}'",
         operationId_,
-        (DWORD)testCommandState_,
-        (DWORD)testCommandType_);
+        static_cast<Common::Win32ULong>(testCommandState_),
+        static_cast<Common::Win32ULong>(testCommandType_));
 }
 
 
