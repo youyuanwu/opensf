@@ -2,17 +2,22 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "RolloutOperationTypes.h"
+#include <map>
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
+#include "Common/Timer.h"
+#include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.clustermanager.operations;
+
 #include "DeleteApplicationContextAsyncOperation.h"
 #include "DeleteSingleInstanceDeploymentContextAsyncOperation.h"
 #include "ReplaceSingleInstanceDeploymentContextAsyncOperation.h"
 
-import std;
-import opensf.common.tracing;
-
 using namespace Common;
 using namespace std;
-using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;

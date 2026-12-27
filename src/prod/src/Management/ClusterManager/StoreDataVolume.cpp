@@ -2,10 +2,9 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "RolloutTypes.h"
-
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.rollout;
 
 using namespace Common;
 using namespace std;

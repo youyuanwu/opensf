@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RolloutOperationTypes.h"
-#include "DeleteApplicationTypeContextAsyncOperation.h"
+#include <sal.h>
+#include "Common/ErrorCodeValue.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.operations;
+
+#include "DeleteApplicationTypeContextAsyncOperation.h"
 
 using namespace Common;
 using namespace std;
-using namespace Naming;
 using namespace Store;
 using namespace Management::ClusterManager;
 

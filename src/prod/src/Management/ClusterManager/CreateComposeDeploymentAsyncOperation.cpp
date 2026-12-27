@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ClusterRequestTypes.h"
+#include "ClientRequestMacros.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.clustermanager.requests;
+
+#include "CreateComposeDeploymentAsyncOperation.h"
 
 using namespace Common;
-using namespace Federation;
 using namespace Transport;
-using namespace Naming;
 using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::ClusterManager;

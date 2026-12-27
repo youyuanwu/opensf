@@ -124,7 +124,10 @@ if(BUILD_SF_NATIVE)
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
     target_sources(objects_ClusterManager PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/clustermanager/names.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/clustermanager/names.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/clustermanager/operations.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/clustermanager/requests.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/clustermanager/rollout.cppm")
     set_source_files_properties(../ClusterManagerReplica.cpp ../ImageBuilderProxy.cpp
         PROPERTIES COMPILE_DEFINITIONS SF_NATIVE_IMAGE_BUILDER
         INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/imagebuilder")

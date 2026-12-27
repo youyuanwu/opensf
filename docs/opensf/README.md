@@ -1704,10 +1704,17 @@ for entity identifiers. `HealthRecordTypes.h` supplies persisted records;
 
 ClusterManager's 116 sources include the two native image builder files.
 [`opensf.clustermanager.names`](../../opensf/modules/clustermanager/names.cppm)
-provides typed names and constants. Use `ManifestTypes.h` for the native
-builder, `RolloutTypes.h` for persisted contexts and `ClusterReplicaTypes.h`
-for the concrete replica. Keep the full operation lists in the dispatch
-sources, not in individual operation headers.
+provides typed names and constants. Use
+[`opensf.clustermanager.rollout`](../../opensf/modules/clustermanager/rollout.cppm)
+for persisted records and contexts, and
+[`opensf.clustermanager.operations`](../../opensf/modules/clustermanager/operations.cppm)
+for the rollout and provisioning operation bases. For a client request,
+include `ClientRequestMacros.h`, import `std` and
+[`opensf.clustermanager.requests`](../../opensf/modules/clustermanager/requests.cppm),
+then include only the handler's own header. `ClusterRequestTypes.h` lists
+all handlers for dispatch in `ClusterManagerReplica.cpp`. Keep that list
+out of the module so editing one handler header does not rebuild its peers.
+The native image builder uses `ManifestTypes.h`.
 
 `ManagementSubsystem` builds without a PCH and includes
 the configuration and load metrics needed to describe system services.

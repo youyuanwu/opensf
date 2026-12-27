@@ -2,22 +2,29 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "RolloutOperationTypes.h"
+#include <map>
+#include <sal.h>
+#include "Common/AssertWF.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Timer.h"
+#include "Common/macro.h"
+#include "RolloutStatus.h"
+#include "ServiceModel/SingleInstanceDeploymentStatus.h"
+#include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.clustermanager.operations;
+
 #include "DeleteApplicationContextAsyncOperation.h"
 #include "DeleteApplicationTypeContextAsyncOperation.h"
 #include "DeleteSingleInstanceDeploymentContextAsyncOperation.h"
 
-import std;
-import opensf.common.tracing;
-
 using namespace Common;
 using namespace std;
-using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
-using namespace Reliability;
 using namespace Management::ClusterManager;
-using namespace Management::HealthManager;
 
 StringLiteral const TraceComponent("DeleteSingleInstanceDeploymentContextAsyncOperation");
 

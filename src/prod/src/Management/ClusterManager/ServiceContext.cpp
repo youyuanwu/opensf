@@ -3,10 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RolloutTypes.h"
+#include <sal.h>
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+#include "Common/macro.h"
+#include "Common/StringUtility.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "RolloutContextType.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.clustermanager.rollout;
 
 using namespace Common;
 using namespace std;
