@@ -1,16 +1,19 @@
 find_package(Boost CONFIG REQUIRED)
+add_library(SfBoostTestMain OBJECT "${PROJECT_SOURCE_DIR}/test/BoostUnitTest/btest.cpp")
+target_compile_definitions(SfBoostTestMain PUBLIC BOOST_TEST_ENABLED)
+target_link_libraries(SfBoostTestMain PUBLIC Boost::headers)
+
 set(fabric_common "${PROJECT_SOURCE_DIR}/src/retail/native/FabricCommon")
 add_library(SfTestHost OBJECT
-    "${PROJECT_SOURCE_DIR}/test/BoostUnitTest/btest.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/common/NativeTestConfig.cpp"
     ${fabric_common}/CommonRuntime.cpp
     ${fabric_common}/lib/TraceTemplates.Linux.c
     ${fabric_common}/TraceWrapper.Linux.c
     ${fabric_common}/TraceBinaryWrapper.Linux.c)
 target_include_directories(SfTestHost PRIVATE "${PROJECT_SOURCE_DIR}/src/Common")
-target_compile_definitions(SfTestHost PUBLIC BOOST_TEST_ENABLED NO_INLINE_EVENTDESCCREATE
+target_compile_definitions(SfTestHost PUBLIC NO_INLINE_EVENTDESCCREATE
     PRIVATE "$<$<COMPILE_LANGUAGE:C>:SF_USE_SYSTEM_LTTNG>")
-target_link_libraries(SfTestHost PUBLIC Boost::headers PRIVATE Common)
+target_link_libraries(SfTestHost PRIVATE Common)
 set_source_files_properties("${fabric_common}/CommonRuntime.cpp" PROPERTIES CXX_SCAN_FOR_MODULES ON)
 # Pull in Common's PAL startup (including SIGPIPE handling) and SF trace bridge
 # before the standalone KTL tracing archive can satisfy this symbol.
@@ -23,8 +26,14 @@ function(configure_sf_test_file input output)
 endfunction()
 
 function(add_sf_test name)
-    cmake_parse_arguments(test "" "CONFIG" "RESCAN" ${ARGN})
+    cmake_parse_arguments(test "UT" "CONFIG" "RESCAN" ${ARGN})
     add_executable(${name} ${test_UNPARSED_ARGUMENTS})
+    if(test_UT)
+        target_link_libraries(${name} PRIVATE OpenSFTestModules)
+        set_property(TARGET ${name} PROPERTY CXX_SCAN_FOR_MODULES ON)
+    else()
+        target_link_libraries(${name} PRIVATE SfBoostTestMain)
+    endif()
     # The static archives have mutual dependencies, including PAL -> Common -> Transport.
     set(archives ${SF_BASE_ARCHIVES} ${test_RESCAN})
     list(JOIN archives "," group)

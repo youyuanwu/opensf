@@ -20,21 +20,23 @@
 #include "Management/ImageModel/RunLayoutSpecification.h"
 #include "Management/ImageModel/StoreLayoutSpecification.h"
 #include "../../imagebuilder/NativeImageBuilder.h"
-#include <boost/test/unit_test.hpp>
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 namespace FabricNodeTests
 {
     using namespace Common;
     using namespace Fabric;
+    using boost::ut::eq;
+    using boost::ut::expect;
+    using boost::ut::fatal;
 
     static AsyncOperationSPtr Wait(auto begin, TimeSpan timeout = TimeSpan::FromSeconds(30))
     {
         auto done = std::make_shared<ManualResetEvent>();
         auto operation = begin([done](AsyncOperationSPtr const &) { done->Set(); });
-        BOOST_REQUIRE(done->WaitOne(timeout + TimeSpan::FromSeconds(5)));
+        expect(done->WaitOne(timeout + TimeSpan::FromSeconds(5))) << fatal;
         return operation;
     }
 
@@ -52,7 +54,7 @@ namespace FabricNodeTests
                 result.IsError(ErrorCodeValue::HealthEntityNotFound);
             if (!retry || deadline.IsExpired)
             {
-                BOOST_REQUIRE_MESSAGE(result.IsSuccess(), formatString("{0}: {1}", operation, result));
+                expect(result.IsSuccess()) << formatString("{0}: {1}", operation, result) << fatal;
                 return;
             }
             Sleep(200);
@@ -82,7 +84,7 @@ namespace FabricNodeTests
     static void CreateName(Api::IPropertyManagementClientPtr const & names, NamingUri const & name)
     {
         auto error = TryCreateName(names, name, TimeSpan::FromSeconds(30));
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("CreateName: {0}", error));
+        expect(error.IsSuccess()) << formatString("CreateName: {0}", error) << fatal;
     }
 
     static void CheckInstanceManifests(std::wstring const & imageStore)
@@ -90,48 +92,48 @@ namespace FabricNodeTests
         std::wstring const type = L"OpenSfEchoApp";
         std::wstring const id = L"OpenSfEchoApp_App0";
         Management::ImageModel::StoreLayoutSpecification output(Path::Combine(imageStore, L"Build"));
-        BOOST_REQUIRE(Directory::Create2(output.GetApplicationInstanceFolder(type, id)).IsSuccess());
+        expect(Directory::Create2(output.GetApplicationInstanceFolder(type, id)).IsSuccess()) << fatal;
         OpenSF::NativeImageBuilder builder;
-        BOOST_REQUIRE(builder.PrepareInstance(type, L"1.0", id, NamingUri(L"/Example")).IsSuccess());
-        BOOST_REQUIRE(builder.WriteInstance(output).IsSuccess());
+        expect(builder.PrepareInstance(type, L"1.0", id, NamingUri(L"/Example")).IsSuccess()) << fatal;
+        expect(builder.WriteInstance(output).IsSuccess()) << fatal;
 
         ServiceModel::ApplicationInstanceDescription instance;
-        BOOST_REQUIRE(instance.FromXml(output.GetApplicationInstanceFile(type, id, L"1")).IsSuccess());
-        BOOST_CHECK(instance.NameUri == L"fabric:/Example");
-        BOOST_CHECK(instance.ServiceTemplates.empty());
-        BOOST_REQUIRE_EQUAL(instance.DefaultServices.size(), 1u);
-        BOOST_CHECK(instance.DefaultServices.front().Name == L"OpenSfEcho");
-        BOOST_CHECK_EQUAL(instance.DefaultServices.front().DefaultService.InstanceCount, 1);
-        BOOST_REQUIRE_EQUAL(instance.ServicePackageReferences.size(), 1u);
+        expect(instance.FromXml(output.GetApplicationInstanceFile(type, id, L"1")).IsSuccess()) << fatal;
+        expect(instance.NameUri == L"fabric:/Example");
+        expect(instance.ServiceTemplates.empty());
+        expect(eq(instance.DefaultServices.size(), 1u)) << fatal;
+        expect(instance.DefaultServices.front().Name == L"OpenSfEcho");
+        expect(eq(instance.DefaultServices.front().DefaultService.InstanceCount, 1));
+        expect(eq(instance.ServicePackageReferences.size(), 1u)) << fatal;
         auto const & reference = instance.ServicePackageReferences.front();
         ServiceModel::ServicePackageDescription service;
-        BOOST_REQUIRE(service.FromXml(output.GetServicePackageFile(type, id, reference.Name,
-            reference.RolloutVersionValue.ToString())).IsSuccess());
-        BOOST_CHECK(service.DigestedResources.DigestedEndpoints.empty());
-        BOOST_REQUIRE_EQUAL(service.DigestedCodePackages.size(), 1u);
+        expect(service.FromXml(output.GetServicePackageFile(type, id, reference.Name,
+            reference.RolloutVersionValue.ToString())).IsSuccess()) << fatal;
+        expect(service.DigestedResources.DigestedEndpoints.empty());
+        expect(eq(service.DigestedCodePackages.size(), 1u)) << fatal;
         auto const & entry = service.DigestedCodePackages.front().CodePackage.EntryPoint.ExeEntryPoint;
-        BOOST_CHECK(entry.Program == L"FabricTypeHost");
-        BOOST_CHECK(entry.Arguments == L"-type:OpenSfEchoType");
+        expect(entry.Program == L"FabricTypeHost");
+        expect(entry.Arguments == L"-type:OpenSfEchoType");
 
         ServiceModel::ApplicationPackageDescription app;
-        BOOST_REQUIRE(ServiceModel::Parser::ParseApplicationPackage(output.GetApplicationPackageFile(type, id,
-            instance.ApplicationPackageReference.RolloutVersionValue.ToString()), app).IsSuccess());
-        BOOST_CHECK(app.ApplicationId == id);
-        BOOST_CHECK(app.DigestedEnvironment.Principals.Users.empty());
-        BOOST_CHECK(app.DigestedEnvironment.Principals.Groups.empty());
+        expect(ServiceModel::Parser::ParseApplicationPackage(output.GetApplicationPackageFile(type, id,
+            instance.ApplicationPackageReference.RolloutVersionValue.ToString()), app).IsSuccess()) << fatal;
+        expect(app.ApplicationId == id);
+        expect(app.DigestedEnvironment.Principals.Users.empty());
+        expect(app.DigestedEnvironment.Principals.Groups.empty());
 
         OpenSF::NativeImageBuilder scaled;
-        BOOST_REQUIRE(scaled.PrepareInstance(type, L"1.0", id, NamingUri(L"/Example"), {{L"Count", L"2"}}).IsSuccess());
-        BOOST_REQUIRE(scaled.WriteInstance(output).IsSuccess());
+        expect(scaled.PrepareInstance(type, L"1.0", id, NamingUri(L"/Example"), {{L"Count", L"2"}}).IsSuccess()) << fatal;
+        expect(scaled.WriteInstance(output).IsSuccess()) << fatal;
         ServiceModel::ApplicationInstanceDescription updated;
-        BOOST_REQUIRE(updated.FromXml(output.GetApplicationInstanceFile(type, id, L"1")).IsSuccess());
-        BOOST_REQUIRE_EQUAL(updated.DefaultServices.size(), 1u);
-        BOOST_CHECK_EQUAL(updated.DefaultServices.front().DefaultService.InstanceCount, 2);
+        expect(updated.FromXml(output.GetApplicationInstanceFile(type, id, L"1")).IsSuccess()) << fatal;
+        expect(eq(updated.DefaultServices.size(), 1u)) << fatal;
+        expect(eq(updated.DefaultServices.front().DefaultService.InstanceCount, 2));
         for (auto const & parameter : std::map<std::wstring, std::wstring>{{L"Count", L"0"}, {L"Unknown", L"1"}})
         {
             OpenSF::NativeImageBuilder invalid;
             auto error = invalid.PrepareInstance(type, L"1.0", id, NamingUri(L"/Example"), {parameter});
-            BOOST_CHECK(error.IsError(ErrorCodeValue::ImageBuilderValidationError));
+            expect(error.IsError(ErrorCodeValue::ImageBuilderValidationError));
         }
     }
 
@@ -149,13 +151,13 @@ namespace FabricNodeTests
             }, remaining);
             return client->EndGetApplicationTypeList(query, types);
         });
-        BOOST_CHECK(types.empty());
+        expect(types.empty());
 
         Api::IApplicationManagementClientPtr apps;
-        BOOST_REQUIRE(factory->CreateApplicationManagementClient(apps).IsSuccess());
+        expect(factory->CreateApplicationManagementClient(apps).IsSuccess()) << fatal;
         FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION description = { L"TestPackage", FALSE, nullptr };
         Management::ClusterManager::ProvisionApplicationTypeDescription provision;
-        BOOST_REQUIRE(provision.FromPublicApi(description).IsSuccess());
+        expect(provision.FromPublicApi(description).IsSuccess()) << fatal;
         auto provisionType = [&] {
             auto request = Wait([&](AsyncCallback const & callback) {
                 return apps->BeginProvisionApplicationType(provision, timeout, callback, nullptr);
@@ -163,37 +165,37 @@ namespace FabricNodeTests
             return apps->EndProvisionApplicationType(request);
         };
         auto package = Path::Combine(imageStore, L"TestPackage");
-        BOOST_REQUIRE(Directory::Copy(StringUtility::Utf8ToUtf16(SF_TEST_PACKAGE), package, false).IsSuccess());
+        expect(Directory::Copy(StringUtility::Utf8ToUtf16(SF_TEST_PACKAGE), package, false).IsSuccess()) << fatal;
         auto program = Path::Combine(package, L"Echo/Code/FabricTypeHost");
-        BOOST_REQUIRE(File::Delete2(program).IsSuccess());
+        expect(File::Delete2(program).IsSuccess()) << fatal;
         auto error = provisionType();
-        BOOST_REQUIRE_MESSAGE(error.IsError(ErrorCodeValue::ImageBuilderValidationError), formatString("Missing code: {0}", error));
+        expect(error.IsError(ErrorCodeValue::ImageBuilderValidationError)) << formatString("Missing code: {0}", error) << fatal;
         auto original = Path::Combine(StringUtility::Utf8ToUtf16(SF_TEST_PACKAGE), L"Echo/Code/FabricTypeHost");
-        BOOST_REQUIRE(File::Copy(original, program, false).IsSuccess());
+        expect(File::Copy(original, program, false).IsSuccess()) << fatal;
         error = provisionType();
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("Provision: {0}", error));
+        expect(error.IsSuccess()) << formatString("Provision: {0}", error) << fatal;
         auto query = Wait([&](AsyncCallback const & callback) {
             return client->BeginGetApplicationTypeList(L"", timeout, callback, nullptr);
         });
-        BOOST_REQUIRE(client->EndGetApplicationTypeList(query, types).IsSuccess());
-        BOOST_REQUIRE_EQUAL(types.size(), 1u);
-        BOOST_CHECK(types.front().ApplicationTypeName == L"OpenSfEchoApp");
-        BOOST_CHECK(types.front().ApplicationTypeVersion == L"1.0");
-        BOOST_CHECK(types.front().Status == ServiceModel::ApplicationTypeStatus::Available);
+        expect(client->EndGetApplicationTypeList(query, types).IsSuccess()) << fatal;
+        expect(eq(types.size(), 1u)) << fatal;
+        expect(types.front().ApplicationTypeName == L"OpenSfEchoApp");
+        expect(types.front().ApplicationTypeVersion == L"1.0");
+        expect(types.front().Status == ServiceModel::ApplicationTypeStatus::Available);
 
         std::wstring manifest;
         auto getApp = Wait([&](AsyncCallback const & callback) {
             return apps->BeginGetApplicationManifest(L"OpenSfEchoApp", L"1.0", timeout, callback, nullptr);
         });
-        BOOST_REQUIRE(apps->EndGetApplicationManifest(getApp, manifest).IsSuccess());
-        BOOST_CHECK(manifest.find(L"OpenSfEchoApp") != std::wstring::npos);
+        expect(apps->EndGetApplicationManifest(getApp, manifest).IsSuccess()) << fatal;
+        expect(manifest.find(L"OpenSfEchoApp") != std::wstring::npos);
         Api::IServiceManagementClientPtr services;
-        BOOST_REQUIRE(factory->CreateServiceManagementClient(services).IsSuccess());
+        expect(factory->CreateServiceManagementClient(services).IsSuccess()) << fatal;
         auto getService = Wait([&](AsyncCallback const & callback) {
             return services->BeginGetServiceManifest(L"OpenSfEchoApp", L"1.0", L"Echo", timeout, callback, nullptr);
         });
-        BOOST_REQUIRE(services->EndGetServiceManifest(getService, manifest).IsSuccess());
-        BOOST_CHECK(manifest.find(L"OpenSfEchoType") != std::wstring::npos);
+        expect(services->EndGetServiceManifest(getService, manifest).IsSuccess()) << fatal;
+        expect(manifest.find(L"OpenSfEchoType") != std::wstring::npos);
         CheckInstanceManifests(imageStore);
 
         // A new manifest version can still share the first version's executable.
@@ -207,12 +209,12 @@ namespace FabricNodeTests
             std::ofstream output(path);
             output << xml;
             output.close();
-            BOOST_REQUIRE(output.good());
+            expect(output.good()) << fatal;
         };
         updateVersion(L"ApplicationManifest.xml", "ApplicationTypeVersion");
         updateVersion(L"ApplicationManifest.xml", "ServiceManifestVersion");
         updateVersion(L"Echo/ServiceManifest.xml", "Name=\"Echo\" Version");
-        BOOST_REQUIRE(provisionType().IsSuccess());
+        expect(provisionType().IsSuccess()) << fatal;
         auto unprovision = [&](std::wstring const & version)
         {
             Management::ClusterManager::UnprovisionApplicationTypeDescription remove(L"OpenSfEchoApp", version, false);
@@ -220,20 +222,20 @@ namespace FabricNodeTests
                 return apps->BeginUnprovisionApplicationType(remove, timeout, callback, nullptr);
             });
             auto result = apps->EndUnprovisionApplicationType(request);
-            BOOST_REQUIRE_MESSAGE(result.IsSuccess(), formatString("Unprovision: {0}", result));
+            expect(result.IsSuccess()) << formatString("Unprovision: {0}", result) << fatal;
         };
         Management::ImageModel::StoreLayoutSpecification layout(imageStore);
         unprovision(L"1.0");
-        BOOST_CHECK(!File::Exists(layout.GetApplicationManifestFile(L"OpenSfEchoApp", L"1.0")));
-        BOOST_CHECK(!File::Exists(layout.GetServiceManifestFile(L"OpenSfEchoApp", L"Echo", L"1.0")));
-        BOOST_CHECK(File::Exists(layout.GetServiceManifestFile(L"OpenSfEchoApp", L"Echo", L"2.0")));
-        BOOST_CHECK(File::Exists(Path::Combine(layout.GetCodePackageFolder(L"OpenSfEchoApp", L"Echo", L"Code", L"1.0"), L"FabricTypeHost")));
+        expect(!File::Exists(layout.GetApplicationManifestFile(L"OpenSfEchoApp", L"1.0")));
+        expect(!File::Exists(layout.GetServiceManifestFile(L"OpenSfEchoApp", L"Echo", L"1.0")));
+        expect(File::Exists(layout.GetServiceManifestFile(L"OpenSfEchoApp", L"Echo", L"2.0")));
+        expect(File::Exists(Path::Combine(layout.GetCodePackageFolder(L"OpenSfEchoApp", L"Echo", L"Code", L"1.0"), L"FabricTypeHost")));
         unprovision(L"2.0");
-        BOOST_CHECK(!Directory::Exists(layout.GetApplicationTypeFolder(L"OpenSfEchoApp")));
-        BOOST_CHECK(File::Exists(program));
+        expect(!Directory::Exists(layout.GetApplicationTypeFolder(L"OpenSfEchoApp")));
+        expect(File::Exists(program));
 
         Api::IHealthClientPtr health;
-        BOOST_REQUIRE(factory->CreateHealthClient(health).IsSuccess());
+        expect(factory->CreateHealthClient(health).IsSuccess()) << fatal;
         ServiceModel::NodeHealthQueryDescription nodeQuery(std::wstring(nodeName), nullptr);
         ServiceModel::NodeHealth nodeHealth;
         ReadWhenReady("GetNodeHealth", timeout, [&](TimeSpan remaining) {
@@ -242,14 +244,14 @@ namespace FabricNodeTests
             }, remaining);
             return health->EndGetNodeHealth(check, nodeHealth);
         });
-        BOOST_CHECK(nodeHealth.NodeName == nodeQuery.NodeName);
-        BOOST_CHECK(!nodeHealth.Events.empty());
-        BOOST_CHECK(nodeHealth.AggregatedHealthState == FABRIC_HEALTH_STATE_OK ||
+        expect(nodeHealth.NodeName == nodeQuery.NodeName);
+        expect(!nodeHealth.Events.empty());
+        expect(nodeHealth.AggregatedHealthState == FABRIC_HEALTH_STATE_OK ||
             nodeHealth.AggregatedHealthState == FABRIC_HEALTH_STATE_WARNING ||
             nodeHealth.AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
     }
 
-    BOOST_AUTO_TEST_CASE(RejectInvalidSharedLogSize)
+    static void RejectInvalidSharedLogSize()
     {
         auto root = std::make_shared<ComponentRoot>();
         auto config = std::make_shared<FabricNodeConfig>();
@@ -260,20 +262,20 @@ namespace FabricNodeTests
         auto open = Wait([&](AsyncCallback const & callback) {
             return logger->BeginOpen(TimeSpan::FromSeconds(10), callback, root->CreateAsyncOperationRoot());
         });
-        BOOST_CHECK(logger->EndOpen(open).ToHResult() == HRESULT_FROM_NT(STATUS_INVALID_PARAMETER));
+        expect(logger->EndOpen(open).ToHResult() == HRESULT_FROM_NT(STATUS_INVALID_PARAMETER));
     }
 
-    BOOST_AUTO_TEST_CASE(SingleNodeLoopback)
+    static void SingleNodeLoopback()
     {
         auto const relativeRoot = Guid::NewGuid().ToString();
         auto const root = Path::Combine(Directory::GetCurrentDirectory(), relativeRoot);
-        BOOST_REQUIRE(Directory::Create2(root).IsSuccess());
-        KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
-        BOOST_REQUIRE(unsetenv("FabricActivatorAddress") == 0);
-        BOOST_REQUIRE(Environment::SetEnvironmentVariable(L"FabricDataRoot", root));
-        BOOST_REQUIRE(Environment::SetEnvironmentVariable(L"FabricLogRoot", root));
+        expect(Directory::Create2(root).IsSuccess()) << fatal;
+        KFinally([&] { expect(Directory::Delete(root, true).IsSuccess()); });
+        expect(unsetenv("FabricActivatorAddress") == 0) << fatal;
+        expect(Environment::SetEnvironmentVariable(L"FabricDataRoot", root)) << fatal;
+        expect(Environment::SetEnvironmentVariable(L"FabricLogRoot", root)) << fatal;
         auto const imageStore = Path::Combine(root, L"ImageStore");
-        BOOST_REQUIRE(Directory::Create2(imageStore).IsSuccess());
+        expect(Directory::Create2(imageStore).IsSuccess()) << fatal;
         Management::ManagementConfig::GetConfig().ImageStoreConnectionString = SecureString(L"file:" + imageStore);
 
         USHORT port;
@@ -291,7 +293,7 @@ namespace FabricNodeTests
         votes.emplace_back(Federation::NodeId::MinNodeId, Federation::Constants::SeedNodeVoteType, config->NodeAddress);
         Federation::FederationConfig::GetConfig().Votes = votes;
         KFinally([&] {
-            BOOST_CHECK(Transport::UnreliableTransportConfig::GetConfig().Test_StopMonitoring(config->NodeId).IsSuccess());
+            expect(Transport::UnreliableTransportConfig::GetConfig().Test_StopMonitoring(config->NodeId).IsSuccess());
         });
 
         auto failed = std::make_shared<ManualResetEvent>();
@@ -304,47 +306,47 @@ namespace FabricNodeTests
         });
         FabricNodeSPtr node;
         auto error = FabricNode::EndCreateAndOpen(open, node);
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("FabricNode open: {0}", error));
+        expect(error.IsSuccess()) << formatString("FabricNode open: {0}", error) << fatal;
         KFinally([&] { node->Abort(); });
-        BOOST_REQUIRE(!node->IsInZombieMode);
-        BOOST_REQUIRE(ready->WaitOne(timeout));
+        expect(!node->IsInZombieMode) << fatal;
+        expect(ready->WaitOne(timeout)) << fatal;
         {
             Api::IClientFactoryPtr factory;
-            BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({config->ClientConnectionAddress}, factory).IsSuccess());
+            expect(Client::ClientFactory::CreateClientFactory({config->ClientConnectionAddress}, factory).IsSuccess()) << fatal;
             Api::IQueryClientPtr client;
-            BOOST_REQUIRE(factory->CreateQueryClient(client).IsSuccess());
+            expect(factory->CreateQueryClient(client).IsSuccess()) << fatal;
             auto request = Wait([&](AsyncCallback const & callback) {
                 return client->BeginGetNodeList(L"", L"", TimeSpan::FromSeconds(10), callback, nullptr);
             });
             std::vector<ServiceModel::NodeQueryResult> nodes;
             ServiceModel::PagingStatusUPtr paging;
             error = client->EndGetNodeList(request, nodes, paging);
-            BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("GetNodeList: {0}", error));
-            BOOST_REQUIRE_EQUAL(nodes.size(), 1u);
-            BOOST_CHECK(nodes.front().NodeId == node->Id);
-            BOOST_CHECK(nodes.front().NodeName == config->InstanceName);
-            BOOST_CHECK(nodes.front().NodeStatus == FABRIC_QUERY_NODE_STATUS_UP);
+            expect(error.IsSuccess()) << formatString("GetNodeList: {0}", error) << fatal;
+            expect(eq(nodes.size(), 1u)) << fatal;
+            expect(nodes.front().NodeId == node->Id);
+            expect(nodes.front().NodeName == config->InstanceName);
+            expect(nodes.front().NodeStatus == FABRIC_QUERY_NODE_STATUS_UP);
 
             Api::IPropertyManagementClientPtr names;
-            BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
+            expect(factory->CreatePropertyManagementClient(names).IsSuccess()) << fatal;
             NamingUri const name(L"/Loopback");
-            BOOST_REQUIRE(!NameExists(names, name, timeout));
+            expect(!NameExists(names, name, timeout)) << fatal;
             CreateName(names, name);
-            BOOST_CHECK(NameExists(names, name, timeout));
+            expect(NameExists(names, name, timeout));
             auto remove = Wait([&](AsyncCallback const & callback) {
                 return names->BeginDeleteName(name, timeout, callback, nullptr);
             });
-            BOOST_REQUIRE(names->EndDeleteName(remove).IsSuccess());
-            BOOST_CHECK(!NameExists(names, name, timeout));
+            expect(names->EndDeleteName(remove).IsSuccess()) << fatal;
+            expect(!NameExists(names, name, timeout));
             CheckManagement(factory, client, config->InstanceName, imageStore);
         }
         auto close = Wait([&](AsyncCallback const & callback) {
             return node->BeginClose(timeout, callback, nullptr);
         });
         error = node->EndClose(close);
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("FabricNode close: {0}", error));
-        BOOST_CHECK(node->State.Value == FabricComponentState::Closed);
-        BOOST_CHECK(!failed->WaitOne(TimeSpan::Zero));
+        expect(error.IsSuccess()) << formatString("FabricNode close: {0}", error) << fatal;
+        expect(node->State.Value == FabricComponentState::Closed);
+        expect(!failed->WaitOne(TimeSpan::Zero));
     }
 
     class ChildProcess
@@ -355,38 +357,38 @@ namespace FabricNodeTests
         ChildProcess(std::wstring const & folder, std::string executable)
             : directory(folder), executable_(std::move(executable))
         {
-            BOOST_REQUIRE(Directory::Create2(folder).IsSuccess());
+            expect(Directory::Create2(folder).IsSuccess()) << fatal;
         }
 
         ~ChildProcess()
         {
             if (pid_ > 0 && waitpid(pid_, nullptr, WNOHANG) == 0)
             {
-                BOOST_CHECK_EQUAL(kill(pid_, SIGKILL), 0);
+                expect(eq(kill(pid_, SIGKILL), 0));
                 while (waitpid(pid_, nullptr, 0) < 0 && errno == EINTR) {}
             }
         }
 
         void Start()
         {
-            BOOST_REQUIRE_EQUAL(pid_, -1);
+            expect(eq(pid_, -1)) << fatal;
             auto const dir = StringUtility::Utf16ToUtf8(directory);
             posix_spawn_file_actions_t actions;
-            BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_init(&actions), 0);
+            expect(eq(posix_spawn_file_actions_init(&actions), 0)) << fatal;
             KFinally([&] { posix_spawn_file_actions_destroy(&actions); });
-            BOOST_REQUIRE_EQUAL(posix_spawn_file_actions_addchdir_np(&actions, dir.c_str()), 0);
+            expect(eq(posix_spawn_file_actions_addchdir_np(&actions, dir.c_str()), 0)) << fatal;
             std::string dataRoot = "FabricDataRoot=" + dir;
             std::string logRoot = "FabricLogRoot=" + dir;
             std::string configFile = "FabricConfigFileName=" + dir + "/Fabric.cfg";
             char * env[] = {dataRoot.data(), logRoot.data(), configFile.data(), nullptr};
             char * args[] = {executable_.data(), nullptr};
-            BOOST_REQUIRE_EQUAL(posix_spawn(&pid_, executable_.c_str(), &actions, nullptr, args, env), 0);
+            expect(eq(posix_spawn(&pid_, executable_.c_str(), &actions, nullptr, args, env), 0)) << fatal;
         }
 
         void Stop(int signal = SIGTERM)
         {
-            BOOST_REQUIRE(pid_ > 0);
-            BOOST_REQUIRE_EQUAL(kill(pid_, signal), 0);
+            expect(pid_ > 0) << fatal;
+            expect(eq(kill(pid_, signal), 0)) << fatal;
         }
 
         void WaitForExit(int expectedSignal = 0)
@@ -400,17 +402,17 @@ namespace FabricNodeTests
                 if (result == 0) { Sleep(100); }
             }
             while ((result == 0 || (result < 0 && errno == EINTR)) && !deadline.IsExpired);
-            BOOST_REQUIRE_EQUAL(result, pid_);
+            expect(eq(result, pid_)) << fatal;
             pid_ = -1;
             if (expectedSignal)
             {
-                BOOST_REQUIRE(WIFSIGNALED(status));
-                BOOST_REQUIRE_EQUAL(WTERMSIG(status), expectedSignal);
+                expect(WIFSIGNALED(status)) << fatal;
+                expect(eq(WTERMSIG(status), expectedSignal)) << fatal;
             }
             else
             {
-                BOOST_REQUIRE(WIFEXITED(status));
-                BOOST_REQUIRE_EQUAL(WEXITSTATUS(status), 0);
+                expect(WIFEXITED(status)) << fatal;
+                expect(eq(WEXITSTATUS(status), 0)) << fatal;
             }
         }
 
@@ -425,10 +427,10 @@ namespace FabricNodeTests
                 if (result == pid_)
                 {
                     pid_ = -1;
-                    BOOST_FAIL("Service host exited before registration, wait status: " << status);
+                    expect(false) << "Service host exited before registration, wait status: " << status << fatal;
                 }
-                BOOST_REQUIRE(result == 0 || errno == EINTR);
-                BOOST_REQUIRE_MESSAGE(!deadline.IsExpired, "Service factory registration timed out");
+                expect(result == 0 || errno == EINTR) << fatal;
+                expect(!deadline.IsExpired) << "Service factory registration timed out" << fatal;
                 Sleep(100);
             }
         }
@@ -447,11 +449,11 @@ namespace FabricNodeTests
             : ChildProcess(Path::Combine(root, wformatString("Node{0}", index)), SF_NODE_EXE)
             , address(wformatString("127.0.0.1:{0}", firstPort + index * 3 + 2))
         {
-            BOOST_REQUIRE(Directory::Create2(Path::Combine(directory, L"ImageStore")).IsSuccess());
+            expect(Directory::Create2(Path::Combine(directory, L"ImageStore")).IsSuccess()) << fatal;
             auto const port = firstPort + index * 3;
             std::ifstream settings(StringUtility::Utf16ToUtf8(Environment::GetExecutableFileName()) +
                 (count == 1 ? ".exe.cfg" : ".cluster.cfg"));
-            BOOST_REQUIRE(settings);
+            expect(settings.good()) << fatal;
             std::ofstream config(StringUtility::Utf16ToUtf8(directory) + "/Fabric.cfg");
             config << settings.rdbuf()
                    << "\n[FabricNode]\nNodeId=" << index << "\nInstanceName=nodeid:" << index
@@ -465,7 +467,7 @@ namespace FabricNodeTests
             }
             config << "[Management]\nImageStoreConnectionString=file:./ImageStore\n";
             config.close();
-            BOOST_REQUIRE(config);
+            expect(config.good()) << fatal;
         }
 
         std::wstring const address;
@@ -481,10 +483,10 @@ namespace FabricNodeTests
         requests.Open();
         demuxer.SetReplyHandler(requests);
         KFinally([&] { client->Stop(); demuxer.Abort(); requests.Close(); });
-        BOOST_REQUIRE(demuxer.Open().IsSuccess());
-        BOOST_REQUIRE(client->Start().IsSuccess());
+        expect(demuxer.Open().IsSuccess()) << fatal;
+        expect(client->Start().IsSuccess()) << fatal;
         auto target = client->ResolveTarget(address);
-        BOOST_REQUIRE(target);
+        expect(target != nullptr) << fatal;
         auto message = std::make_unique<Message>();
         message->Headers.Add(ActionHeader(L"Echo"));
         auto request = Wait([&](AsyncCallback const & callback) {
@@ -492,24 +494,24 @@ namespace FabricNodeTests
         });
         MessageUPtr reply;
         auto error = requests.EndRequest(request, reply);
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("Echo: {0}", error));
-        BOOST_REQUIRE(reply && reply->Action == L"EchoReply");
+        expect(error.IsSuccess()) << formatString("Echo: {0}", error) << fatal;
+        expect(reply && reply->Action == L"EchoReply") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(StatelessServiceHost)
+    static void StatelessServiceHost()
     {
         auto const root = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
-        KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
+        KFinally([&] { expect(Directory::Delete(root, true).IsSuccess()); });
         USHORT port;
         TestPortHelper::GetPorts(4, port);
         NodeProcess node(root, port, 0, 1, port + 3);
         node.Start();
         Api::IClientFactoryPtr factory;
-        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({node.address}, factory).IsSuccess());
+        expect(Client::ClientFactory::CreateClientFactory({node.address}, factory).IsSuccess()) << fatal;
         Api::IPropertyManagementClientPtr names;
-        BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
+        expect(factory->CreatePropertyManagementClient(names).IsSuccess()) << fatal;
         NamingUri const name(L"/OpenSfEcho");
-        BOOST_REQUIRE(!NameExists(names, name, TimeSpan::FromSeconds(60)));
+        expect(!NameExists(names, name, TimeSpan::FromSeconds(60))) << fatal;
 
         auto const folder = Path::Combine(root, L"Host");
         ChildProcess host(folder, SF_HOST_EXE);
@@ -517,25 +519,25 @@ namespace FabricNodeTests
         config << "[FabricNode]\nRuntimeServiceAddress=127.0.0.1:" << port + 3
                << "\n[Trace/File]\nLevel=4\nPath=Host\n";
         config.close();
-        BOOST_REQUIRE(config);
+        expect(config.good()) << fatal;
         host.Start();
         host.WaitForRegistration();
 
         Api::IServiceManagementClientPtr services;
-        BOOST_REQUIRE(factory->CreateServiceManagementClient(services).IsSuccess());
+        expect(factory->CreateServiceManagementClient(services).IsSuccess()) << fatal;
         FABRIC_STATELESS_SERVICE_DESCRIPTION service = {};
         service.ServiceName = L"fabric:/OpenSfEcho";
         service.ServiceTypeName = L"OpenSfEchoType";
         service.PartitionScheme = FABRIC_PARTITION_SCHEME_SINGLETON;
         service.InstanceCount = 1;
         ServiceModel::PartitionedServiceDescWrapper description;
-        BOOST_REQUIRE(description.FromPublicApi({FABRIC_SERVICE_DESCRIPTION_KIND_STATELESS, &service}).IsSuccess());
+        expect(description.FromPublicApi({FABRIC_SERVICE_DESCRIPTION_KIND_STATELESS, &service}).IsSuccess()) << fatal;
         auto const timeout = TimeSpan::FromSeconds(30);
         auto create = Wait([&](AsyncCallback const & callback) {
             return services->BeginCreateService(description, timeout, callback, nullptr);
         });
         auto error = services->EndCreateService(create);
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("CreateService: {0}", error));
+        expect(error.IsSuccess()) << formatString("CreateService: {0}", error) << fatal;
 
         Api::IResolvedServicePartitionResultPtr result;
         Naming::PartitionKey key;
@@ -545,10 +547,10 @@ namespace FabricNodeTests
             }, remaining);
             return services->EndResolveServicePartition(resolve, result);
         });
-        BOOST_REQUIRE(result.get());
+        expect(result.get() != nullptr) << fatal;
         auto const & locations = result->GetServiceReplicaSet().ReplicaLocations;
-        BOOST_REQUIRE_EQUAL(locations.size(), 1u);
-        BOOST_TEST_MESSAGE(formatString("Resolved stateless service: {0}", locations.front()));
+        expect(eq(locations.size(), 1u)) << fatal;
+        std::clog << formatString("Resolved stateless service: {0}", locations.front()) << '\n';
         CheckEcho(locations.front());
 
         ServiceModel::DeleteServiceDescription deletion(name);
@@ -556,16 +558,16 @@ namespace FabricNodeTests
             return services->BeginDeleteService(deletion, timeout, callback, nullptr);
         });
         error = services->EndDeleteService(remove);
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("DeleteService: {0}", error));
+        expect(error.IsSuccess()) << formatString("DeleteService: {0}", error) << fatal;
         host.WaitForExit();
         node.Stop();
         node.WaitForExit();
     }
 
-    BOOST_AUTO_TEST_CASE(NamingSurvivesProcessRestart)
+    static void NamingSurvivesProcessRestart()
     {
         auto const root = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
-        KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
+        KFinally([&] { expect(Directory::Delete(root, true).IsSuccess()); });
         USHORT port;
         TestPortHelper::GetPorts(3, port);
         NodeProcess node(root, port, 0, 1);
@@ -574,10 +576,10 @@ namespace FabricNodeTests
         {
             node.Start();
             Api::IClientFactoryPtr factory;
-            BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({node.address}, factory).IsSuccess());
+            expect(Client::ClientFactory::CreateClientFactory({node.address}, factory).IsSuccess()) << fatal;
             Api::IPropertyManagementClientPtr names;
-            BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
-            BOOST_REQUIRE_EQUAL(NameExists(names, name, TimeSpan::FromSeconds(90)), boot == 1);
+            expect(factory->CreatePropertyManagementClient(names).IsSuccess()) << fatal;
+            expect(eq(NameExists(names, name, TimeSpan::FromSeconds(90)), boot == 1)) << fatal;
             if (boot == 0) { CreateName(names, name); }
             node.Stop();
             node.WaitForExit();
@@ -616,7 +618,7 @@ namespace FabricNodeTests
                 {
                     if (replica.ReplicaRole == FABRIC_REPLICA_ROLE_PRIMARY)
                     {
-                        BOOST_REQUIRE_EQUAL(result.primary, -1);
+                        expect(eq(result.primary, -1)) << fatal;
                         for (int i = 0; i < 3; ++i)
                         {
                             if (replica.NodeName == wformatString("nodeid:{0}", i)) { result.primary = i; }
@@ -631,19 +633,19 @@ namespace FabricNodeTests
                 }
                 if (result.primary >= 0 && ready == expected && result.secondaries.size() + 1 == expected.size())
                 {
-                    BOOST_TEST_MESSAGE("Naming primary: nodeid:" << result.primary << ", ready replicas: " << ready.size());
+                    std::clog << "Naming primary: nodeid:" << result.primary << ", ready replicas: " << ready.size() << '\n';
                     return result;
                 }
             }
             else
             {
-                BOOST_REQUIRE_MESSAGE(error.IsError(ErrorCodeValue::PartitionNotFound) ||
+                expect(error.IsError(ErrorCodeValue::PartitionNotFound) ||
                     error.IsError(ErrorCodeValue::OperationCanceled) || error.IsError(ErrorCodeValue::Timeout) ||
-                    error.IsError(ErrorCodeValue::GatewayUnreachable), formatString("GetReplicaList: {0}", error));
+                    error.IsError(ErrorCodeValue::GatewayUnreachable)) << formatString("GetReplicaList: {0}", error) << fatal;
             }
             Sleep(500);
         }
-        BOOST_FAIL("Naming replica set did not converge");
+        expect(false) << "Naming replica set did not converge" << fatal;
         return {};
     }
 
@@ -657,16 +659,16 @@ namespace FabricNodeTests
         }, timeout);
         ServiceModel::DeployedServiceReplicaDetailQueryResult details;
         auto error = client->EndGetDeployedServiceReplicaDetail(query, details);
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("GetDeployedServiceReplicaDetail: {0}", error));
+        expect(error.IsSuccess()) << formatString("GetDeployedServiceReplicaDetail: {0}", error) << fatal;
         FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM item = {};
-        BOOST_REQUIRE(details.ToPublicApi(heap, item).IsSuccess());
-        BOOST_REQUIRE(item.Kind == FABRIC_SERVICE_KIND_STATEFUL && item.Value);
+        expect(details.ToPublicApi(heap, item).IsSuccess()) << fatal;
+        expect(item.Kind == FABRIC_SERVICE_KIND_STATEFUL && item.Value) << fatal;
         auto detail = static_cast<FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM const *>(item.Value);
         auto status = detail->ReplicatorStatus;
-        BOOST_REQUIRE(status && status->Role == FABRIC_REPLICA_ROLE_PRIMARY && status->Value);
+        expect(status && status->Role == FABRIC_REPLICA_ROLE_PRIMARY && status->Value) << fatal;
         auto info = static_cast<FABRIC_PRIMARY_REPLICATOR_STATUS_QUERY_RESULT const *>(status->Value);
-        BOOST_REQUIRE(info->ReplicationQueueStatus && info->RemoteReplicators);
-        BOOST_REQUIRE(!info->RemoteReplicators->Count || info->RemoteReplicators->Items);
+        expect(info->ReplicationQueueStatus && info->RemoteReplicators) << fatal;
+        expect(!info->RemoteReplicators->Count || info->RemoteReplicators->Items) << fatal;
         return *info;
     }
 
@@ -690,12 +692,12 @@ namespace FabricNodeTests
             }
             if (committed > 0 && applied == replicas.secondaries)
             {
-                BOOST_TEST_MESSAGE("Replicas caught up: " << applied.size() << ", committed LSN: " << committed);
+                std::clog << "Replicas caught up: " << applied.size() << ", committed LSN: " << committed << '\n';
                 return committed;
             }
             Sleep(200);
         }
-        BOOST_FAIL("Naming secondaries did not acknowledge the committed sequence number");
+        expect(false) << "Naming secondaries did not acknowledge the committed sequence number" << fatal;
         return 0;
     }
 
@@ -704,12 +706,12 @@ namespace FabricNodeTests
         NamingUri const & before, NamingUri const & pending)
     {
         Api::IClientFactoryPtr factory;
-        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({address}, factory).IsSuccess());
+        expect(Client::ClientFactory::CreateClientFactory({address}, factory).IsSuccess()) << fatal;
         Api::IPropertyManagementClientPtr names;
-        BOOST_REQUIRE(factory->CreatePropertyManagementClient(names).IsSuccess());
+        expect(factory->CreatePropertyManagementClient(names).IsSuccess()) << fatal;
         Api::IQueryClientPtr query;
-        BOOST_REQUIRE(factory->CreateQueryClient(query).IsSuccess());
-        BOOST_REQUIRE(NameExists(names, before, TimeSpan::FromSeconds(30)));
+        expect(factory->CreateQueryClient(query).IsSuccess()) << fatal;
+        expect(NameExists(names, before, TimeSpan::FromSeconds(30))) << fatal;
         secondary1.Stop(SIGKILL);
         secondary2.Stop(SIGKILL);
         secondary1.WaitForExit(SIGKILL);
@@ -721,13 +723,13 @@ namespace FabricNodeTests
         ScopedHeap heap;
         auto const & start = *GetPrimaryStatus(query, primary, probe, heap).ReplicationQueueStatus;
         auto error = TryCreateName(names, pending, probe);
-        BOOST_REQUIRE_MESSAGE(error.IsError(ErrorCodeValue::Timeout) || error.IsError(ErrorCodeValue::OperationCanceled),
-            formatString("CreateName without quorum: {0}", error));
+        expect(error.IsError(ErrorCodeValue::Timeout) || error.IsError(ErrorCodeValue::OperationCanceled)) <<
+            formatString("CreateName without quorum: {0}", error) << fatal;
         auto const & end = *GetPrimaryStatus(query, primary, probe, heap).ReplicationQueueStatus;
-        BOOST_TEST_MESSAGE(formatString("CreateName without quorum: {0}, last LSN: {1}, committed: {2}",
-            error, end.LastSequenceNumber, end.CommittedSequenceNumber));
-        BOOST_REQUIRE_GT(end.LastSequenceNumber, start.LastSequenceNumber);
-        BOOST_REQUIRE_EQUAL(end.CommittedSequenceNumber, start.CommittedSequenceNumber);
+        std::clog << formatString("CreateName without quorum: {0}, last LSN: {1}, committed: {2}",
+            error, end.LastSequenceNumber, end.CommittedSequenceNumber) << '\n';
+        expect(end.LastSequenceNumber > start.LastSequenceNumber) << fatal;
+        expect(eq(end.CommittedSequenceNumber, start.CommittedSequenceNumber)) << fatal;
     }
 
     enum class NamingFailure { Graceful, Crash, QuorumLoss, QuorumLossWithoutPrimary };
@@ -735,7 +737,7 @@ namespace FabricNodeTests
     static void VerifyNamingFailover(NamingFailure failure)
     {
         auto const root = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
-        KFinally([&] { BOOST_CHECK(Directory::Delete(root, true).IsSuccess()); });
+        KFinally([&] { expect(Directory::Delete(root, true).IsSuccess()); });
         USHORT port;
         TestPortHelper::GetPorts(9, port);
         std::vector<std::unique_ptr<NodeProcess>> nodes;
@@ -746,9 +748,9 @@ namespace FabricNodeTests
         }
 
         Api::IClientFactoryPtr first;
-        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({nodes[0]->address}, first).IsSuccess());
+        expect(Client::ClientFactory::CreateClientFactory({nodes[0]->address}, first).IsSuccess()) << fatal;
         Api::IQueryClientPtr query;
-        BOOST_REQUIRE(first->CreateQueryClient(query).IsSuccess());
+        expect(first->CreateQueryClient(query).IsSuccess()) << fatal;
         auto initial = WaitForNamingReplicas(query);
         bool const crash = failure != NamingFailure::Graceful;
         if (crash)
@@ -764,16 +766,16 @@ namespace FabricNodeTests
         auto & secondary1 = *nodes[(primary + 1) % 3];
         auto & secondary2 = *nodes[(primary + 2) % 3];
         Api::IClientFactoryPtr survivor;
-        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({secondary1.address}, survivor).IsSuccess());
+        expect(Client::ClientFactory::CreateClientFactory({secondary1.address}, survivor).IsSuccess()) << fatal;
         Api::IQueryClientPtr liveQuery;
-        BOOST_REQUIRE(survivor->CreateQueryClient(liveQuery).IsSuccess());
+        expect(survivor->CreateQueryClient(liveQuery).IsSuccess()) << fatal;
         Api::IPropertyManagementClientPtr names;
-        BOOST_REQUIRE(survivor->CreatePropertyManagementClient(names).IsSuccess());
+        expect(survivor->CreatePropertyManagementClient(names).IsSuccess()) << fatal;
         auto const timeout = TimeSpan::FromSeconds(30);
         NamingUri const before(L"/BeforeFailover");
         NamingUri const after(L"/AfterFailover");
         NamingUri const pending(L"/WithoutQuorum");
-        BOOST_REQUIRE(!NameExists(names, before, timeout));
+        expect(!NameExists(names, before, timeout)) << fatal;
         CreateName(names, before);
         auto firstCommit = WaitForReplication(liveQuery, initial);
         bool const restartAll = failure == NamingFailure::QuorumLoss;
@@ -791,56 +793,72 @@ namespace FabricNodeTests
             if (restartAll) { nodes[primary]->Start(); }
             // FM can initially report the persisted, pre-crash replica roles.
             // Wait for a live Naming primary before querying the new placement.
-            BOOST_REQUIRE(NameExists(names, before, TimeSpan::FromSeconds(120)));
+            expect(NameExists(names, before, TimeSpan::FromSeconds(120))) << fatal;
         }
         auto remaining = WaitForNamingReplicas(liveQuery, restartAll ? -1 : primary);
-        if (!quorumLoss) { BOOST_REQUIRE(NameExists(names, before, timeout)); }
+        if (!quorumLoss) { expect(NameExists(names, before, timeout)) << fatal; }
         // A timed-out request can still commit once quorum returns. Reconcile
         // it through reads, never by resending the create.
         bool const pendingExists = quorumLoss && NameExists(names, pending, timeout);
-        if (quorumLoss) { BOOST_TEST_MESSAGE("Isolated name after recovery: " << pendingExists); }
+        if (quorumLoss) { std::clog << "Isolated name after recovery: " << pendingExists << '\n'; }
         // Neither surviving log could have received the isolated write.
-        if (quorumLoss && !restartAll) { BOOST_REQUIRE(!pendingExists); }
+        if (quorumLoss && !restartAll) { expect(!pendingExists) << fatal; }
         auto recoveredCommit = WaitForReplication(liveQuery, remaining);
-        BOOST_REQUIRE_GE(recoveredCommit, firstCommit);
+        expect(recoveredCommit >= firstCommit) << fatal;
         CreateName(names, after);
         auto quorumCommit = WaitForReplication(liveQuery, remaining);
-        BOOST_REQUIRE_GT(quorumCommit, recoveredCommit);
+        expect(quorumCommit > recoveredCommit) << fatal;
 
         if (!restartAll)
         {
             nodes[primary]->Start();
             auto restored = WaitForNamingReplicas(liveQuery);
-            BOOST_REQUIRE_GE(WaitForReplication(liveQuery, restored), quorumCommit);
+            expect(WaitForReplication(liveQuery, restored) >= quorumCommit) << fatal;
         }
         Api::IClientFactoryPtr recovered;
-        BOOST_REQUIRE(Client::ClientFactory::CreateClientFactory({nodes[primary]->address}, recovered).IsSuccess());
+        expect(Client::ClientFactory::CreateClientFactory({nodes[primary]->address}, recovered).IsSuccess()) << fatal;
         Api::IPropertyManagementClientPtr recoveredNames;
-        BOOST_REQUIRE(recovered->CreatePropertyManagementClient(recoveredNames).IsSuccess());
-        BOOST_REQUIRE(NameExists(recoveredNames, before, timeout));
-        BOOST_REQUIRE(NameExists(recoveredNames, after, timeout));
-        if (quorumLoss) { BOOST_REQUIRE_EQUAL(NameExists(recoveredNames, pending, timeout), pendingExists); }
+        expect(recovered->CreatePropertyManagementClient(recoveredNames).IsSuccess()) << fatal;
+        expect(NameExists(recoveredNames, before, timeout)) << fatal;
+        expect(NameExists(recoveredNames, after, timeout)) << fatal;
+        if (quorumLoss) { expect(eq(NameExists(recoveredNames, pending, timeout), pendingExists)) << fatal; }
         for (auto & node : nodes) { node->Stop(); }
         for (auto & node : nodes) { node->WaitForExit(); }
     }
 
-    BOOST_AUTO_TEST_CASE(NamingPrimaryFailover)
+}
+
+int main(int argc, char ** argv)
+{
+    using namespace boost::ut;
+    using namespace FabricNodeTests;
+
+    if (argc == 1)
     {
-        VerifyNamingFailover(NamingFailure::Graceful);
+        "RejectInvalidSharedLogSize"_test = RejectInvalidSharedLogSize;
+        "SingleNodeLoopback"_test = SingleNodeLoopback;
+        "NamingSurvivesProcessRestart"_test = NamingSurvivesProcessRestart;
+        return 0;
     }
 
-    BOOST_AUTO_TEST_CASE(NamingPrimaryFailoverAfterCrash)
+    if (argc != 2) { return 1; }
+    std::string_view group(argv[1]);
+    if (group == "hosting")
     {
-        VerifyNamingFailover(NamingFailure::Crash);
+        "StatelessServiceHost"_test = StatelessServiceHost;
     }
-
-    BOOST_AUTO_TEST_CASE(NamingQuorumLoss)
+    else if (group == "failover")
     {
-        VerifyNamingFailover(NamingFailure::QuorumLoss);
+        "NamingPrimaryFailover"_test = [] { VerifyNamingFailover(NamingFailure::Graceful); };
+        "NamingPrimaryFailoverAfterCrash"_test = [] { VerifyNamingFailover(NamingFailure::Crash); };
     }
-
-    BOOST_AUTO_TEST_CASE(NamingQuorumLossWithoutPrimary)
+    else if (group == "quorum")
     {
-        VerifyNamingFailover(NamingFailure::QuorumLossWithoutPrimary);
+        "NamingQuorumLoss"_test = [] { VerifyNamingFailover(NamingFailure::QuorumLoss); };
+        "NamingQuorumLossWithoutPrimary"_test = [] { VerifyNamingFailover(NamingFailure::QuorumLossWithoutPrimary); };
+    }
+    else
+    {
+        return 1;
     }
 }

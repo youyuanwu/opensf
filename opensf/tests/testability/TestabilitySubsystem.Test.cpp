@@ -11,24 +11,24 @@
 #include "Federation/FederationConfig.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
-#include <boost/test/unit_test.hpp>
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
-namespace TestabilityTests
+int main()
 {
+    using namespace boost::ut;
     using namespace Common;
     using namespace Federation;
     using namespace Query;
     using namespace ServiceModel;
     using namespace Testability;
 
-    BOOST_AUTO_TEST_CASE(TransportBehaviorQueries)
+    "TransportBehaviorQueries"_test = []
     {
         auto const workDir = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
-        BOOST_REQUIRE(Directory::Create2(workDir).IsSuccess());
-        KFinally([&] { BOOST_CHECK(Directory::Delete(workDir, true).IsSuccess()); });
+        expect(Directory::Create2(workDir).IsSuccess()) << fatal;
+        KFinally([&] { expect(Directory::Delete(workDir, true).IsSuccess()); });
 
         USHORT port;
         TestPortHelper::GetPorts(2, port);
@@ -54,7 +54,7 @@ namespace TestabilityTests
         {
             auto done = std::make_shared<ManualResetEvent>();
             auto operation = begin([done](AsyncOperationSPtr const &) { done->Set(); });
-            BOOST_REQUIRE(done->WaitOne(TimeSpan::FromSeconds(20)));
+            expect(done->WaitOne(TimeSpan::FromSeconds(20))) << fatal;
             return operation;
         };
         auto open = [&](AsyncFabricComponent & component)
@@ -64,16 +64,16 @@ namespace TestabilityTests
             });
             return component.EndOpen(operation);
         };
-        BOOST_REQUIRE(open(*parameters.Federation).IsSuccess());
+        expect(open(*parameters.Federation).IsSuccess()) << fatal;
 
         // FabricNode normally creates the settings file before opening Testability.
-        BOOST_REQUIRE(!open(*subsystem).IsSuccess());
+        expect(!open(*subsystem).IsSuccess()) << fatal;
         File settings;
         auto const path = Path::Combine(workDir, Transport::UnreliableTransportConfig::SettingsFileName);
-        BOOST_REQUIRE(settings.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess());
+        expect(settings.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess()) << fatal;
         settings.Close();
         subsystem = TestabilitySubsystemFactory(parameters);
-        BOOST_REQUIRE(open(*subsystem).IsSuccess());
+        expect(open(*subsystem).IsSuccess()) << fatal;
 
         Transport::MessageUPtr reply;
         auto query = [&](QueryNames::Enum name, QueryArgumentMap const & args)
@@ -87,42 +87,42 @@ namespace TestabilityTests
         };
         auto list = [&]()
         {
-            BOOST_REQUIRE(query(QueryNames::GetTransportBehaviors, {}).IsSuccess());
+            expect(query(QueryNames::GetTransportBehaviors, {}).IsSuccess()) << fatal;
             QueryResult result;
-            BOOST_REQUIRE(reply && reply->GetBody(result));
+            expect(reply && reply->GetBody(result)) << fatal;
             std::vector<std::wstring> entries;
-            BOOST_REQUIRE(result.MoveList(entries).IsSuccess());
+            expect(result.MoveList(entries).IsSuccess()) << fatal;
             return entries;
         };
 
-        BOOST_REQUIRE(list().empty());
+        expect(list().empty()) << fatal;
         QueryArgumentMap args;
         args.Insert(QueryResourceProperties::Node::Name, L"Node0");
         args.Insert(QueryResourceProperties::UnreliableTransportBehavior::Name, L"test");
-        BOOST_CHECK(query(QueryNames::AddUnreliableTransportBehavior, args).IsError(ErrorCodeValue::InvalidArgument));
+        expect(query(QueryNames::AddUnreliableTransportBehavior, args).IsError(ErrorCodeValue::InvalidArgument));
         args.Insert(QueryResourceProperties::UnreliableTransportBehavior::Behavior, L"* * TestAction 1 0");
-        BOOST_REQUIRE(query(QueryNames::AddUnreliableTransportBehavior, args).IsSuccess());
+        expect(query(QueryNames::AddUnreliableTransportBehavior, args).IsSuccess()) << fatal;
         auto entries = list();
-        BOOST_REQUIRE_EQUAL(entries.size(), 1u);
-        BOOST_CHECK(entries.front() == L"test=* * TestAction 1 0 ");
-        BOOST_REQUIRE(query(QueryNames::RemoveUnreliableTransportBehavior, args).IsSuccess());
-        BOOST_CHECK(list().empty());
+        expect(eq(entries.size(), 1u)) << fatal;
+        expect(entries.front() == L"test=* * TestAction 1 0 ");
+        expect(query(QueryNames::RemoveUnreliableTransportBehavior, args).IsSuccess()) << fatal;
+        expect(list().empty());
 
         QueryArgumentMap lease;
         lease.Insert(QueryResourceProperties::UnreliableLeaseBehavior::Alias, L"test");
-        BOOST_CHECK(query(QueryNames::AddUnreliableLeaseBehavior, lease).IsError(ErrorCodeValue::InvalidArgument));
+        expect(query(QueryNames::AddUnreliableLeaseBehavior, lease).IsError(ErrorCodeValue::InvalidArgument));
         lease.Insert(QueryResourceProperties::UnreliableLeaseBehavior::Behavior, L"* \t* request");
-        BOOST_CHECK(query(QueryNames::AddUnreliableLeaseBehavior, lease).IsError(ErrorCodeValue::NotImplemented));
-        BOOST_CHECK(query(QueryNames::RemoveUnreliableLeaseBehavior, lease).IsError(ErrorCodeValue::NotImplemented));
+        expect(query(QueryNames::AddUnreliableLeaseBehavior, lease).IsError(ErrorCodeValue::NotImplemented));
+        expect(query(QueryNames::RemoveUnreliableLeaseBehavior, lease).IsError(ErrorCodeValue::NotImplemented));
 
         auto close = [&](AsyncFabricComponent & component)
         {
             auto operation = wait([&](AsyncCallback const & callback) {
                 return component.BeginClose(timeout, callback, root->CreateAsyncOperationRoot());
             });
-            BOOST_REQUIRE(component.EndClose(operation).IsSuccess());
+            expect(component.EndClose(operation).IsSuccess()) << fatal;
         };
         close(*subsystem);
         close(*parameters.Federation);
-    }
+    };
 }

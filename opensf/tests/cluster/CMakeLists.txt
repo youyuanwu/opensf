@@ -5,9 +5,8 @@ configure_file("${node_config}" single.cfg @ONLY)
 set(replicas 3)
 set(quorum 2)
 configure_sf_test_file("${node_config}" "${CMAKE_BINARY_DIR}/test/FabricNode.Test.cluster.cfg" @ONLY)
-add_sf_test(FabricNode.Test FabricNode.Test.cpp CONFIG "${CMAKE_CURRENT_BINARY_DIR}/single.cfg"
+add_sf_test(FabricNode.Test UT FabricNode.Test.cpp CONFIG "${CMAKE_CURRENT_BINARY_DIR}/single.cfg"
     RESCAN ${SF_NODE_ARCHIVES})
-set_property(TARGET FabricNode.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 
 add_executable(FabricNode.TestHost ../hosting/StatelessTestHost.cpp)
 set_property(TARGET FabricNode.TestHost PROPERTY CXX_SCAN_FOR_MODULES ON)
@@ -32,13 +31,12 @@ set_property(GLOBAL APPEND PROPERTY SF_TEST_PROGRAMS "${package}/Echo/Code/Fabri
 target_compile_definitions(FabricNode.Test PRIVATE SF_NODE_EXE="$<TARGET_FILE:Fabric>"
     SF_HOST_EXE="$<TARGET_FILE:FabricNode.TestHost>" SF_TEST_PACKAGE="${package}")
 
-add_test(NAME FabricNode.Hosting.Test COMMAND FabricNode.Test --run_test=StatelessServiceHost)
-add_test(NAME FabricNode.Failover.Test COMMAND FabricNode.Test --run_test=NamingPrimaryFailover*)
-add_test(NAME FabricNode.Quorum.Test COMMAND FabricNode.Test --run_test=NamingQuorumLoss*)
+add_test(NAME FabricNode.Hosting.Test COMMAND FabricNode.Test hosting)
+add_test(NAME FabricNode.Failover.Test COMMAND FabricNode.Test failover)
+add_test(NAME FabricNode.Quorum.Test COMMAND FabricNode.Test quorum)
 set_tests_properties(FabricNode.Test FabricNode.Hosting.Test FabricNode.Failover.Test FabricNode.Quorum.Test
     PROPERTIES RESOURCE_LOCK FederationTestPorts WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/FabricNode")
-set_tests_properties(FabricNode.Test PROPERTIES TIMEOUT 300
-    ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!NamingPrimaryFailover*:!NamingQuorumLoss*:!StatelessServiceHost")
+set_tests_properties(FabricNode.Test PROPERTIES TIMEOUT 300)
 set_tests_properties(FabricNode.Hosting.Test PROPERTIES TIMEOUT 180)
 set_tests_properties(FabricNode.Failover.Test PROPERTIES TIMEOUT 480)
 set_tests_properties(FabricNode.Quorum.Test PROPERTIES TIMEOUT 600)

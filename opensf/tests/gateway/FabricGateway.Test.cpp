@@ -12,13 +12,14 @@
 #include "Naming/EntreeServiceToProxyIpcChannel.h"
 #include "Naming/IGatewayManager.h"
 #include "Naming/TestGatewayManager.h"
-#include <boost/test/unit_test.hpp>
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 namespace FabricGatewayTests
 {
+    using boost::ut::expect;
+    using boost::ut::fatal;
     using namespace Common;
     using namespace ClientServerTransport;
     using namespace Transport;
@@ -27,11 +28,17 @@ namespace FabricGatewayTests
     {
         auto done = std::make_shared<ManualResetEvent>();
         auto operation = begin([done](AsyncOperationSPtr const &) { done->Set(); });
-        BOOST_REQUIRE(done->WaitOne(TimeSpan::FromSeconds(15)));
+        expect(done->WaitOne(TimeSpan::FromSeconds(15))) << fatal;
         return operation;
     }
+}
 
-    BOOST_AUTO_TEST_CASE(RejectHttpBeforeConnectingToNaming)
+int main()
+{
+    using namespace boost::ut;
+    using namespace FabricGatewayTests;
+
+    "RejectHttpBeforeConnectingToNaming"_test = []
     {
         auto savedStore = Config::Test_DefaultConfigStore();
         KFinally([&] { Config::SetConfigStore(savedStore); });
@@ -45,20 +52,20 @@ namespace FabricGatewayTests
             Config::SetConfigStore(settings);
 
             FabricGateway::GatewaySPtr gateway;
-            BOOST_REQUIRE(FabricGateway::Gateway::Create(
-                std::make_shared<FabricNodeConfig>(), L"127.0.0.1:0", gateway).IsSuccess());
+            expect(FabricGateway::Gateway::Create(
+                std::make_shared<FabricNodeConfig>(), L"127.0.0.1:0", gateway).IsSuccess()) << fatal;
             ErrorCode failure;
             gateway->RegisterFailedEvent([&failure](ErrorCode const & error) { failure = error; });
             auto operation = Wait([&](AsyncCallback const & callback) {
                 return gateway->BeginOpen(TimeSpan::FromSeconds(10), callback);
             });
-            BOOST_CHECK(operation->CompletedSynchronously);
-            BOOST_CHECK(gateway->EndOpen(operation).IsError(ErrorCodeValue::NotImplemented));
-            BOOST_CHECK(failure.IsError(ErrorCodeValue::NotImplemented));
+            expect(operation->CompletedSynchronously);
+            expect(gateway->EndOpen(operation).IsError(ErrorCodeValue::NotImplemented));
+            expect(failure.IsError(ErrorCodeValue::NotImplemented));
         }
-    }
+    };
 
-    BOOST_AUTO_TEST_CASE(InProcessGatewayTcpRequests)
+    "InProcessGatewayTcpRequests"_test = []
     {
         auto const timeout = TimeSpan::FromSeconds(10);
         auto root = std::make_shared<ComponentRoot>();
@@ -72,7 +79,7 @@ namespace FabricGatewayTests
         std::wstring const name = L"Node-\U0001F680";
         Naming::GatewayEventSource events;
         Naming::EntreeServiceToProxyIpcChannel ipc(*root, L"127.0.0.1:0", instance, name, events);
-        BOOST_REQUIRE(ipc.Open().IsSuccess());
+        expect(ipc.Open().IsSuccess()) << fatal;
         KFinally([&] { ipc.Abort(); });
 
         auto manager = Naming::TestGatewayManager::CreateGatewayManager(config, *root);
@@ -80,7 +87,7 @@ namespace FabricGatewayTests
             return manager->BeginActivateGateway(ipc.TransportListenAddress, timeout, callback, root->CreateAsyncOperationRoot());
         });
         auto error = manager->EndActivateGateway(open);
-        BOOST_REQUIRE_MESSAGE(error.IsSuccess(), formatString("Gateway open failed: {0}", error));
+        expect(error.IsSuccess()) << formatString("Gateway open failed: {0}", error) << fatal;
         KFinally([&] { manager->AbortGateway(); });
 
         auto client = DatagramTransportFactory::CreateTcpClient();
@@ -89,10 +96,10 @@ namespace FabricGatewayTests
         requests.Open();
         demuxer.SetReplyHandler(requests);
         KFinally([&] { client->Stop(); demuxer.Abort(); requests.Close(); });
-        BOOST_REQUIRE(demuxer.Open().IsSuccess());
-        BOOST_REQUIRE(client->Start().IsSuccess());
+        expect(demuxer.Open().IsSuccess()) << fatal;
+        expect(client->Start().IsSuccess()) << fatal;
         auto target = client->ResolveTarget(address);
-        BOOST_REQUIRE(target);
+        expect(target != nullptr) << fatal;
 
         auto send = [&](Client::ClientServerRequestMessageUPtr message)
         {
@@ -103,24 +110,24 @@ namespace FabricGatewayTests
                 return requests.BeginRequest(message->GetTcpMessage(), target, timeout, callback, root->CreateAsyncOperationRoot());
             });
             MessageUPtr reply;
-            BOOST_REQUIRE(requests.EndRequest(request, reply).IsSuccess());
-            BOOST_REQUIRE(reply);
+            expect(requests.EndRequest(request, reply).IsSuccess()) << fatal;
+            expect(reply != nullptr) << fatal;
             return reply;
         };
 
         auto reply = send(NamingTcpMessage::GetGatewayPingRequest());
         ClientProtocolVersionHeader version;
-        BOOST_REQUIRE(reply->Headers.TryReadFirst(version) && version.IsPingReplyBodySupported());
+        expect(reply->Headers.TryReadFirst(version) && version.IsPingReplyBodySupported()) << fatal;
         PingReplyMessageBody body;
-        BOOST_REQUIRE(reply->GetBody(body));
+        expect(reply->GetBody(body)) << fatal;
         auto gateway = body.TakeDescription();
-        BOOST_CHECK(gateway.Address == address);
-        BOOST_CHECK(gateway.NodeInstance == instance);
-        BOOST_CHECK(gateway.NodeName == name);
+        expect(gateway.Address == address);
+        expect(gateway.NodeInstance == instance);
+        expect(gateway.NodeName == name);
 
         // Unlike ping, NameExists must cross the gateway's IPC channel.
         NamingUri const uri(L"/GatewayTest");
-        BOOST_REQUIRE(ipc.RegisterMessageHandler(
+        expect(ipc.RegisterMessageHandler(
             Actor::NamingGateway,
             [uri](MessageUPtr & message, TimeSpan, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
             {
@@ -130,18 +137,18 @@ namespace FabricGatewayTests
                 return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
                     valid ? ErrorCodeValue::ServiceTooBusy : ErrorCodeValue::InvalidMessage, callback, parent);
             },
-            [](AsyncOperationSPtr const & operation, MessageUPtr &) { return CompletedAsyncOperation::End(operation); }));
+            [](AsyncOperationSPtr const & operation, MessageUPtr &) { return CompletedAsyncOperation::End(operation); })) << fatal;
         auto failure = send(NamingTcpMessage::GetNameExists(std::make_unique<NamingUriMessageBody>(uri)));
-        BOOST_REQUIRE(failure->Action == *NamingTcpMessage::ClientOperationFailureAction);
+        expect(failure->Action == *NamingTcpMessage::ClientOperationFailureAction) << fatal;
         Naming::ClientOperationFailureMessageBody failureBody;
-        BOOST_REQUIRE(failure->GetBody(failureBody));
-        BOOST_CHECK(failureBody.TakeError().IsError(ErrorCodeValue::ServiceTooBusy));
-        BOOST_REQUIRE(ipc.UnregisterMessageHandler(Actor::NamingGateway));
+        expect(failure->GetBody(failureBody)) << fatal;
+        expect(failureBody.TakeError().IsError(ErrorCodeValue::ServiceTooBusy));
+        expect(ipc.UnregisterMessageHandler(Actor::NamingGateway)) << fatal;
 
         auto close = Wait([&](AsyncCallback const & callback) {
             return manager->BeginDeactivateGateway(timeout, callback, root->CreateAsyncOperationRoot());
         });
-        BOOST_REQUIRE(manager->EndDeactivateGateway(close).IsSuccess());
-        BOOST_REQUIRE(ipc.Close().IsSuccess());
-    }
+        expect(manager->EndDeactivateGateway(close).IsSuccess()) << fatal;
+        expect(ipc.Close().IsSuccess()) << fatal;
+    };
 }

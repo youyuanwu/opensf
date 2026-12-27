@@ -1,14 +1,6 @@
-# Extend the upstream suites without changing their filters, fixtures or PCHs.
-target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp common/CommonPrimitives.Test.cpp common/TextTraceWriter.Test.cpp)
-set_source_files_properties(common/OpenSsl.Test.cpp common/TextTraceWriter.Test.cpp
-    TARGET_DIRECTORY Common.Test PROPERTIES CXX_SCAN_FOR_MODULES ON)
-target_sources(ServiceModel.Test PRIVATE
-    serialization/ModelV2RoundTrip.cpp
-    serialization/SerializationFields.Test.cpp)
-target_sources(Client.Test PRIVATE common/ComTransaction.Test.cpp)
+# Upstream tests still use the model round-trip helper and the API proxy module.
+target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
 target_link_libraries(Client.Test PRIVATE SfApiModules)
-target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
-target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 
 find_package(ut 2.3.1 CONFIG REQUIRED)
 find_package(CLI11 CONFIG REQUIRED)
@@ -46,22 +38,35 @@ target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
-add_sf_test(FederationLoopback.Test federation/FederationLoopback.Test.cpp
+foreach(name IN ITEMS OpenSsl CommonPrimitives TextTraceWriter)
+    add_sf_test(OpenSF.${name}.Test UT common/${name}.Test.cpp
+        CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+endforeach()
+add_sf_test(OpenSF.SerializationFields.Test UT serialization/SerializationFields.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/ServiceModel/test/ServiceModel.Test.exe.cfg")
+add_sf_test(OpenSF.ComTransaction.Test UT common/ComTransaction.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/client/test/Client.Test.exe.cfg" RESCAN ${SF_CLIENT_ARCHIVES})
+target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules)
+add_sf_test(OpenSF.TcpLoopback.Test UT transport/TcpLoopback.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Transport/test/Transport.Test.exe.cfg")
+add_sf_test(OpenSF.ManagementSubsystem.Test UT cluster/ManagementSubsystem.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Management/ClusterManager/test1/ClusterManager.SingleNode.Test.exe.cfg"
+    RESCAN ${SF_MANAGEMENT_ARCHIVES} ${SF_NAMING_TEST_ARCHIVES})
+
+add_sf_test(FederationLoopback.Test UT federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)
 target_link_libraries(FederationLoopback.Test PRIVATE Federation Transport)
-set_property(TARGET FederationLoopback.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Federation/test")
 
-add_sf_test(FabricGateway.Test gateway/FabricGateway.Test.cpp
+add_sf_test(FabricGateway.Test UT gateway/FabricGateway.Test.cpp
     CONFIG gateway/FabricGateway.Test.exe.cfg RESCAN ${SF_NAMING_TEST_ARCHIVES})
-set_property(TARGET FabricGateway.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(FabricGateway.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/FabricGateway")
 
-add_sf_test(Testability.Test testability/TestabilitySubsystem.Test.cpp
+add_sf_test(Testability.Test UT testability/TestabilitySubsystem.Test.cpp
     CONFIG testability/Testability.Test.exe.cfg RESCAN Testability ${SF_QUERY_TEST_ARCHIVES} FailoverCommon)
-set_property(TARGET Testability.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(Testability.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Testability")
-set_tests_properties(FederationLoopback.Test FabricGateway.Test Testability.Test
+set_tests_properties(OpenSF.TcpLoopback.Test OpenSF.ComTransaction.Test
+    FederationLoopback.Test FabricGateway.Test Testability.Test
     PROPERTIES RESOURCE_LOCK FederationTestPorts)
 
 add_subdirectory(cluster)

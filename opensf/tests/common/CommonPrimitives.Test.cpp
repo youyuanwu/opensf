@@ -1,6 +1,3 @@
-#include <algorithm>
-#include <array>
-#include <memory>
 #include <windows.h>
 #include "Common/ComUnknownBase.h"
 #include "Common/ErrorCode.h"
@@ -9,40 +6,39 @@
 #include "Common/RwLock.h"
 #include "Common/SequenceNumber.h"
 #include "Common/TimeSpan.h"
-#include <boost/test/unit_test.hpp>
-#include <latch>
-#include <thread>
 
-namespace Common
+import boost.ut;
+
+int main()
 {
-    BOOST_AUTO_TEST_SUITE(CommonPrimitivesTests)
+    using namespace boost::ut;
+    using namespace Common;
 
-    BOOST_AUTO_TEST_CASE(ConcurrentSequenceNumbersAreUniqueAndIncreasing)
+    "ConcurrentSequenceNumbersAreUniqueAndIncreasing"_test = []
     {
         constexpr size_t workerCount = 4;
         constexpr size_t count = 512;
         std::array<int64, workerCount * count> values;
         std::latch start(workerCount);
+        std::array<std::thread, workerCount> workers;
+        for (size_t i = 0; i < workers.size(); ++i)
         {
-            std::array<std::jthread, workerCount> workers;
-            for (size_t i = 0; i < workers.size(); ++i)
+            workers[i] = std::thread([&, i]
             {
-                workers[i] = std::jthread([&, i]
-                {
-                    start.arrive_and_wait();
-                    std::generate_n(values.begin() + i * count, count, SequenceNumber::GetNext);
-                });
-            }
+                start.arrive_and_wait();
+                std::generate_n(values.begin() + i * count, count, SequenceNumber::GetNext);
+            });
         }
+        for (auto & worker : workers) { worker.join(); }
         for (size_t i = 0; i < values.size(); i += count)
         {
-            BOOST_REQUIRE(std::is_sorted(values.begin() + i, values.begin() + i + count));
+            expect(std::is_sorted(values.begin() + i, values.begin() + i + count)) << fatal;
         }
         std::sort(values.begin(), values.end());
-        BOOST_REQUIRE(std::adjacent_find(values.begin(), values.end()) == values.end());
-    }
+        expect(std::adjacent_find(values.begin(), values.end()) == values.end()) << fatal;
+    };
 
-    BOOST_AUTO_TEST_CASE(ConcurrentErrorsKeepTheFirstFailure)
+    "ConcurrentErrorsKeepTheFirstFailure"_test = []
     {
         FirstErrorTracker tracker;
         std::latch start(2);
@@ -53,16 +49,16 @@ namespace Common
             return tracker.ReadValue();
         };
         ErrorCodeValue::Enum observed;
-        std::jthread worker([&] { observed = update(ErrorCodeValue::Timeout); });
+        std::thread worker([&] { observed = update(ErrorCodeValue::Timeout); });
         auto const first = update(ErrorCodeValue::StaleRequest);
         worker.join();
-        BOOST_REQUIRE(first == ErrorCodeValue::Timeout || first == ErrorCodeValue::StaleRequest);
-        BOOST_REQUIRE(observed == first);
+        expect(first == ErrorCodeValue::Timeout || first == ErrorCodeValue::StaleRequest) << fatal;
+        expect(observed == first) << fatal;
         tracker.Update(ErrorCodeValue::ObjectClosed);
-        BOOST_REQUIRE(tracker.ReadValue() == first);
-    }
+        expect(tracker.ReadValue() == first) << fatal;
+    };
 
-    BOOST_AUTO_TEST_CASE(GlobalForwardsArgumentsAndPreservesBorrowedPointers)
+    "GlobalForwardsArgumentsAndPreservesBorrowedPointers"_test = []
     {
         struct Item
         {
@@ -77,12 +73,12 @@ namespace Common
         auto const alias = global;
         auto borrowed = global.get();
         global = {};
-        BOOST_REQUIRE_EQUAL(result, 42);
-        BOOST_REQUIRE(alias.get() == borrowed);
-        BOOST_REQUIRE(&*alias == borrowed);
-    }
+        expect(eq(result, 42)) << fatal;
+        expect(alias.get() == borrowed) << fatal;
+        expect(&*alias == borrowed) << fatal;
+    };
 
-    BOOST_AUTO_TEST_CASE(ConcurrentReadersAndExclusiveWriters)
+    "ConcurrentReadersAndExclusiveWriters"_test = []
     {
         RwLock lock;
         std::latch readers(2);
@@ -99,35 +95,38 @@ namespace Common
                 ++value;
             }
         };
-        {
-            std::jthread first(update);
-            std::jthread second(update);
-        }
-        BOOST_REQUIRE_EQUAL(value, 2000);
-    }
+        std::thread first(update);
+        std::thread second(update);
+        first.join();
+        second.join();
+        expect(eq(value, 2000)) << fatal;
+    };
 
-    BOOST_AUTO_TEST_CASE(ConditionWaitReturnsWithCallerLockHeld)
+    "ConditionWaitReturnsWithCallerLockHeld"_test = []
     {
         Mutex mutex;
         ConditionVariable condition(mutex);
         bool ready = false;
-        std::jthread worker;
-        AcquireMutexLock guard(&mutex);
-        condition.Sleep(TimeSpan::FromMilliseconds(1));
-        worker = std::jthread([&]
+        std::thread worker;
         {
-            AcquireMutexLock writer(&mutex);
-            ready = true;
-            condition.Wake();
-        });
-        while (!ready)
-        {
-            condition.Sleep(TimeSpan::MaxValue);
+            AcquireMutexLock guard(&mutex);
+            condition.Sleep(TimeSpan::FromMilliseconds(1));
+            worker = std::thread([&]
+            {
+                AcquireMutexLock writer(&mutex);
+                ready = true;
+                condition.Wake();
+            });
+            while (!ready)
+            {
+                condition.Sleep(TimeSpan::MaxValue);
+            }
         }
-        BOOST_REQUIRE(ready);
-    }
+        worker.join();
+        expect(ready) << fatal;
+    };
 
-    BOOST_AUTO_TEST_CASE(TryAddRefCannotResurrectAReleasedObject)
+    "TryAddRefCannotResurrectAReleasedObject"_test = []
     {
         struct Object : ComUnknownBase
         {
@@ -140,13 +139,13 @@ namespace Common
 
         ULONG finalAttempt = 1;
         auto object = new Object(finalAttempt);
-        BOOST_REQUIRE_EQUAL(object->BaseTryAddRef(), 2u);
-        BOOST_REQUIRE_EQUAL(object->BaseRelease(), 1u);
-        BOOST_REQUIRE_EQUAL(object->BaseRelease(), 0u);
-        BOOST_REQUIRE_EQUAL(finalAttempt, 0u);
-    }
+        expect(eq(object->BaseTryAddRef(), 2u)) << fatal;
+        expect(eq(object->BaseRelease(), 1u)) << fatal;
+        expect(eq(object->BaseRelease(), 0u)) << fatal;
+        expect(eq(finalAttempt, 0u)) << fatal;
+    };
 
-    BOOST_AUTO_TEST_CASE(IntrusiveBulkReferencesSurviveConcurrentCopies)
+    "IntrusiveBulkReferencesSurviveConcurrentCopies"_test = []
     {
         struct Object : basic_ref_counted
         {
@@ -159,17 +158,14 @@ namespace Common
         auto owner = make_intrusive<Object>(destroyed);
         owner->NonInterlockedAddRef(1);
         intrusive_ptr<Object> reserved(owner.get(), false);
+        std::thread worker([&]
         {
-            std::jthread worker([&]
-            {
-                for (int i = 0; i < 1000; ++i) { auto copy = reserved; }
-            });
-            owner.reset();
-        }
-        BOOST_REQUIRE(!destroyed);
+            for (int i = 0; i < 1000; ++i) { auto copy = reserved; }
+        });
+        owner.reset();
+        worker.join();
+        expect(!destroyed) << fatal;
         reserved.reset();
-        BOOST_REQUIRE(destroyed);
-    }
-
-    BOOST_AUTO_TEST_SUITE_END()
+        expect(destroyed) << fatal;
+    };
 }

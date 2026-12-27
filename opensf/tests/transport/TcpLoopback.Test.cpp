@@ -1,26 +1,28 @@
 #include <future>
-#include <boost/test/unit_test.hpp>
 #include "ServiceModel/ApplicationIdentifier.h"
 #include "Transport/Message.h"
 #include "Transport/TcpTransportTypes.h"
 
-import std;
+import boost.ut;
 
-namespace Transport
+int main()
 {
-    BOOST_AUTO_TEST_CASE(TcpEndpointPorts)
+    using namespace boost::ut;
+    using namespace Transport;
+
+    "TcpEndpointPorts"_test = []
     {
         Common::Endpoint endpoint;
-        BOOST_REQUIRE(TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:0", endpoint).IsSuccess());
-        BOOST_REQUIRE_EQUAL(endpoint.Port, 0);
-        BOOST_REQUIRE(TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:65535/replica", endpoint).IsSuccess());
-        BOOST_REQUIRE_EQUAL(endpoint.Port, 65535);
-        BOOST_REQUIRE(!TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:65536"));
-        BOOST_REQUIRE(!TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:-1"));
-        BOOST_REQUIRE(!TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:"));
-    }
+        expect(TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:0", endpoint).IsSuccess()) << fatal;
+        expect(eq(endpoint.Port, 0)) << fatal;
+        expect(TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:65535/replica", endpoint).IsSuccess()) << fatal;
+        expect(eq(endpoint.Port, 65535)) << fatal;
+        expect(!TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:65536")) << fatal;
+        expect(!TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:-1")) << fatal;
+        expect(!TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:")) << fatal;
+    };
 
-    BOOST_AUTO_TEST_CASE(TcpLoopbackRoundTrip)
+    "TcpLoopbackRoundTrip"_test = []
     {
         auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
         auto client = TcpDatagramTransport::CreateClient();
@@ -51,26 +53,26 @@ namespace Transport
             received->set_value(std::move(reply));
         });
 
-        BOOST_REQUIRE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
         KFinally([&] { server->Stop(Common::TimeSpan::FromSeconds(2)); });
-        BOOST_REQUIRE(client->Start().IsSuccess());
+        expect(client->Start().IsSuccess()) << fatal;
         KFinally([&] { client->Stop(Common::TimeSpan::FromSeconds(2)); });
 
         auto target = client->ResolveTarget(server->ListenAddress());
-        BOOST_REQUIRE(target);
+        expect(target != nullptr) << fatal;
         ServiceModel::ApplicationIdentifier const expected(L"Loopback\U0001F30D", 42);
         MessageId const id;
         auto request = std::make_unique<Message>(expected);
         request->Headers.Add(ActionHeader(L"Echo"));
         request->Headers.Add(MessageIdHeader(id));
-        BOOST_REQUIRE(client->SendOneWay(target, std::move(request)).IsSuccess());
-        BOOST_REQUIRE(result.wait_for(std::chrono::seconds(10)) == std::future_status::ready);
+        expect(client->SendOneWay(target, std::move(request)).IsSuccess()) << fatal;
+        expect(result.wait_for(std::chrono::seconds(10)) == std::future_status::ready) << fatal;
         auto reply = result.get();
-        BOOST_REQUIRE_MESSAGE(reply, "Server could not decode or reply to the request");
-        BOOST_REQUIRE(reply->Action == L"EchoReply");
-        BOOST_REQUIRE(reply->RelatesTo == id);
+        expect(reply != nullptr) << "Server could not decode or reply to the request" << fatal;
+        expect(reply->Action == L"EchoReply") << fatal;
+        expect(reply->RelatesTo == id) << fatal;
         ServiceModel::ApplicationIdentifier actual;
-        BOOST_REQUIRE(reply->GetBody(actual));
-        BOOST_REQUIRE(actual == expected);
-    }
+        expect(reply->GetBody(actual)) << fatal;
+        expect(actual == expected) << fatal;
+    };
 }
