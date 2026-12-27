@@ -7,6 +7,7 @@
 #include "DnsAnswerRecordTxt.h"
 
 import std;
+import opensf.dns.text;
 
 using namespace DNS;
 
@@ -44,55 +45,20 @@ bool DnsAnswerRecordTxt::Serialize(
         return false;
     }
 
-    KStringA::SPtr spUTF8 = KStringA::Create(GetThisAllocator(), Text().BufferSizeInChars());
+    constexpr auto maxLength = (std::numeric_limits<USHORT>::max)();
+    auto bytes = opensf::dns::to_utf8({static_cast<LPCWSTR>(Text()), Text().Length()}, maxLength);
+    if (!bytes || bytes->empty()) return false;
 
-    int numberOfChars = WideCharToMultiByte(
-        CP_UTF8, WC_ERR_INVALID_CHARS,
-        static_cast<LPCWSTR>(Text()),  static_cast<int>(Text().Length()),
-        static_cast<LPSTR>(*spUTF8), static_cast<int>(spUTF8->BufferSizeInChars() - 1),
-        nullptr, nullptr
-        );
-
-    if (numberOfChars == 0)
+    // Each character-string has a one-byte length followed by up to 255 octets.
+    constexpr std::size_t chunkSize = 255;
+    auto chunks = (bytes->size() + chunkSize - 1) / chunkSize;
+    auto rdLength = bytes->size() + chunks;
+    if (rdLength > maxLength || !writer.WriteUInt16(static_cast<USHORT>(rdLength))) return false;
+    for (std::size_t offset = 0; offset < bytes->size(); offset += chunkSize)
     {
-        return false;
-    }
-
-    spUTF8->SetLength(numberOfChars);
-    spUTF8->SetNullTerminator();
-
-    USHORT textLength = static_cast<USHORT>(spUTF8->Length());
-
-    // Text is an array of 255 chars separated by a single byte (length)
-    USHORT arraySize = textLength / 255;
-    if (textLength % 255 > 0)
-    {
-        arraySize++;
-    }
-
-    USHORT rdLength = static_cast<USHORT>(textLength + arraySize);
-
-    if (!writer.WriteUInt16(rdLength))
-    {
-        return false;
-    }
-
-    PVOID pBuffer = static_cast<PVOID>(*spUTF8);
-    for (USHORT i = 0; i < arraySize; i++)
-    {
-        USHORT count = (i < arraySize - 1) ? 255 : (textLength % 255);
-        if (!writer.WriteByte((char)count))
-        {
-            return false;
-        }
-
-        for (USHORT j = 0; j < count; j++)
-        {
-            if (!writer.WriteByte((char)static_cast<char*>(pBuffer)[i * 256 + j]))
-            {
-                return false;
-            }
-        }
+        auto count = static_cast<ULONG>((std::min)(chunkSize, bytes->size() - offset));
+        if (!writer.WriteByte(static_cast<char>(count)) ||
+            !writer.WriteBytes(bytes->data() + offset, count, count)) return false;
     }
 
     return true;

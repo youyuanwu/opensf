@@ -73,7 +73,7 @@ namespace DNS
         UDP_OVERLAPPED _olap;
         UdpWriteOpCompletedCallback _callback;
 #if !defined(PLATFORM_UNIX)
-        WSABUF _wsaBuf;
+        WSABUF _wsaBuf{};
 #endif
     };
 }

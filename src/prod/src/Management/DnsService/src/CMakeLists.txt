@@ -59,7 +59,7 @@ add_library(${lib_DnsService} STATIC $<TARGET_OBJECTS:objects_DnsService>)
 
 if(BUILD_SF_NATIVE)
     pkg_check_modules(ICU_UC REQUIRED IMPORTED_TARGET icu-uc)
-    target_link_libraries(objects_DnsService PRIVATE Common PkgConfig::ICU_UC)
+    target_link_libraries(objects_DnsService PRIVATE Common objects_DnsServiceConfig PkgConfig::ICU_UC)
     target_link_libraries(DnsService PUBLIC DnsServiceConfig PRIVATE PkgConfig::ICU_UC)
     target_include_directories(DnsService INTERFACE ../include ../linux_include ../config)
 endif()

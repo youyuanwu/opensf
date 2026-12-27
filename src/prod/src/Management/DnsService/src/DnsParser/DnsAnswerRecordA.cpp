@@ -79,22 +79,7 @@ bool DnsAnswerRecordA::Deserialize(
 
 KString::SPtr DnsAnswerRecordA::DebugString() const
 {
-    WCHAR temp[256];
-
-    IN_ADDR inaddr;
-#if !defined(PLATFORM_UNIX)
-    inaddr.S_un.S_addr = htonl(_address);
-    InetNtop(AF_INET, &inaddr, temp, std::size(temp));
-#else
-    CHAR tempAscii[std::size(temp)];
-    inaddr.s_addr = htonl(_address);
-    inet_ntop(AF_INET, &inaddr, tempAscii, std::size(tempAscii));
-
-    for (ULONG i = 0; i < std::size(temp); i++)
-    {
-        temp[i] = WCHAR(tempAscii[i]);
-    }
-#endif
-
-    return KString::Create(temp, GetThisAllocator());
+    auto text = std::format(L"{}.{}.{}.{}", _address >> 24, (_address >> 16) & 0xff,
+        (_address >> 8) & 0xff, _address & 0xff);
+    return KString::Create(text.c_str(), GetThisAllocator());
 }

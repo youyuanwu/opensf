@@ -30,10 +30,6 @@ _netIoManager(netIoManager),
 _numberOfBytesToWrite(0),
 _bytesTransferred(0)
 {
-#if !defined(PLATFORM_UNIX)
-    RtlZeroMemory(&_wsaBuf, sizeof(_wsaBuf));
-#endif
-    RtlZeroMemory(&_olap, sizeof(_olap));
     _olap._pOverlapOp = this;
     _olap._opType = SOCKET_OP_TYPE_WRITE;
 }

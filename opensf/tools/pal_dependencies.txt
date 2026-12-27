@@ -1,6 +1,4 @@
 CentralSecretService RtlSecureZeroMemory swprintf
-DnsService CharLowerBuffW GetLastError MultiByteToWideChar RtlZeroMemory WideCharToMultiByte swprintf
-DnsServiceConfig WideCharToMultiByte
 FabricCommonStatic EventWrite RaiseFailFastException
 FabricRuntime EventUnregister InitOnceExecuteOnce
 ImageStore GetLastError RtlSecureZeroMemory

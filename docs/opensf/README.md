@@ -1938,9 +1938,14 @@ and SMB dependencies shared by the client and replica.
 node impact, its text writer, and repair history with the task-state flag
 operators. [`opensf.dns.wire`](../../opensf/modules/dns/wire.cppm) exposes
 DNS header serialization through forward-declared readers and writers.
-`OpenSF.DnsWire.Test` checks network byte order, unaligned fields and exact
-buffer boundaries without opening a socket. The reader and writer use
-`std::byteswap` on little-endian hosts.
+[`opensf.dns.text`](../../opensf/modules/dns/text.cppm) uses ICU to convert
+explicit-length UTF-16 and UTF-8 strings without using the host `wchar_t`
+ABI. DNS name and label limits count encoded bytes. Windows retains DNSAPI
+name validation through a CMake-selected source.
+`OpenSF.DnsWire.Test` checks network byte order, unaligned fields, buffer
+boundaries, IDN and UTF-8 questions, diagnostics and TXT records without
+opening a socket. Each TXT chunk carries at most 255 octets, excluding
+its length byte. The reader and writer use `std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
 
 Native `Query`, `HealthManager` and `ClusterManager` build without PCHs.

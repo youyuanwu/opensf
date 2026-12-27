@@ -5,9 +5,6 @@
 
 #include "DnsParserTypes.h"
 #include "DnsMessage.h"
-#include "DnsAnswerRecordA.h"
-#include "DnsAnswerRecordSrv.h"
-#include "DnsAnswerRecordTxt.h"
 #include "DnsQuestionRecord.h"
 
 import std;
@@ -90,13 +87,8 @@ KString::SPtr DnsMessage::ToString() const
     KString& strOut = *spOutStr;
 
     KDuration duration = KDateTime::Now() - _time;
-    WCHAR temp[256];
-#if !defined(PLATFORM_UNIX)    
-    _snwprintf_s(temp, std::size(temp), L"ID( 0x%x ) RC( %d ) Flags ( %x ) Duration ( %d ms ) ", _id, DnsFlags::GetResponseCode(_flags), _flags, (LONG)duration.Milliseconds());
-#else
-    swprintf(temp, std::size(temp), L"ID( 0x%x ) RC( %d ) Flags ( %x ) Duration ( %d ms ) ", _id, DnsFlags::GetResponseCode(_flags), _flags, (LONG)duration.Milliseconds());
-#endif    
-    strOut.Concat(temp);
+    strOut.Concat(std::format(L"ID( 0x{:x} ) RC( {} ) Flags ( {:x} ) Duration ( {} ms ) ",
+        _id, DnsFlags::GetResponseCode(_flags), _flags, duration.Milliseconds()).c_str());
 
     KHashTable<KString::SPtr, AnswersForSingleQuestion::SPtr> ht(256, K_DefaultHashFunction, CompareKString, GetThisAllocator());
     for (ULONG i = 0; i < _arrQuestions.Count(); i++)
@@ -128,47 +120,22 @@ KString::SPtr DnsMessage::ToString() const
         {
         case DnsRecordTypeA:
         {
-            DnsAnswerRecordA& arec = (DnsAnswerRecordA&)record;        
-            IN_ADDR inaddr;
-#if !defined(PLATFORM_UNIX)               
-            inaddr.S_un.S_addr = htonl(arec.Address());
-            InetNtop(AF_INET, &inaddr, temp, std::size(temp));
-#else
-            inaddr.s_addr = htonl(arec.Address());
-
-            CHAR tempAscii[std::size(temp)];
-            inet_ntop(AF_INET, &inaddr, tempAscii, std::size(tempAscii));
-
-            for (ULONG i = 0; i < std::size(temp); i++)
-            {
-                temp[i] = WCHAR(tempAscii[i]);
-            }
-#endif
-        
             answers.A.Concat(L" ");
-            answers.A.Concat(temp);
+            answers.A.Concat(*record.DebugString());
             break;
         }
 
         case DnsRecordTypeSrv:
         {
-            DnsAnswerRecordSrv& srvrec = (DnsAnswerRecordSrv&)record;
             answers.Srv.Concat(L" ");
-            answers.Srv.Concat(srvrec.Host());
-#if !defined(PLATFORM_UNIX)                
-            _snwprintf_s(temp, std::size(temp), L":%d", srvrec.Port());
-#else
-            swprintf(temp, std::size(temp), L":%d", srvrec.Port());
-#endif    
-            answers.Srv.Concat(temp);
+            answers.Srv.Concat(*record.DebugString());
             break;
         }
 
         case DnsRecordTypeTxt:
         {
-            DnsAnswerRecordTxt& txtrec = (DnsAnswerRecordTxt&)record;
             answers.Txt.Concat(L" ");
-            answers.Txt.Concat(txtrec.Text());
+            answers.Txt.Concat(*record.DebugString());
             break;
         }
         }
@@ -181,12 +148,7 @@ KString::SPtr DnsMessage::ToString() const
     {
         AnswersForSingleQuestion& answers = *spAnswers;
         strOut.Concat(*spQuestionStr);
-#if !defined(PLATFORM_UNIX)           
-        _snwprintf_s(temp, std::size(temp), L" Type ( %d )", answers.Question.Type());
-#else
-        swprintf(temp, std::size(temp), L" Type ( %d )", answers.Question.Type());
-#endif    
-        strOut.Concat(temp);
+        strOut.Concat(std::format(L" Type ( {} )", answers.Question.Type()).c_str());
         strOut.Concat(L" A(");
         strOut.Concat(answers.A);
         strOut.Concat(L" ) SRV(");

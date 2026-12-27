@@ -46,10 +46,8 @@ void SocketAddress::Create(
     KInvariant(spAddress != nullptr);
 }
 
-SocketAddress::SocketAddress()
+SocketAddress::SocketAddress() : _address{}, _size(sizeof(_address))
 {
-    RtlZeroMemory(&_address, sizeof(_address));
-    _size = sizeof(_address);
 }
 
 SocketAddress::~SocketAddress()
@@ -61,8 +59,7 @@ void SocketAddress::Set(
     __in USHORT port
 )
 {
-    SOCKADDR_IN address4;
-    RtlZeroMemory(&address4, sizeof(address4));
+    SOCKADDR_IN address4{};
     address4.sin_family = AF_INET;
     address4.sin_addr.s_addr = address;
     address4.sin_port = port;

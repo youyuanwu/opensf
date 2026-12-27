@@ -167,12 +167,8 @@ src/prod/src/LeaseAgent/LeaseAgent.cpp 15
 src/prod/src/Management/CentralSecretService/CentralSecretServiceFactory.cpp 1
 src/prod/src/Management/ClusterManager/ClusterBaselineAsyncOperation.cpp 1
 src/prod/src/Management/ClusterManager/ImageBuilderProxy.cpp 3
-src/prod/src/Management/DnsService/config/DnsValidateName.cpp 2
 src/prod/src/Management/DnsService/src/DnsHealthMonitor.cpp 1
 src/prod/src/Management/DnsService/src/DnsNodeCacheMonitor.cpp 6
-src/prod/src/Management/DnsService/src/DnsParser/DnsAnswerRecordA.cpp 1
-src/prod/src/Management/DnsService/src/DnsParser/DnsAnswerRecordSrv.cpp 1
-src/prod/src/Management/DnsService/src/DnsParser/DnsMessage.cpp 4
 src/prod/src/Management/DnsService/src/DnsParser/DnsText.cpp 1
 src/prod/src/Management/DnsService/src/DnsParser/IDNConversionUtility.cpp 1
 src/prod/src/Management/DnsService/src/DnsResolveOp.cpp 1
@@ -180,8 +176,8 @@ src/prod/src/Management/DnsService/src/DnsService.cpp 1
 src/prod/src/Management/DnsService/src/NetworkParams.cpp 2
 src/prod/src/Management/DnsService/src/Transport/NetIoManager.cpp 4
 src/prod/src/Management/DnsService/src/Transport/UdpListener.cpp 8
-src/prod/src/Management/DnsService/src/Transport/UdpReadOp.cpp 3
-src/prod/src/Management/DnsService/src/Transport/UdpWriteOp.cpp 2
+src/prod/src/Management/DnsService/src/Transport/UdpReadOp.cpp 2
+src/prod/src/Management/DnsService/src/Transport/UdpWriteOp.cpp 1
 src/prod/src/Management/DnsService/src/Utility.cpp 1
 src/prod/src/Management/DnsService/src/precomp/stdafx.cpp 1
 src/prod/src/Management/FaultAnalysisService/FaultAnalysisServiceAgent.cpp 1
