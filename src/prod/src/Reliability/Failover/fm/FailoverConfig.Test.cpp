@@ -3,13 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "Common/FileConfigStore.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.config;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FailoverManagerUnitTest
 {
@@ -22,9 +24,14 @@ namespace FailoverManagerUnitTest
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestRSConfigSuite,TestRSConfig)
+    namespace TestRSConfigSuite
+    {
+    struct Cases : TestRSConfig
+    {
+        void SmokeRSConfig();
+    };
 
-    BOOST_AUTO_TEST_CASE(SmokeRSConfig)
+    void Cases::SmokeRSConfig()
     {
         // Test loading config from string
         wstring configData =    L"[FailoverManager]\r\n"
@@ -35,11 +42,16 @@ namespace FailoverManagerUnitTest
         FailoverConfig::Test_Reset();
         FailoverConfig & config1 = FailoverConfig::GetConfig();
 
-        VERIFY_ARE_EQUAL(512, config1.MaxActionsPerIteration);
+        expect(512 == config1.MaxActionsPerIteration) << fatal;
 
         config1.MaxActionsPerIteration = 233;
-        VERIFY_ARE_EQUAL(233, config1.MaxActionsPerIteration);
+        expect(233 == config1.MaxActionsPerIteration) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestRSConfigSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestRSConfigSuite/SmokeRSConfig"_test = [] { Cases().SmokeRSConfig(); };
+    };
+    }
 }

@@ -7,7 +7,6 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <unistd.h>
-#include <windows.h>
 #include "Common/Directory.h"
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
@@ -82,7 +81,7 @@ ErrorCode FileLock<IsReaderLock>::Acquire(TimeSpan timeout)
         if (errno == EINTR) continue;
 
         Invariant((errno == EWOULDBLOCK) || (errno == ENOLCK));
-        Sleep(100);
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }while(!timeoutHelper.IsExpired);
 
     WriteNoise(TraceType, id_, "acquire lock failed {0}, IsReaderLock = {1} with errorCode={2}, retryCount={3}", path_, IsReaderLock, retval, retryCount);

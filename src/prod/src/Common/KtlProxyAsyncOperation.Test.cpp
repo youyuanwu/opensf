@@ -8,10 +8,10 @@
 #include "Common/KtlSF.Common.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+import boost.ut;
 
-import std;
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -110,25 +110,31 @@ namespace Common
         };
     };
 
-    BOOST_FIXTURE_TEST_SUITE(KtlProxyTestSuite,KtlProxyTest)
+    namespace KtlProxyTestSuite
+    {
+    struct Cases : KtlProxyTest
+    {
+        void ProxyAllocationAlignment();
+        void TestOperation();
+    };
 
-    BOOST_AUTO_TEST_CASE(ProxyAllocationAlignment)
+    void Cases::ProxyAllocationAlignment()
     {
         auto & allocator = GetSFDefaultNonPagedKAllocator();
         auto storage = KtlProxyAsyncOperation::operator new(sizeof(KtlProxyAsyncOperation), allocator);
         auto address = reinterpret_cast<uintptr_t>(storage);
         KtlProxyAsyncOperation::operator delete(storage);
-        BOOST_CHECK_EQUAL(address % alignof(KtlProxyAsyncOperation), 0u);
+        expect(address % alignof(KtlProxyAsyncOperation) == 0u);
     }
 
-    BOOST_AUTO_TEST_CASE(TestOperation)
+    void Cases::TestOperation()
     {
         ManualResetEvent event;
         ErrorCode err;
         shared_ptr<FabricKtlServerWrapper> fabricServerSPtr = 
             make_shared<FabricKtlServerWrapper>(Common::GetSFDefaultKtlSystem().PagedAllocator());
 
-        VERIFY_IS_TRUE(fabricServerSPtr);
+        expect(fabricServerSPtr) << fatal;
 
         //
         // Not storing the AsyncOperationSPtr on stack, this makes sure that the fabric async operation manages
@@ -144,9 +150,15 @@ namespace Common
 
         event.WaitOne();
 
-        VERIFY_IS_TRUE(err.ToHResult() == HRESULT_FROM_NT(STATUS_INTERNAL_ERROR));
+        expect(err.ToHResult() == HRESULT_FROM_NT(STATUS_INTERNAL_ERROR)) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"KtlProxyTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "KtlProxyTestSuite/ProxyAllocationAlignment"_test = [] { Cases().ProxyAllocationAlignment(); };
+        "KtlProxyTestSuite/TestOperation"_test = [] { Cases().TestOperation(); };
+    };
+    }
 
 }

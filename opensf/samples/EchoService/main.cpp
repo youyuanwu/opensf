@@ -1,9 +1,12 @@
-#include "../TcpServer.h"
-#include <array>
-#include <mutex>
-#include <opensf/fabric_runtime.h>
+#include <cstdio>
+#include <FabricRuntime.h>
 
 #include "retail/native/ShutdownSignal.h"
+
+import std;
+import opensf.net;
+import opensf.runtime;
+import opensf.samples.tcpserver;
 
 namespace
 {

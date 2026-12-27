@@ -4,10 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include <string>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/RwLock.h"
+
+import std;
 
 namespace Common
 {
@@ -76,7 +77,7 @@ namespace Common
         result = reinterpret_cast<wchar_t*>(Allocate(byteCount));
         if (result != NULL)
         {
-            memcpy_s(result, byteCount, s.c_str(), byteCount);
+            std::memcpy(result, s.c_str(), byteCount);
         }
         
         return result;

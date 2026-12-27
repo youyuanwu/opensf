@@ -10,11 +10,11 @@
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using std::vector;
 
@@ -47,9 +47,20 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestBiqueSuite,TestBique)
+    namespace TestBiqueSuite
+    {
+    struct Cases : TestBique
+    {
+        void SerializedMapInIteratorRange();
+        void SmokeTest();
+        void QueueTest();
+        void BiqueMoveTest();
+        void BiqueRangeMoveTest();
+        void PerfTest();
+        void BiqueRangeTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(SerializedMapInIteratorRange)
+    void Cases::SerializedMapInIteratorRange()
     {
         std::map<int, int> const source{{1, 7}, {3, 11}};
         vector<byte> bytes{0};
@@ -59,11 +70,11 @@ namespace Common
         ByteVectorReadStream reader(make_range(bytes.cbegin() + 1, bytes.cend()));
         std::map<int, int> result;
         reader >> result;
-        BOOST_REQUIRE(result == source);
-        BOOST_REQUIRE(reader.empty());
+        expect(result == source) << fatal;
+        expect(reader.empty()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SmokeTest)
+    void Cases::SmokeTest()
     {
         bique_base<char> b(3);
         Trace.WriteInfo(TraceType, "{0}", b);
@@ -90,7 +101,7 @@ namespace Common
         Trace.WriteInfo(TraceType, "{0}", b);
     }
 
-    BOOST_AUTO_TEST_CASE(QueueTest)
+    void Cases::QueueTest()
     {
         bique<char> b;
 
@@ -115,7 +126,7 @@ namespace Common
         Trace.WriteInfo(TraceType, "{0}", b);
     }
 
-    BOOST_AUTO_TEST_CASE(BiqueMoveTest)
+    void Cases::BiqueMoveTest()
     {
         char data1[] = {'a', 'b', 'c', 'd', 'e', 'f', 'g'};
         bique<char> b1;
@@ -129,8 +140,8 @@ namespace Common
         bique<char> b2(std::move(b1));
         Trace.WriteInfo(TraceType, "{0}", b1);
         Trace.WriteInfo(TraceType, "{0}", b2);
-        VERIFY_IS_TRUE(b1.size() == 0);
-        VERIFY_IS_TRUE(b2.size() == size1);
+        expect(b1.size() == 0) << fatal;
+        expect(b2.size() == size1) << fatal;
 
         // check if b1 is corrupted after moving
         char data2[] = {'i', 'j', 'k', 'l', 'm'};
@@ -142,28 +153,28 @@ namespace Common
         }
         Trace.WriteInfo(TraceType, "{0}", b1);
         Trace.WriteInfo(TraceType, "{0}", b2);
-        VERIFY_IS_TRUE(b1.size() == size2);
-        VERIFY_IS_TRUE(b2.size() == size1);
+        expect(b1.size() == size2) << fatal;
+        expect(b2.size() == size1) << fatal;
 
         bique<char> b3(std::move(b1));
-        VERIFY_IS_TRUE(b1.size() == 0);
-        VERIFY_IS_TRUE(b3.size() == size2);
+        expect(b1.size() == 0) << fatal;
+        expect(b3.size() == size2) << fatal;
 
         b1 = std::move(b2);
         Trace.WriteInfo(TraceType, "{0}", b1);
         Trace.WriteInfo(TraceType, "{0}", b2);
-        VERIFY_IS_TRUE(b1.size() == size1);
-        VERIFY_IS_TRUE(b2.size() == 0);
+        expect(b1.size() == size1) << fatal;
+        expect(b2.size() == 0) << fatal;
 
         std::vector<char> v(size1);
         pop_front_n(b1, size1, v.data());
         for (size_t i = 0; i < size1; ++i)
         {
-            VERIFY_IS_TRUE(v[i] == data1[i]);
+            expect(v[i] == data1[i]) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(BiqueRangeMoveTest)
+    void Cases::BiqueRangeMoveTest()
     {
         bique<char> b;
         b.push_back('a');
@@ -218,7 +229,7 @@ namespace Common
         std::vector<int> storage_;
     };
 
-    BOOST_AUTO_TEST_CASE(PerfTest)
+    void Cases::PerfTest()
     {
         static const size_t chunk = 100;
         size_t N = 10000000;
@@ -262,8 +273,8 @@ namespace Common
                 recv += available_inner;
             }
         }
-        VERIFY_IS_TRUE(recv == send);
-        VERIFY_IS_TRUE(equal(v.begin(), v.end(), vo.begin()));
+        expect(recv == send) << fatal;
+        expect(equal(v.begin(), v.end(), vo.begin())) << fatal;
 
         TimeSpan elapsed = DateTime::Now() - started;
 
@@ -305,7 +316,7 @@ namespace Common
         BiqueRange<int> Range;
     };
 
-    BOOST_AUTO_TEST_CASE(BiqueRangeTest)
+    void Cases::BiqueRangeTest()
     {
         std::vector<IntRangeInfo> ranges;
         bique<int> bq;
@@ -367,5 +378,17 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestBiqueSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+        "TestBiqueSuite/SerializedMapInIteratorRange"_test = [] { Cases().SerializedMapInIteratorRange(); };
+        "TestBiqueSuite/SmokeTest"_test = [] { Cases().SmokeTest(); };
+        "TestBiqueSuite/QueueTest"_test = [] { Cases().QueueTest(); };
+        "TestBiqueSuite/BiqueMoveTest"_test = [] { Cases().BiqueMoveTest(); };
+        "TestBiqueSuite/BiqueRangeMoveTest"_test = [] { Cases().BiqueRangeMoveTest(); };
+        boost::ut::tag("manual") / "TestBiqueSuite/PerfTest"_test = [] { Cases().PerfTest(); };
+        "TestBiqueSuite/BiqueRangeTest"_test = [] { Cases().BiqueRangeTest(); };
+    };
+    }
 }

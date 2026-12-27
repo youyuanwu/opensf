@@ -15,12 +15,12 @@
 #include "Common/StringLiteral.h"
 #include <cstdlib>
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -36,24 +36,42 @@ namespace Common
         static void EscapeUnescapeTest(wstring const &originalUri);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(NamingUriTestSuite,NamingUriTest)
+    namespace NamingUriTestSuite
+    {
+    struct Cases : NamingUriTest
+    {
+        void NamingUriCreation();
+        void NamingUriToString();
+        void NamingUriParse();
+        void IsNamingUri();
+        void RootName();
+        void ParentName();
+        void IsPrefixOf();
+        void InvalidCharacterTest();
+        void UnsupportedUriTest();
+        void SupportedUriTest();
+        void EscapeTest();
+        void UrlEscapeTest();
+        void NamingUriCannonicalizationTest();
+        void NamingUriTryCombine();
+    };
 
-    BOOST_AUTO_TEST_CASE(NamingUriCreation)
+    void Cases::NamingUriCreation()
     {
         NamingUri name1(L"Iris/Hydra");
         NamingUri name2(L"Iris/Awakening");
         NamingUri name3(L"Lunatica/New_Shores");
         NamingUri name4(L"Lunatica");
 
-        VERIFY_IS_TRUE(name1.Authority == name2.Authority);
-        VERIFY_IS_TRUE(name3.Authority == name4.Authority);
-        VERIFY_IS_FALSE(name1 == name3);
-        VERIFY_IS_FALSE(name1 == name2);
+        expect(name1.Authority == name2.Authority) << fatal;
+        expect(name3.Authority == name4.Authority) << fatal;
+        expect(!(name1 == name3)) << fatal;
+        expect(!(name1 == name2)) << fatal;
         NamingUri nameCopy = name1;
-        VERIFY_IS_TRUE(nameCopy == name1);
+        expect(nameCopy == name1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NamingUriToString)
+    void Cases::NamingUriToString()
     {
         NamingUri name1(L"Nightwish/Oceanborn");
         NamingUri name2(NamingUri::RootAuthority);
@@ -61,19 +79,19 @@ namespace Common
         std::wstring text1(L"fabric:/Nightwish/Oceanborn");
         std::wstring text2(L"fabric:");
         std::wstring text3(L"fabric:/Nightwish");
-        VERIFY_IS_TRUE(name1.ToString() == text1);
-        VERIFY_IS_TRUE(name2.ToString() == text2);
-        VERIFY_IS_TRUE(name3.ToString() == text3);
-        VERIFY_IS_FALSE(name1.ToString() == text2);
-        VERIFY_IS_FALSE(name1.ToString() == text3);
-        VERIFY_IS_FALSE(name2.ToString() == text3);
+        expect(name1.ToString() == text1) << fatal;
+        expect(name2.ToString() == text2) << fatal;
+        expect(name3.ToString() == text3) << fatal;
+        expect(!(name1.ToString() == text2)) << fatal;
+        expect(!(name1.ToString() == text3)) << fatal;
+        expect(!(name2.ToString() == text3)) << fatal;
 
         NamingUri ts;
-        VERIFY_IS_TRUE(ts.TryParse(L"fabric:/alexisonfire", ts));
-        VERIFY_ARE_EQUAL2(L"fabric:/alexisonfire", ts.ToString());
+        expect(ts.TryParse(L"fabric:/alexisonfire", ts)) << fatal;
+        expect(L"fabric:/alexisonfire" == ts.ToString()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NamingUriParse)
+    void Cases::NamingUriParse()
     {
         std::wstring text1(L"fabric:/apocalyptica/Reflections");
         std::wstring text2(L"fabric:/apocalyptica");
@@ -87,36 +105,36 @@ namespace Common
 
         NamingUri temp(NamingUri::RootAuthority);
 
-        VERIFY_IS_TRUE(NamingUri::TryParse(text1, temp));
-        VERIFY_IS_TRUE(temp.ToString() == text1p);
-        VERIFY_IS_TRUE(NamingUri::TryParse(text2, temp));
-        VERIFY_IS_TRUE(temp.ToString() == text2p);
-        VERIFY_IS_TRUE(NamingUri::TryParse(text3, temp));
-        VERIFY_IS_TRUE(temp.ToString() == text3p);
+        expect(NamingUri::TryParse(text1, temp)) << fatal;
+        expect(temp.ToString() == text1p) << fatal;
+        expect(NamingUri::TryParse(text2, temp)) << fatal;
+        expect(temp.ToString() == text2p) << fatal;
+        expect(NamingUri::TryParse(text3, temp)) << fatal;
+        expect(temp.ToString() == text3p) << fatal;
 
         temp = NamingUri(NamingUri::RootAuthority);
-        VERIFY_IS_TRUE(temp.ToString() == L"fabric:");
+        expect(temp.ToString() == L"fabric:") << fatal;
 
-        VERIFY_IS_FALSE(NamingUri::TryParse(text4, temp));
-        VERIFY_IS_TRUE(temp.ToString() == L"fabric:");
-        VERIFY_IS_FALSE(NamingUri::TryParse(text5, temp));
-        VERIFY_IS_TRUE(temp.ToString() == L"fabric:");
-        VERIFY_IS_FALSE(NamingUri::TryParse(text6, temp));
-        VERIFY_IS_TRUE(temp.ToString() == L"fabric:");
+        expect(!(NamingUri::TryParse(text4, temp))) << fatal;
+        expect(temp.ToString() == L"fabric:") << fatal;
+        expect(!(NamingUri::TryParse(text5, temp))) << fatal;
+        expect(temp.ToString() == L"fabric:") << fatal;
+        expect(!(NamingUri::TryParse(text6, temp))) << fatal;
+        expect(temp.ToString() == L"fabric:") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(IsNamingUri)
+    void Cases::IsNamingUri()
     {
-        VERIFY_IS_TRUE(NamingUri::IsNamingUri(NamingUri()));
-        VERIFY_IS_TRUE(NamingUri::IsNamingUri(Uri(L"fabric", L"", L"a")));
-        VERIFY_IS_TRUE(NamingUri::IsNamingUri(Uri(L"fabric", L"", L"a/b")));
-        VERIFY_IS_TRUE(NamingUri::IsNamingUri(Uri(L"fabric", L"", L"a/b#c")));
-        VERIFY_IS_TRUE(NamingUri::IsNamingUri(Uri(L"fabric", L"", L"a/b{c}")));
-        VERIFY_IS_FALSE(NamingUri::IsNamingUri(Uri(L"fabric", L"x", L"a")));
-        VERIFY_IS_FALSE(NamingUri::IsNamingUri(Uri(L"ns", L"x", L"a")));
+        expect(NamingUri::IsNamingUri(NamingUri())) << fatal;
+        expect(NamingUri::IsNamingUri(Uri(L"fabric", L"", L"a"))) << fatal;
+        expect(NamingUri::IsNamingUri(Uri(L"fabric", L"", L"a/b"))) << fatal;
+        expect(NamingUri::IsNamingUri(Uri(L"fabric", L"", L"a/b#c"))) << fatal;
+        expect(NamingUri::IsNamingUri(Uri(L"fabric", L"", L"a/b{c}"))) << fatal;
+        expect(!(NamingUri::IsNamingUri(Uri(L"fabric", L"x", L"a")))) << fatal;
+        expect(!(NamingUri::IsNamingUri(Uri(L"ns", L"x", L"a")))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RootName)
+    void Cases::RootName()
     {
         NamingUri one(L"one");
         NamingUri two(L"one/two");
@@ -124,31 +142,31 @@ namespace Common
         NamingUri four(L"four");
         NamingUri five(L"four/five");
 
-        VERIFY_IS_TRUE(one.GetAuthorityName() == two.GetAuthorityName());
-        VERIFY_IS_TRUE(one.GetAuthorityName() == three.GetAuthorityName());
-        VERIFY_IS_FALSE(one.GetAuthorityName() == four.GetAuthorityName());
-        VERIFY_IS_FALSE(one.GetAuthorityName() == five.GetAuthorityName());
+        expect(one.GetAuthorityName() == two.GetAuthorityName()) << fatal;
+        expect(one.GetAuthorityName() == three.GetAuthorityName()) << fatal;
+        expect(!(one.GetAuthorityName() == four.GetAuthorityName())) << fatal;
+        expect(!(one.GetAuthorityName() == five.GetAuthorityName())) << fatal;
 
-        VERIFY_IS_FALSE(five.GetAuthorityName() == two.GetAuthorityName());
-        VERIFY_IS_FALSE(five.GetAuthorityName() == three.GetAuthorityName());
-        VERIFY_IS_TRUE(five.GetAuthorityName() == four.GetAuthorityName());
-        VERIFY_IS_TRUE(five.GetAuthorityName() == five.GetAuthorityName());
+        expect(!(five.GetAuthorityName() == two.GetAuthorityName())) << fatal;
+        expect(!(five.GetAuthorityName() == three.GetAuthorityName())) << fatal;
+        expect(five.GetAuthorityName() == four.GetAuthorityName()) << fatal;
+        expect(five.GetAuthorityName() == five.GetAuthorityName()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ParentName)
+    void Cases::ParentName()
     {
         NamingUri one(L"Nickelback");
         NamingUri oneA(L"Nickelback/a");
         NamingUri oneB(L"Nickelback/a/b");
         NamingUri oneC(L"Nickelback/a/b/c");
 
-        VERIFY_IS_TRUE(oneC.GetParentName() == oneB);
-        VERIFY_IS_TRUE(oneB.GetParentName() == oneA);
-        VERIFY_IS_TRUE(oneA.GetParentName() == one);
-        VERIFY_IS_TRUE(one.GetParentName() == NamingUri::RootNamingUri);
+        expect(oneC.GetParentName() == oneB) << fatal;
+        expect(oneB.GetParentName() == oneA) << fatal;
+        expect(oneA.GetParentName() == one) << fatal;
+        expect(one.GetParentName() == NamingUri::RootNamingUri) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(IsPrefixOf)
+    void Cases::IsPrefixOf()
     {
         NamingUri empty;
         NamingUri a;
@@ -163,102 +181,102 @@ namespace Common
         NamingUri ab_cd_ef_0;
         NamingUri ab_cd_ef_01;
 
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:", empty));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/a", a));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/aB", aB));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab", ab));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab/c", ab_c));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab/cD", ab_cD));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab/cd", ab_cd));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab/cd/e", ab_cd_e));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab/cd/eF", ab_cd_eF));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab/cd/ef", ab_cd_ef));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab/cd/ef#0", ab_cd_ef_0));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/ab/cd/ef#01", ab_cd_ef_01));
+        expect(NamingUri::TryParse(L"fabric:", empty)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/a", a)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/aB", aB)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab", ab)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab/c", ab_c)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab/cD", ab_cD)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab/cd", ab_cd)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab/cd/e", ab_cd_e)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab/cd/eF", ab_cd_eF)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab/cd/ef", ab_cd_ef)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab/cd/ef#0", ab_cd_ef_0)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/ab/cd/ef#01", ab_cd_ef_01)) << fatal;
 
         // Authority
-        VERIFY_IS_FALSE(a.IsPrefixOf(a));
-        VERIFY_IS_FALSE(a.IsPrefixOf(aB));
-        VERIFY_IS_FALSE(a.IsPrefixOf(ab));
-        VERIFY_IS_FALSE(a.IsPrefixOf(ab_c));
-        VERIFY_IS_FALSE(a.IsPrefixOf(ab_cd_e));
-        VERIFY_IS_FALSE(a.IsPrefixOf(ab_cd_ef_0));
+        expect(!(a.IsPrefixOf(a))) << fatal;
+        expect(!(a.IsPrefixOf(aB))) << fatal;
+        expect(!(a.IsPrefixOf(ab))) << fatal;
+        expect(!(a.IsPrefixOf(ab_c))) << fatal;
+        expect(!(a.IsPrefixOf(ab_cd_e))) << fatal;
+        expect(!(a.IsPrefixOf(ab_cd_ef_0))) << fatal;
 
-        VERIFY_IS_FALSE(aB.IsPrefixOf(a));
-        VERIFY_IS_FALSE(aB.IsPrefixOf(aB));
-        VERIFY_IS_FALSE(aB.IsPrefixOf(ab));
-        VERIFY_IS_FALSE(aB.IsPrefixOf(ab_c)); // case-sensitive authority
-        VERIFY_IS_FALSE(aB.IsPrefixOf(ab_cD)); // case-sensitive authority
-        VERIFY_IS_FALSE(aB.IsPrefixOf(ab_cd_e)); // case-sensitive authority
-        VERIFY_IS_FALSE(aB.IsPrefixOf(ab_cd_eF)); // case-sensitive authority
-        VERIFY_IS_FALSE(aB.IsPrefixOf(ab_cd_ef_0)); // case-sensitive authority
+        expect(!(aB.IsPrefixOf(a))) << fatal;
+        expect(!(aB.IsPrefixOf(aB))) << fatal;
+        expect(!(aB.IsPrefixOf(ab))) << fatal;
+        expect(!(aB.IsPrefixOf(ab_c))) << fatal; // case-sensitive authority
+        expect(!(aB.IsPrefixOf(ab_cD))) << fatal; // case-sensitive authority
+        expect(!(aB.IsPrefixOf(ab_cd_e))) << fatal; // case-sensitive authority
+        expect(!(aB.IsPrefixOf(ab_cd_eF))) << fatal; // case-sensitive authority
+        expect(!(aB.IsPrefixOf(ab_cd_ef_0))) << fatal; // case-sensitive authority
 
-        VERIFY_IS_TRUE(ab.IsPrefixOf(ab_c));
-        VERIFY_IS_TRUE(ab.IsPrefixOf(ab_cD));
-        VERIFY_IS_TRUE(ab.IsPrefixOf(ab_cd_e));
-        VERIFY_IS_TRUE(ab.IsPrefixOf(ab_cd_eF));
-        VERIFY_IS_TRUE(ab.IsPrefixOf(ab_cd_ef_0));
+        expect(ab.IsPrefixOf(ab_c)) << fatal;
+        expect(ab.IsPrefixOf(ab_cD)) << fatal;
+        expect(ab.IsPrefixOf(ab_cd_e)) << fatal;
+        expect(ab.IsPrefixOf(ab_cd_eF)) << fatal;
+        expect(ab.IsPrefixOf(ab_cd_ef_0)) << fatal;
 
         // One segment
-        VERIFY_IS_FALSE(ab_c.IsPrefixOf(ab));
-        VERIFY_IS_FALSE(ab_c.IsPrefixOf(ab_c));
-        VERIFY_IS_FALSE(ab_c.IsPrefixOf(ab_cD));
-        VERIFY_IS_FALSE(ab_c.IsPrefixOf(ab_cd_e));
-        VERIFY_IS_FALSE(ab_c.IsPrefixOf(ab_cd_eF));
-        VERIFY_IS_FALSE(ab_c.IsPrefixOf(ab_cd_ef_0));
+        expect(!(ab_c.IsPrefixOf(ab))) << fatal;
+        expect(!(ab_c.IsPrefixOf(ab_c))) << fatal;
+        expect(!(ab_c.IsPrefixOf(ab_cD))) << fatal;
+        expect(!(ab_c.IsPrefixOf(ab_cd_e))) << fatal;
+        expect(!(ab_c.IsPrefixOf(ab_cd_eF))) << fatal;
+        expect(!(ab_c.IsPrefixOf(ab_cd_ef_0))) << fatal;
 
-        VERIFY_IS_FALSE(ab_cD.IsPrefixOf(ab));
-        VERIFY_IS_FALSE(ab_cD.IsPrefixOf(ab_c));
-        VERIFY_IS_FALSE(ab_cD.IsPrefixOf(ab_cD));
-        VERIFY_IS_FALSE(ab_cD.IsPrefixOf(ab_cd_e));
-        VERIFY_IS_FALSE(ab_cD.IsPrefixOf(ab_cd_eF));
-        VERIFY_IS_FALSE(ab_cD.IsPrefixOf(ab_cd_ef_0));
+        expect(!(ab_cD.IsPrefixOf(ab))) << fatal;
+        expect(!(ab_cD.IsPrefixOf(ab_c))) << fatal;
+        expect(!(ab_cD.IsPrefixOf(ab_cD))) << fatal;
+        expect(!(ab_cD.IsPrefixOf(ab_cd_e))) << fatal;
+        expect(!(ab_cD.IsPrefixOf(ab_cd_eF))) << fatal;
+        expect(!(ab_cD.IsPrefixOf(ab_cd_ef_0))) << fatal;
 
-        VERIFY_IS_TRUE(ab_cd.IsPrefixOf(ab_cd_e));
-        VERIFY_IS_TRUE(ab_cd.IsPrefixOf(ab_cd_eF));
-        VERIFY_IS_TRUE(ab_cd.IsPrefixOf(ab_cd_ef_0));
+        expect(ab_cd.IsPrefixOf(ab_cd_e)) << fatal;
+        expect(ab_cd.IsPrefixOf(ab_cd_eF)) << fatal;
+        expect(ab_cd.IsPrefixOf(ab_cd_ef_0)) << fatal;
 
         // Two segments
-        VERIFY_IS_FALSE(ab_cd_e.IsPrefixOf(ab_cd));
-        VERIFY_IS_FALSE(ab_cd_e.IsPrefixOf(ab_cd_e));
-        VERIFY_IS_FALSE(ab_cd_e.IsPrefixOf(ab_cd_eF));
-        VERIFY_IS_FALSE(ab_cd_e.IsPrefixOf(ab_cd_ef_0));
+        expect(!(ab_cd_e.IsPrefixOf(ab_cd))) << fatal;
+        expect(!(ab_cd_e.IsPrefixOf(ab_cd_e))) << fatal;
+        expect(!(ab_cd_e.IsPrefixOf(ab_cd_eF))) << fatal;
+        expect(!(ab_cd_e.IsPrefixOf(ab_cd_ef_0))) << fatal;
 
-        VERIFY_IS_FALSE(ab_cd_eF.IsPrefixOf(ab_cd));
-        VERIFY_IS_FALSE(ab_cd_eF.IsPrefixOf(ab_cd_e));
-        VERIFY_IS_FALSE(ab_cd_eF.IsPrefixOf(ab_cd_eF));
-        VERIFY_IS_FALSE(ab_cd_eF.IsPrefixOf(ab_cd_ef_0));
+        expect(!(ab_cd_eF.IsPrefixOf(ab_cd))) << fatal;
+        expect(!(ab_cd_eF.IsPrefixOf(ab_cd_e))) << fatal;
+        expect(!(ab_cd_eF.IsPrefixOf(ab_cd_eF))) << fatal;
+        expect(!(ab_cd_eF.IsPrefixOf(ab_cd_ef_0))) << fatal;
 
-        VERIFY_IS_TRUE(ab_cd_ef.IsPrefixOf(ab_cd_ef_0));
+        expect(ab_cd_ef.IsPrefixOf(ab_cd_ef_0)) << fatal;
 
         // Fragment
-        VERIFY_IS_FALSE(ab_cd_ef_0.IsPrefixOf(ab_cd_ef));
-        VERIFY_IS_FALSE(ab_cd_ef_0.IsPrefixOf(ab_cd_ef_0));
-        VERIFY_IS_FALSE(ab_cd_ef_0.IsPrefixOf(ab_cd_ef_01));
+        expect(!(ab_cd_ef_0.IsPrefixOf(ab_cd_ef))) << fatal;
+        expect(!(ab_cd_ef_0.IsPrefixOf(ab_cd_ef_0))) << fatal;
+        expect(!(ab_cd_ef_0.IsPrefixOf(ab_cd_ef_01))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(InvalidCharacterTest)
+    void Cases::InvalidCharacterTest()
     {
         NamingUri uri;
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:/Ara\bKus", uri));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/SunnO)))", uri));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan", uri));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan", uri));
-        VERIFY_ARE_EQUAL2(L"fabric:/The_Dillinger_Escape_Plan", uri.ToString()); // case-sensitive authority
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity/", uri));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity/*#..", uri));
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity/Jim_Fear", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity/Jim_Fear/", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan//Miss_Machine", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan///Miss_Machine", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Miss_Machine//Unretrofied", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Miss_Machine/Unretrofied//", uri));
+        expect(!(NamingUri::TryParse(L"fabric:/Ara\bKus", uri))) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/SunnO)))", uri)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan", uri)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan", uri)) << fatal;
+        expect(L"fabric:/The_Dillinger_Escape_Plan" == uri.ToString()) << fatal; // case-sensitive authority
+        expect(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity", uri)) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity/", uri))) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity/*#..", uri)) << fatal;
+        expect(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity/Jim_Fear", uri)) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Calculating_Infinity/Jim_Fear/", uri))) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/", uri))) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan//Miss_Machine", uri))) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan///Miss_Machine", uri))) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Miss_Machine//Unretrofied", uri))) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:/The_Dillinger_Escape_Plan/Miss_Machine/Unretrofied//", uri))) << fatal;
         // Cannot have subnames at the root authority
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:///The_Dillinger_Escape_Plan", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:///The_Dillinger_Escape_Plan/Ire_Works", uri));
-        VERIFY_IS_FALSE(NamingUri::TryParse(L"fabric:////The_Dillinger_Escape_Plan", uri));
+        expect(!(NamingUri::TryParse(L"fabric:///The_Dillinger_Escape_Plan", uri))) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:///The_Dillinger_Escape_Plan/Ire_Works", uri))) << fatal;
+        expect(!(NamingUri::TryParse(L"fabric:////The_Dillinger_Escape_Plan", uri))) << fatal;
 
         for (auto it = NamingUri::ReservedTokenDelimiters->begin(); it != NamingUri::ReservedTokenDelimiters->end(); ++it)
         {
@@ -267,21 +285,21 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_CASE(UnsupportedUriTest)
+    void Cases::UnsupportedUriTest()
     {
         Trace.WriteInfo(TestSource, "UnsupportedUriTest");
 
         UriTestHelper(L"UnsupportedUris.txt", false);
     }
 
-    BOOST_AUTO_TEST_CASE(SupportedUriTest)
+    void Cases::SupportedUriTest()
     {
         Trace.WriteInfo(TestSource, "SupportedUriTest");
 
         UriTestHelper(L"SupportedUris.txt", true);
     }
 
-    BOOST_AUTO_TEST_CASE(EscapeTest)
+    void Cases::EscapeTest()
     {
         wstring input;
         wstring result1;
@@ -289,108 +307,108 @@ namespace Common
 
         input = L"host`~!@$^&*()-_=+[{]}\\|;:'\",<.> /path`~!@$^&*()-_=+[{]}\\|;:'\",<.> ";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"host%60~!@$%5E%26*()-_=+%5B%7B%5D%7D%5C%7C;:'%22,%3C.%3E%20/path%60~!@$%5E%26*()-_=+%5B%7B%5D%7D%5C%7C;:'%22,%3C.%3E%20");
+        expect(result1 == L"host%60~!@$%5E%26*()-_=+%5B%7B%5D%7D%5C%7C;:'%22,%3C.%3E%20/path%60~!@$%5E%26*()-_=+%5B%7B%5D%7D%5C%7C;:'%22,%3C.%3E%20") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"host space/path space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"host%20space/path%20space");
+        expect(result1 == L"host%20space/path%20space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"host space/path space?query space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"host%20space/path%20space?query space");
+        expect(result1 == L"host%20space/path%20space?query space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"host space/path space#fragment space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"host%20space/path%20space#fragment space");
+        expect(result1 == L"host%20space/path%20space#fragment space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"host space/path space?query space#fragment space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"host%20space/path%20space?query space#fragment space");
+        expect(result1 == L"host%20space/path%20space?query space#fragment space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http:/host space/path space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http:/host%20space/path%20space");
+        expect(result1 == L"http:/host%20space/path%20space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host space/path space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host space/path%20space");
+        expect(result1 == L"http://host space/path%20space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http:///host space/path space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http:///host%20space/path%20space");
+        expect(result1 == L"http:///host%20space/path%20space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host/{path}";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host/%7Bpath%7D");
+        expect(result1 == L"http://host/%7Bpath%7D") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host/123&456";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host/123%26456");
+        expect(result1 == L"http://host/123%26456") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host/[12.3,45.6]";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host/%5B12.3,45.6%5D");
+        expect(result1 == L"http://host/%5B12.3,45.6%5D") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host/123 456";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host/123%20456");
+        expect(result1 == L"http://host/123%20456") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host space/path1 space/path2 space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host space/path1%20space/path2%20space");
+        expect(result1 == L"http://host space/path1%20space/path2%20space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host space/path1 space/path2 space?query space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host space/path1%20space/path2%20space?query space");
+        expect(result1 == L"http://host space/path1%20space/path2%20space?query space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host space/path1 space/path2 space#segment space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host space/path1%20space/path2%20space#segment space");
+        expect(result1 == L"http://host space/path1%20space/path2%20space#segment space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host space/path1 space/path2 space?query space#segment space";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host space/path1%20space/path2%20space?query space#segment space");
+        expect(result1 == L"http://host space/path1%20space/path2%20space?query space#segment space") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
 
         input = L"http://host@[]/path1@[]/path2@[]?query@[]#segment@[]";
         NamingUri::EscapeString(input, result1);
-        VERIFY_ARE_EQUAL(result1, L"http://host@[]/path1@%5B%5D/path2@%5B%5D?query@[]#segment@[]");
+        expect(result1 == L"http://host@[]/path1@%5B%5D/path2@%5B%5D?query@[]#segment@[]") << fatal;
         NamingUri::UnescapeString(result1, result2);
-        VERIFY_ARE_EQUAL(result2, input);
+        expect(result2 == input) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UrlEscapeTest)
+    void Cases::UrlEscapeTest()
     {
         wstring input;
         wstring expectedEncoded;
@@ -400,41 +418,41 @@ namespace Common
         input = L"$---+---,---:---;---=---@";
         expectedEncoded = L"%24---%2B---%2C---%3A---%3B---%3D---%40";
         NamingUri::UrlEscapeString(input, encodingResult);
-        VERIFY_ARE_EQUAL(encodingResult, expectedEncoded);
+        expect(encodingResult == expectedEncoded) << fatal;
         NamingUri::UnescapeString(expectedEncoded, decodingResult);
-        VERIFY_ARE_EQUAL(decodingResult, input);
+        expect(decodingResult == input) << fatal;
 
         input = L"&---/---\\---?---#---<--->---[---]---{---}---|---^";
         expectedEncoded = L"%26---%2F---%5C---%3F---%23---%3C---%3E---%5B---%5D---%7B---%7D---%7C---%5E";
         NamingUri::UrlEscapeString(input, encodingResult);
-        VERIFY_ARE_EQUAL(encodingResult, expectedEncoded);
+        expect(encodingResult == expectedEncoded) << fatal;
         NamingUri::UnescapeString(expectedEncoded, decodingResult);
-        VERIFY_ARE_EQUAL(decodingResult, input);
+        expect(decodingResult == input) << fatal;
 
         input = L"None-of-this-should-be-encoded";
         expectedEncoded = L"None-of-this-should-be-encoded";
         NamingUri::UrlEscapeString(input, encodingResult);
-        VERIFY_ARE_EQUAL(encodingResult, expectedEncoded);
+        expect(encodingResult == expectedEncoded) << fatal;
         NamingUri::UnescapeString(expectedEncoded, decodingResult);
-        VERIFY_ARE_EQUAL(decodingResult, input);
+        expect(decodingResult == input) << fatal;
 
         input = L"$";
         expectedEncoded = L"%24";
         NamingUri::UrlEscapeString(input, encodingResult);
-        VERIFY_ARE_EQUAL(encodingResult, expectedEncoded);
+        expect(encodingResult == expectedEncoded) << fatal;
         NamingUri::UnescapeString(expectedEncoded, decodingResult);
-        VERIFY_ARE_EQUAL(decodingResult, input);
+        expect(decodingResult == input) << fatal;
 
         // Do a check to make sure that the EscapeString method on which UrlEscapeString is based is actually called
         input = L" ";
         expectedEncoded = L"%20";
         NamingUri::UrlEscapeString(input, encodingResult);
-        VERIFY_ARE_EQUAL(encodingResult, expectedEncoded);
+        expect(encodingResult == expectedEncoded) << fatal;
         NamingUri::UnescapeString(expectedEncoded, decodingResult);
-        VERIFY_ARE_EQUAL(decodingResult, input);
+        expect(decodingResult == input) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NamingUriCannonicalizationTest)
+    void Cases::NamingUriCannonicalizationTest()
     {
         Trace.WriteInfo(TestSource, "NamingUriCannonicalizationTest");
 
@@ -446,29 +464,47 @@ namespace Common
         NamingUriTest::EscapeUnescapeTest(L"fabric:/My app with space");
     }
 
-    BOOST_AUTO_TEST_CASE(NamingUriTryCombine)
+    void Cases::NamingUriTryCombine()
     {
         Trace.WriteInfo(TestSource, "*** NamingUriTryCombine");
 
         NamingUri result;
         NamingUri prefix(L"a");
 
-        VERIFY_IS_TRUE(prefix.TryCombine(L"", result));
-        VERIFY_ARE_EQUAL(result, NamingUri(L"a"));
+        expect(prefix.TryCombine(L"", result)) << fatal;
+        expect(result == NamingUri(L"a")) << fatal;
 
-        VERIFY_IS_TRUE(result.TryCombine(L"b", result));
-        VERIFY_ARE_EQUAL(result, NamingUri(L"a/b"));
+        expect(result.TryCombine(L"b", result)) << fatal;
+        expect(result == NamingUri(L"a/b")) << fatal;
 
-        VERIFY_IS_TRUE(result.TryCombine(L"", result));
-        VERIFY_ARE_EQUAL(result, NamingUri(L"a/b"));
+        expect(result.TryCombine(L"", result)) << fatal;
+        expect(result == NamingUri(L"a/b")) << fatal;
 
-        VERIFY_IS_TRUE(result.TryCombine(L"c", result));
-        VERIFY_ARE_EQUAL(result, NamingUri(L"a/b/c"));
+        expect(result.TryCombine(L"c", result)) << fatal;
+        expect(result == NamingUri(L"a/b/c")) << fatal;
 
-        VERIFY_IS_FALSE(result.TryCombine(L"/", result));
+        expect(!(result.TryCombine(L"/", result))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"NamingUriTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "NamingUriTestSuite/NamingUriCreation"_test = [] { Cases().NamingUriCreation(); };
+        "NamingUriTestSuite/NamingUriToString"_test = [] { Cases().NamingUriToString(); };
+        "NamingUriTestSuite/NamingUriParse"_test = [] { Cases().NamingUriParse(); };
+        "NamingUriTestSuite/IsNamingUri"_test = [] { Cases().IsNamingUri(); };
+        "NamingUriTestSuite/RootName"_test = [] { Cases().RootName(); };
+        "NamingUriTestSuite/ParentName"_test = [] { Cases().ParentName(); };
+        "NamingUriTestSuite/IsPrefixOf"_test = [] { Cases().IsPrefixOf(); };
+        "NamingUriTestSuite/InvalidCharacterTest"_test = [] { Cases().InvalidCharacterTest(); };
+        "NamingUriTestSuite/UnsupportedUriTest"_test = [] { Cases().UnsupportedUriTest(); };
+        "NamingUriTestSuite/SupportedUriTest"_test = [] { Cases().SupportedUriTest(); };
+        "NamingUriTestSuite/EscapeTest"_test = [] { Cases().EscapeTest(); };
+        "NamingUriTestSuite/UrlEscapeTest"_test = [] { Cases().UrlEscapeTest(); };
+        "NamingUriTestSuite/NamingUriCannonicalizationTest"_test = [] { Cases().NamingUriCannonicalizationTest(); };
+        "NamingUriTestSuite/NamingUriTryCombine"_test = [] { Cases().NamingUriTryCombine(); };
+    };
+    }
 
     void NamingUriTest::UriTestHelper(wstring const & filename, bool expectedSuccess)
     {
@@ -486,7 +522,7 @@ namespace Common
 
         File file;
         auto error = file.TryOpen(Path::Combine(srcDirectory, filename));
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto fileSize = file.size();
 
@@ -496,12 +532,12 @@ namespace Common
 
         error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), static_cast<int>(fileSize), bytesRead);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(static_cast<int64>(bytesRead) == fileSize);
+        expect(error.IsSuccess()) << fatal;
+        expect(static_cast<int64>(bytesRead) == fileSize) << fatal;
 
         error = file.Close2();
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         vector<wchar_t> wbuffer(buffer.size());
 
@@ -513,7 +549,7 @@ namespace Common
           wbuffer.data(),
           static_cast<int>(wbuffer.size()));
 
-        VERIFY_IS_TRUE(static_cast<size_t>(written) == buffer.size());
+        expect(static_cast<size_t>(written) == buffer.size()) << fatal;
 
         wbuffer.push_back(0);
         vector<wstring> namesToParse;
@@ -548,18 +584,18 @@ namespace Common
 
         Trace.WriteInfo(TestSource, "Failed names count = {0}", failedNames.size());
 
-        VERIFY_IS_TRUE(failedNames.empty());
+        expect(failedNames.empty()) << fatal;
     }
 
     void NamingUriTest::CheckIsNotValidNamingUri(wstring const & path)
     {
         Trace.WriteNoise(TestSource, "CheckIsNotValidNamingUri {0}", path);
-        VERIFY_IS_FALSE(NamingUri::IsNamingUri(Uri(L"fabric:", L"", path)));
+        expect(!(NamingUri::IsNamingUri(Uri(L"fabric:", L"", path)))) << fatal;
 
         wstring name = wformatString("fabric:/{0}", path);
         Trace.WriteNoise(TestSource, "CheckIsNotValidNamingUri {0}", name);
         NamingUri uri;
-        VERIFY_IS_FALSE(NamingUri::TryParse(name, uri));
+        expect(!(NamingUri::TryParse(name, uri))) << fatal;
     }
 
     void NamingUriTest::EscapeUnescapeTest(wstring const &originalUri)
@@ -569,14 +605,14 @@ namespace Common
         Trace.WriteInfo(TestSource, "EscapeUnescapeTest for {0}", originalUri);
 
         auto errorCode = NamingUri::EscapeString(originalUri, escapedUri);
-        VERIFY_IS_TRUE(errorCode.IsSuccess());
+        expect(errorCode.IsSuccess()) << fatal;
 
         // URI must have been escaped, so confirm that it is not the same as the original uri.
-        VERIFY_IS_FALSE(StringUtility::AreEqualCaseInsensitive(originalUri, escapedUri));
+        expect(!(StringUtility::AreEqualCaseInsensitive(originalUri, escapedUri))) << fatal;
 
         wstring unescapedUri;
         errorCode = NamingUri::UnescapeString(escapedUri, unescapedUri);
-        VERIFY_IS_TRUE(errorCode.IsSuccess());
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(originalUri, unescapedUri));
+        expect(errorCode.IsSuccess()) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(originalUri, unescapedUri)) << fatal;
     }
 }

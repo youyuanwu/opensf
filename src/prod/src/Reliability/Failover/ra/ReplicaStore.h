@@ -31,17 +31,16 @@ namespace Reliability
             {
             }
 
-            __declspec(property(get = get_ConfigurationReplicas)) ConfigurationReplicaStore & ConfigurationReplicas;
-            ConfigurationReplicaStore & get_ConfigurationReplicas() { return configurationReplicas_; }
-            ConfigurationReplicaStore const & get_ConfigurationReplicas() const { return configurationReplicas_; }
+            auto ConfigurationReplicas() { return configurationReplicas_.View(); }
+            auto ConfigurationReplicas() const { return configurationReplicas_.View(); }
 
-            __declspec(property(get = get_ConfigurationRemoteReplicas)) ConfigurationRemoteReplicaStore & ConfigurationRemoteReplicas;
-            ConfigurationRemoteReplicaStore & get_ConfigurationRemoteReplicas() { return configurationRemoteReplicas_; }
-            ConfigurationRemoteReplicaStore const & get_ConfigurationRemoteReplicas() const { return configurationRemoteReplicas_; }
+            auto ConfigurationRemoteReplicas() { return configurationRemoteReplicas_.View(); }
+            auto ConfigurationRemoteReplicas() const { return configurationRemoteReplicas_.View(); }
+            void ClearConfigurationRemoteReplicas() { configurationRemoteReplicas_.Clear(); }
 
-            __declspec(property(get = get_IdleReplicas)) IdleReplicaStore & IdleReplicas;
-            IdleReplicaStore & get_IdleReplicas() { return idleReplicaStore_; }
-            IdleReplicaStore const & get_IdleReplicas() const { return idleReplicaStore_; }
+            auto IdleReplicas() { return idleReplicaStore_.View(); }
+            auto IdleReplicas() const { return idleReplicaStore_.View(); }
+            void ClearIdleReplicas() { idleReplicaStore_.Clear(); }
 
             __declspec (property(get = get_LocalReplica)) Replica & LocalReplica;
             Replica const & get_LocalReplica() const

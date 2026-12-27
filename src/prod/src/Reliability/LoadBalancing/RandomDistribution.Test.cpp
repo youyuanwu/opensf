@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include <map>
+#include "Common/IntegerTypes.h"
 #include "RandomDistribution.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -21,60 +24,69 @@ namespace PlacementAndLoadBalancingUnitTest
     protected:
         TestRandomDistribution()
         {
-            BOOST_REQUIRE(ClassSetup());
+            expect(ClassSetup()) << fatal;
         }
-        TEST_CLASS_SETUP(ClassSetup);
+        bool ClassSetup();
         uint32_t seed_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(RandomDistributionTestSuite, TestRandomDistribution)
+    namespace RandomDistributionTestSuite
+    {
+    struct Cases : TestRandomDistribution
+    {
+        void AllOnesDistributionTest();
+        void UniformDistributionTest();
+        void ExponentialDistributionTest();
+        void GaussianDistributionTest();
+        void RandomSeedTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(AllOnesDistributionTest)
+    void Cases::AllOnesDistributionTest()
     {
         RandomDistribution rd(seed_);
         DistributionMap distribution =
             rd.GenerateDistribution(10000, RandomDistribution::Enum::AllOnes);
 
-        VERIFY_ARE_EQUAL(1u, distribution.size());
-        VERIFY_ARE_EQUAL(10000u, rd.GetNumberOfSamples(distribution));
+        expect(1u == distribution.size()) << fatal;
+        expect(10000u == rd.GetNumberOfSamples(distribution)) << fatal;
 
-        VERIFY_ARE_EQUAL(10000u, distribution[1]);
+        expect(10000u == distribution[1]) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UniformDistributionTest)
+    void Cases::UniformDistributionTest()
     {
         RandomDistribution rd(seed_);
         DistributionMap distribution =
             rd.GenerateDistribution(10000, RandomDistribution::Enum::Uniform, -50, 49);
 
-        VERIFY_ARE_EQUAL(100u, distribution.size());
-        VERIFY_ARE_EQUAL(10000u, rd.GetNumberOfSamples(distribution));
+        expect(100u == distribution.size()) << fatal;
+        expect(10000u == rd.GetNumberOfSamples(distribution)) << fatal;
 
         for (int i = -50; i <= 49; i++)
         {
-            VERIFY_ARE_EQUAL(100u, distribution[i]);
+            expect(100u == distribution[i]) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ExponentialDistributionTest)
+    void Cases::ExponentialDistributionTest()
     {
         RandomDistribution rd(seed_);
         DistributionMap distribution =
             rd.GenerateDistribution(10000, RandomDistribution::Enum::Exponential, -50, 50);
 
-        VERIFY_ARE_EQUAL(10000u, rd.GetNumberOfSamples(distribution));
+        expect(10000u == rd.GetNumberOfSamples(distribution)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GaussianDistributionTest)
+    void Cases::GaussianDistributionTest()
     {
         RandomDistribution rd(seed_);
         DistributionMap distribution =
             rd.GenerateDistribution(10000, RandomDistribution::Enum::Gaussian, -50, 50);
 
-        VERIFY_ARE_EQUAL(10000u, rd.GetNumberOfSamples(distribution));
+        expect(10000u == rd.GetNumberOfSamples(distribution)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RandomSeedTest)
+    void Cases::RandomSeedTest()
     {
         RandomDistribution rd1(100);
         RandomDistribution rd2(200);
@@ -84,24 +96,33 @@ namespace PlacementAndLoadBalancingUnitTest
         DistributionMap d2_g = rd2.GenerateDistribution(10000, RandomDistribution::Enum::Gaussian, -50, 49);
         DistributionMap d3_g = rd3.GenerateDistribution(10000, RandomDistribution::Enum::Gaussian, -50, 49);
 
-        VERIFY_ARE_EQUAL(d2_g, d3_g);
-        VERIFY_IS_TRUE(d1_g != d2_g);
-        VERIFY_IS_TRUE(d1_g != d3_g);
+        expect(d2_g == d3_g) << fatal;
+        expect(d1_g != d2_g) << fatal;
+        expect(d1_g != d3_g) << fatal;
 
         DistributionMap d1_e = rd1.GenerateDistribution(10000, RandomDistribution::Enum::Exponential, -50, 49);
         DistributionMap d2_e = rd2.GenerateDistribution(10000, RandomDistribution::Enum::Exponential, -50, 49);
         DistributionMap d3_e = rd3.GenerateDistribution(10000, RandomDistribution::Enum::Exponential, -50, 49);
 
-        VERIFY_ARE_EQUAL(d2_e, d3_e);
-        VERIFY_IS_TRUE(d1_e != d2_e);
-        VERIFY_IS_TRUE(d1_e != d3_e);
+        expect(d2_e == d3_e) << fatal;
+        expect(d1_e != d2_e) << fatal;
+        expect(d1_e != d3_e) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"RandomDistributionTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "RandomDistributionTestSuite/AllOnesDistributionTest"_test = [] { Cases().AllOnesDistributionTest(); };
+        "RandomDistributionTestSuite/UniformDistributionTest"_test = [] { Cases().UniformDistributionTest(); };
+        "RandomDistributionTestSuite/ExponentialDistributionTest"_test = [] { Cases().ExponentialDistributionTest(); };
+        "RandomDistributionTestSuite/GaussianDistributionTest"_test = [] { Cases().GaussianDistributionTest(); };
+        "RandomDistributionTestSuite/RandomSeedTest"_test = [] { Cases().RandomSeedTest(); };
+    };
+    }
 
     bool TestRandomDistribution::ClassSetup()
     {
         seed_ = 500;
-        return TRUE;
+        return true;
     }
 }

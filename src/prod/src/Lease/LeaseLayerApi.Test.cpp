@@ -9,8 +9,11 @@
 #include "LeaseLayerTestCommon.h"
 #include "leaselayerpublic.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace LeaseLayerApiTest
 {
@@ -134,16 +137,16 @@ namespace LeaseLayerApiTest
             ZeroMemory(&socketAddress2_, sizeof(TRANSPORT_LISTEN_ENDPOINT));
             ZeroMemory(&socketAddress6_1_, sizeof(TRANSPORT_LISTEN_ENDPOINT));
             ZeroMemory(&socketAddress6_2_, sizeof(TRANSPORT_LISTEN_ENDPOINT));
-            BOOST_REQUIRE(SetupTest());
+            expect(SetupTest()) << fatal;
         }
 
-        TEST_CLASS_SETUP(SetupTest);
+        bool SetupTest();
         ~TestLeaseLayerApi()
         {
             PrintLeaseTaefTestSummary(passCount_.load(), failCount_.load());
-            BOOST_REQUIRE(CleanupTest());
+            expect(CleanupTest()) << fatal;
         }
-        TEST_CLASS_CLEANUP(CleanupTest);
+        bool CleanupTest();
 
         // These aren't marked const because the Lease Layer API called takes in these structures non-const
         void RegisterLeasingApplicationTestApiInner(TRANSPORT_LISTEN_ENDPOINT &);
@@ -332,9 +335,18 @@ namespace LeaseLayerApiTest
         return ProcessResult(result, FALSE, L"GetLeasingApplicationExpirationTime()");
     }
 
-    BOOST_FIXTURE_TEST_SUITE(TestLeaseLayerApiSuite,TestLeaseLayerApi)
+    namespace TestLeaseLayerApiSuite
+    {
+    struct Cases : TestLeaseLayerApi
+    {
+        void RegisterLeasingApplicationTestApi();
+        void EstablishLeaseTestApi();
+        void GetLeasingApplicationExpirationTimeTestApi();
+        void TerminateUnregisterLeaseTestApi();
+        void UpdateLeaseDurationTestApi();
+    };
 
-    BOOST_AUTO_TEST_CASE(RegisterLeasingApplicationTestApi)
+    void Cases::RegisterLeasingApplicationTestApi()
     {
         if (foundV4_)
         {
@@ -353,7 +365,7 @@ namespace LeaseLayerApiTest
 #pragma prefast(disable:6309, "Negative test case");
 
 
-    BOOST_AUTO_TEST_CASE(EstablishLeaseTestApi)
+    void Cases::EstablishLeaseTestApi()
     {
         if (foundV4_)
         {
@@ -369,7 +381,7 @@ namespace LeaseLayerApiTest
     }
 
 
-    BOOST_AUTO_TEST_CASE(GetLeasingApplicationExpirationTimeTestApi)
+    void Cases::GetLeasingApplicationExpirationTimeTestApi()
     {
         if (foundV4_)
         {
@@ -385,7 +397,7 @@ namespace LeaseLayerApiTest
     }
 
 
-    BOOST_AUTO_TEST_CASE(TerminateUnregisterLeaseTestApi)
+    void Cases::TerminateUnregisterLeaseTestApi()
     {
         if (foundV4_)
         {
@@ -401,7 +413,7 @@ namespace LeaseLayerApiTest
     }
     
 
-    BOOST_AUTO_TEST_CASE(UpdateLeaseDurationTestApi)
+    void Cases::UpdateLeaseDurationTestApi()
     {
         if (foundV4_)
         {
@@ -416,13 +428,22 @@ namespace LeaseLayerApiTest
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestLeaseLayerApiSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestLeaseLayerApiSuite/RegisterLeasingApplicationTestApi"_test = [] { Cases().RegisterLeasingApplicationTestApi(); };
+        "TestLeaseLayerApiSuite/EstablishLeaseTestApi"_test = [] { Cases().EstablishLeaseTestApi(); };
+        "TestLeaseLayerApiSuite/GetLeasingApplicationExpirationTimeTestApi"_test = [] { Cases().GetLeasingApplicationExpirationTimeTestApi(); };
+        "TestLeaseLayerApiSuite/TerminateUnregisterLeaseTestApi"_test = [] { Cases().TerminateUnregisterLeaseTestApi(); };
+        "TestLeaseLayerApiSuite/UpdateLeaseDurationTestApi"_test = [] { Cases().UpdateLeaseDurationTestApi(); };
+    };
+    }
 
     bool TestLeaseLayerApi::SetupTest()
     {
         bool bRet = true;
         EtcmResult er(passCount_, failCount_);   
-        VERIFY_IS_TRUE(GetAddressesHelper(socketAddress1_, socketAddress2_,socketAddress6_1_,socketAddress6_2_, foundV4_, foundV6_));
+        expect(GetAddressesHelper(socketAddress1_, socketAddress2_,socketAddress6_1_,socketAddress6_2_, foundV4_, foundV6_)) << fatal;
 
         er.MarkPass();
         return bRet;
@@ -471,8 +492,8 @@ namespace LeaseLayerApiTest
             );
     
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1,L"Called RegisterLeasingApplication() with SocketAddress NULL");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with SocketAddress NULL" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
         
         // 
         // Test 2nd param == NULL
@@ -494,8 +515,8 @@ namespace LeaseLayerApiTest
             );
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with LeasingApplicationIdentifier NULL");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationIdentifier NULL" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         // Test a "too long" string     
         Trace.WriteInfo(TraceType, "RegisterLeasingApplication() with LeasingApplicationIdentifier string length too long");
@@ -515,8 +536,8 @@ namespace LeaseLayerApiTest
             );  
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with LeasingApplicationIdentifier string length too long");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationIdentifier string length too long" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         //
         // Test another long string with no null terminator
@@ -539,8 +560,8 @@ namespace LeaseLayerApiTest
             ); 
         
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with LeasingApplicationIdentifier with no null terminator");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationIdentifier with no null terminator" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         // Test 3rd param == NULL
         Trace.WriteInfo(TraceType, "RegisterLeasingApplication() with LeasingApplicationExpired NULL ");
@@ -560,8 +581,8 @@ namespace LeaseLayerApiTest
             );
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with LeasingApplicationExpired NULL");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationExpired NULL" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
             
         // Test 4th param == NULL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -580,8 +601,8 @@ namespace LeaseLayerApiTest
             );
         
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with RemoteLeasingApplicationExpired NULL");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with RemoteLeasingApplicationExpired NULL" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         // Test negative TTL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -600,8 +621,8 @@ namespace LeaseLayerApiTest
             );
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with negative lease TTL");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with negative lease TTL" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         // Test 0 TTL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -620,8 +641,8 @@ namespace LeaseLayerApiTest
             );
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with 0 lease TTL");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with 0 lease TTL" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         // Test MAXLONG TTL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -640,8 +661,8 @@ namespace LeaseLayerApiTest
             );
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with MAXLONG lease TTL");
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(leasingApplication1 == nullptr) << "Called RegisterLeasingApplication() with MAXLONG lease TTL" << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         // Test 5th param == NULL
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -659,7 +680,7 @@ namespace LeaseLayerApiTest
             nullptr
             );
 
-        VERIFY_IS_NOT_NULL(leasingApplication1, L"Called RegisterLeasingApplication() with LeasingApplicationArbitrate NULL");
+        expect(leasingApplication1 != nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationArbitrate NULL" << fatal;
 
         // Test 6th param == NULL
         leasingApplication2 = RegisterLeasingApplicationLogErrorOnError(
@@ -677,10 +698,10 @@ namespace LeaseLayerApiTest
             nullptr
             );
 
-        VERIFY_IS_NOT_NULL(leasingApplication2, L"Called RegisterLeasingApplication() with LeasingApplicationLeaseEstablished NULL");
+        expect(leasingApplication2 != nullptr) << "Called RegisterLeasingApplication() with LeasingApplicationLeaseEstablished NULL" << fatal;
 
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2));
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1));
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
         
         er.MarkPass();
         
@@ -711,7 +732,7 @@ namespace LeaseLayerApiTest
             nullptr
             );
 
-        VERIFY_IS_NOT_NULL(leasingApplication1);
+        expect(leasingApplication1 != nullptr) << fatal;
 
         //
         // Register second app, this should work
@@ -731,7 +752,7 @@ namespace LeaseLayerApiTest
             nullptr
             );
 
-        VERIFY_IS_NOT_NULL(leasingApplication2);
+        expect(leasingApplication2 != nullptr) << fatal;
 
         // NULL for first param (LeasingApplication)        
         lease = EstablishLeaseLogErrorOnError(
@@ -741,8 +762,8 @@ namespace LeaseLayerApiTest
             );      
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(lease);
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(lease == nullptr) << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
         
         //
         // NULL for 3rd param
@@ -754,8 +775,8 @@ namespace LeaseLayerApiTest
             );
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(lease);
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(lease == nullptr) << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
         
 #if defined(PLATFORM_UNIX)
         wstring longString(1025,L'Q');
@@ -769,8 +790,8 @@ namespace LeaseLayerApiTest
                 );
         
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(lease);
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(lease == nullptr) << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
         
         lease = EstablishLeaseLogErrorOnError(
             leasingApplication1,
@@ -779,8 +800,8 @@ namespace LeaseLayerApiTest
             );        
 
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_NULL(lease);
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(lease == nullptr) << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
         
         //
         // Valid inputs
@@ -790,14 +811,14 @@ namespace LeaseLayerApiTest
             leasingApplicationIdentifier2.c_str(),
             &sa2
             );
-        VERIFY_IS_NOT_NULL(lease);
+        expect(lease != nullptr) << fatal;
         Sleep(500);
 
-        VERIFY_IS_TRUE(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str()));
+        expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str())) << fatal;
         Sleep(500);
 
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2));
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1));
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
         Sleep(1000);
 
         er.MarkPass();
@@ -834,7 +855,7 @@ namespace LeaseLayerApiTest
             nullptr
             );
     
-        VERIFY_IS_NOT_NULL(leasingApplication1);
+        expect(leasingApplication1 != nullptr) << fatal;
             
         leasingApplication2 = RegisterLeasingApplicationLogErrorOnError(
             &sa2,
@@ -851,7 +872,7 @@ namespace LeaseLayerApiTest
             nullptr
             );
     
-        VERIFY_IS_NOT_NULL(leasingApplication2);
+        expect(leasingApplication2 != nullptr) << fatal;
                
         lease = EstablishLeaseLogErrorOnError(
             leasingApplication1,
@@ -859,36 +880,36 @@ namespace LeaseLayerApiTest
             &sa2
             );
 
-        VERIFY_IS_NOT_NULL(lease);
+        expect(lease != nullptr) << fatal;
         Sleep(sleepWaitTime);
 
         // Lease just established, it should have TTL than the requestTTL
         LONG shortRequestTTL = leaseDuration - sleepWaitTime - 1000;
-        VERIFY_IS_TRUE(GetContainerLeasingApplicationExpirationTimeLogErrorOnError(leasingApplication1, shortRequestTTL, &remainingTTL, &kernelSystemTime));
+        expect(GetContainerLeasingApplicationExpirationTimeLogErrorOnError(leasingApplication1, shortRequestTTL, &remainingTTL, &kernelSystemTime)) << fatal;
         Trace.WriteInfo(TraceType, "GetContainerLeasingApplicationExpirationTime test, leasing handle {0}, short request TTL: ({1}), returned TTL: ({2})",
             leasingApplication1, shortRequestTTL, remainingTTL);
-        VERIFY_ARE_EQUAL(remainingTTL, shortRequestTTL);
+        expect(remainingTTL == shortRequestTTL) << fatal;
         
         // actual TTL should be less than lease duration + suspend duration
         LONG longRequestTTL = leaseDuration + 3000;
-        VERIFY_IS_TRUE(GetContainerLeasingApplicationExpirationTimeLogErrorOnError(leasingApplication1, longRequestTTL, &remainingTTL, &kernelSystemTime));
+        expect(GetContainerLeasingApplicationExpirationTimeLogErrorOnError(leasingApplication1, longRequestTTL, &remainingTTL, &kernelSystemTime)) << fatal;
         Trace.WriteInfo(TraceType, "GetContainerLeasingApplicationExpirationTime test, leasing handle {0}, long request TTL: ({1}), returned TTL: ({2})",
             leasingApplication1, longRequestTTL, remainingTTL);
-        VERIFY_IS_TRUE(remainingTTL < longRequestTTL);
+        expect(remainingTTL < longRequestTTL) << fatal;
         res = GetLeasingApplicationExpirationTimeLogErrorOnError(nullptr, &remainingTTL, &kernelSystemTime);
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_FALSE(res);
+        expect(!(res)) << fatal;
         
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
         res = GetLeasingApplicationExpirationTimeLogErrorOnError(leasingApplication1, nullptr, nullptr);
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_FALSE(res);
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
-        VERIFY_IS_TRUE(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str()));
+        expect(!(res)) << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
+        expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str())) << fatal;
         Sleep(sleepWaitTime);
 
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2));
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1));
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
         Sleep(1000);
 
         er.MarkPass();
@@ -925,7 +946,7 @@ namespace LeaseLayerApiTest
             nullptr
             );
     
-        VERIFY_IS_NOT_NULL(leasingApplication1);
+        expect(leasingApplication1 != nullptr) << fatal;
     
         leasingApplication2 = RegisterLeasingApplicationLogErrorOnError(
             &sa2,
@@ -942,7 +963,7 @@ namespace LeaseLayerApiTest
             nullptr
             );
     
-        VERIFY_IS_NOT_NULL(leasingApplication2);
+        expect(leasingApplication2 != nullptr) << fatal;
         
         lease = EstablishLeaseLogErrorOnError(
             leasingApplication1,
@@ -950,27 +971,27 @@ namespace LeaseLayerApiTest
             &sa2
             );
 
-        VERIFY_IS_NOT_NULL(lease);
+        expect(lease != nullptr) << fatal;
         Sleep(500);
 
         // 
         // Valid inputs
         //
-        VERIFY_IS_TRUE(GetLeasingApplicationExpirationTimeLogErrorOnError(leasingApplication1, &remainingTTL, &kernelSystemTime));
-        VERIFY_IS_TRUE(remainingTTL >= 0);
+        expect(GetLeasingApplicationExpirationTimeLogErrorOnError(leasingApplication1, &remainingTTL, &kernelSystemTime)) << fatal;
+        expect(remainingTTL >= 0) << fatal;
 
         //
         // Terminate lease with invalid arg
         //                      
         res = TerminateLeaseLogErrorOnError(nullptr, nullptr, nullptr);
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_FALSE(res);
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);           
+        expect(!(res)) << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         //
         // Valid inputs 
         //
-        VERIFY_IS_TRUE(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str()));
+        expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease, leasingApplicationIdentifier2.c_str())) << fatal;
         Sleep(500);
 
         //
@@ -978,14 +999,14 @@ namespace LeaseLayerApiTest
         //
         res = UnregisterLeasingApplicationLogErrorOnError(nullptr);
         lastError = static_cast<LONG>(GetLastError());
-        VERIFY_IS_FALSE(res);
-        VERIFY_ARE_EQUAL(ERROR_INVALID_PARAMETER, lastError);
+        expect(!(res)) << fatal;
+        expect(ERROR_INVALID_PARAMETER == lastError) << fatal;
 
         //
         // Valid inputs
         //
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2));
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1));
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
         Sleep(1000);
 
         er.MarkPass();
@@ -1051,7 +1072,7 @@ namespace LeaseLayerApiTest
             &LeaseAgentHandle1
             );
 
-        VERIFY_IS_NOT_NULL(leasingApplication1);
+        expect(leasingApplication1 != nullptr) << fatal;
 
         //
         // Register second app, this should work
@@ -1086,7 +1107,7 @@ namespace LeaseLayerApiTest
             &LeaseAgentHandle2
             );
 
-        VERIFY_IS_NOT_NULL(leasingApplication2);
+        expect(leasingApplication2 != nullptr) << fatal;
 
         // Establish lease from 1 to 2 using shorter duration (1000)
         int isEstablished(0);
@@ -1098,11 +1119,11 @@ namespace LeaseLayerApiTest
             LEASE_DURATION,
             &isEstablished);
 
-        VERIFY_IS_NOT_NULL(lease1);
+        expect(lease1 != nullptr) << fatal;
         Sleep(EstDuration1);
 
         LONG DurationLeasingApp1 = QueryLeaseDuration(&sa1, &sa2);
-        VERIFY_ARE_EQUAL(EstDuration1, DurationLeasingApp1);
+        expect(EstDuration1 == DurationLeasingApp1) << fatal;
 
         // Establish lease from 2 to 1 using longer duration (3000)
         lease2 = EstablishLease(
@@ -1113,57 +1134,57 @@ namespace LeaseLayerApiTest
             LEASE_DURATION_ACROSS_FAULT_DOMAIN,
             &isEstablished);
 
-        VERIFY_IS_NOT_NULL(lease2);
+        expect(lease2 != nullptr) << fatal;
         Sleep(EstDuration2);
 
         // The current lease duration should be the longer one
         LONG DurationLeasingApp2 = QueryLeaseDuration(&sa1, &sa2);
-        VERIFY_ARE_EQUAL(EstDuration2, DurationLeasingApp2);
+        expect(EstDuration2 == DurationLeasingApp2) << fatal;
 
         LONG UpdatedLeaseDuration = 5000;
         // Update regular duration from 1000 to 5000
         LeaseConfigDurations.LeaseDuration = UpdatedLeaseDuration;
-        VERIFY_IS_TRUE(UpdateLeaseDuration(LeaseAgentHandle1, &LeaseConfigDurations));
+        expect(UpdateLeaseDuration(LeaseAgentHandle1, &LeaseConfigDurations)) << fatal;
         Sleep(UpdatedLeaseDuration);
         // After the update, the lease relationship should pick up the new duration
-        VERIFY_ARE_EQUAL(UpdatedLeaseDuration, QueryLeaseDuration(&sa1, &sa2));
-        VERIFY_ARE_EQUAL(UpdatedLeaseDuration, QueryLeaseDuration(&sa2, &sa1));
+        expect(UpdatedLeaseDuration == QueryLeaseDuration(&sa1, &sa2)) << fatal;
+        expect(UpdatedLeaseDuration == QueryLeaseDuration(&sa2, &sa1)) << fatal;
 
 
         // Update AcrossFD duration (which LeaseAgent2 used) from 3000 to 10000
         LONG UpdatedLeaseDurationAcrossFD = 10000;
         LeaseConfigDurations.LeaseDurationAcrossFD = UpdatedLeaseDurationAcrossFD;
-        VERIFY_IS_TRUE(UpdateLeaseDuration(LeaseAgentHandle2, &LeaseConfigDurations));
+        expect(UpdateLeaseDuration(LeaseAgentHandle2, &LeaseConfigDurations)) << fatal;
         Sleep(UpdatedLeaseDurationAcrossFD);
         // After the update, the lease relationship should pick up the longer duration
-        VERIFY_ARE_EQUAL(UpdatedLeaseDurationAcrossFD, QueryLeaseDuration(&sa1, &sa2));
-        VERIFY_ARE_EQUAL(UpdatedLeaseDurationAcrossFD, QueryLeaseDuration(&sa2, &sa1));
+        expect(UpdatedLeaseDurationAcrossFD == QueryLeaseDuration(&sa1, &sa2)) << fatal;
+        expect(UpdatedLeaseDurationAcrossFD == QueryLeaseDuration(&sa2, &sa1)) << fatal;
 
 
         // Reduce the duration used in LeaseAgent1 5000 -> 1000
         LeaseConfigDurations.LeaseDuration = EstDuration1;
-        VERIFY_IS_TRUE(UpdateLeaseDuration(LeaseAgentHandle1, &LeaseConfigDurations));
+        expect(UpdateLeaseDuration(LeaseAgentHandle1, &LeaseConfigDurations)) << fatal;
         Sleep(UpdatedLeaseDurationAcrossFD);
         // After the update, the lease relationship should still use the longest 
         // since the LeaseAgent2 is still using the 10000 as config
-        VERIFY_ARE_EQUAL(UpdatedLeaseDurationAcrossFD, QueryLeaseDuration(&sa1, &sa2));
-        VERIFY_ARE_EQUAL(UpdatedLeaseDurationAcrossFD, QueryLeaseDuration(&sa2, &sa1));
+        expect(UpdatedLeaseDurationAcrossFD == QueryLeaseDuration(&sa1, &sa2)) << fatal;
+        expect(UpdatedLeaseDurationAcrossFD == QueryLeaseDuration(&sa2, &sa1)) << fatal;
 
 
         // Reduce the duration used in LeaseAgent2 10000 -> 3000
         LeaseConfigDurations.LeaseDurationAcrossFD = EstDuration2;
-        VERIFY_IS_TRUE(UpdateLeaseDuration(LeaseAgentHandle2, &LeaseConfigDurations));
+        expect(UpdateLeaseDuration(LeaseAgentHandle2, &LeaseConfigDurations)) << fatal;
         Sleep(UpdatedLeaseDurationAcrossFD * 2);
         // After the update, the lease relationship should be reduced
-        VERIFY_ARE_EQUAL(EstDuration2, QueryLeaseDuration(&sa1, &sa2));
-        VERIFY_ARE_EQUAL(EstDuration2, QueryLeaseDuration(&sa2, &sa1));
+        expect(EstDuration2 == QueryLeaseDuration(&sa1, &sa2)) << fatal;
+        expect(EstDuration2 == QueryLeaseDuration(&sa2, &sa1)) << fatal;
 
 
         // Clean up the lease establish and driver registeration
-        VERIFY_IS_TRUE(TerminateLeaseLogErrorOnError(leasingApplication1, lease1, leasingApplicationIdentifier2.c_str()));
+        expect(TerminateLeaseLogErrorOnError(leasingApplication1, lease1, leasingApplicationIdentifier2.c_str())) << fatal;
         Sleep(1000);
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2));
-        VERIFY_IS_TRUE(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1));
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication2)) << fatal;
+        expect(UnregisterLeasingApplicationLogErrorOnError(leasingApplication1)) << fatal;
         Sleep(1000);
 
         er.MarkPass();

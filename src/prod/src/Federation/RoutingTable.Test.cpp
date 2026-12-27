@@ -8,11 +8,12 @@
 #include "Federation/FederationNeighborhoodRangeHeader.h"
 #include "Federation/Neighborhood.h"
 #include "Federation/SiteNodeHelper.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
@@ -120,9 +121,25 @@ namespace FederationUnitTests
         return tokens;
     }
 
-    BOOST_FIXTURE_TEST_SUITE(RoutingTableTestsSuite,RoutingTableTests)
+    namespace RoutingTableTestsSuite
+    {
+    struct Cases : RoutingTableTests
+    {
+        void NodeRingTest();
+        void NodeRingWithHoodSampleTest();
+        void RoutingTableGetTest();
+        void RoutingTableConsiderTest();
+        void RoutingTableSetShutdownAndUnknownTest();
+        void RoutingTableFindClosestTest();
+        void RoutingTableGetRoutingHopTest();
+        void RoutingTableGetHoodTest();
+        void RoutingTableCompactTest();
+        void RoutingTableGetPingTargetsTest();
+        void RoutingTableSplitTokenTest();
+        void RoutingTableProcessNeighborHeadersFailedTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(NodeRingTest)
+    void Cases::NodeRingTest()
     {
         FederationConfig::Test_Reset();
 
@@ -136,23 +153,23 @@ namespace FederationUnitTests
             ring.AddNode(CreatePtr(i, NodePhase::Routing, sitePtr));
         }
 
-        VERIFY_IS_TRUE(ring.Size == 21);
+        expect(ring.Size == 21) << fatal;
 
         for (size_t i = 0; i < 21; i++)
         {
             LargeInteger value(0, i * 10);
             NodeId id = ring.GetNode(i)->Instance.Id;
-            VERIFY_IS_TRUE(id == value);
-            VERIFY_IS_TRUE(ring.FindSuccOrSamePosition(value) == i);
-            VERIFY_IS_TRUE(ring.GetPred(i) == (i == 0? 20 : i - 1));
-            VERIFY_IS_TRUE(ring.GetSucc(i) == (i == 20? 0 : i + 1));
+            expect(id == value) << fatal;
+            expect(ring.FindSuccOrSamePosition(value) == i) << fatal;
+            expect(ring.GetPred(i) == (i == 0? 20 : i - 1)) << fatal;
+            expect(ring.GetSucc(i) == (i == 20? 0 : i + 1)) << fatal;
         }
 
         for (int i = 20; i > 0; i--)
         {
             LargeInteger value(0, i * 10);
             ring.RemoveNode(i);
-            VERIFY_IS_TRUE(ring.FindSuccOrSamePosition(value) == 0);
+            expect(ring.FindSuccOrSamePosition(value) == 0) << fatal;
         }
 
         CloseSiteNode(sitePtr);
@@ -161,7 +178,7 @@ namespace FederationUnitTests
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(NodeRingWithHoodSampleTest)
+    void Cases::NodeRingWithHoodSampleTest()
     {
         FederationConfig::Test_Reset();
 
@@ -180,26 +197,26 @@ namespace FederationUnitTests
         ring.ExtendSuccHoodEdge();
         ring.ExtendSuccHoodEdge();
 
-        VERIFY_IS_TRUE(ring.PredHoodEdge == 1 && ring.SuccHoodEdge == 0);
-        VERIFY_IS_TRUE(ring.PredHoodCount == 2 && ring.SuccHoodCount == 2);
+        expect(ring.PredHoodEdge == 1 && ring.SuccHoodEdge == 0) << fatal;
+        expect(ring.PredHoodCount == 2 && ring.SuccHoodCount == 2) << fatal;
 
         ring.AddNode(CreatePtr(9, NodePhase::Routing, sitePtr));
-        VERIFY_IS_TRUE(ring.PredHoodCount == 2 && ring.SuccHoodCount == 3);
+        expect(ring.PredHoodCount == 2 && ring.SuccHoodCount == 3) << fatal;
         ring.AddNode(CreatePtr(92, NodePhase::Routing, sitePtr));
-        VERIFY_IS_TRUE(ring.PredHoodCount == 3 && ring.SuccHoodCount == 3);
+        expect(ring.PredHoodCount == 3 && ring.SuccHoodCount == 3) << fatal;
         ring.AddNode(CreatePtr(50, NodePhase::Routing, sitePtr));
-        VERIFY_IS_TRUE(ring.PredHoodCount == 3 && ring.SuccHoodCount == 3);
+        expect(ring.PredHoodCount == 3 && ring.SuccHoodCount == 3) << fatal;
 
         ring.ExtendPredHoodEdge();
         ring.ExtendSuccHoodEdge();
-        VERIFY_IS_TRUE(ring.CompleteHoodRange);
-        VERIFY_IS_TRUE(ring.PredHoodCount == 7 && ring.SuccHoodCount == 7);
+        expect(ring.CompleteHoodRange) << fatal;
+        expect(ring.PredHoodCount == 7 && ring.SuccHoodCount == 7) << fatal;
 
         ring.AddNode(CreatePtr(49, NodePhase::Routing, sitePtr));
-        VERIFY_IS_TRUE(ring.PredHoodCount == 8 && ring.SuccHoodCount == 8);
+        expect(ring.PredHoodCount == 8 && ring.SuccHoodCount == 8) << fatal;
 
         ring.BreakCompleteRing(2);
-        VERIFY_IS_TRUE(ring.PredHoodCount == 2 && ring.SuccHoodCount == 2);
+        expect(ring.PredHoodCount == 2 && ring.SuccHoodCount == 2) << fatal;
 
         // Release the sitePtr
         PartnerNodeSPtr const& ptr = ring.ThisNodePtr;
@@ -211,7 +228,7 @@ namespace FederationUnitTests
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableGetTest)
+    void Cases::RoutingTableGetTest()
     {
         FederationConfig::Test_Reset();
 
@@ -230,27 +247,27 @@ namespace FederationUnitTests
         NodeInstance correctInstance(correctNodeId, 1);
 
         partnerNode = table.Get(correctInstance);
-        VERIFY_IS_TRUE(partnerNode);
-        VERIFY_IS_TRUE(partnerNode->Id == correctNodeId);
+        expect(partnerNode) << fatal;
+        expect(partnerNode->Id == correctNodeId) << fatal;
 
         partnerNode = table.Get(correctNodeId);
-        VERIFY_IS_TRUE(partnerNode);
-        VERIFY_IS_TRUE(partnerNode->Id == correctNodeId);
+        expect(partnerNode) << fatal;
+        expect(partnerNode->Id == correctNodeId) << fatal;
 
         // Get of incorrect Instance value should return null
         NodeInstance wrongInstance(correctNodeId, 2);
         partnerNode = table.Get(wrongInstance);
-        VERIFY_IS_TRUE(!partnerNode);
+        expect(!partnerNode) << fatal;
 
         // Get of unknown entities should return null
         NodeId unknownNodeId(LargeInteger(0, 0));
         NodeInstance unknownInstance(unknownNodeId, 0);
 
         partnerNode = table.Get(unknownInstance);
-        VERIFY_IS_TRUE(!partnerNode);
+        expect(!partnerNode) << fatal;
 
         partnerNode = table.Get(unknownNodeId);
-        VERIFY_IS_TRUE(!partnerNode);
+        expect(!partnerNode) << fatal;
 
 		table.CloseSiteNode();
         CloseSiteNode(sitePtr);
@@ -258,7 +275,7 @@ namespace FederationUnitTests
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableConsiderTest)
+    void Cases::RoutingTableConsiderTest()
     {
         FederationConfig::Test_Reset();
 
@@ -275,19 +292,19 @@ namespace FederationUnitTests
         // Consider on the SiteNode itself should be no-op
         table.Consider(CreateNodeHeader(100, NodePhase::Inserting), true);
         partnerNode = table.Get(node100);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         table.Consider(CreateNodeHeader(100, NodePhase::Inserting), false);
         partnerNode = table.Get(node100);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         table.Consider(CreateNodeHeader(100, NodePhase::Shutdown), true);
         partnerNode = table.Get(node100);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         table.Consider(CreateNodeHeader(100, NodePhase::Shutdown), false);
         partnerNode = table.Get(node100);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         size_t tableNodes[] = {90, 110, 120, 150};
         FillTable(table, tableNodes, 4);
@@ -295,27 +312,27 @@ namespace FederationUnitTests
         // Considers with previous/same/future Phase information
         table.Consider(CreateNodeHeader(90, NodePhase::Inserting), true);
         partnerNode = table.Get(node90);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         table.Consider(CreateNodeHeader(90, NodePhase::Inserting), false);
         partnerNode = table.Get(node90);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         table.Consider(CreateNodeHeader(90, NodePhase::Routing), true);
         partnerNode = table.Get(node90);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         table.Consider(CreateNodeHeader(90, NodePhase::Routing), false);
         partnerNode = table.Get(node90);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         table.Consider(CreateNodeHeader(90, NodePhase::Shutdown), true);
         partnerNode = table.Get(node90);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Shutdown);
+        expect(partnerNode->Phase == NodePhase::Shutdown) << fatal;
 
         table.Consider(CreateNodeHeader(110, NodePhase::Shutdown), false);
         partnerNode = table.Get(node110);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Shutdown);
+        expect(partnerNode->Phase == NodePhase::Shutdown) << fatal;
 
         // Considers with future token versions + later NodePhases
         NodeId node95(LargeInteger(0, 95));
@@ -324,14 +341,14 @@ namespace FederationUnitTests
         FederationPartnerNodeHeader header = CreateNodeHeader(95, NodePhase::Inserting, 1, 100);
         table.Consider(header, false);
         partnerNode = table.Get(node95);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Inserting);
-        VERIFY_IS_TRUE(partnerNode->Token.Version == 100);
+        expect(partnerNode->Phase == NodePhase::Inserting) << fatal;
+        expect(partnerNode->Token.Version == 100) << fatal;
 
         header = CreateNodeHeader(95, NodePhase::Routing, 1, 200);
         table.Consider(header, false);
         partnerNode = table.Get(node95);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
-        VERIFY_IS_TRUE(partnerNode->Token.Version == 200);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
+        expect(partnerNode->Token.Version == 200) << fatal;
 
         // Considers for Routing nodes etc. that are not yet in the Routing table
         NodeId node105(LargeInteger(0, 105));
@@ -339,14 +356,14 @@ namespace FederationUnitTests
         header = CreateNodeHeader(105, NodePhase::Routing);
         table.Consider(header, false);
         partnerNode = table.Get(node105);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Shutdown);
+        expect(partnerNode->Phase == NodePhase::Shutdown) << fatal;
 
         CloseSiteNode(sitePtr);
 
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableSetShutdownAndUnknownTest)
+    void Cases::RoutingTableSetShutdownAndUnknownTest()
     {
         FederationConfig::Test_Reset();
 
@@ -366,38 +383,38 @@ namespace FederationUnitTests
         NodeInstance wrongInstanceFuture(correctNodeId, 2);
 
         partnerNode = table.Get(correctNodeId);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         // Try to shutdown with a 'past' instance (no-op)
         table.SetShutdown(wrongInstancePast, L"");
         partnerNode = table.Get(correctNodeId);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         // Try to shutdown with a 'future' instance (success)
         table.SetShutdown(wrongInstanceFuture, L"");
         partnerNode = table.Get(correctNodeId);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Shutdown);
+        expect(partnerNode->Phase == NodePhase::Shutdown) << fatal;
 
         // Try to shutdown the exact instance (success)
         correctNodeId = NodeId(LargeInteger(0, 110));
         correctInstance = NodeInstance(correctNodeId, 1);
 
         partnerNode = table.Get(correctNodeId);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
         table.SetShutdown(correctInstance, L"");
         partnerNode = table.Get(correctNodeId);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Shutdown);
+        expect(partnerNode->Phase == NodePhase::Shutdown) << fatal;
 
         // Double shutdown (no-op)
         table.SetShutdown(correctInstance, L"");
         partnerNode = table.Get(correctNodeId);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Shutdown);
+        expect(partnerNode->Phase == NodePhase::Shutdown) << fatal;
 
         // Try to make a partner unknown (success)
-        VERIFY_IS_TRUE(!partnerNode->IsUnknown);
+        expect(!partnerNode->IsUnknown) << fatal;
         table.SetUnknown(correctInstance, L"");
-        VERIFY_IS_TRUE(partnerNode->IsUnknown);
+        expect(partnerNode->IsUnknown) << fatal;
 
         // Try to make a previous or future instance unknown (no-op)
         correctNodeId = NodeId(LargeInteger(0, 120));
@@ -406,24 +423,24 @@ namespace FederationUnitTests
         wrongInstanceFuture = NodeInstance(correctNodeId, 2);
 
         partnerNode = table.Get(correctInstance);
-        VERIFY_IS_TRUE(partnerNode->Phase == NodePhase::Routing);
+        expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
-        VERIFY_IS_TRUE(!partnerNode->IsUnknown);
+        expect(!partnerNode->IsUnknown) << fatal;
         table.SetUnknown(wrongInstancePast, L"");
-        VERIFY_IS_TRUE(!partnerNode->IsUnknown);
+        expect(!partnerNode->IsUnknown) << fatal;
 
         table.SetUnknown(wrongInstanceFuture, L"");
-        VERIFY_IS_TRUE(!partnerNode->IsUnknown);
+        expect(!partnerNode->IsUnknown) << fatal;
 
         table.SetUnknown(correctInstance, L"");
-        VERIFY_IS_TRUE(partnerNode->IsUnknown);
+        expect(partnerNode->IsUnknown) << fatal;
 
         CloseSiteNode(sitePtr);
 
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableFindClosestTest)
+    void Cases::RoutingTableFindClosestTest()
     {
         FederationConfig::Test_Reset();
 
@@ -444,34 +461,34 @@ namespace FederationUnitTests
         // Test all interesting points for Node 140
         // Range is defined as (low midpoint, high midpoint]
         node = table.FindClosest(NodeId(LargeInteger(0, 140)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node140);
+        expect(node->Instance.Id == node140) << fatal;
 
         node = table.FindClosest(NodeId(LargeInteger(0, 139)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node140);
+        expect(node->Instance.Id == node140) << fatal;
 
         node = table.FindClosest(NodeId(LargeInteger(0, 141)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node140);
+        expect(node->Instance.Id == node140) << fatal;
 
         node = table.FindClosest(NodeId(LargeInteger(0, 136)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node140);
+        expect(node->Instance.Id == node140) << fatal;
 
         node = table.FindClosest(NodeId(LargeInteger(0, 145)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node140);
+        expect(node->Instance.Id == node140) << fatal;
 
         node = table.FindClosest(NodeId(LargeInteger(0, 135)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node130);
+        expect(node->Instance.Id == node130) << fatal;
 
         node = table.FindClosest(NodeId(LargeInteger(0, 146)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node150);
+        expect(node->Instance.Id == node150) << fatal;
 
         // Unknown\Shutdown nodes should not be found...
         table.SetShutdown(NodeInstance(node150, 1), L"");
         node = table.FindClosest(NodeId(LargeInteger(0, 152)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node160);
+        expect(node->Instance.Id == node160) << fatal;
 
         table.SetUnknown(NodeInstance(node160, 1), L"");
         node = table.FindClosest(NodeId(LargeInteger(0, 152)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node140);
+        expect(node->Instance.Id == node140) << fatal;
 
         // Unknown nodes SHOULD be found if there are no other Routing nodes available
         table.SetShutdown(NodeInstance(NodeId(LargeInteger(0, 110)), 1), L"");
@@ -480,14 +497,14 @@ namespace FederationUnitTests
         table.SetShutdown(NodeInstance(NodeId(LargeInteger(0, 140)), 1), L"");
 
         node = table.FindClosest(NodeId(LargeInteger(0, 152)), L"");
-        VERIFY_IS_TRUE(node->Instance.Id == node160);
+        expect(node->Instance.Id == node160) << fatal;
 
         // Null should be returned if FindClosest fails
         SiteNodeSPtr sitePtrEmpty = CreateSiteNode(0);
         RoutingTable emptyTable(sitePtrEmpty, 2);
 
         node = emptyTable.FindClosest(NodeId(LargeInteger(0, 0)), L"");
-        VERIFY_IS_TRUE(!node);
+        expect(!node) << fatal;
 
         OpenSiteNode(sitePtrEmpty);
         emptyTable.CloseSiteNode();
@@ -498,7 +515,7 @@ namespace FederationUnitTests
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableGetRoutingHopTest)
+    void Cases::RoutingTableGetRoutingHopTest()
     {
         FederationConfig::Test_Reset();
 
@@ -521,35 +538,35 @@ namespace FederationUnitTests
 
         // Check a routing hop arriving at the current node
         node = table.GetRoutingHop(NodeId(LargeInteger(0, 100)), L"", 0, ownsToken);
-        VERIFY_IS_TRUE(node->Instance.Id == node100);
-        VERIFY_IS_TRUE(ownsToken);
+        expect(node->Instance.Id == node100) << fatal;
+        expect(ownsToken) << fatal;
 
         node = table.GetRoutingHop(NodeId(LargeInteger(0, 102)), L"", 0, ownsToken);
-        VERIFY_IS_TRUE(node->Instance.Id == node100);
-        VERIFY_IS_TRUE(ownsToken);
+        expect(node->Instance.Id == node100) << fatal;
+        expect(ownsToken) << fatal;
 
         // Check a routing hop arriving at some other node
         node = table.GetRoutingHop(NodeId(LargeInteger(0, 142)), L"", 0, ownsToken);
-        VERIFY_IS_TRUE(node->Instance.Id == node140);
-        VERIFY_IS_TRUE(!ownsToken);
+        expect(node->Instance.Id == node140) << fatal;
+        expect(!ownsToken) << fatal;
 
         // Unknown nodes should again not be found for a hop...
         table.SetUnknown(NodeInstance(node140, 1), L"");
         node = table.GetRoutingHop(NodeId(LargeInteger(0, 142)), L"", 0, ownsToken);
-        VERIFY_IS_TRUE(node->Instance.Id == node150);
-        VERIFY_IS_TRUE(!ownsToken);
+        expect(node->Instance.Id == node150) << fatal;
+        expect(!ownsToken) << fatal;
 
         table.SetShutdown(NodeInstance(node150, 1), L"");
         node = table.GetRoutingHop(NodeId(LargeInteger(0, 142)), L"", 0, ownsToken);
-        VERIFY_IS_TRUE(node->Instance.Id == node130);
-        VERIFY_IS_TRUE(!ownsToken);
+        expect(node->Instance.Id == node130) << fatal;
+        expect(!ownsToken) << fatal;
 
         CloseSiteNode(sitePtr);
 
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableGetHoodTest)
+    void Cases::RoutingTableGetHoodTest()
     {
         FederationConfig::Test_Reset();
 
@@ -574,11 +591,11 @@ namespace FederationUnitTests
         table.GetExtendedHood(extHoodNodes);
         nodeIdRange = table.GetHood(hoodNodes);
 
-        VERIFY_IS_TRUE(nodeIdRange.IsFull);
-        VERIFY_IS_TRUE(hoodNodes.size() == 0);
-        VERIFY_IS_TRUE(extHoodNodes.size() == 0);
-        BOOST_CHECK(IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
-        BOOST_CHECK(!IsMissingFromNeighborhood(table, sitePtr->Instance));
+        expect(nodeIdRange.IsFull) << fatal;
+        expect(hoodNodes.size() == 0) << fatal;
+        expect(extHoodNodes.size() == 0) << fatal;
+        expect(IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
+        expect(!IsMissingFromNeighborhood(table, sitePtr->Instance));
 
         // Test wrap around + size == 1 (1 table node)
         size_t tableNodes[] = {90};
@@ -589,12 +606,12 @@ namespace FederationUnitTests
         table.GetExtendedHood(extHoodNodes);
         nodeIdRange = table.GetHood(hoodNodes);
 
-        VERIFY_IS_TRUE(nodeIdRange.IsFull);
-        VERIFY_IS_TRUE(hoodNodes.size() == 1);
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node90));
+        expect(nodeIdRange.IsFull) << fatal;
+        expect(hoodNodes.size() == 1) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node90)) << fatal;
 
-        VERIFY_IS_TRUE(extHoodNodes.size() == 1);
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node90));
+        expect(extHoodNodes.size() == 1) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node90)) << fatal;
 
         // Test wrap around + size < full neighborhood (3 table nodes)
         size_t tableNodes1[] = {110, 120};
@@ -605,16 +622,16 @@ namespace FederationUnitTests
         table.GetExtendedHood(extHoodNodes);
         nodeIdRange = table.GetHood(hoodNodes);
 
-        VERIFY_IS_TRUE(nodeIdRange.IsFull);
-        VERIFY_IS_TRUE(hoodNodes.size() == 3);
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node90));
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node110));
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node120));
+        expect(nodeIdRange.IsFull) << fatal;
+        expect(hoodNodes.size() == 3) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node90)) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node110)) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node120)) << fatal;
 
-        VERIFY_IS_TRUE(extHoodNodes.size() == 3);
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node90));
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node110));
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node120));
+        expect(extHoodNodes.size() == 3) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node90)) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node110)) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node120)) << fatal;
 
         // Test wrap around + size > full neighborhood (6 table nodes)
         size_t tableNodes2[] = {130, 140, 150 };
@@ -625,54 +642,54 @@ namespace FederationUnitTests
         table.GetExtendedHood(extHoodNodes);
         nodeIdRange = table.GetHood(hoodNodes);
 
-        VERIFY_IS_TRUE(nodeIdRange.Begin == node150);
-        VERIFY_IS_TRUE(nodeIdRange.End == node120);
-        BOOST_CHECK(!IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
-        BOOST_CHECK(IsMissingFromNeighborhood(table, NodeInstance(node90, 0)));
-        BOOST_CHECK(!IsMissingFromNeighborhood(table, NodeInstance(node140, 0)));
-        VERIFY_IS_TRUE(hoodNodes.size() == 4);
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node90));
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node110));
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node120));
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node150));
+        expect(nodeIdRange.Begin == node150) << fatal;
+        expect(nodeIdRange.End == node120) << fatal;
+        expect(!IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
+        expect(IsMissingFromNeighborhood(table, NodeInstance(node90, 0)));
+        expect(!IsMissingFromNeighborhood(table, NodeInstance(node140, 0)));
+        expect(hoodNodes.size() == 4) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node90)) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node110)) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node120)) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node150)) << fatal;
 
-        VERIFY_IS_TRUE(extHoodNodes.size() == 4);
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node90));
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node110));
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node120));
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node150));
+        expect(extHoodNodes.size() == 4) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node90)) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node110)) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node120)) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node150)) << fatal;
 
         // All nodes should be included for GetHood
         // Only unknown nodes should be included for GetExtendedHood
         table.SetShutdown(NodeInstance(node90, 1), L"");
         table.SetUnknown(NodeInstance(node150, 1), L"");
-        BOOST_CHECK(IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
+        expect(IsMissingFromNeighborhood(table, NodeInstance(node90, 1)));
 
         hoodNodes.clear();
         extHoodNodes.clear();
         table.GetExtendedHood(extHoodNodes);
         nodeIdRange = table.GetHood(hoodNodes);
 
-        VERIFY_IS_TRUE(nodeIdRange.Begin == node150);
-        VERIFY_IS_TRUE(nodeIdRange.End == node120);
-        VERIFY_IS_TRUE(hoodNodes.size() == 4);
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node90));
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node110));
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node120));
-        VERIFY_IS_TRUE(ContainsExactlyOne(hoodNodes, node150));
+        expect(nodeIdRange.Begin == node150) << fatal;
+        expect(nodeIdRange.End == node120) << fatal;
+        expect(hoodNodes.size() == 4) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node90)) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node110)) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node120)) << fatal;
+        expect(ContainsExactlyOne(hoodNodes, node150)) << fatal;
 
-        VERIFY_IS_TRUE(extHoodNodes.size() == 4);
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node110));
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node120));
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node140));
-        VERIFY_IS_TRUE(ContainsExactlyOne(extHoodNodes, node150));
+        expect(extHoodNodes.size() == 4) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node110)) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node120)) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node140)) << fatal;
+        expect(ContainsExactlyOne(extHoodNodes, node150)) << fatal;
 
         CloseSiteNode(sitePtr);
 
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableCompactTest)
+    void Cases::RoutingTableCompactTest()
     {
         FederationConfig::Test_Reset();
 
@@ -692,21 +709,21 @@ namespace FederationUnitTests
         FillTable(table, tableNodes, 6);
         table.SetShutdown(NodeInstance(node120, 1), L"");
 
-        VERIFY_IS_TRUE(table.Size == 7);
+        expect(table.Size == 7) << fatal;
         nodeIdRange = table.GetHood(hoodNodes);
-        VERIFY_IS_TRUE(nodeIdRange.Begin == node80 && nodeIdRange.End == node120);
+        expect(nodeIdRange.Begin == node80 && nodeIdRange.End == node120) << fatal;
 
         table.TestCompact();
-        VERIFY_IS_TRUE(table.Size == 5);
+        expect(table.Size == 5) << fatal;
         nodeIdRange = table.GetHood(hoodNodes);
-        VERIFY_IS_TRUE(nodeIdRange.Begin == node80 && nodeIdRange.End == node120);
+        expect(nodeIdRange.Begin == node80 && nodeIdRange.End == node120) << fatal;
 
         CloseSiteNode(sitePtr);
 
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableGetPingTargetsTest)
+    void Cases::RoutingTableGetPingTargetsTest()
     {
         FederationConfig::Test_Reset();
 
@@ -726,7 +743,7 @@ namespace FederationUnitTests
         // Try an empty table (0 table nodes)
         table.GetPingTargets(pingTargets);
 
-        VERIFY_IS_TRUE(pingTargets.size() == 0);
+        expect(pingTargets.size() == 0) << fatal;
 
         // 1 ping target
         size_t tableNodes[] = {90};
@@ -735,8 +752,8 @@ namespace FederationUnitTests
         pingTargets.clear();
         table.GetPingTargets(pingTargets);
 
-        VERIFY_IS_TRUE(pingTargets.size() == 1);
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node90));
+        expect(pingTargets.size() == 1) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node90)) << fatal;
 
         // Returns the immediate pred+succ but not the edge node 120?
         size_t tableNodes1[] = {110, 120};
@@ -745,9 +762,9 @@ namespace FederationUnitTests
         pingTargets.clear();
         table.GetPingTargets(pingTargets);
 
-        VERIFY_IS_TRUE(pingTargets.size() == 2);
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node90));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node110));
+        expect(pingTargets.size() == 2) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node90)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node110)) << fatal;
 
         // Return the immediate pred+succ and both edges
         size_t tableNodes2[] = {130, 140, 150};
@@ -756,11 +773,11 @@ namespace FederationUnitTests
         pingTargets.clear();
         table.GetPingTargets(pingTargets);
 
-        VERIFY_IS_TRUE(pingTargets.size() == 4);
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node90));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node110));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node120));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node150));
+        expect(pingTargets.size() == 4) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node90)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node110)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node120)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node150)) << fatal;
 
         // Shutdown nodes should not be included for GetPingTargets
         table.SetShutdown(NodeInstance(node90, 1), L"");
@@ -769,10 +786,10 @@ namespace FederationUnitTests
         pingTargets.clear();
         table.GetPingTargets(pingTargets);
 
-        VERIFY_IS_TRUE(pingTargets.size() == 3);
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node110));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node120));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node150));
+        expect(pingTargets.size() == 3) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node110)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node120)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node150)) << fatal;
 
         CloseSiteNode(sitePtr);
 
@@ -795,18 +812,18 @@ namespace FederationUnitTests
         pingTargets.clear();
         newTable.GetPingTargets(pingTargets);
 
-        VERIFY_IS_TRUE(pingTargets.size() == 4);
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node260));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node290));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node310));
-        VERIFY_IS_TRUE(ContainsExactlyOne(pingTargets, node340));
+        expect(pingTargets.size() == 4) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node260)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node290)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node310)) << fatal;
+        expect(ContainsExactlyOne(pingTargets, node340)) << fatal;
 
         CloseSiteNode(sitePtr);
 
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableSplitTokenTest)
+    void Cases::RoutingTableSplitTokenTest()
     {
         FederationConfig::Test_Reset();
 
@@ -820,24 +837,24 @@ namespace FederationUnitTests
         vector<FederationRoutingTokenHeader> tokens;
 
         // Token should start as Full and with a version of 1
-        VERIFY_IS_TRUE(sitePtr->Token.Version == 1);
-        VERIFY_IS_TRUE(sitePtr->Token.IsFull);
+        expect(sitePtr->Token.Version == 1) << fatal;
+        expect(sitePtr->Token.IsFull) << fatal;
 
         table.TrySplitToken(partnerNodePred, tokens);
         table.TrySplitToken(partnerNodeSucc, tokens);
 
         // Range is defined as (low midpoint, high midpoint]
-        VERIFY_IS_TRUE(tokens.size() == 2);
-        VERIFY_IS_TRUE(sitePtr->Token.Version == 3);
-        VERIFY_IS_TRUE(sitePtr->Token.Range.Begin == NodeId(LargeInteger(0, 193)));
-        VERIFY_IS_TRUE(sitePtr->Token.Range.End == NodeId(LargeInteger(0, 320)));
+        expect(tokens.size() == 2) << fatal;
+        expect(sitePtr->Token.Version == 3) << fatal;
+        expect(sitePtr->Token.Range.Begin == NodeId(LargeInteger(0, 193))) << fatal;
+        expect(sitePtr->Token.Range.End == NodeId(LargeInteger(0, 320))) << fatal;
 
         CloseSiteNode(sitePtr);
 
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(RoutingTableProcessNeighborHeadersFailedTest)
+    void Cases::RoutingTableProcessNeighborHeadersFailedTest()
     {
         FederationConfig::Test_Reset();
 
@@ -861,7 +878,7 @@ namespace FederationUnitTests
                 exceptionThrown = true;
             }
 
-            VERIFY_IS_TRUE(exceptionThrown);
+            expect(exceptionThrown) << fatal;
         };
 
         // More than 1 NeighborhoodRange header is invalid
@@ -883,5 +900,21 @@ namespace FederationUnitTests
         FederationConfig::Test_Reset();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"RoutingTableTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "RoutingTableTestsSuite/NodeRingTest"_test = [] { Cases().NodeRingTest(); };
+        "RoutingTableTestsSuite/NodeRingWithHoodSampleTest"_test = [] { Cases().NodeRingWithHoodSampleTest(); };
+        "RoutingTableTestsSuite/RoutingTableGetTest"_test = [] { Cases().RoutingTableGetTest(); };
+        "RoutingTableTestsSuite/RoutingTableConsiderTest"_test = [] { Cases().RoutingTableConsiderTest(); };
+        "RoutingTableTestsSuite/RoutingTableSetShutdownAndUnknownTest"_test = [] { Cases().RoutingTableSetShutdownAndUnknownTest(); };
+        "RoutingTableTestsSuite/RoutingTableFindClosestTest"_test = [] { Cases().RoutingTableFindClosestTest(); };
+        "RoutingTableTestsSuite/RoutingTableGetRoutingHopTest"_test = [] { Cases().RoutingTableGetRoutingHopTest(); };
+        "RoutingTableTestsSuite/RoutingTableGetHoodTest"_test = [] { Cases().RoutingTableGetHoodTest(); };
+        "RoutingTableTestsSuite/RoutingTableCompactTest"_test = [] { Cases().RoutingTableCompactTest(); };
+        "RoutingTableTestsSuite/RoutingTableGetPingTargetsTest"_test = [] { Cases().RoutingTableGetPingTargetsTest(); };
+        "RoutingTableTestsSuite/RoutingTableSplitTokenTest"_test = [] { Cases().RoutingTableSplitTokenTest(); };
+        "RoutingTableTestsSuite/RoutingTableProcessNeighborHeadersFailedTest"_test = [] { Cases().RoutingTableProcessNeighborHeadersFailedTest(); };
+    };
+    }
 }

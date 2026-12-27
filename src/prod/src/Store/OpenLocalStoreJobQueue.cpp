@@ -5,6 +5,7 @@
 
 #include "ReplicatedStoreTypes.h"
 #include "Common/ComponentConfig.h"
+#include "Common/Global.h"
 #include "Common/JobQueue.h"
 #include "OpenLocalStoreJobQueue.h"
 
@@ -23,32 +24,14 @@ StringLiteral const TraceComponent("OpenLocalStoreJobQueue");
 // JobQueue singleton initialization
 //
 
-INIT_ONCE GlobalQueueInitOnce = INIT_ONCE_STATIC_INIT;
-Global<OpenLocalStoreJobQueue> OpenLocalStoreJobQueue::GlobalQueue;
-
-BOOL CALLBACK OpenLocalStoreJobQueue::CreateGlobalQueue(PINIT_ONCE, PVOID, PVOID *)
-{
-    if (!GlobalQueue)
-    {
-        auto root = make_shared<ComponentRoot>();
-        GlobalQueue = Global<OpenLocalStoreJobQueue>(new OpenLocalStoreJobQueue(L"REStore.OpenLocalStoreJobQueue", *root));
-    }
-
-    return TRUE;
-}
-
 OpenLocalStoreJobQueue & OpenLocalStoreJobQueue::GetGlobalQueue()
 {
-    PVOID lpContext = NULL;
-    BOOL success = ::InitOnceExecuteOnce(
-        &GlobalQueueInitOnce,
-        CreateGlobalQueue,
-        NULL,
-        &lpContext);
-
-    ASSERT_IFNOT(success, "OpenLocalStoreJobQueue::CreateGlobalQueue failed");
-
-    return *GlobalQueue;
+    static auto queue = []
+    {
+        auto root = make_shared<ComponentRoot>();
+        return Global<OpenLocalStoreJobQueue>(new OpenLocalStoreJobQueue(L"REStore.OpenLocalStoreJobQueue", *root));
+    }();
+    return *queue;
 }
 
 //

@@ -5,7 +5,7 @@
 
 #include "Test.Utility.ReaderTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -27,7 +27,7 @@ protected:
 
         holder_ = ReplicaStoreHolder(move(v));
 
-        auto actual = FailoverUnit::ShouldSkipPhase3Deactivate(holder_.ReplicaStoreObj.ConfigurationReplicas);
+        auto actual = FailoverUnit::ShouldSkipPhase3Deactivate(holder_.ReplicaStoreObj);
 
         Verify::AreEqual(expected, actual, wformatString("Expected {0}. Actual {1}. {2}. {3}", expected, actual, tag, replicaStr));
     }
@@ -36,11 +36,17 @@ private:
     ReplicaStoreHolder holder_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ParallelPhase3Phase4Suite, TestStateMachine_ParallelPhase3Phase4)
+namespace TestStateMachine_ParallelPhase3Phase4Suite
+{
+struct Cases : TestStateMachine_ParallelPhase3Phase4
+{
+    void Phase3Phase4Test();
+};
 
-BOOST_AUTO_TEST_CASE(Phase3Phase4Test)
+void Cases::Phase3Phase4Test()
 {
     RunAndVerify(L"[P/P 1]", true, L"Single replica");
     
@@ -68,7 +74,12 @@ BOOST_AUTO_TEST_CASE(Phase3Phase4Test)
     RunAndVerify(L"[P/P 1] [S/I 2] [I/S 3] [S/I 4] [I/S 5] [S/S 6]", false, L"upshift+downshift 2 odd");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestStateMachine_ParallelPhase3Phase4Suite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestStateMachine_ParallelPhase3Phase4Suite/Phase3Phase4Test"_test = [] { Cases().Phase3Phase4Test(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Reliability;
@@ -50,11 +52,20 @@ protected:
     }
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReadWriteStatusRevokedNotificationSuite, TestStateMachine_ReadWriteStatusRevokedNotification)
+namespace TestStateMachine_ReadWriteStatusRevokedNotificationSuite
+{
+struct Cases : TestStateMachine_ReadWriteStatusRevokedNotification
+{
+    void ReadWriteNotificationIsProcessed();
+    void ReplyIsSentIfProcessed();
+    void ReplyIsSentIfNotProcessed();
+    void LowerEpochIsConsidered();
+};
 
-BOOST_AUTO_TEST_CASE(ReadWriteNotificationIsProcessed)
+void Cases::ReadWriteNotificationIsProcessed()
 {
     AddClosingFT();
 
@@ -63,7 +74,7 @@ BOOST_AUTO_TEST_CASE(ReadWriteNotificationIsProcessed)
     Verify::AreEqualLogOnError(FMMessageStage::ReplicaDown, Test.GetFT(FT).FMMessageStage, L"IsProcessed");
 }
 
-BOOST_AUTO_TEST_CASE(ReplyIsSentIfProcessed)
+void Cases::ReplyIsSentIfProcessed()
 {
     AddClosingFT();
 
@@ -72,7 +83,7 @@ BOOST_AUTO_TEST_CASE(ReplyIsSentIfProcessed)
     ValidateReply();
 }
 
-BOOST_AUTO_TEST_CASE(ReplyIsSentIfNotProcessed)
+void Cases::ReplyIsSentIfNotProcessed()
 {
     AddReadySecondaryFTWithConfiguration();
 
@@ -81,7 +92,7 @@ BOOST_AUTO_TEST_CASE(ReplyIsSentIfNotProcessed)
     ValidateReply();
 }
 
-BOOST_AUTO_TEST_CASE(LowerEpochIsConsidered)
+void Cases::LowerEpochIsConsidered()
 {
     // Important for deactivate - it may be that the RA has higher epoch due to processing deactivate S/N
     // But RAP does not
@@ -95,7 +106,15 @@ BOOST_AUTO_TEST_CASE(LowerEpochIsConsidered)
     ValidateReply();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReadWriteStatusRevokedNotificationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReadWriteStatusRevokedNotificationSuite/ReadWriteNotificationIsProcessed"_test = [] { Cases().ReadWriteNotificationIsProcessed(); };
+    "StateMachine/TestStateMachine_ReadWriteStatusRevokedNotificationSuite/ReplyIsSentIfProcessed"_test = [] { Cases().ReplyIsSentIfProcessed(); };
+    "StateMachine/TestStateMachine_ReadWriteStatusRevokedNotificationSuite/ReplyIsSentIfNotProcessed"_test = [] { Cases().ReplyIsSentIfNotProcessed(); };
+    "StateMachine/TestStateMachine_ReadWriteStatusRevokedNotificationSuite/LowerEpochIsConsidered"_test = [] { Cases().LowerEpochIsConsidered(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

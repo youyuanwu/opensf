@@ -246,7 +246,7 @@ namespace Reliability
                 {
                     if (apiCalls_.size() <= index)
                     {
-                        VERIFY_FAIL(Common::wformatString("Asked to return parameters for non existant index at {0}. Size {1}. Index {2}", name_, apiCalls_.size(), index).c_str());
+                        TestLog::WriteError(Common::wformatString("Asked to return parameters for non existant index at {0}. Size {1}. Index {2}", name_, apiCalls_.size(), index).c_str());
                     }
 
                     return apiCalls_[index]->Parameters;

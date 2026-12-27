@@ -4453,7 +4453,7 @@ ErrorCode DownloadManager::DeployFabricSystemPackages(TimeSpan timeout)
 
         // Sometimes copying the system application folder can hit a file in use error.  Backoff and retry.
         // The reason for the backoff is because in some cases Copy() above will immediately return with an error.
-        Sleep(backoff.Milliseconds);
+        std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(backoff.Milliseconds)));
     } while (timeoutHelper.GetRemainingTime() > TimeSpan::Zero);
 
     return error;

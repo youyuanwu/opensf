@@ -8,17 +8,18 @@
 #include <stddef.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include "Common/ErrorCodeValue.h"
+#include "Common/ErrorCode.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/RealConsole.Linux.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include <sys/stat.h>
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -30,42 +31,53 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(FileTestsSuite, FileTests)
+    namespace FileTestsSuite
+    {
+    struct Cases : FileTests
+    {
+        void CreateHardLink();
+        void FileAccessDiagnostics();
+        void FileChmod();
+        void FileOpenWithPermissions();
+        void ReplaceFileNoBackup();
+        void ReplaceFileWithBackup();
+        void FlushFileVolume();
+    };
 
 #if defined(PLATFORM_UNIX)
-    BOOST_AUTO_TEST_CASE(CreateHardLink)
+    void Cases::CreateHardLink()
     {
             wstring fname = fprefix + Guid::NewGuid().ToString();
             File linkFrom;
             auto err = linkFrom.TryOpen(fname, FileMode::CreateNew);
-            BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
+            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
             wstring linkName = fprefix + Guid::NewGuid().ToString();
             auto linked = File::CreateHardLink(linkName, fname);
-            BOOST_REQUIRE(linked);
+            expect(linked) << fatal;
 
             auto linkedAgain = File::CreateHardLink(linkName, fname);
-            BOOST_REQUIRE(!linkedAgain);
+            expect(!linkedAgain) << fatal;
 
-            BOOST_REQUIRE(File::Exists(linkName));
+            expect(File::Exists(linkName)) << fatal;
 
-            BOOST_REQUIRE_EQUAL(File::Delete2(fname).ReadValue(), ErrorCodeValue::Success);
-            BOOST_REQUIRE(!File::Exists(fname));
-            BOOST_REQUIRE(File::Exists(linkName));
+            expect(File::Delete2(fname).ReadValue() == ErrorCodeValue::Success) << fatal;
+            expect(!File::Exists(fname)) << fatal;
+            expect(File::Exists(linkName)) << fatal;
 
-            BOOST_REQUIRE_EQUAL(File::Delete2(linkName).ReadValue(), ErrorCodeValue::Success);
-            BOOST_REQUIRE(!File::Exists(linkName));
+            expect(File::Delete2(linkName).ReadValue() == ErrorCodeValue::Success) << fatal;
+            expect(!File::Exists(linkName)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(FileAccessDiagnostics)
+    void Cases::FileAccessDiagnostics()
     {
         auto dstr = File::GetFileAccessDiagnostics("/tmp");
         RealConsole c;
         c.WriteLine("file access diagnostistics: {0}", dstr);
-        BOOST_REQUIRE(!dstr.empty());
+        expect(!dstr.empty()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(FileChmod)
+    void Cases::FileChmod()
     {
         wstring wfname = fprefix + Guid::NewGuid().ToString();
 
@@ -74,84 +86,84 @@ namespace Common
         {
             File file;
             auto error = file.TryOpen(wfname, FileMode::OpenOrCreate, FileAccess::Write);
-            BOOST_REQUIRE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+            expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
 
             file.Write(&c, (int)dataSize);
-            BOOST_REQUIRE_EQUAL(file.size(), (int64)dataSize);
+            expect(file.size() == (int64)dataSize) << fatal;
         }
 
         // change permissions so only user can read and write
         string fname = StringUtility::Utf16ToUtf8(wfname);
         int err = chmod(fname.c_str(), S_IRUSR | S_IWUSR);
-        BOOST_REQUIRE_EQUAL(err, 0);
+        expect(err == 0) << fatal;
 
         // check the permissions
         struct stat stat_data;
         err = stat(fname.c_str(), &stat_data);
-        VERIFY_IS_TRUE(err == 0, L"Unable to retrive stat data.");
+        expect(err == 0) << "Unable to retrive stat data." << fatal;
 
         mode_t mode = stat_data.st_mode;
-        VERIFY_IS_TRUE(mode & S_IRUSR, L"User read permission not set.");
-        VERIFY_IS_TRUE(mode & S_IWUSR, L"User write permission not set.");
-        VERIFY_IS_TRUE(mode & ~S_IXUSR, L"User execute permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IRGRP, L"Group read permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IWGRP, L"Group write permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IXGRP, L"Group execute permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IROTH, L"Others read permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IWOTH, L"Others write permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IXOTH, L"Others execute permission set.");
+        expect(mode & S_IRUSR) << "User read permission not set." << fatal;
+        expect(mode & S_IWUSR) << "User write permission not set." << fatal;
+        expect(mode & ~S_IXUSR) << "User execute permission set." << fatal;
+        expect(mode & ~S_IRGRP) << "Group read permission set." << fatal;
+        expect(mode & ~S_IWGRP) << "Group write permission set." << fatal;
+        expect(mode & ~S_IXGRP) << "Group execute permission set." << fatal;
+        expect(mode & ~S_IROTH) << "Others read permission set." << fatal;
+        expect(mode & ~S_IWOTH) << "Others write permission set." << fatal;
+        expect(mode & ~S_IXOTH) << "Others execute permission set." << fatal;
 
         // ensure the file can be opened and read from
         char r;
         {
             File file;
             auto error = file.TryOpen(wfname, FileMode::OpenOrCreate, FileAccess::Read);
-            BOOST_REQUIRE_EQUAL(error.ReadValue(), ErrorCodeValue::Success);
+            expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
 
             int bytesRead = file.TryRead(&r, sizeof(char));
-            BOOST_REQUIRE(bytesRead > 0);
-            BOOST_REQUIRE_EQUAL(r, 'a');
+            expect(bytesRead > 0) << fatal;
+            expect(r == 'a') << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(FileOpenWithPermissions)
+    void Cases::FileOpenWithPermissions()
     {
         wstring wfname = fprefix + Guid::NewGuid().ToString();
         string fname = StringUtility::Utf16ToUtf8(wfname);
 
         int fd = open(fname.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
-        VERIFY_IS_TRUE(fd != -1, L"Unable to open file.");
+        expect(fd != -1) << "Unable to open file." << fatal;
 
         int err = close(fd);
-        BOOST_REQUIRE_EQUAL(err, 0);
+        expect(err == 0) << fatal;
 
         // verify the permissions
         struct stat stat_data;
         err = stat(fname.c_str(), &stat_data);
-        VERIFY_IS_TRUE(err == 0, L"Unable to retrive stat data.");
+        expect(err == 0) << "Unable to retrive stat data." << fatal;
 
         mode_t mode = stat_data.st_mode;
-        VERIFY_IS_TRUE(mode & S_IRUSR, L"User read permission not set.");
-        VERIFY_IS_TRUE(mode & S_IWUSR, L"User write permission not set.");
-        VERIFY_IS_TRUE(mode & ~S_IXUSR, L"User execute permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IRGRP, L"Group read permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IWGRP, L"Group write permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IXGRP, L"Group execute permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IROTH, L"Others read permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IWOTH, L"Others write permission set.");
-        VERIFY_IS_TRUE(mode & ~S_IXOTH, L"Others execute permission set.");
+        expect(mode & S_IRUSR) << "User read permission not set." << fatal;
+        expect(mode & S_IWUSR) << "User write permission not set." << fatal;
+        expect(mode & ~S_IXUSR) << "User execute permission set." << fatal;
+        expect(mode & ~S_IRGRP) << "Group read permission set." << fatal;
+        expect(mode & ~S_IWGRP) << "Group write permission set." << fatal;
+        expect(mode & ~S_IXGRP) << "Group execute permission set." << fatal;
+        expect(mode & ~S_IROTH) << "Others read permission set." << fatal;
+        expect(mode & ~S_IWOTH) << "Others write permission set." << fatal;
+        expect(mode & ~S_IXOTH) << "Others execute permission set." << fatal;
     }
 #endif // defined(PLATFORM_UNIX)
 
-    BOOST_AUTO_TEST_CASE(ReplaceFileNoBackup)
+    void Cases::ReplaceFileNoBackup()
     {
         wstring guid = Guid::NewGuid().ToString();
         wstring original = fprefix + L"-original-" + guid;
         {
             File originalFile;
             auto err = originalFile.TryOpen(original, FileMode::CreateNew);
-            BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
-            BOOST_REQUIRE_EQUAL(originalFile.size(), (int64)0);
+            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
+            expect(originalFile.size() == (int64)0) << fatal;
         }
 
         wstring replacement = fprefix + L"-replacement-" + guid;
@@ -160,26 +172,26 @@ namespace Common
         {
             File replacementFile;
             auto err = replacementFile.TryOpen(replacement, FileMode::CreateNew, FileAccess::Write);
-            BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
+            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
             replacementFile.Write(&c, (int)dataSize);
-            BOOST_REQUIRE_EQUAL(replacementFile.size(), (int64)dataSize);
+            expect(replacementFile.size() == (int64)dataSize) << fatal;
         }
 
         auto err = File::Replace(original, replacement, L"", true);
-        BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
-        BOOST_REQUIRE(!File::Exists(replacement));
+        expect(!File::Exists(replacement)) << fatal;
 
         int64 newSize = 0;
         err = File::GetSize(original, newSize);
-        BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
-        BOOST_REQUIRE_EQUAL(newSize, (int64)dataSize);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
+        expect(newSize == (int64)dataSize) << fatal;
 
-        BOOST_REQUIRE_EQUAL(File::Delete2(original).ReadValue(), ErrorCodeValue::Success);
+        expect(File::Delete2(original).ReadValue() == ErrorCodeValue::Success) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ReplaceFileWithBackup)
+    void Cases::ReplaceFileWithBackup()
     {
         wstring guid = Guid::NewGuid().ToString();
         wstring original = fprefix + L"-original-" + guid;
@@ -187,8 +199,8 @@ namespace Common
         {
             File originalFile;
             auto err = originalFile.TryOpen(original, FileMode::CreateNew);
-            BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
-            BOOST_REQUIRE_EQUAL(originalFile.size(), originalFileSize);
+            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
+            expect(originalFile.size() == originalFileSize) << fatal;
         }
 
         wstring replacement = fprefix + L"-replacement-" + guid;
@@ -197,34 +209,34 @@ namespace Common
         {
             File replacementFile;
             auto err = replacementFile.TryOpen(replacement, FileMode::CreateNew, FileAccess::Write);
-            BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
+            expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
             replacementFile.Write(&c, (int)dataSize);
-            BOOST_REQUIRE_EQUAL(replacementFile.size(), (int64)dataSize);
+            expect(replacementFile.size() == (int64)dataSize) << fatal;
         }
 
         wstring backup = fprefix + L"-backup-" + guid;
         auto err = File::Replace(original, replacement, backup, true);
-        BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
-        BOOST_REQUIRE(!File::Exists(replacement));
+        expect(!File::Exists(replacement)) << fatal;
 
         int64 newSize = 0;
         err = File::GetSize(original, newSize);
-        BOOST_REQUIRE_EQUAL(err.ReadValue(), ErrorCodeValue::Success);
-        BOOST_REQUIRE_EQUAL(newSize, (int64)dataSize);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
+        expect(newSize == (int64)dataSize) << fatal;
 
-        BOOST_REQUIRE(File::Exists(backup));
+        expect(File::Exists(backup)) << fatal;
         int64 backupFileSize = -1;
         err = File::GetSize(backup, backupFileSize);
-        BOOST_REQUIRE_EQUAL(backupFileSize, originalFileSize);
+        expect(backupFileSize == originalFileSize) << fatal;
 
-        BOOST_REQUIRE_EQUAL(File::Delete2(original).ReadValue(), ErrorCodeValue::Success);
-        BOOST_REQUIRE_EQUAL(File::Delete2(backup).ReadValue(), ErrorCodeValue::Success);
+        expect(File::Delete2(original).ReadValue() == ErrorCodeValue::Success) << fatal;
+        expect(File::Delete2(backup).ReadValue() == ErrorCodeValue::Success) << fatal;
     }
 
 #if !defined(PLATFORM_UNIX)
-    BOOST_AUTO_TEST_CASE(FlushFileVolume)
+    void Cases::FlushFileVolume()
     {
         // Find valid system drive
         WCHAR drive = NULL;
@@ -239,20 +251,35 @@ namespace Common
                 break;
             }
         }
-        VERIFY_IS_TRUE(drive != NULL);
+        expect(drive != NULL) << fatal;
 
         // Flush
         ErrorCode error(ErrorCodeValue::Success);
         error = File::FlushVolume(drive);
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("FlushVolume failed against {0} drive with error {1}", drive, error).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("FlushVolume failed against {0} drive with error {1}", drive, error).c_str()) << fatal;
 
         error = File::FlushVolume(NULL);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::ArgumentNull), wformatString("FlushVolume did not receive correct errorcode {0} for null drive.", drive, error).c_str());
+        expect(error.IsError(ErrorCodeValue::ArgumentNull)) << Common::formatString("{0}", wformatString("FlushVolume did not receive correct errorcode {0} for null drive.", drive, error).c_str()) << fatal;
 
         error = File::FlushVolume(L'.');
-        VERIFY_IS_TRUE(error.IsWin32Error(ERROR_FILE_NOT_FOUND), wformatString("FlushVolume did not receive correct errorcode {0} for incorrect volume.", drive, error).c_str());
+        expect(error.IsWin32Error(ERROR_FILE_NOT_FOUND)) << Common::formatString("{0}", wformatString("FlushVolume did not receive correct errorcode {0} for incorrect volume.", drive, error).c_str()) << fatal;
     }
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FileTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+#if defined(PLATFORM_UNIX)
+        "FileTestsSuite/CreateHardLink"_test = [] { Cases().CreateHardLink(); };
+        "FileTestsSuite/FileAccessDiagnostics"_test = [] { Cases().FileAccessDiagnostics(); };
+        "FileTestsSuite/FileChmod"_test = [] { Cases().FileChmod(); };
+        "FileTestsSuite/FileOpenWithPermissions"_test = [] { Cases().FileOpenWithPermissions(); };
+#endif
+        "FileTestsSuite/ReplaceFileNoBackup"_test = [] { Cases().ReplaceFileNoBackup(); };
+        "FileTestsSuite/ReplaceFileWithBackup"_test = [] { Cases().ReplaceFileWithBackup(); };
+#if !defined(PLATFORM_UNIX)
+        "FileTestsSuite/FlushFileVolume"_test = [] { Cases().FlushFileVolume(); };
+#endif
+    };
+    }
 } // end namespace Common

@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -25,10 +30,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_GetLSN
 {
 protected:
-    TestStateMachine_GetLSN() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_GetLSN() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_GetLSN() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_GetLSN() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void GetLsnClosedTestCase(wstring const & initial, wstring const & finalExpected, wstring const & replyExpected);
     void AddFT(wstring const & state)
@@ -108,11 +113,25 @@ void TestStateMachine_GetLSN::GetLsnClosedTestCase(wstring const & initial, wstr
     scenarioTest_->ValidateRAMessage<MessageType::GetLSNReply>(2, ftShortName, replyExpected);
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_GetLSNSuite, TestStateMachine_GetLSN)
+namespace TestStateMachine_GetLSNSuite
+{
+struct Cases : TestStateMachine_GetLSN
+{
+    void GetLsnCreateReplicaRace();
+    void PartialDeactivationEpochSupport_NonDeactivationEpochReplicaIsMostAdvanced();
+    void PartialDeactivationEpochSupport_DeactivationEpochReplicaIsMostAdvanced();
+    void GetLsn_NullReplica_ReturnsNotFound();
+    void GetLsn_DifferentReplica_ReturnsNotFound();
+    void GetLsn_SameReplica_ReturnsDropped();
+    void GetLsn_SameReplica_DifferentInstance_ReturnsDropped();
+    void GetLsn_DeactivationInfoInvalid_ReturnsLsn();
+    void GetLsn_ResetsSenderNode();
+};
 
-BOOST_AUTO_TEST_CASE(GetLsnCreateReplicaRace)
+void Cases::GetLsnCreateReplicaRace()
 {
     // Regression test for #1489084
     //1. Primary RA sends GetLSN to secondary
@@ -139,7 +158,7 @@ BOOST_AUTO_TEST_CASE(GetLsnCreateReplicaRace)
     scenarioTest_->ValidateNoMessages();
 }
 
-BOOST_AUTO_TEST_CASE(PartialDeactivationEpochSupport_NonDeactivationEpochReplicaIsMostAdvanced)
+void Cases::PartialDeactivationEpochSupport_NonDeactivationEpochReplicaIsMostAdvanced()
 {
     scenarioTest_->AddFT(L"SP1", L"O Phase1_GetLSN 411/000/522 {411:0} 1:1 CM [S/N/P RD U N F 1:1 2 2 411:0] [P/N/S SB U N F 2:1 3 3 411:0] [S/N/S RD U RA F 3:1]");
 
@@ -148,7 +167,7 @@ BOOST_AUTO_TEST_CASE(PartialDeactivationEpochSupport_NonDeactivationEpochReplica
     scenarioTest_->ValidateFMMessage<MessageType::ChangeConfiguration>(L"SP1", L"411/522 [N/P RD U 1:1 -1 -1] [N/S SB U 2:1 -1 -1] [N/S RD U 3:1 4 4]");
 }
 
-BOOST_AUTO_TEST_CASE(PartialDeactivationEpochSupport_DeactivationEpochReplicaIsMostAdvanced)
+void Cases::PartialDeactivationEpochSupport_DeactivationEpochReplicaIsMostAdvanced()
 {
     scenarioTest_->AddFT(L"SP1", L"O Phase1_GetLSN 411/000/522 {411:0} 1:1 CM [S/N/P RD U N F 1:1 1 6 411:0] [P/N/S SB U N F 2:1 3 3 411:0] [S/N/S RD U RA F 3:1]");
 
@@ -157,29 +176,29 @@ BOOST_AUTO_TEST_CASE(PartialDeactivationEpochSupport_DeactivationEpochReplicaIsM
     scenarioTest_->ValidateFT(L"SP1", L"O Phase2_Catchup 411/000/522 {411:0} 1:1 CMN [S/N/P RD U N F 1:1 1 6 411:0] [P/N/S SB U N F 2:1 3 3 411:0] [S/N/S RD U N F 3:1 4 4 000:-1]");
 }
 
-BOOST_AUTO_TEST_CASE(GetLsn_NullReplica_ReturnsNotFound)
+void Cases::GetLsn_NullReplica_ReturnsNotFound()
 {
     GetLsnClosedTestCase(L"", L"", L"411/522 {000:-1} [S/S IB U 1:1] NotFound");
 }
 
-BOOST_AUTO_TEST_CASE(GetLsn_DifferentReplica_ReturnsNotFound)
+void Cases::GetLsn_DifferentReplica_ReturnsNotFound()
 {
     GetLsnClosedTestCase(L"C None 000/000/522 3:3 -", L"C None 000/000/522 3:3 -", L"411/522 {000:-1} [S/S IB U 1:1] NotFound");
 }
 
-BOOST_AUTO_TEST_CASE(GetLsn_SameReplica_ReturnsDropped)
+void Cases::GetLsn_SameReplica_ReturnsDropped()
 {
     GetLsnClosedTestCase(L"C None 000/000/522 1:1 -", L"C None 000/000/522 1:1 -", L"000/522 {000:-1} [N/N DD U 1:1 n] Success");
 }
 
-BOOST_AUTO_TEST_CASE(GetLsn_SameReplica_DifferentInstance_ReturnsDropped)
+void Cases::GetLsn_SameReplica_DifferentInstance_ReturnsDropped()
 {
     // It is important that the same instance id is returned
     // GetLSN Reply cannot handle a different instance id
     GetLsnClosedTestCase(L"C None 000/000/522 1:2 -", L"C None 000/000/522 1:2 -", L"000/522 {000:-1} [N/N DD U 1:1 n] Success");
 }
 
-BOOST_AUTO_TEST_CASE(GetLsn_DeactivationInfoInvalid_ReturnsLsn)
+void Cases::GetLsn_DeactivationInfoInvalid_ReturnsLsn()
 {
     auto & test = holder_->Recreate();
 
@@ -191,7 +210,7 @@ BOOST_AUTO_TEST_CASE(GetLsn_DeactivationInfoInvalid_ReturnsLsn)
     test.ValidateRAPMessage<MessageType::ReplicatorUpdateEpochAndGetStatus>(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(GetLsn_ResetsSenderNode)
+void Cases::GetLsn_ResetsSenderNode()
 {
     auto & test = holder_->Recreate();
     test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/P RD U N F 3:1]");
@@ -203,6 +222,19 @@ BOOST_AUTO_TEST_CASE(GetLsn_ResetsSenderNode)
     Verify::AreEqual(test.GetFT(L"SP1").SenderNode, ReconfigurationAgent::InvalidNode, L"Sender node");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_GetLSNSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_GetLSNSuite/GetLsnCreateReplicaRace"_test = [] { Cases().GetLsnCreateReplicaRace(); };
+    "StateMachine/TestStateMachine_GetLSNSuite/PartialDeactivationEpochSupport_NonDeactivationEpochReplicaIsMostAdvanced"_test = [] { Cases().PartialDeactivationEpochSupport_NonDeactivationEpochReplicaIsMostAdvanced(); };
+    "StateMachine/TestStateMachine_GetLSNSuite/PartialDeactivationEpochSupport_DeactivationEpochReplicaIsMostAdvanced"_test = [] { Cases().PartialDeactivationEpochSupport_DeactivationEpochReplicaIsMostAdvanced(); };
+    "StateMachine/TestStateMachine_GetLSNSuite/GetLsn_NullReplica_ReturnsNotFound"_test = [] { Cases().GetLsn_NullReplica_ReturnsNotFound(); };
+    "StateMachine/TestStateMachine_GetLSNSuite/GetLsn_DifferentReplica_ReturnsNotFound"_test = [] { Cases().GetLsn_DifferentReplica_ReturnsNotFound(); };
+    "StateMachine/TestStateMachine_GetLSNSuite/GetLsn_SameReplica_ReturnsDropped"_test = [] { Cases().GetLsn_SameReplica_ReturnsDropped(); };
+    "StateMachine/TestStateMachine_GetLSNSuite/GetLsn_SameReplica_DifferentInstance_ReturnsDropped"_test = [] { Cases().GetLsn_SameReplica_DifferentInstance_ReturnsDropped(); };
+    "StateMachine/TestStateMachine_GetLSNSuite/GetLsn_DeactivationInfoInvalid_ReturnsLsn"_test = [] { Cases().GetLsn_DeactivationInfoInvalid_ReturnsLsn(); };
+    "StateMachine/TestStateMachine_GetLSNSuite/GetLsn_ResetsSenderNode"_test = [] { Cases().GetLsn_ResetsSenderNode(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

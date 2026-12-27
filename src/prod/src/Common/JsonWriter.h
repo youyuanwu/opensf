@@ -164,8 +164,7 @@ namespace Common
         {
             if(IsComplete())
             {
-                bytes.resize(m_strBuffer.length());
-                memcpy_s(bytes.data(), m_strBuffer.length(), m_strBuffer.c_str(), m_strBuffer.length());
+                bytes.assign(m_strBuffer.begin(), m_strBuffer.end());
                 return S_OK;
             }
             else

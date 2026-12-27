@@ -764,7 +764,7 @@ void Searcher::RandomWalkPlacementWithReplicaMove(
         TimeSpan duration = now - lastStartTime;
         if (duration >= TimeSpan::FromMilliseconds(static_cast<double>(10 - sleepTimePer10ms_)))
         {
-            Sleep(static_cast<DWORD>(sleepTimePer10ms_));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(sleepTimePer10ms_)));
             lastStartTime = now;
         }
 
@@ -890,7 +890,7 @@ void Searcher::RandomWalking(
         TimeSpan duration = now - lastStartTime;
         if (duration >= TimeSpan::FromMilliseconds(static_cast<double>(10 - sleepTimePer10ms_)))
         {
-            Sleep(static_cast<DWORD>(sleepTimePer10ms_));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(sleepTimePer10ms_)));
             lastStartTime = now;
         }
 
@@ -1240,7 +1240,7 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
         TimeSpan duration = now - lastStartTime;
         if (duration >= TimeSpan::FromMilliseconds(static_cast<double>(10 - sleepTimePer10ms_)))
         {
-            Sleep(static_cast<DWORD>(sleepTimePer10ms_));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(sleepTimePer10ms_)));
             lastStartTime = now;
         }
 
@@ -1517,7 +1517,7 @@ CandidateSolution Searcher::SimulatedAnnealing(
         TimeSpan duration = now - lastStartTime;
         if (duration >= TimeSpan::FromMilliseconds(static_cast<double>(10 - sleepTimePer10ms_)))
         {
-            Sleep(static_cast<DWORD>(sleepTimePer10ms_));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(sleepTimePer10ms_)));
             lastStartTime = now;
         }
 

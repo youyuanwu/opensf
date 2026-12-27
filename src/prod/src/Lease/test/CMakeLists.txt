@@ -11,7 +11,6 @@ set(LEASE_TEST_SOURCES
 
 if(BUILD_SF_NATIVE)
     add_sf_test(Lease.Test ${LEASE_TEST_SOURCES} CONFIG "${OPENSF_TEST_DIR}/lease/Lease.Test.exe.cfg")
-    set_property(TARGET Lease.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     target_link_libraries(Lease.Test PRIVATE Lease)
     # Duration negotiation alone waits 49 seconds per address family.
     set_tests_properties(Lease.Test PROPERTIES TIMEOUT 180)

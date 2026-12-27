@@ -5,16 +5,18 @@
 
 #include "NamingTestTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
 #include "MockServiceTableEntryCache.h"
 #include "Transport/TransportConfig.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -27,7 +29,7 @@ using namespace Client;
 using namespace ClientServerTransport;
 using namespace Naming;
 
-#define VERIFY(condition, ...) if (!(condition)) { DebugBreak(); } VERIFY_IS_TRUE(condition, wformatString(__VA_ARGS__).c_str());
+#define VERIFY(condition, ...) if (!(condition)) { DebugBreak(); } expect(condition) << Common::formatString("{0}", wformatString(__VA_ARGS__).c_str()) << fatal;
 
 StringLiteral const TraceComponent("ServiceNotificationManagerTest");
 
@@ -36,8 +38,8 @@ const int ReOpenDelayInMilliseconds = 2000;
 class ServiceNotificationManagerTest
 {
 protected:
-    ServiceNotificationManagerTest() { BOOST_REQUIRE(TestcaseSetup()); }
-    TEST_METHOD_SETUP(TestcaseSetup)
+    ServiceNotificationManagerTest() { expect(TestcaseSetup()) << fatal; }
+    bool TestcaseSetup();
 
     /*
     This test needs to be enabled after functionality for counting pending notifications at
@@ -1769,9 +1771,28 @@ private:
 // Helper Functions
 //
 
-BOOST_FIXTURE_TEST_SUITE(ServiceNotificationManagerTestSuite,ServiceNotificationManagerTest)
+namespace ServiceNotificationManagerTestSuite
+{
+struct Cases : ServiceNotificationManagerTest
+{
+    void ExactFiltersBasicTest();
+    void PrefixFiltersBasicTest();
+    void MixedFiltersBasicTest();
+    void RootUriTest();
+    void UnregisterFiltersTest();
+    void MultiClientTest();
+    void PrimaryOnlyFiltersTest();
+    void PrimaryOnlyFiltersMultiClientTest();
+    void PagingTest();
+    void ForceDisconnectClientTest();
+    void MultiGatewayTest();
+    void DelayedNotificationsTest();
+    void MultiPartitionTest();
+    void EmptyPartitionTrimTest();
+    void DeleteNotificationTest();
+};
 
-BOOST_AUTO_TEST_CASE(ExactFiltersBasicTest)
+void Cases::ExactFiltersBasicTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(11);
     gateway->Open();
@@ -1871,7 +1892,7 @@ BOOST_AUTO_TEST_CASE(ExactFiltersBasicTest)
     gateway->Close();
 }
 
-BOOST_AUTO_TEST_CASE(PrefixFiltersBasicTest)
+void Cases::PrefixFiltersBasicTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(22);
     gateway->Open();
@@ -1976,7 +1997,7 @@ BOOST_AUTO_TEST_CASE(PrefixFiltersBasicTest)
     gateway->Close();
 }
 
-BOOST_AUTO_TEST_CASE(MixedFiltersBasicTest)
+void Cases::MixedFiltersBasicTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(33);
     gateway->Open();
@@ -2048,7 +2069,7 @@ BOOST_AUTO_TEST_CASE(MixedFiltersBasicTest)
     gateway->Close();
 }
 
-BOOST_AUTO_TEST_CASE(RootUriTest)
+void Cases::RootUriTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(44);
     gateway->Open();
@@ -2094,7 +2115,7 @@ BOOST_AUTO_TEST_CASE(RootUriTest)
     client->Close();
 }
 
-BOOST_AUTO_TEST_CASE(UnregisterFiltersTest)
+void Cases::UnregisterFiltersTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(45);
     gateway->Open();
@@ -2219,7 +2240,7 @@ BOOST_AUTO_TEST_CASE(UnregisterFiltersTest)
     client2->Close();
 }
 
-BOOST_AUTO_TEST_CASE(MultiClientTest)
+void Cases::MultiClientTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(55);
     gateway->Open();
@@ -2415,7 +2436,7 @@ BOOST_AUTO_TEST_CASE(MultiClientTest)
     gateway->Close();
 }
 
-BOOST_AUTO_TEST_CASE(PrimaryOnlyFiltersTest)
+void Cases::PrimaryOnlyFiltersTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(66);
     gateway->Open();
@@ -2696,7 +2717,7 @@ BOOST_AUTO_TEST_CASE(PrimaryOnlyFiltersTest)
     gateway->Close();
 }
 
-BOOST_AUTO_TEST_CASE(PrimaryOnlyFiltersMultiClientTest)
+void Cases::PrimaryOnlyFiltersMultiClientTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(77);
     gateway->Open();
@@ -3243,7 +3264,7 @@ BOOST_AUTO_TEST_CASE(PrimaryOnlyFiltersMultiClientTest)
     client2->Close();
 }
 
-BOOST_AUTO_TEST_CASE(PagingTest)
+void Cases::PagingTest()
 {
     ServiceModelConfig::GetConfig().MaxMessageSize = 400;
 
@@ -3340,7 +3361,7 @@ BOOST_AUTO_TEST_CASE(PagingTest)
     client->Close();
 }
 
-BOOST_AUTO_TEST_CASE(ForceDisconnectClientTest)
+void Cases::ForceDisconnectClientTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(99);
     gateway->Open();
@@ -3385,7 +3406,7 @@ BOOST_AUTO_TEST_CASE(ForceDisconnectClientTest)
 }
 
 
-BOOST_AUTO_TEST_CASE(MultiGatewayTest)
+void Cases::MultiGatewayTest()
 {
     auto generation = DateTime::Now().Ticks;
 
@@ -3469,7 +3490,7 @@ BOOST_AUTO_TEST_CASE(MultiGatewayTest)
     }
 }
 
-BOOST_AUTO_TEST_CASE(DelayedNotificationsTest)
+void Cases::DelayedNotificationsTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(1111);
     gateway->Open();
@@ -3535,7 +3556,7 @@ BOOST_AUTO_TEST_CASE(DelayedNotificationsTest)
     gateway->Close();
 }
 
-BOOST_AUTO_TEST_CASE(MultiPartitionTest)
+void Cases::MultiPartitionTest()
 {
     auto gateway = make_shared<MockNotificationGateway>(1212);
     gateway->Open();
@@ -3701,7 +3722,7 @@ BOOST_AUTO_TEST_CASE(MultiPartitionTest)
     client->Close();
 }
 
-BOOST_AUTO_TEST_CASE(EmptyPartitionTrimTest)
+void Cases::EmptyPartitionTrimTest()
 {
     ServiceModelConfig::GetConfig().MaxIndexedEmptyPartitions = 5;
 
@@ -3917,7 +3938,7 @@ BOOST_AUTO_TEST_CASE(EmptyPartitionTrimTest)
     gateway->Close();
 }
 
-BOOST_AUTO_TEST_CASE(DeleteNotificationTest)
+void Cases::DeleteNotificationTest()
 {
     ServiceModelConfig::GetConfig().MaxIndexedEmptyPartitions = 5;
 
@@ -3977,7 +3998,26 @@ BOOST_AUTO_TEST_CASE(DeleteNotificationTest)
     gateway->Close();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"ServiceNotificationManagerTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "ServiceNotificationManagerTestSuite/ExactFiltersBasicTest"_test = [] { Cases().ExactFiltersBasicTest(); };
+    "ServiceNotificationManagerTestSuite/PrefixFiltersBasicTest"_test = [] { Cases().PrefixFiltersBasicTest(); };
+    "ServiceNotificationManagerTestSuite/MixedFiltersBasicTest"_test = [] { Cases().MixedFiltersBasicTest(); };
+    "ServiceNotificationManagerTestSuite/RootUriTest"_test = [] { Cases().RootUriTest(); };
+    "ServiceNotificationManagerTestSuite/UnregisterFiltersTest"_test = [] { Cases().UnregisterFiltersTest(); };
+    "ServiceNotificationManagerTestSuite/MultiClientTest"_test = [] { Cases().MultiClientTest(); };
+    "ServiceNotificationManagerTestSuite/PrimaryOnlyFiltersTest"_test = [] { Cases().PrimaryOnlyFiltersTest(); };
+    "ServiceNotificationManagerTestSuite/PrimaryOnlyFiltersMultiClientTest"_test = [] { Cases().PrimaryOnlyFiltersMultiClientTest(); };
+    "ServiceNotificationManagerTestSuite/PagingTest"_test = [] { Cases().PagingTest(); };
+    "ServiceNotificationManagerTestSuite/ForceDisconnectClientTest"_test = [] { Cases().ForceDisconnectClientTest(); };
+    "ServiceNotificationManagerTestSuite/MultiGatewayTest"_test = [] { Cases().MultiGatewayTest(); };
+    "ServiceNotificationManagerTestSuite/DelayedNotificationsTest"_test = [] { Cases().DelayedNotificationsTest(); };
+    "ServiceNotificationManagerTestSuite/MultiPartitionTest"_test = [] { Cases().MultiPartitionTest(); };
+    "ServiceNotificationManagerTestSuite/EmptyPartitionTrimTest"_test = [] { Cases().EmptyPartitionTrimTest(); };
+    "ServiceNotificationManagerTestSuite/DeleteNotificationTest"_test = [] { Cases().DeleteNotificationTest(); };
+};
+}
 
 void ServiceNotificationManagerTest::DeadlockedClientTest()
 {

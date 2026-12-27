@@ -3,15 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -49,10 +54,10 @@ protected:
         wstring const & message,
         bool expected);
 
-    TestStateMachine_DeleteReplica() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_DeleteReplica() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_DeleteReplica() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_DeleteReplica() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     ScenarioTest & GetScenarioTest()
     {
@@ -203,11 +208,45 @@ void TestStateMachine_DeleteReplica::DeleteReplicaDownReplyTest(
     Verify::AreEqual(expectedMessageState, ft.FMMessageStage, L"FMMessageStage");
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DeleteReplicaSuite, TestStateMachine_DeleteReplica)
+namespace TestStateMachine_DeleteReplicaSuite
+{
+struct Cases : TestStateMachine_DeleteReplica
+{
+    void DeleteReplicaClosedFTStaleMessageTest();
+    void RemoveInstanceClosedFTStaleMessageTest();
+    void DeleteReplicaClosedFTTest();
+    void RemoveInstanceClosedFTTest();
+    void DeleteUpdatesStateIfClosed();
+    void DeleteReplicaClosedFTHigherReplicaIdTest();
+    void RemoveInstanceClosedFTHigherReplicaIdTest();
+    void DeleteClearsReplicaDownReplyPendingForClosedIfReplicaIdIsSame();
+    void DeleteDoesNotClearReplicaDownReplyPendingForClosedIfReplicaIdIsLower();
+    void DeleteReplicaWithHigherCCEpoch();
+    void DeleteReplicaWithHigherCCEpochAndForce();
+    void DeleteReplicaWithLowerCCEpoch();
+    void DeleteReplicaWithLowerCCEpochAndForce();
+    void DeleteReplicaWithLowerLowerReplicaInstance();
+    void DeleteReplicaWithLowerLowerReplicaInstanceAndForce();
+    void DeleteReplicaForReplicaWithOpenPending();
+    void DeleteReplicaWithForceForOpenPendingReplica();
+    void DeleteReplicaWithForceForClosePendingReplica();
+    void DeleteReplicaWithForceForDownReplica();
+    void RemoveInstanceWithHigherCCEpoch();
+    void RemoveInstanceWithHigherCCEpochAndForce();
+    void RemoveInstanceWithLowerCCEpoch();
+    void RemoveInstanceWithLowerCCEpochAndForce();
+    void RemoveInstanceWithLowerLowerReplicaInstance();
+    void RemoveInstanceWithLowerLowerReplicaInstanceAndForce();
+    void RemoveInstanceForReplicaWithOpenPending();
+    void RemoveInstanceWithForceForOpenPendingReplica();
+    void RemoveInstanceForClosePendingReplica();
+    void RemoveInstanceForDownReplica();
+};
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaClosedFTStaleMessageTest)
+void Cases::DeleteReplicaClosedFTStaleMessageTest()
 {
     DeleteOfClosedReplicaDoesNotSetDeletedOnStaleReplicaInstance(
         L"SV1",
@@ -215,7 +254,7 @@ BOOST_AUTO_TEST_CASE(DeleteReplicaClosedFTStaleMessageTest)
         [this]() { GetScenarioTest().ValidateFMMessage<MessageType::DeleteReplicaReply>(L"SV1", L"000/411 [N/N DD D 1:2 n] Success"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceClosedFTStaleMessageTest)
+void Cases::RemoveInstanceClosedFTStaleMessageTest()
 {
     DeleteOfClosedReplicaDoesNotSetDeletedOnStaleReplicaInstance(
         L"SL1",
@@ -224,7 +263,7 @@ BOOST_AUTO_TEST_CASE(RemoveInstanceClosedFTStaleMessageTest)
 }
 
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaClosedFTTest)
+void Cases::DeleteReplicaClosedFTTest()
 {
     DeleteOfClosedReplicaSetsDeletedOnCorrectReplicaInstance(
         L"SV1",
@@ -232,7 +271,7 @@ BOOST_AUTO_TEST_CASE(DeleteReplicaClosedFTTest)
         [this]() { GetScenarioTest().ValidateFMMessage<MessageType::DeleteReplicaReply>(L"SV1", L"000/411 [N/N DD D 1:1 n] Success"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceClosedFTTest)
+void Cases::RemoveInstanceClosedFTTest()
 {
     DeleteOfClosedReplicaSetsDeletedOnCorrectReplicaInstance(
         L"SL1",
@@ -240,7 +279,7 @@ BOOST_AUTO_TEST_CASE(RemoveInstanceClosedFTTest)
         [this]() { GetScenarioTest().ValidateFMMessage<MessageType::RemoveInstanceReply>(L"SL1", L"000/411 [N/N DD D 1:1 n] Success"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteUpdatesStateIfClosed)
+void Cases::DeleteUpdatesStateIfClosed()
 {
     GetScenarioTest().AddFT(L"SP1", L"C None 000/000/411 1:1 -");
     GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SP1", L"000/522 [N/N RD U 1:1]");
@@ -249,7 +288,7 @@ BOOST_AUTO_TEST_CASE(DeleteUpdatesStateIfClosed)
 }
 
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaClosedFTHigherReplicaIdTest)
+void Cases::DeleteReplicaClosedFTHigherReplicaIdTest()
 {
     DeleteOfClosedReplicaWithIncomingHigherReplicaId(
         L"SV1",
@@ -257,7 +296,7 @@ BOOST_AUTO_TEST_CASE(DeleteReplicaClosedFTHigherReplicaIdTest)
         [this]() { GetScenarioTest().ValidateFMMessage<MessageType::DeleteReplicaReply>(L"SV1", L"000/411 [N/N DD D 1:1:2:2 n] Success"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceClosedFTHigherReplicaIdTest)
+void Cases::RemoveInstanceClosedFTHigherReplicaIdTest()
 {
     DeleteOfClosedReplicaWithIncomingHigherReplicaId(
         L"SL1",
@@ -265,33 +304,33 @@ BOOST_AUTO_TEST_CASE(RemoveInstanceClosedFTHigherReplicaIdTest)
         [this]() { GetScenarioTest().ValidateFMMessage<MessageType::RemoveInstanceReply>(L"SL1", L"000/411 [N/N DD D 1:1:2:2 n] Success"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteClearsReplicaDownReplyPendingForClosedIfReplicaIdIsSame)
+void Cases::DeleteClearsReplicaDownReplyPendingForClosedIfReplicaIdIsSame()
 {
     auto message = L"000/411 [N/N DD D 1:2]";
     DeleteReplicaDownReplyTest(L"SL1", message, false);
     DeleteReplicaDownReplyTest(L"SV1", message, false);
 }
 
-BOOST_AUTO_TEST_CASE(DeleteDoesNotClearReplicaDownReplyPendingForClosedIfReplicaIdIsLower)
+void Cases::DeleteDoesNotClearReplicaDownReplyPendingForClosedIfReplicaIdIsLower()
 {
     auto message = L"000/411 [N/N DD D 1:1:0:1]";
     DeleteReplicaDownReplyTest(L"SL1", message, true);
     DeleteReplicaDownReplyTest(L"SV1", message, true);
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithHigherCCEpoch)
+void Cases::DeleteReplicaWithHigherCCEpoch()
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SV1", L"000/412 [N/P RD U 1:2]"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithHigherCCEpochAndForce)
+void Cases::DeleteReplicaWithHigherCCEpochAndForce()
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SV1", L"000/412 [N/P RD U 1:2] true"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithLowerCCEpoch)
+void Cases::DeleteReplicaWithLowerCCEpoch()
 {
     CreateAndValidate(
         L"SV1",
@@ -300,39 +339,39 @@ BOOST_AUTO_TEST_CASE(DeleteReplicaWithLowerCCEpoch)
         [this]() {GetScenarioTest().ValidateFT(L"SV1", L"O None 000/000/411 1:2 CM [N/N/P RD U N F 1:2]"); }); // stale DeleteReplica with lower Epoch will be ignored
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithLowerCCEpochAndForce)
+void Cases::DeleteReplicaWithLowerCCEpochAndForce()
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SV1", L"000/410 [N/P RD U 1:2] true"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithLowerLowerReplicaInstance)
+void Cases::DeleteReplicaWithLowerLowerReplicaInstance()
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SV1", L"000/411 [N/P RD U 1:1]"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithLowerLowerReplicaInstanceAndForce)
+void Cases::DeleteReplicaWithLowerLowerReplicaInstanceAndForce()
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SV1", L"000/411 [N/P RD U 1:1] true"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaForReplicaWithOpenPending)
+void Cases::DeleteReplicaForReplicaWithOpenPending()
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(
         L"O None 000/000/411 1:2 SM [N/N/P IC U N F 1:2]",
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SV1", L"000/411 [N/P RD U 1:1]"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithForceForOpenPendingReplica)
+void Cases::DeleteReplicaWithForceForOpenPendingReplica()
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(
         L"O None 000/000/411 1:2 SM [N/N/P IC U N F 1:2]",
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SV1", L"000/411 [N/P RD U 1:1] true"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithForceForClosePendingReplica)
+void Cases::DeleteReplicaWithForceForClosePendingReplica()
 {
     CreateAndValidate(
         L"SV1",
@@ -341,26 +380,26 @@ BOOST_AUTO_TEST_CASE(DeleteReplicaWithForceForClosePendingReplica)
         [this]() {GetScenarioTest().ValidateFT(L"SV1", L"C None 000/000/411 1:2 G -"); });
 }
 
-BOOST_AUTO_TEST_CASE(DeleteReplicaWithForceForDownReplica)
+void Cases::DeleteReplicaWithForceForDownReplica()
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(
         L"O None 000/000/411 1:2 CM [N/N/P RD D N F 1:2]",
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SV1", L"000/411 [N/P RD D 1:1] true"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceWithHigherCCEpoch)
+void Cases::RemoveInstanceWithHigherCCEpoch()
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::RemoveInstance>(L"SL1", L"000/412 [N/N RD U 1:1]"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceWithHigherCCEpochAndForce)
+void Cases::RemoveInstanceWithHigherCCEpochAndForce()
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::RemoveInstance>(L"SL1", L"000/412 [N/N RD U 1:1] true"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceWithLowerCCEpoch)
+void Cases::RemoveInstanceWithLowerCCEpoch()
 {
     CreateAndValidate(
         L"SL1",
@@ -369,41 +408,41 @@ BOOST_AUTO_TEST_CASE(RemoveInstanceWithLowerCCEpoch)
         [this]() {GetScenarioTest().ValidateFT(L"SL1", L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]"); }); // stale RemoveInstance with lower Epoch will be ignored
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceWithLowerCCEpochAndForce)
+void Cases::RemoveInstanceWithLowerCCEpochAndForce()
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::RemoveInstance>(L"SL1", L"000/410 [N/N RD U 1:1] true"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceWithLowerLowerReplicaInstance)
+void Cases::RemoveInstanceWithLowerLowerReplicaInstance()
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(
         L"O None 000/000/411 1:2 CM [N/N/N RD U N F 1:2]",
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::RemoveInstance>(L"SL1", L"000/411 [N/N RD U 1:1]"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceWithLowerLowerReplicaInstanceAndForce)
+void Cases::RemoveInstanceWithLowerLowerReplicaInstanceAndForce()
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(
         L"O None 000/000/411 1:2 CM [N/N/N RD U N F 1:2]",
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::RemoveInstance>(L"SL1", L"000/411 [N/N RD U 1:1] true"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceForReplicaWithOpenPending)
+void Cases::RemoveInstanceForReplicaWithOpenPending()
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(
         L"O None 000/000/411 1:2 SM [N/N/N IC U N F 1:2]",
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SL1", L"000/411 [N/N RD U 1:1]"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceWithForceForOpenPendingReplica)
+void Cases::RemoveInstanceWithForceForOpenPendingReplica()
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(
         L"O None 000/000/411 1:2 SM [N/N/N IC U N F 1:2]",
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SL1", L"000/411 [N/N RD U 1:1]"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceForClosePendingReplica)
+void Cases::RemoveInstanceForClosePendingReplica()
 {
     CreateAndValidate(
         L"SL1",
@@ -412,13 +451,46 @@ BOOST_AUTO_TEST_CASE(RemoveInstanceForClosePendingReplica)
         [this]() {GetScenarioTest().ValidateFT(L"SL1", L"C None 000/000/411 1:2 G -"); });
 }
 
-BOOST_AUTO_TEST_CASE(RemoveInstanceForDownReplica)
+void Cases::RemoveInstanceForDownReplica()
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(
         L"O None 000/000/411 1:2 CM [N/N/N RD D N F 1:2]",
         [this]() {GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(L"SL1", L"000/411 [N/N RD D 1:1] true"); });
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_DeleteReplicaSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaClosedFTStaleMessageTest"_test = [] { Cases().DeleteReplicaClosedFTStaleMessageTest(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceClosedFTStaleMessageTest"_test = [] { Cases().RemoveInstanceClosedFTStaleMessageTest(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaClosedFTTest"_test = [] { Cases().DeleteReplicaClosedFTTest(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceClosedFTTest"_test = [] { Cases().RemoveInstanceClosedFTTest(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteUpdatesStateIfClosed"_test = [] { Cases().DeleteUpdatesStateIfClosed(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaClosedFTHigherReplicaIdTest"_test = [] { Cases().DeleteReplicaClosedFTHigherReplicaIdTest(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceClosedFTHigherReplicaIdTest"_test = [] { Cases().RemoveInstanceClosedFTHigherReplicaIdTest(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteClearsReplicaDownReplyPendingForClosedIfReplicaIdIsSame"_test = [] { Cases().DeleteClearsReplicaDownReplyPendingForClosedIfReplicaIdIsSame(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteDoesNotClearReplicaDownReplyPendingForClosedIfReplicaIdIsLower"_test = [] { Cases().DeleteDoesNotClearReplicaDownReplyPendingForClosedIfReplicaIdIsLower(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithHigherCCEpoch"_test = [] { Cases().DeleteReplicaWithHigherCCEpoch(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithHigherCCEpochAndForce"_test = [] { Cases().DeleteReplicaWithHigherCCEpochAndForce(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithLowerCCEpoch"_test = [] { Cases().DeleteReplicaWithLowerCCEpoch(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithLowerCCEpochAndForce"_test = [] { Cases().DeleteReplicaWithLowerCCEpochAndForce(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithLowerLowerReplicaInstance"_test = [] { Cases().DeleteReplicaWithLowerLowerReplicaInstance(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithLowerLowerReplicaInstanceAndForce"_test = [] { Cases().DeleteReplicaWithLowerLowerReplicaInstanceAndForce(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaForReplicaWithOpenPending"_test = [] { Cases().DeleteReplicaForReplicaWithOpenPending(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithForceForOpenPendingReplica"_test = [] { Cases().DeleteReplicaWithForceForOpenPendingReplica(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithForceForClosePendingReplica"_test = [] { Cases().DeleteReplicaWithForceForClosePendingReplica(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/DeleteReplicaWithForceForDownReplica"_test = [] { Cases().DeleteReplicaWithForceForDownReplica(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceWithHigherCCEpoch"_test = [] { Cases().RemoveInstanceWithHigherCCEpoch(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceWithHigherCCEpochAndForce"_test = [] { Cases().RemoveInstanceWithHigherCCEpochAndForce(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceWithLowerCCEpoch"_test = [] { Cases().RemoveInstanceWithLowerCCEpoch(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceWithLowerCCEpochAndForce"_test = [] { Cases().RemoveInstanceWithLowerCCEpochAndForce(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceWithLowerLowerReplicaInstance"_test = [] { Cases().RemoveInstanceWithLowerLowerReplicaInstance(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceWithLowerLowerReplicaInstanceAndForce"_test = [] { Cases().RemoveInstanceWithLowerLowerReplicaInstanceAndForce(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceForReplicaWithOpenPending"_test = [] { Cases().RemoveInstanceForReplicaWithOpenPending(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceWithForceForOpenPendingReplica"_test = [] { Cases().RemoveInstanceWithForceForOpenPendingReplica(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceForClosePendingReplica"_test = [] { Cases().RemoveInstanceForClosePendingReplica(); };
+    "StateMachine/TestStateMachine_DeleteReplicaSuite/RemoveInstanceForDownReplica"_test = [] { Cases().RemoveInstanceForDownReplica(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -1,14 +1,7 @@
-#include <boost/ut.hpp>
-#include <atomic>
-#include <barrier>
-#include <exec/static_thread_pool.hpp>
-#include <exec/task.hpp>
-#include <functional>
-#include <memory>
-#include <semaphore>
-#include <thread>
-#include <opensf/async_context.h>
-#include <opensf/async_com.h>
+#include <FabricCommon.h>
+
+import boost.ut;
+import opensf.async;
 
 namespace
 {
@@ -173,7 +166,7 @@ int main()
             auto hr = begin_async(stdexec::inline_scheduler{}, [&] { return Suspend(loop); }, callback.get(), context.put());
             expect(fatal(eq(hr, S_OK)));
             std::barrier race(2);
-            std::jthread stop([&] { race.arrive_and_wait(); context->Cancel(); });
+            std::thread stop([&] { race.arrive_and_wait(); context->Cancel(); });
             loop.finish();
             race.arrive_and_wait();
             loop.run();

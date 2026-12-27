@@ -13,8 +13,7 @@ set(SERVICE_MODEL_TEST_SOURCES
 )
 
 if(BUILD_SF_NATIVE)
-    add_sf_test(ServiceModel.Test ${SERVICE_MODEL_TEST_SOURCES})
-    set_property(TARGET ServiceModel.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
+    add_sf_test(ServiceModel.Test LOAD_TRACING ${SERVICE_MODEL_TEST_SOURCES})
     file(GLOB test_manifests CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "*.xml")
     file(GLOB model_files CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../modelV2"
         "../modelV2/modelV2TestFiles/*.json")

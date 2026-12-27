@@ -3,23 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Stopwatch.h"
 #include "Transport/MessageTypes.h"
 #include "Transport/TcpTransportTypes.h"
 #include "TestCommon.h"
 #include <stdint.h>
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Transport
 {
     using namespace Common;
     using namespace std;
 
-    BOOST_AUTO_TEST_SUITE2(MessageTests)
+    Common::StringLiteral const TraceType("MessageTests");
+    namespace MessageTests
+    {
 
     struct ExampleHeader : public MessageHeader<MessageHeaderId::Example>, public Serialization::FabricSerializable
     {
@@ -193,7 +196,7 @@ namespace Transport
 
         Serialization::IFabricSerializable * serializable = const_cast<T*>(&header);
 
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(serializable, bytes).IsSuccess());
+        expect(FabricSerializer::Serialize(serializable, bytes).IsSuccess()) << fatal;
         biqueStream.WriteBytes(bytes.data(), bytes.size());
 
         size_t afterSize = biqueStream.Size();
@@ -438,29 +441,29 @@ namespace Transport
         }
     }
 
-    BOOST_AUTO_TEST_CASE(SerializeOnce_SingleThread) // Serialize headers once, copy to messages without buffer merging
+    static void SerializeOnce_SingleThread() // Serialize headers once, copy to messages without buffer merging
     {
         // create a stream object to add all shared headers
         auto sharedStream = FabricSerializer::CreateSerializableStream();
 
         wstring testAction = L"SerializeOnce";
         auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-        BOOST_REQUIRE(NT_SUCCESS(status));
+        expect(NT_SUCCESS(status)) << fatal;
 
         auto testActor = Actor::GenericTestActor;
         status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-        BOOST_REQUIRE(NT_SUCCESS(status));
+        expect(NT_SUCCESS(status)) << fatal;
 
         ExampleHeader2 eh2(Guid::NewGuid().ToString(), Guid::NewGuid().ToString(), 101);
         status = MessageHeaders::Serialize(*sharedStream, eh2);
-        BOOST_REQUIRE(NT_SUCCESS(status));
+        expect(NT_SUCCESS(status)) << fatal;
 
         ExampleHeader3 eh3(
             L"12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890",
             L"asdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnm",
             202);
         status = MessageHeaders::Serialize(*sharedStream, eh3);
-        BOOST_REQUIRE(NT_SUCCESS(status));
+        expect(NT_SUCCESS(status)) << fatal;
 
         // add shared headers to messages
         MessageId relatesTo1;
@@ -469,9 +472,9 @@ namespace Transport
         msg1->Headers.Add(*sharedStream, true); // shared
         msg1->Headers.Add(RelatesToHeader(relatesTo1)); // no-shared
 
-        VERIFY_ARE_EQUAL2(msg1->Actor, testActor);
-        VERIFY_ARE_EQUAL2(msg1->Action, testAction);
-        VERIFY_ARE_EQUAL2(msg1->RelatesTo, relatesTo1);
+        expect(msg1->Actor == testActor) << fatal;
+        expect(msg1->Action == testAction) << fatal;
+        expect(msg1->RelatesTo == relatesTo1) << fatal;
 
         auto msg2 = make_unique<Message>();
         msg2->Headers.Add(MessageIdHeader()); // non-shared
@@ -479,41 +482,41 @@ namespace Transport
         MessageId relatesTo2;
         msg2->Headers.Add(RelatesToHeader(relatesTo2)); // no-shared
 
-        VERIFY_ARE_EQUAL2(msg2->Actor, testActor);
-        VERIFY_ARE_EQUAL2(msg2->Action, testAction);
-        VERIFY_ARE_EQUAL2(msg2->RelatesTo, relatesTo2);
+        expect(msg2->Actor == testActor) << fatal;
+        expect(msg2->Action == testAction) << fatal;
+        expect(msg2->RelatesTo == relatesTo2) << fatal;
 
         ExampleHeader2 deh2;
         auto foundExampleHeader2 = msg1->Headers.TryReadFirst(deh2);
-        VERIFY_IS_TRUE(foundExampleHeader2);
-        VERIFY_ARE_EQUAL2(deh2.Key(), eh2.Key());
-        VERIFY_ARE_EQUAL2(deh2.Value(), eh2.Value());
-        VERIFY_ARE_EQUAL2(deh2.Seq(), eh2.Seq());
+        expect(foundExampleHeader2) << fatal;
+        expect(deh2.Key() == eh2.Key()) << fatal;
+        expect(deh2.Value() == eh2.Value()) << fatal;
+        expect(deh2.Seq() == eh2.Seq()) << fatal;
 
         deh2 = ExampleHeader2();
         foundExampleHeader2 = msg2->Headers.TryReadFirst(deh2);
-        VERIFY_IS_TRUE(foundExampleHeader2);
-        VERIFY_ARE_EQUAL2(deh2.Key(), eh2.Key());
-        VERIFY_ARE_EQUAL2(deh2.Value(), eh2.Value());
-        VERIFY_ARE_EQUAL2(deh2.Seq(), eh2.Seq());
+        expect(foundExampleHeader2) << fatal;
+        expect(deh2.Key() == eh2.Key()) << fatal;
+        expect(deh2.Value() == eh2.Value()) << fatal;
+        expect(deh2.Seq() == eh2.Seq()) << fatal;
 
         ExampleHeader3 deh3;
         auto foundExampleHeader3 = msg1->Headers.TryReadFirst(deh3);
-        VERIFY_IS_TRUE(foundExampleHeader3);
-        VERIFY_ARE_EQUAL2(deh3.Key(), eh3.Key());
-        VERIFY_ARE_EQUAL2(deh3.Value(), eh3.Value());
-        VERIFY_ARE_EQUAL2(deh3.Seq(), eh3.Seq());
+        expect(foundExampleHeader3) << fatal;
+        expect(deh3.Key() == eh3.Key()) << fatal;
+        expect(deh3.Value() == eh3.Value()) << fatal;
+        expect(deh3.Seq() == eh3.Seq()) << fatal;
 
         foundExampleHeader3 = msg2->Headers.TryReadFirst(deh3);
-        VERIFY_IS_TRUE(foundExampleHeader3);
-        VERIFY_ARE_EQUAL2(deh3.Key(), eh3.Key());
-        VERIFY_ARE_EQUAL2(deh3.Value(), eh3.Value());
-        VERIFY_ARE_EQUAL2(deh3.Seq(), eh3.Seq());
+        expect(foundExampleHeader3) << fatal;
+        expect(deh3.Key() == eh3.Key()) << fatal;
+        expect(deh3.Value() == eh3.Value()) << fatal;
+        expect(deh3.Seq() == eh3.Seq()) << fatal;
 
-        VERIFY_ARE_NOT_EQUAL2(msg1->MessageId, msg2->MessageId);
+        expect(msg1->MessageId != msg2->MessageId) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SerializeOnce_MultiThread) // Serialize headers once, copy to messages without buffer merging
+    static void SerializeOnce_MultiThread() // Serialize headers once, copy to messages without buffer merging
     {
         auto testAction = wstring(L"SerializeOnce");
         auto testActor = Actor::GenericTestActor;
@@ -527,16 +530,16 @@ namespace Transport
         auto sharedStream = FabricSerializer::CreateSerializableStream();
         {
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh2);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh3);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
         }
 
         // add shared headers to many messages
@@ -557,9 +560,9 @@ namespace Transport
                 msg1->Headers.Add(*sharedStream, true); // shared
                 msg1->Headers.Add(RelatesToHeader(relatesTo1)); // no-shared
 
-                VERIFY_ARE_EQUAL2(msg1->Actor, testActor);
-                VERIFY_ARE_EQUAL2(msg1->Action, testAction);
-                VERIFY_ARE_EQUAL2(msg1->RelatesTo, relatesTo1);
+                expect(msg1->Actor == testActor) << fatal;
+                expect(msg1->Action == testAction) << fatal;
+                expect(msg1->RelatesTo == relatesTo1) << fatal;
 
                 auto msg2 = make_unique<Message>();
                 msg2->Headers.Add(MessageIdHeader()); // non-shared
@@ -567,43 +570,43 @@ namespace Transport
                 MessageId relatesTo2;
                 msg2->Headers.Add(RelatesToHeader(relatesTo2)); // no-shared
 
-                VERIFY_ARE_EQUAL2(msg2->Actor, testActor);
-                VERIFY_ARE_EQUAL2(msg2->Action, testAction);
-                VERIFY_ARE_EQUAL2(msg2->RelatesTo, relatesTo2);
+                expect(msg2->Actor == testActor) << fatal;
+                expect(msg2->Action == testAction) << fatal;
+                expect(msg2->RelatesTo == relatesTo2) << fatal;
 
                 ExampleHeader2 deh2;
                 auto foundExampleHeader2 = msg1->Headers.TryReadFirst(deh2);
-                VERIFY_IS_TRUE(foundExampleHeader2);
-                VERIFY_ARE_EQUAL2(deh2.Key(), eh2.Key());
-                VERIFY_ARE_EQUAL2(deh2.Value(), eh2.Value());
-                VERIFY_ARE_EQUAL2(deh2.Seq(), eh2.Seq());
+                expect(foundExampleHeader2) << fatal;
+                expect(deh2.Key() == eh2.Key()) << fatal;
+                expect(deh2.Value() == eh2.Value()) << fatal;
+                expect(deh2.Seq() == eh2.Seq()) << fatal;
 
                 deh2 = ExampleHeader2();
                 foundExampleHeader2 = msg2->Headers.TryReadFirst(deh2);
-                VERIFY_IS_TRUE(foundExampleHeader2);
-                VERIFY_ARE_EQUAL2(deh2.Key(), eh2.Key());
-                VERIFY_ARE_EQUAL2(deh2.Value(), eh2.Value());
-                VERIFY_ARE_EQUAL2(deh2.Seq(), eh2.Seq());
+                expect(foundExampleHeader2) << fatal;
+                expect(deh2.Key() == eh2.Key()) << fatal;
+                expect(deh2.Value() == eh2.Value()) << fatal;
+                expect(deh2.Seq() == eh2.Seq()) << fatal;
 
                 ExampleHeader3 deh3;
                 auto foundExampleHeader3 = msg1->Headers.TryReadFirst(deh3);
-                VERIFY_IS_TRUE(foundExampleHeader3);
-                VERIFY_ARE_EQUAL2(deh3.Key(), eh3.Key());
-                VERIFY_ARE_EQUAL2(deh3.Value(), eh3.Value());
-                VERIFY_ARE_EQUAL2(deh3.Seq(), eh3.Seq());
+                expect(foundExampleHeader3) << fatal;
+                expect(deh3.Key() == eh3.Key()) << fatal;
+                expect(deh3.Value() == eh3.Value()) << fatal;
+                expect(deh3.Seq() == eh3.Seq()) << fatal;
 
                 foundExampleHeader3 = msg2->Headers.TryReadFirst(deh3);
-                VERIFY_IS_TRUE(foundExampleHeader3);
-                VERIFY_ARE_EQUAL2(deh3.Key(), eh3.Key());
-                VERIFY_ARE_EQUAL2(deh3.Value(), eh3.Value());
-                VERIFY_ARE_EQUAL2(deh3.Seq(), eh3.Seq());
+                expect(foundExampleHeader3) << fatal;
+                expect(deh3.Key() == eh3.Key()) << fatal;
+                expect(deh3.Value() == eh3.Value()) << fatal;
+                expect(deh3.Seq() == eh3.Seq()) << fatal;
 
                 // verify message IDs are all different
                 {
                     AcquireWriteLock grab(*lock);
 
-                    VERIFY_IS_TRUE(messageIdSet->insert(msg1->MessageId).second);
-                    VERIFY_IS_TRUE(messageIdSet->insert(msg2->MessageId).second);
+                    expect(messageIdSet->insert(msg1->MessageId).second) << fatal;
+                    expect(messageIdSet->insert(msg2->MessageId).second) << fatal;
                 }
 
                 if (++(*completeCount) == threadCount)
@@ -613,10 +616,10 @@ namespace Transport
             });
         }
 
-        BOOST_REQUIRE(allCompleted->WaitOne(TimeSpan::FromSeconds(30)));
+        expect(allCompleted->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SerializeOnceWithBufferMerging_SingleThread) // Serialize headers once, merge into a single buffer before copying to many messages
+    static void SerializeOnceWithBufferMerging_SingleThread() // Serialize headers once, merge into a single buffer before copying to many messages
     {
         auto testAction = wstring(L"SerializeOnce");
         auto testActor = Actor::GenericTestActor;
@@ -634,19 +637,19 @@ namespace Transport
             auto sharedStream = FabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh2);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh3);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = FabricSerializer::CreateKBufferFromStream(*sharedStream, sharedHeaders);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
         }
 
         // add shared headers to many messages
@@ -659,30 +662,30 @@ namespace Transport
             msg->Headers.Add(*sharedHeaders, true); // shared
             msg->Headers.Add(RelatesToHeader(relatesTo)); // no-shared
 
-            VERIFY_ARE_EQUAL2(msg->Actor, testActor);
-            VERIFY_ARE_EQUAL2(msg->Action, testAction);
-            VERIFY_ARE_EQUAL2(msg->RelatesTo, relatesTo);
+            expect(msg->Actor == testActor) << fatal;
+            expect(msg->Action == testAction) << fatal;
+            expect(msg->RelatesTo == relatesTo) << fatal;
 
             ExampleHeader2 deh2;
             auto foundExampleHeader2 = msg->Headers.TryReadFirst(deh2);
-            VERIFY_IS_TRUE(foundExampleHeader2);
-            VERIFY_ARE_EQUAL2(deh2.Key(), eh2.Key());
-            VERIFY_ARE_EQUAL2(deh2.Value(), eh2.Value());
-            VERIFY_ARE_EQUAL2(deh2.Seq(), eh2.Seq());
+            expect(foundExampleHeader2) << fatal;
+            expect(deh2.Key() == eh2.Key()) << fatal;
+            expect(deh2.Value() == eh2.Value()) << fatal;
+            expect(deh2.Seq() == eh2.Seq()) << fatal;
 
             ExampleHeader3 deh3;
             auto foundExampleHeader3 = msg->Headers.TryReadFirst(deh3);
-            VERIFY_IS_TRUE(foundExampleHeader3);
-            VERIFY_ARE_EQUAL2(deh3.Key(), eh3.Key());
-            VERIFY_ARE_EQUAL2(deh3.Value(), eh3.Value());
-            VERIFY_ARE_EQUAL2(deh3.Seq(), eh3.Seq());
+            expect(foundExampleHeader3) << fatal;
+            expect(deh3.Key() == eh3.Key()) << fatal;
+            expect(deh3.Value() == eh3.Value()) << fatal;
+            expect(deh3.Seq() == eh3.Seq()) << fatal;
 
             // verify message IDs are all different
-            VERIFY_IS_TRUE(messageIdSet.insert(msg->MessageId).second);
+            expect(messageIdSet.insert(msg->MessageId).second) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(SerializeOnceWithBufferMerging_MultiThread) // Serialize headers once, merge into a single buffer before copying to many messages
+    static void SerializeOnceWithBufferMerging_MultiThread() // Serialize headers once, merge into a single buffer before copying to many messages
     {
         auto testAction = wstring(L"SerializeOnce");
         auto testActor = Actor::GenericTestActor;
@@ -700,19 +703,19 @@ namespace Transport
             auto sharedStream = FabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh2);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh3);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = FabricSerializer::CreateKBufferFromStream(*sharedStream, sharedHeaders);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
         }
 
         // add shared headers to many messages
@@ -733,9 +736,9 @@ namespace Transport
                 msg1->Headers.Add(*sharedHeaders, true); // shared
                 msg1->Headers.Add(RelatesToHeader(relatesTo1)); // no-shared
 
-                VERIFY_ARE_EQUAL2(msg1->Actor, testActor);
-                VERIFY_ARE_EQUAL2(msg1->Action, testAction);
-                VERIFY_ARE_EQUAL2(msg1->RelatesTo, relatesTo1);
+                expect(msg1->Actor == testActor) << fatal;
+                expect(msg1->Action == testAction) << fatal;
+                expect(msg1->RelatesTo == relatesTo1) << fatal;
 
                 auto msg2 = make_unique<Message>();
                 msg2->Headers.Add(MessageIdHeader()); // non-shared
@@ -743,43 +746,43 @@ namespace Transport
                 MessageId relatesTo2;
                 msg2->Headers.Add(RelatesToHeader(relatesTo2)); // no-shared
 
-                VERIFY_ARE_EQUAL2(msg2->Actor, testActor);
-                VERIFY_ARE_EQUAL2(msg2->Action, testAction);
-                VERIFY_ARE_EQUAL2(msg2->RelatesTo, relatesTo2);
+                expect(msg2->Actor == testActor) << fatal;
+                expect(msg2->Action == testAction) << fatal;
+                expect(msg2->RelatesTo == relatesTo2) << fatal;
 
                 ExampleHeader2 deh2;
                 auto foundExampleHeader2 = msg1->Headers.TryReadFirst(deh2);
-                VERIFY_IS_TRUE(foundExampleHeader2);
-                VERIFY_ARE_EQUAL2(deh2.Key(), eh2.Key());
-                VERIFY_ARE_EQUAL2(deh2.Value(), eh2.Value());
-                VERIFY_ARE_EQUAL2(deh2.Seq(), eh2.Seq());
+                expect(foundExampleHeader2) << fatal;
+                expect(deh2.Key() == eh2.Key()) << fatal;
+                expect(deh2.Value() == eh2.Value()) << fatal;
+                expect(deh2.Seq() == eh2.Seq()) << fatal;
 
                 deh2 = ExampleHeader2();
                 foundExampleHeader2 = msg2->Headers.TryReadFirst(deh2);
-                VERIFY_IS_TRUE(foundExampleHeader2);
-                VERIFY_ARE_EQUAL2(deh2.Key(), eh2.Key());
-                VERIFY_ARE_EQUAL2(deh2.Value(), eh2.Value());
-                VERIFY_ARE_EQUAL2(deh2.Seq(), eh2.Seq());
+                expect(foundExampleHeader2) << fatal;
+                expect(deh2.Key() == eh2.Key()) << fatal;
+                expect(deh2.Value() == eh2.Value()) << fatal;
+                expect(deh2.Seq() == eh2.Seq()) << fatal;
 
                 ExampleHeader3 deh3;
                 auto foundExampleHeader3 = msg1->Headers.TryReadFirst(deh3);
-                VERIFY_IS_TRUE(foundExampleHeader3);
-                VERIFY_ARE_EQUAL2(deh3.Key(), eh3.Key());
-                VERIFY_ARE_EQUAL2(deh3.Value(), eh3.Value());
-                VERIFY_ARE_EQUAL2(deh3.Seq(), eh3.Seq());
+                expect(foundExampleHeader3) << fatal;
+                expect(deh3.Key() == eh3.Key()) << fatal;
+                expect(deh3.Value() == eh3.Value()) << fatal;
+                expect(deh3.Seq() == eh3.Seq()) << fatal;
 
                 foundExampleHeader3 = msg2->Headers.TryReadFirst(deh3);
-                VERIFY_IS_TRUE(foundExampleHeader3);
-                VERIFY_ARE_EQUAL2(deh3.Key(), eh3.Key());
-                VERIFY_ARE_EQUAL2(deh3.Value(), eh3.Value());
-                VERIFY_ARE_EQUAL2(deh3.Seq(), eh3.Seq());
+                expect(foundExampleHeader3) << fatal;
+                expect(deh3.Key() == eh3.Key()) << fatal;
+                expect(deh3.Value() == eh3.Value()) << fatal;
+                expect(deh3.Seq() == eh3.Seq()) << fatal;
 
                 // verify message IDs are all different
                 {
                     AcquireWriteLock grab(*lock);
 
-                    VERIFY_IS_TRUE(messageIdSet->insert(msg1->MessageId).second);
-                    VERIFY_IS_TRUE(messageIdSet->insert(msg2->MessageId).second);
+                    expect(messageIdSet->insert(msg1->MessageId).second) << fatal;
+                    expect(messageIdSet->insert(msg2->MessageId).second) << fatal;
                 }
 
                 if (++(*completeCount) == threadCount)
@@ -789,10 +792,10 @@ namespace Transport
             });
         }
 
-        BOOST_REQUIRE(allCompleted->WaitOne(TimeSpan::FromSeconds(30)));
+        expect(allCompleted->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SerializeOnce_NoCopy_SingleThread) // Serialize headers once, no memory copy for sharing headers
+    static void SerializeOnce_NoCopy_SingleThread() // Serialize headers once, no memory copy for sharing headers
     {
         MessageBodyExample messageBody(wstring(L"example message body key"), wstring(L"example message body value"));
         auto msg1 = make_unique<Message>(messageBody);
@@ -811,10 +814,10 @@ namespace Transport
             auto sharedStream = FabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             ByteBique sharedBuffers;
             MessageHeaders::MakeSharedBuffers(*sharedStream, sharedBuffers);
@@ -828,28 +831,28 @@ namespace Transport
             msg2->Headers.Add(RelatesToHeader(relatesTo2)); // no-shared
         }
 
-        VERIFY_ARE_EQUAL2(msg1->Actor, testActor);
-        VERIFY_ARE_EQUAL2(msg1->Action, testAction);
-        VERIFY_ARE_EQUAL2(msg1->RelatesTo, relatesTo1);
+        expect(msg1->Actor == testActor) << fatal;
+        expect(msg1->Action == testAction) << fatal;
+        expect(msg1->RelatesTo == relatesTo1) << fatal;
 
-        VERIFY_ARE_EQUAL2(msg2->Actor, testActor);
-        VERIFY_ARE_EQUAL2(msg2->Action, testAction);
-        VERIFY_ARE_EQUAL2(msg2->RelatesTo, relatesTo2);
+        expect(msg2->Actor == testActor) << fatal;
+        expect(msg2->Action == testAction) << fatal;
+        expect(msg2->RelatesTo == relatesTo2) << fatal;
 
-        VERIFY_ARE_NOT_EQUAL2(msg1->MessageId, msg2->MessageId);
+        expect(msg1->MessageId != msg2->MessageId) << fatal;
 
         MessageBodyExample messageDeserialized1;
-        VERIFY_IS_TRUE(msg1->GetBody(messageDeserialized1));
-        VERIFY_ARE_EQUAL2(messageDeserialized1.Key(), messageBody.Key());
-        VERIFY_ARE_EQUAL2(messageDeserialized1.Value(), messageBody.Value());
+        expect(msg1->GetBody(messageDeserialized1)) << fatal;
+        expect(messageDeserialized1.Key() == messageBody.Key()) << fatal;
+        expect(messageDeserialized1.Value() == messageBody.Value()) << fatal;
 
         MessageBodyExample messageDeserialized2;
-        VERIFY_IS_TRUE(msg1->GetBody(messageDeserialized2));
-        VERIFY_ARE_EQUAL2(messageDeserialized2.Key(), messageBody.Key());
-        VERIFY_ARE_EQUAL2(messageDeserialized2.Value(), messageBody.Value());
+        expect(msg1->GetBody(messageDeserialized2)) << fatal;
+        expect(messageDeserialized2.Key() == messageBody.Key()) << fatal;
+        expect(messageDeserialized2.Value() == messageBody.Value()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SerializeOnce_NoCopy_MultipleThread) // Serialize headers once, no memory copy for sharing headers
+    static void SerializeOnce_NoCopy_MultipleThread() // Serialize headers once, no memory copy for sharing headers
     {
         auto testAction = wstring(L"SerializeOnce_NoCopy");
         auto testActor = Actor::GenericTestActor;
@@ -871,10 +874,10 @@ namespace Transport
             auto sharedStream = FabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             ByteBique sharedBuffers;
             MessageHeaders::MakeSharedBuffers(*sharedStream, sharedBuffers);
@@ -901,30 +904,30 @@ namespace Transport
                     MessageId relatesTo2;
                     msg2->Headers.Add(RelatesToHeader(relatesTo2)); // no-shared
 
-                    VERIFY_ARE_EQUAL2(msg1->Actor, testActor);
-                    VERIFY_ARE_EQUAL2(msg1->Action, testAction);
-                    VERIFY_ARE_EQUAL2(msg1->RelatesTo, relatesTo1);
+                    expect(msg1->Actor == testActor) << fatal;
+                    expect(msg1->Action == testAction) << fatal;
+                    expect(msg1->RelatesTo == relatesTo1) << fatal;
 
-                    VERIFY_ARE_EQUAL2(msg2->Actor, testActor);
-                    VERIFY_ARE_EQUAL2(msg2->Action, testAction);
-                    VERIFY_ARE_EQUAL2(msg2->RelatesTo, relatesTo2);
+                    expect(msg2->Actor == testActor) << fatal;
+                    expect(msg2->Action == testAction) << fatal;
+                    expect(msg2->RelatesTo == relatesTo2) << fatal;
 
                     MessageBodyExample messageDeserialized1;
-                    VERIFY_IS_TRUE(msg1->GetBody(messageDeserialized1));
-                    VERIFY_ARE_EQUAL2(messageDeserialized1.Key(), messageBody.Key());
-                    VERIFY_ARE_EQUAL2(messageDeserialized1.Value(), messageBody.Value());
+                    expect(msg1->GetBody(messageDeserialized1)) << fatal;
+                    expect(messageDeserialized1.Key() == messageBody.Key()) << fatal;
+                    expect(messageDeserialized1.Value() == messageBody.Value()) << fatal;
 
                     MessageBodyExample messageDeserialized2;
-                    VERIFY_IS_TRUE(msg1->GetBody(messageDeserialized2));
-                    VERIFY_ARE_EQUAL2(messageDeserialized2.Key(), messageBody.Key());
-                    VERIFY_ARE_EQUAL2(messageDeserialized2.Value(), messageBody.Value());
+                    expect(msg1->GetBody(messageDeserialized2)) << fatal;
+                    expect(messageDeserialized2.Key() == messageBody.Key()) << fatal;
+                    expect(messageDeserialized2.Value() == messageBody.Value()) << fatal;
 
                     // verify message IDs are all different
                     {
                         AcquireWriteLock grab(*lock);
 
-                        VERIFY_IS_TRUE(messageIdSet->insert(msg1->MessageId).second);
-                        VERIFY_IS_TRUE(messageIdSet->insert(msg2->MessageId).second);
+                        expect(messageIdSet->insert(msg1->MessageId).second) << fatal;
+                        expect(messageIdSet->insert(msg2->MessageId).second) << fatal;
                     }
 
                     if (++(*completeCount) == threadCount)
@@ -935,10 +938,10 @@ namespace Transport
             }
         }
 
-        BOOST_REQUIRE(allCompleted->WaitOne(TimeSpan::FromSeconds(30)));
+        expect(allCompleted->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestSimpleExampleHeader)
+    static void TestSimpleExampleHeader()
     {
         auto name = std::wstring(L"SamplesName");
         auto samples = std::vector<LONG>();
@@ -947,14 +950,14 @@ namespace Transport
         ExampleHeader header(std::move(name), std::move(samples));
         std::vector<::byte> buffer;
 
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&header, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&header, buffer).IsSuccess()) << fatal;
 
         ExampleHeader header2;
 
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(header2, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(header2, buffer).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(header.Name() == header2.Name());
-        VERIFY_IS_TRUE(header.Samples() == header2.Samples());
+        expect(header.Name() == header2.Name()) << fatal;
+        expect(header.Samples() == header2.Samples()) << fatal;
     }
 
     void TestRemoveAll(MessageHeaders & messageHeaders)
@@ -967,122 +970,122 @@ namespace Transport
             ++headerCount;
         }
 
-        VERIFY_ARE_EQUAL2(headerCount, 0);
+        expect(headerCount == 0) << fatal;
 
-        VERIFY_ARE_EQUAL2(messageHeaders.Action, wstring());
-        VERIFY_ARE_EQUAL2(messageHeaders.Actor, Actor::Enum::Empty); 
-        VERIFY_ARE_EQUAL2(messageHeaders.MessageId, MessageId(Common::Guid::Empty(), 0));
-        VERIFY_ARE_EQUAL2(messageHeaders.RelatesTo, MessageId(Common::Guid::Empty(), 0));
-        VERIFY_ARE_EQUAL2(messageHeaders.RetryCount, 0); 
-        VERIFY_ARE_EQUAL2(messageHeaders.FaultErrorCodeValue, Common::ErrorCodeValue::Success); 
-        VERIFY_IS_FALSE(messageHeaders.ExpectsReply);
-        VERIFY_IS_FALSE(messageHeaders.Idempotent);
-        VERIFY_IS_FALSE(messageHeaders.HighPriority);
-        VERIFY_IS_FALSE(messageHeaders.HasFaultBody);
-        VERIFY_IS_FALSE(messageHeaders.IsUncorrelatedReply);
+        expect(messageHeaders.Action == wstring()) << fatal;
+        expect(messageHeaders.Actor == Actor::Enum::Empty) << fatal;
+        expect(messageHeaders.MessageId == MessageId(Common::Guid::Empty(), 0)) << fatal;
+        expect(messageHeaders.RelatesTo == MessageId(Common::Guid::Empty(), 0)) << fatal;
+        expect(messageHeaders.RetryCount == 0) << fatal;
+        expect(messageHeaders.FaultErrorCodeValue == Common::ErrorCodeValue::Success) << fatal;
+        expect(!(messageHeaders.ExpectsReply)) << fatal;
+        expect(!(messageHeaders.Idempotent)) << fatal;
+        expect(!(messageHeaders.HighPriority)) << fatal;
+        expect(!(messageHeaders.HasFaultBody)) << fatal;
+        expect(!(messageHeaders.IsUncorrelatedReply)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(EnumerateAllHeaderOfSimpleType)
+    static void EnumerateAllHeaderOfSimpleType()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         MessageHeaders messageHeaders;
         AddMessageHeaders(messageHeaders, 10);
 
         auto result = MessageHeadersIterateAllExplicitly(messageHeaders);
-        BOOST_REQUIRE_EQUAL(result.headerNumber, 10);
-        BOOST_REQUIRE_EQUAL(result.exampleHeaderNumber, 4);
-        BOOST_REQUIRE_EQUAL(result.example2HeaderNumber, 3);
-        BOOST_REQUIRE_EQUAL(result.example3HeaderNumber, 3);
+        expect(result.headerNumber == 10) << fatal;
+        expect(result.exampleHeaderNumber == 4) << fatal;
+        expect(result.example2HeaderNumber == 3) << fatal;
+        expect(result.example3HeaderNumber == 3) << fatal;
 
         result = MessageHeadersIterateAllByForEach(messageHeaders);
-        VERIFY_IS_TRUE(result.headerNumber == 10);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 4);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 3);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 3);
+        expect(result.headerNumber == 10) << fatal;
+        expect(result.exampleHeaderNumber == 4) << fatal;
+        expect(result.example2HeaderNumber == 3) << fatal;
+        expect(result.example3HeaderNumber == 3) << fatal;
 
         RemoveHeadersAtOddIndex(messageHeaders);
 
         result = MessageHeadersIterateAllExplicitly(messageHeaders);
-        VERIFY_IS_TRUE(result.headerNumber == 5);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 2);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 1);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 2);
+        expect(result.headerNumber == 5) << fatal;
+        expect(result.exampleHeaderNumber == 2) << fatal;
+        expect(result.example2HeaderNumber == 1) << fatal;
+        expect(result.example3HeaderNumber == 2) << fatal;
 
         result = MessageHeadersIterateAllByForEach(messageHeaders);
-        VERIFY_IS_TRUE(result.headerNumber == 5);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 2);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 1);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 2);
+        expect(result.headerNumber == 5) << fatal;
+        expect(result.exampleHeaderNumber == 2) << fatal;
+        expect(result.example2HeaderNumber == 1) << fatal;
+        expect(result.example3HeaderNumber == 2) << fatal;
 
         MessageHeaders anotherMessageHeaders;
         AddMessageHeaders(anotherMessageHeaders, 3);
         messageHeaders.AppendFrom(anotherMessageHeaders);
 
         result = MessageHeadersIterateAllExplicitly(messageHeaders);
-        VERIFY_IS_TRUE(result.headerNumber == 8);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 3);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 2);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 3);
+        expect(result.headerNumber == 8) << fatal;
+        expect(result.exampleHeaderNumber == 3) << fatal;
+        expect(result.example2HeaderNumber == 2) << fatal;
+        expect(result.example3HeaderNumber == 3) << fatal;
         Trace.WriteInfo(TraceType, "{0}", result.bytesDeserialized);
 
         result = MessageHeadersIterateAllByForEach(messageHeaders);
-        VERIFY_IS_TRUE(result.headerNumber == 8);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 3);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 2);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 3);
+        expect(result.headerNumber == 8) << fatal;
+        expect(result.exampleHeaderNumber == 3) << fatal;
+        expect(result.example2HeaderNumber == 2) << fatal;
+        expect(result.example3HeaderNumber == 3) << fatal;
 
         RemoveHeadersAtEvenIndex(messageHeaders);
         result = MessageHeadersIterateAllExplicitly(messageHeaders);
-        VERIFY_IS_TRUE(result.headerNumber == 4);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 2);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 0);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 2);
+        expect(result.headerNumber == 4) << fatal;
+        expect(result.exampleHeaderNumber == 2) << fatal;
+        expect(result.example2HeaderNumber == 0) << fatal;
+        expect(result.example3HeaderNumber == 2) << fatal;
         Trace.WriteInfo(TraceType, "{0}", result.bytesDeserialized);
 
         result = MessageHeadersIterateAllByForEach(messageHeaders);
-        VERIFY_IS_TRUE(result.headerNumber == 4);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 2);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 0);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 2);
+        expect(result.headerNumber == 4) << fatal;
+        expect(result.exampleHeaderNumber == 2) << fatal;
+        expect(result.example2HeaderNumber == 0) << fatal;
+        expect(result.example3HeaderNumber == 2) << fatal;
 
         TestRemoveAll(messageHeaders);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RequestInstanceAndIpcHeaderRoundTrip)
+    static void RequestInstanceAndIpcHeaderRoundTrip()
     {
         Message message;
         constexpr int64 instance = 0x100000005LL;
         constexpr DWORD process = 0x80000007u;
-        BOOST_REQUIRE_EQUAL(message.Headers.Add(RequestInstanceHeader(instance)), STATUS_SUCCESS);
-        BOOST_REQUIRE_EQUAL(message.Headers.Add(IpcHeader(L"worker", process)), STATUS_SUCCESS);
+        expect(message.Headers.Add(RequestInstanceHeader(instance)) == STATUS_SUCCESS) << fatal;
+        expect(message.Headers.Add(IpcHeader(L"worker", process)) == STATUS_SUCCESS) << fatal;
 
         RequestInstanceHeader request;
         IpcHeader ipc;
-        BOOST_REQUIRE(message.Headers.TryReadFirst(ipc));
-        BOOST_REQUIRE(message.Headers.TryReadFirst(request));
-        BOOST_CHECK_EQUAL(request.Instance, instance);
-        BOOST_CHECK(ipc.From == L"worker");
-        BOOST_CHECK_EQUAL(ipc.FromProcessId, process);
+        expect(message.Headers.TryReadFirst(ipc)) << fatal;
+        expect(message.Headers.TryReadFirst(request)) << fatal;
+        expect(request.Instance == instance);
+        expect(ipc.From == L"worker");
+        expect(ipc.FromProcessId == process);
     }
 
-    BOOST_AUTO_TEST_CASE(ActivityAndTimeoutFromMessage)
+    static void ActivityAndTimeoutFromMessage()
     {
         Message message;
         ActivityId const activity(ActivityId(Guid::NewGuid()), 0x100000005ULL);
         auto timeout = TimeSpan::FromSeconds(30);
-        BOOST_REQUIRE_EQUAL(STATUS_SUCCESS, message.Headers.Add(FabricActivityHeader(activity)));
-        BOOST_REQUIRE_EQUAL(STATUS_SUCCESS, message.Headers.Add(TimeoutHeader(timeout)));
+        expect(STATUS_SUCCESS == message.Headers.Add(FabricActivityHeader(activity))) << fatal;
+        expect(STATUS_SUCCESS == message.Headers.Add(TimeoutHeader(timeout))) << fatal;
 
-        BOOST_REQUIRE(FabricActivityHeader::FromMessage(message).ActivityId == activity);
-        BOOST_REQUIRE(TimeoutHeader::FromMessage(message).GetRemainingTime() == timeout);
+        expect(FabricActivityHeader::FromMessage(message).ActivityId == activity) << fatal;
+        expect(TimeoutHeader::FromMessage(message).GetRemainingTime() == timeout) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CommonHeaders)
+    static void CommonHeaders()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring action(L"MyAction");
         Actor::Enum actor = Actor::Enum::GenericTestActor;
@@ -1099,11 +1102,11 @@ namespace Transport
         Trace.WriteInfo(TraceType, "{0}", headers);
         Trace.WriteInfo(TraceType, "{0}", message);
 
-        VERIFY_IS_TRUE(headers.Action == action);
-        VERIFY_IS_TRUE(headers.Actor == actor);
-        VERIFY_IS_TRUE(headers.MessageId.Guid.Equals(messageId.Guid));
-        VERIFY_IS_TRUE(headers.MessageId.Index == messageId.Index);
-        VERIFY_IS_TRUE(headers.ExpectsReply == expectsReply);
+        expect(headers.Action == action) << fatal;
+        expect(headers.Actor == actor) << fatal;
+        expect(headers.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+        expect(headers.MessageId.Index == messageId.Index) << fatal;
+        expect(headers.ExpectsReply == expectsReply) << fatal;
 
         bool gotAction = false;
         bool gotMessageId = false;
@@ -1117,7 +1120,7 @@ namespace Transport
             case MessageHeaderId::Action:
                 {
                     ActionHeader header = headerRef.Deserialize<ActionHeader>();
-                    VERIFY_IS_TRUE(header.Action == action);
+                    expect(header.Action == action) << fatal;
                     gotAction = true;
                     break;
                 }
@@ -1125,8 +1128,8 @@ namespace Transport
             case MessageHeaderId::MessageId:
                 {
                     MessageIdHeader header = headerRef.Deserialize<MessageIdHeader>();
-                    VERIFY_IS_TRUE(header.MessageId.Guid.Equals(messageId.Guid));
-                    VERIFY_IS_TRUE(header.MessageId.Index == messageId.Index);
+                    expect(header.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+                    expect(header.MessageId.Index == messageId.Index) << fatal;
                     gotMessageId = true;
                     break;
                 }
@@ -1134,8 +1137,8 @@ namespace Transport
             case MessageHeaderId::RelatesTo:
                 {
                     RelatesToHeader header = headerRef.Deserialize<RelatesToHeader>();
-                    VERIFY_IS_TRUE(header.MessageId.Guid.Equals(messageId.Guid));
-                    VERIFY_IS_TRUE(header.MessageId.Index == messageId.Index);
+                    expect(header.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+                    expect(header.MessageId.Index == messageId.Index) << fatal;
                     gotRelatesTo = true;
                     break;
                 }
@@ -1143,17 +1146,17 @@ namespace Transport
             case MessageHeaderId::ExpectsReply:
                 {
                     ExpectsReplyHeader header = headerRef.Deserialize<ExpectsReplyHeader>();
-                    VERIFY_IS_TRUE(header.ExpectsReply);
+                    expect(header.ExpectsReply) << fatal;
                     gotExpectsReply = true;
                     break;
                 }
             }
         }
 
-        VERIFY_IS_TRUE(gotAction);
-        VERIFY_IS_TRUE(gotMessageId);
-        VERIFY_IS_TRUE(gotRelatesTo);
-        VERIFY_IS_TRUE(gotExpectsReply);
+        expect(gotAction) << fatal;
+        expect(gotMessageId) << fatal;
+        expect(gotRelatesTo) << fatal;
+        expect(gotExpectsReply) << fatal;
 
         // Simulate incoming message headers
         ByteBique byteBique;
@@ -1165,19 +1168,19 @@ namespace Transport
         AddHeader(biqueStream, ExpectsReplyHeader(expectsReply));
 
         MessageHeaders incomingHeaders(std::move(ByteBiqueRange(std::move(byteBique))), MessageHeaders::NullReceiveTime());
-        VERIFY_IS_TRUE(incomingHeaders.Action == action);
-        VERIFY_IS_TRUE(incomingHeaders.Actor == actor);
-        VERIFY_IS_TRUE(incomingHeaders.MessageId.Guid.Equals(messageId.Guid));
-        VERIFY_IS_TRUE(incomingHeaders.MessageId.Index == messageId.Index);
-        VERIFY_IS_TRUE(incomingHeaders.ExpectsReply == expectsReply);
+        expect(incomingHeaders.Action == action) << fatal;
+        expect(incomingHeaders.Actor == actor) << fatal;
+        expect(incomingHeaders.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+        expect(incomingHeaders.MessageId.Index == messageId.Index) << fatal;
+        expect(incomingHeaders.ExpectsReply == expectsReply) << fatal;
 
         TestRemoveAll(headers);
         TestRemoveAll(incomingHeaders);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(MessageProperty)
+    static void MessageProperty()
     {
         Message message;
 
@@ -1200,49 +1203,49 @@ namespace Transport
 
         // Retrieving properties
         int integerRetrieved = message.GetProperty<int>();
-        VERIFY_IS_TRUE(integerRetrieved == testInteger);
+        expect(integerRetrieved == testInteger) << fatal;
         std::wstring stringRetrived = message.GetProperty<std::wstring>();
-        VERIFY_IS_TRUE(stringRetrived == testString);
+        expect(stringRetrived == testString) << fatal;
         MessagePropertyUserDefined userDefinedPropertyRetrieved = message.GetProperty<MessagePropertyUserDefined>();
-        VERIFY_IS_TRUE(userDefinedPropertyRetrieved.Value() == testClass.Value());
+        expect(userDefinedPropertyRetrieved.Value() == testClass.Value()) << fatal;
         userDefinedPropertyRetrieved = message.GetProperty<MessagePropertyUserDefined>(propertyName);
-        VERIFY_IS_TRUE(userDefinedPropertyRetrieved.Value() == testClass2.Value());
+        expect(userDefinedPropertyRetrieved.Value() == testClass2.Value()) << fatal;
 
         // Remove the unamed user defined type
         bool removed = message.RemoveProperty<MessagePropertyUserDefined>();
-        VERIFY_IS_TRUE(removed);
+        expect(removed) << fatal;
         removed = message.RemoveProperty<MessagePropertyUserDefined>();
-        VERIFY_IS_FALSE(removed);
+        expect(!(removed)) << fatal;
 
         // Add the user defined type with unqiue_ptr
         std::wstring uniquePtrpropertyValue = L"User defined message property with unique pointer";
         std::unique_ptr<MessagePropertyUserDefined> uniquePtr(new MessagePropertyUserDefined(uniquePtrpropertyValue));
         message.AddProperty(std::move(uniquePtr));
-        VERIFY_IS_FALSE(uniquePtr);
+        expect(!(uniquePtr)) << fatal;
 
         // Add the user defined type with shared_ptr
         const char* propertyKey = "Property name for user defined message property with shared pointer";
         std::wstring sharedPtrPropertyValue = L"User defined message property with shared pointer";
         std::shared_ptr<MessagePropertyUserDefined> sharedPtr(new MessagePropertyUserDefined(sharedPtrPropertyValue));
         message.AddProperty(sharedPtr, propertyKey);
-        VERIFY_IS_TRUE(sharedPtr);
+        expect(sharedPtr) << fatal;
         sharedPtr.reset();
 
         // Retrieving properties
         MessagePropertyUserDefined* retrievedPointer = message.TryGetProperty<MessagePropertyUserDefined>();
-        VERIFY_IS_TRUE(retrievedPointer != nullptr);
+        expect(retrievedPointer != nullptr) << fatal;
         #pragma warning(suppress : 6011) // there is assert above
-        VERIFY_IS_TRUE(retrievedPointer->Value() == uniquePtrpropertyValue);
+        expect(retrievedPointer->Value() == uniquePtrpropertyValue) << fatal;
         userDefinedPropertyRetrieved = message.GetProperty<MessagePropertyUserDefined>();
-        VERIFY_IS_TRUE(userDefinedPropertyRetrieved.Value() == uniquePtrpropertyValue);
+        expect(userDefinedPropertyRetrieved.Value() == uniquePtrpropertyValue) << fatal;
         retrievedPointer = message.TryGetProperty<MessagePropertyUserDefined>(propertyKey);
-        VERIFY_IS_TRUE(retrievedPointer != nullptr);
-        VERIFY_IS_TRUE(retrievedPointer->Value() == sharedPtrPropertyValue);
+        expect(retrievedPointer != nullptr) << fatal;
+        expect(retrievedPointer->Value() == sharedPtrPropertyValue) << fatal;
         userDefinedPropertyRetrieved = message.GetProperty<MessagePropertyUserDefined>(propertyKey);
-        VERIFY_IS_TRUE(userDefinedPropertyRetrieved.Value() == sharedPtrPropertyValue);
+        expect(userDefinedPropertyRetrieved.Value() == sharedPtrPropertyValue) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleMessage)
+    static void SimpleMessage()
     {
         //
         // Test message headers has both incoming message headers and locally added headers
@@ -1262,32 +1265,32 @@ namespace Transport
             AddMessageHeaders(headers, 3);
 
             auto result = MessageHeadersIterateAllExplicitly(headers);
-            VERIFY_IS_TRUE(result.headerNumber == 5);
-            VERIFY_IS_TRUE(result.exampleHeaderNumber == 2);
-            VERIFY_IS_TRUE(result.example2HeaderNumber == 2);
-            VERIFY_IS_TRUE(result.example3HeaderNumber == 1);
+            expect(result.headerNumber == 5) << fatal;
+            expect(result.exampleHeaderNumber == 2) << fatal;
+            expect(result.example2HeaderNumber == 2) << fatal;
+            expect(result.example3HeaderNumber == 1) << fatal;
 
             RemoveHeadersAtOddIndex(headers);
             result = MessageHeadersIterateAllExplicitly(headers);
-            VERIFY_IS_TRUE(result.headerNumber == 3);
-            VERIFY_IS_TRUE(result.exampleHeaderNumber == 2);
-            VERIFY_IS_TRUE(result.example2HeaderNumber == 0);
-            VERIFY_IS_TRUE(result.example3HeaderNumber == 1);
+            expect(result.headerNumber == 3) << fatal;
+            expect(result.exampleHeaderNumber == 2) << fatal;
+            expect(result.example2HeaderNumber == 0) << fatal;
+            expect(result.example3HeaderNumber == 1) << fatal;
 
             RemoveHeadersAtEvenIndex(headers);
             result = MessageHeadersIterateAllExplicitly(headers);
-            VERIFY_IS_TRUE(result.headerNumber == 1);
-            VERIFY_IS_TRUE(result.exampleHeaderNumber == 1);
-            VERIFY_IS_TRUE(result.example2HeaderNumber == 0);
-            VERIFY_IS_TRUE(result.example3HeaderNumber == 0);
+            expect(result.headerNumber == 1) << fatal;
+            expect(result.exampleHeaderNumber == 1) << fatal;
+            expect(result.example2HeaderNumber == 0) << fatal;
+            expect(result.example3HeaderNumber == 0) << fatal;
 
             RemoveHeadersAtEvenIndex(headers);
             result = MessageHeadersIterateAllExplicitly(headers);
-            VERIFY_IS_TRUE(result.headerNumber == 0);
-            VERIFY_IS_TRUE(result.exampleHeaderNumber == 0);
-            VERIFY_IS_TRUE(result.example2HeaderNumber == 0);
-            VERIFY_IS_TRUE(result.example3HeaderNumber == 0);
-            VERIFY_IS_TRUE(result.bytesDeserialized == 0);
+            expect(result.headerNumber == 0) << fatal;
+            expect(result.exampleHeaderNumber == 0) << fatal;
+            expect(result.example2HeaderNumber == 0) << fatal;
+            expect(result.example3HeaderNumber == 0) << fatal;
+            expect(result.bytesDeserialized == 0) << fatal;
         } 
 
         //
@@ -1297,15 +1300,15 @@ namespace Transport
             // test outgoing message
             MessageBodyExample messageBodyExample(wstring(L"example message body key"), wstring(L"example message body value"));
             Message message(messageBodyExample);
-            VERIFY_IS_TRUE(message.SerializedHeaderSize() == 0);
-            VERIFY_IS_TRUE(message.SerializedBodySize() == 116);
+            expect(message.SerializedHeaderSize() == 0) << fatal;
+            expect(message.SerializedBodySize() == 116) << fatal;
 
             MessageBodyExample messageDeserialized;
-            VERIFY_IS_TRUE(message.GetBody(messageDeserialized));
-            VERIFY_IS_TRUE(messageDeserialized.Key() == messageBodyExample.Key());
-            VERIFY_IS_TRUE(messageDeserialized.Value() == messageBodyExample.Value());
-            VERIFY_IS_TRUE(message.SerializedHeaderSize() == 0);
-            VERIFY_IS_TRUE(message.SerializedBodySize() == 116); 
+            expect(message.GetBody(messageDeserialized)) << fatal;
+            expect(messageDeserialized.Key() == messageBodyExample.Key()) << fatal;
+            expect(messageDeserialized.Value() == messageBodyExample.Value()) << fatal;
+            expect(message.SerializedHeaderSize() == 0) << fatal;
+            expect(message.SerializedBodySize() == 116) << fatal;
 
             // test incoming message
             ByteBique headerBytes;
@@ -1316,7 +1319,7 @@ namespace Transport
             BiqueWriteStream bodyStream(bodyBytes);
 
             std::vector<::byte> messageBytes;
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess());
+            expect(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess()) << fatal;
             bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
             Message incomingMessage(
@@ -1325,13 +1328,13 @@ namespace Transport
                 Message::NullReceiveTime());
 
             MessageBodyExample deserializedFromChunks;
-            VERIFY_IS_TRUE(incomingMessage.GetBody(deserializedFromChunks));
-            VERIFY_IS_TRUE(deserializedFromChunks.Key() == messageBodyExample.Key());
-            VERIFY_IS_TRUE(deserializedFromChunks.Value() == messageBodyExample.Value());
+            expect(incomingMessage.GetBody(deserializedFromChunks)) << fatal;
+            expect(deserializedFromChunks.Key() == messageBodyExample.Key()) << fatal;
+            expect(deserializedFromChunks.Value() == messageBodyExample.Value()) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(DeepCopyIncomingMessage)
+    static void DeepCopyIncomingMessage()
     {
         ByteBique headerBytes;
         BiqueWriteStream headerStream(headerBytes);
@@ -1342,7 +1345,7 @@ namespace Transport
         BiqueWriteStream bodyStream(bodyBytes);
 
         vector<::byte> messageBytes;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&msgBody, messageBytes).IsSuccess());
+        expect(FabricSerializer::Serialize(&msgBody, messageBytes).IsSuccess()) << fatal;
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
         auto msg = make_unique<Message>(msgBody);
@@ -1358,16 +1361,16 @@ namespace Transport
         // destroy the original message
         msg.reset();
 
-        VERIFY_ARE_EQUAL2(deepCopy.MessageId, msgId);
-        VERIFY_ARE_EQUAL2(deepCopy.Action, action);
+        expect(deepCopy.MessageId == msgId) << fatal;
+        expect(deepCopy.Action == action) << fatal;
 
         MessageBodyExample bodyInDeepCopy;
-        VERIFY_IS_TRUE(deepCopy.GetBody(bodyInDeepCopy));
-        VERIFY_ARE_EQUAL2(bodyInDeepCopy.Key(), msgBody.Key());
-        VERIFY_ARE_EQUAL2(bodyInDeepCopy.Value(), msgBody.Value());
+        expect(deepCopy.GetBody(bodyInDeepCopy)) << fatal;
+        expect(bodyInDeepCopy.Key() == msgBody.Key()) << fatal;
+        expect(bodyInDeepCopy.Value() == msgBody.Value()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DeepCopyOutgoingMessage)
+    static void DeepCopyOutgoingMessage()
     {
         MessageBodyExample msgBody(wstring(L"example message body key"), wstring(L"example message body value"));
         auto msg = make_unique<Message>(msgBody);
@@ -1383,16 +1386,16 @@ namespace Transport
         // destroy the original message
         msg.reset();
 
-        VERIFY_ARE_EQUAL2(deepCopy.MessageId, msgId);
-        VERIFY_ARE_EQUAL2(deepCopy.Action, action);
+        expect(deepCopy.MessageId == msgId) << fatal;
+        expect(deepCopy.Action == action) << fatal;
 
         MessageBodyExample bodyInDeepCopy;
-        VERIFY_IS_TRUE(deepCopy.GetBody(bodyInDeepCopy));
-        VERIFY_ARE_EQUAL2(bodyInDeepCopy.Key(), msgBody.Key());
-        VERIFY_ARE_EQUAL2(bodyInDeepCopy.Value(), msgBody.Value());
+        expect(deepCopy.GetBody(bodyInDeepCopy)) << fatal;
+        expect(bodyInDeepCopy.Key() == msgBody.Key()) << fatal;
+        expect(bodyInDeepCopy.Value() == msgBody.Value()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(MessageHeadersTryReadFirstTest)
+    static void MessageHeadersTryReadFirstTest()
     {
         // simulate incoming message headers
         ByteBique byteBique;
@@ -1402,11 +1405,11 @@ namespace Transport
         AddMessageHeaders(incomingHeaders, 1);
 
         bool found = TryReadFirstExampleHeader(incomingHeaders);
-        VERIFY_IS_TRUE(found);
+        expect(found) << fatal;
         found = TryReadFirstExampleHeader2(incomingHeaders);
-        VERIFY_IS_TRUE(found);
+        expect(found) << fatal;
         found = TryReadFirstExampleHeader(incomingHeaders);
-        VERIFY_IS_TRUE(found);
+        expect(found) << fatal;
     }
 
     void TestBiqueChunIterator(size_t size1, size_t size2)
@@ -1433,10 +1436,10 @@ namespace Transport
             total += iter->size();
         }
         
-        VERIFY_IS_TRUE(total == (size1 + size2));
+        expect(total == (size1 + size2)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BiqueChunkIteratorTest)
+    static void BiqueChunkIteratorTest()
     {
         TestBiqueChunIterator(36, 36); // 0 == 36 % 3
         TestBiqueChunIterator(37, 37); // 1 == 37 % 3
@@ -1450,7 +1453,7 @@ namespace Transport
     }
 
 
-    BOOST_AUTO_TEST_CASE(MessageHeadersAppendFromTest)
+    static void MessageHeadersAppendFromTest()
     {
         ByteBique byteBique;
         BiqueWriteStream biqueStream(byteBique);
@@ -1464,18 +1467,18 @@ namespace Transport
         headers.AppendFrom(from);
         auto result = MessageHeadersIterateAllExplicitly(headers);
 
-        VERIFY_IS_TRUE(result.headerNumber == 11);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 5);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 4);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 2);
+        expect(result.headerNumber == 11) << fatal;
+        expect(result.exampleHeaderNumber == 5) << fatal;
+        expect(result.example2HeaderNumber == 4) << fatal;
+        expect(result.example3HeaderNumber == 2) << fatal;
 
         result = MessageHeadersIterateAllExplicitly(from);
-        VERIFY_IS_TRUE(from.SerializedSize() == 0);
-        VERIFY_IS_TRUE(result.bytesDeserialized == 0);
-        VERIFY_IS_TRUE(result.headerNumber == 0);
+        expect(from.SerializedSize() == 0) << fatal;
+        expect(result.bytesDeserialized == 0) << fatal;
+        expect(result.headerNumber == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CloneTest_SharedHeaderNoCopy)
+    static void CloneTest_SharedHeaderNoCopy()
     {
         auto msg = make_unique<Message>();
         msg->Headers.Add(ActionHeader(L"TestAction"));
@@ -1490,14 +1493,14 @@ namespace Transport
         auto clone2 = msg->Clone();
         clone2->Headers.Add(MessageIdHeader());
 
-        VERIFY_ARE_EQUAL2(msg->Action, clone1->Action);
-        VERIFY_ARE_EQUAL2(msg->Action, clone2->Action);
-        BOOST_REQUIRE(msg->MessageId != clone1->MessageId);
-        BOOST_REQUIRE(msg->MessageId != clone2->MessageId);
-        BOOST_REQUIRE(clone1->MessageId != clone2->MessageId);
+        expect(msg->Action == clone1->Action) << fatal;
+        expect(msg->Action == clone2->Action) << fatal;
+        expect(msg->MessageId != clone1->MessageId) << fatal;
+        expect(msg->MessageId != clone2->MessageId) << fatal;
+        expect(clone1->MessageId != clone2->MessageId) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestCloneWithoutExtraHeaders)
+    static void TestCloneWithoutExtraHeaders()
     {
         ByteBique headerBytes;
         BiqueWriteStream headerStream(headerBytes);
@@ -1508,7 +1511,7 @@ namespace Transport
         BiqueWriteStream bodyStream(bodyBytes);
 
         std::vector<::byte> messageBytes;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess());
+        expect(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess()) << fatal;
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
         Message message(
@@ -1524,22 +1527,22 @@ namespace Transport
         clone->Headers.Add(ExampleHeader2());
 
         MessageBodyExample deserializedFromChunks;
-        VERIFY_IS_TRUE(clone->GetBody(deserializedFromChunks));
-        VERIFY_IS_TRUE(deserializedFromChunks.Key() == messageBodyExample.Key());
-        VERIFY_IS_TRUE(deserializedFromChunks.Value() == messageBodyExample.Value());
+        expect(clone->GetBody(deserializedFromChunks)) << fatal;
+        expect(deserializedFromChunks.Key() == messageBodyExample.Key()) << fatal;
+        expect(deserializedFromChunks.Value() == messageBodyExample.Value()) << fatal;
 
         auto result = MessageHeadersIterateAllExplicitly(clone->Headers);
 
-        VERIFY_IS_TRUE(result.headerNumber == 10);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 4);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 4);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 2);
+        expect(result.headerNumber == 10) << fatal;
+        expect(result.exampleHeaderNumber == 4) << fatal;
+        expect(result.example2HeaderNumber == 4) << fatal;
+        expect(result.example3HeaderNumber == 2) << fatal;
 
         int integerRetrieved = clone->GetProperty<int>();
-        VERIFY_IS_TRUE(integerRetrieved == integerRetrieved);
+        expect(integerRetrieved == integerRetrieved) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestCloneExtraHeaders)
+    static void TestCloneExtraHeaders()
     {
         ByteBique headerBytes;
         BiqueWriteStream headerStream(headerBytes);
@@ -1550,7 +1553,7 @@ namespace Transport
         BiqueWriteStream bodyStream(bodyBytes);
 
         std::vector<::byte> messageBytes;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess());
+        expect(FabricSerializer::Serialize(&messageBodyExample, messageBytes).IsSuccess()) << fatal;
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
         Message message(
@@ -1568,24 +1571,24 @@ namespace Transport
         MessageUPtr clone = message.Clone(std::move(extraHeaders));
 
         MessageBodyExample deserializedFromChunks;
-        VERIFY_IS_TRUE(clone->GetBody(deserializedFromChunks));
-        VERIFY_IS_TRUE(deserializedFromChunks.Key() == messageBodyExample.Key());
-        VERIFY_IS_TRUE(deserializedFromChunks.Value() == messageBodyExample.Value());
+        expect(clone->GetBody(deserializedFromChunks)) << fatal;
+        expect(deserializedFromChunks.Key() == messageBodyExample.Key()) << fatal;
+        expect(deserializedFromChunks.Value() == messageBodyExample.Value()) << fatal;
 
         auto result = MessageHeadersIterateAllExplicitly(clone->Headers);
 
-        VERIFY_IS_TRUE(result.headerNumber == 16);
-        VERIFY_IS_TRUE(result.exampleHeaderNumber == 7);
-        VERIFY_IS_TRUE(result.example2HeaderNumber == 5);
-        VERIFY_IS_TRUE(result.example3HeaderNumber == 4);
+        expect(result.headerNumber == 16) << fatal;
+        expect(result.exampleHeaderNumber == 7) << fatal;
+        expect(result.example2HeaderNumber == 5) << fatal;
+        expect(result.example3HeaderNumber == 4) << fatal;
 
         int integerRetrieved = clone->GetProperty<int>();
-        VERIFY_IS_TRUE(integerRetrieved == integerRetrieved);
+        expect(integerRetrieved == integerRetrieved) << fatal;
     }
 
     // This sequence of clones would cause an AV after the original was destructed.  The fix
     // was in bique.h
-    BOOST_AUTO_TEST_CASE(MultipleCloneTest)
+    static void MultipleCloneTest()
     {
         auto m0 = make_unique<Message>();
 
@@ -1607,7 +1610,7 @@ namespace Transport
         auto m7 = m6->Clone();
     }
 
-    BOOST_AUTO_TEST_CASE(UserBufferTest)
+    static void UserBufferTest()
     {
         wstring state(L"STATE");
         wstring body(L"body");
@@ -1625,9 +1628,9 @@ namespace Transport
                 {
                     auto * myBody = reinterpret_cast<wchar_t*>(buffers[0].buf);
                     auto * stringState = static_cast<wstring*>(state);
-                    VERIFY_IS_TRUE(*stringState == L"STATE");
+                    expect(*stringState == L"STATE") << fatal;
 
-                    VERIFY_IS_TRUE(wstring(myBody) == L"body");
+                    expect(wstring(myBody) == L"body") << fatal;
                     ++count;
                 },
                 &state);
@@ -1637,25 +1640,25 @@ namespace Transport
         }
 
         // Clone out of scope, verify callback not invoked yet
-        VERIFY_IS_TRUE(count.load() == 0);
+        expect(count.load() == 0) << fatal;
 
         // Try and get the body
         vector<const_buffer> newBuffers;
         clone->GetBody(newBuffers);
 
-        VERIFY_IS_TRUE(newBuffers.size() == 1);
+        expect(newBuffers.size() == 1) << fatal;
         auto newBuffer = newBuffers[0];
-        VERIFY_IS_TRUE(buffer.buf == newBuffer.buf);
-        VERIFY_IS_TRUE(buffer.len == newBuffer.len);
-        VERIFY_IS_FALSE(&buffer == &newBuffer);
+        expect(buffer.buf == newBuffer.buf) << fatal;
+        expect(buffer.len == newBuffer.len) << fatal;
+        expect(!(&buffer == &newBuffer)) << fatal;
 
         clone = nullptr;
 
         // Callback now in
-        VERIFY_IS_TRUE(count.load() == 1);
+        expect(count.load() == 1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AppendFromTest)
+    static void AppendFromTest()
     {
         auto message1 = make_unique<Message>();
         auto message2 = make_unique<Message>();
@@ -1666,21 +1669,21 @@ namespace Transport
         message1->Headers.Add(ActionHeader(action));
         message2->Headers.AppendFrom(message1->Headers);
 
-        VERIFY_IS_TRUE(message1->Action.empty());
-        VERIFY_IS_TRUE(message2->Action == action);
+        expect(message1->Action.empty()) << fatal;
+        expect(message2->Action == action) << fatal;
 
         message2->Headers.Add(ActorHeader(actor));
         message1->Headers.AppendFrom(message2->Headers);
 
-        VERIFY_IS_TRUE(message2->Action.empty());
-        VERIFY_IS_TRUE(message2->Actor == Actor::Empty);
-        VERIFY_IS_TRUE(message1->Action == action);
-        VERIFY_IS_TRUE(message1->Actor == actor);
+        expect(message2->Action.empty()) << fatal;
+        expect(message2->Actor == Actor::Empty) << fatal;
+        expect(message1->Action == action) << fatal;
+        expect(message1->Actor == actor) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DeletedHeaderByteCount)
+    static void DeletedHeaderByteCount()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto message1 = make_unique<Message>();
 
@@ -1708,14 +1711,14 @@ namespace Transport
         const size_t ExpectedDeletedByteCount2 = 38;
 
         cout << "Deleted bytes = " << message1->Headers.get_DeletedHeaderByteCount() << endl;
-        VERIFY_IS_TRUE(message1->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount1);
+        expect(message1->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount1) << fatal;
 
         auto message2 = make_unique<Message>();
 
         message2->Headers.AppendFrom(message1->Headers);
 
-        VERIFY_IS_TRUE(message1->Headers.get_DeletedHeaderByteCount() == 0);
-        VERIFY_IS_TRUE(message2->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount1);
+        expect(message1->Headers.get_DeletedHeaderByteCount() == 0) << fatal;
+        expect(message2->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount1) << fatal;
 
         for (auto header_iter = message2->Headers.Begin(); header_iter != message2->Headers.End(); ++header_iter)
         {
@@ -1727,18 +1730,18 @@ namespace Transport
         }
 
         cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << endl;
-        VERIFY_IS_TRUE(message2->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount2);
+        expect(message2->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount2) << fatal;
         cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << endl;
 
         message2->CheckPoint();
         cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << endl;
-        VERIFY_IS_TRUE(message2->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount2);
+        expect(message2->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount2) << fatal;
 
         message2->Headers.Compact();
         cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << endl;
-        VERIFY_IS_TRUE(message2->Headers.get_DeletedHeaderByteCount() == 0);
+        expect(message2->Headers.get_DeletedHeaderByteCount() == 0) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     void CompactTest(bool shouldClone, bool keepClone)
@@ -1770,14 +1773,14 @@ namespace Transport
         AddMessageHeaders(msg->Headers, 10); 
         Trace.WriteInfo(TraceType, "after AddMessageHeaders(10), msg->Headers: {0}", msg->Headers);
 
-        VERIFY_IS_TRUE(msg->Headers.DeletedHeaderByteCount == 0);
+        expect(msg->Headers.DeletedHeaderByteCount == 0) << fatal;
 
         auto removed = msg->Headers.TryRemoveHeader<RetryHeader>();
-        VERIFY_IS_TRUE(removed);
+        expect(removed) << fatal;
 
         auto removedSharedBytes = msg->Headers.DeletedHeaderByteCount;
         Trace.WriteInfo(TraceType, "removed shared bytes: {0}", removedSharedBytes); 
-        VERIFY_IS_TRUE(removedSharedBytes > 0);
+        expect(removedSharedBytes > 0) << fatal;
 
         int toRemove = 3;
         for (auto iter = msg->Headers.Begin(); iter != msg->Headers.End();)
@@ -1804,28 +1807,28 @@ namespace Transport
 
         auto removedBeforeCompact = msg->Headers.DeletedHeaderByteCount;
         Trace.WriteInfo(TraceType, "removed byte count before compact: {0}", removedBeforeCompact); 
-        VERIFY_IS_TRUE(removedBeforeCompact > removedSharedBytes);
+        expect(removedBeforeCompact > removedSharedBytes) << fatal;
 
         auto iterateResult = MessageHeadersIterateAllExplicitly(msg->Headers);
-        BOOST_REQUIRE_EQUAL(iterateResult.headerNumber, 13);
-        BOOST_REQUIRE_EQUAL(iterateResult.exampleHeaderNumber, 3);
-        BOOST_REQUIRE_EQUAL(iterateResult.example2HeaderNumber, 2);
-        BOOST_REQUIRE_EQUAL(iterateResult.example3HeaderNumber, 2);
+        expect(iterateResult.headerNumber == 13) << fatal;
+        expect(iterateResult.exampleHeaderNumber == 3) << fatal;
+        expect(iterateResult.example2HeaderNumber == 2) << fatal;
+        expect(iterateResult.example3HeaderNumber == 2) << fatal;
 
         Trace.WriteInfo(TraceType, "msg->Headers: {0}", msg->Headers);
-        VERIFY_IS_TRUE(msg->Headers.Action == action);
-        VERIFY_IS_TRUE(msg->Headers.Actor == actor);
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Guid.Equals(messageId.Guid));
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Index == messageId.Index);
-        VERIFY_IS_TRUE(msg->Headers.ExpectsReply == expectsReply);
-        VERIFY_IS_TRUE(msg->Headers.RetryCount == retryCount);
+        expect(msg->Headers.Action == action) << fatal;
+        expect(msg->Headers.Actor == actor) << fatal;
+        expect(msg->Headers.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+        expect(msg->Headers.MessageId.Index == messageId.Index) << fatal;
+        expect(msg->Headers.ExpectsReply == expectsReply) << fatal;
+        expect(msg->Headers.RetryCount == retryCount) << fatal;
 
         MessageUPtr clone;
         if (shouldClone)
         {
             clone = msg->Clone();
             Trace.WriteInfo(TraceType, "clone->Header.DeletedHeaderByteCount: {0}", clone->Headers.DeletedHeaderByteCount); 
-            VERIFY_ARE_EQUAL2(removedBeforeCompact, clone->Headers.DeletedHeaderByteCount);
+            expect(removedBeforeCompact == clone->Headers.DeletedHeaderByteCount) << fatal;
 
             if (!keepClone)
             {
@@ -1837,26 +1840,26 @@ namespace Transport
         msg->Headers.Compact();
         auto serializedSizeAfterCompact = msg->Headers.SerializedSize();
         Trace.WriteInfo(TraceType, "first explicit compact: beforeSize = {0}, afterSize = {1}", serializedSizeBeforeCompact, serializedSizeAfterCompact);
-        VERIFY_IS_TRUE(serializedSizeBeforeCompact > serializedSizeAfterCompact);
+        expect(serializedSizeBeforeCompact > serializedSizeAfterCompact) << fatal;
 
         Trace.WriteInfo(TraceType, "msg->Headers: {0}", msg->Headers);
-        VERIFY_IS_TRUE(msg->Headers.Action == action);
-        VERIFY_IS_TRUE(msg->Headers.Actor == actor);
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Guid.Equals(messageId.Guid));
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Index == messageId.Index);
-        VERIFY_IS_TRUE(msg->Headers.ExpectsReply == expectsReply);
-        VERIFY_IS_TRUE(msg->Headers.RetryCount == retryCount);
+        expect(msg->Headers.Action == action) << fatal;
+        expect(msg->Headers.Actor == actor) << fatal;
+        expect(msg->Headers.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+        expect(msg->Headers.MessageId.Index == messageId.Index) << fatal;
+        expect(msg->Headers.ExpectsReply == expectsReply) << fatal;
+        expect(msg->Headers.RetryCount == retryCount) << fatal;
 
         auto removedAfterCompact = msg->Headers.DeletedHeaderByteCount;
         Trace.WriteInfo(TraceType, "removed byte count after compact: {0}", removedAfterCompact); 
-        VERIFY_IS_TRUE(removedAfterCompact < removedBeforeCompact);
-        VERIFY_IS_TRUE(removedAfterCompact == 0);
+        expect(removedAfterCompact < removedBeforeCompact) << fatal;
+        expect(removedAfterCompact == 0) << fatal;
 
         if (clone)
         {
             Trace.WriteInfo(TraceType, "clone should not be affected by compact on the original, clone->Header.DeletedHeaderByteCount: {0}", clone->Headers.DeletedHeaderByteCount); 
-            VERIFY_ARE_EQUAL2(removedBeforeCompact, clone->Headers.DeletedHeaderByteCount);
-            VERIFY_IS_TRUE(removedAfterCompact < clone->Headers.DeletedHeaderByteCount);
+            expect(removedBeforeCompact == clone->Headers.DeletedHeaderByteCount) << fatal;
+            expect(removedAfterCompact < clone->Headers.DeletedHeaderByteCount) << fatal;
         }
 
         msg->Headers.TryRemoveHeader<ExampleHeader2>();
@@ -1865,18 +1868,18 @@ namespace Transport
         Trace.WriteInfo(TraceType, "removed byte count 5: {0}", removed5);
 
         Trace.WriteInfo(TraceType, "msg->Headers: {0}", msg->Headers);
-        VERIFY_IS_TRUE(msg->Headers.Action == action);
-        VERIFY_IS_TRUE(msg->Headers.Actor == actor);
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Guid.Equals(messageId.Guid));
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Index == messageId.Index);
-        VERIFY_IS_TRUE(msg->Headers.ExpectsReply == expectsReply);
-        VERIFY_IS_TRUE(msg->Headers.RetryCount == retryCount);
+        expect(msg->Headers.Action == action) << fatal;
+        expect(msg->Headers.Actor == actor) << fatal;
+        expect(msg->Headers.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+        expect(msg->Headers.MessageId.Index == messageId.Index) << fatal;
+        expect(msg->Headers.ExpectsReply == expectsReply) << fatal;
+        expect(msg->Headers.RetryCount == retryCount) << fatal;
 
         iterateResult = MessageHeadersIterateAllExplicitly(msg->Headers);
-        BOOST_REQUIRE_EQUAL(iterateResult.headerNumber, 11);
-        BOOST_REQUIRE_EQUAL(iterateResult.exampleHeaderNumber, 3);
-        BOOST_REQUIRE_EQUAL(iterateResult.example2HeaderNumber, 0);
-        BOOST_REQUIRE_EQUAL(iterateResult.example3HeaderNumber, 2);
+        expect(iterateResult.headerNumber == 11) << fatal;
+        expect(iterateResult.exampleHeaderNumber == 3) << fatal;
+        expect(iterateResult.example2HeaderNumber == 0) << fatal;
+        expect(iterateResult.example3HeaderNumber == 2) << fatal;
 
         // trigger auto compact by removing and adding repeatedly
         for(int i = 0; ; ++i)
@@ -1899,21 +1902,21 @@ namespace Transport
             "after repeated removing and adding, serialized size = {0}, msg->Headers: {1}",
             msg->Headers.SerializedSize(), msg->Headers);
 
-        VERIFY_IS_TRUE(msg->Headers.Action == action);
-        VERIFY_IS_TRUE(msg->Headers.Actor == actor);
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Guid.Equals(messageId.Guid));
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Index == messageId.Index);
-        VERIFY_IS_TRUE(msg->Headers.ExpectsReply == expectsReply);
-        VERIFY_IS_TRUE(msg->Headers.RetryCount == retryCount);
+        expect(msg->Headers.Action == action) << fatal;
+        expect(msg->Headers.Actor == actor) << fatal;
+        expect(msg->Headers.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+        expect(msg->Headers.MessageId.Index == messageId.Index) << fatal;
+        expect(msg->Headers.ExpectsReply == expectsReply) << fatal;
+        expect(msg->Headers.RetryCount == retryCount) << fatal;
 
         iterateResult = MessageHeadersIterateAllExplicitly(msg->Headers);
-        BOOST_REQUIRE_EQUAL(iterateResult.headerNumber, 12);
-        BOOST_REQUIRE_EQUAL(iterateResult.exampleHeaderNumber, 3);
-        BOOST_REQUIRE_EQUAL(iterateResult.example2HeaderNumber, 1);
-        BOOST_REQUIRE_EQUAL(iterateResult.example3HeaderNumber, 2);
+        expect(iterateResult.headerNumber == 12) << fatal;
+        expect(iterateResult.exampleHeaderNumber == 3) << fatal;
+        expect(iterateResult.example2HeaderNumber == 1) << fatal;
+        expect(iterateResult.example3HeaderNumber == 2) << fatal;
 
         removed = msg->Headers.TryRemoveHeader<ExampleHeader>();
-        VERIFY_IS_TRUE(removed);
+        expect(removed) << fatal;
 
         auto removed6 = msg->Headers.DeletedHeaderByteCount; 
         Trace.WriteInfo(TraceType, "removed byte count 6: {0}", removed6); 
@@ -1922,39 +1925,39 @@ namespace Transport
         msg->Headers.Compact();
         serializedSizeAfterCompact = msg->Headers.SerializedSize();
         Trace.WriteInfo(TraceType, "second explicit compact: beforeSize = {0}, afterSize = {1}", serializedSizeBeforeCompact, serializedSizeAfterCompact);
-        VERIFY_IS_TRUE(serializedSizeBeforeCompact > serializedSizeAfterCompact);
-        VERIFY_ARE_EQUAL2(msg->Headers.DeletedHeaderByteCount, 0);
+        expect(serializedSizeBeforeCompact > serializedSizeAfterCompact) << fatal;
+        expect(msg->Headers.DeletedHeaderByteCount == 0) << fatal;
 
         if (clone)
         {
-            VERIFY_IS_TRUE(msg->Headers.DeletedHeaderByteCount < clone->Headers.DeletedHeaderByteCount);
+            expect(msg->Headers.DeletedHeaderByteCount < clone->Headers.DeletedHeaderByteCount) << fatal;
 
             Trace.WriteInfo(
                 TraceType,
                 "clone should not be affected by compact on the original: clone->Headers.DeletedHeaderByteCount = {0}",
                 clone->Headers.DeletedHeaderByteCount);
 
-            VERIFY_ARE_EQUAL2(clone->Headers.DeletedHeaderByteCount, removedBeforeCompact);
+            expect(clone->Headers.DeletedHeaderByteCount == removedBeforeCompact) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "after second explicit compact, msg->Headers: {0}", msg->Headers);
-        VERIFY_IS_TRUE(msg->Headers.Action == action);
-        VERIFY_IS_TRUE(msg->Headers.Actor == actor);
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Guid.Equals(messageId.Guid));
-        VERIFY_IS_TRUE(msg->Headers.MessageId.Index == messageId.Index);
-        VERIFY_IS_TRUE(msg->Headers.ExpectsReply == expectsReply);
-        VERIFY_IS_TRUE(msg->Headers.RetryCount == retryCount);
+        expect(msg->Headers.Action == action) << fatal;
+        expect(msg->Headers.Actor == actor) << fatal;
+        expect(msg->Headers.MessageId.Guid.Equals(messageId.Guid)) << fatal;
+        expect(msg->Headers.MessageId.Index == messageId.Index) << fatal;
+        expect(msg->Headers.ExpectsReply == expectsReply) << fatal;
+        expect(msg->Headers.RetryCount == retryCount) << fatal;
 
         iterateResult = MessageHeadersIterateAllExplicitly(msg->Headers);
-        BOOST_REQUIRE_EQUAL(iterateResult.headerNumber, 9);
-        BOOST_REQUIRE_EQUAL(iterateResult.exampleHeaderNumber, 0);
-        BOOST_REQUIRE_EQUAL(iterateResult.example2HeaderNumber, 1);
-        BOOST_REQUIRE_EQUAL(iterateResult.example3HeaderNumber, 2);
+        expect(iterateResult.headerNumber == 9) << fatal;
+        expect(iterateResult.exampleHeaderNumber == 0) << fatal;
+        expect(iterateResult.example2HeaderNumber == 1) << fatal;
+        expect(iterateResult.example3HeaderNumber == 2) << fatal;
 
         auto removed7 = msg->Headers.DeletedHeaderByteCount; 
         Trace.WriteInfo(TraceType, "removed byte count 7: {0}", removed7); 
-        VERIFY_IS_TRUE(removed7 < removed6); 
-        VERIFY_ARE_EQUAL2(removed7, 0);
+        expect(removed7 < removed6) << fatal;
+        expect(removed7 == 0) << fatal;
 
         if (clone)
         {
@@ -1963,7 +1966,7 @@ namespace Transport
                 "clone should not be affected by compact on the original: clone->Headers.DeletedHeaderByteCount = {0}",
                 clone->Headers.DeletedHeaderByteCount);
 
-            VERIFY_ARE_EQUAL2(clone->Headers.DeletedHeaderByteCount, removedBeforeCompact);
+            expect(clone->Headers.DeletedHeaderByteCount == removedBeforeCompact) << fatal;
 
             clone->Headers.Compact();
             Trace.WriteInfo(
@@ -1971,7 +1974,7 @@ namespace Transport
                 "afer clone is compacted: clone->Headers.DeletedHeaderByteCount = {0}", 
                 clone->Headers.DeletedHeaderByteCount);
 
-            VERIFY_ARE_EQUAL2(clone->Headers.DeletedHeaderByteCount, 0);
+            expect(clone->Headers.DeletedHeaderByteCount == 0) << fatal;
 
             TestRemoveAll(clone->Headers);
         }
@@ -1979,25 +1982,25 @@ namespace Transport
         TestRemoveAll(msg->Headers);
     }
 
-    BOOST_AUTO_TEST_CASE(Compact)
+    static void Compact()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         CompactTest(false, false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Compact_Cloned)
+    static void Compact_Cloned()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         CompactTest(true, false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Compact_Cloned2) // keep clone alive
+    static void Compact_Cloned2() // keep clone alive
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         CompactTest(true, true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     struct  VersionableMessageSample : public Serialization::FabricSerializable
@@ -2014,25 +2017,25 @@ namespace Transport
         FABRIC_FIELDS_02(id_, isAwesome_);
     };
 
-    BOOST_AUTO_TEST_CASE(VersionableMessage)
+    static void VersionableMessage()
     {
         VersionableMessageSample sampleObject;
 
         sampleObject.id_ = 0x20;
 
-        VERIFY_IS_TRUE(sampleObject.isAwesome_);
+        expect(sampleObject.isAwesome_) << fatal;
 
         //IKSerializable * objectPointer = &sampleObject;
 
         //Message message(*objectPointer);
         Message message(sampleObject);
 
-        VERIFY_IS_TRUE(message.Actor == Actor::Empty);
+        expect(message.Actor == Actor::Empty) << fatal;
 
         Actor::Enum actor = Actor::GenericTestActor;
         message.Headers.Add(ActorHeader(actor));
 
-        VERIFY_IS_TRUE(message.Actor == actor);
+        expect(message.Actor == actor) << fatal;
 
         // The below code is simply to copy the bytes to a new buffer and construct a message from them
         bique<::byte> headersBique(1024);
@@ -2063,9 +2066,9 @@ namespace Transport
         VersionableMessageSample deserializedSampleObject;
         receivedMessage.GetBody(deserializedSampleObject);
 
-        VERIFY_IS_TRUE(deserializedSampleObject.id_ == sampleObject.id_);
-        VERIFY_IS_TRUE(deserializedSampleObject.isAwesome_ == sampleObject.isAwesome_);
-        VERIFY_IS_TRUE(receivedMessage.Actor == actor);
+        expect(deserializedSampleObject.id_ == sampleObject.id_) << fatal;
+        expect(deserializedSampleObject.isAwesome_ == sampleObject.isAwesome_) << fatal;
+        expect(receivedMessage.Actor == actor) << fatal;
     }
 
     struct LargeHeader : public MessageHeader<MessageHeaderId::Example>, public Serialization::FabricSerializable
@@ -2079,9 +2082,9 @@ namespace Transport
         std::vector<::byte> samples_;
     };
 
-    BOOST_AUTO_TEST_CASE(HeaderAddFailure)
+    static void HeaderAddFailure()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Assert::DisableTestAssertInThisScope disableTestAssert;
 
@@ -2095,23 +2098,23 @@ namespace Transport
 
         MessageHeaders mhs;
         auto status =  mhs.Add(MessageIdHeader());
-        VERIFY_ARE_EQUAL2(status, STATUS_SUCCESS);
+        expect(status == STATUS_SUCCESS) << fatal;
 
         status = mhs.Add(lh);
         Trace.WriteInfo(TraceType, "add first LargeHeader: {0:x}", (uint)status);
-        VERIFY_ARE_EQUAL2(status, STATUS_SUCCESS);
+        expect(status == STATUS_SUCCESS) << fatal;
 
         bool removed = mhs.TryRemoveHeader<MessageIdHeader>(); //remove MessageIdHeader to test auto-compact in Add
-        VERIFY_IS_TRUE(removed);
+        expect(removed) << fatal;
 
         status = mhs.Add(lh);
         Trace.WriteInfo(TraceType, "add second LargeHeader: {0:x}", (uint)status);
-        VERIFY_ARE_EQUAL2(status, STATUS_BUFFER_OVERFLOW);
+        expect(status == STATUS_BUFFER_OVERFLOW) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SharedHeaderRemoveSaftyTest)
+    static void SharedHeaderRemoveSaftyTest()
     {
         //Need to disable message CRC for this tset, as shared message headers are removed while sending
         auto saved = TransportConfig::GetConfig().MessageErrorCheckingEnabled;
@@ -2175,12 +2178,12 @@ namespace Transport
 
                 Trace.WriteInfo(TraceType, "sender: there are {0} MessageIdHeader on reply {1}", msgIdHeaderCount, msg->TraceId());
 
-                VERIFY_IS_TRUE(msgIdHeaderCount <= idHeaderPerMessage);
+                expect(msgIdHeaderCount <= idHeaderPerMessage) << fatal;
 
                 TestMessageBody msgBody;
-                VERIFY_IS_TRUE(msg->GetBody<TestMessageBody>(msgBody));
-                VERIFY_IS_TRUE(msgBody.Verify());
-                VERIFY_ARE_EQUAL2(msgBody.size(), testMsgBodySize);
+                expect(msg->GetBody<TestMessageBody>(msgBody)) << fatal;
+                expect(msgBody.Verify()) << fatal;
+                expect(msgBody.size() == testMsgBodySize) << fatal;
 
                 if (--toReceive == 0)
                 {
@@ -2188,30 +2191,30 @@ namespace Transport
                 }
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto request(make_unique<Message>(TestMessageBody(testMsgBodySize)));
         request->Headers.Add(ActionHeader(testAction));
         for (int i = 0; i < idHeaderPerMessage; ++i)
         {
-            VERIFY_ARE_EQUAL2(request->Headers.Add(MessageIdHeader()), STATUS_SUCCESS);
+            expect(request->Headers.Add(MessageIdHeader()) == STATUS_SUCCESS) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "sender sends {0}", request->TraceId());
         sender->SendOneWay(target, std::move(request));
 
         bool receivedMessageOne = allReplyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         sender->Stop(TimeSpan::FromSeconds(10));
         receiver->Stop(TimeSpan::FromSeconds(10));
     }
 
-    BOOST_AUTO_TEST_CASE(SharedHeaderConcurrentRemove)
+    static void SharedHeaderConcurrentRemove()
     {
         //Need to disable message CRC for this tset, as shared message headers are removed while sending
         auto saved = TransportConfig::GetConfig().MessageErrorCheckingEnabled;
@@ -2287,12 +2290,12 @@ namespace Transport
 
                 Trace.WriteInfo(TraceType, "sender: there are {0} MessageIdHeader on reply {1}", msgIdHeaderCount, msg->TraceId());
 
-                VERIFY_IS_TRUE(msgIdHeaderCount <= idHeaderPerMessage);
+                expect(msgIdHeaderCount <= idHeaderPerMessage) << fatal;
 
                 TestMessageBody msgBody;
-                VERIFY_IS_TRUE(msg->GetBody<TestMessageBody>(msgBody));
-                VERIFY_IS_TRUE(msgBody.Verify());
-                VERIFY_ARE_EQUAL2(msgBody.size(), testMsgBodySize);
+                expect(msg->GetBody<TestMessageBody>(msgBody)) << fatal;
+                expect(msgBody.Verify()) << fatal;
+                expect(msgBody.size() == testMsgBodySize) << fatal;
 
                 if (--toReceive == 0)
                 {
@@ -2300,28 +2303,64 @@ namespace Transport
                 }
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto request(make_unique<Message>(TestMessageBody(testMsgBodySize)));
         request->Headers.Add(ActionHeader(testAction));
         for (int i = 0; i < idHeaderPerMessage; ++i)
         {
-            VERIFY_ARE_EQUAL2(request->Headers.Add(MessageIdHeader()), STATUS_SUCCESS);
+            expect(request->Headers.Add(MessageIdHeader()) == STATUS_SUCCESS) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "sender sends {0}", request->TraceId());
         sender->SendOneWay(target, std::move(request));
 
         bool receivedMessageOne = allReplyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         sender->Stop(TimeSpan::FromSeconds(10));
         receiver->Stop(TimeSpan::FromSeconds(10));
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"MessageTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "MessageTests/SerializeOnce_SingleThread"_test = SerializeOnce_SingleThread;
+        "MessageTests/SerializeOnce_MultiThread"_test = SerializeOnce_MultiThread;
+        "MessageTests/SerializeOnceWithBufferMerging_SingleThread"_test = SerializeOnceWithBufferMerging_SingleThread;
+        "MessageTests/SerializeOnceWithBufferMerging_MultiThread"_test = SerializeOnceWithBufferMerging_MultiThread;
+        "MessageTests/SerializeOnce_NoCopy_SingleThread"_test = SerializeOnce_NoCopy_SingleThread;
+        "MessageTests/SerializeOnce_NoCopy_MultipleThread"_test = SerializeOnce_NoCopy_MultipleThread;
+        "MessageTests/TestSimpleExampleHeader"_test = TestSimpleExampleHeader;
+        "MessageTests/EnumerateAllHeaderOfSimpleType"_test = EnumerateAllHeaderOfSimpleType;
+        "MessageTests/RequestInstanceAndIpcHeaderRoundTrip"_test = RequestInstanceAndIpcHeaderRoundTrip;
+        "MessageTests/ActivityAndTimeoutFromMessage"_test = ActivityAndTimeoutFromMessage;
+        "MessageTests/CommonHeaders"_test = CommonHeaders;
+        "MessageTests/MessageProperty"_test = MessageProperty;
+        "MessageTests/SimpleMessage"_test = SimpleMessage;
+        "MessageTests/DeepCopyIncomingMessage"_test = DeepCopyIncomingMessage;
+        "MessageTests/DeepCopyOutgoingMessage"_test = DeepCopyOutgoingMessage;
+        "MessageTests/MessageHeadersTryReadFirstTest"_test = MessageHeadersTryReadFirstTest;
+        "MessageTests/BiqueChunkIteratorTest"_test = BiqueChunkIteratorTest;
+        "MessageTests/MessageHeadersAppendFromTest"_test = MessageHeadersAppendFromTest;
+        "MessageTests/CloneTest_SharedHeaderNoCopy"_test = CloneTest_SharedHeaderNoCopy;
+        "MessageTests/TestCloneWithoutExtraHeaders"_test = TestCloneWithoutExtraHeaders;
+        "MessageTests/TestCloneExtraHeaders"_test = TestCloneExtraHeaders;
+        "MessageTests/MultipleCloneTest"_test = MultipleCloneTest;
+        "MessageTests/UserBufferTest"_test = UserBufferTest;
+        "MessageTests/AppendFromTest"_test = AppendFromTest;
+        "MessageTests/DeletedHeaderByteCount"_test = DeletedHeaderByteCount;
+        "MessageTests/Compact"_test = Compact;
+        "MessageTests/Compact_Cloned"_test = Compact_Cloned;
+        "MessageTests/Compact_Cloned2"_test = Compact_Cloned2;
+        "MessageTests/VersionableMessage"_test = VersionableMessage;
+        "MessageTests/HeaderAddFailure"_test = HeaderAddFailure;
+        "MessageTests/SharedHeaderRemoveSaftyTest"_test = SharedHeaderRemoveSaftyTest;
+        "MessageTests/SharedHeaderConcurrentRemove"_test = SharedHeaderConcurrentRemove;
+    };
+    }
 }

@@ -5,7 +5,7 @@
 
 #include "Test.Utility.ReaderTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -83,7 +83,7 @@ protected:
     }
 
     template<typename T>
-    void Verify(initializer_list<int> expectedE, T & t)
+    void Verify(initializer_list<int> expectedE, T && t)
     {
         vector<int> expected(expectedE.begin(), expectedE.end());
 
@@ -98,17 +98,17 @@ protected:
 
     void VerifyConfigurationReplicas(initializer_list<int> expectedE)
     {
-        Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationReplicas);
+        Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationReplicas());
     }
 
     void VerifyConfigurationRemoteReplicas(initializer_list<int> expectedE)
     {
-        Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationRemoteReplicas);
+        Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationRemoteReplicas());
     }
 
     void VerifyIdleReplicas(initializer_list<int> idleE)
     {
-        Verify(idleE, holder_.ReplicaStoreObj.IdleReplicas);
+        Verify(idleE, holder_.ReplicaStoreObj.IdleReplicas());
     }
 
     void VerifyIsLocalReplica(int id, bool expected)
@@ -121,11 +121,37 @@ protected:
 };
 
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestReplicaStoreSuite, TestReplicaStore)
+namespace TestReplicaStoreSuite
+{
+struct Cases : TestReplicaStore
+{
+    void GetReplicaByNodeIdReturnsReplica();
+    void GetReplicaByNodeIdNegativeTest();
+    void RemoveReplicaMakingVectorEmpty();
+    void RemoveMiddleReplica();
+    void RemoveManyReplicas();
+    void IsLocalReplica();
+    void ConfigurationReplicas_IS();
+    void ConfigurationReplicas_SN();
+    void ConfigurationReplicas_Swap();
+    void ConfigurationReplicas_IP();
+    void ConfigurationReplicas_SI();
+    void ConfigurationReplicas_PI();
+    void IdleReplica_Empty();
+    void IdleReplica_LocalReplicaIsIdle();
+    void IdleReplica_LocalReplicaIsP();
+    void IdleReplica_LocalReplicaWIthIdle();
+    void IdleReplica_LocalReplicaWIthMultipleIdle();
+    void IdleReplica_LocalReplicaWIthConfiguration();
+    void IdleReplica_LocalReplicaDuringReconfiguration();
+    void Enumeration();
+    void ClearTest();
+};
 
-BOOST_AUTO_TEST_CASE(GetReplicaByNodeIdReturnsReplica)
+void Cases::GetReplicaByNodeIdReturnsReplica()
 {
     AddReplica(1);
     AddReplica(2);
@@ -154,7 +180,7 @@ BOOST_AUTO_TEST_CASE(GetReplicaByNodeIdReturnsReplica)
     }
 }
 
-BOOST_AUTO_TEST_CASE(GetReplicaByNodeIdNegativeTest)
+void Cases::GetReplicaByNodeIdNegativeTest()
 {
     auto const & constStore = holder_.ReplicaStoreObj;
 
@@ -181,7 +207,7 @@ BOOST_AUTO_TEST_CASE(GetReplicaByNodeIdNegativeTest)
     }
 }
 
-BOOST_AUTO_TEST_CASE(RemoveReplicaMakingVectorEmpty)
+void Cases::RemoveReplicaMakingVectorEmpty()
 {
     AddReplica(1);
 
@@ -190,7 +216,7 @@ BOOST_AUTO_TEST_CASE(RemoveReplicaMakingVectorEmpty)
     GetAndVerifyInvalid(1);
 }
 
-BOOST_AUTO_TEST_CASE(RemoveMiddleReplica)
+void Cases::RemoveMiddleReplica()
 {
     AddReplica(1);
     AddReplica(2);
@@ -203,7 +229,7 @@ BOOST_AUTO_TEST_CASE(RemoveMiddleReplica)
     GetAndVerifyExists(3);
 }
 
-BOOST_AUTO_TEST_CASE(RemoveManyReplicas)
+void Cases::RemoveManyReplicas()
 {
     AddReplicas(L"[P/P 1] [I/S 2] [N/I 3]");
 
@@ -213,7 +239,7 @@ BOOST_AUTO_TEST_CASE(RemoveManyReplicas)
     GetAndVerifyInvalid(3);
 }
 
-BOOST_AUTO_TEST_CASE(IsLocalReplica)
+void Cases::IsLocalReplica()
 {
     AddReplicas(L"[P/P 1] [I/S 2] [N/I 3]");
 
@@ -223,7 +249,7 @@ BOOST_AUTO_TEST_CASE(IsLocalReplica)
     VerifyIsLocalReplica(4, false);
 }
 
-BOOST_AUTO_TEST_CASE(ConfigurationReplicas_IS)
+void Cases::ConfigurationReplicas_IS()
 {
     AddReplicas(L"[P/P 1] [I/S 2] [S/S 3] [N/I 4]");
 
@@ -231,7 +257,7 @@ BOOST_AUTO_TEST_CASE(ConfigurationReplicas_IS)
     VerifyConfigurationRemoteReplicas({ 2, 3 });
 }
 
-BOOST_AUTO_TEST_CASE(ConfigurationReplicas_SN)
+void Cases::ConfigurationReplicas_SN()
 {
     AddReplicas(L"[P/P 1] [I/S 2] [S/N 3] [N/I 4]");
 
@@ -239,7 +265,7 @@ BOOST_AUTO_TEST_CASE(ConfigurationReplicas_SN)
     VerifyConfigurationRemoteReplicas({ 2, 3 });
 }
 
-BOOST_AUTO_TEST_CASE(ConfigurationReplicas_Swap)
+void Cases::ConfigurationReplicas_Swap()
 {
     AddReplicas(L"[P/S 1] [S/P 2]");
 
@@ -247,7 +273,7 @@ BOOST_AUTO_TEST_CASE(ConfigurationReplicas_Swap)
     VerifyConfigurationRemoteReplicas({ 2});
 }
 
-BOOST_AUTO_TEST_CASE(ConfigurationReplicas_IP)
+void Cases::ConfigurationReplicas_IP()
 {
     AddReplicas(L"[I/P 1] [S/S 2] [P/S 3]");
 
@@ -255,7 +281,7 @@ BOOST_AUTO_TEST_CASE(ConfigurationReplicas_IP)
     VerifyConfigurationRemoteReplicas({ 2, 3 });
 }
 
-BOOST_AUTO_TEST_CASE(ConfigurationReplicas_SI)
+void Cases::ConfigurationReplicas_SI()
 {
     AddReplicas(L"[S/P 1] [S/S 2] [S/I 3]");
 
@@ -263,7 +289,7 @@ BOOST_AUTO_TEST_CASE(ConfigurationReplicas_SI)
     VerifyConfigurationRemoteReplicas({ 2, 3 });
 }
 
-BOOST_AUTO_TEST_CASE(ConfigurationReplicas_PI)
+void Cases::ConfigurationReplicas_PI()
 {
     AddReplicas(L"[S/P 1] [S/S 2] [P/I 3] [I/S 4]");
 
@@ -271,48 +297,48 @@ BOOST_AUTO_TEST_CASE(ConfigurationReplicas_PI)
     VerifyConfigurationRemoteReplicas({ 2, 3, 4 });
 }
 
-BOOST_AUTO_TEST_CASE(IdleReplica_Empty)
+void Cases::IdleReplica_Empty()
 {
     VerifyIdleReplicas({});
 }
 
-BOOST_AUTO_TEST_CASE(IdleReplica_LocalReplicaIsIdle)
+void Cases::IdleReplica_LocalReplicaIsIdle()
 {
     AddReplicas(L"[N/I 1]");
     VerifyIdleReplicas({});
 }
 
-BOOST_AUTO_TEST_CASE(IdleReplica_LocalReplicaIsP)
+void Cases::IdleReplica_LocalReplicaIsP()
 {
     AddReplicas(L"[N/P 1]");
     VerifyIdleReplicas({});
 }
 
-BOOST_AUTO_TEST_CASE(IdleReplica_LocalReplicaWIthIdle)
+void Cases::IdleReplica_LocalReplicaWIthIdle()
 {
     AddReplicas(L"[N/P 1] [N/I 2]");
     VerifyIdleReplicas({2});
 }
 
-BOOST_AUTO_TEST_CASE(IdleReplica_LocalReplicaWIthMultipleIdle)
+void Cases::IdleReplica_LocalReplicaWIthMultipleIdle()
 {
     AddReplicas(L"[N/P 1] [N/I 2] [N/I 3]");
     VerifyIdleReplicas({ 2, 3 });
 }
 
-BOOST_AUTO_TEST_CASE(IdleReplica_LocalReplicaWIthConfiguration)
+void Cases::IdleReplica_LocalReplicaWIthConfiguration()
 {
     AddReplicas(L"[N/P 1] [N/S 2] [N/I 3]");
     VerifyIdleReplicas({ 3 });
 }
 
-BOOST_AUTO_TEST_CASE(IdleReplica_LocalReplicaDuringReconfiguration)
+void Cases::IdleReplica_LocalReplicaDuringReconfiguration()
 {
     AddReplicas(L"[P/P 1] [S/S 2] [S/I 3] [S/N 4] [I/S 5] [N/I 6]");
     VerifyIdleReplicas({ 6 });
 }
 
-BOOST_AUTO_TEST_CASE(Enumeration)
+void Cases::Enumeration()
 {
     AddReplicas(L"[P/P 1] [S/S 2]");
 
@@ -322,7 +348,7 @@ BOOST_AUTO_TEST_CASE(Enumeration)
     Verify({ 1, 2 }, store);
 }
 
-BOOST_AUTO_TEST_CASE(ClearTest)
+void Cases::ClearTest()
 {
     AddReplicas(L"[P/P 1] [S/S 2]");
 
@@ -330,7 +356,32 @@ BOOST_AUTO_TEST_CASE(ClearTest)
 
     Verify({}, holder_.ReplicaStoreObj);
 }
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestReplicaStoreSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestReplicaStoreSuite/GetReplicaByNodeIdReturnsReplica"_test = [] { Cases().GetReplicaByNodeIdReturnsReplica(); };
+    "Unit/TestReplicaStoreSuite/GetReplicaByNodeIdNegativeTest"_test = [] { Cases().GetReplicaByNodeIdNegativeTest(); };
+    "Unit/TestReplicaStoreSuite/RemoveReplicaMakingVectorEmpty"_test = [] { Cases().RemoveReplicaMakingVectorEmpty(); };
+    "Unit/TestReplicaStoreSuite/RemoveMiddleReplica"_test = [] { Cases().RemoveMiddleReplica(); };
+    "Unit/TestReplicaStoreSuite/RemoveManyReplicas"_test = [] { Cases().RemoveManyReplicas(); };
+    "Unit/TestReplicaStoreSuite/IsLocalReplica"_test = [] { Cases().IsLocalReplica(); };
+    "Unit/TestReplicaStoreSuite/ConfigurationReplicas_IS"_test = [] { Cases().ConfigurationReplicas_IS(); };
+    "Unit/TestReplicaStoreSuite/ConfigurationReplicas_SN"_test = [] { Cases().ConfigurationReplicas_SN(); };
+    "Unit/TestReplicaStoreSuite/ConfigurationReplicas_Swap"_test = [] { Cases().ConfigurationReplicas_Swap(); };
+    "Unit/TestReplicaStoreSuite/ConfigurationReplicas_IP"_test = [] { Cases().ConfigurationReplicas_IP(); };
+    "Unit/TestReplicaStoreSuite/ConfigurationReplicas_SI"_test = [] { Cases().ConfigurationReplicas_SI(); };
+    "Unit/TestReplicaStoreSuite/ConfigurationReplicas_PI"_test = [] { Cases().ConfigurationReplicas_PI(); };
+    "Unit/TestReplicaStoreSuite/IdleReplica_Empty"_test = [] { Cases().IdleReplica_Empty(); };
+    "Unit/TestReplicaStoreSuite/IdleReplica_LocalReplicaIsIdle"_test = [] { Cases().IdleReplica_LocalReplicaIsIdle(); };
+    "Unit/TestReplicaStoreSuite/IdleReplica_LocalReplicaIsP"_test = [] { Cases().IdleReplica_LocalReplicaIsP(); };
+    "Unit/TestReplicaStoreSuite/IdleReplica_LocalReplicaWIthIdle"_test = [] { Cases().IdleReplica_LocalReplicaWIthIdle(); };
+    "Unit/TestReplicaStoreSuite/IdleReplica_LocalReplicaWIthMultipleIdle"_test = [] { Cases().IdleReplica_LocalReplicaWIthMultipleIdle(); };
+    "Unit/TestReplicaStoreSuite/IdleReplica_LocalReplicaWIthConfiguration"_test = [] { Cases().IdleReplica_LocalReplicaWIthConfiguration(); };
+    "Unit/TestReplicaStoreSuite/IdleReplica_LocalReplicaDuringReconfiguration"_test = [] { Cases().IdleReplica_LocalReplicaDuringReconfiguration(); };
+    "Unit/TestReplicaStoreSuite/Enumeration"_test = [] { Cases().Enumeration(); };
+    "Unit/TestReplicaStoreSuite/ClearTest"_test = [] { Cases().ClearTest(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

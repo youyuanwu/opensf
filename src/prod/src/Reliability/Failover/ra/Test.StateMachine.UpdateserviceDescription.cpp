@@ -3,16 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/ActivityDescription.h"
 #include "Common/EnumTrace.h"
 #include "Storage.Api.OperationType.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -35,10 +40,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_UpdateServiceDescription
 {
 protected:
-    TestStateMachine_UpdateServiceDescription() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_UpdateServiceDescription() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_UpdateServiceDescription() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_UpdateServiceDescription() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void ReplicaDropUpdateServiceDescriptionFlagTestHelper(bool initialIsSet);
     void ReplicaDownUpdateServiceDescriptionFlagTestHelper(bool initialIsSet);
@@ -214,7 +219,7 @@ void TestStateMachine_UpdateServiceDescription::ExecuteStalenessTest(ServiceDesc
 {
 	auto & ft = scenarioTest_->GetFT(L"SP1");
 	bool result = ft.ValidateUpdateServiceDescription(newSD);
-	VERIFY_IS_FALSE(result);
+	expect(!(result)) << fatal;
 }
 
 void TestStateMachine_UpdateServiceDescription::ValidateMessageIsSent()
@@ -274,11 +279,60 @@ void TestStateMachine_UpdateServiceDescription::ValidateFlagState(bool expected,
 	Verify::AreEqual(expected, scenarioTest_->GetFT(shortName).LocalReplicaServiceDescriptionUpdatePending.IsSet, L"Flag state");
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_UpdateServiceDescriptionSuite,TestStateMachine_UpdateServiceDescription)
+namespace TestStateMachine_UpdateServiceDescriptionSuite
+{
+struct Cases : TestStateMachine_UpdateServiceDescription
+{
+    void UpdatedServiceDescriptionInMessageCausesUpdateToFT_ReplicaMessageBody();
+    void UpdatedServiceDescriptionInMessageCausesUpdateToFT_ConfigurationMessageBody();
+    void UpdatedServiceDescriptionInMessageCausesUpdateToFT_DeactivateMessageBody();
+    void UpdatedServiceDescriptionInMessageCausesUpdateToFT_ActivateMessageBody();
+    void UpdateServiceRequestTest();
+    void UpdateServiceRequestIfNoFTs();
+    void ReplyIsSentToFMM();
+    void ReplicaUpReplyInNormalListUpdatesServiceDescription();
+    void ReplicaUpReplyInDroppedListUpdatesServiceDescription();
+    void LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_NormalList();
+    void LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_DroppedList();
+    void Staleness_UpdateServiceDescriptionForDifferentServiceIsIgnored();
+    void Staleness_UpdateServiceDescriptionForDifferentInstanceIsIgnored();
+    void Staleness_UpdateServiceDescriptionForEqualVersionIsIgnored();
+    void Staleness_UpdateServiceDescriptionForLowerVersionIsIgnored();
+    void Update_MethodSetsTheServiceDescription();
+    void Flag_OnUpdateService_IsNotSet_IfReplicaIsDown();
+    void Flag_OnUpdateService_IsNotSet_IfReplicaIsClosed();
+    void Flag_OnUpdateService_IsNotSet_IfReplicaIsClosing();
+    void Flag_OnUpdateService_IsSet_IfReplicaIsOpeningWithSTR();
+    void Flag_OnUpdateService_IsNotSet_IfReplicaIsOpeningWithoutSTR();
+    void Flag_OnUpdateService_IsSet_IfRepliaIsOpen();
+    void Flag_OnUpdateService_IsSet_IfAlreadySet();
+    void Flag_OnSet_SendsMessageToRAP();
+    void Flag_OnNotBeingSet_DoesNotSendMessageToRAP();
+    void Flag_OnUpdateService_IfSet_SendsMessageToRAP();
+    void ReplicaClose_ResetsUpdatePendingFlag();
+    void ReplicaClose_DoesNotSetUpdatePendingFlag();
+    void ReplicaDrop_ResetsUpdatePendingFlag();
+    void ReplicaDrop_DoesNotSetUpdatePendingFlag();
+    void ReplicaDown_ResetsUpdatePendingFlag();
+    void ReplicaDown_DoesNotSetUpdatePendingFlag();
+    void MessageRetry_MessageIsNotSentIfFlagIsNotSet();
+    void MessageRetry_MessageIsSentIfFlagIsSet();
+    void BGMR_Hookup();
+    void Reply_RA_CanProcess_True_Hookup();
+    void Reply_RA_CanProcess_False_Hookup();
+    void Reply_CanProcess_False_Error();
+    void Reply_CanProcess_False_LowerVersion();
+    void Reply_CanProcess_False_FlagIsNotSet();
+    void Reply_CanProcess_False_ReplicaIdMismatch();
+    void Reply_CanProcess_False_ReplicaInstanceIdMismatch();
+    void Reply_CanProcess_Success();
+    void Reply_Process_UnsetsFlag();
+};
 
-BOOST_AUTO_TEST_CASE(UpdatedServiceDescriptionInMessageCausesUpdateToFT_ReplicaMessageBody)
+void Cases::UpdatedServiceDescriptionInMessageCausesUpdateToFT_ReplicaMessageBody()
 {
     // Simple test to ensure that the service description is updated
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
@@ -289,7 +343,7 @@ BOOST_AUTO_TEST_CASE(UpdatedServiceDescriptionInMessageCausesUpdateToFT_ReplicaM
     ValidateFlagStateAndVersion(true, L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(UpdatedServiceDescriptionInMessageCausesUpdateToFT_ConfigurationMessageBody)
+void Cases::UpdatedServiceDescriptionInMessageCausesUpdateToFT_ConfigurationMessageBody()
 {
     // Simple test to ensure that the service description is updated
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/I RD U N F 2:1]");
@@ -300,7 +354,7 @@ BOOST_AUTO_TEST_CASE(UpdatedServiceDescriptionInMessageCausesUpdateToFT_Configur
     ValidateFlagStateAndVersion(true, L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(UpdatedServiceDescriptionInMessageCausesUpdateToFT_DeactivateMessageBody)
+void Cases::UpdatedServiceDescriptionInMessageCausesUpdateToFT_DeactivateMessageBody()
 {
     // Simple test to ensure that the service description is updated
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 2:1 CM [N/N/S RD U N F 2:1] [N/N/P RD U N F 1:1]");
@@ -311,7 +365,7 @@ BOOST_AUTO_TEST_CASE(UpdatedServiceDescriptionInMessageCausesUpdateToFT_Deactiva
     ValidateFlagStateAndVersion(false, L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(UpdatedServiceDescriptionInMessageCausesUpdateToFT_ActivateMessageBody)
+void Cases::UpdatedServiceDescriptionInMessageCausesUpdateToFT_ActivateMessageBody()
 {
     // Simple test to ensure that the service description is updated
     scenarioTest_->AddFT(L"SP1", L"O None 411/411/412 2:1 CM [S/S/S RD U N F 2:1] [P/P/P RD U N F 1:1] [S/S/N RD U N F 3:1]");
@@ -322,7 +376,7 @@ BOOST_AUTO_TEST_CASE(UpdatedServiceDescriptionInMessageCausesUpdateToFT_Activate
     ValidateFlagStateAndVersion(true, L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(UpdateServiceRequestTest)
+void Cases::UpdateServiceRequestTest()
 {
     // Two FTs (SL1 and SL3) of the same service description (SL1)
     // SL3 is closed, SL1 is open
@@ -340,7 +394,7 @@ BOOST_AUTO_TEST_CASE(UpdateServiceRequestTest)
     scenarioTest_->ValidateFT(L"SL1", L"O None 000/000/411 1:1 CM2 [N/N/N RD U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(UpdateServiceRequestIfNoFTs)
+void Cases::UpdateServiceRequestIfNoFTs()
 {
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeUpdateServiceRequest>(L"SL1 2 1");
 
@@ -348,7 +402,7 @@ BOOST_AUTO_TEST_CASE(UpdateServiceRequestIfNoFTs)
     scenarioTest_->ValidateFMMessage<MessageType::NodeUpdateServiceReply>(L"SL1 2 1");
 }
 
-BOOST_AUTO_TEST_CASE(ReplyIsSentToFMM)
+void Cases::ReplyIsSentToFMM()
 {
     // For FM FT reply should be sent to FMM
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeUpdateServiceRequest>(L"FM 2 1");
@@ -357,7 +411,7 @@ BOOST_AUTO_TEST_CASE(ReplyIsSentToFMM)
     scenarioTest_->ValidateFmmMessage<MessageType::NodeUpdateServiceReply>(L"FM 2 1");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpReplyInNormalListUpdatesServiceDescription)
+void Cases::ReplicaUpReplyInNormalListUpdatesServiceDescription()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CMK [N/N/P SB U N F 1:1]");
 
@@ -367,7 +421,7 @@ BOOST_AUTO_TEST_CASE(ReplicaUpReplyInNormalListUpdatesServiceDescription)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:1 CM2 [N/N/P SB U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpReplyInDroppedListUpdatesServiceDescription)
+void Cases::ReplicaUpReplyInDroppedListUpdatesServiceDescription()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 S [N/N/P SB U N F 1:1]");
 
@@ -377,7 +431,7 @@ BOOST_AUTO_TEST_CASE(ReplicaUpReplyInDroppedListUpdatesServiceDescription)
     scenarioTest_->ValidateFT(L"SP1", L"C None 000/000/411 1:1 P2L");
 }
 
-BOOST_AUTO_TEST_CASE(LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_NormalList)
+void Cases::LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_NormalList()
 {
     // Local FT has version 3. Message has version 2
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CMK3 [N/N/P SB U N F 1:1]");
@@ -388,7 +442,7 @@ BOOST_AUTO_TEST_CASE(LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateService
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:1 CM3 [N/N/P SB U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_DroppedList)
+void Cases::LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_DroppedList()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 S3 [N/N/P SB U N F 1:1]");
 
@@ -397,7 +451,7 @@ BOOST_AUTO_TEST_CASE(LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateService
     scenarioTest_->ValidateFT(L"SP1", L"C None 000/000/411 1:1 P3L");
 }
 
-BOOST_AUTO_TEST_CASE(Staleness_UpdateServiceDescriptionForDifferentServiceIsIgnored)
+void Cases::Staleness_UpdateServiceDescriptionForDifferentServiceIsIgnored()
 {
     SetupFTForStalenessTest();
 
@@ -407,7 +461,7 @@ BOOST_AUTO_TEST_CASE(Staleness_UpdateServiceDescriptionForDifferentServiceIsIgno
     ExecuteStalenessTest(sd);
 }
 
-BOOST_AUTO_TEST_CASE(Staleness_UpdateServiceDescriptionForDifferentInstanceIsIgnored)
+void Cases::Staleness_UpdateServiceDescriptionForDifferentInstanceIsIgnored()
 {
     SetupFTForStalenessTest();
 
@@ -417,72 +471,72 @@ BOOST_AUTO_TEST_CASE(Staleness_UpdateServiceDescriptionForDifferentInstanceIsIgn
     ExecuteStalenessTest(sd);
 }
 
-BOOST_AUTO_TEST_CASE(Staleness_UpdateServiceDescriptionForEqualVersionIsIgnored)
+void Cases::Staleness_UpdateServiceDescriptionForEqualVersionIsIgnored()
 {
     ExecuteUpdateVersionBasedStalenessTest(2, 2);
 }
 
-BOOST_AUTO_TEST_CASE(Staleness_UpdateServiceDescriptionForLowerVersionIsIgnored)
+void Cases::Staleness_UpdateServiceDescriptionForLowerVersionIsIgnored()
 {
     ExecuteUpdateVersionBasedStalenessTest(3, 2);
 }
 
-BOOST_AUTO_TEST_CASE(Update_MethodSetsTheServiceDescription)
+void Cases::Update_MethodSetsTheServiceDescription()
 {
     SetupAndRunServiceDescriptionUpdateTest(L"C None 000/000/411 1:1 -");
     ValidateServiceDescriptionUpdated();
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IsNotSet_IfReplicaIsDown)
+void Cases::Flag_OnUpdateService_IsNotSet_IfReplicaIsDown()
 {
     RunServiceDescriptionFlagTest(L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]", false);
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IsNotSet_IfReplicaIsClosed)
+void Cases::Flag_OnUpdateService_IsNotSet_IfReplicaIsClosed()
 {
     RunServiceDescriptionFlagTest(L"C None 000/000/411 1:1 -", false);
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IsNotSet_IfReplicaIsClosing)
+void Cases::Flag_OnUpdateService_IsNotSet_IfReplicaIsClosing()
 {
     RunServiceDescriptionFlagTest(L"O None 000/000/411 1:1 HcCM [N/N/P RD U N F 1:1]", false);
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IsSet_IfReplicaIsOpeningWithSTR)
+void Cases::Flag_OnUpdateService_IsSet_IfReplicaIsOpeningWithSTR()
 {
     RunServiceDescriptionFlagTest(L"O None 000/000/411 1:1 SM [N/N/P RD U N F 1:1]", true);
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IsNotSet_IfReplicaIsOpeningWithoutSTR)
+void Cases::Flag_OnUpdateService_IsNotSet_IfReplicaIsOpeningWithoutSTR()
 {
     RunServiceDescriptionFlagTest(L"O None 000/000/411 1:1 S [N/N/P RD U N F 1:1]", false);
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IsSet_IfRepliaIsOpen)
+void Cases::Flag_OnUpdateService_IsSet_IfRepliaIsOpen()
 {
     RunServiceDescriptionFlagTest(L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]", true);
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IsSet_IfAlreadySet)
+void Cases::Flag_OnUpdateService_IsSet_IfAlreadySet()
 {
     RunServiceDescriptionFlagTest(L"O None 000/000/411 1:1 CMT [N/N/P RD U N F 1:1]", true);
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnSet_SendsMessageToRAP)
+void Cases::Flag_OnSet_SendsMessageToRAP()
 {
     SetupAndRunServiceDescriptionUpdateTest(L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
     ValidateMessageIsSent();
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnNotBeingSet_DoesNotSendMessageToRAP)
+void Cases::Flag_OnNotBeingSet_DoesNotSendMessageToRAP()
 {
     SetupAndRunServiceDescriptionUpdateTest(L"O None 000/000/411 1:1 CMHc [N/N/P RD U N F 1:1]");
 
     ValidateMessageIsNotSent();
 }
 
-BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IfSet_SendsMessageToRAP)
+void Cases::Flag_OnUpdateService_IfSet_SendsMessageToRAP()
 {
     // The scenario is that an update arrived from i1 to i2. Flag was set
     // Another update arrived from i2 to i3. Flag should stay set and message should be resent
@@ -491,49 +545,49 @@ BOOST_AUTO_TEST_CASE(Flag_OnUpdateService_IfSet_SendsMessageToRAP)
     ValidateMessageIsSent();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaClose_ResetsUpdatePendingFlag)
+void Cases::ReplicaClose_ResetsUpdatePendingFlag()
 {
     ReplicaCloseUpdateServiceDescriptionFlagTestHelper(true);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaClose_DoesNotSetUpdatePendingFlag)
+void Cases::ReplicaClose_DoesNotSetUpdatePendingFlag()
 {
     ReplicaCloseUpdateServiceDescriptionFlagTestHelper(false);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDrop_ResetsUpdatePendingFlag)
+void Cases::ReplicaDrop_ResetsUpdatePendingFlag()
 {
     ReplicaDropUpdateServiceDescriptionFlagTestHelper(true);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDrop_DoesNotSetUpdatePendingFlag)
+void Cases::ReplicaDrop_DoesNotSetUpdatePendingFlag()
 {
     ReplicaDropUpdateServiceDescriptionFlagTestHelper(false);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_ResetsUpdatePendingFlag)
+void Cases::ReplicaDown_ResetsUpdatePendingFlag()
 {
     ReplicaDownUpdateServiceDescriptionFlagTestHelper(true);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaDown_DoesNotSetUpdatePendingFlag)
+void Cases::ReplicaDown_DoesNotSetUpdatePendingFlag()
 {
     ReplicaDownUpdateServiceDescriptionFlagTestHelper(false);
 }
 
-BOOST_AUTO_TEST_CASE(MessageRetry_MessageIsNotSentIfFlagIsNotSet)
+void Cases::MessageRetry_MessageIsNotSentIfFlagIsNotSet()
 {
     PerformMessageRetryTest(true);
     ValidateMessageIsSent();
 }
 
-BOOST_AUTO_TEST_CASE(MessageRetry_MessageIsSentIfFlagIsSet)
+void Cases::MessageRetry_MessageIsSentIfFlagIsSet()
 {
     PerformMessageRetryTest(false);
     ValidateMessageIsNotSent();
 }
 
-BOOST_AUTO_TEST_CASE(BGMR_Hookup)
+void Cases::BGMR_Hookup()
 {
     SetupFTForMessageRetryTest(true);
 
@@ -542,47 +596,47 @@ BOOST_AUTO_TEST_CASE(BGMR_Hookup)
     ValidateMessageIsSent();
 }
 
-BOOST_AUTO_TEST_CASE(Reply_RA_CanProcess_True_Hookup)
+void Cases::Reply_RA_CanProcess_True_Hookup()
 {
     RunMessageReplyRAHookupTest(SuccessUpdateServiceDescriptionReply, false);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_RA_CanProcess_False_Hookup)
+void Cases::Reply_RA_CanProcess_False_Hookup()
 {
     RunMessageReplyRAHookupTest(L"000/411 [N/P RD U 1:1] 2 GlobalLeaseLost", true);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_CanProcess_False_Error)
+void Cases::Reply_CanProcess_False_Error()
 {
     RunMessageReplyCanProcessTest(L"000/411 [N/P RD U 1:1] 2 GlobalLeaseLost", false);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_CanProcess_False_LowerVersion)
+void Cases::Reply_CanProcess_False_LowerVersion()
 {
     RunMessageReplyCanProcessTest(L"000/411 [N/P RD U 1:1] 1 Success", false);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_CanProcess_False_FlagIsNotSet)
+void Cases::Reply_CanProcess_False_FlagIsNotSet()
 {
     RunMessageReplyCanProcessTest(SuccessUpdateServiceDescriptionReply, false, false /* initial Flag State */);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_CanProcess_False_ReplicaIdMismatch)
+void Cases::Reply_CanProcess_False_ReplicaIdMismatch()
 {
     RunMessageReplyCanProcessTest(L"000/411 [N/P RD U 2:1] 2 Success", false);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_CanProcess_False_ReplicaInstanceIdMismatch)
+void Cases::Reply_CanProcess_False_ReplicaInstanceIdMismatch()
 {
     RunMessageReplyCanProcessTest(L"000/411 [N/P RD U 1:2] 2 Success", false);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_CanProcess_Success)
+void Cases::Reply_CanProcess_Success()
 {
     RunMessageReplyCanProcessTest(SuccessUpdateServiceDescriptionReply, true);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_Process_UnsetsFlag)
+void Cases::Reply_Process_UnsetsFlag()
 {
     SetupFTForMessageReplyTest(true);
 
@@ -597,8 +651,56 @@ BOOST_AUTO_TEST_CASE(Reply_Process_UnsetsFlag)
     ValidateFlagState(false, L"SP1.2");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_UpdateServiceDescriptionSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/UpdatedServiceDescriptionInMessageCausesUpdateToFT_ReplicaMessageBody"_test = [] { Cases().UpdatedServiceDescriptionInMessageCausesUpdateToFT_ReplicaMessageBody(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/UpdatedServiceDescriptionInMessageCausesUpdateToFT_ConfigurationMessageBody"_test = [] { Cases().UpdatedServiceDescriptionInMessageCausesUpdateToFT_ConfigurationMessageBody(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/UpdatedServiceDescriptionInMessageCausesUpdateToFT_DeactivateMessageBody"_test = [] { Cases().UpdatedServiceDescriptionInMessageCausesUpdateToFT_DeactivateMessageBody(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/UpdatedServiceDescriptionInMessageCausesUpdateToFT_ActivateMessageBody"_test = [] { Cases().UpdatedServiceDescriptionInMessageCausesUpdateToFT_ActivateMessageBody(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/UpdateServiceRequestTest"_test = [] { Cases().UpdateServiceRequestTest(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/UpdateServiceRequestIfNoFTs"_test = [] { Cases().UpdateServiceRequestIfNoFTs(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplyIsSentToFMM"_test = [] { Cases().ReplyIsSentToFMM(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplicaUpReplyInNormalListUpdatesServiceDescription"_test = [] { Cases().ReplicaUpReplyInNormalListUpdatesServiceDescription(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplicaUpReplyInDroppedListUpdatesServiceDescription"_test = [] { Cases().ReplicaUpReplyInDroppedListUpdatesServiceDescription(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_NormalList"_test = [] { Cases().LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_NormalList(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_DroppedList"_test = [] { Cases().LowerServiceDescriptionInReplicaUpReplyDoesNotUpdateServiceDescription_DroppedList(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Staleness_UpdateServiceDescriptionForDifferentServiceIsIgnored"_test = [] { Cases().Staleness_UpdateServiceDescriptionForDifferentServiceIsIgnored(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Staleness_UpdateServiceDescriptionForDifferentInstanceIsIgnored"_test = [] { Cases().Staleness_UpdateServiceDescriptionForDifferentInstanceIsIgnored(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Staleness_UpdateServiceDescriptionForEqualVersionIsIgnored"_test = [] { Cases().Staleness_UpdateServiceDescriptionForEqualVersionIsIgnored(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Staleness_UpdateServiceDescriptionForLowerVersionIsIgnored"_test = [] { Cases().Staleness_UpdateServiceDescriptionForLowerVersionIsIgnored(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Update_MethodSetsTheServiceDescription"_test = [] { Cases().Update_MethodSetsTheServiceDescription(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnUpdateService_IsNotSet_IfReplicaIsDown"_test = [] { Cases().Flag_OnUpdateService_IsNotSet_IfReplicaIsDown(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnUpdateService_IsNotSet_IfReplicaIsClosed"_test = [] { Cases().Flag_OnUpdateService_IsNotSet_IfReplicaIsClosed(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnUpdateService_IsNotSet_IfReplicaIsClosing"_test = [] { Cases().Flag_OnUpdateService_IsNotSet_IfReplicaIsClosing(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnUpdateService_IsSet_IfReplicaIsOpeningWithSTR"_test = [] { Cases().Flag_OnUpdateService_IsSet_IfReplicaIsOpeningWithSTR(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnUpdateService_IsNotSet_IfReplicaIsOpeningWithoutSTR"_test = [] { Cases().Flag_OnUpdateService_IsNotSet_IfReplicaIsOpeningWithoutSTR(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnUpdateService_IsSet_IfRepliaIsOpen"_test = [] { Cases().Flag_OnUpdateService_IsSet_IfRepliaIsOpen(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnUpdateService_IsSet_IfAlreadySet"_test = [] { Cases().Flag_OnUpdateService_IsSet_IfAlreadySet(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnSet_SendsMessageToRAP"_test = [] { Cases().Flag_OnSet_SendsMessageToRAP(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnNotBeingSet_DoesNotSendMessageToRAP"_test = [] { Cases().Flag_OnNotBeingSet_DoesNotSendMessageToRAP(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Flag_OnUpdateService_IfSet_SendsMessageToRAP"_test = [] { Cases().Flag_OnUpdateService_IfSet_SendsMessageToRAP(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplicaClose_ResetsUpdatePendingFlag"_test = [] { Cases().ReplicaClose_ResetsUpdatePendingFlag(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplicaClose_DoesNotSetUpdatePendingFlag"_test = [] { Cases().ReplicaClose_DoesNotSetUpdatePendingFlag(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplicaDrop_ResetsUpdatePendingFlag"_test = [] { Cases().ReplicaDrop_ResetsUpdatePendingFlag(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplicaDrop_DoesNotSetUpdatePendingFlag"_test = [] { Cases().ReplicaDrop_DoesNotSetUpdatePendingFlag(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplicaDown_ResetsUpdatePendingFlag"_test = [] { Cases().ReplicaDown_ResetsUpdatePendingFlag(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/ReplicaDown_DoesNotSetUpdatePendingFlag"_test = [] { Cases().ReplicaDown_DoesNotSetUpdatePendingFlag(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/MessageRetry_MessageIsNotSentIfFlagIsNotSet"_test = [] { Cases().MessageRetry_MessageIsNotSentIfFlagIsNotSet(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/MessageRetry_MessageIsSentIfFlagIsSet"_test = [] { Cases().MessageRetry_MessageIsSentIfFlagIsSet(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/BGMR_Hookup"_test = [] { Cases().BGMR_Hookup(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_RA_CanProcess_True_Hookup"_test = [] { Cases().Reply_RA_CanProcess_True_Hookup(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_RA_CanProcess_False_Hookup"_test = [] { Cases().Reply_RA_CanProcess_False_Hookup(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_CanProcess_False_Error"_test = [] { Cases().Reply_CanProcess_False_Error(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_CanProcess_False_LowerVersion"_test = [] { Cases().Reply_CanProcess_False_LowerVersion(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_CanProcess_False_FlagIsNotSet"_test = [] { Cases().Reply_CanProcess_False_FlagIsNotSet(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_CanProcess_False_ReplicaIdMismatch"_test = [] { Cases().Reply_CanProcess_False_ReplicaIdMismatch(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_CanProcess_False_ReplicaInstanceIdMismatch"_test = [] { Cases().Reply_CanProcess_False_ReplicaInstanceIdMismatch(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_CanProcess_Success"_test = [] { Cases().Reply_CanProcess_Success(); };
+    "StateMachine/TestStateMachine_UpdateServiceDescriptionSuite/Reply_Process_UnsetsFlag"_test = [] { Cases().Reply_Process_UnsetsFlag(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 #pragma endregion

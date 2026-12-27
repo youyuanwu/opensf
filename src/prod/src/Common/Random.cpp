@@ -5,21 +5,20 @@
 
 #include "Common/Random.h"
 
+#include <atomic>
 #include <cstdlib>
 #include <stddef.h>
 #include <vector>
-#include <windows.h>
 #include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
 
 namespace Common
 {
 
-    __volatile LONG Random::StaticSeed = static_cast<LONG>(Stopwatch::Now().Ticks / 10000);
-
     Random::Random()
     {
-        Reseed( InterlockedIncrement( &StaticSeed ));
+        static std::atomic<int32> seed{static_cast<int32>(Stopwatch::Now().Ticks / 10000)};
+        Reseed(++seed);
     }
 
     Random::Random( int Seed )

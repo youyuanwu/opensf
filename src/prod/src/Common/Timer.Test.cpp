@@ -14,18 +14,20 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 
 using namespace std;
 
 namespace Common
 {
-    BOOST_AUTO_TEST_SUITE2(TimerTests)
+    Common::StringLiteral const TraceType("TimerTests");
+    namespace TimerTests
+    {
 
     void BasicTest(TimeSpan dueTime)
     {
@@ -41,7 +43,7 @@ namespace Common
             {
                 ++ callCounter;
                 callbackReadyToComplete.Set();
-                VERIFY_IS_TRUE(callbackAllowedToComplete.WaitOne(TimeSpan::FromSeconds(30)));
+                expect(callbackAllowedToComplete.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
                 callbackCompleted.Set();
             });
 
@@ -49,14 +51,14 @@ namespace Common
 
         callbackReadyToComplete.WaitOne();
         Trace.WriteInfo(TraceType, "callbackReadyToComplete.WaitOne() returned");
-        VERIFY_IS_TRUE(callCounter.load() == 1);
+        expect(callCounter.load() == 1) << fatal;
 
         callbackAllowedToComplete.Set();
 
         timer->Cancel();
         timer.reset();
 
-        VERIFY_IS_TRUE(callbackCompleted.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(callbackCompleted.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
     }
 
     void TestCancelInCallback()
@@ -83,7 +85,7 @@ namespace Common
         timer.reset();
         LONG refCount = timer.use_count();
         Trace.WriteNoise(TraceType, "timer refCount = {0}", refCount);
-        VERIFY_IS_TRUE(refCount <= 1);
+        expect(refCount <= 1) << fatal;
     }
 
     void TestRecurringNoConcurrency()
@@ -109,7 +111,7 @@ namespace Common
 
         taskCompleted->WaitOne();
         Trace.WriteNoise(TraceType, "taskCompleted.WaitOne() returned");
-        VERIFY_IS_TRUE(callCounter->load() == total);
+        expect(callCounter->load() == total) << fatal;
 
         timer->Cancel();
     }
@@ -140,13 +142,13 @@ namespace Common
                 }
             }, false);
         timer->Change(Common::TimeSpan::Zero, Common::TimeSpan::FromMilliseconds(1));
-        VERIFY_IS_TRUE(taskCompleted->WaitOne(TimeSpan::FromSeconds(30)));
+        expect(taskCompleted->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
 #ifdef PLATFORM_UNIX
         // POSIX timer does not support wait for callback completion
-        VERIFY_IS_TRUE(callCounter->load() >= total);
+        expect(callCounter->load() >= total) << fatal;
 #else
-        VERIFY_IS_TRUE(callCounter->load() == total);
+        expect(callCounter->load() == total) << fatal;
 #endif
     }
 
@@ -214,7 +216,7 @@ namespace Common
         timer->Change(Common::TimeSpan::Zero, Common::TimeSpan::FromMilliseconds(1));
         taskCompleted->WaitOne();
         Trace.WriteNoise(TraceType, "taskCompleted.WaitOne() returned");
-        VERIFY_IS_TRUE(callCounter->load() == teamSize + teamSize);
+        expect(callCounter->load() == teamSize + teamSize) << fatal;
         timer->Cancel();
         Trace.WriteNoise(TraceType, "timer cancelled");
     }
@@ -287,8 +289,8 @@ namespace Common
         timer->Change(Common::TimeSpan::Zero, Common::TimeSpan::FromMilliseconds(1));
         taskCompleted->WaitOne();
         Trace.WriteNoise(TraceType, "taskCompleted.WaitOne() returned");
-        VERIFY_IS_TRUE(callCounter->load() == teamSize + teamSize);
-        VERIFY_IS_TRUE(timerCanceled->load());
+        expect(callCounter->load() == teamSize + teamSize) << fatal;
+        expect(timerCanceled->load()) << fatal;
     }
 
 
@@ -297,9 +299,9 @@ namespace Common
 #include <unistd.h>
 #include <sys/syscall.h>
 
-    BOOST_AUTO_TEST_CASE(BasicTest_AlwaysQueue)
+    static void BasicTest_AlwaysQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 0;
@@ -307,12 +309,12 @@ namespace Common
 
         BasicTest(TimeSpan::Zero);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestOneTickDueTime_AlwaysQueue)
+    static void TestOneTickDueTime_AlwaysQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 0;
@@ -320,12 +322,12 @@ namespace Common
 
         BasicTest(TimeSpan::FromTicks(1));
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerCancelInCallback_AlwaysQueue)
+    static void TestTimerCancelInCallback_AlwaysQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 0;
@@ -333,12 +335,12 @@ namespace Common
 
         TestCancelInCallback();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerRecurringNoConcurrency_AlwaysQueue)
+    static void TestTimerRecurringNoConcurrency_AlwaysQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 0;
@@ -346,12 +348,12 @@ namespace Common
 
         TestRecurringNoConcurrency();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerRecurringNoConcurrencyCancelInCallback_AlwaysQueue)
+    static void TestTimerRecurringNoConcurrencyCancelInCallback_AlwaysQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 0;
@@ -359,12 +361,12 @@ namespace Common
 
         TestRecurringNoConcurrencyCancelInCallback();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerRecurringWithConcurrency_AlwaysQueue)
+    static void TestTimerRecurringWithConcurrency_AlwaysQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 0;
@@ -372,12 +374,12 @@ namespace Common
 
         TestRecurringWithConcurrency();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerRecurringWithConcurrencyCancelInCallback_AlwaysQueue)
+    static void TestTimerRecurringWithConcurrencyCancelInCallback_AlwaysQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 0;
@@ -385,7 +387,7 @@ namespace Common
 
         TestRecurringWithConcurrencyCancelInCallback();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     void ScaleTestFunc(TimeSpan dueTime, bool limitToOneShot)
@@ -426,7 +428,7 @@ namespace Common
         bool expectComplete = (dueTime < CompletionWait); 
         if (expectComplete)
         {
-            BOOST_REQUIRE(allCompleted.WaitOne(CompletionWait));
+            expect(allCompleted.WaitOne(CompletionWait)) << fatal;
         }
         auto afterWait = Stopwatch::Now();
 
@@ -458,26 +460,26 @@ namespace Common
 
         auto timerCountAfter = Timer::ObjCount.load();
         Trace.WriteInfo(TraceType, "timerCount after = {0}", timerCountAfter);
-        VERIFY_IS_TRUE(timerCountBefore >= timerCountAfter);
+        expect(timerCountBefore >= timerCountAfter) << fatal;
 
         if (expectComplete)
         {
-            BOOST_REQUIRE(callCount.load() == timerCount); //make sure callback is not called more than requested
+            expect(callCount.load() == timerCount) << fatal; //make sure callback is not called more than requested
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleTest)
+    static void ScaleTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         ScaleTestFunc(TimeSpan::Zero, false);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleTest_AlwaysQueue)
+    static void ScaleTest_AlwaysQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 0;
@@ -485,12 +487,12 @@ namespace Common
 
         ScaleTestFunc(TimeSpan::Zero, false);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleTest_MayQueue)
+    static void ScaleTest_MayQueue()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = CommonConfig::GetConfig().PosixTimerLimit;
         CommonConfig::GetConfig().PosixTimerLimit = 10;
@@ -498,32 +500,32 @@ namespace Common
 
         ScaleTestFunc(TimeSpan::Zero, false);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleTest_LimitToOneShot)
+    static void ScaleTest_LimitToOneShot()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         ScaleTestFunc(TimeSpan::Zero, true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ScaleTest_LimitToOneShot2)
+    static void ScaleTest_LimitToOneShot2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         ScaleTestFunc(TimeSpan::FromSeconds(100), true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #endif
 
-    BOOST_AUTO_TEST_CASE(TestTimerWaitOnCancel)
+    static void TestTimerWaitOnCancel()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Common::atomic_long callCounter(0);
         Common::AutoResetEvent callbackStarted(false);
@@ -539,20 +541,20 @@ namespace Common
 
         timer->SetCancelWait();
         timer->Change(Common::TimeSpan::Zero);
-        VERIFY_IS_TRUE(callbackStarted.WaitOne(Common::TimeSpan::FromSeconds(30)));
+        expect(callbackStarted.WaitOne(Common::TimeSpan::FromSeconds(30))) << fatal;
         timer->Cancel();
         timer.reset();
 
         auto callCounterValue = callCounter.load();
         Trace.WriteInfo(TraceType, "callCounter = {0}", callCounterValue);
-        BOOST_REQUIRE_EQUAL(callCounterValue, 1); 
+        expect(callCounterValue == 1) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerWaitOnCancel2)
+    static void TestTimerWaitOnCancel2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Common::atomic_long callCounter(0);
         Common::AutoResetEvent callbackStarted(false);
@@ -568,20 +570,20 @@ namespace Common
 
         timer->SetCancelWait();
         timer->Change(TimeSpan::Zero, TimeSpan::FromMilliseconds(1));
-        VERIFY_IS_TRUE(callbackStarted.WaitOne(Common::TimeSpan::FromSeconds(30)));
+        expect(callbackStarted.WaitOne(Common::TimeSpan::FromSeconds(30))) << fatal;
         timer->Cancel();
         timer.reset();
 
         auto callCounterValue = callCounter.load();
         Trace.WriteInfo(TraceType, "callCounter = {0}", callCounterValue);
-        BOOST_REQUIRE(callCounterValue >= 1);
+        expect(callCounterValue >= 1) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerWaitOnCancelFromCallback)
+    static void TestTimerWaitOnCancelFromCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Common::AutoResetEvent callbackCompleted(false);
         TimerSPtr timer = Timer::Create(
@@ -596,67 +598,67 @@ namespace Common
 
         timer->SetCancelWait();
         timer->Change(Common::TimeSpan::Zero);
-        VERIFY_IS_TRUE(callbackCompleted.WaitOne(Common::TimeSpan::FromSeconds(30)));
+        expect(callbackCompleted.WaitOne(Common::TimeSpan::FromSeconds(30))) << fatal;
         timer.reset();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestOneTickDueTime)
+    static void TestOneTickDueTime()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTest(TimeSpan::FromTicks(1));
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerCancelInCallback)
+    static void TestTimerCancelInCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         TestCancelInCallback();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerRecurringNoConcurrency)
+    static void TestTimerRecurringNoConcurrency()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         TestRecurringNoConcurrency();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerRecurringNoConcurrencyCancelInCallback)
+    static void TestTimerRecurringNoConcurrencyCancelInCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         TestRecurringNoConcurrencyCancelInCallback();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerRecurringWithConcurrency)
+    static void TestTimerRecurringWithConcurrency()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         TestRecurringWithConcurrency();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerRecurringWithConcurrencyCancelInCallback)
+    static void TestTimerRecurringWithConcurrencyCancelInCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         TestRecurringWithConcurrencyCancelInCallback();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerChangingDueTimeBeforeFiring)
+    static void TestTimerChangingDueTimeBeforeFiring()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Common::atomic_long callCounter(0);
         shared_ptr<ManualResetEvent> callbackReadyToComplete = make_shared<ManualResetEvent>(false);
@@ -667,7 +669,7 @@ namespace Common
             {
                 ++ callCounter;
                 callbackReadyToComplete->Set();
-                VERIFY_IS_TRUE(callbackAllowedToComplete->WaitOne(TimeSpan::FromSeconds(30)));
+                expect(callbackAllowedToComplete->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
             });
 
         timer->Change(Common::TimeSpan::FromSeconds(3));
@@ -675,18 +677,18 @@ namespace Common
 
         callbackAllowedToComplete->Set();
 
-        VERIFY_IS_TRUE(callbackReadyToComplete->WaitOne(TimeSpan::FromSeconds(30)));
-        VERIFY_IS_TRUE(callCounter.load() == 1);
+        expect(callbackReadyToComplete->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
+        expect(callCounter.load() == 1) << fatal;
 
         timer->Cancel();
         timer.reset();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerChangingDueTimeInCallback)
+    static void TestTimerChangingDueTimeInCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const LONG totalExpected = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
@@ -713,14 +715,14 @@ namespace Common
         taskCompleted->WaitOne();
         timer->Cancel();
         Trace.WriteInfo(TraceType, "callCounter = {0}", callCounter->load());
-        VERIFY_IS_TRUE(callCounter->load() == totalExpected);
+        expect(callCounter->load() == totalExpected) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TestTimerChangingDueTimeInCallbackCancelInCallback)
+    static void TestTimerChangingDueTimeInCallbackCancelInCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const LONG totalExpected = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
@@ -749,21 +751,53 @@ namespace Common
         timer->Change(Common::TimeSpan::Zero);
         taskCompleted->WaitOne();
         Trace.WriteInfo(TraceType, "callCounter = {0}", callCounter->load());
-        VERIFY_IS_TRUE(callCounter->load() == totalExpected);
+        expect(callCounter->load() == totalExpected) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 
-    BOOST_AUTO_TEST_CASE(CancelWithoutStart)
+    static void CancelWithoutStart()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         TimerSPtr timer = Timer::Create(TimerTagDefault, [](TimerSPtr const &) {});
         timer->Cancel();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TimerTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+#ifdef PLATFORM_UNIX
+        "TimerTests/BasicTest_AlwaysQueue"_test = BasicTest_AlwaysQueue;
+        "TimerTests/TestOneTickDueTime_AlwaysQueue"_test = TestOneTickDueTime_AlwaysQueue;
+        "TimerTests/TestTimerCancelInCallback_AlwaysQueue"_test = TestTimerCancelInCallback_AlwaysQueue;
+        "TimerTests/TestTimerRecurringNoConcurrency_AlwaysQueue"_test = TestTimerRecurringNoConcurrency_AlwaysQueue;
+        "TimerTests/TestTimerRecurringNoConcurrencyCancelInCallback_AlwaysQueue"_test = TestTimerRecurringNoConcurrencyCancelInCallback_AlwaysQueue;
+        "TimerTests/TestTimerRecurringWithConcurrency_AlwaysQueue"_test = TestTimerRecurringWithConcurrency_AlwaysQueue;
+        "TimerTests/TestTimerRecurringWithConcurrencyCancelInCallback_AlwaysQueue"_test = TestTimerRecurringWithConcurrencyCancelInCallback_AlwaysQueue;
+        boost::ut::tag("manual") / "TimerTests/ScaleTest"_test = ScaleTest;
+        boost::ut::tag("manual") / "TimerTests/ScaleTest_AlwaysQueue"_test = ScaleTest_AlwaysQueue;
+        boost::ut::tag("manual") / "TimerTests/ScaleTest_MayQueue"_test = ScaleTest_MayQueue;
+        boost::ut::tag("manual") / "TimerTests/ScaleTest_LimitToOneShot"_test = ScaleTest_LimitToOneShot;
+        boost::ut::tag("manual") / "TimerTests/ScaleTest_LimitToOneShot2"_test = ScaleTest_LimitToOneShot2;
+#endif
+        "TimerTests/TestTimerWaitOnCancel"_test = TestTimerWaitOnCancel;
+        "TimerTests/TestTimerWaitOnCancel2"_test = TestTimerWaitOnCancel2;
+        "TimerTests/TestTimerWaitOnCancelFromCallback"_test = TestTimerWaitOnCancelFromCallback;
+        "TimerTests/TestOneTickDueTime"_test = TestOneTickDueTime;
+        "TimerTests/TestTimerCancelInCallback"_test = TestTimerCancelInCallback;
+        "TimerTests/TestTimerRecurringNoConcurrency"_test = TestTimerRecurringNoConcurrency;
+        "TimerTests/TestTimerRecurringNoConcurrencyCancelInCallback"_test = TestTimerRecurringNoConcurrencyCancelInCallback;
+        "TimerTests/TestTimerRecurringWithConcurrency"_test = TestTimerRecurringWithConcurrency;
+        "TimerTests/TestTimerRecurringWithConcurrencyCancelInCallback"_test = TestTimerRecurringWithConcurrencyCancelInCallback;
+        "TimerTests/TestTimerChangingDueTimeBeforeFiring"_test = TestTimerChangingDueTimeBeforeFiring;
+        "TimerTests/TestTimerChangingDueTimeInCallback"_test = TestTimerChangingDueTimeInCallback;
+        "TimerTests/TestTimerChangingDueTimeInCallbackCancelInCallback"_test = TestTimerChangingDueTimeInCallbackCancelInCallback;
+        "TimerTests/CancelWithoutStart"_test = CancelWithoutStart;
+    };
+    }
 }

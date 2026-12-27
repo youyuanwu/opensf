@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include <thread>
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Environment.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
@@ -20,9 +18,12 @@
 #include "Common/CryptoTest.h"
 #include "Common/Types.h"
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
@@ -136,25 +137,108 @@ namespace Transport
         bool IsAdmin;
     };
 
-    BOOST_FIXTURE_TEST_SUITE2(SecSuite, SecureTransportTests)
-
-    BOOST_AUTO_TEST_CASE(X509Test_SelfSigned_Ipv4)
+    Common::StringLiteral const TraceType("SecSuite");
+    namespace SecSuite
     {
-        ENTER;
+    struct Cases : SecureTransportTests
+    {
+        void X509Test_SelfSigned_Ipv4();
+        void X509Test_SelfSigned_Ipv6();
+        void X509Test_SelfSigned_ChainValidation1();
+        void X509Test_SelfSigned_ChainValidation2();
+        void X509Test_Expired();
+        void X509Test_CertRefresh_LoadByName();
+        void ClaimsAuthWithServerThumbprint();
+        void ClaimsAuthWithServerThumbprint2();
+        void ClaimsTokenErrorTest();
+        void ClaimsTokenExpirationTest();
+        void X509_ImplicitPeerTrust_Enabled();
+        void X509_ImplicitPeerTrust_Disabled();
+        void X509_ImplicitPeerTrust_Disabled2();
+        void LeaseTransportMode();
+        void X509ManyMessage_SelfSignedTest();
+        void ClaimsAuthTestsWithClientRoles();
+        void ClaimsAuthTestsWithClientRolesAndIssuerStores();
+        void X509Test_CertRefresh_IssuerStore();
+        void X509TestCASignedCerts_ClientCert();
+        void FramingProtectionEnabledByConfig();
+        void FramingProtectionEnabled_OneSided1();
+        void FramingProtectionEnabled_OneSided2();
+        void FramingProtectionEnabledByConfig_ManyMessages();
+        void FramingProtectionEnabledByConfig_ManySmallMessages();
+        void FramingProtectionEnabled_Negotiate_ByConfig_EncryptAndSign();
+        void FramingProtectionEnabled_Negotiate_ByConfig_Sign();
+        void FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_1();
+        void FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_2();
+        void FramingProtectionEnabled_Negotiate_OneSided_Sign_1();
+        void FramingProtectionEnabled_Negotiate_OneSided_Sign_2();
+        void FramingProtectionEnabled_Negotiate_ManyMessages_EncryptAndSign();
+        void FramingProtectionEnabled_Negotiate_ManySmallMessages_EncryptAndSign();
+        void FramingProtectionEnabled_Negotiate_ManyMessages_Sign();
+        void FramingProtectionEnabled_Negotiate_ManySmallMessages_Sign();
+        void NonX509SenderWithX509ReceiverTest();
+        void ConnectionDeniedTest();
+        void SecureMessageSendCallBackTest();
+        void ClientServerMessageSizeLimitTest_X509_WithoutClientRole1();
+        void ClientServerMessageSizeLimitTest_X509_WithoutClientRole2();
+        void ClientServerMessageSizeLimitTest_X509_WithoutClientRole3();
+        void ClientServerMessageSizeLimitTest_X509_WithoutClientRole4();
+        void ClientServerMessageSizeLimitTest_X509_ClientRoleEnabled();
+        void ReplyBeyondClientLimit();
+        void ReplyBeyondServerSideLimit();
+        void EncryptionTestsX509();
+        void AdminRoleTestX509_ClientRoleDisabled();
+        void AdminRoleTestX509_IncorrectId();
+        void NegotiationTimeoutTestSsl();
+        void AdminRoleTestX509_CorrectId();
+        void TcpIPv4NegotiateSspiIntegrityTest();
+        void TcpIPv6NegotiateSspiIntegrityTest();
+        void TcpIPv4NegotiateSspiEncryptionTest();
+        void TcpIPv6NegotiateSspiEncryptionTest();
+        void TcpIPv4KerberosSspiIntegrityTest();
+        void TcpIPv6KerberosSspiIntegrityTest();
+        void TcpIPv4KerberosSspiEncryptionTest();
+        void TcpIPv6KerberosSspiEncryptionTest();
+        void SignTestsWithDeletedHeaders();
+        void AdminRoleTestKerberos_ClientRoleDisabled();
+        void AdminRoleTestKerberos_CorrectId();
+        void AdminRoleTestKerberos_IncorrectId();
+        void NegotiationTimeoutTestKerb();
+        void X509CertIssuerMatchTest1();
+        void X509CertIssuerMatchTest2();
+        void X509CertIssuerMatchTest3();
+        void X509CertIssuerMatchTest_UntrustedRoot();
+        void SecurityProviderMismatchTest();
+        void X509_LoadByThumbprint_DoubleLoad();
+        void X509_LoadByTwoCommonNames();
+        void X509_LoadByTwoCommonNames2();
+        void X509_LoadByTwoCommonNames3();
+        void X509_LoadByTwoCommonNames4();
+        void X509_LoadByTwoCommonNames5();
+        void X509_LoadByTwoThumbprints();
+        void X509_LoadByTwoThumbprints2();
+        void X509_LoadByTwoThumbprints3();
+        void X509_LoadByTwoThumbprints4();
+        void X509_LoadByTwoThumbprints5();
+    };
+
+    void Cases::X509Test_SelfSigned_Ipv4()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         X509Test_SelfSigned(L"127.0.0.1:0", L"127.0.0.1:0");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509Test_SelfSigned_Ipv6)
+    void Cases::X509Test_SelfSigned_Ipv6()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         X509Test_SelfSigned(L"[::1]:0", L"[0:0:0:0:0:0:0:1]:0");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509Test_SelfSigned_ChainValidation1)
+    void Cases::X509Test_SelfSigned_ChainValidation1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test with self-signed certs, with chain validation enabled, failure expected" << endl;
 
@@ -179,12 +263,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings, true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509Test_SelfSigned_ChainValidation2)
+    void Cases::X509Test_SelfSigned_ChainValidation2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test with self-signed certs, chain validation required, failure expected" << endl;
 
@@ -207,12 +291,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings, true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509Test_Expired)
+    void Cases::X509Test_Expired()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test with expired certs, failure expected" << endl;
 
@@ -239,12 +323,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings, true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509Test_CertRefresh_LoadByName)
+    void Cases::X509Test_CertRefresh_LoadByName()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto savedRefreshInterval = SecurityConfig::GetConfig().CertificateMonitorInterval;
         SecurityConfig::GetConfig().CertificateMonitorInterval = TimeSpan::FromSeconds(3);
@@ -264,10 +348,10 @@ namespace Transport
         auto sender = DatagramTransportFactory::CreateTcp(L"127.0.0.1:0");
         auto receiver = DatagramTransportFactory::CreateTcp(L"127.0.0.1:0");
 
-        VERIFY_IS_TRUE(sender->SetSecurity(secSettings).IsSuccess());
-        VERIFY_IS_TRUE(receiver->SetSecurity(secSettings).IsSuccess());
+        expect(sender->SetSecurity(secSettings).IsSuccess()) << fatal;
+        expect(receiver->SetSecurity(secSettings).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto testAction = TTestUtil::GetGuidAction();
 
@@ -282,11 +366,11 @@ namespace Transport
                 messageReceived.Set();
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto oneway = make_unique<Message>();
         oneway->Headers.Add(ActionHeader(testAction));
@@ -297,7 +381,7 @@ namespace Transport
 
         auto waitTime = TimeSpan::FromSeconds(30);
         Trace.WriteInfo(TraceType, "wait for receiver to get the first message");
-        VERIFY_ARE_EQUAL2(messageReceived.WaitOne(waitTime), true);
+        expect(messageReceived.WaitOne(waitTime) == true) << fatal;
 
         InstallTestCertInScope c2(sn, nullptr, InstallTestCertInScope::DefaultCertExpiry() + TimeSpan::FromHours(48));
 
@@ -316,12 +400,12 @@ namespace Transport
 
         waitTime = TimeSpan::FromSeconds(0.3);
         Trace.WriteInfo(TraceType, "the second message should not arrive as c2 has a different thumbprint");
-        VERIFY_ARE_EQUAL2(messageReceived.WaitOne(waitTime), false);
+        expect(messageReceived.WaitOne(waitTime) == false) << fatal;
 
         Trace.WriteInfo(TraceType, "add new certificate thumbprint to white list");
         auto secSettings2 = TTestUtil::CreateX509Settings_LoadByName_AuthByThumbprint(cn, c2.Thumbprint()->PrimaryToString());
-        VERIFY_IS_TRUE(sender->SetSecurity(secSettings2).IsSuccess());
-        VERIFY_IS_TRUE(receiver->SetSecurity(secSettings2).IsSuccess());
+        expect(sender->SetSecurity(secSettings2).IsSuccess()) << fatal;
+        expect(receiver->SetSecurity(secSettings2).IsSuccess()) << fatal;
 
         oneway = make_unique<Message>();
         oneway->Headers.Add(ActionHeader(testAction));
@@ -332,24 +416,24 @@ namespace Transport
 
         waitTime = TimeSpan::FromSeconds(30);
         Trace.WriteInfo(TraceType, "the third message should arrive as new SecuritySettings has c2 in allow list");
-        VERIFY_ARE_EQUAL2(messageReceived.WaitOne(waitTime), true);
+        expect(messageReceived.WaitOne(waitTime) == true) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClaimsAuthWithServerThumbprint)
+    void Cases::ClaimsAuthWithServerThumbprint()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope serverCert;
         auto serverCertThumbprint = *(serverCert.Thumbprint());
 
         auto serverSecurity = TTestUtil::CreateSvrX509Settings_ClaimsTest(serverCertThumbprint.PrimaryToString());
         auto error = serverSecurity.EnableClaimBasedAuthOnClients(L"t1=v1 && t2=v2 || t3=v3", L"t4=v4 && t5=v5");
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "server security settings = {0}", serverSecurity);
 
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
@@ -364,57 +448,57 @@ namespace Transport
                 receiverGotMessage.Set();
             });
 
-        VERIFY_IS_TRUE(receiver->SetSecurity(serverSecurity).IsSuccess());
+        expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
             [](wstring const & claims, SecurityContextSPtr const & context)
         {
             SecuritySettings::RoleClaims clientClaims;
             auto error = SecuritySettings::StringToRoleClaims(claims, clientClaims);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "completing client auth with '{0}'", clientClaims);
             context->CompleteClientAuth(error, clientClaims, TimeSpan::MaxValue);
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         SecuritySettings clientSecurity;
         error = SecuritySettings::CreateClaimTokenClient(L"t3 = v3", serverCertThumbprint.PrimaryToString(), L"", L"", wformatString(ProtectionLevel::EncryptAndSign), clientSecurity);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(sender->SetSecurity(clientSecurity).IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto request(make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
         request->Headers.Add(ActionHeader(testAction));
-        VERIFY_IS_TRUE(sender->SendOneWay(target, move(request)).IsSuccess());
-        VERIFY_IS_TRUE(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(sender->SendOneWay(target, move(request)).IsSuccess()) << fatal;
+        expect(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         // Set an incorrect server certificate thumbprint
         BYTE* hashBuffer = (BYTE*)(serverCertThumbprint.Hash());
         hashBuffer[0] = !hashBuffer[0];
         error = clientSecurity.SetRemoteCertThumbprints(serverCertThumbprint.PrimaryToString());
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         target->Reset();
-        VERIFY_IS_TRUE(sender->SetSecurity(clientSecurity).IsSuccess());
+        expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
 
         request = make_unique<Message>();
         request->Headers.Add(MessageIdHeader());
         request->Headers.Add(ActionHeader(testAction));
         sender->SendOneWay(target, move(request));
-        VERIFY_IS_FALSE(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(1)));
+        expect(!(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClaimsAuthWithServerThumbprint2) // Test with expired server certificate
+    void Cases::ClaimsAuthWithServerThumbprint2() // Test with expired server certificate
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope serverCert(L"CN=ClaimAuthWithServerThumbprint2.TestWithExpiredSelfSignedCert", nullptr, TimeSpan::Zero);
         auto serverCertThumbprint = *(serverCert.Thumbprint());
@@ -427,7 +511,7 @@ namespace Transport
 
         auto serverSecurity = TTestUtil::CreateSvrX509Settings_ClaimsTest(serverCertThumbprint.PrimaryToString());
         auto error = serverSecurity.EnableClaimBasedAuthOnClients(L"t1=v1 && t2=v2 || t3=v3", L"t4=v4 && t5=v5");
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "server security settings = {0}", serverSecurity);
 
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
@@ -442,54 +526,54 @@ namespace Transport
             receiverGotMessage.Set();
         });
 
-        VERIFY_IS_TRUE(receiver->SetSecurity(serverSecurity).IsSuccess());
+        expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
             [](wstring const & claims, SecurityContextSPtr const & context)
             {
                 SecuritySettings::RoleClaims clientClaims;
                 auto error = SecuritySettings::StringToRoleClaims(claims, clientClaims);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 Trace.WriteInfo(TraceType, "completing client auth with '{0}'", clientClaims);
                 context->CompleteClientAuth(error, clientClaims, TimeSpan::MaxValue);
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         SecuritySettings clientSecurity;
         error = SecuritySettings::CreateClaimTokenClient(L"t3 = v3", serverCertThumbprint.PrimaryToString()+L"?true", L"", L"", wformatString(ProtectionLevel::EncryptAndSign), clientSecurity);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(sender->SetSecurity(clientSecurity).IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto request(make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
         request->Headers.Add(ActionHeader(testAction));
         sender->SendOneWay(target, move(request));
-        VERIFY_IS_FALSE(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(1)));
+        expect(!(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClaimsTokenErrorTest)
+    void Cases::ClaimsTokenErrorTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope serverCert;
         auto serverCertThumbprint = *(serverCert.Thumbprint());
         auto serverSecurity = TTestUtil::CreateSvrX509Settings_ClaimsTest(serverCertThumbprint.PrimaryToString());
 
         auto error = serverSecurity.EnableClaimBasedAuthOnClients(L"ClaimType1=ClaimValue1", L"ClaimType2=ClaimValue2");
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "server security settings = {0}", serverSecurity);
 
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
-        VERIFY_IS_TRUE(receiver->SetSecurity(serverSecurity).IsSuccess());
+        expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
             [](wstring const & claims, SecurityContextSPtr const & context)
         {
@@ -497,26 +581,26 @@ namespace Transport
             context->CompleteClientAuth(ErrorCodeValue::InvalidCredentials, SecuritySettings::RoleClaims(), TimeSpan::MaxValue);
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         SecuritySettings clientSecurity;
         error = SecuritySettings::CreateClaimTokenClient(L"ClaimType1=ClaimValue1", serverCertThumbprint.PrimaryToString(), L"", L"", wformatString(ProtectionLevel::EncryptAndSign), clientSecurity);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "client security settings = {0}", clientSecurity);
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(sender->SetSecurity(clientSecurity).IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         AutoResetEvent connectionFaultReported(false);
         sender->SetConnectionFaultHandler([&target, &connectionFaultReported](ISendTarget const & st, ErrorCode status)
         {
             Trace.WriteInfo(TraceType, "ConnectionFaultHandler: target {0} at {1}, error ={2}", TextTracePtr(&st), st.Address(), status);
-            VERIFY_IS_TRUE(target.get() == &st);
-            VERIFY_IS_TRUE(status.IsError(ErrorCodeValue::InvalidCredentials));
+            expect(target.get() == &st) << fatal;
+            expect(status.IsError(ErrorCodeValue::InvalidCredentials)) << fatal;
             connectionFaultReported.Set();
         });
 
@@ -525,19 +609,19 @@ namespace Transport
 
         sender->SendOneWay(target, move(request));
 
-        VERIFY_IS_TRUE(connectionFaultReported.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(connectionFaultReported.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         sender->RemoveConnectionFaultHandler();
         sender->Stop();
         receiver->RemoveClaimsHandler();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClaimsTokenExpirationTest)
+    void Cases::ClaimsTokenExpirationTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecurityConfig & securityConfig = SecurityConfig::GetConfig();
         auto savedSessionExpiration = securityConfig.SessionExpiration;
@@ -564,11 +648,11 @@ namespace Transport
 #endif
 
         auto error = serverSecurity.EnableClaimBasedAuthOnClients(L"ClaimType1=ClaimValue1", L"ClaimType2=ClaimValue2");
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "server security settings = {0}", serverSecurity);
 
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
-        VERIFY_IS_TRUE(receiver->SetSecurity(serverSecurity).IsSuccess());
+        expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
         [](wstring const & claims, SecurityContextSPtr const & context)
         {
@@ -578,7 +662,7 @@ namespace Transport
                 firstCall = false;
                 Trace.WriteInfo(TraceType, "complete initial client auth '{0}' with success", claims);
                 SecuritySettings::RoleClaims clientClaims;
-                VERIFY_IS_TRUE(clientClaims.AddClaim(claims));
+                expect(clientClaims.AddClaim(claims)) << fatal;
                 context->CompleteClientAuth(ErrorCodeValue::Success, clientClaims, TimeSpan::MaxValue);
                 return;
             }
@@ -598,7 +682,7 @@ namespace Transport
                 receiverReceivedMessage.Set();
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         SecuritySettings clientSecurity;
 #ifdef PLATFORM_UNIX
@@ -607,22 +691,22 @@ namespace Transport
         error = SecuritySettings::CreateClaimTokenClient(L"ClaimType1=ClaimValue1", L"", L"WinFabric-Test-SAN1-Alice", L"", wformatString(ProtectionLevel::EncryptAndSign), clientSecurity);
 #endif
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "client security settings = {0}", clientSecurity);
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(sender->SetSecurity(clientSecurity).IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         AutoResetEvent sessionExpired(false);
         AutoResetEvent faultedWithInvalidCredential(false);
         sender->SetConnectionFaultHandler([&](ISendTarget const & st, ErrorCode fault)
         {
             Trace.WriteInfo(TraceType, "ConnectionFaultHandler: target {0} at {1}, error ={2}", TextTracePtr(&st), st.Address(), fault);
-            VERIFY_IS_TRUE(target.get() == &st);
+            expect(target.get() == &st) << fatal;
             if (fault.IsError(SESSION_EXPIRATION_FAULT))
             {
                 sessionExpired.Set();
@@ -635,7 +719,7 @@ namespace Transport
                 return;
             }
 
-            VERIFY_IS_TRUE(false);
+            expect(false) << fatal;
         });
 
         auto request(make_unique<Message>());
@@ -643,14 +727,14 @@ namespace Transport
         request->Headers.Add(MessageIdHeader());
 
         Trace.WriteInfo(TraceType, "sending message to trigger connection fault");
-        VERIFY_IS_TRUE(sender->SendOneWay(target, move(request)).IsSuccess());
-        VERIFY_IS_TRUE(receiverReceivedMessage.WaitOne(TimeSpan::FromSeconds(20)));
+        expect(sender->SendOneWay(target, move(request)).IsSuccess()) << fatal;
+        expect(receiverReceivedMessage.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
 
         // Wait for session expiration
-        VERIFY_IS_TRUE(sessionExpired.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(sessionExpired.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         Trace.WriteInfo(TraceType, "waiting for connection cleanup to complete");
-        VERIFY_IS_TRUE(TTestUtil::WaitUntil([&] { return target->ConnectionCount() == 0; }, TimeSpan::FromSeconds(30)));
+        expect(TTestUtil::WaitUntil([&] { return target->ConnectionCount() == 0; }, TimeSpan::FromSeconds(30))) << fatal;
         Trace.WriteInfo(TraceType, "connection cleanup completed");
 
         auto request2(make_unique<Message>());
@@ -661,19 +745,19 @@ namespace Transport
         sender->SendOneWay(target, move(request2));
 
         // Wait for connection fault caused by invalid token
-        VERIFY_IS_TRUE(faultedWithInvalidCredential.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(faultedWithInvalidCredential.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         sender->RemoveConnectionFaultHandler();
         sender->Stop();
         receiver->RemoveClaimsHandler();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_ImplicitPeerTrust_Enabled)
+    void Cases::X509_ImplicitPeerTrust_Enabled()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().ImplicitPeerTrustEnabled;
         SecurityConfig::GetConfig().ImplicitPeerTrustEnabled = true;
@@ -687,11 +771,11 @@ namespace Transport
         securitySettings.EnablePeerToPeerMode();
 
         auto node1 = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress(), L"", L"node1");
-        VERIFY_IS_TRUE(node1->SetSecurity(securitySettings).IsSuccess());
-        VERIFY_IS_TRUE(node1->Start().IsSuccess());
+        expect(node1->SetSecurity(securitySettings).IsSuccess()) << fatal;
+        expect(node1->Start().IsSuccess()) << fatal;
 
         auto node2 = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress(), L"", L"node2");
-        VERIFY_IS_TRUE(node2->SetSecurity(securitySettings).IsSuccess());
+        expect(node2->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
         wstring testAction = TTestUtil::GetGuidAction();
@@ -704,10 +788,10 @@ namespace Transport
                 messageReceived.Set();
             });
 
-        VERIFY_IS_TRUE(node2->Start().IsSuccess());
+        expect(node2->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = node1->ResolveTarget(node2->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto message1 = make_unique<Message>();
         message1->Headers.Add(ActionHeader(testAction));
@@ -715,17 +799,17 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "sending first message");
         node1->SendOneWay(target, std::move(message1));
-        VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         node1->Stop();
         node2->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_ImplicitPeerTrust_Disabled)
+    void Cases::X509_ImplicitPeerTrust_Disabled()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().ImplicitPeerTrustEnabled;
         SecurityConfig::GetConfig().ImplicitPeerTrustEnabled = false;
@@ -739,11 +823,11 @@ namespace Transport
         securitySettings.EnablePeerToPeerMode();
 
         auto node1 = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress(), L"", L"node1");
-        VERIFY_IS_TRUE(node1->SetSecurity(securitySettings).IsSuccess());
-        VERIFY_IS_TRUE(node1->Start().IsSuccess());
+        expect(node1->SetSecurity(securitySettings).IsSuccess()) << fatal;
+        expect(node1->Start().IsSuccess()) << fatal;
 
         auto node2 = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress(), L"", L"node2");
-        VERIFY_IS_TRUE(node2->SetSecurity(securitySettings).IsSuccess());
+        expect(node2->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
         wstring testAction = TTestUtil::GetGuidAction();
@@ -756,10 +840,10 @@ namespace Transport
             messageReceived.Set();
         });
 
-        VERIFY_IS_TRUE(node2->Start().IsSuccess());
+        expect(node2->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = node1->ResolveTarget(node2->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto message1 = make_unique<Message>();
         message1->Headers.Add(ActionHeader(testAction));
@@ -767,17 +851,17 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "sending first message");
         node1->SendOneWay(target, std::move(message1));
-        VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromMilliseconds(300)));
+        expect(!(messageReceived.WaitOne(TimeSpan::FromMilliseconds(300)))) << fatal;
 
         node1->Stop();
         node2->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_ImplicitPeerTrust_Disabled2)
+    void Cases::X509_ImplicitPeerTrust_Disabled2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope testCert;
         SecuritySettings securitySettings = TTestUtil::CreateX509Settings(
@@ -785,11 +869,11 @@ namespace Transport
             SecurityConfig::X509NameMap());
 
         auto node1 = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress(), L"", L"node1");
-        VERIFY_IS_TRUE(node1->SetSecurity(securitySettings).IsSuccess());
-        VERIFY_IS_TRUE(node1->Start().IsSuccess());
+        expect(node1->SetSecurity(securitySettings).IsSuccess()) << fatal;
+        expect(node1->Start().IsSuccess()) << fatal;
 
         auto node2 = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress(), L"", L"node2");
-        VERIFY_IS_TRUE(node2->SetSecurity(securitySettings).IsSuccess());
+        expect(node2->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
         wstring testAction = TTestUtil::GetGuidAction();
@@ -802,10 +886,10 @@ namespace Transport
             messageReceived.Set();
         });
 
-        VERIFY_IS_TRUE(node2->Start().IsSuccess());
+        expect(node2->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = node1->ResolveTarget(node2->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto message1 = make_unique<Message>();
         message1->Headers.Add(ActionHeader(testAction));
@@ -815,21 +899,21 @@ namespace Transport
         node1->SendOneWay(target, std::move(message1));
 
         Trace.WriteInfo(TraceType, "SecuritySettings::EnablePeerToPeerMode was not called, communication is supposed to fail");
-        VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromMilliseconds(300)));
+        expect(!(messageReceived.WaitOne(TimeSpan::FromMilliseconds(300)))) << fatal;
 
         node1->Stop();
         node2->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 
 
 #ifdef PLATFORM_UNIX
 
-    BOOST_AUTO_TEST_CASE(LeaseTransportMode)
+    void Cases::LeaseTransportMode()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring server = L"server"+Guid::NewGuid().ToString();
         InstallTestCertInScope serverCert(L"CN="+server); 
@@ -857,8 +941,8 @@ namespace Transport
         receiver->DisableListenInstanceMessage();
         receiver->SetBufferFactory(make_unique<LTBufferFactory>());
 
-        VERIFY_ARE_EQUAL2(sender->SetSecurity(senderSecSettings).ReadValue(), ErrorCodeValue::Success);
-        VERIFY_ARE_EQUAL2(receiver->SetSecurity(receiverSecSettings).ReadValue(), ErrorCodeValue::Success);
+        expect(sender->SetSecurity(senderSecSettings).ReadValue() == ErrorCodeValue::Success) << fatal;
+        expect(receiver->SetSecurity(receiverSecSettings).ReadValue() == ErrorCodeValue::Success) << fatal;
 
         const uint64 replyId = numeric_limits<uint64>::max() / 11; 
         AutoResetEvent replyReceived;
@@ -935,15 +1019,15 @@ namespace Transport
 
                 Trace.WriteInfo(TraceType, "[receiver] sending reply {0}", replyBody->MessageIdentifier.QuadPart); 
                 ISendTarget::SPtr target = receiver->ResolveTarget(sender->ListenAddress());
-                VERIFY_IS_TRUE(target);
+                expect(target) << fatal;
                 receiver->SendOneWay(target, std::move(reply));
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         TestLeaseMessage testLeaseMessage(requestId);
         vector<const_buffer> bufferList(1, const_buffer(&testLeaseMessage, sizeof(testLeaseMessage)));
@@ -956,23 +1040,23 @@ namespace Transport
         sender->SendOneWay(target, std::move(oneway));
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(30));
-        VERIFY_IS_TRUE(receivedReplyOne);
+        expect(receivedReplyOne) << fatal;
 
-        VERIFY_IS_TRUE(sender->SendTargetCount() > 0);
-        VERIFY_IS_TRUE(receiver->SendTargetCount() > 0);
+        expect(sender->SendTargetCount() > 0) << fatal;
+        expect(receiver->SendTargetCount() > 0) << fatal;
 
         sender->Stop(TimeSpan::FromSeconds(10));
         receiver->Stop(TimeSpan::FromSeconds(10));
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClaimsAuthTestsWithClientRoles)
+    void Cases::ClaimsAuthTestsWithClientRoles()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope serverCert;
         auto serverCertThumbprint = serverCert.Thumbprint()->PrimaryToString();
@@ -987,7 +1071,7 @@ namespace Transport
 
         serverSecurity.EnableAdminRole(adminClientCert.Thumbprint()->PrimaryToString(), SecurityConfig::X509NameMap(), L"");
         auto error = serverSecurity.EnableClaimBasedAuthOnClients(L"t1=v1 && t2=v2 || t3=v3", L"t4=v4 && t5=v5");
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "server security settings = {0}", serverSecurity);
 
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
@@ -998,22 +1082,22 @@ namespace Transport
             // reply with client role information so that test client can verify
             auto reply(make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
             reply->Headers.Add(RelatesToHeader(message->MessageId));
-            VERIFY_IS_TRUE(receiver->SendOneWay(st, move(reply)).IsSuccess());
+            expect(receiver->SendOneWay(st, move(reply)).IsSuccess()) << fatal;
         });
 
-        VERIFY_IS_TRUE(receiver->SetSecurity(serverSecurity).IsSuccess());
+        expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
             [] (wstring const & claims, SecurityContextSPtr const & context)
             {
                 SecuritySettings::RoleClaims clientClaims;
                 auto error = SecuritySettings::StringToRoleClaims(claims, clientClaims);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 Trace.WriteInfo(TraceType, "completing client auth with '{0}'", clientClaims);
                 context->CompleteClientAuth(error, clientClaims, TimeSpan::MaxValue);
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         // test with client claims
         ClaimAuthTestClientSend2(receiver->ListenAddress(), serverCertThumbprint, L"t1=v1 && t2=v2");
@@ -1030,21 +1114,21 @@ namespace Transport
         receiver->RemoveClaimsHandler();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509ManyMessage_SelfSignedTest)
+    void Cases::X509ManyMessage_SelfSignedTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         X509ManyMessage_SelfSigned(L"127.0.0.1:0", L"127.0.0.1:0");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #else
 
-    BOOST_AUTO_TEST_CASE(ClaimsAuthTestsWithClientRoles)
+    void Cases::ClaimsAuthTestsWithClientRoles()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings serverSecurity = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Alice",
@@ -1052,7 +1136,7 @@ namespace Transport
 
         serverSecurity.EnableAdminRole(L"", SecurityConfig::X509NameMap(), L"WinFabric-Test-SAN3-Oscar");
         auto error = serverSecurity.EnableClaimBasedAuthOnClients(L"t1=v1 && t2=v2 || t3=v3", L"t4=v4 && t5=v5");
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "server security settings = {0}", serverSecurity);
 
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
@@ -1063,22 +1147,22 @@ namespace Transport
             // reply with client role information so that test client can verify
             auto reply(make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
             reply->Headers.Add(RelatesToHeader(message->MessageId));
-            VERIFY_IS_TRUE(receiver->SendOneWay(st, move(reply)).IsSuccess());
+            expect(receiver->SendOneWay(st, move(reply)).IsSuccess()) << fatal;
         });
 
-        VERIFY_IS_TRUE(receiver->SetSecurity(serverSecurity).IsSuccess());
+        expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
             [] (wstring const & claims, SecurityContextSPtr const & context)
             {
                 SecuritySettings::RoleClaims clientClaims;
                 auto error = SecuritySettings::StringToRoleClaims(claims, clientClaims);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 Trace.WriteInfo(TraceType, "completing client auth with '{0}'", clientClaims);
                 context->CompleteClientAuth(error, clientClaims, TimeSpan::MaxValue);
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         // test with client claims
         ClaimAuthTestClientSend(receiver->ListenAddress(), L"t1=v1 && t2=v2");
@@ -1095,12 +1179,12 @@ namespace Transport
         receiver->RemoveClaimsHandler();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClaimsAuthTestsWithClientRolesAndIssuerStores)
+    void Cases::ClaimsAuthTestsWithClientRolesAndIssuerStores()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring certIssuerName = L"WinFabric-Test-TA-CA";
         SecurityConfig::IssuerStoreKeyValueMap issuerMap;
@@ -1122,11 +1206,11 @@ namespace Transport
             // reply with client role information so that test client can verify
             auto reply(make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
             reply->Headers.Add(RelatesToHeader(message->MessageId));
-            VERIFY_IS_TRUE(receiver->SendOneWay(st, move(reply)).IsSuccess());
+            expect(receiver->SendOneWay(st, move(reply)).IsSuccess()) << fatal;
         });
 
-        VERIFY_IS_TRUE(receiver->SetSecurity(serverSecurity).IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         // test with client certificates
         ClaimAuthTestClientSend(receiver->ListenAddress(), L"", false, false, L"CN=WinFabric-Test-SAN1-Bob", issuerMap);
@@ -1134,12 +1218,12 @@ namespace Transport
         ClaimAuthTestClientSend(receiver->ListenAddress(), L"", true, false, L"CN=WinFabric-Test-SAN2-Charlie", issuerMap);
 
         receiver->Stop();
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509Test_CertRefresh_IssuerStore)
+    void Cases::X509Test_CertRefresh_IssuerStore()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto savedRefreshInterval = SecurityConfig::GetConfig().CertificateMonitorInterval;
         SecurityConfig::GetConfig().CertificateMonitorInterval = TimeSpan::FromSeconds(3);
@@ -1159,10 +1243,10 @@ namespace Transport
         auto sender = DatagramTransportFactory::CreateTcp(L"127.0.0.1:0");
         auto receiver = DatagramTransportFactory::CreateTcp(L"127.0.0.1:0");
 
-        VERIFY_IS_TRUE(sender->SetSecurity(secSettings).IsSuccess());
-        VERIFY_IS_TRUE(receiver->SetSecurity(secSettings).IsSuccess());
+        expect(sender->SetSecurity(secSettings).IsSuccess()) << fatal;
+        expect(receiver->SetSecurity(secSettings).IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto testAction = TTestUtil::GetGuidAction();
 
@@ -1177,11 +1261,11 @@ namespace Transport
             messageReceived.Set();
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto oneway = make_unique<Message>();
         oneway->Headers.Add(ActionHeader(testAction));
@@ -1192,7 +1276,7 @@ namespace Transport
 
         auto waitTime = TimeSpan::FromSeconds(30);
         Trace.WriteInfo(TraceType, "wait for receiver to get the first message");
-        VERIFY_ARE_EQUAL2(messageReceived.WaitOne(waitTime), true);
+        expect(messageReceived.WaitOne(waitTime) == true) << fatal;
 
         InstallTestCertInScope c2(sn, nullptr, InstallTestCertInScope::DefaultCertExpiry() + TimeSpan::FromHours(48), L"Root", L"", X509Default::StoreLocation());
 
@@ -1211,17 +1295,17 @@ namespace Transport
 
         waitTime = TimeSpan::FromSeconds(30);
         Trace.WriteInfo(TraceType, "the second message should arrive as new SecuritySettings has c2 in allow list");
-        VERIFY_ARE_EQUAL2(messageReceived.WaitOne(waitTime), true);
+        expect(messageReceived.WaitOne(waitTime) == true) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts_ClientCert)
+    void Cases::X509TestCASignedCerts_ClientCert()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring server = L"WinFabric-Test-SAN1-Alice";
         wstring client= L"WinFabric-Test-User@microsoft.com";
@@ -1240,12 +1324,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabledByConfig)
+    void Cases::FramingProtectionEnabledByConfig()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecurityConfig & securityConfig = SecurityConfig::GetConfig();
         auto saved = securityConfig.FramingProtectionEnabled;
@@ -1257,12 +1341,12 @@ namespace Transport
 
         X509Test_SelfSigned(L"127.0.0.1:0", L"127.0.0.1:0");
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_OneSided1)
+    void Cases::FramingProtectionEnabled_OneSided1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const wstring senderCn = L"sender.test.com";
         const wstring receiverCn = L"receiver.test.com";
@@ -1285,12 +1369,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_OneSided2)
+    void Cases::FramingProtectionEnabled_OneSided2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const wstring senderCn = L"sender.test.com";
         const wstring receiverCn = L"receiver.test.com";
@@ -1313,12 +1397,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabledByConfig_ManyMessages)
+    void Cases::FramingProtectionEnabledByConfig_ManyMessages()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecurityConfig & securityConfig = SecurityConfig::GetConfig();
         auto saved = securityConfig.FramingProtectionEnabled;
@@ -1330,12 +1414,12 @@ namespace Transport
 
         X509ManyMessage_SelfSigned(L"127.0.0.1:0", L"127.0.0.1:0");
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabledByConfig_ManySmallMessages)
+    void Cases::FramingProtectionEnabledByConfig_ManySmallMessages()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecurityConfig & securityConfig = SecurityConfig::GetConfig();
         auto saved = securityConfig.FramingProtectionEnabled;
@@ -1347,26 +1431,26 @@ namespace Transport
 
         X509ManySmallMessage_SelfSigned(L"127.0.0.1:0", L"127.0.0.1:0");
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_ByConfig_EncryptAndSign)
+    void Cases::FramingProtectionEnabled_Negotiate_ByConfig_EncryptAndSign()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         FramingProtectionEnabled_Negotiate_ByConfig(ProtectionLevel::EncryptAndSign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_ByConfig_Sign)
+    void Cases::FramingProtectionEnabled_Negotiate_ByConfig_Sign()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         FramingProtectionEnabled_Negotiate_ByConfig(ProtectionLevel::Sign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_1)
+    void Cases::FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings senderSecSettings;
         senderSecSettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::EncryptAndSign);
@@ -1377,12 +1461,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_2)
+    void Cases::FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings senderSecSettings;
         senderSecSettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::EncryptAndSign);
@@ -1393,12 +1477,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_OneSided_Sign_1)
+    void Cases::FramingProtectionEnabled_Negotiate_OneSided_Sign_1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings senderSecSettings;
         senderSecSettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::Sign);
@@ -1409,12 +1493,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_OneSided_Sign_2)
+    void Cases::FramingProtectionEnabled_Negotiate_OneSided_Sign_2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings senderSecSettings;
         senderSecSettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::Sign);
@@ -1425,12 +1509,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_ManyMessages_EncryptAndSign)
+    void Cases::FramingProtectionEnabled_Negotiate_ManyMessages_EncryptAndSign()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings senderSecSettings;
         senderSecSettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::EncryptAndSign);
@@ -1441,12 +1525,12 @@ namespace Transport
 
         ManyMessageTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_ManySmallMessages_EncryptAndSign)
+    void Cases::FramingProtectionEnabled_Negotiate_ManySmallMessages_EncryptAndSign()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings senderSecSettings;
         senderSecSettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::EncryptAndSign);
@@ -1457,12 +1541,12 @@ namespace Transport
 
         ManySmallMessageTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_ManyMessages_Sign)
+    void Cases::FramingProtectionEnabled_Negotiate_ManyMessages_Sign()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings senderSecSettings;
         senderSecSettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::Sign);
@@ -1473,12 +1557,12 @@ namespace Transport
 
         ManyMessageTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FramingProtectionEnabled_Negotiate_ManySmallMessages_Sign)
+    void Cases::FramingProtectionEnabled_Negotiate_ManySmallMessages_Sign()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings senderSecSettings;
         senderSecSettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::Sign);
@@ -1489,17 +1573,17 @@ namespace Transport
 
         ManySmallMessageTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #endif
 
-    BOOST_AUTO_TEST_CASE(NonX509SenderWithX509ReceiverTest)
+    void Cases::NonX509SenderWithX509ReceiverTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         InstallTestCertInScope testCert;
         SecuritySettings securitySettings = TTestUtil::CreateX509SettingsTp(
@@ -1509,7 +1593,7 @@ namespace Transport
             L"");
 
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
-        VERIFY_IS_TRUE(receiver->SetSecurity(securitySettings).IsSuccess());
+        expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived(false);
         wstring testAction = TTestUtil::GetGuidAction();
@@ -1522,10 +1606,10 @@ namespace Transport
                 messageReceived.Set();
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         for (int i = 0; i < 10; ++ i)
         {
@@ -1536,14 +1620,14 @@ namespace Transport
             sender->SendOneWay(target, move(message));
         }
 
-        VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromSeconds(3)));
+        expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(3)))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ConnectionDeniedTest)
+    void Cases::ConnectionDeniedTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const wstring senderCn = L"sender.test.com";
         const wstring receiverCn = L"receiver.test.com";
@@ -1558,8 +1642,8 @@ namespace Transport
 
         auto receiver = DatagramTransportFactory::CreateTcp(L"127.0.0.1:0");
 
-        VERIFY_IS_TRUE(receiver->SetSecurity(noOneIsAllowedSecuritySettings).IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->SetSecurity(noOneIsAllowedSecuritySettings).IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
         SecuritySettings senderSecSettings = TTestUtil::CreateX509SettingsTp(
@@ -1568,18 +1652,18 @@ namespace Transport
             receiverCert.Thumbprint()->PrimaryToString(),
             L"");
 
-        VERIFY_IS_TRUE(sender->SetSecurity(senderSecSettings).IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->SetSecurity(senderSecSettings).IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         AutoResetEvent connectionFaulted(false);
         sender->SetConnectionFaultHandler([&connectionFaulted, &target](ISendTarget const & faultedTarget, ErrorCode fault)
         {
             Trace.WriteInfo(TraceType, "connection to {0} faulted: {1}", faultedTarget.Address(), fault);
-            VERIFY_IS_TRUE(target.get() == &faultedTarget);
-            VERIFY_IS_TRUE(fault.IsError(ErrorCodeValue::ConnectionDenied));
+            expect(target.get() == &faultedTarget) << fatal;
+            expect(fault.IsError(ErrorCodeValue::ConnectionDenied)) << fatal;
             connectionFaulted.Set();
         });
 
@@ -1590,23 +1674,23 @@ namespace Transport
         msg->SetSendStatusCallback([&sendFailed](ErrorCode const & error, MessageUPtr&&)
         {
             Trace.WriteInfo(TraceType, "send failed: {0}", error);
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::ConnectionDenied));
+            expect(error.IsError(ErrorCodeValue::ConnectionDenied)) << fatal;
             sendFailed.Set();
         });
 
         Trace.WriteInfo(TraceType, "sending test message {0}", msg->TraceId());
         auto error = sender->SendOneWay(target, move(msg));
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(sendFailed.WaitOne(TimeSpan::FromSeconds(15)));
-        VERIFY_IS_TRUE(connectionFaulted.WaitOne(TimeSpan::FromSeconds(15)));
+        expect(sendFailed.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
+        expect(connectionFaulted.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SecureMessageSendCallBackTest)
+    void Cases::SecureMessageSendCallBackTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto receiver = DatagramTransportFactory::CreateTcp(L"127.0.0.1:0");
 
@@ -1617,17 +1701,17 @@ namespace Transport
             testCert.Thumbprint()->PrimaryToString(),
             L"");
 
-        VERIFY_IS_TRUE(receiver->SetSecurity(securitySettings).IsSuccess());
+        expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
    
    
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(sender->SetSecurity(securitySettings).IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->SetSecurity(securitySettings).IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         AutoResetEvent connectionFaulted(false);
     
@@ -1639,50 +1723,50 @@ namespace Transport
         msg->SetSendStatusCallback([&sendFailed](ErrorCode const & error, MessageUPtr&&)
         {
             Trace.WriteInfo(TraceType, "Send Completed : {0}", error);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             sendFailed.Set();
         });
 
         Trace.WriteInfo(TraceType, "sending test message {0}", msg->TraceId());
         auto error = sender->SendOneWay(target, move(msg));
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(sendFailed.WaitOne(TimeSpan::FromSeconds(15)));
+        expect(sendFailed.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClientServerMessageSizeLimitTest_X509_WithoutClientRole1)
+    void Cases::ClientServerMessageSizeLimitTest_X509_WithoutClientRole1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ClientServerMessageSizeLimitTest_WithoutClientRole(true, true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClientServerMessageSizeLimitTest_X509_WithoutClientRole2)
+    void Cases::ClientServerMessageSizeLimitTest_X509_WithoutClientRole2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ClientServerMessageSizeLimitTest_WithoutClientRole(true, false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClientServerMessageSizeLimitTest_X509_WithoutClientRole3)
+    void Cases::ClientServerMessageSizeLimitTest_X509_WithoutClientRole3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ClientServerMessageSizeLimitTest_WithoutClientRole(false, true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClientServerMessageSizeLimitTest_X509_WithoutClientRole4)
+    void Cases::ClientServerMessageSizeLimitTest_X509_WithoutClientRole4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         ClientServerMessageSizeLimitTest_WithoutClientRole(false, false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClientServerMessageSizeLimitTest_X509_ClientRoleEnabled)
+    void Cases::ClientServerMessageSizeLimitTest_X509_ClientRoleEnabled()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         Assert::DisableTestAssertInThisScope disableTestAssertInThisScope;
@@ -1721,9 +1805,9 @@ namespace Transport
         auto adminClient = DatagramTransportFactory::CreateTcpClient();
         auto server = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
 
-        VERIFY_IS_TRUE(client->SetSecurity(clientSecSettings).IsSuccess());
-        VERIFY_IS_TRUE(adminClient->SetSecurity(adminClientSecSettings).IsSuccess());
-        VERIFY_IS_TRUE(server->SetSecurity(serverSecSettings).IsSuccess());
+        expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
+        expect(adminClient->SetSecurity(adminClientSecSettings).IsSuccess()) << fatal;
+        expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
 
         ULONG lowMessageSizeLimit = 1024;
         client->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
@@ -1760,18 +1844,18 @@ namespace Transport
                 else
                 {
                     TcpTestMessage body;
-                    VERIFY_IS_TRUE(message->GetBody(body));
-                    VERIFY_IS_TRUE(requestBody.message_ == body.message_);
+                    expect(message->GetBody(body)) << fatal;
+                    expect(requestBody.message_ == body.message_) << fatal;
                 }
 
                 messageReceived.Set();
             });
 
         auto maxFrameSize = server->Security()->MaxIncomingFrameSize();
-        VERIFY_IS_TRUE(maxFrameSize > lowMessageSizeLimit); // Due to safety margin added inside transport
-        VERIFY_ARE_EQUAL2(maxFrameSize, server->Security()->MaxIncomingFrameSize()); // Verification for RDBug 3130417
+        expect(maxFrameSize > lowMessageSizeLimit) << fatal; // Due to safety margin added inside transport
+        expect(maxFrameSize == server->Security()->MaxIncomingFrameSize()) << fatal; // Verification for RDBug 3130417
 
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
 
         Trace.WriteInfo(TraceType, "test with admin client");
         {
@@ -1786,8 +1870,8 @@ namespace Transport
                     if (message->Actor != Actor::GenericTestActor)
                     {
                         TcpTestMessage body;
-                        VERIFY_IS_TRUE(message->GetBody(body));
-                        VERIFY_IS_TRUE(requestBody.message_ == body.message_);
+                        expect(message->GetBody(body)) << fatal;
+                        expect(requestBody.message_ == body.message_) << fatal;
                         adminClientReceivedMsg.Set();
                     }
                     else
@@ -1796,10 +1880,10 @@ namespace Transport
                     }
                 });
 
-            VERIFY_IS_TRUE(adminClient->Start().IsSuccess());
+            expect(adminClient->Start().IsSuccess()) << fatal;
 
             ISendTarget::SPtr target = adminClient->ResolveTarget(server->ListenAddress(), L"");
-            VERIFY_IS_TRUE(target);
+            expect(target) << fatal;
 
             auto ping = make_unique<Message>();
             ping->Headers.Add(ActionHeader(testAction));
@@ -1807,8 +1891,8 @@ namespace Transport
             ping->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "ping with {0} from admin client", ping->TraceId());
             auto error = adminClient->SendOneWay(target, std::move(ping));
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(error.IsSuccess()) << fatal;
+            expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             //no need to wait for ping reply to be recevied by admin clients. unlike non-admin clients,
             //oversized outgoing messages from admin clients should not be dropped either before or after
             //the connection is confirmed
@@ -1818,10 +1902,10 @@ namespace Transport
             oversizedFromAdminClient->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "sending oversized message {0} from admin client", oversizedFromAdminClient->TraceId());
             error = adminClient->SendOneWay(target, std::move(oversizedFromAdminClient));
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "Oversized message from admin client should not be dropped");
-            VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
             auto largeMessageFromServerToAdminClient = make_unique<Message>(requestBody);
             largeMessageFromServerToAdminClient->Headers.Add(ActionHeader(testAction));
@@ -1829,8 +1913,8 @@ namespace Transport
             Trace.WriteInfo(TraceType, "server sending oversized message {0} to adminClient", largeMessageFromServerToAdminClient->TraceId());
             error = server->SendOneWay(clientTargetOnServer, move(largeMessageFromServerToAdminClient));
             Trace.WriteInfo(TraceType, "server send returned {0}, server should be able to send oversized message to client", error);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(adminClientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(error.IsSuccess()) << fatal;
+            expect(adminClientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "Testing with non-admin client");
@@ -1846,17 +1930,17 @@ namespace Transport
                     if (message->Actor != Actor::GenericTestActor)
                     {
                         TcpTestMessage body;
-                        VERIFY_IS_TRUE(message->GetBody(body));
-                        VERIFY_IS_TRUE(requestBody.message_ == body.message_);
+                        expect(message->GetBody(body)) << fatal;
+                        expect(requestBody.message_ == body.message_) << fatal;
                     }
 
                     clientReceivedMsg.Set();
                 });
 
-            VERIFY_IS_TRUE(client->Start().IsSuccess());
+            expect(client->Start().IsSuccess()) << fatal;
 
             ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress(), L"");
-            VERIFY_IS_TRUE(target);
+            expect(target) << fatal;
 
             auto ping = make_unique<Message>();
             ping->Headers.Add(ActionHeader(testAction));
@@ -1867,11 +1951,11 @@ namespace Transport
                 "sending ping {0} to trigger security negotiaion, dropping on sending side is only enabled after security negotiation is completed",
                 ping->TraceId());
             auto error = client->SendOneWay(target, std::move(ping));
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             Trace.WriteInfo(TraceType, "server waiting for message from client");
-            VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             Trace.WriteInfo(TraceType, "client waiting for ping reply to make sure security negotiation is completed on client side");
-            VERIFY_IS_TRUE(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
             auto oneway = make_unique<Message>(requestBody);
             oneway->Headers.Add(ActionHeader(testAction));
@@ -1880,16 +1964,16 @@ namespace Transport
 
             error = client->SendOneWay(target, std::move(oneway));
             Trace.WriteInfo(TraceType, "Message should be dropped due to size limit on the sender");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::MessageTooLarge));
-            VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromMilliseconds(100)));
+            expect(error.IsError(ErrorCodeValue::MessageTooLarge)) << fatal;
+            expect(!(messageReceived.WaitOne(TimeSpan::FromMilliseconds(100)))) << fatal;
 
             auto largeMessageFromServerToClient = make_unique<Message>(requestBody);
             largeMessageFromServerToClient->Headers.Add(ActionHeader(testAction));
             largeMessageFromServerToClient->Headers.Add(MessageIdHeader());
             error = server->SendOneWay(clientTargetOnServer, move(largeMessageFromServerToClient));
             Trace.WriteInfo(TraceType, "server send returned {0}, server should be able to send oversized message to client", error);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(error.IsSuccess()) << fatal;
+            expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
             Trace.WriteInfo(TraceType, "Increase message size limit on sender: {0} -> {1}", lowMessageSizeLimit, messageSize);
             client->SetMaxOutgoingFrameSize(static_cast<ULONG>(messageSize));
@@ -1898,10 +1982,10 @@ namespace Transport
             oneway1->Headers.Add(ActionHeader(testAction));
             oneway1->Headers.Add(MessageIdHeader());
             error = client->SendOneWay(target, std::move(oneway1));
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "Message should be dropped due to size limit on the receiver");
-            VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)), L"Message should be dropped due to size limit on the receiver");
+            expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)))) << "Message should be dropped due to size limit on the receiver" << fatal;
 
             Trace.WriteInfo(TraceType, "Increase message size limit on receiver: {0} -> {1}", lowMessageSizeLimit, messageSize);
             server->SetMaxIncomingFrameSize(static_cast<ULONG>(messageSize));
@@ -1914,10 +1998,10 @@ namespace Transport
             oneway2->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "sending after fixing size limits");
             error = client->SendOneWay(target, std::move(oneway2));
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "Message should be received since both limits have been raised");
-            VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(10)), L"Message should be received since both limits have been raised");
+            expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << "Message should be received since both limits have been raised" << fatal;
 
             Trace.WriteInfo(TraceType, "Reduce message size limit on receiver: {0} -> {1}", messageSize, lowMessageSizeLimit);
             server->SetMaxIncomingFrameSize(lowMessageSizeLimit);
@@ -1926,10 +2010,10 @@ namespace Transport
             oneway3->Headers.Add(ActionHeader(testAction));
             oneway3->Headers.Add(MessageIdHeader());
             error = client->SendOneWay(target, std::move(oneway3));
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "Message should be dropped due to incoming message size limit on the server");
-            VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)), L"Message should be dropped due to size limit on the receiver");
+            expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)))) << "Message should be dropped due to size limit on the receiver" << fatal;
 
             Trace.WriteInfo(TraceType, "wait for old connection cleanup to complete so that new messages will not be dropped due to cleanup");
             TTestUtil::WaitUntil([&] { return target->ConnectionCount() == 0; }, TimeSpan::FromSeconds(3));
@@ -1944,31 +2028,31 @@ namespace Transport
             Trace.WriteInfo(TraceType, "ping again with {0} as connection was closed by server due to oversized incoming message above", ping->TraceId());
             error = client->SendOneWay(target, std::move(ping));
             Trace.WriteInfo(TraceType, "client send returned {0}", error);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             Trace.WriteInfo(TraceType, "server waiting for message from client");
-            VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
             Trace.WriteInfo(TraceType, "client waiting for ping reply to make sure security negotiation is completed on client side");
-            VERIFY_IS_TRUE(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
             auto oneway4 = make_unique<Message>(requestBody);
             oneway4->Headers.Add(ActionHeader(testAction));
             oneway4->Headers.Add(MessageIdHeader());
             error = client->SendOneWay(target, std::move(oneway4));
             Trace.WriteInfo(TraceType, "client send returned {0}, message should be dropped due to size limit on the sender", error);
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::MessageTooLarge));
-            VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromMilliseconds(100)));
+            expect(error.IsError(ErrorCodeValue::MessageTooLarge)) << fatal;
+            expect(!(messageReceived.WaitOne(TimeSpan::FromMilliseconds(100)))) << fatal;
         }
 
         client->Stop();
         adminClient->Stop();
         server->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ReplyBeyondClientLimit)
+    void Cases::ReplyBeyondClientLimit()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Assert::DisableTestAssertInThisScope disableTestAssertInThisScope;
 
@@ -1992,7 +2076,7 @@ namespace Transport
         auto clientRootSPtr = make_shared<ComponentRoot>();
 
         auto client = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(client->SetSecurity(clientSecSettings).IsSuccess());
+        expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
         auto size = 10000;
         client->SetMaxIncomingFrameSize(static_cast<ULONG>(size));
 
@@ -2003,13 +2087,13 @@ namespace Transport
 
         clientDemuxer->SetReplyHandler(*requestReply);
 
-        VERIFY_IS_TRUE(clientDemuxer->Open().IsSuccess());
-        VERIFY_IS_TRUE(client->Start().IsSuccess());
+        expect(clientDemuxer->Open().IsSuccess()) << fatal;
+        expect(client->Start().IsSuccess()) << fatal;
 
         auto serverRoot = make_shared<ComponentRoot>();
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
-        VERIFY_IS_TRUE(server->SetSecurity(serverSecSettings).IsSuccess());
+        expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
         auto serverDemuxer = make_shared<Demuxer>(*serverRoot, server);
 
         serverDemuxer->RegisterMessageHandler(
@@ -2019,13 +2103,13 @@ namespace Transport
                 auto reply = (make_unique<Message>(TestMessageBody(size * 100)));
                 auto replyError = receiverContext->Reply(move(reply));
                 Trace.WriteInfo(TraceType, "replyError : {0}", replyError);
-                VERIFY_IS_TRUE(replyError.IsError(ErrorCodeValue::MessageTooLarge));
+                expect(replyError.IsError(ErrorCodeValue::MessageTooLarge)) << fatal;
             }, false);
-        VERIFY_IS_TRUE(serverDemuxer->Open().IsSuccess());
+        expect(serverDemuxer->Open().IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
         auto address = client->ResolveTarget(server->ListenAddress());
-        VERIFY_IS_TRUE(address != nullptr);
+        expect(address != nullptr) << fatal;
         ManualResetEvent requestCompleted(false);
         TimeSpan timeout = TimeSpan::FromSeconds(20);
 
@@ -2046,9 +2130,9 @@ namespace Transport
             },
             rrw->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(requestCompleted.WaitOne(timeout));
+        expect(requestCompleted.WaitOne(timeout)) << fatal;
         Trace.WriteInfo(TraceType, "request&reply error: {0}", error);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::MessageTooLarge));
+        expect(error.IsError(ErrorCodeValue::MessageTooLarge)) << fatal;
 
         client->Stop();
         clientDemuxer->Close();
@@ -2056,12 +2140,12 @@ namespace Transport
         server->Stop();
         serverDemuxer->Close();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ReplyBeyondServerSideLimit)
+    void Cases::ReplyBeyondServerSideLimit()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Assert::DisableTestAssertInThisScope disableTestAssertInThisScope;
 
@@ -2085,7 +2169,7 @@ namespace Transport
         auto clientRootSPtr = make_shared<ComponentRoot>();
 
         auto client = TcpDatagramTransport::CreateClient();
-        VERIFY_IS_TRUE(client->SetSecurity(clientSecSettings).IsSuccess());
+        expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
 
         auto clientDemuxer = make_shared<Demuxer>(*clientRootSPtr, client);
 
@@ -2094,13 +2178,13 @@ namespace Transport
 
         clientDemuxer->SetReplyHandler(*requestReply);
 
-        VERIFY_IS_TRUE(clientDemuxer->Open().IsSuccess());
-        VERIFY_IS_TRUE(client->Start().IsSuccess());
+        expect(clientDemuxer->Open().IsSuccess()) << fatal;
+        expect(client->Start().IsSuccess()) << fatal;
 
         auto serverRoot = make_shared<ComponentRoot>();
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
-        VERIFY_IS_TRUE(server->SetSecurity(serverSecSettings).IsSuccess());
+        expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
         ULONG serverOutgoingLimit = 10000;
         server->SetMaxOutgoingFrameSize(serverOutgoingLimit);
 
@@ -2111,17 +2195,17 @@ namespace Transport
             [&](MessageUPtr &, ReceiverContextUPtr & receiverContext)
             {
                 auto reply = (make_unique<Message>(TestMessageBody(serverOutgoingLimit * 100)));
-                VERIFY_IS_TRUE(receiverContext->ReplyTarget->MaxOutgoingMessageSize() > TransportSecurity::Test_GetInternalMaxFrameSize(serverOutgoingLimit));
+                expect(receiverContext->ReplyTarget->MaxOutgoingMessageSize() > TransportSecurity::Test_GetInternalMaxFrameSize(serverOutgoingLimit)) << fatal;
                 auto replyError = receiverContext->Reply(move(reply));
                 Trace.WriteInfo(TraceType, "reply error: {0}", replyError);
-                VERIFY_IS_TRUE(replyError.IsSuccess());
+                expect(replyError.IsSuccess()) << fatal;
             },
             false);
-        VERIFY_IS_TRUE(serverDemuxer->Open().IsSuccess());
+        expect(serverDemuxer->Open().IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
         auto address = client->ResolveTarget(server->ListenAddress());
-        VERIFY_IS_TRUE(address != nullptr);
+        expect(address != nullptr) << fatal;
         ManualResetEvent requestCompleted(false);
         TimeSpan timeout = TimeSpan::FromSeconds(3);
 
@@ -2142,9 +2226,9 @@ namespace Transport
             },
             rrw->CreateAsyncOperationRoot());
 
-        VERIFY_IS_TRUE(requestCompleted.WaitOne(timeout));
+        expect(requestCompleted.WaitOne(timeout)) << fatal;
         Trace.WriteInfo(TraceType, "request&reply error: {0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         client->Stop();
         clientDemuxer->Close();
@@ -2152,10 +2236,10 @@ namespace Transport
         server->Stop();
         serverDemuxer->Close();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(EncryptionTestsX509)
+    void Cases::EncryptionTestsX509()
     {
         // Test with different outgoing chunk sizes, some of them are larger than SSL record size
         EncryptionTestX509(3);
@@ -2169,9 +2253,9 @@ namespace Transport
         EncryptionTestX509(1024 * 32);
     }
 
-    BOOST_AUTO_TEST_CASE(AdminRoleTestX509_ClientRoleDisabled)
+    void Cases::AdminRoleTestX509_ClientRoleDisabled()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope testCert;
         SecuritySettings securitySettings = TTestUtil::CreateX509SettingsTp(
@@ -2182,12 +2266,12 @@ namespace Transport
 
         AdminRoleTest(securitySettings, false, false);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AdminRoleTestX509_IncorrectId)
+    void Cases::AdminRoleTestX509_IncorrectId()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope testCert;
         SecuritySettings securitySettings = TTestUtil::CreateX509SettingsTp(
@@ -2198,21 +2282,21 @@ namespace Transport
 
         AdminRoleTest(securitySettings, true, false);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(NegotiationTimeoutTestSsl)
+    void Cases::NegotiationTimeoutTestSsl()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         NegotiationTimeoutTest(SecurityProvider::Ssl);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #ifndef PLATFORM_UNIX
 
-    BOOST_AUTO_TEST_CASE(AdminRoleTestX509_CorrectId)
+    void Cases::AdminRoleTestX509_CorrectId()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings securitySettings = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Bob",
@@ -2222,100 +2306,100 @@ namespace Transport
         AdminRoleTest(securitySettings, true, true);
         AdminRoleTest(securitySettings, true, true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpIPv4NegotiateSspiIntegrityTest)
+    void Cases::TcpIPv4NegotiateSspiIntegrityTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTestWin(
             SecurityProvider::Negotiate,
             L"127.0.0.1:0",
             L"127.0.0.1:0",
             ProtectionLevel::Sign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpIPv6NegotiateSspiIntegrityTest)
+    void Cases::TcpIPv6NegotiateSspiIntegrityTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTestWin(
             SecurityProvider::Negotiate,
             L"[::1]:0",
             L"[0:0:0:0:0:0:0:1]:0",
             ProtectionLevel::Sign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpIPv4NegotiateSspiEncryptionTest)
+    void Cases::TcpIPv4NegotiateSspiEncryptionTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTestWin(
             SecurityProvider::Negotiate,
             L"127.0.0.1:0",
             L"127.0.0.1:0",
             ProtectionLevel::EncryptAndSign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpIPv6NegotiateSspiEncryptionTest)
+    void Cases::TcpIPv6NegotiateSspiEncryptionTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTestWin(
             SecurityProvider::Negotiate,
             L"[::1]:0",
             L"[0:0:0:0:0:0:0:1]:0",
             ProtectionLevel::EncryptAndSign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpIPv4KerberosSspiIntegrityTest)
+    void Cases::TcpIPv4KerberosSspiIntegrityTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTestWin(
             SecurityProvider::Kerberos,
             L"127.0.0.1:0",
             L"127.0.0.1:0",
             ProtectionLevel::Sign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpIPv6KerberosSspiIntegrityTest)
+    void Cases::TcpIPv6KerberosSspiIntegrityTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTestWin(
             SecurityProvider::Kerberos,
             L"[::1]:0",
             L"[0:0:0:0:0:0:0:1]:0",
             ProtectionLevel::Sign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpIPv4KerberosSspiEncryptionTest)
+    void Cases::TcpIPv4KerberosSspiEncryptionTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTestWin(
             SecurityProvider::Kerberos,
             L"127.0.0.1:0",
             L"127.0.0.1:0",
             ProtectionLevel::EncryptAndSign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TcpIPv6KerberosSspiEncryptionTest)
+    void Cases::TcpIPv6KerberosSspiEncryptionTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         BasicTestWin(
             SecurityProvider::Kerberos,
             L"[::1]:0",
             L"[0:0:0:0:0:0:0:1]:0",
             ProtectionLevel::EncryptAndSign);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SignTestsWithDeletedHeaders)
+    void Cases::SignTestsWithDeletedHeaders()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         bool deleteHeaderFlags[] = {true, false};
         for (int f = 0; f < 2; ++ f)
@@ -2357,65 +2441,65 @@ namespace Transport
             SignTestWithDeletedHeaders(64 * 1024, deleteHeaderFlags[f]);
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AdminRoleTestKerberos_ClientRoleDisabled)
+    void Cases::AdminRoleTestKerberos_ClientRoleDisabled()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SecuritySettings secSet = TTestUtil::CreateKerbSettings();
         AdminRoleTest(secSet, false, false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AdminRoleTestKerberos_CorrectId)
+    void Cases::AdminRoleTestKerberos_CorrectId()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SecuritySettings secSet = TTestUtil::CreateKerbSettings();        
         AdminRoleTest(secSet, true, true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AdminRoleTestKerberos_IncorrectId)
+    void Cases::AdminRoleTestKerberos_IncorrectId()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         SecuritySettings secSet = TTestUtil::CreateKerbSettings();        
         AdminRoleTest(secSet, true, false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(NegotiationTimeoutTestKerb)
+    void Cases::NegotiationTimeoutTestKerb()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         NegotiationTimeoutTest(SecurityProvider::Kerberos);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509CertIssuerMatchTest1)
+    void Cases::X509CertIssuerMatchTest1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         X509CertIssuerMatchTest(L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62", true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509CertIssuerMatchTest2)
+    void Cases::X509CertIssuerMatchTest2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         X509CertIssuerMatchTest(L"bc 21 ae 9f 0b 88 cf 6e a9 b4 d6 23 3f 97 2a 60 63 b2 25 a9", false);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509CertIssuerMatchTest3)
+    void Cases::X509CertIssuerMatchTest3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         X509CertIssuerMatchTest(L"bc 21 ae 9f 0b 88 cf 6e a9 b4 d6 23 3f 97 2a 60 63 b2 25 a9,b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62", true);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 
-    BOOST_AUTO_TEST_CASE(X509CertIssuerMatchTest_UntrustedRoot)
+    void Cases::X509CertIssuerMatchTest_UntrustedRoot()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test with certs validated by subject + issuer, chained to untrusted root, success expected" << endl;
 
@@ -2449,7 +2533,7 @@ namespace Transport
             emptyX5tSet,                            // no TP-based validation
             names,                                  // match by subject and issuer
             true);                                  // do trace cert
-        VERIFY_IS_TRUE(SUCCEEDED(result));
+        expect(SUCCEEDED(result)) << fatal;
 
         // 2. Verify a subject-matching cert is not accepted if the issuer is missing
         subjectIssuerMap.clear();
@@ -2464,7 +2548,7 @@ namespace Transport
             emptyX5tSet,                                // no TP-based validation
             names,                                      // match by subject and issuer
             true);                                      // do trace cert
-        VERIFY_IS_TRUE(ErrorCodeValue::CertificateNotMatched == result);
+        expect(ErrorCodeValue::CertificateNotMatched == result) << fatal;
 
         // 3. Verify a subject-matching cert is not accepted if the issuer does not match
         subjectIssuerMap.clear();
@@ -2479,7 +2563,7 @@ namespace Transport
             emptyX5tSet,                                        // no TP-based validation
             names,                                              // match by subject and issuer
             true);                                              // do trace cert
-        VERIFY_IS_TRUE(ErrorCodeValue::CertificateNotMatched == result);
+        expect(ErrorCodeValue::CertificateNotMatched == result) << fatal;
 
         // 4. verify a non-matching cert is not accepted
         subjectIssuerMap.clear();
@@ -2494,19 +2578,19 @@ namespace Transport
             emptyX5tSet,                                        // no TP-based validation
             names,                                              // match by subject and issuer
             true);                                              // do trace cert
-        VERIFY_IS_TRUE(ErrorCodeValue::CertificateNotMatched == result);
+        expect(ErrorCodeValue::CertificateNotMatched == result) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SecurityProviderMismatchTest)
+    void Cases::SecurityProviderMismatchTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto server = DatagramTransportFactory::CreateTcp(L"127.0.0.1:0");
         SecuritySettings serverSecurity = TTestUtil::CreateKerbSettings();
-        VERIFY_IS_TRUE(server->SetSecurity(serverSecurity).IsSuccess());
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->SetSecurity(serverSecurity).IsSuccess()) << fatal;
+        expect(server->Start().IsSuccess()) << fatal;
 
         InstallTestCertInScope clientCert(L"CN=client@SecurityProviderMismatchTest");
         SecuritySettings clientSecurity = TTestUtil::CreateX509SettingsTp(
@@ -2516,14 +2600,14 @@ namespace Transport
             L"");
 
         auto client = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(client->SetSecurity(clientSecurity).IsSuccess());
-        VERIFY_IS_TRUE(client->Start().IsSuccess());
+        expect(client->SetSecurity(clientSecurity).IsSuccess()) << fatal;
+        expect(client->Start().IsSuccess()) << fatal;
 
         auto msg(make_unique<Message>());
         msg->Headers.Add(MessageIdHeader());
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         AutoResetEvent connectionFaulted(false);
         ErrorCode error;
@@ -2536,17 +2620,17 @@ namespace Transport
 
         client->SendOneWay(target, move(msg));
 
-        VERIFY_IS_TRUE(connectionFaulted.WaitOne(TimeSpan::FromSeconds(20)));
+        expect(connectionFaulted.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
         Trace.WriteInfo(TraceType, "connetion fault = {0}", error);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #endif
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByThumbprint_DoubleLoad)
+    void Cases::X509_LoadByThumbprint_DoubleLoad()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope cert;
 
@@ -2567,14 +2651,14 @@ namespace Transport
             &cred2,
             nullptr);
 
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(cred, cred2));
+        expect(SecurityCredentials::SortedVectorsEqual(cred, cred2)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoCommonNames)
+    void Cases::X509_LoadByTwoCommonNames()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2597,14 +2681,14 @@ namespace Transport
             &credentials,
             &svrCredentials);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(credentials.size() == 5);
-        VERIFY_IS_TRUE(svrCredentials.size() == 5);
+        expect(credentials.size() == 5) << fatal;
+        expect(svrCredentials.size() == 5) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert2 should be loaded because its expiration is later than testCert1");
-        VERIFY_IS_TRUE(credentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint()));
-        VERIFY_IS_TRUE(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint()));
+        expect(credentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
+        expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
         vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
@@ -2615,15 +2699,15 @@ namespace Transport
             &credentials2,
             &svrCredentials2);
 
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(credentials, credentials2));
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(svrCredentials, svrCredentials2));
+        expect(SecurityCredentials::SortedVectorsEqual(credentials, credentials2)) << fatal;
+        expect(SecurityCredentials::SortedVectorsEqual(svrCredentials, svrCredentials2)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoCommonNames2)
+    void Cases::X509_LoadByTwoCommonNames2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2649,21 +2733,20 @@ namespace Transport
             &credentials,
             nullptr);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(credentials.size() == 5);
+        expect(credentials.size() == 5) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert2 should be loaded because its expiration is later than testCert1");
-        VERIFY_IS_TRUE(
-            credentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint()) ||
-            credentials.front()->X509CertThumbprint() == *(testCert2_3.Thumbprint()));
+        expect(credentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint()) ||
+            credentials.front()->X509CertThumbprint() == *(testCert2_3.Thumbprint())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoCommonNames3)
+    void Cases::X509_LoadByTwoCommonNames3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2686,12 +2769,12 @@ namespace Transport
             nullptr,
             &svrCredentials);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(svrCredentials.size() == 5);
+        expect(svrCredentials.size() == 5) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert2 should be loaded because its expiration is later than testCert1");
-        VERIFY_IS_TRUE(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint()));
+        expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
         vector<SecurityCredentialsSPtr> svrCredentials2;
@@ -2702,14 +2785,14 @@ namespace Transport
             nullptr,
             &svrCredentials2);
 
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(svrCredentials, svrCredentials2));
+        expect(SecurityCredentials::SortedVectorsEqual(svrCredentials, svrCredentials2)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoCommonNames4)
+    void Cases::X509_LoadByTwoCommonNames4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2730,23 +2813,23 @@ namespace Transport
             &credentials,
             &svrCredentials);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         Trace.WriteInfo(TraceType, "credentials: {0}", SecurityCredentials::VectorsToString(credentials));
-        VERIFY_IS_TRUE(credentials.size() == 2);
+        expect(credentials.size() == 2) << fatal;
         Trace.WriteInfo(TraceType, "svrCredentials: {0}", SecurityCredentials::VectorsToString(svrCredentials));
-        VERIFY_IS_TRUE(svrCredentials.size() == 2);
+        expect(svrCredentials.size() == 2) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert1_2 should be loaded because its expiration is later than testCert1");
-        VERIFY_IS_TRUE(credentials.front()->X509CertThumbprint() == *(testCert1_2.Thumbprint()));
-        VERIFY_IS_TRUE(svrCredentials.front()->X509CertThumbprint() == *(testCert1_2.Thumbprint()));
+        expect(credentials.front()->X509CertThumbprint() == *(testCert1_2.Thumbprint())) << fatal;
+        expect(svrCredentials.front()->X509CertThumbprint() == *(testCert1_2.Thumbprint())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoCommonNames5)
+    void Cases::X509_LoadByTwoCommonNames5()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2768,14 +2851,14 @@ namespace Transport
             &credentials,
             &svrCredentials);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(credentials.size() == 3);
-        VERIFY_IS_TRUE(svrCredentials.size() == 3);
+        expect(credentials.size() == 3) << fatal;
+        expect(svrCredentials.size() == 3) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert1_2 should be loaded because its expiration is later than testCert1");
-        VERIFY_IS_TRUE(credentials.front()->X509CertThumbprint() == *(testCert2_2.Thumbprint()));
-        VERIFY_IS_TRUE(svrCredentials.front()->X509CertThumbprint() == *(testCert2_2.Thumbprint()));
+        expect(credentials.front()->X509CertThumbprint() == *(testCert2_2.Thumbprint())) << fatal;
+        expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2_2.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
         vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
@@ -2786,15 +2869,15 @@ namespace Transport
             &credentials2,
             &svrCredentials2);
 
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(credentials, credentials2));
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(svrCredentials, svrCredentials2));
+        expect(SecurityCredentials::SortedVectorsEqual(credentials, credentials2)) << fatal;
+        expect(SecurityCredentials::SortedVectorsEqual(svrCredentials, svrCredentials2)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoThumbprints)
+    void Cases::X509_LoadByTwoThumbprints()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2817,14 +2900,14 @@ namespace Transport
             &credentials,
             &svrCredentials);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(credentials.size() == 2);
-        VERIFY_IS_TRUE(svrCredentials.size() == 2);
+        expect(credentials.size() == 2) << fatal;
+        expect(svrCredentials.size() == 2) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert1 should be loaded because its expiration is later than testCert1");
-        VERIFY_IS_TRUE(credentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint()));
-        VERIFY_IS_TRUE(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint()));
+        expect(credentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
+        expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
         vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
@@ -2835,15 +2918,15 @@ namespace Transport
             &credentials2,
             &svrCredentials2);
 
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(credentials, credentials2));
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(svrCredentials, svrCredentials2));
+        expect(SecurityCredentials::SortedVectorsEqual(credentials, credentials2)) << fatal;
+        expect(SecurityCredentials::SortedVectorsEqual(svrCredentials, svrCredentials2)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoThumbprints2)
+    void Cases::X509_LoadByTwoThumbprints2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2866,12 +2949,12 @@ namespace Transport
             &credentials,
             nullptr);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(credentials.size() == 2);
+        expect(credentials.size() == 2) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert1 should be loaded because its expiration is later than testCert1");
-        VERIFY_IS_TRUE(credentials.front()->X509CertThumbprint() == *(testCert1.Thumbprint()));
+        expect(credentials.front()->X509CertThumbprint() == *(testCert1.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
         vector<SecurityCredentialsSPtr> credentials2;
@@ -2882,14 +2965,14 @@ namespace Transport
             &credentials2,
             nullptr);
 
-        VERIFY_IS_TRUE(SecurityCredentials::SortedVectorsEqual(credentials, credentials2));
+        expect(SecurityCredentials::SortedVectorsEqual(credentials, credentials2)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoThumbprints3)
+    void Cases::X509_LoadByTwoThumbprints3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2912,19 +2995,19 @@ namespace Transport
             nullptr,
             &svrCredentials);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(svrCredentials.size() == 2);
+        expect(svrCredentials.size() == 2) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert1 should be loaded because its expiration is later than testCert1");
-        VERIFY_IS_TRUE(svrCredentials.front()->X509CertThumbprint() == *(testCert1.Thumbprint()));
+        expect(svrCredentials.front()->X509CertThumbprint() == *(testCert1.Thumbprint())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoThumbprints4)
+    void Cases::X509_LoadByTwoThumbprints4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2946,19 +3029,19 @@ namespace Transport
             &credentials,
             nullptr);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(credentials.size() == 1);
+        expect(credentials.size() == 1) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert1 should be loaded because secondary certificate is not installed");
-        VERIFY_IS_TRUE(credentials.front()->X509CertThumbprint() == *(testCert1.Thumbprint()));
+        expect(credentials.front()->X509CertThumbprint() == *(testCert1.Thumbprint())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509_LoadByTwoThumbprints5)
+    void Cases::X509_LoadByTwoThumbprints5()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
@@ -2980,17 +3063,108 @@ namespace Transport
             nullptr,
             &svrCredentials);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(svrCredentials.size() == 1);
+        expect(svrCredentials.size() == 1) << fatal;
 
         Trace.WriteInfo(TraceType, "testCert2 should be loaded because primary certificate is not installed");
-        VERIFY_IS_TRUE(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint()));
+        expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"SecSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+        "SecSuite/X509Test_SelfSigned_Ipv4"_test = [] { Cases().X509Test_SelfSigned_Ipv4(); };
+        "SecSuite/X509Test_SelfSigned_Ipv6"_test = [] { Cases().X509Test_SelfSigned_Ipv6(); };
+        "SecSuite/X509Test_SelfSigned_ChainValidation1"_test = [] { Cases().X509Test_SelfSigned_ChainValidation1(); };
+        "SecSuite/X509Test_SelfSigned_ChainValidation2"_test = [] { Cases().X509Test_SelfSigned_ChainValidation2(); };
+        "SecSuite/X509Test_Expired"_test = [] { Cases().X509Test_Expired(); };
+        "SecSuite/X509Test_CertRefresh_LoadByName"_test = [] { Cases().X509Test_CertRefresh_LoadByName(); };
+        "SecSuite/ClaimsAuthWithServerThumbprint"_test = [] { Cases().ClaimsAuthWithServerThumbprint(); };
+        "SecSuite/ClaimsAuthWithServerThumbprint2"_test = [] { Cases().ClaimsAuthWithServerThumbprint2(); };
+        "SecSuite/ClaimsTokenErrorTest"_test = [] { Cases().ClaimsTokenErrorTest(); };
+        "SecSuite/ClaimsTokenExpirationTest"_test = [] { Cases().ClaimsTokenExpirationTest(); };
+        "SecSuite/X509_ImplicitPeerTrust_Enabled"_test = [] { Cases().X509_ImplicitPeerTrust_Enabled(); };
+        "SecSuite/X509_ImplicitPeerTrust_Disabled"_test = [] { Cases().X509_ImplicitPeerTrust_Disabled(); };
+        "SecSuite/X509_ImplicitPeerTrust_Disabled2"_test = [] { Cases().X509_ImplicitPeerTrust_Disabled2(); };
+#ifdef PLATFORM_UNIX
+        "SecSuite/LeaseTransportMode"_test = [] { Cases().LeaseTransportMode(); };
+        "SecSuite/ClaimsAuthTestsWithClientRoles"_test = [] { Cases().ClaimsAuthTestsWithClientRoles(); };
+        "SecSuite/X509ManyMessage_SelfSignedTest"_test = [] { Cases().X509ManyMessage_SelfSignedTest(); };
+#endif
+#ifdef PLATFORM_UNIX
+#else
+        "SecSuite/ClaimsAuthTestsWithClientRoles"_test = [] { Cases().ClaimsAuthTestsWithClientRoles(); };
+        "SecSuite/ClaimsAuthTestsWithClientRolesAndIssuerStores"_test = [] { Cases().ClaimsAuthTestsWithClientRolesAndIssuerStores(); };
+        "SecSuite/X509Test_CertRefresh_IssuerStore"_test = [] { Cases().X509Test_CertRefresh_IssuerStore(); };
+        "SecSuite/X509TestCASignedCerts_ClientCert"_test = [] { Cases().X509TestCASignedCerts_ClientCert(); };
+        "SecSuite/FramingProtectionEnabledByConfig"_test = [] { Cases().FramingProtectionEnabledByConfig(); };
+        "SecSuite/FramingProtectionEnabled_OneSided1"_test = [] { Cases().FramingProtectionEnabled_OneSided1(); };
+        "SecSuite/FramingProtectionEnabled_OneSided2"_test = [] { Cases().FramingProtectionEnabled_OneSided2(); };
+        "SecSuite/FramingProtectionEnabledByConfig_ManyMessages"_test = [] { Cases().FramingProtectionEnabledByConfig_ManyMessages(); };
+        "SecSuite/FramingProtectionEnabledByConfig_ManySmallMessages"_test = [] { Cases().FramingProtectionEnabledByConfig_ManySmallMessages(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_ByConfig_EncryptAndSign"_test = [] { Cases().FramingProtectionEnabled_Negotiate_ByConfig_EncryptAndSign(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_ByConfig_Sign"_test = [] { Cases().FramingProtectionEnabled_Negotiate_ByConfig_Sign(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_1"_test = [] { Cases().FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_1(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_2"_test = [] { Cases().FramingProtectionEnabled_Negotiate_OneSided_EncryptAndSign_2(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_OneSided_Sign_1"_test = [] { Cases().FramingProtectionEnabled_Negotiate_OneSided_Sign_1(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_OneSided_Sign_2"_test = [] { Cases().FramingProtectionEnabled_Negotiate_OneSided_Sign_2(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_ManyMessages_EncryptAndSign"_test = [] { Cases().FramingProtectionEnabled_Negotiate_ManyMessages_EncryptAndSign(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_ManySmallMessages_EncryptAndSign"_test = [] { Cases().FramingProtectionEnabled_Negotiate_ManySmallMessages_EncryptAndSign(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_ManyMessages_Sign"_test = [] { Cases().FramingProtectionEnabled_Negotiate_ManyMessages_Sign(); };
+        "SecSuite/FramingProtectionEnabled_Negotiate_ManySmallMessages_Sign"_test = [] { Cases().FramingProtectionEnabled_Negotiate_ManySmallMessages_Sign(); };
+#endif
+        "SecSuite/NonX509SenderWithX509ReceiverTest"_test = [] { Cases().NonX509SenderWithX509ReceiverTest(); };
+        "SecSuite/ConnectionDeniedTest"_test = [] { Cases().ConnectionDeniedTest(); };
+        "SecSuite/SecureMessageSendCallBackTest"_test = [] { Cases().SecureMessageSendCallBackTest(); };
+        "SecSuite/ClientServerMessageSizeLimitTest_X509_WithoutClientRole1"_test = [] { Cases().ClientServerMessageSizeLimitTest_X509_WithoutClientRole1(); };
+        "SecSuite/ClientServerMessageSizeLimitTest_X509_WithoutClientRole2"_test = [] { Cases().ClientServerMessageSizeLimitTest_X509_WithoutClientRole2(); };
+        "SecSuite/ClientServerMessageSizeLimitTest_X509_WithoutClientRole3"_test = [] { Cases().ClientServerMessageSizeLimitTest_X509_WithoutClientRole3(); };
+        "SecSuite/ClientServerMessageSizeLimitTest_X509_WithoutClientRole4"_test = [] { Cases().ClientServerMessageSizeLimitTest_X509_WithoutClientRole4(); };
+        "SecSuite/ClientServerMessageSizeLimitTest_X509_ClientRoleEnabled"_test = [] { Cases().ClientServerMessageSizeLimitTest_X509_ClientRoleEnabled(); };
+        "SecSuite/ReplyBeyondClientLimit"_test = [] { Cases().ReplyBeyondClientLimit(); };
+        "SecSuite/ReplyBeyondServerSideLimit"_test = [] { Cases().ReplyBeyondServerSideLimit(); };
+        "SecSuite/EncryptionTestsX509"_test = [] { Cases().EncryptionTestsX509(); };
+        "SecSuite/AdminRoleTestX509_ClientRoleDisabled"_test = [] { Cases().AdminRoleTestX509_ClientRoleDisabled(); };
+        "SecSuite/AdminRoleTestX509_IncorrectId"_test = [] { Cases().AdminRoleTestX509_IncorrectId(); };
+        "SecSuite/NegotiationTimeoutTestSsl"_test = [] { Cases().NegotiationTimeoutTestSsl(); };
+#ifndef PLATFORM_UNIX
+        "SecSuite/AdminRoleTestX509_CorrectId"_test = [] { Cases().AdminRoleTestX509_CorrectId(); };
+        "SecSuite/TcpIPv4NegotiateSspiIntegrityTest"_test = [] { Cases().TcpIPv4NegotiateSspiIntegrityTest(); };
+        "SecSuite/TcpIPv6NegotiateSspiIntegrityTest"_test = [] { Cases().TcpIPv6NegotiateSspiIntegrityTest(); };
+        "SecSuite/TcpIPv4NegotiateSspiEncryptionTest"_test = [] { Cases().TcpIPv4NegotiateSspiEncryptionTest(); };
+        "SecSuite/TcpIPv6NegotiateSspiEncryptionTest"_test = [] { Cases().TcpIPv6NegotiateSspiEncryptionTest(); };
+        "SecSuite/TcpIPv4KerberosSspiIntegrityTest"_test = [] { Cases().TcpIPv4KerberosSspiIntegrityTest(); };
+        "SecSuite/TcpIPv6KerberosSspiIntegrityTest"_test = [] { Cases().TcpIPv6KerberosSspiIntegrityTest(); };
+        "SecSuite/TcpIPv4KerberosSspiEncryptionTest"_test = [] { Cases().TcpIPv4KerberosSspiEncryptionTest(); };
+        "SecSuite/TcpIPv6KerberosSspiEncryptionTest"_test = [] { Cases().TcpIPv6KerberosSspiEncryptionTest(); };
+        "SecSuite/SignTestsWithDeletedHeaders"_test = [] { Cases().SignTestsWithDeletedHeaders(); };
+        "SecSuite/AdminRoleTestKerberos_ClientRoleDisabled"_test = [] { Cases().AdminRoleTestKerberos_ClientRoleDisabled(); };
+        "SecSuite/AdminRoleTestKerberos_CorrectId"_test = [] { Cases().AdminRoleTestKerberos_CorrectId(); };
+        "SecSuite/AdminRoleTestKerberos_IncorrectId"_test = [] { Cases().AdminRoleTestKerberos_IncorrectId(); };
+        "SecSuite/NegotiationTimeoutTestKerb"_test = [] { Cases().NegotiationTimeoutTestKerb(); };
+        "SecSuite/X509CertIssuerMatchTest1"_test = [] { Cases().X509CertIssuerMatchTest1(); };
+        "SecSuite/X509CertIssuerMatchTest2"_test = [] { Cases().X509CertIssuerMatchTest2(); };
+        "SecSuite/X509CertIssuerMatchTest3"_test = [] { Cases().X509CertIssuerMatchTest3(); };
+        "SecSuite/X509CertIssuerMatchTest_UntrustedRoot"_test = [] { Cases().X509CertIssuerMatchTest_UntrustedRoot(); };
+        "SecSuite/SecurityProviderMismatchTest"_test = [] { Cases().SecurityProviderMismatchTest(); };
+#endif
+        "SecSuite/X509_LoadByThumbprint_DoubleLoad"_test = [] { Cases().X509_LoadByThumbprint_DoubleLoad(); };
+        "SecSuite/X509_LoadByTwoCommonNames"_test = [] { Cases().X509_LoadByTwoCommonNames(); };
+        "SecSuite/X509_LoadByTwoCommonNames2"_test = [] { Cases().X509_LoadByTwoCommonNames2(); };
+        "SecSuite/X509_LoadByTwoCommonNames3"_test = [] { Cases().X509_LoadByTwoCommonNames3(); };
+        "SecSuite/X509_LoadByTwoCommonNames4"_test = [] { Cases().X509_LoadByTwoCommonNames4(); };
+        "SecSuite/X509_LoadByTwoCommonNames5"_test = [] { Cases().X509_LoadByTwoCommonNames5(); };
+        "SecSuite/X509_LoadByTwoThumbprints"_test = [] { Cases().X509_LoadByTwoThumbprints(); };
+        "SecSuite/X509_LoadByTwoThumbprints2"_test = [] { Cases().X509_LoadByTwoThumbprints2(); };
+        "SecSuite/X509_LoadByTwoThumbprints3"_test = [] { Cases().X509_LoadByTwoThumbprints3(); };
+        "SecSuite/X509_LoadByTwoThumbprints4"_test = [] { Cases().X509_LoadByTwoThumbprints4(); };
+        "SecSuite/X509_LoadByTwoThumbprints5"_test = [] { Cases().X509_LoadByTwoThumbprints5(); };
+    };
+    }
 
     struct TestMessageHeader : MessageHeader<MessageHeaderId::Example>, public Serialization::FabricSerializable
     {
@@ -3011,7 +3185,7 @@ namespace Transport
 
     void SecureTransportTests::EncryptionTestX509(ULONG outgoingHeaderChunkSize)
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "outgoingHeaderChunkSize = {0}", outgoingHeaderChunkSize);
         MessageHeaders::Test_SetOutgoingChunkSize(outgoingHeaderChunkSize);
@@ -3027,8 +3201,8 @@ namespace Transport
             testCert.Thumbprint()->PrimaryToString(),
             L"");
 
-        VERIFY_IS_TRUE(receiver->SetSecurity(securitySettings).IsSuccess());
-        VERIFY_IS_TRUE(sender->SetSecurity(securitySettings).IsSuccess());
+        expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
+        expect(sender->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         ULONG headerSizes[] = {
             0,
@@ -3077,8 +3251,8 @@ namespace Transport
             if (message->SerializedBodySize() > 0)
             {
                 TestMessageBody payload;
-                VERIFY_IS_TRUE(message->GetBody(payload));
-                VERIFY_IS_TRUE(payload.Verify());
+                expect(message->GetBody(payload)) << fatal;
+                expect(payload.Verify()) << fatal;
             }
 
             ++ messageReceived;
@@ -3088,11 +3262,11 @@ namespace Transport
             }
         });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"");
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         for (ULONG i = 0; i < messageExpected; ++ i)
         {
@@ -3115,17 +3289,17 @@ namespace Transport
             sender->SendOneWay(target, std::move(message));
         }
 
-        VERIFY_IS_TRUE(allMessageReceived.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(allMessageReceived.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     void SecureTransportTests::SignTestWithDeletedHeaders(size_t outgoingHeaderChunkSize, bool deleteHeader)
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "outgoingHeaderChunkSize = {0}", outgoingHeaderChunkSize);
         MessageHeaders::Test_SetOutgoingChunkSize(outgoingHeaderChunkSize);
@@ -3136,8 +3310,8 @@ namespace Transport
         SecuritySettings securitySettings;
         securitySettings.Test_SetRawValues(SecurityProvider::Negotiate, ProtectionLevel::Sign);
 
-        VERIFY_IS_TRUE(sender->SetSecurity(securitySettings).IsSuccess());
-        VERIFY_IS_TRUE(receiver->SetSecurity(securitySettings).IsSuccess());
+        expect(sender->SetSecurity(securitySettings).IsSuccess()) << fatal;
+        expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent replyReceived;
         sender->SetMessageHandler([&replyReceived](MessageUPtr & message, ISendTarget::SPtr const & st) -> void
@@ -3185,13 +3359,13 @@ namespace Transport
                 receiver->SendOneWay(st, std::move(message));
             });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto message = make_unique<Message>();
         for (size_t i = 0; i < 32; ++i)
@@ -3226,28 +3400,28 @@ namespace Transport
         sender->SendOneWay(target, std::move(message));
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(60));
-        VERIFY_IS_TRUE(receivedMessageOne);
+        expect(receivedMessageOne) << fatal;
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(60));
-        VERIFY_IS_TRUE(receivedReplyOne);
+        expect(receivedReplyOne) << fatal;
 
         sender->Stop();
         receiver->Stop();
 
         MessageHeaders::Test_SetOutgoingChunkSizeToDefault();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     void SecureTransportTests::AdminRoleTest(SecuritySettings & securitySettings, bool enable, bool enableCorrectClientId)
     {
         auto client = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(client != nullptr);
+        expect(client != nullptr) << fatal;
         auto error = client->SetSecurity(securitySettings);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto server = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
-        VERIFY_IS_TRUE(server != nullptr);
+        expect(server != nullptr) << fatal;
 
         TransportSecurity::AssignAdminRoleToLocalUser = false;
         KFinally([&] { TransportSecurity::AssignAdminRoleToLocalUser = true; });
@@ -3271,10 +3445,10 @@ namespace Transport
                             securitySettings.X509FindValue(),
                             clientCert);
 
-                        VERIFY_IS_TRUE(error.IsSuccess());
+                        expect(error.IsSuccess()) << fatal;
                         Thumbprint clientCertThumbprint;
                         error = clientCertThumbprint.Initialize(clientCert.get());
-                        VERIFY_IS_TRUE(error.IsSuccess());
+                        expect(error.IsSuccess()) << fatal;
                         securitySettings.EnableAdminRole(wformatString(clientCertThumbprint), SecurityConfig::X509NameMap(), L"");
                     }
                     else
@@ -3287,7 +3461,7 @@ namespace Transport
                             securitySettings.X509FindValue(),
                             certCommonName);
 
-                        VERIFY_IS_TRUE(error.IsSuccess());
+                        expect(error.IsSuccess()) << fatal;
 
                         SecurityConfig::X509NameMap names;
                         names.Add(certCommonName);
@@ -3302,7 +3476,7 @@ namespace Transport
         }
         else
         {
-            VERIFY_IS_TRUE(securityProvider == SecurityProvider::Kerberos);
+            expect(securityProvider == SecurityProvider::Kerberos) << fatal;
 
             if (enable)
             {
@@ -3318,7 +3492,7 @@ namespace Transport
         }
 
         error = server->SetSecurity(securitySettings);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
         wstring testAction = TTestUtil::GetGuidAction();
@@ -3333,20 +3507,20 @@ namespace Transport
                 {
                     if (enableCorrectClientId)
                     {
-                        VERIFY_IS_TRUE(message->IsInRole(RoleMask::Admin));
-                        VERIFY_IS_TRUE(message->Clone()->IsInRole(RoleMask::Admin));
+                        expect(message->IsInRole(RoleMask::Admin)) << fatal;
+                        expect(message->Clone()->IsInRole(RoleMask::Admin)) << fatal;
                     }
                     else
                     {
-                        VERIFY_IS_TRUE(message->IsInRole(RoleMask::User));
-                        VERIFY_IS_TRUE(message->Clone()->IsInRole(RoleMask::User));
+                        expect(message->IsInRole(RoleMask::User)) << fatal;
+                        expect(message->Clone()->IsInRole(RoleMask::User)) << fatal;
                     }
                 }
                 else
                 {
                     // when disabled, RoleMask::All should have been assigned
-                    VERIFY_IS_TRUE(message->IsInRole(RoleMask::All));
-                    VERIFY_IS_TRUE(message->Clone()->IsInRole(RoleMask::All));
+                    expect(message->IsInRole(RoleMask::All)) << fatal;
+                    expect(message->Clone()->IsInRole(RoleMask::All)) << fatal;
                     messageReceived.Set();
                     return;
                 }
@@ -3355,20 +3529,20 @@ namespace Transport
             });
 
         error = server->Start();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         error = client->Start();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto message = make_unique<Message>();
         message->Headers.Add(ActionHeader(testAction));
         message->Headers.Add(MessageIdHeader());
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress(), L"", TransportSecurity().LocalWindowsIdentity());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         error = client->SendOneWay(target, move(message));
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         messageReceived.WaitOne(TimeSpan::FromSeconds(30));
     }
@@ -3393,21 +3567,21 @@ namespace Transport
         }
         else
         {
-            VERIFY_IS_TRUE(securityProvider == SecurityProvider::Kerberos);
+            expect(securityProvider == SecurityProvider::Kerberos) << fatal;
             securitySettings = TTestUtil::CreateKerbSettings();
         }
 
         auto listener = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
 
         auto error = listener->SetSecurity(securitySettings);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         error = listener->Start();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         Endpoint listenEndpoint;
         auto err = TcpTransportUtility::TryParseEndpointString(listener->ListenAddress(), listenEndpoint);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
         AutoResetEvent testCompleted(false);
         Threadpool::Post([&listenEndpoint, &testCompleted]
@@ -3422,12 +3596,12 @@ namespace Transport
             while(read(sd, buf, sizeof(buf)) > 0);
 #else
             SOCKET socket = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, nullptr, 0, 0);
-            VERIFY_IS_FALSE(socket == INVALID_SOCKET);
+            expect(!(socket == INVALID_SOCKET)) << fatal;
 
             Trace.WriteInfo(TraceType, "connecting");
             int connected = WSAConnect(socket, listenEndpoint.AsSockAddr, listenEndpoint.AddressLength, nullptr, nullptr, nullptr, nullptr);
             Trace.WriteInfo(TraceType, "connected: {0}", ::WSAGetLastError());
-            VERIFY_IS_FALSE(connected == SOCKET_ERROR);
+            expect(!(connected == SOCKET_ERROR)) << fatal;
 
             char receiveBuffer[1];
             WSABUF wsaBuffer = {sizeof(receiveBuffer), receiveBuffer};
@@ -3456,7 +3630,7 @@ namespace Transport
             testCompleted.Set();
         });
 
-        VERIFY_IS_TRUE(testCompleted.WaitOne(TransportConfig::GetConfig().ConnectionOpenTimeout + TimeSpan::FromSeconds(60)));
+        expect(testCompleted.WaitOne(TransportConfig::GetConfig().ConnectionOpenTimeout + TimeSpan::FromSeconds(60))) << fatal;
     }
 
     void SecureTransportTests::X509CertIssuerMatchTest(std::wstring const & issuers, bool shouldPass)
@@ -3467,7 +3641,7 @@ namespace Transport
             L"WinFabric-Test-SAN1-Bob",
             issuers);
 
-        VERIFY_IS_TRUE(server->SetSecurity(serverSecurity).IsSuccess());
+        expect(server->SetSecurity(serverSecurity).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
         wstring testAction = TTestUtil::GetListenAddress();
@@ -3480,7 +3654,7 @@ namespace Transport
                 messageReceived.Set();
             });
 
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
 
         auto client = DatagramTransportFactory::CreateTcpClient();
         SecuritySettings clientSecurity = TTestUtil::CreateX509Settings(
@@ -3488,8 +3662,8 @@ namespace Transport
             L"WinFabric-Test-SAN1-Alice",
             issuers);
 
-        VERIFY_IS_TRUE(client->SetSecurity(clientSecurity).IsSuccess());
-        VERIFY_IS_TRUE(client->Start().IsSuccess());
+        expect(client->SetSecurity(clientSecurity).IsSuccess()) << fatal;
+        expect(client->Start().IsSuccess()) << fatal;
 
 
         auto msg(make_unique<Message>());
@@ -3497,16 +3671,16 @@ namespace Transport
         msg->Headers.Add(MessageIdHeader());
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         client->SendOneWay(target, move(msg));
         if (shouldPass)
         {
-            VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         }
         else
         {
-            VERIFY_IS_FALSE(messageReceived.WaitOne(TimeSpan::FromSeconds(1)));
+            expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
         }
     }
 
@@ -3516,7 +3690,7 @@ namespace Transport
         std::wstring const & receiverAddress,
         ProtectionLevel::Enum protectionLevel)
     {
-        VERIFY_IS_TRUE((provider == SecurityProvider::Negotiate) || (provider == SecurityProvider::Kerberos));
+        expect((provider == SecurityProvider::Negotiate) || (provider == SecurityProvider::Kerberos)) << fatal;
 
         SecuritySettings securitySettings;
         securitySettings.Test_SetRawValues(provider, protectionLevel);
@@ -3606,8 +3780,8 @@ namespace Transport
         auto sender = DatagramTransportFactory::CreateTcp(senderAddress);
         auto receiver = DatagramTransportFactory::CreateTcp(receiverAddress);
 
-        VERIFY_IS_TRUE(sender->SetSecurity(senderSecSettings).IsSuccess());
-        VERIFY_IS_TRUE(receiver->SetSecurity(receiverSecSettings).IsSuccess());
+        expect(sender->SetSecurity(senderSecSettings).IsSuccess()) << fatal;
+        expect(receiver->SetSecurity(receiverSecSettings).IsSuccess()) << fatal;
 
         AutoResetEvent replyReceived;
 
@@ -3636,19 +3810,19 @@ namespace Transport
             {
                 Trace.WriteInfo(TraceType, "[sender] got a message");
 
-                VERIFY_IS_TRUE(replyAction == message->Action);
+                expect(replyAction == message->Action) << fatal;
 
                 TcpTestMessage body;
-                VERIFY_IS_TRUE(message->GetBody(body));
+                expect(message->GetBody(body)) << fatal;
 
-                VERIFY_IS_TRUE(replyAction == message->Action);
-                VERIFY_IS_TRUE(replyBody.message_ == body.message_);
-                VERIFY_IS_TRUE(replyIdHeader.MessageId == message->MessageId);
+                expect(replyAction == message->Action) << fatal;
+                expect(replyBody.message_ == body.message_) << fatal;
+                expect(replyIdHeader.MessageId == message->MessageId) << fatal;
 
                 replyReceived.Set();
             });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
         TTestUtil::SetMessageHandler(
@@ -3658,14 +3832,14 @@ namespace Transport
             {
                 Trace.WriteInfo(TraceType, "[receiver] got a message {0} {1}", sender->ListenAddress(), st->Address());
 
-                VERIFY_IS_TRUE(sender->ListenAddress() == st->Address());
+                expect(sender->ListenAddress() == st->Address()) << fatal;
 
                 TcpTestMessage body;
-                VERIFY_IS_TRUE(message->GetBody(body));
+                expect(message->GetBody(body)) << fatal;
 
-                VERIFY_IS_TRUE(requestAction == message->Action);
-                VERIFY_IS_TRUE(requestBody.message_ == body.message_);
-                VERIFY_IS_TRUE(requestIdHeader.MessageId == message->MessageId);
+                expect(requestAction == message->Action) << fatal;
+                expect(requestBody.message_ == body.message_) << fatal;
+                expect(requestIdHeader.MessageId == message->MessageId) << fatal;
 
                 messageReceived.Set();
 
@@ -3680,11 +3854,11 @@ namespace Transport
                 receiver->Stop();
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto oneway = make_unique<Message>(requestBody);
         oneway->Headers.Add(ActionHeader(requestAction));
@@ -3696,11 +3870,11 @@ namespace Transport
         auto waitTime = failureExpected ? TimeSpan::FromSeconds(1) : TimeSpan::FromSeconds(30);
         Trace.WriteInfo(TraceType, "wait for receiver to get the message");
         bool receivedMessageOne = messageReceived.WaitOne(waitTime);
-        VERIFY_ARE_EQUAL2(receivedMessageOne, !failureExpected);
+        expect(receivedMessageOne == !failureExpected) << fatal;
 
         Trace.WriteInfo(TraceType, "wait for sender to get a reply");
         bool receivedReplyOne = replyReceived.WaitOne(waitTime);
-        VERIFY_ARE_EQUAL2(receivedReplyOne, !failureExpected);
+        expect(receivedReplyOne == !failureExpected) << fatal;
 
         sender->Stop();
         receiver->Stop();
@@ -3719,8 +3893,8 @@ namespace Transport
         auto sender = DatagramTransportFactory::CreateTcp(senderAddress);
         auto receiver = DatagramTransportFactory::CreateTcp(receiverAddress);
 
-        VERIFY_IS_TRUE(sender->SetSecurity(senderSecSettings).IsSuccess());
-        VERIFY_IS_TRUE(receiver->SetSecurity(receiverSecSettings).IsSuccess());
+        expect(sender->SetSecurity(senderSecSettings).IsSuccess()) << fatal;
+        expect(receiver->SetSecurity(receiverSecSettings).IsSuccess()) << fatal;
 
         AutoResetEvent replyReceived;
         auto action = TTestUtil::GetGuidAction();
@@ -3733,19 +3907,19 @@ namespace Transport
             {
                 Trace.WriteInfo(TraceType, "[sender] got a message");
 
-                VERIFY_IS_TRUE(action == message->Action);
+                expect(action == message->Action) << fatal;
 
                 TestMessageBody replyBody;
-                VERIFY_IS_TRUE(message->GetBody(replyBody));
+                expect(message->GetBody(replyBody)) << fatal;
 
-                VERIFY_IS_TRUE(replyBody.Verify());
+                expect(replyBody.Verify()) << fatal;
                 Trace.WriteInfo(TraceType, "replyBody.size() = {0}, replyBodySize = {1}", replyBody.size(), replyBodySize);
-                VERIFY_ARE_EQUAL2(replyBody.size(), replyBodySize);
+                expect(replyBody.size() == replyBodySize) << fatal;
 
                 replyReceived.Set();
             });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         auto wsme = SecurityConfig::GetConfig().WindowsSecurityMaxEncryptSize;
         auto bb0 = make_shared<ByteBuffer>(1024);
@@ -3785,19 +3959,19 @@ namespace Transport
             {
                 Trace.WriteInfo(TraceType, "[receiver] got a message {0} {1}", sender->ListenAddress(), st->Address());
 
-                VERIFY_IS_TRUE(sender->ListenAddress() == st->Address());
-                VERIFY_IS_TRUE(action == message->Action);
+                expect(sender->ListenAddress() == st->Address()) << fatal;
+                expect(action == message->Action) << fatal;
 
                 auto seq = ++receiveCount;
                 if (seq <= requestTotal)
                 {
                     TestMessageBody body;
-                    VERIFY_IS_TRUE(message->GetBody(body));
+                    expect(message->GetBody(body)) << fatal;
 
                     auto requestBodySize = maxRequestSize * seq / requestTotal + seq;
                     Trace.WriteInfo(TraceType, "body.size() = {0}, requestBodySize = {1}", body.size(), requestBodySize);
-                    VERIFY_ARE_EQUAL2(body.size(), requestBodySize);
-                    VERIFY_IS_TRUE(body.Verify());
+                    expect(body.size() == requestBodySize) << fatal;
+                    expect(body.Verify()) << fatal;
                 }
                 else
                 {
@@ -3810,7 +3984,7 @@ namespace Transport
                         "incomingSize = {0}, expectedSize = {1}, incomingBodySize = {2}, incomingHeaderSize = {3}",
                         incomingSize, expectedSize, incomingBodySize, incomingHeaderSize);
 
-                    VERIFY_IS_TRUE(incomingSize == expectedSize);
+                    expect(incomingSize == expectedSize) << fatal;
                     messageReceived.Set();
 
                     auto reply = make_unique<Message>(TestMessageBody(replyBodySize));
@@ -3822,11 +3996,11 @@ namespace Transport
                 }
             });
 
-        VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+        expect(receiver->Start().IsSuccess()) << fatal;
 
         wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         // Make sure message body span more than one chunk on the incoming side
         for (int i = 1; i <= requestTotal; ++i)
@@ -3849,11 +4023,11 @@ namespace Transport
         auto waitTime = TimeSpan::FromSeconds(60);
         Trace.WriteInfo(TraceType, "wait for receiver to get the message");
         bool receivedMessageOne = messageReceived.WaitOne(waitTime);
-        VERIFY_ARE_EQUAL2(receivedMessageOne, true);
+        expect(receivedMessageOne == true) << fatal;
 
         Trace.WriteInfo(TraceType, "wait for sender to get a reply");
         bool receivedReplyOne = replyReceived.WaitOne(waitTime);
-        VERIFY_ARE_EQUAL2(receivedReplyOne, true);
+        expect(receivedReplyOne == true) << fatal;
 
         sender->Stop();
         receiver->Stop();
@@ -3868,8 +4042,8 @@ namespace Transport
         auto node1 = DatagramTransportFactory::CreateTcp(senderAddress);
         auto node2 = DatagramTransportFactory::CreateTcp(receiverAddress);
 
-        VERIFY_IS_TRUE(node1->SetSecurity(senderSecSettings).IsSuccess());
-        VERIFY_IS_TRUE(node2->SetSecurity(receiverSecSettings).IsSuccess());
+        expect(node1->SetSecurity(senderSecSettings).IsSuccess()) << fatal;
+        expect(node2->SetSecurity(receiverSecSettings).IsSuccess()) << fatal;
 
         AutoResetEvent node1ReceivedAll(false);
         auto action = TTestUtil::GetGuidAction();
@@ -3882,7 +4056,7 @@ namespace Transport
             [&node1ReceivedAll, &node1ReceiveCount, action](MessageUPtr & message, ISendTarget::SPtr const &) -> void
             {
                 Trace.WriteInfo(TraceType, "[node1] got a message");
-                VERIFY_IS_TRUE(action == message->Action);
+                expect(action == message->Action) << fatal;
                 auto count = ++node1ReceiveCount;
                 if (count == messageToSend)
                 {
@@ -3890,7 +4064,7 @@ namespace Transport
                 }
             });
 
-        VERIFY_IS_TRUE(node1->Start().IsSuccess());
+        expect(node1->Start().IsSuccess()) << fatal;
 
         static const int requestBodySize = 128;
         static const int maxMessageSize = TransportConfig::GetConfig().SslReceiveChunkSize * 5;
@@ -3903,15 +4077,15 @@ namespace Transport
             {
                 Trace.WriteInfo(TraceType, "[node2] got a message {0} {1}", node1->ListenAddress(), st->Address());
 
-                VERIFY_IS_TRUE(node1->ListenAddress() == st->Address());
+                expect(node1->ListenAddress() == st->Address()) << fatal;
 
                 TestMessageBody body;
-                VERIFY_IS_TRUE(message->GetBody(body));
+                expect(message->GetBody(body)) << fatal;
 
-                VERIFY_IS_TRUE(action == message->Action);
+                expect(action == message->Action) << fatal;
                 Trace.WriteInfo(TraceType, "body.size() = {0}, requestBodySize = {1}", body.size(), requestBodySize);
-                VERIFY_ARE_EQUAL2(body.size(), requestBodySize);
-                VERIFY_IS_TRUE(body.Verify());
+                expect(body.size() == requestBodySize) << fatal;
+                expect(body.Verify()) << fatal;
 
                 if (++node2ReceiveCount == messageToSend)
                 {
@@ -3919,14 +4093,14 @@ namespace Transport
                 }
             });
 
-        VERIFY_IS_TRUE(node2->Start().IsSuccess());
+        expect(node2->Start().IsSuccess()) << fatal;
 
         wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
 
         Threadpool::Post([&]
         {
             ISendTarget::SPtr target = node1->ResolveTarget(node2->ListenAddress(), L"", localListenerIdentity);
-            VERIFY_IS_TRUE(target);
+            expect(target) << fatal;
 
             for (int i = 1; i <= messageToSend; ++i)
             {
@@ -3946,7 +4120,7 @@ namespace Transport
         Threadpool::Post([&]
         {
             ISendTarget::SPtr target = node2->ResolveTarget(node1->ListenAddress(), L"", localListenerIdentity);
-            VERIFY_IS_TRUE(target);
+            expect(target) << fatal;
 
             for (int i = 1; i <= messageToSend; ++i)
             {
@@ -3961,11 +4135,11 @@ namespace Transport
 
         auto waitTime = TimeSpan::FromSeconds(60);
         Trace.WriteInfo(TraceType, "wait for node2 to get all messages");
-        VERIFY_IS_TRUE(node2ReceivedAll.WaitOne(waitTime));
+        expect(node2ReceivedAll.WaitOne(waitTime)) << fatal;
         Trace.WriteInfo(TraceType, "node2 received {0} messages", node2ReceiveCount.load());
 
         Trace.WriteInfo(TraceType, "wait for node1 to get all messages");
-        VERIFY_IS_TRUE(node1ReceivedAll.WaitOne(waitTime));
+        expect(node1ReceivedAll.WaitOne(waitTime)) << fatal;
         Trace.WriteInfo(TraceType, "node1 received {0} messages", node1ReceiveCount.load());
 
         node1->Stop();
@@ -4007,7 +4181,7 @@ namespace Transport
         if (!clientClaims.empty())
         {
             auto error = SecuritySettings::CreateClaimTokenClient(clientClaims, L"", L"WinFabric-Test-SAN1-Alice", L"", wformatString(ProtectionLevel::EncryptAndSign), clientSecurity);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
         }
         else
         {
@@ -4020,7 +4194,7 @@ namespace Transport
         Trace.WriteInfo(TraceType, "client security settings = {0}, expectFailure = {1}, cilentIsAdmin = {2}", clientSecurity, expectFailure, clientIsAdmin);
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(sender->SetSecurity(clientSecurity).IsSuccess());
+        expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
 
         auto request(make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
@@ -4030,26 +4204,26 @@ namespace Transport
         sender->SetMessageHandler([&replyReceived, &requestId, clientIsAdmin](MessageUPtr & reply, ISendTarget::SPtr const & st) -> void
         {
             Trace.WriteInfo(TraceType, "[sender] got reply {0} from {1}", reply->TraceId(), st->Address());
-            VERIFY_IS_TRUE(reply->RelatesTo == requestId);
+            expect(reply->RelatesTo == requestId) << fatal;
             ClientIsAdmin clientIsAdminFromServer = false;
-            VERIFY_IS_TRUE(reply->GetBody(clientIsAdminFromServer));
-            VERIFY_IS_TRUE(clientIsAdminFromServer.IsAdmin == clientIsAdmin);
+            expect(reply->GetBody(clientIsAdminFromServer)) << fatal;
+            expect(clientIsAdminFromServer.IsAdmin == clientIsAdmin) << fatal;
             replyReceived.Set();
         });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiverAddress);
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         sender->SendOneWay(target, move(request));
         if (expectFailure)
         {
-            VERIFY_IS_FALSE(replyReceived.WaitOne(TimeSpan::FromSeconds(1)));
+            expect(!(replyReceived.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
         }
         else
         {
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         }
     }
 
@@ -4067,7 +4241,7 @@ namespace Transport
         if (!clientClaims.empty())
         {
             auto error = SecuritySettings::CreateClaimTokenClient(clientClaims, svrCertThumbprint, L"", L"", wformatString(ProtectionLevel::EncryptAndSign), clientSecurity);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
         }
         else
         {
@@ -4081,7 +4255,7 @@ namespace Transport
         Trace.WriteInfo(TraceType, "client security settings = {0}, expectFailure = {1}, cilentIsAdmin = {2}", clientSecurity, expectFailure, clientIsAdmin);
 
         auto sender = DatagramTransportFactory::CreateTcpClient();
-        VERIFY_IS_TRUE(sender->SetSecurity(clientSecurity).IsSuccess());
+        expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
 
         auto request(make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
@@ -4091,26 +4265,26 @@ namespace Transport
         sender->SetMessageHandler([&replyReceived, &requestId, clientIsAdmin](MessageUPtr & reply, ISendTarget::SPtr const & st) -> void
         {
             Trace.WriteInfo(TraceType, "[sender] got reply {0} from {1}", reply->TraceId(), st->Address());
-            VERIFY_IS_TRUE(reply->RelatesTo == requestId);
+            expect(reply->RelatesTo == requestId) << fatal;
             ClientIsAdmin clientIsAdminFromServer = false;
-            VERIFY_IS_TRUE(reply->GetBody(clientIsAdminFromServer));
-            VERIFY_IS_TRUE(clientIsAdminFromServer.IsAdmin == clientIsAdmin);
+            expect(reply->GetBody(clientIsAdminFromServer)) << fatal;
+            expect(clientIsAdminFromServer.IsAdmin == clientIsAdmin) << fatal;
             replyReceived.Set();
         });
 
-        VERIFY_IS_TRUE(sender->Start().IsSuccess());
+        expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiverAddress);
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         sender->SendOneWay(target, move(request));
         if (expectFailure)
         {
-            VERIFY_IS_FALSE(replyReceived.WaitOne(TimeSpan::FromSeconds(1)));
+            expect(!(replyReceived.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
         }
         else
         {
-            VERIFY_IS_TRUE(replyReceived.WaitOne(TimeSpan::FromSeconds(30)));
+            expect(replyReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         }
     }
 
@@ -4141,7 +4315,7 @@ namespace Transport
 
                 auto sender = DatagramTransportFactory::CreateTcpClient();
 
-                VERIFY_IS_TRUE(sender->SetSecurity(senderSecSettings).IsSuccess());
+                expect(sender->SetSecurity(senderSecSettings).IsSuccess()) << fatal;
 
                 AutoResetEvent replyReceived;
 
@@ -4153,20 +4327,20 @@ namespace Transport
                     Trace.WriteInfo(TraceType, "[sender] got a message");
 
                     TestMessageBody replyBody;
-                    VERIFY_IS_TRUE(message->GetBody(replyBody));
+                    expect(message->GetBody(replyBody)) << fatal;
 
-                    VERIFY_IS_TRUE(msgAction == message->Action);
-                    VERIFY_IS_TRUE(replyBody.Verify());
+                    expect(msgAction == message->Action) << fatal;
+                    expect(replyBody.Verify()) << fatal;
                     Trace.WriteInfo(TraceType, "replyBody.size() = {0}, replyBodySize = {1}", replyBody.size(), replyBodySize);
-                    VERIFY_ARE_EQUAL2(replyBody.size(), replyBodySize);
+                    expect(replyBody.size() == replyBodySize) << fatal;
 
                     replyReceived.Set();
                 });
 
-                VERIFY_IS_TRUE(sender->Start().IsSuccess());
+                expect(sender->Start().IsSuccess()) << fatal;
 
                 ISendTarget::SPtr target = sender->ResolveTarget(svrAddress);
-                VERIFY_IS_TRUE(target);
+                expect(target) << fatal;
 
                 // Make sure message body span more than one chunk on the incoming side
                 const int maxMessageSize = TransportConfig::GetConfig().SslReceiveChunkSize * maxMessageSizeFactor;
@@ -4186,7 +4360,7 @@ namespace Transport
                 auto waitTime = TimeSpan::FromSeconds(60);
                 Trace.WriteInfo(TraceType, "wait for a reply");
                 bool receivedReplyOne = replyReceived.WaitOne(waitTime);
-                VERIFY_ARE_EQUAL2(receivedReplyOne, true);
+                expect(receivedReplyOne == true) << fatal;
 
                 sender->Stop();
             }
@@ -4202,11 +4376,11 @@ namespace Transport
 
                 Endpoint svrEndpoint;
                 auto err = TcpTransportUtility::GetFirstLocalAddress(svrEndpoint, ResolveOptions::IPv4);
-                VERIFY_IS_TRUE(err.IsSuccess());
+                expect(err.IsSuccess()) << fatal;
 
                 auto receiver = DatagramTransportFactory::CreateTcp(svrEndpoint.ToString());
 
-                VERIFY_IS_TRUE(receiver->SetSecurity(receiverSecSettings).IsSuccess());
+                expect(receiver->SetSecurity(receiverSecSettings).IsSuccess()) << fatal;
 
                 atomic_uint64 receiveCount(0);
                 AutoResetEvent allRequestsReceived;
@@ -4219,14 +4393,14 @@ namespace Transport
                     Trace.WriteInfo(TraceType, "[receiver] got a message {0}", st->Address());
 
                     TestMessageBody body;
-                    VERIFY_IS_TRUE(message->GetBody(body));
+                    expect(message->GetBody(body)) << fatal;
 
-                    VERIFY_IS_TRUE(msgAction == message->Action);
+                    expect(msgAction == message->Action) << fatal;
                     auto seq = receiveCount.load() + 1;
                     auto requestBodySize = maxMessageSize * seq / requestTotal + seq;
                     Trace.WriteInfo(TraceType, "body.size() = {0}, requestBodySize = {1}", body.size(), requestBodySize);
-                    VERIFY_ARE_EQUAL2(body.size(), requestBodySize);
-                    VERIFY_IS_TRUE(body.Verify());
+                    expect(body.size() == requestBodySize) << fatal;
+                    expect(body.Verify()) << fatal;
 
                     if (++receiveCount == requestTotal)
                     {
@@ -4241,7 +4415,7 @@ namespace Transport
                     }
                 });
 
-                VERIFY_IS_TRUE(receiver->Start().IsSuccess());
+                expect(receiver->Start().IsSuccess()) << fatal;
 
                 cout << "server started listening on " << StringUtility::Utf16ToUtf8(receiver->ListenAddress()) << endl;
 
@@ -4257,7 +4431,7 @@ namespace Transport
                 auto waitTime = TimeSpan::FromSeconds(300);
                 Trace.WriteInfo(TraceType, "wait for requests");
                 bool receivedMessageOne = allRequestsReceived.WaitOne(waitTime);
-                VERIFY_ARE_EQUAL2(receivedMessageOne, true);
+                expect(receivedMessageOne == true) << fatal;
 
                 Sleep(3000); // ensure reply is sent back
 
@@ -4275,31 +4449,39 @@ namespace Transport
     // 5. run Server* test case on Windows/Linux and copy X509CompatibilityTest environment variable value from console output
     // 6. on a different platform, set X509CompatibilityTest to value copied in the previous step and run Client* test case
     // NOTE: *FramingProtectionEnabled cases are only available on Windows, as framing protection is always enabled on Linux
-    BOOST_FIXTURE_TEST_SUITE(X509Compat, SecureTransportTests)
-
-    BOOST_AUTO_TEST_CASE(Client, *boost::unit_test::disabled())
+    namespace X509Compat
     {
-        ENTER;
+    struct Cases : SecureTransportTests
+    {
+        void Client();
+        void Server();
+        void Server2();
+        void Client2();
+    };
+
+    void Cases::Client()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         X509Compatibility::StartClient();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Server, *boost::unit_test::disabled())
+    void Cases::Server()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         X509Compatibility::StartServer();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #ifndef PLATFORM_UNIX
 
-    BOOST_AUTO_TEST_CASE(Server2, *boost::unit_test::disabled()) //FramingProtectionEnabled
+    void Cases::Server2() //FramingProtectionEnabled
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecurityConfig & securityConfig = SecurityConfig::GetConfig();
         auto saved = securityConfig.FramingProtectionEnabled;
@@ -4311,12 +4493,12 @@ namespace Transport
 
         X509Compatibility::StartServer();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(Client2, *boost::unit_test::disabled()) //FramingProtectionEnabled
+    void Cases::Client2() //FramingProtectionEnabled
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecurityConfig & securityConfig = SecurityConfig::GetConfig();
         auto saved = securityConfig.FramingProtectionEnabled;
@@ -4328,12 +4510,23 @@ namespace Transport
 
         X509Compatibility::StartClient();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"X509Compat"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+        boost::ut::tag("manual") / "X509Compat/Client"_test = [] { Cases().Client(); };
+        boost::ut::tag("manual") / "X509Compat/Server"_test = [] { Cases().Server(); };
+#ifndef PLATFORM_UNIX
+        boost::ut::tag("manual") / "X509Compat/Server2"_test = [] { Cases().Server2(); };
+        boost::ut::tag("manual") / "X509Compat/Client2"_test = [] { Cases().Client2(); };
+#endif
+    };
+    }
 
     void SecureTransportTests::ClientServerMessageSizeLimitTest_WithoutClientRole(
         bool disableIncomingMessageSizeLimitOnClient,
@@ -4362,8 +4555,8 @@ namespace Transport
         auto client = DatagramTransportFactory::CreateTcpClient();
         auto server = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
 
-        VERIFY_IS_TRUE(client->SetSecurity(clientSecSettings).IsSuccess());
-        VERIFY_IS_TRUE(server->SetSecurity(serverSecSettings).IsSuccess());
+        expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
+        expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
 
         ULONG lowMessageSizeLimit = 1024;
         client->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
@@ -4404,8 +4597,8 @@ namespace Transport
                 if (message->Actor != Actor::GenericTestActor)
                 {
                     TcpTestMessage body;
-                    VERIFY_IS_TRUE(message->GetBody(body));
-                    VERIFY_IS_TRUE(requestBody.message_ == body.message_);
+                    expect(message->GetBody(body)) << fatal;
+                    expect(requestBody.message_ == body.message_) << fatal;
                 }
 
                 messageReceived.Set();
@@ -4420,22 +4613,22 @@ namespace Transport
                 Trace.WriteInfo(TraceType, "client got a message from {0}", st->Address());
 
                 TcpTestMessage body;
-                VERIFY_IS_TRUE(message->GetBody(body));
-                VERIFY_IS_TRUE(requestBody.message_ == body.message_);
+                expect(message->GetBody(body)) << fatal;
+                expect(requestBody.message_ == body.message_) << fatal;
 
                 clientReceivedMsg.Set();
             });
 
-        VERIFY_IS_TRUE(client->Start().IsSuccess());
+        expect(client->Start().IsSuccess()) << fatal;
 
         auto maxFrameSize = server->Security()->MaxIncomingFrameSize();
-        VERIFY_IS_TRUE(maxFrameSize > lowMessageSizeLimit); // Due to safety margin added inside transport
-        VERIFY_ARE_EQUAL2(maxFrameSize, server->Security()->MaxIncomingFrameSize()); // Verification for RDBug 3130417
+        expect(maxFrameSize > lowMessageSizeLimit) << fatal; // Due to safety margin added inside transport
+        expect(maxFrameSize == server->Security()->MaxIncomingFrameSize()) << fatal; // Verification for RDBug 3130417
 
-        VERIFY_IS_TRUE(server->Start().IsSuccess());
+        expect(server->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress(), L"");
-        VERIFY_IS_TRUE(target);
+        expect(target) << fatal;
 
         auto ping = make_unique<Message>();
         ping->Headers.Add(ActionHeader(testAction));
@@ -4446,8 +4639,8 @@ namespace Transport
             "sending ping {0} to trigger security negotiaion, dropping on sending side is only enabled after security negotiation is completed",
             ping->TraceId());
         auto error = client->SendOneWay(target, std::move(ping));
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(10)));
+        expect(error.IsSuccess()) << fatal;
+        expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
         //no need to wait for ping reply to be recevied by clients. Without client role enabled, all clients
         //are admin clients, oversized outgoing messages from admin clients should not be dropped either before
         //or after the connection is confirmed
@@ -4458,8 +4651,8 @@ namespace Transport
 
         error = client->SendOneWay(target, std::move(oneway));
         Trace.WriteInfo(TraceType, "Message will not be dropped. When client role is not enabled, all clients are admin clients, for which both sending and receiving side message size checkings are disabled");
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(messageReceived.WaitOne(TimeSpan::FromSeconds(10)));
+        expect(error.IsSuccess()) << fatal;
+        expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
         auto largeMessageFromServerToClient = make_unique<Message>(requestBody);
         largeMessageFromServerToClient->Headers.Add(ActionHeader(testAction));
@@ -4469,15 +4662,15 @@ namespace Transport
 
         if (disableIncomingMessageSizeLimitOnClient)
         {
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10)));
+            expect(error.IsSuccess()) << fatal;
+            expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
         }
         else
         {
             Trace.WriteInfo(TraceType, "server side outoging message size limit: {0}/0x{0:x}, should have been adjusted according to client limits");
-            VERIFY_IS_TRUE(clientTargetOnServer->MaxOutgoingMessageSize() == TransportSecurity::Test_GetInternalMaxFrameSize(lowMessageSizeLimit));
-            VERIFY_IS_FALSE(error.IsSuccess());
-            VERIFY_IS_FALSE(clientReceivedMsg.WaitOne(TimeSpan::FromMilliseconds(100)));
+            expect(clientTargetOnServer->MaxOutgoingMessageSize() == TransportSecurity::Test_GetInternalMaxFrameSize(lowMessageSizeLimit)) << fatal;
+            expect(!(error.IsSuccess())) << fatal;
+            expect(!(clientReceivedMsg.WaitOne(TimeSpan::FromMilliseconds(100)))) << fatal;
         }
 
         client->Stop();
@@ -4493,11 +4686,23 @@ namespace Transport
     // 4. sudo ./install.certs.sh
     // 5. ${TestFolder}/Transport.Test.exe --run_test=X509_CA_Signed
 
-    BOOST_FIXTURE_TEST_SUITE(X509_CA_Signed, SecureTransportTests, *boost::unit_test::disabled())
-
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts1)
+    namespace X509_CA_Signed
     {
-        ENTER;
+    struct Cases : SecureTransportTests
+    {
+        void X509TestCASignedCerts1();
+        void X509TestCASignedCerts2();
+        void X509TestCASignedCerts3_1();
+        void X509TestCASignedCerts3_2();
+        void X509TestCASignedCerts3_3();
+        void X509TestCASignedCerts_revoked();
+        void X509TestCASignedCerts_UntrustedRoot();
+        void X509TestCASignedCerts_UntrustedRoot2();
+    };
+
+    void Cases::X509TestCASignedCerts1()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring serverCertThumbprint = L"93CDFEA6416084BF700A49DC656B2778718C65AF";
         wstring clientCertThumbprint = L"EDFF522AD07C5E1760E685A4F3AF5C67A4CA96BB";
@@ -4516,12 +4721,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts2)
+    void Cases::X509TestCASignedCerts2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring server = L"server";
         wstring client = L"client";
@@ -4540,12 +4745,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts3_1)
+    void Cases::X509TestCASignedCerts3_1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test should pass as crl checking is disabled in Transport.Test.exe.cfg" << endl;
 
@@ -4570,12 +4775,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts3_2)
+    void Cases::X509TestCASignedCerts3_2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test should pass as crl retrieval failure is ignored" << endl;
         auto savedValue = SecurityConfig::GetConfig().CrlCheckingFlag;
@@ -4609,12 +4814,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts3_3)
+    void Cases::X509TestCASignedCerts3_3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "failure expected as crl is not available from Linux machines" << endl;
         auto savedValue = SecurityConfig::GetConfig().CrlCheckingFlag;
@@ -4642,12 +4847,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings, true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts_revoked)
+    void Cases::X509TestCASignedCerts_revoked()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test with revoked certs, failure expected" << endl;
 
@@ -4672,12 +4877,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings, true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts_UntrustedRoot)
+    void Cases::X509TestCASignedCerts_UntrustedRoot()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test with certs chained to untrusted root, failure expected" << endl;
 
@@ -4698,12 +4903,12 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings, true);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509TestCASignedCerts_UntrustedRoot2)
+    void Cases::X509TestCASignedCerts_UntrustedRoot2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         cout << "test with certs chained to untrusted root, test should pass since auth is done by cert thumbprint matching" << endl;
 
@@ -4726,10 +4931,23 @@ namespace Transport
 
         SecurityTest(L"127.0.0.1:0", senderSecSettings, L"127.0.0.1:0", receiverSecSettings);
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"X509_CA_Signed"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+        boost::ut::tag("manual") / "X509_CA_Signed/X509TestCASignedCerts1"_test = [] { Cases().X509TestCASignedCerts1(); };
+        boost::ut::tag("manual") / "X509_CA_Signed/X509TestCASignedCerts2"_test = [] { Cases().X509TestCASignedCerts2(); };
+        boost::ut::tag("manual") / "X509_CA_Signed/X509TestCASignedCerts3_1"_test = [] { Cases().X509TestCASignedCerts3_1(); };
+        boost::ut::tag("manual") / "X509_CA_Signed/X509TestCASignedCerts3_2"_test = [] { Cases().X509TestCASignedCerts3_2(); };
+        boost::ut::tag("manual") / "X509_CA_Signed/X509TestCASignedCerts3_3"_test = [] { Cases().X509TestCASignedCerts3_3(); };
+        boost::ut::tag("manual") / "X509_CA_Signed/X509TestCASignedCerts_revoked"_test = [] { Cases().X509TestCASignedCerts_revoked(); };
+        boost::ut::tag("manual") / "X509_CA_Signed/X509TestCASignedCerts_UntrustedRoot"_test = [] { Cases().X509TestCASignedCerts_UntrustedRoot(); };
+        boost::ut::tag("manual") / "X509_CA_Signed/X509TestCASignedCerts_UntrustedRoot2"_test = [] { Cases().X509TestCASignedCerts_UntrustedRoot2(); };
+    };
+    }
 
 #endif
 

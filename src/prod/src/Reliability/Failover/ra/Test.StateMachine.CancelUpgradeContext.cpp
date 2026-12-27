@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -22,10 +27,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestCancelUpgradeContext
 {
 protected:
-    TestCancelUpgradeContext() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestCancelUpgradeContext() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestCancelUpgradeContext() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestCancelUpgradeContext() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -41,25 +46,34 @@ bool TestCancelUpgradeContext::TestCleanup()
 	return scenarioTest_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestCancelUpgradeContextSuite,TestCancelUpgradeContext)
+namespace TestCancelUpgradeContextSuite
+{
+struct Cases : TestCancelUpgradeContext
+{
+    void CancelFabricUpgradeInstanceIdIsCorrect();
+    void CancelApplicationUpgradeInstanceIdIsCorrect();
+    void CancelFabricUpgradeSendsCorrectReply();
+    void CancelApplicationUpgradeSendsCorrectReply();
+};
 
-BOOST_AUTO_TEST_CASE(CancelFabricUpgradeInstanceIdIsCorrect)
+void Cases::CancelFabricUpgradeInstanceIdIsCorrect()
 {
     auto body = Reader::ReadHelper<ServiceModel::FabricUpgradeSpecification>(L"2.0.0:cfg2:2 Rolling");
     auto context = CancelFabricUpgradeContext::Create(move(body), scenarioTest_->RA);
     Verify::AreEqual(2, context->InstanceId);
 }
 
-BOOST_AUTO_TEST_CASE(CancelApplicationUpgradeInstanceIdIsCorrect)
+void Cases::CancelApplicationUpgradeInstanceIdIsCorrect()
 {
     auto body = Reader::ReadHelper<UpgradeDescription>(L"2 Rolling false | ");
     auto context = CancelApplicationUpgradeContext::Create(move(body), scenarioTest_->RA);
     Verify::AreEqual(2, context->InstanceId);
 }
 
-BOOST_AUTO_TEST_CASE(CancelFabricUpgradeSendsCorrectReply)
+void Cases::CancelFabricUpgradeSendsCorrectReply()
 {
     auto body = StateManagement::Reader::ReadHelper<ServiceModel::FabricUpgradeSpecification>(L"2.0.0:cfg2:2 Rolling");
     auto context = CancelFabricUpgradeContext::Create(move(body), scenarioTest_->RA);
@@ -67,7 +81,7 @@ BOOST_AUTO_TEST_CASE(CancelFabricUpgradeSendsCorrectReply)
     scenarioTest_->ValidateFMMessage<MessageType::CancelFabricUpgradeReply>(L"2.0.0:cfg2:2");
 }
 
-BOOST_AUTO_TEST_CASE(CancelApplicationUpgradeSendsCorrectReply)
+void Cases::CancelApplicationUpgradeSendsCorrectReply()
 {
     auto body = Reader::ReadHelper<UpgradeDescription>(L"2 Rolling false | ");
     auto context = CancelApplicationUpgradeContext::Create(move(body), scenarioTest_->RA);
@@ -75,6 +89,14 @@ BOOST_AUTO_TEST_CASE(CancelApplicationUpgradeSendsCorrectReply)
     scenarioTest_->ValidateFMMessage<MessageType::CancelApplicationUpgradeReply>(L"2 |");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestCancelUpgradeContextSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestCancelUpgradeContextSuite/CancelFabricUpgradeInstanceIdIsCorrect"_test = [] { Cases().CancelFabricUpgradeInstanceIdIsCorrect(); };
+    "StateMachine/TestCancelUpgradeContextSuite/CancelApplicationUpgradeInstanceIdIsCorrect"_test = [] { Cases().CancelApplicationUpgradeInstanceIdIsCorrect(); };
+    "StateMachine/TestCancelUpgradeContextSuite/CancelFabricUpgradeSendsCorrectReply"_test = [] { Cases().CancelFabricUpgradeSendsCorrectReply(); };
+    "StateMachine/TestCancelUpgradeContextSuite/CancelApplicationUpgradeSendsCorrectReply"_test = [] { Cases().CancelApplicationUpgradeSendsCorrectReply(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

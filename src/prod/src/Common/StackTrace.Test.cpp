@@ -6,21 +6,22 @@
 #include "Common/StackTrace.h"
 #include "Common/DbgHelper.h"
 
-
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
 namespace Common
 {
-    BOOST_AUTO_TEST_SUITE2(StackTraceTests)
+    Common::StringLiteral const TraceType("StackTraceTests");
+    namespace StackTraceTests
+    {
 
-    BOOST_AUTO_TEST_CASE(DirectStackTraceTest)
+    void DirectStackTraceTest()
     {
         StackTrace stackTrace;
         stackTrace.CaptureCurrentPosition();
@@ -32,7 +33,7 @@ namespace Common
         }
         cout << "\n";
 
-        BOOST_REQUIRE(result.find(L"DirectStackTraceTest") != wstring::npos);
+        expect(result.find(L"DirectStackTraceTest") != wstring::npos) << fatal;
     }
 
 #if defined(PLATFORM_UNIX) && DBG
@@ -94,7 +95,7 @@ namespace Common
         TestCallee();
     }
 
-    BOOST_AUTO_TEST_CASE(CallerRanking)
+    static void CallerRanking()
     {
         Caller1();
 
@@ -124,12 +125,20 @@ namespace Common
             cout << "callstack: " << callstack << endl;
             auto expectedFunc = formatString("Caller{0}", r.second);
             cout << "expectedFunc: " << expectedFunc << endl;
-            VERIFY_IS_TRUE(StringUtility::Contains(callstack, expectedFunc));
+            expect(StringUtility::Contains(callstack, expectedFunc)) << fatal;
             ++count;
         }
     }
 
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StackTraceTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StackTraceTests/DirectStackTraceTest"_test = DirectStackTraceTest;
+#if defined(PLATFORM_UNIX) && DBG
+        "StackTraceTests/CallerRanking"_test = CallerRanking;
+#endif
+    };
+    }
 }

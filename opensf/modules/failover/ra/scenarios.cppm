@@ -4,11 +4,6 @@ module;
 
 export module opensf.failover.ra.scenarios;
 
-// Parse delayed Boost and message templates while their definitions are visible.
-template boost::unit_test::basic_cstring<char const>::basic_cstring(char const *);
-template boost::basic_wrap_stringstream<char> & boost::operator<<(
-    boost::basic_wrap_stringstream<char> &, char const &);
-
 namespace Test = Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 namespace RA = Reliability::ReconfigurationAgentComponent;
 template RA::Infrastructure::EntityEntry<RA::FailoverUnit>::EntityEntry(

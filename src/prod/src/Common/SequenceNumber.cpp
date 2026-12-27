@@ -5,28 +5,24 @@
 
 #include "Common/SequenceNumber.h"
 
-#include <windows.h>
+#include <atomic>
 #include "Common/DateTime.h"
 #include "Common/IntegerTypes.h"
 
 namespace Common
 {
-    __volatile int64 SequenceNumber::LastTimeStamp = 0;
-
     int64 SequenceNumber::GetNext()
     {
-        int64 value = DateTime::Now().Ticks;
-        int64 oldValue;
-
-        do
+        static std::atomic<int64> lastTimeStamp{0};
+        auto const now = DateTime::Now().Ticks;
+        auto previous = lastTimeStamp.load();
+        for (;;)
         {
-            oldValue = LastTimeStamp;
-            if (value <= oldValue)
+            auto next = now > previous ? now : previous + 1;
+            if (lastTimeStamp.compare_exchange_weak(previous, next))
             {
-                value = oldValue + 1;
+                return next;
             }
-        } while (InterlockedCompareExchange64(&LastTimeStamp, value, oldValue) != oldValue);
-
-        return value;
+        }
     }
 }

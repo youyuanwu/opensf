@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "FailoverUnitTypes.h"
 #include "Infrastructure.CommitTypeDescription.h"
 #include "Infrastructure.Clock.h"
@@ -16,7 +15,7 @@
 #include "Test.Utility.Clock.h"
 #include "Test.Utility.FMMessageStateHolder.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -129,59 +128,81 @@ protected:
     StateMachineActionQueue queue_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(ReconfigurationStateTestSuite, ReconfigurationStateTest)
+namespace ReconfigurationStateTestSuite
+{
+struct Cases : ReconfigurationStateTest
+{
+    void InitiallyObjectIsNone();
+    void DuringReconfigurationStartTimeIsSet_Failover();
+    void DuringReconfigurationStartTimeIsSet_Swap();
+    void DuringReconfigurationStartTimeIsSet_Other();
+    void DuringReconfigurationStartTimeIsSet_ContinueDemote();
+    void Start_ClearsPhase0Time_Promote();
+    void Start_ClearsPhase0Time_Swap();
+    void Start_ClearsPhase0Time_Other();
+    void Start_ClearsResult();
+    void ResetClearsState();
+    void Flow_WithoutPhase3();
+    void Finish_PromoteToPrimary_ClearsTime();
+    void Finish_ChangeConfiguration_ClearsTime();
+    void Finish_Demote();
+    void Finish_AbortSwap_ClearsTime();
+    void GetElapsedTimeTest();
+    void ReconfigurationTimeElapsedTest();
+};
 
-BOOST_AUTO_TEST_CASE(InitiallyObjectIsNone)
+void Cases::InitiallyObjectIsNone()
 {
     VerifyIsNotReconfiguring(0);
 }
 
-BOOST_AUTO_TEST_CASE(DuringReconfigurationStartTimeIsSet_Failover)
+void Cases::DuringReconfigurationStartTimeIsSet_Failover()
 {
     StartReconfigurationAndVerifyTimeTestHelper(ReconfigurationType::Failover);
 }
 
-BOOST_AUTO_TEST_CASE(DuringReconfigurationStartTimeIsSet_Swap)
+void Cases::DuringReconfigurationStartTimeIsSet_Swap()
 {
     StartReconfigurationAndVerifyTimeTestHelper(ReconfigurationType::SwapPrimary);
 }
 
-BOOST_AUTO_TEST_CASE(DuringReconfigurationStartTimeIsSet_Other)
+void Cases::DuringReconfigurationStartTimeIsSet_Other()
 {
     StartReconfigurationAndVerifyTimeTestHelper(ReconfigurationType::Other);
 }
 
-BOOST_AUTO_TEST_CASE(DuringReconfigurationStartTimeIsSet_ContinueDemote)
+void Cases::DuringReconfigurationStartTimeIsSet_ContinueDemote()
 {
     StartContinueSwap(10);
 
     VerifyPhase0Duration(10);
 }
 
-BOOST_AUTO_TEST_CASE(Start_ClearsPhase0Time_Promote)
+void Cases::Start_ClearsPhase0Time_Promote()
 {
     StartAndFinishPhase0();
 
     StartReconfigurationAndVerifyTimeTestHelper(ReconfigurationType::Failover);
 }
 
-BOOST_AUTO_TEST_CASE(Start_ClearsPhase0Time_Swap)
+void Cases::Start_ClearsPhase0Time_Swap()
 {
     StartAndFinishPhase0();
 
     StartReconfigurationAndVerifyTimeTestHelper(ReconfigurationType::SwapPrimary);
 }
 
-BOOST_AUTO_TEST_CASE(Start_ClearsPhase0Time_Other)
+void Cases::Start_ClearsPhase0Time_Other()
 {
     StartAndFinishPhase0();
 
     StartReconfigurationAndVerifyTimeTestHelper(ReconfigurationType::Other);
 }
 
-BOOST_AUTO_TEST_CASE(Start_ClearsResult)
+void Cases::Start_ClearsResult()
 {
     StartAndFinishPhase0();
 
@@ -190,7 +211,7 @@ BOOST_AUTO_TEST_CASE(Start_ClearsResult)
     VerifyResult(ReconfigurationResult::Invalid);
 }
 
-BOOST_AUTO_TEST_CASE(ResetClearsState)
+void Cases::ResetClearsState()
 {
     StartFailover();
 
@@ -201,7 +222,7 @@ BOOST_AUTO_TEST_CASE(ResetClearsState)
     VerifyResult(ReconfigurationResult::Invalid);
 }
 
-BOOST_AUTO_TEST_CASE(Flow_WithoutPhase3)
+void Cases::Flow_WithoutPhase3()
 {
     StartFailover();
 
@@ -216,7 +237,7 @@ BOOST_AUTO_TEST_CASE(Flow_WithoutPhase3)
     VerifyResult(ReconfigurationResult::Completed);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_PromoteToPrimary_ClearsTime)
+void Cases::Finish_PromoteToPrimary_ClearsTime()
 {
     StartFailover();
 
@@ -233,7 +254,7 @@ BOOST_AUTO_TEST_CASE(Finish_PromoteToPrimary_ClearsTime)
     VerifyResult(ReconfigurationResult::Completed);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_ChangeConfiguration_ClearsTime)
+void Cases::Finish_ChangeConfiguration_ClearsTime()
 {
     StartFailover();
 
@@ -244,7 +265,7 @@ BOOST_AUTO_TEST_CASE(Finish_ChangeConfiguration_ClearsTime)
     VerifyResult(ReconfigurationResult::ChangeConfiguration);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_Demote)
+void Cases::Finish_Demote()
 {
     StartDemote();
 
@@ -258,7 +279,7 @@ BOOST_AUTO_TEST_CASE(Finish_Demote)
     VerifyResult(ReconfigurationResult::DemoteCompleted);
 }
 
-BOOST_AUTO_TEST_CASE(Finish_AbortSwap_ClearsTime)
+void Cases::Finish_AbortSwap_ClearsTime()
 {
     StartDemote();
 
@@ -271,7 +292,7 @@ BOOST_AUTO_TEST_CASE(Finish_AbortSwap_ClearsTime)
     VerifyResult(ReconfigurationResult::AbortSwapPrimary);
 }
 
-BOOST_AUTO_TEST_CASE(GetElapsedTimeTest)
+void Cases::GetElapsedTimeTest()
 {
     StartFailover();
 
@@ -283,7 +304,7 @@ BOOST_AUTO_TEST_CASE(GetElapsedTimeTest)
     Verify::AreEqual(expected, actual, L"ElapsedTime");
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationTimeElapsedTest)
+void Cases::ReconfigurationTimeElapsedTest()
 {
     StartFailover();
 
@@ -297,7 +318,28 @@ BOOST_AUTO_TEST_CASE(ReconfigurationTimeElapsedTest)
     Verify::AreEqual(expected, actual, L"ReconfigurationElapsedTime");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/ReconfigurationStateTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/ReconfigurationStateTestSuite/InitiallyObjectIsNone"_test = [] { Cases().InitiallyObjectIsNone(); };
+    "Unit/ReconfigurationStateTestSuite/DuringReconfigurationStartTimeIsSet_Failover"_test = [] { Cases().DuringReconfigurationStartTimeIsSet_Failover(); };
+    "Unit/ReconfigurationStateTestSuite/DuringReconfigurationStartTimeIsSet_Swap"_test = [] { Cases().DuringReconfigurationStartTimeIsSet_Swap(); };
+    "Unit/ReconfigurationStateTestSuite/DuringReconfigurationStartTimeIsSet_Other"_test = [] { Cases().DuringReconfigurationStartTimeIsSet_Other(); };
+    "Unit/ReconfigurationStateTestSuite/DuringReconfigurationStartTimeIsSet_ContinueDemote"_test = [] { Cases().DuringReconfigurationStartTimeIsSet_ContinueDemote(); };
+    "Unit/ReconfigurationStateTestSuite/Start_ClearsPhase0Time_Promote"_test = [] { Cases().Start_ClearsPhase0Time_Promote(); };
+    "Unit/ReconfigurationStateTestSuite/Start_ClearsPhase0Time_Swap"_test = [] { Cases().Start_ClearsPhase0Time_Swap(); };
+    "Unit/ReconfigurationStateTestSuite/Start_ClearsPhase0Time_Other"_test = [] { Cases().Start_ClearsPhase0Time_Other(); };
+    "Unit/ReconfigurationStateTestSuite/Start_ClearsResult"_test = [] { Cases().Start_ClearsResult(); };
+    "Unit/ReconfigurationStateTestSuite/ResetClearsState"_test = [] { Cases().ResetClearsState(); };
+    "Unit/ReconfigurationStateTestSuite/Flow_WithoutPhase3"_test = [] { Cases().Flow_WithoutPhase3(); };
+    "Unit/ReconfigurationStateTestSuite/Finish_PromoteToPrimary_ClearsTime"_test = [] { Cases().Finish_PromoteToPrimary_ClearsTime(); };
+    "Unit/ReconfigurationStateTestSuite/Finish_ChangeConfiguration_ClearsTime"_test = [] { Cases().Finish_ChangeConfiguration_ClearsTime(); };
+    "Unit/ReconfigurationStateTestSuite/Finish_Demote"_test = [] { Cases().Finish_Demote(); };
+    "Unit/ReconfigurationStateTestSuite/Finish_AbortSwap_ClearsTime"_test = [] { Cases().Finish_AbortSwap_ClearsTime(); };
+    "Unit/ReconfigurationStateTestSuite/GetElapsedTimeTest"_test = [] { Cases().GetElapsedTimeTest(); };
+    "Unit/ReconfigurationStateTestSuite/ReconfigurationTimeElapsedTest"_test = [] { Cases().ReconfigurationTimeElapsedTest(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

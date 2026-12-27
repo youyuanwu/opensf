@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/FabricVersionInstance.h"
 #include "Common/Uri.h"
 #include "ServiceModel/ServicePackageIdentifier.h"
@@ -13,9 +12,12 @@
 #include "Reliability/Failover/common/NodeDescription.h"
 #include "Reliability/Failover/common/NodeUpMessageBody.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.requests;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Common;
@@ -25,10 +27,10 @@ using namespace std;
 class NodeUpOperationFactoryTest
 {
 protected:
-    NodeUpOperationFactoryTest() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~NodeUpOperationFactoryTest() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    NodeUpOperationFactoryTest() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~NodeUpOperationFactoryTest() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     class ServicePackageName
     {
@@ -117,7 +119,7 @@ void NodeUpOperationFactoryTest::ValidatePackageList(
     }
 
     auto packages = data.GetServicePackages();
-    BOOST_REQUIRE_EQUAL(count, packages.size());
+    expect(count == packages.size()) << fatal;
 
     if (e1 != ServicePackageName::Invalid)
     {
@@ -150,14 +152,14 @@ void NodeUpOperationFactoryTest::ValidatePackage(ServicePackageName::Enum e, Ser
     ServicePackageIdentifier * spId = rv.first;
     ServicePackageVersionInstance * spInstance = rv.second;
 
-    BOOST_REQUIRE_MESSAGE(wformatString(*spId) == wformatString(package.PackageId), "PackageId");
-    BOOST_REQUIRE_MESSAGE(wformatString(*spInstance) == wformatString(package.VersionInstance), "VersionInstance");
+    expect(wformatString(*spId) == wformatString(package.PackageId)) << "PackageId" << fatal;
+    expect(wformatString(*spInstance) == wformatString(package.VersionInstance)) << "VersionInstance" << fatal;
 }
 
 void NodeUpOperationFactoryTest::ValidateAnyReplicaFound(bool fmm, bool fm)
 {
-	VERIFY_ARE_EQUAL(fm, factory_.NodeUpDataForFM.AnyReplicaFound);
-	VERIFY_ARE_EQUAL(fmm, factory_.NodeUpDataForFmm.AnyReplicaFound);
+	expect(fm == factory_.NodeUpDataForFM.AnyReplicaFound) << fatal;
+	expect(fmm == factory_.NodeUpDataForFmm.AnyReplicaFound) << fatal;
 }
 
 void NodeUpOperationFactoryTest::AddClosedFT(FailoverUnitId const & ftId)
@@ -202,81 +204,103 @@ void NodeUpOperationFactoryTest::AddOpenFT(FailoverUnitId const & ftId, NodeUpOp
 	factory_.AddOpenFailoverUnitFromLfumLoad(ftId, *spId, *spInstance);
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(NodeUpOperationFactoryTestSuite,NodeUpOperationFactoryTest)
+namespace NodeUpOperationFactoryTestSuite
+{
+struct Cases : NodeUpOperationFactoryTest
+{
+    void IfLfumIsEmptyAnyReplicaFoundIsFalseForFmAndFmm();
+    void ClosedFMFTImpliesReplicaFoundForFmm();
+    void OpenFMFTImpliesReplicaFoundForFmm();
+    void ClosedNonFMFTImpliesReplicaFoundForFMAndFmm();
+    void OpenNonFMFTImpliesReplicaFoundForFMAndFmm();
+    void MultipleFTsImplyReplicaFoundForFMAndFmm1();
+    void MultipleFTsImplyReplicaFoundForFMAndFmm2();
+    void MultipleFTsImplyReplicaFoundForFMAndFmm3();
+    void MultipleFTsImplyReplicaFoundForFMAndFmm4();
+    void ServicePackageListIsInitiallyEmpty();
+    void FmmFTIsNotAddedToServicePackageList();
+    void MultipleFTWithoutFMFTIsAdded();
+    void MultipleFTWithFMFTIsAdded();
+    void SameServicePackageDoesNotRepeat();
+    void SameServicePackageDoesNotRepeat2();
+    void LowerVersionIsUsedInServicePackage();
+    void LowerVersionIsUsedInServicePackageReverseOrder();
+};
 
-BOOST_AUTO_TEST_CASE(IfLfumIsEmptyAnyReplicaFoundIsFalseForFmAndFmm)
+void Cases::IfLfumIsEmptyAnyReplicaFoundIsFalseForFmAndFmm()
 {
     ValidateAnyReplicaFound(false, false);
 }
 
-BOOST_AUTO_TEST_CASE(ClosedFMFTImpliesReplicaFoundForFmm)
+void Cases::ClosedFMFTImpliesReplicaFoundForFmm()
 {
     AddClosedFT(fmFTId_);
     ValidateAnyReplicaFound(true, false);
 }
 
-BOOST_AUTO_TEST_CASE(OpenFMFTImpliesReplicaFoundForFmm)
+void Cases::OpenFMFTImpliesReplicaFoundForFmm()
 {
     AddOpenFT(fmFTId_, ServicePackageName::SP1);
     ValidateAnyReplicaFound(true, false);
 }
 
-BOOST_AUTO_TEST_CASE(ClosedNonFMFTImpliesReplicaFoundForFMAndFmm)
+void Cases::ClosedNonFMFTImpliesReplicaFoundForFMAndFmm()
 {
     AddClosedFT(ft1Id_);
     ValidateAnyReplicaFound(true, true);
 }
 
-BOOST_AUTO_TEST_CASE(OpenNonFMFTImpliesReplicaFoundForFMAndFmm)
+void Cases::OpenNonFMFTImpliesReplicaFoundForFMAndFmm()
 {
     AddOpenFT(ft1Id_, ServicePackageName::SP1);
     ValidateAnyReplicaFound(true, true);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleFTsImplyReplicaFoundForFMAndFmm1)
+void Cases::MultipleFTsImplyReplicaFoundForFMAndFmm1()
 {
     AddClosedFT(fmFTId_);
     AddClosedFT(ft1Id_);
     ValidateAnyReplicaFound(true, true);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleFTsImplyReplicaFoundForFMAndFmm2)
+void Cases::MultipleFTsImplyReplicaFoundForFMAndFmm2()
 {
     AddOpenFT(fmFTId_, ServicePackageName::SP1);
     AddClosedFT(ft1Id_);
     ValidateAnyReplicaFound(true, true);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleFTsImplyReplicaFoundForFMAndFmm3)
+void Cases::MultipleFTsImplyReplicaFoundForFMAndFmm3()
 {
     AddClosedFT(fmFTId_);
     AddOpenFT(ft1Id_, ServicePackageName::SP1);
     ValidateAnyReplicaFound(true, true);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleFTsImplyReplicaFoundForFMAndFmm4)
+void Cases::MultipleFTsImplyReplicaFoundForFMAndFmm4()
 {
     AddOpenFT(fmFTId_, ServicePackageName::SP1);
     AddOpenFT(ft1Id_, ServicePackageName::SP1);
     ValidateAnyReplicaFound(true, true);
 }
 
-BOOST_AUTO_TEST_CASE(ServicePackageListIsInitiallyEmpty)
+void Cases::ServicePackageListIsInitiallyEmpty()
 {
     ValidateFmmPackageList();
     ValidateFMPackageList();
 }
 
-BOOST_AUTO_TEST_CASE(FmmFTIsNotAddedToServicePackageList)
+void Cases::FmmFTIsNotAddedToServicePackageList()
 {
     AddOpenFT(fmFTId_, ServicePackageName::SP1);
     ValidateFmmPackageList();
     ValidateFMPackageList();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleFTWithoutFMFTIsAdded)
+void Cases::MultipleFTWithoutFMFTIsAdded()
 {
     AddOpenFT(ft1Id_, ServicePackageName::SP1);
     AddOpenFT(ft2Id_, ServicePackageName::SP2);
@@ -285,7 +309,7 @@ BOOST_AUTO_TEST_CASE(MultipleFTWithoutFMFTIsAdded)
     ValidateFMPackageList(ServicePackageName::SP1, ServicePackageName::SP2);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleFTWithFMFTIsAdded)
+void Cases::MultipleFTWithFMFTIsAdded()
 {
     AddOpenFT(ft1Id_, ServicePackageName::SP1);
     AddOpenFT(fmFTId_, ServicePackageName::SP2);
@@ -294,7 +318,7 @@ BOOST_AUTO_TEST_CASE(MultipleFTWithFMFTIsAdded)
     ValidateFMPackageList(ServicePackageName::SP1);
 }
 
-BOOST_AUTO_TEST_CASE(SameServicePackageDoesNotRepeat)
+void Cases::SameServicePackageDoesNotRepeat()
 {
     AddOpenFT(ft1Id_, ServicePackageName::SP1);
     AddOpenFT(ft2Id_, ServicePackageName::SP1);
@@ -304,7 +328,7 @@ BOOST_AUTO_TEST_CASE(SameServicePackageDoesNotRepeat)
     ValidateFMPackageList(ServicePackageName::SP1, ServicePackageName::SP2);
 }
 
-BOOST_AUTO_TEST_CASE(SameServicePackageDoesNotRepeat2)
+void Cases::SameServicePackageDoesNotRepeat2()
 {
     AddOpenFT(ft1Id_, ServicePackageName::SP1);
     AddOpenFT(ft2Id_, ServicePackageName::SP1);
@@ -325,21 +349,42 @@ During node up, the node should report the lowest package version instance it fi
 This will cause the FM to send the correct package version instance for the service package
 in the node up ack which will cause all the FTs to be updated to the correct package version instance
 */
-BOOST_AUTO_TEST_CASE(LowerVersionIsUsedInServicePackage)
+void Cases::LowerVersionIsUsedInServicePackage()
 {
     AddOpenFT(ft1Id_, ServicePackageName::SP2);
     AddOpenFT(ft2Id_, ServicePackageName::SP2V1);
     ValidateFMPackageList(ServicePackageName::SP2V1);
 }
 
-BOOST_AUTO_TEST_CASE(LowerVersionIsUsedInServicePackageReverseOrder)
+void Cases::LowerVersionIsUsedInServicePackageReverseOrder()
 {
     AddOpenFT(ft2Id_, ServicePackageName::SP2V1);
     AddOpenFT(ft1Id_, ServicePackageName::SP2);
     ValidateFMPackageList(ServicePackageName::SP2V1);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/NodeUpOperationFactoryTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/NodeUpOperationFactoryTestSuite/IfLfumIsEmptyAnyReplicaFoundIsFalseForFmAndFmm"_test = [] { Cases().IfLfumIsEmptyAnyReplicaFoundIsFalseForFmAndFmm(); };
+    "Unit/NodeUpOperationFactoryTestSuite/ClosedFMFTImpliesReplicaFoundForFmm"_test = [] { Cases().ClosedFMFTImpliesReplicaFoundForFmm(); };
+    "Unit/NodeUpOperationFactoryTestSuite/OpenFMFTImpliesReplicaFoundForFmm"_test = [] { Cases().OpenFMFTImpliesReplicaFoundForFmm(); };
+    "Unit/NodeUpOperationFactoryTestSuite/ClosedNonFMFTImpliesReplicaFoundForFMAndFmm"_test = [] { Cases().ClosedNonFMFTImpliesReplicaFoundForFMAndFmm(); };
+    "Unit/NodeUpOperationFactoryTestSuite/OpenNonFMFTImpliesReplicaFoundForFMAndFmm"_test = [] { Cases().OpenNonFMFTImpliesReplicaFoundForFMAndFmm(); };
+    "Unit/NodeUpOperationFactoryTestSuite/MultipleFTsImplyReplicaFoundForFMAndFmm1"_test = [] { Cases().MultipleFTsImplyReplicaFoundForFMAndFmm1(); };
+    "Unit/NodeUpOperationFactoryTestSuite/MultipleFTsImplyReplicaFoundForFMAndFmm2"_test = [] { Cases().MultipleFTsImplyReplicaFoundForFMAndFmm2(); };
+    "Unit/NodeUpOperationFactoryTestSuite/MultipleFTsImplyReplicaFoundForFMAndFmm3"_test = [] { Cases().MultipleFTsImplyReplicaFoundForFMAndFmm3(); };
+    "Unit/NodeUpOperationFactoryTestSuite/MultipleFTsImplyReplicaFoundForFMAndFmm4"_test = [] { Cases().MultipleFTsImplyReplicaFoundForFMAndFmm4(); };
+    "Unit/NodeUpOperationFactoryTestSuite/ServicePackageListIsInitiallyEmpty"_test = [] { Cases().ServicePackageListIsInitiallyEmpty(); };
+    "Unit/NodeUpOperationFactoryTestSuite/FmmFTIsNotAddedToServicePackageList"_test = [] { Cases().FmmFTIsNotAddedToServicePackageList(); };
+    "Unit/NodeUpOperationFactoryTestSuite/MultipleFTWithoutFMFTIsAdded"_test = [] { Cases().MultipleFTWithoutFMFTIsAdded(); };
+    "Unit/NodeUpOperationFactoryTestSuite/MultipleFTWithFMFTIsAdded"_test = [] { Cases().MultipleFTWithFMFTIsAdded(); };
+    "Unit/NodeUpOperationFactoryTestSuite/SameServicePackageDoesNotRepeat"_test = [] { Cases().SameServicePackageDoesNotRepeat(); };
+    "Unit/NodeUpOperationFactoryTestSuite/SameServicePackageDoesNotRepeat2"_test = [] { Cases().SameServicePackageDoesNotRepeat2(); };
+    "Unit/NodeUpOperationFactoryTestSuite/LowerVersionIsUsedInServicePackage"_test = [] { Cases().LowerVersionIsUsedInServicePackage(); };
+    "Unit/NodeUpOperationFactoryTestSuite/LowerVersionIsUsedInServicePackageReverseOrder"_test = [] { Cases().LowerVersionIsUsedInServicePackageReverseOrder(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

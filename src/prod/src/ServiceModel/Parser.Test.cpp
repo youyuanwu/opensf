@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "Common/ConfigSettings.h"
 #include "Common/Directory.h"
 #include "Common/Environment.h"
@@ -14,9 +13,12 @@
 #include "ServiceModel/DeploymentTypes.h"
 #include "ServiceModel/Parser.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.servicemodel.configstores;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
@@ -37,9 +39,31 @@ namespace ServiceModelTests
         void ApplicationPoliciesTestInternal(wstring const & testFileName, ApplicationPoliciesDescription const & appPoliciesDescription);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(ServiceModelParserTestSuite,ServiceModelParserTest)
+    namespace ServiceModelParserTestSuite
+    {
+    struct Cases : ServiceModelParserTest
+    {
+        void ApplicationHealthPolicyTest();
+        void ApplicationPoliciesTest();
+        void ServicePackageTest();
+        void ServicePackageWithDiagnosticsTest();
+        void ServiceManifestTest();
+        void ServiceManifestWithServiceGroupTest();
+        void ServiceManifestWithRunFrequencyAndConsoleRedirection();
+        void ServiceManifestNegtiveTest();
+        void ApplicationManifestTest();
+        void ApplicationManifestTestWithContainerHostPolicies();
+        void ApplicationManifestWithEmptyPolicyTest();
+        void ApplicationInstanceTest();
+        void ApplicationInstanceWithDefaultServiceGroupTest();
+        void ApplicationPackageTest();
+        void ApplicationPackageWithDiagnosticsTest();
+        void ConfigSettingsBasicTest();
+        void ConfigStoresLoadSettings();
+        void TargetInformationFileTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(ApplicationHealthPolicyTest)
+    void Cases::ApplicationHealthPolicyTest()
     {
         {
             // Test 1: ApplicationHealthPolicy is not specified, parse default
@@ -112,7 +136,7 @@ namespace ServiceModelTests
     }
 
 
-    BOOST_AUTO_TEST_CASE(ApplicationPoliciesTest)
+    void Cases::ApplicationPoliciesTest()
     {
         {
             // Test 1: Only log collection policies specified
@@ -159,7 +183,7 @@ namespace ServiceModelTests
     }
 
 
-    BOOST_AUTO_TEST_CASE(ServicePackageTest)
+    void Cases::ServicePackageTest()
     {
         ServicePackageDescription servicePackage;
 
@@ -168,10 +192,10 @@ namespace ServiceModelTests
             servicePackage);
 
         Trace.WriteNoise(TestSource, "ParseServicePackage={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseServicePackage.IsSuccess");
+        expect(error.IsSuccess()) << "ParseServicePackage.IsSuccess" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ServicePackageWithDiagnosticsTest)
+    void Cases::ServicePackageWithDiagnosticsTest()
     {
         ServicePackageDescription servicePackage;
 
@@ -180,10 +204,10 @@ namespace ServiceModelTests
             servicePackage);
 
         Trace.WriteNoise(TestSource, "ParseServicePackage={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseServicePackage.IsSuccess");
+        expect(error.IsSuccess()) << "ParseServicePackage.IsSuccess" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceManifestTest)
+    void Cases::ServiceManifestTest()
     {
         ServiceManifestDescription serviceManifest;
 
@@ -192,21 +216,21 @@ namespace ServiceModelTests
             serviceManifest);
 
         Trace.WriteNoise(TestSource, "ParseServiceManifest={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseServiceManifest.IsSuccess");
+        expect(error.IsSuccess()) << "ParseServiceManifest.IsSuccess" << fatal;
 
         wstring fileName(L"CalculatorSample.Manifest.Endpoints");
-        VERIFY_IS_TRUE(EndpointDescription::WriteToFile(fileName, serviceManifest.Resources.Endpoints));
+        expect(EndpointDescription::WriteToFile(fileName, serviceManifest.Resources.Endpoints)) << fatal;
 
         vector<EndpointDescription> endpointDescriptions;
-        VERIFY_IS_TRUE(EndpointDescription::ReadFromFile(fileName, endpointDescriptions));
-        VERIFY_IS_TRUE(endpointDescriptions.size() == serviceManifest.Resources.Endpoints.size());
+        expect(EndpointDescription::ReadFromFile(fileName, endpointDescriptions)) << fatal;
+        expect(endpointDescriptions.size() == serviceManifest.Resources.Endpoints.size()) << fatal;
         for(size_t i = 0; i < endpointDescriptions.size(); ++i)
         {
-            VERIFY_IS_TRUE(endpointDescriptions[i] == serviceManifest.Resources.Endpoints[i]);
+            expect(endpointDescriptions[i] == serviceManifest.Resources.Endpoints[i]) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceManifestWithServiceGroupTest)
+    void Cases::ServiceManifestWithServiceGroupTest()
     {
         ServiceManifestDescription serviceManifest;
 
@@ -215,10 +239,10 @@ namespace ServiceModelTests
             serviceManifest);
 
         Trace.WriteNoise(TestSource, "ParseServiceManifest={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseServiceManifest.IsSuccess");
+        expect(error.IsSuccess()) << "ParseServiceManifest.IsSuccess" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceManifestWithRunFrequencyAndConsoleRedirection)
+    void Cases::ServiceManifestWithRunFrequencyAndConsoleRedirection()
     {
         ServiceManifestDescription serviceManifest;
 
@@ -227,10 +251,10 @@ namespace ServiceModelTests
             serviceManifest);
 
         Trace.WriteNoise(TestSource, "ParseServiceManifest={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseServiceManifest.IsSuccess");
+        expect(error.IsSuccess()) << "ParseServiceManifest.IsSuccess" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceManifestNegtiveTest)
+    void Cases::ServiceManifestNegtiveTest()
     {
         ServiceManifestDescription serviceManifest;
 
@@ -239,11 +263,11 @@ namespace ServiceModelTests
             serviceManifest);
 
         Trace.WriteNoise(TestSource, "ParseServiceManifest={0}", error);
-        VERIFY_ARE_EQUAL(ErrorCodeValue::XmlInvalidContent, error.ReadValue());
-        VERIFY_IS_TRUE(serviceManifest.Resources.Endpoints.empty());
+        expect(ErrorCodeValue::XmlInvalidContent == error.ReadValue()) << fatal;
+        expect(serviceManifest.Resources.Endpoints.empty()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestTest)
+    void Cases::ApplicationManifestTest()
     {
         ApplicationManifestDescription applicationManifest;
 
@@ -252,81 +276,81 @@ namespace ServiceModelTests
             applicationManifest);
 
         Trace.WriteNoise(TestSource, "ParseApplicationManifest={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationManifest.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationManifest.IsSuccess" << fatal;
 
         Trace.WriteNoise(TestSource, "{0}", applicationManifest);
-        VERIFY_IS_TRUE(applicationManifest.Name == L"CalculatorApp");
-        VERIFY_IS_TRUE(applicationManifest.Version == L"1.0");
+        expect(applicationManifest.Name == L"CalculatorApp") << fatal;
+        expect(applicationManifest.Version == L"1.0") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports.size() == 2);
+        expect(applicationManifest.ServiceManifestImports.size() == 2) << fatal;
 
-		VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ServiceManifestRef.Name == L"CalculatorServicePackage");
-		VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[1].ServiceManifestRef.Name == L"CalculatorGatewayPackage");
+		expect(applicationManifest.ServiceManifestImports[0].ServiceManifestRef.Name == L"CalculatorServicePackage") << fatal;
+		expect(applicationManifest.ServiceManifestImports[1].ServiceManifestRef.Name == L"CalculatorGatewayPackage") << fatal;
 
-		VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ServiceManifestRef.Version == L"2.0");
-		VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[1].ServiceManifestRef.Version == L"3.0");
+		expect(applicationManifest.ServiceManifestImports[0].ServiceManifestRef.Version == L"2.0") << fatal;
+		expect(applicationManifest.ServiceManifestImports[1].ServiceManifestRef.Version == L"3.0") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ApplicationParameters.size() == 1);
-        VERIFY_IS_TRUE(applicationManifest.ApplicationParameters.count(L"ServiceInstanceCount") == 1);
-        VERIFY_IS_TRUE(applicationManifest.ApplicationParameters[L"ServiceInstanceCount"] == L"3");
+        expect(applicationManifest.ApplicationParameters.size() == 1) << fatal;
+        expect(applicationManifest.ApplicationParameters.count(L"ServiceInstanceCount") == 1) << fatal;
+        expect(applicationManifest.ApplicationParameters[L"ServiceInstanceCount"] == L"3") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices.size() == 3, L"Default service count.");
+        expect(applicationManifest.DefaultServices.size() == 3) << "Default service count." << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[0].Name == L"RequiredCalcService", L"Default service Name.");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[0].PackageActivationMode == L"SharedProcess", L"Default service PackageActivationMode");
-		VERIFY_IS_TRUE(applicationManifest.DefaultServices[0].ServiceDnsName == L"", L"Default service ServiceDnsName");
+        expect(applicationManifest.DefaultServices[0].Name == L"RequiredCalcService") << "Default service Name." << fatal;
+        expect(applicationManifest.DefaultServices[0].PackageActivationMode == L"SharedProcess") << "Default service PackageActivationMode" << fatal;
+		expect(applicationManifest.DefaultServices[0].ServiceDnsName == L"") << "Default service ServiceDnsName" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].Name == L"RequiredCalcServiceShared", L"Default service Name.");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].PackageActivationMode == L"SharedProcess", L"Default service PackageActivationMode");
-		VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].ServiceDnsName == L"", L"Default service ServiceDnsName");
+        expect(applicationManifest.DefaultServices[1].Name == L"RequiredCalcServiceShared") << "Default service Name." << fatal;
+        expect(applicationManifest.DefaultServices[1].PackageActivationMode == L"SharedProcess") << "Default service PackageActivationMode" << fatal;
+		expect(applicationManifest.DefaultServices[1].ServiceDnsName == L"") << "Default service ServiceDnsName" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].Name == L"RequiredCalcServiceExclusive", L"Default service Name.");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].PackageActivationMode == L"ExclusiveProcess", L"Default service PackageActivationMode");
-		VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].ServiceDnsName == L"Required.CalcService.Exclusive", L"Default service ServiceDnsName");
+        expect(applicationManifest.DefaultServices[2].Name == L"RequiredCalcServiceExclusive") << "Default service Name." << fatal;
+        expect(applicationManifest.DefaultServices[2].PackageActivationMode == L"ExclusiveProcess") << "Default service PackageActivationMode" << fatal;
+		expect(applicationManifest.DefaultServices[2].ServiceDnsName == L"Required.CalcService.Exclusive") << "Default service ServiceDnsName" << fatal;
 
         error = Parser::ParseApplicationManifest(
             GetTestFilePath(L"ApplicationManifest.2.0.xml"),
             applicationManifest);
 
         Trace.WriteNoise(TestSource, "ParseApplicationManifestWithEmptyPolicies={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationManifestWithEmptyPolicies.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationManifestWithEmptyPolicies.IsSuccess" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices.size() == 4, L"default service count");
+        expect(applicationManifest.DefaultServices.size() == 4) << "default service count" << fatal;
 
-        VERIFY_IS_FALSE(applicationManifest.DefaultServices[0].DefaultService.IsServiceGroup, L"non-servicegroup service");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].DefaultService.IsServiceGroup, L"servicegroup service");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].DefaultService.IsServiceGroup, L"servicegroup service");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[3].DefaultService.IsServiceGroup, L"servicegroup service");
+        expect(!(applicationManifest.DefaultServices[0].DefaultService.IsServiceGroup)) << "non-servicegroup service" << fatal;
+        expect(applicationManifest.DefaultServices[1].DefaultService.IsServiceGroup) << "servicegroup service" << fatal;
+        expect(applicationManifest.DefaultServices[2].DefaultService.IsServiceGroup) << "servicegroup service" << fatal;
+        expect(applicationManifest.DefaultServices[3].DefaultService.IsServiceGroup) << "servicegroup service" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[0].Name == L"Service1", L"service name");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[0].PackageActivationMode == L"SharedProcess", L"service PackageActivationMode");
+        expect(applicationManifest.DefaultServices[0].Name == L"Service1") << "service name" << fatal;
+        expect(applicationManifest.DefaultServices[0].PackageActivationMode == L"SharedProcess") << "service PackageActivationMode" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].Name == L"ServiceGroup1", L"servicegroup name");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].PackageActivationMode == L"SharedProcess", L"service group PackageActivationMode");
+        expect(applicationManifest.DefaultServices[1].Name == L"ServiceGroup1") << "servicegroup name" << fatal;
+        expect(applicationManifest.DefaultServices[1].PackageActivationMode == L"SharedProcess") << "service group PackageActivationMode" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].Name == L"ServiceGroup2", L"servicegroup name");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].PackageActivationMode == L"SharedProcess", L"service group PackageActivationMode");
+        expect(applicationManifest.DefaultServices[2].Name == L"ServiceGroup2") << "servicegroup name" << fatal;
+        expect(applicationManifest.DefaultServices[2].PackageActivationMode == L"SharedProcess") << "service group PackageActivationMode" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[3].Name == L"ServiceGroup3", L"servicegroup name");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[3].PackageActivationMode == L"ExclusiveProcess", L"service group PackageActivationMode");
+        expect(applicationManifest.DefaultServices[3].Name == L"ServiceGroup3") << "servicegroup name" << fatal;
+        expect(applicationManifest.DefaultServices[3].PackageActivationMode == L"ExclusiveProcess") << "service group PackageActivationMode" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].DefaultService.IsStateful, L"stateful servicegroup");
-        VERIFY_IS_FALSE(applicationManifest.DefaultServices[2].DefaultService.IsStateful, L"stateless servicegroup");
-        VERIFY_IS_FALSE(applicationManifest.DefaultServices[3].DefaultService.IsStateful, L"stateless servicegroup");
+        expect(applicationManifest.DefaultServices[1].DefaultService.IsStateful) << "stateful servicegroup" << fatal;
+        expect(!(applicationManifest.DefaultServices[2].DefaultService.IsStateful)) << "stateless servicegroup" << fatal;
+        expect(!(applicationManifest.DefaultServices[3].DefaultService.IsStateful)) << "stateless servicegroup" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].DefaultService.ServiceGroupMembers.size() == 2, L"service group member count");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].DefaultService.ServiceGroupMembers.size() == 2, L"service group member count");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[3].DefaultService.ServiceGroupMembers.size() == 2, L"service group member count");
+        expect(applicationManifest.DefaultServices[1].DefaultService.ServiceGroupMembers.size() == 2) << "service group member count" << fatal;
+        expect(applicationManifest.DefaultServices[2].DefaultService.ServiceGroupMembers.size() == 2) << "service group member count" << fatal;
+        expect(applicationManifest.DefaultServices[3].DefaultService.ServiceGroupMembers.size() == 2) << "service group member count" << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0, L"no load metrics");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[1].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 0, L"no load metrics");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0, L"no load metrics");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[2].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 1, L"load metrics");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[3].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0, L"no load metrics");
-        VERIFY_IS_TRUE(applicationManifest.DefaultServices[3].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 1, L"load metrics");
+        expect(applicationManifest.DefaultServices[1].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0) << "no load metrics" << fatal;
+        expect(applicationManifest.DefaultServices[1].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 0) << "no load metrics" << fatal;
+        expect(applicationManifest.DefaultServices[2].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0) << "no load metrics" << fatal;
+        expect(applicationManifest.DefaultServices[2].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 1) << "load metrics" << fatal;
+        expect(applicationManifest.DefaultServices[3].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0) << "no load metrics" << fatal;
+        expect(applicationManifest.DefaultServices[3].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 1) << "load metrics" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestTestWithContainerHostPolicies)
+    void Cases::ApplicationManifestTestWithContainerHostPolicies()
     {
         ApplicationManifestDescription applicationManifest;
 
@@ -335,73 +359,73 @@ namespace ServiceModelTests
             applicationManifest);
 
         Trace.WriteNoise(TestSource, "ParseApplicationManifest={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationManifest.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationManifest.IsSuccess" << fatal;
 
         Trace.WriteNoise(TestSource, "{0}", applicationManifest);
-        VERIFY_IS_TRUE(applicationManifest.Name == L"ContainerApplicationType");
-        VERIFY_IS_TRUE(applicationManifest.Version == L"2.0.0");
+        expect(applicationManifest.Name == L"ContainerApplicationType") << fatal;
+        expect(applicationManifest.Version == L"2.0.0") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports.size() == 1);
+        expect(applicationManifest.ServiceManifestImports.size() == 1) << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ServiceManifestRef.Name == L"ContainerServicePkg");
+        expect(applicationManifest.ServiceManifestImports[0].ServiceManifestRef.Name == L"ContainerServicePkg") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ServiceManifestRef.Version == L"2.0.0");
+        expect(applicationManifest.ServiceManifestImports[0].ServiceManifestRef.Version == L"2.0.0") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies.size() == 1);
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies.size() == 1) << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CodePackageRef == L"Code");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].RepositoryCredentials.AccountName == L"sftestcontainerreg");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].RepositoryCredentials.Password == L"[ContainerRepositoryPassword]");
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CodePackageRef == L"Code") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].RepositoryCredentials.AccountName == L"sftestcontainerreg") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].RepositoryCredentials.Password == L"[ContainerRepositoryPassword]") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].HealthConfig.IncludeDockerHealthStatusInSystemHealthReport == false);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].HealthConfig.RestartContainerOnUnhealthyDockerHealthStatus == true);
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].HealthConfig.IncludeDockerHealthStatusInSystemHealthReport == false) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].HealthConfig.RestartContainerOnUnhealthyDockerHealthStatus == true) << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ApplicationParameters.size() == 1);
-        VERIFY_IS_TRUE(applicationManifest.ApplicationParameters.count(L"ContainerRepositoryPassword") == 1);
-        VERIFY_IS_TRUE(applicationManifest.ApplicationParameters[L"ContainerRepositoryPassword"] == L"");
+        expect(applicationManifest.ApplicationParameters.size() == 1) << fatal;
+        expect(applicationManifest.ApplicationParameters.count(L"ContainerRepositoryPassword") == 1) << fatal;
+        expect(applicationManifest.ApplicationParameters[L"ContainerRepositoryPassword"] == L"") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].PortBindings.size() == 1);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].PortBindings[0].ContainerPort == 15243);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].PortBindings[0].EndpointResourceRef == L"Endpoint");
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].PortBindings.size() == 1) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].PortBindings[0].ContainerPort == 15243) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].PortBindings[0].EndpointResourceRef == L"Endpoint") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef.size() == 3);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[0].X509StoreName == L"My");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[0].X509FindValue == L"ad fc 91 97 13 16 8d 9f a8 ee 71 2b a2 f4 37 62 00 03 49 0d");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[0].Name == L"MyCert1");
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef.size() == 3) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[0].X509StoreName == L"My") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[0].X509FindValue == L"ad fc 91 97 13 16 8d 9f a8 ee 71 2b a2 f4 37 62 00 03 49 0d") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[0].Name == L"MyCert1") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].DataPackageRef == L"Data");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].DataPackageVersion == L"1.0");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].RelativePath == L"Certificate.pfx");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].Password == L"password");
-        VERIFY_IS_FALSE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].IsPasswordEncrypted);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].Name == L"MyCert2");
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].DataPackageRef == L"Data") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].DataPackageVersion == L"1.0") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].RelativePath == L"Certificate.pfx") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].Password == L"password") << fatal;
+        expect(!(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].IsPasswordEncrypted)) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[1].Name == L"MyCert2") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].DataPackageRef == L"Data");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].DataPackageVersion == L"2.0");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].RelativePath == L"Certificate.pfx");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].Password == L"password");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].IsPasswordEncrypted);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].Name == L"MyCert3");
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].DataPackageRef == L"Data") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].DataPackageVersion == L"2.0") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].RelativePath == L"Certificate.pfx") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].Password == L"password") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].IsPasswordEncrypted) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].CertificateRef[2].Name == L"MyCert3") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].LogConfig.Driver == L"etwlogs");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].LogConfig.DriverOpts.size() == 1);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].LogConfig.DriverOpts[0].Name == L"test");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].LogConfig.DriverOpts[0].Value == L"value");
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].LogConfig.Driver == L"etwlogs") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].LogConfig.DriverOpts.size() == 1) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].LogConfig.DriverOpts[0].Name == L"test") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].LogConfig.DriverOpts[0].Value == L"value") << fatal;
 
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes.size() == 3);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[0].Source == L"c:\\workspace");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[0].Destination == L"c:\\testmountlocation1");
-        VERIFY_IS_FALSE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[0].IsReadOnly);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[1].Source == L"d:\\myfolder");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[1].Destination == L"c:\\testmountlocation2");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[1].IsReadOnly);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[2].Source == L"myexternalvolume");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[2].Destination == L"c:\\testmountlocation3");
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[2].IsReadOnly);
-        VERIFY_IS_TRUE(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[2].Driver == L"sf");
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes.size() == 3) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[0].Source == L"c:\\workspace") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[0].Destination == L"c:\\testmountlocation1") << fatal;
+        expect(!(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[0].IsReadOnly)) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[1].Source == L"d:\\myfolder") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[1].Destination == L"c:\\testmountlocation2") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[1].IsReadOnly) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[2].Source == L"myexternalvolume") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[2].Destination == L"c:\\testmountlocation3") << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[2].IsReadOnly) << fatal;
+        expect(applicationManifest.ServiceManifestImports[0].ContainerHostPolicies[0].Volumes[2].Driver == L"sf") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestWithEmptyPolicyTest)
+    void Cases::ApplicationManifestWithEmptyPolicyTest()
     {
         ApplicationManifestDescription applicationManifest;
         auto error = Parser::ParseApplicationManifest(
@@ -409,10 +433,10 @@ namespace ServiceModelTests
             applicationManifest);
 
         Trace.WriteNoise(TestSource, "ParseApplicationManifestWithEmptyPolicies={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationManifestWithEmptyPolicies.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationManifestWithEmptyPolicies.IsSuccess" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationInstanceTest)
+    void Cases::ApplicationInstanceTest()
     {
         ApplicationInstanceDescription applicationInstance;
 
@@ -421,44 +445,44 @@ namespace ServiceModelTests
             applicationInstance);
 
         Trace.WriteNoise(TestSource, "ParseApplicationInstance={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationInstance.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationInstance.IsSuccess" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices.size() == 4, L"Default service count");
+        expect(applicationInstance.DefaultServices.size() == 4) << "Default service count" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[0].Name == L"Service1", L"Default service Name.");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[0].PackageActivationMode == ServicePackageActivationMode::SharedProcess, L"Default service PackageActivationMode");
-		VERIFY_IS_TRUE(applicationInstance.DefaultServices[0].ServiceDnsName == L"", L"Default service ServiceDnsName");
+        expect(applicationInstance.DefaultServices[0].Name == L"Service1") << "Default service Name." << fatal;
+        expect(applicationInstance.DefaultServices[0].PackageActivationMode == ServicePackageActivationMode::SharedProcess) << "Default service PackageActivationMode" << fatal;
+		expect(applicationInstance.DefaultServices[0].ServiceDnsName == L"") << "Default service ServiceDnsName" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].Name == L"Service2", L"Default service Name.");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].PackageActivationMode == ServicePackageActivationMode::SharedProcess, L"Default service PackageActivationMode");
-		VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].ServiceDnsName == L"", L"Default service ServiceDnsName");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].DefaultService.ScalingPolicies.size() == 0, L"ScalingPolicies");
+        expect(applicationInstance.DefaultServices[1].Name == L"Service2") << "Default service Name." << fatal;
+        expect(applicationInstance.DefaultServices[1].PackageActivationMode == ServicePackageActivationMode::SharedProcess) << "Default service PackageActivationMode" << fatal;
+		expect(applicationInstance.DefaultServices[1].ServiceDnsName == L"") << "Default service ServiceDnsName" << fatal;
+        expect(applicationInstance.DefaultServices[1].DefaultService.ScalingPolicies.size() == 0) << "ScalingPolicies" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].Name == L"Service3", L"Default service Name.");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].PackageActivationMode == ServicePackageActivationMode::ExclusiveProcess, L"Default service PackageActivationMode");
-		VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].ServiceDnsName == L"Service3.Dns.Name", L"Default service ServiceDnsName");
+        expect(applicationInstance.DefaultServices[2].Name == L"Service3") << "Default service Name." << fatal;
+        expect(applicationInstance.DefaultServices[2].PackageActivationMode == ServicePackageActivationMode::ExclusiveProcess) << "Default service PackageActivationMode" << fatal;
+		expect(applicationInstance.DefaultServices[2].ServiceDnsName == L"Service3.Dns.Name") << "Default service ServiceDnsName" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].DefaultService.ScalingPolicies.size() == 1, L"ScalingPolicy");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].DefaultService.ScalingPolicies[0].Mechanism->Kind == ScalingMechanismKind::Enum::PartitionInstanceCount, L"ScalingPolicyMechanismKind");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].DefaultService.ScalingPolicies[0].Trigger->Kind == ScalingTriggerKind::Enum::AverageServiceLoad, L"ScalingPolicyTriggerKind");
+        expect(applicationInstance.DefaultServices[3].DefaultService.ScalingPolicies.size() == 1) << "ScalingPolicy" << fatal;
+        expect(applicationInstance.DefaultServices[3].DefaultService.ScalingPolicies[0].Mechanism->Kind == ScalingMechanismKind::Enum::PartitionInstanceCount) << "ScalingPolicyMechanismKind" << fatal;
+        expect(applicationInstance.DefaultServices[3].DefaultService.ScalingPolicies[0].Trigger->Kind == ScalingTriggerKind::Enum::AverageServiceLoad) << "ScalingPolicyTriggerKind" << fatal;
 
         auto averageLoadPolicy1 = (AveragePartitionLoadScalingTrigger const &)(*applicationInstance.DefaultServices[3].DefaultService.ScalingPolicies[0].Trigger);
-        VERIFY_IS_TRUE(averageLoadPolicy1.MetricName == L"MetricA", L"ScalingPolicyMetricName");
+        expect(averageLoadPolicy1.MetricName == L"MetricA") << "ScalingPolicyMetricName" << fatal;
 
         auto instanceCount = (InstanceCountScalingMechanism const &)(*applicationInstance.DefaultServices[3].DefaultService.ScalingPolicies[0].Mechanism);
-        VERIFY_IS_TRUE(instanceCount.ScaleIncrement == 1, L"ScalingPolicyIncrement");
+        expect(instanceCount.ScaleIncrement == 1) << "ScalingPolicyIncrement" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.ServiceTemplates.size() == 6, L"Service template count");
-        VERIFY_IS_TRUE(applicationInstance.ServiceTemplates[1].ScalingPolicies.size() == 0, L"ScalingPolicy");
-        VERIFY_IS_TRUE(applicationInstance.ServiceTemplates[2].ScalingPolicies.size() == 1, L"ScalingPolicy");
-        VERIFY_IS_TRUE(applicationInstance.ServiceTemplates[2].ScalingPolicies[0].Trigger->Kind == ScalingTriggerKind::Enum::AveragePartitionLoad, L"ScalingPolicyTriggerKind");
+        expect(applicationInstance.ServiceTemplates.size() == 6) << "Service template count" << fatal;
+        expect(applicationInstance.ServiceTemplates[1].ScalingPolicies.size() == 0) << "ScalingPolicy" << fatal;
+        expect(applicationInstance.ServiceTemplates[2].ScalingPolicies.size() == 1) << "ScalingPolicy" << fatal;
+        expect(applicationInstance.ServiceTemplates[2].ScalingPolicies[0].Trigger->Kind == ScalingTriggerKind::Enum::AveragePartitionLoad) << "ScalingPolicyTriggerKind" << fatal;
 
         auto averageLoadPolicy2 = (AverageServiceLoadScalingTrigger const &)(*applicationInstance.ServiceTemplates[2].ScalingPolicies[0].Trigger);
-        VERIFY_IS_TRUE(averageLoadPolicy2.MetricName == L"MetricB", L"ScalingPolicyMetricName");
-        VERIFY_IS_TRUE(averageLoadPolicy2.ScaleIntervalInSeconds == 100, L"ScalingPolicyInterval");
+        expect(averageLoadPolicy2.MetricName == L"MetricB") << "ScalingPolicyMetricName" << fatal;
+        expect(averageLoadPolicy2.ScaleIntervalInSeconds == 100) << "ScalingPolicyInterval" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationInstanceWithDefaultServiceGroupTest)
+    void Cases::ApplicationInstanceWithDefaultServiceGroupTest()
     {
         ApplicationInstanceDescription applicationInstance;
 
@@ -467,44 +491,44 @@ namespace ServiceModelTests
             applicationInstance);
 
         Trace.WriteNoise(TestSource, "ParseApplicationInstance={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationInstance.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationInstance.IsSuccess" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices.size() == 4, L"default service count");
+        expect(applicationInstance.DefaultServices.size() == 4) << "default service count" << fatal;
 
-        VERIFY_IS_FALSE(applicationInstance.DefaultServices[0].DefaultService.IsServiceGroup, L"non-servicegroup service");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].DefaultService.IsServiceGroup, L"servicegroup service");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].DefaultService.IsServiceGroup, L"servicegroup service");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].DefaultService.IsServiceGroup, L"servicegroup service");
+        expect(!(applicationInstance.DefaultServices[0].DefaultService.IsServiceGroup)) << "non-servicegroup service" << fatal;
+        expect(applicationInstance.DefaultServices[1].DefaultService.IsServiceGroup) << "servicegroup service" << fatal;
+        expect(applicationInstance.DefaultServices[2].DefaultService.IsServiceGroup) << "servicegroup service" << fatal;
+        expect(applicationInstance.DefaultServices[3].DefaultService.IsServiceGroup) << "servicegroup service" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[0].Name == L"Service1", L"service name");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[0].PackageActivationMode == ServicePackageActivationMode::SharedProcess, L"service PackageActivationMode");
+        expect(applicationInstance.DefaultServices[0].Name == L"Service1") << "service name" << fatal;
+        expect(applicationInstance.DefaultServices[0].PackageActivationMode == ServicePackageActivationMode::SharedProcess) << "service PackageActivationMode" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].Name == L"ServiceGroup1", L"servicegroup name");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].PackageActivationMode == ServicePackageActivationMode::SharedProcess, L"service group PackageActivationMode");
+        expect(applicationInstance.DefaultServices[1].Name == L"ServiceGroup1") << "servicegroup name" << fatal;
+        expect(applicationInstance.DefaultServices[1].PackageActivationMode == ServicePackageActivationMode::SharedProcess) << "service group PackageActivationMode" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].Name == L"ServiceGroup2", L"servicegroup name");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].PackageActivationMode == ServicePackageActivationMode::SharedProcess, L"service group PackageActivationMode");
+        expect(applicationInstance.DefaultServices[2].Name == L"ServiceGroup2") << "servicegroup name" << fatal;
+        expect(applicationInstance.DefaultServices[2].PackageActivationMode == ServicePackageActivationMode::SharedProcess) << "service group PackageActivationMode" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].Name == L"ServiceGroup3", L"servicegroup name");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].PackageActivationMode == ServicePackageActivationMode::ExclusiveProcess, L"service group PackageActivationMode");
+        expect(applicationInstance.DefaultServices[3].Name == L"ServiceGroup3") << "servicegroup name" << fatal;
+        expect(applicationInstance.DefaultServices[3].PackageActivationMode == ServicePackageActivationMode::ExclusiveProcess) << "service group PackageActivationMode" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].DefaultService.IsStateful, L"stateful servicegroup");
-        VERIFY_IS_FALSE(applicationInstance.DefaultServices[2].DefaultService.IsStateful, L"stateless servicegroup");
-        VERIFY_IS_FALSE(applicationInstance.DefaultServices[3].DefaultService.IsStateful, L"stateless servicegroup");
+        expect(applicationInstance.DefaultServices[1].DefaultService.IsStateful) << "stateful servicegroup" << fatal;
+        expect(!(applicationInstance.DefaultServices[2].DefaultService.IsStateful)) << "stateless servicegroup" << fatal;
+        expect(!(applicationInstance.DefaultServices[3].DefaultService.IsStateful)) << "stateless servicegroup" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].DefaultService.ServiceGroupMembers.size() == 2, L"service group member count");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].DefaultService.ServiceGroupMembers.size() == 2, L"service group member count");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].DefaultService.ServiceGroupMembers.size() == 2, L"service group member count");
+        expect(applicationInstance.DefaultServices[1].DefaultService.ServiceGroupMembers.size() == 2) << "service group member count" << fatal;
+        expect(applicationInstance.DefaultServices[2].DefaultService.ServiceGroupMembers.size() == 2) << "service group member count" << fatal;
+        expect(applicationInstance.DefaultServices[3].DefaultService.ServiceGroupMembers.size() == 2) << "service group member count" << fatal;
 
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0, L"no load metrics");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[1].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 0, L"no load metrics");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0, L"no load metrics");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[2].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 1, L"load metrics");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0, L"no load metrics");
-        VERIFY_IS_TRUE(applicationInstance.DefaultServices[3].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 1, L"load metrics");
+        expect(applicationInstance.DefaultServices[1].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0) << "no load metrics" << fatal;
+        expect(applicationInstance.DefaultServices[1].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 0) << "no load metrics" << fatal;
+        expect(applicationInstance.DefaultServices[2].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0) << "no load metrics" << fatal;
+        expect(applicationInstance.DefaultServices[2].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 1) << "load metrics" << fatal;
+        expect(applicationInstance.DefaultServices[3].DefaultService.ServiceGroupMembers[0].LoadMetrics.size() == 0) << "no load metrics" << fatal;
+        expect(applicationInstance.DefaultServices[3].DefaultService.ServiceGroupMembers[1].LoadMetrics.size() == 1) << "load metrics" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationPackageTest)
+    void Cases::ApplicationPackageTest()
     {
         ApplicationPackageDescription applicationPackage;
 
@@ -513,10 +537,10 @@ namespace ServiceModelTests
             applicationPackage);
 
         Trace.WriteNoise(TestSource, "ParseApplicationPackage={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationPackage.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationPackage.IsSuccess" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationPackageWithDiagnosticsTest)
+    void Cases::ApplicationPackageWithDiagnosticsTest()
     {
         ApplicationPackageDescription applicationPackage;
 
@@ -525,11 +549,11 @@ namespace ServiceModelTests
             applicationPackage);
 
         Trace.WriteNoise(TestSource, "ParseApplicationPackage={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationPackage.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationPackage.IsSuccess" << fatal;
     }
 
 
-    BOOST_AUTO_TEST_CASE(ConfigSettingsBasicTest)
+    void Cases::ConfigSettingsBasicTest()
     {
         ParseConfigSettings(GetTestFilePath(L"ConfigSettings-BasicTest-1.xml"));
         ParseConfigSettings(GetTestFilePath(L"ConfigSettings-BasicTest-2.xml")); 
@@ -538,11 +562,11 @@ namespace ServiceModelTests
     }
 
 
-    BOOST_AUTO_TEST_CASE(ConfigStoresLoadSettings)
+    void Cases::ConfigStoresLoadSettings()
     {
         auto file = FileXmlSettingsStore::Create(GetTestFilePath(L"ConfigSettings-BasicTest-4.xml"), nullptr, true);
         bool encrypted = false;
-        VERIFY_ARE_EQUAL(file->ReadString(L"Section1", L"Param1", encrypted), L"Value1");
+        expect(file->ReadString(L"Section1", L"Param1", encrypted) == L"Value1") << fatal;
 
         PackageConfigStore package(
             GetTestFilePath(L"CalculatorSample.Package.Bootstrap.xml"),
@@ -551,10 +575,10 @@ namespace ServiceModelTests
             {
                 settings.Sections.at(L"Section1").Parameters.at(L"Param1").Value += L"-processed";
             });
-        VERIFY_ARE_EQUAL(package.ReadString(L"Section1", L"Param1", encrypted), L"Value1-processed");
+        expect(package.ReadString(L"Section1", L"Param1", encrypted) == L"Value1-processed") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TargetInformationFileTest)
+    void Cases::TargetInformationFileTest()
     {
         ParseAndValidateTargetInformationFile(GetTestFilePath(L"TargetInformation.Valid.xml"), true, true);
         ParseAndValidateTargetInformationFile(GetTestFilePath(L"TargetInformation.NoCurrentInstallation.xml"), false, true);
@@ -562,7 +586,29 @@ namespace ServiceModelTests
         ParseAndValidateTargetInformationFile(GetTestFilePath(L"TargetInformation.Empty.xml"), false, false);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ServiceModelParserTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ServiceModelParserTestSuite/ApplicationHealthPolicyTest"_test = [] { Cases().ApplicationHealthPolicyTest(); };
+        "ServiceModelParserTestSuite/ApplicationPoliciesTest"_test = [] { Cases().ApplicationPoliciesTest(); };
+        "ServiceModelParserTestSuite/ServicePackageTest"_test = [] { Cases().ServicePackageTest(); };
+        "ServiceModelParserTestSuite/ServicePackageWithDiagnosticsTest"_test = [] { Cases().ServicePackageWithDiagnosticsTest(); };
+        "ServiceModelParserTestSuite/ServiceManifestTest"_test = [] { Cases().ServiceManifestTest(); };
+        "ServiceModelParserTestSuite/ServiceManifestWithServiceGroupTest"_test = [] { Cases().ServiceManifestWithServiceGroupTest(); };
+        "ServiceModelParserTestSuite/ServiceManifestWithRunFrequencyAndConsoleRedirection"_test = [] { Cases().ServiceManifestWithRunFrequencyAndConsoleRedirection(); };
+        "ServiceModelParserTestSuite/ServiceManifestNegtiveTest"_test = [] { Cases().ServiceManifestNegtiveTest(); };
+        "ServiceModelParserTestSuite/ApplicationManifestTest"_test = [] { Cases().ApplicationManifestTest(); };
+        "ServiceModelParserTestSuite/ApplicationManifestTestWithContainerHostPolicies"_test = [] { Cases().ApplicationManifestTestWithContainerHostPolicies(); };
+        "ServiceModelParserTestSuite/ApplicationManifestWithEmptyPolicyTest"_test = [] { Cases().ApplicationManifestWithEmptyPolicyTest(); };
+        "ServiceModelParserTestSuite/ApplicationInstanceTest"_test = [] { Cases().ApplicationInstanceTest(); };
+        "ServiceModelParserTestSuite/ApplicationInstanceWithDefaultServiceGroupTest"_test = [] { Cases().ApplicationInstanceWithDefaultServiceGroupTest(); };
+        "ServiceModelParserTestSuite/ApplicationPackageTest"_test = [] { Cases().ApplicationPackageTest(); };
+        "ServiceModelParserTestSuite/ApplicationPackageWithDiagnosticsTest"_test = [] { Cases().ApplicationPackageWithDiagnosticsTest(); };
+        "ServiceModelParserTestSuite/ConfigSettingsBasicTest"_test = [] { Cases().ConfigSettingsBasicTest(); };
+        "ServiceModelParserTestSuite/ConfigStoresLoadSettings"_test = [] { Cases().ConfigStoresLoadSettings(); };
+        "ServiceModelParserTestSuite/TargetInformationFileTest"_test = [] { Cases().TargetInformationFileTest(); };
+    };
+    }
 
     void ServiceModelParserTest::ApplicationHealthPolicyTestInternal(wstring const & testFileName, ApplicationHealthPolicy const & expectedPolicy)
     {
@@ -571,11 +617,11 @@ namespace ServiceModelTests
         ApplicationPackageDescription appPackage;
         auto error = Parser::ParseApplicationPackage(testFileName, appPackage);
         Trace.WriteNoise(TestSource, "ParseApplicationPackage={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationPackage.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationPackage.IsSuccess" << fatal;
 
         Trace.WriteNoise(TestSource, "ParsedPolicy={0}", appPackage.DigestedEnvironment.Policies.HealthPolicy);
         Trace.WriteNoise(TestSource, "ExpectedPolicy={0}", expectedPolicy);
-        VERIFY_IS_TRUE(expectedPolicy == appPackage.DigestedEnvironment.Policies.HealthPolicy, L"Parsed Policy == Expected Policy");
+        expect(expectedPolicy == appPackage.DigestedEnvironment.Policies.HealthPolicy) << "Parsed Policy == Expected Policy" << fatal;
     }
 
     void ServiceModelParserTest::ApplicationPoliciesTestInternal(wstring const & testFileName, ApplicationPoliciesDescription const & expectedPolicy)
@@ -585,11 +631,11 @@ namespace ServiceModelTests
         ApplicationPackageDescription appPackage;
         auto error = Parser::ParseApplicationPackage(testFileName, appPackage);
         Trace.WriteNoise(TestSource, "ParseApplicationPackage={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseApplicationPackage.IsSuccess");
+        expect(error.IsSuccess()) << "ParseApplicationPackage.IsSuccess" << fatal;
 
         Trace.WriteNoise(TestSource, "ParsedPolicy={0}", appPackage.DigestedEnvironment.Policies);
         Trace.WriteNoise(TestSource, "ExpectedPolicy={0}", expectedPolicy);
-        VERIFY_IS_TRUE(expectedPolicy == appPackage.DigestedEnvironment.Policies, L"Parsed Policy == Expected Policy");
+        expect(expectedPolicy == appPackage.DigestedEnvironment.Policies) << "Parsed Policy == Expected Policy" << fatal;
     }
 
     wstring ServiceModelParserTest::GetTestFilePath(wstring const & testFileName)
@@ -601,13 +647,9 @@ namespace ServiceModelTests
         {
             wstring unitTestsFolder;
 #if !defined(PLATFORM_UNIX)
-            VERIFY_IS_TRUE(
-                Environment::ExpandEnvironmentStringsW(L"%_NTTREE%\\FabricUnitTests", unitTestsFolder),
-                L"ExpandEnvironmentStringsW");
+            expect(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%\\FabricUnitTests", unitTestsFolder)) << "ExpandEnvironmentStringsW" << fatal;
 #else
-            VERIFY_IS_TRUE(
-                Environment::ExpandEnvironmentStringsW(L"%_NTTREE%/FabricUnitTests", unitTestsFolder),
-                L"ExpandEnvironmentStringsW");
+            expect(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%/FabricUnitTests", unitTestsFolder)) << "ExpandEnvironmentStringsW" << fatal;
 #endif
 
             return Path::Combine(unitTestsFolder, testFileName);
@@ -625,7 +667,7 @@ namespace ServiceModelTests
         // parse the config settings
         ConfigSettings parsedConfigSettings;
         auto error = Parser::ParseConfigSettings(testFileName, parsedConfigSettings);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseConfigSettings");
+        expect(error.IsSuccess()) << "ParseConfigSettings" << fatal;
     }
 
 
@@ -636,35 +678,35 @@ namespace ServiceModelTests
         // parse the config settings
         TargetInformationFileDescription desc;
         auto error = desc.FromXml(fileName);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ParseAndValidateTargetInformationFile");
-        VERIFY_ARE_EQUAL(expectValidCurrentInstallation, desc.CurrentInstallation.IsValid);
+        expect(error.IsSuccess()) << "ParseAndValidateTargetInformationFile" << fatal;
+        expect(expectValidCurrentInstallation == desc.CurrentInstallation.IsValid) << fatal;
         if (expectValidCurrentInstallation)
         {
-            VERIFY_ARE_EQUAL(L"130575528337412373", desc.CurrentInstallation.InstanceId);
-            VERIFY_ARE_EQUAL(L"3.1.204.9488", desc.CurrentInstallation.TargetVersion);
-            VERIFY_ARE_EQUAL(L"C:\\ProgramData\\Windows Fabric\\Node3\\Fabric\\work\\FabricUpgrade\\WindowsFabric.3.1.204.9488", desc.CurrentInstallation.MSILocation);
-            VERIFY_ARE_EQUAL(L"C:\\ProgramData\\Windows Fabric\\Node3\\Fabric\\work\\FabricUpgrade\\ClusterManifest.1.0.xml", desc.CurrentInstallation.ClusterManifestLocation);
-            VERIFY_ARE_EQUAL(L"Node3", desc.CurrentInstallation.NodeName);
-            VERIFY_IS_TRUE(desc.CurrentInstallation.InfrastructureManifestLocation.empty());
-            VERIFY_ARE_EQUAL(L"FabricSetup.exe", desc.CurrentInstallation.UpgradeEntryPointExe);
-            VERIFY_ARE_EQUAL(L"/operation:upgrade", desc.CurrentInstallation.UpgradeEntryPointExeParameters);
-            VERIFY_ARE_EQUAL(L"FabricSetup.exe", desc.CurrentInstallation.UndoUpgradeEntryPointExe);
-            VERIFY_ARE_EQUAL(L"/operation:undoupgrade", desc.CurrentInstallation.UndoUpgradeEntryPointExeParameters);
+            expect(L"130575528337412373" == desc.CurrentInstallation.InstanceId) << fatal;
+            expect(L"3.1.204.9488" == desc.CurrentInstallation.TargetVersion) << fatal;
+            expect(L"C:\\ProgramData\\Windows Fabric\\Node3\\Fabric\\work\\FabricUpgrade\\WindowsFabric.3.1.204.9488" == desc.CurrentInstallation.MSILocation) << fatal;
+            expect(L"C:\\ProgramData\\Windows Fabric\\Node3\\Fabric\\work\\FabricUpgrade\\ClusterManifest.1.0.xml" == desc.CurrentInstallation.ClusterManifestLocation) << fatal;
+            expect(L"Node3" == desc.CurrentInstallation.NodeName) << fatal;
+            expect(desc.CurrentInstallation.InfrastructureManifestLocation.empty()) << fatal;
+            expect(L"FabricSetup.exe" == desc.CurrentInstallation.UpgradeEntryPointExe) << fatal;
+            expect(L"/operation:upgrade" == desc.CurrentInstallation.UpgradeEntryPointExeParameters) << fatal;
+            expect(L"FabricSetup.exe" == desc.CurrentInstallation.UndoUpgradeEntryPointExe) << fatal;
+            expect(L"/operation:undoupgrade" == desc.CurrentInstallation.UndoUpgradeEntryPointExeParameters) << fatal;
         }
 
-        VERIFY_ARE_EQUAL(expectValidTargetInstallation, desc.TargetInstallation.IsValid);
+        expect(expectValidTargetInstallation == desc.TargetInstallation.IsValid) << fatal;
         if (expectValidTargetInstallation)
         {
-            VERIFY_ARE_EQUAL(L"130575528337412370", desc.TargetInstallation.InstanceId);
-            VERIFY_ARE_EQUAL(L"3.1.205.9488", desc.TargetInstallation.TargetVersion);
-            VERIFY_ARE_EQUAL(L"C:\\ProgramData\\Windows Fabric\\Node3\\Fabric\\work\\FabricUpgrade\\WindowsFabric.3.1.205.9488.msi", desc.TargetInstallation.MSILocation);
-            VERIFY_ARE_EQUAL(L"C:\\ProgramData\\Windows Fabric\\Node3\\Fabric\\work\\FabricUpgrade\\ClusterManifest.1.0.xml", desc.TargetInstallation.ClusterManifestLocation);
-            VERIFY_ARE_EQUAL(L"Node3", desc.TargetInstallation.NodeName);
-            VERIFY_ARE_EQUAL(L"TestIM", desc.TargetInstallation.InfrastructureManifestLocation);
-            VERIFY_IS_TRUE(desc.TargetInstallation.UpgradeEntryPointExe.empty());
-            VERIFY_IS_TRUE(desc.TargetInstallation.UpgradeEntryPointExeParameters.empty());
-            VERIFY_IS_TRUE(desc.TargetInstallation.UndoUpgradeEntryPointExe.empty());
-            VERIFY_IS_TRUE(desc.TargetInstallation.UndoUpgradeEntryPointExeParameters.empty());
+            expect(L"130575528337412370" == desc.TargetInstallation.InstanceId) << fatal;
+            expect(L"3.1.205.9488" == desc.TargetInstallation.TargetVersion) << fatal;
+            expect(L"C:\\ProgramData\\Windows Fabric\\Node3\\Fabric\\work\\FabricUpgrade\\WindowsFabric.3.1.205.9488.msi" == desc.TargetInstallation.MSILocation) << fatal;
+            expect(L"C:\\ProgramData\\Windows Fabric\\Node3\\Fabric\\work\\FabricUpgrade\\ClusterManifest.1.0.xml" == desc.TargetInstallation.ClusterManifestLocation) << fatal;
+            expect(L"Node3" == desc.TargetInstallation.NodeName) << fatal;
+            expect(L"TestIM" == desc.TargetInstallation.InfrastructureManifestLocation) << fatal;
+            expect(desc.TargetInstallation.UpgradeEntryPointExe.empty()) << fatal;
+            expect(desc.TargetInstallation.UpgradeEntryPointExeParameters.empty()) << fatal;
+            expect(desc.TargetInstallation.UndoUpgradeEntryPointExe.empty()) << fatal;
+            expect(desc.TargetInstallation.UndoUpgradeEntryPointExeParameters.empty()) << fatal;
         }
     }
 }

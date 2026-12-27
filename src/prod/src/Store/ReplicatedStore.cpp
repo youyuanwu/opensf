@@ -2753,7 +2753,8 @@ namespace Store
                     retryCount,
                     maxRetryCount);
 
-                Sleep(StoreConfig::GetConfig().SwapDatabaseRetryDelayMilliseconds);
+                auto delay = static_cast<std::uint32_t>(StoreConfig::GetConfig().SwapDatabaseRetryDelayMilliseconds);
+                std::this_thread::sleep_for(std::chrono::milliseconds(delay));
             }
             else
             {
@@ -5572,7 +5573,8 @@ namespace Store
                 if (!error.IsSuccess() && retryCount > 1)
                 {
                     WriteInfo(TraceComponent, "{0} retrying DeleteFullCopyDatabases: error={1}", this->TraceId, error);
-                    Sleep(StoreConfig::GetConfig().DeleteDatabaseRetryDelayMilliseconds);
+                    auto delay = static_cast<std::uint32_t>(StoreConfig::GetConfig().DeleteDatabaseRetryDelayMilliseconds);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(delay));
                 }
             } while (!error.IsSuccess() && --retryCount > 0);
 

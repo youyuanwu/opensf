@@ -11,11 +11,13 @@
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 Common::StringLiteral const TraceType("FileLockTest");
 
@@ -66,47 +68,57 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(FileLockTest,TestFileLock)
+    namespace FileLockTest
+    {
+    struct Cases : TestFileLock
+    {
+        void TestReadLocksDontConflict();
+        void TestReadAndWriteLocksConflict();
+        void TestWriteAndReadLocksConflict();
+        void TestWriteAndWriteLocksConflict();
+        void TestAbandondenedWriteLockAndReadLocksConflict();
+        void AccessWhileHoldingWriteLock();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestReadLocksDontConflict)
+    void Cases::TestReadLocksDontConflict()
     {
         FileReaderLock lock1(L"Test");
-        VERIFY_IS_TRUE(lock1.Acquire().IsSuccess());
+        expect(lock1.Acquire().IsSuccess()) << fatal;
         FileReaderLock lock2(L"Test");
-        VERIFY_IS_TRUE(lock2.Acquire().IsSuccess());
+        expect(lock2.Acquire().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestReadAndWriteLocksConflict)
+    void Cases::TestReadAndWriteLocksConflict()
     {
         FileReaderLock lock1(L"Test");
-        VERIFY_IS_TRUE(lock1.Acquire().IsSuccess());
+        expect(lock1.Acquire().IsSuccess()) << fatal;
         FileWriterLock lock2(L"Test");
-        VERIFY_IS_FALSE(lock2.Acquire().IsSuccess());
+        expect(!(lock2.Acquire().IsSuccess())) << fatal;
         lock1.Release();
-        VERIFY_IS_TRUE(lock2.Acquire().IsSuccess());
+        expect(lock2.Acquire().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestWriteAndReadLocksConflict)
+    void Cases::TestWriteAndReadLocksConflict()
     {
         FileWriterLock lock1(L"Test");
-        VERIFY_IS_TRUE(lock1.Acquire().IsSuccess());
+        expect(lock1.Acquire().IsSuccess()) << fatal;
         FileReaderLock lock2(L"Test");
-        VERIFY_IS_FALSE(lock2.Acquire().IsSuccess());
+        expect(!(lock2.Acquire().IsSuccess())) << fatal;
         lock1.Release();
-        VERIFY_IS_TRUE(lock2.Acquire().IsSuccess());
+        expect(lock2.Acquire().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestWriteAndWriteLocksConflict)
+    void Cases::TestWriteAndWriteLocksConflict()
     {
         FileWriterLock lock1(L"Test");
-        VERIFY_IS_TRUE(lock1.Acquire().IsSuccess());
+        expect(lock1.Acquire().IsSuccess()) << fatal;
         FileWriterLock lock2(L"Test");
-        VERIFY_IS_FALSE(lock2.Acquire().IsSuccess());
+        expect(!(lock2.Acquire().IsSuccess())) << fatal;
         lock1.Release();
-        VERIFY_IS_TRUE(lock2.Acquire().IsSuccess());
+        expect(lock2.Acquire().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestAbandondenedWriteLockAndReadLocksConflict)
+    void Cases::TestAbandondenedWriteLockAndReadLocksConflict()
     {
         wstring fileName(L"Test");
 
@@ -116,28 +128,38 @@ namespace Common
         AutoCleanedFile file(fileName + L".WriterLock");
 #endif
 
-        VERIFY_IS_TRUE(file.Create());
+        expect(file.Create()) << fatal;
         FileReaderLock lock2(fileName);
-        VERIFY_IS_FALSE(lock2.Acquire().IsSuccess());
+        expect(!(lock2.Acquire().IsSuccess())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AccessWhileHoldingWriteLock)
+    void Cases::AccessWhileHoldingWriteLock()
     {
         auto file = L"Test";
         FileWriterLock lock(file);
-        VERIFY_ARE_EQUAL2(lock.Acquire().ReadValue(), ErrorCodeValue::Success);
+        expect(lock.Acquire().ReadValue() == ErrorCodeValue::Success) << fatal;
 
         {
             File fileWriter;
             auto error = fileWriter.TryOpen(file, FileMode::OpenOrCreate, FileAccess::Write, FileShare::None);
-            VERIFY_ARE_EQUAL2(error.ReadValue(), ErrorCodeValue::Success); 
+            expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         }
 
         File fileReader;
         auto error = fileReader.TryOpen(file, FileMode::Open, FileAccess::Read, FileShare::Read);
-        VERIFY_ARE_EQUAL2(error.ReadValue(), ErrorCodeValue::Success); 
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
     }
 
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FileLockTest"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FileLockTest/TestReadLocksDontConflict"_test = [] { Cases().TestReadLocksDontConflict(); };
+        "FileLockTest/TestReadAndWriteLocksConflict"_test = [] { Cases().TestReadAndWriteLocksConflict(); };
+        "FileLockTest/TestWriteAndReadLocksConflict"_test = [] { Cases().TestWriteAndReadLocksConflict(); };
+        "FileLockTest/TestWriteAndWriteLocksConflict"_test = [] { Cases().TestWriteAndWriteLocksConflict(); };
+        "FileLockTest/TestAbandondenedWriteLockAndReadLocksConflict"_test = [] { Cases().TestAbandondenedWriteLockAndReadLocksConflict(); };
+        "FileLockTest/AccessWhileHoldingWriteLock"_test = [] { Cases().AccessWhileHoldingWriteLock(); };
+    };
+    }
 }

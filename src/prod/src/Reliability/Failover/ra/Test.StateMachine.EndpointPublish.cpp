@@ -3,15 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
+#include "Common/Config.h"
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Reliability;
@@ -234,11 +237,42 @@ protected:
     wstring ucReply_;
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_EndpointPublishSuite, TestStateMachine_EndpointPublish)
+namespace TestStateMachine_EndpointPublishSuite
+{
+struct Cases : TestStateMachine_EndpointPublish
+{
+    void EndpointUpdateToFMMessageContentsTest();
+    void EndpointUpdateReplyToRAPMessageContentsTest();
+    void PublishPending_UCReplyDuringPhase2Catchup();
+    void PublishPending_ProxyEndpointUpdateDuringPhase2Catchup();
+    void PublishAndMessagePending_MessageAfterTimeout();
+    void PublishAndMessagePending_TimeoutAfterEndpointUpdate();
+    void Noop_UCReply_DuringPhase2Swap();
+    void Noop_UCReply_DuringPhase2Other();
+    void Noop_UCReply_DuringPhase3();
+    void Noop_ProxyEndpointUpdate_DuringPhase2Swap();
+    void Noop_ProxyEndpointUpdate_DuringPhase2Other();
+    void Noop_ProxyEndpointUpdate_DuringPhase3();
+    void Noop_ProxyEndpointUpdate_StaleEpoch();
+    void Noop_ProxyEndpointUpdate_NotReconfiguring();
+    void Noop_ProxyEndpointUpdateAfterAcknowledgement();
+    void ProxyEndpointReplyIsSent_EvenIfStale();
+    void Timer_PublishPending_DoesNotSendMessage();
+    void Timer_None_Noop();
+    void Timer_Complete_Noop();
+    void Reply_Stale_IfError();
+    void Reply_Stale_IfEpochMismatch();
+    void Reply_Ignored_IfEndpointUpdateNotPending();
+    void Reply_Duplicate();
+    void Reply_Processed();
+    void ReconfigurationCompleteClearsEndpointPublish();
+    void MultipleReconfigurationsWork();
+};
 
-BOOST_AUTO_TEST_CASE(EndpointUpdateToFMMessageContentsTest)
+void Cases::EndpointUpdateToFMMessageContentsTest()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -251,7 +285,7 @@ BOOST_AUTO_TEST_CASE(EndpointUpdateToFMMessageContentsTest)
     Test.ValidateFMMessage<MessageType::ReplicaEndpointUpdated>(L"SP1", L"411/422 [S/P RD U 1:1 -1 -1 (1.0:1.0:1) zxc]");
 }
 
-BOOST_AUTO_TEST_CASE(EndpointUpdateReplyToRAPMessageContentsTest)
+void Cases::EndpointUpdateReplyToRAPMessageContentsTest()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -260,7 +294,7 @@ BOOST_AUTO_TEST_CASE(EndpointUpdateReplyToRAPMessageContentsTest)
     Test.ValidateRAPMessage<MessageType::ProxyReplicaEndpointUpdatedReply>(L"SP1", L"000/422 [N/P RD U 1:1 -1 -1 (1.0:1.0:1) zxc]");
 }
 
-BOOST_AUTO_TEST_CASE(PublishPending_UCReplyDuringPhase2Catchup)
+void Cases::PublishPending_UCReplyDuringPhase2Catchup()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -271,7 +305,7 @@ BOOST_AUTO_TEST_CASE(PublishPending_UCReplyDuringPhase2Catchup)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PublishPending_ProxyEndpointUpdateDuringPhase2Catchup)
+void Cases::PublishPending_ProxyEndpointUpdateDuringPhase2Catchup()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -282,7 +316,7 @@ BOOST_AUTO_TEST_CASE(PublishPending_ProxyEndpointUpdateDuringPhase2Catchup)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PublishAndMessagePending_MessageAfterTimeout)
+void Cases::PublishAndMessagePending_MessageAfterTimeout()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -295,7 +329,7 @@ BOOST_AUTO_TEST_CASE(PublishAndMessagePending_MessageAfterTimeout)
     VerifyFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(PublishAndMessagePending_TimeoutAfterEndpointUpdate)
+void Cases::PublishAndMessagePending_TimeoutAfterEndpointUpdate()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -310,37 +344,37 @@ BOOST_AUTO_TEST_CASE(PublishAndMessagePending_TimeoutAfterEndpointUpdate)
     VerifyFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(Noop_UCReply_DuringPhase2Swap)
+void Cases::Noop_UCReply_DuringPhase2Swap()
 {
     NoopTestHelper(State::SwapReconfigPhase2Catchup, MessageType::UpdateConfiguration);
 }
 
-BOOST_AUTO_TEST_CASE(Noop_UCReply_DuringPhase2Other)
+void Cases::Noop_UCReply_DuringPhase2Other()
 {
     NoopTestHelper(State::NormalReconfigPhase2Catchup, MessageType::UpdateConfiguration);
 }
 
-BOOST_AUTO_TEST_CASE(Noop_UCReply_DuringPhase3)
+void Cases::Noop_UCReply_DuringPhase3()
 {
     NoopTestHelper(State::PromoteReconfigPhase3Deactivate, MessageType::UpdateConfiguration);
 }
 
-BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdate_DuringPhase2Swap)
+void Cases::Noop_ProxyEndpointUpdate_DuringPhase2Swap()
 {
     NoopTestHelper(State::SwapReconfigPhase2Catchup, MessageType::ProxyReplicaEndpointUpdated);
 }
 
-BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdate_DuringPhase2Other)
+void Cases::Noop_ProxyEndpointUpdate_DuringPhase2Other()
 {
     NoopTestHelper(State::NormalReconfigPhase2Catchup, MessageType::ProxyReplicaEndpointUpdated);
 }
 
-BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdate_DuringPhase3)
+void Cases::Noop_ProxyEndpointUpdate_DuringPhase3()
 {
     NoopTestHelper(State::PromoteReconfigPhase3Deactivate, MessageType::ProxyReplicaEndpointUpdated);
 }
 
-BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdate_StaleEpoch)
+void Cases::Noop_ProxyEndpointUpdate_StaleEpoch()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -353,7 +387,7 @@ BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdate_StaleEpoch)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdate_NotReconfiguring)
+void Cases::Noop_ProxyEndpointUpdate_NotReconfiguring()
 {
     AddFT(State::Ready);
 
@@ -366,7 +400,7 @@ BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdate_NotReconfiguring)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdateAfterAcknowledgement)
+void Cases::Noop_ProxyEndpointUpdateAfterAcknowledgement()
 {
     SetupForEndpointReplyTest();
 
@@ -379,7 +413,7 @@ BOOST_AUTO_TEST_CASE(Noop_ProxyEndpointUpdateAfterAcknowledgement)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ProxyEndpointReplyIsSent_EvenIfStale)
+void Cases::ProxyEndpointReplyIsSent_EvenIfStale()
 {
     AddFT(State::Ready);
 
@@ -388,7 +422,7 @@ BOOST_AUTO_TEST_CASE(ProxyEndpointReplyIsSent_EvenIfStale)
     Test.ValidateRAPMessage<MessageType::ProxyReplicaEndpointUpdatedReply>(ShortName);
 }
 
-BOOST_AUTO_TEST_CASE(Timer_PublishPending_DoesNotSendMessage)
+void Cases::Timer_PublishPending_DoesNotSendMessage()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -401,7 +435,7 @@ BOOST_AUTO_TEST_CASE(Timer_PublishPending_DoesNotSendMessage)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(Timer_None_Noop)
+void Cases::Timer_None_Noop()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -414,7 +448,7 @@ BOOST_AUTO_TEST_CASE(Timer_None_Noop)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(Timer_Complete_Noop)
+void Cases::Timer_Complete_Noop()
 {
     SetupForEndpointReplyTest();
 
@@ -425,17 +459,17 @@ BOOST_AUTO_TEST_CASE(Timer_Complete_Noop)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(Reply_Stale_IfError)
+void Cases::Reply_Stale_IfError()
 {
     FMReplyStaleTestHelper(L"422", L"GlobalLeaseLost");
 }
 
-BOOST_AUTO_TEST_CASE(Reply_Stale_IfEpochMismatch)
+void Cases::Reply_Stale_IfEpochMismatch()
 {
     FMReplyStaleTestHelper(L"411", L"Success");
 }
 
-BOOST_AUTO_TEST_CASE(Reply_Ignored_IfEndpointUpdateNotPending)
+void Cases::Reply_Ignored_IfEndpointUpdateNotPending()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -452,7 +486,7 @@ BOOST_AUTO_TEST_CASE(Reply_Ignored_IfEndpointUpdateNotPending)
     Verify::AreEqual(FMMessageStage::ReplicaDown, GetFT().FMMessageStage, L"Endpoint state");
 }
 
-BOOST_AUTO_TEST_CASE(Reply_Duplicate)
+void Cases::Reply_Duplicate()
 {
     SetupForEndpointReplyTest();
 
@@ -463,7 +497,7 @@ BOOST_AUTO_TEST_CASE(Reply_Duplicate)
     VerifyState(StateExpectation::Complete);
 }
 
-BOOST_AUTO_TEST_CASE(Reply_Processed)
+void Cases::Reply_Processed()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -480,7 +514,7 @@ BOOST_AUTO_TEST_CASE(Reply_Processed)
     VerifyNoFMMessage();
 }
 
-BOOST_AUTO_TEST_CASE(ReconfigurationCompleteClearsEndpointPublish)
+void Cases::ReconfigurationCompleteClearsEndpointPublish()
 {
     AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -500,11 +534,41 @@ BOOST_AUTO_TEST_CASE(ReconfigurationCompleteClearsEndpointPublish)
 
     VerifyState(StateExpectation::None);
 }
-BOOST_AUTO_TEST_CASE(MultipleReconfigurationsWork)
+void Cases::MultipleReconfigurationsWork()
 {
     
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_EndpointPublishSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_EndpointPublishSuite/EndpointUpdateToFMMessageContentsTest"_test = [] { Cases().EndpointUpdateToFMMessageContentsTest(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/EndpointUpdateReplyToRAPMessageContentsTest"_test = [] { Cases().EndpointUpdateReplyToRAPMessageContentsTest(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/PublishPending_UCReplyDuringPhase2Catchup"_test = [] { Cases().PublishPending_UCReplyDuringPhase2Catchup(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/PublishPending_ProxyEndpointUpdateDuringPhase2Catchup"_test = [] { Cases().PublishPending_ProxyEndpointUpdateDuringPhase2Catchup(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/PublishAndMessagePending_MessageAfterTimeout"_test = [] { Cases().PublishAndMessagePending_MessageAfterTimeout(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/PublishAndMessagePending_TimeoutAfterEndpointUpdate"_test = [] { Cases().PublishAndMessagePending_TimeoutAfterEndpointUpdate(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_UCReply_DuringPhase2Swap"_test = [] { Cases().Noop_UCReply_DuringPhase2Swap(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_UCReply_DuringPhase2Other"_test = [] { Cases().Noop_UCReply_DuringPhase2Other(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_UCReply_DuringPhase3"_test = [] { Cases().Noop_UCReply_DuringPhase3(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_ProxyEndpointUpdate_DuringPhase2Swap"_test = [] { Cases().Noop_ProxyEndpointUpdate_DuringPhase2Swap(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_ProxyEndpointUpdate_DuringPhase2Other"_test = [] { Cases().Noop_ProxyEndpointUpdate_DuringPhase2Other(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_ProxyEndpointUpdate_DuringPhase3"_test = [] { Cases().Noop_ProxyEndpointUpdate_DuringPhase3(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_ProxyEndpointUpdate_StaleEpoch"_test = [] { Cases().Noop_ProxyEndpointUpdate_StaleEpoch(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_ProxyEndpointUpdate_NotReconfiguring"_test = [] { Cases().Noop_ProxyEndpointUpdate_NotReconfiguring(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Noop_ProxyEndpointUpdateAfterAcknowledgement"_test = [] { Cases().Noop_ProxyEndpointUpdateAfterAcknowledgement(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/ProxyEndpointReplyIsSent_EvenIfStale"_test = [] { Cases().ProxyEndpointReplyIsSent_EvenIfStale(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Timer_PublishPending_DoesNotSendMessage"_test = [] { Cases().Timer_PublishPending_DoesNotSendMessage(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Timer_None_Noop"_test = [] { Cases().Timer_None_Noop(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Timer_Complete_Noop"_test = [] { Cases().Timer_Complete_Noop(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Reply_Stale_IfError"_test = [] { Cases().Reply_Stale_IfError(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Reply_Stale_IfEpochMismatch"_test = [] { Cases().Reply_Stale_IfEpochMismatch(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Reply_Ignored_IfEndpointUpdateNotPending"_test = [] { Cases().Reply_Ignored_IfEndpointUpdateNotPending(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Reply_Duplicate"_test = [] { Cases().Reply_Duplicate(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/Reply_Processed"_test = [] { Cases().Reply_Processed(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/ReconfigurationCompleteClearsEndpointPublish"_test = [] { Cases().ReconfigurationCompleteClearsEndpointPublish(); };
+    "StateMachine/TestStateMachine_EndpointPublishSuite/MultipleReconfigurationsWork"_test = [] { Cases().MultipleReconfigurationsWork(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

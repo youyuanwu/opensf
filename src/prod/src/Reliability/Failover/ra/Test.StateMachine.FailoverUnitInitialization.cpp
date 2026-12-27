@@ -3,14 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Federation;
@@ -122,11 +124,30 @@ protected:
     }
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_FailoverUnitInitializationSuite, TestStateMachine_FailoverUnitInitialization)
+namespace TestStateMachine_FailoverUnitInitializationSuite
+{
+struct Cases : TestStateMachine_FailoverUnitInitialization
+{
+    void SanityTest();
+    void LocalReplicaDeletedIsPreserved();
+    void IDStaysID();
+    void RDGoesToSB();
+    void NodeInstanceIsUpdated();
+    void DownReplicaInstanceIdIsSet();
+    void StatelessIsClosed();
+    void VolatileIsClosed();
+    void VolatileIsDeleted();
+    void SetIdentifierVerifier_LfumLoad();
+    void SetIdentifierVerifier_Insert();
+    void ServiceDesc_BackwardCompatibility_SP_SDIsLower();
+    void ServiceDesc_BackwardCompatibility_SP_VersionIsLower();
+    void ServiceDesc_BackwardCompatibility_SP_BothAreEqual();
+};
 
-BOOST_AUTO_TEST_CASE(SanityTest)
+void Cases::SanityTest()
 {
     RunAndVerify(
         Persisted, 
@@ -134,37 +155,37 @@ BOOST_AUTO_TEST_CASE(SanityTest)
         L"O None 022/033/044 1:1 1 - [N/N/P SB D N F 1:2:1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(LocalReplicaDeletedIsPreserved)
+void Cases::LocalReplicaDeletedIsPreserved()
 {
     auto & ft = Run(Persisted, L"O Phase2_Catchup 022/033/044 1:1 BJHlL [N/N/P ID U N F 1:1]");
     Verify::IsTrue(ft.LocalReplicaDeleted, L"LocalReplicaDeleted");
 }
 
-BOOST_AUTO_TEST_CASE(IDStaysID)
+void Cases::IDStaysID()
 {
     auto & ft = Run(Persisted, L"O Phase2_Catchup 022/033/044 1:1 BJ [N/N/P ID U N F 1:1]");
     Verify::AreEqual(ReconfigurationAgentComponent::ReplicaStates::InDrop, ft.LocalReplica.State, L"State");
 }
 
-BOOST_AUTO_TEST_CASE(RDGoesToSB)
+void Cases::RDGoesToSB()
 {
     auto & ft = Run(Persisted, L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
     Verify::AreEqual(ReconfigurationAgentComponent::ReplicaStates::StandBy, ft.LocalReplica.State, L"State");
 }
 
-BOOST_AUTO_TEST_CASE(NodeInstanceIsUpdated)
+void Cases::NodeInstanceIsUpdated()
 {
     auto & ft = Run(Persisted, L"O Phase2_Catchup 022/033/044 1:1 BJ [N/N/P ID U N F 1:1]");
     Verify::AreEqual(2, ft.LocalReplica.FederationNodeInstance.InstanceId, L"Node Instance");
 }
 
-BOOST_AUTO_TEST_CASE(DownReplicaInstanceIdIsSet)
+void Cases::DownReplicaInstanceIdIsSet()
 {
     auto & ft = Run(Persisted, L"O None 000/000/411 1:1 - [N/N/P RD U N F 1:1]");
     Verify::AreEqual(1, ft.FMMessageStateObj.DownReplicaInstanceId, L"DownReplicaInstance");
 }
 
-BOOST_AUTO_TEST_CASE(StatelessIsClosed)
+void Cases::StatelessIsClosed()
 {
     RunAndVerify(
         Stateless, 
@@ -172,7 +193,7 @@ BOOST_AUTO_TEST_CASE(StatelessIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(VolatileIsClosed)
+void Cases::VolatileIsClosed()
 {
     RunAndVerify(
         Volatile,
@@ -180,7 +201,7 @@ BOOST_AUTO_TEST_CASE(VolatileIsClosed)
         L"C None 000/000/411 1:1 -");
 }
 
-BOOST_AUTO_TEST_CASE(VolatileIsDeleted)
+void Cases::VolatileIsDeleted()
 {
     RunAndVerify(
         Volatile,
@@ -188,7 +209,7 @@ BOOST_AUTO_TEST_CASE(VolatileIsDeleted)
         L"C None 000/000/411 1:1 LP");
 }
 
-BOOST_AUTO_TEST_CASE(SetIdentifierVerifier_LfumLoad)
+void Cases::SetIdentifierVerifier_LfumLoad()
 {
     RunAndVerifySet(Stateless, *FailoverManagerId::Fm);
     RunAndVerifySet(Volatile, *FailoverManagerId::Fm);
@@ -196,7 +217,7 @@ BOOST_AUTO_TEST_CASE(SetIdentifierVerifier_LfumLoad)
     RunAndVerifySet(FM, *FailoverManagerId::Fmm);
 }
 
-BOOST_AUTO_TEST_CASE(SetIdentifierVerifier_Insert)
+void Cases::SetIdentifierVerifier_Insert()
 {
     RunInsertNewFTAndVerifySet(Stateless, *FailoverManagerId::Fm);
     RunInsertNewFTAndVerifySet(Volatile, *FailoverManagerId::Fm);
@@ -204,7 +225,7 @@ BOOST_AUTO_TEST_CASE(SetIdentifierVerifier_Insert)
     RunInsertNewFTAndVerifySet(FM, *FailoverManagerId::Fmm);
 }
 
-BOOST_AUTO_TEST_CASE(ServiceDesc_BackwardCompatibility_SP_SDIsLower)
+void Cases::ServiceDesc_BackwardCompatibility_SP_SDIsLower()
 {
     ServiceDescriptionIsFixedForBackwardCompatibilityTest(
         [&](FailoverUnit & ft)
@@ -213,7 +234,7 @@ BOOST_AUTO_TEST_CASE(ServiceDesc_BackwardCompatibility_SP_SDIsLower)
     });
 }
 
-BOOST_AUTO_TEST_CASE(ServiceDesc_BackwardCompatibility_SP_VersionIsLower)
+void Cases::ServiceDesc_BackwardCompatibility_SP_VersionIsLower()
 {
     ServiceDescriptionIsFixedForBackwardCompatibilityTest(
         [&](FailoverUnit & ft)
@@ -222,11 +243,29 @@ BOOST_AUTO_TEST_CASE(ServiceDesc_BackwardCompatibility_SP_VersionIsLower)
     });
 }
 
-BOOST_AUTO_TEST_CASE(ServiceDesc_BackwardCompatibility_SP_BothAreEqual)
+void Cases::ServiceDesc_BackwardCompatibility_SP_BothAreEqual()
 {
     ServiceDescriptionIsFixedForBackwardCompatibilityTest([&](FailoverUnit &){});
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_FailoverUnitInitializationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/SanityTest"_test = [] { Cases().SanityTest(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/LocalReplicaDeletedIsPreserved"_test = [] { Cases().LocalReplicaDeletedIsPreserved(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/IDStaysID"_test = [] { Cases().IDStaysID(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/RDGoesToSB"_test = [] { Cases().RDGoesToSB(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/NodeInstanceIsUpdated"_test = [] { Cases().NodeInstanceIsUpdated(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/DownReplicaInstanceIdIsSet"_test = [] { Cases().DownReplicaInstanceIdIsSet(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/StatelessIsClosed"_test = [] { Cases().StatelessIsClosed(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/VolatileIsClosed"_test = [] { Cases().VolatileIsClosed(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/VolatileIsDeleted"_test = [] { Cases().VolatileIsDeleted(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/SetIdentifierVerifier_LfumLoad"_test = [] { Cases().SetIdentifierVerifier_LfumLoad(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/SetIdentifierVerifier_Insert"_test = [] { Cases().SetIdentifierVerifier_Insert(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/ServiceDesc_BackwardCompatibility_SP_SDIsLower"_test = [] { Cases().ServiceDesc_BackwardCompatibility_SP_SDIsLower(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/ServiceDesc_BackwardCompatibility_SP_VersionIsLower"_test = [] { Cases().ServiceDesc_BackwardCompatibility_SP_VersionIsLower(); };
+    "StateMachine/TestStateMachine_FailoverUnitInitializationSuite/ServiceDesc_BackwardCompatibility_SP_BothAreEqual"_test = [] { Cases().ServiceDesc_BackwardCompatibility_SP_BothAreEqual(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

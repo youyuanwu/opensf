@@ -17,11 +17,8 @@ set(TRANSPORT_TEST_SOURCES
   )
 
 if(BUILD_SF_NATIVE)
-    add_sf_test(Transport.Test ${TRANSPORT_TEST_SOURCES})
-    set_property(TARGET Transport.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
-    # Avoid wildcard/non-loopback listeners and large queue/connection stress tests.
-    set_tests_properties(Transport.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts
-        ENVIRONMENT "BOOST_TEST_RUN_FILTERS=!IpcTests/DualListener:!TcpSuite/ListenEndpointTest,SimpleTcpTestWithLocal*,Drain*,IncomingConnectionThrottle*")
+    add_sf_test(Transport.Test LOAD_CONFIG ${TRANSPORT_TEST_SOURCES})
+    set_tests_properties(Transport.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts)
     return()
 endif()
 

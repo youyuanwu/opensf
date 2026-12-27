@@ -1,7 +1,6 @@
-#include <boost/ut.hpp>
-#include "../../samples/TcpServer.h"
-#include <atomic>
-#include <latch>
+import boost.ut;
+import opensf.net;
+import opensf.samples.tcpserver;
 
 namespace
 {

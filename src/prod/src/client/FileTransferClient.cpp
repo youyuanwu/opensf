@@ -647,7 +647,8 @@ private:
             {
                 if (retryAttempt < ClientConfig::GetConfig().SendMessageActionRetryAttempt)
                 {
-                    Sleep(static_cast<DWORD>(ClientConfig::GetConfig().SendMessageActionRetryBackoffInterval.TotalMilliseconds()));
+                    auto delay = ClientConfig::GetConfig().SendMessageActionRetryBackoffInterval;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(delay.TotalMilliseconds())));
                     ++retryAttempt;
                     done = false;
                 }

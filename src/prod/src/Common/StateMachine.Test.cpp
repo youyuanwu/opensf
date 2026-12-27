@@ -19,11 +19,11 @@
 #include "Common/Timer.h"
 #include "Common/TimeSpan.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -461,13 +461,13 @@ namespace Common
         for (int i = 1; i <= iterCount; i++)
         {
             auto error = this->TransitionToModifying();
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             uint64 state, refCount;
             this->GetStateAndRefCount(state, refCount);
 
-            VERIFY_IS_TRUE(state == MyStateMachine::Modifying);
-            VERIFY_IS_TRUE(refCount == i);
+            expect(state == MyStateMachine::Modifying) << fatal;
+            expect(refCount == i) << fatal;
         }
     }
 
@@ -479,15 +479,15 @@ namespace Common
 
             auto expectedError = (i == 0) ? ErrorCodeValue::Success : ErrorCodeValue::OperationsPending;
 
-            VERIFY_IS_TRUE(error.IsError(expectedError));
+            expect(error.IsError(expectedError)) << fatal;
 
             uint64 state, refCount;
             this->GetStateAndRefCount(state, refCount);
 
             auto expectedState = (i == 0) ? MyStateMachine::Opened : MyStateMachine::Modifying;
 
-            VERIFY_IS_TRUE(state == expectedState);
-            VERIFY_IS_TRUE(refCount == i);
+            expect(state == expectedState) << fatal;
+            expect(refCount == i) << fatal;
         }
     }
 
@@ -497,9 +497,21 @@ namespace Common
         //TEST_METHOD(DirectAbortTest)
     };
 
-    BOOST_FIXTURE_TEST_SUITE(StateMachineTestSuite,StateMachineTest)
+    namespace StateMachineTestSuite
+    {
+    struct Cases : StateMachineTest
+    {
+        void DelayedAbortTest();
+        void AbortWaitTest();
+        void TransitionWaitTest();
+        void TransitionWaitCompletedTest();
+        void TransitionWaitCancelledTest();
+        void VerifyRefCounting();
+        void ParallelModify();
+        void ParallelModifyAbortWait();
+    };
 
-    BOOST_AUTO_TEST_CASE(DelayedAbortTest)
+    void Cases::DelayedAbortTest()
     {
         // create state machine
         auto stateMachine = make_shared<MyStateMachine>();
@@ -517,19 +529,19 @@ namespace Common
             stateMachine->CreateAsyncOperationRoot());
         
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opening); 
+        expect(stateMachine->GetState() == MyStateMachine::Opening) << fatal;
         
         stateMachine->Abort();
         waiter->WaitOne();
         
         Trace.WriteNoise(TraceType, "waiter->GetError() = {0}", waiter->GetError());
-        VERIFY_IS_TRUE(waiter->GetError().IsError(ErrorCodeValue::ObjectClosed)); 
+        expect(waiter->GetError().IsError(ErrorCodeValue::ObjectClosed)) << fatal;
 
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Aborted); 
+        expect(stateMachine->GetState() == MyStateMachine::Aborted) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AbortWaitTest)
+    void Cases::AbortWaitTest()
     {
         // create state machine
         auto stateMachine = make_shared<MyStateMachine>();
@@ -545,15 +557,15 @@ namespace Common
             stateMachine->CreateAsyncOperationRoot());
         
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opening); 
+        expect(stateMachine->GetState() == MyStateMachine::Opening) << fatal;
         
         stateMachine->AbortAndWaitForTermination();
         
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Aborted); 
+        expect(stateMachine->GetState() == MyStateMachine::Aborted) << fatal;
     }
     
-    BOOST_AUTO_TEST_CASE(TransitionWaitTest)
+    void Cases::TransitionWaitTest()
     {
         // create state machine
         auto stateMachine = make_shared<MyStateMachine>();
@@ -569,7 +581,7 @@ namespace Common
             stateMachine->CreateAsyncOperationRoot());
         
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opening); 
+        expect(stateMachine->GetState() == MyStateMachine::Opening) << fatal;
         
         auto waiter = make_shared<AsyncOperationWaiter>();
         stateMachine->BeginWaitForTransition(
@@ -585,13 +597,13 @@ namespace Common
         waiter->WaitOne();
 
         Trace.WriteNoise(TraceType, "waiter->GetError() = {0}", waiter->GetError());
-        VERIFY_IS_TRUE(waiter->GetError().IsSuccess()); 
+        expect(waiter->GetError().IsSuccess()) << fatal;
 
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opened); 
+        expect(stateMachine->GetState() == MyStateMachine::Opened) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TransitionWaitCompletedTest)
+    void Cases::TransitionWaitCompletedTest()
     {
         // create state machine
         auto stateMachine = make_shared<MyStateMachine>();
@@ -607,7 +619,7 @@ namespace Common
             stateMachine->CreateAsyncOperationRoot());
         
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opened); 
+        expect(stateMachine->GetState() == MyStateMachine::Opened) << fatal;
         
         auto waiter = make_shared<AsyncOperationWaiter>();
         stateMachine->BeginWaitForTransition(
@@ -623,13 +635,13 @@ namespace Common
         waiter->WaitOne();
 
         Trace.WriteNoise(TraceType, "waiter->GetError() = {0}", waiter->GetError());
-        VERIFY_IS_TRUE(waiter->GetError().IsSuccess()); 
+        expect(waiter->GetError().IsSuccess()) << fatal;
 
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opened); 
+        expect(stateMachine->GetState() == MyStateMachine::Opened) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TransitionWaitCancelledTest)
+    void Cases::TransitionWaitCancelledTest()
     {
         // create state machine
         auto stateMachine = make_shared<MyStateMachine>();
@@ -645,7 +657,7 @@ namespace Common
             stateMachine->CreateAsyncOperationRoot());
         
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opened); 
+        expect(stateMachine->GetState() == MyStateMachine::Opened) << fatal;
         
         auto waiter = make_shared<AsyncOperationWaiter>();
         stateMachine->BeginWaitForTransition(
@@ -663,23 +675,23 @@ namespace Common
         waiter->WaitOne();
 
         Trace.WriteNoise(TraceType, "waiter->GetError() = {0}", waiter->GetError());
-        VERIFY_IS_TRUE(waiter->GetError().IsError(ErrorCodeValue::ObjectClosed)); 
+        expect(waiter->GetError().IsError(ErrorCodeValue::ObjectClosed)) << fatal;
 
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Aborted); 
+        expect(stateMachine->GetState() == MyStateMachine::Aborted) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(VerifyRefCounting)
+    void Cases::VerifyRefCounting()
     {
         // create state machine
         auto stateMachine = make_shared<MyStateMachine>();        
         auto waiter = make_shared<AsyncOperationWaiter>();
 
         auto error = stateMachine->TransitionToOpening();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         error = stateMachine->TransitionToOpened();
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         stateMachine->TransitionIntoModifying(5);
         stateMachine->TransitionOutOfModifying(5);
@@ -691,19 +703,19 @@ namespace Common
         for (int i = 2; i >= 0; i--)
         {
             error = stateMachine->TransitionToOpened();
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::ObjectClosed));
+            expect(error.IsError(ErrorCodeValue::ObjectClosed)) << fatal;
 
             uint64 state, refCount;
             stateMachine->GetStateAndRefCount(state, refCount);
 
             auto expectedState = (i == 0) ? MyStateMachine::Aborted : MyStateMachine::Modifying;
 
-            VERIFY_IS_TRUE(state == expectedState);
-            VERIFY_IS_TRUE(refCount == i);
+            expect(state == expectedState) << fatal;
+            expect(refCount == i) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ParallelModify)
+    void Cases::ParallelModify()
     {
         // create state machine
         auto stateMachine = make_shared<MyStateMachine>();
@@ -722,8 +734,8 @@ namespace Common
 
         waiter->WaitOne();
 
-        VERIFY_IS_TRUE(waiter->GetError().IsSuccess());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opened);
+        expect(waiter->GetError().IsSuccess()) << fatal;
+        expect(stateMachine->GetState() == MyStateMachine::Opened) << fatal;
 
         long operationCount = 300;
         Random randomNum;
@@ -748,8 +760,8 @@ namespace Common
         uint64 state, refCount;
         stateMachine->GetStateAndRefCount(state, refCount);
 
-        VERIFY_IS_TRUE(state == MyStateMachine::Modifying);
-        VERIFY_IS_TRUE(refCount == operationCount);
+        expect(state == MyStateMachine::Modifying) << fatal;
+        expect(refCount == operationCount) << fatal;
 
         auto modifyWaiter = make_shared<AsyncOperationWaiter>();
         stateMachine->BeginWaitForTransition(
@@ -765,18 +777,18 @@ namespace Common
         
         modifyWaiter->WaitOne();
 
-        VERIFY_IS_TRUE(waiter->GetError().IsSuccess());
+        expect(waiter->GetError().IsSuccess()) << fatal;
 
-		VERIFY_IS_TRUE(stateTransitionFailureCount.load() == 0);
+		expect(stateTransitionFailureCount.load() == 0) << fatal;
 
         uint64 state1, refCount1;
         stateMachine->GetStateAndRefCount(state1, refCount1);
         
-        VERIFY_IS_TRUE(refCount1 == 0);
-        VERIFY_IS_TRUE(state1 == MyStateMachine::Opened);
+        expect(refCount1 == 0) << fatal;
+        expect(state1 == MyStateMachine::Opened) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ParallelModifyAbortWait)
+    void Cases::ParallelModifyAbortWait()
     {
         // create state machine
         auto stateMachine = make_shared<MyStateMachine>();
@@ -795,8 +807,8 @@ namespace Common
 
         waiter->WaitOne();
 
-        VERIFY_IS_TRUE(waiter->GetError().IsSuccess());
-        VERIFY_IS_TRUE(stateMachine->GetState() == MyStateMachine::Opened);
+        expect(waiter->GetError().IsSuccess()) << fatal;
+        expect(stateMachine->GetState() == MyStateMachine::Opened) << fatal;
 
         long operationCount = 300;
         Random randomNum;
@@ -823,19 +835,31 @@ namespace Common
         uint64 state, refCount;
         stateMachine->GetStateAndRefCount(state, refCount);
 
-        VERIFY_IS_TRUE(state == MyStateMachine::Modifying);
-        VERIFY_IS_TRUE(refCount == operationCount);
+        expect(state == MyStateMachine::Modifying) << fatal;
+        expect(refCount == operationCount) << fatal;
 
         stateMachine->AbortAndWaitForTermination();
 
-		VERIFY_IS_TRUE(stateTransitionFailureCount.load() == 0);
+		expect(stateTransitionFailureCount.load() == 0) << fatal;
 
         uint64 state1, refCount1;
         stateMachine->GetStateAndRefCount(state1, refCount1);
 
-        VERIFY_IS_TRUE(refCount1 == 0);
-        VERIFY_IS_TRUE(state1 == MyStateMachine::Aborted);
+        expect(refCount1 == 0) << fatal;
+        expect(state1 == MyStateMachine::Aborted) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachineTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachineTestSuite/DelayedAbortTest"_test = [] { Cases().DelayedAbortTest(); };
+        "StateMachineTestSuite/AbortWaitTest"_test = [] { Cases().AbortWaitTest(); };
+        "StateMachineTestSuite/TransitionWaitTest"_test = [] { Cases().TransitionWaitTest(); };
+        "StateMachineTestSuite/TransitionWaitCompletedTest"_test = [] { Cases().TransitionWaitCompletedTest(); };
+        "StateMachineTestSuite/TransitionWaitCancelledTest"_test = [] { Cases().TransitionWaitCancelledTest(); };
+        "StateMachineTestSuite/VerifyRefCounting"_test = [] { Cases().VerifyRefCounting(); };
+        "StateMachineTestSuite/ParallelModify"_test = [] { Cases().ParallelModify(); };
+        "StateMachineTestSuite/ParallelModifyAbortWait"_test = [] { Cases().ParallelModifyAbortWait(); };
+    };
+    }
 }

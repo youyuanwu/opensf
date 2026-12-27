@@ -10,8 +10,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -35,10 +38,10 @@ class TestUnitPendingReplicaUploadState : public TestBase
 protected:
     TestUnitPendingReplicaUploadState() : lastResult_(FailoverManagerId(true))
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
+    bool TestSetup();
 
     Infrastructure::EntityEntryBaseList GetList(int count)
     {
@@ -171,31 +174,53 @@ bool TestUnitPendingReplicaUploadState::TestSetup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestUnitPendingReplicaUploadStateSuite, TestUnitPendingReplicaUploadState)
+namespace TestUnitPendingReplicaUploadStateSuite
+{
+struct Cases : TestUnitPendingReplicaUploadState
+{
+    void SetIsAddedToCollectionTest();
+    void NodeUpAckWithZeroFtsRequestsReplicaUp();
+    void MultipleNodeUpAckAsserts();
+    void ReplicaUpReplyCompletes();
+    void MultipleReplicaUpReplyIsNoOp();
+    void OnTimerWithNoItemsReturnsSendReplicaUp();
+    void OnTimerWithNoItemsAndIntervalExpiredReturnsSendReplicaUp();
+    void OnTimerAfterReplicaUpReplyIsNoOp();
+    void NodeUpAckIsNoOpIfReplicasArePending();
+    void OnTimerIsNoOpIfReplicasArePending();
+    void LastReplicaUpReplyAssertsIfPending();
+    void WithDeferredApplyNotRequiredThenEvenAfterDelayNoWork();
+    void AfterReplicasCompleteThenOnTimerReturnsSendReplicaUp();
+    void AfterReplicasAreCompleteLastReplicaUpReplyIsNoOp();
+    void WithPendingReplicasAndDeferredReopenOnTimerReturnsDeferredReopenAction();
+    void DeferredActionIsReturnedOnlyOnce();
+    void WithPendingReplicasAndDeferredReopenOnTimerEntityTest();
+};
 
-BOOST_AUTO_TEST_CASE(SetIsAddedToCollectionTest)
+void Cases::SetIsAddedToCollectionTest()
 {
     // Should not assert
     setCollection_.Get(DefaultSetId);
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckWithZeroFtsRequestsReplicaUp)
+void Cases::NodeUpAckWithZeroFtsRequestsReplicaUp()
 {
     OnNodeUpAckProcessed(0, true);
 
     VerifySendLastReplicaUp();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleNodeUpAckAsserts)
+void Cases::MultipleNodeUpAckAsserts()
 {
     OnNodeUpAckProcessed(0, true);
 
     Verify::Asserts([&]() {OnNodeUpAckProcessed(0, true); }, L"assert");
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaUpReplyCompletes)
+void Cases::ReplicaUpReplyCompletes()
 {
     OnNodeUpAckProcessed(0, true);
 
@@ -206,7 +231,7 @@ BOOST_AUTO_TEST_CASE(ReplicaUpReplyCompletes)
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleReplicaUpReplyIsNoOp)
+void Cases::MultipleReplicaUpReplyIsNoOp()
 {
     OnNodeUpAckProcessed(0, true);
 
@@ -217,7 +242,7 @@ BOOST_AUTO_TEST_CASE(MultipleReplicaUpReplyIsNoOp)
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(OnTimerWithNoItemsReturnsSendReplicaUp)
+void Cases::OnTimerWithNoItemsReturnsSendReplicaUp()
 {
     OnNodeUpAckProcessed(0, true);
 
@@ -226,7 +251,7 @@ BOOST_AUTO_TEST_CASE(OnTimerWithNoItemsReturnsSendReplicaUp)
     VerifySendLastReplicaUp();
 }
 
-BOOST_AUTO_TEST_CASE(OnTimerWithNoItemsAndIntervalExpiredReturnsSendReplicaUp)
+void Cases::OnTimerWithNoItemsAndIntervalExpiredReturnsSendReplicaUp()
 {
     OnNodeUpAckProcessed(0, true);
 
@@ -235,7 +260,7 @@ BOOST_AUTO_TEST_CASE(OnTimerWithNoItemsAndIntervalExpiredReturnsSendReplicaUp)
     VerifySendLastReplicaUp();
 }
 
-BOOST_AUTO_TEST_CASE(OnTimerAfterReplicaUpReplyIsNoOp)
+void Cases::OnTimerAfterReplicaUpReplyIsNoOp()
 {
     OnNodeUpAckProcessed(0, true);
 
@@ -246,14 +271,14 @@ BOOST_AUTO_TEST_CASE(OnTimerAfterReplicaUpReplyIsNoOp)
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckIsNoOpIfReplicasArePending)
+void Cases::NodeUpAckIsNoOpIfReplicasArePending()
 {
     OnNodeUpAckProcessed(2, true);
 
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(OnTimerIsNoOpIfReplicasArePending)
+void Cases::OnTimerIsNoOpIfReplicasArePending()
 {
     OnNodeUpAckProcessed(2, true);
 
@@ -262,14 +287,14 @@ BOOST_AUTO_TEST_CASE(OnTimerIsNoOpIfReplicasArePending)
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(LastReplicaUpReplyAssertsIfPending)
+void Cases::LastReplicaUpReplyAssertsIfPending()
 {
     OnNodeUpAckProcessed(2, true);
 
     Verify::Asserts([&]() { OnReply(); }, L"LastReplicaUpReply should assert");
 }
 
-BOOST_AUTO_TEST_CASE(WithDeferredApplyNotRequiredThenEvenAfterDelayNoWork)
+void Cases::WithDeferredApplyNotRequiredThenEvenAfterDelayNoWork()
 {
     OnNodeUpAckProcessed(2, false);
 
@@ -278,7 +303,7 @@ BOOST_AUTO_TEST_CASE(WithDeferredApplyNotRequiredThenEvenAfterDelayNoWork)
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(AfterReplicasCompleteThenOnTimerReturnsSendReplicaUp)
+void Cases::AfterReplicasCompleteThenOnTimerReturnsSendReplicaUp()
 {
     OnNodeUpAckProcessed(2, true);
 
@@ -289,7 +314,7 @@ BOOST_AUTO_TEST_CASE(AfterReplicasCompleteThenOnTimerReturnsSendReplicaUp)
     VerifySendLastReplicaUp();
 }
 
-BOOST_AUTO_TEST_CASE(AfterReplicasAreCompleteLastReplicaUpReplyIsNoOp)
+void Cases::AfterReplicasAreCompleteLastReplicaUpReplyIsNoOp()
 {
     OnNodeUpAckProcessed(2, true);
 
@@ -300,7 +325,7 @@ BOOST_AUTO_TEST_CASE(AfterReplicasAreCompleteLastReplicaUpReplyIsNoOp)
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(WithPendingReplicasAndDeferredReopenOnTimerReturnsDeferredReopenAction)
+void Cases::WithPendingReplicasAndDeferredReopenOnTimerReturnsDeferredReopenAction()
 {
     OnNodeUpAckProcessed(2, true);
 
@@ -309,7 +334,7 @@ BOOST_AUTO_TEST_CASE(WithPendingReplicasAndDeferredReopenOnTimerReturnsDeferredR
     VerifyDeferred(2);
 }
 
-BOOST_AUTO_TEST_CASE(DeferredActionIsReturnedOnlyOnce)
+void Cases::DeferredActionIsReturnedOnlyOnce()
 {
     OnNodeUpAckProcessed(2, true);
 
@@ -320,7 +345,7 @@ BOOST_AUTO_TEST_CASE(DeferredActionIsReturnedOnlyOnce)
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(WithPendingReplicasAndDeferredReopenOnTimerEntityTest)
+void Cases::WithPendingReplicasAndDeferredReopenOnTimerEntityTest()
 {
     OnNodeUpAckProcessed(2, true);
 
@@ -332,6 +357,27 @@ BOOST_AUTO_TEST_CASE(WithPendingReplicasAndDeferredReopenOnTimerEntityTest)
     VerifyDeferred(1);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestUnitPendingReplicaUploadStateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestUnitPendingReplicaUploadStateSuite/SetIsAddedToCollectionTest"_test = [] { Cases().SetIsAddedToCollectionTest(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/NodeUpAckWithZeroFtsRequestsReplicaUp"_test = [] { Cases().NodeUpAckWithZeroFtsRequestsReplicaUp(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/MultipleNodeUpAckAsserts"_test = [] { Cases().MultipleNodeUpAckAsserts(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/ReplicaUpReplyCompletes"_test = [] { Cases().ReplicaUpReplyCompletes(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/MultipleReplicaUpReplyIsNoOp"_test = [] { Cases().MultipleReplicaUpReplyIsNoOp(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/OnTimerWithNoItemsReturnsSendReplicaUp"_test = [] { Cases().OnTimerWithNoItemsReturnsSendReplicaUp(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/OnTimerWithNoItemsAndIntervalExpiredReturnsSendReplicaUp"_test = [] { Cases().OnTimerWithNoItemsAndIntervalExpiredReturnsSendReplicaUp(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/OnTimerAfterReplicaUpReplyIsNoOp"_test = [] { Cases().OnTimerAfterReplicaUpReplyIsNoOp(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/NodeUpAckIsNoOpIfReplicasArePending"_test = [] { Cases().NodeUpAckIsNoOpIfReplicasArePending(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/OnTimerIsNoOpIfReplicasArePending"_test = [] { Cases().OnTimerIsNoOpIfReplicasArePending(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/LastReplicaUpReplyAssertsIfPending"_test = [] { Cases().LastReplicaUpReplyAssertsIfPending(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/WithDeferredApplyNotRequiredThenEvenAfterDelayNoWork"_test = [] { Cases().WithDeferredApplyNotRequiredThenEvenAfterDelayNoWork(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/AfterReplicasCompleteThenOnTimerReturnsSendReplicaUp"_test = [] { Cases().AfterReplicasCompleteThenOnTimerReturnsSendReplicaUp(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/AfterReplicasAreCompleteLastReplicaUpReplyIsNoOp"_test = [] { Cases().AfterReplicasAreCompleteLastReplicaUpReplyIsNoOp(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/WithPendingReplicasAndDeferredReopenOnTimerReturnsDeferredReopenAction"_test = [] { Cases().WithPendingReplicasAndDeferredReopenOnTimerReturnsDeferredReopenAction(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/DeferredActionIsReturnedOnlyOnce"_test = [] { Cases().DeferredActionIsReturnedOnlyOnce(); };
+    "Unit/TestUnitPendingReplicaUploadStateSuite/WithPendingReplicasAndDeferredReopenOnTimerEntityTest"_test = [] { Cases().WithPendingReplicasAndDeferredReopenOnTimerEntityTest(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

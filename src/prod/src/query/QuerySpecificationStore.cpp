@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <synchapi.h>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "Common/macro.h"
@@ -18,9 +17,6 @@ using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
-
-INIT_ONCE QuerySpecificationStore::initOnce_;
-Global<QuerySpecificationStore> QuerySpecificationStore::singletonSpecificationStore_;
 
 QuerySpecificationStore::QuerySpecificationStore()
 {
@@ -42,24 +38,10 @@ void QuerySpecificationStore::Initialize()
     }
 }
 
-BOOL CALLBACK QuerySpecificationStore::InitalizeSpecificationStore(PINIT_ONCE, PVOID, PVOID *)
-{
-    singletonSpecificationStore_ = make_global<QuerySpecificationStore>();
-    return TRUE;
-}
-
 QuerySpecificationStore& QuerySpecificationStore::Get()
 {
-    PVOID lpContext = NULL;
-    BOOL result = InitOnceExecuteOnce(
-        &initOnce_,
-        InitalizeSpecificationStore,
-        NULL,
-        &lpContext);
-
-    ASSERT_IF(!result, "Failed to initialize QuerySpecificationStore");
-
-    return *(singletonSpecificationStore_);
+    static auto store = make_global<QuerySpecificationStore>();
+    return *store;
 }
 
 QuerySpecificationSPtr QuerySpecificationStore::GetSpecification(

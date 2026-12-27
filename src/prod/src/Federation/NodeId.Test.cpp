@@ -5,10 +5,12 @@
 
 #include "ServiceModel/federation/NodeId.h"
 #include "Common/LargeInteger.Test.Constants.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
@@ -22,9 +24,15 @@ namespace FederationUnitTests
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(NodeIdTestsSuite,NodeIdTests)
+    namespace NodeIdTestsSuite
+    {
+    struct Cases : NodeIdTests
+    {
+        void MinDistanceIsCorrect();
+        void PrecedesIsCorrect();
+    };
 
-    BOOST_AUTO_TEST_CASE(MinDistanceIsCorrect)
+    void Cases::MinDistanceIsCorrect()
     {
         LargeIntegerTestConstants consts;
         NodeId id1(consts.MaxMax);
@@ -35,35 +43,35 @@ namespace FederationUnitTests
         NodeId id6(consts.Test2);
         NodeId id7(consts.Test3);
 
-        VERIFY_IS_TRUE(id1.MinDist(id2) == consts.ZeroMax);
-        VERIFY_IS_TRUE(id1.MinDist(id3) == consts.ZeroMax + LargeInteger::One);
-        VERIFY_IS_TRUE(id1.MinDist(id4) == consts.ZeroOne);
-        VERIFY_IS_TRUE(id1.MinDist(id5) == consts.Test1 - consts.MaxMax);
-        VERIFY_IS_TRUE(id1.MinDist(id6) == consts.Test2MaxMaxMinDist);
-        VERIFY_IS_TRUE(id1.MinDist(id7) == consts.Test3MaxMaxMinDist);
+        expect(id1.MinDist(id2) == consts.ZeroMax) << fatal;
+        expect(id1.MinDist(id3) == consts.ZeroMax + LargeInteger::One) << fatal;
+        expect(id1.MinDist(id4) == consts.ZeroOne) << fatal;
+        expect(id1.MinDist(id5) == consts.Test1 - consts.MaxMax) << fatal;
+        expect(id1.MinDist(id6) == consts.Test2MaxMaxMinDist) << fatal;
+        expect(id1.MinDist(id7) == consts.Test3MaxMaxMinDist) << fatal;
 
-        VERIFY_IS_TRUE(id2.MinDist(id3) == consts.ZeroMax - consts.MaxZero);
-        VERIFY_IS_TRUE(id2.MinDist(id4) == consts.ZeroMax + LargeInteger::One);
-        VERIFY_IS_TRUE(id2.MinDist(id5) == consts.Test1 - consts.MaxZero);
-        VERIFY_IS_TRUE(id2.MinDist(id6) == consts.Test2MaxZeroMinDist);
-        VERIFY_IS_TRUE(id2.MinDist(id7) == consts.Test3MaxZeroMinDist);
+        expect(id2.MinDist(id3) == consts.ZeroMax - consts.MaxZero) << fatal;
+        expect(id2.MinDist(id4) == consts.ZeroMax + LargeInteger::One) << fatal;
+        expect(id2.MinDist(id5) == consts.Test1 - consts.MaxZero) << fatal;
+        expect(id2.MinDist(id6) == consts.Test2MaxZeroMinDist) << fatal;
+        expect(id2.MinDist(id7) == consts.Test3MaxZeroMinDist) << fatal;
 
-        VERIFY_IS_TRUE(id3.MinDist(id4) == consts.ZeroMax);
-        VERIFY_IS_TRUE(id3.MinDist(id5) == consts.ZeroMax - consts.Test1);
-        VERIFY_IS_TRUE(id3.MinDist(id6) == consts.Test2ZeroMaxMinDist);
-        VERIFY_IS_TRUE(id3.MinDist(id7) == consts.Test3ZeroMaxMinDist);
+        expect(id3.MinDist(id4) == consts.ZeroMax) << fatal;
+        expect(id3.MinDist(id5) == consts.ZeroMax - consts.Test1) << fatal;
+        expect(id3.MinDist(id6) == consts.Test2ZeroMaxMinDist) << fatal;
+        expect(id3.MinDist(id7) == consts.Test3ZeroMaxMinDist) << fatal;
 
-        VERIFY_IS_TRUE(id4.MinDist(id5) == consts.Test1 - consts.ZeroZero);
-        VERIFY_IS_TRUE(id4.MinDist(id6) == consts.Test2ZeroZeroMinDist);
-        VERIFY_IS_TRUE(id4.MinDist(id7) == consts.Test3ZeroZeroMinDist);
+        expect(id4.MinDist(id5) == consts.Test1 - consts.ZeroZero) << fatal;
+        expect(id4.MinDist(id6) == consts.Test2ZeroZeroMinDist) << fatal;
+        expect(id4.MinDist(id7) == consts.Test3ZeroZeroMinDist) << fatal;
 
-        VERIFY_IS_TRUE(id5.MinDist(id6) == consts.Test1Test2MinDist);
-        VERIFY_IS_TRUE(id5.MinDist(id7) == consts.Test1Test3MinDist);
-        VERIFY_IS_TRUE(id6.MinDist(id7) == consts.Test2Test3MinDist);
+        expect(id5.MinDist(id6) == consts.Test1Test2MinDist) << fatal;
+        expect(id5.MinDist(id7) == consts.Test1Test3MinDist) << fatal;
+        expect(id6.MinDist(id7) == consts.Test2Test3MinDist) << fatal;
     }
 
     // Tests the correctness of the Precedes function.
-    BOOST_AUTO_TEST_CASE(PrecedesIsCorrect)
+    void Cases::PrecedesIsCorrect()
     {
         LargeIntegerTestConstants consts;
         NodeId id1(consts.MaxMax);
@@ -71,13 +79,19 @@ namespace FederationUnitTests
         NodeId id3(consts.ZeroMax);
         NodeId id4(consts.ZeroZero);
 
-        VERIFY_IS_TRUE(!id1.Precedes(id2));
-        VERIFY_IS_TRUE(id1.Precedes(id3));
-        VERIFY_IS_TRUE(id1.Precedes(id4));
-        VERIFY_IS_TRUE(id2.Precedes(id3));
-        VERIFY_IS_TRUE(id2.Precedes(id4));
-        VERIFY_IS_TRUE(!id3.Precedes(id4));
+        expect(!id1.Precedes(id2)) << fatal;
+        expect(id1.Precedes(id3)) << fatal;
+        expect(id1.Precedes(id4)) << fatal;
+        expect(id2.Precedes(id3)) << fatal;
+        expect(id2.Precedes(id4)) << fatal;
+        expect(!id3.Precedes(id4)) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"NodeIdTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "NodeIdTestsSuite/MinDistanceIsCorrect"_test = [] { Cases().MinDistanceIsCorrect(); };
+        "NodeIdTestsSuite/PrecedesIsCorrect"_test = [] { Cases().PrecedesIsCorrect(); };
+    };
+    }
 }

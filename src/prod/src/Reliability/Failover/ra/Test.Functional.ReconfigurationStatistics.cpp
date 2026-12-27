@@ -6,8 +6,11 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include "Reliability/Failover/ra/Diagnostics.FailoverUnitEventData.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -31,16 +34,16 @@ class TestReconfigurationStatistics
 protected:
     TestReconfigurationStatistics()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestReconfigurationStatistics()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     ScenarioTest & GetScenarioTest()
     {
@@ -94,11 +97,23 @@ bool TestReconfigurationStatistics::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Functional)
+namespace Functional
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestReconfigurationStatisticsSuite, TestReconfigurationStatistics)
+namespace TestReconfigurationStatisticsSuite
+{
+struct Cases : TestReconfigurationStatistics
+{
+    void TestOtherReconfiguration();
+    void TestSwapPrimaryReconfiguration();
+    void TestFailover();
+    void TestChangeConfig();
+    void TestAbortSwapPrimary();
+    void TestSecondaryIdleToActive();
+    void TestSecondarySecondaryToIdle();
+};
 
-BOOST_AUTO_TEST_CASE(TestOtherReconfiguration)
+void Cases::TestOtherReconfiguration()
 {
     auto & test = GetScenarioTest();
 
@@ -121,7 +136,7 @@ BOOST_AUTO_TEST_CASE(TestOtherReconfiguration)
     Verify(ReconfigurationType::Other, ReconfigurationResult::Completed, 0, 0, 2, 0, 3);
 }
 
-BOOST_AUTO_TEST_CASE(TestSwapPrimaryReconfiguration)
+void Cases::TestSwapPrimaryReconfiguration()
 {
     auto & test = GetScenarioTest();
 
@@ -149,7 +164,7 @@ BOOST_AUTO_TEST_CASE(TestSwapPrimaryReconfiguration)
     Verify(ReconfigurationType::SwapPrimary, ReconfigurationResult::Completed, 311, 2, 3, 0, 5);
 }
 
-BOOST_AUTO_TEST_CASE(TestFailover)
+void Cases::TestFailover()
 {
     auto & test = GetScenarioTest();
 
@@ -175,7 +190,7 @@ BOOST_AUTO_TEST_CASE(TestFailover)
     Verify(ReconfigurationType::Failover, ReconfigurationResult::Completed, 0, 2, 4, 0, 3);
 }
 
-BOOST_AUTO_TEST_CASE(TestChangeConfig)
+void Cases::TestChangeConfig()
 {
     auto & test = GetScenarioTest();
 
@@ -194,7 +209,7 @@ BOOST_AUTO_TEST_CASE(TestChangeConfig)
     Verify(ReconfigurationType::Failover, ReconfigurationResult::ChangeConfiguration, 0, 2, 0, 0, 0);
 }
 
-BOOST_AUTO_TEST_CASE(TestAbortSwapPrimary)
+void Cases::TestAbortSwapPrimary()
 {
     auto & test = GetScenarioTest();
 
@@ -216,7 +231,7 @@ BOOST_AUTO_TEST_CASE(TestAbortSwapPrimary)
     Verify(ReconfigurationType::SwapPrimary, ReconfigurationResult::AbortSwapPrimary, 5, 0, 0, 0, 0);
 }
 
-BOOST_AUTO_TEST_CASE(TestSecondaryIdleToActive)
+void Cases::TestSecondaryIdleToActive()
 {
     auto & test = GetScenarioTest();
 
@@ -231,7 +246,7 @@ BOOST_AUTO_TEST_CASE(TestSecondaryIdleToActive)
     VerifyNoEvent();
 }
 
-BOOST_AUTO_TEST_CASE(TestSecondarySecondaryToIdle)
+void Cases::TestSecondarySecondaryToIdle()
 {
     auto & test = GetScenarioTest();
 
@@ -244,7 +259,18 @@ BOOST_AUTO_TEST_CASE(TestSecondarySecondaryToIdle)
     VerifyNoEvent();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Functional/TestReconfigurationStatisticsSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Functional/TestReconfigurationStatisticsSuite/TestOtherReconfiguration"_test = [] { Cases().TestOtherReconfiguration(); };
+    "Functional/TestReconfigurationStatisticsSuite/TestSwapPrimaryReconfiguration"_test = [] { Cases().TestSwapPrimaryReconfiguration(); };
+    "Functional/TestReconfigurationStatisticsSuite/TestFailover"_test = [] { Cases().TestFailover(); };
+    "Functional/TestReconfigurationStatisticsSuite/TestChangeConfig"_test = [] { Cases().TestChangeConfig(); };
+    "Functional/TestReconfigurationStatisticsSuite/TestAbortSwapPrimary"_test = [] { Cases().TestAbortSwapPrimary(); };
+    "Functional/TestReconfigurationStatisticsSuite/TestSecondaryIdleToActive"_test = [] { Cases().TestSecondaryIdleToActive(); };
+    "Functional/TestReconfigurationStatisticsSuite/TestSecondarySecondaryToIdle"_test = [] { Cases().TestSecondarySecondaryToIdle(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

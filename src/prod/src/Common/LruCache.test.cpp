@@ -20,12 +20,12 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -47,8 +47,8 @@ namespace Common
         typedef shared_ptr<TestCacheEntry> TestCacheEntrySPtr;
         typedef LruCache<wstring, TestCacheEntry> TestCache;
 
-        LruCacheTest() { BOOST_REQUIRE(TestcaseSetup()); }
-        TEST_METHOD_SETUP(TestcaseSetup)
+        LruCacheTest() { expect(TestcaseSetup()) << fatal; }
+        bool TestcaseSetup();
 
         void PerfTestHelper(
             int operationCount, 
@@ -430,9 +430,21 @@ namespace Common
     // Basic add/get/remove cycle on N cache entries.
     // Verification occurs after each operation.
     //
-    BOOST_FIXTURE_TEST_SUITE(LruCacheTestSuite,LruCacheTest)
+    namespace LruCacheTestSuite
+    {
+    struct Cases : LruCacheTest
+    {
+        void SyncAddRemoveTest();
+        void SyncAddRemoveTest2();
+        void ConditionalAddTest();
+        void CacheLimitTest();
+        void CacheLimitTest2();
+        void MultiThreadTest();
+        void ClearTest();
+        void PerfTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(SyncAddRemoveTest)
+    void Cases::SyncAddRemoveTest()
     {
         size_t cacheLimit = 0;
         size_t bucketCount = 128;
@@ -450,7 +462,7 @@ namespace Common
     // additional consistency verification
     // between the cache and eviction list counts.
     //
-    BOOST_AUTO_TEST_CASE(SyncAddRemoveTest2)
+    void Cases::SyncAddRemoveTest2()
     {
         size_t cacheLimit = 32;
         size_t bucketCount = 128;
@@ -465,7 +477,7 @@ namespace Common
 
     // Tests versioning of cache entries using ShouldUpdateUnderLock()
     //
-    BOOST_AUTO_TEST_CASE(ConditionalAddTest)
+    void Cases::ConditionalAddTest()
     {
         size_t cacheLimit = 0;
         size_t bucketCount = 128;
@@ -506,7 +518,7 @@ namespace Common
     // New entries go to head of LRU list.
     // Removal happens at tail of LRU list.
     //
-    BOOST_AUTO_TEST_CASE(CacheLimitTest)
+    void Cases::CacheLimitTest()
     {
         size_t cacheLimit = 5;
         size_t bucketCount = 128;
@@ -584,7 +596,7 @@ namespace Common
     // Updates of existing elements should not
     // cause any eviction.
     //
-    BOOST_AUTO_TEST_CASE(CacheLimitTest2)
+    void Cases::CacheLimitTest2()
     {
         size_t cacheLimit = 5;
         size_t bucketCount = 128;
@@ -662,7 +674,7 @@ namespace Common
     //
     // Workers use random timeouts for each TryGet/TryInvalidate operation.
     //
-    BOOST_AUTO_TEST_CASE(MultiThreadTest)
+    void Cases::MultiThreadTest()
     {
         int workerCount = 18;
         int keyCount = 10;
@@ -721,10 +733,10 @@ namespace Common
         }
 
         event.WaitOne();
-        VERIFY_IS_TRUE_FMT(failureCount.load() == 0, "failures = {0}", failureCount.load());
+        expect(failureCount.load() == 0) << Common::formatString("failures = {0}", failureCount.load()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ClearTest)
+    void Cases::ClearTest()
     {
         for (auto ix=1; ix<=20; ++ix)
         {
@@ -739,7 +751,7 @@ namespace Common
 
     const bool IsPerfTestEnabled = true;
 
-    BOOST_AUTO_TEST_CASE(PerfTest)
+    void Cases::PerfTest()
     {
         if (!IsPerfTestEnabled)
         {
@@ -759,7 +771,20 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"LruCacheTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+        "LruCacheTestSuite/SyncAddRemoveTest"_test = [] { Cases().SyncAddRemoveTest(); };
+        "LruCacheTestSuite/SyncAddRemoveTest2"_test = [] { Cases().SyncAddRemoveTest2(); };
+        "LruCacheTestSuite/ConditionalAddTest"_test = [] { Cases().ConditionalAddTest(); };
+        "LruCacheTestSuite/CacheLimitTest"_test = [] { Cases().CacheLimitTest(); };
+        "LruCacheTestSuite/CacheLimitTest2"_test = [] { Cases().CacheLimitTest2(); };
+        "LruCacheTestSuite/MultiThreadTest"_test = [] { Cases().MultiThreadTest(); };
+        "LruCacheTestSuite/ClearTest"_test = [] { Cases().ClearTest(); };
+        boost::ut::tag("manual") / "LruCacheTestSuite/PerfTest"_test = [] { Cases().PerfTest(); };
+    };
+    }
 
     bool LruCacheTest::TestcaseSetup()
     {
@@ -793,20 +818,18 @@ namespace Common
 
         if (success)
         {
-            VERIFY_IS_TRUE_FMT(entry == originalEntry, "TryPut({0}): {1}, {2}", key, entry.get(), originalEntry.get());
+            expect(entry == originalEntry) << Common::formatString("TryPut({0}): {1}, {2}", key, entry.get(), originalEntry.get()) << fatal;
         }
         else
         {
-            VERIFY_IS_TRUE_FMT(entry != originalEntry, "TryPut({0}): {1}, {2}", key, entry.get(), originalEntry.get());
+            expect(entry != originalEntry) << Common::formatString("TryPut({0}): {1}, {2}", key, entry.get(), originalEntry.get()) << fatal;
         }
 
-        VERIFY_IS_TRUE_FMT(
-            key == entry->GetKey() && success == expectedSuccess, 
-            "TryPut({0}, {1}): {2}, {3}", key, expectedSuccess, entry->GetKey(), success);
+        expect(key == entry->GetKey() && success == expectedSuccess) << Common::formatString("TryPut({0}, {1}): {2}, {3}", key, expectedSuccess, entry->GetKey(), success) << fatal;
 
         if (expectedSuccess)
         {
-            VERIFY_IS_TRUE_FMT(entry.use_count() == 3, "TryPut({0}) use_count({1}) != 3", key, entry.use_count());
+            expect(entry.use_count() == 3) << Common::formatString("TryPut({0}) use_count({1}) != 3", key, entry.use_count()) << fatal;
         }
     }
     void LruCacheTest::SyncTryGet(TestCache & cache, wstring const & key, bool expectedSuccess)
@@ -816,39 +839,33 @@ namespace Common
 
         if (success)
         {
-            VERIFY_IS_TRUE_FMT(entry, "TryGet({0}): {1}", key, entry.get());
-            VERIFY_IS_TRUE_FMT(entry->GetKey() == key, "TryGet({0}) = {1}", key, entry->GetKey());
+            expect(entry) << Common::formatString("TryGet({0}): {1}", key, entry.get()) << fatal;
+            expect(entry->GetKey() == key) << Common::formatString("TryGet({0}) = {1}", key, entry->GetKey()) << fatal;
         }
         else
         {
-            VERIFY_IS_TRUE_FMT(!entry, "TryGet({0}): {1}", key, entry.get());
+            expect(!entry) << Common::formatString("TryGet({0}): {1}", key, entry.get()) << fatal;
         }
 
-        VERIFY_IS_TRUE_FMT(
-            success == expectedSuccess,
-            "TryGet({0}, {1}): {2}", key, expectedSuccess, success);
+        expect(success == expectedSuccess) << Common::formatString("TryGet({0}, {1}): {2}", key, expectedSuccess, success) << fatal;
 
         if (expectedSuccess)
         {
-            VERIFY_IS_TRUE_FMT(entry.use_count() == 2, "TryGet({0}) use_count({1}) != 2", key, entry.use_count());
+            expect(entry.use_count() == 2) << Common::formatString("TryGet({0}) use_count({1}) != 2", key, entry.use_count()) << fatal;
         }
     }
     void LruCacheTest::SyncTryRemove(TestCache & cache, wstring const & key, bool expectedSuccess)
     {
         TestCacheEntrySPtr entry;
         bool success = cache.TryGet(key, entry);
-        VERIFY_IS_TRUE_FMT(
-            success == expectedSuccess,
-            "TryGet->Remove({0}, {1}): {2}", key, expectedSuccess, success);
+        expect(success == expectedSuccess) << Common::formatString("TryGet->Remove({0}, {1}): {2}", key, expectedSuccess, success) << fatal;
 
         success = cache.TryRemove(key);
-        VERIFY_IS_TRUE_FMT(
-            success == expectedSuccess,
-            "TryRemove({0}, {1}): {2}", key, expectedSuccess, success);
+        expect(success == expectedSuccess) << Common::formatString("TryRemove({0}, {1}): {2}", key, expectedSuccess, success) << fatal;
 
         if (expectedSuccess)
         {
-            VERIFY_IS_TRUE_FMT(entry.use_count() == 1, "TryRemove({0}) use_count({1}) != 1", key, entry.use_count());
+            expect(entry.use_count() == 1) << Common::formatString("TryRemove({0}) use_count({1}) != 1", key, entry.use_count()) << fatal;
         }
     }
     void LruCacheTest::SyncAddRemoveHelper(TestCache & cache, int keyCount)
@@ -858,8 +875,8 @@ namespace Common
             "Add/Remove {0} keys",
             keyCount);
 
-        VERIFY_IS_TRUE_FMT(cache.Size == 0, "cache size = {0}", cache.Size);
-        VERIFY_IS_TRUE_FMT(cache.CacheLimit == 0 || cache.EvictionListSize == cache.Size, "limit = {0} eviction = {1}", cache.CacheLimit, cache.EvictionListSize);
+        expect(cache.Size == 0) << Common::formatString("cache size = {0}", cache.Size) << fatal;
+        expect(cache.CacheLimit == 0 || cache.EvictionListSize == cache.Size) << Common::formatString("limit = {0} eviction = {1}", cache.CacheLimit, cache.EvictionListSize) << fatal;
 
         Random rand(static_cast<int>(DateTime::Now().Ticks));
 
@@ -883,8 +900,8 @@ namespace Common
         {
             SyncTryPut(cache, keys[ix], true);
 
-            VERIFY_IS_TRUE_FMT(cache.Size == ix + 1, "cache size = {0}", cache.Size);
-            VERIFY_IS_TRUE_FMT(cache.CacheLimit == 0 || cache.EvictionListSize == cache.Size, "limit = {0} eviction = {1}", cache.CacheLimit, cache.EvictionListSize);
+            expect(cache.Size == ix + 1) << Common::formatString("cache size = {0}", cache.Size) << fatal;
+            expect(cache.CacheLimit == 0 || cache.EvictionListSize == cache.Size) << Common::formatString("limit = {0} eviction = {1}", cache.CacheLimit, cache.EvictionListSize) << fatal;
 
             SyncTryGet(cache, keys[ix], true);
         }
@@ -903,8 +920,8 @@ namespace Common
         {
             SyncTryRemove(cache, keys[ix], true);
 
-            VERIFY_IS_TRUE_FMT(cache.Size == keyCount - ix - 1, "cache size = {0}", cache.Size);
-            VERIFY_IS_TRUE_FMT(cache.CacheLimit == 0 || cache.EvictionListSize == cache.Size, "limit = {0} eviction = {1}", cache.CacheLimit, cache.EvictionListSize);
+            expect(cache.Size == keyCount - ix - 1) << Common::formatString("cache size = {0}", cache.Size) << fatal;
+            expect(cache.CacheLimit == 0 || cache.EvictionListSize == cache.Size) << Common::formatString("limit = {0} eviction = {1}", cache.CacheLimit, cache.EvictionListSize) << fatal;
 
             SyncTryGet(cache, keys[ix], false);
         }
@@ -912,8 +929,8 @@ namespace Common
         for (auto ix=0; ix<keyCount; ++ix) SyncTryGet(cache, keys[ix], false);
         for (auto ix=0; ix<keyCount; ++ix) SyncTryRemove(cache, keys[ix], false);
 
-        VERIFY_IS_TRUE_FMT(cache.Size == 0, "cache size = {0}", cache.Size);
-        VERIFY_IS_TRUE_FMT(cache.CacheLimit == 0 || cache.EvictionListSize == cache.Size, "limit = {0} eviction = {1}", cache.CacheLimit, cache.EvictionListSize);
+        expect(cache.Size == 0) << Common::formatString("cache size = {0}", cache.Size) << fatal;
+        expect(cache.CacheLimit == 0 || cache.EvictionListSize == cache.Size) << Common::formatString("limit = {0} eviction = {1}", cache.CacheLimit, cache.EvictionListSize) << fatal;
     }
     void LruCacheTest::ClearTestHelper(int keyCount)
     {
@@ -942,9 +959,9 @@ namespace Common
 
             entry.reset();
 
-            VERIFY_IS_TRUE_FMT(weakPtr.use_count() == 1, "{0}: wptr use_count {1} != 1", key, weakPtr.use_count());
-            VERIFY_IS_TRUE_FMT(weakPtr.lock().get() != nullptr, "{0}: wptr lock() failed", key);
-            VERIFY_IS_TRUE_FMT(!weakPtr.expired(), "{0}: wptr expired {1}", key, weakPtr.expired());
+            expect(weakPtr.use_count() == 1) << Common::formatString("{0}: wptr use_count {1} != 1", key, weakPtr.use_count()) << fatal;
+            expect(weakPtr.lock().get() != nullptr) << Common::formatString("{0}: wptr lock() failed", key) << fatal;
+            expect(!weakPtr.expired()) << Common::formatString("{0}: wptr expired {1}", key, weakPtr.expired()) << fatal;
             weakPtr.reset();
 
             cacheSPtr->TryGet(key, entry);
@@ -959,9 +976,9 @@ namespace Common
 
             auto & weakPtr = weakPtrs[ix];
 
-            VERIFY_IS_TRUE_FMT(weakPtr.use_count() == 0, "{0}: wptr use_count {1} != 0", key, weakPtr.use_count());
-            VERIFY_IS_TRUE_FMT(weakPtr.lock().get() == nullptr, "{0}: wptr lock() succeeded", key);
-            VERIFY_IS_TRUE_FMT(weakPtr.expired(), "{0}: wptr !expired", key, weakPtr.expired());
+            expect(weakPtr.use_count() == 0) << Common::formatString("{0}: wptr use_count {1} != 0", key, weakPtr.use_count()) << fatal;
+            expect(weakPtr.lock().get() == nullptr) << Common::formatString("{0}: wptr lock() succeeded", key) << fatal;
+            expect(weakPtr.expired()) << Common::formatString("{0}: wptr !expired", key, weakPtr.expired()) << fatal;
         }
     }
 
@@ -992,7 +1009,7 @@ namespace Common
         {
             auto entry = *it;
             bool success = cache.TryPutOrGet(entry);
-            VERIFY_IS_TRUE(success);
+            expect(success) << fatal;
         }
         stopwatch.Stop();
 
@@ -1010,7 +1027,7 @@ namespace Common
         {
             shared_ptr<TestCacheEntry> result;
             bool success = cache.TryGet((*it)->GetKey(), result);
-            VERIFY_IS_TRUE(success);
+            expect(success) << fatal;
         }
         stopwatch.Stop();
 

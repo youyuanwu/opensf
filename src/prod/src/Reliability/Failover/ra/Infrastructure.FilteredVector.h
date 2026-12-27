@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <ranges>
+#include <utility>
+#include <vector>
+#include "Common/macro.h"
 
 namespace Reliability
 {
@@ -12,51 +16,26 @@ namespace Reliability
     {
         namespace Infrastructure
         {
-            /*
-                Represents a view over a vector
-            */
             template<typename T, typename Predicate>
             class FilteredVector
             {
                 DENY_COPY(FilteredVector);
-            public:
-                typedef typename std::vector<T>::iterator VectorIteratorType;
-                typedef typename std::vector<T>::const_iterator VectorConstIteratorType;
-                typedef boost::iterators::filter_iterator<Predicate, VectorIteratorType> IteratorType;
-                typedef boost::iterators::filter_iterator<Predicate, VectorConstIteratorType> ConstIteratorType;
 
+            public:
                 FilteredVector(std::vector<T> & vector, Predicate predicate) : vector_(vector), predicate_(predicate)
                 {
                 }
 
                 __declspec(property(get = get_IsEmpty)) bool IsEmpty;
-                bool get_IsEmpty() const { return begin() == end(); }
+                bool get_IsEmpty() const { return View().empty(); }
 
-                IteratorType begin()
-                {
-                    return IteratorType(predicate_, vector_.begin(), vector_.end());
-                }
-
-                IteratorType end()
-                {
-                    return IteratorType(predicate_, vector_.end(), vector_.end());
-                }
-
-                ConstIteratorType begin() const
-                {
-                    return ConstIteratorType(predicate_, vector_.begin(), vector_.end());
-                }
-
-                ConstIteratorType end() const
-                {
-                    return ConstIteratorType(predicate_, vector_.end(), vector_.end());
-                }
+                // A filter_view caches its first match. Start fresh after vector or role changes.
+                auto View() { return std::views::filter(vector_, predicate_); }
+                auto View() const { return std::views::filter(std::as_const(vector_), predicate_); }
 
                 void Clear()
                 {
-                    vector_.erase(
-                        std::remove_if(vector_.begin(), vector_.end(), predicate_),
-                        vector_.end());
+                    std::erase_if(vector_, predicate_);
                 }
 
             private:

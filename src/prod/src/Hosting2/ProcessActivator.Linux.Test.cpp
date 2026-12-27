@@ -22,14 +22,15 @@
 #include "Hosting2/HostingConfig.h"
 #include "Hosting2/ContainerHelper.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include <poll.h>
 #include <sys/eventfd.h>
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -60,10 +61,10 @@ private:
 
         void Verify(DWORD expectedCode)
         {
-            BOOST_REQUIRE(received.WaitOne(TimeSpan::FromSeconds(5)));
-            BOOST_REQUIRE_EQUAL(count.load(), 1);
-            BOOST_REQUIRE(success);
-            BOOST_REQUIRE_EQUAL(code, expectedCode);
+            expect(received.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+            expect(count.load() == 1) << fatal;
+            expect(success) << fatal;
+            expect(code == expectedCode) << fatal;
         }
     };
 
@@ -73,22 +74,22 @@ private:
         SyncEventHandle()
         {
             syncEventFD_ = eventfd (0, 0);
-            VERIFY_IS_TRUE(syncEventFD_ != -1);
+            expect(syncEventFD_ != -1) << fatal;
         }
 
         ~SyncEventHandle()
         {
             int res = close(syncEventFD_);
-            VERIFY_IS_TRUE(res != -1);
+            expect(res != -1) << fatal;
         }
 
         void WaitForEvent()
         {
             pollfd ready{syncEventFD_, POLLIN, 0};
-            BOOST_REQUIRE_EQUAL(poll(&ready, 1, 10000), 1);
-            BOOST_REQUIRE(ready.revents & POLLIN);
+            expect(poll(&ready, 1, 10000) == 1) << fatal;
+            expect(ready.revents & POLLIN) << fatal;
             uint64 value;
-            BOOST_REQUIRE_EQUAL(read(syncEventFD_, &value, sizeof(value)), sizeof(value));
+            expect(read(syncEventFD_, &value, sizeof(value)) == sizeof(value)) << fatal;
         }
 
         int GetEventFD() const
@@ -141,7 +142,7 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
     while (++retryCount < retryMaxCount && !fileHandle.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::None).IsSuccess())
     {
     }
-    VERIFY_IS_TRUE(fileHandle.GetHandle() != INVALID_HANDLE_VALUE);
+    expect(fileHandle.GetHandle() != INVALID_HANDLE_VALUE) << fatal;
 }
 
 bool ProcessActivatorTest::FileStartsWith(File & file, wstring const & searchString)
@@ -206,11 +207,11 @@ void ProcessActivatorTest::ActivateTestProcess(
             { activateWaiter->SetError(pa.EndActivate(operation, processActivationContext)); activateWaiter->Set(); },
             pa.Root.CreateAsyncOperationRoot());
     activateWaiter->WaitOne();
-    VERIFY_IS_TRUE(activateWaiter->GetError().IsSuccess());
+    expect(activateWaiter->GetError().IsSuccess()) << fatal;
 
     // Wait for signal from child process indicating readiness.
     eventHandle.WaitForEvent();
-    BOOST_REQUIRE_EQUAL(getpgid(processActivationContext->ProcessId), processActivationContext->ProcessId);
+    expect(getpgid(processActivationContext->ProcessId) == processActivationContext->ProcessId) << fatal;
 }
 
 void ProcessActivatorTest::DeactivateTestProcess(Hosting2::ProcessActivator & pa, IProcessActivationContextSPtr processActivationContext)
@@ -223,7 +224,7 @@ void ProcessActivatorTest::DeactivateTestProcess(Hosting2::ProcessActivator & pa
             { deactivateWaiter->SetError(pa.EndDeactivate(operation)); deactivateWaiter->Set(); },
             pa.Root.CreateAsyncOperationRoot());
     deactivateWaiter->WaitOne();
-    VERIFY_IS_TRUE(deactivateWaiter->GetError().IsSuccess());
+    expect(deactivateWaiter->GetError().IsSuccess()) << fatal;
 }
 
 void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
@@ -255,7 +256,7 @@ void ProcessActivatorTest::GetProcessEnvironment(pid_t pid, Common::EnvironmentM
     std::string envFilePath = "/proc/" + std::to_string(pid) + "/environ";
     std::ifstream envFile(envFilePath.c_str());
     bool fOpen = envFile.is_open();
-    VERIFY_IS_TRUE(fOpen);
+    expect(fOpen) << fatal;
 
     // read environment variables.
     char delim = '\0';
@@ -320,14 +321,14 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     if (oldLdLibraryPath)
     {
         // Clear the existing value.
-        VERIFY_IS_TRUE(Environment::SetEnvironmentVariable(ldLibraryPathKey, std::wstring()));
+        expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, std::wstring())) << fatal;
     }
 
     // 1. Test process activation with empty environment.
     Common::EnvironmentMap emapInLD1;
     Common::EnvironmentMap emapOutLD1;
     ProcessEnvironmentTestHelper(emapInLD1, emapOutLD1);
-    VERIFY_IS_TRUE(emapOutLD1.empty());
+    expect(emapOutLD1.empty()) << fatal;
 
     // 2. Test process activation with LD_LIBRARY_PATH specified
     // for the guest (i.e. the process we will launch).
@@ -335,11 +336,11 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     Common::EnvironmentMap emapOutLD2;
     emapInLD2[ldLibraryPathKey] = ldLibraryPathValueGuest;
     ProcessEnvironmentTestHelper(emapInLD2, emapOutLD2);
-    VERIFY_IS_TRUE(emapOutLD2.size()==1);
-    VERIFY_IS_TRUE(emapOutLD2[ldLibraryPathKey].compare(ldLibraryPathValueGuest) == 0);
+    expect(emapOutLD2.size()==1) << fatal;
+    expect(emapOutLD2[ldLibraryPathKey].compare(ldLibraryPathValueGuest) == 0) << fatal;
 
     // For tests 3 and 4 set LD_LIBRARY_PATH in the host evnironment (i.e. current process).
-    VERIFY_IS_TRUE(Environment::SetEnvironmentVariable(ldLibraryPathKey, ldLibraryPathValueHost));
+    expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, ldLibraryPathValueHost)) << fatal;
 
     // 3. Test process activation with LD_LIBRARY_PATH specified in the
     // in the host environment and a non empty guest environment.
@@ -348,9 +349,9 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     emapInLD3[dummyEnvVarKey] = dummyEnvVarValue;
     ProcessEnvironmentTestHelper(emapInLD3, emapOutLD3);
     // We should only have two entries.
-    VERIFY_IS_TRUE(emapOutLD3.size()==2);
-    VERIFY_IS_TRUE(emapOutLD3[dummyEnvVarKey].compare(dummyEnvVarValue) == 0);
-    VERIFY_IS_TRUE(emapOutLD3[ldLibraryPathKey].compare(ldLibraryPathValueHost) == 0);
+    expect(emapOutLD3.size()==2) << fatal;
+    expect(emapOutLD3[dummyEnvVarKey].compare(dummyEnvVarValue) == 0) << fatal;
+    expect(emapOutLD3[ldLibraryPathKey].compare(ldLibraryPathValueHost) == 0) << fatal;
 
     // 4. Test process activation with LD_LIBRARY_PATH specified for the guest
     // and set in the host environment as well.
@@ -359,23 +360,32 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     emapInLD4[ldLibraryPathKey] = ldLibraryPathValueGuest;
     ProcessEnvironmentTestHelper(emapInLD4, emapOutLD4);
     // We should only have one entry of LD_LIBRARY_PATH.
-    VERIFY_IS_TRUE(emapOutLD4.size()==1);
+    expect(emapOutLD4.size()==1) << fatal;
     std::wstring expectedValue = ldLibraryPathValueGuest + L":" + ldLibraryPathValueHost;
-    VERIFY_IS_TRUE(emapOutLD4[ldLibraryPathKey].compare(expectedValue) == 0);
+    expect(emapOutLD4[ldLibraryPathKey].compare(expectedValue) == 0) << fatal;
 
     // Unset LD_LIBRARY_PATH in the host evnironment (i.e. current process).
-    VERIFY_IS_TRUE(Environment::SetEnvironmentVariable(ldLibraryPathKey, std::wstring()));
+    expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, std::wstring())) << fatal;
 
     // Restore old LD_LIBRARY_PATH value if needed.
     if (oldLdLibraryPath)
     {
-        VERIFY_IS_TRUE(Environment::SetEnvironmentVariable(ldLibraryPathKey, oldLdLibraryPathValue));
+        expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, oldLdLibraryPathValue)) << fatal;
     }
 }
 
-BOOST_FIXTURE_TEST_SUITE(ProcessActivatorTestSuite,ProcessActivatorTest)
+namespace ProcessActivatorTestSuite
+{
+struct Cases : ProcessActivatorTest
+{
+    void ProcessActivationMessagesRoundTrip();
+    void RejectContainerImageBeforeDownload();
+    void ProcessDeactivationForce();
+    void ProcessDeactivationCtrlC();
+    void ProcessEnvironment();
+};
 
-BOOST_AUTO_TEST_CASE(ProcessActivationMessagesRoundTrip)
+void Cases::ProcessActivationMessagesRoundTrip()
 {
     constexpr DWORD processId = 0x80000003u;
     constexpr int64 timeout = 0x100000009LL;
@@ -384,44 +394,44 @@ BOOST_AUTO_TEST_CASE(ProcessActivationMessagesRoundTrip)
         false, false, false, false);
     ActivateProcessRequest start(processId, L"node", L"app", L"service", process, L"user", timeout, L"/fabric");
     vector<::byte> bytes;
-    BOOST_REQUIRE(FabricSerializer::Serialize(&start, bytes).IsSuccess());
+    expect(FabricSerializer::Serialize(&start, bytes).IsSuccess()) << fatal;
     ActivateProcessRequest request;
-    BOOST_REQUIRE(FabricSerializer::Deserialize(request, bytes).IsSuccess());
-    BOOST_CHECK_EQUAL(request.ParentProcessId, processId);
-    BOOST_CHECK_EQUAL(request.TimeoutInTicks, timeout);
-    BOOST_CHECK(request.ProcDescription.ExePath == L"/app/bin");
-    BOOST_CHECK(request.ApplicationServiceId == L"service");
-    BOOST_CHECK(request.SecurityUserId == L"user");
-    BOOST_CHECK(!request.IsContainerHost);
+    expect(FabricSerializer::Deserialize(request, bytes).IsSuccess()) << fatal;
+    expect(request.ParentProcessId == processId);
+    expect(request.TimeoutInTicks == timeout);
+    expect(request.ProcDescription.ExePath == L"/app/bin");
+    expect(request.ApplicationServiceId == L"service");
+    expect(request.SecurityUserId == L"user");
+    expect(!request.IsContainerHost);
 
     ActivateProcessReply reply(L"service", processId, ErrorCodeValue::OperationFailed, L"failed");
     bytes.clear();
-    BOOST_REQUIRE(FabricSerializer::Serialize(&reply, bytes).IsSuccess());
+    expect(FabricSerializer::Serialize(&reply, bytes).IsSuccess()) << fatal;
     ActivateProcessReply result;
-    BOOST_REQUIRE(FabricSerializer::Deserialize(result, bytes).IsSuccess());
-    BOOST_CHECK_EQUAL(result.ProcessId, processId);
-    BOOST_CHECK(result.Error.IsError(ErrorCodeValue::OperationFailed));
-    BOOST_CHECK(result.ErrorMessage == L"failed");
+    expect(FabricSerializer::Deserialize(result, bytes).IsSuccess()) << fatal;
+    expect(result.ProcessId == processId);
+    expect(result.Error.IsError(ErrorCodeValue::OperationFailed));
+    expect(result.ErrorMessage == L"failed");
     // The legacy reply serializes only the process ID, error and message.
-    BOOST_CHECK(result.get_AppServiceId().empty());
+    expect(result.get_AppServiceId().empty());
 
     DeactivateProcessRequest stop(L"parent", request.ApplicationServiceId, timeout);
     bytes.clear();
-    BOOST_REQUIRE(FabricSerializer::Serialize(&stop, bytes).IsSuccess());
+    expect(FabricSerializer::Serialize(&stop, bytes).IsSuccess()) << fatal;
     DeactivateProcessRequest deactivation;
-    BOOST_REQUIRE(FabricSerializer::Deserialize(deactivation, bytes).IsSuccess());
-    BOOST_CHECK_EQUAL(deactivation.TimeoutInTicks, timeout);
-    BOOST_CHECK(deactivation.ParentId == L"parent");
-    BOOST_CHECK(deactivation.ApplicationServiceId == L"service");
+    expect(FabricSerializer::Deserialize(deactivation, bytes).IsSuccess()) << fatal;
+    expect(deactivation.TimeoutInTicks == timeout);
+    expect(deactivation.ParentId == L"parent");
+    expect(deactivation.ApplicationServiceId == L"service");
 }
 
 #ifdef SF_PROCESS_ONLY_HOSTING
-BOOST_AUTO_TEST_CASE(RejectContainerImageBeforeDownload)
+void Cases::RejectContainerImageBeforeDownload()
 {
     wstring image = L"example/image:1";
     auto error = ContainerHelper::GetContainerHelper().GetContainerImageName(ImageOverridesDescription(), image);
-    BOOST_CHECK(error.IsError(ErrorCodeValue::NotImplemented));
-    BOOST_CHECK(image == L"example/image:1");
+    expect(error.IsError(ErrorCodeValue::NotImplemented));
+    expect(image == L"example/image:1");
 }
 #endif
 
@@ -516,22 +526,33 @@ BOOST_AUTO_TEST_CASE(ProcessRedirectionFileSize)
     ProcessRedirectionFileSizeTest(5);
 }*/
 
-BOOST_AUTO_TEST_CASE(ProcessDeactivationForce)
+void Cases::ProcessDeactivationForce()
 {
     DeactivateProcessTest(true);
 }
 
-BOOST_AUTO_TEST_CASE(ProcessDeactivationCtrlC)
+void Cases::ProcessDeactivationCtrlC()
 {
     DeactivateProcessTest(false);
 }
 
-BOOST_AUTO_TEST_CASE(ProcessEnvironment)
+void Cases::ProcessEnvironment()
 {
     ProcessEnvironmentTest();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"ProcessActivatorTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "ProcessActivatorTestSuite/ProcessActivationMessagesRoundTrip"_test = [] { Cases().ProcessActivationMessagesRoundTrip(); };
+#ifdef SF_PROCESS_ONLY_HOSTING
+    "ProcessActivatorTestSuite/RejectContainerImageBeforeDownload"_test = [] { Cases().RejectContainerImageBeforeDownload(); };
+#endif
+    "ProcessActivatorTestSuite/ProcessDeactivationForce"_test = [] { Cases().ProcessDeactivationForce(); };
+    "ProcessActivatorTestSuite/ProcessDeactivationCtrlC"_test = [] { Cases().ProcessDeactivationCtrlC(); };
+    "ProcessActivatorTestSuite/ProcessEnvironment"_test = [] { Cases().ProcessEnvironment(); };
+};
+}
 
 
 //Disabling this test till we resolve 1226706

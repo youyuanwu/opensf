@@ -6,10 +6,9 @@
 #include "ComReplicatorTypes.h"
 #include "Common/ConfigSettingsConfigStore.h"
 #include "TestHeaders.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 namespace TransactionalReplicatorTests
@@ -161,9 +160,19 @@ namespace TransactionalReplicatorTests
         healthClient_.reset();
     }
 
-    BOOST_FIXTURE_TEST_SUITE(TRHealthTrackerTestSuite, IOMonitorTests)
+    namespace TRHealthTrackerTestSuite
+    {
+    struct Cases : IOMonitorTests
+    {
+        void Verify_HealthReport();
+        void Verify_NoHealthReport();
+        void Verify_Null_IReplicatorHealthClient_NoHealthReport();
+        void Verify_DisabledViaConfig_NoHealthReport();
+        void Verify_DynamicConfigUpdate_HealthReport();
+        void Verify_HealthReport_Stress();
+    };
 
-    BOOST_AUTO_TEST_CASE(Verify_HealthReport)
+    void Cases::Verify_HealthReport()
     {
         TR_TEST_TRACE_BEGIN("Verify_HealthReport")
         {
@@ -191,7 +200,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_NoHealthReport)
+    void Cases::Verify_NoHealthReport()
     {
         TR_TEST_TRACE_BEGIN("Verify_NoHealthReport")
         {
@@ -219,7 +228,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_Null_IReplicatorHealthClient_NoHealthReport)
+    void Cases::Verify_Null_IReplicatorHealthClient_NoHealthReport()
     {
         TR_TEST_TRACE_BEGIN("Verify_Null_IReplicatorHealthClient_NoHealthReport")
         {
@@ -241,7 +250,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_DisabledViaConfig_NoHealthReport)
+    void Cases::Verify_DisabledViaConfig_NoHealthReport()
     {
         TR_TEST_TRACE_BEGIN("Verify_DisabledViaConfig_NoHealthReport")
         {
@@ -270,7 +279,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_DynamicConfigUpdate_HealthReport)
+    void Cases::Verify_DynamicConfigUpdate_HealthReport()
     {
         TR_TEST_TRACE_BEGIN("Verify_DynamicConfigUpdate_HealthReport")
         {
@@ -312,7 +321,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_HealthReport_Stress)
+    void Cases::Verify_HealthReport_Stress()
     {
         TR_TEST_TRACE_BEGIN("Verify_HealthReport_Stress")
         {
@@ -344,5 +353,15 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TRHealthTrackerTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TRHealthTrackerTestSuite/Verify_HealthReport"_test = [] { Cases().Verify_HealthReport(); };
+        "TRHealthTrackerTestSuite/Verify_NoHealthReport"_test = [] { Cases().Verify_NoHealthReport(); };
+        "TRHealthTrackerTestSuite/Verify_Null_IReplicatorHealthClient_NoHealthReport"_test = [] { Cases().Verify_Null_IReplicatorHealthClient_NoHealthReport(); };
+        "TRHealthTrackerTestSuite/Verify_DisabledViaConfig_NoHealthReport"_test = [] { Cases().Verify_DisabledViaConfig_NoHealthReport(); };
+        "TRHealthTrackerTestSuite/Verify_DynamicConfigUpdate_HealthReport"_test = [] { Cases().Verify_DynamicConfigUpdate_HealthReport(); };
+        "TRHealthTrackerTestSuite/Verify_HealthReport_Stress"_test = [] { Cases().Verify_HealthReport_Stress(); };
+    };
+    }
 }

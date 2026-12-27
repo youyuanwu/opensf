@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/FabricSerializer.h"
 #include "ServiceModel/ManifestTypes.h"
 #include "ServiceModel/Parser.h"
@@ -28,8 +26,11 @@
 #include "ServiceModel/reliability/failover/UpgradeSafetyCheck.h"
 #include "ServiceModel/reliability/failover/UpgradeProgress.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 
 //Roundtrip Tests for serialization and parsing of service model classes
@@ -142,26 +143,26 @@ namespace ServiceModelTests
     }
 
     void ServiceModelSerializerTest::validateBaseServiceManifest(ServiceManifestDescription & manifest){
-        VERIFY_ARE_EQUAL(manifest.Name, L"ServiceManifestDescription");
-        VERIFY_ARE_EQUAL(manifest.Version, L"ServiceManifestVersion1");
+        expect(manifest.Name == L"ServiceManifestDescription") << fatal;
+        expect(manifest.Version == L"ServiceManifestVersion1") << fatal;
 
         ServiceTypeDescription serviceType = manifest.ServiceTypeNames[0];
         validateBaseStatefulServiceType(serviceType);
 
         CodePackageDescription cpd = manifest.CodePackages[0];
-        VERIFY_ARE_EQUAL(cpd.Name, L"cpdName");
+        expect(cpd.Name == L"cpdName") << fatal;
         //Make ExeHost for code package
         ExeEntryPointDescription SetupEntryPoint = cpd.EntryPoint.ExeEntryPoint;
-        VERIFY_ARE_EQUAL(SetupEntryPoint.Program, L"ExeProgram1");
-        VERIFY_ARE_EQUAL(SetupEntryPoint.Arguments, L"Args1");
-        VERIFY_ARE_EQUAL(SetupEntryPoint.WorkingFolder, ExeHostWorkingFolder::Enum::CodeBase);
-        VERIFY_ARE_EQUAL(SetupEntryPoint.ConsoleRedirectionEnabled, true);
-        VERIFY_ARE_EQUAL(SetupEntryPoint.ConsoleRedirectionFileRetentionCount, 4);
-        VERIFY_ARE_EQUAL(SetupEntryPoint.ConsoleRedirectionFileMaxSizeInKb, 44);
-        VERIFY_ARE_EQUAL(SetupEntryPoint.PeriodicIntervalInSeconds, 15);
+        expect(SetupEntryPoint.Program == L"ExeProgram1") << fatal;
+        expect(SetupEntryPoint.Arguments == L"Args1") << fatal;
+        expect(SetupEntryPoint.WorkingFolder == ExeHostWorkingFolder::Enum::CodeBase) << fatal;
+        expect(SetupEntryPoint.ConsoleRedirectionEnabled == true) << fatal;
+        expect(SetupEntryPoint.ConsoleRedirectionFileRetentionCount == 4) << fatal;
+        expect(SetupEntryPoint.ConsoleRedirectionFileMaxSizeInKb == 44) << fatal;
+        expect(SetupEntryPoint.PeriodicIntervalInSeconds == 15) << fatal;
 
 
-        VERIFY_ARE_EQUAL(cpd.EntryPoint.EntryPointType, EntryPointType::Enum::Exe);
+        expect(cpd.EntryPoint.EntryPointType == EntryPointType::Enum::Exe) << fatal;
     }
 
     void ServiceModelSerializerTest::generateAllServiceType(ServiceManifestDescription & manifestDescription)
@@ -189,10 +190,10 @@ namespace ServiceModelTests
     }
     void ServiceModelSerializerTest::validateBaseStatefulServiceType(ServiceTypeDescription & serviceType)
     {
-        VERIFY_ARE_EQUAL(serviceType.ServiceTypeName, L"ServiceTypeName");
-        VERIFY_IS_TRUE(serviceType.HasPersistedState);
-        VERIFY_IS_TRUE(serviceType.IsStateful);
-        VERIFY_ARE_EQUAL(serviceType.PlacementConstraints, L"PlacementConstraints");
+        expect(serviceType.ServiceTypeName == L"ServiceTypeName") << fatal;
+        expect(serviceType.HasPersistedState) << fatal;
+        expect(serviceType.IsStateful) << fatal;
+        expect(serviceType.PlacementConstraints == L"PlacementConstraints") << fatal;
     }
     void ServiceModelSerializerTest::generateFullStatelessServiceType(ServiceTypeDescription & serviceType)
     {
@@ -231,33 +232,33 @@ namespace ServiceModelTests
     }
     void ServiceModelSerializerTest::validateFullStatelessServiceType(ServiceTypeDescription & serviceType)
     {
-        VERIFY_IS_FALSE(serviceType.IsStateful);
-        VERIFY_ARE_EQUAL(serviceType.ServiceTypeName, L"StatelessType");
-        VERIFY_IS_FALSE(serviceType.UseImplicitHost);
-        VERIFY_ARE_EQUAL(serviceType.PlacementConstraints, L"PlacementConstraint");
+        expect(!(serviceType.IsStateful)) << fatal;
+        expect(serviceType.ServiceTypeName == L"StatelessType") << fatal;
+        expect(!(serviceType.UseImplicitHost)) << fatal;
+        expect(serviceType.PlacementConstraints == L"PlacementConstraint") << fatal;
 
-        VERIFY_ARE_EQUAL(2, serviceType.LoadMetrics.size());
+        expect(2 == serviceType.LoadMetrics.size()) << fatal;
         ServiceLoadMetricDescription firstLoadMetric = serviceType.LoadMetrics[0];
-        VERIFY_ARE_EQUAL(firstLoadMetric.Name, L"FirstLoadMetric");
-        VERIFY_ARE_EQUAL(firstLoadMetric.PrimaryDefaultLoad, 11);
-        VERIFY_ARE_EQUAL(firstLoadMetric.SecondaryDefaultLoad, 111);
-        VERIFY_ARE_EQUAL(firstLoadMetric.Weight, WeightType::High);
+        expect(firstLoadMetric.Name == L"FirstLoadMetric") << fatal;
+        expect(firstLoadMetric.PrimaryDefaultLoad == 11) << fatal;
+        expect(firstLoadMetric.SecondaryDefaultLoad == 111) << fatal;
+        expect(firstLoadMetric.Weight == WeightType::High) << fatal;
 
         ServiceLoadMetricDescription secondLoadMetric= serviceType.LoadMetrics[1];
-        VERIFY_ARE_EQUAL(secondLoadMetric.Name, L"SecondLoadMetric");
-        VERIFY_ARE_EQUAL(secondLoadMetric.PrimaryDefaultLoad, 22);
-        VERIFY_ARE_EQUAL(secondLoadMetric.SecondaryDefaultLoad, 222);
-        VERIFY_ARE_EQUAL(secondLoadMetric.Weight, WeightType::Low);
+        expect(secondLoadMetric.Name == L"SecondLoadMetric") << fatal;
+        expect(secondLoadMetric.PrimaryDefaultLoad == 22) << fatal;
+        expect(secondLoadMetric.SecondaryDefaultLoad == 222) << fatal;
+        expect(secondLoadMetric.Weight == WeightType::Low) << fatal;
 
     
-        VERIFY_ARE_EQUAL(2, serviceType.ServicePlacementPolicies.size());
+        expect(2 == serviceType.ServicePlacementPolicies.size()) << fatal;
         ServicePlacementPolicyDescription firstPolicyDescription = serviceType.ServicePlacementPolicies[0];
-        VERIFY_ARE_EQUAL(firstPolicyDescription.domainName_, L"FirstPolicyType");
-        VERIFY_ARE_EQUAL(firstPolicyDescription.type_, FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN);
+        expect(firstPolicyDescription.domainName_ == L"FirstPolicyType") << fatal;
+        expect(firstPolicyDescription.type_ == FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN) << fatal;
 
         ServicePlacementPolicyDescription secondPolicyDescription = serviceType.ServicePlacementPolicies[1];
-        VERIFY_ARE_EQUAL(secondPolicyDescription.domainName_, L"SecondPolicyType");
-        VERIFY_ARE_EQUAL(secondPolicyDescription.type_, FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN);
+        expect(secondPolicyDescription.domainName_ == L"SecondPolicyType") << fatal;
+        expect(secondPolicyDescription.type_ == FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN) << fatal;
 
     }
     void ServiceModelSerializerTest::generateFullStatefulServiceGroupType(ServiceGroupTypeDescription & service)
@@ -312,36 +313,36 @@ namespace ServiceModelTests
 
     void ServiceModelSerializerTest::validateFullStatefulServiceGroupType(ServiceGroupTypeDescription & service)
     {
-        VERIFY_ARE_EQUAL(service.Description.ServiceTypeName, L"FullStatefulServiceGroupType");
-        VERIFY_IS_TRUE(service.Description.IsStateful);
-        VERIFY_IS_TRUE(service.UseImplicitFactory);
-        VERIFY_IS_TRUE(service.Description.HasPersistedState);
+        expect(service.Description.ServiceTypeName == L"FullStatefulServiceGroupType") << fatal;
+        expect(service.Description.IsStateful) << fatal;
+        expect(service.UseImplicitFactory) << fatal;
+        expect(service.Description.HasPersistedState) << fatal;
 
-        VERIFY_ARE_EQUAL(service.Description.PlacementConstraints, L"ServiceGroupTypePlacementConstraint");
+        expect(service.Description.PlacementConstraints == L"ServiceGroupTypePlacementConstraint") << fatal;
 
         ServiceLoadMetricDescription loadMetric = service.Description.LoadMetrics[0];
-        VERIFY_ARE_EQUAL(loadMetric.Name, L"LoadMetric");
-        VERIFY_ARE_EQUAL(loadMetric.PrimaryDefaultLoad, 44);
-        VERIFY_ARE_EQUAL(loadMetric.SecondaryDefaultLoad, 404);
-        VERIFY_ARE_EQUAL(loadMetric.Weight, WeightType::High);
+        expect(loadMetric.Name == L"LoadMetric") << fatal;
+        expect(loadMetric.PrimaryDefaultLoad == 44) << fatal;
+        expect(loadMetric.SecondaryDefaultLoad == 404) << fatal;
+        expect(loadMetric.Weight == WeightType::High) << fatal;
 
-        VERIFY_ARE_EQUAL(2, service.Description.Extensions.size());
+        expect(2 == service.Description.Extensions.size()) << fatal;
         DescriptionExtension firstExtension = service.Description.Extensions[0];
-        VERIFY_ARE_EQUAL(firstExtension.Name, L"Name1");
+        expect(firstExtension.Name == L"Name1") << fatal;
         DescriptionExtension secondExtension = service.Description.Extensions[1];
-        VERIFY_ARE_EQUAL(secondExtension.Name, L"Name2");
+        expect(secondExtension.Name == L"Name2") << fatal;
 
-        VERIFY_ARE_EQUAL(2, service.Members.size());
+        expect(2 == service.Members.size()) << fatal;
         ServiceGroupTypeMemberDescription firstGroupType = service.Members[0];
-        VERIFY_ARE_EQUAL(firstGroupType.ServiceTypeName, L"ServiceGroupTypeName");
+        expect(firstGroupType.ServiceTypeName == L"ServiceGroupTypeName") << fatal;
         ServiceGroupTypeMemberDescription secondGroupType = service.Members[1];
-        VERIFY_ARE_EQUAL(secondGroupType.ServiceTypeName, L"2ServiceGroupTypeName");
+        expect(secondGroupType.ServiceTypeName == L"2ServiceGroupTypeName") << fatal;
 
-        VERIFY_ARE_EQUAL(2, secondGroupType.LoadMetrics.size());
+        expect(2 == secondGroupType.LoadMetrics.size()) << fatal;
         ServiceLoadMetricDescription memberLoadMetric = secondGroupType.LoadMetrics[0];
-        VERIFY_ARE_EQUAL(memberLoadMetric.Name, L"LoadMetricMember");
+        expect(memberLoadMetric.Name == L"LoadMetricMember") << fatal;
         ServiceLoadMetricDescription memberLoadMetric2 = secondGroupType.LoadMetrics[1];
-        VERIFY_ARE_EQUAL(memberLoadMetric2.Name, L"LoadMetricMember2");
+        expect(memberLoadMetric2.Name == L"LoadMetricMember2") << fatal;
     }
 
     void ServiceModelSerializerTest::generateBaseStatelessServiceGroupType(ServiceGroupTypeDescription & statelessGroupType)
@@ -353,14 +354,14 @@ namespace ServiceModelTests
 
     void ServiceModelSerializerTest::validateBaseStatelessServiceGroupType(ServiceGroupTypeDescription & service)
     {
-        VERIFY_IS_TRUE(service.UseImplicitFactory);
-        VERIFY_ARE_EQUAL(service.Description.ServiceTypeName, L"FullStatefulServiceGroupType");
+        expect(service.UseImplicitFactory) << fatal;
+        expect(service.Description.ServiceTypeName == L"FullStatefulServiceGroupType") << fatal;
     }
 
     void ServiceModelSerializerTest::validateAllServiceType(ServiceManifestDescription & manifest)
     {
-        VERIFY_ARE_EQUAL(manifest.ServiceGroupTypes.size(), 2);
-        VERIFY_ARE_EQUAL(manifest.ServiceTypeNames.size(), 2);
+        expect(manifest.ServiceGroupTypes.size() == 2) << fatal;
+        expect(manifest.ServiceTypeNames.size() == 2) << fatal;
         this->validateBaseServiceManifest(manifest);
         this->validateFullStatelessServiceType(manifest.ServiceTypeNames[1]);
         this->validateFullStatefulServiceGroupType(manifest.ServiceGroupTypes[0]);
@@ -436,52 +437,52 @@ namespace ServiceModelTests
     {
         validateBaseServiceManifest(manifest);
 
-        VERIFY_IS_TRUE(manifest.CodePackages.size() > 1);
+        expect(manifest.CodePackages.size() > 1) << fatal;
         CodePackageDescription code = manifest.CodePackages[1];
-        VERIFY_ARE_EQUAL(code.Name, L"CodePackage2");
-        VERIFY_ARE_EQUAL(code.Version, L"DllEntryCodePackage");
-        VERIFY_ARE_EQUAL(code.IsShared, false);
+        expect(code.Name == L"CodePackage2") << fatal;
+        expect(code.Version == L"DllEntryCodePackage") << fatal;
+        expect(code.IsShared == false) << fatal;
 
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.Program, L"SetupExeProgram");
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.Arguments, L"Setup exe arguments");
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.WorkingFolder, ExeHostWorkingFolder::CodeBase);
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.ConsoleRedirectionEnabled, true);
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.ConsoleRedirectionFileMaxSizeInKb, 44);
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.ConsoleRedirectionFileRetentionCount, 4);
+        expect(code.SetupEntryPoint.Program == L"SetupExeProgram") << fatal;
+        expect(code.SetupEntryPoint.Arguments == L"Setup exe arguments") << fatal;
+        expect(code.SetupEntryPoint.WorkingFolder == ExeHostWorkingFolder::CodeBase) << fatal;
+        expect(code.SetupEntryPoint.ConsoleRedirectionEnabled == true) << fatal;
+        expect(code.SetupEntryPoint.ConsoleRedirectionFileMaxSizeInKb == 44) << fatal;
+        expect(code.SetupEntryPoint.ConsoleRedirectionFileRetentionCount == 4) << fatal;
 
         DllHostEntryPointDescription dllHost = code.EntryPoint.DllHostEntryPoint;
-        VERIFY_ARE_EQUAL(code.EntryPoint.EntryPointType, EntryPointType::DllHost);
-        VERIFY_ARE_EQUAL(dllHost.IsolationPolicyType, CodePackageIsolationPolicyType::DedicatedDomain);
+        expect(code.EntryPoint.EntryPointType == EntryPointType::DllHost) << fatal;
+        expect(dllHost.IsolationPolicyType == CodePackageIsolationPolicyType::DedicatedDomain) << fatal;
 
-        VERIFY_IS_TRUE(dllHost.HostedDlls.size() > 1);
+        expect(dllHost.HostedDlls.size() > 1) << fatal;
         DllHostHostedDllDescription unmanagedDescription = dllHost.HostedDlls[0];
-        VERIFY_ARE_EQUAL(unmanagedDescription.Kind, DllHostHostedDllKind::Unmanaged);
+        expect(unmanagedDescription.Kind == DllHostHostedDllKind::Unmanaged) << fatal;
         DllHostHostedDllDescription managedDescription = dllHost.HostedDlls[1];
-        VERIFY_ARE_EQUAL(managedDescription.Kind, DllHostHostedDllKind::Managed);
+        expect(managedDescription.Kind == DllHostHostedDllKind::Managed) << fatal;
 
         DllHostHostedUnmanagedDllDescription Unmanaged = unmanagedDescription.Unmanaged;
-        VERIFY_ARE_EQUAL(Unmanaged.DllName, L"UnmanagedDLLName");
+        expect(Unmanaged.DllName == L"UnmanagedDLLName") << fatal;
         DllHostHostedManagedDllDescription Managed = managedDescription.Managed;
-        VERIFY_ARE_EQUAL(Managed.AssemblyName, L"ManagedDllName");
+        expect(Managed.AssemblyName == L"ManagedDllName") << fatal;
 
-        VERIFY_ARE_EQUAL(manifest.ConfigPackages.size(), 2);
+        expect(manifest.ConfigPackages.size() == 2) << fatal;
         ConfigPackageDescription config1 = manifest.ConfigPackages[0];
-        VERIFY_ARE_EQUAL(config1.Name, L"ConfigName1");
-        VERIFY_ARE_EQUAL(config1.Version, L"ConfigVersion1");
+        expect(config1.Name == L"ConfigName1") << fatal;
+        expect(config1.Version == L"ConfigVersion1") << fatal;
 
         ConfigPackageDescription config2 = manifest.ConfigPackages[1];
-        VERIFY_ARE_EQUAL(config2.Name, L"ConfigName2");
-        VERIFY_ARE_EQUAL(config2.Version, L"ConfigVersion2");
+        expect(config2.Name == L"ConfigName2") << fatal;
+        expect(config2.Version == L"ConfigVersion2") << fatal;
 
-        VERIFY_ARE_EQUAL(manifest.DataPackages.size(), 2);
+        expect(manifest.DataPackages.size() == 2) << fatal;
 
         DataPackageDescription data1 = manifest.DataPackages[0];
-        VERIFY_ARE_EQUAL(data1.Name, L"DataName1");
-        VERIFY_ARE_EQUAL(data1.Version, L"DataVersion1");
+        expect(data1.Name == L"DataName1") << fatal;
+        expect(data1.Version == L"DataVersion1") << fatal;
 
         DataPackageDescription data2 = manifest.DataPackages[1];
-        VERIFY_ARE_EQUAL(data2.Name, L"DataName2");
-        VERIFY_ARE_EQUAL(data2.Version, L"DataVersion2");
+        expect(data2.Name == L"DataName2") << fatal;
+        expect(data2.Version == L"DataVersion2") << fatal;
     }
 
     void ServiceModelSerializerTest::generateServiceDiagnostics(ServiceManifestDescription & manifest)
@@ -504,17 +505,17 @@ namespace ServiceModelTests
     void ServiceModelSerializerTest::validateServiceDiagnostics(ServiceManifestDescription & manifest)
     {
         validateBaseServiceManifest(manifest);
-        VERIFY_ARE_EQUAL(manifest.Diagnostics.EtwDescription.ProviderGuids.size(), 2);
-        VERIFY_ARE_EQUAL(manifest.Diagnostics.EtwDescription.ProviderGuids[0], (L"FirstGuid"));
-        VERIFY_ARE_EQUAL(manifest.Diagnostics.EtwDescription.ProviderGuids[1], (L"SecondGuid"));
+        expect(manifest.Diagnostics.EtwDescription.ProviderGuids.size() == 2) << fatal;
+        expect(manifest.Diagnostics.EtwDescription.ProviderGuids[0] == (L"FirstGuid")) << fatal;
+        expect(manifest.Diagnostics.EtwDescription.ProviderGuids[1] == (L"SecondGuid")) << fatal;
 
-        VERIFY_ARE_EQUAL(manifest.Diagnostics.EtwDescription.ManifestDataPackages.size(), 2);
+        expect(manifest.Diagnostics.EtwDescription.ManifestDataPackages.size() == 2) << fatal;
         DataPackageDescription data1 = manifest.Diagnostics.EtwDescription.ManifestDataPackages[0];
         DataPackageDescription data2 = manifest.Diagnostics.EtwDescription.ManifestDataPackages[1];
-        VERIFY_ARE_EQUAL(data1.Name, L"FirstDiagnosticDataName");
-        VERIFY_ARE_EQUAL(data2.Name, L"SecondDiagnosticDataName");
-        VERIFY_ARE_EQUAL(data1.Version, L"Version1");
-        VERIFY_ARE_EQUAL(data2.Version, L"Version2");
+        expect(data1.Name == L"FirstDiagnosticDataName") << fatal;
+        expect(data2.Name == L"SecondDiagnosticDataName") << fatal;
+        expect(data1.Version == L"Version1") << fatal;
+        expect(data2.Version == L"Version2") << fatal;
     }
     
     void ServiceModelSerializerTest::generateServiceResources(ServiceManifestDescription & manifest)
@@ -549,25 +550,25 @@ namespace ServiceModelTests
     {
         validateBaseServiceManifest(manifest);
         EndpointDescription end1, end2, end3;
-        VERIFY_ARE_EQUAL(manifest.Resources.Endpoints.size(), 3);
+        expect(manifest.Resources.Endpoints.size() == 3) << fatal;
         end1 = manifest.Resources.Endpoints[0];
         end2 = manifest.Resources.Endpoints[1];
         end3 = manifest.Resources.Endpoints[2];
-        VERIFY_ARE_EQUAL(end1.Name, L"EndPointName1");
-        VERIFY_ARE_EQUAL(end2.Name, L"EndPointName2");
-        VERIFY_ARE_EQUAL(end3.Name, L"EndPointName3");
-        VERIFY_ARE_EQUAL(end1.Protocol, ProtocolType::Https);
-        VERIFY_ARE_EQUAL(end2.Protocol, ProtocolType::Tcp);
-        VERIFY_ARE_EQUAL(end3.Protocol, ProtocolType::Udp);
-        VERIFY_ARE_EQUAL(end1.Type, EndpointType::Input);
-        VERIFY_ARE_EQUAL(end2.Type, EndpointType::Internal);
-    VERIFY_ARE_EQUAL(end1.CodePackageRef, L"CodePackageRef1");
-    VERIFY_ARE_EQUAL(end2.CodePackageRef, L"");
-        VERIFY_ARE_EQUAL(end1.CertificateRef, L"CertificateRef1");
-        VERIFY_ARE_EQUAL(end2.CertificateRef, L"CertificateRef2");
-        VERIFY_ARE_EQUAL(end3.CertificateRef, L"CertificateRef3");
-        VERIFY_ARE_EQUAL(end1.Port, 4444);
-        VERIFY_ARE_EQUAL(end2.Port, 9001);
+        expect(end1.Name == L"EndPointName1") << fatal;
+        expect(end2.Name == L"EndPointName2") << fatal;
+        expect(end3.Name == L"EndPointName3") << fatal;
+        expect(end1.Protocol == ProtocolType::Https) << fatal;
+        expect(end2.Protocol == ProtocolType::Tcp) << fatal;
+        expect(end3.Protocol == ProtocolType::Udp) << fatal;
+        expect(end1.Type == EndpointType::Input) << fatal;
+        expect(end2.Type == EndpointType::Internal) << fatal;
+    expect(end1.CodePackageRef == L"CodePackageRef1") << fatal;
+    expect(end2.CodePackageRef == L"") << fatal;
+        expect(end1.CertificateRef == L"CertificateRef1") << fatal;
+        expect(end2.CertificateRef == L"CertificateRef2") << fatal;
+        expect(end3.CertificateRef == L"CertificateRef3") << fatal;
+        expect(end1.Port == 4444) << fatal;
+        expect(end2.Port == 9001) << fatal;
     }
 
     void ServiceModelSerializerTest::generateBaseApplicationManifest(ApplicationManifestDescription & manifest)
@@ -637,51 +638,51 @@ namespace ServiceModelTests
     }
     void ServiceModelSerializerTest::validateBaseApplicationManifest(ApplicationManifestDescription & manifest)
     {
-        VERIFY_ARE_EQUAL(manifest.Name, L"ApplicationManifestName");
-        VERIFY_ARE_EQUAL(manifest.Version, L"ApplicationManifestVersion");
-        VERIFY_ARE_EQUAL(manifest.Description, L"ApplicaitonManifestDescription");
-        VERIFY_ARE_EQUAL(manifest.ServiceManifestImports.size(), 2);
+        expect(manifest.Name == L"ApplicationManifestName") << fatal;
+        expect(manifest.Version == L"ApplicationManifestVersion") << fatal;
+        expect(manifest.Description == L"ApplicaitonManifestDescription") << fatal;
+        expect(manifest.ServiceManifestImports.size() == 2) << fatal;
         ServiceManifestImportDescription import1 = manifest.ServiceManifestImports[0];
-        VERIFY_ARE_EQUAL(import1.ServiceManifestRef.Name, L"Import1");
-        VERIFY_ARE_EQUAL(import1.ServiceManifestRef.Version, L"ImportVersion1");
+        expect(import1.ServiceManifestRef.Name == L"Import1") << fatal;
+        expect(import1.ServiceManifestRef.Version == L"ImportVersion1") << fatal;
         
-        VERIFY_ARE_EQUAL(import1.ConfigOverrides.size(), 2);
+        expect(import1.ConfigOverrides.size() == 2) << fatal;
         ConfigOverrideDescription configOverride1 = import1.ConfigOverrides[0];
-        VERIFY_ARE_EQUAL(configOverride1.ConfigPackageName, L"ConfigPackageName1");
+        expect(configOverride1.ConfigPackageName == L"ConfigPackageName1") << fatal;
         ConfigOverrideDescription configOverride2 = import1.ConfigOverrides[1];
-        VERIFY_ARE_EQUAL(configOverride2.ConfigPackageName, L"ConfigPackageName2");
+        expect(configOverride2.ConfigPackageName == L"ConfigPackageName2") << fatal;
         //has all sections
         ConfigSettingsOverride configSettingsOverride = configOverride1.SettingsOverride;
         //has parameters
         ConfigSectionOverride configSectionOverride = configSettingsOverride.Sections[L"SectionOverride"];
-        VERIFY_ARE_EQUAL(configSectionOverride.Name, L"SectionOverride");
+        expect(configSectionOverride.Name == L"SectionOverride") << fatal;
         ConfigParameterOverride param1 = configSectionOverride.Parameters[L"Param1"];
-        VERIFY_ARE_EQUAL(param1.Name, L"Param1");
-        VERIFY_ARE_EQUAL(param1.Value, L"Value1");
-        VERIFY_ARE_EQUAL(param1.IsEncrypted, true);
+        expect(param1.Name == L"Param1") << fatal;
+        expect(param1.Value == L"Value1") << fatal;
+        expect(param1.IsEncrypted == true) << fatal;
         ConfigParameterOverride param2 = configSectionOverride.Parameters[L"Param2"];
-        VERIFY_ARE_EQUAL(param2.Name, L"Param2");
-        VERIFY_ARE_EQUAL(param2.Value, L"Value2");
-        VERIFY_ARE_EQUAL(param2.IsEncrypted, false);
+        expect(param2.Name == L"Param2") << fatal;
+        expect(param2.Value == L"Value2") << fatal;
+        expect(param2.IsEncrypted == false) << fatal;
         
         ServiceManifestImportDescription import2 = manifest.ServiceManifestImports[1];
-        VERIFY_ARE_EQUAL(import2.ServiceManifestRef.Name, L"Name2");
-        VERIFY_ARE_EQUAL(import2.ServiceManifestRef.Version, L"Version2");
+        expect(import2.ServiceManifestRef.Name == L"Name2") << fatal;
+        expect(import2.ServiceManifestRef.Version == L"Version2") << fatal;
 
         RunAsPolicyDescription runPolicy = import2.RunAsPolicies[0];
-        VERIFY_ARE_EQUAL(runPolicy.CodePackageRef, L"CodePackage");
-        VERIFY_ARE_EQUAL(runPolicy.UserRef, L"UserReference");
-        VERIFY_ARE_EQUAL(runPolicy.EntryPointType, RunAsPolicyTypeEntryPointType::Main);
+        expect(runPolicy.CodePackageRef == L"CodePackage") << fatal;
+        expect(runPolicy.UserRef == L"UserReference") << fatal;
+        expect(runPolicy.EntryPointType == RunAsPolicyTypeEntryPointType::Main) << fatal;
         
         PackageSharingPolicyDescription packagePolicy = import2.PackageSharingPolicies[0];
-        VERIFY_ARE_EQUAL(packagePolicy.PackageRef, L"PackagePolicy-PackageRef");
-        VERIFY_ARE_EQUAL(packagePolicy.Scope, PackageSharingPolicyTypeScope::Code);
+        expect(packagePolicy.PackageRef == L"PackagePolicy-PackageRef") << fatal;
+        expect(packagePolicy.Scope == PackageSharingPolicyTypeScope::Code) << fatal;
         
         SecurityAccessPolicyDescription securityPolicy = import2.SecurityAccessPolicies[0];
-        VERIFY_ARE_EQUAL(securityPolicy.ResourceRef, L"SecurityResoruceRef");
-        VERIFY_ARE_EQUAL(securityPolicy.PrincipalRef, L"SecurityPrincipalRef");
-        VERIFY_ARE_EQUAL(securityPolicy.Rights, GrantAccessType::Full);
-        VERIFY_ARE_EQUAL(securityPolicy.ResourceType, SecurityAccessPolicyTypeResourceType::Certificate);
+        expect(securityPolicy.ResourceRef == L"SecurityResoruceRef") << fatal;
+        expect(securityPolicy.PrincipalRef == L"SecurityPrincipalRef") << fatal;
+        expect(securityPolicy.Rights == GrantAccessType::Full) << fatal;
+        expect(securityPolicy.ResourceType == SecurityAccessPolicyTypeResourceType::Certificate) << fatal;
         
     }
 
@@ -735,15 +736,15 @@ namespace ServiceModelTests
         ApplicationDefaultServiceDescription def2 = manifest.DefaultServices[1];
         ApplicationDefaultServiceDescription def3 = manifest.DefaultServices[2];
 
-        VERIFY_ARE_EQUAL(def1.Name, L"Default1");
-        VERIFY_ARE_EQUAL(def1.PackageActivationMode, L"SharedProcess");
+        expect(def1.Name == L"Default1") << fatal;
+        expect(def1.PackageActivationMode == L"SharedProcess") << fatal;
 
-        VERIFY_ARE_EQUAL(def2.Name, L"Default2");
-        VERIFY_ARE_EQUAL(def1.PackageActivationMode, L"SharedProcess");
+        expect(def2.Name == L"Default2") << fatal;
+        expect(def1.PackageActivationMode == L"SharedProcess") << fatal;
 
-        VERIFY_ARE_EQUAL(def3.Name, L"Default3");
-        VERIFY_ARE_EQUAL(def3.ServiceDnsName, L"Default.3");
-        VERIFY_ARE_EQUAL(def3.PackageActivationMode, L"ExclusiveProcess");
+        expect(def3.Name == L"Default3") << fatal;
+        expect(def3.ServiceDnsName == L"Default.3") << fatal;
+        expect(def3.PackageActivationMode == L"ExclusiveProcess") << fatal;
 
         ApplicationServiceTemplateDescription service3 = def1.DefaultService;
         validateStatelessApplicationService(service3);
@@ -832,66 +833,66 @@ namespace ServiceModelTests
 
     void ServiceModelSerializerTest::validateStatelessApplicationService(ApplicationServiceTemplateDescription & service)
     {
-        VERIFY_ARE_EQUAL(service.ServiceTypeName, L"StatelessApplicationService");
-        VERIFY_ARE_EQUAL(service.DefaultMoveCost, FABRIC_MOVE_COST_LOW);
-        VERIFY_ARE_EQUAL(service.InstanceCount, L"1");
-        VERIFY_ARE_EQUAL(service.IsStateful, false);
-        VERIFY_ARE_EQUAL(service.IsServiceGroup, false);
-        VERIFY_ARE_EQUAL(service.Partition.Scheme, PartitionSchemeDescription::Named);
-        VERIFY_ARE_EQUAL(service.Partition.PartitionNames[0], (L"NamedPartition1"));
-        VERIFY_ARE_EQUAL(service.Partition.PartitionNames[1], (L"NamedPartition2"));
+        expect(service.ServiceTypeName == L"StatelessApplicationService") << fatal;
+        expect(service.DefaultMoveCost == FABRIC_MOVE_COST_LOW) << fatal;
+        expect(service.InstanceCount == L"1") << fatal;
+        expect(service.IsStateful == false) << fatal;
+        expect(service.IsServiceGroup == false) << fatal;
+        expect(service.Partition.Scheme == PartitionSchemeDescription::Named) << fatal;
+        expect(service.Partition.PartitionNames[0] == (L"NamedPartition1")) << fatal;
+        expect(service.Partition.PartitionNames[1] == (L"NamedPartition2")) << fatal;
 
         ServiceLoadMetricDescription loadMetric = service.LoadMetrics[0];
-        VERIFY_ARE_EQUAL(loadMetric.Name, L"LoadMetricName");
-        VERIFY_ARE_EQUAL(loadMetric.Weight, WeightType::Medium);
-        VERIFY_ARE_EQUAL(loadMetric.PrimaryDefaultLoad, 1);
-        VERIFY_ARE_EQUAL(loadMetric.SecondaryDefaultLoad, 2);
+        expect(loadMetric.Name == L"LoadMetricName") << fatal;
+        expect(loadMetric.Weight == WeightType::Medium) << fatal;
+        expect(loadMetric.PrimaryDefaultLoad == 1) << fatal;
+        expect(loadMetric.SecondaryDefaultLoad == 2) << fatal;
 
-        VERIFY_ARE_EQUAL(service.PlacementConstraints, L"StatelessApplicationServicePlacementConstraints");
+        expect(service.PlacementConstraints == L"StatelessApplicationServicePlacementConstraints") << fatal;
 
         ServiceCorrelationDescription correlation1 = service.ServiceCorrelations[0];
         ServiceCorrelationDescription correlation2 = service.ServiceCorrelations[1];
         
-        VERIFY_ARE_EQUAL(correlation1.ServiceName, L"Correlation1");
-        VERIFY_ARE_EQUAL(correlation1.Scheme, ServiceCorrelationScheme::AlignedAffinity);
-        VERIFY_ARE_EQUAL(correlation2.ServiceName, L"Correlation2");
-        VERIFY_ARE_EQUAL(correlation2.Scheme, ServiceCorrelationScheme::Affinity);
+        expect(correlation1.ServiceName == L"Correlation1") << fatal;
+        expect(correlation1.Scheme == ServiceCorrelationScheme::AlignedAffinity) << fatal;
+        expect(correlation2.ServiceName == L"Correlation2") << fatal;
+        expect(correlation2.Scheme == ServiceCorrelationScheme::Affinity) << fatal;
 
         ServicePlacementPolicyDescription placement1 = service.ServicePlacementPolicies[0];
         ServicePlacementPolicyDescription placement2 = service.ServicePlacementPolicies[1];
-        VERIFY_ARE_EQUAL(placement1.domainName_, L"Placement1");
-        VERIFY_ARE_EQUAL(placement1.Type, FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN);
-        VERIFY_ARE_EQUAL(placement2.domainName_, L"Placement2");
-        VERIFY_ARE_EQUAL(placement2.Type, FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN);
+        expect(placement1.domainName_ == L"Placement1") << fatal;
+        expect(placement1.Type == FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN) << fatal;
+        expect(placement2.domainName_ == L"Placement2") << fatal;
+        expect(placement2.Type == FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN) << fatal;
 
     }
 
     void ServiceModelSerializerTest::validateStatefulGroupApplicationService(ApplicationServiceTemplateDescription & service)
     {
-        VERIFY_ARE_EQUAL(service.IsStateful, true);
-        VERIFY_ARE_EQUAL(service.IsServiceGroup, true);
-        VERIFY_ARE_EQUAL(service.ServiceTypeName, L"StatefulGroupApplication");
-        VERIFY_ARE_EQUAL(service.DefaultMoveCost, FABRIC_MOVE_COST_MEDIUM);
-        VERIFY_ARE_EQUAL(service.TargetReplicaSetSize, L"4");
-        VERIFY_ARE_EQUAL(service.MinReplicaSetSize, L"1");
-        VERIFY_ARE_EQUAL(service.ReplicaRestartWaitDuration, L"1234");
-        VERIFY_ARE_EQUAL(service.QuorumLossWaitDuration, L"5678");
-        VERIFY_ARE_EQUAL(service.StandByReplicaKeepDuration, L"9012");
+        expect(service.IsStateful == true) << fatal;
+        expect(service.IsServiceGroup == true) << fatal;
+        expect(service.ServiceTypeName == L"StatefulGroupApplication") << fatal;
+        expect(service.DefaultMoveCost == FABRIC_MOVE_COST_MEDIUM) << fatal;
+        expect(service.TargetReplicaSetSize == L"4") << fatal;
+        expect(service.MinReplicaSetSize == L"1") << fatal;
+        expect(service.ReplicaRestartWaitDuration == L"1234") << fatal;
+        expect(service.QuorumLossWaitDuration == L"5678") << fatal;
+        expect(service.StandByReplicaKeepDuration == L"9012") << fatal;
 
-        VERIFY_ARE_EQUAL(service.Partition.Scheme, PartitionSchemeDescription::UniformInt64Range);
-        VERIFY_ARE_EQUAL(service.Partition.PartitionCount, L"5");
-        VERIFY_ARE_EQUAL(service.Partition.LowKey, L"444");
-        VERIFY_ARE_EQUAL(service.Partition.HighKey, L"4444");
+        expect(service.Partition.Scheme == PartitionSchemeDescription::UniformInt64Range) << fatal;
+        expect(service.Partition.PartitionCount == L"5") << fatal;
+        expect(service.Partition.LowKey == L"444") << fatal;
+        expect(service.Partition.HighKey == L"4444") << fatal;
 
         ServiceGroupMemberDescription member = service.ServiceGroupMembers[0];
         ServiceLoadMetricDescription loadMetric = member.LoadMetrics[0];
-        VERIFY_ARE_EQUAL(member.ServiceTypeName, L"MemberServiceTypeName");
-        VERIFY_ARE_EQUAL(member.MemberName, L"MemberServiceName");
+        expect(member.ServiceTypeName == L"MemberServiceTypeName") << fatal;
+        expect(member.MemberName == L"MemberServiceName") << fatal;
 
-        VERIFY_ARE_EQUAL(loadMetric.Name, L"LoadMetricName");
-        VERIFY_ARE_EQUAL(loadMetric.PrimaryDefaultLoad, 5);
-        VERIFY_ARE_EQUAL(loadMetric.SecondaryDefaultLoad, 6);
-        VERIFY_ARE_EQUAL(loadMetric.Weight, WeightType::Medium);
+        expect(loadMetric.Name == L"LoadMetricName") << fatal;
+        expect(loadMetric.PrimaryDefaultLoad == 5) << fatal;
+        expect(loadMetric.SecondaryDefaultLoad == 6) << fatal;
+        expect(loadMetric.Weight == WeightType::Medium) << fatal;
     }
 
     void ServiceModelSerializerTest::generateParametersApplication(ApplicationManifestDescription & manifest)
@@ -904,8 +905,8 @@ namespace ServiceModelTests
     void ServiceModelSerializerTest::validateParametersApplication(ApplicationManifestDescription & manifest)
     {
         validateBaseApplicationManifest(manifest);
-        VERIFY_ARE_EQUAL(manifest.ApplicationParameters[L"firstParam"], L"firstValue");
-        VERIFY_ARE_EQUAL(manifest.ApplicationParameters[L"secondParam"], L"secondParam");
+        expect(manifest.ApplicationParameters[L"firstParam"] == L"firstValue") << fatal;
+        expect(manifest.ApplicationParameters[L"secondParam"] == L"secondParam") << fatal;
     }
 
     void ServiceModelSerializerTest::generatePoliciesApplication(ApplicationManifestDescription & manifest)
@@ -948,27 +949,27 @@ namespace ServiceModelTests
         validateBaseApplicationManifest(manifest);
 
         DefaultRunAsPolicyDescription runPolicy = manifest.Policies.DefaultRunAs;
-        VERIFY_ARE_EQUAL(runPolicy.UserRef, L"RunAsPolicyUserRef");
+        expect(runPolicy.UserRef == L"RunAsPolicyUserRef") << fatal;
 
         LogCollectionPolicyDescription logPolicy = manifest.Policies.LogCollectionEntries[0];
-        VERIFY_ARE_EQUAL(logPolicy.Path, L"LogPath");
+        expect(logPolicy.Path == L"LogPath") << fatal;
 
         SecurityAccessPolicyDescription securityPolicy = manifest.Policies.SecurityAccessPolicies[0];
-        VERIFY_ARE_EQUAL(securityPolicy.PrincipalRef, L"PRef");
-        VERIFY_ARE_EQUAL(securityPolicy.ResourceRef, L"URef");
-        VERIFY_ARE_EQUAL(securityPolicy.ResourceType, SecurityAccessPolicyTypeResourceType::Endpoint);
-        VERIFY_ARE_EQUAL(securityPolicy.Rights, GrantAccessType::Read);
+        expect(securityPolicy.PrincipalRef == L"PRef") << fatal;
+        expect(securityPolicy.ResourceRef == L"URef") << fatal;
+        expect(securityPolicy.ResourceType == SecurityAccessPolicyTypeResourceType::Endpoint) << fatal;
+        expect(securityPolicy.Rights == GrantAccessType::Read) << fatal;
 
         ApplicationHealthPolicy healthPolicy = manifest.Policies.HealthPolicy;
         ServiceTypeHealthPolicy defaultHealthPolicy = healthPolicy.DefaultServiceTypeHealthPolicy;
-        VERIFY_ARE_EQUAL(defaultHealthPolicy.MaxPercentUnhealthyPartitionsPerService, 5);
-        VERIFY_ARE_EQUAL(defaultHealthPolicy.MaxPercentUnhealthyReplicasPerPartition, 4);
-        VERIFY_ARE_EQUAL(defaultHealthPolicy.MaxPercentUnhealthyServices, 44);
-        VERIFY_ARE_EQUAL(healthPolicy.ConsiderWarningAsError, true);
+        expect(defaultHealthPolicy.MaxPercentUnhealthyPartitionsPerService == 5) << fatal;
+        expect(defaultHealthPolicy.MaxPercentUnhealthyReplicasPerPartition == 4) << fatal;
+        expect(defaultHealthPolicy.MaxPercentUnhealthyServices == 44) << fatal;
+        expect(healthPolicy.ConsiderWarningAsError == true) << fatal;
         ServiceTypeHealthPolicy otherHealthPolicy = healthPolicy.ServiceTypeHealthPolicies[L"OtherName"];
-        VERIFY_ARE_EQUAL(otherHealthPolicy.MaxPercentUnhealthyPartitionsPerService, 7);
-        VERIFY_ARE_EQUAL(otherHealthPolicy.MaxPercentUnhealthyReplicasPerPartition, 8);
-        VERIFY_ARE_EQUAL(otherHealthPolicy.MaxPercentUnhealthyServices, 49);
+        expect(otherHealthPolicy.MaxPercentUnhealthyPartitionsPerService == 7) << fatal;
+        expect(otherHealthPolicy.MaxPercentUnhealthyReplicasPerPartition == 8) << fatal;
+        expect(otherHealthPolicy.MaxPercentUnhealthyServices == 49) << fatal;
     }
 
     void ServiceModelSerializerTest::generateDiagnosticsApplication(ApplicationManifestDescription & manifest)
@@ -1053,61 +1054,61 @@ namespace ServiceModelTests
         validateBaseApplicationManifest(manifest);
         
         CrashDumpSourceDescription crashDump = manifest.Diagnostics.CrashDumpSource;
-        VERIFY_ARE_EQUAL(crashDump.IsEnabled, L"true");
+        expect(crashDump.IsEnabled == L"true") << fatal;
 
         ParameterDescription cparam1 = crashDump.Parameters.Parameter[0];
-        VERIFY_ARE_EQUAL(cparam1.IsEncrypted, L"true");
-        VERIFY_ARE_EQUAL(cparam1.Name, L"CParamName");
-        VERIFY_ARE_EQUAL(cparam1.Value, L"CParamValue");
+        expect(cparam1.IsEncrypted == L"true") << fatal;
+        expect(cparam1.Name == L"CParamName") << fatal;
+        expect(cparam1.Value == L"CParamValue") << fatal;
 
         LocalStoreDescription cLocalStore = crashDump.Destinations.LocalStore[0];
         FileStoreDescription fileStore = crashDump.Destinations.FileStore[0];
         ParameterDescription cLParam1 = cLocalStore.Parameters.Parameter[0];
         AzureBlobDescription cAzureBlob = crashDump.Destinations.AzureBlob[0];
         
-        VERIFY_ARE_EQUAL(cLocalStore.RelativeFolderPath, L"CrashDumpLocalStorePath");
-        VERIFY_ARE_EQUAL(cLocalStore.DataDeletionAgeInDays, L"Days");
+        expect(cLocalStore.RelativeFolderPath == L"CrashDumpLocalStorePath") << fatal;
+        expect(cLocalStore.DataDeletionAgeInDays == L"Days") << fatal;
 
-        VERIFY_ARE_EQUAL(cLParam1.IsEncrypted, L"true");
-        VERIFY_ARE_EQUAL(cLParam1.Name, L"CLParamName");
-        VERIFY_ARE_EQUAL(cLParam1.Value, L"CLParamValue");
+        expect(cLParam1.IsEncrypted == L"true") << fatal;
+        expect(cLParam1.Name == L"CLParamName") << fatal;
+        expect(cLParam1.Value == L"CLParamValue") << fatal;
         
-        VERIFY_ARE_EQUAL(fileStore.IsEnabled, L"true");
-        VERIFY_ARE_EQUAL(fileStore.Path, L"FPath");
-        VERIFY_ARE_EQUAL(fileStore.UploadIntervalInMinutes, L"5");
-        VERIFY_ARE_EQUAL(fileStore.DataDeletionAgeInDays, L"6");
-        VERIFY_ARE_EQUAL(fileStore.AccountType, L"FileStoreAccountType");
-        VERIFY_ARE_EQUAL(fileStore.AccountName, L"FSAccountName");
-        VERIFY_ARE_EQUAL(fileStore.Password, L"PlainTextPassword");
-        VERIFY_ARE_EQUAL(fileStore.PasswordEncrypted, L"false");
+        expect(fileStore.IsEnabled == L"true") << fatal;
+        expect(fileStore.Path == L"FPath") << fatal;
+        expect(fileStore.UploadIntervalInMinutes == L"5") << fatal;
+        expect(fileStore.DataDeletionAgeInDays == L"6") << fatal;
+        expect(fileStore.AccountType == L"FileStoreAccountType") << fatal;
+        expect(fileStore.AccountName == L"FSAccountName") << fatal;
+        expect(fileStore.Password == L"PlainTextPassword") << fatal;
+        expect(fileStore.PasswordEncrypted == L"false") << fatal;
         
-        VERIFY_ARE_EQUAL(cAzureBlob.IsEnabled, L"true");
-        VERIFY_ARE_EQUAL(cAzureBlob.ConnectionString, L"PlainText");
-        VERIFY_ARE_EQUAL(cAzureBlob.ConnectionStringIsEncrypted, L"no");
+        expect(cAzureBlob.IsEnabled == L"true") << fatal;
+        expect(cAzureBlob.ConnectionString == L"PlainText") << fatal;
+        expect(cAzureBlob.ConnectionStringIsEncrypted == L"no") << fatal;
 
         ETWSourceDescription etw = manifest.Diagnostics.ETWSource;
         LocalStoreETWDescription etwLocal = etw.Destinations.LocalStore[0];
         FileStoreETWDescription etwFile = etw.Destinations.FileStore[0];
         AzureBlobETWDescription etwAzure = etw.Destinations.AzureBlob[0];
 
-        VERIFY_ARE_EQUAL(etwLocal.LevelFilter, L"ETWLevelFilter");
-        VERIFY_ARE_EQUAL(etwLocal.RelativeFolderPath, L"ETWRelativePath");
-        VERIFY_ARE_EQUAL(etwLocal.DataDeletionAgeInDays, L"5");
+        expect(etwLocal.LevelFilter == L"ETWLevelFilter") << fatal;
+        expect(etwLocal.RelativeFolderPath == L"ETWRelativePath") << fatal;
+        expect(etwLocal.DataDeletionAgeInDays == L"5") << fatal;
 
-        VERIFY_ARE_EQUAL(etwFile.DataDeletionAgeInDays, L"4");
-        VERIFY_ARE_EQUAL(etwFile.LevelFilter, L"6");
-        VERIFY_ARE_EQUAL(etwFile.Path, L"path");
+        expect(etwFile.DataDeletionAgeInDays == L"4") << fatal;
+        expect(etwFile.LevelFilter == L"6") << fatal;
+        expect(etwFile.Path == L"path") << fatal;
 
-        VERIFY_ARE_EQUAL(etwAzure.ConnectionString, L"plaintext");
-        VERIFY_ARE_EQUAL(etwAzure.ConnectionStringIsEncrypted, L"false");
-        VERIFY_ARE_EQUAL(etwAzure.LevelFilter, L"AzureLevelFilter");
+        expect(etwAzure.ConnectionString == L"plaintext") << fatal;
+        expect(etwAzure.ConnectionStringIsEncrypted == L"false") << fatal;
+        expect(etwAzure.LevelFilter == L"AzureLevelFilter") << fatal;
 
         FolderSourceDescription folder = manifest.Diagnostics.FolderSource[0];
         LocalStoreDescription fLocal = folder.Destinations.LocalStore[0];
-        VERIFY_ARE_EQUAL(folder.RelativeFolderPath, L"RelFolPath");
-        VERIFY_ARE_EQUAL(folder.IsEnabled, L"no");
-        VERIFY_ARE_EQUAL(folder.DataDeletionAgeInDays, L"4");
-        VERIFY_ARE_EQUAL(fLocal.RelativeFolderPath, L"relativePath");
+        expect(folder.RelativeFolderPath == L"RelFolPath") << fatal;
+        expect(folder.IsEnabled == L"no") << fatal;
+        expect(folder.DataDeletionAgeInDays == L"4") << fatal;
+        expect(fLocal.RelativeFolderPath == L"relativePath") << fatal;
     }
 
     void ServiceModelSerializerTest::generateCertificatesApplication(ApplicationManifestDescription & manifest)
@@ -1137,16 +1138,16 @@ namespace ServiceModelTests
         SecretsCertificateDescription certif1 = manifest.Certificates[0];
         SecretsCertificateDescription certif2 = manifest.Certificates[1];
         
-        VERIFY_ARE_EQUAL(certif1.Name, L"certif1Name");
-        VERIFY_ARE_EQUAL(certif1.X509StoreName, L"certif1StoreName");
-        VERIFY_ARE_EQUAL(certif1.X509FindType, X509FindType::FindByThumbprint);
-        VERIFY_ARE_EQUAL(certif1.X509FindValue, L"certif1Value");
-        VERIFY_ARE_EQUAL(certif1.X509FindValueSecondary, L"certif1ValueSecondary");
-        VERIFY_ARE_EQUAL(certif2.Name, L"certif2Name");
-        VERIFY_ARE_EQUAL(certif2.X509StoreName, L"certif2StoreName");
-        VERIFY_ARE_EQUAL(certif2.X509FindType, X509FindType::FindBySubjectName);
-        VERIFY_ARE_EQUAL(certif2.X509FindValue, L"certif2Value");
-        VERIFY_ARE_EQUAL(certif2.X509FindValueSecondary, L"certif2ValueSecondary");
+        expect(certif1.Name == L"certif1Name") << fatal;
+        expect(certif1.X509StoreName == L"certif1StoreName") << fatal;
+        expect(certif1.X509FindType == X509FindType::FindByThumbprint) << fatal;
+        expect(certif1.X509FindValue == L"certif1Value") << fatal;
+        expect(certif1.X509FindValueSecondary == L"certif1ValueSecondary") << fatal;
+        expect(certif2.Name == L"certif2Name") << fatal;
+        expect(certif2.X509StoreName == L"certif2StoreName") << fatal;
+        expect(certif2.X509FindType == X509FindType::FindBySubjectName) << fatal;
+        expect(certif2.X509FindValue == L"certif2Value") << fatal;
+        expect(certif2.X509FindValueSecondary == L"certif2ValueSecondary") << fatal;
     }
 
     void ServiceModelSerializerTest::generatePrincipalsApplication(ApplicationManifestDescription & manifest)
@@ -1187,27 +1188,27 @@ namespace ServiceModelTests
         SecurityGroupDescription securityGroup = manifest.Principals.Groups[0];
         SecurityUserDescription securityUser = manifest.Principals.Users[0];
 
-        VERIFY_ARE_EQUAL(securityGroup.Name, L"SecurityGroupName");
-        VERIFY_ARE_EQUAL(securityGroup.NTLMAuthenticationPolicy.IsEnabled, true);
-        VERIFY_ARE_EQUAL(securityGroup.SystemGroupMembers[0], (L"SystemGroupMember0"));
-        VERIFY_ARE_EQUAL(securityGroup.DomainGroupMembers[0], (L"DomainGroupMember0"));
-        VERIFY_ARE_EQUAL(securityGroup.DomainGroupMembers[1], (L"DomainGroupMember1"));
-        VERIFY_ARE_EQUAL(securityGroup.DomainUserMembers[0], (L"DomainUserMember0"));
+        expect(securityGroup.Name == L"SecurityGroupName") << fatal;
+        expect(securityGroup.NTLMAuthenticationPolicy.IsEnabled == true) << fatal;
+        expect(securityGroup.SystemGroupMembers[0] == (L"SystemGroupMember0")) << fatal;
+        expect(securityGroup.DomainGroupMembers[0] == (L"DomainGroupMember0")) << fatal;
+        expect(securityGroup.DomainGroupMembers[1] == (L"DomainGroupMember1")) << fatal;
+        expect(securityGroup.DomainUserMembers[0] == (L"DomainUserMember0")) << fatal;
 
-        VERIFY_ARE_EQUAL(securityUser.Name, L"SecurityUser");
-        VERIFY_ARE_EQUAL(securityUser.AccountType, SecurityPrincipalAccountType::NetworkService);
-        VERIFY_ARE_EQUAL(securityUser.LoadProfile, false);
-        VERIFY_ARE_EQUAL(securityUser.PerformInteractiveLogon, true);
-        VERIFY_ARE_EQUAL(securityUser.AccountName, L"SecurityUserAccountName");
-        VERIFY_ARE_EQUAL(securityUser.Password, L"PlainTextPassword");
-        VERIFY_ARE_EQUAL(securityUser.IsPasswordEncrypted, false);
+        expect(securityUser.Name == L"SecurityUser") << fatal;
+        expect(securityUser.AccountType == SecurityPrincipalAccountType::NetworkService) << fatal;
+        expect(securityUser.LoadProfile == false) << fatal;
+        expect(securityUser.PerformInteractiveLogon == true) << fatal;
+        expect(securityUser.AccountName == L"SecurityUserAccountName") << fatal;
+        expect(securityUser.Password == L"PlainTextPassword") << fatal;
+        expect(securityUser.IsPasswordEncrypted == false) << fatal;
 
-        VERIFY_ARE_EQUAL(securityUser.NTLMAuthenticationPolicy.IsEnabled, true);
-        VERIFY_ARE_EQUAL(securityUser.NTLMAuthenticationPolicy.PasswordSecret, L"NotPlainText");
-        VERIFY_ARE_EQUAL(securityUser.NTLMAuthenticationPolicy.IsPasswordSecretEncrypted, true);
+        expect(securityUser.NTLMAuthenticationPolicy.IsEnabled == true) << fatal;
+        expect(securityUser.NTLMAuthenticationPolicy.PasswordSecret == L"NotPlainText") << fatal;
+        expect(securityUser.NTLMAuthenticationPolicy.IsPasswordSecretEncrypted == true) << fatal;
 
-        VERIFY_ARE_EQUAL(securityUser.ParentSystemGroups[0], (L"ParentSystemGroup"));
-        VERIFY_ARE_EQUAL(securityUser.ParentApplicationGroups[0], (L"ApplicationGroup"));
+        expect(securityUser.ParentSystemGroups[0] == (L"ParentSystemGroup")) << fatal;
+        expect(securityUser.ParentApplicationGroups[0] == (L"ApplicationGroup")) << fatal;
     }
 
     void ServiceModelSerializerTest::generateBaseServicePackage(ServicePackageDescription & package)
@@ -1307,7 +1308,7 @@ namespace ServiceModelTests
 
     void ServiceModelSerializerTest::validateBaseServicePackage(ServicePackageDescription & package)
     {
-        VERIFY_ARE_EQUAL(package.DigestedServiceTypes.RolloutVersionValue, RolloutVersion(123, 456));
+        expect(package.DigestedServiceTypes.RolloutVersionValue == RolloutVersion(123, 456)) << fatal;
         ServiceTypeDescription service = package.DigestedServiceTypes.ServiceTypes[0];
         validateFullStatelessServiceType(service);
 
@@ -1319,64 +1320,64 @@ namespace ServiceModelTests
         DllHostHostedUnmanagedDllDescription Unmanaged = unmanagedDescription.Unmanaged;
         DllHostHostedManagedDllDescription Managed = managedDescription.Managed;
 
-        VERIFY_ARE_EQUAL(dCPD.RolloutVersionValue, RolloutVersion(1, 2));
+        expect(dCPD.RolloutVersionValue == RolloutVersion(1, 2)) << fatal;
 
-        VERIFY_ARE_EQUAL(code.HasSetupEntryPoint, true);
+        expect(code.HasSetupEntryPoint == true) << fatal;
 
-        VERIFY_ARE_EQUAL(code.Name, L"CodePackage2");
-        VERIFY_ARE_EQUAL(code.Version, L"DllEntryCodePackage");
-        VERIFY_ARE_EQUAL(code.IsShared, false);
+        expect(code.Name == L"CodePackage2") << fatal;
+        expect(code.Version == L"DllEntryCodePackage") << fatal;
+        expect(code.IsShared == false) << fatal;
 
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.Program, L"SetupExeProgram");
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.Arguments, L"Setup exe arguments");
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.WorkingFolder, ExeHostWorkingFolder::CodeBase);
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.ConsoleRedirectionEnabled, true);
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.ConsoleRedirectionFileMaxSizeInKb, 44);
-        VERIFY_ARE_EQUAL(code.SetupEntryPoint.ConsoleRedirectionFileRetentionCount, 4);
+        expect(code.SetupEntryPoint.Program == L"SetupExeProgram") << fatal;
+        expect(code.SetupEntryPoint.Arguments == L"Setup exe arguments") << fatal;
+        expect(code.SetupEntryPoint.WorkingFolder == ExeHostWorkingFolder::CodeBase) << fatal;
+        expect(code.SetupEntryPoint.ConsoleRedirectionEnabled == true) << fatal;
+        expect(code.SetupEntryPoint.ConsoleRedirectionFileMaxSizeInKb == 44) << fatal;
+        expect(code.SetupEntryPoint.ConsoleRedirectionFileRetentionCount == 4) << fatal;
         
-        VERIFY_ARE_EQUAL(code.EntryPoint.EntryPointType, EntryPointType::DllHost);
-        VERIFY_ARE_EQUAL(dllHost.IsolationPolicyType, CodePackageIsolationPolicyType::DedicatedDomain);
+        expect(code.EntryPoint.EntryPointType == EntryPointType::DllHost) << fatal;
+        expect(dllHost.IsolationPolicyType == CodePackageIsolationPolicyType::DedicatedDomain) << fatal;
 
-        VERIFY_ARE_EQUAL(Unmanaged.DllName, L"UnmanagedDLLName");
-        VERIFY_ARE_EQUAL(Managed.AssemblyName, L"ManagedDllName");
-        VERIFY_ARE_EQUAL(unmanagedDescription.Unmanaged, Unmanaged);
-        VERIFY_ARE_EQUAL(unmanagedDescription.Kind, DllHostHostedDllKind::Unmanaged);
-        VERIFY_ARE_EQUAL(managedDescription.Managed, Managed);
-        VERIFY_ARE_EQUAL(managedDescription.Kind, DllHostHostedDllKind::Managed);
+        expect(Unmanaged.DllName == L"UnmanagedDLLName") << fatal;
+        expect(Managed.AssemblyName == L"ManagedDllName") << fatal;
+        expect(unmanagedDescription.Unmanaged == Unmanaged) << fatal;
+        expect(unmanagedDescription.Kind == DllHostHostedDllKind::Unmanaged) << fatal;
+        expect(managedDescription.Managed == Managed) << fatal;
+        expect(managedDescription.Kind == DllHostHostedDllKind::Managed) << fatal;
 
-        VERIFY_ARE_EQUAL(Unmanaged.DllName, L"UnmanagedDLLName");
-        VERIFY_ARE_EQUAL(Managed.AssemblyName, L"ManagedDllName");
-        VERIFY_ARE_EQUAL(unmanagedDescription.Unmanaged, Unmanaged);
-        VERIFY_ARE_EQUAL(unmanagedDescription.Kind, DllHostHostedDllKind::Unmanaged);
-        VERIFY_ARE_EQUAL(managedDescription.Managed, Managed);
-        VERIFY_ARE_EQUAL(managedDescription.Kind, DllHostHostedDllKind::Managed);
+        expect(Unmanaged.DllName == L"UnmanagedDLLName") << fatal;
+        expect(Managed.AssemblyName == L"ManagedDllName") << fatal;
+        expect(unmanagedDescription.Unmanaged == Unmanaged) << fatal;
+        expect(unmanagedDescription.Kind == DllHostHostedDllKind::Unmanaged) << fatal;
+        expect(managedDescription.Managed == Managed) << fatal;
+        expect(managedDescription.Kind == DllHostHostedDllKind::Managed) << fatal;
 
         DigestedResourcesDescription resources = package.DigestedResources;
         DigestedEndpointDescription endpoint = resources.DigestedEndpoints[L"EndPointName1"];
         SecurityAccessPolicyDescription securityPolicy = endpoint.SecurityAccessPolicy;
         EndpointDescription end1 = endpoint.Endpoint;
         
-        VERIFY_ARE_EQUAL(resources.RolloutVersionValue, RolloutVersion(4, 44));
-        VERIFY_ARE_EQUAL(securityPolicy.ResourceRef, L"SecurityResoruceRef");
-        VERIFY_ARE_EQUAL(securityPolicy.PrincipalRef, L"SecurityPrincipalRef");
-        VERIFY_ARE_EQUAL(securityPolicy.Rights, GrantAccessType::Full);
-        VERIFY_ARE_EQUAL(securityPolicy.ResourceType, SecurityAccessPolicyTypeResourceType::Certificate);
-        VERIFY_ARE_EQUAL(end1.Name, L"EndPointName1");
-        VERIFY_ARE_EQUAL(end1.Protocol, ProtocolType::Https);
-        VERIFY_ARE_EQUAL(end1.Type, EndpointType::Input);
-        VERIFY_ARE_EQUAL(end1.CertificateRef, L"CertificateRef1");
-        VERIFY_ARE_EQUAL(end1.Port, 4444);
-        VERIFY_ARE_EQUAL(end1.ExplicitPortSpecified, true);
+        expect(resources.RolloutVersionValue == RolloutVersion(4, 44)) << fatal;
+        expect(securityPolicy.ResourceRef == L"SecurityResoruceRef") << fatal;
+        expect(securityPolicy.PrincipalRef == L"SecurityPrincipalRef") << fatal;
+        expect(securityPolicy.Rights == GrantAccessType::Full) << fatal;
+        expect(securityPolicy.ResourceType == SecurityAccessPolicyTypeResourceType::Certificate) << fatal;
+        expect(end1.Name == L"EndPointName1") << fatal;
+        expect(end1.Protocol == ProtocolType::Https) << fatal;
+        expect(end1.Type == EndpointType::Input) << fatal;
+        expect(end1.CertificateRef == L"CertificateRef1") << fatal;
+        expect(end1.Port == 4444) << fatal;
+        expect(end1.ExplicitPortSpecified == true) << fatal;
 
-        VERIFY_ARE_EQUAL(package.Diagnostics.EtwDescription.ProviderGuids[0], (L"FirstGuid"));
-        VERIFY_ARE_EQUAL(package.Diagnostics.EtwDescription.ProviderGuids[1], (L"SecondGuid"));
+        expect(package.Diagnostics.EtwDescription.ProviderGuids[0] == (L"FirstGuid")) << fatal;
+        expect(package.Diagnostics.EtwDescription.ProviderGuids[1] == (L"SecondGuid")) << fatal;
 
         DataPackageDescription data1 = package.Diagnostics.EtwDescription.ManifestDataPackages[0];
         DataPackageDescription data2 = package.Diagnostics.EtwDescription.ManifestDataPackages[1];
-        VERIFY_ARE_EQUAL(data1.Name, L"FirstDiagnosticDataName");
-        VERIFY_ARE_EQUAL(data2.Name, L"SecondDiagnosticDataName");
-        VERIFY_ARE_EQUAL(data1.Version, L"Version1");
-        VERIFY_ARE_EQUAL(data2.Version, L"Version2");
+        expect(data1.Name == L"FirstDiagnosticDataName") << fatal;
+        expect(data2.Name == L"SecondDiagnosticDataName") << fatal;
+        expect(data1.Version == L"Version1") << fatal;
+        expect(data2.Version == L"Version2") << fatal;
     }
 
     void ServiceModelSerializerTest::generateConfigDataServicePackage(ServicePackageDescription & package)
@@ -1437,16 +1438,16 @@ namespace ServiceModelTests
 
         DigestedDataPackageDescription digestedData1 = package.DigestedDataPackages[0];
         DigestedDataPackageDescription digestedData2 = package.DigestedDataPackages[1];
-        VERIFY_ARE_EQUAL(digestedData1.RolloutVersionValue, RolloutVersion(4444, 4));
-        VERIFY_ARE_EQUAL(digestedData2.RolloutVersionValue, RolloutVersion(1338, 8999));
-        VERIFY_ARE_EQUAL(digestedData1.IsShared, true);
-        VERIFY_ARE_EQUAL(digestedData2.IsShared, false);
-        VERIFY_ARE_EQUAL(digestedData1.ContentChecksum, L"PlainChecksum");
-        VERIFY_ARE_EQUAL(digestedData2.ContentChecksum, L"Not-PlainChecksum");
-        VERIFY_ARE_EQUAL(digestedData1.DataPackage.Name, L"DigestedDataName1");
-        VERIFY_ARE_EQUAL(digestedData2.DataPackage.Name, L"DigestedDataName2");
-        VERIFY_ARE_EQUAL(digestedData1.DataPackage.Version, L"DigestedDataVersion1");
-        VERIFY_ARE_EQUAL(digestedData2.DataPackage.Version, L"DigestedDataVersion2");
+        expect(digestedData1.RolloutVersionValue == RolloutVersion(4444, 4)) << fatal;
+        expect(digestedData2.RolloutVersionValue == RolloutVersion(1338, 8999)) << fatal;
+        expect(digestedData1.IsShared == true) << fatal;
+        expect(digestedData2.IsShared == false) << fatal;
+        expect(digestedData1.ContentChecksum == L"PlainChecksum") << fatal;
+        expect(digestedData2.ContentChecksum == L"Not-PlainChecksum") << fatal;
+        expect(digestedData1.DataPackage.Name == L"DigestedDataName1") << fatal;
+        expect(digestedData2.DataPackage.Name == L"DigestedDataName2") << fatal;
+        expect(digestedData1.DataPackage.Version == L"DigestedDataVersion1") << fatal;
+        expect(digestedData2.DataPackage.Version == L"DigestedDataVersion2") << fatal;
 
         DigestedConfigPackageDescription configPackage = package.DigestedConfigPackages[0];
         ConfigOverrideDescription configOverride1 = configPackage.ConfigOverrides;
@@ -1455,19 +1456,19 @@ namespace ServiceModelTests
         ConfigParameterOverride param1 = configSectionOverride.Parameters[L"Param1"];
         ConfigParameterOverride param2 = configSectionOverride.Parameters[L"Param2"]; 
         
-        VERIFY_ARE_EQUAL(configPackage.RolloutVersionValue, RolloutVersion(1, 11));
-        VERIFY_ARE_EQUAL(configPackage.ConfigPackage.Name, L"ConfigPackageName");
-        VERIFY_ARE_EQUAL(configPackage.ConfigPackage.Version, L"ConfigPackageVersion");
-        VERIFY_ARE_EQUAL(configPackage.IsShared, true);
-        VERIFY_ARE_EQUAL(configPackage.ContentChecksum, L"SumCheck");
-        VERIFY_ARE_EQUAL(configOverride1.ConfigPackageName, L"ConfigPackageName1");
-        VERIFY_ARE_EQUAL(configSectionOverride.Name, L"SectionOverride");
-        VERIFY_ARE_EQUAL(param1.Name, L"Param1");
-        VERIFY_ARE_EQUAL(param1.Value, L"Value1");
-        VERIFY_ARE_EQUAL(param1.IsEncrypted, true);
-        VERIFY_ARE_EQUAL(param2.Name, L"Param2");
-        VERIFY_ARE_EQUAL(param2.Value, L"Value2");
-        VERIFY_ARE_EQUAL(param2.IsEncrypted, false);
+        expect(configPackage.RolloutVersionValue == RolloutVersion(1, 11)) << fatal;
+        expect(configPackage.ConfigPackage.Name == L"ConfigPackageName") << fatal;
+        expect(configPackage.ConfigPackage.Version == L"ConfigPackageVersion") << fatal;
+        expect(configPackage.IsShared == true) << fatal;
+        expect(configPackage.ContentChecksum == L"SumCheck") << fatal;
+        expect(configOverride1.ConfigPackageName == L"ConfigPackageName1") << fatal;
+        expect(configSectionOverride.Name == L"SectionOverride") << fatal;
+        expect(param1.Name == L"Param1") << fatal;
+        expect(param1.Value == L"Value1") << fatal;
+        expect(param1.IsEncrypted == true) << fatal;
+        expect(param2.Name == L"Param2") << fatal;
+        expect(param2.Value == L"Value2") << fatal;
+        expect(param2.IsEncrypted == false) << fatal;
     }
 
     void ServiceModelSerializerTest::generateApplicationPackage(ApplicationPackageDescription & package)
@@ -1636,17 +1637,17 @@ namespace ServiceModelTests
 
         digestedCertificates.RolloutVersionValue = RolloutVersion(17, 14);
 
-        VERIFY_ARE_EQUAL(certif1.Name, L"certif1Name");
-        VERIFY_ARE_EQUAL(certif1.X509StoreName, L"certif1StoreName");
-        VERIFY_ARE_EQUAL(certif1.X509FindType, X509FindType::FindByThumbprint);
-        VERIFY_ARE_EQUAL(certif1.X509FindValue, L"certif1Value");
-        VERIFY_ARE_EQUAL(certif1.X509FindValueSecondary, L"certif1ValueSecondary");
+        expect(certif1.Name == L"certif1Name") << fatal;
+        expect(certif1.X509StoreName == L"certif1StoreName") << fatal;
+        expect(certif1.X509FindType == X509FindType::FindByThumbprint) << fatal;
+        expect(certif1.X509FindValue == L"certif1Value") << fatal;
+        expect(certif1.X509FindValueSecondary == L"certif1ValueSecondary") << fatal;
 
-        VERIFY_ARE_EQUAL(certif2.Name, L"certif2Name");
-        VERIFY_ARE_EQUAL(certif2.X509StoreName, L"certif2StoreName");
-        VERIFY_ARE_EQUAL(certif2.X509FindType, X509FindType::FindBySubjectName);
-        VERIFY_ARE_EQUAL(certif2.X509FindValue, L"certif2Value");
-        VERIFY_ARE_EQUAL(certif2.X509FindValueSecondary, L"certif2ValueSecondary");
+        expect(certif2.Name == L"certif2Name") << fatal;
+        expect(certif2.X509StoreName == L"certif2StoreName") << fatal;
+        expect(certif2.X509FindType == X509FindType::FindBySubjectName) << fatal;
+        expect(certif2.X509FindValue == L"certif2Value") << fatal;
+        expect(certif2.X509FindValueSecondary == L"certif2ValueSecondary") << fatal;
         
         DigestedEnvironmentDescription digestedEnvironment = package.DigestedEnvironment;
         DefaultRunAsPolicyDescription runPolicy = digestedEnvironment.Policies.DefaultRunAs;
@@ -1655,43 +1656,43 @@ namespace ServiceModelTests
         ApplicationHealthPolicy healthPolicy = digestedEnvironment.Policies.HealthPolicy;
         ServiceTypeHealthPolicy defaultHealthPolicy = healthPolicy.DefaultServiceTypeHealthPolicy;
         ServiceTypeHealthPolicy otherHealthPolicy = healthPolicy.ServiceTypeHealthPolicies[L"OtherName"];
-        VERIFY_ARE_EQUAL(runPolicy.UserRef, L"RunAsPolicyUserRef");
-        VERIFY_ARE_EQUAL(logPolicy.Path, L"LogPath");
-        VERIFY_ARE_EQUAL(securityPolicy.PrincipalRef, L"PRef");
-        VERIFY_ARE_EQUAL(securityPolicy.ResourceRef, L"URef");
-        VERIFY_ARE_EQUAL(securityPolicy.ResourceType, SecurityAccessPolicyTypeResourceType::Endpoint);
-        VERIFY_ARE_EQUAL(securityPolicy.Rights, GrantAccessType::Read);
-        VERIFY_ARE_EQUAL(defaultHealthPolicy.MaxPercentUnhealthyPartitionsPerService, 5);
-        VERIFY_ARE_EQUAL(defaultHealthPolicy.MaxPercentUnhealthyReplicasPerPartition, 4);
-        VERIFY_ARE_EQUAL(defaultHealthPolicy.MaxPercentUnhealthyServices, 44);
-        VERIFY_ARE_EQUAL(otherHealthPolicy.MaxPercentUnhealthyPartitionsPerService, 7);
-        VERIFY_ARE_EQUAL(otherHealthPolicy.MaxPercentUnhealthyReplicasPerPartition, 8);
-        VERIFY_ARE_EQUAL(otherHealthPolicy.MaxPercentUnhealthyServices, 49);
-        VERIFY_ARE_EQUAL(healthPolicy.ConsiderWarningAsError, true);
+        expect(runPolicy.UserRef == L"RunAsPolicyUserRef") << fatal;
+        expect(logPolicy.Path == L"LogPath") << fatal;
+        expect(securityPolicy.PrincipalRef == L"PRef") << fatal;
+        expect(securityPolicy.ResourceRef == L"URef") << fatal;
+        expect(securityPolicy.ResourceType == SecurityAccessPolicyTypeResourceType::Endpoint) << fatal;
+        expect(securityPolicy.Rights == GrantAccessType::Read) << fatal;
+        expect(defaultHealthPolicy.MaxPercentUnhealthyPartitionsPerService == 5) << fatal;
+        expect(defaultHealthPolicy.MaxPercentUnhealthyReplicasPerPartition == 4) << fatal;
+        expect(defaultHealthPolicy.MaxPercentUnhealthyServices == 44) << fatal;
+        expect(otherHealthPolicy.MaxPercentUnhealthyPartitionsPerService == 7) << fatal;
+        expect(otherHealthPolicy.MaxPercentUnhealthyReplicasPerPartition == 8) << fatal;
+        expect(otherHealthPolicy.MaxPercentUnhealthyServices == 49) << fatal;
+        expect(healthPolicy.ConsiderWarningAsError == true) << fatal;
 
         SecurityGroupDescription securityGroup = digestedEnvironment.Principals.Groups[0];
         SecurityUserDescription securityUser = digestedEnvironment.Principals.Users[0];
-        VERIFY_ARE_EQUAL(securityGroup.Name, L"SecurityGroupName");
-        VERIFY_ARE_EQUAL(securityGroup.NTLMAuthenticationPolicy.IsEnabled, true);
-        VERIFY_ARE_EQUAL(securityGroup.SystemGroupMembers[0], (L"SystemGroupMember0"));
-        VERIFY_ARE_EQUAL(securityGroup.DomainGroupMembers[0], (L"DomainGroupMember0"));
-        VERIFY_ARE_EQUAL(securityGroup.DomainGroupMembers[1], (L"DomainGroupMember1"));
-        VERIFY_ARE_EQUAL(securityGroup.DomainUserMembers[0], (L"DomainUserMember0"));
+        expect(securityGroup.Name == L"SecurityGroupName") << fatal;
+        expect(securityGroup.NTLMAuthenticationPolicy.IsEnabled == true) << fatal;
+        expect(securityGroup.SystemGroupMembers[0] == (L"SystemGroupMember0")) << fatal;
+        expect(securityGroup.DomainGroupMembers[0] == (L"DomainGroupMember0")) << fatal;
+        expect(securityGroup.DomainGroupMembers[1] == (L"DomainGroupMember1")) << fatal;
+        expect(securityGroup.DomainUserMembers[0] == (L"DomainUserMember0")) << fatal;
 
-        VERIFY_ARE_EQUAL(securityUser.Name, L"SecurityUser");
-        VERIFY_ARE_EQUAL(securityUser.AccountType, SecurityPrincipalAccountType::NetworkService);
-        VERIFY_ARE_EQUAL(securityUser.LoadProfile, false);
-        VERIFY_ARE_EQUAL(securityUser.PerformInteractiveLogon, true);
-        VERIFY_ARE_EQUAL(securityUser.AccountName, L"SecurityUserAccountName");
-        VERIFY_ARE_EQUAL(securityUser.Password, L"PlainTextPassword");
-        VERIFY_ARE_EQUAL(securityUser.IsPasswordEncrypted, false);
+        expect(securityUser.Name == L"SecurityUser") << fatal;
+        expect(securityUser.AccountType == SecurityPrincipalAccountType::NetworkService) << fatal;
+        expect(securityUser.LoadProfile == false) << fatal;
+        expect(securityUser.PerformInteractiveLogon == true) << fatal;
+        expect(securityUser.AccountName == L"SecurityUserAccountName") << fatal;
+        expect(securityUser.Password == L"PlainTextPassword") << fatal;
+        expect(securityUser.IsPasswordEncrypted == false) << fatal;
 
-        VERIFY_ARE_EQUAL(securityUser.NTLMAuthenticationPolicy.IsEnabled, true);
-        VERIFY_ARE_EQUAL(securityUser.NTLMAuthenticationPolicy.PasswordSecret, L"NotPlainText");
-        VERIFY_ARE_EQUAL(securityUser.NTLMAuthenticationPolicy.IsPasswordSecretEncrypted, true);
+        expect(securityUser.NTLMAuthenticationPolicy.IsEnabled == true) << fatal;
+        expect(securityUser.NTLMAuthenticationPolicy.PasswordSecret == L"NotPlainText") << fatal;
+        expect(securityUser.NTLMAuthenticationPolicy.IsPasswordSecretEncrypted == true) << fatal;
 
-        VERIFY_ARE_EQUAL(securityUser.ParentSystemGroups[0], (L"ParentSystemGroup"));
-        VERIFY_ARE_EQUAL(securityUser.ParentApplicationGroups[0], (L"ApplicationGroup"));
+        expect(securityUser.ParentSystemGroups[0] == (L"ParentSystemGroup")) << fatal;
+        expect(securityUser.ParentApplicationGroups[0] == (L"ApplicationGroup")) << fatal;
 
         CrashDumpSourceDescription crashDump = digestedEnvironment.Diagnostics.CrashDumpSource;
         ParameterDescription cparam1 = crashDump.Parameters.Parameter[0] ;
@@ -1706,39 +1707,39 @@ namespace ServiceModelTests
         FolderSourceDescription folder = digestedEnvironment.Diagnostics.FolderSource[0];
         LocalStoreDescription fLocal = folder.Destinations.LocalStore[0];
         
-        VERIFY_ARE_EQUAL(crashDump.IsEnabled, L"true");
-        VERIFY_ARE_EQUAL(cparam1.IsEncrypted, L"true");
-        VERIFY_ARE_EQUAL(cparam1.Name, L"CParamName");
-        VERIFY_ARE_EQUAL(cparam1.Value, L"CParamValue");
-        VERIFY_ARE_EQUAL(cLocalStore.RelativeFolderPath, L"CrashDumpLocalStorePath");
-        VERIFY_ARE_EQUAL(cLocalStore.DataDeletionAgeInDays, L"Days");
-        VERIFY_ARE_EQUAL(cLParam1.IsEncrypted, L"true");
-        VERIFY_ARE_EQUAL(cLParam1.Name, L"CLParamName");
-        VERIFY_ARE_EQUAL(cLParam1.Value, L"CLParamValue");
-        VERIFY_ARE_EQUAL(fileStore.IsEnabled, L"true");
-        VERIFY_ARE_EQUAL(fileStore.Path, L"FPath");
-        VERIFY_ARE_EQUAL(fileStore.UploadIntervalInMinutes, L"5");
-        VERIFY_ARE_EQUAL(fileStore.DataDeletionAgeInDays, L"6");
-        VERIFY_ARE_EQUAL(fileStore.AccountType, L"FileStoreAccountType");
-        VERIFY_ARE_EQUAL(fileStore.AccountName, L"FSAccountName");
-        VERIFY_ARE_EQUAL(fileStore.Password, L"PlainTextPassword");
-        VERIFY_ARE_EQUAL(fileStore.PasswordEncrypted, L"false");
-        VERIFY_ARE_EQUAL(cAzureBlob.IsEnabled, L"true");
-        VERIFY_ARE_EQUAL(cAzureBlob.ConnectionString, L"PlainText");
-        VERIFY_ARE_EQUAL(cAzureBlob.ConnectionStringIsEncrypted, L"no");
-        VERIFY_ARE_EQUAL(etwLocal.LevelFilter, L"ETWLevelFilter");
-        VERIFY_ARE_EQUAL(etwLocal.RelativeFolderPath, L"ETWRelativePath");
-        VERIFY_ARE_EQUAL(etwLocal.DataDeletionAgeInDays, L"5");
-        VERIFY_ARE_EQUAL(etwFile.DataDeletionAgeInDays, L"4");
-        VERIFY_ARE_EQUAL(etwFile.LevelFilter, L"6");
-        VERIFY_ARE_EQUAL(etwFile.Path, L"path");
-        VERIFY_ARE_EQUAL(etwAzure.ConnectionString, L"plaintext");
-        VERIFY_ARE_EQUAL(etwAzure.ConnectionStringIsEncrypted, L"false");
-        VERIFY_ARE_EQUAL(etwAzure.LevelFilter, L"AzureLevelFilter");
-        VERIFY_ARE_EQUAL(folder.RelativeFolderPath, L"RelFolPath");
-        VERIFY_ARE_EQUAL(folder.IsEnabled, L"no");
-        VERIFY_ARE_EQUAL(folder.DataDeletionAgeInDays, L"4");
-        VERIFY_ARE_EQUAL(fLocal.RelativeFolderPath, L"relativePath");
+        expect(crashDump.IsEnabled == L"true") << fatal;
+        expect(cparam1.IsEncrypted == L"true") << fatal;
+        expect(cparam1.Name == L"CParamName") << fatal;
+        expect(cparam1.Value == L"CParamValue") << fatal;
+        expect(cLocalStore.RelativeFolderPath == L"CrashDumpLocalStorePath") << fatal;
+        expect(cLocalStore.DataDeletionAgeInDays == L"Days") << fatal;
+        expect(cLParam1.IsEncrypted == L"true") << fatal;
+        expect(cLParam1.Name == L"CLParamName") << fatal;
+        expect(cLParam1.Value == L"CLParamValue") << fatal;
+        expect(fileStore.IsEnabled == L"true") << fatal;
+        expect(fileStore.Path == L"FPath") << fatal;
+        expect(fileStore.UploadIntervalInMinutes == L"5") << fatal;
+        expect(fileStore.DataDeletionAgeInDays == L"6") << fatal;
+        expect(fileStore.AccountType == L"FileStoreAccountType") << fatal;
+        expect(fileStore.AccountName == L"FSAccountName") << fatal;
+        expect(fileStore.Password == L"PlainTextPassword") << fatal;
+        expect(fileStore.PasswordEncrypted == L"false") << fatal;
+        expect(cAzureBlob.IsEnabled == L"true") << fatal;
+        expect(cAzureBlob.ConnectionString == L"PlainText") << fatal;
+        expect(cAzureBlob.ConnectionStringIsEncrypted == L"no") << fatal;
+        expect(etwLocal.LevelFilter == L"ETWLevelFilter") << fatal;
+        expect(etwLocal.RelativeFolderPath == L"ETWRelativePath") << fatal;
+        expect(etwLocal.DataDeletionAgeInDays == L"5") << fatal;
+        expect(etwFile.DataDeletionAgeInDays == L"4") << fatal;
+        expect(etwFile.LevelFilter == L"6") << fatal;
+        expect(etwFile.Path == L"path") << fatal;
+        expect(etwAzure.ConnectionString == L"plaintext") << fatal;
+        expect(etwAzure.ConnectionStringIsEncrypted == L"false") << fatal;
+        expect(etwAzure.LevelFilter == L"AzureLevelFilter") << fatal;
+        expect(folder.RelativeFolderPath == L"RelFolPath") << fatal;
+        expect(folder.IsEnabled == L"no") << fatal;
+        expect(folder.DataDeletionAgeInDays == L"4") << fatal;
+        expect(fLocal.RelativeFolderPath == L"relativePath") << fatal;
     }
 
     void ServiceModelSerializerTest::generateApplicationInstance(ApplicationInstanceDescription & instance)
@@ -1853,57 +1854,57 @@ namespace ServiceModelTests
         ApplicationPackageReference appReference = instance.ApplicationPackageReference;
         ServicePackageReference servicePack1 = instance.ServicePackageReferences[0];
         ServicePackageReference servicePack2 = instance.ServicePackageReferences[1];
-        VERIFY_ARE_EQUAL(instance.Version, 4);
-        VERIFY_ARE_EQUAL(instance.NameUri, L"NewNameui");
-        VERIFY_ARE_EQUAL(instance.ApplicationId, L"AppInstanceId");
-        VERIFY_ARE_EQUAL(instance.ApplicationTypeName, L"AppTypeName");
-        VERIFY_ARE_EQUAL(instance.ApplicationTypeVersion, L"AppTypeVer");
-        VERIFY_ARE_EQUAL(appReference.RolloutVersionValue, RolloutVersion(44, 44));
-        VERIFY_ARE_EQUAL(servicePack1.Name, L"ServicePack1");
-        VERIFY_ARE_EQUAL(servicePack2.Name, L"ServicePack2");
-        VERIFY_ARE_EQUAL(servicePack1.RolloutVersionValue, RolloutVersion(1, 0));
-        VERIFY_ARE_EQUAL(servicePack2.RolloutVersionValue, RolloutVersion(5, 6));
+        expect(instance.Version == 4) << fatal;
+        expect(instance.NameUri == L"NewNameui") << fatal;
+        expect(instance.ApplicationId == L"AppInstanceId") << fatal;
+        expect(instance.ApplicationTypeName == L"AppTypeName") << fatal;
+        expect(instance.ApplicationTypeVersion == L"AppTypeVer") << fatal;
+        expect(appReference.RolloutVersionValue == RolloutVersion(44, 44)) << fatal;
+        expect(servicePack1.Name == L"ServicePack1") << fatal;
+        expect(servicePack2.Name == L"ServicePack2") << fatal;
+        expect(servicePack1.RolloutVersionValue == RolloutVersion(1, 0)) << fatal;
+        expect(servicePack2.RolloutVersionValue == RolloutVersion(5, 6)) << fatal;
 
         ApplicationServiceDescription statelessService = instance.ServiceTemplates[0];
         ServiceLoadMetricDescription loadMetric = statelessService.LoadMetrics[0];
         ServiceCorrelationDescription correlation = statelessService.ServiceCorrelations[0];
 
-        VERIFY_ARE_EQUAL(statelessService.IsServiceGroup, false);
-        VERIFY_ARE_EQUAL(statelessService.IsStateful, false);
-        VERIFY_ARE_EQUAL(statelessService.ServiceTypeName, L"StatelessServiceName");
-        VERIFY_ARE_EQUAL(statelessService.DefaultMoveCost, FABRIC_MOVE_COST_HIGH);
-        VERIFY_ARE_EQUAL(statelessService.InstanceCount, 4);
-        VERIFY_ARE_EQUAL(statelessService.Partition.Scheme, PartitionSchemeDescription::UniformInt64Range);
-        VERIFY_ARE_EQUAL(statelessService.Partition.PartitionCount, 7);
-        VERIFY_ARE_EQUAL(statelessService.Partition.LowKey, 11);
-        VERIFY_ARE_EQUAL(statelessService.Partition.HighKey, 111);
-        VERIFY_ARE_EQUAL(loadMetric.Name, L"SecondLoadMetric");
-        VERIFY_ARE_EQUAL(loadMetric.PrimaryDefaultLoad, 5);
-        VERIFY_ARE_EQUAL(loadMetric.SecondaryDefaultLoad, 6);
-        VERIFY_ARE_EQUAL(loadMetric.Weight, WeightType::High);
-        VERIFY_ARE_EQUAL(statelessService.PlacementConstraints, L"PlacementConstraintsForStatelessService");
-        VERIFY_ARE_EQUAL(correlation.ServiceName, L"CorrelatedToXService");
-        VERIFY_ARE_EQUAL(correlation.Scheme, ServiceCorrelationScheme::AlignedAffinity);
+        expect(statelessService.IsServiceGroup == false) << fatal;
+        expect(statelessService.IsStateful == false) << fatal;
+        expect(statelessService.ServiceTypeName == L"StatelessServiceName") << fatal;
+        expect(statelessService.DefaultMoveCost == FABRIC_MOVE_COST_HIGH) << fatal;
+        expect(statelessService.InstanceCount == 4) << fatal;
+        expect(statelessService.Partition.Scheme == PartitionSchemeDescription::UniformInt64Range) << fatal;
+        expect(statelessService.Partition.PartitionCount == 7) << fatal;
+        expect(statelessService.Partition.LowKey == 11) << fatal;
+        expect(statelessService.Partition.HighKey == 111) << fatal;
+        expect(loadMetric.Name == L"SecondLoadMetric") << fatal;
+        expect(loadMetric.PrimaryDefaultLoad == 5) << fatal;
+        expect(loadMetric.SecondaryDefaultLoad == 6) << fatal;
+        expect(loadMetric.Weight == WeightType::High) << fatal;
+        expect(statelessService.PlacementConstraints == L"PlacementConstraintsForStatelessService") << fatal;
+        expect(correlation.ServiceName == L"CorrelatedToXService") << fatal;
+        expect(correlation.Scheme == ServiceCorrelationScheme::AlignedAffinity) << fatal;
 
         ApplicationServiceDescription statefulGroupService = instance.ServiceTemplates[1];
         ServicePlacementPolicyDescription servicePlacement = statefulGroupService.ServicePlacementPolicies[0];
         ServiceGroupMemberDescription serviceMember = statefulGroupService.ServiceGroupMembers[0];
 
-        VERIFY_ARE_EQUAL(statefulGroupService.IsServiceGroup, true);
-        VERIFY_ARE_EQUAL(statefulGroupService.IsStateful, true);
-        VERIFY_ARE_EQUAL(statefulGroupService.ServiceTypeName, L"StatefulServiceGroupName");
-        VERIFY_ARE_EQUAL(statefulGroupService.DefaultMoveCost, FABRIC_MOVE_COST_MEDIUM);
-        VERIFY_ARE_EQUAL(statefulGroupService.TargetReplicaSetSize, 4);
-        VERIFY_ARE_EQUAL(statefulGroupService.MinReplicaSetSize, 3);
-        VERIFY_ARE_EQUAL(statefulGroupService.ReplicaRestartWaitDuration, TimeSpan::FromSeconds(1));
-        VERIFY_ARE_EQUAL(statefulGroupService.QuorumLossWaitDuration, TimeSpan::FromSeconds(2));
-        VERIFY_ARE_EQUAL(statefulGroupService.StandByReplicaKeepDuration, TimeSpan::FromSeconds(3));
-        VERIFY_ARE_EQUAL(statefulGroupService.Partition.Scheme, PartitionSchemeDescription::Named);
-        VERIFY_ARE_EQUAL(statefulGroupService.Partition.PartitionNames[0], L"PartitionName");
-        VERIFY_ARE_EQUAL(servicePlacement.domainName_, L"MyDomainName");
-        VERIFY_ARE_EQUAL(servicePlacement.type_, FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN);
-        VERIFY_ARE_EQUAL(serviceMember.ServiceTypeName, L"TypeName");
-        VERIFY_ARE_EQUAL(serviceMember.MemberName, L"memberName");
+        expect(statefulGroupService.IsServiceGroup == true) << fatal;
+        expect(statefulGroupService.IsStateful == true) << fatal;
+        expect(statefulGroupService.ServiceTypeName == L"StatefulServiceGroupName") << fatal;
+        expect(statefulGroupService.DefaultMoveCost == FABRIC_MOVE_COST_MEDIUM) << fatal;
+        expect(statefulGroupService.TargetReplicaSetSize == 4) << fatal;
+        expect(statefulGroupService.MinReplicaSetSize == 3) << fatal;
+        expect(statefulGroupService.ReplicaRestartWaitDuration == TimeSpan::FromSeconds(1)) << fatal;
+        expect(statefulGroupService.QuorumLossWaitDuration == TimeSpan::FromSeconds(2)) << fatal;
+        expect(statefulGroupService.StandByReplicaKeepDuration == TimeSpan::FromSeconds(3)) << fatal;
+        expect(statefulGroupService.Partition.Scheme == PartitionSchemeDescription::Named) << fatal;
+        expect(statefulGroupService.Partition.PartitionNames[0] == L"PartitionName") << fatal;
+        expect(servicePlacement.domainName_ == L"MyDomainName") << fatal;
+        expect(servicePlacement.type_ == FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN) << fatal;
+        expect(serviceMember.ServiceTypeName == L"TypeName") << fatal;
+        expect(serviceMember.MemberName == L"memberName") << fatal;
 
         DefaultServiceDescription defaultService1 = instance.DefaultServices[0];
         ApplicationServiceDescription app1 = defaultService1.DefaultService;
@@ -1913,85 +1914,118 @@ namespace ServiceModelTests
         DefaultServiceDescription defaultService3 = instance.DefaultServices[2];
         ApplicationServiceDescription app3 = defaultService3.DefaultService;
 
-        VERIFY_ARE_EQUAL(app1.ServiceTypeName, L"StatefulService");
-        VERIFY_ARE_EQUAL(app1.IsStateful, true);
-        VERIFY_ARE_EQUAL(app1.IsServiceGroup, false);
-        VERIFY_ARE_EQUAL(app1.Partition.Scheme, PartitionSchemeDescription::Singleton);
-        VERIFY_ARE_EQUAL(defaultService1.Name, L"DefaultServiceName1");
-        VERIFY_ARE_EQUAL(defaultService1.PackageActivationMode, ServicePackageActivationMode::Enum::SharedProcess);
+        expect(app1.ServiceTypeName == L"StatefulService") << fatal;
+        expect(app1.IsStateful == true) << fatal;
+        expect(app1.IsServiceGroup == false) << fatal;
+        expect(app1.Partition.Scheme == PartitionSchemeDescription::Singleton) << fatal;
+        expect(defaultService1.Name == L"DefaultServiceName1") << fatal;
+        expect(defaultService1.PackageActivationMode == ServicePackageActivationMode::Enum::SharedProcess) << fatal;
 
-        VERIFY_ARE_EQUAL(app2.IsStateful, false);
-        VERIFY_ARE_EQUAL(app2.IsServiceGroup, true);
-        VERIFY_ARE_EQUAL(app2.ServiceTypeName, L"ServiceName");
-        VERIFY_ARE_EQUAL(app2.InstanceCount, 4);
-        VERIFY_ARE_EQUAL(app2.Partition.Scheme, PartitionSchemeDescription::Singleton);
-        VERIFY_ARE_EQUAL(defaultMember.MemberName, L"DefaultMemberName");
-        VERIFY_ARE_EQUAL(defaultMember.ServiceTypeName, L"DefaultServiceName");
-        VERIFY_ARE_EQUAL(defaultService2.Name, L"DefaultServiceName2");
-        VERIFY_ARE_EQUAL(defaultService2.PackageActivationMode, ServicePackageActivationMode::Enum::SharedProcess);
+        expect(app2.IsStateful == false) << fatal;
+        expect(app2.IsServiceGroup == true) << fatal;
+        expect(app2.ServiceTypeName == L"ServiceName") << fatal;
+        expect(app2.InstanceCount == 4) << fatal;
+        expect(app2.Partition.Scheme == PartitionSchemeDescription::Singleton) << fatal;
+        expect(defaultMember.MemberName == L"DefaultMemberName") << fatal;
+        expect(defaultMember.ServiceTypeName == L"DefaultServiceName") << fatal;
+        expect(defaultService2.Name == L"DefaultServiceName2") << fatal;
+        expect(defaultService2.PackageActivationMode == ServicePackageActivationMode::Enum::SharedProcess) << fatal;
 
-        VERIFY_ARE_EQUAL(app3.ServiceTypeName, L"StatefulService");
-        VERIFY_ARE_EQUAL(app3.IsStateful, true);
-        VERIFY_ARE_EQUAL(app3.IsServiceGroup, false);
-        VERIFY_ARE_EQUAL(app3.Partition.Scheme, PartitionSchemeDescription::Singleton);
-        VERIFY_ARE_EQUAL(defaultService3.Name, L"DefaultServiceName3");
-        VERIFY_ARE_EQUAL(defaultService3.ServiceDnsName, L"Default.Service.Name3");
-        VERIFY_ARE_EQUAL(defaultService3.PackageActivationMode, ServicePackageActivationMode::Enum::ExclusiveProcess);
+        expect(app3.ServiceTypeName == L"StatefulService") << fatal;
+        expect(app3.IsStateful == true) << fatal;
+        expect(app3.IsServiceGroup == false) << fatal;
+        expect(app3.Partition.Scheme == PartitionSchemeDescription::Singleton) << fatal;
+        expect(defaultService3.Name == L"DefaultServiceName3") << fatal;
+        expect(defaultService3.ServiceDnsName == L"Default.Service.Name3") << fatal;
+        expect(defaultService3.PackageActivationMode == ServicePackageActivationMode::Enum::ExclusiveProcess) << fatal;
     }
 
-    BOOST_FIXTURE_TEST_SUITE(ServiceModelSerializerTestSuite,ServiceModelSerializerTest)
+    namespace ServiceModelSerializerTestSuite
+    {
+    struct Cases : ServiceModelSerializerTest
+    {
+        void ApplicationTypeContinuationTokenRoundTrip();
+        void PagingArgumentsPreserveLimitsAndContinuation();
+        void ImageStorePreservesLargeCountsAndSizes();
+        void HealthStatisticsPreserveEntityCounts();
+        void UpgradeProgressJsonToPublicApi();
+        void ApplicationHealthPolicyJsonRoundTrip();
+        void NestedHealthFiltersPreserveDefaultSelection();
+        void HealthChunkPreservesTotalCount();
+        void NodeHealthEvaluationRoundTrip();
+        void FaultAnalysisNamedPartitionRoundTrip();
+        void ResourceMeasurementMapRoundTrip();
+        void ContainerHealthEventRoundTrip();
+        void ChaosStoppedEventRoundTrip();
+        void ServiceManifestSanity();
+        void ServiceManifestAllServiceTypes();
+        void ServiceManifestManyCodeConfigData();
+        void ServiceManifestDiagnostics();
+        void ServiceManifestResoruces();
+        void ApplicationManifestSanity();
+        void ApplicationManifestManyServices();
+        void ApplicationManifestParam();
+        void ApplicationManifestPolicies();
+        void ApplicationManifestDiagnostics();
+        void ApplicationManifestCertificates();
+        void ApplicationManifestPrincipals();
+        void ServicePackageSanity();
+        void ServicePackageConfigData();
+        void ApplicationPackageTest();
+        void ApplicationInstanceTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(ApplicationTypeContinuationTokenRoundTrip)
+    void Cases::ApplicationTypeContinuationTokenRoundTrip()
     {
         ApplicationTypeQueryResult result(
             L"App+Type", L"1.0+build", {}, ApplicationTypeStatus::Available, L"");
         ApplicationTypeQueryContinuationToken token;
-        BOOST_REQUIRE(Parser::ParseContinuationToken(result.CreateContinuationToken(), token).IsSuccess());
-        BOOST_CHECK(token.ApplicationTypeName == L"App+Type");
-        BOOST_CHECK(token.ApplicationTypeVersion == L"1.0+build");
+        expect(Parser::ParseContinuationToken(result.CreateContinuationToken(), token).IsSuccess()) << fatal;
+        expect(token.ApplicationTypeName == L"App+Type");
+        expect(token.ApplicationTypeVersion == L"1.0+build");
     }
 
-    BOOST_AUTO_TEST_CASE(PagingArgumentsPreserveLimitsAndContinuation)
+    void Cases::PagingArgumentsPreserveLimitsAndContinuation()
     {
         FABRIC_QUERY_PAGING_DESCRIPTION input{};
         input.ContinuationToken = L"node+partition";
         input.MaxResults = 27;
         QueryPagingDescription paging;
-        BOOST_REQUIRE(paging.FromPublicApi(input).IsSuccess());
+        expect(paging.FromPublicApi(input).IsSuccess()) << fatal;
         QueryArgumentMap arguments;
         paging.SetQueryArguments(arguments);
         QueryPagingDescription restored;
-        BOOST_REQUIRE(restored.GetFromArgumentMap(arguments).IsSuccess());
-        BOOST_CHECK(restored.ContinuationToken == input.ContinuationToken);
-        BOOST_CHECK_EQUAL(restored.MaxResults, input.MaxResults);
+        expect(restored.GetFromArgumentMap(arguments).IsSuccess()) << fatal;
+        expect(restored.ContinuationToken == input.ContinuationToken);
+        expect(restored.MaxResults == input.MaxResults);
 
         QueryArgumentMap invalid;
         invalid.Insert(Query::QueryResourceProperties::QueryMetadata::MaxResults, L"0");
-        BOOST_CHECK(restored.GetFromArgumentMap(invalid).IsError(ErrorCodeValue::InvalidArgument));
+        expect(restored.GetFromArgumentMap(invalid).IsError(ErrorCodeValue::InvalidArgument));
     }
 
-    BOOST_AUTO_TEST_CASE(ImageStorePreservesLargeCountsAndSizes)
+    void Cases::ImageStorePreservesLargeCountsAndSizes()
     {
         Management::FileStoreService::StoreFolderInfo folder(L"app/packages", 4294967297ULL);
         std::wstring json;
-        BOOST_REQUIRE(JsonHelper::Serialize(folder, json).IsSuccess());
+        expect(JsonHelper::Serialize(folder, json).IsSuccess()) << fatal;
         Management::FileStoreService::StoreFolderInfo restored;
-        BOOST_REQUIRE(JsonHelper::Deserialize(restored, json).IsSuccess());
-        BOOST_REQUIRE_EQUAL(restored.get_StoreFolderFileCount(), 4294967297ULL);
+        expect(JsonHelper::Deserialize(restored, json).IsSuccess()) << fatal;
+        expect(restored.get_StoreFolderFileCount() == 4294967297ULL) << fatal;
         ScopedHeap heap;
         FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM value{};
         restored.ToPublicApi(heap, value);
-        BOOST_CHECK(std::wstring(value.StoreRelativePath) == L"app/packages");
-        BOOST_CHECK(std::wstring(value.FileCount) == L"4294967297");
+        expect(std::wstring(value.StoreRelativePath) == L"app/packages");
+        expect(std::wstring(value.FileCount) == L"4294967297");
 
         Management::FileStoreService::StoreFileInfo file(
             L"app/packages/data", Management::FileStoreService::StoreFileVersion(), 8589934593ULL, DateTime::Now());
         FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM fileValue{};
         file.ToPublicApi(heap, fileValue);
-        BOOST_CHECK(std::wstring(fileValue.FileSize) == L"8589934593");
+        expect(std::wstring(fileValue.FileSize) == L"8589934593");
     }
 
-    BOOST_AUTO_TEST_CASE(HealthStatisticsPreserveEntityCounts)
+    void Cases::HealthStatisticsPreserveEntityCounts()
     {
         using namespace Management::HealthManager;
         HealthStatistics stats;
@@ -2001,36 +2035,36 @@ namespace ServiceModelTests
 
         ScopedHeap heap;
         FABRIC_HEALTH_STATISTICS value{};
-        BOOST_REQUIRE(stats.ToPublicApi(heap, value).IsSuccess());
+        expect(stats.ToPublicApi(heap, value).IsSuccess()) << fatal;
         HealthStatistics restored;
-        BOOST_REQUIRE(restored.FromPublicApi(&value).IsSuccess());
+        expect(restored.FromPublicApi(&value).IsSuccess()) << fatal;
         auto counts = restored.GetHealthCountMap();
-        BOOST_REQUIRE_EQUAL(counts.size(), 2u);
-        BOOST_CHECK_EQUAL(counts.at(EntityKind::Node).OkCount, 1u);
-        BOOST_CHECK_EQUAL(counts.at(EntityKind::Node).ErrorCount, 1u);
-        BOOST_CHECK_EQUAL(counts.at(EntityKind::Service).WarningCount, 1u);
+        expect(counts.size() == 2u) << fatal;
+        expect(counts.at(EntityKind::Node).OkCount == 1u);
+        expect(counts.at(EntityKind::Node).ErrorCount == 1u);
+        expect(counts.at(EntityKind::Service).WarningCount == 1u);
     }
 
-    BOOST_AUTO_TEST_CASE(UpgradeProgressJsonToPublicApi)
+    void Cases::UpgradeProgressJsonToPublicApi()
     {
         std::vector<Reliability::NodeUpgradeProgress> nodes;
         nodes.emplace_back(Federation::NodeId::MinNodeId, L"node0", Reliability::NodeUpgradePhase::Upgrading);
         Reliability::UpgradeDomainProgress progress(L"UD0", nodes);
         std::wstring json;
-        BOOST_REQUIRE(JsonHelper::Serialize(progress, json).IsSuccess());
+        expect(JsonHelper::Serialize(progress, json).IsSuccess()) << fatal;
         Reliability::UpgradeDomainProgress restored;
-        BOOST_REQUIRE(Reliability::UpgradeDomainProgress::FromString(json, restored).IsSuccess());
+        expect(Reliability::UpgradeDomainProgress::FromString(json, restored).IsSuccess()) << fatal;
         ScopedHeap heap;
         FABRIC_UPGRADE_DOMAIN_PROGRESS value{};
         restored.ToPublicApi(heap, value);
-        BOOST_CHECK(std::wstring(value.UpgradeDomainName) == L"UD0");
-        BOOST_REQUIRE(value.NodeProgressList != nullptr);
-        BOOST_REQUIRE_EQUAL(value.NodeProgressList->Count, 1u);
-        BOOST_CHECK(std::wstring(value.NodeProgressList->Items[0].NodeName) == L"node0");
-        BOOST_CHECK_EQUAL(value.NodeProgressList->Items[0].UpgradePhase, FABRIC_NODE_UPGRADE_PHASE_UPGRADING);
+        expect(std::wstring(value.UpgradeDomainName) == L"UD0");
+        expect(value.NodeProgressList != nullptr) << fatal;
+        expect(value.NodeProgressList->Count == 1u) << fatal;
+        expect(std::wstring(value.NodeProgressList->Items[0].NodeName) == L"node0");
+        expect(value.NodeProgressList->Items[0].UpgradePhase == FABRIC_NODE_UPGRADE_PHASE_UPGRADING);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationHealthPolicyJsonRoundTrip)
+    void Cases::ApplicationHealthPolicyJsonRoundTrip()
     {
         ApplicationHealthPolicy policy;
         policy.ConsiderWarningAsError = true;
@@ -2038,68 +2072,68 @@ namespace ServiceModelTests
         policy.ServiceTypeHealthPolicies.emplace(L"Worker", ServiceTypeHealthPolicy(21, 22, 23));
 
         ApplicationHealthPolicy restored;
-        BOOST_REQUIRE(ApplicationHealthPolicy::FromString(policy.ToString(), restored).IsSuccess());
-        BOOST_CHECK(restored.ConsiderWarningAsError);
-        BOOST_CHECK(restored.GetServiceTypeHealthPolicy(L"Other") == policy.DefaultServiceTypeHealthPolicy);
-        BOOST_CHECK(restored.GetServiceTypeHealthPolicy(L"Worker") == ServiceTypeHealthPolicy(21, 22, 23));
-        BOOST_CHECK(!ApplicationHealthPolicy::FromString(L"{", restored).IsSuccess());
+        expect(ApplicationHealthPolicy::FromString(policy.ToString(), restored).IsSuccess()) << fatal;
+        expect(restored.ConsiderWarningAsError);
+        expect(restored.GetServiceTypeHealthPolicy(L"Other") == policy.DefaultServiceTypeHealthPolicy);
+        expect(restored.GetServiceTypeHealthPolicy(L"Worker") == ServiceTypeHealthPolicy(21, 22, 23));
+        expect(!ApplicationHealthPolicy::FromString(L"{", restored).IsSuccess());
     }
 
-    BOOST_AUTO_TEST_CASE(NestedHealthFiltersPreserveDefaultSelection)
+    void Cases::NestedHealthFiltersPreserveDefaultSelection()
     {
         ApplicationHealthStatesFilter query;
         ApplicationHealthStateFilter chunk;
-        BOOST_CHECK(query.IsRespected(FABRIC_HEALTH_STATE_OK));
-        BOOST_CHECK(!chunk.IsRespected(FABRIC_HEALTH_STATE_OK));
+        expect(query.IsRespected(FABRIC_HEALTH_STATE_OK));
+        expect(!chunk.IsRespected(FABRIC_HEALTH_STATE_OK));
 
         ServiceHealthStateFilter service(FABRIC_HEALTH_STATE_FILTER_ERROR);
         service.ServiceNameFilter = L"fabric:/app/service";
         chunk.AddServiceHealthStateFilter(move(service));
 
         ApplicationHealthStateFilter restored;
-        BOOST_REQUIRE(ApplicationHealthStateFilter::FromJsonString(chunk.ToJsonString(), restored).IsSuccess());
-        BOOST_CHECK(restored.IsRespected(FABRIC_HEALTH_STATE_OK));
-        BOOST_REQUIRE_EQUAL(restored.ServiceFilters.size(), 1u);
+        expect(ApplicationHealthStateFilter::FromJsonString(chunk.ToJsonString(), restored).IsSuccess()) << fatal;
+        expect(restored.IsRespected(FABRIC_HEALTH_STATE_OK));
+        expect(restored.ServiceFilters.size() == 1u) << fatal;
         auto const & child = restored.ServiceFilters.front();
-        BOOST_CHECK(child.ServiceNameFilter == L"fabric:/app/service");
-        BOOST_CHECK(child.IsRespected(FABRIC_HEALTH_STATE_ERROR));
-        BOOST_CHECK(!child.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+        expect(child.ServiceNameFilter == L"fabric:/app/service");
+        expect(child.IsRespected(FABRIC_HEALTH_STATE_ERROR));
+        expect(!child.IsRespected(FABRIC_HEALTH_STATE_WARNING));
     }
 
-    BOOST_AUTO_TEST_CASE(HealthChunkPreservesTotalCount)
+    void Cases::HealthChunkPreservesTotalCount()
     {
         vector<NodeHealthStateChunk> nodes;
         nodes.emplace_back(L"node-1", FABRIC_HEALTH_STATE_WARNING);
         NodeHealthStateChunkList input(3, move(nodes));
         vector<::byte> buffer;
-        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         NodeHealthStateChunkList restored;
-        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
-        BOOST_CHECK_EQUAL(restored.TotalCount, 3u);
-        BOOST_REQUIRE_EQUAL(restored.Count, 1u);
-        BOOST_CHECK(restored.Items.front().NodeName == L"node-1");
-        BOOST_CHECK(restored.Items.front().HealthState == FABRIC_HEALTH_STATE_WARNING);
+        expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
+        expect(restored.TotalCount == 3u);
+        expect(restored.Count == 1u) << fatal;
+        expect(restored.Items.front().NodeName == L"node-1");
+        expect(restored.Items.front().HealthState == FABRIC_HEALTH_STATE_WARNING);
     }
 
-    BOOST_AUTO_TEST_CASE(NodeHealthEvaluationRoundTrip)
+    void Cases::NodeHealthEvaluationRoundTrip()
     {
         HealthEvaluation input(make_shared<NodeHealthEvaluation>(
             L"node-1", FABRIC_HEALTH_STATE_ERROR, HealthEvaluationList{}));
         vector<::byte> buffer;
-        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         HealthEvaluation restored;
-        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
         ScopedHeap heap;
         FABRIC_HEALTH_EVALUATION output{};
-        BOOST_REQUIRE(restored.ToPublicApi(heap, output).IsSuccess());
-        BOOST_REQUIRE(output.Kind == FABRIC_HEALTH_EVALUATION_KIND_NODE && output.Value != nullptr);
+        expect(restored.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.Kind == FABRIC_HEALTH_EVALUATION_KIND_NODE && output.Value != nullptr) << fatal;
         auto node = static_cast<FABRIC_NODE_HEALTH_EVALUATION const *>(output.Value);
-        BOOST_REQUIRE(node->NodeName != nullptr);
-        BOOST_CHECK(wstring(node->NodeName) == L"node-1");
-        BOOST_CHECK(node->AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
+        expect(node->NodeName != nullptr) << fatal;
+        expect(wstring(node->NodeName) == L"node-1");
+        expect(node->AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
     }
 
-    BOOST_AUTO_TEST_CASE(FaultAnalysisNamedPartitionRoundTrip)
+    void Cases::FaultAnalysisNamedPartitionRoundTrip()
     {
         using Management::FaultAnalysisService::InvokeDataLossDescription;
         FABRIC_PARTITION_SELECTOR selector{};
@@ -2112,43 +2146,43 @@ namespace ServiceModelTests
         input.DataLossMode = FABRIC_DATA_LOSS_MODE_PARTIAL;
 
         InvokeDataLossDescription description;
-        BOOST_REQUIRE(description.FromPublicApi(input).IsSuccess());
+        expect(description.FromPublicApi(input).IsSuccess()) << fatal;
         vector<::byte> buffer;
-        BOOST_REQUIRE(FabricSerializer::Serialize(&description, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&description, buffer).IsSuccess()) << fatal;
         InvokeDataLossDescription restored;
-        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
-        BOOST_REQUIRE(restored.Selector);
+        expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
+        expect(restored.Selector) << fatal;
 
         ScopedHeap heap;
         FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION output{};
         restored.ToPublicApi(heap, output);
-        BOOST_CHECK(Guid(output.OperationId) == Guid(input.OperationId));
-        BOOST_CHECK(output.DataLossMode == input.DataLossMode);
-        BOOST_REQUIRE(output.PartitionSelector != nullptr);
-        BOOST_CHECK(output.PartitionSelector->PartitionSelectorType == selector.PartitionSelectorType);
-        BOOST_REQUIRE(output.PartitionSelector->ServiceName != nullptr);
-        BOOST_REQUIRE(output.PartitionSelector->PartitionKey != nullptr);
-        BOOST_CHECK(wstring(output.PartitionSelector->ServiceName) == selector.ServiceName);
-        BOOST_CHECK(wstring(output.PartitionSelector->PartitionKey) == selector.PartitionKey);
+        expect(Guid(output.OperationId) == Guid(input.OperationId));
+        expect(output.DataLossMode == input.DataLossMode);
+        expect(output.PartitionSelector != nullptr) << fatal;
+        expect(output.PartitionSelector->PartitionSelectorType == selector.PartitionSelectorType);
+        expect(output.PartitionSelector->ServiceName != nullptr) << fatal;
+        expect(output.PartitionSelector->PartitionKey != nullptr) << fatal;
+        expect(wstring(output.PartitionSelector->ServiceName) == selector.ServiceName);
+        expect(wstring(output.PartitionSelector->PartitionKey) == selector.PartitionKey);
     }
 
-    BOOST_AUTO_TEST_CASE(ResourceMeasurementMapRoundTrip)
+    void Cases::ResourceMeasurementMapRoundTrip()
     {
         using namespace Management::ResourceMonitor;
         auto now = DateTime::Now();
         ResourceMeasurementResponse input({{L"host", ResourceMeasurement(4096, 12345, now)}});
         vector<::byte> buffer;
-        BOOST_REQUIRE(FabricSerializer::Serialize(&input, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         ResourceMeasurementResponse restored;
-        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
         auto entry = restored.Measurements.find(L"host");
-        BOOST_REQUIRE(entry != restored.Measurements.end());
-        BOOST_CHECK_EQUAL(entry->second.MemoryUsage, 4096u);
-        BOOST_CHECK_EQUAL(entry->second.TotalCpuTime, 12345u);
-        BOOST_CHECK(entry->second.TimeRead == now);
+        expect(entry != restored.Measurements.end()) << fatal;
+        expect(entry->second.MemoryUsage == 4096u);
+        expect(entry->second.TotalCpuTime == 12345u);
+        expect(entry->second.TimeRead == now);
     }
 
-    BOOST_AUTO_TEST_CASE(ContainerHealthEventRoundTrip)
+    void Cases::ContainerHealthEventRoundTrip()
     {
         FABRIC_CONTAINER_EVENT_DESCRIPTION input{};
         input.EventType = FABRIC_CONTAINER_EVENT_TYPE_HEALTH;
@@ -2156,17 +2190,17 @@ namespace ServiceModelTests
         input.ContainerName = L"web";
         input.IsHealthy = TRUE;
         Hosting2::ContainerEventDescription event;
-        BOOST_REQUIRE(event.FromPublicApi(input).IsSuccess());
+        expect(event.FromPublicApi(input).IsSuccess()) << fatal;
         vector<::byte> buffer;
-        BOOST_REQUIRE(FabricSerializer::Serialize(&event, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&event, buffer).IsSuccess()) << fatal;
         Hosting2::ContainerEventDescription restored;
-        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
-        BOOST_CHECK(restored.IsHealthEvent && restored.IsHealthy);
-        BOOST_CHECK(restored.ContainerName == input.ContainerName);
-        BOOST_CHECK(restored.ContainerId == input.ContainerId);
+        expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
+        expect(restored.IsHealthEvent && restored.IsHealthy);
+        expect(restored.ContainerName == input.ContainerName);
+        expect(restored.ContainerId == input.ContainerId);
     }
 
-    BOOST_AUTO_TEST_CASE(ChaosStoppedEventRoundTrip)
+    void Cases::ChaosStoppedEventRoundTrip()
     {
         using Management::FaultAnalysisService::ChaosEvent;
         FABRIC_STOPPED_EVENT stopped{};
@@ -2174,109 +2208,109 @@ namespace ServiceModelTests
         stopped.Reason = L"schedule finished";
         FABRIC_CHAOS_EVENT input{FABRIC_CHAOS_EVENT_KIND_STOPPED, &stopped};
         ChaosEvent event;
-        BOOST_REQUIRE(event.FromPublicApi(input).IsSuccess());
+        expect(event.FromPublicApi(input).IsSuccess()) << fatal;
 
         vector<::byte> buffer;
-        BOOST_REQUIRE(FabricSerializer::Serialize(&event, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&event, buffer).IsSuccess()) << fatal;
         ChaosEvent restored;
-        BOOST_REQUIRE(FabricSerializer::Deserialize(restored, buffer).IsSuccess());
+        expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
 
         ScopedHeap heap;
         FABRIC_CHAOS_EVENT output{};
-        BOOST_REQUIRE(restored.ToPublicApi(heap, output).IsSuccess());
-        BOOST_REQUIRE(output.Kind == input.Kind && output.Value != nullptr);
+        expect(restored.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.Kind == input.Kind && output.Value != nullptr) << fatal;
         auto result = static_cast<FABRIC_STOPPED_EVENT const *>(output.Value);
-        BOOST_REQUIRE(result->Reason != nullptr);
-        BOOST_CHECK(wstring(result->Reason) == stopped.Reason);
-        BOOST_CHECK(DateTime(result->TimeStampUtc) == DateTime(stopped.TimeStampUtc));
+        expect(result->Reason != nullptr) << fatal;
+        expect(wstring(result->Reason) == stopped.Reason);
+        expect(DateTime(result->TimeStampUtc) == DateTime(stopped.TimeStampUtc));
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceManifestSanity)
+    void Cases::ServiceManifestSanity()
     {
         ServiceManifestDescription inputManifest;
         generateBaseServiceManifest(inputManifest);
         validateBaseServiceManifest(inputManifest);
         std::wstring fileName = L"SanityServiceManifest.xml";
         ErrorCode er = Serializer::WriteServiceManifest(fileName, inputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ServiceManifestDescription outputManifest;
         er = Parser::ParseServiceManifest(fileName, outputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateBaseServiceManifest(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceManifestAllServiceTypes)
+    void Cases::ServiceManifestAllServiceTypes()
     {
         ServiceManifestDescription inputManifest;
         generateAllServiceType(inputManifest);
         validateAllServiceType(inputManifest);
         std::wstring fileName = L"AllServiceTypeServiceManifest.xml";
         ErrorCode er = Serializer::WriteServiceManifest(fileName, inputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ServiceManifestDescription outputManifest;
         er = Parser::ParseServiceManifest(fileName, outputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateAllServiceType(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceManifestManyCodeConfigData)
+    void Cases::ServiceManifestManyCodeConfigData()
     {
         ServiceManifestDescription inputManifest;
         generateManyCodeConfigData(inputManifest);
         validateManyCodeConfigData(inputManifest);
         std::wstring fileName = L"ManyCodeConfigDataServiceManifest.xml";
         ErrorCode er = Serializer::WriteServiceManifest(fileName, inputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ServiceManifestDescription outputManifest;
         er = Parser::ParseServiceManifest(fileName, outputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateManyCodeConfigData(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceManifestDiagnostics)
+    void Cases::ServiceManifestDiagnostics()
     {
         ServiceManifestDescription inputManifest;
         generateServiceDiagnostics(inputManifest);
         validateServiceDiagnostics(inputManifest);
         std::wstring fileName = L"DiagnosticsServiceManifest.xml";
         ErrorCode er = Serializer::WriteServiceManifest(fileName, inputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ServiceManifestDescription outputManifest;
         er = Parser::ParseServiceManifest(fileName, outputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateServiceDiagnostics(outputManifest);
     }
     
-    BOOST_AUTO_TEST_CASE(ServiceManifestResoruces)
+    void Cases::ServiceManifestResoruces()
     {
         ServiceManifestDescription inputManifest;
         generateServiceResources(inputManifest);
         validateServiceResources(inputManifest);
         std::wstring fileName = L"ResourcesServiceManifest.xml";
         ErrorCode er = Serializer::WriteServiceManifest(fileName, inputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ServiceManifestDescription outputManifest;
         er = Parser::ParseServiceManifest(fileName, outputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateServiceResources(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestSanity)
+    void Cases::ApplicationManifestSanity()
     {
         ApplicationManifestDescription inputManifest;
         generateBaseApplicationManifest(inputManifest);
         validateBaseApplicationManifest(inputManifest);
         std::wstring fileName = L"BaseApplicationManifest.xml";
         ErrorCode er = Serializer::WriteApplicationManifest(fileName, inputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationManifestDescription outputManifest;
         er = Parser::ParseApplicationManifest(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "ParseApplicationPackage-ApplicationSanity={0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateBaseApplicationManifest(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestManyServices)
+    void Cases::ApplicationManifestManyServices()
     {
         ApplicationManifestDescription inputManifest;
         generateApplicationServices(inputManifest);
@@ -2284,30 +2318,30 @@ namespace ServiceModelTests
         std::wstring fileName = L"ServicesApplicationManifest.xml";
         ErrorCode er = Serializer::WriteApplicationManifest(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "ParseApplicationManifest-ApplicationServices={0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationManifestDescription outputManifest;
         er = Parser::ParseApplicationManifest(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "ParseApplicationManifest-ApplicationServies={0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateApplicationServices(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestParam)
+    void Cases::ApplicationManifestParam()
     {
         ApplicationManifestDescription inputManifest;
         generateParametersApplication(inputManifest);
         validateParametersApplication(inputManifest);
         std::wstring fileName = L"ParametersApplicationManifest.xml";
         ErrorCode er = Serializer::WriteApplicationManifest(fileName, inputManifest);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationManifestDescription outputManifest;
         er = Parser::ParseApplicationManifest(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "ParseApplicationManifest-ApplicationParam={0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateParametersApplication(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestPolicies)
+    void Cases::ApplicationManifestPolicies()
     {
         ApplicationManifestDescription inputManifest;
         generatePoliciesApplication(inputManifest);
@@ -2315,15 +2349,15 @@ namespace ServiceModelTests
         std::wstring fileName = L"PoliciesApplicationManifest.xml";
         ErrorCode er = Serializer::WriteApplicationManifest(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "PoliciesApplicationManifest-ApplicationPolicies{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationManifestDescription outputManifest;
         er = Parser::ParseApplicationManifest(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "PoliciesApplicationManifest-ApplicationPolicies{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validatePoliciesApplication(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestDiagnostics)
+    void Cases::ApplicationManifestDiagnostics()
     {
         ApplicationManifestDescription inputManifest;
         generateDiagnosticsApplication(inputManifest);
@@ -2331,15 +2365,15 @@ namespace ServiceModelTests
         std::wstring fileName = L"DiagnosticsApplicationManifest.xml";
         ErrorCode er = Serializer::WriteApplicationManifest(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "DiagnosticsApplicationManifest-ApplicationPolicies{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationManifestDescription outputManifest;
         er = Parser::ParseApplicationManifest(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "DiagnosticsApplicationManifest-ApplicationPolicies{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateDiagnosticsApplication(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestCertificates)
+    void Cases::ApplicationManifestCertificates()
     {
         ApplicationManifestDescription inputManifest;
         generateCertificatesApplication(inputManifest);
@@ -2347,15 +2381,15 @@ namespace ServiceModelTests
         std::wstring fileName = L"CertificatesApplicationManifest.xml";
         ErrorCode er = Serializer::WriteApplicationManifest(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "CertificatesApplicationManifest-ApplicationPolicies{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationManifestDescription outputManifest;
         er = Parser::ParseApplicationManifest(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "CertificatesApplicationManifest-ApplicationPolicies{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateCertificatesApplication(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationManifestPrincipals)
+    void Cases::ApplicationManifestPrincipals()
     {
         ApplicationManifestDescription inputManifest;
         generatePrincipalsApplication(inputManifest);
@@ -2363,15 +2397,15 @@ namespace ServiceModelTests
         std::wstring fileName = L"PrincipalsApplicationManifest.xml";
         ErrorCode er = Serializer::WriteApplicationManifest(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "PrincipalsApplicationManifest-ApplicationPolicies{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationManifestDescription outputManifest;
         er = Parser::ParseApplicationManifest(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "PrincipalsApplicationManifest-ApplicationPolicies{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validatePrincipalsApplication(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ServicePackageSanity)
+    void Cases::ServicePackageSanity()
     {
         ServicePackageDescription inputManifest;
         generateBaseServicePackage(inputManifest);
@@ -2379,15 +2413,15 @@ namespace ServiceModelTests
         std::wstring fileName = L"BaseServicePackage.xml";
         ErrorCode er = Serializer::WriteServicePackage(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "BaseServicePackage-ServicePackage{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ServicePackageDescription outputManifest;
         er = Parser::ParseServicePackage(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "BaseServicePackage-ServicePackage{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateBaseServicePackage(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ServicePackageConfigData)
+    void Cases::ServicePackageConfigData()
     {
         ServicePackageDescription inputManifest;
         generateConfigDataServicePackage(inputManifest);
@@ -2395,15 +2429,15 @@ namespace ServiceModelTests
         std::wstring fileName = L"ConfigDataServicePackage.xml";
         ErrorCode er = Serializer::WriteServicePackage(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "ConfigDataServicePackage-ServicePackage{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ServicePackageDescription outputManifest;
         er = Parser::ParseServicePackage(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "ConfigDataServicePackage-ServicePackage{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateConfigDataServicePackage(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationPackageTest)
+    void Cases::ApplicationPackageTest()
     {
         ApplicationPackageDescription inputManifest;
         generateApplicationPackage(inputManifest);
@@ -2411,15 +2445,15 @@ namespace ServiceModelTests
         std::wstring fileName = L"ApplicationPackage.xml";
         ErrorCode er = Serializer::WriteApplicationPackage(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "ParseApplicationPackage-ApplicationPackage{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationPackageDescription outputManifest;
         er = Parser::ParseApplicationPackage(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "ParseApplicationPackage-ApplicationPackage{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateApplicationPackage(outputManifest);
     }
 
-    BOOST_AUTO_TEST_CASE(ApplicationInstanceTest)
+    void Cases::ApplicationInstanceTest()
     {
         ApplicationInstanceDescription inputManifest;
         generateApplicationInstance(inputManifest);
@@ -2427,14 +2461,47 @@ namespace ServiceModelTests
         std::wstring fileName = L"ApplicationInstance.xml";
         ErrorCode er = Serializer::WriteApplicationInstance(fileName, inputManifest);
         Trace.WriteNoise(TestSource, "ParseApplicationInstance-ApplicationInstance{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         ApplicationInstanceDescription outputManifest;
         er = Parser::ParseApplicationInstance(fileName, outputManifest);
         Trace.WriteNoise(TestSource, "ParseApplicationInstance-ApplicationInstance{0}", er);
-        VERIFY_IS_TRUE(er.IsSuccess());
+        expect(er.IsSuccess()) << fatal;
         validateApplicationInstance(outputManifest);
     }
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ServiceModelSerializerTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ServiceModelSerializerTestSuite/ApplicationTypeContinuationTokenRoundTrip"_test = [] { Cases().ApplicationTypeContinuationTokenRoundTrip(); };
+        "ServiceModelSerializerTestSuite/PagingArgumentsPreserveLimitsAndContinuation"_test = [] { Cases().PagingArgumentsPreserveLimitsAndContinuation(); };
+        "ServiceModelSerializerTestSuite/ImageStorePreservesLargeCountsAndSizes"_test = [] { Cases().ImageStorePreservesLargeCountsAndSizes(); };
+        "ServiceModelSerializerTestSuite/HealthStatisticsPreserveEntityCounts"_test = [] { Cases().HealthStatisticsPreserveEntityCounts(); };
+        "ServiceModelSerializerTestSuite/UpgradeProgressJsonToPublicApi"_test = [] { Cases().UpgradeProgressJsonToPublicApi(); };
+        "ServiceModelSerializerTestSuite/ApplicationHealthPolicyJsonRoundTrip"_test = [] { Cases().ApplicationHealthPolicyJsonRoundTrip(); };
+        "ServiceModelSerializerTestSuite/NestedHealthFiltersPreserveDefaultSelection"_test = [] { Cases().NestedHealthFiltersPreserveDefaultSelection(); };
+        "ServiceModelSerializerTestSuite/HealthChunkPreservesTotalCount"_test = [] { Cases().HealthChunkPreservesTotalCount(); };
+        "ServiceModelSerializerTestSuite/NodeHealthEvaluationRoundTrip"_test = [] { Cases().NodeHealthEvaluationRoundTrip(); };
+        "ServiceModelSerializerTestSuite/FaultAnalysisNamedPartitionRoundTrip"_test = [] { Cases().FaultAnalysisNamedPartitionRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ResourceMeasurementMapRoundTrip"_test = [] { Cases().ResourceMeasurementMapRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ContainerHealthEventRoundTrip"_test = [] { Cases().ContainerHealthEventRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ChaosStoppedEventRoundTrip"_test = [] { Cases().ChaosStoppedEventRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ServiceManifestSanity"_test = [] { Cases().ServiceManifestSanity(); };
+        "ServiceModelSerializerTestSuite/ServiceManifestAllServiceTypes"_test = [] { Cases().ServiceManifestAllServiceTypes(); };
+        "ServiceModelSerializerTestSuite/ServiceManifestManyCodeConfigData"_test = [] { Cases().ServiceManifestManyCodeConfigData(); };
+        "ServiceModelSerializerTestSuite/ServiceManifestDiagnostics"_test = [] { Cases().ServiceManifestDiagnostics(); };
+        "ServiceModelSerializerTestSuite/ServiceManifestResoruces"_test = [] { Cases().ServiceManifestResoruces(); };
+        "ServiceModelSerializerTestSuite/ApplicationManifestSanity"_test = [] { Cases().ApplicationManifestSanity(); };
+        "ServiceModelSerializerTestSuite/ApplicationManifestManyServices"_test = [] { Cases().ApplicationManifestManyServices(); };
+        "ServiceModelSerializerTestSuite/ApplicationManifestParam"_test = [] { Cases().ApplicationManifestParam(); };
+        "ServiceModelSerializerTestSuite/ApplicationManifestPolicies"_test = [] { Cases().ApplicationManifestPolicies(); };
+        "ServiceModelSerializerTestSuite/ApplicationManifestDiagnostics"_test = [] { Cases().ApplicationManifestDiagnostics(); };
+        "ServiceModelSerializerTestSuite/ApplicationManifestCertificates"_test = [] { Cases().ApplicationManifestCertificates(); };
+        "ServiceModelSerializerTestSuite/ApplicationManifestPrincipals"_test = [] { Cases().ApplicationManifestPrincipals(); };
+        "ServiceModelSerializerTestSuite/ServicePackageSanity"_test = [] { Cases().ServicePackageSanity(); };
+        "ServiceModelSerializerTestSuite/ServicePackageConfigData"_test = [] { Cases().ServicePackageConfigData(); };
+        "ServiceModelSerializerTestSuite/ApplicationPackageTest"_test = [] { Cases().ApplicationPackageTest(); };
+        "ServiceModelSerializerTestSuite/ApplicationInstanceTest"_test = [] { Cases().ApplicationInstanceTest(); };
+    };
+    }
 }
 
 

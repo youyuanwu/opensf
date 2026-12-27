@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -30,16 +35,16 @@ class TestInMemoryCommits
 protected:
     TestInMemoryCommits()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~TestInMemoryCommits()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void ValidateDiskCommit()
     {
@@ -103,9 +108,40 @@ bool TestInMemoryCommits::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestInMemoryCommitsSuite, TestInMemoryCommits)
+namespace TestInMemoryCommitsSuite
+{
+struct Cases : TestInMemoryCommits
+{
+    void GetLSN_Initial();
+    void GetLSN_Retry();
+    void ReplicatorGetStatusReply_Secondary();
+    void Deactivate_Initial();
+    void Deactivate_Deactivate();
+    void Activate_Initial();
+    void Activate_Retry();
+    void DoReconfig_InitialPromote();
+    void DoReconfig_InitialPromoteWithUpdate();
+    void ReplicatorGetStatusReply_InitialOtherReplicaPending();
+    void FinishPhase1GetLSN_MoveToPhase2();
+    void FinishPhase1GetLSN_ChangeConfiguration();
+    void GetLSNReply_InitialLocalReplicaPending();
+    void GetLSNReply_InitialLocalReplicaNOtPending();
+    void GetLSNReply_InitialLocalReplicaPendingRemoteReplicaDropped();
+    void DeactivateReply_DeactivationInfoUpdate_Phase2();
+    void DeactivateReply_DeactivationInfoUpdate_Phase3();
+    void DeactivateReply_DeactivationInfoUpdate_Phase0();
+    void DeactivateReply_Phase3_InitialWithOtherPending();
+    void DeactivateReply_Phase3_InitialAfterProcessWithOtherRemotePending();
+    void DeactivateReply_Phase3_InitialWithOtherRemoteNotPending();
+    void ActivateReply_Phase4_InitialWithOtherPending();
+    void ActivateReply_Phase4_InitialAfterProcessWithOtherRemotePending();
+    void ActivateReply_Phase4_InitialWithOtherRemoteNotPending();
+    void StartCloseOfReadyReplica();
+    void StartDropOfReadyReplica();
+};
 
 namespace GetLSNUtility
 {
@@ -118,7 +154,7 @@ namespace GetLSNUtility
     }
 }
 
-BOOST_AUTO_TEST_CASE(GetLSN_Initial)
+void Cases::GetLSN_Initial()
 {
     auto & test = GetScenarioTest();
     AddFT(GetLSNUtility::Initial);
@@ -126,7 +162,7 @@ BOOST_AUTO_TEST_CASE(GetLSN_Initial)
     RunAndValidateDiskCommit([&](){ GetLSNUtility::ProcessGetLSN(test); });
 }
 
-BOOST_AUTO_TEST_CASE(GetLSN_Retry)
+void Cases::GetLSN_Retry()
 {
     auto & test = GetScenarioTest();
     AddFT(GetLSNUtility::AfterProcessingMessage);
@@ -144,7 +180,7 @@ namespace ReplicatorGetStatusSecondaryUtlity
     }
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_Secondary)
+void Cases::ReplicatorGetStatusReply_Secondary()
 {
     AddFT(ReplicatorGetStatusSecondaryUtlity::Initial);
 
@@ -162,7 +198,7 @@ namespace DeactivateUtility
     }
 }
 
-BOOST_AUTO_TEST_CASE(Deactivate_Initial)
+void Cases::Deactivate_Initial()
 {
     AddFT(DeactivateUtility::Initial);
 
@@ -170,7 +206,7 @@ BOOST_AUTO_TEST_CASE(Deactivate_Initial)
 
 }
 
-BOOST_AUTO_TEST_CASE(Deactivate_Deactivate)
+void Cases::Deactivate_Deactivate()
 {
     AddFT(DeactivateUtility::AfterProcessingMessage);
 
@@ -188,14 +224,14 @@ namespace ActivateUtility
     }
 }
 
-BOOST_AUTO_TEST_CASE(Activate_Initial)
+void Cases::Activate_Initial()
 {
     AddFT(ActivateUtility::Initial);
 
     RunAndValidateDiskCommit([&]() { ActivateUtility::ProcessDeactivate(GetScenarioTest()); });
 }
 
-BOOST_AUTO_TEST_CASE(Activate_Retry)
+void Cases::Activate_Retry()
 {
     AddFT(ActivateUtility::AfterProcessingMessage);
 
@@ -227,7 +263,7 @@ namespace DoReconfigurationUtility
     }
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfig_InitialPromote)
+void Cases::DoReconfig_InitialPromote()
 {
     AddFT(DoReconfigurationUtility::Initial);
 
@@ -241,7 +277,7 @@ BOOST_AUTO_TEST_CASE(DoReconfig_InitialPromote)
 //    RunAndValidateInMemoryCommit([&]() { DoReconfigurationUtility::ProcessPromote(GetScenarioTest()); });
 //}
 
-BOOST_AUTO_TEST_CASE(DoReconfig_InitialPromoteWithUpdate)
+void Cases::DoReconfig_InitialPromoteWithUpdate()
 {
     DoReconfigurationUtility::AddAfterInitialProcess(GetScenarioTest());
 
@@ -269,21 +305,21 @@ namespace ReplicatorGetStatusPrimaryUtility
     }
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorGetStatusReply_InitialOtherReplicaPending)
+void Cases::ReplicatorGetStatusReply_InitialOtherReplicaPending()
 {
     ReplicatorGetStatusPrimaryUtility::Add(GetScenarioTest(), ReplicatorGetStatusPrimaryUtility::InitialOtherReplicaPending);
 
     RunAndValidateInMemoryCommit([&]() { ReplicatorGetStatusPrimaryUtility::Process(GetScenarioTest()); });
 }
 
-BOOST_AUTO_TEST_CASE(FinishPhase1GetLSN_MoveToPhase2)
+void Cases::FinishPhase1GetLSN_MoveToPhase2()
 {
     ReplicatorGetStatusPrimaryUtility::Add(GetScenarioTest(), ReplicatorGetStatusPrimaryUtility::InitialOtherReplicaNotPending);
 
     RunAndValidateDiskCommit([&]() { ReplicatorGetStatusPrimaryUtility::Process(GetScenarioTest()); });
 }
 
-BOOST_AUTO_TEST_CASE(FinishPhase1GetLSN_ChangeConfiguration)
+void Cases::FinishPhase1GetLSN_ChangeConfiguration()
 {
     ReplicatorGetStatusPrimaryUtility::Add(GetScenarioTest(), ReplicatorGetStatusPrimaryUtility::InitialOtherReplicaNotPending);
 
@@ -311,21 +347,21 @@ namespace GetLSNReplyUtility
     }
 }
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_InitialLocalReplicaPending)
+void Cases::GetLSNReply_InitialLocalReplicaPending()
 {
     GetLSNReplyUtility::Add(GetScenarioTest(), GetLSNReplyUtility::InitialLocalReplicaPending);
 
     RunAndValidateInMemoryCommit([&]() { GetLSNReplyUtility::Process(GetScenarioTest()); });
 }
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_InitialLocalReplicaNOtPending)
+void Cases::GetLSNReply_InitialLocalReplicaNOtPending()
 {
     GetLSNReplyUtility::Add(GetScenarioTest(), GetLSNReplyUtility::InitialLocalReplicaNotPending);
 
     RunAndValidateDiskCommit([&]() { GetLSNReplyUtility::Process(GetScenarioTest()); });
 }
 
-BOOST_AUTO_TEST_CASE(GetLSNReply_InitialLocalReplicaPendingRemoteReplicaDropped)
+void Cases::GetLSNReply_InitialLocalReplicaPendingRemoteReplicaDropped()
 {
     GetLSNReplyUtility::Add(GetScenarioTest(), GetLSNReplyUtility::InitialLocalReplicaNotPending);
 
@@ -344,7 +380,7 @@ namespace DeactivateReplyUtility_DeactivationInfoUpdate
     }
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_DeactivationInfoUpdate_Phase2)
+void Cases::DeactivateReply_DeactivationInfoUpdate_Phase2()
 {
     auto & test = GetScenarioTest();
     AddFT(DeactivateReplyUtility_DeactivationInfoUpdate::Phase2);
@@ -352,7 +388,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_DeactivationInfoUpdate_Phase2)
     RunAndValidateDiskCommit([&]() { DeactivateReplyUtility_DeactivationInfoUpdate::Process(test); });
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_DeactivationInfoUpdate_Phase3)
+void Cases::DeactivateReply_DeactivationInfoUpdate_Phase3()
 {
     auto & test = GetScenarioTest();
     AddFT(DeactivateReplyUtility_DeactivationInfoUpdate::Phase3);
@@ -360,7 +396,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_DeactivationInfoUpdate_Phase3)
     RunAndValidateDiskCommit([&]() { DeactivateReplyUtility_DeactivationInfoUpdate::Process(test); });
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_DeactivationInfoUpdate_Phase0)
+void Cases::DeactivateReply_DeactivationInfoUpdate_Phase0()
 {
     auto & test = GetScenarioTest();
     AddFT(DeactivateReplyUtility_DeactivationInfoUpdate::Phase0);
@@ -380,7 +416,7 @@ namespace DeactivateReplyUtility_Phase3
     }
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_Phase3_InitialWithOtherPending)
+void Cases::DeactivateReply_Phase3_InitialWithOtherPending()
 {
     auto & test = GetScenarioTest();
 
@@ -389,7 +425,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_Phase3_InitialWithOtherPending)
     RunAndValidateInMemoryCommit([&]() { DeactivateReplyUtility_Phase3::Process(test); });
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_Phase3_InitialAfterProcessWithOtherRemotePending)
+void Cases::DeactivateReply_Phase3_InitialAfterProcessWithOtherRemotePending()
 {
     auto & test = GetScenarioTest();
 
@@ -398,7 +434,7 @@ BOOST_AUTO_TEST_CASE(DeactivateReply_Phase3_InitialAfterProcessWithOtherRemotePe
     RunAndValidateInMemoryCommit([&]() { DeactivateReplyUtility_Phase3::Process(test); });
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateReply_Phase3_InitialWithOtherRemoteNotPending)
+void Cases::DeactivateReply_Phase3_InitialWithOtherRemoteNotPending()
 {
     auto & test = GetScenarioTest();
 
@@ -419,7 +455,7 @@ namespace ActivateReplyUtility_Phase4
     }
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReply_Phase4_InitialWithOtherPending)
+void Cases::ActivateReply_Phase4_InitialWithOtherPending()
 {
     auto & test = GetScenarioTest();
 
@@ -428,7 +464,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_Phase4_InitialWithOtherPending)
     RunAndValidateInMemoryCommit([&]() { ActivateReplyUtility_Phase4::Process(test); });
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReply_Phase4_InitialAfterProcessWithOtherRemotePending)
+void Cases::ActivateReply_Phase4_InitialAfterProcessWithOtherRemotePending()
 {
     auto & test = GetScenarioTest();
 
@@ -437,7 +473,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_Phase4_InitialAfterProcessWithOtherRemotePend
     RunAndValidateInMemoryCommit([&]() { ActivateReplyUtility_Phase4::Process(test); });
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReply_Phase4_InitialWithOtherRemoteNotPending)
+void Cases::ActivateReply_Phase4_InitialWithOtherRemoteNotPending()
 {
     auto & test = GetScenarioTest();
 
@@ -446,7 +482,7 @@ BOOST_AUTO_TEST_CASE(ActivateReply_Phase4_InitialWithOtherRemoteNotPending)
     RunAndValidateDiskCommit([&]() { ActivateReplyUtility_Phase4::Process(test); });
 }
 
-BOOST_AUTO_TEST_CASE(StartCloseOfReadyReplica)
+void Cases::StartCloseOfReadyReplica()
 {
     auto & test = GetScenarioTest();
 
@@ -458,7 +494,7 @@ BOOST_AUTO_TEST_CASE(StartCloseOfReadyReplica)
         });
 }
 
-BOOST_AUTO_TEST_CASE(StartDropOfReadyReplica)
+void Cases::StartDropOfReadyReplica()
 {
     auto & test = GetScenarioTest();
 
@@ -470,7 +506,37 @@ BOOST_AUTO_TEST_CASE(StartDropOfReadyReplica)
         });
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestInMemoryCommitsSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestInMemoryCommitsSuite/GetLSN_Initial"_test = [] { Cases().GetLSN_Initial(); };
+    "StateMachine/TestInMemoryCommitsSuite/GetLSN_Retry"_test = [] { Cases().GetLSN_Retry(); };
+    "StateMachine/TestInMemoryCommitsSuite/ReplicatorGetStatusReply_Secondary"_test = [] { Cases().ReplicatorGetStatusReply_Secondary(); };
+    "StateMachine/TestInMemoryCommitsSuite/Deactivate_Initial"_test = [] { Cases().Deactivate_Initial(); };
+    "StateMachine/TestInMemoryCommitsSuite/Deactivate_Deactivate"_test = [] { Cases().Deactivate_Deactivate(); };
+    "StateMachine/TestInMemoryCommitsSuite/Activate_Initial"_test = [] { Cases().Activate_Initial(); };
+    "StateMachine/TestInMemoryCommitsSuite/Activate_Retry"_test = [] { Cases().Activate_Retry(); };
+    "StateMachine/TestInMemoryCommitsSuite/DoReconfig_InitialPromote"_test = [] { Cases().DoReconfig_InitialPromote(); };
+    "StateMachine/TestInMemoryCommitsSuite/DoReconfig_InitialPromoteWithUpdate"_test = [] { Cases().DoReconfig_InitialPromoteWithUpdate(); };
+    "StateMachine/TestInMemoryCommitsSuite/ReplicatorGetStatusReply_InitialOtherReplicaPending"_test = [] { Cases().ReplicatorGetStatusReply_InitialOtherReplicaPending(); };
+    "StateMachine/TestInMemoryCommitsSuite/FinishPhase1GetLSN_MoveToPhase2"_test = [] { Cases().FinishPhase1GetLSN_MoveToPhase2(); };
+    "StateMachine/TestInMemoryCommitsSuite/FinishPhase1GetLSN_ChangeConfiguration"_test = [] { Cases().FinishPhase1GetLSN_ChangeConfiguration(); };
+    "StateMachine/TestInMemoryCommitsSuite/GetLSNReply_InitialLocalReplicaPending"_test = [] { Cases().GetLSNReply_InitialLocalReplicaPending(); };
+    "StateMachine/TestInMemoryCommitsSuite/GetLSNReply_InitialLocalReplicaNOtPending"_test = [] { Cases().GetLSNReply_InitialLocalReplicaNOtPending(); };
+    "StateMachine/TestInMemoryCommitsSuite/GetLSNReply_InitialLocalReplicaPendingRemoteReplicaDropped"_test = [] { Cases().GetLSNReply_InitialLocalReplicaPendingRemoteReplicaDropped(); };
+    "StateMachine/TestInMemoryCommitsSuite/DeactivateReply_DeactivationInfoUpdate_Phase2"_test = [] { Cases().DeactivateReply_DeactivationInfoUpdate_Phase2(); };
+    "StateMachine/TestInMemoryCommitsSuite/DeactivateReply_DeactivationInfoUpdate_Phase3"_test = [] { Cases().DeactivateReply_DeactivationInfoUpdate_Phase3(); };
+    "StateMachine/TestInMemoryCommitsSuite/DeactivateReply_DeactivationInfoUpdate_Phase0"_test = [] { Cases().DeactivateReply_DeactivationInfoUpdate_Phase0(); };
+    "StateMachine/TestInMemoryCommitsSuite/DeactivateReply_Phase3_InitialWithOtherPending"_test = [] { Cases().DeactivateReply_Phase3_InitialWithOtherPending(); };
+    "StateMachine/TestInMemoryCommitsSuite/DeactivateReply_Phase3_InitialAfterProcessWithOtherRemotePending"_test = [] { Cases().DeactivateReply_Phase3_InitialAfterProcessWithOtherRemotePending(); };
+    "StateMachine/TestInMemoryCommitsSuite/DeactivateReply_Phase3_InitialWithOtherRemoteNotPending"_test = [] { Cases().DeactivateReply_Phase3_InitialWithOtherRemoteNotPending(); };
+    "StateMachine/TestInMemoryCommitsSuite/ActivateReply_Phase4_InitialWithOtherPending"_test = [] { Cases().ActivateReply_Phase4_InitialWithOtherPending(); };
+    "StateMachine/TestInMemoryCommitsSuite/ActivateReply_Phase4_InitialAfterProcessWithOtherRemotePending"_test = [] { Cases().ActivateReply_Phase4_InitialAfterProcessWithOtherRemotePending(); };
+    "StateMachine/TestInMemoryCommitsSuite/ActivateReply_Phase4_InitialWithOtherRemoteNotPending"_test = [] { Cases().ActivateReply_Phase4_InitialWithOtherRemoteNotPending(); };
+    "StateMachine/TestInMemoryCommitsSuite/StartCloseOfReadyReplica"_test = [] { Cases().StartCloseOfReadyReplica(); };
+    "StateMachine/TestInMemoryCommitsSuite/StartDropOfReadyReplica"_test = [] { Cases().StartDropOfReadyReplica(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

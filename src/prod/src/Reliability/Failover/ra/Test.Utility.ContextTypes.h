@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "Common/FileConfigStore.h"
 #include "ServiceModel/CodePackageIdentifier.h"
 #include "Upgrade.OperationTypes.h"

@@ -13,8 +13,9 @@ the `Fabric` executable, static `FabricCommonStatic` and `FabricRuntime`,
 the [native shared libraries](#native-shared-libraries),
 `NetworkInventoryManager`, KTL Logger, `LogicalLog`, `TransactionalReplicator`,
 `TStore`, `ReliableConcurrentQueue`, `ReliableCollectionRuntimeImpl` and
-native tests with CMake 3.28 or newer, Ninja 1.11 or newer, Clang with
-matching `clang-scan-deps`, and libc++ with its C++23 `std.cppm` source.
+native tests with CMake 4.2.x, Ninja 1.11 or newer, Clang with
+matching `clang-scan-deps`, and libc++ with its C++23 module sources and
+`libc++.modules.json` manifest.
 The native build uses C++23 by default, including for code that still uses headers.
 It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
@@ -24,11 +25,15 @@ On Ubuntu 26.04 x86-64, install the build prerequisites and run from the reposit
 ```sh
 sudo apt install git curl zip unzip tar build-essential pkg-config cmake ninja-build clang lld libc++-dev libc++abi-dev \
     liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
-    libboost-dev libcgroup-dev libicu-dev perl
+    libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
 ctest --preset linux-dev --parallel
 ```
+
+When upgrading an existing build from the manual `std` provider, run
+`cmake --fresh --preset linux-dev` once (or use `linux-release` for that
+build tree). CMake detects standard library modules during compiler setup.
 
 For day-to-day development, `linux-dev` uses CMake's `Debug` configuration
 and enables SF's `DBG` code paths. It disables optimization and emits file
@@ -81,11 +86,13 @@ The native build compiles libc++'s `std` interface,
 [opensf.common.xml](../../opensf/modules/common/xml.cppm),
 [opensf.common.serialization](../../opensf/modules/common/serialization.cppm) and
 [opensf.common.json](../../opensf/modules/common/json.cppm) once per build
-tree with the same two-byte `wchar_t` ABI as the consumers. The build uses
-CMake's `CXX_MODULES` file sets rather than the version-specific experimental
-`import std` switch. It looks for `share/libc++/v1/std.cppm` relative to the
-LLVM installation. For a different layout, set `OPENSF_LIBCXX_STD_MODULE`
-to the full path of the matching libc++ module source when configuring.
+tree with the same two-byte `wchar_t` ABI as the consumers.
+`CMAKE_CXX_MODULE_STD` is enabled by default. CMake builds `std` and
+`std.compat` from LLVM's `lib/libc++.modules.json`; OpenSF's own modules
+use `CXX_MODULES` file sets. The [experimental import std gate](../../opensf/cmake/ImportStd.cmake)
+is specific to CMake 4.2.x, so the native build requires that version series.
+For a nonstandard LLVM layout, pass
+`-DCMAKE_CXX_STDLIB_MODULES_JSON=/path/to/libc++.modules.json` on fresh configuration.
 
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
@@ -226,9 +233,9 @@ For scanned objects it also compares Clang's import requirements with
 CMake's module maps. Leave standalone registrations, PAL sources and other
 header-only consumers unscanned when they do not import modules.
 
-`Common/boost-taef.h` provides the test macros but not the trace or formatting
-definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and
-`VERIFY_ARE_EQUAL2`, or tracing for `ENTER`, `LEAVE` and trace calls.
+Native tests import `boost.ut` for registration and assertions. Import
+`opensf.common.formatting` for SF formatting or `opensf.common.tracing`
+for trace calls.
 When a source is compiled by two targets, enable module scanning in both
 CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.cpp).
 
@@ -236,9 +243,8 @@ The native `ServiceModel` library and `ServiceModel.Test` build without
 PCHs. Module scanning is on for both targets, except for six configuration,
 resource and registration sources in the library that need only headers.
 New implementations should import the relevant domain modules rather than
-include `ServiceModel.h`. The Boost parser, serializer, size estimator and
-ModelV2 tests use focused model headers with Common imports because delayed
-module declarations can conflict with Boost's stream templates.
+include `ServiceModel.h`. The parser, serializer, size estimator and
+ModelV2 tests use focused model headers with Common imports.
 
 [opensf.servicemodel.configstores](../../opensf/modules/servicemodel/configstores.cppm)
 owns `PackageConfigStore` and `FileXmlSettingsStore`. Their `.cpp` files are
@@ -352,7 +358,7 @@ its payload modules before expanding the legacy wrapper registrations.
 [QueryResultTypes.h](../../src/prod/src/ServiceModel/QueryResultTypes.h) and
 [EventTypes.h](../../src/prod/src/ServiceModel/EventTypes.h), respectively,
 because Clang otherwise selects delayed libc++ tree templates. The query
-activation round trip runs in `ClusterManager.SingleNode.Test`, which links
+activation round trip runs in `OpenSF.ManagementSubsystem.Test`, which links
 the RepairManager factory required by `QueryResultHelpers::CreateNew`.
 
 The native `Transport` library and `Transport.Test` use target-wide module
@@ -635,20 +641,19 @@ case compares formatting the same SF value via UTF-8 and directly in UTF-16.
 
 ```sh
 cmake --preset linux-release
-cmake --build --preset linux-release --target Common.Test
-(cd out/build/linux-release/src/prod/src/Common/test && \
-    ../../../../../test/Common.Test --run_test=TextTraceWriterTests/PerfTest --log_level=message)
+cmake --build --preset linux-release --target OpenSF.TextTraceWriter.Test
+(cd out/build/linux-release/opensf/tests && ../../test/OpenSF.TextTraceWriter.Test --perf)
 ```
 
 ### Header diagnostics
 
-Clang 21 can suggest private PAL, glibc and Boost.Test headers instead of
+Clang 21 can suggest private PAL and glibc headers instead of
 their public interfaces, or flag `windows.h` as unused when PAL supplies its
 declarations indirectly. Keep the public includes. For those sources, add
 the following argument to the `clang-tidy-21` command:
 
 ```sh
--config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "boost/test/(unit_test(_suite)?|tools/old/interface)[.]hpp;pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
+-config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
 ```
 
 If Clang attributes a SAL annotation to a private PAL header, keep the public
@@ -693,8 +698,17 @@ inputs, not logs or node data left by earlier runs.
 
 ## Test layout
 
-Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
-(`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
+OpenSF unit and integration tests and the inherited native suites use
+[bext-ut](https://github.com/boost-ext/ut). The native build does not need
+system Boost headers or libraries. Use `import boost.ut;`
+after any headers. The module re-exports `std`, so no separate standard
+library import is needed. Register standalone SDK tests in `common/Name.Test.cpp` with
+`add_opensf_test(Name timeout_seconds dependencies...)` in
+[opensf/tests/CMakeLists.txt](../../opensf/tests/CMakeLists.txt). The test
+targets share one compilation of the package's `boost/ut.cppm` and use
+the same libc++ module as Common without linking Common itself.
+
+[OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
 [OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp),
 [OpenSF.AsyncContext.Test](../../opensf/tests/common/AsyncContext.Test.cpp),
 [OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp),
@@ -702,11 +716,13 @@ Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
 [OpenSF.Net.Test](../../opensf/tests/common/Net.Test.cpp)
 do not use the SF test host or require a running cluster under CTest.
 
-The inherited SF suites and cluster integration tests still use Boost.Test.
-The [test registrations](../../opensf/tests/CMakeLists.txt) also add OpenSF
-cases to the existing Common, Transport and Cluster Manager suites. The KTL
-timer test uses the KTL build settings. Upstream test sources and changes
-to existing cases stay alongside their components in `src/prod/`.
+For tests that need the native SF test host, use
+`add_sf_test(Name source.cpp CONFIG path/to/fixture.exe.cfg)`.
+Register cases in `boost::ut::suite` with names like `"Suite/Case"_test`.
+Construct a new fixture inside each case, not during registration.
+`LOAD_CONFIG` initializes SF configuration before the tests run;
+`LOAD_TRACING` also loads trace settings. Use `CUSTOM_MAIN` for executables
+with their own `main()`. The KTL timer test uses the KTL build settings.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 The Linux PAL keeps the `InitOnceExecuteOnce` interface and pointer-sized
@@ -738,7 +754,7 @@ cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
 ctest --preset linux-dev -R '^OpenSF\.Synchronization\.Test$'
 ```
 
-The `CommonPrimitivesTests` suite in `Common.Test` exercises the Common lock
+`OpenSF.CommonPrimitives.Test` exercises the Common lock
 and reference-counting implementations.
 
 ## Native shared libraries
@@ -797,6 +813,41 @@ two targets distinguishes them from existing static library targets.
 These are build targets, not a deployment. The service processes need
 runtime IPC and the appropriate activation context. The build does not
 stage system application packages or start a daemon.
+
+## Use the OpenSF SDK as C++23 modules
+
+The native build provides module targets alongside the C++20 header targets.
+Enable scanning on the consuming target and link only the layers it uses:
+
+```cmake
+add_executable(my_service main.cpp)
+set_property(TARGET my_service PROPERTY CXX_SCAN_FOR_MODULES ON)
+target_link_libraries(my_service PRIVATE opensf::runtime_module opensf::net_module)
+```
+
+```cpp
+import std;
+import opensf.runtime;
+import opensf.net;
+```
+
+| CMake target | Import | API |
+| --- | --- | --- |
+| `opensf::com_module` | `opensf.com` | COM ownership, implementation and HRESULT helpers |
+| `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
+| `opensf::asio_module` | `opensf.asio` | TCP sockets, buffers, async reads and writes, timers and experimental channels |
+| `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
+| `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
+| `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
+| `opensf::net_module` | `opensf.net` | Asio thread pool and `use_sender`, re-exporting Asio and stdexec |
+
+[`opensf.asio`](../../opensf/modules/asio.cppm) and
+[`opensf.stdexec`](../../opensf/modules/stdexec.cppm) expose the parts of
+standalone Asio and NVIDIA stdexec used by OpenSF, not the full libraries.
+Use these imports **instead of** including the corresponding OpenSF, Asio,
+`stdexec/` or `exec/` headers in the same translation unit. Include generated
+Fabric headers before imports when using their raw types or macros.
+See [EchoService](../../opensf/samples/EchoService/main.cpp) for a complete example.
 
 ## Author COM objects in C++20
 
@@ -1015,13 +1066,14 @@ ctest --preset linux-dev -R '^OpenSF\.Runtime\.Test$'
 
 ## Use standalone Asio with stdexec
 
-Link `opensf::net` for standalone Asio and `STDEXEC::asioexec`. Use
+Link `opensf::net_module` for standalone Asio and `STDEXEC::asioexec`
+(`opensf::net` for C++20 header consumers). Use
 `exec::asio::use_sender` as the completion token to await network I/O and
 OpenSF COM senders in the same `exec::task`:
 
 ```cpp
-#include <exec/asio/use_sender.hpp>
-#include <exec/task.hpp>
+import std;
+import opensf.net;
 
 exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
 {
@@ -1029,9 +1081,11 @@ exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
 }
 ```
 
-Keep the buffer alive until the operation completes. The samples use the
-[shared TCP server](../../opensf/samples/TcpServer.h) to start tasks on a
-single Asio worker per listener. The server requests stop on that worker and
+Keep the buffer alive until the operation completes. EchoService, CounterService
+and the network test link `OpenSFTcpServer` and `import opensf.samples.tcpserver;`.
+The [module interface](../../opensf/modules/samples/tcpserver.cppm) exposes
+`OpenSF::TcpServer`. Its [implementation](../../opensf/samples/TcpServer.cpp)
+starts tasks on a single Asio worker per listener. The server requests stop on that worker and
 drains the accept loop and all sessions before destroying the scheduler.
 Run the cancellation and shutdown tests without a cluster:
 
@@ -1417,7 +1471,7 @@ its test host together exceeds available memory, [limit build parallelism](#buil
 
 ```sh
 cmake --build --preset linux-dev --target FabricNode.Test
-BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Failover\.Test$' -V
+ctest --preset linux-dev -R '^FabricNode\.Failover\.Test$' -V
 ```
 
 This suite starts three `Fabric` processes on loopback with separate data
@@ -1439,7 +1493,7 @@ network partition.
 
 ```sh
 cmake --build --preset linux-dev --target FabricNode.Test
-BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Quorum\.Test$' -V
+ctest --preset linux-dev -R '^FabricNode\.Quorum\.Test$' -V
 ```
 
 After both secondaries catch up, each case kills them and submits one
@@ -1515,8 +1569,8 @@ The release preset writes the static libraries to
 to build only the core library. The native tests compile the original Linux
 Common, ServiceModel, Transport, Lease, Federation, Client, ImageModel,
 ImageStore, Naming, FM, RA, LoadBalancing, Replication, ServiceGroup and TcpServiceCommunication
-test source lists. Each
-Boost.Test executable reads its own `.exe.cfg` file next to the binary instead
+test source lists. Each executable using the SF test host reads its own
+`.exe.cfg` file next to the binary instead
 of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
 fixtures staged in its CTest working directory. `Lease.Test` uses localhost
 ports 20018 and 20019 and takes about 65 seconds per address family because
@@ -1531,17 +1585,18 @@ cases are built but excluded from the default run:
   installation tests that write to the user's CoreFX store.
 - Transport: dual and wildcard/hostname listeners, TCP drain and connection
   throttle stress tests. The original manual cross-platform and CA-signed
-  certificate suites remain disabled by Boost.Test.
+  certificate suites are also opt-in.
 - ImageStore: `TestParallelUploads` and `TestParallelUploadsAndDownloads`
   create and copy multi-gigabyte files. The parallel archive download test
   runs by default.
 
-To run an opt-in case, invoke its executable with `--run_test` from the
-corresponding working directory, for example:
+The `manual` tag excludes these cases from default runs. Use
+`--list-test-names-only` to list a suite's cases. To run one, pass its
+full name from the corresponding working directory, for example:
 
 ```sh
 (cd out/build/linux-release/src/prod/src/Common/test &&
-    ../../../../../test/Common.Test --run_test=TimerTests/ScaleTest)
+    ../../../../../test/Common.Test TimerTests/ScaleTest)
 ```
 
 KTL coverage remains selective. `Common.Test` runs `KtlProxyTestSuite` to
@@ -1566,7 +1621,7 @@ Use `client/ConnectionTypes.h` for connection settings and transport types,
 for the concrete client. Keep `client/client.h`, `client/Client.Internal.h`
 and `ClientServerTransport.external.h` out of migrated sources.
 `SfApiModules` provides `opensf.api.proxies` and `opensf.api.transactions`
-to both the API wrappers and `Client.Test`.
+to the API wrappers, `Client.Test` and `OpenSF.ComTransaction.Test`.
 
 The FabricClient DLL uses
 [`opensf.fabricclient.callbacks`](../../opensf/modules/fabricclient/callbacks.cppm)
@@ -1627,8 +1682,8 @@ archive downloads and `.sfpkg` creation and expansion. These tests do not
 require a cluster or an Azure account.
 
 ```sh
-cmake --build --preset linux-release --target Client.Test ImageModel.Test ImageStore.Test
-ctest --preset linux-release -R '^(Client|ImageModel|ImageStore)\.Test$'
+cmake --build --preset linux-release --target Client.Test OpenSF.ComTransaction.Test ImageModel.Test ImageStore.Test
+ctest --preset linux-release -R '^(Client|OpenSF\.ComTransaction|ImageModel|ImageStore)\.Test$'
 ```
 
 ## Naming
@@ -1751,13 +1806,13 @@ These definitions do not start the corresponding service agents, managed
 services or container backends.
 
 ```sh
-cmake --build --preset linux-dev --target ClusterManager.SingleNode.Test
-ctest --preset linux-dev -R '^ClusterManager\.SingleNode\.Test$'
+cmake --build --preset linux-dev --target ClusterManager.SingleNode.Test OpenSF.ManagementSubsystem.Test
+ctest --preset linux-dev -R '^(ClusterManager\.SingleNode|OpenSF\.ManagementSubsystem)\.Test$'
 ```
 
-The suite covers service-name serialization, package reference counting,
+The inherited suite covers service-name serialization, package reference counting,
 temporary directory cleanup, health policies and upgrade API conversions.
-It also checks the configured Cluster Manager service description and the
+`OpenSF.ManagementSubsystem.Test` checks the configured Cluster Manager service description and the
 node health threshold. Seven inherited cases that launch the external
 managed ImageBuilder are excluded from CTest. Despite the suite name,
 these tests do not boot a FabricNode.
@@ -1847,7 +1902,7 @@ without pulling in the subsystem.
 
 ```sh
 cmake --build --preset linux-dev --target FabricNode.Test
-BOOST_TEST_LOG_LEVEL=message ctest --preset linux-dev -R '^FabricNode\.Hosting\.Test$' -V
+ctest --preset linux-dev -R '^FabricNode\.Hosting\.Test$' -V
 ```
 
 The test launches `Fabric` and a separate [C++ service host](../../opensf/tests/hosting/StatelessTestHost.cpp).
@@ -1885,8 +1940,8 @@ index. Use `SubsystemTypes.h` for subsystem wiring rather than
 Native `objects_FailoverCommon` scans all implementations for modules and
 uses no PCH. [opensf.failover.requests](../../opensf/modules/failover/requests.cppm)
 shares FM identity, node-up package selection and retry declarations with
-RA tests. It forward declares the serialized values so Boost's stream
-templates do not depend on KTL's delayed parsing. Include
+RA tests. It forward declares serialized values to avoid a dependency on
+KTL's delayed parsing. Include
 [FailoverUnitIdTypes.h](../../src/prod/src/ServiceModel/reliability/failover/FailoverUnitIdTypes.h)
 when a test needs the complete partition identifier.
 
@@ -1921,8 +1976,7 @@ and PCH injection off for both compilations. Do not include `stdafx.h`,
 `fm.public.h` or `FM.Internal.h` in module consumers.
 
 Native `objects_FailoverRA` and `RA.Test` also build without PCHs. Both
-scan target-wide except for the standalone Boost initialization function
-in `stdafx.cpp`. Do not include `Ra.Stdafx.h`, `stdafx.h`, `ra.public.h`,
+scan target-wide. Do not include `Ra.Stdafx.h`, `stdafx.h`, `ra.public.h`,
 `RA.Internal.h` or `RATestHeaders.h` in these targets.
 
 The [RA interfaces](../../opensf/modules/failover/ra) share scheduling,
@@ -1935,9 +1989,8 @@ and `ProxyEventSource.cpp`, and preserve the explicit state labels, especially
 
 For tests, import `opensf.failover.ra.testing` for assertions, clocks and
 update fixtures, or `opensf.failover.ra.scenarios` for message-driven
-scenarios. Keep `Common/boost-taef.h` in each test for registration macros.
-The scenarios module instantiates representative message, verification,
-entity and Boost.Test templates before import. For tests needing concrete types from delayed
+scenarios. The scenarios module instantiates representative message,
+verification and entity templates before import. For tests needing concrete types from delayed
 templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
 stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
 `Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).
@@ -1982,7 +2035,7 @@ Native `LoadBalancing.Test` scans all 19 sources without a PCH. Use
 the mock Failover Manager and `PLBConfigScope.h` for scoped PLB settings.
 Import `opensf.failover.config` when a test adjusts failover settings.
 The suite runs the original Linux placement and balancing tests in their
-default configuration using the shared Boost.Test host. Allow about two
+default configuration using the shared native test host. Allow about two
 minutes for this suite in Debug; its CTest timeout is four minutes. `FM.Test` covers
 configuration, throttling, rebuild, state transitions and service and failover
 unit caches. `RA.Test` exercises reconfiguration, replica lifecycle, queries,
@@ -2088,13 +2141,13 @@ transactions. They do not test power loss or distributed failover.
 ## Transport, TCP service communication and Federation
 
 `Transport.Test` covers message serialization, IPC, TCP, TLS and encrypted
-lease traffic. Its loopback check sends a serialized ServiceModel application
+lease traffic. `OpenSF.TcpLoopback.Test` sends a serialized ServiceModel application
 identifier to an ephemeral port on `127.0.0.1` and verifies the reply's
-payload and request ID. To run the Transport suite alone:
+payload and request ID. To run both Transport suites:
 
 ```sh
-cmake --build --preset linux-release --target Transport.Test
-ctest --preset linux-release -R '^Transport\.Test$'
+cmake --build --preset linux-release --target Transport.Test OpenSF.TcpLoopback.Test
+ctest --preset linux-release -R '^(Transport|OpenSF\.TcpLoopback)\.Test$'
 ```
 
 `TcpServiceCommunication.Test` runs the native and COM listener/client suites

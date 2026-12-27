@@ -9,7 +9,6 @@
 #include "Common/StringUtility.h"
 #include "Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h"
 #include "api/definitions/IServiceCommunicationClientFactory.h"
-#include <synchapi.h>
 #include "Common/BatchJobQueue.h"
 #include "Common/Global.h"
 #include "Communication/TcpServiceCommunication/ServiceCommunicationClientFactory.h"
@@ -23,10 +22,6 @@ using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Communication::TcpServiceCommunication;
-
-INIT_ONCE ComFabricTransportClientFactory::initOnce_;
-Global<ComFabricTransportClientFactory> ComFabricTransportClientFactory::singeltoncomFabricTransportClientFactory;
-
 
 ComFabricTransportClientFactory::ComFabricTransportClientFactory( /* [in] */ __RPC__in  IFabricTransportMessageDisposer *disposeProcessor)
 {
@@ -49,27 +44,10 @@ ComFabricTransportClientFactory::~ComFabricTransportClientFactory()
 {
 }
 
-
-
-BOOL CALLBACK ComFabricTransportClientFactory::InitalizeComFabricTransportClientFactory(PINIT_ONCE, PVOID parameter, PVOID *)
-{
-
-    singeltoncomFabricTransportClientFactory = make_global<ComFabricTransportClientFactory>(reinterpret_cast<IFabricTransportMessageDisposer*>(parameter));
-    return TRUE;
-}
-
 ComFabricTransportClientFactory& ComFabricTransportClientFactory::GetComFabricTransportClientFactory(/* [in] */ __RPC__in  IFabricTransportMessageDisposer *disposeProcessor)
 {
-    PVOID lpContext = NULL;
-    BOOL result = InitOnceExecuteOnce(
-        &initOnce_,
-        InitalizeComFabricTransportClientFactory,
-        disposeProcessor,
-        &lpContext);
-
-    ASSERT_IF(!result, "Failed to initialize ServiceCommunicationListenerFactory");
-
-    return *(singeltoncomFabricTransportClientFactory);
+    static auto factory = make_global<ComFabricTransportClientFactory>(disposeProcessor);
+    return *factory;
 }
 
 

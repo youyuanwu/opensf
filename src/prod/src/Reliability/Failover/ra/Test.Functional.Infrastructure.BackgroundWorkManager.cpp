@@ -6,8 +6,11 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -50,7 +53,7 @@ public:
     {
         UNREFERENCED_PARAMETER(ra);
         TestLog::WriteInfo(wformatString("ProcessLastContext {0}", millisecondsToTakeToProcess).c_str());
-        VERIFY_IS_TRUE(!ThreadpoolCallbacks.IsEmpty, L"Expected a context to complete");
+        expect(!ThreadpoolCallbacks.IsEmpty) << "Expected a context to complete" << fatal;
         millisecondsToTakeToProcess_ = millisecondsToTakeToProcess;
         ThreadpoolCallbacks.ExecuteLastAndPop(ra);
     }
@@ -59,8 +62,8 @@ public:
     {
         TestLog::WriteInfo(wformatString("Verify. ExpectedEnqueues {0}. ActualEnqueues {1}. ExpectedExecution {2}. ActualExecution {3}", expectedEnqueues, enqueueTimeStamps_.size(), expectedExecution, workFunctionExecutionTimestamps_.size()).c_str());
 
-        VERIFY_ARE_EQUAL(expectedEnqueues, static_cast<int>(enqueueTimeStamps_.size()), L"Expected enqueues mismatch");
-        VERIFY_ARE_EQUAL(expectedExecution, static_cast<int>(workFunctionExecutionTimestamps_.size()), L"Expected exec mismatch");
+        expect(expectedEnqueues == static_cast<int>(enqueueTimeStamps_.size())) << "Expected enqueues mismatch" << fatal;
+        expect(expectedExecution == static_cast<int>(workFunctionExecutionTimestamps_.size())) << "Expected exec mismatch" << fatal;
     }
 
     bool TryVerify(int expectedEnqueues, int expectedExecution)
@@ -91,10 +94,10 @@ int ThreadpoolStubEx::millisecondsToTakeToProcess_;
 class TestBackgroundWorkManager
 {
 protected:
-    TestBackgroundWorkManager() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestBackgroundWorkManager() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestBackgroundWorkManager() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestBackgroundWorkManager() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     UnitTestContextUPtr utContext_;
     unique_ptr<BackgroundWorkManager> bgm_;
@@ -146,7 +149,7 @@ protected:
 
             wstring text2 = wformatString("abs(delta) {0}. Comparing to {1}. isLessThan {2}", delta, compareTo, isLessThan); 
             TestLog::WriteInfo(Common::wformatString("{0}", text2));
-            VERIFY_IS_TRUE(delta < compareTo);
+            expect(delta < compareTo) << fatal;
         }
     }
 
@@ -183,11 +186,27 @@ bool TestBackgroundWorkManager::TestCleanup()
 	return utContext_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(Functional)
+namespace Functional
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestBackgroundWorkManagerSuite,TestBackgroundWorkManager)
+namespace TestBackgroundWorkManagerSuite
+{
+struct Cases : TestBackgroundWorkManager
+{
+    void FirstRequestCausesEnqueueFunctionToBeCalledImmediately();
+    void RequestAndProcessExecutesWorkFunction();
+    void MultipleEnqueuesWithoutExecutionCauseOnlyOneContextToBeEnqueued();
+    void RequestProcessAndThenRequestAfterMinIntervalCausesSecondRequestToBeEnqueuedImmediately();
+    void RequestProcessAndThenRequestBeforeMinIntervalCausesSecondRequestToBeEnqueuedAfterADelay();
+    void RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedImmediatelyAfterWorkIsDoneIfProcessingTookLongerThanMinRetryInterval();
+    void RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedAfterWaitIfProcessingTookLessThanMinRetryInterval();
+    void RequestRequestProcessProcessShouldCauseTwoExecutions();
+    void MultipleCloseSucceeds();
+    void RequestingAfterCloseIsNoOp();
+    void ClosingWhileTimerIsArmedDoesNotCauseCb();
+};
 
-BOOST_AUTO_TEST_CASE(FirstRequestCausesEnqueueFunctionToBeCalledImmediately)
+void Cases::FirstRequestCausesEnqueueFunctionToBeCalledImmediately()
 {
     GetConfigEntry().Test_SetValue(TimeSpan::MaxValue);
     StopwatchTime start = Stopwatch::Now();
@@ -197,7 +216,7 @@ BOOST_AUTO_TEST_CASE(FirstRequestCausesEnqueueFunctionToBeCalledImmediately)
     VerifyTimeLessThan(tp_->enqueueTimeStamps_[0], start, InstantaneousTimeSpan);        
 }
 
-BOOST_AUTO_TEST_CASE(RequestAndProcessExecutesWorkFunction)
+void Cases::RequestAndProcessExecutesWorkFunction()
 {
     bgm_->Request(ActivityId1);
 
@@ -209,7 +228,7 @@ BOOST_AUTO_TEST_CASE(RequestAndProcessExecutesWorkFunction)
     Verify::VectorStrict(tp_->activityIds_, ActivityId1);
 }
     
-BOOST_AUTO_TEST_CASE(MultipleEnqueuesWithoutExecutionCauseOnlyOneContextToBeEnqueued)
+void Cases::MultipleEnqueuesWithoutExecutionCauseOnlyOneContextToBeEnqueued()
 {
     // simulate 100 threads requesting execution without anyone actually executing
     const int enqueueCount = 100;
@@ -241,7 +260,7 @@ BOOST_AUTO_TEST_CASE(MultipleEnqueuesWithoutExecutionCauseOnlyOneContextToBeEnqu
     Verify::VectorStrict(tp_->activityIds_, ActivityId1);
 }
 
-BOOST_AUTO_TEST_CASE(RequestProcessAndThenRequestAfterMinIntervalCausesSecondRequestToBeEnqueuedImmediately)
+void Cases::RequestProcessAndThenRequestAfterMinIntervalCausesSecondRequestToBeEnqueuedImmediately()
 {
     bgm_->Request(ActivityId1);
 
@@ -279,7 +298,7 @@ BOOST_AUTO_TEST_CASE(RequestProcessAndThenRequestAfterMinIntervalCausesSecondReq
     Verify::VectorStrict(tp_->activityIds_, ActivityId1, ActivityId2);
 }
 
-BOOST_AUTO_TEST_CASE(RequestProcessAndThenRequestBeforeMinIntervalCausesSecondRequestToBeEnqueuedAfterADelay)
+void Cases::RequestProcessAndThenRequestBeforeMinIntervalCausesSecondRequestToBeEnqueuedAfterADelay()
 {
     bgm_->Request(ActivityId1);
 
@@ -308,7 +327,7 @@ BOOST_AUTO_TEST_CASE(RequestProcessAndThenRequestBeforeMinIntervalCausesSecondRe
     VerifyTimeGreaterThan(tp_->enqueueTimeStamps_[1], start, InstantaneousTimeSpan);
 }
 
-BOOST_AUTO_TEST_CASE(RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedImmediatelyAfterWorkIsDoneIfProcessingTookLongerThanMinRetryInterval)
+void Cases::RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedImmediatelyAfterWorkIsDoneIfProcessingTookLongerThanMinRetryInterval()
 {
     bgm_->Request(ActivityId1);
 
@@ -338,7 +357,7 @@ BOOST_AUTO_TEST_CASE(RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnq
     Verify::VectorStrict(tp_->activityIds_, ActivityId1, ActivityId2);
 }
 
-BOOST_AUTO_TEST_CASE(RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedAfterWaitIfProcessingTookLessThanMinRetryInterval)
+void Cases::RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedAfterWaitIfProcessingTookLessThanMinRetryInterval()
 {
     bgm_->Request(ActivityId1);
 
@@ -366,7 +385,7 @@ BOOST_AUTO_TEST_CASE(RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnq
     VerifyTimeGreaterThan(tp_->enqueueTimeStamps_[1], start, InstantaneousTimeSpan);
 }    
     
-BOOST_AUTO_TEST_CASE(RequestRequestProcessProcessShouldCauseTwoExecutions)
+void Cases::RequestRequestProcessProcessShouldCauseTwoExecutions()
 {
     bgm_->Request(ActivityId1);
         
@@ -387,14 +406,14 @@ BOOST_AUTO_TEST_CASE(RequestRequestProcessProcessShouldCauseTwoExecutions)
     Verify::VectorStrict(tp_->activityIds_, ActivityId1, ActivityId2);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleCloseSucceeds)
+void Cases::MultipleCloseSucceeds()
 {
     bgm_->Close();
 
     bgm_->Close();
 }
 
-BOOST_AUTO_TEST_CASE(RequestingAfterCloseIsNoOp)
+void Cases::RequestingAfterCloseIsNoOp()
 {
     bgm_->Close();
 
@@ -403,7 +422,7 @@ BOOST_AUTO_TEST_CASE(RequestingAfterCloseIsNoOp)
     tp_->Verify(0, 0);
 }
 
-BOOST_AUTO_TEST_CASE(ClosingWhileTimerIsArmedDoesNotCauseCb)
+void Cases::ClosingWhileTimerIsArmedDoesNotCauseCb()
 {
     bgm_->Request(ActivityId1);
 
@@ -432,6 +451,21 @@ BOOST_AUTO_TEST_CASE(ClosingWhileTimerIsArmedDoesNotCauseCb)
     tp_->Verify(1, 1);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Functional/TestBackgroundWorkManagerSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Functional/TestBackgroundWorkManagerSuite/FirstRequestCausesEnqueueFunctionToBeCalledImmediately"_test = [] { Cases().FirstRequestCausesEnqueueFunctionToBeCalledImmediately(); };
+    "Functional/TestBackgroundWorkManagerSuite/RequestAndProcessExecutesWorkFunction"_test = [] { Cases().RequestAndProcessExecutesWorkFunction(); };
+    "Functional/TestBackgroundWorkManagerSuite/MultipleEnqueuesWithoutExecutionCauseOnlyOneContextToBeEnqueued"_test = [] { Cases().MultipleEnqueuesWithoutExecutionCauseOnlyOneContextToBeEnqueued(); };
+    "Functional/TestBackgroundWorkManagerSuite/RequestProcessAndThenRequestAfterMinIntervalCausesSecondRequestToBeEnqueuedImmediately"_test = [] { Cases().RequestProcessAndThenRequestAfterMinIntervalCausesSecondRequestToBeEnqueuedImmediately(); };
+    "Functional/TestBackgroundWorkManagerSuite/RequestProcessAndThenRequestBeforeMinIntervalCausesSecondRequestToBeEnqueuedAfterADelay"_test = [] { Cases().RequestProcessAndThenRequestBeforeMinIntervalCausesSecondRequestToBeEnqueuedAfterADelay(); };
+    "Functional/TestBackgroundWorkManagerSuite/RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedImmediatelyAfterWorkIsDoneIfProcessingTookLongerThanMinRetryInterval"_test = [] { Cases().RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedImmediatelyAfterWorkIsDoneIfProcessingTookLongerThanMinRetryInterval(); };
+    "Functional/TestBackgroundWorkManagerSuite/RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedAfterWaitIfProcessingTookLessThanMinRetryInterval"_test = [] { Cases().RequestRequestAndThenProcessShouldCauseSecondRequestToBeEnqueuedAfterWaitIfProcessingTookLessThanMinRetryInterval(); };
+    "Functional/TestBackgroundWorkManagerSuite/RequestRequestProcessProcessShouldCauseTwoExecutions"_test = [] { Cases().RequestRequestProcessProcessShouldCauseTwoExecutions(); };
+    "Functional/TestBackgroundWorkManagerSuite/MultipleCloseSucceeds"_test = [] { Cases().MultipleCloseSucceeds(); };
+    "Functional/TestBackgroundWorkManagerSuite/RequestingAfterCloseIsNoOp"_test = [] { Cases().RequestingAfterCloseIsNoOp(); };
+    "Functional/TestBackgroundWorkManagerSuite/ClosingWhileTimerIsArmedDoesNotCauseCb"_test = [] { Cases().ClosingWhileTimerIsArmedDoesNotCauseCb(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

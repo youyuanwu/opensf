@@ -14,8 +14,6 @@
 #include "Transport/TcpTransportUtility.h"
 #endif
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationListenerFactory.h"
 #include "Transport/Message.h"
@@ -24,9 +22,12 @@
 #include "api/wrappers/ComFabricServiceCommunicationListenerFactory.h"
 #include "api/wrappers/ComFabricServiceCommunicationClientFactory.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.communication.tcp.protocol;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Communication
 {
@@ -239,9 +240,22 @@ namespace Communication
 
         };
 
-        BOOST_FIXTURE_TEST_SUITE(ComFabricServiceCommunicationTestSuite, ComFabricServiceCommunicationTest)
+        namespace ComFabricServiceCommunicationTestSuite
+        {
+        struct Cases : ComFabricServiceCommunicationTest
+        {
+            void ClientServiceUnSecuredCommunicationTest();
+            void ComCientConnectionEventHandlerTest();
+            void ComServiceNotificationTest();
+            void NonZeroPortListenAddressTest();
+            void SimpleClientServiceCommunicationTest();
+            void InvalidServiceAddressTest();
+            void InvalidServicePathTest();
+            void SettingsValidationFailedTest();
+            void MessageTooLargeTest();
+        };
 
-            BOOST_AUTO_TEST_CASE(ClientServiceUnSecuredCommunicationTest)
+            void Cases::ClientServiceUnSecuredCommunicationTest()
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
             //Message to be send
@@ -279,22 +293,22 @@ namespace Communication
                 /* [in] */  timeoutMilliseconds,
                 /* [in] */ waiter.GetRawPointer(),
                 context.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(waiter->WaitOne(15000));
+            expect(SUCCEEDED(hr)) << fatal;
+            expect(waiter->WaitOne(15000)) << fatal;
             hr = client->EndRequest(context.GetRawPointer(), reply.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
+            expect(SUCCEEDED(hr)) << fatal;
             auto buffer = reply->Get_Headers();
-            VERIFY_IS_TRUE(buffer->BufferSize == 5);
+            expect(buffer->BufferSize == 5) << fatal;
             auto bodybuffer = reply->Get_Body();
-            VERIFY_IS_TRUE(bodybuffer->BufferSize == replyMsgSize);
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
+            expect(bodybuffer->BufferSize == replyMsgSize) << fatal;
+            expect(SUCCEEDED(hr)) << fatal;
             listener->Abort();
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
 #if !defined(PLATFORM_UNIX)
-        BOOST_AUTO_TEST_CASE(ComCientConnectionEventHandlerTest)
+        void Cases::ComCientConnectionEventHandlerTest()
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
@@ -337,11 +351,11 @@ namespace Communication
                 /* [in] */  timeoutMilliseconds,
                 /* [in] */ waiter.GetRawPointer(),
                 context.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(waiter->WaitOne(15000));
+            expect(SUCCEEDED(hr)) << fatal;
+            expect(waiter->WaitOne(15000)) << fatal;
             hr = client->EndRequest(context.GetRawPointer(), reply.InitializationAddress());
-            VERIFY_IS_TRUE(clientEventhandler->WaitForConnectEvent(TimeSpan::FromSeconds(15)), L"Client got Connected");
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
+            expect(clientEventhandler->WaitForConnectEvent(TimeSpan::FromSeconds(15))) << "Client got Connected" << fatal;
+            expect(SUCCEEDED(hr)) << fatal;
             auto callbackChannel = connectionhandler->getClientConnection();
             //Send Notification Message
             ComPointer<IFabricAsyncOperationContext> closecontext;
@@ -349,9 +363,9 @@ namespace Communication
             //Close the Listener
             hr = listener->BeginClose(waiter.GetRawPointer(),
                 closecontext.InitializationAddress());
-            VERIFY_IS_TRUE(waiter->WaitOne(10000));
+            expect(waiter->WaitOne(10000)) << fatal;
             hr = listener->EndClose(closecontext.GetRawPointer());
-            VERIFY_IS_TRUE(SUCCEEDED(hr), L"Listener got Closed");
+            expect(SUCCEEDED(hr)) << "Listener got Closed" << fatal;
             //Send the msg from client to listener
             ComPointer<IFabricServiceCommunicationMessage>  secondreply;
 
@@ -362,16 +376,16 @@ namespace Communication
                 /* [in] */  timeoutMilliseconds,
                 /* [in] */ waiter.GetRawPointer(),
                 sendcontext.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(waiter->WaitOne(15000));
+            expect(SUCCEEDED(hr)) << fatal;
+            expect(waiter->WaitOne(15000)) << fatal;
             hr = client->EndRequest(sendcontext.GetRawPointer(), secondreply.InitializationAddress());
-            VERIFY_IS_FALSE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(clientEventhandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(2)), L"Client got Disonnected");
+            expect(!(SUCCEEDED(hr))) << fatal;
+            expect(clientEventhandler->WaitForDisconnectEvent(TimeSpan::FromSeconds(2))) << "Client got Disonnected" << fatal;
             listener->Abort();
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
         }
 
-        BOOST_AUTO_TEST_CASE(ComServiceNotificationTest)
+        void Cases::ComServiceNotificationTest()
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
@@ -411,10 +425,10 @@ namespace Communication
                 /* [in] */  timeoutMilliseconds,
                 /* [in] */ waiter.GetRawPointer(),
                 context.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(waiter->WaitOne(15000));
+            expect(SUCCEEDED(hr)) << fatal;
+            expect(waiter->WaitOne(15000)) << fatal;
             hr = client->EndRequest(context.GetRawPointer(), reply.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
+            expect(SUCCEEDED(hr)) << fatal;
             auto callbackChannel = connectionhandler->getClientConnection();
             //Send Notification Message
             ComPointer<IFabricAsyncOperationContext> notificationcontext;
@@ -427,19 +441,19 @@ namespace Communication
                 /* [in] */  timeoutMilliseconds,
                 /* [in] */ waiter.GetRawPointer(),
                 notificationcontext.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(waiter->WaitOne(15000));
+            expect(SUCCEEDED(hr)) << fatal;
+            expect(waiter->WaitOne(15000)) << fatal;
 
             hr = callbackChannel->EndRequest(notificationcontext.GetRawPointer(), notificationreply.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
+            expect(SUCCEEDED(hr)) << fatal;
             auto replybuffer = notificationreply->Get_Body();
-            VERIFY_IS_TRUE(replybuffer->BufferSize == replyMsgSize);
+            expect(replybuffer->BufferSize == replyMsgSize) << fatal;
             listener->Abort();
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
 
         }
 #endif
-        BOOST_AUTO_TEST_CASE(NonZeroPortListenAddressTest)
+        void Cases::NonZeroPortListenAddressTest()
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
@@ -465,14 +479,14 @@ namespace Communication
 
             wstring address = serverAddress->get_String();
             wstring shouldbeAddress = Common::wformatString("127.0.0.1:{0}+{1}", port, pathWithDelimiter);
-            VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(address, shouldbeAddress));
+            expect(StringUtility::AreEqualCaseInsensitive(address, shouldbeAddress)) << fatal;
             listener->Abort();
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
 #if !defined(PLATFORM_UNIX)
-        BOOST_AUTO_TEST_CASE(SimpleClientServiceCommunicationTest)
+        void Cases::SimpleClientServiceCommunicationTest()
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
@@ -512,22 +526,22 @@ namespace Communication
                 /* [in] */  timeoutMilliseconds,
                 /* [in] */ waiter.GetRawPointer(),
                 context.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(waiter->WaitOne(15000));
+            expect(SUCCEEDED(hr)) << fatal;
+            expect(waiter->WaitOne(15000)) << fatal;
             hr = client->EndRequest(context.GetRawPointer(), reply.InitializationAddress());
             auto errorCode = ErrorCode::FromHResult(hr);
-            VERIFY_IS_TRUE(SUCCEEDED(hr), L"Client got reply");
+            expect(SUCCEEDED(hr)) << "Client got reply" << fatal;
             auto buffer = reply->Get_Headers();
-            VERIFY_IS_TRUE(buffer->BufferSize == 5);
+            expect(buffer->BufferSize == 5) << fatal;
             auto bodybuffer = reply->Get_Body();
-            VERIFY_IS_TRUE(bodybuffer->BufferSize == replyMsgSize);
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
+            expect(bodybuffer->BufferSize == replyMsgSize) << fatal;
+            expect(SUCCEEDED(hr)) << fatal;
             listener->Abort();
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
 
         }
 #endif
-        BOOST_AUTO_TEST_CASE(InvalidServiceAddressTest)
+        void Cases::InvalidServiceAddressTest()
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
@@ -544,14 +558,14 @@ namespace Communication
                 nullptr,
                 nullptr,
                 listener.InitializationAddress());
-            VERIFY_IS_FALSE(hr == S_OK);
+            expect(!(hr == S_OK)) << fatal;
             auto errorCode = ErrorCode::FromHResult(hr);
-            VERIFY_IS_TRUE(errorCode.IsError(ErrorCodeValue::ArgumentNull));
+            expect(errorCode.IsError(ErrorCodeValue::ArgumentNull)) << fatal;
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
 
         }
 
-        BOOST_AUTO_TEST_CASE(InvalidServicePathTest)
+        void Cases::InvalidServicePathTest()
         {
             auto partitionId = Guid::NewGuid();
             ComPointer<IFabricServiceCommunicationListener> listener;
@@ -566,12 +580,12 @@ namespace Communication
                 nullptr,
                 nullptr,
                 listener.InitializationAddress());
-            VERIFY_IS_FALSE(hr == S_OK);
+            expect(!(hr == S_OK)) << fatal;
             auto errorCode = ErrorCode::FromHResult(hr);
-            VERIFY_IS_TRUE(errorCode.IsError(ErrorCodeValue::InvalidArgument));
+            expect(errorCode.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
         }
 
-        BOOST_AUTO_TEST_CASE(SettingsValidationFailedTest)
+        void Cases::SettingsValidationFailedTest()
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
             auto partitionId = Guid::NewGuid();
@@ -587,13 +601,13 @@ namespace Communication
                 nullptr,
                 nullptr,
                 listener.InitializationAddress());
-            VERIFY_IS_FALSE(hr == S_OK);
+            expect(!(hr == S_OK)) << fatal;
             auto errorCode = ErrorCode::FromHResult(hr);
-            VERIFY_IS_TRUE(errorCode.IsError(ErrorCodeValue::InvalidArgument));
+            expect(errorCode.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
         }
 #if !defined(PLATFORM_UNIX)
-        BOOST_AUTO_TEST_CASE(MessageTooLargeTest)
+        void Cases::MessageTooLargeTest()
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
@@ -633,16 +647,35 @@ namespace Communication
                 /* [in] */  timeoutMilliseconds,
                 /* [in] */ waiter.GetRawPointer(),
                 context.InitializationAddress());
-            VERIFY_IS_TRUE(SUCCEEDED(hr));
-            VERIFY_IS_TRUE(waiter->WaitOne(15000));
+            expect(SUCCEEDED(hr)) << fatal;
+            expect(waiter->WaitOne(15000)) << fatal;
             hr = client->EndRequest(context.GetRawPointer(), reply.InitializationAddress());
             auto errorCode = ErrorCode::FromHResult(hr);
-            VERIFY_IS_TRUE(errorCode.IsError(ErrorCodeValue::MessageTooLarge), L"Message Too Large");
+            expect(errorCode.IsError(ErrorCodeValue::MessageTooLarge)) << "Message Too Large" << fatal;
             listener->Abort();
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
         }
 #endif
-        BOOST_AUTO_TEST_SUITE_END()
+        static const boost::ut::suite<"ComFabricServiceCommunicationTestSuite"> tests = []
+        {
+            using boost::ut::operator""_test;
+            "ComFabricServiceCommunicationTestSuite/ClientServiceUnSecuredCommunicationTest"_test = [] { Cases().ClientServiceUnSecuredCommunicationTest(); };
+#if !defined(PLATFORM_UNIX)
+            "ComFabricServiceCommunicationTestSuite/ComCientConnectionEventHandlerTest"_test = [] { Cases().ComCientConnectionEventHandlerTest(); };
+            "ComFabricServiceCommunicationTestSuite/ComServiceNotificationTest"_test = [] { Cases().ComServiceNotificationTest(); };
+#endif
+            "ComFabricServiceCommunicationTestSuite/NonZeroPortListenAddressTest"_test = [] { Cases().NonZeroPortListenAddressTest(); };
+#if !defined(PLATFORM_UNIX)
+            "ComFabricServiceCommunicationTestSuite/SimpleClientServiceCommunicationTest"_test = [] { Cases().SimpleClientServiceCommunicationTest(); };
+#endif
+            "ComFabricServiceCommunicationTestSuite/InvalidServiceAddressTest"_test = [] { Cases().InvalidServiceAddressTest(); };
+            "ComFabricServiceCommunicationTestSuite/InvalidServicePathTest"_test = [] { Cases().InvalidServicePathTest(); };
+            "ComFabricServiceCommunicationTestSuite/SettingsValidationFailedTest"_test = [] { Cases().SettingsValidationFailedTest(); };
+#if !defined(PLATFORM_UNIX)
+            "ComFabricServiceCommunicationTestSuite/MessageTooLargeTest"_test = [] { Cases().MessageTooLargeTest(); };
+#endif
+        };
+        }
 
             ComPointer<IFabricServiceCommunicationMessage> ComFabricServiceCommunicationTest::CreateSendMessage(int bodySize)
         {
@@ -712,10 +745,9 @@ namespace Communication
             HRESULT hr,
             HRESULT expectedHr)
         {
-            VERIFY_IS_TRUE(hr == expectedHr,
-                wformatString("CheckHRESULT: Expected {0}, got {1}",
+            expect(hr == expectedHr) << Common::formatString("{0}", wformatString("CheckHRESULT: Expected {0}, got {1}",
                     ErrorCode::FromHResult(expectedHr).ErrorCodeValueToString(),
-                    ErrorCode::FromHResult(hr).ErrorCodeValueToString().c_str()).c_str());
+                    ErrorCode::FromHResult(hr).ErrorCodeValueToString().c_str()).c_str()) << fatal;
         }
 
 
@@ -754,7 +786,7 @@ namespace Communication
                 client.InitializationAddress());
 
             if (SUCCEEDED(hr)) {
-                VERIFY_IS_TRUE(hr == S_OK);
+                expect(hr == S_OK) << fatal;
                 CheckHRESULT(hr, S_OK);
             }
             ComPointer<IFabricServiceCommunicationClient2> client3;
@@ -800,7 +832,7 @@ namespace Communication
                 &address, dummyservice.GetRawPointer(),
                 connectionHandler,
                 listener.InitializationAddress());
-            VERIFY_IS_TRUE(hr == S_OK, wformatString("Create Listener Resullt {0}", hr).c_str());
+            expect(hr == S_OK) << Common::formatString("{0}", wformatString("Create Listener Resullt {0}", hr).c_str()) << fatal;
 
             ComPointer<IFabricStringResult> reply;
             ComPointer<IFabricAsyncOperationContext> context;
@@ -812,7 +844,7 @@ namespace Communication
             {
                 delete[] remoteNames;
             }
-            VERIFY_IS_TRUE(hr == S_OK);
+            expect(hr == S_OK) << fatal;
             return reply;
         }
 

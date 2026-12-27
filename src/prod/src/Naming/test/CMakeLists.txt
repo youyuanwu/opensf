@@ -18,7 +18,6 @@ set(NAMING_TEST_SOURCES
 
 if(BUILD_SF_NATIVE)
     add_sf_test(Naming.Test ${NAMING_TEST_SOURCES} RESCAN ${SF_NAMING_TEST_ARCHIVES})
-    set_property(TARGET Naming.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     set_tests_properties(Naming.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts)
     return()
 endif()

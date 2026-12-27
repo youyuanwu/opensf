@@ -5,8 +5,11 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -130,7 +133,7 @@ protected:
 
     void VerifyRetryType(BackgroundWorkRetryType::Enum expected)
     {
-        VERIFY_ARE_EQUAL(expected, result_.RetryType, L"Retrytype");
+        expect(expected == result_.RetryType) << "Retrytype" << fatal;
     }
 
     void UpdateAndDrain(int secondsToAdvanceTime)
@@ -158,11 +161,23 @@ protected:
     StopwatchTime start_;
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestFMMessagePendingEntityListSuite, TestFMMessagePendingEntityList)
+namespace TestFMMessagePendingEntityListSuite
+{
+struct Cases : TestFMMessagePendingEntityList
+{
+    void AllPendingEntitiesAreReturned();
+    void IfThrottledThenFewerEntitiesAreReturned();
+    void EntitiesThatAreNotPendingDoNotReturnError();
+    void WithNoPendingEntitiesRetryTypeIsNone();
+    void WithAllEntitiesEnumeratedRetryTypeIsDeferred();
+    void IfthrottledRetryTypeIsImmediate();
+    void UpdateInvokesOnRetry();
+};
 
-BOOST_AUTO_TEST_CASE(AllPendingEntitiesAreReturned)
+void Cases::AllPendingEntitiesAreReturned()
 {
     AddPendingEntities({ FT1, FT2 });
 
@@ -171,7 +186,7 @@ BOOST_AUTO_TEST_CASE(AllPendingEntitiesAreReturned)
     VerifyEnumeratedEntities({ FT1, FT2 });
 }
 
-BOOST_AUTO_TEST_CASE(IfThrottledThenFewerEntitiesAreReturned)
+void Cases::IfThrottledThenFewerEntitiesAreReturned()
 {
     AddPendingEntities({ FT1, FT2 });
 
@@ -182,7 +197,7 @@ BOOST_AUTO_TEST_CASE(IfThrottledThenFewerEntitiesAreReturned)
     VerifyEnumeratedEntitiesSize(1);
 }
 
-BOOST_AUTO_TEST_CASE(EntitiesThatAreNotPendingDoNotReturnError)
+void Cases::EntitiesThatAreNotPendingDoNotReturnError()
 {
     AddPendingEntities({ FT1, FT2 });
 
@@ -195,14 +210,14 @@ BOOST_AUTO_TEST_CASE(EntitiesThatAreNotPendingDoNotReturnError)
     VerifyEnumeratedEntities({ FT2 });
 }
 
-BOOST_AUTO_TEST_CASE(WithNoPendingEntitiesRetryTypeIsNone)
+void Cases::WithNoPendingEntitiesRetryTypeIsNone()
 {
     Enumerate();
 
     VerifyRetryType(BackgroundWorkRetryType::None);
 }
 
-BOOST_AUTO_TEST_CASE(WithAllEntitiesEnumeratedRetryTypeIsDeferred)
+void Cases::WithAllEntitiesEnumeratedRetryTypeIsDeferred()
 {
     AddPendingEntities({ FT1, FT2 });
 
@@ -211,7 +226,7 @@ BOOST_AUTO_TEST_CASE(WithAllEntitiesEnumeratedRetryTypeIsDeferred)
     VerifyRetryType(BackgroundWorkRetryType::Deferred);
 }
 
-BOOST_AUTO_TEST_CASE(IfthrottledRetryTypeIsImmediate)
+void Cases::IfthrottledRetryTypeIsImmediate()
 {
     AddPendingEntities({ FT1, FT2 });
 
@@ -222,7 +237,7 @@ BOOST_AUTO_TEST_CASE(IfthrottledRetryTypeIsImmediate)
     VerifyRetryType(BackgroundWorkRetryType::Immediate);
 }
 
-BOOST_AUTO_TEST_CASE(UpdateInvokesOnRetry)
+void Cases::UpdateInvokesOnRetry()
 {
     AddPendingEntities({ FT1, FT2 });
 
@@ -235,6 +250,17 @@ BOOST_AUTO_TEST_CASE(UpdateInvokesOnRetry)
     VerifyEnumeratedEntities({});
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestFMMessagePendingEntityListSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestFMMessagePendingEntityListSuite/AllPendingEntitiesAreReturned"_test = [] { Cases().AllPendingEntitiesAreReturned(); };
+    "StateMachine/TestFMMessagePendingEntityListSuite/IfThrottledThenFewerEntitiesAreReturned"_test = [] { Cases().IfThrottledThenFewerEntitiesAreReturned(); };
+    "StateMachine/TestFMMessagePendingEntityListSuite/EntitiesThatAreNotPendingDoNotReturnError"_test = [] { Cases().EntitiesThatAreNotPendingDoNotReturnError(); };
+    "StateMachine/TestFMMessagePendingEntityListSuite/WithNoPendingEntitiesRetryTypeIsNone"_test = [] { Cases().WithNoPendingEntitiesRetryTypeIsNone(); };
+    "StateMachine/TestFMMessagePendingEntityListSuite/WithAllEntitiesEnumeratedRetryTypeIsDeferred"_test = [] { Cases().WithAllEntitiesEnumeratedRetryTypeIsDeferred(); };
+    "StateMachine/TestFMMessagePendingEntityListSuite/IfthrottledRetryTypeIsImmediate"_test = [] { Cases().IfthrottledRetryTypeIsImmediate(); };
+    "StateMachine/TestFMMessagePendingEntityListSuite/UpdateInvokesOnRetry"_test = [] { Cases().UpdateInvokesOnRetry(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

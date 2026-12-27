@@ -3,16 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
+#include "Common/Config.h"
 #include "Common/AsyncOperation.h"
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
 #include "ReplicaCloseModeName.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Federation;
@@ -232,18 +235,47 @@ protected:
     int callbackCount_;
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite, TestMultipleReplicaCloseCompletionCheckAsyncOperation)
+namespace TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite
+{
+struct Cases : TestMultipleReplicaCloseCompletionCheckAsyncOperation
+{
+    void Start_NoReplicasToClose_IsNoOp();
+    void Start_AlreadyClosedReplicas_IsNoOp();
+    void Start_NotClosedReplicas_DoesNotComplete_BeforeSchedule();
+    void Start_NotClosedReplicas_DoesNotComplete_AfterSchedule();
+    void Callback_NotCalled_BeforeSchedule();
+    void Callback_NotCalled_IfCancelledAfterSchedule();
+    void Callback_NotCalled_IfCompleted();
+    void Callback_Called_IfStillPending();
+    void Callback_Called_IfStillPendingMultipleTimes();
+    void ReplicaCompletionReducesNumberOfJobItems();
+    void Timer_IfReplicasClose_Completes();
+    void Timer_IfReplicasNotClose_Completes();
+    void Cancel_AfterNoOpComplete_IsNoOp();
+    void MultipleCancel_AfterNoOpComplete_IsNoOp();
+    void Cancel_DuringScheduledCloseCheck_Completes();
+    void Cancel_WaitingForCheck_Completes();
+    void Callback_AfterCancel_DoesNotArmTimer();
+    void Terminate_BeforeInterval_DoesNotTerminate();
+    void Terminate_AfterInterval_IssuesTerminateCall();
+    void Terminate_AfterInterval_SkipsFTWithoutSTR();
+    void Terminate_AfterInterval_DoesNotTerminateTwice();
+    void Terminate_AfterInterval_OnlyCalledForOpenFT();
+    void Terminate_AfterInterval_OnlyCalledOncePerServicePackage();
+    void NullFTIsConsideredClosed();
+};
 
-BOOST_AUTO_TEST_CASE(Start_NoReplicasToClose_IsNoOp)
+void Cases::Start_NoReplicasToClose_IsNoOp()
 {
     SetupAndStart(TimeSpan::MaxValue, {});
 
     VerifyCompletion(CompletionState::CompleteAndTimerNotArmed);
 }
 
-BOOST_AUTO_TEST_CASE(Start_AlreadyClosedReplicas_IsNoOp)
+void Cases::Start_AlreadyClosedReplicas_IsNoOp()
 {
     AddClosedFT(FT1);
 
@@ -254,7 +286,7 @@ BOOST_AUTO_TEST_CASE(Start_AlreadyClosedReplicas_IsNoOp)
     VerifyCompletion(CompletionState::CompleteAndTimerNotArmed);
 }
 
-BOOST_AUTO_TEST_CASE(Start_NotClosedReplicas_DoesNotComplete_BeforeSchedule)
+void Cases::Start_NotClosedReplicas_DoesNotComplete_BeforeSchedule()
 {
     AddClosingFT({ FT1 });
 
@@ -265,7 +297,7 @@ BOOST_AUTO_TEST_CASE(Start_NotClosedReplicas_DoesNotComplete_BeforeSchedule)
     CancelAndDrain();
 }
 
-BOOST_AUTO_TEST_CASE(Start_NotClosedReplicas_DoesNotComplete_AfterSchedule)
+void Cases::Start_NotClosedReplicas_DoesNotComplete_AfterSchedule()
 {
     AddClosingFT(FT1);
 
@@ -278,7 +310,7 @@ BOOST_AUTO_TEST_CASE(Start_NotClosedReplicas_DoesNotComplete_AfterSchedule)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(Callback_NotCalled_BeforeSchedule)
+void Cases::Callback_NotCalled_BeforeSchedule()
 {
     AddClosingFT(FT1);
 
@@ -289,7 +321,7 @@ BOOST_AUTO_TEST_CASE(Callback_NotCalled_BeforeSchedule)
     CancelAndDrain();
 }
 
-BOOST_AUTO_TEST_CASE(Callback_NotCalled_IfCancelledAfterSchedule)
+void Cases::Callback_NotCalled_IfCancelledAfterSchedule()
 {
     AddClosingFT(FT1);
 
@@ -302,7 +334,7 @@ BOOST_AUTO_TEST_CASE(Callback_NotCalled_IfCancelledAfterSchedule)
     DrainJobQueues();
 }
 
-BOOST_AUTO_TEST_CASE(Callback_NotCalled_IfCompleted)
+void Cases::Callback_NotCalled_IfCompleted()
 {
     AddClosedFT(FT1);
 
@@ -313,7 +345,7 @@ BOOST_AUTO_TEST_CASE(Callback_NotCalled_IfCompleted)
     VerifyCallback(0, {});
 }
 
-BOOST_AUTO_TEST_CASE(Callback_Called_IfStillPending)
+void Cases::Callback_Called_IfStillPending()
 {
     AddClosingFT(FT1);
 
@@ -326,7 +358,7 @@ BOOST_AUTO_TEST_CASE(Callback_Called_IfStillPending)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(Callback_Called_IfStillPendingMultipleTimes)
+void Cases::Callback_Called_IfStillPendingMultipleTimes()
 {
     AddClosingFT(FT1);
     AddClosingFT(FT2);
@@ -343,7 +375,7 @@ BOOST_AUTO_TEST_CASE(Callback_Called_IfStillPendingMultipleTimes)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(ReplicaCompletionReducesNumberOfJobItems)
+void Cases::ReplicaCompletionReducesNumberOfJobItems()
 {
     AddClosingFT(FT1);
     AddClosedFT(FT2);
@@ -361,7 +393,7 @@ BOOST_AUTO_TEST_CASE(ReplicaCompletionReducesNumberOfJobItems)
     CancelAndDrain();
 }
 
-BOOST_AUTO_TEST_CASE(Timer_IfReplicasClose_Completes)
+void Cases::Timer_IfReplicasClose_Completes()
 {
     AddClosingFT(FT1);
     AddClosingFT(FT2);
@@ -377,7 +409,7 @@ BOOST_AUTO_TEST_CASE(Timer_IfReplicasClose_Completes)
     VerifyCompletion(CompletionState::CompleteAndTimerNotArmed);
 }
 
-BOOST_AUTO_TEST_CASE(Timer_IfReplicasNotClose_Completes)
+void Cases::Timer_IfReplicasNotClose_Completes()
 {
     AddClosingFT(FT1);
 
@@ -392,7 +424,7 @@ BOOST_AUTO_TEST_CASE(Timer_IfReplicasNotClose_Completes)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(Cancel_AfterNoOpComplete_IsNoOp)
+void Cases::Cancel_AfterNoOpComplete_IsNoOp()
 {
     SetupAndStart(TimeSpan::MaxValue, {});
 
@@ -401,7 +433,7 @@ BOOST_AUTO_TEST_CASE(Cancel_AfterNoOpComplete_IsNoOp)
     VerifyCompletion(CompletionState::CompleteAndTimerNotArmed);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleCancel_AfterNoOpComplete_IsNoOp)
+void Cases::MultipleCancel_AfterNoOpComplete_IsNoOp()
 {
     SetupAndStart(TimeSpan::MaxValue, {});
 
@@ -410,7 +442,7 @@ BOOST_AUTO_TEST_CASE(MultipleCancel_AfterNoOpComplete_IsNoOp)
     VerifyCompletion(CompletionState::CompleteAndTimerNotArmed);
 }
 
-BOOST_AUTO_TEST_CASE(Cancel_DuringScheduledCloseCheck_Completes)
+void Cases::Cancel_DuringScheduledCloseCheck_Completes()
 {
     AddClosedFT(FT1);
 
@@ -423,7 +455,7 @@ BOOST_AUTO_TEST_CASE(Cancel_DuringScheduledCloseCheck_Completes)
     DrainJobQueues();
 }
 
-BOOST_AUTO_TEST_CASE(Cancel_WaitingForCheck_Completes)
+void Cases::Cancel_WaitingForCheck_Completes()
 {
     AddClosingFT(FT1);
 
@@ -436,7 +468,7 @@ BOOST_AUTO_TEST_CASE(Cancel_WaitingForCheck_Completes)
     VerifyCompletion(CompletionState::CompleteAndTimerNotArmed);
 }
 
-BOOST_AUTO_TEST_CASE(Callback_AfterCancel_DoesNotArmTimer)
+void Cases::Callback_AfterCancel_DoesNotArmTimer()
 {
     AddClosingFT(FT1);
 
@@ -449,7 +481,7 @@ BOOST_AUTO_TEST_CASE(Callback_AfterCancel_DoesNotArmTimer)
     VerifyCompletion(CompletionState::CompleteAndTimerNotArmed);
 }
 
-BOOST_AUTO_TEST_CASE(Terminate_BeforeInterval_DoesNotTerminate)
+void Cases::Terminate_BeforeInterval_DoesNotTerminate()
 {
     AddClosingFT(FT1);
 
@@ -462,7 +494,7 @@ BOOST_AUTO_TEST_CASE(Terminate_BeforeInterval_DoesNotTerminate)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_IssuesTerminateCall)
+void Cases::Terminate_AfterInterval_IssuesTerminateCall()
 {
     AddClosingFT(FT1);
 
@@ -475,7 +507,7 @@ BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_IssuesTerminateCall)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_SkipsFTWithoutSTR)
+void Cases::Terminate_AfterInterval_SkipsFTWithoutSTR()
 {
     AddDownFT(FT1);
 
@@ -488,7 +520,7 @@ BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_SkipsFTWithoutSTR)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_DoesNotTerminateTwice)
+void Cases::Terminate_AfterInterval_DoesNotTerminateTwice()
 {
     AddClosingFT(FT1);
 
@@ -505,7 +537,7 @@ BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_DoesNotTerminateTwice)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_OnlyCalledForOpenFT)
+void Cases::Terminate_AfterInterval_OnlyCalledForOpenFT()
 {
     AddClosingFT(FT1);
     AddClosedFT(FT2);
@@ -519,7 +551,7 @@ BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_OnlyCalledForOpenFT)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_OnlyCalledOncePerServicePackage)
+void Cases::Terminate_AfterInterval_OnlyCalledOncePerServicePackage()
 {
     // FT1 and FT3 are in the same package
     AddClosingFT(FT1);
@@ -534,7 +566,7 @@ BOOST_AUTO_TEST_CASE(Terminate_AfterInterval_OnlyCalledOncePerServicePackage)
     Cancel();
 }
 
-BOOST_AUTO_TEST_CASE(NullFTIsConsideredClosed)
+void Cases::NullFTIsConsideredClosed()
 {
     AddNullFT(FT1);
 
@@ -548,6 +580,34 @@ BOOST_AUTO_TEST_CASE(NullFTIsConsideredClosed)
     VerifyCompletion(CompletionState::CompleteAndTimerNotArmed);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Start_NoReplicasToClose_IsNoOp"_test = [] { Cases().Start_NoReplicasToClose_IsNoOp(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Start_AlreadyClosedReplicas_IsNoOp"_test = [] { Cases().Start_AlreadyClosedReplicas_IsNoOp(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Start_NotClosedReplicas_DoesNotComplete_BeforeSchedule"_test = [] { Cases().Start_NotClosedReplicas_DoesNotComplete_BeforeSchedule(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Start_NotClosedReplicas_DoesNotComplete_AfterSchedule"_test = [] { Cases().Start_NotClosedReplicas_DoesNotComplete_AfterSchedule(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Callback_NotCalled_BeforeSchedule"_test = [] { Cases().Callback_NotCalled_BeforeSchedule(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Callback_NotCalled_IfCancelledAfterSchedule"_test = [] { Cases().Callback_NotCalled_IfCancelledAfterSchedule(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Callback_NotCalled_IfCompleted"_test = [] { Cases().Callback_NotCalled_IfCompleted(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Callback_Called_IfStillPending"_test = [] { Cases().Callback_Called_IfStillPending(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Callback_Called_IfStillPendingMultipleTimes"_test = [] { Cases().Callback_Called_IfStillPendingMultipleTimes(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/ReplicaCompletionReducesNumberOfJobItems"_test = [] { Cases().ReplicaCompletionReducesNumberOfJobItems(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Timer_IfReplicasClose_Completes"_test = [] { Cases().Timer_IfReplicasClose_Completes(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Timer_IfReplicasNotClose_Completes"_test = [] { Cases().Timer_IfReplicasNotClose_Completes(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Cancel_AfterNoOpComplete_IsNoOp"_test = [] { Cases().Cancel_AfterNoOpComplete_IsNoOp(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/MultipleCancel_AfterNoOpComplete_IsNoOp"_test = [] { Cases().MultipleCancel_AfterNoOpComplete_IsNoOp(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Cancel_DuringScheduledCloseCheck_Completes"_test = [] { Cases().Cancel_DuringScheduledCloseCheck_Completes(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Cancel_WaitingForCheck_Completes"_test = [] { Cases().Cancel_WaitingForCheck_Completes(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Callback_AfterCancel_DoesNotArmTimer"_test = [] { Cases().Callback_AfterCancel_DoesNotArmTimer(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Terminate_BeforeInterval_DoesNotTerminate"_test = [] { Cases().Terminate_BeforeInterval_DoesNotTerminate(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Terminate_AfterInterval_IssuesTerminateCall"_test = [] { Cases().Terminate_AfterInterval_IssuesTerminateCall(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Terminate_AfterInterval_SkipsFTWithoutSTR"_test = [] { Cases().Terminate_AfterInterval_SkipsFTWithoutSTR(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Terminate_AfterInterval_DoesNotTerminateTwice"_test = [] { Cases().Terminate_AfterInterval_DoesNotTerminateTwice(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Terminate_AfterInterval_OnlyCalledForOpenFT"_test = [] { Cases().Terminate_AfterInterval_OnlyCalledForOpenFT(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/Terminate_AfterInterval_OnlyCalledOncePerServicePackage"_test = [] { Cases().Terminate_AfterInterval_OnlyCalledOncePerServicePackage(); };
+    "StateMachine/TestMultipleReplicaCloseCompletionCheckAsyncOperationSuite/NullFTIsConsideredClosed"_test = [] { Cases().NullFTIsConsideredClosed(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

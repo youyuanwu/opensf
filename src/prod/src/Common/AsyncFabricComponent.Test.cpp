@@ -15,8 +15,10 @@
 #include "Common/WaitHandle.h"
 #include "CompletedAsyncOperation.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -120,9 +122,18 @@ namespace Common
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE(AsyncFabricComponentTestSuite,AsyncFabricComponentTest)
+    namespace AsyncFabricComponentTestSuite
+    {
+    struct Cases : AsyncFabricComponentTest
+    {
+        void AsyncFabricComponentMemoryTest();
+        void FabricComponentStateTest();
+        void FabricComponentTransitionToAbortedTest();
+        void FabricComponentFailOpenCloseTest();
+        void FabricComponentInvalidTransitionTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(AsyncFabricComponentMemoryTest)
+    void Cases::AsyncFabricComponentMemoryTest()
     {
         ManualResetEvent stopper(false);
         FauxAsyncFabricComponent component;
@@ -130,7 +141,7 @@ namespace Common
             TimeSpan::Zero,
             [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
         { 
-            VERIFY_IS_TRUE(component.EndOpen(operation).IsSuccess());
+            expect(component.EndOpen(operation).IsSuccess()) << fatal;
             stopper.Set();
         });
         stopper.WaitOne();
@@ -139,31 +150,31 @@ namespace Common
             TimeSpan::Zero,
             [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
         {
-            VERIFY_IS_TRUE(component.EndClose(operation).IsSuccess());
+            expect(component.EndClose(operation).IsSuccess()) << fatal;
             stopper.Set();
         });
         stopper.WaitOne();
     }
 
-    BOOST_AUTO_TEST_CASE(FabricComponentStateTest)
+    void Cases::FabricComponentStateTest()
     {
         ManualResetEvent stopper(false);
         FauxAsyncFabricComponent component;
         TimeSpan openCloseTimeout = TimeSpan::FromSeconds(5);
 
         //Assert constructed component is in Created state
-        VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Created);
+        expect(component.State.Value == FabricComponentState::Created) << fatal;
 
         component.BeginOpen(
             openCloseTimeout,
             [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
         { 
-            VERIFY_IS_TRUE(component.EndOpen(operation).IsSuccess());
-            VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Opened);
+            expect(component.EndOpen(operation).IsSuccess()) << fatal;
+            expect(component.State.Value == FabricComponentState::Opened) << fatal;
             stopper.Set();
         });
 
-        VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Opening);
+        expect(component.State.Value == FabricComponentState::Opening) << fatal;
         stopper.WaitOne();
 
         stopper.Reset();
@@ -171,26 +182,26 @@ namespace Common
             openCloseTimeout,
             [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
         {
-            VERIFY_IS_TRUE(component.EndClose(operation).IsSuccess());
-            VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Closed);
+            expect(component.EndClose(operation).IsSuccess()) << fatal;
+            expect(component.State.Value == FabricComponentState::Closed) << fatal;
             stopper.Set();
         });
 
-        VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Closing);
+        expect(component.State.Value == FabricComponentState::Closing) << fatal;
         stopper.WaitOne();
 
         component.Abort();
-        VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Aborted);
+        expect(component.State.Value == FabricComponentState::Aborted) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(FabricComponentTransitionToAbortedTest)
+    void Cases::FabricComponentTransitionToAbortedTest()
     {
         ManualResetEvent stopper(false);
         //Assert Created->Aborted is valid
         FauxAsyncFabricComponent component1;
-        VERIFY_IS_TRUE(component1.State.Value == FabricComponentState::Created);
+        expect(component1.State.Value == FabricComponentState::Created) << fatal;
         component1.Abort();
-        VERIFY_IS_TRUE(component1.State.Value == FabricComponentState::Aborted);
+        expect(component1.State.Value == FabricComponentState::Aborted) << fatal;
 
         //Assert Opened->Aborted is valid
         FauxAsyncFabricComponent component2;
@@ -199,14 +210,14 @@ namespace Common
             openCloseTimeout,
             [&component2, &stopper] (AsyncOperationSPtr const& operation) -> void 
         { 
-            VERIFY_IS_TRUE(component2.EndOpen(operation).IsSuccess());
-            VERIFY_IS_TRUE(component2.State.Value == FabricComponentState::Opened);
+            expect(component2.EndOpen(operation).IsSuccess()) << fatal;
+            expect(component2.State.Value == FabricComponentState::Opened) << fatal;
             stopper.Set();
         });
 
         stopper.WaitOne();
         component2.Abort();
-        VERIFY_IS_TRUE(component2.State.Value == FabricComponentState::Aborted);
+        expect(component2.State.Value == FabricComponentState::Aborted) << fatal;
         stopper.Reset();
 
         //Assert Opening->Aborted is valid and component stays in Opening state at 
@@ -217,14 +228,14 @@ namespace Common
             openCloseTimeout,
             [&component3, &stopper] (AsyncOperationSPtr const& operation) -> void 
         { 
-            VERIFY_IS_TRUE(component3.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-            VERIFY_IS_TRUE(component3.State.Value == FabricComponentState::Aborted);
+            expect(component3.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+            expect(component3.State.Value == FabricComponentState::Aborted) << fatal;
             stopper.Set();
         });
 
-        VERIFY_IS_TRUE(component3.State.Value == FabricComponentState::Opening);
+        expect(component3.State.Value == FabricComponentState::Opening) << fatal;
         component3.Abort();
-        VERIFY_IS_TRUE(component3.State.Value == FabricComponentState::Opening);
+        expect(component3.State.Value == FabricComponentState::Opening) << fatal;
         stopper.WaitOne();
 
         stopper.Reset();
@@ -239,8 +250,8 @@ namespace Common
             openCloseTimeout,
             [&component4, &stopper] (AsyncOperationSPtr const& operation) -> void 
         { 
-            VERIFY_IS_TRUE(component4.EndOpen(operation).IsSuccess());
-            VERIFY_IS_TRUE(component4.State.Value == FabricComponentState::Opened);
+            expect(component4.EndOpen(operation).IsSuccess()) << fatal;
+            expect(component4.State.Value == FabricComponentState::Opened) << fatal;
             stopper.Set();
         });
 
@@ -252,23 +263,23 @@ namespace Common
             openCloseTimeout,
             [&component4, &stopper] (AsyncOperationSPtr const& operation) -> void 
         {
-            VERIFY_IS_TRUE(component4.EndClose(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-            VERIFY_IS_TRUE(component4.State.Value == FabricComponentState::Aborted);
+            expect(component4.EndClose(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+            expect(component4.State.Value == FabricComponentState::Aborted) << fatal;
             stopper.Set();
         });
 
-        VERIFY_IS_TRUE(component4.State.Value == FabricComponentState::Closing);
+        expect(component4.State.Value == FabricComponentState::Closing) << fatal;
         component4.Abort();
-        VERIFY_IS_TRUE(component4.State.Value == FabricComponentState::Closing);
+        expect(component4.State.Value == FabricComponentState::Closing) << fatal;
         stopper.WaitOne();
 
         //Assert Aborted->Aborted is valid
         component4.Abort();
-        VERIFY_IS_TRUE(component4.State.Value == FabricComponentState::Aborted);
+        expect(component4.State.Value == FabricComponentState::Aborted) << fatal;
     }
 
     
-    BOOST_AUTO_TEST_CASE(FabricComponentFailOpenCloseTest)
+    void Cases::FabricComponentFailOpenCloseTest()
     {
         ManualResetEvent stopper(false);
         FauxAsyncFabricComponent component1;
@@ -280,8 +291,8 @@ namespace Common
             openCloseTimeout,
             [&component1, &stopper, &error] (AsyncOperationSPtr const& operation) -> void 
         { 
-            VERIFY_IS_TRUE(component1.EndOpen(operation).ReadValue() == error.ReadValue());
-            VERIFY_IS_TRUE(component1.State.Value == FabricComponentState::Aborted);
+            expect(component1.EndOpen(operation).ReadValue() == error.ReadValue()) << fatal;
+            expect(component1.State.Value == FabricComponentState::Aborted) << fatal;
             stopper.Set();
         });
 
@@ -293,8 +304,8 @@ namespace Common
             openCloseTimeout,
             [&component2, &stopper] (AsyncOperationSPtr const& operation) -> void 
         { 
-            VERIFY_IS_TRUE(component2.EndOpen(operation).IsSuccess());
-            VERIFY_IS_TRUE(component2.State.Value == FabricComponentState::Opened);
+            expect(component2.EndOpen(operation).IsSuccess()) << fatal;
+            expect(component2.State.Value == FabricComponentState::Opened) << fatal;
             stopper.Set();
         });
 
@@ -306,28 +317,28 @@ namespace Common
             openCloseTimeout,
             [&component2, &stopper, &error] (AsyncOperationSPtr const& operation) -> void 
         { 
-            VERIFY_IS_TRUE(component2.EndClose(operation).ReadValue() == error.ReadValue());
-            VERIFY_IS_TRUE(component2.State.Value == FabricComponentState::Aborted);
+            expect(component2.EndClose(operation).ReadValue() == error.ReadValue()) << fatal;
+            expect(component2.State.Value == FabricComponentState::Aborted) << fatal;
             stopper.Set();
         });
 
         stopper.WaitOne();
     }
 
-    BOOST_AUTO_TEST_CASE(FabricComponentInvalidTransitionTest)
+    void Cases::FabricComponentInvalidTransitionTest()
     {
         ManualResetEvent stopper(false);
         TimeSpan openCloseTimeout = TimeSpan::Zero;
         {
             //Assert Created->Closing is invalid
             FauxAsyncFabricComponent component;
-            VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Created);
+            expect(component.State.Value == FabricComponentState::Created) << fatal;
             component.BeginClose(
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndClose(operation).ReadValue() == ErrorCodeValue::InvalidState);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Created);
+                expect(component.EndClose(operation).ReadValue() == ErrorCodeValue::InvalidState) << fatal;
+                expect(component.State.Value == FabricComponentState::Created) << fatal;
                 stopper.Set();
             });
 
@@ -340,18 +351,18 @@ namespace Common
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Aborted);
+                expect(component.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+                expect(component.State.Value == FabricComponentState::Aborted) << fatal;
                 stopper.Set();
             });
 
-            VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Opening);
+            expect(component.State.Value == FabricComponentState::Opening) << fatal;
             component.BeginClose(
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndClose(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Opening);
+                expect(component.EndClose(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+                expect(component.State.Value == FabricComponentState::Opening) << fatal;
                 stopper.Set();
             });
 
@@ -362,8 +373,8 @@ namespace Common
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Opening);
+                expect(component.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+                expect(component.State.Value == FabricComponentState::Opening) << fatal;
                 stopper.Set();
             });
 
@@ -371,7 +382,7 @@ namespace Common
             stopper.Reset();
 
             stopper.WaitOne();
-            VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Aborted);
+            expect(component.State.Value == FabricComponentState::Aborted) << fatal;
         }
 
         {
@@ -382,8 +393,8 @@ namespace Common
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndOpen(operation).IsSuccess());
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Opened);
+                expect(component.EndOpen(operation).IsSuccess()) << fatal;
+                expect(component.State.Value == FabricComponentState::Opened) << fatal;
                 stopper.Set();
             });
 
@@ -395,8 +406,8 @@ namespace Common
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndOpen(operation).ReadValue() == ErrorCodeValue::InvalidState);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Opened);
+                expect(component.EndOpen(operation).ReadValue() == ErrorCodeValue::InvalidState) << fatal;
+                expect(component.State.Value == FabricComponentState::Opened) << fatal;
                 stopper.Set();
             });
 
@@ -409,18 +420,18 @@ namespace Common
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndClose(operation).IsSuccess());
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Closed);
+                expect(component.EndClose(operation).IsSuccess()) << fatal;
+                expect(component.State.Value == FabricComponentState::Closed) << fatal;
                 stopper.Set();
             });
 
-            VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Closing);
+            expect(component.State.Value == FabricComponentState::Closing) << fatal;
             component.BeginOpen(
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Closing);
+                expect(component.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+                expect(component.State.Value == FabricComponentState::Closing) << fatal;
                 stopper.Set();
             });
 
@@ -431,8 +442,8 @@ namespace Common
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndClose(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Closing);
+                expect(component.EndClose(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+                expect(component.State.Value == FabricComponentState::Closing) << fatal;
                 stopper.Set();
             });
 
@@ -446,8 +457,8 @@ namespace Common
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Closed);
+                expect(component.EndOpen(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+                expect(component.State.Value == FabricComponentState::Closed) << fatal;
                 stopper.Set();
             });
 
@@ -458,8 +469,8 @@ namespace Common
                 openCloseTimeout,
                 [&component, &stopper] (AsyncOperationSPtr const& operation) -> void 
             { 
-                VERIFY_IS_TRUE(component.EndClose(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted);
-                VERIFY_IS_TRUE(component.State.Value == FabricComponentState::Closed);
+                expect(component.EndClose(operation).ReadValue() == ErrorCodeValue::FabricComponentAborted) << fatal;
+                expect(component.State.Value == FabricComponentState::Closed) << fatal;
                 stopper.Set();
             });
 
@@ -468,5 +479,14 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"AsyncFabricComponentTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "AsyncFabricComponentTestSuite/AsyncFabricComponentMemoryTest"_test = [] { Cases().AsyncFabricComponentMemoryTest(); };
+        "AsyncFabricComponentTestSuite/FabricComponentStateTest"_test = [] { Cases().FabricComponentStateTest(); };
+        "AsyncFabricComponentTestSuite/FabricComponentTransitionToAbortedTest"_test = [] { Cases().FabricComponentTransitionToAbortedTest(); };
+        "AsyncFabricComponentTestSuite/FabricComponentFailOpenCloseTest"_test = [] { Cases().FabricComponentFailOpenCloseTest(); };
+        "AsyncFabricComponentTestSuite/FabricComponentInvalidTransitionTest"_test = [] { Cases().FabricComponentInvalidTransitionTest(); };
+    };
+    }
 }

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <libxml/tree.h>
 #include <objidl.h>
 #include <rpc.h>
@@ -86,7 +87,7 @@ namespace Common
     private:
         xmlBufferPtr buf_;
         int pos_;
-        LONG refCount_;
+        std::atomic<LONG> refCount_;
     };
 
     class XmlLiteWriter : public IXmlWriter, public IUnknown
@@ -208,7 +209,7 @@ namespace Common
 
     private:
         xmlTextWriterPtr writer_;
-        LONG refCount_;
+        std::atomic<LONG> refCount_;
     };
 }
 

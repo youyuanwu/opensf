@@ -13,77 +13,80 @@
 #include "Common/Random.h"
 #include "Common/TryParse.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include <stdlib.h>
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.common.strings;
 
+using boost::ut::expect;
+using boost::ut::fatal;
+
 namespace Common
 {
-    BOOST_AUTO_TEST_SUITE2(ParseTests)
+    Common::StringLiteral const TraceType("ParseTests");
+    namespace ParseTests
+    {
 
-    BOOST_AUTO_TEST_CASE(Smoke0)
+    static void Smoke0()
     {
         int value = 101;
         auto retval = StringUtility::TryFromWString(L"0", value);
-        VERIFY_IS_TRUE(retval);
-        VERIFY_ARE_EQUAL2(value, 0);
+        expect(retval) << fatal;
+        expect(value == 0) << fatal;
 
         uint uvalue = 101;
         retval = StringUtility::TryFromWString(L"0", uvalue);
-        VERIFY_IS_TRUE(retval);
-        VERIFY_ARE_EQUAL2(uvalue, 0U);
+        expect(retval) << fatal;
+        expect(uvalue == 0U) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Smoke1)
+    static void Smoke1()
     {
         __int32 i = 5;
 
         std::string s = "5";
 
-        VERIFY_IS_TRUE(Int32_Parse(s) == i);
+        expect(Int32_Parse(s) == i) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Smoke2)
+    static void Smoke2()
     {
-        VERIFY_IS_TRUE(Int32_Parse("    12348 ") == 12348);
+        expect(Int32_Parse("    12348 ") == 12348) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Smoke3)
+    static void Smoke3()
     {
-        VERIFY_IS_TRUE(Int32_Parse("-42") == -42);
+        expect(Int32_Parse("-42") == -42) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Smoke4)
+    static void Smoke4()
     {
-        VERIFY_IS_TRUE(Int32_Parse(L"-42   ") == -42);
+        expect(Int32_Parse(L"-42   ") == -42) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Smoke5)
+    static void Smoke5()
     {
-        VERIFY_IS_TRUE(Int32_Parse(std::wstring(L"5")) == 5);
+        expect(Int32_Parse(std::wstring(L"5")) == 5) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Smoke6)
+    static void Smoke6()
     {
         // Expected format: [whitespace] [sign] [digits] [.digits] [ {e | E}[sign]digits]
-        VERIFY_ARE_EQUAL2(Double_Parse(std::wstring(L"  3.14")), 3.14);
-        VERIFY_ARE_EQUAL2(Double_Parse(std::string("-3.14")), -3.14);
+        expect(Double_Parse(std::wstring(L"  3.14")) == 3.14) << fatal;
+        expect(Double_Parse(std::string("-3.14")) == -3.14) << fatal;
 
-        VERIFY_ARE_EQUAL2(Double_Parse(L"-3.14   "), -3.14);
-        VERIFY_ARE_EQUAL2(Double_Parse("3.14 Followed by some string"), 3.14);
+        expect(Double_Parse(L"-3.14   ") == -3.14) << fatal;
+        expect(Double_Parse("3.14 Followed by some string") == 3.14) << fatal;
 
-        VERIFY_ARE_EQUAL2(Double_Parse(L"3.14e-2"), 3.14e-2);
-        VERIFY_ARE_EQUAL2(Double_Parse("3.14e8"), 3.14e8);
-        VERIFY_ARE_EQUAL2(Double_Parse("-3.14e3"), -3.14e3);
-        VERIFY_ARE_EQUAL2(Double_Parse("-3.14e8"), -3.14e8);
-        VERIFY_ARE_EQUAL2(Double_Parse("0"), 0); 
-        VERIFY_ARE_EQUAL2(Double_Parse("-0"), 0); 
-        VERIFY_ARE_EQUAL2(Double_Parse("0.0"), 0); 
-        VERIFY_ARE_EQUAL2(Double_Parse("-0.0"), 0); 
+        expect(Double_Parse(L"3.14e-2") == 3.14e-2) << fatal;
+        expect(Double_Parse("3.14e8") == 3.14e8) << fatal;
+        expect(Double_Parse("-3.14e3") == -3.14e3) << fatal;
+        expect(Double_Parse("-3.14e8") == -3.14e8) << fatal;
+        expect(Double_Parse("0") == 0) << fatal;
+        expect(Double_Parse("-0") == 0) << fatal;
+        expect(Double_Parse("0.0") == 0) << fatal;
+        expect(Double_Parse("-0.0") == 0) << fatal;
 
         {
             auto value = std::numeric_limits<double>::min();
@@ -96,10 +99,10 @@ namespace Common
 
             double parsedValue = 0;
             auto success = TryParseDouble(ss.str(), parsedValue);
-            VERIFY_IS_TRUE(success);
+            expect(success) << fatal;
             delta = std::abs(value - parsedValue);
             printf("value = %e, parsed = %e, abs(delta) = %e\n", value, parsedValue, delta);
-            VERIFY_IS_TRUE(delta <= 1e-300);
+            expect(delta <= 1e-300) << fatal;
         }
 
         {
@@ -113,13 +116,13 @@ namespace Common
 
             double parsedValue = 0;
             auto success = TryParseDouble(ss.str(), parsedValue);
-            VERIFY_IS_TRUE(success);
+            expect(success) << fatal;
 
             delta = std::abs(value - parsedValue);
             printf("value = %e, parsed = %e, abs(delta) = %e\n", value, parsedValue, delta);
-            VERIFY_IS_TRUE(delta <= 0.00001*std::abs(value));
+            expect(delta <= 0.00001*std::abs(value)) << fatal;
 
-            VERIFY_ARE_EQUAL2(parsedValue, parsed_by_strtod);
+            expect(parsedValue == parsed_by_strtod) << fatal;
         }
 
         {
@@ -133,13 +136,13 @@ namespace Common
 
             double parsedValue = 0;
             auto success = TryParseDouble(ss.str(), parsedValue);
-            VERIFY_IS_TRUE(success);
+            expect(success) << fatal;
 
             delta = std::abs(value - parsedValue);
             printf("value = %e, parsed = %e, abs(delta) = %e\n", value, parsedValue, delta);
-            VERIFY_IS_TRUE(delta <= 0.00001*value);
+            expect(delta <= 0.00001*value) << fatal;
 
-            VERIFY_ARE_EQUAL2(parsedValue, parsed_by_strtod);
+            expect(parsedValue == parsed_by_strtod) << fatal;
         }
 
         Random r;
@@ -155,17 +158,17 @@ namespace Common
 
             double parsedValue = 0;
             auto success = TryParseDouble(ss.str(), parsedValue);
-            VERIFY_IS_TRUE(success);
+            expect(success) << fatal;
 
             delta = std::abs(value - parsedValue);
             printf("value = %e, parsed = %e, abs(delta) = %e\n", value, parsedValue, delta);
-            VERIFY_IS_TRUE(delta <= 0.00001*std::abs(value));
+            expect(delta <= 0.00001*std::abs(value)) << fatal;
 
-            VERIFY_ARE_EQUAL2(parsedValue, parsed_by_strtod);
+            expect(parsedValue == parsed_by_strtod) << fatal;
         }
     }
 	
-    BOOST_AUTO_TEST_CASE(Smoke7)
+    static void Smoke7()
     {
         std::string sMin;
         StringWriterA(sMin).Write("{0}", (std::numeric_limits<__int64>::min()));
@@ -173,176 +176,202 @@ namespace Common
         std::string sMax;
         StringWriterA(sMax).Write("{0}", (std::numeric_limits<__int64>::max()));
 
-        VERIFY_IS_TRUE(Int64_Parse(sMin) == std::numeric_limits<__int64>::min());  
-        VERIFY_IS_TRUE(Int64_Parse(sMax) == std::numeric_limits<__int64>::max());  
-        VERIFY_IS_TRUE(Int64_Parse("2767011611056432742") == 2767011611056432742);
-        VERIFY_ARE_EQUAL2(Int64_Parse("0"), 0);
-        VERIFY_ARE_EQUAL2(Int64_Parse("0x0"), 0);
-        VERIFY_ARE_EQUAL2(Int64_Parse("0x123456789a"), 0x123456789a);
-        VERIFY_ARE_EQUAL2(Int64_Parse("0x0123456789a"), 0x123456789a);
-        VERIFY_ARE_EQUAL2(Int64_Parse("0x000123456789a"), 0x123456789a);
+        expect(Int64_Parse(sMin) == std::numeric_limits<__int64>::min()) << fatal;
+        expect(Int64_Parse(sMax) == std::numeric_limits<__int64>::max()) << fatal;
+        expect(Int64_Parse("2767011611056432742") == 2767011611056432742) << fatal;
+        expect(Int64_Parse("0") == 0) << fatal;
+        expect(Int64_Parse("0x0") == 0) << fatal;
+        expect(Int64_Parse("0x123456789a") == 0x123456789a) << fatal;
+        expect(Int64_Parse("0x0123456789a") == 0x123456789a) << fatal;
+        expect(Int64_Parse("0x000123456789a") == 0x123456789a) << fatal;
 
         int64 result = 0;
         auto success = TryParseInt64("123456", result, 16);
-        VERIFY_IS_TRUE(success);
-        VERIFY_ARE_EQUAL2(result, 0x123456);
+        expect(success) << fatal;
+        expect(result == 0x123456) << fatal;
 
         success = TryParseInt64("0xffffffffffffffff", result);
-        VERIFY_IS_FALSE(success);
+        expect(!(success)) << fatal;
 
         uint64 uresult = 0;
         success = TryParseUInt64("0xffffffffffffffff", uresult);
-        VERIFY_IS_TRUE(success);
+        expect(success) << fatal;
         success = TryParseUInt64("ffffffffffffffff", uresult, 16);
-        VERIFY_IS_TRUE(success);
+        expect(success) << fatal;
 
         uint32 uint32Result = 0;
         success = StringUtility::TryFromWString(L"0xffffffff", uint32Result);
-        VERIFY_IS_TRUE(success);
+        expect(success) << fatal;
         success = StringUtility::TryFromWString(L"ffffffff", uint32Result, 16);
-        VERIFY_IS_TRUE(success);
+        expect(success) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TryFromWStringError)
+    static void TryFromWStringError()
     {
         bool b = false;
         auto retval = StringUtility::TryFromWString(L"notbool", b);
-        VERIFY_IS_FALSE(retval);
+        expect(!(retval)) << fatal;
 
         int i = 0;
         retval = StringUtility::TryFromWString(L"notint", i);
-        VERIFY_IS_FALSE(retval);
+        expect(!(retval)) << fatal;
 
         retval = StringUtility::TryFromWString(L"0x333", i, 10);
-        VERIFY_IS_FALSE(retval);
+        expect(!(retval)) << fatal;
 
         unsigned short s = 0;
         retval = StringUtility::TryFromWString(L"notshort", s);
-        VERIFY_IS_FALSE(retval);
+        expect(!(retval)) << fatal;
 
         retval = StringUtility::TryFromWString(L"999999", s);
-        VERIFY_IS_FALSE(retval);
+        expect(!(retval)) << fatal;
 
         retval = StringUtility::TryFromWString(L"-1", s);
-        VERIFY_IS_FALSE(retval);
+        expect(!(retval)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Underflow_Int16)
+    static void Underflow_Int16()
     {
         std::string s;
         StringWriterA(s).Write("{0}", (std::numeric_limits<__int16>::min() - 1));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int16_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int16_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Overflow_Int16)
+    static void Overflow_Int16()
     {
         std::string s;
         StringWriterA(s).Write("{0}", (std::numeric_limits<__int16>::max() + 1));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int16_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int16_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Underflow_Int32)
+    static void Underflow_Int32()
     {
         std::string s;
         StringWriterA(s).Write("{0}1", (std::numeric_limits<__int32>::min()));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int32_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int32_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Overflow_Int32)
+    static void Overflow_Int32()
     {
         std::string s;
         StringWriterA(s).Write("{0}1", (std::numeric_limits<__int32>::max()));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int32_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int32_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Underflow_Int64)
+    static void Underflow_Int64()
     {
         std::string s;
         StringWriterA(s).Write("{0}1", std::numeric_limits<__int64>::min());
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int64_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int64_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Int64Boundaries)
+    static void Int64Boundaries()
     {
         int64 value;
-        BOOST_REQUIRE(TryParseInt64("-9223372036854775808", value));
-        BOOST_REQUIRE_EQUAL(value, std::numeric_limits<int64>::min());
-        BOOST_REQUIRE(!TryParseInt64("-9223372036854775809", value));
-        BOOST_REQUIRE(TryParseInt64(L"9223372036854775807", value));
-        BOOST_REQUIRE_EQUAL(value, std::numeric_limits<int64>::max());
-        BOOST_REQUIRE(!TryParseInt64(L"9223372036854775808", value));
+        expect(TryParseInt64("-9223372036854775808", value)) << fatal;
+        expect(value == std::numeric_limits<int64>::min()) << fatal;
+        expect(!TryParseInt64("-9223372036854775809", value)) << fatal;
+        expect(TryParseInt64(L"9223372036854775807", value)) << fatal;
+        expect(value == std::numeric_limits<int64>::max()) << fatal;
+        expect(!TryParseInt64(L"9223372036854775808", value)) << fatal;
     }
 	
-    BOOST_AUTO_TEST_CASE(Overflow_Int64)
+    static void Overflow_Int64()
     {
         std::string s = "27670116110564327422";  //0X26666,6666,6666,6666*0xa+2        		
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int64_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int64_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Underflow_Int16_W)
+    static void Underflow_Int16_W()
     {
         std::wstring s;
         StringWriter(s).Write("{0}", (std::numeric_limits<__int16>::min() - 1));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int16_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int16_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Overflow_Int16_W)
+    static void Overflow_Int16_W()
     {
         std::wstring s;
         StringWriter(s).Write("{0}", (std::numeric_limits<__int16>::max() + 1));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int16_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int16_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Underflow_Int32_W)
+    static void Underflow_Int32_W()
     {
         std::wstring s;
         StringWriter(s).Write("{0}1", (std::numeric_limits<__int32>::min()));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int32_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int32_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Overflow_Int32_W)
+    static void Overflow_Int32_W()
     {
         std::wstring s;
         StringWriter(s).Write("{0}1", (std::numeric_limits<__int32>::max()));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int32_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int32_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Underflow_Int64_W)
+    static void Underflow_Int64_W()
     {
         std::wstring s;
         StringWriter(s).Write("{0}1", std::numeric_limits<__int64>::min());
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int64_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int64_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Overflow_Int64_W)
+    static void Overflow_Int64_W()
     {
         std::wstring s = L"27670116110564327422";  //0X26666,6666,6666,6666*0xa+2
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(Int64_Parse(s), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { Int64_Parse(s); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ParseTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ParseTests/Smoke0"_test = Smoke0;
+        "ParseTests/Smoke1"_test = Smoke1;
+        "ParseTests/Smoke2"_test = Smoke2;
+        "ParseTests/Smoke3"_test = Smoke3;
+        "ParseTests/Smoke4"_test = Smoke4;
+        "ParseTests/Smoke5"_test = Smoke5;
+        "ParseTests/Smoke6"_test = Smoke6;
+        "ParseTests/Smoke7"_test = Smoke7;
+        "ParseTests/TryFromWStringError"_test = TryFromWStringError;
+        "ParseTests/Underflow_Int16"_test = Underflow_Int16;
+        "ParseTests/Overflow_Int16"_test = Overflow_Int16;
+        "ParseTests/Underflow_Int32"_test = Underflow_Int32;
+        "ParseTests/Overflow_Int32"_test = Overflow_Int32;
+        "ParseTests/Underflow_Int64"_test = Underflow_Int64;
+        "ParseTests/Int64Boundaries"_test = Int64Boundaries;
+        "ParseTests/Overflow_Int64"_test = Overflow_Int64;
+        "ParseTests/Underflow_Int16_W"_test = Underflow_Int16_W;
+        "ParseTests/Overflow_Int16_W"_test = Overflow_Int16_W;
+        "ParseTests/Underflow_Int32_W"_test = Underflow_Int32_W;
+        "ParseTests/Overflow_Int32_W"_test = Overflow_Int32_W;
+        "ParseTests/Underflow_Int64_W"_test = Underflow_Int64_W;
+        "ParseTests/Overflow_Int64_W"_test = Overflow_Int64_W;
+    };
+    }
 };

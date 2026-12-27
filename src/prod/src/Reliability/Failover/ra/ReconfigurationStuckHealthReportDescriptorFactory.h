@@ -18,7 +18,7 @@ namespace Reliability
             //Creates a IHealthDescriptorSPtr based on the current reconfiguration stage and replica set
             ReconfigurationStuckDescriptorSPtr CreateReconfigurationStuckHealthReportDescriptor(
                 ReconfigurationProgressStages::Enum,
-                ReplicaStore::ConfigurationReplicaStore const &,
+                ReplicaStore const &,
                 Common::StopwatchTime const & reconfigurationStartTime,
                 Common::StopwatchTime const & reconfigurationPhaseStartTime
             );
@@ -28,7 +28,7 @@ namespace Reliability
 
         private:
 
-            void PopulateHealthReportReplicaVector(std::vector<HealthReportReplica> & v, ReplicaStore::ConfigurationReplicaStore const & replicaStore, ReconfigurationProgressStages::Enum phaseStage);
+            void PopulateHealthReportReplicaVector(std::vector<HealthReportReplica> & v, ReplicaStore const & replicaStore, ReconfigurationProgressStages::Enum phaseStage);
         };
     }
 }

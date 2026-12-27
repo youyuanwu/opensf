@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/Stopwatch.h"
 
-import std;
+import boost.ut;
 import opensf.failover.ra.diagnostics;
 import opensf.failover.ra.testing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -23,16 +25,16 @@ class TestRAStopwatch
 protected:
     TestRAStopwatch()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~TestRAStopwatch()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void Start()
     {
@@ -80,35 +82,46 @@ bool TestRAStopwatch::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRAStopwatchSuite, TestRAStopwatch)
+namespace TestRAStopwatchSuite
+{
+struct Cases : TestRAStopwatch
+{
+    void StopwatchIsInitiallyStopped();
+    void ElapsedIsInitiallyZero();
+    void StopwatchIsRunningAfterFirstStart();
+    void ElapsedIsZeroAfterFirstStart();
+    void StopwatchIsStoppedAfterFirstMeasurement();
+    void StopwatchReturnsElapsedAfterFirstStop();
+};
 
-BOOST_AUTO_TEST_CASE(StopwatchIsInitiallyStopped)
+void Cases::StopwatchIsInitiallyStopped()
 {
     ValidateIsNotRunning();
 }
 
-BOOST_AUTO_TEST_CASE(ElapsedIsInitiallyZero)
+void Cases::ElapsedIsInitiallyZero()
 {
     ValidateElapsed(0);
 }
 
-BOOST_AUTO_TEST_CASE(StopwatchIsRunningAfterFirstStart)
+void Cases::StopwatchIsRunningAfterFirstStart()
 {
     Start();
 
     ValidateIsRunning();
 }
 
-BOOST_AUTO_TEST_CASE(ElapsedIsZeroAfterFirstStart)
+void Cases::ElapsedIsZeroAfterFirstStart()
 {
     Start();
     
     ValidateElapsed(0);
 }
 
-BOOST_AUTO_TEST_CASE(StopwatchIsStoppedAfterFirstMeasurement)
+void Cases::StopwatchIsStoppedAfterFirstMeasurement()
 {
     Start();
 
@@ -119,7 +132,7 @@ BOOST_AUTO_TEST_CASE(StopwatchIsStoppedAfterFirstMeasurement)
     ValidateIsNotRunning();
 }
 
-BOOST_AUTO_TEST_CASE(StopwatchReturnsElapsedAfterFirstStop)
+void Cases::StopwatchReturnsElapsedAfterFirstStop()
 {
     Start();
 
@@ -130,7 +143,17 @@ BOOST_AUTO_TEST_CASE(StopwatchReturnsElapsedAfterFirstStop)
     ValidateElapsed(1);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestRAStopwatchSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestRAStopwatchSuite/StopwatchIsInitiallyStopped"_test = [] { Cases().StopwatchIsInitiallyStopped(); };
+    "Unit/TestRAStopwatchSuite/ElapsedIsInitiallyZero"_test = [] { Cases().ElapsedIsInitiallyZero(); };
+    "Unit/TestRAStopwatchSuite/StopwatchIsRunningAfterFirstStart"_test = [] { Cases().StopwatchIsRunningAfterFirstStart(); };
+    "Unit/TestRAStopwatchSuite/ElapsedIsZeroAfterFirstStart"_test = [] { Cases().ElapsedIsZeroAfterFirstStart(); };
+    "Unit/TestRAStopwatchSuite/StopwatchIsStoppedAfterFirstMeasurement"_test = [] { Cases().StopwatchIsStoppedAfterFirstMeasurement(); };
+    "Unit/TestRAStopwatchSuite/StopwatchReturnsElapsedAfterFirstStop"_test = [] { Cases().StopwatchReturnsElapsedAfterFirstStop(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

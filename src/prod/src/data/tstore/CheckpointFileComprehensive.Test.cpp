@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 #define TEST_TAG 'gtST'
@@ -819,93 +817,135 @@ namespace TStoreTests
 #pragma endregion
     };
 
-    BOOST_FIXTURE_TEST_SUITE(CheckpointFileComprehensiveTestSuite, CheckpointFileComprehensiveTest)
+    namespace CheckpointFileComprehensiveTestSuite
+    {
+    struct Cases : CheckpointFileComprehensiveTest
+    {
+        void OneCheckpoint_NoItems_ShouldSucceed();
+        void Checkpoint_OneInsertedItemSmallerThanSingleBlock_ShouldSucceed();
+        void Checkpoint_OneInsertedItemLargerThanSingleBlock_ShouldSucceed();
+        void Checkpoint_OneInsertedItemExactlyOneBlock_ShouldSucceed();
+        void Checkpoint_OneInsertedItemExactlyTwoBlocks_ShouldSucceed();
+        void Checkpoint_OneInsertedItemLargerThanTwoBlocks_ShouldSucceed();
+        void Checkpoint_TwoInsertedItemsExactlyTwoBlocks_ShouldSucceed();
+        void Checkpoint_ManyInsertedItemsExactlyTwoBlocks_ShouldSucceed();
+        void Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeAndNoStraddlingBoundaries_ShouldSucceed();
+        void Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeButStraddle_ShouldSucceed();
+        void Checkpoint_KeysWithIndvidualRecordsBiggerThanBlockSize_ShouldSucceed();
+        void Checkpoint_KeysWithRandomSizes_ShouldSucceed();
+        void Checkpoint_KeysAndValuesWithRandomSizes_ShouldSucceed();
+        void Checkpoint_ValuesThatOverflow64KOnResize_ShouldSucceed();
+        void Checkpoint_ValuesThatOverflow32KOnResize_ShouldSucceed();
+        void Checkpoint_InconsistentValueSerialization_ShouldSucceed();
+        void Checkpoint_OneSmallDeletedItem_ReadAsync_ShouldFail();
+    };
     
-    BOOST_AUTO_TEST_CASE(OneCheckpoint_NoItems_ShouldSucceed)
+    void Cases::OneCheckpoint_NoItems_ShouldSucceed()
     {
         SyncAwait(OneCheckpoint_NoItems_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_OneInsertedItemSmallerThanSingleBlock_ShouldSucceed)
+    void Cases::Checkpoint_OneInsertedItemSmallerThanSingleBlock_ShouldSucceed()
     {
         SyncAwait(Checkpoint_OneInsertedItemSmallerThanSingleBlock_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_OneInsertedItemLargerThanSingleBlock_ShouldSucceed)
+    void Cases::Checkpoint_OneInsertedItemLargerThanSingleBlock_ShouldSucceed()
     {
         SyncAwait(Checkpoint_OneInsertedItemLargerThanSingleBlock_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_OneInsertedItemExactlyOneBlock_ShouldSucceed)
+    void Cases::Checkpoint_OneInsertedItemExactlyOneBlock_ShouldSucceed()
     {
         SyncAwait(Checkpoint_OneInsertedItemExactlyOneBlock_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_OneInsertedItemExactlyTwoBlocks_ShouldSucceed)
+    void Cases::Checkpoint_OneInsertedItemExactlyTwoBlocks_ShouldSucceed()
     {
         SyncAwait(Checkpoint_OneInsertedItemExactlyTwoBlocks_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_OneInsertedItemLargerThanTwoBlocks_ShouldSucceed)
+    void Cases::Checkpoint_OneInsertedItemLargerThanTwoBlocks_ShouldSucceed()
     {
         SyncAwait(Checkpoint_OneInsertedItemLargerThanTwoBlocks_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_TwoInsertedItemsExactlyTwoBlocks_ShouldSucceed)
+    void Cases::Checkpoint_TwoInsertedItemsExactlyTwoBlocks_ShouldSucceed()
     {
         SyncAwait(Checkpoint_TwoInsertedItemsExactlyTwoBlocks_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_ManyInsertedItemsExactlyTwoBlocks_ShouldSucceed)
+    void Cases::Checkpoint_ManyInsertedItemsExactlyTwoBlocks_ShouldSucceed()
     {
         SyncAwait(Checkpoint_ManyInsertedItemsExactlyTwoBlocks_ShouldSucceed_Test());
     }
     
-    BOOST_AUTO_TEST_CASE(Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeAndNoStraddlingBoundaries_ShouldSucceed)
+    void Cases::Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeAndNoStraddlingBoundaries_ShouldSucceed()
     {
         SyncAwait(Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeAndNoStraddlingBoundaries_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeButStraddle_ShouldSucceed)
+    void Cases::Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeButStraddle_ShouldSucceed()
     {
         SyncAwait(Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeButStraddle_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_KeysWithIndvidualRecordsBiggerThanBlockSize_ShouldSucceed)
+    void Cases::Checkpoint_KeysWithIndvidualRecordsBiggerThanBlockSize_ShouldSucceed()
     {
         SyncAwait(Checkpoint_KeysWithIndvidualRecordsBiggerThanBlockSize_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_KeysWithRandomSizes_ShouldSucceed)
+    void Cases::Checkpoint_KeysWithRandomSizes_ShouldSucceed()
     {
         SyncAwait(Checkpoint_KeysWithRandomSizes_ShouldSucceed_Test());
     }
     
-    BOOST_AUTO_TEST_CASE(Checkpoint_KeysAndValuesWithRandomSizes_ShouldSucceed)
+    void Cases::Checkpoint_KeysAndValuesWithRandomSizes_ShouldSucceed()
     {
         SyncAwait(Checkpoint_KeysAndValuesWithRandomSizes_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_ValuesThatOverflow64KOnResize_ShouldSucceed)
+    void Cases::Checkpoint_ValuesThatOverflow64KOnResize_ShouldSucceed()
     {
         SyncAwait(Checkpoint_ValuesThatOverflow64KOnResize_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_ValuesThatOverflow32KOnResize_ShouldSucceed)
+    void Cases::Checkpoint_ValuesThatOverflow32KOnResize_ShouldSucceed()
     {
         SyncAwait(Checkpoint_ValuesThatOverflow32KOnResize_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_InconsistentValueSerialization_ShouldSucceed)
+    void Cases::Checkpoint_InconsistentValueSerialization_ShouldSucceed()
     {
         SyncAwait(Checkpoint_InconsistentValueSerialization_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Checkpoint_OneSmallDeletedItem_ReadAsync_ShouldFail)
+    void Cases::Checkpoint_OneSmallDeletedItem_ReadAsync_ShouldFail()
     {
         SyncAwait(Checkpoint_OneSmallDeletedItem_ReadAsync_ShouldFail_Test());
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"CheckpointFileComprehensiveTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "CheckpointFileComprehensiveTestSuite/OneCheckpoint_NoItems_ShouldSucceed"_test = [] { Cases().OneCheckpoint_NoItems_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_OneInsertedItemSmallerThanSingleBlock_ShouldSucceed"_test = [] { Cases().Checkpoint_OneInsertedItemSmallerThanSingleBlock_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_OneInsertedItemLargerThanSingleBlock_ShouldSucceed"_test = [] { Cases().Checkpoint_OneInsertedItemLargerThanSingleBlock_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_OneInsertedItemExactlyOneBlock_ShouldSucceed"_test = [] { Cases().Checkpoint_OneInsertedItemExactlyOneBlock_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_OneInsertedItemExactlyTwoBlocks_ShouldSucceed"_test = [] { Cases().Checkpoint_OneInsertedItemExactlyTwoBlocks_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_OneInsertedItemLargerThanTwoBlocks_ShouldSucceed"_test = [] { Cases().Checkpoint_OneInsertedItemLargerThanTwoBlocks_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_TwoInsertedItemsExactlyTwoBlocks_ShouldSucceed"_test = [] { Cases().Checkpoint_TwoInsertedItemsExactlyTwoBlocks_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_ManyInsertedItemsExactlyTwoBlocks_ShouldSucceed"_test = [] { Cases().Checkpoint_ManyInsertedItemsExactlyTwoBlocks_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeAndNoStraddlingBoundaries_ShouldSucceed"_test = [] { Cases().Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeAndNoStraddlingBoundaries_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeButStraddle_ShouldSucceed"_test = [] { Cases().Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeButStraddle_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_KeysWithIndvidualRecordsBiggerThanBlockSize_ShouldSucceed"_test = [] { Cases().Checkpoint_KeysWithIndvidualRecordsBiggerThanBlockSize_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_KeysWithRandomSizes_ShouldSucceed"_test = [] { Cases().Checkpoint_KeysWithRandomSizes_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_KeysAndValuesWithRandomSizes_ShouldSucceed"_test = [] { Cases().Checkpoint_KeysAndValuesWithRandomSizes_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_ValuesThatOverflow64KOnResize_ShouldSucceed"_test = [] { Cases().Checkpoint_ValuesThatOverflow64KOnResize_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_ValuesThatOverflow32KOnResize_ShouldSucceed"_test = [] { Cases().Checkpoint_ValuesThatOverflow32KOnResize_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_InconsistentValueSerialization_ShouldSucceed"_test = [] { Cases().Checkpoint_InconsistentValueSerialization_ShouldSucceed(); };
+        "CheckpointFileComprehensiveTestSuite/Checkpoint_OneSmallDeletedItem_ReadAsync_ShouldFail"_test = [] { Cases().Checkpoint_OneSmallDeletedItem_ReadAsync_ShouldFail(); };
+    };
+    }
     
 }

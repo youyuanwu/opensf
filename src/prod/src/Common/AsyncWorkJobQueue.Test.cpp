@@ -20,11 +20,11 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
@@ -128,7 +128,7 @@ namespace Common
                 Sleep(100);
             }
 
-            VERIFY_ARE_EQUAL2(this->State, expectedState);
+            expect(this->State == expectedState) << fatal;
         }
 
         void SignalAndWaitEnd()
@@ -165,7 +165,7 @@ namespace Common
 
         void WaitEndDone()
         {
-            VERIFY_IS_TRUE(endCalled_.WaitOne(60 * 1000));
+            expect(endCalled_.WaitOne(60 * 1000)) << fatal;
         }
 
         void SignalEnd()
@@ -178,7 +178,7 @@ namespace Common
             Trace.WriteInfo("TestAsyncWorkJobItem", "{0}: OnEnqueueFailed {1}", this->SequenceNumber, error);
             auto jobRoot = owner_.lock();
             // The root must be kept alive
-            VERIFY_IS_TRUE(jobRoot);
+            expect(jobRoot) << fatal;
             jobRoot->OnEnqueueFailed();
         }
 
@@ -211,7 +211,7 @@ namespace Common
             ASSERT_IF(endWorkCalled_, "{0}: {1}: EndWork should only be called once", this->SequenceNumber, this->State);
 
             // The root must be kept alive
-            VERIFY_IS_TRUE(owner_.lock());
+            expect(owner_.lock()) << fatal;
 
             blockEnd_.Wait(this->SequenceNumber, this->State);
 
@@ -227,7 +227,7 @@ namespace Common
 
             auto jobRoot = owner_.lock();
             // The root must be kept alive
-            VERIFY_IS_TRUE(jobRoot);
+            expect(jobRoot) << fatal;
             jobRoot->OnWorkTimedOut();
         }
 
@@ -251,7 +251,7 @@ namespace Common
                 if (event_)
                 {
                     Trace.WriteInfo("TestAsyncWorkJobItem", "{0}: {1} wait for unblock, state {2}, set = {3}", sequenceNumber, name_, state, event_->IsSet());
-                    VERIFY_IS_TRUE(event_->WaitOne(3 * 60 * 1000));
+                    expect(event_->WaitOne(3 * 60 * 1000)) << fatal;
                     Trace.WriteInfo("TestAsyncWorkJobItem", "{0}: {1} unblock completed, state {2}", sequenceNumber, name_, state);
                 }
             }
@@ -360,15 +360,27 @@ namespace Common
             }
         }
 
-        VERIFY_FAIL(L"CheckJobQueueStatistics failed and no retries left");
+        expect(false) << "CheckJobQueueStatistics failed and no retries left" << fatal;
     }
 
     //
     // TEST METHODS
     //
-    BOOST_FIXTURE_TEST_SUITE(AsyncWorkJobQueueTestSuite,AsyncWorkJobQueueTest)
+    namespace AsyncWorkJobQueueTestSuite
+    {
+    struct Cases : AsyncWorkJobQueueTest
+    {
+        void TestAsyncWorkJobItemStateTransitions();
+        void TestAsyncWorkJobQueueStatistics();
+        void TestAsyncWorkJobQueueWithSyncWorkAndQueueFull();
+        void TestAsyncWorkJobQueueWithAsyncWorkAndQueueFull();
+        void TestAsyncWorkJobQueueThrottlePendingMaxCount();
+        void TestAsyncWorkJobQueueTimedOutJobs();
+        void TestAsyncWorkJobQueueParallelStartAndReadyToComplete();
+        void TestAsyncWorkJobQueueClose();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestAsyncWorkJobItemStateTransitions)
+    void Cases::TestAsyncWorkJobItemStateTransitions()
     {
         // Tests state transitions for the simplest async work job item
         auto jobRoot = make_shared<AsyncWorkJobRoot>();
@@ -380,8 +392,8 @@ namespace Common
             TestAsyncWorkJobItem syncJobItem(jobRoot, true, false, false, false);
             syncJobItem.CheckState(AsyncWorkJobItemState::NotStarted);
 
-            auto state = syncJobItem.ProcessJob([](uint64){ VERIFY_FAIL(L"The sync jobs should not call the callback"); });
-            VERIFY_ARE_EQUAL2(state, AsyncWorkJobItemState::CompletedSync);
+            auto state = syncJobItem.ProcessJob([](uint64){ expect(false) << "The sync jobs should not call the callback" << fatal; });
+            expect(state == AsyncWorkJobItemState::CompletedSync) << fatal;
             syncJobItem.CheckState(AsyncWorkJobItemState::CompletedSync);
         }
 
@@ -397,14 +409,14 @@ namespace Common
                     Trace.WriteInfo("TestAsyncWorkJobItemStateTransitions", "{0}: callback invoked, call ProcessJob, state {1}", sequenceNumber, asyncJobItem.State);
                     asyncJobItem.ProcessJob(nullptr);
                 });
-            VERIFY_ARE_EQUAL2(state, AsyncWorkJobItemState::AsyncPending);
+            expect(state == AsyncWorkJobItemState::AsyncPending) << fatal;
 
             asyncJobItem.WaitEndDone();
             asyncJobItem.CheckState(AsyncWorkJobItemState::CompletedAsync);
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestAsyncWorkJobQueueStatistics)
+    void Cases::TestAsyncWorkJobQueueStatistics()
     {
         // Add job items to the queue and checks the expected counts in all the inner structures
         int maxThreads = 2;
@@ -432,7 +444,7 @@ namespace Common
             syncJobItem->CheckState(AsyncWorkJobItemState::NotStarted);
             auto syncJobItemCopy = syncJobItem;
 
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(syncJobItemCopy)).IsSuccess());
+            expect(jobQueue.Enqueue(move(syncJobItemCopy)).IsSuccess()) << fatal;
 
             // job item is placed in items_, a job is created to pick it up and then it's moved to pending items
             CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize, maxProcessingCount, 1, 0, 0, 1);
@@ -463,7 +475,7 @@ namespace Common
             asyncJobItem->CheckState(AsyncWorkJobItemState::NotStarted);
 
             auto asyncJobItemCopy = asyncJobItem;
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(asyncJobItemCopy)).IsSuccess());
+            expect(jobQueue.Enqueue(move(asyncJobItemCopy)).IsSuccess()) << fatal;
 
             // job item is placed in items and a thread is created to pick it up, at which point is moved to pending items
             CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, 1, 0, 0, 1);
@@ -490,10 +502,10 @@ namespace Common
         }
 
         jobQueue.Close();
-        VERIFY_ARE_EQUAL(jobRoot->GetTimedOutJobs(), 0);
+        expect(jobRoot->GetTimedOutJobs() == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestAsyncWorkJobQueueWithSyncWorkAndQueueFull)
+    void Cases::TestAsyncWorkJobQueueWithSyncWorkAndQueueFull()
     {
         // Add job items to the queue and checks the expected counts in all the inner structures
         Config cfg;
@@ -523,7 +535,7 @@ namespace Common
         {
             auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             jobs.push_back(syncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(syncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(syncJobItem)).IsSuccess()) << fatal;
         }
 
         // maxThreads are executed, the rest up to maxQueueSize are queued in items_
@@ -536,10 +548,10 @@ namespace Common
         {
             auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             auto error = jobQueue.Enqueue(move(syncJobItem));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::JobQueueFull));
+            expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
 
-        VERIFY_ARE_EQUAL(rejectCount, jobRoot->GetEnqueuedFailedJobs());
+        expect(rejectCount == jobRoot->GetEnqueuedFailedJobs()) << fatal;
 
         // Thread1 execute item [0] and Thread2 item [1].
         // Unblock the first item
@@ -552,7 +564,7 @@ namespace Common
         {
             auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             jobs.push_back(syncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(syncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(syncJobItem)).IsSuccess()) << fatal;
             CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, maxQueueSize - maxThreads, 0, maxThreads);
         }
 
@@ -560,10 +572,10 @@ namespace Common
         {
             auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             auto error = jobQueue.Enqueue(move(syncJobItem));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::JobQueueFull));
+            expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
             CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, maxQueueSize - maxThreads, 0, maxThreads);
         }
-        VERIFY_ARE_EQUAL(rejectCount + 1, jobRoot->GetEnqueuedFailedJobs());
+        expect(rejectCount + 1 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
 
         // Unblock item on Thread2.
         // Once done, Thread2 pick up last added item, at index 5.
@@ -596,7 +608,7 @@ namespace Common
         {
             auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             jobs.push_back(syncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(syncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(syncJobItem)).IsSuccess()) << fatal;
         }
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, count - maxThreads, 0, maxThreads);
 
@@ -608,7 +620,7 @@ namespace Common
         {
             auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             jobs.push_back(syncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(syncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(syncJobItem)).IsSuccess()) << fatal;
         }
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, count - maxThreads, 0, maxThreads);
 
@@ -624,19 +636,19 @@ namespace Common
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, 0, 0, 0, 0);
 
         jobQueue.Close();
-        VERIFY_ARE_EQUAL(jobRoot->GetTimedOutJobs(), 0);
+        expect(jobRoot->GetTimedOutJobs() == 0) << fatal;
 
         // Insert after close fails, but enqueuedfailed is not called
         {
             auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             auto error = jobQueue.Enqueue(move(syncJobItem));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::ObjectClosed));
+            expect(error.IsError(ErrorCodeValue::ObjectClosed)) << fatal;
         }
 
-        VERIFY_ARE_EQUAL(rejectCount + 1, jobRoot->GetEnqueuedFailedJobs());
+        expect(rejectCount + 1 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestAsyncWorkJobQueueWithAsyncWorkAndQueueFull)
+    void Cases::TestAsyncWorkJobQueueWithAsyncWorkAndQueueFull()
     {
         // Add job items to the queue and checks the expected counts in all the inner structures
         Config cfg;
@@ -665,7 +677,7 @@ namespace Common
         {
             auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, false);
             jobs.push_back(asyncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         // maxThreads are executed, the rest up to maxQueueSize are queued in items_
@@ -677,10 +689,10 @@ namespace Common
         {
             auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             auto error = jobQueue.Enqueue(move(asyncJobItem));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::JobQueueFull));
+            expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
 
-        VERIFY_ARE_EQUAL(1, jobRoot->GetEnqueuedFailedJobs());
+        expect(1 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
 
         // Thread1 executes item [0] and Thread2 item [1].
         // Unblock Begin for the first item; it transitions to PendingAsync.
@@ -693,9 +705,9 @@ namespace Common
         {
             auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             auto error = jobQueue.Enqueue(move(asyncJobItem));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::JobQueueFull));
+            expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
-        VERIFY_ARE_EQUAL(2, jobRoot->GetEnqueuedFailedJobs());
+        expect(2 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
 
         // Signal begin for second item, Thread2 selects [3]
         jobs[1]->SignalProcessStart();
@@ -709,9 +721,9 @@ namespace Common
         {
             auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             auto error = jobQueue.Enqueue(move(asyncJobItem));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::JobQueueFull));
+            expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
-        VERIFY_ARE_EQUAL(3, jobRoot->GetEnqueuedFailedJobs());
+        expect(3 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
 
         // Signal begin for [3], so Thread2 completes begin [3] and starts processing [0], which is ready async
         jobs[3]->SignalProcessStart();
@@ -725,7 +737,7 @@ namespace Common
         {
             auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, false);
             jobs.push_back(asyncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, 1, 0, maxThreads + 2);
@@ -733,9 +745,9 @@ namespace Common
         {
             auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             auto error = jobQueue.Enqueue(move(asyncJobItem));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::JobQueueFull));
+            expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
-        VERIFY_ARE_EQUAL(4, jobRoot->GetEnqueuedFailedJobs());
+        expect(4 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
 
         // Thread1 is stuck with [2], signal it and it picks up [5]
         jobs[2]->SignalProcessStart();
@@ -786,10 +798,10 @@ namespace Common
 
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, 0, 0, 0, 0);
         jobQueue.Close();
-        VERIFY_ARE_EQUAL(jobRoot->GetTimedOutJobs(), 0);
+        expect(jobRoot->GetTimedOutJobs() == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestAsyncWorkJobQueueThrottlePendingMaxCount)
+    void Cases::TestAsyncWorkJobQueueThrottlePendingMaxCount()
     {
         auto jobRoot = make_shared<AsyncWorkJobRoot>();
 
@@ -818,7 +830,7 @@ namespace Common
                 false /*useWaitProcessEndSignal*/,
                 false /*useWaitProcessCompleteStartSignal*/);
             jobs.push_back(asyncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         // Since start is not blocked, Thread1 and Thread2 pick up items to execute
@@ -853,10 +865,10 @@ namespace Common
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize, maxProcessingCount, 0, 0, 0, 0);
 
         jobQueue.Close();
-        VERIFY_ARE_EQUAL(jobRoot->GetTimedOutJobs(), 0);
+        expect(jobRoot->GetTimedOutJobs() == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestAsyncWorkJobQueueTimedOutJobs)
+    void Cases::TestAsyncWorkJobQueueTimedOutJobs()
     {
         auto jobRoot = make_shared<AsyncWorkJobRoot>();
 
@@ -887,7 +899,7 @@ namespace Common
                 false /*useWaitProcessCompleteStartSignal*/,
                 TimeSpan::FromSeconds(1));
             jobs.push_back(asyncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         // Since start is blocked, Thread1 and Thread2 pick up first 2 items and wait until start is invoked
@@ -906,12 +918,12 @@ namespace Common
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize, maxProcessingCount, 0, 0, 0, 0);
 
         // All items timed out except for the 2 items picked up by the threads originally
-        VERIFY_ARE_EQUAL(jobRoot->GetTimedOutJobs(), maxQueueSize - maxThreads);
+        expect(jobRoot->GetTimedOutJobs() == maxQueueSize - maxThreads) << fatal;
 
         jobQueue.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestAsyncWorkJobQueueParallelStartAndReadyToComplete)
+    void Cases::TestAsyncWorkJobQueueParallelStartAndReadyToComplete()
     {
         auto jobRoot = make_shared<AsyncWorkJobRoot>();
 
@@ -936,7 +948,7 @@ namespace Common
             false /*useWaitProcessEndSignal*/,
             true /*useWaitProcessCompleteStartSignal*/);
         auto jobCopy = asyncJobItem;
-        VERIFY_IS_TRUE(jobQueue.Enqueue(move(jobCopy)).IsSuccess());
+        expect(jobQueue.Enqueue(move(jobCopy)).IsSuccess()) << fatal;
 
         // Thread 1 starts the job item, callback is started and then async ready to complete waits for start to be done
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize, maxProcessingCount, 1, 0, 0, 1);
@@ -948,7 +960,7 @@ namespace Common
         jobQueue.Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestAsyncWorkJobQueueClose)
+    void Cases::TestAsyncWorkJobQueueClose()
     {
         auto jobRoot = make_shared<AsyncWorkJobRoot>();
         weak_ptr<AsyncWorkJobRoot> jobRootWeak(jobRoot);
@@ -978,7 +990,7 @@ namespace Common
                 false /*useWaitProcessEndSignal*/,
                 false /*useWaitProcessCompleteStartSignal*/);
             jobs.push_back(asyncJobItem);
-            VERIFY_IS_TRUE(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess());
+            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         // Create more job items, but do not add them yet to the queue
@@ -999,7 +1011,7 @@ namespace Common
         for (int i = 0; i < rejectWorkCount; ++i)
         {
             auto error = jobQueue.Enqueue(move(rejectedJobs[i]));
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::ObjectClosed));
+            expect(error.IsError(ErrorCodeValue::ObjectClosed)) << fatal;
             rejectedJobs[i].reset();
         }
 
@@ -1034,7 +1046,7 @@ namespace Common
             if (retryCount == 0)
             {
                 Trace.WriteError("AsyncWorkJobQueueTest", "TestAsyncWorkJobQueueClose: root not reset after close, retry exhausted. Use count={0}", root.use_count());
-                VERIFY_FAIL(L"Root not reset after close");
+                expect(false) << "Root not reset after close" << fatal;
             }
 
             Trace.WriteInfo("AsyncWorkJobQueueTest", "TestAsyncWorkJobQueueClose: root not reset after close, retry");
@@ -1042,5 +1054,17 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"AsyncWorkJobQueueTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "AsyncWorkJobQueueTestSuite/TestAsyncWorkJobItemStateTransitions"_test = [] { Cases().TestAsyncWorkJobItemStateTransitions(); };
+        "AsyncWorkJobQueueTestSuite/TestAsyncWorkJobQueueStatistics"_test = [] { Cases().TestAsyncWorkJobQueueStatistics(); };
+        "AsyncWorkJobQueueTestSuite/TestAsyncWorkJobQueueWithSyncWorkAndQueueFull"_test = [] { Cases().TestAsyncWorkJobQueueWithSyncWorkAndQueueFull(); };
+        "AsyncWorkJobQueueTestSuite/TestAsyncWorkJobQueueWithAsyncWorkAndQueueFull"_test = [] { Cases().TestAsyncWorkJobQueueWithAsyncWorkAndQueueFull(); };
+        "AsyncWorkJobQueueTestSuite/TestAsyncWorkJobQueueThrottlePendingMaxCount"_test = [] { Cases().TestAsyncWorkJobQueueThrottlePendingMaxCount(); };
+        "AsyncWorkJobQueueTestSuite/TestAsyncWorkJobQueueTimedOutJobs"_test = [] { Cases().TestAsyncWorkJobQueueTimedOutJobs(); };
+        "AsyncWorkJobQueueTestSuite/TestAsyncWorkJobQueueParallelStartAndReadyToComplete"_test = [] { Cases().TestAsyncWorkJobQueueParallelStartAndReadyToComplete(); };
+        "AsyncWorkJobQueueTestSuite/TestAsyncWorkJobQueueClose"_test = [] { Cases().TestAsyncWorkJobQueueClose(); };
+    };
+    }
 }

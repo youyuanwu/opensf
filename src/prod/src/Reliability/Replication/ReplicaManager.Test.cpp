@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 #include "PrimaryTypes.h"
 #include "Common/Random.h"
 #include "TransportTypes.h"
 #include "ComTestStateProvider.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -31,8 +30,8 @@ namespace ReplicationUnitTest
     class TestReplicaManager
     {
     protected:
-        TestReplicaManager() { BOOST_REQUIRE(Setup()); }
-        TEST_CLASS_SETUP(Setup)
+        TestReplicaManager() { expect(Setup()) << fatal; }
+        bool Setup();
                 
     };
 
@@ -77,12 +76,12 @@ namespace ReplicationUnitTest
                 temp,
                 temp2,
                 PartitionId));
-            VERIFY_IS_TRUE(replicaManagerSPtr_->Open().IsSuccess(), L"Replica manager opened");
+            expect(replicaManagerSPtr_->Open().IsSuccess()) << "Replica manager opened" << fatal;
         }
 
         void CloseReplicaManager()
         {
-            VERIFY_IS_TRUE(replicaManagerSPtr_->Close(false).IsSuccess(), L"Replica manager closed");
+            expect(replicaManagerSPtr_->Close(false).IsSuccess()) << "Replica manager closed" << fatal;
         }
 
         void UpdateConfiguration(
@@ -154,9 +153,20 @@ namespace ReplicationUnitTest
     /***********************************
     * TestReplicaManager methods
     **********************************/
-    BOOST_FIXTURE_TEST_SUITE(TestReplicaManagerSuite,TestReplicaManager)
+    namespace TestReplicaManagerSuite
+    {
+    struct Cases : TestReplicaManager
+    {
+        void TestUpdateConfigurationWithQuorumIgnorePreviousConfig();
+        void TestUpdateConfigurationNoQuorumIgnorePreviousConfig();
+        void TestUpdateConfigurationWithQuorumWithPreviousConfig();
+        void TestUpdateConfigurationNoQuorumWithPreviousConfig();
+        void TestUpdateConfigurationWithSToIReadyIdleReplica1();
+        void TestUpdateConfigurationWithSToIReadyIdleReplica2();
+        void TestUpdateConfigurationWithPrimaryAbsentInPC();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestUpdateConfigurationWithQuorumIgnorePreviousConfig)
+    void Cases::TestUpdateConfigurationWithQuorumIgnorePreviousConfig()
     {
         // UpdateConfiguration params: 
         //      - current active replicas and quorum
@@ -204,7 +214,7 @@ namespace ReplicationUnitTest
         wrapper.CloseReplicaManager();
     }
 
-    BOOST_AUTO_TEST_CASE(TestUpdateConfigurationNoQuorumIgnorePreviousConfig)
+    void Cases::TestUpdateConfigurationNoQuorumIgnorePreviousConfig()
     {
         ReplicaManagerWrapper wrapper;
         wrapper.CreateAndOpenReplicaManager();
@@ -226,7 +236,7 @@ namespace ReplicationUnitTest
         wrapper.CloseReplicaManager();
     }
 
-    BOOST_AUTO_TEST_CASE(TestUpdateConfigurationWithQuorumWithPreviousConfig)
+    void Cases::TestUpdateConfigurationWithQuorumWithPreviousConfig()
     {
         ReplicaManagerWrapper wrapper;
         wrapper.CreateAndOpenReplicaManager();
@@ -304,7 +314,7 @@ namespace ReplicationUnitTest
         wrapper.CloseReplicaManager();
     }
 
-        BOOST_AUTO_TEST_CASE(TestUpdateConfigurationNoQuorumWithPreviousConfig)
+        void Cases::TestUpdateConfigurationNoQuorumWithPreviousConfig()
     {
         ReplicaManagerWrapper wrapper;
         wrapper.CreateAndOpenReplicaManager();
@@ -337,7 +347,7 @@ namespace ReplicationUnitTest
         wrapper.CloseReplicaManager();
     }
 
-    BOOST_AUTO_TEST_CASE(TestUpdateConfigurationWithSToIReadyIdleReplica1)
+    void Cases::TestUpdateConfigurationWithSToIReadyIdleReplica1()
     {
         ReplicaManagerWrapper wrapper;
         wrapper.CreateAndOpenReplicaManager();
@@ -398,7 +408,7 @@ namespace ReplicationUnitTest
         wrapper.CloseReplicaManager();
     }
 
-    BOOST_AUTO_TEST_CASE(TestUpdateConfigurationWithSToIReadyIdleReplica2)
+    void Cases::TestUpdateConfigurationWithSToIReadyIdleReplica2()
     {
         ReplicaManagerWrapper wrapper;
         wrapper.CreateAndOpenReplicaManager();
@@ -483,7 +493,7 @@ namespace ReplicationUnitTest
         wrapper.CloseReplicaManager();
     }
 
-    BOOST_AUTO_TEST_CASE(TestUpdateConfigurationWithPrimaryAbsentInPC)
+    void Cases::TestUpdateConfigurationWithPrimaryAbsentInPC()
     {
         ReplicaManagerWrapper wrapper;
         wrapper.CreateAndOpenReplicaManager();
@@ -514,7 +524,18 @@ namespace ReplicationUnitTest
         wrapper.CloseReplicaManager();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestReplicaManagerSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestReplicaManagerSuite/TestUpdateConfigurationWithQuorumIgnorePreviousConfig"_test = [] { Cases().TestUpdateConfigurationWithQuorumIgnorePreviousConfig(); };
+        "TestReplicaManagerSuite/TestUpdateConfigurationNoQuorumIgnorePreviousConfig"_test = [] { Cases().TestUpdateConfigurationNoQuorumIgnorePreviousConfig(); };
+        "TestReplicaManagerSuite/TestUpdateConfigurationWithQuorumWithPreviousConfig"_test = [] { Cases().TestUpdateConfigurationWithQuorumWithPreviousConfig(); };
+        "TestReplicaManagerSuite/TestUpdateConfigurationNoQuorumWithPreviousConfig"_test = [] { Cases().TestUpdateConfigurationNoQuorumWithPreviousConfig(); };
+        "TestReplicaManagerSuite/TestUpdateConfigurationWithSToIReadyIdleReplica1"_test = [] { Cases().TestUpdateConfigurationWithSToIReadyIdleReplica1(); };
+        "TestReplicaManagerSuite/TestUpdateConfigurationWithSToIReadyIdleReplica2"_test = [] { Cases().TestUpdateConfigurationWithSToIReadyIdleReplica2(); };
+        "TestReplicaManagerSuite/TestUpdateConfigurationWithPrimaryAbsentInPC"_test = [] { Cases().TestUpdateConfigurationWithPrimaryAbsentInPC(); };
+    };
+    }
 
 
     bool TestReplicaManager::Setup()
@@ -548,7 +569,7 @@ namespace ReplicationUnitTest
             currentQuorum, 
             false,
             true);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"UpdateConfiguration (catchup replicas set) should succeed");
+        expect(error.IsSuccess()) << "UpdateConfiguration (catchup replicas set) should succeed" << fatal;
     }
 
     void ReplicaManagerWrapper::UpdateConfiguration(
@@ -574,7 +595,7 @@ namespace ReplicationUnitTest
             currentQuorum, 
             false,
             true);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"UpdateConfiguration (catchup replicas set) should succeed");
+        expect(error.IsSuccess()) << "UpdateConfiguration (catchup replicas set) should succeed" << fatal;
     }
     
     void ReplicaManagerWrapper::UpdateConfiguration(
@@ -605,7 +626,7 @@ namespace ReplicationUnitTest
             currentQuorum, 
             true,
             true);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"UpdateConfiguration (catchup replicas set) should succeed");
+        expect(error.IsSuccess()) << "UpdateConfiguration (catchup replicas set) should succeed" << fatal;
     }
 
     void ReplicaManagerWrapper::UpdateConfiguration(
@@ -636,7 +657,7 @@ namespace ReplicationUnitTest
             currentQuorum, 
             true,
             true);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"UpdateConfiguration (catchup replicas set) should succeed");
+        expect(error.IsSuccess()) << "UpdateConfiguration (catchup replicas set) should succeed" << fatal;
     }
 
     void ReplicaManagerWrapper::UpdateConfiguration(
@@ -652,7 +673,7 @@ namespace ReplicationUnitTest
             currentQuorum, 
             true,
             true);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"UpdateConfiguration (catchup replicas set) should succeed");
+        expect(error.IsSuccess()) << "UpdateConfiguration (catchup replicas set) should succeed" << fatal;
     }
 
     void ReplicaManagerWrapper::CheckState(
@@ -702,26 +723,17 @@ namespace ReplicationUnitTest
             }
         }
 
-        VERIFY_ARE_EQUAL_FMT(
-            quorumAchieved,
-            expectedQuorumAchieved,
-            // wait for the ack to be completely processed
-                "Expected quorum status = {0}, achieved = {1}", expectedQuorumAchieved, quorumAchieved);
+        expect(quorumAchieved == expectedQuorumAchieved) << Common::formatString(// wait for the ack to be completely processed
+                "Expected quorum status = {0}, achieved = {1}", expectedQuorumAchieved, quorumAchieved) << fatal;
 
         if (!expectedQuorumAchieved)
         {
             return;
         }
 
-        VERIFY_ARE_EQUAL_FMT(
-            expectedCommittedLSN, 
-            committedLSN, 
-            "Expected committedLSN {0} = committedLSN {1}", expectedCommittedLSN, committedLSN);
+        expect(expectedCommittedLSN == committedLSN) << Common::formatString("Expected committedLSN {0} = committedLSN {1}", expectedCommittedLSN, committedLSN) << fatal;
 
-        VERIFY_ARE_EQUAL_FMT(
-            expectedCompletedLSN, 
-            completedLSN, 
-            "Expected completedLSN {0} = completedLSN {1}", expectedCompletedLSN, completedLSN);
+        expect(expectedCompletedLSN == completedLSN) << Common::formatString("Expected completedLSN {0} = completedLSN {1}", expectedCompletedLSN, completedLSN) << fatal;
     }
 
     bool ReplicaManagerWrapper::CompareStrings(
@@ -755,10 +767,7 @@ namespace ReplicationUnitTest
 
         if (doVerify)
         {
-            VERIFY_ARE_EQUAL_FMT(
-                s1Tokens,
-                s2Tokens,
-                "Expected = \"{0}\", actual = \"{1}\"", s2, s1);
+            expect(s1Tokens == s2Tokens) << Common::formatString("Expected = \"{0}\", actual = \"{1}\"", s2, s1) << fatal;
         }
         return (s1Tokens == s2Tokens);
     }
@@ -806,7 +815,7 @@ namespace ReplicationUnitTest
             
             ReplicationSessionSPtr session;
             ErrorCode error = replicaManagerSPtr_->TryAddIdleReplica(replica, session, replLSN);
-            VERIFY_IS_TRUE_FMT(error.IsSuccess(), "Added idle \"{0}\"", endpointUniqueId);
+            expect(error.IsSuccess()) << Common::formatString("Added idle \"{0}\"", endpointUniqueId) << fatal;
 
             int64 lsn = Int64_Parse(replicaDetails[1]);
             session->UpdateAckProgress(lsn, lsn, L"empty", nullptr);

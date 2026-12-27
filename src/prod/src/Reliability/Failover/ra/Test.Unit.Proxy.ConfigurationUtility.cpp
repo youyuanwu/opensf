@@ -5,8 +5,11 @@
 
 #include "Test.Utility.ReaderTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 class TestConfigurationUtility;
 
@@ -36,16 +39,16 @@ public:
 protected:
     TestConfigurationUtility()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~TestConfigurationUtility()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void RunStalenessTest(
         std::wstring const & incoming,
@@ -445,11 +448,23 @@ private:
     std::wstring finalRemoteReplicas_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestConfigurationUtilitySuite, TestConfigurationUtility)
+namespace TestConfigurationUtilitySuite
+{
+struct Cases : TestConfigurationUtility
+{
+    void SingleReplicaConfigurationUpdate();
+    void AddNewReplicas();
+    void PrimaryToSecondaryInitialDemote();
+    void S_To_N_Reconfiguration();
+    void RemoveReplicas();
+    void PCAndCCCount();
+    void ReplicatorConfiguration();
+};
 
-BOOST_AUTO_TEST_CASE(SingleReplicaConfigurationUpdate)
+void Cases::SingleReplicaConfigurationUpdate()
 {
     /*
 Add all tests that are valid for all I/P, P/P, S/P, P/S cases
@@ -664,7 +679,7 @@ Add all tests that are valid for all I/P, P/P, S/P, P/S cases
     }
 }
 
-BOOST_AUTO_TEST_CASE(AddNewReplicas)
+void Cases::AddNewReplicas()
 {
     RunTest(
         L"[P/P RD U 1:1] [I/S RD U 2:1]",
@@ -677,7 +692,7 @@ BOOST_AUTO_TEST_CASE(AddNewReplicas)
         L"[I/S RD U 2:1] [I/S RD U 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(PrimaryToSecondaryInitialDemote)
+void Cases::PrimaryToSecondaryInitialDemote()
 {
     RunTest(
         L"[P/P RD U 1:1] [S/P RD U 2:1]",
@@ -690,7 +705,7 @@ BOOST_AUTO_TEST_CASE(PrimaryToSecondaryInitialDemote)
         L"[S/P RD U 2:1] [S/S RD D 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(S_To_N_Reconfiguration)
+void Cases::S_To_N_Reconfiguration()
 {
     RunTest(
         L"[P/P RD U 1:1] [S/N RD U 2:1]",
@@ -698,7 +713,7 @@ BOOST_AUTO_TEST_CASE(S_To_N_Reconfiguration)
         L"[S/N RD U 2:1]");
 }
 
-BOOST_AUTO_TEST_CASE(RemoveReplicas)
+void Cases::RemoveReplicas()
 {
     RunTest(
         L"[P/P RD U 1:1]",
@@ -706,7 +721,7 @@ BOOST_AUTO_TEST_CASE(RemoveReplicas)
         L" ");
 }
 
-BOOST_AUTO_TEST_CASE(PCAndCCCount)
+void Cases::PCAndCCCount()
 {
     VerifyCount(L"[P/P RD U 1:1] [S/S RD U 1:1] [S/S RD U 2:2]", 3, 3, 3, 3);
     VerifyCount(L"[P/P RD U 1:1] [S/S RD D 1:1] [S/S RD U 2:2]", 3, 3, 3, 3);
@@ -730,7 +745,7 @@ BOOST_AUTO_TEST_CASE(PCAndCCCount)
     VerifyCount(L"[I/P RD U 1:1] [S/I DD D 1:1] [S/N RD U 2:2] [I/S RD U 3:1]", 2, 2, 2, 1);
 }
 
-BOOST_AUTO_TEST_CASE(ReplicatorConfiguration)
+void Cases::ReplicatorConfiguration()
 {
     VerifyReplicatorConfiguration(false, false, false, L"[S/S RD U 1:1]",                     L"[S 1]",           L"");
     VerifyReplicatorConfiguration(false, false, false, L"[S/S RD U 1:1] [S/S RD U 2:1]",      L"[S 1] [S 2]",     L"");
@@ -765,7 +780,18 @@ BOOST_AUTO_TEST_CASE(ReplicatorConfiguration)
 
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestConfigurationUtilitySuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestConfigurationUtilitySuite/SingleReplicaConfigurationUpdate"_test = [] { Cases().SingleReplicaConfigurationUpdate(); };
+    "Unit/TestConfigurationUtilitySuite/AddNewReplicas"_test = [] { Cases().AddNewReplicas(); };
+    "Unit/TestConfigurationUtilitySuite/PrimaryToSecondaryInitialDemote"_test = [] { Cases().PrimaryToSecondaryInitialDemote(); };
+    "Unit/TestConfigurationUtilitySuite/S_To_N_Reconfiguration"_test = [] { Cases().S_To_N_Reconfiguration(); };
+    "Unit/TestConfigurationUtilitySuite/RemoveReplicas"_test = [] { Cases().RemoveReplicas(); };
+    "Unit/TestConfigurationUtilitySuite/PCAndCCCount"_test = [] { Cases().PCAndCCCount(); };
+    "Unit/TestConfigurationUtilitySuite/ReplicatorConfiguration"_test = [] { Cases().ReplicatorConfiguration(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

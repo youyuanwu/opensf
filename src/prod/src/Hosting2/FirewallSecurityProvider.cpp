@@ -61,7 +61,7 @@ static HRESULT AddIptablesEntryBase(const string &iptables, const string &name, 
         if (status)
         {
             retryCnt--;
-            Sleep(100);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     } while (status && (retryCnt > 0));
     return status;
@@ -86,7 +86,7 @@ static HRESULT RemoveIptablesEntryBase(const string &iptables, const string &nam
     int retryCnt = 20;
     do
     {
-        if (retry) Sleep(100);
+        if (retry) std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
         retry = found = false;
         string listcmd = iptables + (" -L --line-numbers ");

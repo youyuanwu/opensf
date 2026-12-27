@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include <string>
 #include "Common/StopwatchTime.h"
+#include "Common/StringLiteral.h"
+#include "Common/TimeSpan.h"
+#include "Common/macro.h"
 #include "DecayAverage.h"
 #include "standarddeviation.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -23,73 +28,83 @@ namespace ReplicationUnitTest
     class TestDecayAverage
     {
     protected:
-        TestDecayAverage() { BOOST_REQUIRE(Setup()); }
-        TEST_CLASS_SETUP(Setup)
+        TestDecayAverage() { expect(Setup()) << fatal; }
+        bool Setup();
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestDecayAverageSuite, TestDecayAverage)
+    namespace TestDecayAverageSuite
+    {
+    struct Cases : TestDecayAverage
+    {
+        void NoDecay_Basic();
+        void NoDecay_Overflow();
+        void SimpleAverage();
+        void SimpleAverageOverflow();
+        void SimpleStandardDeviation();
+        void OverflowStandardDeviation();
+    };
 
-        BOOST_AUTO_TEST_CASE(NoDecay_Basic)
+        void Cases::NoDecay_Basic()
     {
         DecayAverage avg(0.0, TimeSpan::FromTicks(1));
         avg.Update(TimeSpan::FromSeconds(10.0));
-        VERIFY_ARE_EQUAL2(avg.Value, TimeSpan::FromSeconds(10));
+        expect(avg.Value == TimeSpan::FromSeconds(10)) << fatal;
         avg.Update(TimeSpan::FromSeconds(20.0));
-        VERIFY_ARE_EQUAL2(avg.Value, TimeSpan::FromSeconds(20));
+        expect(avg.Value == TimeSpan::FromSeconds(20)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(NoDecay_Overflow)
+    void Cases::NoDecay_Overflow()
     {
         DecayAverage avg(0.0, TimeSpan::FromTicks(1));
         avg.Update(TimeSpan::FromMinutes(numeric_limits<double>::max()));
-        VERIFY_ARE_EQUAL2(avg.Value, TimeSpan::FromMilliseconds(std::numeric_limits<uint>::max()));
+        expect(avg.Value == TimeSpan::FromMilliseconds(std::numeric_limits<uint>::max())) << fatal;
         avg.Update(TimeSpan::FromMinutes(numeric_limits<double>::max()));
-        VERIFY_ARE_EQUAL2(avg.Value, TimeSpan::FromMilliseconds(std::numeric_limits<uint>::max()));
+        expect(avg.Value == TimeSpan::FromMilliseconds(std::numeric_limits<uint>::max())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleAverage)
+    void Cases::SimpleAverage()
     {
         DecayAverage avg(1.0, TimeSpan::FromTicks(9999));
         avg.Update(TimeSpan::FromSeconds(10));
-        VERIFY_ARE_EQUAL2(avg.Value, TimeSpan::FromSeconds(10));
+        expect(avg.Value == TimeSpan::FromSeconds(10)) << fatal;
         avg.Update(TimeSpan::FromSeconds(1));
-        VERIFY_ARE_EQUAL2(avg.Value, TimeSpan::FromSeconds(5.5));
+        expect(avg.Value == TimeSpan::FromSeconds(5.5)) << fatal;
         avg.Update(TimeSpan::FromSeconds(100));
-        VERIFY_ARE_EQUAL2(avg.Value, TimeSpan::FromSeconds(37));
+        expect(avg.Value == TimeSpan::FromSeconds(37)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleAverageOverflow)
+    void Cases::SimpleAverageOverflow()
     {
         DecayAverage avg(1.0, TimeSpan::FromTicks(1));
         Sleep(1000);
         avg.Update(TimeSpan::FromMinutes(numeric_limits<double>::max()));
-        VERIFY_ARE_EQUAL2(avg.Value, TimeSpan::FromMilliseconds(std::numeric_limits<uint>::max()));
+        expect(avg.Value == TimeSpan::FromMilliseconds(std::numeric_limits<uint>::max())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SimpleStandardDeviation)
+    void Cases::SimpleStandardDeviation()
     {
         StandardDeviation sd;
         sd.Add(TimeSpan::FromSeconds(60));
         sd.Add(TimeSpan::FromSeconds(60));
         sd.Add(TimeSpan::FromSeconds(60));
 
-        VERIFY_ARE_EQUAL2(sd.Average, TimeSpan::FromSeconds(60));
-        VERIFY_ARE_EQUAL2(sd.StdDev, TimeSpan::FromSeconds(0));
+        expect(sd.Average == TimeSpan::FromSeconds(60)) << fatal;
+        expect(sd.StdDev == TimeSpan::FromSeconds(0)) << fatal;
 
         sd.Clear();
-        VERIFY_ARE_EQUAL2(sd.Average, TimeSpan::Zero);
-        VERIFY_ARE_EQUAL2(sd.StdDev, TimeSpan::FromSeconds(0));
+        expect(sd.Average == TimeSpan::Zero) << fatal;
+        expect(sd.StdDev == TimeSpan::FromSeconds(0)) << fatal;
 
 
         sd.Add(TimeSpan::FromSeconds(4));
         sd.Add(TimeSpan::FromSeconds(4));
         sd.Add(TimeSpan::FromSeconds(9));
         sd.Add(TimeSpan::FromSeconds(9));
-        VERIFY_ARE_EQUAL2(sd.Average, TimeSpan::FromSeconds(6.5));
-        VERIFY_ARE_EQUAL2(sd.StdDev, TimeSpan::FromSeconds(2.5));
+        expect(sd.Average == TimeSpan::FromSeconds(6.5)) << fatal;
+        expect(sd.StdDev == TimeSpan::FromSeconds(2.5)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(OverflowStandardDeviation)
+    void Cases::OverflowStandardDeviation()
     {
         StandardDeviation sd;
         // NOTE - Currently the max TimeSpan value does not exceed max value accepted by the Add() method and hence this test case is moot
@@ -98,11 +113,21 @@ namespace ReplicationUnitTest
         sd.Add(TimeSpan::MaxValue);
         sd.Add(TimeSpan::Zero);
         sd.Add(TimeSpan::Zero);
-        VERIFY_ARE_EQUAL2(sd.Average.TotalMilliseconds(), (TimeSpan::MaxValue/2).TotalMilliseconds());
-        VERIFY_ARE_EQUAL2(sd.StdDev > TimeSpan::Zero, true);
+        expect(sd.Average.TotalMilliseconds() == (TimeSpan::MaxValue/2).TotalMilliseconds()) << fatal;
+        expect((sd.StdDev > TimeSpan::Zero) == true) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestDecayAverageSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestDecayAverageSuite/NoDecay_Basic"_test = [] { Cases().NoDecay_Basic(); };
+        "TestDecayAverageSuite/NoDecay_Overflow"_test = [] { Cases().NoDecay_Overflow(); };
+        "TestDecayAverageSuite/SimpleAverage"_test = [] { Cases().SimpleAverage(); };
+        "TestDecayAverageSuite/SimpleAverageOverflow"_test = [] { Cases().SimpleAverageOverflow(); };
+        "TestDecayAverageSuite/SimpleStandardDeviation"_test = [] { Cases().SimpleStandardDeviation(); };
+        "TestDecayAverageSuite/OverflowStandardDeviation"_test = [] { Cases().OverflowStandardDeviation(); };
+    };
+    }
 
     bool TestDecayAverage::Setup()
     {

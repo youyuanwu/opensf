@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Common/Threadpool.h"
@@ -13,8 +11,11 @@
 #include "Transport/RequestTable.h"
 #include "Transport/RequestAsyncOperation.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace TransportUnitTest
 {
@@ -78,14 +79,14 @@ namespace TransportUnitTest
             if (this->table_.TryRemoveEntry(messageId, operation))
             {
                 // we removed it from the table so complete with a reply message
-                VERIFY_IS_TRUE(operation);
+                expect(operation) << fatal;
 
                 operation->SetReply(make_unique<Message>());
                 operation->TryComplete(operation, ErrorCode());
             }
             else
             {
-                VERIFY_IS_TRUE(!operation);
+                expect(!operation) << fatal;
             }
         }
 
@@ -98,9 +99,11 @@ namespace TransportUnitTest
         RequestTable table_;
     };
 
-    BOOST_AUTO_TEST_SUITE2(RequestTableTests)
+    Common::StringLiteral const TraceType("RequestTableTests");
+    namespace RequestTableTests
+    {
 
-    BOOST_AUTO_TEST_CASE(BasicTest)
+    static void BasicTest()
     {
         TestClient siteNode;
         vector<MessageId> messageIds;
@@ -130,7 +133,7 @@ namespace TransportUnitTest
         }
     }
 
-    BOOST_AUTO_TEST_CASE(BasicTest2)
+    static void BasicTest2()
     {
         auto siteNode = make_shared<TestClient>();
         auto request = make_unique<Message>();
@@ -155,7 +158,7 @@ namespace TransportUnitTest
         siteNode->CompleteRequest(request->MessageId);
     }
 
-    BOOST_AUTO_TEST_CASE(BasicAsyncTest)
+    static void BasicAsyncTest()
     {
         TestClient siteNode;
         auto request = make_unique<Message>();
@@ -184,10 +187,10 @@ namespace TransportUnitTest
                 siteNode.CompleteRequest(id);
             });
 
-        VERIFY_IS_TRUE(callbackFired.WaitOne(TimeSpan::FromSeconds(10)));
+        expect(callbackFired.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TimeoutTest)
+    static void TimeoutTest()
     {
         TestClient siteNode;
         auto request = make_unique<Message>();
@@ -205,20 +208,20 @@ namespace TransportUnitTest
                 MessageUPtr resultSPtr;
                 ErrorCode error = siteNode.EndSendRequest(contextSPtr, resultSPtr);
 
-                VERIFY_IS_TRUE(error.ReadValue() == ErrorCodeValue::Timeout);
+                expect(error.ReadValue() == ErrorCodeValue::Timeout) << fatal;
                 Trace.WriteInfo(TraceType, "result = '{0}'", (resultSPtr ? "no message" : "message"));
 
                 callbackFired.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(callbackFired.WaitOne(TimeSpan::FromSeconds(10)));
+        expect(callbackFired.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
         timer.Stop();
 
         Trace.WriteInfo(TraceType, "Elapesed: {0}", timer.Elapsed.TotalMilliseconds());
-        VERIFY_IS_TRUE(timer.Elapsed > TimeSpan::FromSeconds(1.5));
+        expect(timer.Elapsed > TimeSpan::FromSeconds(1.5)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CloseTest)
+    static void CloseTest()
     {
         TestClient siteNode;
         auto request = make_unique<Message>();
@@ -236,14 +239,23 @@ namespace TransportUnitTest
                 MessageUPtr resultSPtr;
                 ErrorCode error = siteNode.EndSendRequest(contextSPtr, resultSPtr);
 
-                VERIFY_IS_TRUE(error.ReadValue() == ErrorCodeValue::ObjectClosed);
+                expect(error.ReadValue() == ErrorCodeValue::ObjectClosed) << fatal;
                 Trace.WriteInfo(TraceType, "result = '{0}'", (resultSPtr ? "no message" : "message"));
 
                 callbackFired.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(callbackFired.WaitOne(TimeSpan::FromSeconds(5)));
+        expect(callbackFired.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"RequestTableTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "RequestTableTests/BasicTest"_test = BasicTest;
+        "RequestTableTests/BasicTest2"_test = BasicTest2;
+        "RequestTableTests/BasicAsyncTest"_test = BasicAsyncTest;
+        "RequestTableTests/TimeoutTest"_test = TimeoutTest;
+        "RequestTableTests/CloseTest"_test = CloseTest;
+    };
+    }
 }

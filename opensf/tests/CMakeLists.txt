@@ -1,59 +1,26 @@
-# Extend the upstream suites without changing their filters, fixtures or PCHs.
-target_sources(Common.Test PRIVATE common/OpenSsl.Test.cpp common/CommonPrimitives.Test.cpp common/TextTraceWriter.Test.cpp)
-set_source_files_properties(common/OpenSsl.Test.cpp common/TextTraceWriter.Test.cpp
-    TARGET_DIRECTORY Common.Test PROPERTIES CXX_SCAN_FOR_MODULES ON)
-target_sources(ServiceModel.Test PRIVATE
-    serialization/ModelV2RoundTrip.cpp
-    serialization/SerializationFields.Test.cpp)
-target_sources(Client.Test PRIVATE common/ComTransaction.Test.cpp)
+# Upstream tests still use the model round-trip helper and the API proxy module.
+target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
 target_link_libraries(Client.Test PRIVATE SfApiModules)
-target_sources(Transport.Test PRIVATE transport/TcpLoopback.Test.cpp)
-target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ManagementSubsystem.Test.cpp)
 
-find_package(ut 2.3.1 CONFIG REQUIRED)
 find_package(CLI11 CONFIG REQUIRED)
 
-add_executable(OpenSF.Synchronization.Test common/Synchronization.Test.cpp)
-target_link_libraries(OpenSF.Synchronization.Test PRIVATE Pal Boost::ut Threads::Threads)
-set_target_properties(OpenSF.Synchronization.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-add_test(NAME OpenSF.Synchronization.Test COMMAND OpenSF.Synchronization.Test)
-set_tests_properties(OpenSF.Synchronization.Test PROPERTIES TIMEOUT 30)
+function(add_opensf_test name timeout)
+    set(target "OpenSF.${name}.Test")
+    add_executable(${target} "common/${name}.Test.cpp")
+    target_link_libraries(${target} PRIVATE OpenSFTestModules ${ARGN})
+    set_target_properties(${target} PROPERTIES CXX_SCAN_FOR_MODULES ON
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+    add_test(NAME ${target} COMMAND ${target})
+    set_tests_properties(${target} PROPERTIES TIMEOUT ${timeout})
+endfunction()
 
-add_executable(OpenSF.Com.Test common/Com.Test.cpp)
-target_link_libraries(OpenSF.Com.Test PRIVATE opensf::com Boost::ut FabricUUID)
-set_target_properties(OpenSF.Com.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-add_test(NAME OpenSF.Com.Test COMMAND OpenSF.Com.Test)
-set_tests_properties(OpenSF.Com.Test PROPERTIES TIMEOUT 60)
-
-add_executable(OpenSF.AsyncCom.Test common/AsyncCom.Test.cpp)
-target_link_libraries(OpenSF.AsyncCom.Test PRIVATE opensf::async Boost::ut FabricUUID)
-set_target_properties(OpenSF.AsyncCom.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-add_test(NAME OpenSF.AsyncCom.Test COMMAND OpenSF.AsyncCom.Test)
-set_tests_properties(OpenSF.AsyncCom.Test PROPERTIES TIMEOUT 60)
-
-add_executable(OpenSF.AsyncContext.Test common/AsyncContext.Test.cpp)
-target_link_libraries(OpenSF.AsyncContext.Test PRIVATE opensf::async Boost::ut)
-set_target_properties(OpenSF.AsyncContext.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-add_test(NAME OpenSF.AsyncContext.Test COMMAND OpenSF.AsyncContext.Test)
-set_tests_properties(OpenSF.AsyncContext.Test PROPERTIES TIMEOUT 30)
-
-add_executable(OpenSF.FabricClient.Test common/FabricClient.Test.cpp)
-target_link_libraries(OpenSF.FabricClient.Test PRIVATE opensf::client Boost::ut CLI11::CLI11)
-set_target_properties(OpenSF.FabricClient.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-add_test(NAME OpenSF.FabricClient.Test COMMAND OpenSF.FabricClient.Test)
-set_tests_properties(OpenSF.FabricClient.Test PROPERTIES TIMEOUT 60)
-
-add_executable(OpenSF.Runtime.Test common/Runtime.Test.cpp)
-target_link_libraries(OpenSF.Runtime.Test PRIVATE opensf::runtime Boost::ut)
-set_target_properties(OpenSF.Runtime.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-add_test(NAME OpenSF.Runtime.Test COMMAND OpenSF.Runtime.Test)
-set_tests_properties(OpenSF.Runtime.Test PROPERTIES TIMEOUT 60)
-
-add_executable(OpenSF.Net.Test common/Net.Test.cpp)
-target_link_libraries(OpenSF.Net.Test PRIVATE opensf::net Boost::ut)
-set_target_properties(OpenSF.Net.Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-add_test(NAME OpenSF.Net.Test COMMAND OpenSF.Net.Test)
-set_tests_properties(OpenSF.Net.Test PROPERTIES TIMEOUT 15)
+add_opensf_test(Synchronization 30 Pal Threads::Threads)
+add_opensf_test(Com 60 opensf::com_module FabricUUID)
+add_opensf_test(AsyncCom 60 opensf::async_module FabricUUID)
+add_opensf_test(AsyncContext 30 opensf::async_module)
+add_opensf_test(FabricClient 60 opensf::client_module CLI11::CLI11)
+add_opensf_test(Runtime 60 opensf::runtime)
+add_opensf_test(Net 15 OpenSFTcpServer)
 
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
@@ -61,22 +28,35 @@ target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
-add_sf_test(FederationLoopback.Test federation/FederationLoopback.Test.cpp
+foreach(name IN ITEMS OpenSsl CommonPrimitives TextTraceWriter)
+    add_sf_test(OpenSF.${name}.Test CUSTOM_MAIN common/${name}.Test.cpp
+        CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+endforeach()
+add_sf_test(OpenSF.SerializationFields.Test CUSTOM_MAIN serialization/SerializationFields.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/ServiceModel/test/ServiceModel.Test.exe.cfg")
+add_sf_test(OpenSF.ComTransaction.Test CUSTOM_MAIN common/ComTransaction.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/client/test/Client.Test.exe.cfg" RESCAN ${SF_CLIENT_ARCHIVES})
+target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules)
+add_sf_test(OpenSF.TcpLoopback.Test CUSTOM_MAIN transport/TcpLoopback.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Transport/test/Transport.Test.exe.cfg")
+add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsystem.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Management/ClusterManager/test1/ClusterManager.SingleNode.Test.exe.cfg"
+    RESCAN ${SF_MANAGEMENT_ARCHIVES} ${SF_NAMING_TEST_ARCHIVES})
+
+add_sf_test(FederationLoopback.Test CUSTOM_MAIN federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)
 target_link_libraries(FederationLoopback.Test PRIVATE Federation Transport)
-set_property(TARGET FederationLoopback.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Federation/test")
 
-add_sf_test(FabricGateway.Test gateway/FabricGateway.Test.cpp
+add_sf_test(FabricGateway.Test CUSTOM_MAIN gateway/FabricGateway.Test.cpp
     CONFIG gateway/FabricGateway.Test.exe.cfg RESCAN ${SF_NAMING_TEST_ARCHIVES})
-set_property(TARGET FabricGateway.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(FabricGateway.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/FabricGateway")
 
-add_sf_test(Testability.Test testability/TestabilitySubsystem.Test.cpp
+add_sf_test(Testability.Test CUSTOM_MAIN testability/TestabilitySubsystem.Test.cpp
     CONFIG testability/Testability.Test.exe.cfg RESCAN Testability ${SF_QUERY_TEST_ARCHIVES} FailoverCommon)
-set_property(TARGET Testability.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(Testability.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Testability")
-set_tests_properties(FederationLoopback.Test FabricGateway.Test Testability.Test
+set_tests_properties(OpenSF.TcpLoopback.Test OpenSF.ComTransaction.Test
+    FederationLoopback.Test FabricGateway.Test Testability.Test
     PROPERTIES RESOURCE_LOCK FederationTestPorts)
 
 add_subdirectory(cluster)

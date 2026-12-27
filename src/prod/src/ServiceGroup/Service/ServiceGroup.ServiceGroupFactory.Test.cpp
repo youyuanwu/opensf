@@ -21,11 +21,11 @@
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/ServiceGroup.Serialization.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ServiceGroupTests
 {
@@ -263,9 +263,33 @@ namespace ServiceGroupTests
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(ServiceGroupFactoryTestSuite,ServiceGroupFactoryTest)
+    namespace ServiceGroupFactoryTestSuite
+    {
+    struct Cases : ServiceGroupFactoryTest
+    {
+        void CreateStatelessFactory();
+        void CreateStatefulFactory();
+        void CreateMixedStatefulFactory();
+        void CreateStatelessFactoryDuplicateName();
+        void CreateStatefulFactoryDuplicateName();
+        void CreateMixedStatefulFactoryDuplicateName();
+        void CreateWithInvalidNames();
+        void CreateWithInvalidFactories();
+        void CreateEmpty();
+        void CreateStatelessFactoryThenRemove();
+        void CreateStatefulFactoryThenRemove();
+        void CreateMixedStatefulFactoryThenRemove();
+        void CreateMixedStatefulFactoryThenRemoveTwice();
+        void CreateMixedStatefulFactoryThenRemoveNonExisting();
+        void CreateStatelessFactoryThenCreateInstance();
+        void CreateStatefulFactoryThenCreateReplica();
+        void CreateStatelessFactoryThenCreateInstanceAndFail();
+        void CreateStatefulFactoryThenCreateReplicaAndFail();
+        void CreateStatelessFactoryThenCreateInstanceNoFactory();
+        void CreateStatefulFactoryThenCreateReplicaNoFactory();
+    };
 
-    BOOST_AUTO_TEST_CASE(CreateStatelessFactory)
+    void Cases::CreateStatelessFactory()
     {
         ComPointer<IFabricStatelessServiceFactory> innerStatelessFactory = make_com<DummyFactory, IFabricStatelessServiceFactory>();
 
@@ -277,24 +301,24 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type1", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatelessServiceFactory> outerStatelessFactory;
         hr = groupFactory->QueryInterface(IID_InternalStatelessServiceGroupFactory, outerStatelessFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatefulFactory)
+    void Cases::CreateStatefulFactory()
     {
         ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
 
@@ -306,24 +330,24 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type2", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatefulServiceFactory> outerStatefulFactory;
         hr = groupFactory->QueryInterface(IID_InternalIStatefulServiceGroupFactory, outerStatefulFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateMixedStatefulFactory)
+    void Cases::CreateMixedStatefulFactory()
     {
         ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
 
@@ -337,24 +361,24 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatefulServiceFactory> outerStatefulFactory;
         hr = groupFactory->QueryInterface(IID_InternalIStatefulServiceGroupFactory, outerStatefulFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatelessFactoryDuplicateName)
+    void Cases::CreateStatelessFactoryDuplicateName()
     {
         ComPointer<IFabricStatelessServiceFactory> innerStatelessFactory = make_com<DummyFactory, IFabricStatelessServiceFactory>();
 
@@ -366,16 +390,16 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type1", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type1", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatefulFactoryDuplicateName)
+    void Cases::CreateStatefulFactoryDuplicateName()
     {
         ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
 
@@ -387,39 +411,16 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateMixedStatefulFactoryDuplicateName)
-    {
-        ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
-
-        ComPointer<IFabricStatelessServiceFactory> innerStatelessFactory = make_com<DummyFactory, IFabricStatelessServiceFactory>();
-
-        ComPointer<IFabricServiceGroupFactoryBuilder> builder;
-
-        //
-        // CServiceGroupFactoryBuilder does not friend make_com(T&)
-        //
-        CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
-        HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
-        builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
-
-        hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
-
-        hr = builder->AddStatelessServiceFactory(L"Type1", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
-    }
-
-    BOOST_AUTO_TEST_CASE(CreateWithInvalidNames)
+    void Cases::CreateMixedStatefulFactoryDuplicateName()
     {
         ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
 
@@ -433,22 +434,45 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
+
+        hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
+        expect(SUCCEEDED(hr)) << fatal;
+
+        hr = builder->AddStatelessServiceFactory(L"Type1", innerStatelessFactory.GetRawPointer());
+        expect(!(SUCCEEDED(hr))) << fatal;
+    }
+
+    void Cases::CreateWithInvalidNames()
+    {
+        ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
+
+        ComPointer<IFabricStatelessServiceFactory> innerStatelessFactory = make_com<DummyFactory, IFabricStatelessServiceFactory>();
+
+        ComPointer<IFabricServiceGroupFactoryBuilder> builder;
+
+        //
+        // CServiceGroupFactoryBuilder does not friend make_com(T&)
+        //
+        CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
+        HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
+        builderRaw->Release();
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
 
         hr = builder->AddStatefulServiceFactory(nullptr, innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
 
         hr = builder->AddStatelessServiceFactory(nullptr, innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateWithInvalidFactories)
+    void Cases::CreateWithInvalidFactories()
     {
         ComPointer<IFabricServiceGroupFactoryBuilder> builder;
 
@@ -458,16 +482,16 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Test1", nullptr);
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Test2", nullptr);
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateEmpty)
+    void Cases::CreateEmpty()
     {
         ComPointer<IFabricServiceGroupFactoryBuilder> builder;
 
@@ -477,14 +501,14 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatelessFactoryThenRemove)
+    void Cases::CreateStatelessFactoryThenRemove()
     {
         ComPointer<IFabricStatelessServiceFactory> innerStatelessFactory = make_com<DummyFactory, IFabricStatelessServiceFactory>();
 
@@ -496,22 +520,22 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type1", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type1");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type2");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatefulFactoryThenRemove)
+    void Cases::CreateStatefulFactoryThenRemove()
     {
         ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
 
@@ -523,22 +547,22 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type2", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type1");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type2");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateMixedStatefulFactoryThenRemove)
+    void Cases::CreateMixedStatefulFactoryThenRemove()
     {
         ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
 
@@ -552,22 +576,22 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type1");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type2");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateMixedStatefulFactoryThenRemoveTwice)
+    void Cases::CreateMixedStatefulFactoryThenRemoveTwice()
     {
         ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
 
@@ -581,28 +605,28 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type1");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type2");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type1");
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type2");
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateMixedStatefulFactoryThenRemoveNonExisting)
+    void Cases::CreateMixedStatefulFactoryThenRemoveNonExisting()
     {
         ComPointer<IFabricStatefulServiceFactory> innerStatefulFactory = make_com<DummyFactory, IFabricStatefulServiceFactory>();
 
@@ -616,28 +640,28 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type3");
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type4");
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
 
          hr = builder->RemoveServiceFactory(L"Type1");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->RemoveServiceFactory(L"Type2");
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatelessFactoryThenCreateInstance)
+    void Cases::CreateStatelessFactoryThenCreateInstance()
     {
         Common::Guid partitionId = Common::Guid::NewGuid();
 
@@ -651,21 +675,21 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type1", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatelessServiceFactory> outerStatelessFactory;
         hr = groupFactory->QueryInterface(IID_InternalStatelessServiceGroupFactory, outerStatelessFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatelessServiceInstance> instance;
 
@@ -686,7 +710,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member2);
 
         vector<byte> initData;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&description, initData).IsSuccess());
+        expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
             L"GroupType",
@@ -697,10 +721,10 @@ namespace ServiceGroupTests
             0,
             instance.InitializationAddress());
 
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatefulFactoryThenCreateReplica)
+    void Cases::CreateStatefulFactoryThenCreateReplica()
     {
         Common::Guid partitionId = Common::Guid::NewGuid();
 
@@ -714,21 +738,21 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type2", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatefulServiceFactory> outerStatefulFactory;
         hr = groupFactory->QueryInterface(IID_InternalIStatefulServiceGroupFactory, outerStatefulFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatefulServiceReplica> replica;
 
@@ -749,7 +773,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member2);
 
         vector<byte> initData;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&description, initData).IsSuccess());
+        expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(
             L"GroupType",
@@ -760,10 +784,10 @@ namespace ServiceGroupTests
             0,
             replica.InitializationAddress());
 
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatelessFactoryThenCreateInstanceAndFail)
+    void Cases::CreateStatelessFactoryThenCreateInstanceAndFail()
     {
         Common::Guid partitionId = Common::Guid::NewGuid();
 
@@ -777,21 +801,21 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"E_FAIL", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatelessServiceFactory> outerStatelessFactory;
         hr = groupFactory->QueryInterface(IID_InternalStatelessServiceGroupFactory, outerStatelessFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatelessServiceInstance> instance;
 
@@ -812,7 +836,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member2);
 
         vector<byte> initData;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&description, initData).IsSuccess());
+        expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
             L"GroupType",
@@ -823,10 +847,10 @@ namespace ServiceGroupTests
             0,
             instance.InitializationAddress());
 
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatefulFactoryThenCreateReplicaAndFail)
+    void Cases::CreateStatefulFactoryThenCreateReplicaAndFail()
     {
         Common::Guid partitionId = Common::Guid::NewGuid();
 
@@ -840,21 +864,21 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"E_FAIL", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type2", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatefulServiceFactory> outerStatefulFactory;
         hr = groupFactory->QueryInterface(IID_InternalIStatefulServiceGroupFactory, outerStatefulFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatefulServiceReplica> replica;
 
@@ -875,7 +899,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member2);
 
         vector<byte> initData;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&description, initData).IsSuccess());
+        expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(
             L"GroupType",
@@ -886,10 +910,10 @@ namespace ServiceGroupTests
             0,
             replica.InitializationAddress());
 
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatelessFactoryThenCreateInstanceNoFactory)
+    void Cases::CreateStatelessFactoryThenCreateInstanceNoFactory()
     {
         Common::Guid partitionId = Common::Guid::NewGuid();
 
@@ -903,21 +927,21 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type1", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatelessServiceFactory(L"Type2", innerStatelessFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatelessServiceFactory> outerStatelessFactory;
         hr = groupFactory->QueryInterface(IID_InternalStatelessServiceGroupFactory, outerStatelessFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatelessServiceInstance> instance;
 
@@ -938,7 +962,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member2);
 
         vector<byte> initData;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&description, initData).IsSuccess());
+        expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
             L"GroupType",
@@ -949,10 +973,10 @@ namespace ServiceGroupTests
             0,
             instance.InitializationAddress());
 
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CreateStatefulFactoryThenCreateReplicaNoFactory)
+    void Cases::CreateStatefulFactoryThenCreateReplicaNoFactory()
     {
         Common::Guid partitionId = Common::Guid::NewGuid();
 
@@ -966,21 +990,21 @@ namespace ServiceGroupTests
         CServiceGroupFactoryBuilder* builderRaw = new CServiceGroupFactoryBuilder(nullptr);
         HRESULT hr = builderRaw->QueryInterface(IID_IFabricServiceGroupFactoryBuilder, builder.VoidInitializationAddress());
         builderRaw->Release();
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type1", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         hr = builder->AddStatefulServiceFactory(L"Type2", innerStatefulFactory.GetRawPointer());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricServiceGroupFactory> groupFactory;
         hr = builder->ToServiceGroupFactory(groupFactory.InitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatefulServiceFactory> outerStatefulFactory;
         hr = groupFactory->QueryInterface(IID_InternalIStatefulServiceGroupFactory, outerStatefulFactory.VoidInitializationAddress());
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         ComPointer<IFabricStatefulServiceReplica> replica;
 
@@ -1001,7 +1025,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member2);
 
         vector<byte> initData;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&description, initData).IsSuccess());
+        expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(
             L"GroupType",
@@ -1012,8 +1036,32 @@ namespace ServiceGroupTests
             0,
             replica.InitializationAddress());
 
-        VERIFY_IS_FALSE(SUCCEEDED(hr));
+        expect(!(SUCCEEDED(hr))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ServiceGroupFactoryTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ServiceGroupFactoryTestSuite/CreateStatelessFactory"_test = [] { Cases().CreateStatelessFactory(); };
+        "ServiceGroupFactoryTestSuite/CreateStatefulFactory"_test = [] { Cases().CreateStatefulFactory(); };
+        "ServiceGroupFactoryTestSuite/CreateMixedStatefulFactory"_test = [] { Cases().CreateMixedStatefulFactory(); };
+        "ServiceGroupFactoryTestSuite/CreateStatelessFactoryDuplicateName"_test = [] { Cases().CreateStatelessFactoryDuplicateName(); };
+        "ServiceGroupFactoryTestSuite/CreateStatefulFactoryDuplicateName"_test = [] { Cases().CreateStatefulFactoryDuplicateName(); };
+        "ServiceGroupFactoryTestSuite/CreateMixedStatefulFactoryDuplicateName"_test = [] { Cases().CreateMixedStatefulFactoryDuplicateName(); };
+        "ServiceGroupFactoryTestSuite/CreateWithInvalidNames"_test = [] { Cases().CreateWithInvalidNames(); };
+        "ServiceGroupFactoryTestSuite/CreateWithInvalidFactories"_test = [] { Cases().CreateWithInvalidFactories(); };
+        "ServiceGroupFactoryTestSuite/CreateEmpty"_test = [] { Cases().CreateEmpty(); };
+        "ServiceGroupFactoryTestSuite/CreateStatelessFactoryThenRemove"_test = [] { Cases().CreateStatelessFactoryThenRemove(); };
+        "ServiceGroupFactoryTestSuite/CreateStatefulFactoryThenRemove"_test = [] { Cases().CreateStatefulFactoryThenRemove(); };
+        "ServiceGroupFactoryTestSuite/CreateMixedStatefulFactoryThenRemove"_test = [] { Cases().CreateMixedStatefulFactoryThenRemove(); };
+        "ServiceGroupFactoryTestSuite/CreateMixedStatefulFactoryThenRemoveTwice"_test = [] { Cases().CreateMixedStatefulFactoryThenRemoveTwice(); };
+        "ServiceGroupFactoryTestSuite/CreateMixedStatefulFactoryThenRemoveNonExisting"_test = [] { Cases().CreateMixedStatefulFactoryThenRemoveNonExisting(); };
+        "ServiceGroupFactoryTestSuite/CreateStatelessFactoryThenCreateInstance"_test = [] { Cases().CreateStatelessFactoryThenCreateInstance(); };
+        "ServiceGroupFactoryTestSuite/CreateStatefulFactoryThenCreateReplica"_test = [] { Cases().CreateStatefulFactoryThenCreateReplica(); };
+        "ServiceGroupFactoryTestSuite/CreateStatelessFactoryThenCreateInstanceAndFail"_test = [] { Cases().CreateStatelessFactoryThenCreateInstanceAndFail(); };
+        "ServiceGroupFactoryTestSuite/CreateStatefulFactoryThenCreateReplicaAndFail"_test = [] { Cases().CreateStatefulFactoryThenCreateReplicaAndFail(); };
+        "ServiceGroupFactoryTestSuite/CreateStatelessFactoryThenCreateInstanceNoFactory"_test = [] { Cases().CreateStatelessFactoryThenCreateInstanceNoFactory(); };
+        "ServiceGroupFactoryTestSuite/CreateStatefulFactoryThenCreateReplicaNoFactory"_test = [] { Cases().CreateStatefulFactoryThenCreateReplicaNoFactory(); };
+    };
+    }
 }

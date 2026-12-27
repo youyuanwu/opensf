@@ -8,8 +8,10 @@
 #include <windows.h>
 #include "Common/IntegerTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -17,155 +19,173 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestAtomicsSuite,TestAtomics)
+    namespace TestAtomicsSuite
+    {
+    struct Cases : TestAtomics
+    {
+        void Atomic64();
+        void AtomicPointerTest();
+        void AtomicFlagTest();
+        void AtomicLongTest();
+        void AtomicFetchTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(Atomic64)
+    void Cases::Atomic64()
     {
         atomic_uint64 p;
 
-        VERIFY_IS_TRUE( (p |= 1) == 1 );
-        VERIFY_IS_TRUE( (p |= 1) == 1 );
+        expect((p |= 1) == 1) << fatal;
+        expect((p |= 1) == 1) << fatal;
 
-        VERIFY_IS_TRUE( (p |= 2) == 3 );
-        VERIFY_IS_TRUE( (p |= 2) == 3 );
+        expect((p |= 2) == 3) << fatal;
+        expect((p |= 2) == 3) << fatal;
 
-        VERIFY_IS_TRUE( (p |= 4) == 7 );
-        VERIFY_IS_TRUE( (p |= 4) == 7 );
+        expect((p |= 4) == 7) << fatal;
+        expect((p |= 4) == 7) << fatal;
 
-        VERIFY_IS_TRUE( (p &= ~2u) == 5 );
-        VERIFY_IS_TRUE( (p &= ~2u) == 5 );
+        expect((p &= ~2u) == 5) << fatal;
+        expect((p &= ~2u) == 5) << fatal;
 
-        unsigned __int64 xor2 = p ^= 2; VERIFY_IS_TRUE(xor2 == 7);
-        xor2 = p ^= 2; VERIFY_IS_TRUE(xor2 == 5);
+        unsigned __int64 xor2 = p ^= 2; expect(xor2 == 7) << fatal;
+        xor2 = p ^= 2; expect(xor2 == 5) << fatal;
     }
 
     struct MyClass {};
 
-    BOOST_AUTO_TEST_CASE(AtomicPointerTest)
+    void Cases::AtomicPointerTest()
     {
         MyClass a;
         MyClass b;
         atomic<MyClass*> p;
         atomic<MyClass*> q(&a);
 
-        VERIFY_IS_TRUE(p.load() == nullptr);
-        VERIFY_IS_TRUE(q.load() != nullptr);
-        VERIFY_IS_TRUE(p.load() != q.load());
+        expect(p.load() == nullptr) << fatal;
+        expect(q.load() != nullptr) << fatal;
+        expect(p.load() != q.load()) << fatal;
 
         p.store(&b);
         MyClass * ret = p.exchange(nullptr);
-        VERIFY_IS_TRUE(ret == &b);
-        VERIFY_IS_TRUE(p.load() == nullptr); 
+        expect(ret == &b) << fatal;
+        expect(p.load() == nullptr) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AtomicFlagTest)
+    void Cases::AtomicFlagTest()
     {
         atomic_flag f;
 
-        VERIFY_IS_TRUE( f.test_and_set() == false );
-        VERIFY_IS_TRUE( f.test_and_set() == true );
-        VERIFY_IS_TRUE( f.test_and_set() == true );
+        expect(f.test_and_set() == false) << fatal;
+        expect(f.test_and_set() == true) << fatal;
+        expect(f.test_and_set() == true) << fatal;
 
         f.clear();
 
-        VERIFY_IS_TRUE( f.test_and_set() == false );
+        expect(f.test_and_set() == false) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AtomicLongTest)
+    void Cases::AtomicLongTest()
     {
         atomic_long p;
         atomic_long q(15);
 
-        VERIFY_IS_TRUE(p.load() == 0);
-        VERIFY_IS_TRUE(q.load() == 15);
+        expect(p.load() == 0) << fatal;
+        expect(q.load() == 15) << fatal;
 
-        VERIFY_IS_TRUE(++p == 1);
-        VERIFY_IS_TRUE(++p == 2);
-        VERIFY_IS_TRUE(p++ == 2);
-        VERIFY_IS_TRUE(p++ == 3);
-        VERIFY_IS_TRUE(p.load() == 4);
+        expect(++p == 1) << fatal;
+        expect(++p == 2) << fatal;
+        expect(p++ == 2) << fatal;
+        expect(p++ == 3) << fatal;
+        expect(p.load() == 4) << fatal;
 
         p.exchange(15);
 
-        VERIFY_IS_TRUE(p.load() == 15);
+        expect(p.load() == 15) << fatal;
 
         LONG expected = 15;
 
-        VERIFY_IS_TRUE(p.compare_exchange_weak(expected, 30));
-        VERIFY_IS_TRUE(p.load() == 30);
-        VERIFY_IS_TRUE(expected == 15);
+        expect(p.compare_exchange_weak(expected, 30)) << fatal;
+        expect(p.load() == 30) << fatal;
+        expect(expected == 15) << fatal;
 
         expected = 60;
 
-        VERIFY_IS_FALSE(p.compare_exchange_weak(expected, 20));
-        VERIFY_IS_TRUE(p.load() == 30);
-        VERIFY_IS_TRUE(expected == 30);
+        expect(!(p.compare_exchange_weak(expected, 20))) << fatal;
+        expect(p.load() == 30) << fatal;
+        expect(expected == 30) << fatal;
 
         p += 20;
 
-        VERIFY_IS_TRUE(p.load() == 50);
+        expect(p.load() == 50) << fatal;
 
         p -= 30;
 
-        VERIFY_IS_TRUE(p.load() == 20);
+        expect(p.load() == 20) << fatal;
 
         atomic_long enumFlags(0);
-        VERIFY_IS_TRUE(enumFlags.load() == 0);
+        expect(enumFlags.load() == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AtomicFetchTest)
+    void Cases::AtomicFetchTest()
     {
         // Verify fetch_add with atomic_long
         atomic_long p(0);
         long q;
         q = p.fetch_add(100);
-        VERIFY_IS_TRUE(q == 0);
-        VERIFY_IS_TRUE(p.load() == 100);
+        expect(q == 0) << fatal;
+        expect(p.load() == 100) << fatal;
 
         // Verify fetch_add with negative atomic_long
         p.store(-1);
         q = 0;
         q = p.fetch_add(10);
-        VERIFY_IS_TRUE(q == -1);
-        VERIFY_IS_TRUE(p.load() == 9)
+        expect(q == -1) << fatal;
+        expect(p.load() == 9) << fatal;
 
         // Verify fetch_sub with atomic_long
         atomic_long r(10);
         long s;
         s = r.fetch_sub(100);
-        VERIFY_IS_TRUE(s == 10);
-        VERIFY_IS_TRUE(r.load() == -90);
+        expect(s == 10) << fatal;
+        expect(r.load() == -90) << fatal;
 
         // Verify fetch_sub with negative atomic long
         r.store(-1);
         s = 0;
         s = r.fetch_sub(10);
-        VERIFY_IS_TRUE(s == -1);
-        VERIFY_IS_TRUE(r.load() == -11);
+        expect(s == -1) << fatal;
+        expect(r.load() == -11) << fatal;
 
         // Verify fetch_add with atomic_uint64
         atomic_uint64 t(0);
         uint64 u;
         u = t.fetch_add(100);
-        VERIFY_IS_TRUE(u == 0);
-        VERIFY_IS_TRUE(t.load() == 100);
+        expect(u == 0) << fatal;
+        expect(t.load() == 100) << fatal;
 
         // Verify fetch_sub with atomic_uint64
         atomic_uint64 v(100);
         uint64 w;
         w = v.fetch_sub(100);
-        VERIFY_IS_TRUE(w == 100);
-        VERIFY_IS_TRUE(v.load() == 0);
+        expect(w == 100) << fatal;
+        expect(v.load() == 0) << fatal;
 
         // Verify fetch_sub with negative atomic_uint64
         v.store(10);
         w = 0;
         w = v.fetch_sub(100);
-        VERIFY_IS_TRUE(w == 10);
+        expect(w == 10) << fatal;
 
         // Confirm overflow when setting an unsigned integer to a value below zero
-        VERIFY_IS_TRUE(v.load() == (std::numeric_limits<uint64>::max() - 89));
+        expect(v.load() == (std::numeric_limits<uint64>::max() - 89)) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestAtomicsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestAtomicsSuite/Atomic64"_test = [] { Cases().Atomic64(); };
+        "TestAtomicsSuite/AtomicPointerTest"_test = [] { Cases().AtomicPointerTest(); };
+        "TestAtomicsSuite/AtomicFlagTest"_test = [] { Cases().AtomicFlagTest(); };
+        "TestAtomicsSuite/AtomicLongTest"_test = [] { Cases().AtomicLongTest(); };
+        "TestAtomicsSuite/AtomicFetchTest"_test = [] { Cases().AtomicFetchTest(); };
+    };
+    }
 }

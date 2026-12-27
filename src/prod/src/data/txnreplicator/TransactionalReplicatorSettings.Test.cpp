@@ -6,11 +6,13 @@
 #include "ComReplicatorTypes.h"
 #include "Common/ConfigSettingsConfigStore.h"
 #include "TestHeaders.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #define DEFAULT_TXN_REPLICATOR_SETTING -1
 
@@ -253,87 +255,87 @@ namespace TransactionalReplicatorTests
             // Verify all user settings from TRANSACTIONAL_REPLICATOR_SETTINGS match 
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_CHECKPOINT_THRESHOLD_MB)
             {
-                VERIFY_ARE_EQUAL(initial->CheckpointThresholdInMB, output->CheckpointThresholdInMB);
+                expect(initial->CheckpointThresholdInMB == output->CheckpointThresholdInMB) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_API_MONITORING_DURATION_SECONDS)
             {
-                VERIFY_ARE_EQUAL(initial->SlowApiMonitoringDurationSeconds, output->SlowApiMonitoringDurationSeconds);
+                expect(initial->SlowApiMonitoringDurationSeconds == output->SlowApiMonitoringDurationSeconds) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_ACCUMULATED_BACKUP_LOG_SIZE_MB)
             {
-                VERIFY_ARE_EQUAL(initial->MaxAccumulatedBackupLogSizeInMB, output->MaxAccumulatedBackupLogSizeInMB);
+                expect(initial->MaxAccumulatedBackupLogSizeInMB == output->MaxAccumulatedBackupLogSizeInMB) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_MIN_LOG_SIZE_MB)
             {
                 if (initial->MinLogSizeInMB == 0)
                 {
                     // If MinLogSize is 0, default is checkpointthreshold/2
-                    VERIFY_ARE_EQUAL(output->CheckpointThresholdInMB/2, output->MinLogSizeInMB);
+                    expect(output->CheckpointThresholdInMB/2 == output->MinLogSizeInMB) << fatal;
                 }
                 else
                 {
-                    VERIFY_ARE_EQUAL(initial->MinLogSizeInMB, output->MinLogSizeInMB);
+                    expect(initial->MinLogSizeInMB == output->MinLogSizeInMB) << fatal;
                 }
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_TRUNCATION_THRESHOLD_FACTOR)
             {
-                VERIFY_ARE_EQUAL(initial->TruncationThresholdFactor, output->TruncationThresholdFactor);
+                expect(initial->TruncationThresholdFactor == output->TruncationThresholdFactor) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_THROTTLING_THRESHOLD_FACTOR)
             {
-                VERIFY_ARE_EQUAL(initial->ThrottlingThresholdFactor, output->ThrottlingThresholdFactor);
+                expect(initial->ThrottlingThresholdFactor == output->ThrottlingThresholdFactor) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_RECORD_SIZE_KB)
             {
-                VERIFY_ARE_EQUAL(initial->MaxRecordSizeInKB, output->MaxRecordSizeInKB);
+                expect(initial->MaxRecordSizeInKB == output->MaxRecordSizeInKB) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_STREAM_SIZE_MB)
             {
                 if (output->OptimizeLogForLowerDiskUsage)
                 {
                     // If sparse file is set, log size is 200GB
-                    VERIFY_ARE_EQUAL(200 * 1024, output->MaxStreamSizeInMB);
+                    expect(200 * 1024 == output->MaxStreamSizeInMB) << fatal;
                 }
                 else
                 {
-                    VERIFY_ARE_EQUAL(initial->MaxStreamSizeInMB, output->MaxStreamSizeInMB);
+                    expect(initial->MaxStreamSizeInMB == output->MaxStreamSizeInMB) << fatal;
                 }
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_WRITE_QUEUE_DEPTH_KB)
             {
-                VERIFY_ARE_EQUAL(initial->MaxWriteQueueDepthInKB, output->MaxWriteQueueDepthInKB);
+                expect(initial->MaxWriteQueueDepthInKB == output->MaxWriteQueueDepthInKB) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_METADATA_SIZE_KB)
             {
-                VERIFY_ARE_EQUAL(initial->MaxMetadataSizeInKB, output->MaxMetadataSizeInKB);
+                expect(initial->MaxMetadataSizeInKB == output->MaxMetadataSizeInKB) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_SECONDARY_COMMIT_APPLY_ACKNOWLEDGEMENT)
             {
-                VERIFY_ARE_EQUAL(initial->EnableSecondaryCommitApplyAcknowledgement, output->EnableSecondaryCommitApplyAcknowledgement);
+                expect(initial->EnableSecondaryCommitApplyAcknowledgement == output->EnableSecondaryCommitApplyAcknowledgement) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_DURATION_SECONDS)
             {
-                VERIFY_ARE_EQUAL(initial->SlowLogIODurationSeconds, output->SlowLogIODurationSeconds);
+                expect(initial->SlowLogIODurationSeconds == output->SlowLogIODurationSeconds) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_COUNT_THRESHOLD)
             {
-                VERIFY_ARE_EQUAL(initial->SlowLogIOCountThreshold, output->SlowLogIOCountThreshold);
+                expect(initial->SlowLogIOCountThreshold == output->SlowLogIOCountThreshold) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_TIME_THRESHOLD_SECONDS)
             {
-                VERIFY_ARE_EQUAL(initial->SlowLogIOTimeThresholdSeconds, output->SlowLogIOTimeThresholdSeconds);
+                expect(initial->SlowLogIOTimeThresholdSeconds == output->SlowLogIOTimeThresholdSeconds) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_HEALTH_REPORT_TTL_SECONDS)
             {
-                VERIFY_ARE_EQUAL(initial->SlowLogIOHealthReportTTLSeconds, output->SlowLogIOHealthReportTTLSeconds);
+                expect(initial->SlowLogIOHealthReportTTLSeconds == output->SlowLogIOHealthReportTTLSeconds) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_SERIALIZATION_VERSION)
             {
-                VERIFY_ARE_EQUAL(initial->SerializationVersion, output->SerializationVersion);
+                expect(initial->SerializationVersion == output->SerializationVersion) << fatal;
             }
             if (initial->Flags & FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_INCREMENTAL_BACKUPS_ACROSS_REPLICAS)
             {
-                VERIFY_ARE_EQUAL(initial->EnableIncrementalBackupsAcrossReplicas, output->EnableIncrementalBackupsAcrossReplicas);
+                expect(initial->EnableIncrementalBackupsAcrossReplicas == output->EnableIncrementalBackupsAcrossReplicas) << fatal;
             }
         };
 
@@ -358,7 +360,7 @@ namespace TransactionalReplicatorTests
             __in bool expectedStatus)
         {
             ErrorCode e = TransactionalReplicatorSettings::FromPublicApi(initial, output);
-            VERIFY_ARE_EQUAL(e.IsSuccess(), expectedStatus);     // Confirm validation status
+            expect(e.IsSuccess() == expectedStatus) << fatal;     // Confirm validation status
         }
 
         DWORD DWord(__in int64 value)
@@ -395,9 +397,19 @@ namespace TransactionalReplicatorTests
         }
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TransactionalReplicatorSettingsTestSuite, TestTransactionalReplicatorSettings)
+    namespace TransactionalReplicatorSettingsTestSuite
+    {
+    struct Cases : TestTransactionalReplicatorSettings
+    {
+        void Verify_DefaultSettings();
+        void Verify_NullSettings();
+        void Verify_UserSettings();
+        void Verify_DynamicSetting_Update();
+        void Verify_DynamicSetting_UserValue_Update();
+        void Verify_FromPublicApi_SettingValidation();
+    };
 
-    BOOST_AUTO_TEST_CASE(Verify_DefaultSettings)
+    void Cases::Verify_DefaultSettings()
     {
         TR_TEST_TRACE_BEGIN(L"Verify_DefaultSettings")
         {
@@ -450,16 +462,16 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_NullSettings)
+    void Cases::Verify_NullSettings()
     {
         TR_TEST_TRACE_BEGIN(L"Verify_NullSettings")
         {
             KTLLOGGER_SHARED_LOG_SETTINGS emptyLog = {};
             KtlLoggerSharedLogSettingsUPtr settings;
-            BOOST_REQUIRE(KtlLoggerSharedLogSettings::FromPublicApi(emptyLog, settings).IsSuccess());
+            expect(KtlLoggerSharedLogSettings::FromPublicApi(emptyLog, settings).IsSuccess()) << fatal;
             auto explicitDefaults = SLInternalSettings::Create(move(settings));
             auto implicitDefaults = SLInternalSettings::Create(nullptr);
-            BOOST_REQUIRE(implicitDefaults->ToString() == explicitDefaults->ToString());
+            expect(implicitDefaults->ToString() == explicitDefaults->ToString()) << fatal;
 
             Common::ScopedHeap heap;
 
@@ -509,7 +521,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_UserSettings)
+    void Cases::Verify_UserSettings()
     {
         TR_TEST_TRACE_BEGIN(L"Verify_UserSettings")
         {
@@ -578,7 +590,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_DynamicSetting_Update)
+    void Cases::Verify_DynamicSetting_Update()
     {
         TR_TEST_TRACE_BEGIN(L"Verify_DynamicSetting_Update")
         {
@@ -612,74 +624,74 @@ namespace TransactionalReplicatorTests
 
             UpdateConfig(L"ReadAheadCacheSizeInKb", L"10", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->ReadAheadCacheSizeInKb, 10);
+            expect(configObject->ReadAheadCacheSizeInKb == 10) << fatal;
 
             UpdateConfig(L"CopyBatchSizeInKb", L"10", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->CopyBatchSizeInKb, 10);
+            expect(configObject->CopyBatchSizeInKb == 10) << fatal;
 
             UpdateConfig(L"ProgressVectorMaxEntries", L"10", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->ProgressVectorMaxEntries, 10);
+            expect(configObject->ProgressVectorMaxEntries == 10) << fatal;
 
             UpdateConfig(L"Test_LogMinDelayIntervalMilliseconds", L"120", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->Test_LogMinDelayIntervalMilliseconds, 120);
+            expect(configObject->Test_LogMinDelayIntervalMilliseconds == 120) << fatal;
 
             UpdateConfig(L"Test_LogMaxDelayIntervalMilliseconds", L"121", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->Test_LogMaxDelayIntervalMilliseconds, 121);
+            expect(configObject->Test_LogMaxDelayIntervalMilliseconds == 121) << fatal;
 
             UpdateConfig(L"Test_LogDelayRatio", L"0.23", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->Test_LogDelayRatio, 0.23);
+            expect(configObject->Test_LogDelayRatio == 0.23) << fatal;
             
             UpdateConfig(L"Test_LogDelayProcessExitRatio", L"0.33", settings, configStore);
             Sleep(500);
-            VERIFY_IS_TRUE(std::abs(0.33 - configObject->Test_LogDelayProcessExitRatio) < 0.001);
+            expect(std::abs(0.33 - configObject->Test_LogDelayProcessExitRatio) < 0.001) << fatal;
 
             // Verify overrideable settings are updated dynamically
             // Since the initial TRANSACTIONAL_REPLICATOR_SETTINGS object did not define any non-default configs (nullptr),
             // the expected behavior is for those to be updated as well
             UpdateConfig(L"MinLogSizeInMB", L"290", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->MinLogSizeInMB, 290);
+            expect(configObject->MinLogSizeInMB == 290) << fatal;
 
             UpdateConfig(L"CheckpointThresholdInMB", L"1200", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->CheckpointThresholdInMB, 1200);
+            expect(configObject->CheckpointThresholdInMB == 1200) << fatal;
 
             UpdateConfig(L"MaxAccumulatedBackupLogSizeInMB", L"300", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->MaxAccumulatedBackupLogSizeInMB, 300);
+            expect(configObject->MaxAccumulatedBackupLogSizeInMB == 300) << fatal;
 
             UpdateConfig(L"TruncationThresholdFactor", L"4", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->TruncationThresholdFactor, 4);
+            expect(configObject->TruncationThresholdFactor == 4) << fatal;
 
             UpdateConfig(L"ThrottlingThresholdFactor", L"10", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->ThrottlingThresholdFactor, 10);
+            expect(configObject->ThrottlingThresholdFactor == 10) << fatal;
 
             UpdateConfig(L"SlowLogIODuration", L"120", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowLogIODuration, Common::TimeSpan::FromSeconds(120));
+            expect(configObject->SlowLogIODuration == Common::TimeSpan::FromSeconds(120)) << fatal;
 
             UpdateConfig(L"SlowLogIOCountThreshold", L"19", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowLogIOCountThreshold, 19);
+            expect(configObject->SlowLogIOCountThreshold == 19) << fatal;
 
             UpdateConfig(L"SlowLogIOTimeThreshold", L"400", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowLogIOTimeThreshold, Common::TimeSpan::FromSeconds(400));
+            expect(configObject->SlowLogIOTimeThreshold == Common::TimeSpan::FromSeconds(400)) << fatal;
 
             UpdateConfig(L"SlowLogIOHealthReportTTL", L"900", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowLogIOHealthReportTTL, Common::TimeSpan::FromSeconds(900));
+            expect(configObject->SlowLogIOHealthReportTTL == Common::TimeSpan::FromSeconds(900)) << fatal;
 
             UpdateConfig(L"SlowApiMonitoringDuration", L"140", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowApiMonitoringDuration, Common::TimeSpan::FromSeconds(140));
+            expect(configObject->SlowApiMonitoringDuration == Common::TimeSpan::FromSeconds(140)) << fatal;
 
             // Reset the txnReplicator
             createdReplicator.Reset();
@@ -693,7 +705,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_DynamicSetting_UserValue_Update)
+    void Cases::Verify_DynamicSetting_UserValue_Update()
     {
         TR_TEST_TRACE_BEGIN(L"Verify_DynamicSetting_UserValue_Update")
         {
@@ -757,34 +769,34 @@ namespace TransactionalReplicatorTests
             // Update CheckpointThresholdInMb and confirm the value set through the Public API is maintained
             UpdateConfig(L"CheckpointThresholdInMb", L"10", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->CheckpointThresholdInMB, initialCheckpointThreshold);
+            expect(configObject->CheckpointThresholdInMB == initialCheckpointThreshold) << fatal;
 
             // Update SlowApiMonitoringDuration and confirm the value set through the Public API is maintained
             UpdateConfig(L"SlowApiMonitoringDuration", L"1000", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowApiMonitoringDuration, TimeSpan::FromSeconds(initialSlowApiMonitoringDuration * 1.00));
+            expect(configObject->SlowApiMonitoringDuration == TimeSpan::FromSeconds(initialSlowApiMonitoringDuration * 1.00)) << fatal;
 
             // Update MaxAccumulatedBackupLogSizeInMB and confirm the value set through the Public API is maintained
             UpdateConfig(L"MaxAccumulatedBackupLogSizeInMB", L"550", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->MaxAccumulatedBackupLogSizeInMB, initialMaxAccumulatedBackupLogSizeInMb);
+            expect(configObject->MaxAccumulatedBackupLogSizeInMB == initialMaxAccumulatedBackupLogSizeInMb) << fatal;
 
             // Update SlowLogIO related settings and confirm the value set through the Public API is maintained
             UpdateConfig(L"SlowLogIODuration", L"1200", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowLogIODuration, TimeSpan::FromSeconds(initialSlowLogIODuration * 1.00));
+            expect(configObject->SlowLogIODuration == TimeSpan::FromSeconds(initialSlowLogIODuration * 1.00)) << fatal;
 
             UpdateConfig(L"SlowLogIOCountThreshold", L"550", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowLogIOCountThreshold, initialSlowLogIOCountThreshold);
+            expect(configObject->SlowLogIOCountThreshold == initialSlowLogIOCountThreshold) << fatal;
 
             UpdateConfig(L"SlowLogIOTimeThreshold", L"400", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowLogIOTimeThreshold, Common::TimeSpan::FromSeconds(initialSlowLogIOTimeThreshold * 1.00));
+            expect(configObject->SlowLogIOTimeThreshold == Common::TimeSpan::FromSeconds(initialSlowLogIOTimeThreshold * 1.00)) << fatal;
 
             UpdateConfig(L"SlowLogIOHealthReportTTL", L"900", settings, configStore);
             Sleep(500);
-            VERIFY_ARE_EQUAL(configObject->SlowLogIOHealthReportTTL, Common::TimeSpan::FromSeconds(initialSlowLogIOHealthReportTTL * 1.00));
+            expect(configObject->SlowLogIOHealthReportTTL == Common::TimeSpan::FromSeconds(initialSlowLogIOHealthReportTTL * 1.00)) << fatal;
 
             // Reset the txnReplicator
             createdReplicator.Reset();
@@ -798,7 +810,7 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_CASE(Verify_FromPublicApi_SettingValidation)
+    void Cases::Verify_FromPublicApi_SettingValidation()
     {
         TR_TEST_TRACE_BEGIN(L"Verify_FromPublicApi_SettingValidation")
         {
@@ -901,5 +913,15 @@ namespace TransactionalReplicatorTests
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TransactionalReplicatorSettingsTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TransactionalReplicatorSettingsTestSuite/Verify_DefaultSettings"_test = [] { Cases().Verify_DefaultSettings(); };
+        "TransactionalReplicatorSettingsTestSuite/Verify_NullSettings"_test = [] { Cases().Verify_NullSettings(); };
+        "TransactionalReplicatorSettingsTestSuite/Verify_UserSettings"_test = [] { Cases().Verify_UserSettings(); };
+        "TransactionalReplicatorSettingsTestSuite/Verify_DynamicSetting_Update"_test = [] { Cases().Verify_DynamicSetting_Update(); };
+        "TransactionalReplicatorSettingsTestSuite/Verify_DynamicSetting_UserValue_Update"_test = [] { Cases().Verify_DynamicSetting_UserValue_Update(); };
+        "TransactionalReplicatorSettingsTestSuite/Verify_FromPublicApi_SettingValidation"_test = [] { Cases().Verify_FromPublicApi_SettingValidation(); };
+    };
+    }
 }

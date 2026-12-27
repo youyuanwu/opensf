@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <string>
 #include <vector>
 #include <memory>
@@ -118,7 +119,7 @@ namespace Common
     private:
         xmlTextReaderPtr reader_;
         std::vector<std::wstring> wstrbuf_;
-        LONG refCount_;
+        std::atomic<LONG> refCount_;
     };
 }
 

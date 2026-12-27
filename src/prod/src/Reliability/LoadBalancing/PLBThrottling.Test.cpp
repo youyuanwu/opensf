@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -22,19 +23,19 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestPLBThrottling() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestPLBThrottling()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
             Trace.WriteInfo("PLBThrottlingTestSource", "Destructor called.");
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         shared_ptr<TestFM> fm_;
 
@@ -54,9 +55,39 @@ namespace PlacementAndLoadBalancingUnitTest
         void DomainsTestHelper(bool isFD);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBThrottlingSuite, TestPLBThrottling)
+    namespace TestPLBThrottlingSuite
+    {
+    struct Cases : TestPLBThrottling
+    {
+        void CheckInBuildCountsBasicTest();
+        void CheckInBuildCountsWithDomainMergeAndSplit();
+        void PerNodeThrottlesPhasesTest();
+        void PlacementPerNodeThrottlingKillSwitch();
+        void PlacementPerNodeThrottlingWithLowPriority();
+        void ConstraintCheckPerNodeThrottlingKillSwitch();
+        void ConstraintCheckPerNodeThrottlingWithLowPriority();
+        void BalancingPerNodeThrottlingKillSwitch();
+        void BalancingPerNodeThrottlingWithLowPriority();
+        void BalancingWithPerNodeThrottlingBasic();
+        void BalancingWithPerNodeThrottlingWithIBReplicasWithinQuota();
+        void BalancingWithPerNodeThrottlingWithIBReplicasOnQuota();
+        void BalancingWithPerNodeThrottlingWithIBReplicasOverQuota();
+        void ThrottlingConstraintShouldNotReportViolation();
+        void BalancingWithMixedReplicasStatelessNotThrottledPerNode();
+        void ConstraintCheckNotThrottledPerNode();
+        void ConstraintCheckWithPerNodeThrottling();
+        void PlacementWithPerNodeThrottling();
+        void DoNotThrottlePrimaryBuildsTest();
+        void PlacementWithThrottlingAndReplicaPrioritization();
+        void ThrottledBalancingWithSwapsAndMovesTest();
+        void ThrottledBalancingWithPossibleSwapsTest();
+        void PlacementConstraintThrottledTest();
+        void AffinityConstraintThrottledTest();
+        void FDConstraintThrottledTest();
+        void UDConstraintThrottledTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(CheckInBuildCountsBasicTest)
+    void Cases::CheckInBuildCountsBasicTest()
     {
         // Checks if IB counts per node are correct when adding/updating/deleting replicas.
         Trace.WriteInfo("PLBThrottlingTestSource", "CheckInBuildCountsBasicTest");
@@ -80,45 +111,45 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService"), 0, CreateReplicas(L"P/0,S/1/B,S/2/B,S/3/B"), 0));
 
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(0));
-        VERIFY_ARE_EQUAL(3, plb.GetInBuildCountPerNode(1));
-        VERIFY_ARE_EQUAL(2, plb.GetInBuildCountPerNode(2));
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(3));
+        expect(0 == plb.GetInBuildCountPerNode(0)) << fatal;
+        expect(3 == plb.GetInBuildCountPerNode(1)) << fatal;
+        expect(2 == plb.GetInBuildCountPerNode(2)) << fatal;
+        expect(1 == plb.GetInBuildCountPerNode(3)) << fatal;
 
         // Delete one partition
         plb.DeleteFailoverUnit(wstring(L"TestService"), CreateGuid(2));
 
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(0));
-        VERIFY_ARE_EQUAL(2, plb.GetInBuildCountPerNode(1));
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(2));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(3));
+        expect(0 == plb.GetInBuildCountPerNode(0)) << fatal;
+        expect(2 == plb.GetInBuildCountPerNode(1)) << fatal;
+        expect(1 == plb.GetInBuildCountPerNode(2)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(3)) << fatal;
 
         // Update one partition, remove one IB replica
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService"), 1, CreateReplicas(L"P/0,S/1,S/2/B"), 0));
 
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(0));
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(1));
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(2));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(3));
+        expect(0 == plb.GetInBuildCountPerNode(0)) << fatal;
+        expect(1 == plb.GetInBuildCountPerNode(1)) << fatal;
+        expect(1 == plb.GetInBuildCountPerNode(2)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(3)) << fatal;
 
         // Add back one IB replica
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService"), 2, CreateReplicas(L"P/0,S/1/B,S/2/B"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(0));
-        VERIFY_ARE_EQUAL(2, plb.GetInBuildCountPerNode(1));
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(2));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(3));
+        expect(0 == plb.GetInBuildCountPerNode(0)) << fatal;
+        expect(2 == plb.GetInBuildCountPerNode(1)) << fatal;
+        expect(1 == plb.GetInBuildCountPerNode(2)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(3)) << fatal;
 
         // Remove all IB replicas
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"P/0,S/1"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService"), 3, CreateReplicas(L"P/0,S/1,S/2"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(0));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(1));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(2));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(3));
+        expect(0 == plb.GetInBuildCountPerNode(0)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(1)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(2)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(3)) << fatal;
 
         // Add a few partitions where primary is getting build (should not influence IB count)
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(10), wstring(L"TestService"), 3, CreateReplicas(L"P/0/B"), 0));
@@ -126,13 +157,13 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(12), wstring(L"TestService"), 3, CreateReplicas(L"P/2/B"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(13), wstring(L"TestService"), 3, CreateReplicas(L"P/3/B"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(0));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(1));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(2));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(3));
+        expect(0 == plb.GetInBuildCountPerNode(0)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(1)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(2)) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(3)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CheckInBuildCountsWithDomainMergeAndSplit)
+    void Cases::CheckInBuildCountsWithDomainMergeAndSplit()
     {
         // Checks if IB counts per node are correct when merging and splitting domains.
         Trace.WriteInfo("PLBThrottlingTestSource", "CheckInBuildCountsWithDomainMergeAndSplit");
@@ -164,38 +195,38 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"GreenTestService"), 0, CreateReplicas(L"P/3,S/2/B,S/1/B,S/0/B"), 0));
 
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(0, L"BlueMetric"));
-        VERIFY_ARE_EQUAL(3, plb.GetInBuildCountPerNode(1, L"BlueMetric"));
-        VERIFY_ARE_EQUAL(2, plb.GetInBuildCountPerNode(2, L"BlueMetric"));
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(3, L"BlueMetric"));
+        expect(0 == plb.GetInBuildCountPerNode(0, L"BlueMetric")) << fatal;
+        expect(3 == plb.GetInBuildCountPerNode(1, L"BlueMetric")) << fatal;
+        expect(2 == plb.GetInBuildCountPerNode(2, L"BlueMetric")) << fatal;
+        expect(1 == plb.GetInBuildCountPerNode(3, L"BlueMetric")) << fatal;
 
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(0, L"GreenMetric"));
-        VERIFY_ARE_EQUAL(2, plb.GetInBuildCountPerNode(1, L"GreenMetric"));
-        VERIFY_ARE_EQUAL(3, plb.GetInBuildCountPerNode(2, L"GreenMetric"));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(3, L"GreenMetric"));
+        expect(1 == plb.GetInBuildCountPerNode(0, L"GreenMetric")) << fatal;
+        expect(2 == plb.GetInBuildCountPerNode(1, L"GreenMetric")) << fatal;
+        expect(3 == plb.GetInBuildCountPerNode(2, L"GreenMetric")) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(3, L"GreenMetric")) << fatal;
 
         // Merge the domains (takes effect immediately)
         plb.UpdateService(CreateServiceDescription(L"GreenBlueTestService", L"TestType", true, CreateMetrics(L"BlueMetric/1.0/1/1,GreenMetric/1.0/1/1")));
         plb.ProcessPendingUpdatesPeriodicTask();
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(0));
-        VERIFY_ARE_EQUAL(5, plb.GetInBuildCountPerNode(1));
-        VERIFY_ARE_EQUAL(5, plb.GetInBuildCountPerNode(2));
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(3));
+        expect(1 == plb.GetInBuildCountPerNode(0)) << fatal;
+        expect(5 == plb.GetInBuildCountPerNode(1)) << fatal;
+        expect(5 == plb.GetInBuildCountPerNode(2)) << fatal;
+        expect(1 == plb.GetInBuildCountPerNode(3)) << fatal;
 
         // Split the domains again (takes effect immediately)
         plb.DeleteService(L"GreenBlueTestService");
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(0, L"BlueMetric"));
-        VERIFY_ARE_EQUAL(3, plb.GetInBuildCountPerNode(1, L"BlueMetric"));
-        VERIFY_ARE_EQUAL(2, plb.GetInBuildCountPerNode(2, L"BlueMetric"));
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(3, L"BlueMetric"));
+        expect(0 == plb.GetInBuildCountPerNode(0, L"BlueMetric")) << fatal;
+        expect(3 == plb.GetInBuildCountPerNode(1, L"BlueMetric")) << fatal;
+        expect(2 == plb.GetInBuildCountPerNode(2, L"BlueMetric")) << fatal;
+        expect(1 == plb.GetInBuildCountPerNode(3, L"BlueMetric")) << fatal;
 
-        VERIFY_ARE_EQUAL(1, plb.GetInBuildCountPerNode(0, L"GreenMetric"));
-        VERIFY_ARE_EQUAL(2, plb.GetInBuildCountPerNode(1, L"GreenMetric"));
-        VERIFY_ARE_EQUAL(3, plb.GetInBuildCountPerNode(2, L"GreenMetric"));
-        VERIFY_ARE_EQUAL(0, plb.GetInBuildCountPerNode(3, L"GreenMetric"));
+        expect(1 == plb.GetInBuildCountPerNode(0, L"GreenMetric")) << fatal;
+        expect(2 == plb.GetInBuildCountPerNode(1, L"GreenMetric")) << fatal;
+        expect(3 == plb.GetInBuildCountPerNode(2, L"GreenMetric")) << fatal;
+        expect(0 == plb.GetInBuildCountPerNode(3, L"GreenMetric")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PerNodeThrottlesPhasesTest)
+    void Cases::PerNodeThrottlesPhasesTest()
     {
         Trace.WriteInfo("PLBThrottlingTestSource", "PerNodeThrottlesPhasesTest");
         // 0 - placement (helper will create 20 partitions with primary on node 0 and with 1 new replica each).
@@ -228,7 +259,7 @@ namespace PlacementAndLoadBalancingUnitTest
         
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementPerNodeThrottlingKillSwitch)
+    void Cases::PlacementPerNodeThrottlingKillSwitch()
     {
         Trace.WriteInfo("PLBThrottlingTestSource", "PlacementPerNodeThrottlingKillSwitch");
         // Node 1 has 4 IB replicas, throttling limit is 2.
@@ -237,7 +268,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PerNodeThrottlingTestHelper(0, 1, 4, 20, false, true, true);
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementPerNodeThrottlingWithLowPriority)
+    void Cases::PlacementPerNodeThrottlingWithLowPriority()
     {
         Trace.WriteInfo("PLBThrottlingTestSource", "PlacementPerNodeThrottlingWithLowPriority");
         // Node 1 has 4 IB replicas, throttling limit is 2.
@@ -246,7 +277,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PerNodeThrottlingTestHelper(0, 1, 4, 20, true, true, true, 1);
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckPerNodeThrottlingKillSwitch)
+    void Cases::ConstraintCheckPerNodeThrottlingKillSwitch()
     {
         Trace.WriteInfo("PLBThrottlingTestSource", "ConstraintCheckPerNodeThrottlingKillSwitch");
         // Node 1 has 4 IB replicas, throttling limit is 2.
@@ -255,7 +286,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PerNodeThrottlingTestHelper(1, 1, 4, 10, true, false, true);
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckPerNodeThrottlingWithLowPriority)
+    void Cases::ConstraintCheckPerNodeThrottlingWithLowPriority()
     {
         Trace.WriteInfo("PLBThrottlingTestSource", "ConstraintCheckPerNodeThrottlingWithLowPriority");
         // Node 1 has 4 IB replicas, throttling limit is 2.
@@ -265,7 +296,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PerNodeThrottlingTestHelper(1, 1, 4, 10, true, true, true, 1);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingPerNodeThrottlingKillSwitch)
+    void Cases::BalancingPerNodeThrottlingKillSwitch()
     {
         Trace.WriteInfo("PLBThrottlingTestSource", "ConstraintCheckPerNodeThrottlingKillSwitch");
         // Node 1 has 4 IB replicas, throttling limit is 2.
@@ -274,7 +305,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PerNodeThrottlingTestHelper(2, 1, 4, 10, true, true, false);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingPerNodeThrottlingWithLowPriority)
+    void Cases::BalancingPerNodeThrottlingWithLowPriority()
     {
         Trace.WriteInfo("PLBThrottlingTestSource", "BalancingPerNodeThrottlingWithLowPriority");
         // Node 1 has 4 IB replicas, throttling limit is 2.
@@ -283,7 +314,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PerNodeThrottlingTestHelper(2, 1, 4, 10, true, true, true, 2);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithPerNodeThrottlingBasic)
+    void Cases::BalancingWithPerNodeThrottlingBasic()
     {
         // 2 nodes, 1 with 20 replicas, 1 empty. Throttling at 2 IB replicas per node, only 2 can be moved.
         Trace.WriteInfo("PLBThrottlingTestSource", "BalancingWithPerNodeThrottlingBasic");
@@ -291,7 +322,7 @@ namespace PlacementAndLoadBalancingUnitTest
         SimplePerNodeThrottlingTestHelper(0, 2);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithPerNodeThrottlingWithIBReplicasWithinQuota)
+    void Cases::BalancingWithPerNodeThrottlingWithIBReplicasWithinQuota()
     {
         // 2 nodes, 1 with 21 replicas, 1 with 1 IB replicas.
         // Throttling is set to 2 IB replicas per node, and node 1 already has 1 IB, so only one can be moved.
@@ -300,7 +331,7 @@ namespace PlacementAndLoadBalancingUnitTest
         SimplePerNodeThrottlingTestHelper(1, 1);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithPerNodeThrottlingWithIBReplicasOnQuota)
+    void Cases::BalancingWithPerNodeThrottlingWithIBReplicasOnQuota()
     {
         // 2 nodes, 1 with 22 replicas, 1 with 2 IB replicas.
         // Throttling is set to 2 IB replicas per node, and node 1 already has 2 IB, so nothing can be moved.
@@ -309,7 +340,7 @@ namespace PlacementAndLoadBalancingUnitTest
         SimplePerNodeThrottlingTestHelper(2, 0);
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithPerNodeThrottlingWithIBReplicasOverQuota)
+    void Cases::BalancingWithPerNodeThrottlingWithIBReplicasOverQuota()
     {
         // 2 nodes, 1 with 23 replicas, 1 with 3 IB replicas.
         // Throttling is set to 2 IB replicas per node, and node 1 already has 3, so nothing can be moved.
@@ -318,7 +349,7 @@ namespace PlacementAndLoadBalancingUnitTest
         SimplePerNodeThrottlingTestHelper(3, 0);
     }
 
-    BOOST_AUTO_TEST_CASE(ThrottlingConstraintShouldNotReportViolation)
+    void Cases::ThrottlingConstraintShouldNotReportViolation()
     {
         // One node with 3 IB replicas, limit is 2. Load is zero on all nodes, no new replicas.
         // We should not report violation or start the CC run.
@@ -360,10 +391,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         VerifyPLBAction(plb, L"NoActionNeeded");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BalancingWithMixedReplicasStatelessNotThrottledPerNode)
+    void Cases::BalancingWithMixedReplicasStatelessNotThrottledPerNode()
     {
         // Mix of stateless and stateful replica on node 0. Stateful can't be moved due to throttling.
         // Stateless can and should be moved to achieve perfect balance.
@@ -411,11 +442,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(4u, CountIf(actionList, ActionMatch(L"4|5|6|7 move instance 0=>1", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(4u == CountIf(actionList, ActionMatch(L"4|5|6|7 move instance 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckNotThrottledPerNode)
+    void Cases::ConstraintCheckNotThrottledPerNode()
     {
         // Need to move 10 replicas to resolve capacity violation. Throttled to 2 IB per node, but all should be moved.
         Trace.WriteInfo("PLBThrottlingTestSource", "ConstraintCheckNotThrottledPerNode");
@@ -453,11 +484,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(10u, actionList.size());
-        VERIFY_ARE_EQUAL(10u, CountIf(actionList, ActionMatch(L"* move primary 0=>1", value)));
+        expect(10u == actionList.size()) << fatal;
+        expect(10u == CountIf(actionList, ActionMatch(L"* move primary 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ConstraintCheckWithPerNodeThrottling)
+    void Cases::ConstraintCheckWithPerNodeThrottling()
     {
         // Need to move 10 replicas to resolve capacity violation. Throttled to 2 IB per node, and throttling priority is 0.
         // Throttling should kick in and limit the number of moves to 2.
@@ -506,11 +537,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* move primary 0=>3", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"* move primary 0=>3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementWithPerNodeThrottling)
+    void Cases::PlacementWithPerNodeThrottling()
     {
         // Need to place 10 new replicas. Throttled to 2 IB per node, and throttling priority is 0.
         // Throttling should kick in and limit the number of placements.
@@ -519,7 +550,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PlacementTestHelper(false);
     }
 
-    BOOST_AUTO_TEST_CASE(DoNotThrottlePrimaryBuildsTest)
+    void Cases::DoNotThrottlePrimaryBuildsTest()
     {
         // Need to place 10 new primary replicas. Throttled to 2 IB per node, and throttling priority is 0.
         // Throttling should not kick in because we do not throtle primary builds
@@ -528,7 +559,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PlacementTestHelper(true);
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementWithThrottlingAndReplicaPrioritization)
+    void Cases::PlacementWithThrottlingAndReplicaPrioritization()
     {
         // 4 partitions need new replicas:
         //  - 2 already have target, 2 need one extra.
@@ -585,11 +616,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"2|3 add secondary 1|2", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"2|3 add secondary 1|2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ThrottledBalancingWithSwapsAndMovesTest)
+    void Cases::ThrottledBalancingWithSwapsAndMovesTest()
     {
         Trace.WriteInfo("PLBThrottlingTestSource", "ThrottledBalancingWithPossibleSwapsTest");
         wstring nodeTypeName = L"NodeType";
@@ -631,12 +662,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* swap primary 0<=>1", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* move primary 0=>1", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* swap primary 0<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ThrottledBalancingWithPossibleSwapsTest)
+    void Cases::ThrottledBalancingWithPossibleSwapsTest()
     {
         // This test case was caught during the development of FabricTest.
         // 5 nodes (1 recently added), and state is more-less balanced:
@@ -707,13 +738,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* move * *=>50", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* move * *=>50", value))) << fatal;
 
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    BOOST_AUTO_TEST_CASE(PlacementConstraintThrottledTest)
+    void Cases::PlacementConstraintThrottledTest()
     {
         // Checks if fixing placement constraint violation is throttled
         Trace.WriteInfo("PLBThrottlingTestSource", "PlacementConstraintThrottledTest");
@@ -760,16 +791,16 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(6u, actionList.size());
+        expect(6u == actionList.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* move * 0|1|2=>3", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* move * 0|1|2=>4", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* move * 0|1|2=>5", value)));
+        expect(2u == CountIf(actionList, ActionMatch(L"* move * 0|1|2=>3", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* move * 0|1|2=>4", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* move * 0|1|2=>5", value))) << fatal;
 
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(AffinityConstraintThrottledTest)
+    void Cases::AffinityConstraintThrottledTest()
     {
         // In current implementation, affinity cannot be throttled.
         Trace.WriteInfo("PLBThrottlingTestSource", "PlacementConstraintThrottledTest");
@@ -809,27 +840,57 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(5u, actionList.size());
-        VERIFY_ARE_EQUAL(5u, CountIf(actionList, ActionMatch(L"* move primary 1=>0", value)));
+        expect(5u == actionList.size()) << fatal;
+        expect(5u == CountIf(actionList, ActionMatch(L"* move primary 1=>0", value))) << fatal;
 
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
-    BOOST_AUTO_TEST_CASE(FDConstraintThrottledTest)
+    void Cases::FDConstraintThrottledTest()
     {
         // Checks if fixing FD violation is throttled
         Trace.WriteInfo("PLBThrottlingTestSource", "FDConstraintThrottledTest");
         DomainsTestHelper(true);
     }
 
-    BOOST_AUTO_TEST_CASE(UDConstraintThrottledTest)
+    void Cases::UDConstraintThrottledTest()
     {
         // Checks if fixing FD violation is throttled
         Trace.WriteInfo("PLBThrottlingTestSource", "UDConstraintThrottledTest");
         DomainsTestHelper(false);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBThrottlingSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPLBThrottlingSuite/CheckInBuildCountsBasicTest"_test = [] { Cases().CheckInBuildCountsBasicTest(); };
+        "TestPLBThrottlingSuite/CheckInBuildCountsWithDomainMergeAndSplit"_test = [] { Cases().CheckInBuildCountsWithDomainMergeAndSplit(); };
+        "TestPLBThrottlingSuite/PerNodeThrottlesPhasesTest"_test = [] { Cases().PerNodeThrottlesPhasesTest(); };
+        "TestPLBThrottlingSuite/PlacementPerNodeThrottlingKillSwitch"_test = [] { Cases().PlacementPerNodeThrottlingKillSwitch(); };
+        "TestPLBThrottlingSuite/PlacementPerNodeThrottlingWithLowPriority"_test = [] { Cases().PlacementPerNodeThrottlingWithLowPriority(); };
+        "TestPLBThrottlingSuite/ConstraintCheckPerNodeThrottlingKillSwitch"_test = [] { Cases().ConstraintCheckPerNodeThrottlingKillSwitch(); };
+        "TestPLBThrottlingSuite/ConstraintCheckPerNodeThrottlingWithLowPriority"_test = [] { Cases().ConstraintCheckPerNodeThrottlingWithLowPriority(); };
+        "TestPLBThrottlingSuite/BalancingPerNodeThrottlingKillSwitch"_test = [] { Cases().BalancingPerNodeThrottlingKillSwitch(); };
+        "TestPLBThrottlingSuite/BalancingPerNodeThrottlingWithLowPriority"_test = [] { Cases().BalancingPerNodeThrottlingWithLowPriority(); };
+        "TestPLBThrottlingSuite/BalancingWithPerNodeThrottlingBasic"_test = [] { Cases().BalancingWithPerNodeThrottlingBasic(); };
+        "TestPLBThrottlingSuite/BalancingWithPerNodeThrottlingWithIBReplicasWithinQuota"_test = [] { Cases().BalancingWithPerNodeThrottlingWithIBReplicasWithinQuota(); };
+        "TestPLBThrottlingSuite/BalancingWithPerNodeThrottlingWithIBReplicasOnQuota"_test = [] { Cases().BalancingWithPerNodeThrottlingWithIBReplicasOnQuota(); };
+        "TestPLBThrottlingSuite/BalancingWithPerNodeThrottlingWithIBReplicasOverQuota"_test = [] { Cases().BalancingWithPerNodeThrottlingWithIBReplicasOverQuota(); };
+        "TestPLBThrottlingSuite/ThrottlingConstraintShouldNotReportViolation"_test = [] { Cases().ThrottlingConstraintShouldNotReportViolation(); };
+        "TestPLBThrottlingSuite/BalancingWithMixedReplicasStatelessNotThrottledPerNode"_test = [] { Cases().BalancingWithMixedReplicasStatelessNotThrottledPerNode(); };
+        "TestPLBThrottlingSuite/ConstraintCheckNotThrottledPerNode"_test = [] { Cases().ConstraintCheckNotThrottledPerNode(); };
+        "TestPLBThrottlingSuite/ConstraintCheckWithPerNodeThrottling"_test = [] { Cases().ConstraintCheckWithPerNodeThrottling(); };
+        "TestPLBThrottlingSuite/PlacementWithPerNodeThrottling"_test = [] { Cases().PlacementWithPerNodeThrottling(); };
+        "TestPLBThrottlingSuite/DoNotThrottlePrimaryBuildsTest"_test = [] { Cases().DoNotThrottlePrimaryBuildsTest(); };
+        "TestPLBThrottlingSuite/PlacementWithThrottlingAndReplicaPrioritization"_test = [] { Cases().PlacementWithThrottlingAndReplicaPrioritization(); };
+        "TestPLBThrottlingSuite/ThrottledBalancingWithSwapsAndMovesTest"_test = [] { Cases().ThrottledBalancingWithSwapsAndMovesTest(); };
+        "TestPLBThrottlingSuite/ThrottledBalancingWithPossibleSwapsTest"_test = [] { Cases().ThrottledBalancingWithPossibleSwapsTest(); };
+        "TestPLBThrottlingSuite/PlacementConstraintThrottledTest"_test = [] { Cases().PlacementConstraintThrottledTest(); };
+        "TestPLBThrottlingSuite/AffinityConstraintThrottledTest"_test = [] { Cases().AffinityConstraintThrottledTest(); };
+        "TestPLBThrottlingSuite/FDConstraintThrottledTest"_test = [] { Cases().FDConstraintThrottledTest(); };
+        "TestPLBThrottlingSuite/UDConstraintThrottledTest"_test = [] { Cases().UDConstraintThrottledTest(); };
+    };
+    }
 
 
     bool TestPLBThrottling::ClassSetup()
@@ -916,8 +977,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* move * 0|1|2|3=>4", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* move * 0|1|2|3=>5", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"* move * 0|1|2|3=>4", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* move * 0|1|2|3=>5", value))) << fatal;
         VerifyPLBAction(plb, L"ConstraintCheck");
     }
 
@@ -977,14 +1038,14 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         if (!primaryBuild)
         {
-            VERIFY_ARE_EQUAL(3u, actionList.size());
-            VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* add secondary 0", value)));
-            VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* add secondary 3", value)));
+            expect(3u == actionList.size()) << fatal;
+            expect(2u == CountIf(actionList, ActionMatch(L"* add secondary 0", value))) << fatal;
+            expect(1u == CountIf(actionList, ActionMatch(L"* add secondary 3", value))) << fatal;
         }
         else
         {
-            VERIFY_ARE_EQUAL(20u, actionList.size());
-            VERIFY_ARE_EQUAL(20u, CountIf(actionList, ActionMatch(L"* add primary *", value)));
+            expect(20u == actionList.size()) << fatal;
+            expect(20u == CountIf(actionList, ActionMatch(L"* add primary *", value))) << fatal;
         }
     }
 
@@ -1031,8 +1092,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(expectedMoveCount, actionList.size());
-        VERIFY_ARE_EQUAL(expectedMoveCount, CountIf(actionList, ActionMatch(L"* move primary 0=>1", value)));
+        expect(expectedMoveCount == actionList.size()) << fatal;
+        expect(expectedMoveCount == CountIf(actionList, ActionMatch(L"* move primary 0=>1", value))) << fatal;
     }
 
     void TestPLBThrottling::PerNodeThrottlingTestHelper(int phase,
@@ -1147,15 +1208,15 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(expectedMoveCount, actionList.size());
+        expect(expectedMoveCount == actionList.size()) << fatal;
         if (phase == 1 || phase == 2)
         {
             // Balancing and constraint check will move primary replicas
-            VERIFY_ARE_EQUAL(expectedMoveCount, CountIf(actionList, ActionMatch(L"* move primary 0=>1", value)));
+            expect(expectedMoveCount == CountIf(actionList, ActionMatch(L"* move primary 0=>1", value))) << fatal;
         }
         else if (phase == 0)
         {
-            VERIFY_ARE_EQUAL(expectedMoveCount, CountIf(actionList, ActionMatch(L"* add secondary 1", value)));
+            expect(expectedMoveCount == CountIf(actionList, ActionMatch(L"* add secondary 1", value))) << fatal;
         }
 
         if (phase == 0)

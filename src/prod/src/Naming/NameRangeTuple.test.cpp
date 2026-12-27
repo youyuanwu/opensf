@@ -6,11 +6,11 @@
 #include "Common/FabricSerializer.h"
 #include "ServiceModel/naming/NamingTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Naming
 {
@@ -26,9 +26,18 @@ namespace Naming
             int expectedCovered);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(NameRangeTupleTestSuite,NameRangeTupleTest)
+    namespace NameRangeTupleTestSuite
+    {
+    struct Cases : NameRangeTupleTest
+    {
+        void MapTest();
+        void MultiMapTest();
+        void EqualsTest();
+        void LessThanTest();
+        void PartitionInfoTypeMismatchTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(MapTest)
+    void Cases::MapTest()
     {
         std::map<NameRangeTuple, int, NameRangeTuple::LessThanComparitor> m;
         NamingUri a(L"a");
@@ -59,7 +68,7 @@ namespace Naming
         CheckCoveredRanges(m, NameRangeTuple(b, PartitionInfo(5, 10)), 0);
     }
 
-    BOOST_AUTO_TEST_CASE(MultiMapTest)
+    void Cases::MultiMapTest()
     {
         std::multimap<NameRangeTuple, int, NameRangeTuple::LessThanComparitor> m;
         NamingUri a(L"a");
@@ -85,7 +94,7 @@ namespace Naming
         {
             ++found;
         }
-        VERIFY_ARE_EQUAL(3u, found, L"Find tuple returns correct number of items");
+        expect(3u == found) << "Find tuple returns correct number of items" << fatal;
 
         auto nameRange2 = m.equal_range(b1);
         found = 0;
@@ -93,7 +102,7 @@ namespace Naming
         {
             ++found;
         }
-        VERIFY_ARE_EQUAL(1u, found, L"Find tuple returns correct number of items");
+        expect(1u == found) << "Find tuple returns correct number of items" << fatal;
 
         NameRangeTuple tuple(a, PartitionInfo(0, 10));
         auto nameRange3 = m.equal_range(tuple);
@@ -102,10 +111,10 @@ namespace Naming
         {
             ++found;
         }
-        VERIFY_ARE_EQUAL(5u, found, L"Find tuple returns correct number of items");
+        expect(5u == found) << "Find tuple returns correct number of items" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(EqualsTest)
+    void Cases::EqualsTest()
     {
         NameRangeTuple::ContainsComparitor comp;
         NamingUri a(L"A");
@@ -116,42 +125,42 @@ namespace Naming
         NameRangeTuple b1(b, PartitionInfo(1, 1));
         NameRangeTuple b2(b, PartitionInfo(2, 2));
 
-        VERIFY_IS_FALSE(comp(a1, a2));
-        VERIFY_IS_FALSE(comp(b1, b2));
-        VERIFY_IS_FALSE(comp(a1, b1));
-        VERIFY_IS_FALSE(comp(a2, b2));
+        expect(!(comp(a1, a2))) << fatal;
+        expect(!(comp(b1, b2))) << fatal;
+        expect(!(comp(a1, b1))) << fatal;
+        expect(!(comp(a2, b2))) << fatal;
 
         
-        VERIFY_IS_FALSE(comp(a2, a1));
-        VERIFY_IS_FALSE(comp(b2, b1));
-        VERIFY_IS_FALSE(comp(b1, a1));
-        VERIFY_IS_FALSE(comp(b2, a2));
+        expect(!(comp(a2, a1))) << fatal;
+        expect(!(comp(b2, b1))) << fatal;
+        expect(!(comp(b1, a1))) << fatal;
+        expect(!(comp(b2, a2))) << fatal;
 
         NameRangeTuple a1_2(a, PartitionInfo(1, 2));
 
-        VERIFY_IS_TRUE(comp(a1, a1_2));
-        VERIFY_IS_TRUE(comp(a2, a1_2));
-        VERIFY_IS_FALSE(comp(b1, a1_2));
-        VERIFY_IS_FALSE(comp(b2, a1_2));
+        expect(comp(a1, a1_2)) << fatal;
+        expect(comp(a2, a1_2)) << fatal;
+        expect(!(comp(b1, a1_2))) << fatal;
+        expect(!(comp(b2, a1_2))) << fatal;
 
-        VERIFY_IS_TRUE(comp(a1_2, a1));
-        VERIFY_IS_TRUE(comp(a1_2, a2));
-        VERIFY_IS_FALSE(comp(a1_2, b1));
-        VERIFY_IS_FALSE(comp(a1_2, b2));
+        expect(comp(a1_2, a1)) << fatal;
+        expect(comp(a1_2, a2)) << fatal;
+        expect(!(comp(a1_2, b1))) << fatal;
+        expect(!(comp(a1_2, b2))) << fatal;
         
         NameRangeTuple b3(b, PartitionInfo(3, 3));
         NameRangeTuple b1_3(b, PartitionInfo(1, 3));
 
-        VERIFY_IS_TRUE(comp(b1, b1_3));
-        VERIFY_IS_TRUE(comp(b2, b1_3));
-        VERIFY_IS_TRUE(comp(b3, b1_3));
+        expect(comp(b1, b1_3)) << fatal;
+        expect(comp(b2, b1_3)) << fatal;
+        expect(comp(b3, b1_3)) << fatal;
         
-        VERIFY_IS_TRUE(comp(b1_3, b1));
-        VERIFY_IS_TRUE(comp(b1_3, b2));
-        VERIFY_IS_TRUE(comp(b1_3, b3));
+        expect(comp(b1_3, b1)) << fatal;
+        expect(comp(b1_3, b2)) << fatal;
+        expect(comp(b1_3, b3)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(LessThanTest)
+    void Cases::LessThanTest()
     {
         NameRangeTuple::LessThanComparitor lessComp;
         NamingUri a(L"A");
@@ -164,36 +173,36 @@ namespace Naming
         NameRangeTuple b2(b, PartitionInfo(11, 20));
         NameRangeTuple b3(b, PartitionInfo(21, 30));
 
-        VERIFY_IS_TRUE(lessComp(a1, a2));
-        VERIFY_IS_TRUE(lessComp(a2, a3));
-        VERIFY_IS_TRUE(lessComp(b1, b2));
-        VERIFY_IS_TRUE(lessComp(b2, b3));
+        expect(lessComp(a1, a2)) << fatal;
+        expect(lessComp(a2, a3)) << fatal;
+        expect(lessComp(b1, b2)) << fatal;
+        expect(lessComp(b2, b3)) << fatal;
         
-        VERIFY_IS_TRUE(lessComp(a1, b1));
-        VERIFY_IS_TRUE(lessComp(a3, b1));
+        expect(lessComp(a1, b1)) << fatal;
+        expect(lessComp(a3, b1)) << fatal;
         
-        VERIFY_IS_FALSE(lessComp(a3, a2));
-        VERIFY_IS_FALSE(lessComp(a2, a1));
-        VERIFY_IS_FALSE(lessComp(b3, b2));
-        VERIFY_IS_FALSE(lessComp(b2, b1));
+        expect(!(lessComp(a3, a2))) << fatal;
+        expect(!(lessComp(a2, a1))) << fatal;
+        expect(!(lessComp(b3, b2))) << fatal;
+        expect(!(lessComp(b2, b1))) << fatal;
         
-        VERIFY_IS_FALSE(lessComp(b1, a1));
-        VERIFY_IS_FALSE(lessComp(b3, a1));
+        expect(!(lessComp(b1, a1))) << fatal;
+        expect(!(lessComp(b3, a1))) << fatal;
 
-        VERIFY_IS_FALSE(lessComp(a1, a1));
-        VERIFY_IS_FALSE(lessComp(a2, a2));
-        VERIFY_IS_FALSE(lessComp(b1, b1));
+        expect(!(lessComp(a1, a1))) << fatal;
+        expect(!(lessComp(a2, a2))) << fatal;
+        expect(!(lessComp(b1, b1))) << fatal;
         
         NameRangeTuple a4(a, PartitionInfo(31, 45));
         NameRangeTuple a5(a, PartitionInfo(40, 50));
         NameRangeTuple a6(a, PartitionInfo(46, 49));
 
-        VERIFY_IS_TRUE(lessComp(a4, a6));
-        VERIFY_IS_FALSE(lessComp(a5, a6));
-        VERIFY_IS_FALSE(lessComp(a6, a5));
+        expect(lessComp(a4, a6)) << fatal;
+        expect(!(lessComp(a5, a6))) << fatal;
+        expect(!(lessComp(a6, a5))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(PartitionInfoTypeMismatchTest)
+    void Cases::PartitionInfoTypeMismatchTest()
     {
         NameRangeTuple::ContainsComparitor comp;
         NamingUri a(L"A");
@@ -202,17 +211,26 @@ namespace Naming
         NameRangeTuple named(a, PartitionInfo(L"Test"));
         NameRangeTuple uniform(a, PartitionInfo(100, 200));
 
-        VERIFY_IS_FALSE(comp(singleton, named));
-        VERIFY_IS_FALSE(comp(singleton, uniform));
+        expect(!(comp(singleton, named))) << fatal;
+        expect(!(comp(singleton, uniform))) << fatal;
         
-        VERIFY_IS_FALSE(comp(named, singleton));
-        VERIFY_IS_FALSE(comp(named, uniform));
+        expect(!(comp(named, singleton))) << fatal;
+        expect(!(comp(named, uniform))) << fatal;
 
-        VERIFY_IS_FALSE(comp(uniform, singleton));
-        VERIFY_IS_FALSE(comp(uniform, named));
+        expect(!(comp(uniform, singleton))) << fatal;
+        expect(!(comp(uniform, named))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"NameRangeTupleTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "NameRangeTupleTestSuite/MapTest"_test = [] { Cases().MapTest(); };
+        "NameRangeTupleTestSuite/MultiMapTest"_test = [] { Cases().MultiMapTest(); };
+        "NameRangeTupleTestSuite/EqualsTest"_test = [] { Cases().EqualsTest(); };
+        "NameRangeTupleTestSuite/LessThanTest"_test = [] { Cases().LessThanTest(); };
+        "NameRangeTupleTestSuite/PartitionInfoTypeMismatchTest"_test = [] { Cases().PartitionInfoTypeMismatchTest(); };
+    };
+    }
     
     void NameRangeTupleTest::CheckCoveredRanges(
         std::map<NameRangeTuple, int, NameRangeTuple::LessThanComparitor> const & m,
@@ -228,6 +246,6 @@ namespace Naming
             ++coveredEntries;            
         }
         
-        VERIFY_ARE_EQUAL(expectedCoveredEntries, coveredEntries, L"Number of covered entries is correct");
+        expect(expectedCoveredEntries == coveredEntries) << "Number of covered entries is correct" << fatal;
     }
 }

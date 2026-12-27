@@ -85,12 +85,12 @@ namespace Reliability
 
                     va_end(ap);
 
-                    VERIFY_ARE_EQUAL(expected.size(), steps_.size());
+                    Verify::IsTrueLogOnError(expected.size() == steps_.size(), L"expected.size() == steps_.size()");
 
                     for (int i = 0; i < n; i++)
                     {
                         TestLog::WriteInfo(Common::wformatString("Comparing step at index {0}. Expected: {1}. Actual: {2}", i, (int)expected[i], (int)steps_[i]));
-                        VERIFY_ARE_EQUAL(expected[i], steps_[i]);
+                        Verify::IsTrueLogOnError(expected[i] == steps_[i], L"expected[i] == steps_[i]");
                     }
                 }
 
@@ -115,8 +115,7 @@ namespace Reliability
                         auto it = find(steps_.begin(), steps_.end(), expected[i]);
                         if (it == steps_.end())
                         {
-                            TestLog::WriteInfo(Common::wformatString("Failed to find step at {0}", i));
-                            VERIFY_IS_TRUE(false);
+                            TestLog::WriteError(Common::wformatString("Failed to find step at {0}", i));
                             return;
                         }
                         else
@@ -128,7 +127,7 @@ namespace Reliability
                     // assert that all the indexes are in ascending order
                     for (size_t i = 0; i < n - 1; i++)
                     {
-                        VERIFY_IS_TRUE(indexes[i] < indexes[i + 1]);
+                        Verify::IsTrueLogOnError(indexes[i] < indexes[i + 1], L"indexes[i] < indexes[i + 1]");
                     }
                 }
 

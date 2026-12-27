@@ -38,7 +38,7 @@ namespace PlacementAndLoadBalancingUnitTest
         { \
             systemExceptionThrown = true; \
         } \
-        VERIFY_IS_TRUE(systemExceptionThrown); \
+        boost::ut::expect(systemExceptionThrown) << boost::ut::fatal; \
     }
 
 #define PLBConfigCondScopeChange(key, condFn, config1, config2, type, newValue) \

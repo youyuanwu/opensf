@@ -6,8 +6,11 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include "MessageBodyTypeTraits.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -20,10 +23,10 @@ using namespace Infrastructure;
 class TestRAMessageContext
 {
 protected:
-    TestRAMessageContext() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestRAMessageContext() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestRAMessageContext() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestRAMessageContext() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -39,11 +42,17 @@ bool TestRAMessageContext::TestCleanup()
 	return scenarioTest_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRAMessageContextSuite,TestRAMessageContext)
+namespace TestRAMessageContextSuite
+{
+struct Cases : TestRAMessageContext
+{
+    void GenerationHeaderShouldBeCheckedForTcpMessage();
+};
 
-BOOST_AUTO_TEST_CASE(GenerationHeaderShouldBeCheckedForTcpMessage)
+void Cases::GenerationHeaderShouldBeCheckedForTcpMessage()
 {
     // Regression test for #1227401
     scenarioTest_->AddClosedFT(L"SP1");
@@ -52,7 +61,7 @@ BOOST_AUTO_TEST_CASE(GenerationHeaderShouldBeCheckedForTcpMessage)
 
     ReplicaMessageBody body;
     bool isBodyValid = message->GetBody(body);
-    VERIFY_IS_TRUE(isBodyValid);
+    expect(isBodyValid) << fatal;
 
     GenerationHeader incomingGenerationHeader = GenerationHeader::ReadFromMessage(*message);
 
@@ -74,9 +83,14 @@ BOOST_AUTO_TEST_CASE(GenerationHeaderShouldBeCheckedForTcpMessage)
     HandlerParameters params("b", ft, scenarioTest_->RA, queue, nullptr, L"A");
 
     bool result = context.Process(params);
-    VERIFY_IS_FALSE(result);
+    expect(!(result)) << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestRAMessageContextSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestRAMessageContextSuite/GenerationHeaderShouldBeCheckedForTcpMessage"_test = [] { Cases().GenerationHeaderShouldBeCheckedForTcpMessage(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

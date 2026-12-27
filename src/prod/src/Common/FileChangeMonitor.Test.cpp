@@ -17,12 +17,11 @@
 #include "Common/Path.h"
 #include "Common/TimeSpan.h"
 
-
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -33,7 +32,7 @@ using namespace Common;
         StringWriter writer(tmp); \
         writer.Write(fmt, __VA_ARGS__); \
         Trace.WriteError(TraceType, "{0}", tmp); \
-        VERIFY_IS_TRUE( false, tmp.c_str() ); \
+        expect(false) << Common::formatString("{0}", tmp.c_str()) << fatal; \
     } \
 
 class FileChangeMonitorTest
@@ -91,25 +90,33 @@ wstring FileChangeMonitorTest::TestDirectoryName = L"FileChangeMonitorTest.Data"
 wstring FileChangeMonitorTest::TestFileName = L"MonitoredFile.txt";
 wstring FileChangeMonitorTest::TestFileContents = L".";
 
-BOOST_FIXTURE_TEST_SUITE2(FileChangeMonitor,FileChangeMonitorTest)
-
-BOOST_AUTO_TEST_CASE(FileChangeMonitorTest1)
+Common::StringLiteral const TraceType("FileChangeMonitor");
+namespace FileChangeMonitor
 {
-    ENTER;
-    BOOST_REQUIRE(SetupTestCase(1));
-    KFinally([this] { BOOST_REQUIRE(CleanupTestCase()); });
+struct Cases : FileChangeMonitorTest
+{
+    void FileChangeMonitorTest1();
+    void FileChangeMonitorTest2();
+    void FileChangeMonitorTest3();
+};
+
+void Cases::FileChangeMonitorTest1()
+{
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
+    expect(SetupTestCase(1)) << fatal;
+    KFinally([this] { expect(CleanupTestCase()) << fatal; });
 
     TouchFile(testFilePath_, 1);
     this->VerifyNotificationCount(1l, TimeSpan::FromSeconds(30));
 
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_CASE(FileChangeMonitorTest2)
+void Cases::FileChangeMonitorTest2()
 {
-    ENTER;
-    BOOST_REQUIRE(SetupTestCase(1));
-    KFinally([this] { BOOST_REQUIRE(CleanupTestCase()); });
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
+    expect(SetupTestCase(1)) << fatal;
+    KFinally([this] { expect(CleanupTestCase()) << fatal; });
 
     auto const round = 50;
     for(int i = 1; i <= round; i++)
@@ -118,14 +125,14 @@ BOOST_AUTO_TEST_CASE(FileChangeMonitorTest2)
     }
 
     this->VerifyNotificationCount(round, TimeSpan::FromSeconds(30));
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_CASE(FileChangeMonitorTest3)
+void Cases::FileChangeMonitorTest3()
 {
-    ENTER;
-    BOOST_REQUIRE(SetupTestCase(12));
-    KFinally([this] { BOOST_REQUIRE(CleanupTestCase()); });
+    Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
+    expect(SetupTestCase(12)) << fatal;
+    KFinally([this] { expect(CleanupTestCase()) << fatal; });
 
     static const int round = 3;
     for(int i = 1; i <= round; i++)
@@ -134,10 +141,17 @@ BOOST_AUTO_TEST_CASE(FileChangeMonitorTest3)
     }
 
     this->VerifyNotificationCount(round, TimeSpan::FromSeconds(30));
-    LEAVE;
+    Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"FileChangeMonitor"> tests = []
+{
+    using boost::ut::operator""_test;
+    "FileChangeMonitor/FileChangeMonitorTest1"_test = [] { Cases().FileChangeMonitorTest1(); };
+    "FileChangeMonitor/FileChangeMonitorTest2"_test = [] { Cases().FileChangeMonitorTest2(); };
+    "FileChangeMonitor/FileChangeMonitorTest3"_test = [] { Cases().FileChangeMonitorTest3(); };
+};
+}
 
 bool FileChangeMonitorTest::SetupTestCase(int count)
 {
@@ -257,7 +271,7 @@ void FileChangeMonitorTest::TouchFile(wstring const & filePath, int round)
         // will be lost if a new change happens before the current one is processed.
         if (!context->readyToProcessFileChange_.WaitOne(TimeSpan::FromSeconds(60)))
         {
-            BOOST_FAIL("readyToProcessFileChange_.WaitOne() returned false");
+            expect(false) << "readyToProcessFileChange_.WaitOne() returned false" << fatal;
         }
 
         FileChangeMonitorTest::WriteToFile(filePath, fileContents);

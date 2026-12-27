@@ -13,14 +13,15 @@
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
 #endif
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 
@@ -34,10 +35,10 @@ namespace Common
         static StringLiteral const TestSource;
         static StringLiteral const TestRootDir;
 
-        DirectoryTest() { BOOST_REQUIRE(MethodSetup()); }
-        TEST_METHOD_SETUP( MethodSetup );
-        ~DirectoryTest() { BOOST_REQUIRE(MethodCleanup()); }
-        TEST_METHOD_CLEANUP( MethodCleanup );
+        DirectoryTest() { expect(MethodSetup()) << fatal; }
+        bool MethodSetup();
+        ~DirectoryTest() { expect(MethodCleanup()) << fatal; }
+        bool MethodCleanup();
 
         void CreateTestDirectory(
             wstring const & rootDirName,
@@ -72,9 +73,18 @@ namespace Common
     StringLiteral const DirectoryTest::TestSource("DirectoryTest");
     StringLiteral const DirectoryTest::TestRootDir("DirectoryTest_Root");
 
-    BOOST_FIXTURE_TEST_SUITE(DirectoryTestSuite,DirectoryTest)
+    namespace DirectoryTestSuite
+    {
+    struct Cases : DirectoryTest
+    {
+        void ArchiveTest();
+        void DeleteTest();
+        void GetSubDirectoriesTest();
+        void GetFilesInDirectoriesTest();
+        void DirectoryPermissionsTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(ArchiveTest)
+    void Cases::ArchiveTest()
     {
         Trace.WriteInfo(DirectoryTest::TestSource, "*** ArchiveTest");
 
@@ -114,17 +124,17 @@ namespace Common
         VerifyFileNotExists(zip2);
 
         auto error = Directory::CreateArchive(src, zip);
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("CreateArchive failed: {0}", error).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("CreateArchive failed: {0}", error).c_str()) << fatal;
 
         VerifyFileExists(zip);
 
         File srcFile;
         error = srcFile.TryOpen(zip, FileMode::Open, FileAccess::Read, FileShare::None, FileAttributes::Normal);
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("TryOpen {0} failed: {1}", zip, error).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryOpen {0} failed: {1}", zip, error).c_str()) << fatal;
 
         File destFile;
         error = destFile.TryOpen(zip2, FileMode::CreateNew, FileAccess::Write, FileShare::None, FileAttributes::Normal);
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("TryOpen {0} failed: {1}", zip2, error).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryOpen {0} failed: {1}", zip2, error).c_str()) << fatal;
 
         size_t bufferSize = 64 * 1024;
         vector<::byte> buffer;
@@ -136,7 +146,7 @@ namespace Common
         do
         {
             error = srcFile.TryRead2(buffer.data(), static_cast<int>(buffer.size()), bytesRead);
-            VERIFY_IS_TRUE(error.IsSuccess(), wformatString("TryRead2 failed: {0}", error).c_str());
+            expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryRead2 failed: {0}", error).c_str()) << fatal;
 
             if (error.IsSuccess() && bytesRead > 0)
             {
@@ -146,7 +156,7 @@ namespace Common
 
                 DWORD bytesWritten;
                 error = destFile.TryWrite2(buffer.data(), bytesRead, bytesWritten);
-                VERIFY_IS_TRUE(error.IsSuccess() && bytesWritten == bytesRead, wformatString("TryRead2 failed: {0} read={1} written={2}", error, bytesRead, bytesWritten).c_str());
+                expect(error.IsSuccess() && bytesWritten == bytesRead) << Common::formatString("{0}", wformatString("TryRead2 failed: {0} read={1} written={2}", error, bytesRead, bytesWritten).c_str()) << fatal;
             }
             else
             {
@@ -156,15 +166,15 @@ namespace Common
         } while (bytesRead > 0);
 
         error = srcFile.Close2();
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("Close2 {0} failed: {1}", zip, error).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Close2 {0} failed: {1}", zip, error).c_str()) << fatal;
 
         error = destFile.Close2();
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("Close2 {0} failed: {1}", zip2, error).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Close2 {0} failed: {1}", zip2, error).c_str()) << fatal;
 
         VerifyFileExists(zip2);
 
         error = Directory::ExtractArchive(zip2, dest);
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("ExtractArchive failed: {0}", error).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("ExtractArchive failed: {0}", error).c_str()) << fatal;
 
         VerifyTestDirectoryExists(
             dest,
@@ -183,7 +193,7 @@ namespace Common
             subDirDepth);
     }
 
-    BOOST_AUTO_TEST_CASE(DeleteTest)
+    void Cases::DeleteTest()
     {
         Trace.WriteInfo(DirectoryTest::TestSource, "*** DeleteTest");
 
@@ -216,15 +226,13 @@ namespace Common
 
         // Happy path
         auto error = Directory::Delete(testDir, true);
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("Delete failed: {0}", error).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Delete failed: {0}", error).c_str()) << fatal;
 
         error = Directory::Delete(missingDir, true);
-        VERIFY_IS_TRUE(
-            error.ReadValue() == ErrorCodeValue::DirectoryNotFound, 
-            wformatString("Delete returned wrong ErrorCode: {0}, expected {1}", error, ErrorCodeValue::DirectoryNotFound).c_str());
+        expect(error.ReadValue() == ErrorCodeValue::DirectoryNotFound) << Common::formatString("{0}", wformatString("Delete returned wrong ErrorCode: {0}, expected {1}", error, ErrorCodeValue::DirectoryNotFound).c_str()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GetSubDirectoriesTest)
+    void Cases::GetSubDirectoriesTest()
     {
         Trace.WriteInfo(DirectoryTest::TestSource, "*** GetSubDirectoriesTest");
 
@@ -252,26 +260,26 @@ namespace Common
 
         vector<wstring> subDirectories = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "MySubDir"), true, true);
         auto subDirectoryCount = subDirectories.size();
-        VERIFY_IS_TRUE(subDirectoryCount == subDirCount, wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", subDirectoryCount, subDirCount).c_str());
+        expect(subDirectoryCount == subDirCount) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", subDirectoryCount, subDirCount).c_str()) << fatal;
 
         vector<wstring> subDirectoryWithSinglePattern = Directory::GetSubDirectories(testDir, wformatString("*{0}", "MySubDir"), true, true);
         auto subDirectoryWithPatternCount = subDirectoryWithSinglePattern.size();
-        VERIFY_IS_TRUE(subDirectoryWithPatternCount == 0, wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", subDirectoryWithPatternCount, 0).c_str());
+        expect(subDirectoryWithPatternCount == 0) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", subDirectoryWithPatternCount, 0).c_str()) << fatal;
 
         vector<wstring> singleSubDirectory = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "MySubDir1"), true, true);
         auto singleSubDirectoryCount = singleSubDirectory.size();
-        VERIFY_IS_TRUE(singleSubDirectoryCount == 1, wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", singleSubDirectoryCount, 1).c_str());
+        expect(singleSubDirectoryCount == 1) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", singleSubDirectoryCount, 1).c_str()) << fatal;
 
         vector<wstring> missingDirectory = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "Foo"), true, true);
         auto missingDirectoryCount = missingDirectory.size();
-        VERIFY_IS_TRUE(missingDirectoryCount == 0, wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", missingDirectoryCount, 0).c_str());
+        expect(missingDirectoryCount == 0) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", missingDirectoryCount, 0).c_str()) << fatal;
 
         vector<wstring> singleSubDirectoryWithSinglePattern = Directory::GetSubDirectories(testDir, wformatString("*{0}", "MySubDir1"), true, true);
         auto singleSubDirectoryWithPatternCount = singleSubDirectoryWithSinglePattern.size();
-        VERIFY_IS_TRUE(singleSubDirectoryWithPatternCount == 1, wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", singleSubDirectoryWithPatternCount, 1).c_str());
+        expect(singleSubDirectoryWithPatternCount == 1) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", singleSubDirectoryWithPatternCount, 1).c_str()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GetFilesInDirectoriesTest)
+    void Cases::GetFilesInDirectoriesTest()
     {
         Trace.WriteInfo(DirectoryTest::TestSource, "*** GetFilesInDirectoriesTest");
 
@@ -311,21 +319,21 @@ namespace Common
         // There is only 1 txt file in top directory. Serach all subdirectories should return only 1 file.
         vector<wstring> topDirectoriesTxtFiles = Directory::GetFiles(testDir, L"*.txt", true, false);
         Trace.WriteInfo("GetFilesTest", " txtFiles ExpectedCount:{0}, SubDirectoryCount:{1}", 1, topDirectoriesTxtFiles.size());
-        VERIFY_IS_TRUE(1 == topDirectoriesTxtFiles.size(), wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", 1, topDirectoriesTxtFiles.size()).c_str());
+        expect(1 == topDirectoriesTxtFiles.size()) << Common::formatString("{0}", wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", 1, topDirectoriesTxtFiles.size()).c_str()) << fatal;
 
         // Get the file with the absolute name in top directory
         vector<wstring> topDirectoriesXmlFile = Directory::GetFiles(testDir, L"MyFile0.xml", true, true);
         Trace.WriteInfo("GetFilesTest", " txtFiles ExpectedCount:{0}, SubDirectoryCount:{1}", 1, topDirectoriesXmlFile.size());
-        VERIFY_IS_TRUE(1 == topDirectoriesXmlFile.size(), wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", 1, topDirectoriesXmlFile.size()).c_str());
+        expect(1 == topDirectoriesXmlFile.size()) << Common::formatString("{0}", wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", 1, topDirectoriesXmlFile.size()).c_str()) << fatal;
 
         // All the subdirectories have xml files. Serach to top directory should result in only top directory files.
         vector<wstring> subDirectoriesFiles = Directory::GetFiles(testDir, L"*.xml", true, true);
         Trace.WriteInfo("GetFilesTest", "xmlFiles ExpectedCount:{0}, SubDirectoryCount:{1}", fileCount, subDirectoriesFiles.size());
-        VERIFY_IS_TRUE(fileCount == subDirectoriesFiles.size(), wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", fileCount, subDirectoriesFiles.size()).c_str());
+        expect(fileCount == subDirectoriesFiles.size()) << Common::formatString("{0}", wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", fileCount, subDirectoriesFiles.size()).c_str()) << fatal;
     }
 
 #if defined(PLATFORM_UNIX)
-    BOOST_AUTO_TEST_CASE(DirectoryPermissionsTest)
+    void Cases::DirectoryPermissionsTest()
     {
         Trace.WriteInfo(DirectoryTest::TestSource, "*** DirectoryPermissionsTest");
 
@@ -353,34 +361,45 @@ namespace Common
 
         string pathA = FileNormalizePath(Path::ConvertToNtPath(testDir).c_str());
         struct stat stat_data;
-        VERIFY_IS_TRUE(stat(pathA.c_str(), &stat_data) == 0, wformatString("Unable to retreive the stat for the directory").c_str());
+        expect(stat(pathA.c_str(), &stat_data) == 0) << Common::formatString("{0}", wformatString("Unable to retreive the stat for the directory").c_str()) << fatal;
         // Directory::Create requests 0777; the process umask determines the actual mode.
         mode_t mask = umask(0777);
         umask(mask);
-        BOOST_REQUIRE_EQUAL(stat_data.st_mode & 0777, 0777 & ~mask);
+        expect((stat_data.st_mode & 0777) == (0777 & ~mask)) << fatal;
 
         auto path = Path::Combine(Directory::GetCurrentDirectory(), testDir);
-        VERIFY_IS_TRUE(Directory::Exists(path), L"Directory doesn;t exist");
+        expect(Directory::Exists(path)) << "Directory doesn;t exist" << fatal;
         auto error = File::AllowAccessToAll(path);
         Trace.WriteInfo("DirectoryPermissionsTest", "SetAttributes for {0} completed with {1}", testDir, error);
-        VERIFY_IS_TRUE(error.IsSuccess(), wformatString("Unable to set permissions for the directory {0}", testDir).c_str());
+        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Unable to set permissions for the directory {0}", testDir).c_str()) << fatal;
         struct stat stat_data_1;
-        VERIFY_IS_TRUE(stat(pathA.c_str(), &stat_data_1) == 0, wformatString("Unable to retreive the stat for the directory").c_str());
+        expect(stat(pathA.c_str(), &stat_data_1) == 0) << Common::formatString("{0}", wformatString("Unable to retreive the stat for the directory").c_str()) << fatal;
         int mode1 = stat_data_1.st_mode;
         // Permission should be 777
-        VERIFY_IS_TRUE(mode1 & S_IRUSR, L"User reda permission not set");
-        VERIFY_IS_TRUE(mode1 & S_IWUSR, L"User write permission not set");
-        VERIFY_IS_TRUE(mode1 & S_IXUSR, L"User execute permission not set");
-        VERIFY_IS_TRUE(mode1 & S_IRGRP, L"Group read permission not set");
-        VERIFY_IS_TRUE(mode1 & S_IXGRP, L"Group execute permission not set");
-        VERIFY_IS_TRUE(mode1 & S_IWGRP, L"Group write permission not set");
-        VERIFY_IS_TRUE(mode1 & S_IROTH, L"Others read permission not set");
-        VERIFY_IS_TRUE(mode1 & S_IXOTH, L"Others read permission not set");
-        VERIFY_IS_TRUE(mode1 & S_IWOTH, L"Others write permission not set");
+        expect(mode1 & S_IRUSR) << "User reda permission not set" << fatal;
+        expect(mode1 & S_IWUSR) << "User write permission not set" << fatal;
+        expect(mode1 & S_IXUSR) << "User execute permission not set" << fatal;
+        expect(mode1 & S_IRGRP) << "Group read permission not set" << fatal;
+        expect(mode1 & S_IXGRP) << "Group execute permission not set" << fatal;
+        expect(mode1 & S_IWGRP) << "Group write permission not set" << fatal;
+        expect(mode1 & S_IROTH) << "Others read permission not set" << fatal;
+        expect(mode1 & S_IXOTH) << "Others read permission not set" << fatal;
+        expect(mode1 & S_IWOTH) << "Others write permission not set" << fatal;
     }
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"DirectoryTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "DirectoryTestSuite/ArchiveTest"_test = [] { Cases().ArchiveTest(); };
+        "DirectoryTestSuite/DeleteTest"_test = [] { Cases().DeleteTest(); };
+        "DirectoryTestSuite/GetSubDirectoriesTest"_test = [] { Cases().GetSubDirectoriesTest(); };
+        "DirectoryTestSuite/GetFilesInDirectoriesTest"_test = [] { Cases().GetFilesInDirectoriesTest(); };
+#if defined(PLATFORM_UNIX)
+        "DirectoryTestSuite/DirectoryPermissionsTest"_test = [] { Cases().DirectoryPermissionsTest(); };
+#endif
+    };
+    }
 
     void DirectoryTest::CreateTestDirectory(
         wstring const & rootDirName,
@@ -404,7 +423,7 @@ namespace Common
 
             File file;
             auto error = file.TryOpen(fileName, FileMode::OpenOrCreate, FileAccess::Write);
-            VERIFY_IS_TRUE_FMT(error.IsSuccess(), "TryOpen({0}) error={1}", fileName, error);
+            expect(error.IsSuccess()) << Common::formatString("TryOpen({0}) error={1}", fileName, error) << fatal;
 
             file.Write(
                 reinterpret_cast<const void*>(fileName.c_str()), 
@@ -439,7 +458,7 @@ namespace Common
     {
         bool exists = Directory::Exists(rootDirName);
 
-        VERIFY_IS_TRUE_FMT( exists, "Directory {0} exists={1}", rootDirName, exists );
+        expect(exists) << Common::formatString("Directory {0} exists={1}", rootDirName, exists) << fatal;
 
         if (dirDepth < 0) { return; }
 
@@ -449,7 +468,7 @@ namespace Common
 
             exists = File::Exists(fileName);
 
-            VERIFY_IS_TRUE_FMT( exists, "File {0} exists={1}", fileName, exists );
+            expect(exists) << Common::formatString("File {0} exists={1}", fileName, exists) << fatal;
         }
 
         for (int dx=0; dx<subDirCount; ++dx)
@@ -472,7 +491,7 @@ namespace Common
     {
         bool exists = Directory::Exists(rootDirName);
 
-        VERIFY_IS_TRUE_FMT( !exists, "Directory {0} exists={1}", rootDirName, exists );
+        expect(!exists) << Common::formatString("Directory {0} exists={1}", rootDirName, exists) << fatal;
     }
 
     void DirectoryTest::VerifyFileExists(
@@ -480,7 +499,7 @@ namespace Common
     {
         bool exists = File::Exists(fileName);
 
-        VERIFY_IS_TRUE_FMT( exists, "File {0} exists={1}", fileName, exists );
+        expect(exists) << Common::formatString("File {0} exists={1}", fileName, exists) << fatal;
     }
 
     void DirectoryTest::VerifyFileNotExists(
@@ -488,7 +507,7 @@ namespace Common
     {
         bool exists = File::Exists(fileName);
 
-        VERIFY_IS_TRUE_FMT( !exists, "File {0} exists={1}", fileName, exists );
+        expect(!exists) << Common::formatString("File {0} exists={1}", fileName, exists) << fatal;
     }
 
     wstring DirectoryTest::GetTestRootDir()

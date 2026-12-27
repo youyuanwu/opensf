@@ -413,7 +413,7 @@ namespace Reliability
             void ProcessMsgResends(
                 FailoverUnitEntityExecutionContext & executionContext);
 
-            static bool ShouldSkipPhase3Deactivate(ReplicaStore::ConfigurationReplicaStore const & replicas);
+            static bool ShouldSkipPhase3Deactivate(ReplicaStore const & replicas);
 
             void DoReconfiguration(
                 Reliability::DoReconfigurationMessageBody const & reconfigBody,

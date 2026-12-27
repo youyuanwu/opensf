@@ -9,11 +9,12 @@
 #include "Federation/FederationSubsystem.h"
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
@@ -58,9 +59,14 @@ namespace FederationUnitTests
         FederationSubsystemSPtr FS;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(FederationSubsystemTestsSuite,FederationSubsystemTests)
+    namespace FederationSubsystemTestsSuite
+    {
+    struct Cases : FederationSubsystemTests
+    {
+        void OpenCloseTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(OpenCloseTest)
+    void Cases::OpenCloseTest()
     {
         NodeId nodeId = NodeId::MinNodeId;
         SiteNodeHelper::DeleteTicketFile(nodeId);
@@ -75,12 +81,12 @@ namespace FederationUnitTests
                 TimeSpan::MaxValue,
                 [&root, &openCompleted] (AsyncOperationSPtr const& operation)
                 { 
-                    VERIFY_IS_TRUE(root->FS->EndOpen(operation).IsSuccess());
+                    expect(root->FS->EndOpen(operation).IsSuccess()) << fatal;
                     openCompleted.Set();
                 },
                 root->FS->Root.CreateAsyncOperationRoot());
             Trace.WriteInfo(TraceType, "Waiting for open to complete ...");
-            VERIFY_IS_TRUE(openCompleted.WaitOne(TimeSpan::FromMinutes(5)));
+            expect(openCompleted.WaitOne(TimeSpan::FromMinutes(5))) << fatal;
 
             root->FS->BeginClose(
                 TimeSpan::FromSeconds(60),
@@ -88,21 +94,26 @@ namespace FederationUnitTests
                 { 
                     Sleep(1000); // The close operation must keep the root alive.
                     auto closingRoot = weakRoot.lock();
-                    VERIFY_IS_TRUE(closingRoot != nullptr);
+                    expect(closingRoot != nullptr) << fatal;
                     ErrorCode error = closingRoot->FS->EndClose(operation);
-                    VERIFY_IS_TRUE(error.IsSuccess());
+                    expect(error.IsSuccess()) << fatal;
                     closeCompleted.Set();
                 },
                 root->FS->Root.CreateAsyncOperationRoot());
         }
 
         Trace.WriteInfo(TraceType, "Waiting for close to complete ...");
-        VERIFY_IS_TRUE(closeCompleted.WaitOne(TimeSpan::FromMinutes(5)));
+        expect(closeCompleted.WaitOne(TimeSpan::FromMinutes(5))) << fatal;
 
         FederationConfig::Test_Reset();
         SiteNodeHelper::DeleteTicketFile(NodeId::MinNodeId);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FederationSubsystemTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FederationSubsystemTestsSuite/OpenCloseTest"_test = [] { Cases().OpenCloseTest(); };
+    };
+    }
 
 }

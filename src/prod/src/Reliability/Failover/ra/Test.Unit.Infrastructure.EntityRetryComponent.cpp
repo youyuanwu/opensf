@@ -3,13 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/Stopwatch.h"
 #include "Common/ConfigEntry.h"
 
-import std;
+import boost.ut;
 import opensf.failover.ra.retry;
 import opensf.failover.ra.testing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -54,10 +56,10 @@ private:
 class TestEntityRetryComponent
 {
 protected:
-    TestEntityRetryComponent() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup) ;
-    ~TestEntityRetryComponent() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup) ;
+    TestEntityRetryComponent() { expect(TestSetup()) << fatal; }
+    bool TestSetup(); ;
+    ~TestEntityRetryComponent() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup(); ;
 
     void MarkRetryRequired()
     {
@@ -159,41 +161,58 @@ bool TestEntityRetryComponent::TestCleanup()
 	return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestEntityRetryComponentSuite,TestEntityRetryComponent)
+namespace TestEntityRetryComponentSuite
+{
+struct Cases : TestEntityRetryComponent
+{
+    void RetryPending_Initial_False();
+    void HasData_Initial_False();
+    void RetryPending_AfterRequest_True();
+    void HasData_AfterRequest_True();
+    void AddData_AfterRequest_AfterInterval_GeneratesData();
+    void HasData_AfterRetry_WithinInterval_False();
+    void HasData_AfterRetry_AfterInterval_True();
+    void HasData_AfterRequestAfterRetry_True();
+    void HasData_StaleRetry_True();
+    void HasData_AfterReply_False();
+    void RetryPending_AfterReply_False();
+    void HasData_AfterRequestAfterReplyAfterCompletion_True();
+};
 
-BOOST_AUTO_TEST_CASE(RetryPending_Initial_False)
+void Cases::RetryPending_Initial_False()
 {
     VerifyRetryNotRequired();
 }
 
-BOOST_AUTO_TEST_CASE(HasData_Initial_False)
+void Cases::HasData_Initial_False()
 {
     CreateAndVerifyHasData(MinimumIntervalBetweenRetry - 1, false);
     CreateAndVerifyHasData(MinimumIntervalBetweenRetry + 1, false);
 }
 
-BOOST_AUTO_TEST_CASE(RetryPending_AfterRequest_True)
+void Cases::RetryPending_AfterRequest_True()
 {
     MarkRetryRequired();
     VerifyRetryRequired();
 }
 
-BOOST_AUTO_TEST_CASE(HasData_AfterRequest_True)
+void Cases::HasData_AfterRequest_True()
 {
     MarkRetryRequired();
     CreateAndVerifyHasData(MinimumIntervalBetweenRetry - 1, true);
     CreateAndVerifyHasData(MinimumIntervalBetweenRetry + 1, true);
 }
 
-BOOST_AUTO_TEST_CASE(AddData_AfterRequest_AfterInterval_GeneratesData)
+void Cases::AddData_AfterRequest_AfterInterval_GeneratesData()
 {
     MarkRetryRequired();
     CreateAndVerifyData(MinimumIntervalBetweenRetry + 1);
 }
 
-BOOST_AUTO_TEST_CASE(HasData_AfterRetry_WithinInterval_False)
+void Cases::HasData_AfterRetry_WithinInterval_False()
 {
     int retryTime = 1;
     MarkRetryRequired();
@@ -203,7 +222,7 @@ BOOST_AUTO_TEST_CASE(HasData_AfterRetry_WithinInterval_False)
     CreateAndVerifyHasData(retryTime + MinimumIntervalBetweenRetry - 1, false);
 }
 
-BOOST_AUTO_TEST_CASE(HasData_AfterRetry_AfterInterval_True)
+void Cases::HasData_AfterRetry_AfterInterval_True()
 {
     int retryTime = 1;
     MarkRetryRequired();
@@ -213,7 +232,7 @@ BOOST_AUTO_TEST_CASE(HasData_AfterRetry_AfterInterval_True)
     CreateAndVerifyHasData(retryTime + MinimumIntervalBetweenRetry + 1, true);
 }
 
-BOOST_AUTO_TEST_CASE(HasData_AfterRequestAfterRetry_True)
+void Cases::HasData_AfterRequestAfterRetry_True()
 {
     MarkRetryRequired();
     CreateAndRetry(0);
@@ -223,7 +242,7 @@ BOOST_AUTO_TEST_CASE(HasData_AfterRequestAfterRetry_True)
     CreateAndVerifyHasData(MinimumIntervalBetweenRetry + 1, true);
 }
 
-BOOST_AUTO_TEST_CASE(HasData_StaleRetry_True)
+void Cases::HasData_StaleRetry_True()
 {
     MarkRetryRequired();
 
@@ -239,7 +258,7 @@ BOOST_AUTO_TEST_CASE(HasData_StaleRetry_True)
     CreateAndVerifyHasData(MinimumIntervalBetweenRetry + 1, true);
 }
 
-BOOST_AUTO_TEST_CASE(HasData_AfterReply_False)
+void Cases::HasData_AfterReply_False()
 {
     MarkRetryRequired();
     MarkRetryNotRequired();
@@ -248,7 +267,7 @@ BOOST_AUTO_TEST_CASE(HasData_AfterReply_False)
     CreateAndVerifyHasData(MinimumIntervalBetweenRetry + 1, false);
 }
 
-BOOST_AUTO_TEST_CASE(RetryPending_AfterReply_False)
+void Cases::RetryPending_AfterReply_False()
 {
     MarkRetryRequired();
     MarkRetryNotRequired();
@@ -256,7 +275,7 @@ BOOST_AUTO_TEST_CASE(RetryPending_AfterReply_False)
     VerifyRetryNotRequired();
 }
 
-BOOST_AUTO_TEST_CASE(HasData_AfterRequestAfterReplyAfterCompletion_True)
+void Cases::HasData_AfterRequestAfterReplyAfterCompletion_True()
 {
     MarkRetryRequired();
 
@@ -271,7 +290,23 @@ BOOST_AUTO_TEST_CASE(HasData_AfterRequestAfterReplyAfterCompletion_True)
     CreateAndVerifyHasData(MinimumIntervalBetweenRetry + 1, true);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestEntityRetryComponentSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestEntityRetryComponentSuite/RetryPending_Initial_False"_test = [] { Cases().RetryPending_Initial_False(); };
+    "Unit/TestEntityRetryComponentSuite/HasData_Initial_False"_test = [] { Cases().HasData_Initial_False(); };
+    "Unit/TestEntityRetryComponentSuite/RetryPending_AfterRequest_True"_test = [] { Cases().RetryPending_AfterRequest_True(); };
+    "Unit/TestEntityRetryComponentSuite/HasData_AfterRequest_True"_test = [] { Cases().HasData_AfterRequest_True(); };
+    "Unit/TestEntityRetryComponentSuite/AddData_AfterRequest_AfterInterval_GeneratesData"_test = [] { Cases().AddData_AfterRequest_AfterInterval_GeneratesData(); };
+    "Unit/TestEntityRetryComponentSuite/HasData_AfterRetry_WithinInterval_False"_test = [] { Cases().HasData_AfterRetry_WithinInterval_False(); };
+    "Unit/TestEntityRetryComponentSuite/HasData_AfterRetry_AfterInterval_True"_test = [] { Cases().HasData_AfterRetry_AfterInterval_True(); };
+    "Unit/TestEntityRetryComponentSuite/HasData_AfterRequestAfterRetry_True"_test = [] { Cases().HasData_AfterRequestAfterRetry_True(); };
+    "Unit/TestEntityRetryComponentSuite/HasData_StaleRetry_True"_test = [] { Cases().HasData_StaleRetry_True(); };
+    "Unit/TestEntityRetryComponentSuite/HasData_AfterReply_False"_test = [] { Cases().HasData_AfterReply_False(); };
+    "Unit/TestEntityRetryComponentSuite/RetryPending_AfterReply_False"_test = [] { Cases().RetryPending_AfterReply_False(); };
+    "Unit/TestEntityRetryComponentSuite/HasData_AfterRequestAfterReplyAfterCompletion_True"_test = [] { Cases().HasData_AfterRequestAfterReplyAfterCompletion_True(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

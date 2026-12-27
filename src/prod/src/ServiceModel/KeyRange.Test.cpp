@@ -4,10 +4,11 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/reliability/failover/KeyRange.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
@@ -18,42 +19,56 @@ namespace ServiceModelTests
     protected:
     };
 
-    BOOST_FIXTURE_TEST_SUITE(KeyRangeTestSuite, KeyRangeTest)
+    namespace KeyRangeTestSuite
+    {
+    struct Cases : KeyRangeTest
+    {
+        void KeyRangeWithOneElement();
+        void KeyRangeIsInclusive();
+        void KeyRangeWithTwoElements();
+    };
 
-    BOOST_AUTO_TEST_CASE(KeyRangeWithOneElement)
+    void Cases::KeyRangeWithOneElement()
     {
         KeyRange r(0, 0);
-        VERIFY_IS_TRUE(r.ContainsKey(0), L"0");
-        VERIFY_IS_FALSE(r.ContainsKey(1), L"1");
-        VERIFY_IS_FALSE(r.ContainsKey(-1), L"-1");
-        VERIFY_IS_FALSE(r.ContainsKey(std::numeric_limits<__int64>::min()), L"min");
-        VERIFY_IS_FALSE(r.ContainsKey(std::numeric_limits<__int64>::max()), L"max");
+        expect(r.ContainsKey(0)) << "0" << fatal;
+        expect(!(r.ContainsKey(1))) << "1" << fatal;
+        expect(!(r.ContainsKey(-1))) << "-1" << fatal;
+        expect(!(r.ContainsKey(std::numeric_limits<__int64>::min()))) << "min" << fatal;
+        expect(!(r.ContainsKey(std::numeric_limits<__int64>::max()))) << "max" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(KeyRangeIsInclusive)
+    void Cases::KeyRangeIsInclusive()
     {
         KeyRange r(-2, 2);
-        VERIFY_IS_TRUE(r.ContainsKey(0), L"0");
-        VERIFY_IS_TRUE(r.ContainsKey(1), L"1");
-        VERIFY_IS_TRUE(r.ContainsKey(-1), L"-1");
-        VERIFY_IS_TRUE(r.ContainsKey(2), L"2");
-        VERIFY_IS_TRUE(r.ContainsKey(-2), L"-2");
-        VERIFY_IS_FALSE(r.ContainsKey(3), L"3");
-        VERIFY_IS_FALSE(r.ContainsKey(-3), L"-3");
-        VERIFY_IS_FALSE(r.ContainsKey(std::numeric_limits<__int64>::min()), L"min");
-        VERIFY_IS_FALSE(r.ContainsKey(std::numeric_limits<__int64>::max()), L"max");
+        expect(r.ContainsKey(0)) << "0" << fatal;
+        expect(r.ContainsKey(1)) << "1" << fatal;
+        expect(r.ContainsKey(-1)) << "-1" << fatal;
+        expect(r.ContainsKey(2)) << "2" << fatal;
+        expect(r.ContainsKey(-2)) << "-2" << fatal;
+        expect(!(r.ContainsKey(3))) << "3" << fatal;
+        expect(!(r.ContainsKey(-3))) << "-3" << fatal;
+        expect(!(r.ContainsKey(std::numeric_limits<__int64>::min()))) << "min" << fatal;
+        expect(!(r.ContainsKey(std::numeric_limits<__int64>::max()))) << "max" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(KeyRangeWithTwoElements)
+    void Cases::KeyRangeWithTwoElements()
     {
         KeyRange r(5, 6);
-        VERIFY_IS_TRUE(r.ContainsKey(5), L"5");
-        VERIFY_IS_TRUE(r.ContainsKey(6), L"6");
-        VERIFY_IS_FALSE(r.ContainsKey(4), L"4");
-        VERIFY_IS_FALSE(r.ContainsKey(7), L"7");
-        VERIFY_IS_FALSE(r.ContainsKey(std::numeric_limits<__int64>::min()), L"min");
-        VERIFY_IS_FALSE(r.ContainsKey(std::numeric_limits<__int64>::max()), L"max");
+        expect(r.ContainsKey(5)) << "5" << fatal;
+        expect(r.ContainsKey(6)) << "6" << fatal;
+        expect(!(r.ContainsKey(4))) << "4" << fatal;
+        expect(!(r.ContainsKey(7))) << "7" << fatal;
+        expect(!(r.ContainsKey(std::numeric_limits<__int64>::min()))) << "min" << fatal;
+        expect(!(r.ContainsKey(std::numeric_limits<__int64>::max()))) << "max" << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"KeyRangeTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "KeyRangeTestSuite/KeyRangeWithOneElement"_test = [] { Cases().KeyRangeWithOneElement(); };
+        "KeyRangeTestSuite/KeyRangeIsInclusive"_test = [] { Cases().KeyRangeIsInclusive(); };
+        "KeyRangeTestSuite/KeyRangeWithTwoElements"_test = [] { Cases().KeyRangeWithTwoElements(); };
+    };
+    }
 }

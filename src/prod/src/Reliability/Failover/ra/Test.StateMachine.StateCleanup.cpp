@@ -3,13 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
+#include "Common/Config.h"
 #include "Common/DateTime.h"
 #include "Common/ConfigEntry.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Reliability;
@@ -87,11 +90,18 @@ protected:
     Common::DateTime start_;
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_StateCleanupSuite, TestStateMachine_StateCleanup)
+namespace TestStateMachine_StateCleanupSuite
+{
+struct Cases : TestStateMachine_StateCleanup
+{
+    void DeletedFTBeforeCleanupIsNotExecuted();
+    void DeletedFTAfterCleanupIsDeleted();
+};
 
-BOOST_AUTO_TEST_CASE(DeletedFTBeforeCleanupIsNotExecuted)
+void Cases::DeletedFTBeforeCleanupIsNotExecuted()
 {
     AddFT(true, true);
 
@@ -100,7 +110,7 @@ BOOST_AUTO_TEST_CASE(DeletedFTBeforeCleanupIsNotExecuted)
     VerifyNoOp();
 }
 
-BOOST_AUTO_TEST_CASE(DeletedFTAfterCleanupIsDeleted)
+void Cases::DeletedFTAfterCleanupIsDeleted()
 {
     AddFT(true, true);
 
@@ -111,6 +121,12 @@ BOOST_AUTO_TEST_CASE(DeletedFTAfterCleanupIsDeleted)
     VerifyDeleted();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_StateCleanupSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_StateCleanupSuite/DeletedFTBeforeCleanupIsNotExecuted"_test = [] { Cases().DeletedFTBeforeCleanupIsNotExecuted(); };
+    "StateMachine/TestStateMachine_StateCleanupSuite/DeletedFTAfterCleanupIsDeleted"_test = [] { Cases().DeletedFTAfterCleanupIsDeleted(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

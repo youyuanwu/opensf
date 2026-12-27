@@ -8,8 +8,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -82,16 +85,16 @@ class EntityMapTest
 protected:
     EntityMapTest()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~EntityMapTest()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
     
     // Set up store with empty and open map with empty
     void Setup();
@@ -465,11 +468,106 @@ void EntityMapTest::Setup()
     entityMap_->Open(TestEntityMap::InMemoryState());
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(EntityMapTestSuite, EntityMapTest)
+namespace EntityMapTestSuite
+{
+struct Cases : EntityMapTest
+{
+    void InitiallyMapIsEmpty();
+    void GetOrCreateInsertsAnEmptyEntityButDoesNotPersist();
+    void Created_InsertWithSuccessIsInserted();
+    void Created_InsertWithFailureStaysCreated();
+    void Created_DeleteWithSuccessIsDeleted();
+    void Created_DeleteWithFailureStaysCreated();
+    void Inserted_DeleteWithSuccessTransitionsToDeleted();
+    void Inserted_DeleteWithFailureStaysInserted();
+    void Inserted_UpdateWithSuccessUpdates();
+    void Inserted_UpdateWithFailureDoesNotChangeValues();
+    void Inserted_UpdateInMemoryUpdates();
+    void Failure_Created_Update_Fails();
+    void Failure_Created_UpdateInMemory_Fails();
+    void Failure_Created_Insert_Insert_Fails();
+    void Failure_Created_Delete_Insert_Fails();
+    void Failure_Created_Delete_Delete_Fails();
+    void Failure_Created_Delete_Update_Fails();
+    void Failure_Created_Delete_UpdateInMemory_Fails();
+    void Created_Insert_Delete_Insert_Fails();
+    void Created_Insert_Delete_Delete_Fails();
+    void Created_Insert_Delete_Update_Fails();
+    void Created_Insert_Delete_UpdateInMemory_Fails();
+    void Created_Insert_Update_Insert_Fails();
+    void Created_Insert_UpdateInMemory_Insert_Fails();
+    void Created_Insert_Update_Delete_Insert_Fails();
+    void Created_Insert_UpdateInMemory_Delete_Insert_Fails();
+    void Created_Insert_Update_Delete_Delete_Fails();
+    void Created_Insert_UpdateInMemory_Delete_Delete_Fails();
+    void Created_Insert_Update_Delete_Update_Fails();
+    void Created_Insert_UpdateInMemory_Delete_Update_Fails();
+    void Deleted_Insert_Fails();
+    void Deleted_Delete_Fails();
+    void Deleted_Update_Fails();
+    void Deleted_UpdateInMemory_Fails();
+    void Inserted_Insert_Fails();
+    void Inserted_Delete_Insert_Fails();
+    void Inserted_Delete_Delete_Fails();
+    void Inserted_Delete_Update_Fails();
+    void Inserted_Delete_UpdateInMemory_Fails();
+    void Inserted_Update_Insert_Fails();
+    void Inserted_UpdateInMemory_Insert_Fails();
+    void Inserted_Update_Delete_Insert_Fails();
+    void Inserted_UpdateInMemory_Delete_Insert_Fails();
+    void Inserted_Update_Delete_Delete_Fails();
+    void Inserted_UpdateInMemory_Delete_Delete_Fails();
+    void Inserted_Update_Delete_Update_Fails();
+    void Inserted_UpdateInMemory_Delete_Update_Fails();
+    void Inserted_Update_Delete_UpdateInMemory_Fails();
+    void Inserted_UpdateInMemory_Delete_UpdateInMemory_Fails();
+    void CommitDescription_Created_Insert();
+    void CommitDescription_Created_Delete();
+    void CommitDescription_Created_Insert_Delete();
+    void CommitDescription_Created_Insert_Update();
+    void CommitDescription_Created_Insert_UpdateInMemory();
+    void CommitDescription_Created_Insert_Update_Delete();
+    void CommitDescription_Created_Insert_UpdateInMemory_id_Delete();
+    void CommitDescription_Created_Insert_Update_Update();
+    void CommitDescription_Created_Insert_Update_UpdateInMemory();
+    void CommitDescription_Created_Insert_UpdateInMemory_Update();
+    void CommitDescription_Created_Insert_UpdateInMemory_UpdateInMemory();
+    void CommitDescription_Inserted_Delete();
+    void CommitDescription_Inserted_Update();
+    void CommitDescription_Inserted_UpdateInMemory();
+    void CommitDescription_Inserted_Update_Delete();
+    void CommitDescription_Inserted_UpdateInMemory_Delete();
+    void CommitDescription_Inserted_Update_Update();
+    void CommitDescription_Inserted_UpdateInMemory_Update();
+    void CommitDescription_Inserted_Update_UpdateInMemory();
+    void CommitDescription_Inserted_UpdateInMemory_UpdateInMemory();
+    void Read_Created();
+    void Read_Created_Insert();
+    void Read_Created_Delete_IsDeleted();
+    void Read_Created_Insert_Delete();
+    void Read_Created_Insert_Update();
+    void Read_Created_Insert_Update_Delete();
+    void Read_Created_Insert_Update_Update();
+    void Read_Inserted();
+    void Read_Inserted_Delete();
+    void Read_Inserted_Update();
+    void Read_Inserted_Update_Delete();
+    void Read_Inserted_Update_Update();
+    void Read_Deleted();
+    void LockedEntityPtr_MultipleLocksOnTheSameEntityAssert();
+    void LockedEntityPtr_ReadLockHasTheCorrectValueOfIsDeleted();
+    void LockedEntityPtr_ReadLockHasOldValueAfterWriteLockUpdates();
+    void ReadLockDoesNotChangeOnUpdatingWriteLock();
+    void MultipleReadLocksAreAllowed();
+    void Asserts_InsertCannotFailWithWriteConflict();
+    void Asserts_UpdateCannotFailWithRecordNotFound();
+    void Asserts_DeleteCannotFailWithRecordNotFound();
+};
 
-BOOST_AUTO_TEST_CASE(InitiallyMapIsEmpty)
+void Cases::InitiallyMapIsEmpty()
 {
     Setup();
 
@@ -513,14 +611,14 @@ Deleted:
 
 */
 
-BOOST_AUTO_TEST_CASE(GetOrCreateInsertsAnEmptyEntityButDoesNotPersist)
+void Cases::GetOrCreateInsertsAnEmptyEntityButDoesNotPersist()
 {
     auto entry = infrastructureUtility_->SetupCreated();
 
     VerifyEntityIsCreated(entry);
 }
 
-BOOST_AUTO_TEST_CASE(Created_InsertWithSuccessIsInserted)
+void Cases::Created_InsertWithSuccessIsInserted()
 {
     auto entry = infrastructureUtility_->SetupCreated();
 
@@ -529,7 +627,7 @@ BOOST_AUTO_TEST_CASE(Created_InsertWithSuccessIsInserted)
     VerifyEntityIsInserted(entry, 1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(Created_InsertWithFailureStaysCreated)
+void Cases::Created_InsertWithFailureStaysCreated()
 {
     auto entry = infrastructureUtility_->SetupCreated();
 
@@ -538,7 +636,7 @@ BOOST_AUTO_TEST_CASE(Created_InsertWithFailureStaysCreated)
     VerifyEntityIsCreated(entry);
 }
 
-BOOST_AUTO_TEST_CASE(Created_DeleteWithSuccessIsDeleted)
+void Cases::Created_DeleteWithSuccessIsDeleted()
 {
     auto entry = infrastructureUtility_->SetupCreated();
 
@@ -547,7 +645,7 @@ BOOST_AUTO_TEST_CASE(Created_DeleteWithSuccessIsDeleted)
     VerifyEntityIsDeleted(entry);
 }
 
-BOOST_AUTO_TEST_CASE(Created_DeleteWithFailureStaysCreated)
+void Cases::Created_DeleteWithFailureStaysCreated()
 {
     auto entry = infrastructureUtility_->SetupCreated();
 
@@ -556,7 +654,7 @@ BOOST_AUTO_TEST_CASE(Created_DeleteWithFailureStaysCreated)
     VerifyEntityIsDeleted(entry);
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_DeleteWithSuccessTransitionsToDeleted)
+void Cases::Inserted_DeleteWithSuccessTransitionsToDeleted()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -565,7 +663,7 @@ BOOST_AUTO_TEST_CASE(Inserted_DeleteWithSuccessTransitionsToDeleted)
     VerifyEntityIsDeleted(entry);
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_DeleteWithFailureStaysInserted)
+void Cases::Inserted_DeleteWithFailureStaysInserted()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -574,7 +672,7 @@ BOOST_AUTO_TEST_CASE(Inserted_DeleteWithFailureStaysInserted)
     VerifyEntityIsInserted(entry, 1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_UpdateWithSuccessUpdates)
+void Cases::Inserted_UpdateWithSuccessUpdates()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -583,7 +681,7 @@ BOOST_AUTO_TEST_CASE(Inserted_UpdateWithSuccessUpdates)
     VerifyEntityIsInserted(entry, 3, 4);
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_UpdateWithFailureDoesNotChangeValues)
+void Cases::Inserted_UpdateWithFailureDoesNotChangeValues()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -592,7 +690,7 @@ BOOST_AUTO_TEST_CASE(Inserted_UpdateWithFailureDoesNotChangeValues)
     VerifyEntityIsInserted(entry, 1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_UpdateInMemoryUpdates)
+void Cases::Inserted_UpdateInMemoryUpdates()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -626,266 +724,266 @@ Deleted:
 - x must fail
 */
 
-BOOST_AUTO_TEST_CASE(Failure_Created_Update_Fails)
+void Cases::Failure_Created_Update_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr &) {},
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 1, 2); });
 }
 
-BOOST_AUTO_TEST_CASE(Failure_Created_UpdateInMemory_Fails)
+void Cases::Failure_Created_UpdateInMemory_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr &) {},
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 2); });
 }
 
-BOOST_AUTO_TEST_CASE(Failure_Created_Insert_Insert_Fails)
+void Cases::Failure_Created_Insert_Insert_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 3, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Failure_Created_Delete_Insert_Fails)
+void Cases::Failure_Created_Delete_Insert_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 3, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Failure_Created_Delete_Delete_Fails)
+void Cases::Failure_Created_Delete_Delete_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Failure_Created_Delete_Update_Fails)
+void Cases::Failure_Created_Delete_Update_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 3, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Failure_Created_Delete_UpdateInMemory_Fails)
+void Cases::Failure_Created_Delete_UpdateInMemory_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_Delete_Insert_Fails)
+void Cases::Created_Insert_Delete_Insert_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 3, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_Delete_Delete_Fails)
+void Cases::Created_Insert_Delete_Delete_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_Delete_Update_Fails)
+void Cases::Created_Insert_Delete_Update_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 3, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_Delete_UpdateInMemory_Fails)
+void Cases::Created_Insert_Delete_UpdateInMemory_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_Update_Insert_Fails)
+void Cases::Created_Insert_Update_Insert_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Update(ptr, 3, 4); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_UpdateInMemory_Insert_Fails)
+void Cases::Created_Insert_UpdateInMemory_Insert_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); UpdateInMemory(ptr, 4); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_Update_Delete_Insert_Fails)
+void Cases::Created_Insert_Update_Delete_Insert_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Update(ptr, 3, 4); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 3, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_UpdateInMemory_Delete_Insert_Fails)
+void Cases::Created_Insert_UpdateInMemory_Delete_Insert_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); UpdateInMemory(ptr, 4); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 3, 4); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_Update_Delete_Delete_Fails)
+void Cases::Created_Insert_Update_Delete_Delete_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Update(ptr, 3, 4); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_UpdateInMemory_Delete_Delete_Fails)
+void Cases::Created_Insert_UpdateInMemory_Delete_Delete_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); UpdateInMemory(ptr, 4); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_Update_Delete_Update_Fails)
+void Cases::Created_Insert_Update_Delete_Update_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Update(ptr, 3, 4); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Created_Insert_UpdateInMemory_Delete_Update_Fails)
+void Cases::Created_Insert_UpdateInMemory_Delete_Update_Fails()
 {
     SetupCreatedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); UpdateInMemory(ptr, 4); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Deleted_Insert_Fails)
+void Cases::Deleted_Insert_Fails()
 {
     SetupDeletedAndVerifyFailure(
         [&](LockedTestEntityPtr &) {},
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Deleted_Delete_Fails)
+void Cases::Deleted_Delete_Fails()
 {
     SetupDeletedAndVerifyFailure(
         [&](LockedTestEntityPtr &) {},
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Deleted_Update_Fails)
+void Cases::Deleted_Update_Fails()
 {
     SetupDeletedAndVerifyFailure(
         [&](LockedTestEntityPtr &) {},
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Deleted_UpdateInMemory_Fails)
+void Cases::Deleted_UpdateInMemory_Fails()
 {
     SetupDeletedAndVerifyFailure(
         [&](LockedTestEntityPtr &) {},
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Insert_Fails)
+void Cases::Inserted_Insert_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr &) {},
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Delete_Insert_Fails)
+void Cases::Inserted_Delete_Insert_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Delete_Delete_Fails)
+void Cases::Inserted_Delete_Delete_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Delete_Update_Fails)
+void Cases::Inserted_Delete_Update_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Delete_UpdateInMemory_Fails)
+void Cases::Inserted_Delete_UpdateInMemory_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Update_Insert_Fails)
+void Cases::Inserted_Update_Insert_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 6, 6); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_UpdateInMemory_Insert_Fails)
+void Cases::Inserted_UpdateInMemory_Insert_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 6); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Update_Delete_Insert_Fails)
+void Cases::Inserted_Update_Delete_Insert_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 6, 6); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_UpdateInMemory_Delete_Insert_Fails)
+void Cases::Inserted_UpdateInMemory_Delete_Insert_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 6); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 5, 6); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Update_Delete_Delete_Fails)
+void Cases::Inserted_Update_Delete_Delete_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 6, 6); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_UpdateInMemory_Delete_Delete_Fails)
+void Cases::Inserted_UpdateInMemory_Delete_Delete_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 6); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Update_Delete_Update_Fails)
+void Cases::Inserted_Update_Delete_Update_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 6, 6); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 8, 8); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_UpdateInMemory_Delete_Update_Fails)
+void Cases::Inserted_UpdateInMemory_Delete_Update_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 6); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 8, 8); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_Update_Delete_UpdateInMemory_Fails)
+void Cases::Inserted_Update_Delete_UpdateInMemory_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 6, 6); Delete(ptr); },
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 8); });
 }
 
-BOOST_AUTO_TEST_CASE(Inserted_UpdateInMemory_Delete_UpdateInMemory_Fails)
+void Cases::Inserted_UpdateInMemory_Delete_UpdateInMemory_Fails()
 {
     SetupInsertedAndVerifyFailure(
         [&](LockedTestEntityPtr & ptr) { UpdateInMemory(ptr, 6); Delete(ptr); },
@@ -916,7 +1014,7 @@ Inserted:
 - Update + Delete: Delete
 */
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert)
+void Cases::CommitDescription_Created_Insert()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -924,7 +1022,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert)
         L"i false 1 2");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Delete)
+void Cases::CommitDescription_Created_Delete()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -932,7 +1030,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Delete)
         L"d true 0 0");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Delete)
+void Cases::CommitDescription_Created_Insert_Delete()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -940,7 +1038,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Delete)
         L"d true 0 0");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Update)
+void Cases::CommitDescription_Created_Insert_Update()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -948,7 +1046,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Update)
         L"i false 3 4");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_UpdateInMemory)
+void Cases::CommitDescription_Created_Insert_UpdateInMemory()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -956,7 +1054,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_UpdateInMemory)
         L"i false 1 4");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Update_Delete)
+void Cases::CommitDescription_Created_Insert_Update_Delete()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -964,7 +1062,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Update_Delete)
         L"d true 0 0");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_UpdateInMemory_id_Delete)
+void Cases::CommitDescription_Created_Insert_UpdateInMemory_id_Delete()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -972,7 +1070,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_UpdateInMemory_id_Delete)
         L"d true 0 0");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Update_Update)
+void Cases::CommitDescription_Created_Insert_Update_Update()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -980,7 +1078,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Update_Update)
         L"i false 5 6");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Update_UpdateInMemory)
+void Cases::CommitDescription_Created_Insert_Update_UpdateInMemory()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -988,7 +1086,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_Update_UpdateInMemory)
         L"i false 3 6");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_UpdateInMemory_Update)
+void Cases::CommitDescription_Created_Insert_UpdateInMemory_Update()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -996,7 +1094,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_UpdateInMemory_Update)
         L"i false 5 6");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_UpdateInMemory_UpdateInMemory)
+void Cases::CommitDescription_Created_Insert_UpdateInMemory_UpdateInMemory()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -1004,7 +1102,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Created_Insert_UpdateInMemory_UpdateInMem
         L"i false 1 6");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Delete)
+void Cases::CommitDescription_Inserted_Delete()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1012,7 +1110,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Delete)
         L"d false 0 0");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Update)
+void Cases::CommitDescription_Inserted_Update()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1020,7 +1118,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Update)
         L"u false 3 4");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_UpdateInMemory)
+void Cases::CommitDescription_Inserted_UpdateInMemory()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1028,7 +1126,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_UpdateInMemory)
         L"u true 1 4");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Update_Delete)
+void Cases::CommitDescription_Inserted_Update_Delete()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1036,7 +1134,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Update_Delete)
         L"d false 0 0");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_UpdateInMemory_Delete)
+void Cases::CommitDescription_Inserted_UpdateInMemory_Delete()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1044,7 +1142,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_UpdateInMemory_Delete)
         L"d false 0 0");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Update_Update)
+void Cases::CommitDescription_Inserted_Update_Update()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1052,7 +1150,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Update_Update)
         L"u false 5 6");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_UpdateInMemory_Update)
+void Cases::CommitDescription_Inserted_UpdateInMemory_Update()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1060,7 +1158,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_UpdateInMemory_Update)
         L"u false 5 6");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Update_UpdateInMemory)
+void Cases::CommitDescription_Inserted_Update_UpdateInMemory()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1068,7 +1166,7 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_Update_UpdateInMemory)
         L"u false 3 6");
 }
 
-BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_UpdateInMemory_UpdateInMemory)
+void Cases::CommitDescription_Inserted_UpdateInMemory_UpdateInMemory()
 {
     SetupAndVerifyCommitDescription(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1079,14 +1177,14 @@ BOOST_AUTO_TEST_CASE(CommitDescription_Inserted_UpdateInMemory_UpdateInMemory)
 /*
 The remainder tests validate that a reader of the locked entity reads it correctly
 */
-BOOST_AUTO_TEST_CASE(Read_Created)
+void Cases::Read_Created()
 {
     SetupAndVerifyLockedEntityAccessorIsNull(
         [&]() { return infrastructureUtility_->SetupCreated(); },
         [&](LockedTestEntityPtr & ptr) { ptr; });
 }
 
-BOOST_AUTO_TEST_CASE(Read_Created_Insert)
+void Cases::Read_Created_Insert()
 {
     SetupAndVerifyLockedEntityAccessorHasValue(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -1094,21 +1192,21 @@ BOOST_AUTO_TEST_CASE(Read_Created_Insert)
         1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(Read_Created_Delete_IsDeleted)
+void Cases::Read_Created_Delete_IsDeleted()
 {
     SetupAndVerifyLockedEntityAccessorIsDeleted(
         [&]() { return infrastructureUtility_->SetupCreated(); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Read_Created_Insert_Delete)
+void Cases::Read_Created_Insert_Delete()
 {
     SetupAndVerifyLockedEntityAccessorIsDeleted(
         [&]() { return infrastructureUtility_->SetupCreated(); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Read_Created_Insert_Update)
+void Cases::Read_Created_Insert_Update()
 {
     SetupAndVerifyLockedEntityAccessorHasValue(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -1116,14 +1214,14 @@ BOOST_AUTO_TEST_CASE(Read_Created_Insert_Update)
         3, 4);
 }
 
-BOOST_AUTO_TEST_CASE(Read_Created_Insert_Update_Delete)
+void Cases::Read_Created_Insert_Update_Delete()
 {
     SetupAndVerifyLockedEntityAccessorIsDeleted(
         [&]() { return infrastructureUtility_->SetupCreated(); },
         [&](LockedTestEntityPtr & ptr) { Insert(ptr, 1, 2); Update(ptr, 3, 4); Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Read_Created_Insert_Update_Update)
+void Cases::Read_Created_Insert_Update_Update()
 {
     SetupAndVerifyLockedEntityAccessorHasValue(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -1131,7 +1229,7 @@ BOOST_AUTO_TEST_CASE(Read_Created_Insert_Update_Update)
         5, 6);
 }
 
-BOOST_AUTO_TEST_CASE(Read_Inserted)
+void Cases::Read_Inserted()
 {
     SetupAndVerifyLockedEntityAccessorHasValue(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1139,14 +1237,14 @@ BOOST_AUTO_TEST_CASE(Read_Inserted)
         1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(Read_Inserted_Delete)
+void Cases::Read_Inserted_Delete()
 {
     SetupAndVerifyLockedEntityAccessorIsDeleted(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
         [&](LockedTestEntityPtr & ptr) { Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Read_Inserted_Update)
+void Cases::Read_Inserted_Update()
 {
     SetupAndVerifyLockedEntityAccessorHasValue(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1154,14 +1252,14 @@ BOOST_AUTO_TEST_CASE(Read_Inserted_Update)
         3, 4);
 }
 
-BOOST_AUTO_TEST_CASE(Read_Inserted_Update_Delete)
+void Cases::Read_Inserted_Update_Delete()
 {
     SetupAndVerifyLockedEntityAccessorIsDeleted(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
         [&](LockedTestEntityPtr & ptr) { Update(ptr, 3, 4); Delete(ptr); });
 }
 
-BOOST_AUTO_TEST_CASE(Read_Inserted_Update_Update)
+void Cases::Read_Inserted_Update_Update()
 {
     SetupAndVerifyLockedEntityAccessorHasValue(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -1169,14 +1267,14 @@ BOOST_AUTO_TEST_CASE(Read_Inserted_Update_Update)
         5, 6);
 }
 
-BOOST_AUTO_TEST_CASE(Read_Deleted)
+void Cases::Read_Deleted()
 {
     SetupAndVerifyLockedEntityAccessorIsDeleted(
         [&]() { return infrastructureUtility_->SetupDeleted(); },
         [&](LockedTestEntityPtr &) {});
 }
 
-BOOST_AUTO_TEST_CASE(LockedEntityPtr_MultipleLocksOnTheSameEntityAssert)
+void Cases::LockedEntityPtr_MultipleLocksOnTheSameEntityAssert()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -1185,7 +1283,7 @@ BOOST_AUTO_TEST_CASE(LockedEntityPtr_MultipleLocksOnTheSameEntityAssert)
     Verify::Asserts([&]() { LockedTestEntityPtr lock2(CreateLock(entry)); }, L"Multiple locks should assert");
 }
 
-BOOST_AUTO_TEST_CASE(LockedEntityPtr_ReadLockHasTheCorrectValueOfIsDeleted)
+void Cases::LockedEntityPtr_ReadLockHasTheCorrectValueOfIsDeleted()
 {
     auto entry = infrastructureUtility_->SetupDeleted();
 
@@ -1194,7 +1292,7 @@ BOOST_AUTO_TEST_CASE(LockedEntityPtr_ReadLockHasTheCorrectValueOfIsDeleted)
     Verify::IsTrue(lockedFT.IsEntityDeleted, L"Entity must be deleted");
 }
 
-BOOST_AUTO_TEST_CASE(LockedEntityPtr_ReadLockHasOldValueAfterWriteLockUpdates)
+void Cases::LockedEntityPtr_ReadLockHasOldValueAfterWriteLockUpdates()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -1205,7 +1303,7 @@ BOOST_AUTO_TEST_CASE(LockedEntityPtr_ReadLockHasOldValueAfterWriteLockUpdates)
     Verify::AreEqual(1, readLock.Current->PersistedData, L"Read lock value is not correct");
 }
 
-BOOST_AUTO_TEST_CASE(ReadLockDoesNotChangeOnUpdatingWriteLock)
+void Cases::ReadLockDoesNotChangeOnUpdatingWriteLock()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -1218,7 +1316,7 @@ BOOST_AUTO_TEST_CASE(ReadLockDoesNotChangeOnUpdatingWriteLock)
     Verify::AreEqual(1, readLock.Current->PersistedData, L"Read lock is not correct");
 }
 
-BOOST_AUTO_TEST_CASE(MultipleReadLocksAreAllowed)
+void Cases::MultipleReadLocksAreAllowed()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 2);
 
@@ -1236,7 +1334,7 @@ BOOST_AUTO_TEST_CASE(MultipleReadLocksAreAllowed)
 
     Thus, the following results are not possible and should assert
  */
-BOOST_AUTO_TEST_CASE(Asserts_InsertCannotFailWithWriteConflict)
+void Cases::Asserts_InsertCannotFailWithWriteConflict()
 {
     auto entry = infrastructureUtility_->SetupCreated();
 
@@ -1245,7 +1343,7 @@ BOOST_AUTO_TEST_CASE(Asserts_InsertCannotFailWithWriteConflict)
         L"InsertInsert");
 }
 
-BOOST_AUTO_TEST_CASE(Asserts_UpdateCannotFailWithRecordNotFound)
+void Cases::Asserts_UpdateCannotFailWithRecordNotFound()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 1);
 
@@ -1254,7 +1352,7 @@ BOOST_AUTO_TEST_CASE(Asserts_UpdateCannotFailWithRecordNotFound)
         L"Updateupdate");
 }
 
-BOOST_AUTO_TEST_CASE(Asserts_DeleteCannotFailWithRecordNotFound)
+void Cases::Asserts_DeleteCannotFailWithRecordNotFound()
 {
     auto entry = infrastructureUtility_->SetupInserted(1, 1);
 
@@ -1263,6 +1361,100 @@ BOOST_AUTO_TEST_CASE(Asserts_DeleteCannotFailWithRecordNotFound)
         L"Delete");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/EntityMapTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/EntityMapTestSuite/InitiallyMapIsEmpty"_test = [] { Cases().InitiallyMapIsEmpty(); };
+    "Unit/EntityMapTestSuite/GetOrCreateInsertsAnEmptyEntityButDoesNotPersist"_test = [] { Cases().GetOrCreateInsertsAnEmptyEntityButDoesNotPersist(); };
+    "Unit/EntityMapTestSuite/Created_InsertWithSuccessIsInserted"_test = [] { Cases().Created_InsertWithSuccessIsInserted(); };
+    "Unit/EntityMapTestSuite/Created_InsertWithFailureStaysCreated"_test = [] { Cases().Created_InsertWithFailureStaysCreated(); };
+    "Unit/EntityMapTestSuite/Created_DeleteWithSuccessIsDeleted"_test = [] { Cases().Created_DeleteWithSuccessIsDeleted(); };
+    "Unit/EntityMapTestSuite/Created_DeleteWithFailureStaysCreated"_test = [] { Cases().Created_DeleteWithFailureStaysCreated(); };
+    "Unit/EntityMapTestSuite/Inserted_DeleteWithSuccessTransitionsToDeleted"_test = [] { Cases().Inserted_DeleteWithSuccessTransitionsToDeleted(); };
+    "Unit/EntityMapTestSuite/Inserted_DeleteWithFailureStaysInserted"_test = [] { Cases().Inserted_DeleteWithFailureStaysInserted(); };
+    "Unit/EntityMapTestSuite/Inserted_UpdateWithSuccessUpdates"_test = [] { Cases().Inserted_UpdateWithSuccessUpdates(); };
+    "Unit/EntityMapTestSuite/Inserted_UpdateWithFailureDoesNotChangeValues"_test = [] { Cases().Inserted_UpdateWithFailureDoesNotChangeValues(); };
+    "Unit/EntityMapTestSuite/Inserted_UpdateInMemoryUpdates"_test = [] { Cases().Inserted_UpdateInMemoryUpdates(); };
+    "Unit/EntityMapTestSuite/Failure_Created_Update_Fails"_test = [] { Cases().Failure_Created_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Failure_Created_UpdateInMemory_Fails"_test = [] { Cases().Failure_Created_UpdateInMemory_Fails(); };
+    "Unit/EntityMapTestSuite/Failure_Created_Insert_Insert_Fails"_test = [] { Cases().Failure_Created_Insert_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Failure_Created_Delete_Insert_Fails"_test = [] { Cases().Failure_Created_Delete_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Failure_Created_Delete_Delete_Fails"_test = [] { Cases().Failure_Created_Delete_Delete_Fails(); };
+    "Unit/EntityMapTestSuite/Failure_Created_Delete_Update_Fails"_test = [] { Cases().Failure_Created_Delete_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Failure_Created_Delete_UpdateInMemory_Fails"_test = [] { Cases().Failure_Created_Delete_UpdateInMemory_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_Delete_Insert_Fails"_test = [] { Cases().Created_Insert_Delete_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_Delete_Delete_Fails"_test = [] { Cases().Created_Insert_Delete_Delete_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_Delete_Update_Fails"_test = [] { Cases().Created_Insert_Delete_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_Delete_UpdateInMemory_Fails"_test = [] { Cases().Created_Insert_Delete_UpdateInMemory_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_Update_Insert_Fails"_test = [] { Cases().Created_Insert_Update_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_UpdateInMemory_Insert_Fails"_test = [] { Cases().Created_Insert_UpdateInMemory_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_Update_Delete_Insert_Fails"_test = [] { Cases().Created_Insert_Update_Delete_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_UpdateInMemory_Delete_Insert_Fails"_test = [] { Cases().Created_Insert_UpdateInMemory_Delete_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_Update_Delete_Delete_Fails"_test = [] { Cases().Created_Insert_Update_Delete_Delete_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_UpdateInMemory_Delete_Delete_Fails"_test = [] { Cases().Created_Insert_UpdateInMemory_Delete_Delete_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_Update_Delete_Update_Fails"_test = [] { Cases().Created_Insert_Update_Delete_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Created_Insert_UpdateInMemory_Delete_Update_Fails"_test = [] { Cases().Created_Insert_UpdateInMemory_Delete_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Deleted_Insert_Fails"_test = [] { Cases().Deleted_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Deleted_Delete_Fails"_test = [] { Cases().Deleted_Delete_Fails(); };
+    "Unit/EntityMapTestSuite/Deleted_Update_Fails"_test = [] { Cases().Deleted_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Deleted_UpdateInMemory_Fails"_test = [] { Cases().Deleted_UpdateInMemory_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Insert_Fails"_test = [] { Cases().Inserted_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Delete_Insert_Fails"_test = [] { Cases().Inserted_Delete_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Delete_Delete_Fails"_test = [] { Cases().Inserted_Delete_Delete_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Delete_Update_Fails"_test = [] { Cases().Inserted_Delete_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Delete_UpdateInMemory_Fails"_test = [] { Cases().Inserted_Delete_UpdateInMemory_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Update_Insert_Fails"_test = [] { Cases().Inserted_Update_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_UpdateInMemory_Insert_Fails"_test = [] { Cases().Inserted_UpdateInMemory_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Update_Delete_Insert_Fails"_test = [] { Cases().Inserted_Update_Delete_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_UpdateInMemory_Delete_Insert_Fails"_test = [] { Cases().Inserted_UpdateInMemory_Delete_Insert_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Update_Delete_Delete_Fails"_test = [] { Cases().Inserted_Update_Delete_Delete_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_UpdateInMemory_Delete_Delete_Fails"_test = [] { Cases().Inserted_UpdateInMemory_Delete_Delete_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Update_Delete_Update_Fails"_test = [] { Cases().Inserted_Update_Delete_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_UpdateInMemory_Delete_Update_Fails"_test = [] { Cases().Inserted_UpdateInMemory_Delete_Update_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_Update_Delete_UpdateInMemory_Fails"_test = [] { Cases().Inserted_Update_Delete_UpdateInMemory_Fails(); };
+    "Unit/EntityMapTestSuite/Inserted_UpdateInMemory_Delete_UpdateInMemory_Fails"_test = [] { Cases().Inserted_UpdateInMemory_Delete_UpdateInMemory_Fails(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert"_test = [] { Cases().CommitDescription_Created_Insert(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Delete"_test = [] { Cases().CommitDescription_Created_Delete(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_Delete"_test = [] { Cases().CommitDescription_Created_Insert_Delete(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_Update"_test = [] { Cases().CommitDescription_Created_Insert_Update(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_UpdateInMemory"_test = [] { Cases().CommitDescription_Created_Insert_UpdateInMemory(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_Update_Delete"_test = [] { Cases().CommitDescription_Created_Insert_Update_Delete(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_UpdateInMemory_id_Delete"_test = [] { Cases().CommitDescription_Created_Insert_UpdateInMemory_id_Delete(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_Update_Update"_test = [] { Cases().CommitDescription_Created_Insert_Update_Update(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_Update_UpdateInMemory"_test = [] { Cases().CommitDescription_Created_Insert_Update_UpdateInMemory(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_UpdateInMemory_Update"_test = [] { Cases().CommitDescription_Created_Insert_UpdateInMemory_Update(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Created_Insert_UpdateInMemory_UpdateInMemory"_test = [] { Cases().CommitDescription_Created_Insert_UpdateInMemory_UpdateInMemory(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_Delete"_test = [] { Cases().CommitDescription_Inserted_Delete(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_Update"_test = [] { Cases().CommitDescription_Inserted_Update(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_UpdateInMemory"_test = [] { Cases().CommitDescription_Inserted_UpdateInMemory(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_Update_Delete"_test = [] { Cases().CommitDescription_Inserted_Update_Delete(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_UpdateInMemory_Delete"_test = [] { Cases().CommitDescription_Inserted_UpdateInMemory_Delete(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_Update_Update"_test = [] { Cases().CommitDescription_Inserted_Update_Update(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_UpdateInMemory_Update"_test = [] { Cases().CommitDescription_Inserted_UpdateInMemory_Update(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_Update_UpdateInMemory"_test = [] { Cases().CommitDescription_Inserted_Update_UpdateInMemory(); };
+    "Unit/EntityMapTestSuite/CommitDescription_Inserted_UpdateInMemory_UpdateInMemory"_test = [] { Cases().CommitDescription_Inserted_UpdateInMemory_UpdateInMemory(); };
+    "Unit/EntityMapTestSuite/Read_Created"_test = [] { Cases().Read_Created(); };
+    "Unit/EntityMapTestSuite/Read_Created_Insert"_test = [] { Cases().Read_Created_Insert(); };
+    "Unit/EntityMapTestSuite/Read_Created_Delete_IsDeleted"_test = [] { Cases().Read_Created_Delete_IsDeleted(); };
+    "Unit/EntityMapTestSuite/Read_Created_Insert_Delete"_test = [] { Cases().Read_Created_Insert_Delete(); };
+    "Unit/EntityMapTestSuite/Read_Created_Insert_Update"_test = [] { Cases().Read_Created_Insert_Update(); };
+    "Unit/EntityMapTestSuite/Read_Created_Insert_Update_Delete"_test = [] { Cases().Read_Created_Insert_Update_Delete(); };
+    "Unit/EntityMapTestSuite/Read_Created_Insert_Update_Update"_test = [] { Cases().Read_Created_Insert_Update_Update(); };
+    "Unit/EntityMapTestSuite/Read_Inserted"_test = [] { Cases().Read_Inserted(); };
+    "Unit/EntityMapTestSuite/Read_Inserted_Delete"_test = [] { Cases().Read_Inserted_Delete(); };
+    "Unit/EntityMapTestSuite/Read_Inserted_Update"_test = [] { Cases().Read_Inserted_Update(); };
+    "Unit/EntityMapTestSuite/Read_Inserted_Update_Delete"_test = [] { Cases().Read_Inserted_Update_Delete(); };
+    "Unit/EntityMapTestSuite/Read_Inserted_Update_Update"_test = [] { Cases().Read_Inserted_Update_Update(); };
+    "Unit/EntityMapTestSuite/Read_Deleted"_test = [] { Cases().Read_Deleted(); };
+    "Unit/EntityMapTestSuite/LockedEntityPtr_MultipleLocksOnTheSameEntityAssert"_test = [] { Cases().LockedEntityPtr_MultipleLocksOnTheSameEntityAssert(); };
+    "Unit/EntityMapTestSuite/LockedEntityPtr_ReadLockHasTheCorrectValueOfIsDeleted"_test = [] { Cases().LockedEntityPtr_ReadLockHasTheCorrectValueOfIsDeleted(); };
+    "Unit/EntityMapTestSuite/LockedEntityPtr_ReadLockHasOldValueAfterWriteLockUpdates"_test = [] { Cases().LockedEntityPtr_ReadLockHasOldValueAfterWriteLockUpdates(); };
+    "Unit/EntityMapTestSuite/ReadLockDoesNotChangeOnUpdatingWriteLock"_test = [] { Cases().ReadLockDoesNotChangeOnUpdatingWriteLock(); };
+    "Unit/EntityMapTestSuite/MultipleReadLocksAreAllowed"_test = [] { Cases().MultipleReadLocksAreAllowed(); };
+    "Unit/EntityMapTestSuite/Asserts_InsertCannotFailWithWriteConflict"_test = [] { Cases().Asserts_InsertCannotFailWithWriteConflict(); };
+    "Unit/EntityMapTestSuite/Asserts_UpdateCannotFailWithRecordNotFound"_test = [] { Cases().Asserts_UpdateCannotFailWithRecordNotFound(); };
+    "Unit/EntityMapTestSuite/Asserts_DeleteCannotFailWithRecordNotFound"_test = [] { Cases().Asserts_DeleteCannotFailWithRecordNotFound(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

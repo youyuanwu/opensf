@@ -12,11 +12,11 @@
 #include "NamingConfig.h"
 #include "ServiceModel/naming/NamingTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Naming
 {
@@ -70,10 +70,7 @@ namespace Naming
         HRESULT hr, 
         HRESULT expectedHr)
     {
-         VERIFY_IS_TRUE_FMT(hr == expectedHr, 
-            "CheckHRESULT: Expected {0}, got {1}", 
-            ErrorCode::FromHResult(expectedHr).ErrorCodeValueToString().c_str(), 
-            ErrorCode::FromHResult(hr).ErrorCodeValueToString().c_str());
+         expect(hr == expectedHr) << Common::formatString("CheckHRESULT: Expected {0}, got {1}", ErrorCode::FromHResult(expectedHr).ErrorCodeValueToString().c_str(), ErrorCode::FromHResult(hr).ErrorCodeValueToString().c_str()) << fatal;
 
     }
 
@@ -94,7 +91,7 @@ namespace Naming
             &service, timeout, callback.GetRawPointer(), context.InitializationAddress());
         if (SUCCEEDED(hr))
         {
-            VERIFY_IS_TRUE(hr == S_OK);
+            expect(hr == S_OK) << fatal;
             callback->Wait();
             hr = client->EndCreateService(context.GetRawPointer());
         }
@@ -112,7 +109,7 @@ namespace Naming
             &service, 0, callback.GetRawPointer(), context.InitializationAddress());
         if (SUCCEEDED(hr))
         {
-            VERIFY_IS_TRUE(hr == S_OK);
+            expect(hr == S_OK) << fatal;
             callback->Wait();
             hr = client->EndCreateService(context.GetRawPointer());
         }
@@ -132,7 +129,7 @@ namespace Naming
         HRESULT hr = beginOperationCallback(timeout, callback.GetRawPointer(), context.InitializationAddress());
         if (SUCCEEDED(hr) && endOperationCallback != nullptr)
         {
-            VERIFY_IS_TRUE(hr == S_OK);
+            expect(hr == S_OK) << fatal;
             callback->Wait();
             hr = endOperationCallback(context.GetRawPointer());
         }
@@ -174,9 +171,19 @@ namespace Naming
         return hr;
     }
 
-    BOOST_FIXTURE_TEST_SUITE(ComFabricClientTestSuite,ComFabricClientTest)
+    namespace ComFabricClientTestSuite
+    {
+    struct Cases : ComFabricClientTest
+    {
+        void TestSecuritySettingsParameterValidation();
+        void TestServiceParameterValidation();
+        void TestServiceParameterValidationWithNamedPartition();
+        void TestInvalidRegisterCallbackParameters();
+        void TestInvalidLpcwstrValidation();
+        void TestInvalidNameUriValidation();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestSecuritySettingsParameterValidation)
+    void Cases::TestSecuritySettingsParameterValidation()
     {
         LPCWSTR connectionStringItem = L"127.0.0.1:12340";
         ComPointer<IFabricClientSettings> comFabricClient;
@@ -196,7 +203,7 @@ namespace Naming
 
         ULONG keepAliveInterval = 10;
         hr = comFabricClient->SetKeepAlive(keepAliveInterval);
-        VERIFY_SUCCEEDED(hr, L"SetKeepAlive successful");
+        expect(SUCCEEDED(hr)) << "SetKeepAlive successful" << fatal;
 
 #ifndef PLATFORM_UNIX
         wstring storeName = X509Default::StoreName();
@@ -238,7 +245,7 @@ namespace Naming
 #endif
     }
 
-    BOOST_AUTO_TEST_CASE(TestServiceParameterValidation)
+    void Cases::TestServiceParameterValidation()
     {
         LPCWSTR connectionStringItem = L"127.0.0.1:12340";
 
@@ -429,7 +436,7 @@ namespace Naming
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestServiceParameterValidationWithNamedPartition)
+    void Cases::TestServiceParameterValidationWithNamedPartition()
     {
         LPCWSTR connectionStringItem = L"127.0.0.1:12341";
 
@@ -512,7 +519,7 @@ namespace Naming
         void STDMETHODCALLTYPE OnChange(IFabricServiceManagementClient *, LONGLONG, IFabricResolvedServicePartitionResult *, HRESULT) { }
     };
 
-    BOOST_AUTO_TEST_CASE(TestInvalidRegisterCallbackParameters)
+    void Cases::TestInvalidRegisterCallbackParameters()
     {
         LPCWSTR connectionStringItem = L"127.0.0.1:12340";
 
@@ -569,7 +576,7 @@ namespace Naming
         ClientConfig::GetConfig().Test_Reset();
     }
 
-    BOOST_AUTO_TEST_CASE(TestInvalidLpcwstrValidation)
+    void Cases::TestInvalidLpcwstrValidation()
     {
         LPCWSTR connectionStringItem = L"127.0.0.1:12340";
 
@@ -667,7 +674,7 @@ namespace Naming
         CommonConfig::GetConfig().Test_Reset();
      }
 
-    BOOST_AUTO_TEST_CASE(TestInvalidNameUriValidation)
+    void Cases::TestInvalidNameUriValidation()
     {
         LPCWSTR connectionStringItem = L"127.0.0.1:12340";
 
@@ -901,5 +908,15 @@ namespace Naming
             });
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ComFabricClientTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ComFabricClientTestSuite/TestSecuritySettingsParameterValidation"_test = [] { Cases().TestSecuritySettingsParameterValidation(); };
+        "ComFabricClientTestSuite/TestServiceParameterValidation"_test = [] { Cases().TestServiceParameterValidation(); };
+        "ComFabricClientTestSuite/TestServiceParameterValidationWithNamedPartition"_test = [] { Cases().TestServiceParameterValidationWithNamedPartition(); };
+        "ComFabricClientTestSuite/TestInvalidRegisterCallbackParameters"_test = [] { Cases().TestInvalidRegisterCallbackParameters(); };
+        "ComFabricClientTestSuite/TestInvalidLpcwstrValidation"_test = [] { Cases().TestInvalidLpcwstrValidation(); };
+        "ComFabricClientTestSuite/TestInvalidNameUriValidation"_test = [] { Cases().TestInvalidNameUriValidation(); };
+    };
+    }
 }

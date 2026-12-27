@@ -5,16 +5,18 @@
 
 #include "NamingTestTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
 #include "FauxStore.h"
 #include "FauxFM.h"
 #include "RouterTestHelper.h"
 #include "TestNodeWrapper.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Naming
 {
@@ -130,7 +132,7 @@ namespace Naming
                 ipcServerAddress,
                 defaultSettings,
                 *result);
-            VERIFY_IS_TRUE(result->entreeService_->Open().IsSuccess());
+            expect(result->entreeService_->Open().IsSuccess()) << fatal;
 
             return result;
         }
@@ -235,8 +237,8 @@ namespace Naming
 
         void Close()
         {
-            VERIFY_IS_TRUE(entreeService_->Close().IsSuccess());
-            VERIFY_IS_TRUE(router_.Close().IsSuccess());
+            expect(entreeService_->Close().IsSuccess()) << fatal;
+            expect(router_.Close().IsSuccess()) << fatal;
         }
 
         class EntreeServiceWrapper : public FabricComponent, public RootedObject
@@ -289,7 +291,7 @@ namespace Naming
 
                 manualResetEvent->WaitOne();
                 auto error = entreeService_->EndOpen(operation);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 manualResetEvent->Reset();
                 operation = proxyIpcClient_->BeginOpen(
@@ -302,7 +304,7 @@ namespace Naming
 
                 manualResetEvent->WaitOne();
                 error = proxyIpcClient_->EndOpen(operation);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 return entreeServiceProxy_->Open();
             }
@@ -310,7 +312,7 @@ namespace Naming
             ErrorCode OnClose()
             {
                 auto error = entreeServiceProxy_->Close();
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 auto manualResetEvent = make_shared<ManualResetEvent>();
                 manualResetEvent->Reset();
@@ -324,7 +326,7 @@ namespace Naming
 
                 manualResetEvent->WaitOne();
                 error = proxyIpcClient_->EndClose(operation);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 manualResetEvent->Reset();
                 operation = entreeService_->BeginClose(
@@ -373,11 +375,11 @@ namespace Naming
 			, clientSPtr_()
 			, clientSPtr2_()
 		{
-			BOOST_REQUIRE(MethodSetup());
+			expect(MethodSetup()) << fatal;
 		}
-        TEST_METHOD_SETUP(MethodSetup)
-        ~CachingTest() { BOOST_REQUIRE(MethodCleanup()); }
-        TEST_METHOD_CLEANUP(MethodCleanup)
+        bool MethodSetup();
+        ~CachingTest() { expect(MethodCleanup()) << fatal; }
+        bool MethodCleanup();
 
            
 
@@ -525,47 +527,91 @@ namespace Naming
 
 
 
-    BOOST_FIXTURE_TEST_SUITE(CachingTestSuite,CachingTest)
+    namespace CachingTestSuite
+    {
+    struct Cases : CachingTest
+    {
+        void Notification_Basic_Int64Key();
+        void Notification_Basic_SingletonKey();
+        void Notification_Basic_NamedKey();
+        void Notification_MultiParams();
+        void Notification_MultiParams_ReachMsgSize();
+        void Notification_MultiParams_ReachMsgCount();
+        void Notification_NoUpdates();
+        void Notification_CreateDeleteService();
+        void Notification_AdvDeleteService();
+        void Notification_MultiService();
+        void Notification_Wrong_PartitionKey();
+        void Notification_UnplacedService();
+        void GetCachedVersion_Int64Key();
+        void GetCachedVersion_SingletonKey();
+        void GetCachedVersion_NamedKey();
+        void Refresh_PartitionVersion_Int64Key();
+        void Refresh_PartitionVersion_SingletonKey();
+        void Refresh_PartitionVersion_NamedKey();
+        void Refresh_StoreVersion();
+        void Refresh_UnplacedService();
+        void DeleteServiceClearing_Int64Key();
+        void DeleteServiceClearing_SingletonKey();
+        void DeleteServiceClearing_NamedKey();
+        void BypassStoreRequest();
+        void ReplacingEmptySTEs_Int64Key();
+        void ReplacingEmptySTEs_SingletonKey();
+        void ReplacingEmptySTEs_NamedKey();
+        void CacheSizeLimit();
+        void ClientCacheUpdate();
+        void ServiceOffline_Int64Key();
+        void ServiceOffline_SingletonKey();
+        void ServiceOffline_NamedKey();
+        void ResolveAllStateful_Int64Key();
+        void ResolveAllStateful_SingletonKey();
+        void ResolveAllStateful_NamedKey();
+        void ResolveAllStateless_Int64Key();
+        void ResolveAllStateless_SingletonKey();
+        void ResolveAllStateless_NamedKey();
+        void ParallelResolveWithDifferentPrevious();
+        void ResolvePartition();
+    };
 
-    BOOST_AUTO_TEST_CASE(Notification_Basic_Int64Key)
+    void Cases::Notification_Basic_Int64Key()
     {
         NamingUri name(L"Notification_Basic_Int64Key_1");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 2, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         NamingUri name2(L"Notification_Basic_Int64Key_2");
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name2, 4, 1, 1),
             0,
             100,
-            psd2).IsSuccess());
+            psd2).IsSuccess()) << fatal;
         PartitionKey pk2(66);
         InnerNotificationBasicTest(name, psd, name2, pk2, psd2);
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_Basic_SingletonKey)
+    void Cases::Notification_Basic_SingletonKey()
     {
         NamingUri name(L"Notification_Basic_SingletonKey_1");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         NamingUri name2(L"Notification_Basic_SingletonKey_2");
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name2, 1, 1, 1),
-            psd2).IsSuccess());
+            psd2).IsSuccess()) << fatal;
         PartitionKey pk2;
         InnerNotificationBasicTest(name, psd, name2, pk2, psd2);
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_Basic_NamedKey)
+    void Cases::Notification_Basic_NamedKey()
     {
         NamingUri name(L"Notification_Basic_NamedKey_1");        
         vector<wstring> partitionNames;
@@ -573,24 +619,24 @@ namespace Naming
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 3, 1, 1),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         NamingUri name2(L"Notification_Basic_NamedKey_2");               
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name2, 3, 1, 1),
             partitionNames,
-            psd2).IsSuccess());
+            psd2).IsSuccess()) << fatal;
         PartitionKey pk2(L"B");
 
         InnerNotificationBasicTest(name, psd, name2, pk2, psd2);
     }
 
        
-    BOOST_AUTO_TEST_CASE(Notification_MultiParams)
+    void Cases::Notification_MultiParams()
     {
         // Set message size to a smaller number and start many requests
         // to test that all notifications are received
@@ -602,7 +648,7 @@ namespace Naming
             128 /*replicaNameSizeInChars*/);
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_MultiParams_ReachMsgSize)
+    void Cases::Notification_MultiParams_ReachMsgSize()
     {
         // Set message content buffer ration to a smaller number and start many requests
         // to test that all notifications are received
@@ -614,7 +660,7 @@ namespace Naming
             64 /*replicaNameSizeInChars*/);
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_MultiParams_ReachMsgCount)
+    void Cases::Notification_MultiParams_ReachMsgCount()
     {
         // Pass small maxNotificationReplyEntryCount to force the gateway
         // to stop adding notification in one batch
@@ -628,7 +674,7 @@ namespace Naming
             5 /*maxNotificationReplyEntryCount*/);
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_NoUpdates)
+    void Cases::Notification_NoUpdates()
     {
         // Make the poll interval very small
         ClientConfig::GetConfig().ConnectionInitializationTimeout = TimeSpan::FromSeconds(1);
@@ -662,11 +708,9 @@ namespace Naming
         AutoResetEvent wait;
         StartGetNotifications(client, wait, requests, ErrorCodeValue::Success, results, failures);
         FinishWait(wait, TimeSpan::FromSeconds(10));
-        VERIFY_ARE_EQUAL(0U, results.size());
-        VERIFY_ARE_EQUAL(1U, failures.size());
-		VERIFY_IS_TRUE_FMT(
-            failures[0]->Error == ErrorCodeValue::UserServiceNotFound, 
-            "Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::UserServiceNotFound);
+        expect(0U == results.size()) << fatal;
+        expect(1U == failures.size()) << fatal;
+		expect(failures[0]->Error == ErrorCodeValue::UserServiceNotFound) << Common::formatString("Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::UserServiceNotFound) << fatal;
 
         // New request with previous included will not return any data
         vector<ServiceLocationNotificationRequestData> requests1;
@@ -674,14 +718,14 @@ namespace Naming
         StartGetNotifications(client, wait, requests1, ErrorCodeValue::Success, results, failures);
         FinishWait(wait, TimeSpan::FromSeconds(10));
 
-        VERIFY_ARE_EQUAL(0U, results.size());
-        VERIFY_ARE_EQUAL(0U, failures.size());
+        expect(0U == results.size()) << fatal;
+        expect(0U == failures.size()) << fatal;
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_CreateDeleteService)
+    void Cases::Notification_CreateDeleteService()
     {
         // setup gateway
         wstring gatewayAddress;
@@ -707,11 +751,11 @@ namespace Naming
                 
         // create, resolve, then delete service
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(66);
         ConsistencyUnitId cuid;
         psd.TryGetCuid(pk, /*out*/cuid);
@@ -721,11 +765,9 @@ namespace Naming
         // since the service doesn't exist, receive failure UserServiceNotFound
         StartGetNotifications(client, wait, requests, ErrorCodeValue::Success, results, failures);
         FinishWait(wait, TimeSpan::FromSeconds(30));
-        VERIFY_ARE_EQUAL(0U, results.size());
-        VERIFY_ARE_EQUAL(1U, failures.size());
-		VERIFY_IS_TRUE_FMT(
-            failures[0]->Error == ErrorCodeValue::UserServiceNotFound, 
-            "Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::UserServiceNotFound);
+        expect(0U == results.size()) << fatal;
+        expect(1U == failures.size()) << fatal;
+		expect(failures[0]->Error == ErrorCodeValue::UserServiceNotFound) << Common::formatString("Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::UserServiceNotFound) << fatal;
 
         // Create service and receive notification with 1 address 
         // for the request with the previous error included.
@@ -738,12 +780,12 @@ namespace Naming
         SynchronousCreateService(client, psd, fm);
         fm.IncrementCuidFMVersion(cuid);
 
-        VERIFY_IS_TRUE(root_->WaitForNotificationRegisteredForBroadcastUpdates(name, cuid));
+        expect(root_->WaitForNotificationRegisteredForBroadcastUpdates(name, cuid)) << fatal;
         root_->ServiceResolverProcessWouldBeBroadcastMessage(cuid, name.ToString(), fm);
 
         FinishWait(wait, TimeSpan::FromSeconds(30));
-        VERIFY_ARE_EQUAL(1U, results.size());
-        VERIFY_ARE_EQUAL(0U, failures.size());
+        expect(1U == results.size()) << fatal;
+        expect(0U == failures.size()) << fatal;
         CheckResolvedServicePartition(results[0], fm, store, cuid);
                 
         // Wait again for notification;
@@ -755,11 +797,11 @@ namespace Naming
         StartGetNotifications(client, wait, requests2, ErrorCodeValue::Success, results, failures);
         // increment fm version and broadcast change    
         fm.IncrementCuidFMVersion(cuid);
-        VERIFY_IS_TRUE(root_->WaitForNotificationRegisteredForBroadcastUpdates(name, cuid));
+        expect(root_->WaitForNotificationRegisteredForBroadcastUpdates(name, cuid)) << fatal;
         root_->ServiceResolverProcessWouldBeBroadcastMessage(cuid, name.ToString(), fm);
 
         FinishWait(wait, TimeSpan::FromSeconds(30));
-        VERIFY_ARE_EQUAL(1U, results.size());
+        expect(1U == results.size()) << fatal;
         CheckResolvedServicePartition(results[0], fm, store, cuid);
         
         // setup another client to do the delete
@@ -773,16 +815,16 @@ namespace Naming
         requests3.push_back(CreateRequestData(name, previous, pk));
         StartGetNotifications(client, wait, requests3, ErrorCodeValue::Success, results, failures);
         FinishWait(wait, TimeSpan::FromSeconds(30));
-        VERIFY_ARE_EQUAL(0U, results.size());
-        VERIFY_ARE_EQUAL(1U, failures.size());
-        VERIFY_IS_TRUE(failures[0]->Error == ErrorCodeValue::UserServiceNotFound, L"Expected failure received");
+        expect(0U == results.size()) << fatal;
+        expect(1U == failures.size()) << fatal;
+        expect(failures[0]->Error == ErrorCodeValue::UserServiceNotFound) << "Expected failure received" << fatal;
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
-        VERIFY_IS_TRUE(client2.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
+        expect(client2.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_AdvDeleteService)
+    void Cases::Notification_AdvDeleteService()
     {
         // setup gateway
         wstring gatewayAddress;
@@ -806,11 +848,11 @@ namespace Naming
         NamingUri name(L"Notification_AdvDeleteService");
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd, fm);
         ConsistencyUnitId cuid;
         PartitionKey pk(66);
@@ -832,7 +874,7 @@ namespace Naming
         requests2.push_back(CreateRequestData(name, previous));
         
         StartGetNotifications(client, wait, requests2, ErrorCodeValue::Success, results, failures);
-        VERIFY_IS_TRUE(root_->WaitForNotificationRegisteredForBroadcastUpdates(name, cuid));
+        expect(root_->WaitForNotificationRegisteredForBroadcastUpdates(name, cuid)) << fatal;
         
         // setup another client to do the delete
         listenAddresses.push_back(gatewayAddress);
@@ -846,16 +888,16 @@ namespace Naming
         
         FinishWait(wait, TimeSpan::FromSeconds(30));
         
-        VERIFY_ARE_EQUAL(0U, results.size());
-        VERIFY_ARE_EQUAL(1U, failures.size());
-        VERIFY_IS_TRUE(failures[0]->Error == ErrorCodeValue::UserServiceNotFound, L"Expected failure received");
+        expect(0U == results.size()) << fatal;
+        expect(1U == failures.size()) << fatal;
+        expect(failures[0]->Error == ErrorCodeValue::UserServiceNotFound) << "Expected failure received" << fatal;
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
-        VERIFY_IS_TRUE(client2.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
+        expect(client2.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_MultiService)
+    void Cases::Notification_MultiService()
     {
         // setup gateway
         wstring gatewayAddress;
@@ -877,11 +919,11 @@ namespace Naming
         NamingUri name1(L"MultiService1");        
         SynchronousCreateName(client, name1);
         PartitionedServiceDescriptor psd1;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name1, 3, 1, 1),
             0,
             100,
-            psd1).IsSuccess());
+            psd1).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd1, fm);        
 
         vector<ServiceLocationNotificationRequestData> requests;
@@ -894,7 +936,7 @@ namespace Naming
         
         // broadcast created service
         fm.IncrementFMVersion();
-        VERIFY_IS_TRUE(root_->WaitForNotificationRegisteredForBroadcastUpdates(name1, psd1.Cuids[0]));
+        expect(root_->WaitForNotificationRegisteredForBroadcastUpdates(name1, psd1.Cuids[0])) << fatal;
         root_->ServiceResolverProcessWouldBeBroadcastMessage(psd1.Cuids, name1.ToString(), fm);
 
         FinishWait(wait, TimeSpan::FromSeconds(30));
@@ -905,18 +947,18 @@ namespace Naming
 
         for (auto name : serviceNames)
         {
-            VERIFY_ARE_EQUAL(name, name1);
+            expect(name == name1) << fatal;
         }
 
         // create second service
         NamingUri name2(L"MultiService2");        
         SynchronousCreateName(client, name2);
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name2, 3, 1, 1),
             0,
             100,
-            psd2).IsSuccess());
+            psd2).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd2, fm);        
 
         // broadcast created service
@@ -938,18 +980,18 @@ namespace Naming
 
         for (auto name : serviceNames2)
         {
-            VERIFY_ARE_EQUAL(name, name2);
+            expect(name == name2) << fatal;
         }
 
         // create third service
         NamingUri name3(L"MultiService3");        
         SynchronousCreateName(client, name3);
         PartitionedServiceDescriptor psd3;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name3, 3, 1, 1),
             0,
             100,
-            psd3).IsSuccess());
+            psd3).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd3, fm);        
 
         // broadcast created service and update service1
@@ -983,15 +1025,15 @@ namespace Naming
         {
             if ((name != name1) && (name != name3))
             {
-                VERIFY_FAIL(L"Names don't match");
+                expect(false) << "Names don't match" << fatal;
             }
         }
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }
     
-    BOOST_AUTO_TEST_CASE(Notification_Wrong_PartitionKey)
+    void Cases::Notification_Wrong_PartitionKey()
     {
          // setup gateway
         wstring gatewayAddress;
@@ -1016,11 +1058,11 @@ namespace Naming
         NamingUri name(L"Notification_Wrong_PartitionKey");        
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd, fm);
 
         PartitionKey pk(66);
@@ -1034,19 +1076,17 @@ namespace Naming
 
         StartGetNotifications(client, wait, requests, ErrorCodeValue::Success, results, failures);
         FinishWait(wait, TimeSpan::FromSeconds(30));
-        VERIFY_ARE_EQUAL(1U, failures.size());
-		VERIFY_IS_TRUE_FMT(
-            failures[0]->Error == ErrorCodeValue::InvalidServicePartition, 
-            "Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::InvalidServicePartition);
+        expect(1U == failures.size()) << fatal;
+		expect(failures[0]->Error == ErrorCodeValue::InvalidServicePartition) << Common::formatString("Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::InvalidServicePartition) << fatal;
 
         bool entryExists = client.Test_TryGetCachedServiceResolution(name, pk, location);
-        VERIFY_IS_TRUE(entryExists, L"The entry shouldn't have been removed from cache");
+        expect(entryExists) << "The entry shouldn't have been removed from cache" << fatal;
         
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Notification_UnplacedService)
+    void Cases::Notification_UnplacedService()
     {
         ClientConfig::GetConfig().ServiceChangePollInterval = TimeSpan::FromSeconds(7);
 
@@ -1070,11 +1110,11 @@ namespace Naming
         NamingUri name(L"Notification_UnplacedService");        
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd, fm, false);
         PartitionKey partitionKey(0);
 
@@ -1086,47 +1126,45 @@ namespace Naming
         StartGetNotifications(client, wait, requests, ErrorCodeValue::Success, results, failures);
 
         // Wait for the notification to register for broadcast messages
-        VERIFY_IS_TRUE(root_->WaitForNotificationRegisteredForBroadcastUpdates(name, psd.Cuids[0]));
+        expect(root_->WaitForNotificationRegisteredForBroadcastUpdates(name, psd.Cuids[0])) << fatal;
 
         fm.ChangeCuidLocation(psd.Cuids[0], L"");
         root_->ServiceResolverProcessWouldBeBroadcastMessage(psd.Cuids, name.ToString(), fm, L"");
 
         FinishWait(wait, TimeSpan::FromSeconds(30));
         
-        VERIFY_ARE_EQUAL(1U, failures.size());
-		VERIFY_IS_TRUE_FMT(
-            failures[0]->Error == ErrorCodeValue::ServiceOffline, 
-            "Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::ServiceOffline);
+        expect(1U == failures.size()) << fatal;
+		expect(failures[0]->Error == ErrorCodeValue::ServiceOffline) << Common::formatString("Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::ServiceOffline) << fatal;
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }
     
-    BOOST_AUTO_TEST_CASE(GetCachedVersion_Int64Key)
+    void Cases::GetCachedVersion_Int64Key()
     {
         NamingUri name(L"GetCached_Int64Key");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(0);
         InnerCacheTest(name, pk, psd);
     }
 
-    BOOST_AUTO_TEST_CASE(GetCachedVersion_SingletonKey)
+    void Cases::GetCachedVersion_SingletonKey()
     {
         NamingUri name(L"GetCached_SingletonKey");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk;
         InnerCacheTest(name, pk, psd);
     }
 
-    BOOST_AUTO_TEST_CASE(GetCachedVersion_NamedKey)
+    void Cases::GetCachedVersion_NamedKey()
     {
         NamingUri name(L"GetCached_NamedKey");        
         
@@ -1135,41 +1173,41 @@ namespace Naming
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 3, 1, 1),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         // Pass the last partition added, so the FMVersion check passes
         PartitionKey pk(L"A");
         InnerCacheTest(name, pk, psd);
     }
 
    
-    BOOST_AUTO_TEST_CASE(Refresh_PartitionVersion_Int64Key)
+    void Cases::Refresh_PartitionVersion_Int64Key()
     {
         NamingUri name(L"Refresh_PartitionVersion_Int64Key");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(0);
         InnerRefreshTest(name, pk, psd);
     }
 
-    BOOST_AUTO_TEST_CASE(Refresh_PartitionVersion_SingletonKey)
+    void Cases::Refresh_PartitionVersion_SingletonKey()
     {
         NamingUri name(L"Refresh_SingletonKey");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk;
         InnerRefreshTest(name, pk, psd);
     }
 
-    BOOST_AUTO_TEST_CASE(Refresh_PartitionVersion_NamedKey)
+    void Cases::Refresh_PartitionVersion_NamedKey()
     {
         NamingUri name(L"Refresh_PartitionVersion_NamedKey");        
         
@@ -1178,17 +1216,17 @@ namespace Naming
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 3, 1, 1),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(L"A");
         InnerRefreshTest(name, pk, psd);
     }
 
   
  
-    BOOST_AUTO_TEST_CASE(Refresh_StoreVersion)
+    void Cases::Refresh_StoreVersion()
     {
         // setup gateway
         wstring gatewayAddress;
@@ -1209,11 +1247,11 @@ namespace Naming
         NamingUri name(L"TriggerRefresh");        
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd, fm);
         PartitionKey partitionKey(0);
 
@@ -1267,10 +1305,10 @@ namespace Naming
         CheckResolvedServicePartition(location, fm, thirdStoreVersion, partitionCuid);
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(Refresh_UnplacedService)
+    void Cases::Refresh_UnplacedService()
     {
         // setup gateway
         wstring gatewayAddress;
@@ -1291,62 +1329,62 @@ namespace Naming
         NamingUri name(L"UnplacedService");        
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd, fm, false);
         PartitionKey partitionKey(0);
 
         // view empty cache
         ResolvedServicePartitionSPtr location;
         bool entryExists = client.Test_TryGetCachedServiceResolution(name, partitionKey, location);
-        VERIFY_IS_FALSE(entryExists, L"Initial GetCachedServiceResolution");
+        expect(!(entryExists)) << "Initial GetCachedServiceResolution" << fatal;
 
         // resolve
         location = SyncResolveService(client, name, partitionKey, nullptr, ErrorCodeValue::ServiceOffline);
     }
 
-    BOOST_AUTO_TEST_CASE(DeleteServiceClearing_Int64Key)
+    void Cases::DeleteServiceClearing_Int64Key()
     {
         NamingUri name(L"DeleteServiceClearing_Int64Key");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
                 
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd2).IsSuccess());
+            psd2).IsSuccess()) << fatal;
 
         PartitionKey pk(0);
         InnerDeleteServiceClearing(name, pk, psd, psd2);
     }
 
-    BOOST_AUTO_TEST_CASE(DeleteServiceClearing_SingletonKey)
+    void Cases::DeleteServiceClearing_SingletonKey()
     {
         NamingUri name(L"DeleteServiceClearing_SingletonKey");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
-            psd2).IsSuccess());
+            psd2).IsSuccess()) << fatal;
 
         PartitionKey pk;
         InnerDeleteServiceClearing(name, pk, psd, psd2);
     }
      
-    BOOST_AUTO_TEST_CASE(DeleteServiceClearing_NamedKey)
+    void Cases::DeleteServiceClearing_NamedKey()
     {
         NamingUri name(L"DeleteServiceClearing_NamedKey");        
         vector<wstring> partitionNames;
@@ -1354,23 +1392,23 @@ namespace Naming
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 3, 1, 1),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         
         PartitionedServiceDescriptor psd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 3, 1, 1),
             partitionNames,
-            psd2).IsSuccess());
+            psd2).IsSuccess()) << fatal;
 
         PartitionKey pk(L"B");
         InnerDeleteServiceClearing(name, pk, psd, psd2);
     }
 
   
-    BOOST_AUTO_TEST_CASE(BypassStoreRequest)
+    void Cases::BypassStoreRequest()
     {
         // setup gateway
         wstring gatewayAddress;
@@ -1391,11 +1429,11 @@ namespace Naming
         NamingUri name(L"BypassStore");        
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd, fm); 
         PartitionKey partitionKey(0);
 
@@ -1417,39 +1455,39 @@ namespace Naming
         location = SyncResolveService(client, name, partitionKey, location);
         CheckResolvedServicePartition(location, fm, firstStoreVersion, partitionCuid);
         int64 secondFmVersion = location->FMVersion;
-        VERIFY_ARE_NOT_EQUAL(firstFmVersion, secondFmVersion);
+        expect(firstFmVersion != secondFmVersion) << fatal;
         int64 resolvedStoreVersion = location->StoreVersion;
-        VERIFY_ARE_EQUAL(firstStoreVersion, resolvedStoreVersion);
+        expect(firstStoreVersion == resolvedStoreVersion) << fatal;
         
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ReplacingEmptySTEs_Int64Key)
+    void Cases::ReplacingEmptySTEs_Int64Key()
     {
         NamingUri name(L"ReplacingEmptySTEs_Int64Key");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(0);
         InnerReplacingEmptySTEs(name, pk, psd);
     }
 
-    BOOST_AUTO_TEST_CASE(ReplacingEmptySTEs_SingletonKey)
+    void Cases::ReplacingEmptySTEs_SingletonKey()
     {
         NamingUri name(L"ReplacingEmptySTEs_SingletonKey");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk;
         InnerReplacingEmptySTEs(name, pk, psd);
     }
     
-    BOOST_AUTO_TEST_CASE(ReplacingEmptySTEs_NamedKey)
+    void Cases::ReplacingEmptySTEs_NamedKey()
     {
         NamingUri name(L"ReplacingEmptySTEs_NamedKey");        
 
@@ -1458,17 +1496,17 @@ namespace Naming
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 3, 1, 1),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(L"A");
         InnerReplacingEmptySTEs(name, pk, psd);
     }
 
    
 
-    BOOST_AUTO_TEST_CASE(CacheSizeLimit)
+    void Cases::CacheSizeLimit()
     {
         // set cache size to 4
         int cacheLimit = 4;
@@ -1497,18 +1535,18 @@ namespace Naming
             NamingUri name(wformatString("SizeLimit_{0}", ix));
             SynchronousCreateName(client, name);
             PartitionedServiceDescriptor psd;
-            VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+            expect(PartitionedServiceDescriptor::Create(
                 CreateServiceDescription(name, 10, 1, 1),
                 0,
                 100,
-                psd).IsSuccess());
+                psd).IsSuccess()) << fatal;
             SynchronousCreateService(client, psd, fm);
 
             names.push_back(name);
         }
 
-        VERIFY_IS_TRUE(serviceCount > 0);
-        VERIFY_IS_TRUE(names.size() == serviceCount);
+        expect(serviceCount > 0) << fatal;
+        expect(names.size() == serviceCount) << fatal;
 
         // resolve a partition location
         ResolvedServicePartitionSPtr location = SyncResolveService(client, names.front(), PartitionKey(0), nullptr);
@@ -1541,10 +1579,10 @@ namespace Naming
         CheckResolvedServicePartition(location, fm, store, cuids[0]);
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }    
 
-    BOOST_AUTO_TEST_CASE(ClientCacheUpdate)
+    void Cases::ClientCacheUpdate()
     {
         // setup gateway
         wstring gatewayAddress;
@@ -1565,11 +1603,11 @@ namespace Naming
         NamingUri name(L"ClientCacheUpdate");        
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 10, 1, 1),
             0,
             1000,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd, fm);
 
         // resolve a partition location
@@ -1585,53 +1623,53 @@ namespace Naming
         location = SyncResolveService(client, name, PartitionKey(0), location);
         CheckResolvedServicePartition(location, fm, store, partitionCuid);
         int64 secondFmVersion = location->FMVersion;
-        VERIFY_ARE_NOT_EQUAL(firstFmVersion, secondFmVersion);
+        expect(firstFmVersion != secondFmVersion) << fatal;
         
         // resolve again with no refresh
         auto location2 = SyncResolveService(client, name, PartitionKey(0), nullptr);
         CompareResolvedServicePartitions(location, location2, 0);
         CheckResolvedServicePartition(location2, fm, store, partitionCuid);
-        VERIFY_ARE_EQUAL(secondFmVersion, location2->FMVersion);
+        expect(secondFmVersion == location2->FMVersion) << fatal;
         
         // update FM
         fm.IncrementCuidFMVersion(partitionCuid);
 
         // resolve again with no refresh
         location = SyncResolveService(client, name, PartitionKey(0), nullptr);
-        VERIFY_ARE_EQUAL(partitionCuid, location->Locations.ConsistencyUnitId);
-        VERIFY_ARE_NOT_EQUAL(fm.GetFMVersion(), location->FMVersion);
-        VERIFY_ARE_EQUAL(secondFmVersion, location->FMVersion);
-        VERIFY_ARE_EQUAL(store.GetStoreVersion(), location->StoreVersion);
+        expect(partitionCuid == location->Locations.ConsistencyUnitId) << fatal;
+        expect(fm.GetFMVersion() != location->FMVersion) << fatal;
+        expect(secondFmVersion == location->FMVersion) << fatal;
+        expect(store.GetStoreVersion() == location->StoreVersion) << fatal;
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceOffline_Int64Key)
+    void Cases::ServiceOffline_Int64Key()
     {
         NamingUri name(L"ServiceOffline_Int64Key");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 10, 1, 1),
             0,
             1000,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(0);
         InnerServiceOfflineTest(name, pk, psd);
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceOffline_SingletonKey)
+    void Cases::ServiceOffline_SingletonKey()
     {
         NamingUri name(L"ServiceOffline_SingletonKey");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk;
         InnerServiceOfflineTest(name, pk, psd);
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceOffline_NamedKey)
+    void Cases::ServiceOffline_NamedKey()
     {
         NamingUri name(L"ServiceOffline_NamedKey");        
         
@@ -1640,97 +1678,97 @@ namespace Naming
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 3, 1, 1),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(L"A");
         InnerServiceOfflineTest(name, pk, psd);
     }
 
     
 
-    BOOST_AUTO_TEST_CASE(ResolveAllStateful_Int64Key)
+    void Cases::ResolveAllStateful_Int64Key()
     {
         NamingUri name(L"ResolveAllStateful_Int64Key");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 3, 3),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         
         PartitionKey pk(0);
         InnerResolveAllTest(name, pk, psd, true /*isStafeul*/);
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveAllStateful_SingletonKey)
+    void Cases::ResolveAllStateful_SingletonKey()
     {
         NamingUri name(L"ResolveAllStateful_SingletonKey");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 3, 3),
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk;
         InnerResolveAllTest(name, pk, psd, true /*isStafeul*/);
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveAllStateful_NamedKey)
+    void Cases::ResolveAllStateful_NamedKey()
     {
         NamingUri name(L"ResolveAllStateful_NamedKey");        
         vector<wstring> partitionNames;
         partitionNames.push_back(L"A");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 3, 3),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(L"A");
         InnerResolveAllTest(name, pk, psd, true /*isStafeul*/);
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveAllStateless_Int64Key)
+    void Cases::ResolveAllStateless_Int64Key()
     {
         NamingUri name(L"ResolveAllStateless_Int64Key");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 3, 3, false),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         
         PartitionKey pk(0);
         InnerResolveAllTest(name, pk, psd, false /*isStafeul*/);
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveAllStateless_SingletonKey)
+    void Cases::ResolveAllStateless_SingletonKey()
     {
         NamingUri name(L"ResolveAllStateless_SingletonKey");        
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 3, 3, false),
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk;
         InnerResolveAllTest(name, pk, psd, false /*isStafeul*/);
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveAllStateless_NamedKey)
+    void Cases::ResolveAllStateless_NamedKey()
     {
         NamingUri name(L"ResolveAllStateless_NamedKey");        
         vector<wstring> partitionNames;
         partitionNames.push_back(L"A");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 3, 3, false),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(L"A");
         InnerResolveAllTest(name, pk, psd, false /*isStafeul*/);
     }
 
    
 
-    BOOST_AUTO_TEST_CASE(ParallelResolveWithDifferentPrevious)
+    void Cases::ParallelResolveWithDifferentPrevious()
     {
         Trace.WriteInfo(Constants::TestSource, "Start ParallelResolveWithDifferentPrevious");
         // setup gateway
@@ -1750,11 +1788,11 @@ namespace Naming
 
         NamingUri name(L"ParallelResolveWithDifferentPrevious");
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 1, 1),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionKey pk(0);
         PartitionKey pk2(1);
         PartitionKey pk3(2);
@@ -1850,14 +1888,14 @@ namespace Naming
             }
         }
 
-        VERIFY_IS_TRUE(waitAll.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(waitAll.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
         
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
-        VERIFY_IS_TRUE(client2.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
+        expect(client2.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResolvePartition)
+    void Cases::ResolvePartition()
     {
         // setup gateway
         wstring gatewayAddress;
@@ -1878,11 +1916,11 @@ namespace Naming
         NamingUri name(L"ResolvePartition");        
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(name, 1, 3, 3, false),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd, fm);
 
 
@@ -1900,10 +1938,10 @@ namespace Naming
         },
         root_->CreateMultiRoot(client));
 
-        VERIFY_IS_TRUE(wait.WaitOne(TimeSpan::FromSeconds(30)));
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, error.ReadValue());
+        expect(wait.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
+        expect(ErrorCodeValue::Success == error.ReadValue()) << fatal;
         int64 firstFMVersion = location->FMVersion;
-        VERIFY_ARE_EQUAL(fm.GetFMVersion(), location->FMVersion);
+        expect(fm.GetFMVersion() == location->FMVersion) << fatal;
 
         fm.IncrementFMVersion();
 
@@ -1917,16 +1955,60 @@ namespace Naming
         },
         root_->CreateMultiRoot(client));
 
-        VERIFY_IS_TRUE(wait.WaitOne(TimeSpan::FromSeconds(30)));
-        VERIFY_ARE_EQUAL(ErrorCodeValue::Success, error.ReadValue());
-        VERIFY_ARE_EQUAL(fm.GetFMVersion(), location->FMVersion);
-        VERIFY_ARE_NOT_EQUAL(firstFMVersion, location->FMVersion);
+        expect(wait.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
+        expect(ErrorCodeValue::Success == error.ReadValue()) << fatal;
+        expect(fm.GetFMVersion() == location->FMVersion) << fatal;
+        expect(firstFMVersion != location->FMVersion) << fatal;
 
         root_->Close();
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"CachingTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "CachingTestSuite/Notification_Basic_Int64Key"_test = [] { Cases().Notification_Basic_Int64Key(); };
+        "CachingTestSuite/Notification_Basic_SingletonKey"_test = [] { Cases().Notification_Basic_SingletonKey(); };
+        "CachingTestSuite/Notification_Basic_NamedKey"_test = [] { Cases().Notification_Basic_NamedKey(); };
+        "CachingTestSuite/Notification_MultiParams"_test = [] { Cases().Notification_MultiParams(); };
+        "CachingTestSuite/Notification_MultiParams_ReachMsgSize"_test = [] { Cases().Notification_MultiParams_ReachMsgSize(); };
+        "CachingTestSuite/Notification_MultiParams_ReachMsgCount"_test = [] { Cases().Notification_MultiParams_ReachMsgCount(); };
+        "CachingTestSuite/Notification_NoUpdates"_test = [] { Cases().Notification_NoUpdates(); };
+        "CachingTestSuite/Notification_CreateDeleteService"_test = [] { Cases().Notification_CreateDeleteService(); };
+        "CachingTestSuite/Notification_AdvDeleteService"_test = [] { Cases().Notification_AdvDeleteService(); };
+        "CachingTestSuite/Notification_MultiService"_test = [] { Cases().Notification_MultiService(); };
+        "CachingTestSuite/Notification_Wrong_PartitionKey"_test = [] { Cases().Notification_Wrong_PartitionKey(); };
+        "CachingTestSuite/Notification_UnplacedService"_test = [] { Cases().Notification_UnplacedService(); };
+        "CachingTestSuite/GetCachedVersion_Int64Key"_test = [] { Cases().GetCachedVersion_Int64Key(); };
+        "CachingTestSuite/GetCachedVersion_SingletonKey"_test = [] { Cases().GetCachedVersion_SingletonKey(); };
+        "CachingTestSuite/GetCachedVersion_NamedKey"_test = [] { Cases().GetCachedVersion_NamedKey(); };
+        "CachingTestSuite/Refresh_PartitionVersion_Int64Key"_test = [] { Cases().Refresh_PartitionVersion_Int64Key(); };
+        "CachingTestSuite/Refresh_PartitionVersion_SingletonKey"_test = [] { Cases().Refresh_PartitionVersion_SingletonKey(); };
+        "CachingTestSuite/Refresh_PartitionVersion_NamedKey"_test = [] { Cases().Refresh_PartitionVersion_NamedKey(); };
+        "CachingTestSuite/Refresh_StoreVersion"_test = [] { Cases().Refresh_StoreVersion(); };
+        "CachingTestSuite/Refresh_UnplacedService"_test = [] { Cases().Refresh_UnplacedService(); };
+        "CachingTestSuite/DeleteServiceClearing_Int64Key"_test = [] { Cases().DeleteServiceClearing_Int64Key(); };
+        "CachingTestSuite/DeleteServiceClearing_SingletonKey"_test = [] { Cases().DeleteServiceClearing_SingletonKey(); };
+        "CachingTestSuite/DeleteServiceClearing_NamedKey"_test = [] { Cases().DeleteServiceClearing_NamedKey(); };
+        "CachingTestSuite/BypassStoreRequest"_test = [] { Cases().BypassStoreRequest(); };
+        "CachingTestSuite/ReplacingEmptySTEs_Int64Key"_test = [] { Cases().ReplacingEmptySTEs_Int64Key(); };
+        "CachingTestSuite/ReplacingEmptySTEs_SingletonKey"_test = [] { Cases().ReplacingEmptySTEs_SingletonKey(); };
+        "CachingTestSuite/ReplacingEmptySTEs_NamedKey"_test = [] { Cases().ReplacingEmptySTEs_NamedKey(); };
+        "CachingTestSuite/CacheSizeLimit"_test = [] { Cases().CacheSizeLimit(); };
+        "CachingTestSuite/ClientCacheUpdate"_test = [] { Cases().ClientCacheUpdate(); };
+        "CachingTestSuite/ServiceOffline_Int64Key"_test = [] { Cases().ServiceOffline_Int64Key(); };
+        "CachingTestSuite/ServiceOffline_SingletonKey"_test = [] { Cases().ServiceOffline_SingletonKey(); };
+        "CachingTestSuite/ServiceOffline_NamedKey"_test = [] { Cases().ServiceOffline_NamedKey(); };
+        "CachingTestSuite/ResolveAllStateful_Int64Key"_test = [] { Cases().ResolveAllStateful_Int64Key(); };
+        "CachingTestSuite/ResolveAllStateful_SingletonKey"_test = [] { Cases().ResolveAllStateful_SingletonKey(); };
+        "CachingTestSuite/ResolveAllStateful_NamedKey"_test = [] { Cases().ResolveAllStateful_NamedKey(); };
+        "CachingTestSuite/ResolveAllStateless_Int64Key"_test = [] { Cases().ResolveAllStateless_Int64Key(); };
+        "CachingTestSuite/ResolveAllStateless_SingletonKey"_test = [] { Cases().ResolveAllStateless_SingletonKey(); };
+        "CachingTestSuite/ResolveAllStateless_NamedKey"_test = [] { Cases().ResolveAllStateless_NamedKey(); };
+        "CachingTestSuite/ParallelResolveWithDifferentPrevious"_test = [] { Cases().ParallelResolveWithDifferentPrevious(); };
+        "CachingTestSuite/ResolvePartition"_test = [] { Cases().ResolvePartition(); };
+    };
+    }
 
 	void CachingTest::InnerCacheTest(
 		NamingUri const & name,
@@ -1955,8 +2037,8 @@ namespace Naming
 			// view empty cache
 			ResolvedServicePartitionSPtr location, location1;
 			bool entryExists = client.Test_TryGetCachedServiceResolution(name, partitionKey, location);
-			VERIFY_IS_FALSE(entryExists, L"Initial GetCachedServiceResolution");
-			VERIFY_IS_TRUE(location == nullptr, L"GetCachedServiceResolution: no location");
+			expect(!(entryExists)) << "Initial GetCachedServiceResolution" << fatal;
+			expect(location == nullptr) << "GetCachedServiceResolution: no location" << fatal;
 
 			// do refresh
 			location = SyncResolveService(client, name, partitionKey, nullptr /*previous*/);
@@ -1966,7 +2048,7 @@ namespace Naming
 			// see if cache has updated
 			ResolvedServicePartitionSPtr cacheLocation;
 			entryExists = client.Test_TryGetCachedServiceResolution(name, partitionKey, cacheLocation);
-			VERIFY_IS_TRUE(entryExists, L"GetCachedServiceResolution");
+			expect(entryExists) << "GetCachedServiceResolution" << fatal;
 			CompareResolvedServicePartitions(cacheLocation, location, 0);
 
 			// update FM version and send broadcast
@@ -1976,11 +2058,11 @@ namespace Naming
 			// check there is no change in cached entry
 			ResolvedServicePartitionSPtr cacheLocation2;
 			entryExists = client.Test_TryGetCachedServiceResolution(name, partitionKey, cacheLocation2);
-			VERIFY_IS_TRUE(entryExists, L"GetCachedServiceResolution");
+			expect(entryExists) << "GetCachedServiceResolution" << fatal;
 			CompareResolvedServicePartitions(cacheLocation2, location, 0);
 
 			root_->Close();
-			VERIFY_IS_TRUE(client.Close().IsSuccess());
+			expect(client.Close().IsSuccess()) << fatal;
 		}
 
 	void CachingTest::InnerRefreshTest(
@@ -2026,9 +2108,9 @@ namespace Naming
 		ResolvedServicePartitionSPtr location2 = SyncResolveService(client, name, partitionKey, location/*previous*/);
 
 		CheckResolvedServicePartition(location2, fm, store, partitionCuid);
-		VERIFY_ARE_EQUAL(firstStoreVersion, store.GetStoreVersion());
+		expect(firstStoreVersion == store.GetStoreVersion()) << fatal;
 		int64 secondFmVersion = location2->FMVersion;
-		VERIFY_ARE_NOT_EQUAL(firstFmVersion, secondFmVersion);
+		expect(firstFmVersion != secondFmVersion) << fatal;
 		CompareResolvedServicePartitions(location2, location, 1);
 
 		// update FM and broadcast
@@ -2042,11 +2124,11 @@ namespace Naming
 		ResolvedServicePartitionSPtr location3 = SyncResolveService(client, name, partitionKey, location2 /*previous*/);
 		CompareResolvedServicePartitions(location2, location3, -1);
 
-		VERIFY_ARE_EQUAL(partitionCuid, location3->Locations.ConsistencyUnitId);
+		expect(partitionCuid == location3->Locations.ConsistencyUnitId) << fatal;
 		int64 thirdFmVersion = location3->FMVersion;
-		VERIFY_ARE_NOT_EQUAL(secondFmVersion, thirdFmVersion);
-		VERIFY_ARE_NOT_EQUAL(fm.GetCuidFMVersion(partitionCuid), thirdFmVersion);
-		VERIFY_ARE_EQUAL(firstStoreVersion, location->StoreVersion);
+		expect(secondFmVersion != thirdFmVersion) << fatal;
+		expect(fm.GetCuidFMVersion(partitionCuid) != thirdFmVersion) << fatal;
+		expect(firstStoreVersion == location->StoreVersion) << fatal;
 
 		// refresh and verify returned data matches FM's entry
 		ResolvedServicePartitionSPtr location4 = SyncResolveService(client, name, partitionKey, location3 /*previous*/);
@@ -2054,7 +2136,7 @@ namespace Naming
 		CompareResolvedServicePartitions(location4, location3, 1);
 
 		root_->Close();
-		VERIFY_IS_TRUE(client.Close().IsSuccess());
+		expect(client.Close().IsSuccess()) << fatal;
 	}
 
 	void CachingTest::InnerDeleteServiceClearing(
@@ -2098,7 +2180,7 @@ namespace Naming
 
 		// try to get cached data and fail
 		bool entryExists = client.Test_TryGetCachedServiceResolution(name, partitionKey, location);
-		VERIFY_IS_FALSE(entryExists, L"Initial GetCachedServiceResolution");
+		expect(!(entryExists)) << "Initial GetCachedServiceResolution" << fatal;
 
 		// re-resolve and fail
 		location = SyncResolveService(client, name, partitionKey, nullptr, ErrorCodeValue::UserServiceNotFound);
@@ -2109,14 +2191,14 @@ namespace Naming
 		ConsistencyUnitId partitionCuid2 = location->Locations.ConsistencyUnitId;
 		CheckResolvedServicePartition(location, fm, store, partitionCuid2);
 
-		VERIFY_ARE_NOT_EQUAL(partitionCuid, partitionCuid2);
+		expect(partitionCuid != partitionCuid2) << fatal;
 		int64 secondFmVersion = location->FMVersion;
-		VERIFY_ARE_NOT_EQUAL(firstFmVersion, secondFmVersion);
+		expect(firstFmVersion != secondFmVersion) << fatal;
 		int64 secondStoreVersion = location->StoreVersion;
-		VERIFY_ARE_NOT_EQUAL(firstStoreVersion, secondStoreVersion);
+		expect(firstStoreVersion != secondStoreVersion) << fatal;
 
 		root_->Close();
-		VERIFY_IS_TRUE(client.Close().IsSuccess());
+		expect(client.Close().IsSuccess()) << fatal;
 	}
 
 	void CachingTest::InnerServiceOfflineTest(
@@ -2157,7 +2239,7 @@ namespace Naming
 			CheckResolvedServicePartition(location, fm, store, partitionCuid);
 
 			root_->Close();
-			VERIFY_IS_TRUE(client.Close().IsSuccess());
+			expect(client.Close().IsSuccess()) << fatal;
 	}
 
 	void CachingTest::InnerResolveAllTest(
@@ -2194,7 +2276,7 @@ namespace Naming
 		location = SyncResolveService(client, name, partitionKey, location);
 		CheckLocation(location, isStateful);
 
-		VERIFY_IS_TRUE(client.Close().IsSuccess());
+		expect(client.Close().IsSuccess()) << fatal;
 
 		// setup another client
 		listenAddresses.push_back(gatewayAddress);
@@ -2208,7 +2290,7 @@ namespace Naming
 		CheckLocation(location, isStateful);
 
 		root_->Close();
-		VERIFY_IS_TRUE(client2.Close().IsSuccess());
+		expect(client2.Close().IsSuccess()) << fatal;
 	}
 	void CachingTest::InnerNotificationBasicTest(
 		NamingUri const & name,
@@ -2248,8 +2330,8 @@ namespace Naming
 			// CHeck that there is no entry in the client cache
 			ResolvedServicePartitionSPtr location;
 			bool entryExists = client.Test_TryGetCachedServiceResolution(name2, partitionKey2, location);
-			VERIFY_IS_FALSE(entryExists, L"Initial GetCachedServiceResolution");
-			VERIFY_IS_TRUE(location == nullptr, L"GetCachedServiceResolution: no location");
+			expect(!(entryExists)) << "Initial GetCachedServiceResolution" << fatal;
+			expect(location == nullptr) << "GetCachedServiceResolution: no location" << fatal;
 
 			ConsistencyUnitId cuid;
 			psd2.TryGetCuid(partitionKey2, cuid);
@@ -2288,16 +2370,16 @@ namespace Naming
 				}
 				else
 				{
-					VERIFY_FAIL(L"The notifications should be for the requested services");
+					expect(false) << "The notifications should be for the requested services" << fatal;
 				}
 			}
 
-			VERIFY_ARE_EQUAL(servicePartitionCount, notifNameCount, L"Expected number of notif received for first service");
-			VERIFY_ARE_EQUAL(1u, notifName2Count, L"Expected number of notif received for second service");
+			expect(servicePartitionCount == notifNameCount) << "Expected number of notif received for first service" << fatal;
+			expect(1u == notifName2Count) << "Expected number of notif received for second service" << fatal;
 
 			// Start next poll, passing previous results
 			auto it = previousResults.find(cuid);
-			VERIFY_IS_TRUE(it != previousResults.end(), L"cuid found in previous results");
+			expect(it != previousResults.end()) << "cuid found in previous results" << fatal;
 			map<ConsistencyUnitId, ServiceLocationVersion> previousResults2;
 			previousResults2[cuid] = it->second;
 			previousResults.erase(it);
@@ -2309,19 +2391,19 @@ namespace Naming
 			StartGetNotifications(client, wait, requests2, ErrorCodeValue::Success, results, failures);
 
 			fm.IncrementCuidFMVersion(cuid);
-			VERIFY_IS_TRUE(root_->WaitForNotificationRegisteredForBroadcastUpdates(name2, cuid));
+			expect(root_->WaitForNotificationRegisteredForBroadcastUpdates(name2, cuid)) << fatal;
 			root_->ServiceResolverProcessWouldBeBroadcastMessage(cuid, name2.ToString(), fm);
 
 			FinishWait(wait, TimeSpan::FromSeconds(20));
 
-			VERIFY_ARE_EQUAL(1U, results.size());
+			expect(1U == results.size()) << fatal;
 
 			Trace.WriteInfo(Constants::TestSource, "Check 2: rsps={0}", results);
 			CheckResolvedServicePartition(results[0], fm, store, cuid);
 
 			// The client cache should be updated with the new entry
 			entryExists = client.Test_TryGetCachedServiceResolution(name2, partitionKey2, location);
-			VERIFY_IS_TRUE(entryExists, L"GetCachedServiceResolution");
+			expect(entryExists) << "GetCachedServiceResolution" << fatal;
 			CompareResolvedServicePartitions(location, results[0], 0);
 
 			// increment FM version, send broadcast and resolve to bring in the newer result
@@ -2329,7 +2411,7 @@ namespace Naming
 			root_->ServiceResolverProcessWouldBeBroadcastMessage(cuid, name.ToString(), fm);
 			ResolvedServicePartitionSPtr location2 = SyncResolveService(client, name2, partitionKey2, location /*previous*/);
 			entryExists = client.Test_TryGetCachedServiceResolution(name2, partitionKey2, location2);
-			VERIFY_IS_TRUE(entryExists, L"GetCachedServiceResolution");
+			expect(entryExists) << "GetCachedServiceResolution" << fatal;
 			CompareResolvedServicePartitions(results[0], location2, -1);
 
 			map<ConsistencyUnitId, ServiceLocationVersion> previous;
@@ -2341,11 +2423,11 @@ namespace Naming
 			StartGetNotifications(client, wait, requests3, ErrorCodeValue::Success, results, failures);
 			FinishWait(wait, TimeSpan::FromSeconds(20));
 
-			VERIFY_ARE_EQUAL(1U, results.size());
+			expect(1U == results.size()) << fatal;
 			CompareResolvedServicePartitions(results[0], location2, 0);
 
 			root_->Close();
-			VERIFY_IS_TRUE(client.Close().IsSuccess());
+			expect(client.Close().IsSuccess()) << fatal;
 		}
 		void CachingTest::InnerReplacingEmptySTEs(
 			NamingUri const & name,
@@ -2436,8 +2518,8 @@ namespace Naming
 
 			root2->Close();
 			root_->Close();
-			VERIFY_IS_TRUE(client.Close().IsSuccess());
-			VERIFY_IS_TRUE(client2.Close().IsSuccess());
+			expect(client.Close().IsSuccess()) << fatal;
+			expect(client2.Close().IsSuccess()) << fatal;
 		}
     bool CachingTest::MethodSetup()
     {
@@ -2451,7 +2533,7 @@ namespace Naming
         {
             if (root_->entreeService_->State.Value != FabricComponentState::Closed)
             {
-                VERIFY_IS_TRUE(root_->entreeService_->Close().IsSuccess());
+                expect(root_->entreeService_->Close().IsSuccess()) << fatal;
             }
 
             root_.reset();
@@ -2461,7 +2543,7 @@ namespace Naming
         {
             if (clientSPtr_->State.Value != FabricComponentState::Closed)
             {
-                VERIFY_IS_TRUE(clientSPtr_->Close().IsSuccess());
+                expect(clientSPtr_->Close().IsSuccess()) << fatal;
             }
 
             clientSPtr_.reset();
@@ -2471,7 +2553,7 @@ namespace Naming
         {
             if (clientSPtr2_->State.Value != FabricComponentState::Closed)
             {
-                VERIFY_IS_TRUE(clientSPtr2_->Close().IsSuccess());
+                expect(clientSPtr2_->Close().IsSuccess()) << fatal;
             }
 
             clientSPtr2_.reset();
@@ -2539,11 +2621,11 @@ namespace Naming
             wait.Set();
         },
         root_->CreateMultiRoot(client));
-        VERIFY_IS_TRUE(wait.WaitOne(TimeSpan::FromSeconds(30)), L"CreateName");
+        expect(wait.WaitOne(TimeSpan::FromSeconds(30))) << "CreateName" << fatal;
 
         ErrorCode error = client.EndCreateName(ptr);
         Trace.WriteInfo(Constants::TestSource, "EndCreateName returned error {0}", error);
-		VERIFY_IS_TRUE_FMT(error.IsSuccess(), "SynchronousCreateName {0}", nameToTest.Name.c_str());
+		expect(error.IsSuccess()) << Common::formatString("SynchronousCreateName {0}", nameToTest.Name.c_str()) << fatal;
     }
 
     void CachingTest::SynchronousCreateService(__in FabricClientImpl & client, PartitionedServiceDescriptor const & psd, __in FauxFM & fm, bool placeServiceInFM)
@@ -2561,11 +2643,11 @@ namespace Naming
             wait.Set();
         },
         root_->CreateMultiRoot(client));
-        VERIFY_IS_TRUE(wait.WaitOne(TimeSpan::FromSeconds(30)), L"CreateService");
+        expect(wait.WaitOne(TimeSpan::FromSeconds(30))) << "CreateService" << fatal;
 
         ErrorCode error = client.EndCreateService(ptr);
         Trace.WriteInfo(Constants::TestSource, "EndCreateService returned error {0}.", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"SynchronousCreateService");
+        expect(error.IsSuccess()) << "SynchronousCreateService" << fatal;
         fm.DirectlyAddService(psd.Service, psd.Cuids, placeServiceInFM);
     }
 
@@ -2581,12 +2663,12 @@ namespace Naming
             wait.Set();
         },
         root_->CreateMultiRoot(client));
-        VERIFY_IS_TRUE(wait.WaitOne(TimeSpan::FromSeconds(30)), L"DeleteService");
+        expect(wait.WaitOne(TimeSpan::FromSeconds(30))) << "DeleteService" << fatal;
 
         bool unused;
         ErrorCode error = client.EndInternalDeleteService(ptr, unused);
         Trace.WriteInfo(Constants::TestSource, "EndDeleteService returned error {0}.", error);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"SynchronousDeleteService");
+        expect(error.IsSuccess()) << "SynchronousDeleteService" << fatal;
         fm.DirectlyRemoveService(name.ToString());
     }
 
@@ -2625,21 +2707,14 @@ namespace Naming
                 {
                     FabricActivityHeader activityId;
                     ErrorCode error = client.EndInternalLocationChangeNotificationRequest(op, partialResults, partialFailures, updateFirstNonProcessedRequest, firstNonProcessedRequest, activityId);
-                    VERIFY_ARE_EQUAL_FMT(
-                        static_cast<int>(expectedError), 
-                        error.ReadValue(),
-                        "{0}: EndGetNotification returned {1}, expected {2}", 
-                        "{3}: EndGetNotification returned {4}, expected {5}", 
-                            activityId.Guid.ToString().c_str(),
-                            error.ErrorCodeValueToString().c_str(), 
-                            ErrorCode(expectedError).ErrorCodeValueToString().c_str());
+                    expect(static_cast<int>(expectedError) == error.ReadValue()) << Common::formatString("{0}: EndGetNotification returned {1}, expected {2}", "{3}: EndGetNotification returned {4}, expected {5}", activityId.Guid.ToString().c_str(), error.ErrorCodeValueToString().c_str(), ErrorCode(expectedError).ErrorCodeValueToString().c_str()) << fatal;
 
                     wait.Set();
                 }, 
                 root_->CreateMultiRoot(client));
 
             auto result = wait.WaitOne(30000);
-			VERIFY_IS_TRUE_FMT(result, "Notification wait expected success, actual {0}", result);
+			expect(result) << Common::formatString("Notification wait expected success, actual {0}", result) << fatal;
 
             for (auto it = partialResults.begin(); it != partialResults.end(); ++it)
             {
@@ -2655,7 +2730,7 @@ namespace Naming
             {
                 // Search for the first non-processed request and start enumerating from there
                 Trace.WriteInfo(Constants::TestSource, "Search requests for firstNonProcessed={0}", *firstNonProcessedRequest);
-                VERIFY_IS_TRUE(updateFirstNonProcessedRequest, L"UpdateFirstNonProcessedRequest should be true");
+                expect(updateFirstNonProcessedRequest) << "UpdateFirstNonProcessedRequest should be true" << fatal;
                 bool found = false;
                 size_t i = 0;
                 while(i < requests.size() && (!found))
@@ -2671,7 +2746,7 @@ namespace Naming
                     }
                 }
 
-                VERIFY_IS_TRUE(found, L"Previous firstNonProcessedRequest is found");
+                expect(found) << "Previous firstNonProcessedRequest is found" << fatal;
 
                 // Copy items fron here to the end
                 // Then from the beginning to this point (using previous returned results, to ask for newer results)
@@ -2733,19 +2808,19 @@ namespace Naming
                 swap(sentRequests, newRequests);
                 if (sentRequests.size() != requests.size())
                 {
-                    VERIFY_FAIL_FMT("Not all requests sent {0} != {1}", sentRequests.size(), requests.size());
+                    expect(false) << Common::formatString("Not all requests sent {0} != {1}", sentRequests.size(), requests.size()) << fatal;
                 }
             }
             else /*firstNonProcessedRequest == nullptr*/
             {
                 messageCount = opIndex + 1;
-				VERIFY_IS_TRUE_FMT(result, "Null firstProcessedRequest. Message count = {0}", messageCount);
+				expect(result) << Common::formatString("Null firstProcessedRequest. Message count = {0}", messageCount) << fatal;
                 break;
             }
         }
 
-		VERIFY_IS_TRUE_FMT(messageCount > 0 && messageCount < maxRetry, "NotificationOperationCount is in limits -- MessageCount {0}, MaxRetry {1}", messageCount, maxRetry);
-        VERIFY_IS_TRUE(messageCount >= minExpectedMessageCount, L"There should be multiple messages sent to resolve all entries");
+		expect(messageCount > 0 && messageCount < maxRetry) << Common::formatString("NotificationOperationCount is in limits -- MessageCount {0}, MaxRetry {1}", messageCount, maxRetry) << fatal;
+        expect(messageCount >= minExpectedMessageCount) << "There should be multiple messages sent to resolve all entries" << fatal;
     }
 
     void CachingTest::StartGetNotifications(
@@ -2768,18 +2843,9 @@ namespace Naming
                 std::unique_ptr<NameRangeTuple> firstNonProcessedRequest;
                 bool useCached;
                 ErrorCode error = client.EndInternalLocationChangeNotificationRequest(op, results, failures, useCached, firstNonProcessedRequest, activityId);
-                VERIFY_ARE_EQUAL_FMT(
-                    static_cast<int>(expectedError), 
-                    error.ReadValue(),
-                    "{0}: EndGetNotification returned {1}, expected {2}", 
-                    "{3}: EndGetNotification returned {4}, expected {5}", 
-                        activityId.Guid.ToString().c_str(),
-                        error.ErrorCodeValueToString().c_str(), 
-                        ErrorCode(expectedError).ErrorCodeValueToString());
+                expect(static_cast<int>(expectedError) == error.ReadValue()) << Common::formatString("{0}: EndGetNotification returned {1}, expected {2}", "{3}: EndGetNotification returned {4}, expected {5}", activityId.Guid.ToString().c_str(), error.ErrorCodeValueToString().c_str(), ErrorCode(expectedError).ErrorCodeValueToString()) << fatal;
 
-                VERIFY_IS_TRUE(
-                    firstNonProcessedRequest == nullptr, 
-                    L"EndGetNotification returned empty firstNonProcessedRequest");
+                expect(firstNonProcessedRequest == nullptr) << "EndGetNotification returned empty firstNonProcessedRequest" << fatal;
                 wait.Set();
             }, 
             root_->CreateMultiRoot(client));
@@ -2792,10 +2858,7 @@ namespace Naming
     {
         auto result = wait.WaitOne(timeout);
         
-        VERIFY_ARE_EQUAL_FMT(
-            success, 
-            result, 
-            "Notification wait: actual {0}, expected {1}", result, success);
+        expect(success == result) << Common::formatString("Notification wait: actual {0}, expected {1}", result, success) << fatal;
     }
 
     AsyncOperationSPtr CachingTest::BeginResolveServicePartition(
@@ -2832,7 +2895,7 @@ namespace Naming
     {
         Api::IResolvedServicePartitionResultPtr resultPtr; 
         ErrorCode error = client.EndResolveServicePartition(resolveOperation, resultPtr);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue(), L"EndResolveServicePartition");
+        expect(expected == error.ReadValue()) << "EndResolveServicePartition" << fatal;
 
         if (error.IsSuccess())
         {
@@ -2866,7 +2929,7 @@ namespace Naming
             AsyncOperationSPtr(),
             previous);
 
-        VERIFY_IS_TRUE(wait.WaitOne(TimeSpan::FromSeconds(30)));
+        expect(wait.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         return partition;
     }
 
@@ -2878,13 +2941,13 @@ namespace Naming
         __out vector<NamingUri> & serviceNames,
         __out map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations)
     {
-        VERIFY_ARE_EQUAL(partitions.size(), expectedCount);
+        expect(partitions.size() == expectedCount) << fatal;
         for (ResolvedServicePartitionSPtr const & result : partitions)
         {
             auto cuid = result->Locations.ConsistencyUnitId;
             CheckResolvedServicePartition(result, fm, store, cuid);
             NamingUri serviceName;
-            VERIFY_IS_TRUE(result->TryGetName(serviceName));
+            expect(result->TryGetName(serviceName)) << fatal;
             serviceNames.push_back(move(serviceName));
             serviceLocations[cuid] = ServiceLocationVersion(result->FMVersion, result->Generation, result->StoreVersion);
         }
@@ -2896,9 +2959,9 @@ namespace Naming
         __in FauxStore & store,
         ConsistencyUnitId const & cuid)
     {
-        VERIFY_ARE_EQUAL(fm.GetCuidFMVersion(cuid), location->FMVersion);
-        VERIFY_ARE_EQUAL(store.GetStoreVersion(), location->StoreVersion);
-        VERIFY_ARE_EQUAL(cuid, location->Locations.ConsistencyUnitId);
+        expect(fm.GetCuidFMVersion(cuid) == location->FMVersion) << fatal;
+        expect(store.GetStoreVersion() == location->StoreVersion) << fatal;
+        expect(cuid == location->Locations.ConsistencyUnitId) << fatal;
     }
 
     void CachingTest::CheckResolvedServicePartition(
@@ -2907,20 +2970,20 @@ namespace Naming
         int64 storeVersion,
         ConsistencyUnitId const & cuid)
     {
-        VERIFY_ARE_EQUAL(fm.GetCuidFMVersion(cuid), location->FMVersion);
-        VERIFY_ARE_EQUAL(storeVersion, location->StoreVersion);
-        VERIFY_ARE_EQUAL(cuid, location->Locations.ConsistencyUnitId);
+        expect(fm.GetCuidFMVersion(cuid) == location->FMVersion) << fatal;
+        expect(storeVersion == location->StoreVersion) << fatal;
+        expect(cuid == location->Locations.ConsistencyUnitId) << fatal;
     }
 
     void CachingTest::CheckLocation(ResolvedServicePartitionSPtr const & location, bool isStateful)
     {
         if (isStateful)
         {
-            VERIFY_IS_TRUE(location->Locations.ServiceReplicaSet.IsPrimaryLocationValid);
+            expect(location->Locations.ServiceReplicaSet.IsPrimaryLocationValid) << fatal;
         }
         else
         {
-            VERIFY_IS_FALSE(location->IsStateful);
+            expect(!(location->IsStateful)) << fatal;
         }
     }
 
@@ -2931,13 +2994,10 @@ namespace Naming
         bool expectedEqual)
     {
         LONG compareResult;
-        VERIFY_IS_TRUE(left->CompareVersion(right, compareResult).IsSuccess(), L"Compare rsps");
+        expect(left->CompareVersion(right, compareResult).IsSuccess()) << "Compare rsps" << fatal;
 
         bool actualEqual = (expectedResult == compareResult);
-        VERIFY_ARE_EQUAL_FMT(
-            expectedEqual,
-            actualEqual, 
-            "Compare RSPs: expected {0}, actual {1}, expected equal = {2}", expectedResult, compareResult, expectedEqual);
+        expect(expectedEqual == actualEqual) << Common::formatString("Compare RSPs: expected {0}, actual {1}, expected equal = {2}", expectedResult, compareResult, expectedEqual) << fatal;
     }
         
     ServiceLocationNotificationRequestData CachingTest::CreateRequestData(
@@ -3049,11 +3109,11 @@ namespace Naming
 				maxPartition);
 
 			PartitionedServiceDescriptor psd;
-			VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+			expect(PartitionedServiceDescriptor::Create(
 				CreateServiceDescription(name, partitionCount, replicaCount, 1),
 				0,
 				maxPartition,
-				psd).IsSuccess());
+				psd).IsSuccess()) << fatal;
 
 			SynchronousCreateName(client, name);
 			SynchronousCreateService(client, psd, fm);
@@ -3122,14 +3182,9 @@ namespace Naming
 
 		// Since each service has 1 partition, the result should contain one entry per service
 		size_t expectedResultCount = static_cast<size_t>(serviceCount * partitionCount);
-		VERIFY_ARE_EQUAL_FMT(
-			expectedResultCount,
-			results.size(),
-			"result count: expected = {0}, actual = {1}", expectedResultCount, results.size());
+		expect(expectedResultCount == results.size()) << Common::formatString("result count: expected = {0}, actual = {1}", expectedResultCount, results.size()) << fatal;
 
-		VERIFY_IS_TRUE_FMT(
-			failures.empty(),
-			"failure count: expected = 0, actual = {0}", failures.size());
+		expect(failures.empty()) << Common::formatString("failure count: expected = 0, actual = {0}", failures.size()) << fatal;
 
 		size_t estimateSize = 0;
 
@@ -3143,12 +3198,12 @@ namespace Naming
 			NamingUri serviceName;
 			if (!results[i]->TryGetName(serviceName))
 			{
-				VERIFY_FAIL(L"ServiceName doesn't exist");
+				expect(false) << "ServiceName doesn't exist" << fatal;
 			}
 
 			if (!StringUtility::Contains<wstring>(serviceName.ToString(), nameUriBase))
 			{
-				VERIFY_FAIL_FMT("ServiceName {0} doesn't look right", serviceName.Name.c_str());
+				expect(false) << Common::formatString("ServiceName {0} doesn't look right", serviceName.Name.c_str()) << fatal;
 			}
 
 			auto it = rspPerName.find(serviceName);
@@ -3165,26 +3220,23 @@ namespace Naming
 			if (secondaries.size() != secondariesCount ||
 				primary != results[i]->Locations.ServiceReplicaSet.PrimaryLocation)
 			{
-				VERIFY_FAIL(L"replicas are not set correctly");
+				expect(false) << "replicas are not set correctly" << fatal;
 			}
 		}
 
 		Trace.WriteInfo("CachingTestSource", "PRSCount: {0}, total size: {1}. Max message size {2}", results.size(), estimateSize, ServiceModelConfig().GetConfig().MaxMessageSize);
 
-		VERIFY_ARE_EQUAL_FMT(
-			static_cast<size_t>(serviceCount),
-			rspPerName.size(),
-			"Services notif: expected = {0}, actual = {1}", serviceCount, rspPerName.size());
+		expect(static_cast<size_t>(serviceCount) == rspPerName.size()) << Common::formatString("Services notif: expected = {0}, actual = {1}", serviceCount, rspPerName.size()) << fatal;
 		for (auto it = rspPerName.begin(); it != rspPerName.end(); ++it)
 		{
 			if (static_cast<size_t>(partitionCount) != it->second)
 			{
-				VERIFY_FAIL_FMT("Expected partitions received: expected = {0}, actual = {1}", partitionCount, it->second);
+				expect(false) << Common::formatString("Expected partitions received: expected = {0}, actual = {1}", partitionCount, it->second) << fatal;
 			}
 		}
 
 		root_->Close();
-		VERIFY_IS_TRUE(client.Close().IsSuccess());
+		expect(client.Close().IsSuccess()) << fatal;
 	}
 
 }

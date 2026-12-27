@@ -15,8 +15,7 @@
 #include "../inc/public/leaselayerinc.h"
 
 #include <ws2tcpip.h> // GetAddrInfoW and FreeAddrInfoW
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
 namespace LeaseLayerTestCommon
 {    

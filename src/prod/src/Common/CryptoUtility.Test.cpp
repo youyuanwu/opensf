@@ -37,15 +37,16 @@
 #include "Common/X509FindValue.h"
 #include "Common/X509PubKey.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/TimeSpan.h"
 #include "Common/ExpiringSet.h"
 #include "Common/CryptoTest.h"
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
@@ -70,13 +71,37 @@ namespace Common
         SecurityTestSetup securityTestSetup_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE2(CryptoSuite, CryptoUtilityTest);
+    Common::StringLiteral const TraceType("CryptoSuite");
+    namespace CryptoSuite
+    {
+    struct Cases : CryptoUtilityTest
+    {
+        void InstallPem();
+        void InstallCrtPrv();
+        void PublicKey();
+        void LoadCertificateByThumbprint();
+        void LoadCertificateBySubjectName();
+        void LoadCertificateByCommonName();
+        void MatchCountTest();
+        void EncryptTestInternal();
+        void EncryptTest();
+        void LoadCertificateByAltSubjectName();
+        void ValidPeriod();
+        void EncryptTest_SetAlgorithm();
+        void EncryptTest_CertFile();
+        void CreateSelfSignedCertificate_Keyset();
+        void CrlOfflineErrCacheBasic();
+        void CrlOfflineErrCacheOverflow();
+        void CrlOfflineErrCacheRemove();
+        void CrlOfflineErrCacheConcurrent();
+        void CryptoBitBlobTest();
+    };
 
 #ifdef PLATFORM_UNIX
 
-    BOOST_AUTO_TEST_CASE(InstallPem)
+    void Cases::InstallPem()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto& config = SecurityConfig::GetConfig();
         auto saved1 = config.X509InstallExtension;
@@ -87,12 +112,12 @@ namespace Common
 
         InstallTest();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(InstallCrtPrv)
+    void Cases::InstallCrtPrv()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto& config = SecurityConfig::GetConfig();
         auto saved1 = config.X509InstallExtension;
@@ -103,14 +128,14 @@ namespace Common
 
         InstallTest();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #endif
 
-    BOOST_AUTO_TEST_CASE(PublicKey)
+    void Cases::PublicKey()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope cert1;
         InstallTestCertInScope cert2(
@@ -127,21 +152,21 @@ namespace Common
         X509PubKey key1dup(cert1.CertContext());
         Trace.WriteInfo(TraceType, "key1dup = {0}", key1dup);
 
-        VERIFY_IS_TRUE(key1 == key1dup);
-        VERIFY_IS_FALSE(key1 < key1dup);
-        VERIFY_IS_FALSE(key1dup < key1);
+        expect(key1 == key1dup) << fatal;
+        expect(!(key1 < key1dup)) << fatal;
+        expect(!(key1dup < key1)) << fatal;
 
         X509PubKey key2(cert2.CertContext());
         Trace.WriteInfo(TraceType, "key2 = {0}", key2);
 
-        VERIFY_IS_FALSE(key1 == key2);
-        if (key1 < key2) VERIFY_IS_FALSE(key2 < key1);
-        if (key2 < key1) VERIFY_IS_FALSE(key1 < key2);
+        expect(!(key1 == key2)) << fatal;
+        if (key1 < key2) expect(!(key2 < key1)) << fatal;
+        if (key2 < key1) expect(!(key1 < key2)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(LoadCertificateByThumbprint)
+    void Cases::LoadCertificateByThumbprint()
     {
         wstring commonName = GetNewCommonName();
         wstring subjectName = (L"CN=" + commonName);
@@ -150,33 +175,33 @@ namespace Common
         auto thumbprintStr = testCert.Thumbprint()->ToStrings().first;
         X509FindValue::SPtr findValue;
         auto error = X509FindValue::Create(X509FindType::FindByThumbprint, thumbprintStr, findValue);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(VerfiyCertificateThumbprint(findValue, thumbprintStr));
+        expect(error.IsSuccess()) << fatal;
+        expect(VerfiyCertificateThumbprint(findValue, thumbprintStr)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(LoadCertificateBySubjectName)
+    void Cases::LoadCertificateBySubjectName()
     {
         wstring commonName = GetNewCommonName();
         wstring subjectName = (L"CN=" + commonName);
 
         X509FindValue::SPtr findValue;
         auto error = X509FindValue::Create(X509FindType::FindBySubjectName, subjectName, findValue);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(CreateAndVerfiyCertificateThumbprint(subjectName, findValue));
+        expect(error.IsSuccess()) << fatal;
+        expect(CreateAndVerfiyCertificateThumbprint(subjectName, findValue)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(LoadCertificateByCommonName)
+    void Cases::LoadCertificateByCommonName()
     {
         wstring commonName = GetNewCommonName();
         wstring subjectName = (L"CN=" + commonName);
 
         X509FindValue::SPtr findValue;
         auto error = X509FindValue::Create(X509FindType::FindBySubjectName, commonName, findValue);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(CreateAndVerfiyCertificateThumbprint(subjectName, findValue));
+        expect(error.IsSuccess()) << fatal;
+        expect(CreateAndVerfiyCertificateThumbprint(subjectName, findValue)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(MatchCountTest)
+    void Cases::MatchCountTest()
     {
         wstring commonName = L"MatchCountTest." + Guid::NewGuid().ToString();
         wstring subjectName = (L"CN=" + commonName);
@@ -186,7 +211,7 @@ namespace Common
         {
             X509FindValue::SPtr findValue;
             auto error = X509FindValue::Create(X509FindType::FindBySubjectName, commonName, findValue);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             // Load cert using given "X509FindValue" findValue
             CertContexts loadedCerts;
@@ -196,8 +221,8 @@ namespace Common
                 findValue,
                 loadedCerts);
 
-            VERIFY_IS_TRUE(error.IsSuccess(), L"GetCertificate call");
-            VERIFY_ARE_EQUAL2(loadedCerts.size(), 1);
+            expect(error.IsSuccess()) << "GetCertificate call" << fatal;
+            expect(loadedCerts.size() == 1) << fatal;
 
         }
 
@@ -205,7 +230,7 @@ namespace Common
         {
             X509FindValue::SPtr findValue;
             auto error = X509FindValue::Create(X509FindType::FindBySubjectName, subjectName, findValue);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             // Load cert using given "X509FindValue" findValue
             CertContexts loadedCerts;
@@ -215,15 +240,15 @@ namespace Common
                 findValue,
                 loadedCerts);
 
-            VERIFY_IS_TRUE(error.IsSuccess(), L"GetCertificate call");
-            VERIFY_ARE_EQUAL2(loadedCerts.size(), 1);
+            expect(error.IsSuccess()) << "GetCertificate call" << fatal;
+            expect(loadedCerts.size() == 1) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "FindByThumbprint");
         {
             X509FindValue::SPtr findValue;
             auto error = X509FindValue::Create(X509FindType::FindByThumbprint, testCert.Thumbprint()->PrimaryToString(), findValue);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             // Load cert using given "X509FindValue" findValue
             CertContexts loadedCerts;
@@ -233,12 +258,12 @@ namespace Common
                 findValue,
                 loadedCerts);
 
-            VERIFY_IS_TRUE(error.IsSuccess(), L"GetCertificate call");
-            VERIFY_ARE_EQUAL2(loadedCerts.size(), 1);
+            expect(error.IsSuccess()) << "GetCertificate call" << fatal;
+            expect(loadedCerts.size() == 1) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(EncryptTestInternal) // Test with internal API
+    void Cases::EncryptTestInternal() // Test with internal API
     {
         InstallTestCertInScope testCert;
 
@@ -253,18 +278,18 @@ namespace Common
             cipherText);
 
         Trace.WriteInfo(TraceType, "EncryptText returned {0}", error);
-        VERIFY_ARE_EQUAL2(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         Trace.WriteInfo(TraceType, "ciphertext: {0}", cipherText);
 
         SecureString decrypted;
         error = CryptoUtility::DecryptText(cipherText, X509Default::StoreLocation(), decrypted);
         Trace.WriteInfo(TraceType, "DecryptText returned {0}", error);
         Trace.WriteInfo(TraceType, "decrypted: {0}", decrypted.GetPlaintext());
-        VERIFY_ARE_EQUAL2(error.ReadValue(), ErrorCodeValue::Success);
-        VERIFY_ARE_EQUAL2(decrypted.GetPlaintext(), plainText);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+        expect(decrypted.GetPlaintext() == plainText) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(EncryptTest) // Test with public API
+    void Cases::EncryptTest() // Test with public API
     {
         InstallTestCertInScope testCert;
 
@@ -278,7 +303,7 @@ namespace Common
             nullptr,
             encryptedResult.InitializationAddress());
         
-        VERIFY_ARE_EQUAL2(hr, 0);
+        expect(hr == 0) << fatal;
 
         ComPointer<IFabricStringResult> encryptedResult2;
         hr  = ::FabricEncryptText(
@@ -289,10 +314,10 @@ namespace Common
             nullptr,
             encryptedResult2.InitializationAddress());
         
-        VERIFY_ARE_EQUAL2(hr, 0);      
+        expect(hr == 0) << fatal;
 
         // two identical encrypt calls should produce different results
-        VERIFY_IS_TRUE(encryptedResult->get_String() != encryptedResult2->get_String());
+        expect(encryptedResult->get_String() != encryptedResult2->get_String()) << fatal;
         
         ComPointer<IFabricStringResult> decryptedResult;
         hr  = ::FabricDecryptText(
@@ -300,8 +325,8 @@ namespace Common
             X509Default::StoreLocation_Public(),
             decryptedResult.InitializationAddress());
         
-        VERIFY_ARE_EQUAL2(hr, 0);
-        VERIFY_ARE_EQUAL2(decryptedResult->get_String(), text);
+        expect(hr == 0) << fatal;
+        expect(decryptedResult->get_String() == text) << fatal;
 
         ComPointer<IFabricStringResult> decryptedResult2;
         hr  = ::FabricDecryptText(
@@ -309,8 +334,8 @@ namespace Common
             X509Default::StoreLocation_Public(),
             decryptedResult2.InitializationAddress());
         
-        VERIFY_ARE_EQUAL2(hr, 0);
-        VERIFY_ARE_EQUAL2(decryptedResult2->get_String(), text);     
+        expect(hr == 0) << fatal;
+        expect(decryptedResult2->get_String() == text) << fatal;
 
         ComPointer<IFabricStringResult> encryptedResult3;
         
@@ -325,10 +350,10 @@ namespace Common
             nullptr,
             encryptedResult3.InitializationAddress());
 
-        VERIFY_ARE_EQUAL2(hr, STRSAFE_E_INVALID_PARAMETER);
+        expect(hr == STRSAFE_E_INVALID_PARAMETER) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(LoadCertificateByAltSubjectName)
+    void Cases::LoadCertificateByAltSubjectName()
     {
         vector<wstring> subjectAltNames;
         subjectAltNames.push_back(L"TestDns");
@@ -361,15 +386,15 @@ namespace Common
                 X509FindValue::SPtr findValue;
                 wstring findValueString = L"2.5.29.17:3=" + searchString;
                 auto error = X509FindValue::Create(X509FindType::FindByExtension, findValueString, findValue);
-                VERIFY_IS_TRUE(error.IsSuccess());
-                VERIFY_IS_TRUE(VerfiyCertificateThumbprint(findValue, thumbprintStr));
+                expect(error.IsSuccess()) << fatal;
+                expect(VerfiyCertificateThumbprint(findValue, thumbprintStr)) << fatal;
             }
         }
     }
 
 #ifdef PLATFORM_UNIX
 
-    BOOST_AUTO_TEST_CASE(ValidPeriod)
+    void Cases::ValidPeriod()
     {
         auto now = DateTime::Now();
         auto expectedExpiry = now + InstallTestCertInScope::DefaultCertExpiry() - TimeSpan::FromMinutes(60*24);
@@ -382,13 +407,13 @@ namespace Common
         cryptoUtil.GetCertificateNotAfterDate(testCert.CertContext(), notAfter);
 
         Trace.WriteInfo(TraceType, "NotBefore = {0}, NotAfter = {1}, expectedExpiry = {2}", notBefore, notAfter, expectedExpiry);
-        BOOST_REQUIRE(notBefore <= now); 
-        BOOST_REQUIRE(expectedExpiry <= notAfter);
+        expect(notBefore <= now) << fatal;
+        expect(expectedExpiry <= notAfter) << fatal;
     }
 
 #else
     //LINUXTODO enable this test when setting algorithm is supported on Linux
-    BOOST_AUTO_TEST_CASE(EncryptTest_SetAlgorithm)
+    void Cases::EncryptTest_SetAlgorithm()
     {
         InstallTestCertInScope testCert;
 
@@ -402,7 +427,7 @@ namespace Common
             szOID_NIST_AES192_CBC, //LINUXTODO, need to define this?
             encryptedResult.InitializationAddress());
 
-        VERIFY_ARE_EQUAL2(hr, 0);
+        expect(hr == 0) << fatal;
 
         ComPointer<IFabricStringResult> decryptedResult;
         hr = ::FabricDecryptText(
@@ -410,11 +435,11 @@ namespace Common
             X509Default::StoreLocation_Public(),
             decryptedResult.InitializationAddress());
 
-        VERIFY_ARE_EQUAL2(hr, 0);
-        VERIFY_ARE_EQUAL2(decryptedResult->get_String(), text);
+        expect(hr == 0) << fatal;
+        expect(decryptedResult->get_String() == text) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(EncryptTest_CertFile)
+    void Cases::EncryptTest_CertFile()
     {
         const wstring certFileName = L"WinFabric-Test-SAN1-Alice.cer";
         wstring bins;
@@ -427,7 +452,7 @@ namespace Common
         {
             wstring certFileInBins = Path::Combine(bins, L"FabricUnitTests\\" + certFileName);
             // copy the binplaced certificate file
-            VERIFY_IS_TRUE(File::Copy(certFileInBins, certFileName).IsSuccess());
+            expect(File::Copy(certFileInBins, certFileName).IsSuccess()) << fatal;
         }
 
         ComPointer<IFabricStringResult> encryptedResult;
@@ -438,7 +463,7 @@ namespace Common
             nullptr,
             encryptedResult.InitializationAddress());
 
-        VERIFY_ARE_EQUAL2(hr, 0);
+        expect(hr == 0) << fatal;
 
         ComPointer<IFabricStringResult> decryptedResult;
         hr = ::FabricDecryptText(
@@ -446,8 +471,8 @@ namespace Common
             X509Default::StoreLocation_Public(),
             decryptedResult.InitializationAddress());
 
-        VERIFY_ARE_EQUAL2(hr, 0);
-        VERIFY_ARE_EQUAL2(decryptedResult->get_String(), text);
+        expect(hr == 0) << fatal;
+        expect(decryptedResult->get_String() == text) << fatal;
     }
 
     static PCRYPT_KEY_PROV_INFO GetKeyProvInfo(PCCERT_CONTEXT pCertContext)
@@ -461,17 +486,17 @@ namespace Common
           dwPropId,
           NULL,
           &cbData);
-        VERIFY_IS_TRUE(result == true);
+        expect(result == true) << fatal;
 
         pvData = (void*)malloc(cbData);
-        VERIFY_IS_TRUE(pvData != nullptr);
+        expect(pvData != nullptr) << fatal;
 
         result = CertGetCertificateContextProperty(
             pCertContext,
             dwPropId,
             pvData,
             &cbData);
-        VERIFY_IS_TRUE(result == true);
+        expect(result == true) << fatal;
 
         return (PCRYPT_KEY_PROV_INFO)pvData;
     }
@@ -484,11 +509,11 @@ namespace Common
             L"CN=" + commonName,
             fMachineKeyset,
             cert);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         PCRYPT_KEY_PROV_INFO pKeyProvInfo = GetKeyProvInfo(cert.get());
-        VERIFY_IS_TRUE(pKeyProvInfo != nullptr);
+        expect(pKeyProvInfo != nullptr) << fatal;
         bool isMachineKeyset = pKeyProvInfo->dwFlags & CRYPT_MACHINE_KEYSET;
-        VERIFY_IS_TRUE(isMachineKeyset == fMachineKeyset);
+        expect(isMachineKeyset == fMachineKeyset) << fatal;
 
         // Cleanup.
         // Destroy the key container and keys.
@@ -499,7 +524,7 @@ namespace Common
             pKeyProvInfo->pwszProvName,
             pKeyProvInfo->dwProvType,
             pKeyProvInfo->dwFlags | CRYPT_DELETEKEYSET);
-        VERIFY_IS_TRUE(result == true);
+        expect(result == true) << fatal;
 
         // Free pKeyProvInfo (allocated by GetKeyProvInfo).
         free(pKeyProvInfo);
@@ -508,7 +533,7 @@ namespace Common
         CertFreeCertificateContext(cert.get());
     }
 
-    BOOST_AUTO_TEST_CASE(CreateSelfSignedCertificate_Keyset)
+    void Cases::CreateSelfSignedCertificate_Keyset()
     {
         CreateSelfSignedCertificate_Keyset_Impl(GetNewCommonName(), true);
         CreateSelfSignedCertificate_Keyset_Impl(GetNewCommonName(), false);
@@ -516,7 +541,7 @@ namespace Common
 
 #endif
 
-    BOOST_AUTO_TEST_CASE(CrlOfflineErrCacheBasic)
+    void Cases::CrlOfflineErrCacheBasic()
     {
         auto& cache = CrlOfflineErrCache::GetDefault();
         cache.Test_Reset();
@@ -534,7 +559,7 @@ namespace Common
         });
 
         auto cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_IS_TRUE(cacheCopy.empty());
+        expect(cacheCopy.empty()) << fatal;
 
         auto offlineReported = make_shared<AutoResetEvent>(false);
         auto recoveryReported = make_shared<AutoResetEvent>(false);
@@ -565,76 +590,76 @@ namespace Common
 
         Trace.WriteInfo(TraceType, "test before AddError");
         uint testFlag = CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT;  
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "test after AddError");
         cache.AddError(*(c1.Thumbprint()), c1.CertContext(), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 1);
+        expect(cacheCopy.size() == 1) << fatal;
         auto iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
 
         auto masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "test duplicate AddError");
         cache.AddError(*(c1.Thumbprint()), c1.CertContext(), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 1);
+        expect(cacheCopy.size() == 1) << fatal;
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "wait for offline report");
-        VERIFY_IS_TRUE(offlineReported->WaitOne(TimeSpan::FromSeconds(10)));
+        expect(offlineReported->WaitOne(TimeSpan::FromSeconds(10))) << fatal;
         Trace.WriteInfo(TraceType, "wait for recovery report");
-        VERIFY_IS_TRUE(recoveryReported->WaitOne(TimeSpan::FromSeconds(10)));
+        expect(recoveryReported->WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
         Trace.WriteInfo(TraceType, "test after recovery report");
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "test AddError on both c1 and c2");
         cache.AddError(*(c1.Thumbprint()), c1.CertContext(), testFlag); 
         cache.AddError(*(c2.Thumbprint()), c2.CertContext(), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 2);
+        expect(cacheCopy.size() == 2) << fatal;
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "wait for offline report for both certs");
-        VERIFY_IS_TRUE(bothCertsAdded->WaitOne(TimeSpan::FromSeconds(10)));
+        expect(bothCertsAdded->WaitOne(TimeSpan::FromSeconds(10))) << fatal;
         Trace.WriteInfo(TraceType, "wait for recovery report");
-        VERIFY_IS_TRUE(recoveryReported->WaitOne(TimeSpan::FromSeconds(10)));
+        expect(recoveryReported->WaitOne(TimeSpan::FromSeconds(10))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CrlOfflineErrCacheOverflow)
+    void Cases::CrlOfflineErrCacheOverflow()
     {
         auto& cache = CrlOfflineErrCache::GetDefault();
         cache.Test_Reset();
@@ -649,7 +674,7 @@ namespace Common
         });
 
         auto cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_IS_TRUE(cacheCopy.empty());
+        expect(cacheCopy.empty()) << fatal;
 
         InstallTestCertInScope c1;
         InstallTestCertInScope c2;
@@ -669,39 +694,39 @@ namespace Common
         cache.AddError(*(c5.Thumbprint()), c5.CertContext(), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_IS_TRUE(cacheCopy.size() == config.CrlOfflineErrCacheCapacity);
+        expect(cacheCopy.size() == config.CrlOfflineErrCacheCapacity) << fatal;
 
         auto iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c4.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c5.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
 
         auto masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c4.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c5.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CrlOfflineErrCacheRemove)
+    void Cases::CrlOfflineErrCacheRemove()
     {
         auto& cache = CrlOfflineErrCache::GetDefault();
         cache.Test_Reset();
         KFinally([&] { cache.Test_Reset(); });
 
         auto cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_IS_TRUE(cacheCopy.empty());
+        expect(cacheCopy.empty()) << fatal;
 
         InstallTestCertInScope c1;
         InstallTestCertInScope c2;
@@ -709,12 +734,12 @@ namespace Common
 
         Trace.WriteInfo(TraceType, "test before AddError");
         uint testFlag = CERT_CHAIN_REVOCATION_CHECK_CHAIN;  
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true), testFlag);
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false), testFlag);
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true) == testFlag) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "test after AddError");
         cache.AddError(*(c1.Thumbprint()), c1.CertContext(), testFlag); 
@@ -722,24 +747,24 @@ namespace Common
         cache.AddError(*(c3.Thumbprint()), c3.CertContext(), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 3);
+        expect(cacheCopy.size() == 3) << fatal;
 
         auto iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
 
         auto masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "remove with 0");
         cache.TryRemoveError(*(c1.Thumbprint()), 0); 
@@ -747,93 +772,93 @@ namespace Common
         cache.TryRemoveError(*(c3.Thumbprint()), 0); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 3);
+        expect(cacheCopy.size() == 3) << fatal;
 
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "remove c1");
         cache.TryRemoveError(*(c1.Thumbprint()), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 2);
+        expect(cacheCopy.size() == 2) << fatal;
 
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "remove c3");
         cache.TryRemoveError(*(c3.Thumbprint()), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 1);
+        expect(cacheCopy.size() == 1) << fatal;
 
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "add c1 again");
         cache.AddError(*(c1.Thumbprint()), c1.CertContext(), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 2);
+        expect(cacheCopy.size() == 2) << fatal;
 
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "remove c1 c2 c3");
         cache.TryRemoveError(*(c1.Thumbprint()), testFlag); 
@@ -841,24 +866,24 @@ namespace Common
         cache.TryRemoveError(*(c3.Thumbprint()), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 0);
+        expect(cacheCopy.size() == 0) << fatal;
 
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
         Trace.WriteInfo(TraceType, "remove c1 c2 c3 again should not cause any issue");
         cache.TryRemoveError(*(c1.Thumbprint()), testFlag); 
@@ -866,34 +891,34 @@ namespace Common
         cache.TryRemoveError(*(c3.Thumbprint()), testFlag); 
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 0);
+        expect(cacheCopy.size() == 0) << fatal;
 
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, false) == testFlag) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
-        VERIFY_ARE_EQUAL2(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false), testFlag);
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
+        expect(cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, false) == testFlag) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CrlOfflineErrCacheConcurrent)
+    void Cases::CrlOfflineErrCacheConcurrent()
     {
         auto& cache = CrlOfflineErrCache::GetDefault();
         cache.Test_Reset();
         KFinally([&] { cache.Test_Reset(); });
 
         auto cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_IS_TRUE(cacheCopy.empty());
+        expect(cacheCopy.empty()) << fatal;
 
         InstallTestCertInScope c1;
         InstallTestCertInScope c2;
@@ -931,32 +956,32 @@ namespace Common
         }
 
         Trace.WriteInfo(TraceType, "wait for all add to complete"); 
-        VERIFY_IS_TRUE(allThreadsCompleted.WaitOne(TimeSpan::FromSeconds(6)));
+        expect(allThreadsCompleted.WaitOne(TimeSpan::FromSeconds(6))) << fatal;
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 5);
+        expect(cacheCopy.size() == 5) << fatal;
 
         auto iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c4.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
         iter = cacheCopy.find(*(c5.Thumbprint()));
-        VERIFY_IS_FALSE(iter == cacheCopy.cend());
+        expect(!(iter == cacheCopy.cend())) << fatal;
 
         auto masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c4.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c5.Thumbprint()), testFlag, true);
-        VERIFY_IS_FALSE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(!(CrlOfflineErrCache::CrlCheckingEnabled(masked))) << fatal;
 
         Trace.WriteInfo(TraceType, "remove in parallel"); 
         completedThreads.store(0);
@@ -985,96 +1010,96 @@ namespace Common
         }
 
         Trace.WriteInfo(TraceType, "wait for all remove to complete"); 
-        VERIFY_IS_TRUE(allThreadsCompleted.WaitOne(TimeSpan::FromSeconds(6)));
+        expect(allThreadsCompleted.WaitOne(TimeSpan::FromSeconds(6))) << fatal;
 
         cacheCopy = cache.Test_GetCacheCopy();
-        VERIFY_ARE_EQUAL2(cacheCopy.size(), 0);
+        expect(cacheCopy.size() == 0) << fatal;
 
         iter = cacheCopy.find(*(c1.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c2.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c3.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c4.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
         iter = cacheCopy.find(*(c5.Thumbprint()));
-        VERIFY_IS_TRUE(iter == cacheCopy.cend());
+        expect(iter == cacheCopy.cend()) << fatal;
 
         masked = cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c3.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c4.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
         masked = cache.MaskX509CertChainFlags(*(c5.Thumbprint()), testFlag, true);
-        VERIFY_IS_TRUE(CrlOfflineErrCache::CrlCheckingEnabled(masked));
+        expect(CrlOfflineErrCache::CrlCheckingEnabled(masked)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CryptoBitBlobTest)
+    void Cases::CryptoBitBlobTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         CryptoBitBlob bb;
-        VERIFY_IS_TRUE(bb.Data().size() == 0);
-        VERIFY_IS_TRUE(bb.UnusedBits() == 0);
-        VERIFY_IS_TRUE(bb == bb);
+        expect(bb.Data().size() == 0) << fatal;
+        expect(bb.UnusedBits() == 0) << fatal;
+        expect(bb == bb) << fatal;
 
         CryptoBitBlob bb2;
-        VERIFY_IS_TRUE(bb == bb2);
+        expect(bb == bb2) << fatal;
 
         CryptoBitBlob bb3;
-        VERIFY_IS_TRUE(bb3.Initialize(L"11 22 33").IsSuccess());
-        VERIFY_IS_TRUE(bb3.UnusedBits() == 0);
-        VERIFY_IS_FALSE(bb3 == bb);
+        expect(bb3.Initialize(L"11 22 33").IsSuccess()) << fatal;
+        expect(bb3.UnusedBits() == 0) << fatal;
+        expect(!(bb3 == bb)) << fatal;
 
         CryptoBitBlob bb4;
-        VERIFY_IS_TRUE(bb4.Initialize(L"112233").IsSuccess());
-        VERIFY_IS_TRUE(bb4.UnusedBits() == 0);
-        VERIFY_IS_TRUE(bb3 == bb4);
+        expect(bb4.Initialize(L"112233").IsSuccess()) << fatal;
+        expect(bb4.UnusedBits() == 0) << fatal;
+        expect(bb3 == bb4) << fatal;
 
         CryptoBitBlob bb5;
-        VERIFY_IS_TRUE(bb5.Initialize(L"2233").IsSuccess());
-        VERIFY_IS_TRUE(bb5.UnusedBits() == 0);
-        VERIFY_IS_FALSE(bb4 == bb5);
-        VERIFY_IS_FALSE(bb5 == bb);
+        expect(bb5.Initialize(L"2233").IsSuccess()) << fatal;
+        expect(bb5.UnusedBits() == 0) << fatal;
+        expect(!(bb4 == bb5)) << fatal;
+        expect(!(bb5 == bb)) << fatal;
 
         CryptoBitBlob bb6;
-        VERIFY_IS_TRUE(bb6.Initialize(L"112333").IsSuccess());
-        VERIFY_IS_TRUE(bb5.UnusedBits() == 0);
-        VERIFY_IS_FALSE(bb6 == bb4);
-        VERIFY_IS_FALSE(bb6 == bb5);
+        expect(bb6.Initialize(L"112333").IsSuccess()) << fatal;
+        expect(bb5.UnusedBits() == 0) << fatal;
+        expect(!(bb6 == bb4)) << fatal;
+        expect(!(bb6 == bb5)) << fatal;
 
         ByteBuffer buffer;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&bb6, buffer).IsSuccess());
+        expect(FabricSerializer::Serialize(&bb6, buffer).IsSuccess()) << fatal;
 
         CryptoBitBlob bb6d;
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(bb6d, buffer).IsSuccess());
-        VERIFY_IS_TRUE(bb6d == bb6);
+        expect(FabricSerializer::Deserialize(bb6d, buffer).IsSuccess()) << fatal;
+        expect(bb6d == bb6) << fatal;
 
         ByteBuffer buffer2;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&bb6d, buffer2).IsSuccess());
-        VERIFY_IS_TRUE(buffer == buffer2);
+        expect(FabricSerializer::Serialize(&bb6d, buffer2).IsSuccess()) << fatal;
+        expect(buffer == buffer2) << fatal;
 
 #ifndef PLATFORM_UNIX
 
         InstallTestCertInScope cert1(L"CN=cert1.CryptoBitBlobTest");
         CryptoBitBlob bb7(cert1.CertContext()->pCertInfo->SubjectPublicKeyInfo.PublicKey);
-        VERIFY_IS_TRUE(bb7.Data().size() > 0);
-        VERIFY_IS_FALSE(bb7 == bb6);
+        expect(bb7.Data().size() > 0) << fatal;
+        expect(!(bb7 == bb6)) << fatal;
 
         ByteBuffer buffer3;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&bb7, buffer3).IsSuccess());
+        expect(FabricSerializer::Serialize(&bb7, buffer3).IsSuccess()) << fatal;
 
         CryptoBitBlob bb7d;
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(bb7d, buffer3).IsSuccess());
-        VERIFY_IS_TRUE(bb7d == bb7);
+        expect(FabricSerializer::Deserialize(bb7d, buffer3).IsSuccess()) << fatal;
+        expect(bb7d == bb7) << fatal;
 
         ByteBuffer buffer4;
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&bb7d, buffer4).IsSuccess());
-        VERIFY_IS_TRUE(buffer3 == buffer4);
+        expect(FabricSerializer::Serialize(&bb7d, buffer4).IsSuccess()) << fatal;
+        expect(buffer3 == buffer4) << fatal;
 
         InstallTestCertInScope cert2(
             L"CN=cert2.CryptoBitBlobTest",
@@ -1084,39 +1109,39 @@ namespace Common
             L"cert2.CryptoBitBlobTest" /*non-default key container to generate a different key pair*/);
 
         CryptoBitBlob bb8(cert2.CertContext()->pCertInfo->SubjectPublicKeyInfo.PublicKey);
-        VERIFY_IS_TRUE(bb8 != bb7);
+        expect(bb8 != bb7) << fatal;
 
         CryptoBitBlob bb9(bb7);
-        VERIFY_IS_TRUE(bb9 == bb7);
+        expect(bb9 == bb7) << fatal;
 
         CryptoBitBlob bb10(move(bb7));
-        VERIFY_IS_TRUE(bb10.Data().size() > 0);
-        VERIFY_IS_TRUE(bb10 != bb7);
-        VERIFY_IS_TRUE(bb10 == bb9);
+        expect(bb10.Data().size() > 0) << fatal;
+        expect(bb10 != bb7) << fatal;
+        expect(bb10 == bb9) << fatal;
 
-        VERIFY_IS_TRUE(bb9 != bb8);
+        expect(bb9 != bb8) << fatal;
         bb9 = bb8;
-        VERIFY_IS_TRUE(bb9 == bb8);
+        expect(bb9 == bb8) << fatal;
 
         bb10 = move(bb8);
-        VERIFY_IS_TRUE(bb10 == bb9);
-        VERIFY_IS_TRUE(bb8 == bb);
-        VERIFY_IS_TRUE(bb10 != bb8);
+        expect(bb10 == bb9) << fatal;
+        expect(bb8 == bb) << fatal;
+        expect(bb10 != bb8) << fatal;
 
         CryptoBitBlob bb11, bb12, bb13;
         auto err = bb11.InitializeAsSignatureHash(cert1.CertContext());
-        VERIFY_IS_TRUE(err.IsSuccess());
+        expect(err.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "InitializeAsSignatureHash(cert1): {0}", bb11);
         err = bb12.InitializeAsSignatureHash(cert2.CertContext());
-        VERIFY_IS_TRUE(err.IsSuccess());
+        expect(err.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "InitializeAsSignatureHash(cert2): {0}", bb12);
 
-        VERIFY_IS_TRUE(bb11 != bb12);
+        expect(bb11 != bb12) << fatal;
 
         err = bb13.InitializeAsSignatureHash(cert1.CertContext());
-        VERIFY_IS_TRUE(err.IsSuccess());
+        expect(err.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "InitializeAsSignatureHash(cert1): {0}", bb13);
-        VERIFY_IS_TRUE(bb11 == bb13);
+        expect(bb11 == bb13) << fatal;
 
         X509FindValue::SPtr findValue;
         err = X509FindValue::Create(X509FindType::FindBySubjectName, L"GlobalSign", findValue);
@@ -1135,13 +1160,44 @@ namespace Common
         CryptoBitBlob bb15;
         err = bb15.InitializeAsSignatureHash(hostCert.get());
         Trace.WriteInfo(TraceType, "InitializeAsSignatureHash(GlobalSign): {0}", bb15);
-        VERIFY_IS_TRUE(bb15.Data().size() > 20); // SHA1 is deprecated, signature hash size should be larger
+        expect(bb15.Data().size() > 20) << fatal; // SHA1 is deprecated, signature hash size should be larger
 #endif
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"CryptoSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator/;
+#ifdef PLATFORM_UNIX
+        boost::ut::tag("manual") / "CryptoSuite/InstallPem"_test = [] { Cases().InstallPem(); };
+        boost::ut::tag("manual") / "CryptoSuite/InstallCrtPrv"_test = [] { Cases().InstallCrtPrv(); };
+#endif
+        "CryptoSuite/PublicKey"_test = [] { Cases().PublicKey(); };
+        "CryptoSuite/LoadCertificateByThumbprint"_test = [] { Cases().LoadCertificateByThumbprint(); };
+        "CryptoSuite/LoadCertificateBySubjectName"_test = [] { Cases().LoadCertificateBySubjectName(); };
+        "CryptoSuite/LoadCertificateByCommonName"_test = [] { Cases().LoadCertificateByCommonName(); };
+        "CryptoSuite/MatchCountTest"_test = [] { Cases().MatchCountTest(); };
+        "CryptoSuite/EncryptTestInternal"_test = [] { Cases().EncryptTestInternal(); };
+        "CryptoSuite/EncryptTest"_test = [] { Cases().EncryptTest(); };
+        "CryptoSuite/LoadCertificateByAltSubjectName"_test = [] { Cases().LoadCertificateByAltSubjectName(); };
+#ifdef PLATFORM_UNIX
+        "CryptoSuite/ValidPeriod"_test = [] { Cases().ValidPeriod(); };
+#endif
+#ifdef PLATFORM_UNIX
+#else
+        "CryptoSuite/EncryptTest_SetAlgorithm"_test = [] { Cases().EncryptTest_SetAlgorithm(); };
+        "CryptoSuite/EncryptTest_CertFile"_test = [] { Cases().EncryptTest_CertFile(); };
+        "CryptoSuite/CreateSelfSignedCertificate_Keyset"_test = [] { Cases().CreateSelfSignedCertificate_Keyset(); };
+#endif
+        "CryptoSuite/CrlOfflineErrCacheBasic"_test = [] { Cases().CrlOfflineErrCacheBasic(); };
+        "CryptoSuite/CrlOfflineErrCacheOverflow"_test = [] { Cases().CrlOfflineErrCacheOverflow(); };
+        "CryptoSuite/CrlOfflineErrCacheRemove"_test = [] { Cases().CrlOfflineErrCacheRemove(); };
+        "CryptoSuite/CrlOfflineErrCacheConcurrent"_test = [] { Cases().CrlOfflineErrCacheConcurrent(); };
+        "CryptoSuite/CryptoBitBlobTest"_test = [] { Cases().CryptoBitBlobTest(); };
+    };
+    }
 
     bool CryptoUtilityTest::CreateAndVerfiyCertificateThumbprint(wstring const subjectName, X509FindValue::SPtr findValue)
     {
@@ -1168,8 +1224,8 @@ namespace Common
             findValue,
             loadedCert);
 
-        VERIFY_IS_TRUE(error.IsSuccess(), L"GetCertificate call");
-        VERIFY_IS_TRUE(loadedCert, L"assert that loaded cert is not null");
+        expect(error.IsSuccess()) << "GetCertificate call" << fatal;
+        expect(static_cast<bool>(loadedCert)) << "assert that loaded cert is not null" << fatal;
         return VerfiyCertificateThumbprint((CertContext*)loadedCert.get(), expectedThumbprintStr);
     }
 
@@ -1177,14 +1233,14 @@ namespace Common
     {
         Thumbprint loadedThumbprint;
         auto error = loadedThumbprint.Initialize(loadedCert);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         Thumbprint expectedThumbprint;
         error = expectedThumbprint.Initialize(expectedThumbprintStr);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         // Verify the certificate thumbprint matches.
-        VERIFY_ARE_EQUAL2(loadedThumbprint, expectedThumbprint);
+        expect(loadedThumbprint == expectedThumbprint) << fatal;
         return true;
     }
 
@@ -1210,12 +1266,12 @@ namespace Common
         auto thumbprintStr = testCert.Thumbprint()->PrimaryToString();
         X509FindValue::SPtr findValue;
         auto error = X509FindValue::Create(X509FindType::FindByThumbprint, thumbprintStr, findValue);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(VerfiyCertificateThumbprint(findValue, thumbprintStr));
+        expect(error.IsSuccess()) << fatal;
+        expect(VerfiyCertificateThumbprint(findValue, thumbprintStr)) << fatal;
 
         error = X509FindValue::Create(X509FindType::FindBySubjectName, subjectName, findValue);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(VerfiyCertificateThumbprint(findValue, thumbprintStr));
+        expect(error.IsSuccess()) << fatal;
+        expect(VerfiyCertificateThumbprint(findValue, thumbprintStr)) << fatal;
 
         PrivKeyContext privKey;
         
@@ -1228,14 +1284,14 @@ namespace Common
         unique_ptr<char[]> buf(new char[buflen]);
         struct passwd pwbuf, *pwbufp;
         auto errorCode = getpwuid_r(uid, &pwbuf, buf.get(), buflen, &pwbufp);
-        VERIFY_IS_TRUE(errorCode == 0);
+        expect(errorCode == 0) << fatal;
         auto homeDirectory = StringUtility::Utf8ToUtf16(pwbufp->pw_dir);
         auto corePfxPathw = StringUtility::Utf16ToUtf8(Path::Combine(homeDirectory + L"/.dotnet/corefx/cryptography/x509stores/my", corePfxPath + L".pfx"));
         KFinally ([&corePfxPathw] { std::remove(corePfxPathw.c_str()); });
         error = cryptoUtil.InstallCoreFxCertificate(pwbufp->pw_name, testCert.X509ContextRef());
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         error = cryptoUtil.ReadPrivateKey(corePfxPathw, privKey);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         auto x509Folder = SecurityConfig::GetConfig().X509Folder;
         SecurityConfig::GetConfig().X509Folder = "NoSuchFolder"; // Pollute default to test explicit loading path
@@ -1245,23 +1301,23 @@ namespace Common
         wstring pathw;
         StringUtility::Utf8ToUtf16(path, pathw);
         error = X509FindValue::Create(X509FindType::FindByThumbprint, L"", findValue); //find value to match "anything"
-        VERIFY_ARE_EQUAL2(error.ReadValue(), ErrorCodeValue::Success);
-        VERIFY_IS_TRUE(VerfiyCertificateThumbprint(findValue, thumbprintStr, pathw));
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+        expect(VerfiyCertificateThumbprint(findValue, thumbprintStr, pathw)) << fatal;
 
         error = X509FindValue::Create(X509FindType::FindBySubjectName, nullptr, findValue); //find value to match "anything"
-        VERIFY_ARE_EQUAL2(error.ReadValue(), ErrorCodeValue::Success);
-        VERIFY_IS_TRUE(VerfiyCertificateThumbprint(findValue, thumbprintStr, pathw));
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+        expect(VerfiyCertificateThumbprint(findValue, thumbprintStr, pathw)) << fatal;
 
         auto const folderw = Path::GetDirectoryName(pathw);
         error = X509FindValue::Create(X509FindType::FindByThumbprint, thumbprintStr, findValue);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "test with explicit certificate folder {0} and find value {1}", folderw, *findValue);
-        VERIFY_IS_TRUE(VerfiyCertificateThumbprint(findValue, thumbprintStr, folderw));
+        expect(VerfiyCertificateThumbprint(findValue, thumbprintStr, folderw)) << fatal;
 
         error = X509FindValue::Create(X509FindType::FindBySubjectName, subjectName, findValue);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "test with explicit certificate folder {0} and find value {1}", folderw, *findValue);
-        VERIFY_IS_TRUE(VerfiyCertificateThumbprint(findValue, thumbprintStr, folderw));
+        expect(VerfiyCertificateThumbprint(findValue, thumbprintStr, folderw)) << fatal;
         Trace.WriteInfo(TraceType, "InstallTest completed");
     }
 #endif

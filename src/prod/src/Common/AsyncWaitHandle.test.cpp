@@ -10,17 +10,19 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
-    BOOST_AUTO_TEST_SUITE2(AsyncWaitHandleTest)
+    Common::StringLiteral const TraceType("AsyncWaitHandleTest");
+    namespace AsyncWaitHandleTest
+    {
 
-    BOOST_AUTO_TEST_CASE(TestManualResetEvent)
+    static void TestManualResetEvent()
     {
         AsyncManualResetEvent manualResetEvent;
 
@@ -30,23 +32,23 @@ namespace Common
             [&manualResetEvent, &resultEvent] (AsyncOperationSPtr const & op)
             {
                 ErrorCode result = manualResetEvent.EndWaitOne(op);
-                VERIFY_IS_TRUE(result.IsSuccess());
+                expect(result.IsSuccess()) << fatal;
                 resultEvent.Set();
             },
             AsyncOperationSPtr());
 
         manualResetEvent.Set();
 
-        BOOST_REQUIRE(resultEvent.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(resultEvent.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
 
-        VERIFY_IS_TRUE(manualResetEvent.IsSet());
+        expect(manualResetEvent.IsSet()) << fatal;
 
-        VERIFY_IS_TRUE(manualResetEvent.Reset().IsSuccess());
+        expect(manualResetEvent.Reset().IsSuccess()) << fatal;
 
-        VERIFY_IS_FALSE(manualResetEvent.IsSet());
+        expect(!(manualResetEvent.IsSet())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestAutoResetEvent)
+    static void TestAutoResetEvent()
     {
         auto autoResetEvent = std::make_shared<AsyncAutoResetEvent>();
 
@@ -56,37 +58,37 @@ namespace Common
             [autoResetEvent, &resultEvent] (AsyncOperationSPtr const & op)
             {
                 ErrorCode result = autoResetEvent->EndWaitOne(op);
-                VERIFY_IS_TRUE(result.IsSuccess());
+                expect(result.IsSuccess()) << fatal;
                 resultEvent.Set();
             },
             AsyncOperationSPtr());
 
         autoResetEvent->Set();
 
-        BOOST_REQUIRE(resultEvent.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(resultEvent.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
 
-        VERIFY_IS_FALSE(autoResetEvent->IsSet());
+        expect(!(autoResetEvent->IsSet())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AsyncWaitHandleSyncTest)
+    static void AsyncWaitHandleSyncTest()
     {
         AsyncWaitHandle<true> waitHandle;
 
-        VERIFY_IS_TRUE(waitHandle.Set().IsSuccess());
+        expect(waitHandle.Set().IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(waitHandle.IsSet());
+        expect(waitHandle.IsSet()) << fatal;
 
-        VERIFY_IS_TRUE(waitHandle.WaitOne());
+        expect(waitHandle.WaitOne()) << fatal;
 
-        VERIFY_IS_TRUE(waitHandle.Reset().IsSuccess());
+        expect(waitHandle.Reset().IsSuccess()) << fatal;
 
-        VERIFY_IS_FALSE(waitHandle.IsSet());
+        expect(!(waitHandle.IsSet())) << fatal;
 
         ErrorCode waitResult = waitHandle.Wait(TimeSpan::FromSeconds(1));
-        VERIFY_IS_TRUE(waitResult.ReadValue() == ErrorCodeValue::Timeout);
+        expect(waitResult.ReadValue() == ErrorCodeValue::Timeout) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AsyncWaitHandleBasicAsyncTest)
+    static void AsyncWaitHandleBasicAsyncTest()
     {
         AsyncWaitHandle<true> asyncWaitHandle;
 
@@ -96,17 +98,17 @@ namespace Common
             [&asyncWaitHandle, &resultEvent] (AsyncOperationSPtr const & op)
             {
                 ErrorCode result = asyncWaitHandle.EndWaitOne(op);
-                VERIFY_IS_TRUE(result.IsSuccess());
+                expect(result.IsSuccess()) << fatal;
                 resultEvent.Set();
             },
             AsyncOperationSPtr());
 
         asyncWaitHandle.Set();
 
-        BOOST_REQUIRE(resultEvent.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(resultEvent.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AsyncWaitHandleAsyncTimeoutTest)
+    static void AsyncWaitHandleAsyncTimeoutTest()
     {
         AsyncWaitHandle<true> asyncWaitHandle;
 
@@ -116,12 +118,12 @@ namespace Common
             [&asyncWaitHandle, &resultEvent] (AsyncOperationSPtr const & op)
             {
                 ErrorCode result = asyncWaitHandle.EndWaitOne(op);
-                VERIFY_IS_TRUE(result.ReadValue() == ErrorCodeValue::Timeout);
+                expect(result.ReadValue() == ErrorCodeValue::Timeout) << fatal;
                 resultEvent.Set();
             },
             AsyncOperationSPtr());
 
-        BOOST_REQUIRE(resultEvent.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(resultEvent.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
     }
 
     template <bool ManualReset> void AsyncWaitHandleDestructInCallback()
@@ -138,7 +140,7 @@ namespace Common
                 callbackCanStart.WaitOne(); 
                 Trace.WriteInfo(TraceType, "callback starting action");
                 ErrorCode result = wh->EndWaitOne(op);
-                VERIFY_IS_TRUE(result.IsSuccess());
+                expect(result.IsSuccess()) << fatal;
                 wh.reset();
                 resultEvent.Set();
                 Trace.WriteInfo(TraceType, "leaving callback");
@@ -150,22 +152,22 @@ namespace Common
         wh.reset();
         callbackCanStart.Set();
 
-        BOOST_REQUIRE(resultEvent.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(resultEvent.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
  
     }
 
-    BOOST_AUTO_TEST_CASE(ManualResetAsyncWaitHandleDestructInCallback)
+    static void ManualResetAsyncWaitHandleDestructInCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AsyncWaitHandleDestructInCallback<true>();
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoResetAsyncWaitHandleDestructInCallback)
+    static void AutoResetAsyncWaitHandleDestructInCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AsyncWaitHandleDestructInCallback<false>();
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     template <bool ManualReset> void AsyncWaitHandleDestructRaceCallback()
@@ -182,7 +184,7 @@ namespace Common
                 callbackCanStart.WaitOne(); 
                 Trace.WriteInfo(TraceType, "callback starting action");
                 ErrorCode result = op->End(op);
-                VERIFY_IS_TRUE(result.IsSuccess());
+                expect(result.IsSuccess()) << fatal;
                 resultEvent.Set();
                 Trace.WriteInfo(TraceType, "leaving callback");
             },
@@ -193,21 +195,21 @@ namespace Common
         wh.reset();
         callbackCanStart.Set();
 
-        BOOST_REQUIRE(resultEvent.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(resultEvent.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ManualResetAsyncWaitHandleDestructRaceCallback)
+    static void ManualResetAsyncWaitHandleDestructRaceCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AsyncWaitHandleDestructRaceCallback<true>();
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoResetAsyncWaitHandleDestructRaceCallback)
+    static void AutoResetAsyncWaitHandleDestructRaceCallback()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AsyncWaitHandleDestructRaceCallback<false>();
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
     template <bool ManualReset> void AsyncWaitHandleSetBeforeWait()
@@ -220,27 +222,42 @@ namespace Common
             [&asyncWaitHandle, &resultEvent] (AsyncOperationSPtr const & op)
             {
                 ErrorCode result = asyncWaitHandle.EndWaitOne(op);
-                VERIFY_IS_TRUE(result.IsSuccess());
+                expect(result.IsSuccess()) << fatal;
                 resultEvent.Set();
             },
             AsyncOperationSPtr());
 
-        BOOST_REQUIRE(resultEvent.WaitOne(TimeSpan::FromSeconds(60)));
+        expect(resultEvent.WaitOne(TimeSpan::FromSeconds(60))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ManualResetAsyncWaitHandleSetBeforeWait)
+    static void ManualResetAsyncWaitHandleSetBeforeWait()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AsyncWaitHandleSetBeforeWait<true>();
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoResetAsyncWaitHandleSetBeforeWait)
+    static void AutoResetAsyncWaitHandleSetBeforeWait()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         AsyncWaitHandleSetBeforeWait<false>();
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"AsyncWaitHandleTest"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "AsyncWaitHandleTest/TestManualResetEvent"_test = TestManualResetEvent;
+        "AsyncWaitHandleTest/TestAutoResetEvent"_test = TestAutoResetEvent;
+        "AsyncWaitHandleTest/AsyncWaitHandleSyncTest"_test = AsyncWaitHandleSyncTest;
+        "AsyncWaitHandleTest/AsyncWaitHandleBasicAsyncTest"_test = AsyncWaitHandleBasicAsyncTest;
+        "AsyncWaitHandleTest/AsyncWaitHandleAsyncTimeoutTest"_test = AsyncWaitHandleAsyncTimeoutTest;
+        "AsyncWaitHandleTest/ManualResetAsyncWaitHandleDestructInCallback"_test = ManualResetAsyncWaitHandleDestructInCallback;
+        "AsyncWaitHandleTest/AutoResetAsyncWaitHandleDestructInCallback"_test = AutoResetAsyncWaitHandleDestructInCallback;
+        "AsyncWaitHandleTest/ManualResetAsyncWaitHandleDestructRaceCallback"_test = ManualResetAsyncWaitHandleDestructRaceCallback;
+        "AsyncWaitHandleTest/AutoResetAsyncWaitHandleDestructRaceCallback"_test = AutoResetAsyncWaitHandleDestructRaceCallback;
+        "AsyncWaitHandleTest/ManualResetAsyncWaitHandleSetBeforeWait"_test = ManualResetAsyncWaitHandleSetBeforeWait;
+        "AsyncWaitHandleTest/AutoResetAsyncWaitHandleSetBeforeWait"_test = AutoResetAsyncWaitHandleSetBeforeWait;
+    };
+    }
 } // end namespace Common

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncWorkJobItem.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/AsyncWaitHandle.h"
@@ -20,21 +19,16 @@ import opensf.common.formatting;
 using namespace std;
 using namespace Common;
 
-uint64 AsyncWorkJobItem::GlobalSequenceNumber = 0;
+static std::atomic<uint64> globalSequenceNumber{0};
 
 AsyncWorkJobItem::AsyncWorkJobItem()
-    : state_(AsyncWorkJobItemState::NotStarted)
-    , sequenceNumber_(InterlockedIncrement64((volatile LONGLONG*) &GlobalSequenceNumber))
-    , enqueuedTime_(Stopwatch::Now())
-    , workTimeout_(TimeSpan::MaxValue)
-    , jobQueueCallback_()
-    , beginWorkDone_(make_unique<AsyncManualResetEvent>())
+    : AsyncWorkJobItem(TimeSpan::MaxValue)
 {
 }
 
 AsyncWorkJobItem::AsyncWorkJobItem(TimeSpan const workTimeout)
     : state_(AsyncWorkJobItemState::NotStarted)
-    , sequenceNumber_(InterlockedIncrement64((volatile LONGLONG*) &GlobalSequenceNumber))
+    , sequenceNumber_(++globalSequenceNumber)
     , enqueuedTime_(Stopwatch::Now())
     , workTimeout_(workTimeout)
     , jobQueueCallback_()

@@ -5,7 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -203,17 +203,37 @@ protected:
     ScenarioTest & GetScenarioTest() { return Test; }
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestHostingAdapterSuite,TestHostingAdapter)
+namespace TestHostingAdapterSuite
+{
+struct Cases : TestHostingAdapter
+{
+    void TerminateActsAsPassThroughTest();
+    void ActivationContextIsPassedInDuringFind();
+    void ServiceTypeRegistrationIfExclusiveFTNotPresent();
+    void ServiceTypeRegistrationWorksIsAddedForFTInPresenceOfExclusiveMode();
+    void ServiceTypeRegistrationWorksIsAddedForSharedInPresenceOfExclusiveMode();
+    void ServiceTypeIgnoreFTTest();
+    void AppHostDownStalenessChecks();
+    void RuntimeDownStalenessChecks();
+    void ServiceTypeRegisteredStalenessChecks();
+    void ServiceTypeRegisteredIsIgnoredIfNodeIsDeactivated();
+    void ServiceTypeRegisteredEnqueuesOnlyJobItemsForAffectedFT();
+    void AppHostDownEnqueuesJobItemsOnlyForImpactedFT();
+    void RuntimeDownEnqueuesJobItemsOnlyForImpactedFT();
+    void AppHostDown_CommitFailure_ShouldFailfast();
+    void RuntimeDown_CommitFailure_ShouldFailfast();
+};
 
-BOOST_AUTO_TEST_CASE(TerminateActsAsPassThroughTest)
+void Cases::TerminateActsAsPassThroughTest()
 {
     TestRunner(L"SP1");
     GetScenarioTest().ValidateTerminateCall(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(ActivationContextIsPassedInDuringFind)
+void Cases::ActivationContextIsPassedInDuringFind()
 {
     ScenarioTestHolder holder;
     auto & test = Test;
@@ -229,7 +249,7 @@ BOOST_AUTO_TEST_CASE(ActivationContextIsPassedInDuringFind)
     Verify::AreEqual(ft.FailoverUnitId.Guid, actual.ActivationGuid, L"ActivationGuid");
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeRegistrationIfExclusiveFTNotPresent)
+void Cases::ServiceTypeRegistrationIfExclusiveFTNotPresent()
 {
     ScenarioTestHolder holder;
     auto & test = Test;
@@ -239,7 +259,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeRegistrationIfExclusiveFTNotPresent)
     test.ProcessServiceTypeRegisteredAndDrain(L"SL1Iso");
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeRegistrationWorksIsAddedForFTInPresenceOfExclusiveMode)
+void Cases::ServiceTypeRegistrationWorksIsAddedForFTInPresenceOfExclusiveMode()
 {
     ScenarioTestHolder holder;
     auto & test = Test;
@@ -251,7 +271,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeRegistrationWorksIsAddedForFTInPresenceOfExclusi
     VerifyServiceTypeRegistered(test, { L"SL1Iso" }, { L"SL1Iso2", L"SL1", L"SL1a" });
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeRegistrationWorksIsAddedForSharedInPresenceOfExclusiveMode)
+void Cases::ServiceTypeRegistrationWorksIsAddedForSharedInPresenceOfExclusiveMode()
 {
     ScenarioTestHolder holder;
     auto & test = Test;
@@ -263,7 +283,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeRegistrationWorksIsAddedForSharedInPresenceOfExc
     VerifyServiceTypeRegistered(test, { L"SL1", L"SL1a" }, { L"SL1Iso", L"SL1Iso2" });
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeIgnoreFTTest)
+void Cases::ServiceTypeIgnoreFTTest()
 {
     // FT is closed
     ServiceTypeRegisteredIsIgnoredForFTTestHelper(L"FT is closed", L"SP1", L"C None 000/000/411 1:1 -", L"SP1");
@@ -274,7 +294,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeIgnoreFTTest)
     ServiceTypeRegisteredIsIgnoredForFTTestHelper(L"SP but Up", L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]", L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownStalenessChecks)
+void Cases::AppHostDownStalenessChecks()
 {
     AppHostHelper(L"Open FMAndNotFMM", RALifeCycleState::Open, true, false, true);
     AppHostHelper(L"Open FMAndFMM", RALifeCycleState::Open, true, true, true);
@@ -288,7 +308,7 @@ BOOST_AUTO_TEST_CASE(AppHostDownStalenessChecks)
 
     AppHostHelper(L"Closed NotFMAndNotFMM", RALifeCycleState::Closed, false, false, false);
 }
-BOOST_AUTO_TEST_CASE(RuntimeDownStalenessChecks)
+void Cases::RuntimeDownStalenessChecks()
 {
     RuntimeHelper(L"Open FMAndNotFMM", RALifeCycleState::Open, true, false, true);
     RuntimeHelper(L"Open FMAndFMM", RALifeCycleState::Open, true, true, true);
@@ -303,7 +323,7 @@ BOOST_AUTO_TEST_CASE(RuntimeDownStalenessChecks)
     RuntimeHelper(L"Closed NotFMAndNotFMM", RALifeCycleState::Closed, false, false, false);
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeRegisteredStalenessChecks)
+void Cases::ServiceTypeRegisteredStalenessChecks()
 {
     ServiceTypeRegistrationHelper(L"Open FMAndNotFMM", RALifeCycleState::Open, true, false, true);
     ServiceTypeRegistrationHelper(L"Open FMAndFMM", RALifeCycleState::Open, true, true, true);
@@ -318,7 +338,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeRegisteredStalenessChecks)
     ServiceTypeRegistrationHelper(L"Closed NotFMAndNotFMM", RALifeCycleState::Closed, false, false, false);
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeRegisteredIsIgnoredIfNodeIsDeactivated)
+void Cases::ServiceTypeRegisteredIsIgnoredIfNodeIsDeactivated()
 {
     ScenarioTestHolder holder;
 
@@ -332,7 +352,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeRegisteredIsIgnoredIfNodeIsDeactivated)
     test.ValidateFT(L"SP1", L"O None 000/000/411 1:1 - [N/N/P RD D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ServiceTypeRegisteredEnqueuesOnlyJobItemsForAffectedFT)
+void Cases::ServiceTypeRegisteredEnqueuesOnlyJobItemsForAffectedFT()
 {
     ScenarioTestHolder holder;
 
@@ -351,7 +371,7 @@ BOOST_AUTO_TEST_CASE(ServiceTypeRegisteredEnqueuesOnlyJobItemsForAffectedFT)
     test.DrainJobQueues();
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownEnqueuesJobItemsOnlyForImpactedFT)
+void Cases::AppHostDownEnqueuesJobItemsOnlyForImpactedFT()
 {
     ScenarioTestHolder holder;
 
@@ -370,7 +390,7 @@ BOOST_AUTO_TEST_CASE(AppHostDownEnqueuesJobItemsOnlyForImpactedFT)
     test.DrainJobQueues();
 }
 
-BOOST_AUTO_TEST_CASE(RuntimeDownEnqueuesJobItemsOnlyForImpactedFT)
+void Cases::RuntimeDownEnqueuesJobItemsOnlyForImpactedFT()
 {
     ScenarioTestHolder holder;
 
@@ -390,19 +410,38 @@ BOOST_AUTO_TEST_CASE(RuntimeDownEnqueuesJobItemsOnlyForImpactedFT)
     test.DrainJobQueues();
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDown_CommitFailure_ShouldFailfast)
+void Cases::AppHostDown_CommitFailure_ShouldFailfast()
 {
     CommitFailureTestHelper(false, 1);
 }
 
-BOOST_AUTO_TEST_CASE(RuntimeDown_CommitFailure_ShouldFailfast)
+void Cases::RuntimeDown_CommitFailure_ShouldFailfast()
 {
     // runtime down does not commit
     CommitFailureTestHelper(true, 0);
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestHostingAdapterSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestHostingAdapterSuite/TerminateActsAsPassThroughTest"_test = [] { Cases().TerminateActsAsPassThroughTest(); };
+    "StateMachine/TestHostingAdapterSuite/ActivationContextIsPassedInDuringFind"_test = [] { Cases().ActivationContextIsPassedInDuringFind(); };
+    "StateMachine/TestHostingAdapterSuite/ServiceTypeRegistrationIfExclusiveFTNotPresent"_test = [] { Cases().ServiceTypeRegistrationIfExclusiveFTNotPresent(); };
+    "StateMachine/TestHostingAdapterSuite/ServiceTypeRegistrationWorksIsAddedForFTInPresenceOfExclusiveMode"_test = [] { Cases().ServiceTypeRegistrationWorksIsAddedForFTInPresenceOfExclusiveMode(); };
+    "StateMachine/TestHostingAdapterSuite/ServiceTypeRegistrationWorksIsAddedForSharedInPresenceOfExclusiveMode"_test = [] { Cases().ServiceTypeRegistrationWorksIsAddedForSharedInPresenceOfExclusiveMode(); };
+    "StateMachine/TestHostingAdapterSuite/ServiceTypeIgnoreFTTest"_test = [] { Cases().ServiceTypeIgnoreFTTest(); };
+    "StateMachine/TestHostingAdapterSuite/AppHostDownStalenessChecks"_test = [] { Cases().AppHostDownStalenessChecks(); };
+    "StateMachine/TestHostingAdapterSuite/RuntimeDownStalenessChecks"_test = [] { Cases().RuntimeDownStalenessChecks(); };
+    "StateMachine/TestHostingAdapterSuite/ServiceTypeRegisteredStalenessChecks"_test = [] { Cases().ServiceTypeRegisteredStalenessChecks(); };
+    "StateMachine/TestHostingAdapterSuite/ServiceTypeRegisteredIsIgnoredIfNodeIsDeactivated"_test = [] { Cases().ServiceTypeRegisteredIsIgnoredIfNodeIsDeactivated(); };
+    "StateMachine/TestHostingAdapterSuite/ServiceTypeRegisteredEnqueuesOnlyJobItemsForAffectedFT"_test = [] { Cases().ServiceTypeRegisteredEnqueuesOnlyJobItemsForAffectedFT(); };
+    "StateMachine/TestHostingAdapterSuite/AppHostDownEnqueuesJobItemsOnlyForImpactedFT"_test = [] { Cases().AppHostDownEnqueuesJobItemsOnlyForImpactedFT(); };
+    "StateMachine/TestHostingAdapterSuite/RuntimeDownEnqueuesJobItemsOnlyForImpactedFT"_test = [] { Cases().RuntimeDownEnqueuesJobItemsOnlyForImpactedFT(); };
+    "StateMachine/TestHostingAdapterSuite/AppHostDown_CommitFailure_ShouldFailfast"_test = [] { Cases().AppHostDown_CommitFailure_ShouldFailfast(); };
+    "StateMachine/TestHostingAdapterSuite/RuntimeDown_CommitFailure_ShouldFailfast"_test = [] { Cases().RuntimeDown_CommitFailure_ShouldFailfast(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 

@@ -10,12 +10,13 @@
 #include "Common/Thumbprint.h"
 #include "Common/TimeSpan.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/CryptoTest.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -31,9 +32,17 @@ namespace Common
         SecurityTestSetup securityTestSetup_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE2(AccountHelperSuite, AccountHelperTest);
+    Common::StringLiteral const TraceType("AccountHelperSuite");
+    namespace AccountHelperSuite
+    {
+    struct Cases : AccountHelperTest
+    {
+        void GeneratePwd();
+        void GeneratePwdFromX509();
+        void GetAccountNamesFromX509CommonName();
+    };
 
-    BOOST_AUTO_TEST_CASE(GeneratePwd)
+    void Cases::GeneratePwd()
     {
         const wstring accountName = L"redmond\testAccount";
         const SecureString testSecret(L"test secret");
@@ -44,8 +53,8 @@ namespace Common
             password); 
 
         Trace.WriteInfo(TraceType, "errorCode={0}, password='{1}'", error, password);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(!password.IsEmpty());
+        expect(error.IsSuccess()) << fatal;
+        expect(!password.IsEmpty()) << fatal;
 
         SecureString password2;
         error = AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
@@ -54,11 +63,11 @@ namespace Common
             password2); 
 
         Trace.WriteInfo(TraceType, "errorCode={0}, password2='{1}'", error, password2);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_ARE_EQUAL2(password, password2);
+        expect(error.IsSuccess()) << fatal;
+        expect(password == password2) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GeneratePwdFromX509)
+    void Cases::GeneratePwdFromX509()
     {
         InstallTestCertInScope testCert;
         
@@ -74,8 +83,8 @@ namespace Common
             password); 
 
         Trace.WriteInfo(TraceType, "errorCode={0}, password='{1}'", error, password);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(!password.IsEmpty());
+        expect(error.IsSuccess()) << fatal;
+        expect(!password.IsEmpty()) << fatal;
 
         SecureString password2;
         error = AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
@@ -87,11 +96,11 @@ namespace Common
             password2); 
 
         Trace.WriteInfo(TraceType, "errorCode={0}, password2='{1}'", error, password2);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_ARE_EQUAL2(password, password2);
+        expect(error.IsSuccess()) << fatal;
+        expect(password == password2) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GetAccountNamesFromX509CommonName)
+    void Cases::GetAccountNamesFromX509CommonName()
     {
         // Install a certificate with a specified common name
         wstring commonName = wformatString("GetCnAccountNamesTest{0}", Guid::NewGuid());
@@ -102,9 +111,9 @@ namespace Common
         auto error = CryptoUtility::GetCertificateCommonName(
             testCert.CertContext(),
             actualCommonName);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_ARE_EQUAL(testCert.SubjectName(), subjectName);
-        VERIFY_ARE_EQUAL(commonName, actualCommonName);
+        expect(error.IsSuccess()) << fatal;
+        expect(testCert.SubjectName() == subjectName) << fatal;
+        expect(commonName == actualCommonName) << fatal;
 
         map<wstring, wstring> accountNames;
         error = AccountHelper::GetAccountNamesWithCertificateCommonName(
@@ -113,12 +122,12 @@ namespace Common
             testCert.StoreName(),
             true /*generateV1Account*/,
             accountNames);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         TraceAccountNames(accountNames);
         
         // Expect one certificate for V1, one for V2, with the thumbprint equal to the testCert's thumbprint
-        VERIFY_IS_TRUE(accountNames.size() == 2u);
+        expect(accountNames.size() == 2u) << fatal;
 
         Thumbprint::SPtr thumbprint = testCert.Thumbprint();
         wstring expectedThumbprint = wformatString(thumbprint);
@@ -127,7 +136,7 @@ namespace Common
         {
             wstring actualThumbprint = accountName.second;
             Trace.WriteInfo(TraceType, "GetAccountNamesFromX509CommonName: Verify expectedThumbprint {0} equals actual {1}", expectedThumbprint, actualThumbprint);
-            VERIFY_ARE_EQUAL(expectedThumbprint, actualThumbprint);
+            expect(expectedThumbprint == actualThumbprint) << fatal;
         }
 
         //
@@ -141,21 +150,21 @@ namespace Common
             testCert2.StoreName(),
             false,
             accountNames2);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         TraceAccountNames(accountNames2);
         
         // V1 accounts are not generated, so expect 2 accounts using the new formats for the 2 certificates.
-        VERIFY_IS_TRUE(accountNames2.size() == 2);
+        expect(accountNames2.size() == 2) << fatal;
 
         wstring expectedThumbprint2 = wformatString(testCert2.Thumbprint());
         {
             auto it = find_if(accountNames2.begin(), accountNames2.end(),
                 [expectedThumbprint](auto const & entry) { return expectedThumbprint == entry.second; });
-            VERIFY_IS_TRUE(it != accountNames2.end());
+            expect(it != accountNames2.end()) << fatal;
             auto it2 = find_if(accountNames2.begin(), accountNames2.end(),
                 [expectedThumbprint2](auto const & entry) { return expectedThumbprint2 == entry.second; });
-            VERIFY_IS_TRUE(it2 != accountNames2.end());
+            expect(it2 != accountNames2.end()) << fatal;
         }
 
         //
@@ -169,24 +178,24 @@ namespace Common
             testCert3.StoreName(),
             false /*generateV1Account*/,
             accountNames3);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         TraceAccountNames(accountNames3);
 
         // V1 accounts are not generated, so expect 3 accounts using the new formats for the 3 certificates.
-        VERIFY_IS_TRUE(accountNames3.size() == 3);
+        expect(accountNames3.size() == 3) << fatal;
 
         wstring expectedThumbprint3 = wformatString(testCert3.Thumbprint());
         {
             auto it = find_if(accountNames3.begin(), accountNames3.end(),
                 [expectedThumbprint](auto const & entry) { return expectedThumbprint == entry.second; });
-            VERIFY_IS_TRUE(it != accountNames3.end());
+            expect(it != accountNames3.end()) << fatal;
             auto it2 = find_if(accountNames3.begin(), accountNames3.end(),
                 [expectedThumbprint2](auto const & entry) { return expectedThumbprint2 == entry.second; });
-            VERIFY_IS_TRUE(it2 != accountNames3.end());
+            expect(it2 != accountNames3.end()) << fatal;
             auto it3 = find_if(accountNames3.begin(), accountNames3.end(),
                 [expectedThumbprint3](auto const & entry) { return expectedThumbprint3 == entry.second; });
-            VERIFY_IS_TRUE(it3 != accountNames3.end());
+            expect(it3 != accountNames3.end()) << fatal;
         }
 
         testCert.Uninstall();
@@ -194,7 +203,14 @@ namespace Common
         testCert3.Uninstall();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"AccountHelperSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "AccountHelperSuite/GeneratePwd"_test = [] { Cases().GeneratePwd(); };
+        "AccountHelperSuite/GeneratePwdFromX509"_test = [] { Cases().GeneratePwdFromX509(); };
+        "AccountHelperSuite/GetAccountNamesFromX509CommonName"_test = [] { Cases().GetAccountNamesFromX509CommonName(); };
+    };
+    }
 } 
 
 

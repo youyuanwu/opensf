@@ -112,7 +112,7 @@ namespace Common
         bool CreatePosixTimer_CallerHoldingLock();
         void Callback();
         static void SigHandler(int sig, siginfo_t *si, void*);
-        static BOOL InitOnceFunction(PINIT_ONCE, PVOID, PVOID*);
+        static void Initialize();
         static void* SignalPipeLoop(void*);
 
         TimerSPtr thisSPtr_;

@@ -14,12 +14,13 @@
 #include "Common/TraceTaskCodes.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -28,17 +29,24 @@ namespace Common
     class FabricNodeConfigTest : protected TextTraceComponent<Common::TraceTaskCodes::Common>
     {
     protected:
-        FabricNodeConfigTest() { BOOST_REQUIRE(Setup()); }
-        TEST_CLASS_SETUP(Setup);
+        FabricNodeConfigTest() { expect(Setup()) << fatal; }
+        bool Setup();
 
         void CreateConfigSettings(wstring const & nodeVersion, __out ConfigSettings & configSettings);
     };
 
-    BOOST_FIXTURE_TEST_SUITE2(NodeConfigTests,FabricNodeConfigTest)
-
-    BOOST_AUTO_TEST_CASE(VersionLoadTest)
+    Common::StringLiteral const TraceType("NodeConfigTests");
+    namespace NodeConfigTests
     {
-        ENTER;
+    struct Cases : FabricNodeConfigTest
+    {
+        void VersionLoadTest();
+        void VersionUpdateTest();
+    };
+
+    void Cases::VersionLoadTest()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
       
         ConfigSettings configSettings;
         wstring nodeVersionV1 = L"1.0.960.0:V1:0";
@@ -55,14 +63,14 @@ namespace Common
         WriteInfo(TraceType, "nodeConfig->NodeVersion = {0}", nodeVersion.ToString());
         
         // check if it is the same
-        VERIFY_IS_TRUE(nodeVersionV1 == nodeVersion.ToString());
+        expect(nodeVersionV1 == nodeVersion.ToString()) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(VersionUpdateTest)
+    void Cases::VersionUpdateTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
          
           FabricVersionInstance updatedNodeVersion;
@@ -79,7 +87,7 @@ namespace Common
 
             auto nodeVersion= nodeConfig->NodeVersion;
             WriteInfo(TraceType, "nodeConfig->NodeVersion = {0}", nodeVersion.ToString());
-            VERIFY_IS_TRUE(nodeVersionString == nodeVersion.ToString());
+            expect(nodeVersionString == nodeVersion.ToString()) << fatal;
         }
 
         // register for configuration change notification
@@ -100,10 +108,10 @@ namespace Common
             this->CreateConfigSettings(updatedNodeVersionString, updatedConfigSettings);
 
             configStore->Update(updatedConfigSettings);
-            VERIFY_IS_TRUE(waiter->WaitOne(5000));
+            expect(waiter->WaitOne(5000)) << fatal;
 
             WriteInfo(TraceType, "updatedNodeVersion = {0}", updatedNodeVersion.ToString());
-            VERIFY_IS_TRUE(updatedNodeVersionString == nodeConfig->NodeVersion.ToString());
+            expect(updatedNodeVersionString == nodeConfig->NodeVersion.ToString()) << fatal;
         }
         
         {
@@ -115,10 +123,10 @@ namespace Common
             this->CreateConfigSettings(updatedNodeVersionString, updatedConfigSettings);
 
             configStore->Update(updatedConfigSettings);
-            VERIFY_IS_TRUE(waiter->WaitOne(5000));
+            expect(waiter->WaitOne(5000)) << fatal;
 
             WriteInfo(TraceType, "updatedNodeVersion = {0}", updatedNodeVersion.ToString());
-            VERIFY_IS_TRUE(updatedNodeVersionString == nodeConfig->NodeVersion.ToString());
+            expect(updatedNodeVersionString == nodeConfig->NodeVersion.ToString()) << fatal;
         }
         
         {
@@ -130,10 +138,10 @@ namespace Common
             this->CreateConfigSettings(updatedNodeVersionString, updatedConfigSettings);
 
             configStore->Update(updatedConfigSettings);
-            VERIFY_IS_TRUE(waiter->WaitOne(5000));
+            expect(waiter->WaitOne(5000)) << fatal;
 
             WriteInfo(TraceType, "updatedNodeVersion = {0}", updatedNodeVersion.ToString());
-            VERIFY_IS_TRUE(updatedNodeVersionString == nodeConfig->NodeVersion.ToString());
+            expect(updatedNodeVersionString == nodeConfig->NodeVersion.ToString()) << fatal;
         }
         
         {
@@ -145,16 +153,22 @@ namespace Common
             this->CreateConfigSettings(updatedNodeVersionString, updatedConfigSettings);
 
             configStore->Update(updatedConfigSettings);
-            VERIFY_IS_TRUE(waiter->WaitOne(5000));
+            expect(waiter->WaitOne(5000)) << fatal;
 
             WriteInfo(TraceType, "updatedNodeVersion = {0}", updatedNodeVersion.ToString());
-            VERIFY_IS_TRUE(updatedNodeVersionString == nodeConfig->NodeVersion.ToString());
+            expect(updatedNodeVersionString == nodeConfig->NodeVersion.ToString()) << fatal;
         }
         
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"NodeConfigTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "NodeConfigTests/VersionLoadTest"_test = [] { Cases().VersionLoadTest(); };
+        "NodeConfigTests/VersionUpdateTest"_test = [] { Cases().VersionUpdateTest(); };
+    };
+    }
 
     void FabricNodeConfigTest::CreateConfigSettings(wstring const & nodeVersion, __out ConfigSettings & configSettings)
     {

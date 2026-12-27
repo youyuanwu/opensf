@@ -12,19 +12,19 @@
 #include "Common/Stopwatch.h"
 #include "Common/StringLiteral.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
 #define VERIFY(condition, debug) \
-    VERIFY_IS_TRUE(condition, wformatString("{0}", debug).c_str());
+    expect(condition) << Common::formatString("{0}", wformatString("{0}", debug).c_str()) << fatal;
 
 #define VERIFY2(condition, debug1, debug2) \
-    VERIFY_IS_TRUE(condition, wformatString("{0}, {1}", debug1, debug2).c_str());
+    expect(condition) << Common::formatString("{0}", wformatString("{0}, {1}", debug1, debug2).c_str()) << fatal;
 
 #define VERIFY_RANGE_COUNT( Vrc, Count ) \
     VERIFY(Count == Vrc.VersionRanges.size(), Vrc);
@@ -51,71 +51,86 @@ namespace Common
 
     bool TestVersionRangeCollection::enablePerformanceTest = false;
 
-    BOOST_FIXTURE_TEST_SUITE(TestVersionRangeCollectionSuite,TestVersionRangeCollection)
+    namespace TestVersionRangeCollectionSuite
+    {
+    struct Cases : TestVersionRangeCollection
+    {
+        void TestConstruction();
+        void TestAddAndRemove();
+        void TestOptimizedRemove();
+        void TestOptimizedRemovePerformance();
+        void TestContains();
+        void TestRemoveExact();
+        void TestMerge();
+        void TestSplit();
+        void TestSplitRandom();
+        void TestMergeRandom();
+        void TestOptimizedMergePerformance();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestConstruction)
+    void Cases::TestConstruction()
     {
         VersionRangeCollection vrc;
 
         // Test default constructor.
         vrc = VersionRangeCollection();
 
-        VERIFY_IS_TRUE(vrc.IsEmpty);
+        expect(vrc.IsEmpty) << fatal;
 
         // Test construction with a single VersionRange.
         int64 startVersion = 5;
         int64 endVersion = 15;
         vrc = VersionRangeCollection(5, 15);
 
-        VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
-        VERIFY_ARE_EQUAL(startVersion, vrc.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(endVersion, vrc.VersionRanges[0].EndVersion);
+        expect(1u == vrc.VersionRanges.size()) << fatal;
+        expect(startVersion == vrc.VersionRanges[0].StartVersion) << fatal;
+        expect(endVersion == vrc.VersionRanges[0].EndVersion) << fatal;
 
         // Test copy constructor.
         VersionRangeCollection vrcCopy(vrc);
 
-        VERIFY_ARE_EQUAL(vrcCopy.VersionRanges.size(), vrc.VersionRanges.size());
-        VERIFY_ARE_EQUAL(vrcCopy.VersionRanges[0].StartVersion, vrc.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(vrcCopy.VersionRanges[0].EndVersion, vrc.VersionRanges[0].EndVersion);
+        expect(vrcCopy.VersionRanges.size() == vrc.VersionRanges.size()) << fatal;
+        expect(vrcCopy.VersionRanges[0].StartVersion == vrc.VersionRanges[0].StartVersion) << fatal;
+        expect(vrcCopy.VersionRanges[0].EndVersion == vrc.VersionRanges[0].EndVersion) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestAddAndRemove)
+    void Cases::TestAddAndRemove()
     {
         VersionRangeCollection vrc1 = VersionRangeCollection();
 
-        VERIFY_IS_TRUE(vrc1.Add(VersionRange(10, 15)));
-        VERIFY_IS_TRUE(vrc1.Add(VersionRange(0, 5)));
-        VERIFY_IS_TRUE(vrc1.Add(VersionRange(3, 12)));
-        VERIFY_IS_TRUE(vrc1.Add(VersionRange(20, 50)));
+        expect(vrc1.Add(VersionRange(10, 15))) << fatal;
+        expect(vrc1.Add(VersionRange(0, 5))) << fatal;
+        expect(vrc1.Add(VersionRange(3, 12))) << fatal;
+        expect(vrc1.Add(VersionRange(20, 50))) << fatal;
 
-        VERIFY_ARE_EQUAL(2u, vrc1.VersionRanges.size());
-        VERIFY_ARE_EQUAL(0, vrc1.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(15, vrc1.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(20, vrc1.VersionRanges[1].StartVersion);
-        VERIFY_ARE_EQUAL(50, vrc1.VersionRanges[1].EndVersion);
+        expect(2u == vrc1.VersionRanges.size()) << fatal;
+        expect(0 == vrc1.VersionRanges[0].StartVersion) << fatal;
+        expect(15 == vrc1.VersionRanges[0].EndVersion) << fatal;
+        expect(20 == vrc1.VersionRanges[1].StartVersion) << fatal;
+        expect(50 == vrc1.VersionRanges[1].EndVersion) << fatal;
 
         VersionRangeCollection vrc2 = VersionRangeCollection(40, 80);
         
-        VERIFY_IS_TRUE(vrc2.Test_Add(VersionRangeCollection(vrc1)));
+        expect(vrc2.Test_Add(VersionRangeCollection(vrc1))) << fatal;
 
-        VERIFY_ARE_EQUAL(2u, vrc2.VersionRanges.size());
-        VERIFY_ARE_EQUAL(0, vrc2.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(15, vrc2.VersionRanges[0].EndVersion);
-        VERIFY_ARE_EQUAL(20, vrc2.VersionRanges[1].StartVersion);
-        VERIFY_ARE_EQUAL(80, vrc2.VersionRanges[1].EndVersion);
+        expect(2u == vrc2.VersionRanges.size()) << fatal;
+        expect(0 == vrc2.VersionRanges[0].StartVersion) << fatal;
+        expect(15 == vrc2.VersionRanges[0].EndVersion) << fatal;
+        expect(20 == vrc2.VersionRanges[1].StartVersion) << fatal;
+        expect(80 == vrc2.VersionRanges[1].EndVersion) << fatal;
 
         vrc2.Remove(vrc1);
 
-        VERIFY_ARE_EQUAL(1u, vrc2.VersionRanges.size());
-        VERIFY_ARE_EQUAL(50, vrc2.VersionRanges[0].StartVersion);
-        VERIFY_ARE_EQUAL(80, vrc2.VersionRanges[0].EndVersion);
+        expect(1u == vrc2.VersionRanges.size()) << fatal;
+        expect(50 == vrc2.VersionRanges[0].StartVersion) << fatal;
+        expect(80 == vrc2.VersionRanges[0].EndVersion) << fatal;
 
         vrc2.Remove(VersionRange(40, 80));
 
-        VERIFY_IS_TRUE(vrc2.IsEmpty);
+        expect(vrc2.IsEmpty) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestOptimizedRemove)
+    void Cases::TestOptimizedRemove()
     {
         VersionRangeCollection vrc1;
         VersionRangeCollection vrc2;
@@ -795,7 +810,7 @@ namespace Common
         VERIFY_RANGE_COUNT(vrc1, 0);
     }
 
-    BOOST_AUTO_TEST_CASE(TestOptimizedRemovePerformance)
+    void Cases::TestOptimizedRemovePerformance()
     {
         if (!TestVersionRangeCollection::enablePerformanceTest) 
         { 
@@ -841,388 +856,388 @@ namespace Common
         VERIFY(vrcOptimized == vrcOrig, wformatString("optimized={0} orig={1}", vrcOptimized.VersionRanges.size(), vrcOrig.VersionRanges.size()));
     }
 
-    BOOST_AUTO_TEST_CASE(TestContains)
+    void Cases::TestContains()
     {
         VersionRangeCollection vrc;
 
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_FALSE(vrc.Contains(0));
-        VERIFY_IS_FALSE(vrc.Contains(1));
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(!(vrc.Contains(0))) << fatal;
+        expect(!(vrc.Contains(1))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(0, 1)));
+        expect(vrc.Add(VersionRange(0, 1))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_FALSE(vrc.Contains(1));
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(!(vrc.Contains(1))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(2, 3)));
+        expect(vrc.Add(VersionRange(2, 3))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_FALSE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(!(vrc.Contains(1))) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(1, 2)));
+        expect(vrc.Add(VersionRange(1, 2))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(-2, -1)));
+        expect(vrc.Add(VersionRange(-2, -1))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
+        expect(!(vrc.Contains(-3))) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(-3, -2)));
+        expect(vrc.Add(VersionRange(-3, -2))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(-5, -4)));
+        expect(vrc.Add(VersionRange(-5, -4))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(4, 5)));
+        expect(vrc.Add(VersionRange(4, 5))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
-        VERIFY_IS_TRUE(vrc.Contains(4));
-        VERIFY_IS_FALSE(vrc.Contains(5));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
+        expect(vrc.Contains(4)) << fatal;
+        expect(!(vrc.Contains(5))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(6, 8)));
+        expect(vrc.Add(VersionRange(6, 8))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
-        VERIFY_IS_TRUE(vrc.Contains(4));
-        VERIFY_IS_FALSE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_FALSE(vrc.Contains(8));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
+        expect(vrc.Contains(4)) << fatal;
+        expect(!(vrc.Contains(5))) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(!(vrc.Contains(8))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(10, 12)));
+        expect(vrc.Add(VersionRange(10, 12))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
-        VERIFY_IS_TRUE(vrc.Contains(4));
-        VERIFY_IS_FALSE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_FALSE(vrc.Contains(8));
-        VERIFY_IS_FALSE(vrc.Contains(9));
-        VERIFY_IS_TRUE(vrc.Contains(10));
-        VERIFY_IS_TRUE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
+        expect(vrc.Contains(4)) << fatal;
+        expect(!(vrc.Contains(5))) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(!(vrc.Contains(8))) << fatal;
+        expect(!(vrc.Contains(9))) << fatal;
+        expect(vrc.Contains(10)) << fatal;
+        expect(vrc.Contains(11)) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(15, 16)));
+        expect(vrc.Add(VersionRange(15, 16))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
-        VERIFY_IS_TRUE(vrc.Contains(4));
-        VERIFY_IS_FALSE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_FALSE(vrc.Contains(8));
-        VERIFY_IS_FALSE(vrc.Contains(9));
-        VERIFY_IS_TRUE(vrc.Contains(10));
-        VERIFY_IS_TRUE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_TRUE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
+        expect(vrc.Contains(4)) << fatal;
+        expect(!(vrc.Contains(5))) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(!(vrc.Contains(8))) << fatal;
+        expect(!(vrc.Contains(9))) << fatal;
+        expect(vrc.Contains(10)) << fatal;
+        expect(vrc.Contains(11)) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(vrc.Contains(15)) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(2, 6)));
+        expect(vrc.Add(VersionRange(2, 6))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_TRUE(vrc.Contains(3));
-        VERIFY_IS_TRUE(vrc.Contains(4));
-        VERIFY_IS_TRUE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_FALSE(vrc.Contains(8));
-        VERIFY_IS_FALSE(vrc.Contains(9));
-        VERIFY_IS_TRUE(vrc.Contains(10));
-        VERIFY_IS_TRUE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_TRUE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(vrc.Contains(3)) << fatal;
+        expect(vrc.Contains(4)) << fatal;
+        expect(vrc.Contains(5)) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(!(vrc.Contains(8))) << fatal;
+        expect(!(vrc.Contains(9))) << fatal;
+        expect(vrc.Contains(10)) << fatal;
+        expect(vrc.Contains(11)) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(vrc.Contains(15)) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(-4, -2)));
+        expect(vrc.Add(VersionRange(-4, -2))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_TRUE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_TRUE(vrc.Contains(3));
-        VERIFY_IS_TRUE(vrc.Contains(4));
-        VERIFY_IS_TRUE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_FALSE(vrc.Contains(8));
-        VERIFY_IS_FALSE(vrc.Contains(9));
-        VERIFY_IS_TRUE(vrc.Contains(10));
-        VERIFY_IS_TRUE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_TRUE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(vrc.Contains(-4)) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(vrc.Contains(3)) << fatal;
+        expect(vrc.Contains(4)) << fatal;
+        expect(vrc.Contains(5)) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(!(vrc.Contains(8))) << fatal;
+        expect(!(vrc.Contains(9))) << fatal;
+        expect(vrc.Contains(10)) << fatal;
+        expect(vrc.Contains(11)) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(vrc.Contains(15)) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(5, 11)));
+        expect(vrc.Add(VersionRange(5, 11))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_TRUE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_TRUE(vrc.Contains(3));
-        VERIFY_IS_TRUE(vrc.Contains(4));
-        VERIFY_IS_TRUE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_TRUE(vrc.Contains(8));
-        VERIFY_IS_TRUE(vrc.Contains(9));
-        VERIFY_IS_TRUE(vrc.Contains(10));
-        VERIFY_IS_TRUE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_TRUE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(vrc.Contains(-4)) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(vrc.Contains(3)) << fatal;
+        expect(vrc.Contains(4)) << fatal;
+        expect(vrc.Contains(5)) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(vrc.Contains(8)) << fatal;
+        expect(vrc.Contains(9)) << fatal;
+        expect(vrc.Contains(10)) << fatal;
+        expect(vrc.Contains(11)) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(vrc.Contains(15)) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
 
-        VERIFY_IS_TRUE(vrc.Add(VersionRange(numeric_limits<int64>::max()-1, numeric_limits<int64>::max())));
+        expect(vrc.Add(VersionRange(numeric_limits<int64>::max()-1, numeric_limits<int64>::max()))) << fatal;
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_TRUE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_TRUE(vrc.Contains(3));
-        VERIFY_IS_TRUE(vrc.Contains(4));
-        VERIFY_IS_TRUE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_TRUE(vrc.Contains(8));
-        VERIFY_IS_TRUE(vrc.Contains(9));
-        VERIFY_IS_TRUE(vrc.Contains(10));
-        VERIFY_IS_TRUE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_TRUE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max() - 2));
-        VERIFY_IS_TRUE(vrc.Contains(numeric_limits<int64>::max() - 1));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max()));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(vrc.Contains(-4)) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(vrc.Contains(3)) << fatal;
+        expect(vrc.Contains(4)) << fatal;
+        expect(vrc.Contains(5)) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(vrc.Contains(8)) << fatal;
+        expect(vrc.Contains(9)) << fatal;
+        expect(vrc.Contains(10)) << fatal;
+        expect(vrc.Contains(11)) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(vrc.Contains(15)) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
+        expect(vrc.Contains(numeric_limits<int64>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
 
         vrc.Remove(VersionRange(3, 6));
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_TRUE(vrc.Contains(-5));
-        VERIFY_IS_TRUE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
-        VERIFY_IS_FALSE(vrc.Contains(4));
-        VERIFY_IS_FALSE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_TRUE(vrc.Contains(8));
-        VERIFY_IS_TRUE(vrc.Contains(9));
-        VERIFY_IS_TRUE(vrc.Contains(10));
-        VERIFY_IS_TRUE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_TRUE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max() - 2));
-        VERIFY_IS_TRUE(vrc.Contains(numeric_limits<int64>::max() - 1));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max()));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(vrc.Contains(-5)) << fatal;
+        expect(vrc.Contains(-4)) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
+        expect(!(vrc.Contains(4))) << fatal;
+        expect(!(vrc.Contains(5))) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(vrc.Contains(8)) << fatal;
+        expect(vrc.Contains(9)) << fatal;
+        expect(vrc.Contains(10)) << fatal;
+        expect(vrc.Contains(11)) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(vrc.Contains(15)) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
+        expect(vrc.Contains(numeric_limits<int64>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
 
         vrc.Remove(VersionRange(-5, -3));
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_FALSE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_TRUE(vrc.Contains(-3));
-        VERIFY_IS_TRUE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_TRUE(vrc.Contains(0));
-        VERIFY_IS_TRUE(vrc.Contains(1));
-        VERIFY_IS_TRUE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
-        VERIFY_IS_FALSE(vrc.Contains(4));
-        VERIFY_IS_FALSE(vrc.Contains(5));
-        VERIFY_IS_TRUE(vrc.Contains(6));
-        VERIFY_IS_TRUE(vrc.Contains(7));
-        VERIFY_IS_TRUE(vrc.Contains(8));
-        VERIFY_IS_TRUE(vrc.Contains(9));
-        VERIFY_IS_TRUE(vrc.Contains(10));
-        VERIFY_IS_TRUE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_TRUE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max() - 2));
-        VERIFY_IS_TRUE(vrc.Contains(numeric_limits<int64>::max() - 1));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max()));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(!(vrc.Contains(-5))) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(vrc.Contains(-3)) << fatal;
+        expect(vrc.Contains(-2)) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(vrc.Contains(0)) << fatal;
+        expect(vrc.Contains(1)) << fatal;
+        expect(vrc.Contains(2)) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
+        expect(!(vrc.Contains(4))) << fatal;
+        expect(!(vrc.Contains(5))) << fatal;
+        expect(vrc.Contains(6)) << fatal;
+        expect(vrc.Contains(7)) << fatal;
+        expect(vrc.Contains(8)) << fatal;
+        expect(vrc.Contains(9)) << fatal;
+        expect(vrc.Contains(10)) << fatal;
+        expect(vrc.Contains(11)) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(vrc.Contains(15)) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
+        expect(vrc.Contains(numeric_limits<int64>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
 
         vrc.Remove(VersionRange(-10, 20));
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_FALSE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_FALSE(vrc.Contains(-3));
-        VERIFY_IS_FALSE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_FALSE(vrc.Contains(0));
-        VERIFY_IS_FALSE(vrc.Contains(1));
-        VERIFY_IS_FALSE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
-        VERIFY_IS_FALSE(vrc.Contains(4));
-        VERIFY_IS_FALSE(vrc.Contains(5));
-        VERIFY_IS_FALSE(vrc.Contains(6));
-        VERIFY_IS_FALSE(vrc.Contains(7));
-        VERIFY_IS_FALSE(vrc.Contains(8));
-        VERIFY_IS_FALSE(vrc.Contains(9));
-        VERIFY_IS_FALSE(vrc.Contains(10));
-        VERIFY_IS_FALSE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_FALSE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max() - 2));
-        VERIFY_IS_TRUE(vrc.Contains(numeric_limits<int64>::max() - 1));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max()));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(!(vrc.Contains(-5))) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(!(vrc.Contains(-3))) << fatal;
+        expect(!(vrc.Contains(-2))) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(!(vrc.Contains(0))) << fatal;
+        expect(!(vrc.Contains(1))) << fatal;
+        expect(!(vrc.Contains(2))) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
+        expect(!(vrc.Contains(4))) << fatal;
+        expect(!(vrc.Contains(5))) << fatal;
+        expect(!(vrc.Contains(6))) << fatal;
+        expect(!(vrc.Contains(7))) << fatal;
+        expect(!(vrc.Contains(8))) << fatal;
+        expect(!(vrc.Contains(9))) << fatal;
+        expect(!(vrc.Contains(10))) << fatal;
+        expect(!(vrc.Contains(11))) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(!(vrc.Contains(15))) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
+        expect(vrc.Contains(numeric_limits<int64>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
 
         vrc.Remove(VersionRange(numeric_limits<int64>::max()-1, numeric_limits<int64>::max()));
 
-        VERIFY_IS_FALSE(vrc.Contains(-6));
-        VERIFY_IS_FALSE(vrc.Contains(-5));
-        VERIFY_IS_FALSE(vrc.Contains(-4));
-        VERIFY_IS_FALSE(vrc.Contains(-3));
-        VERIFY_IS_FALSE(vrc.Contains(-2));
-        VERIFY_IS_FALSE(vrc.Contains(-1));
-        VERIFY_IS_FALSE(vrc.Contains(0));
-        VERIFY_IS_FALSE(vrc.Contains(1));
-        VERIFY_IS_FALSE(vrc.Contains(2));
-        VERIFY_IS_FALSE(vrc.Contains(3));
-        VERIFY_IS_FALSE(vrc.Contains(4));
-        VERIFY_IS_FALSE(vrc.Contains(5));
-        VERIFY_IS_FALSE(vrc.Contains(6));
-        VERIFY_IS_FALSE(vrc.Contains(7));
-        VERIFY_IS_FALSE(vrc.Contains(8));
-        VERIFY_IS_FALSE(vrc.Contains(9));
-        VERIFY_IS_FALSE(vrc.Contains(10));
-        VERIFY_IS_FALSE(vrc.Contains(11));
-        VERIFY_IS_FALSE(vrc.Contains(12));
-        VERIFY_IS_FALSE(vrc.Contains(13));
-        VERIFY_IS_FALSE(vrc.Contains(14));
-        VERIFY_IS_FALSE(vrc.Contains(15));
-        VERIFY_IS_FALSE(vrc.Contains(16));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max() - 2));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max() - 1));
-        VERIFY_IS_FALSE(vrc.Contains(numeric_limits<int64>::max()));
+        expect(!(vrc.Contains(-6))) << fatal;
+        expect(!(vrc.Contains(-5))) << fatal;
+        expect(!(vrc.Contains(-4))) << fatal;
+        expect(!(vrc.Contains(-3))) << fatal;
+        expect(!(vrc.Contains(-2))) << fatal;
+        expect(!(vrc.Contains(-1))) << fatal;
+        expect(!(vrc.Contains(0))) << fatal;
+        expect(!(vrc.Contains(1))) << fatal;
+        expect(!(vrc.Contains(2))) << fatal;
+        expect(!(vrc.Contains(3))) << fatal;
+        expect(!(vrc.Contains(4))) << fatal;
+        expect(!(vrc.Contains(5))) << fatal;
+        expect(!(vrc.Contains(6))) << fatal;
+        expect(!(vrc.Contains(7))) << fatal;
+        expect(!(vrc.Contains(8))) << fatal;
+        expect(!(vrc.Contains(9))) << fatal;
+        expect(!(vrc.Contains(10))) << fatal;
+        expect(!(vrc.Contains(11))) << fatal;
+        expect(!(vrc.Contains(12))) << fatal;
+        expect(!(vrc.Contains(13))) << fatal;
+        expect(!(vrc.Contains(14))) << fatal;
+        expect(!(vrc.Contains(15))) << fatal;
+        expect(!(vrc.Contains(16))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max() - 1))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestRemoveExact)
+    void Cases::TestRemoveExact()
     {
         {
             VersionRangeCollection vrc;
 
             vrc.Remove(-1);
-            VERIFY_ARE_EQUAL(0, vrc.VersionRanges.size());
+            expect(0 == vrc.VersionRanges.size()) << fatal;
 
             vrc.Remove(0);
-            VERIFY_ARE_EQUAL(0, vrc.VersionRanges.size());
+            expect(0 == vrc.VersionRanges.size()) << fatal;
 
             vrc.Remove(1);
-            VERIFY_ARE_EQUAL(0, vrc.VersionRanges.size());
+            expect(0 == vrc.VersionRanges.size()) << fatal;
         }
 
         {
@@ -1230,19 +1245,19 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(-1);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
 
             vrc = vrcOrig;
 
             vrc.Remove(0);
-            VERIFY_ARE_EQUAL(0, vrc.VersionRanges.size());
+            expect(0 == vrc.VersionRanges.size()) << fatal;
 
             vrc = vrcOrig;
 
             vrc.Remove(1);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
         }
@@ -1252,28 +1267,28 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(-1);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
 
             vrc = vrcOrig;
 
             vrc.Remove(0);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(1 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
 
             vrc = vrcOrig;
 
             vrc.Remove(1);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
 
             vrc = vrcOrig;
 
             vrc.Remove(2);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
         }
@@ -1283,21 +1298,21 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(-1);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
 
             vrc = vrcOrig;
 
             vrc.Remove(0);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(1 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
 
             vrc = vrcOrig;
 
             vrc.Remove(1);
-            VERIFY_ARE_EQUAL(2u, vrc.VersionRanges.size());
+            expect(2u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1306,14 +1321,14 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(2);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
 
             vrc = vrcOrig;
 
             vrc.Remove(3);
-            VERIFY_ARE_EQUAL(1u, vrc.VersionRanges.size());
+            expect(1u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
         }
@@ -1325,7 +1340,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(-1);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1336,7 +1351,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(0);
-            VERIFY_ARE_EQUAL(2u, vrc.VersionRanges.size());
+            expect(2u == vrc.VersionRanges.size()) << fatal;
             VERIFY(2 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1345,7 +1360,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(1);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1361,7 +1376,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(1);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1372,7 +1387,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(2);
-            VERIFY_ARE_EQUAL(2u, vrc.VersionRanges.size());
+            expect(2u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1381,7 +1396,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(3);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1397,7 +1412,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(3);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1408,7 +1423,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(4);
-            VERIFY_ARE_EQUAL(2u, vrc.VersionRanges.size());
+            expect(2u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1417,7 +1432,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(5);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1433,7 +1448,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(0);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(1 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1444,7 +1459,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(1);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1455,7 +1470,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(2);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1471,7 +1486,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(3);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1482,7 +1497,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(4);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1493,7 +1508,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(5);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1509,7 +1524,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(6);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1520,7 +1535,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(7);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1531,7 +1546,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(8);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1547,7 +1562,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(0);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(1 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1558,7 +1573,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(1);
-            VERIFY_ARE_EQUAL(4u, vrc.VersionRanges.size());
+            expect(4u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(1 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1571,7 +1586,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(2);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(2 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1582,7 +1597,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(3);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1598,7 +1613,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(4);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(5 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1609,7 +1624,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(5);
-            VERIFY_ARE_EQUAL(4u, vrc.VersionRanges.size());
+            expect(4u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1622,7 +1637,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(6);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1633,7 +1648,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(7);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1649,7 +1664,7 @@ namespace Common
             VersionRangeCollection vrc = vrcOrig;
 
             vrc.Remove(8);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1660,7 +1675,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(9);
-            VERIFY_ARE_EQUAL(4u, vrc.VersionRanges.size());
+            expect(4u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1673,7 +1688,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(10);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1684,7 +1699,7 @@ namespace Common
             vrc = vrcOrig;
 
             vrc.Remove(11);
-            VERIFY_ARE_EQUAL(3u, vrc.VersionRanges.size());
+            expect(3u == vrc.VersionRanges.size()) << fatal;
             VERIFY(0 == vrc.VersionRanges[0].StartVersion, vrc);
             VERIFY(3 == vrc.VersionRanges[0].EndVersion, vrc);
             VERIFY(4 == vrc.VersionRanges[1].StartVersion, vrc);
@@ -1696,7 +1711,7 @@ namespace Common
 
     // Test basic functionality of Merge()
     //
-    BOOST_AUTO_TEST_CASE(TestMerge)
+    void Cases::TestMerge()
     {
         VersionRangeCollection vrc1;
 
@@ -1919,7 +1934,7 @@ namespace Common
         VERIFY(53 == vrc1.VersionRanges[3].EndVersion, vrc1)
     }
 
-    BOOST_AUTO_TEST_CASE(TestSplit)
+    void Cases::TestSplit()
     {
         // test empty range collections
         {
@@ -2520,7 +2535,7 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestSplitRandom)
+    void Cases::TestSplitRandom()
     {
         Random rand(static_cast<int>(DateTime::Now().Ticks));
 
@@ -2566,7 +2581,7 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestMergeRandom)
+    void Cases::TestMergeRandom()
     {
         Random rand(static_cast<int>(DateTime::Now().Ticks));
 
@@ -2581,7 +2596,7 @@ namespace Common
     // produces the same results
     //
 
-    BOOST_AUTO_TEST_CASE(TestOptimizedMergePerformance)
+    void Cases::TestOptimizedMergePerformance()
     {
         if (!TestVersionRangeCollection::enablePerformanceTest) 
         { 
@@ -2603,7 +2618,22 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestVersionRangeCollectionSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestVersionRangeCollectionSuite/TestConstruction"_test = [] { Cases().TestConstruction(); };
+        "TestVersionRangeCollectionSuite/TestAddAndRemove"_test = [] { Cases().TestAddAndRemove(); };
+        "TestVersionRangeCollectionSuite/TestOptimizedRemove"_test = [] { Cases().TestOptimizedRemove(); };
+        "TestVersionRangeCollectionSuite/TestOptimizedRemovePerformance"_test = [] { Cases().TestOptimizedRemovePerformance(); };
+        "TestVersionRangeCollectionSuite/TestContains"_test = [] { Cases().TestContains(); };
+        "TestVersionRangeCollectionSuite/TestRemoveExact"_test = [] { Cases().TestRemoveExact(); };
+        "TestVersionRangeCollectionSuite/TestMerge"_test = [] { Cases().TestMerge(); };
+        "TestVersionRangeCollectionSuite/TestSplit"_test = [] { Cases().TestSplit(); };
+        "TestVersionRangeCollectionSuite/TestSplitRandom"_test = [] { Cases().TestSplitRandom(); };
+        "TestVersionRangeCollectionSuite/TestMergeRandom"_test = [] { Cases().TestMergeRandom(); };
+        "TestVersionRangeCollectionSuite/TestOptimizedMergePerformance"_test = [] { Cases().TestOptimizedMergePerformance(); };
+    };
+    }
 
     void TestVersionRangeCollection::TestMergeRandomHelper(int iteration, Random & rand)
     {

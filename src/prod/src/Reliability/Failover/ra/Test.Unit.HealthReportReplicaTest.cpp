@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "ReplicaStateTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.testing;
 
@@ -26,8 +25,8 @@ protected:
     }
 
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     HealthReportReplica GenerateHealthReportReplica(
         ReplicaRole::Enum previousRole,
@@ -48,11 +47,20 @@ protected:
     }
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestHealthReportReplicaSuite, TestHealthReportReplica)
+namespace TestHealthReportReplicaSuite
+{
+struct Cases : TestHealthReportReplica
+{
+    void HealthReportReplicaStringRepresentationTest();
+    void HealthReportReplicaStringRepresentation2Test();
+    void HealthReportReplicaStringRepresentation3Test();
+    void EqualityOperatorTest();
+};
 
-BOOST_AUTO_TEST_CASE(HealthReportReplicaStringRepresentationTest)
+void Cases::HealthReportReplicaStringRepresentationTest()
 {
     //NodeId is 14 in string because its a hex value
     wstring expected = L"S/P InBuild 14 2";
@@ -61,7 +69,7 @@ BOOST_AUTO_TEST_CASE(HealthReportReplicaStringRepresentationTest)
     Verify::AreEqual(expected, hrp.GetStringRepresentation());
 }
 
-BOOST_AUTO_TEST_CASE(HealthReportReplicaStringRepresentation2Test)
+void Cases::HealthReportReplicaStringRepresentation2Test()
 {
     //NodeId is f in string because its a hex value
     wstring expected = L"I/S Down f 6";
@@ -70,7 +78,7 @@ BOOST_AUTO_TEST_CASE(HealthReportReplicaStringRepresentation2Test)
     Verify::AreEqual(expected, hrp.GetStringRepresentation());
 }
 
-BOOST_AUTO_TEST_CASE(HealthReportReplicaStringRepresentation3Test)
+void Cases::HealthReportReplicaStringRepresentation3Test()
 {
     //NodeId is f in string because its a hex value
     wstring expected = L"P/S Dropped 10 3";
@@ -79,7 +87,7 @@ BOOST_AUTO_TEST_CASE(HealthReportReplicaStringRepresentation3Test)
     Verify::AreEqual(expected, hrp.GetStringRepresentation());
 }
 
-BOOST_AUTO_TEST_CASE(EqualityOperatorTest)
+void Cases::EqualityOperatorTest()
 {
     auto baseHrp = GenerateHealthReportReplica(ReplicaRole::Secondary, ReplicaRole::Primary, true, ReconfigurationAgentComponent::ReplicaStates::InBuild, 2, 20);
     auto equalHrp = GenerateHealthReportReplica(ReplicaRole::Secondary, ReplicaRole::Primary, true, ReconfigurationAgentComponent::ReplicaStates::InBuild, 2, 20);
@@ -105,6 +113,14 @@ BOOST_AUTO_TEST_CASE(EqualityOperatorTest)
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestHealthReportReplicaSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestHealthReportReplicaSuite/HealthReportReplicaStringRepresentationTest"_test = [] { Cases().HealthReportReplicaStringRepresentationTest(); };
+    "Unit/TestHealthReportReplicaSuite/HealthReportReplicaStringRepresentation2Test"_test = [] { Cases().HealthReportReplicaStringRepresentation2Test(); };
+    "Unit/TestHealthReportReplicaSuite/HealthReportReplicaStringRepresentation3Test"_test = [] { Cases().HealthReportReplicaStringRepresentation3Test(); };
+    "Unit/TestHealthReportReplicaSuite/EqualityOperatorTest"_test = [] { Cases().EqualityOperatorTest(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

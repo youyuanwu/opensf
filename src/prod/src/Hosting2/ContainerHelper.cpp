@@ -12,7 +12,6 @@
 #include "Common/Path.h"
 #include "Common/RwLock.h"
 #include "Hosting2/Constants.h"
-#include <synchapi.h>
 
 namespace ServiceModel { struct ImageOverridesDescription; }
 #include "Hosting2/ContainerHelper.h"
@@ -27,9 +26,6 @@ using namespace ServiceModel;
 
 StringLiteral TraceType_ContainerHelper = "ContainerHelper";
 
-ContainerHelper * ContainerHelper::singleton_;
-INIT_ONCE ContainerHelper::initOnceContainerHelper_;
-
 ContainerHelper::ContainerHelper():
     isInitialized_(false),
     osBuildNumber_(),
@@ -40,25 +36,10 @@ ContainerHelper::ContainerHelper():
 ContainerHelper::~ContainerHelper()
 {}
 
-BOOL CALLBACK ContainerHelper::InitContainerHelper(PINIT_ONCE, PVOID, PVOID *)
-{
-    singleton_ = new ContainerHelper();
-    return TRUE;
-}
-
 ContainerHelper& ContainerHelper::GetContainerHelper()
 {
-    PVOID lpContext = NULL;
-    BOOL  bStatus = FALSE;
-
-    bStatus = ::InitOnceExecuteOnce(
-        &ContainerHelper::initOnceContainerHelper_,
-        ContainerHelper::InitContainerHelper,
-        NULL,
-        &lpContext);
-
-    ASSERT_IF(!bStatus, "Failed to initialize ContainerHelper singleton");
-    return *(ContainerHelper::singleton_);
+    static Global<ContainerHelper> instance(new ContainerHelper());
+    return *instance;
 }
 
 ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const& images, __inout std::wstring & imageName)

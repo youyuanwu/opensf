@@ -14,9 +14,6 @@
 #include "Common/Guid.h"
 #include "Common/macro.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
 #include "Common/PerformanceCounterSetInstanceType.h"
 #include "Common/PerformanceCounterType.h"
 #include "Common/PerformanceCounterData.h"
@@ -27,6 +24,11 @@
 #include "Common/PerformanceCounterSet.h"
 #include "Common/PerformanceCounterSetDefinition.h"
 #include "Common/PerformanceProviderDefinition.h"
+
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -66,87 +68,99 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(PerformanceCounterTestSuite,PerformanceCounterTest)
+    namespace PerformanceCounterTestSuite
+    {
+    struct Cases : PerformanceCounterTest
+    {
+        void TestPerformanceCounterData();
+        void TestPerformanceProviderCollection();
+        void TestPerformanceCounterSet();
+        void TestPerformanceCounterSetInstance();
+        void TestPerformanceCounterDefinition();
+        void TestPerformanceCounterSetDefinition();
+        void TestPerformanceProviderDefinition();
+        void TestPerformanceCounterMacros();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestPerformanceCounterData)
+    void Cases::TestPerformanceCounterData()
     {
         PerformanceCounterData data = { 0 };
 
         data.Increment();
 
-        VERIFY_ARE_EQUAL(1, data.Value);
-        VERIFY_ARE_EQUAL(data.Value, data.RawValue);
+        expect(1 == data.Value) << fatal;
+        expect(data.Value == data.RawValue) << fatal;
 
         data.IncrementBy(8999);
 
-        VERIFY_ARE_EQUAL(9000, data.Value);
-        VERIFY_ARE_EQUAL(data.Value, data.RawValue);
+        expect(9000 == data.Value) << fatal;
+        expect(data.Value == data.RawValue) << fatal;
 
         data.Decrement();
 
-        VERIFY_ARE_EQUAL(8999, data.Value);
-        VERIFY_ARE_EQUAL(data.Value, data.RawValue);
+        expect(8999 == data.Value) << fatal;
+        expect(data.Value == data.RawValue) << fatal;
 
         data.Value = (LONGLONG)0xFF << 32;
         
-        VERIFY_ARE_EQUAL((LONGLONG)0xFF << 32, data.Value);
-        VERIFY_ARE_EQUAL(data.Value, data.RawValue);
+        expect((LONGLONG)0xFF << 32 == data.Value) << fatal;
+        expect(data.Value == data.RawValue) << fatal;
 
         data.Increment();
 
-        VERIFY_ARE_EQUAL(((LONGLONG)0xFF << 32) + 1, data.Value);
-        VERIFY_ARE_EQUAL(data.Value, data.RawValue);
+        expect(((LONGLONG)0xFF << 32) + 1 == data.Value) << fatal;
+        expect(data.Value == data.RawValue) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestPerformanceProviderCollection)
+    void Cases::TestPerformanceProviderCollection()
     {
         Guid id1 = Guid::NewGuid();
         Guid id2 = Guid::NewGuid();
 
         // initial lookup, creates provider
         auto sptr1 = PerformanceProviderCollection::GetOrCreateProvider(id1);
-        VERIFY_IS_NOT_NULL(sptr1);
-        VERIFY_IS_NOT_NULL(sptr1->Handle());
+        expect(sptr1 != nullptr) << fatal;
+        expect(sptr1->Handle() != nullptr) << fatal;
         auto wptr1 = std::weak_ptr<PerformanceProvider>(sptr1);
 
         auto sptr2 = PerformanceProviderCollection::GetOrCreateProvider(id2);
-        VERIFY_IS_NOT_NULL(sptr2);
-        VERIFY_IS_NOT_NULL(sptr2->Handle());
+        expect(sptr2 != nullptr) << fatal;
+        expect(sptr2->Handle() != nullptr) << fatal;
         auto wptr2 = std::weak_ptr<PerformanceProvider>(sptr2);
 
         // providers should be different
-        VERIFY_ARE_NOT_EQUAL(sptr1, sptr2);
-        VERIFY_ARE_NOT_EQUAL(sptr1->Handle(), sptr2->Handle());
+        expect(sptr1 != sptr2) << fatal;
+        expect(sptr1->Handle() != sptr2->Handle()) << fatal;
 
         // release of existing provider should destroy instance
         sptr1.reset();
 
-        VERIFY_IS_TRUE(wptr1.expired());
-        VERIFY_IS_FALSE(wptr2.expired());
+        expect(wptr1.expired()) << fatal;
+        expect(!(wptr2.expired())) << fatal;
 
         // GetOrCreateProvider should recreate instance
         sptr1 = PerformanceProviderCollection::GetOrCreateProvider(id1);
-        VERIFY_IS_NOT_NULL(sptr1);
+        expect(sptr1 != nullptr) << fatal;
 
         // lookup of existing providers should always return the same
         auto sptr11 = PerformanceProviderCollection::GetOrCreateProvider(id1);
         auto sptr12 = PerformanceProviderCollection::GetOrCreateProvider(id1);
         auto sptr13 = PerformanceProviderCollection::GetOrCreateProvider(id1);
 
-        VERIFY_ARE_EQUAL(sptr1, sptr11);
-        VERIFY_ARE_EQUAL(sptr11, sptr12);
-        VERIFY_ARE_EQUAL(sptr13, sptr13);
+        expect(sptr1 == sptr11) << fatal;
+        expect(sptr11 == sptr12) << fatal;
+        expect(sptr13 == sptr13) << fatal;
         
         auto sptr21 = PerformanceProviderCollection::GetOrCreateProvider(id2);
         auto sptr22 = PerformanceProviderCollection::GetOrCreateProvider(id2);
         auto sptr23 = PerformanceProviderCollection::GetOrCreateProvider(id2);
 
-        VERIFY_ARE_EQUAL(sptr2, sptr21);
-        VERIFY_ARE_EQUAL(sptr21, sptr22);
-        VERIFY_ARE_EQUAL(sptr23, sptr23);
+        expect(sptr2 == sptr21) << fatal;
+        expect(sptr21 == sptr22) << fatal;
+        expect(sptr23 == sptr23) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestPerformanceCounterSet)
+    void Cases::TestPerformanceCounterSet()
     {
         Guid providerId = Guid::NewGuid();
         Guid counterSetId = Guid::NewGuid();
@@ -154,17 +168,17 @@ namespace Common
         // create counter set
         auto counterSet = std::make_shared<PerformanceCounterSet>(providerId, counterSetId, PerformanceCounterSetInstanceType::Multiple);
 
-        VERIFY_ARE_EQUAL(counterSetId, counterSet->CounterSetId);
+        expect(counterSetId == counterSet->CounterSetId) << fatal;
 
         // check the counterset create the provider
         auto provider = PerformanceProviderCollection::GetOrCreateProvider(providerId);
         auto providerWeak = std::weak_ptr<PerformanceProvider>(provider);
 
-        VERIFY_ARE_EQUAL(provider->Handle(), counterSet->ProviderHandle);
+        expect(provider->Handle() == counterSet->ProviderHandle) << fatal;
 
         // check that counterset holds reference to provider
         provider.reset();
-        VERIFY_IS_FALSE(providerWeak.expired());
+        expect(!(providerWeak.expired())) << fatal;
 
         // check that counters are registered correctly
         std::vector<PerformanceCounterType::Enum> types;
@@ -219,12 +233,12 @@ namespace Common
             
             auto it = registeredCounterTypes.find(id);
 
-            VERIFY_ARE_NOT_EQUAL(end(registeredCounterTypes), it);
-            VERIFY_ARE_EQUAL(types[i], it->second);
+            expect(end(registeredCounterTypes) != it) << fatal;
+            expect(types[i] == it->second) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestPerformanceCounterSetInstance)
+    void Cases::TestPerformanceCounterSetInstance()
     {
         Guid providerId = Guid::NewGuid();
         Guid counterSetId = Guid::NewGuid();
@@ -232,7 +246,7 @@ namespace Common
         // create the perf counter instance (implementation will assert if perf lib apis fail)
         auto counterSet = std::make_shared<PerformanceCounterSet>(providerId, counterSetId, PerformanceCounterSetInstanceType::Multiple);
 
-        VERIFY_IS_NOT_NULL(counterSet);
+        expect(counterSet != nullptr) << fatal;
 
         counterSet->AddCounter(1, PerformanceCounterType::RawData64);
         counterSet->AddCounter(2, PerformanceCounterType::AverageTimer32);
@@ -242,7 +256,7 @@ namespace Common
 
         auto instance = counterSet->CreateCounterSetInstance(instanceName);
 
-        VERIFY_IS_NOT_NULL(instance);
+        expect(instance != nullptr) << fatal;
 
         // check that the underlying store is accessed by reference
         PerformanceCounterData & counter1 = instance->GetCounter(1);
@@ -258,27 +272,27 @@ namespace Common
         PerformanceCounterData & counterB = instance->GetCounter(2);
         PerformanceCounterData & counterC = instance->GetCounter(3);
 
-        VERIFY_ARE_EQUAL(54, counterA.Value);
-        VERIFY_ARE_EQUAL(111, counterB.Value);
-        VERIFY_ARE_EQUAL(((LONGLONG)(0xFF) << 32) + 1, counterC.Value);
+        expect(54 == counterA.Value) << fatal;
+        expect(111 == counterB.Value) << fatal;
+        expect(((LONGLONG)(0xFF) << 32) + 1 == counterC.Value) << fatal;
 
-        VERIFY_ARE_EQUAL(counter1.Value, counterA.Value);
-        VERIFY_ARE_EQUAL(counter2.Value, counterB.Value);
-        VERIFY_ARE_EQUAL(counter3.Value, counterC.Value);
+        expect(counter1.Value == counterA.Value) << fatal;
+        expect(counter2.Value == counterB.Value) << fatal;
+        expect(counter3.Value == counterC.Value) << fatal;
 
 #if !defined(PLATFORM_UNIX)
         // verify the counter info (checks that counterset created it correctly)
         PERF_COUNTERSET_INSTANCE* instanceInfo = ::PerfQueryInstance(counterSet->ProviderHandle, &counterSetId.AsGUID(), instanceName.c_str(), 0);
 
-        VERIFY_IS_NOT_NULL(instanceInfo);
+        expect(instanceInfo != nullptr) << fatal;
 
-        VERIFY_ARE_EQUAL(counterSetId, Guid(instanceInfo->CounterSetGuid));
-        VERIFY_ARE_EQUAL((ULONG)0, instanceInfo->InstanceId);
-        VERIFY_ARE_EQUAL(instanceName, std::wstring((wchar_t*)((BYTE*)(instanceInfo) + instanceInfo->InstanceNameOffset)));
+        expect(counterSetId == Guid(instanceInfo->CounterSetGuid)) << fatal;
+        expect((ULONG)0 == instanceInfo->InstanceId) << fatal;
+        expect(instanceName == std::wstring((wchar_t*)((BYTE*)(instanceInfo) + instanceInfo->InstanceNameOffset))) << fatal;
 #endif
     }
 
-    BOOST_AUTO_TEST_CASE(TestPerformanceCounterDefinition)
+    void Cases::TestPerformanceCounterDefinition()
     {
         std::vector<PerformanceCounterType::Enum> types;
         types.push_back(PerformanceCounterType::QueueLength);
@@ -327,28 +341,28 @@ namespace Common
         {
             PerformanceCounterDefinition definition(id, *it, name, description);
 
-            VERIFY_ARE_EQUAL(id, definition.Identifier);
-            VERIFY_ARE_EQUAL(*it, definition.Type);
-            VERIFY_ARE_EQUAL(name, definition.Name);
-            VERIFY_ARE_EQUAL(description, definition.Description);
+            expect(id == definition.Identifier) << fatal;
+            expect(*it == definition.Type) << fatal;
+            expect(name == definition.Name) << fatal;
+            expect(description == definition.Description) << fatal;
 
             PerformanceCounterDefinition copy(definition);
 
-            VERIFY_ARE_EQUAL(id, copy.Identifier);
-            VERIFY_ARE_EQUAL(*it, copy.Type);
-            VERIFY_ARE_EQUAL(name, copy.Name);
-            VERIFY_ARE_EQUAL(description, copy.Description);
+            expect(id == copy.Identifier) << fatal;
+            expect(*it == copy.Type) << fatal;
+            expect(name == copy.Name) << fatal;
+            expect(description == copy.Description) << fatal;
 
             PerformanceCounterDefinition moved(std::move(copy));
 
-            VERIFY_ARE_EQUAL(id, moved.Identifier);
-            VERIFY_ARE_EQUAL(*it, moved.Type);
-            VERIFY_ARE_EQUAL(name, moved.Name);
-            VERIFY_ARE_EQUAL(description, moved.Description);
+            expect(id == moved.Identifier) << fatal;
+            expect(*it == moved.Type) << fatal;
+            expect(name == moved.Name) << fatal;
+            expect(description == moved.Description) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestPerformanceCounterSetDefinition)
+    void Cases::TestPerformanceCounterSetDefinition()
     {
         std::wstring name(L"counterSetName");
         std::wstring description(L"counterSetDescription");
@@ -379,32 +393,32 @@ namespace Common
                     definition.AddCounterDefinition(std::move(counter));
                 }
 
-                VERIFY_ARE_EQUAL(name, definition.Name);
-                VERIFY_ARE_EQUAL(description, definition.Description);
-                VERIFY_ARE_EQUAL(*it, definition.InstanceType);
-                VERIFY_ARE_EQUAL(counterSetId, definition.Identifier);
-                VERIFY_ARE_EQUAL(counterCount, definition.CounterDefinitions.size());
+                expect(name == definition.Name) << fatal;
+                expect(description == definition.Description) << fatal;
+                expect(*it == definition.InstanceType) << fatal;
+                expect(counterSetId == definition.Identifier) << fatal;
+                expect(counterCount == definition.CounterDefinitions.size()) << fatal;
 
                 PerformanceCounterSetDefinition copy(definition);
 
-                VERIFY_ARE_EQUAL(name, copy.Name);
-                VERIFY_ARE_EQUAL(description, copy.Description);
-                VERIFY_ARE_EQUAL(*it, copy.InstanceType);
-                VERIFY_ARE_EQUAL(counterSetId, copy.Identifier);
-                VERIFY_ARE_EQUAL(counterCount, copy.CounterDefinitions.size());
+                expect(name == copy.Name) << fatal;
+                expect(description == copy.Description) << fatal;
+                expect(*it == copy.InstanceType) << fatal;
+                expect(counterSetId == copy.Identifier) << fatal;
+                expect(counterCount == copy.CounterDefinitions.size()) << fatal;
 
                 PerformanceCounterSetDefinition moved(std::move(copy));
 
-                VERIFY_ARE_EQUAL(name, moved.Name);
-                VERIFY_ARE_EQUAL(description, moved.Description);
-                VERIFY_ARE_EQUAL(*it, moved.InstanceType);
-                VERIFY_ARE_EQUAL(counterSetId, moved.Identifier);
-                VERIFY_ARE_EQUAL(counterCount, moved.CounterDefinitions.size());
+                expect(name == moved.Name) << fatal;
+                expect(description == moved.Description) << fatal;
+                expect(*it == moved.InstanceType) << fatal;
+                expect(counterSetId == moved.Identifier) << fatal;
+                expect(counterCount == moved.CounterDefinitions.size()) << fatal;
             }
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestPerformanceProviderDefinition)
+    void Cases::TestPerformanceProviderDefinition()
     {
         PerformanceProviderDefinition provider;
         
@@ -420,7 +434,7 @@ namespace Common
 
         auto & retrieved = provider.GetCounterSetDefinition(counterSetId1);
 
-        VERIFY_ARE_EQUAL(counterSetId1, retrieved.Identifier);
+        expect(counterSetId1 == retrieved.Identifier) << fatal;
 
         Guid counterSetId2 = Guid::NewGuid();
 
@@ -434,10 +448,10 @@ namespace Common
 
         auto & retrieved2 = provider.GetCounterSetDefinition(counterSetId2);
 
-        VERIFY_ARE_EQUAL(counterSetId2, retrieved2.Identifier);
+        expect(counterSetId2 == retrieved2.Identifier) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestPerformanceCounterMacros)
+    void Cases::TestPerformanceCounterMacros()
     {
         std::wstring instanceName1(L"instance1");
 
@@ -448,44 +462,44 @@ namespace Common
         instance1->TimerBase.Value = 200;
         instance1->Timer.Value = 300;
 
-        VERIFY_ARE_EQUAL(100, instance1->Count.Value);
-        VERIFY_ARE_EQUAL(200, instance1->TimerBase.Value);
-        VERIFY_ARE_EQUAL(300, instance1->Timer.Value);
+        expect(100 == instance1->Count.Value) << fatal;
+        expect(200 == instance1->TimerBase.Value) << fatal;
+        expect(300 == instance1->Timer.Value) << fatal;
 
         auto & count = instance1->Instance().GetCounter(1);
         auto & timerBase = instance1->Instance().GetCounter(2);
         auto & timer = instance1->Instance().GetCounter(3);
 
-        VERIFY_ARE_EQUAL(100, count.Value);
-        VERIFY_ARE_EQUAL(200, timerBase.Value);
-        VERIFY_ARE_EQUAL(300, timer.Value);
+        expect(100 == count.Value) << fatal;
+        expect(200 == timerBase.Value) << fatal;
+        expect(300 == timer.Value) << fatal;
 
         // check metadata
         auto & definition = PerformanceProviderDefinition::Singleton()->GetCounterSetDefinition(testCounterSet1Id);
 
-        VERIFY_ARE_EQUAL(testCounterSet1Id, definition.Identifier);
-        VERIFY_ARE_EQUAL(testCounterSet1Id, Common::Guid(definition.Name));
-        VERIFY_ARE_EQUAL(testCounterSet1Id, Common::Guid(definition.Description));
+        expect(testCounterSet1Id == definition.Identifier) << fatal;
+        expect(testCounterSet1Id == Common::Guid(definition.Name)) << fatal;
+        expect(testCounterSet1Id == Common::Guid(definition.Description)) << fatal;
 
-        VERIFY_IS_TRUE(end(definition.CounterDefinitions) != definition.CounterDefinitions.find(1));
-        VERIFY_IS_TRUE(end(definition.CounterDefinitions) != definition.CounterDefinitions.find(2));
-        VERIFY_IS_TRUE(end(definition.CounterDefinitions) != definition.CounterDefinitions.find(3));
+        expect(end(definition.CounterDefinitions) != definition.CounterDefinitions.find(1)) << fatal;
+        expect(end(definition.CounterDefinitions) != definition.CounterDefinitions.find(2)) << fatal;
+        expect(end(definition.CounterDefinitions) != definition.CounterDefinitions.find(3)) << fatal;
         
         auto counterDef1 = definition.CounterDefinitions.find(1)->second;
         auto counterDef2 = definition.CounterDefinitions.find(2)->second;
         auto counterDef3 = definition.CounterDefinitions.find(3)->second;
 
-        VERIFY_ARE_EQUAL(PerformanceCounterType::RawBase64, counterDef1.Type);
-        VERIFY_ARE_EQUAL(std::wstring(L"counter1"), counterDef1.Name);
-        VERIFY_ARE_EQUAL(std::wstring(L"counter1 description"), counterDef1.Description);
+        expect(PerformanceCounterType::RawBase64 == counterDef1.Type) << fatal;
+        expect(std::wstring(L"counter1") == counterDef1.Name) << fatal;
+        expect(std::wstring(L"counter1 description") == counterDef1.Description) << fatal;
 
-        VERIFY_ARE_EQUAL(PerformanceCounterType::AverageBase, counterDef2.Type);
-        VERIFY_ARE_EQUAL(std::wstring(L"counter2"), counterDef2.Name);
-        VERIFY_ARE_EQUAL(std::wstring(L""), counterDef2.Description);
+        expect(PerformanceCounterType::AverageBase == counterDef2.Type) << fatal;
+        expect(std::wstring(L"counter2") == counterDef2.Name) << fatal;
+        expect(std::wstring(L"") == counterDef2.Description) << fatal;
 
-        VERIFY_ARE_EQUAL(PerformanceCounterType::AverageTimer32, counterDef3.Type);
-        VERIFY_ARE_EQUAL(std::wstring(L"counter3"), counterDef3.Name);
-        VERIFY_ARE_EQUAL(std::wstring(L"counter3 description"), counterDef3.Description);
+        expect(PerformanceCounterType::AverageTimer32 == counterDef3.Type) << fatal;
+        expect(std::wstring(L"counter3") == counterDef3.Name) << fatal;
+        expect(std::wstring(L"counter3 description") == counterDef3.Description) << fatal;
 
         // check counterset
         auto & counterSet = TestCounterSet1::GetCounterSet();
@@ -494,9 +508,21 @@ namespace Common
         {
             auto & counterDef = definition.CounterDefinitions.find(it->first)->second;
 
-            VERIFY_ARE_EQUAL(counterDef.Type, it->second);
+            expect(counterDef.Type == it->second) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"PerformanceCounterTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "PerformanceCounterTestSuite/TestPerformanceCounterData"_test = [] { Cases().TestPerformanceCounterData(); };
+        "PerformanceCounterTestSuite/TestPerformanceProviderCollection"_test = [] { Cases().TestPerformanceProviderCollection(); };
+        "PerformanceCounterTestSuite/TestPerformanceCounterSet"_test = [] { Cases().TestPerformanceCounterSet(); };
+        "PerformanceCounterTestSuite/TestPerformanceCounterSetInstance"_test = [] { Cases().TestPerformanceCounterSetInstance(); };
+        "PerformanceCounterTestSuite/TestPerformanceCounterDefinition"_test = [] { Cases().TestPerformanceCounterDefinition(); };
+        "PerformanceCounterTestSuite/TestPerformanceCounterSetDefinition"_test = [] { Cases().TestPerformanceCounterSetDefinition(); };
+        "PerformanceCounterTestSuite/TestPerformanceProviderDefinition"_test = [] { Cases().TestPerformanceProviderDefinition(); };
+        "PerformanceCounterTestSuite/TestPerformanceCounterMacros"_test = [] { Cases().TestPerformanceCounterMacros(); };
+    };
+    }
 }

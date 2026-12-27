@@ -1,9 +1,7 @@
-#include <boost/ut.hpp>
-#include <exec/task.hpp>
-#include <barrier>
-#include <functional>
-#include <thread>
-#include <opensf/async_com.h>
+#include <FabricCommon.h>
+
+import boost.ut;
+import opensf.async;
 
 namespace
 {
@@ -49,7 +47,7 @@ namespace
         int * destroyed = nullptr;
     };
 
-    auto scalar(com_ptr<Context> context)
+    stdexec::sender auto scalar(com_ptr<Context> context)
     {
         return async_com<int>(
             [context](auto cb, auto out) { return context->begin(cb, out); },
@@ -111,18 +109,19 @@ int main()
 
     "ComposeSynchronousAndWorkerCompletion"_test = []
     {
-        std::jthread worker;
+        std::future<void> worker;
         auto sender = async_com<int>(
             [&](auto cb, auto out)
             {
                 auto context = make_self<Context>();
                 auto hr = context->begin(cb, out);
-                worker = std::jthread([context] { context->complete(); });
+                worker = std::async(std::launch::async, [context] { context->complete(); });
                 return hr;
             },
             [](auto, int & value) { value = 7; return S_OK; });
         auto [a, b] = stdexec::sync_wait(stdexec::when_all(
             std::move(sender), query(make_self<Context>(true)))).value();
+        worker.get();
         expect(eq(a, 7));
         expect(eq(b, 43));
     };
@@ -160,7 +159,7 @@ int main()
             [&](auto cb, auto out)
             {
                 auto context = make_self<Context>();
-                std::jthread([&] { cb->Invoke(context.get()); }).join();
+                std::thread([&] { cb->Invoke(context.get()); }).join();
                 returned = true;
                 return context->begin(cb, out);
             },
@@ -272,7 +271,7 @@ int main()
                 Receiver{source.get_token(), [&](HRESULT hr) { if (hr == S_OK) { ++successes; } }});
             stdexec::start(op);
             std::barrier race(2);
-            std::jthread stop([&] { race.arrive_and_wait(); source.request_stop(); });
+            std::thread stop([&] { race.arrive_and_wait(); source.request_stop(); });
             race.arrive_and_wait();
             context->complete();
             stop.join();

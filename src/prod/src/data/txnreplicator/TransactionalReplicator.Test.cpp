@@ -5,10 +5,8 @@
 
 #include "ComReplicatorTypes.h"
 #include "TestHeaders.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 extern void TR_Test_InitializeKtlConfig(
@@ -140,9 +138,14 @@ namespace TransactionalReplicatorTests
         }
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TransactionalReplicatorTestSuite, TransactionalReplicatorTest)
+    namespace TransactionalReplicatorTestSuite
+    {
+    struct Cases : TransactionalReplicatorTest
+    {
+        void Life_CreateOpenAndClose_Success();
+    };
 
-    BOOST_AUTO_TEST_CASE(Life_CreateOpenAndClose_Success)
+    void Cases::Life_CreateOpenAndClose_Success()
     {
         KtlSystem* underlyingSystem;
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
@@ -168,5 +171,10 @@ namespace TransactionalReplicatorTests
         KtlSystem::Shutdown();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TransactionalReplicatorTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TransactionalReplicatorTestSuite/Life_CreateOpenAndClose_Success"_test = [] { Cases().Life_CreateOpenAndClose_Success(); };
+    };
+    }
 }

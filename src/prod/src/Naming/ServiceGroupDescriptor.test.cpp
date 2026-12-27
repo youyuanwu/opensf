@@ -8,11 +8,11 @@
 #include "ServiceModel/ServiceGroup.Serialization.h"
 #include "ServiceModel/ServiceGroup/Utility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Naming
 {
@@ -25,8 +25,8 @@ namespace Naming
     class ServiceGroupDescriptorTest
     {
     protected:
-        ServiceGroupDescriptorTest() { BOOST_REQUIRE(ClassSetup()); }
-        TEST_CLASS_SETUP(ClassSetup)
+        ServiceGroupDescriptorTest() { expect(ClassSetup()) << fatal; }
+        bool ClassSetup();
 	public:
 		class TestInitData;
 
@@ -57,9 +57,9 @@ namespace Naming
                 
                 ::CopyMemory(data.data(), actual, actualSize);
 
-                VERIFY_IS_TRUE(FabricSerializer::Deserialize(other, data).IsSuccess());
+                expect(FabricSerializer::Deserialize(other, data).IsSuccess()) << fatal;
 
-                VERIFY_ARE_EQUAL(expected.data_, other.data_);
+                expect(expected.data_ == other.data_) << fatal;
             }
 
             FABRIC_FIELDS_01(data_);
@@ -70,19 +70,26 @@ namespace Naming
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE(ServiceGroupDescriptorTestSuite,ServiceGroupDescriptorTest)
+    namespace ServiceGroupDescriptorTestSuite
+    {
+    struct Cases : ServiceGroupDescriptorTest
+    {
+        void TestExtractServiceGroupDescription();
+        void TestExtractMemberServiceDescription();
+        void TestExtractMemberServiceDescription_UnknownMember();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestExtractServiceGroupDescription)
+    void Cases::TestExtractServiceGroupDescription()
     {
         auto group = CreateServiceGroupDescription(groupName_, groupInitData_, memberNames_, memberInitData_, true, true);
         auto service = CreateServiceDescription(groupName_, true, group);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(service, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(service, psd).IsSuccess()) << fatal;
         psd.IsServiceGroup = true;
 
         ServiceGroupDescriptor descriptor;
-        VERIFY_IS_TRUE(ServiceGroupDescriptor::Create(psd, descriptor).IsSuccess());
+        expect(ServiceGroupDescriptor::Create(psd, descriptor).IsSuccess()) << fatal;
         ScopedHeap heap;
 
         auto serviceGroupDescription = heap.AddItem<FABRIC_SERVICE_GROUP_DESCRIPTION>();
@@ -90,15 +97,15 @@ namespace Naming
         descriptor.ToPublicApi(heap, *serviceGroupDescription);
 
         // verify all members present
-        VERIFY_IS_TRUE(serviceGroupDescription->MemberDescriptions != nullptr);
-        VERIFY_IS_TRUE(serviceGroupDescription->MemberCount == memberNames_.size());
+        expect(serviceGroupDescription->MemberDescriptions != nullptr) << fatal;
+        expect(serviceGroupDescription->MemberCount == memberNames_.size()) << fatal;
 
         // verify member names and types
-        VERIFY_ARE_EQUAL(groupName_ + L"#" + memberNames_[0], serviceGroupDescription->MemberDescriptions[0].ServiceName);
-        VERIFY_ARE_EQUAL(memberNames_[0], serviceGroupDescription->MemberDescriptions[0].ServiceType);
+        expect(groupName_ + L"#" + memberNames_[0] == serviceGroupDescription->MemberDescriptions[0].ServiceName) << fatal;
+        expect(memberNames_[0] == serviceGroupDescription->MemberDescriptions[0].ServiceType) << fatal;
 
-        VERIFY_ARE_EQUAL(groupName_ + L"#" + memberNames_[1], serviceGroupDescription->MemberDescriptions[1].ServiceName);
-        VERIFY_ARE_EQUAL(memberNames_[1], serviceGroupDescription->MemberDescriptions[1].ServiceType);
+        expect(groupName_ + L"#" + memberNames_[1] == serviceGroupDescription->MemberDescriptions[1].ServiceName) << fatal;
+        expect(memberNames_[1] == serviceGroupDescription->MemberDescriptions[1].ServiceType) << fatal;
 
         // verify member init data
         TestInitData::Verify(
@@ -112,17 +119,17 @@ namespace Naming
             serviceGroupDescription->MemberDescriptions[1].InitializationDataSize);
 
         // verify service description for service group
-        VERIFY_IS_TRUE(serviceGroupDescription->Description != nullptr);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL, serviceGroupDescription->Description->Kind);
+        expect(serviceGroupDescription->Description != nullptr) << fatal;
+        expect(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL == serviceGroupDescription->Description->Kind) << fatal;
 
         FABRIC_STATEFUL_SERVICE_DESCRIPTION* stateful = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(serviceGroupDescription->Description->Value);
 
-        VERIFY_ARE_EQUAL(groupName_, wstring(stateful->ServiceName));
-        VERIFY_IS_TRUE(!!stateful->HasPersistedState);
+        expect(groupName_ == wstring(stateful->ServiceName)) << fatal;
+        expect(!!stateful->HasPersistedState) << fatal;
 
         // verify service group init data
-        VERIFY_IS_TRUE(stateful->InitializationData != nullptr);
-        VERIFY_IS_TRUE(stateful->InitializationDataSize > 0);
+        expect(stateful->InitializationData != nullptr) << fatal;
+        expect(stateful->InitializationDataSize > 0) << fatal;
 
         TestInitData::Verify(
             groupInitData_,
@@ -130,28 +137,28 @@ namespace Naming
             stateful->InitializationDataSize);
     }
 
-    BOOST_AUTO_TEST_CASE(TestExtractMemberServiceDescription)
+    void Cases::TestExtractMemberServiceDescription()
     {
         auto group = CreateServiceGroupDescription(groupName_, groupInitData_, memberNames_, memberInitData_, true, true);
         auto service = CreateServiceDescription(groupName_, true, group);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(service, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(service, psd).IsSuccess()) << fatal;
         psd.IsServiceGroup = true;
 
         ServiceGroupDescriptor descriptor;
-        VERIFY_IS_TRUE(ServiceGroupDescriptor::Create(psd, descriptor).IsSuccess());
+        expect(ServiceGroupDescriptor::Create(psd, descriptor).IsSuccess()) << fatal;
 
         for (unsigned int i = 0; i < memberNames_.size(); i++)
         {
             PartitionedServiceDescriptor member;
 
             NamingUri memberName;
-            VERIFY_IS_TRUE(NamingUri::TryParse(groupName_ + L"#" + memberNames_[i], memberName));
+            expect(NamingUri::TryParse(groupName_ + L"#" + memberNames_[i], memberName)) << fatal;
 
             auto error = descriptor.GetServiceDescriptorForMember(memberName, member);
 
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             ScopedHeap heap;
 
@@ -160,18 +167,18 @@ namespace Naming
             member.ToPublicApi(heap, *memberDescription);
 
             // verify service description for member service
-            VERIFY_IS_TRUE(memberDescription->Value != nullptr);
-            VERIFY_ARE_EQUAL(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL, memberDescription->Kind);
+            expect(memberDescription->Value != nullptr) << fatal;
+            expect(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL == memberDescription->Kind) << fatal;
 
             FABRIC_STATEFUL_SERVICE_DESCRIPTION* stateful = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(memberDescription->Value);
 
-            VERIFY_ARE_EQUAL(groupName_ + L"#" + memberNames_[i], wstring(stateful->ServiceName));
-            VERIFY_ARE_EQUAL(memberNames_[i], wstring(stateful->ServiceTypeName));
-            VERIFY_IS_TRUE(!!stateful->HasPersistedState);
+            expect(groupName_ + L"#" + memberNames_[i] == wstring(stateful->ServiceName)) << fatal;
+            expect(memberNames_[i] == wstring(stateful->ServiceTypeName)) << fatal;
+            expect(!!stateful->HasPersistedState) << fatal;
 
             // verify member service init data
-            VERIFY_IS_TRUE(stateful->InitializationData != nullptr);
-            VERIFY_IS_TRUE(stateful->InitializationDataSize > 0);
+            expect(stateful->InitializationData != nullptr) << fatal;
+            expect(stateful->InitializationDataSize > 0) << fatal;
 
             TestInitData::Verify(
                 memberInitData_[i],
@@ -180,29 +187,36 @@ namespace Naming
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestExtractMemberServiceDescription_UnknownMember)
+    void Cases::TestExtractMemberServiceDescription_UnknownMember()
     {
         auto group = CreateServiceGroupDescription(groupName_, groupInitData_, memberNames_, memberInitData_, true, true);
         auto service = CreateServiceDescription(groupName_, true, group);
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(service, psd).IsSuccess());
+        expect(PartitionedServiceDescriptor::Create(service, psd).IsSuccess()) << fatal;
         psd.IsServiceGroup = true;
 
         ServiceGroupDescriptor descriptor;
-        VERIFY_IS_TRUE(ServiceGroupDescriptor::Create(psd, descriptor).IsSuccess());
+        expect(ServiceGroupDescriptor::Create(psd, descriptor).IsSuccess()) << fatal;
 
         PartitionedServiceDescriptor member;
 
         NamingUri memberName;
-        VERIFY_IS_TRUE(NamingUri::TryParse(L"fabric:/group#bloodynine", memberName));
+        expect(NamingUri::TryParse(L"fabric:/group#bloodynine", memberName)) << fatal;
 
         auto error = descriptor.GetServiceDescriptorForMember(memberName, member);
 
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::NameNotFound));
+        expect(error.IsError(ErrorCodeValue::NameNotFound)) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ServiceGroupDescriptorTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ServiceGroupDescriptorTestSuite/TestExtractServiceGroupDescription"_test = [] { Cases().TestExtractServiceGroupDescription(); };
+        "ServiceGroupDescriptorTestSuite/TestExtractMemberServiceDescription"_test = [] { Cases().TestExtractMemberServiceDescription(); };
+        "ServiceGroupDescriptorTestSuite/TestExtractMemberServiceDescription_UnknownMember"_test = [] { Cases().TestExtractMemberServiceDescription_UnknownMember(); };
+    };
+    }
 
     bool ServiceGroupDescriptorTest::ClassSetup()
     {
@@ -231,7 +245,7 @@ namespace Naming
 
         description.HasPersistedState = isStateful && hasPersistedSate;
 
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&groupInitData, description.ServiceGroupInitializationData).IsSuccess());
+        expect(FabricSerializer::Serialize(&groupInitData, description.ServiceGroupInitializationData).IsSuccess()) << fatal;
 
         auto nameIter = begin(memberNames);
         auto dataIter = begin(memberInitData);
@@ -245,7 +259,7 @@ namespace Naming
             member.ServiceDescriptionType = isStateful ? FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL : FABRIC_SERVICE_DESCRIPTION_KIND_STATELESS;
             member.Identifier = Common::Guid::NewGuid().AsGUID();
 
-            VERIFY_IS_TRUE(FabricSerializer::Serialize(&(*dataIter), member.ServiceGroupMemberInitializationData).IsSuccess());
+            expect(FabricSerializer::Serialize(&(*dataIter), member.ServiceGroupMemberInitializationData).IsSuccess()) << fatal;
 
             description.ServiceGroupMemberData.push_back(member);
         }
@@ -257,7 +271,7 @@ namespace Naming
     {
         vector<byte> initData;
 
-        VERIFY_IS_TRUE(FabricSerializer::Serialize(&serviceGroup, initData).IsSuccess());
+        expect(FabricSerializer::Serialize(&serviceGroup, initData).IsSuccess()) << fatal;
 
         return ServiceDescription(
             name,

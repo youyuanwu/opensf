@@ -150,7 +150,7 @@ namespace Reliability
                 template<typename T>
                 static void VectorStrict(std::vector<T> const & v)
                 {
-                    VERIFY_IS_TRUE(v.empty());
+                    Verify::IsTrueLogOnError(v.empty(), L"v.empty()");
                 }
 
                 template<typename T>
@@ -171,100 +171,100 @@ namespace Reliability
                 template<typename T>
                 static void VectorStrict(std::vector<T> const & expected, std::vector<T> const & actual)
                 {
-                    VERIFY_ARE_EQUAL(expected.size(), actual.size(), L"Size");
+                    Verify::IsTrueLogOnError(expected.size() == actual.size(), L"Size");
 
                     for (size_t i = 0; i < expected.size(); ++i)
                     {
-                        VERIFY_ARE_EQUAL(expected[i], actual[i], Common::wformatString("Element at index {0}", i).c_str());
+                        Verify::IsTrueLogOnError(expected[i] == actual[i], Common::wformatString("Element at index {0}", i).c_str());
                     }
                 }
 
                 template<typename T>
                 static void VectorStrict(std::vector<T> const & v, T const & el1)
                 {
-                    VERIFY_ARE_EQUAL(1u, v.size());
-                    VERIFY_ARE_EQUAL(el1, v[0]);
+                    Verify::IsTrueLogOnError(1u == v.size(), L"1u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == v[0], L"el1 == v[0]");
                 }
 
                 template<typename T>
                 static void VectorStrict(std::vector<T> const & v, T const & el1, T const & el2)
                 {
-                    VERIFY_ARE_EQUAL(2u, v.size());
-                    VERIFY_ARE_EQUAL(el1, v[0]);
-                    VERIFY_ARE_EQUAL(el2, v[1]);
+                    Verify::IsTrueLogOnError(2u == v.size(), L"2u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == v[0], L"el1 == v[0]");
+                    Verify::IsTrueLogOnError(el2 == v[1], L"el2 == v[1]");
                 }
 
                 template<typename T>
                 static void VectorStrict(std::vector<T> const & v, T const & el1, T const & el2, T const & el3)
                 {
-                    VERIFY_ARE_EQUAL(3u, v.size());
-                    VERIFY_ARE_EQUAL(el1, v[0]);
-                    VERIFY_ARE_EQUAL(el2, v[1]);
-                    VERIFY_ARE_EQUAL(el3, v[2]);
+                    Verify::IsTrueLogOnError(3u == v.size(), L"3u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == v[0], L"el1 == v[0]");
+                    Verify::IsTrueLogOnError(el2 == v[1], L"el2 == v[1]");
+                    Verify::IsTrueLogOnError(el3 == v[2], L"el3 == v[2]");
                 }
 
                 template<typename T>
                 static void VectorStrict(std::vector<T> const & v, T const & el1, T const & el2, T const & el3, T const & el4)
                 {
-                    VERIFY_ARE_EQUAL(4u, v.size());
-                    VERIFY_ARE_EQUAL(el1, v[0]);
-                    VERIFY_ARE_EQUAL(el2, v[1]);
-                    VERIFY_ARE_EQUAL(el3, v[2]);
-                    VERIFY_ARE_EQUAL(el4, v[3]);
+                    Verify::IsTrueLogOnError(4u == v.size(), L"4u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == v[0], L"el1 == v[0]");
+                    Verify::IsTrueLogOnError(el2 == v[1], L"el2 == v[1]");
+                    Verify::IsTrueLogOnError(el3 == v[2], L"el3 == v[2]");
+                    Verify::IsTrueLogOnError(el4 == v[3], L"el4 == v[3]");
                 }
 
                 template<typename T, typename F, typename E>
                 static void VectorStrict(std::vector<T> const & v, F func, E const & el1)
                 {
-                    VERIFY_ARE_EQUAL(1u, v.size());
-                    VERIFY_ARE_EQUAL(el1, func(v[0]));
+                    Verify::IsTrueLogOnError(1u == v.size(), L"1u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == func(v[0]), L"el1 == func(v[0])");
                 }
 
                 template<typename T, typename F, typename E>
                 static void VectorStrict(std::vector<T> const & v, F func, E const & el1, E const & el2)
                 {
-                    VERIFY_ARE_EQUAL(2u, v.size());
-                    VERIFY_ARE_EQUAL(el1, func(v[0]));
-                    VERIFY_ARE_EQUAL(el2, func(v[1]));
+                    Verify::IsTrueLogOnError(2u == v.size(), L"2u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == func(v[0]), L"el1 == func(v[0])");
+                    Verify::IsTrueLogOnError(el2 == func(v[1]), L"el2 == func(v[1])");
                 }
 
                 template<typename T, typename F, typename E>
                 static void VectorStrict(std::vector<T> const & v, F func, E const & el1, E const & el2, E const & el3)
                 {
-                    VERIFY_ARE_EQUAL(3u, v.size());
-                    VERIFY_ARE_EQUAL(el1, func(v[0]));
-                    VERIFY_ARE_EQUAL(el2, func(v[1]));
-                    VERIFY_ARE_EQUAL(el3, func(v[2]));
+                    Verify::IsTrueLogOnError(3u == v.size(), L"3u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == func(v[0]), L"el1 == func(v[0])");
+                    Verify::IsTrueLogOnError(el2 == func(v[1]), L"el2 == func(v[1])");
+                    Verify::IsTrueLogOnError(el3 == func(v[2]), L"el3 == func(v[2])");
                 }
 
                 template<typename T, typename F, typename E>
                 static void VectorStrict(std::vector<T> const & v, F func, E const & el1, E const & el2, E const & el3, E const & el4)
                 {
-                    VERIFY_ARE_EQUAL(4u, v.size());
-                    VERIFY_ARE_EQUAL(el1, func(v[0]));
-                    VERIFY_ARE_EQUAL(el2, func(v[1]));
-                    VERIFY_ARE_EQUAL(el3, func(v[2]));
-                    VERIFY_ARE_EQUAL(el4, func(v[3]));
+                    Verify::IsTrueLogOnError(4u == v.size(), L"4u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == func(v[0]), L"el1 == func(v[0])");
+                    Verify::IsTrueLogOnError(el2 == func(v[1]), L"el2 == func(v[1])");
+                    Verify::IsTrueLogOnError(el3 == func(v[2]), L"el3 == func(v[2])");
+                    Verify::IsTrueLogOnError(el4 == func(v[3]), L"el4 == func(v[3])");
                 }
 
 
                 template<typename T>
                 static void Vector(std::vector<T> const & v)
                 {
-                    VERIFY_IS_TRUE(v.empty());
+                    Verify::IsTrueLogOnError(v.empty(), L"v.empty()");
                 }
 
                 template<typename T>
                 static void Vector(std::vector<T> const & v, T const & el1)
                 {
-                    VERIFY_ARE_EQUAL(1u, v.size());
-                    VERIFY_ARE_EQUAL(el1, v[0]);
+                    Verify::IsTrueLogOnError(1u == v.size(), L"1u == v.size()");
+                    Verify::IsTrueLogOnError(el1 == v[0], L"el1 == v[0]");
                 }
 
                 template<typename T>
                 static void Vector(std::vector<T> const & v, T const & el1, T const & el2)
                 {
-                    VERIFY_ARE_EQUAL(2u, v.size());
+                    Verify::IsTrueLogOnError(2u == v.size(), L"2u == v.size()");
 
                     std::vector<T const *> expected;
                     expected.push_back(&el1);
@@ -276,7 +276,7 @@ namespace Reliability
                 template<typename T>
                 static void Vector(std::vector<T> const & v, T const & el1, T const & el2, T const & el3)
                 {
-                    VERIFY_ARE_EQUAL(3u, v.size());
+                    Verify::IsTrueLogOnError(3u == v.size(), L"3u == v.size()");
 
                     std::vector<T const *> expected;
                     expected.push_back(&el1);
@@ -289,7 +289,7 @@ namespace Reliability
                 template<typename T>
                 static void Vector(std::vector<T> const & v, T const & el1, T const & el2, T const & el3, T const & el4)
                 {
-                    VERIFY_ARE_EQUAL(4u, v.size());
+                    Verify::IsTrueLogOnError(4u == v.size(), L"4u == v.size()");
 
                     std::vector<T const *> expected;
                     expected.push_back(&el1);
@@ -305,7 +305,7 @@ namespace Reliability
                 static void Vector(std::vector<T> const & v, std::vector<T> const & expected)
                 {
                     Verify::AreEqual(expected.size(), v.size(), L"Verify::Vector size");
-                    VERIFY_ARE_EQUAL(expected.size(), v.size());
+                    Verify::IsTrueLogOnError(expected.size() == v.size(), L"expected.size() == v.size()");
 
                     for (auto it = v.cbegin(); it != v.cend(); ++it)
                     {
@@ -321,7 +321,7 @@ namespace Reliability
                             TestLog::WriteError(error.c_str());
                         }
 
-                        VERIFY_IS_TRUE(j != expected.cend());
+                        Verify::IsTrueLogOnError(j != expected.cend(), L"j != expected.cend()");
                     }
                 }
 
@@ -331,14 +331,14 @@ namespace Reliability
                 template<typename K, typename T>
                 static void Map(std::map<K, std::vector<T>> const & actual, std::map<K, std::vector<T>> const & expected)
                 {
-                    VERIFY_ARE_EQUAL(expected.size(), actual.size());
+                    Verify::IsTrueLogOnError(expected.size() == actual.size(), L"expected.size() == actual.size()");
 
                     auto itActual = actual.begin();
                     auto itExpected = expected.begin();
 
                     while (itActual != actual.end())
                     {
-                        VERIFY_ARE_EQUAL(itActual->first, itExpected->first);
+                        Verify::IsTrueLogOnError(itActual->first == itExpected->first, L"itActual->first == itExpected->first");
                         Vector<T>(itActual->second, itExpected->second);
                         ++itActual;
                         ++itExpected;
@@ -451,7 +451,7 @@ namespace Reliability
                 template<typename T>
                 static void Vector(std::vector<T> const & v, std::vector<T const *> const & expected)
                 {
-                    VERIFY_ARE_EQUAL(expected.size(), v.size());
+                    Verify::IsTrueLogOnError(expected.size() == v.size(), L"expected.size() == v.size()");
 
                     for (auto it = v.cbegin(); it != v.cend(); ++it)
                     {
@@ -467,7 +467,7 @@ namespace Reliability
                             TestLog::WriteError(error.c_str());
                         }
 
-                        VERIFY_IS_TRUE(j != expected.cend());
+                        Verify::IsTrueLogOnError(j != expected.cend(), L"j != expected.cend()");
                     }
                 }
 

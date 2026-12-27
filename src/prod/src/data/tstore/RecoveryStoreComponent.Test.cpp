@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #define ALLOC_TAG 'sbTP'
 
@@ -351,18 +352,18 @@ namespace TStoreTests
             auto enumeratorSPtr = recoveryStoreComponentSPtr->GetEnumerable();
             TestStateSerializer<ULONG32>::SPtr serializer;
             auto status = TestStateSerializer<ULONG32>::Create(GetAllocator(), serializer);
-            BOOST_REQUIRE(NT_SUCCESS(status));
+            expect(NT_SUCCESS(status)) << fatal;
 
             ULONG32 count = 0;
             while (enumeratorSPtr->MoveNext())
             {
                 auto current = enumeratorSPtr->Current();
-                BOOST_REQUIRE_EQUAL(current.Key, static_cast<int>(count));
+                expect(current.Key == static_cast<int>(count)) << fatal;
                 auto value = co_await MetadataManager::ReadValueAsync(*metadataTableSPtr, *current.Value, *serializer);
-                BOOST_REQUIRE_EQUAL(value, firstValue + count);
+                expect(value == firstValue + count) << fatal;
                 count++;
             }
-            BOOST_REQUIRE_EQUAL(count, itemCount);
+            expect(count == itemCount) << fatal;
 
             co_await metadataTableSPtr->CloseAsync();
             co_return;
@@ -370,37 +371,57 @@ namespace TStoreTests
     #pragma endregion
     };
 
-    BOOST_FIXTURE_TEST_SUITE(RecoveryStoreComponentTestSuite, RecoveryStoreComponentTest)
+    namespace RecoveryStoreComponentTestSuite
+    {
+    struct Cases : RecoveryStoreComponentTest
+    {
+        void Recover_EmptyMetadataTable_ShouldSucceed();
+        void Recover_MetadataTableOneEntry_OneKey_ShouldSucceed();
+        void Recover_MetadataTableOneEntry_1000Keys_ShouldSucceed();
+        void Recover_MetadataTableTwoEntries_SecondEntryReplacesFirst_ShouldSucceed();
+        void Recover_MetadataTableTwoEntries_SecondEntryDoesNotReplaceFirst_ShouldSucceed();
+        void Enumerate_MetadataTableSingleEntry_100Keys_ShouldSucceed();
+    };
 
-    BOOST_AUTO_TEST_CASE(Recover_EmptyMetadataTable_ShouldSucceed)
+    void Cases::Recover_EmptyMetadataTable_ShouldSucceed()
     {
         SyncAwait(Recover_EmptyMetadataTable_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_MetadataTableOneEntry_OneKey_ShouldSucceed)
+    void Cases::Recover_MetadataTableOneEntry_OneKey_ShouldSucceed()
     {
         SyncAwait(Recover_MetadataTableOneEntry_OneKey_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_MetadataTableOneEntry_1000Keys_ShouldSucceed)
+    void Cases::Recover_MetadataTableOneEntry_1000Keys_ShouldSucceed()
     {
         SyncAwait(Recover_MetadataTableOneEntry_1000Keys_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_MetadataTableTwoEntries_SecondEntryReplacesFirst_ShouldSucceed)
+    void Cases::Recover_MetadataTableTwoEntries_SecondEntryReplacesFirst_ShouldSucceed()
     {
         SyncAwait(Recover_MetadataTableTwoEntries_SecondEntryReplacesFirst_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Recover_MetadataTableTwoEntries_SecondEntryDoesNotReplaceFirst_ShouldSucceed)
+    void Cases::Recover_MetadataTableTwoEntries_SecondEntryDoesNotReplaceFirst_ShouldSucceed()
     {
         SyncAwait(Recover_MetadataTableTwoEntries_SecondEntryDoesNotReplaceFirst_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Enumerate_MetadataTableSingleEntry_100Keys_ShouldSucceed)
+    void Cases::Enumerate_MetadataTableSingleEntry_100Keys_ShouldSucceed()
     {
         SyncAwait(Enumerate_MetadataTableSingleEntry_100Keys_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"RecoveryStoreComponentTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "RecoveryStoreComponentTestSuite/Recover_EmptyMetadataTable_ShouldSucceed"_test = [] { Cases().Recover_EmptyMetadataTable_ShouldSucceed(); };
+        "RecoveryStoreComponentTestSuite/Recover_MetadataTableOneEntry_OneKey_ShouldSucceed"_test = [] { Cases().Recover_MetadataTableOneEntry_OneKey_ShouldSucceed(); };
+        "RecoveryStoreComponentTestSuite/Recover_MetadataTableOneEntry_1000Keys_ShouldSucceed"_test = [] { Cases().Recover_MetadataTableOneEntry_1000Keys_ShouldSucceed(); };
+        "RecoveryStoreComponentTestSuite/Recover_MetadataTableTwoEntries_SecondEntryReplacesFirst_ShouldSucceed"_test = [] { Cases().Recover_MetadataTableTwoEntries_SecondEntryReplacesFirst_ShouldSucceed(); };
+        "RecoveryStoreComponentTestSuite/Recover_MetadataTableTwoEntries_SecondEntryDoesNotReplaceFirst_ShouldSucceed"_test = [] { Cases().Recover_MetadataTableTwoEntries_SecondEntryDoesNotReplaceFirst_ShouldSucceed(); };
+        "RecoveryStoreComponentTestSuite/Enumerate_MetadataTableSingleEntry_100Keys_ShouldSucceed"_test = [] { Cases().Enumerate_MetadataTableSingleEntry_100Keys_ShouldSucceed(); };
+    };
+    }
 }

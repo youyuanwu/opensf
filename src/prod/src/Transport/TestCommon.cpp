@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include <thread>
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/CryptoUtility.h"
 #include "Common/File.h"
 #include "Common/Path.h"
@@ -17,9 +15,12 @@
 #include "Transport/AcceptThrottle.h"
 #include "TestCommon.h"
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Transport;
 using namespace Common;
@@ -27,7 +28,7 @@ using namespace std;
 
 void TTestUtil::EnterTest(char const * testName)
 {
-    Trace.WriteInfo(BoostTestTrace, "Enter test: {0}", testName);
+    Trace.WriteInfo("Test", "Enter test: {0}", testName);
 
     TcpConnection::Test_ResetConnectionFailureCount();
     AcceptThrottle::GetThrottle()->Test_Reset();
@@ -38,51 +39,51 @@ void TTestUtil::EnterTest(char const * testName)
 
     Trace.WriteTrace(
         (w1 && w2 && w3)? LogLevel::Info : LogLevel::Error,
-        BoostTestTrace,
+        "Test",
         "Enter test: transportCount = {0}, targetCount = {1}, connectionCount = {2}",
         TcpDatagramTransport::GetObjCount(),
         TcpSendTarget::GetObjCount(),
         TcpConnection::GetObjCount());
 
-    VERIFY_IS_TRUE(w1);
-    VERIFY_IS_TRUE(w2);
-    VERIFY_IS_TRUE(w3);
+    expect(w1) << fatal;
+    expect(w2) << fatal;
+    expect(w3) << fatal;
 
 #ifdef PLATFORM_UNIX
     bool w4 = TTestUtil::WaitUntil([] { return X509Context::ObjCount() == 0; }, TimeSpan::FromSeconds(10));
     Trace.WriteTrace(
         w4 ? LogLevel::Info : LogLevel::Error,
-        BoostTestTrace,
+        "Test",
         "x509 count = {0}",
         X509Context::ObjCount());
 
-    VERIFY_IS_TRUE(w4);
+    expect(w4) << fatal;
 #endif
 }
 
 void TTestUtil::LeaveTest(char const * testName)
 {
-    Trace.WriteInfo(BoostTestTrace, "Leave test: {0}", testName);
+    Trace.WriteInfo("Test", "Leave test: {0}", testName);
 
     bool w1 = TTestUtil::WaitUntil([] { return TcpConnection::GetObjCount() == 0; }, TimeSpan::FromSeconds(30));
     bool w2 = TTestUtil::WaitUntil([] { return TcpSendTarget::GetObjCount() == 0; }, TimeSpan::FromSeconds(20));
     bool w3 = TTestUtil::WaitUntil([] { return TcpDatagramTransport::GetObjCount() == 0; }, TimeSpan::FromSeconds(10));
 
     Trace.WriteInfo(
-        BoostTestTrace,
+        "Test",
         "Leave test: transportCount = {0}, targetCount = {1}, connectionCount = {2}",
         TcpDatagramTransport::GetObjCount(),
         TcpSendTarget::GetObjCount(),
         TcpConnection::GetObjCount());
 
-    VERIFY_IS_TRUE(w1);
-    VERIFY_IS_TRUE(w2);
-    VERIFY_IS_TRUE(w3);
+    expect(w1) << fatal;
+    expect(w2) << fatal;
+    expect(w3) << fatal;
 
 #ifdef PLATFORM_UNIX
     bool w4 = TTestUtil::WaitUntil([] { return X509Context::ObjCount() == 0; }, TimeSpan::FromSeconds(10));
-    Trace.WriteInfo(BoostTestTrace, "x509 count = {0}", X509Context::ObjCount());
-    VERIFY_IS_TRUE(w4);
+    Trace.WriteInfo("Test", "x509 count = {0}", X509Context::ObjCount());
+    expect(w4) << fatal;
 #endif
 
     TcpConnection::Test_ResetConnectionFailureCount();
@@ -124,7 +125,7 @@ wstring TTestUtil::GetListenAddress(wstring const & addressWithoutPort)
         auto portInUse = TestPortHelper::GetPortsInUse();
         if (portInUse.find(listenPort) != portInUse.cend())
         {
-            Trace.WriteInfo(BoostTestTrace, "listen port {0} is already in use", listenPort);
+            Trace.WriteInfo("Test", "listen port {0} is already in use", listenPort);
             this_thread::yield();
             continue;
         }
@@ -150,7 +151,7 @@ void TTestUtil::SetMessageHandler(
     {
         if (message->Action != action)
         {
-            Trace.WriteError(BoostTestTrace, "dropping unexpected message received from {0}: {1}", target->Address(), *message);
+            Trace.WriteError("Test", "dropping unexpected message received from {0}: {1}", target->Address(), *message);
             return;
         }
 
@@ -163,7 +164,7 @@ bool TTestUtil::WaitUntil(function<bool(void)> const & becomeTrue, TimeSpan time
     auto timeElapsed = TimeSpan::Zero;
     while (!becomeTrue() && (timeElapsed < timeout))
     {
-        Trace.WriteInfo(BoostTestTrace, "WaitUntil: sleep for {0} before next check", interval);
+        Trace.WriteInfo("Test", "WaitUntil: sleep for {0} before next check", interval);
         ::Sleep((DWORD)interval.TotalMilliseconds());
         timeElapsed = timeElapsed + interval;
     }

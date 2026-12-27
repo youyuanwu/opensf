@@ -11,7 +11,6 @@ if(BUILD_SF_NATIVE)
     add_sf_test(Client.Test ${CLIENT_TEST_SOURCES}
         RESCAN ${SF_QUERY_TEST_ARCHIVES}
             ImageStore ImageModel FileStoreService SystemServices ManagementCommon)
-    set_property(TARGET Client.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
     set_tests_properties(Client.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)
     return()
 endif()

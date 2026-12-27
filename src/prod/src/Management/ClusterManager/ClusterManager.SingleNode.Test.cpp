@@ -8,17 +8,20 @@
 #include "TestImageBuilder.h"
 #include "TestServiceModelServiceNameArray.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #define VERIFY( condition, ...) \
     { \
     wstring tmp; \
     StringWriter writer(tmp); \
     writer.Write(__VA_ARGS__); \
-    VERIFY_IS_TRUE(condition, tmp.c_str()); \
+    expect(condition) << Common::formatString("{0}", tmp.c_str()) << fatal; \
     } \
 
 using namespace std;
@@ -36,10 +39,10 @@ class ClusterManagerTest
 {
 
 protected:
-    ClusterManagerTest() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~ClusterManagerTest() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    ClusterManagerTest() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~ClusterManagerTest() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void SetupImageBuilderProxyTestHelper(
         NamingUri const & appName,
@@ -126,34 +129,38 @@ protected:
         shared_ptr<TUpdateDescription> const &,
         map<DWORD, int> const & expectedValues);
 };
-bool ModuleSetup()
-{
-    // load tracing configuration
-    Config cfg;
-    Common::TraceProvider::LoadConfiguration(cfg);
 
-    return true;
-}
-
-bool ModuleCleanup()
-{
-    return true;
-}
-struct GlobalFixture
-{
-    GlobalFixture() { ModuleSetup(); }
-
-    ~GlobalFixture() { ModuleCleanup(); }
-};
 // Test manifest and package reference counting during unprovision
 //
-BOOST_GLOBAL_FIXTURE(GlobalFixture);
 
-BOOST_FIXTURE_TEST_SUITE(ClusterManagerTestSuite, ClusterManagerTest)
+namespace ClusterManagerTestSuite
+{
+struct Cases : ClusterManagerTest
+{
+    void ImageBuilderProxyWithNewLineArguments();
+    void ImageBuilderProxyWithSfpkgs();
+    void ServiceModelServiceNameExCompatibilityUnitTest();
+    void UnprovisionCleanup();
+    void ImageBuilderProxy1();
+    void ImageBuilderProxy2();
+    void ImageBuilderProxy3();
+    void ImageBuilderProxy4();
+    void ImageBuilderProxy5();
+    void ImageBuilderProxyTempDirectoryTest();
+    void ConfigClusterHealthPolicyTest();
+    void ApplicationDescriptionWrapperUnitTest();
+    void ApplicationUpgradeDescriptionUnitTest();
+    void ApplicationUpgradeDescriptionWrapperUnitTest();
+    void FabricUpgradeDescriptionUnitTest();
+    void FabricUpgradeDescriptionWrapperUnitTest();
+    void UpgradeWrapperMaxTimeoutTest();
+    void ApplicationUpgradeUpdateDescriptionUnitTest();
+    void FabricUpgradeUpdateDescriptionUnitTest();
+};
 
 // Test ImageBuilderProxy when some passed in parameters are invalid. Expected image builder error.
 //
-BOOST_AUTO_TEST_CASE(ImageBuilderProxyWithNewLineArguments)
+void Cases::ImageBuilderProxyWithNewLineArguments()
 {
     Trace.WriteInfo(TestSource, "*** ImageBuilderProxyWithNewLineArguments");
     NamingUri appName(L"proxy_test_invalid_arg");
@@ -194,7 +201,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxyWithNewLineArguments)
 
     Trace.WriteInfo(TestSource, "*** ImageBuilderProxyWithNewLineArguments: ImageBuilderProxy ran with \\r\\n characters in the app parameters with error code {0} and message {1}", error, error.Message);
 
-    VERIFY_IS_TRUE(ErrorCodeValue::ImageBuilderValidationError == error.ReadValue());
+    expect(ErrorCodeValue::ImageBuilderValidationError == error.ReadValue()) << fatal;
 
     // Look for LF only characters which are how Unix environments handle newlines
     appParams[L"Key2"] = L"value2\nwith\nwhitespaces\nwhich\nis\ninvalid";
@@ -214,10 +221,10 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxyWithNewLineArguments)
 
     Trace.WriteInfo(TestSource, "*** ImageBuilderProxyWithNewLineArguments: ImageBuilderProxy ran with \\n characters in the app parameters with error code {0} and message {1}", error, error.Message);
 
-    VERIFY_IS_TRUE(ErrorCodeValue::ImageBuilderValidationError == error.ReadValue());
+    expect(ErrorCodeValue::ImageBuilderValidationError == error.ReadValue()) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(ImageBuilderProxyWithSfpkgs)
+void Cases::ImageBuilderProxyWithSfpkgs()
 {
     NamingUri appName(L"ImageBuilderProxyWithSfpkgs");
 
@@ -244,7 +251,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxyWithSfpkgs)
         expectedDefaultServices);
 }
 
-BOOST_AUTO_TEST_CASE(ServiceModelServiceNameExCompatibilityUnitTest)
+void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** ServiceModelServiceNameExCompatibilityUnitTest");
 
@@ -415,7 +422,7 @@ BOOST_AUTO_TEST_CASE(ServiceModelServiceNameExCompatibilityUnitTest)
     }
 }
 
-BOOST_AUTO_TEST_CASE(UnprovisionCleanup)
+void Cases::UnprovisionCleanup()
 {
     std::wstring TestBuildPath(L".\\TestBuildPath");
     ServiceModelTypeName TestAppTypeName(L"TestAppTypeName");
@@ -689,7 +696,7 @@ BOOST_AUTO_TEST_CASE(UnprovisionCleanup)
 // - Launching ImageBuilder EXE
 // - Application manifest containing both required services and templates
 //
-BOOST_AUTO_TEST_CASE(ImageBuilderProxy1)
+void Cases::ImageBuilderProxy1()
 {
     NamingUri appName(L"proxy_test_1");
 
@@ -725,7 +732,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy1)
 // The same as ImageBuilderProxy1 but tests a manifest with no
 // templates or required services
 //
-BOOST_AUTO_TEST_CASE(ImageBuilderProxy2)
+void Cases::ImageBuilderProxy2()
 {
     NamingUri appName(L"proxy_test_2");
     ServiceModelApplicationId appId(L"TestApplicationType_App0");
@@ -779,7 +786,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy2)
 
 // Tests ImageBuilderProxy on paths with spaces
 //
-BOOST_AUTO_TEST_CASE(ImageBuilderProxy3)
+void Cases::ImageBuilderProxy3()
 {
     NamingUri appName(L"proxy_test_3");
     ServiceModelApplicationId appId(L"TestApplicationType_App0");
@@ -884,7 +891,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy3)
     DeleteDirectory(baseDirectory);
 }
 
-BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
+void Cases::ImageBuilderProxy4()
 {
     NamingUri appName(L"proxy_test_4");
     ServiceModelApplicationId appId(L"TestApplicationType_App0");
@@ -968,11 +975,11 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
     serviceDescription.put_InitializationData(std::move(serializedInitializationData));
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             serviceDescription,
             0,
             0,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedTemplates.push_back(StoreDataServiceTemplate(
             appId,
@@ -996,7 +1003,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
         17, 170));
 
     PartitionedServiceDescriptor defaultServiceGroup1;
-    VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+    expect(PartitionedServiceDescriptor::Create(
         ServiceDescription(
         NamingUri::Combine(appName, serviceName1).ToString(),
         0,  // instance
@@ -1017,7 +1024,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
         400 + 2, // default move cost (sum of member move cost)
         vector<::byte>(),
         appName.ToString()),
-        defaultServiceGroup1).IsSuccess());
+        defaultServiceGroup1).IsSuccess()) << fatal;
     defaultServiceGroup1.IsServiceGroup = true;
     expectedDefaultServices.push_back(move(defaultServiceGroup1));
 
@@ -1031,7 +1038,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
         55, 550));
 
     PartitionedServiceDescriptor defaultServiceGroup2;
-    VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+    expect(PartitionedServiceDescriptor::Create(
         ServiceDescription(
         NamingUri::Combine(appName, serviceName2).ToString(),
         0,  // instance
@@ -1052,7 +1059,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
         11, // default move cost (specified on service)
         vector<::byte>(),
         appName.ToString()),
-        defaultServiceGroup2).IsSuccess());
+        defaultServiceGroup2).IsSuccess()) << fatal;
     defaultServiceGroup2.IsServiceGroup = true;
     expectedDefaultServices.push_back(move(defaultServiceGroup2));
 
@@ -1070,7 +1077,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy4)
 
 // The same as ImageBuilderProxy1 but with unicode application type name and type versions
 //
-BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
+void Cases::ImageBuilderProxy5()
 {
     NamingUri appName(L"proxy_test_5");
     ServiceModelApplicationId appId(L"\u00faestApplicati\u00f2nTyp\u00e9_App0");
@@ -1113,7 +1120,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
     ServiceModelTypeName serviceTypeName1(L"TestServiceType1");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 L"",
                 0,  // instance
@@ -1136,7 +1143,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 appName.ToString()),
             0,
             0,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         
         expectedTemplates.push_back(StoreDataServiceTemplate(
             appId,
@@ -1148,7 +1155,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
     ServiceModelTypeName serviceTypeName2(L"TestServiceType2");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 L"",
                 0,  // instance
@@ -1171,7 +1178,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 appName.ToString()),
             13,
             20,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedTemplates.push_back(StoreDataServiceTemplate(
             appId,
@@ -1186,7 +1193,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
     partitionNames.push_back(L"Partition2");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 L"",
                 0,  // instance
@@ -1208,7 +1215,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 vector<::byte>(),
                 appName.ToString()),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedTemplates.push_back(StoreDataServiceTemplate(
             appId,
@@ -1220,7 +1227,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
     wstring serviceName1(L"DefaultService1");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 NamingUri::Combine(appName, serviceName1).ToString(),
                 0,  // instance
@@ -1243,14 +1250,14 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 appName.ToString()),
             0,
             0,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         expectedDefaultServices.push_back(move(psd));
     }
 
     wstring serviceName2(L"DefaultService2");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 NamingUri::Combine(appName, serviceName2).ToString(),
                 0,  // instance
@@ -1273,7 +1280,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 appName.ToString()),
             17,
             30,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         expectedDefaultServices.push_back(move(psd));
     }
 
@@ -1284,7 +1291,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
     expectedPartitionNames.push_back(L"Partition3");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 NamingUri::Combine(appName, serviceName3).ToString(),
                 0,  // instance
@@ -1306,7 +1313,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
                 vector<::byte>(),
                 appName.ToString()),
             expectedPartitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         expectedDefaultServices.push_back(move(psd));
     }
 
@@ -1322,13 +1329,13 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxy5)
         expectedDefaultServices);
 }
 
-BOOST_AUTO_TEST_CASE(ImageBuilderProxyTempDirectoryTest)
+void Cases::ImageBuilderProxyTempDirectoryTest()
 {
     int targetDirCount = 1000;
 
     auto baseDirectory = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
-    BOOST_REQUIRE(Directory::Create2(baseDirectory).IsSuccess());
-    KFinally([&] { BOOST_CHECK(Directory::Delete(baseDirectory, true).IsSuccess()); });
+    expect(Directory::Create2(baseDirectory).IsSuccess()) << fatal;
+    KFinally([&] { expect(Directory::Delete(baseDirectory, true).IsSuccess()); });
     wstring ImageStoreRoot(Path::Combine(baseDirectory, L"CM.Test.ImageStoreRoot"));
     wstring OutputPath(Path::Combine(baseDirectory, L"CM.Test.ImageBuilderProxy"));
 
@@ -1424,7 +1431,7 @@ BOOST_AUTO_TEST_CASE(ImageBuilderProxyTempDirectoryTest)
 }
 
 
-BOOST_AUTO_TEST_CASE(ConfigClusterHealthPolicyTest)
+void Cases::ConfigClusterHealthPolicyTest()
 {
     // Read the config cluster manifest and compare against expected value
     //
@@ -1450,7 +1457,7 @@ BOOST_AUTO_TEST_CASE(ConfigClusterHealthPolicyTest)
     VerifyClusterHealthPolicy(*publicApiConfigPolicy, expected);
 }
 
-BOOST_AUTO_TEST_CASE(ApplicationDescriptionWrapperUnitTest)
+void Cases::ApplicationDescriptionWrapperUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** ApplicationDescriptionWrapperUnitTest");
 
@@ -1495,19 +1502,19 @@ BOOST_AUTO_TEST_CASE(ApplicationDescriptionWrapperUnitTest)
     ApplicationDescriptionWrapper fromPublicWrapper;
 
     auto error = fromPublicWrapper.FromPublicApi(*publicDescription);
-    VERIFY_IS_TRUE(error.IsSuccess());
+    expect(error.IsSuccess()) << fatal;
 
-    VERIFY_IS_TRUE(wrapper.ApplicationName == fromPublicWrapper.ApplicationName);
-    VERIFY_IS_TRUE(wrapper.ApplicationTypeName == fromPublicWrapper.ApplicationTypeName);
-    VERIFY_IS_TRUE(wrapper.ApplicationTypeVersion == fromPublicWrapper.ApplicationTypeVersion);
-    VERIFY_IS_TRUE(wrapper.Parameters.size() == fromPublicWrapper.Parameters.size());
+    expect(wrapper.ApplicationName == fromPublicWrapper.ApplicationName) << fatal;
+    expect(wrapper.ApplicationTypeName == fromPublicWrapper.ApplicationTypeName) << fatal;
+    expect(wrapper.ApplicationTypeVersion == fromPublicWrapper.ApplicationTypeVersion) << fatal;
+    expect(wrapper.Parameters.size() == fromPublicWrapper.Parameters.size()) << fatal;
 
     auto wrapperIter = wrapper.Parameters.begin();
     auto fromPublicIter = fromPublicWrapper.Parameters.begin();
     while (wrapperIter != wrapper.Parameters.end() && fromPublicIter != fromPublicWrapper.Parameters.end())
     {
-        VERIFY_IS_TRUE(wrapperIter->first == fromPublicIter->first);
-        VERIFY_IS_TRUE(wrapperIter->second == fromPublicIter->second);
+        expect(wrapperIter->first == fromPublicIter->first) << fatal;
+        expect(wrapperIter->second == fromPublicIter->second) << fatal;
 
         ++wrapperIter;
         ++fromPublicIter;
@@ -1516,7 +1523,7 @@ BOOST_AUTO_TEST_CASE(ApplicationDescriptionWrapperUnitTest)
 
 // Unit test To/FromPublicApi() functions on ApplicationUpgradeDescription class
 //
-BOOST_AUTO_TEST_CASE(ApplicationUpgradeDescriptionUnitTest)
+void Cases::ApplicationUpgradeDescriptionUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** ApplicationUpgradeDescriptionUnitTest: with health policy");
     ApplicationUpgradeDescriptionUnitTestHelper(true);
@@ -1528,7 +1535,7 @@ BOOST_AUTO_TEST_CASE(ApplicationUpgradeDescriptionUnitTest)
 
 // Unit test To/FromWrapper() functions on ApplicationUpgradeDescription class
 //
-BOOST_AUTO_TEST_CASE(ApplicationUpgradeDescriptionWrapperUnitTest)
+void Cases::ApplicationUpgradeDescriptionWrapperUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** ApplicationUpgradeDescriptionWrapperUnitTest: with health policy");
     ApplicationUpgradeDescriptionWrapperUnitTestHelper(true);
@@ -1540,7 +1547,7 @@ BOOST_AUTO_TEST_CASE(ApplicationUpgradeDescriptionWrapperUnitTest)
 
 // Unit test To/FromPublicApi() functions on FabricUpgradeDescription class
 //
-BOOST_AUTO_TEST_CASE(FabricUpgradeDescriptionUnitTest)
+void Cases::FabricUpgradeDescriptionUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** FabricUpgradeDescriptionUnitTest: with health policy");
     FabricUpgradeDescriptionUnitTestHelper(true);
@@ -1552,7 +1559,7 @@ BOOST_AUTO_TEST_CASE(FabricUpgradeDescriptionUnitTest)
 
 // Unit test To/FromWrapper() functions on FabricUpgradeDescription class
 //
-BOOST_AUTO_TEST_CASE(FabricUpgradeDescriptionWrapperUnitTest)
+void Cases::FabricUpgradeDescriptionWrapperUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** FabricUpgradeDescriptionWrapperUnitTest: with health policy");
     FabricUpgradeDescriptionWrapperUnitTestHelper(true);
@@ -1565,7 +1572,7 @@ BOOST_AUTO_TEST_CASE(FabricUpgradeDescriptionWrapperUnitTest)
 // Regression test to ensure that max DWORD does not cause overflow 
 // during FromPublicAPI conversion of timeout values
 //
-BOOST_AUTO_TEST_CASE(UpgradeWrapperMaxTimeoutTest)
+void Cases::UpgradeWrapperMaxTimeoutTest()
 {
     Trace.WriteInfo(TestSource, "*** UpgradeWrapperMaxTimeoutTest: Application");
     UpgradeWrapperMaxTimeoutTestHelper<FABRIC_APPLICATION_UPGRADE_DESCRIPTION, ApplicationUpgradeDescription>();
@@ -1574,7 +1581,7 @@ BOOST_AUTO_TEST_CASE(UpgradeWrapperMaxTimeoutTest)
     UpgradeWrapperMaxTimeoutTestHelper<FABRIC_UPGRADE_DESCRIPTION, FabricUpgradeDescription>();
 }
 
-BOOST_AUTO_TEST_CASE(ApplicationUpgradeUpdateDescriptionUnitTest)
+void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** ApplicationUpgradeUpdateDescriptionUnitTest");
 
@@ -1648,7 +1655,7 @@ BOOST_AUTO_TEST_CASE(ApplicationUpgradeUpdateDescriptionUnitTest)
     }
 }
 
-BOOST_AUTO_TEST_CASE(FabricUpgradeUpdateDescriptionUnitTest)
+void Cases::FabricUpgradeUpdateDescriptionUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** FabricUpgradeUpdateDescriptionUnitTest");
 
@@ -1711,7 +1718,31 @@ BOOST_AUTO_TEST_CASE(FabricUpgradeUpdateDescriptionUnitTest)
     }
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"ClusterManagerTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    using boost::ut::operator/;
+    boost::ut::tag("manual") / "ClusterManagerTestSuite/ImageBuilderProxyWithNewLineArguments"_test = [] { Cases().ImageBuilderProxyWithNewLineArguments(); };
+    boost::ut::tag("manual") / "ClusterManagerTestSuite/ImageBuilderProxyWithSfpkgs"_test = [] { Cases().ImageBuilderProxyWithSfpkgs(); };
+    "ClusterManagerTestSuite/ServiceModelServiceNameExCompatibilityUnitTest"_test = [] { Cases().ServiceModelServiceNameExCompatibilityUnitTest(); };
+    "ClusterManagerTestSuite/UnprovisionCleanup"_test = [] { Cases().UnprovisionCleanup(); };
+    boost::ut::tag("manual") / "ClusterManagerTestSuite/ImageBuilderProxy1"_test = [] { Cases().ImageBuilderProxy1(); };
+    boost::ut::tag("manual") / "ClusterManagerTestSuite/ImageBuilderProxy2"_test = [] { Cases().ImageBuilderProxy2(); };
+    boost::ut::tag("manual") / "ClusterManagerTestSuite/ImageBuilderProxy3"_test = [] { Cases().ImageBuilderProxy3(); };
+    boost::ut::tag("manual") / "ClusterManagerTestSuite/ImageBuilderProxy4"_test = [] { Cases().ImageBuilderProxy4(); };
+    boost::ut::tag("manual") / "ClusterManagerTestSuite/ImageBuilderProxy5"_test = [] { Cases().ImageBuilderProxy5(); };
+    "ClusterManagerTestSuite/ImageBuilderProxyTempDirectoryTest"_test = [] { Cases().ImageBuilderProxyTempDirectoryTest(); };
+    "ClusterManagerTestSuite/ConfigClusterHealthPolicyTest"_test = [] { Cases().ConfigClusterHealthPolicyTest(); };
+    "ClusterManagerTestSuite/ApplicationDescriptionWrapperUnitTest"_test = [] { Cases().ApplicationDescriptionWrapperUnitTest(); };
+    "ClusterManagerTestSuite/ApplicationUpgradeDescriptionUnitTest"_test = [] { Cases().ApplicationUpgradeDescriptionUnitTest(); };
+    "ClusterManagerTestSuite/ApplicationUpgradeDescriptionWrapperUnitTest"_test = [] { Cases().ApplicationUpgradeDescriptionWrapperUnitTest(); };
+    "ClusterManagerTestSuite/FabricUpgradeDescriptionUnitTest"_test = [] { Cases().FabricUpgradeDescriptionUnitTest(); };
+    "ClusterManagerTestSuite/FabricUpgradeDescriptionWrapperUnitTest"_test = [] { Cases().FabricUpgradeDescriptionWrapperUnitTest(); };
+    "ClusterManagerTestSuite/UpgradeWrapperMaxTimeoutTest"_test = [] { Cases().UpgradeWrapperMaxTimeoutTest(); };
+    "ClusterManagerTestSuite/ApplicationUpgradeUpdateDescriptionUnitTest"_test = [] { Cases().ApplicationUpgradeUpdateDescriptionUnitTest(); };
+    "ClusterManagerTestSuite/FabricUpgradeUpdateDescriptionUnitTest"_test = [] { Cases().FabricUpgradeUpdateDescriptionUnitTest(); };
+};
+}
 
 void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     NamingUri const & appName,
@@ -1753,7 +1784,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     ServiceModelTypeName serviceTypeName1(L"TestServiceType1");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 L"",
                 0,  // instance
@@ -1776,7 +1807,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 appName.ToString()),
             0,
             0,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedTemplates.push_back(StoreDataServiceTemplate(
             appId,
@@ -1788,7 +1819,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     ServiceModelTypeName serviceTypeName2(L"TestServiceType2");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 L"",
                 0,  // instance
@@ -1811,7 +1842,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 appName.ToString()),
             13,
             20,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedTemplates.push_back(StoreDataServiceTemplate(
             appId,
@@ -1826,7 +1857,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     partitionNames.push_back(L"Partition2");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 L"",
                 0,  // instance
@@ -1848,7 +1879,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 vector<::byte>(),
                 appName.ToString()),
             partitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedTemplates.push_back(StoreDataServiceTemplate(
             appId,
@@ -1860,7 +1891,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     wstring serviceName1(L"DefaultService1");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 NamingUri::Combine(appName, serviceName1).ToString(),
                 0,  // instance
@@ -1883,7 +1914,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 appName.ToString()),
             0,
             0,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedDefaultServices.push_back(psd);
     }
@@ -1891,7 +1922,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     wstring serviceName2(L"DefaultService2");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 NamingUri::Combine(appName, serviceName2).ToString(),
                 0,  // instance
@@ -1914,7 +1945,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 appName.ToString()),
             17,
             30,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedDefaultServices.push_back(psd);
     }
@@ -1926,7 +1957,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     expectedPartitionNames.push_back(L"Partition3");
     {
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(
                 NamingUri::Combine(appName, serviceName3).ToString(),
                 0,  // instance
@@ -1948,7 +1979,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 vector<::byte>(),
                 appName.ToString()),
             expectedPartitionNames,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
 
         expectedDefaultServices.push_back(psd);
     }
@@ -2210,25 +2241,25 @@ void ClusterManagerTest::CheckDigestedApplication(
         {
             if (iter->Service.Type.ServiceTypeName == iter2->Service.Type.ServiceTypeName)
             {
-                VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(iter->Service.ApplicationName, iter2->Service.ApplicationName));
-                VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(iter->Service.Name, iter2->Service.Name));
-                VERIFY_IS_TRUE(iter->Service.PartitionCount == iter2->Service.PartitionCount);
-                VERIFY_IS_TRUE(iter->Service.TargetReplicaSetSize == iter2->Service.TargetReplicaSetSize);
-                VERIFY_IS_TRUE(iter->Service.MinReplicaSetSize == iter2->Service.MinReplicaSetSize);
-                VERIFY_IS_TRUE(iter->Service.IsStateful == iter2->Service.IsStateful);
-                VERIFY_IS_TRUE(iter->Service.HasPersistedState == iter2->Service.HasPersistedState);
-                VERIFY_IS_TRUE(iter->Service.ReplicaRestartWaitDuration == iter2->Service.ReplicaRestartWaitDuration);
-                VERIFY_IS_TRUE(iter->Service.QuorumLossWaitDuration == iter2->Service.QuorumLossWaitDuration);
-                VERIFY_IS_TRUE(iter->Service.StandByReplicaKeepDuration == iter2->Service.StandByReplicaKeepDuration);
-                VERIFY_IS_TRUE(iter->Service.PlacementConstraints == iter2->Service.PlacementConstraints);
-                VERIFY_IS_TRUE(iter->Service.ScaleoutCount == iter2->Service.ScaleoutCount);
-                VERIFY_IS_TRUE(iter->LowRange == iter2->LowRange);
-                VERIFY_IS_TRUE(iter->HighRange == iter2->HighRange);
-                VERIFY_IS_TRUE(iter->IsServiceGroup == iter2->IsServiceGroup);
+                expect(StringUtility::AreEqualCaseInsensitive(iter->Service.ApplicationName, iter2->Service.ApplicationName)) << fatal;
+                expect(StringUtility::AreEqualCaseInsensitive(iter->Service.Name, iter2->Service.Name)) << fatal;
+                expect(iter->Service.PartitionCount == iter2->Service.PartitionCount) << fatal;
+                expect(iter->Service.TargetReplicaSetSize == iter2->Service.TargetReplicaSetSize) << fatal;
+                expect(iter->Service.MinReplicaSetSize == iter2->Service.MinReplicaSetSize) << fatal;
+                expect(iter->Service.IsStateful == iter2->Service.IsStateful) << fatal;
+                expect(iter->Service.HasPersistedState == iter2->Service.HasPersistedState) << fatal;
+                expect(iter->Service.ReplicaRestartWaitDuration == iter2->Service.ReplicaRestartWaitDuration) << fatal;
+                expect(iter->Service.QuorumLossWaitDuration == iter2->Service.QuorumLossWaitDuration) << fatal;
+                expect(iter->Service.StandByReplicaKeepDuration == iter2->Service.StandByReplicaKeepDuration) << fatal;
+                expect(iter->Service.PlacementConstraints == iter2->Service.PlacementConstraints) << fatal;
+                expect(iter->Service.ScaleoutCount == iter2->Service.ScaleoutCount) << fatal;
+                expect(iter->LowRange == iter2->LowRange) << fatal;
+                expect(iter->HighRange == iter2->HighRange) << fatal;
+                expect(iter->IsServiceGroup == iter2->IsServiceGroup) << fatal;
 
                 if (iter->IsServiceGroup)
                 {
-                    VERIFY_IS_TRUE(iter->Service.Metrics.size() == iter2->Service.Metrics.size());
+                    expect(iter->Service.Metrics.size() == iter2->Service.Metrics.size()) << fatal;
 
                     for (auto expectedMetric = begin(iter->Service.Metrics); expectedMetric != end(iter->Service.Metrics); ++expectedMetric)
                     {
@@ -2237,9 +2268,9 @@ void ClusterManagerTest::CheckDigestedApplication(
                         {
                             if (actualMetric->Name == expectedMetric->Name)
                             {
-                                VERIFY_IS_TRUE(expectedMetric->PrimaryDefaultLoad == actualMetric->PrimaryDefaultLoad);
-                                VERIFY_IS_TRUE(expectedMetric->SecondaryDefaultLoad == actualMetric->SecondaryDefaultLoad);
-                                VERIFY_IS_TRUE(expectedMetric->Weight == actualMetric->Weight);
+                                expect(expectedMetric->PrimaryDefaultLoad == actualMetric->PrimaryDefaultLoad) << fatal;
+                                expect(expectedMetric->SecondaryDefaultLoad == actualMetric->SecondaryDefaultLoad) << fatal;
+                                expect(expectedMetric->Weight == actualMetric->Weight) << fatal;
 
                                 hasMetric = true;
                             }
@@ -3524,7 +3555,7 @@ void ClusterManagerTest::VerifyJsonSerialization(
     error = JsonHelper::Deserialize(jsonDescription, jsonString);
     VERIFY(error.IsSuccess(), "Deserialize: '{0}' error={1}", jsonString, error);
 
-    VERIFY_IS_TRUE(*updateDescription == jsonDescription);
+    expect(*updateDescription == jsonDescription) << fatal;
 }
 
 #define SET_UPDATE_DESCRIPTION_VALUE( bit, publicDescription, property ) \
@@ -3712,12 +3743,12 @@ else \
 
 #define VERIFY_UPDATE_DESCRIPTION_VALUE( bit, description, property ) \
     VERIFY_UPDATE_DESCRIPTION_VALUE_BEGIN(bit, description, property) \
-    auto actual = static_cast<int>(*(description->property)); \
+    auto actual = static_cast<int>(*description->property.get()); \
     VERIFY_UPDATE_DESCRIPTION_VALUE_END(bit, description, property) \
 
 #define VERIFY_UPDATE_DESCRIPTION_BOOL( bit, description, property ) \
     VERIFY_UPDATE_DESCRIPTION_VALUE_BEGIN(bit, description, property) \
-    auto actual = (*(description->property) ? 1 : 0); \
+    auto actual = (*description->property.get() ? 1 : 0); \
     VERIFY_UPDATE_DESCRIPTION_VALUE_END(bit, description, property) \
 
 #define VERIFY_UPDATE_DESCRIPTION_TIMESPAN( bit, description, property ) \

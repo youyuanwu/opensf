@@ -5,11 +5,12 @@
 
 #include "ComReplicatorTypes.h"
 #include "TestHeaders.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 extern void TR_Test_InitializeKtlConfig(
     __in KAllocator & allocator,
@@ -380,16 +381,16 @@ namespace TransactionalReplicatorTests
                         stateProviderName,
                         typeName,
                         initParameters.RawPtr()));
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
+                expect(NT_SUCCESS(status)) << fatal;
 
                 SyncAwait(txn->CommitAsync());
             }
 
             IStateProvider2::SPtr stateProvider;
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName == stateProvider->GetName()) << fatal;
 
             TxnReplicator::TestCommon::TestStateProvider & testStateProvider = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
 
@@ -433,12 +434,12 @@ namespace TransactionalReplicatorTests
                     transactionalReplicator_->RemoveAsync(
                         *txn,
                         stateProviderName));
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
+                expect(NT_SUCCESS(status)) << fatal;
                 SyncAwait(txn->CommitAsync());
             }
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_ARE_EQUAL(status, SF_STATUS_NAME_DOES_NOT_EXIST);
+            expect(status == SF_STATUS_NAME_DOES_NOT_EXIST) << fatal;
 
             Close();
             Destruct();
@@ -478,15 +479,15 @@ namespace TransactionalReplicatorTests
                         stateProviderName,
                         typeName,
                         initParameters.RawPtr()));
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
+                expect(NT_SUCCESS(status)) << fatal;
 
                 SyncAwait(txn->CommitAsync());
             }
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName == stateProvider->GetName()) << fatal;
 
             {
                 Transaction::SPtr txn;
@@ -502,22 +503,22 @@ namespace TransactionalReplicatorTests
                         alreadyExist));
 
                 // The state provider exists, GetOrAddAsync sets alreadyExist as true
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
-                VERIFY_IS_TRUE(alreadyExist);
-                VERIFY_IS_NOT_NULL(stateProvider);
-                VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+                expect(NT_SUCCESS(status)) << fatal;
+                expect(alreadyExist) << fatal;
+                expect(stateProvider != nullptr) << fatal;
+                expect(stateProviderName == stateProvider->GetName()) << fatal;
                 SyncAwait(txn->CommitAsync());
             }
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName == stateProvider->GetName()) << fatal;
 
             KUriView const stateProviderName1(L"fabric:/stateProvider1");
 
             status = transactionalReplicator_->Get(stateProviderName1, stateProvider);
-            VERIFY_ARE_EQUAL(status, SF_STATUS_NAME_DOES_NOT_EXIST);
+            expect(status == SF_STATUS_NAME_DOES_NOT_EXIST) << fatal;
 
             {
                 Transaction::SPtr txn;
@@ -533,17 +534,17 @@ namespace TransactionalReplicatorTests
                         alreadyExist));
 
                 // The state provider does not exist, GetOrAddAsync sets alreadyExist as false
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
-                VERIFY_IS_FALSE(alreadyExist);
-                VERIFY_IS_NOT_NULL(stateProvider);
-                VERIFY_ARE_EQUAL(stateProviderName1, stateProvider->GetName());
+                expect(NT_SUCCESS(status)) << fatal;
+                expect(!(alreadyExist)) << fatal;
+                expect(stateProvider != nullptr) << fatal;
+                expect(stateProviderName1 == stateProvider->GetName()) << fatal;
                 SyncAwait(txn->CommitAsync());
             }
 
             status = transactionalReplicator_->Get(stateProviderName1, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName1, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName1 == stateProvider->GetName()) << fatal;
 
             Close();
             Destruct();
@@ -584,16 +585,16 @@ namespace TransactionalReplicatorTests
                         *txn,
                         stateProviderName,
                         typeName));
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
+                expect(NT_SUCCESS(status)) << fatal;
 
                 SyncAwait(txn->CommitAsync());
             }
 
             IStateProvider2::SPtr stateProvider;
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName == stateProvider->GetName()) << fatal;
 
             TxnReplicator::TestCommon::TestStateProvider & testStateProvider = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
             CODING_ERROR_ASSERT(testStateProvider.GetInitializationParameters() == nullptr);
@@ -652,9 +653,9 @@ namespace TransactionalReplicatorTests
             ChangeRole(e, FABRIC_REPLICA_ROLE_PRIMARY);
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName == stateProvider->GetName()) << fatal;
 
             TxnReplicator::TestCommon::TestStateProvider & testStateProvider2 = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
 
@@ -691,9 +692,9 @@ namespace TransactionalReplicatorTests
                 ChangeRole(e, FABRIC_REPLICA_ROLE_PRIMARY);
 
                 status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
-                VERIFY_IS_NOT_NULL(stateProvider);
-                VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+                expect(NT_SUCCESS(status)) << fatal;
+                expect(stateProvider != nullptr) << fatal;
+                expect(stateProviderName == stateProvider->GetName()) << fatal;
 
                 TxnReplicator::TestCommon::TestStateProvider & testStateProvider3 = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
 
@@ -753,16 +754,16 @@ namespace TransactionalReplicatorTests
                         *txn,
                         stateProviderName,
                         typeName));
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
+                expect(NT_SUCCESS(status)) << fatal;
 
                 SyncAwait(txn->CommitAsync());
             }
 
             IStateProvider2::SPtr stateProvider;
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName == stateProvider->GetName()) << fatal;
 
             TxnReplicator::TestCommon::TestStateProvider & testStateProvider = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
             CODING_ERROR_ASSERT(testStateProvider.GetInitializationParameters() == nullptr);
@@ -821,9 +822,9 @@ namespace TransactionalReplicatorTests
             ChangeRole(e, FABRIC_REPLICA_ROLE_PRIMARY);
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName == stateProvider->GetName()) << fatal;
 
             TxnReplicator::TestCommon::TestStateProvider & testStateProvider2 = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
 
@@ -922,12 +923,12 @@ namespace TransactionalReplicatorTests
                 SyncAwait(txn->GetVisibilitySequenceNumberAsync(vsn0));
 
                 // Visibility sequence number needs to be greater than zero.
-                VERIFY_IS_TRUE(vsn0 > 0);
+                expect(vsn0 > 0) << fatal;
 
                 FABRIC_SEQUENCE_NUMBER duplicateVsn = FABRIC_INVALID_SEQUENCE_NUMBER;
                 SyncAwait(txn->GetVisibilitySequenceNumberAsync(duplicateVsn));
 
-                VERIFY_ARE_EQUAL(vsn0, duplicateVsn);
+                expect(vsn0 == duplicateVsn) << fatal;
             }
 
             KUriView const stateProviderName(L"fabric:/stateProvider");
@@ -945,7 +946,7 @@ namespace TransactionalReplicatorTests
                         *txn,
                         stateProviderName,
                         typeName));
-                VERIFY_IS_TRUE(NT_SUCCESS(status));
+                expect(NT_SUCCESS(status)) << fatal;
                 SyncAwait(txn->CommitAsync());
             }
 
@@ -959,19 +960,19 @@ namespace TransactionalReplicatorTests
                 SyncAwait(txn->GetVisibilitySequenceNumberAsync(vsn1));
 
                 // Visibility sequence number needs to be greater than zero.
-                VERIFY_IS_TRUE(vsn1 > vsn0);
+                expect(vsn1 > vsn0) << fatal;
 
                 FABRIC_SEQUENCE_NUMBER duplicateVsn = FABRIC_INVALID_SEQUENCE_NUMBER;
                 SyncAwait(txn->GetVisibilitySequenceNumberAsync(duplicateVsn));
 
-                VERIFY_ARE_EQUAL(vsn1, duplicateVsn);
+                expect(vsn1 == duplicateVsn) << fatal;
             }
 
             IStateProvider2::SPtr stateProvider;
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            VERIFY_IS_TRUE(NT_SUCCESS(status));
-            VERIFY_IS_NOT_NULL(stateProvider);
-            VERIFY_ARE_EQUAL(stateProviderName, stateProvider->GetName());
+            expect(NT_SUCCESS(status)) << fatal;
+            expect(stateProvider != nullptr) << fatal;
+            expect(stateProviderName == stateProvider->GetName()) << fatal;
 
             TxnReplicator::TestCommon::TestStateProvider & testStateProvider = dynamic_cast<TxnReplicator::TestCommon::TestStateProvider &>(*stateProvider);
 
@@ -980,7 +981,7 @@ namespace TransactionalReplicatorTests
             {
                 KSharedPtr<TryRemoveVersionResult> tryRemoveResult;
                 transactionalReplicator_->TryRemoveVersion(testStateProvider.StateProviderId, 1, vsn1 + 1, tryRemoveResult);
-                VERIFY_IS_TRUE(tryRemoveResult->CanBeRemoved);
+                expect(tryRemoveResult->CanBeRemoved) << fatal;
 
                 SyncAwait(transactionalReplicator_->TryRemoveCheckpointAsync(1, vsn1 + 1));
             }
@@ -999,19 +1000,19 @@ namespace TransactionalReplicatorTests
 
                 // Visibility sequence number needs to be greater than zero.
                 // vsn2 may be equal to vsn1 + 1 due to 'idle' barrier insertion
-                VERIFY_IS_TRUE(vsn1 == vsn2 || vsn1 + 1 == vsn2);
+                expect(vsn1 == vsn2 || vsn1 + 1 == vsn2) << fatal;
 
                 transactionalReplicator_->TryRemoveVersion(testStateProvider.StateProviderId, 1, vsn2 + 1, removeResult);
-                VERIFY_IS_FALSE(removeResult->CanBeRemoved);
-                VERIFY_ARE_EQUAL(removeResult->EnumerationSet->Count(), 1);
-                VERIFY_ARE_EQUAL(removeResult->EnumerationCompletionNotifications->Count(), 1);
+                expect(!(removeResult->CanBeRemoved)) << fatal;
+                expect(removeResult->EnumerationSet->Count() == 1) << fatal;
+                expect(removeResult->EnumerationCompletionNotifications->Count() == 1) << fatal;
 
                 checkpointResult = Ktl::Move(transactionalReplicator_->TryRemoveCheckpointAsync(1, vsn2 + 1));
-                VERIFY_IS_FALSE(checkpointResult.IsComplete());
+                expect(!(checkpointResult.IsComplete())) << fatal;
             }
 
             auto enumerator = removeResult->EnumerationCompletionNotifications->GetEnumerator();
-            VERIFY_IS_TRUE(enumerator->MoveNext());
+            expect(enumerator->MoveNext()) << fatal;
 
             SyncAwait(enumerator->Current()->Notification);
             SyncAwait(checkpointResult);
@@ -1149,9 +1150,28 @@ namespace TransactionalReplicatorTests
         }
     };
 
-    BOOST_FIXTURE_TEST_SUITE(ComTransactionalReplicatorTestSuite, ComTransactionalReplicatorTest)
+    namespace ComTransactionalReplicatorTestSuite
+    {
+    struct Cases : ComTransactionalReplicatorTest
+    {
+        void Life_CreateDelete_Success();
+        void Life_OpenClose_Success();
+        void Life_ChangeRoleToP_Success();
+        void Life_ChangeRoleToI_Success();
+        void Life_PrimarySwap_Success();
+        void Life_CRFails_EnsureAllFurtherCRFails();
+        void Basic();
+        void Basic_GetOrAdd();
+        void Basic_WithSmallInitParameters();
+        void Basic_WithLargeInitParameters();
+        void Basic_TestStateProviderCheckpoint();
+        void Basic_TestStateProviderCheckpoint_OpenTwice();
+        void Basic_TestStateProvider_Copy();
+        void Basic_VersionManager();
+        void Basic_DataLossHandler();
+    };
             
-    BOOST_AUTO_TEST_CASE(Life_CreateDelete_Success)
+    void Cases::Life_CreateDelete_Success()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1189,7 +1209,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Deactivate(5000);
     }
 
-    BOOST_AUTO_TEST_CASE(Life_OpenClose_Success)
+    void Cases::Life_OpenClose_Success()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1227,7 +1247,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Deactivate(5000);
     }
 
-    BOOST_AUTO_TEST_CASE(Life_ChangeRoleToP_Success)
+    void Cases::Life_ChangeRoleToP_Success()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1265,7 +1285,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Deactivate(5000);
     }
 
-    BOOST_AUTO_TEST_CASE(Life_ChangeRoleToI_Success)
+    void Cases::Life_ChangeRoleToI_Success()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1302,7 +1322,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Deactivate(5000);
     }
 
-    BOOST_AUTO_TEST_CASE(Life_PrimarySwap_Success)
+    void Cases::Life_PrimarySwap_Success()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1339,7 +1359,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Deactivate(5000);
     }
 
-    BOOST_AUTO_TEST_CASE(Life_CRFails_EnsureAllFurtherCRFails)
+    void Cases::Life_CRFails_EnsureAllFurtherCRFails()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1378,7 +1398,7 @@ namespace TransactionalReplicatorTests
     }
 
     // Test Basic Operation with state provider which has null initialization parameter
-    BOOST_AUTO_TEST_CASE(Basic)
+    void Cases::Basic()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1416,7 +1436,7 @@ namespace TransactionalReplicatorTests
     }
 
     // Test Basic Operation GetOrAdd, test both get and add situation 
-    BOOST_AUTO_TEST_CASE(Basic_GetOrAdd)
+    void Cases::Basic_GetOrAdd()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1454,7 +1474,7 @@ namespace TransactionalReplicatorTests
     }
 
     // Test Basic Operation with state provider which contains small initialization parameter info
-    BOOST_AUTO_TEST_CASE(Basic_WithSmallInitParameters)
+    void Cases::Basic_WithSmallInitParameters()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1492,7 +1512,7 @@ namespace TransactionalReplicatorTests
     }
 
     // Test Basic Operation with state provider which contains large initialization parameter info
-    BOOST_AUTO_TEST_CASE(Basic_WithLargeInitParameters)
+    void Cases::Basic_WithLargeInitParameters()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1533,7 +1553,7 @@ namespace TransactionalReplicatorTests
     // Add state provider, update the version and value, take checkpoint
     // close replicator, create replicator with same patitionId, the recovery will be called when 
     // Open() and the state provider will be recovered from checkpoint file
-    BOOST_AUTO_TEST_CASE(Basic_TestStateProviderCheckpoint)
+    void Cases::Basic_TestStateProviderCheckpoint()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1572,7 +1592,7 @@ namespace TransactionalReplicatorTests
 
     // Test State Provider Checkpoint and Recover:
     // Recover form the checkpoint file twice
-    BOOST_AUTO_TEST_CASE(Basic_TestStateProviderCheckpoint_OpenTwice)
+    void Cases::Basic_TestStateProviderCheckpoint_OpenTwice()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1609,7 +1629,7 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Deactivate(5000);
     }
 
-    BOOST_AUTO_TEST_CASE(Basic_TestStateProvider_Copy)
+    void Cases::Basic_TestStateProvider_Copy()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1647,7 +1667,7 @@ namespace TransactionalReplicatorTests
     }
 
     // Tests basic functionality of VersionManager: RegisterAsync, TryRemoveVersion, TryRemoveCheckpointAsync.
-    BOOST_AUTO_TEST_CASE(Basic_VersionManager)
+    void Cases::Basic_VersionManager()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1685,7 +1705,7 @@ namespace TransactionalReplicatorTests
     }
 
     // Test the basic functionality of DataLossHandler
-    BOOST_AUTO_TEST_CASE(Basic_DataLossHandler)
+    void Cases::Basic_DataLossHandler()
     {
         KGuid nodeId;
         nodeId.CreateNew();
@@ -1722,5 +1742,24 @@ namespace TransactionalReplicatorTests
         underlyingSystem.Deactivate(5000);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ComTransactionalReplicatorTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ComTransactionalReplicatorTestSuite/Life_CreateDelete_Success"_test = [] { Cases().Life_CreateDelete_Success(); };
+        "ComTransactionalReplicatorTestSuite/Life_OpenClose_Success"_test = [] { Cases().Life_OpenClose_Success(); };
+        "ComTransactionalReplicatorTestSuite/Life_ChangeRoleToP_Success"_test = [] { Cases().Life_ChangeRoleToP_Success(); };
+        "ComTransactionalReplicatorTestSuite/Life_ChangeRoleToI_Success"_test = [] { Cases().Life_ChangeRoleToI_Success(); };
+        "ComTransactionalReplicatorTestSuite/Life_PrimarySwap_Success"_test = [] { Cases().Life_PrimarySwap_Success(); };
+        "ComTransactionalReplicatorTestSuite/Life_CRFails_EnsureAllFurtherCRFails"_test = [] { Cases().Life_CRFails_EnsureAllFurtherCRFails(); };
+        "ComTransactionalReplicatorTestSuite/Basic"_test = [] { Cases().Basic(); };
+        "ComTransactionalReplicatorTestSuite/Basic_GetOrAdd"_test = [] { Cases().Basic_GetOrAdd(); };
+        "ComTransactionalReplicatorTestSuite/Basic_WithSmallInitParameters"_test = [] { Cases().Basic_WithSmallInitParameters(); };
+        "ComTransactionalReplicatorTestSuite/Basic_WithLargeInitParameters"_test = [] { Cases().Basic_WithLargeInitParameters(); };
+        "ComTransactionalReplicatorTestSuite/Basic_TestStateProviderCheckpoint"_test = [] { Cases().Basic_TestStateProviderCheckpoint(); };
+        "ComTransactionalReplicatorTestSuite/Basic_TestStateProviderCheckpoint_OpenTwice"_test = [] { Cases().Basic_TestStateProviderCheckpoint_OpenTwice(); };
+        "ComTransactionalReplicatorTestSuite/Basic_TestStateProvider_Copy"_test = [] { Cases().Basic_TestStateProvider_Copy(); };
+        "ComTransactionalReplicatorTestSuite/Basic_VersionManager"_test = [] { Cases().Basic_VersionManager(); };
+        "ComTransactionalReplicatorTestSuite/Basic_DataLossHandler"_test = [] { Cases().Basic_DataLossHandler(); };
+    };
+    }
 }

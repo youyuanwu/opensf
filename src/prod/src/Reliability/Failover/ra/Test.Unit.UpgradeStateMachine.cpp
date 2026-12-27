@@ -7,8 +7,11 @@
 #include "Test.Utility.Upgrade.h"
 #include "Test.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -138,10 +141,10 @@ namespace ReliabilityUnitTest
 	class TestUpgradeStateMachine
 	{
 	protected:
-		TestUpgradeStateMachine() { BOOST_REQUIRE(TestSetup()); }
-		TEST_METHOD_SETUP(TestSetup);
-		~TestUpgradeStateMachine() { BOOST_REQUIRE(TestCleanup()); }
-		TEST_METHOD_CLEANUP(TestCleanup);
+		TestUpgradeStateMachine() { expect(TestSetup()) << fatal; }
+		bool TestSetup();
+		~TestUpgradeStateMachine() { expect(TestCleanup()) << fatal; }
+		bool TestCleanup();
 
 #pragma region Execution
 
@@ -815,11 +818,65 @@ namespace ReliabilityUnitTest
 		UpgradeStateName::Enum actual_;
 	};
 
-    BOOST_AUTO_TEST_SUITE(Unit)
+    namespace Unit
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestUpgradeStateMachineSuite, TestUpgradeStateMachine)
+    namespace TestUpgradeStateMachineSuite
+    {
+    struct Cases : TestUpgradeStateMachine
+    {
+        void MultiStepSyncStateMachineStepExecution();
+        void MultiStepMixedStateMachineStepExecution();
+        void AsyncInvocationClonesSharedPtr();
+        void AsyncApiStateClonesSharedPtr();
+        void AsyncOperationAsyncTestExecution();
+        void AsyncOperationStateTransition();
+        void AsyncOperationSyncTestExecution();
+        void RollbackBeforeStartTransitionsToClosed();
+        void CancellingBeforeStartTransitionsToClosed();
+        void ClosingBeforeStartTransitionsToClosed();
+        void RollbackBeforeStartReturnsSuccess();
+        void CancelBeforeStartReturnsSuccess();
+        void StartForClosedStateMachineIsNoOp();
+        void RollbackAfterCompleteIsNoOpAndIsNotClosed();
+        void CancelAfterCompleteIsNoOpAndIsNotClosed();
+        void CloseAfterCompleteIsNoOp();
+        void RollbackAfterCompleteReturnsSuccess();
+        void CancelAfterCompleteReturnsSuccess();
+        void RollbackOrCancelReturnValueTests();
+        void NotAllowedCancel_SyncState_IsNoOp();
+        void QueuedCancellation_SyncState_InvokesCallback();
+        void ImmediateCancellation_SyncState_ClosesStateMachine();
+        void Close_SyncState_ClosesStateMachine();
+        void CloseOfCancelledStateMachine_SyncState();
+        void CloseOfCancellingStateMachine_SyncState();
+        void NotAllowedCancel_AsyncState_IsNoOp();
+        void QueuedCancellation_AsyncState_InvokesCallback();
+        void ImmediateCancellation_AsyncState_ClosesStateMachine();
+        void Close_AsyncState_ClosesStateMachine();
+        void CloseOfCancelledStateMachine_AsyncState();
+        void CloseOfCancellingStateMachine_AsyncState();
+        void NotAllowedCancel_TimerState_IsNoOp();
+        void ImmediateCancellation_TimerState_ClosesStateMachine();
+        void Close_TimerState_ClosesStateMachine();
+        void NotAllowedCancel_AsyncApiState_IsNoOp();
+        void ImmediateCancellation_AsyncApiState_InvokesCancel();
+        void Close_AsyncApiState_InvokesCancel();
+        void NotAllowedCancel_AsyncApiBegin_CompleteSynchronously_IsNoOp();
+        void ImmediateCancellation_AsyncApiBegin_CompleteSynchronously_ClosesSM();
+        void Close_AsyncApiBegin_CompleteSynchronously_ClosesSM();
+        void NotAllowedCancel_AsyncApiBegin_CompleteAsynchronously_IsNoOp();
+        void ImmediateCancellation_AsyncApiBegin_CompleteAsynchronously_ClosesSM();
+        void Close_AsyncApiBegin_CompleteAsynchronously_ClosesSM();
+        void EnteringATimerStateCausesARetry();
+        void InvokingTimerOnCloseIsNoOp();
+        void IsCompletedReturnsFalseIfNotCompleted();
+        void IsCompletedReturnsTrueIfCompleted();
+        void IsCompletedReturnsFalseIfClosed();
+        void SendReplyInvokesSendReplyOnUpgrade();
+    };
 
-    BOOST_AUTO_TEST_CASE(MultiStepSyncStateMachineStepExecution)
+    void Cases::MultiStepSyncStateMachineStepExecution()
     {
         vector<UpgradeStateName::Enum> steps;
 
@@ -851,7 +908,7 @@ namespace ReliabilityUnitTest
         Verify::Vector(steps, UpgradeStateName::Test1, UpgradeStateName::Test2);
     }
 
-    BOOST_AUTO_TEST_CASE(MultiStepMixedStateMachineStepExecution)
+    void Cases::MultiStepMixedStateMachineStepExecution()
     {
         // Start state = Test1 which completes synchronously to Test2
         // Test2 = starts async and stores the callback
@@ -898,7 +955,7 @@ namespace ReliabilityUnitTest
         Verify::Vector(steps, UpgradeStateName::Test1, UpgradeStateName::Test2, UpgradeStateName::FabricUpgrade_UpgradeFailed);
     }
 
-    BOOST_AUTO_TEST_CASE(AsyncInvocationClonesSharedPtr)
+    void Cases::AsyncInvocationClonesSharedPtr()
     {
         bool executed = false;
         AsyncStateActionCompleteCallback callback;
@@ -947,7 +1004,7 @@ namespace ReliabilityUnitTest
         Verify::IsTrue(executed, L"Action2 did not execute");
     }
 
-    BOOST_AUTO_TEST_CASE(AsyncApiStateClonesSharedPtr)
+    void Cases::AsyncApiStateClonesSharedPtr()
     {
         bool executed = false;
         AsyncStateActionCompleteCallback callback;
@@ -990,7 +1047,7 @@ namespace ReliabilityUnitTest
         Verify::IsTrue(executed, L"State should have executed");
     }
 
-    BOOST_AUTO_TEST_CASE(AsyncOperationAsyncTestExecution)
+    void Cases::AsyncOperationAsyncTestExecution()
     {
         AsyncStateInvokeTestHelper testHelper;
 
@@ -1010,7 +1067,7 @@ namespace ReliabilityUnitTest
         testHelper.Verify(*upgrade_);
     }
 
-    BOOST_AUTO_TEST_CASE(AsyncOperationStateTransition)
+    void Cases::AsyncOperationStateTransition()
     {
         // Start state = async op state test1 complete asynchronously
         // Next state = async state that stores callback
@@ -1064,7 +1121,7 @@ namespace ReliabilityUnitTest
         VerifyStateMachineIsNotClosedAndInState(*stateMachine, UpgradeStateName::Completed);
     }
 
-    BOOST_AUTO_TEST_CASE(AsyncOperationSyncTestExecution)
+    void Cases::AsyncOperationSyncTestExecution()
     {
         AsyncStateInvokeTestHelper testHelper;
 
@@ -1081,32 +1138,32 @@ namespace ReliabilityUnitTest
         testHelper.Verify(*upgrade_);
     }
 
-    BOOST_AUTO_TEST_CASE(RollbackBeforeStartTransitionsToClosed)
+    void Cases::RollbackBeforeStartTransitionsToClosed()
     {
         ActionBeforeStartTransitionsToClosedTestHelper(OperationName::Rollback);
     }
 
-    BOOST_AUTO_TEST_CASE(CancellingBeforeStartTransitionsToClosed)
+    void Cases::CancellingBeforeStartTransitionsToClosed()
     {
         ActionBeforeStartTransitionsToClosedTestHelper(OperationName::Cancel);
     }
 
-    BOOST_AUTO_TEST_CASE(ClosingBeforeStartTransitionsToClosed)
+    void Cases::ClosingBeforeStartTransitionsToClosed()
     {
         ActionBeforeStartTransitionsToClosedTestHelper(OperationName::Close);
     }
 	
-    BOOST_AUTO_TEST_CASE(RollbackBeforeStartReturnsSuccess)
+    void Cases::RollbackBeforeStartReturnsSuccess()
     {
         ActionBeforeStartReturnValueTestHelper(OperationName::Rollback, OperationResult::Success);
     }
 
-    BOOST_AUTO_TEST_CASE(CancelBeforeStartReturnsSuccess)
+    void Cases::CancelBeforeStartReturnsSuccess()
     {
         ActionBeforeStartReturnValueTestHelper(OperationName::Cancel, OperationResult::Success);
     }
 
-    BOOST_AUTO_TEST_CASE(StartForClosedStateMachineIsNoOp)
+    void Cases::StartForClosedStateMachineIsNoOp()
     {
         bool executed = false;
 
@@ -1123,36 +1180,36 @@ namespace ReliabilityUnitTest
         InvokeStart(*stateMachine);
 
         VerifyStateMachineIsClosedAndInState(*stateMachine, UpgradeStateName::None);
-        VERIFY_IS_FALSE(executed);
+        expect(!(executed)) << fatal;
         VerifyCancelCallbackNotInvoked();
     }
 
-    BOOST_AUTO_TEST_CASE(RollbackAfterCompleteIsNoOpAndIsNotClosed)
+    void Cases::RollbackAfterCompleteIsNoOpAndIsNotClosed()
     {
         ActionAfterCompleteIsNoOpTestHelper(OperationName::Rollback);
     }
 
-    BOOST_AUTO_TEST_CASE(CancelAfterCompleteIsNoOpAndIsNotClosed)
+    void Cases::CancelAfterCompleteIsNoOpAndIsNotClosed()
     {
         ActionAfterCompleteIsNoOpTestHelper(OperationName::Cancel);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseAfterCompleteIsNoOp)
+    void Cases::CloseAfterCompleteIsNoOp()
     {
         ActionAfterCompleteIsNoOpTestHelper(OperationName::Close);
     }
 
-    BOOST_AUTO_TEST_CASE(RollbackAfterCompleteReturnsSuccess)
+    void Cases::RollbackAfterCompleteReturnsSuccess()
     {
         ActionAfterCompleteReturnValueTestHelper(OperationName::Rollback, OperationResult::Success);
     }
 
-    BOOST_AUTO_TEST_CASE(CancelAfterCompleteReturnsSuccess)
+    void Cases::CancelAfterCompleteReturnsSuccess()
     {
         ActionAfterCompleteReturnValueTestHelper(OperationName::Cancel, OperationResult::Success);
     }
 
-    BOOST_AUTO_TEST_CASE(RollbackOrCancelReturnValueTests)
+    void Cases::RollbackOrCancelReturnValueTests()
     {
         vector<tuple<OperationName::Enum, UpgradeStateCancelBehaviorType::Enum, OperationResult::Enum>> tests;
 
@@ -1171,7 +1228,7 @@ namespace ReliabilityUnitTest
         }
     }
 
-    BOOST_AUTO_TEST_CASE(NotAllowedCancel_SyncState_IsNoOp)
+    void Cases::NotAllowedCancel_SyncState_IsNoOp()
     {
         ActionDuringSyncStateTestHelper(
             UpgradeStateCancelBehaviorType::NonCancellableWithNoRollback,
@@ -1180,7 +1237,7 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(QueuedCancellation_SyncState_InvokesCallback)
+    void Cases::QueuedCancellation_SyncState_InvokesCallback()
     {
         ActionDuringSyncStateTestHelper(
             UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback,
@@ -1189,7 +1246,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(ImmediateCancellation_SyncState_ClosesStateMachine)
+    void Cases::ImmediateCancellation_SyncState_ClosesStateMachine()
     {
         ActionDuringSyncStateTestHelper(
             UpgradeStateCancelBehaviorType::NonCancellableWithImmediateRollback,
@@ -1198,7 +1255,7 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(Close_SyncState_ClosesStateMachine)
+    void Cases::Close_SyncState_ClosesStateMachine()
     {
         ActionDuringSyncStateTestHelper(
             UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback,
@@ -1207,21 +1264,21 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseOfCancelledStateMachine_SyncState)
+    void Cases::CloseOfCancelledStateMachine_SyncState()
     {
         CloseAfterCancelDuringSyncStateExecutionTestHelper(
             OperationName::Rollback,
             UpgradeStateCancelBehaviorType::NonCancellableWithImmediateRollback);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseOfCancellingStateMachine_SyncState)
+    void Cases::CloseOfCancellingStateMachine_SyncState()
     {
         CloseAfterCancelDuringSyncStateExecutionTestHelper(
             OperationName::Rollback,
             UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback);
     }
 
-    BOOST_AUTO_TEST_CASE(NotAllowedCancel_AsyncState_IsNoOp)
+    void Cases::NotAllowedCancel_AsyncState_IsNoOp()
     {
         ActionDuringAsyncStateTestHelper(
             UpgradeStateCancelBehaviorType::NonCancellableWithNoRollback,
@@ -1230,7 +1287,7 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(QueuedCancellation_AsyncState_InvokesCallback)
+    void Cases::QueuedCancellation_AsyncState_InvokesCallback()
     {
         ActionDuringAsyncStateTestHelper(
             UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback,
@@ -1239,7 +1296,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(ImmediateCancellation_AsyncState_ClosesStateMachine)
+    void Cases::ImmediateCancellation_AsyncState_ClosesStateMachine()
     {
         ActionDuringAsyncStateTestHelper(
             UpgradeStateCancelBehaviorType::NonCancellableWithImmediateRollback,
@@ -1248,7 +1305,7 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(Close_AsyncState_ClosesStateMachine)
+    void Cases::Close_AsyncState_ClosesStateMachine()
     {
         ActionDuringAsyncStateTestHelper(
             UpgradeStateCancelBehaviorType::NonCancellableWithNoRollback,
@@ -1257,14 +1314,14 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseOfCancelledStateMachine_AsyncState)
+    void Cases::CloseOfCancelledStateMachine_AsyncState()
     {
         CloseAfterCancelDuringAsyncStateExecutionTestHelper(
             OperationName::Rollback,
             UpgradeStateCancelBehaviorType::NonCancellableWithImmediateRollback);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseOfCancellingStateMachine_AsyncState)
+    void Cases::CloseOfCancellingStateMachine_AsyncState()
     {
         CloseAfterCancelDuringAsyncStateExecutionTestHelper(
             OperationName::Rollback,
@@ -1272,7 +1329,7 @@ namespace ReliabilityUnitTest
     }
 
 
-    BOOST_AUTO_TEST_CASE(NotAllowedCancel_TimerState_IsNoOp)
+    void Cases::NotAllowedCancel_TimerState_IsNoOp()
     {
         ActionDuringTimerTestHelper(
             OperationName::Cancel,
@@ -1280,7 +1337,7 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(ImmediateCancellation_TimerState_ClosesStateMachine)
+    void Cases::ImmediateCancellation_TimerState_ClosesStateMachine()
     {
         ActionDuringTimerTestHelper(
             OperationName::Cancel,
@@ -1288,7 +1345,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(Close_TimerState_ClosesStateMachine)
+    void Cases::Close_TimerState_ClosesStateMachine()
     {
         ActionDuringTimerTestHelper(
             OperationName::Close,
@@ -1296,7 +1353,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(NotAllowedCancel_AsyncApiState_IsNoOp)
+    void Cases::NotAllowedCancel_AsyncApiState_IsNoOp()
     {
         ActionDuringAsyncApiTestHelper(
             OperationName::Cancel,
@@ -1305,7 +1362,7 @@ namespace ReliabilityUnitTest
     }
 
     // void TestUpgradeStateMachine::QueuedCancellation_TimerState_InvokesCallback); NOT SUPPORTED
-    BOOST_AUTO_TEST_CASE(ImmediateCancellation_AsyncApiState_InvokesCancel)
+    void Cases::ImmediateCancellation_AsyncApiState_InvokesCancel()
     {
         ActionDuringAsyncApiTestHelper(
             OperationName::Cancel,
@@ -1313,7 +1370,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(Close_AsyncApiState_InvokesCancel)
+    void Cases::Close_AsyncApiState_InvokesCancel()
     {
         ActionDuringAsyncApiTestHelper(
             OperationName::Close,
@@ -1322,7 +1379,7 @@ namespace ReliabilityUnitTest
     }
 
 
-    BOOST_AUTO_TEST_CASE(NotAllowedCancel_AsyncApiBegin_CompleteSynchronously_IsNoOp)
+    void Cases::NotAllowedCancel_AsyncApiBegin_CompleteSynchronously_IsNoOp()
     {
         ActionDuringBeginOfAsyncApiTestHelper_CompleteSynchronously(
             OperationName::Cancel,
@@ -1330,7 +1387,7 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(ImmediateCancellation_AsyncApiBegin_CompleteSynchronously_ClosesSM)
+    void Cases::ImmediateCancellation_AsyncApiBegin_CompleteSynchronously_ClosesSM()
     {
         ActionDuringBeginOfAsyncApiTestHelper_CompleteSynchronously(
             OperationName::Cancel,
@@ -1338,7 +1395,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(Close_AsyncApiBegin_CompleteSynchronously_ClosesSM)
+    void Cases::Close_AsyncApiBegin_CompleteSynchronously_ClosesSM()
     {
         ActionDuringBeginOfAsyncApiTestHelper_CompleteSynchronously(
             OperationName::Close,
@@ -1346,7 +1403,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(NotAllowedCancel_AsyncApiBegin_CompleteAsynchronously_IsNoOp)
+    void Cases::NotAllowedCancel_AsyncApiBegin_CompleteAsynchronously_IsNoOp()
     {
         ActionDuringBeginOfAsyncApiTestHelper_CompleteAsynchronously(
             OperationName::Cancel,
@@ -1354,7 +1411,7 @@ namespace ReliabilityUnitTest
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(ImmediateCancellation_AsyncApiBegin_CompleteAsynchronously_ClosesSM)
+    void Cases::ImmediateCancellation_AsyncApiBegin_CompleteAsynchronously_ClosesSM()
     {
         ActionDuringBeginOfAsyncApiTestHelper_CompleteAsynchronously(
             OperationName::Cancel,
@@ -1362,7 +1419,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(Close_AsyncApiBegin_CompleteAsynchronously_ClosesSM)
+    void Cases::Close_AsyncApiBegin_CompleteAsynchronously_ClosesSM()
     {
         ActionDuringBeginOfAsyncApiTestHelper_CompleteAsynchronously(
             OperationName::Close,
@@ -1370,7 +1427,7 @@ namespace ReliabilityUnitTest
             true);
     }
 
-    BOOST_AUTO_TEST_CASE(EnteringATimerStateCausesARetry)
+    void Cases::EnteringATimerStateCausesARetry()
     {
         const TimeSpan retryInterval = TimeSpan::FromMilliseconds(50);
         int64 startTS;
@@ -1397,7 +1454,7 @@ namespace ReliabilityUnitTest
         Verify::IsTrue(executionTS > startTS);
     }
 
-    BOOST_AUTO_TEST_CASE(InvokingTimerOnCloseIsNoOp)
+    void Cases::InvokingTimerOnCloseIsNoOp()
     {
         const TimeSpan retryInterval = TimeSpan::FromMilliseconds(5000);
 
@@ -1416,17 +1473,17 @@ namespace ReliabilityUnitTest
         VerifyStateMachineIsClosedAndInState(*stateMachine, UpgradeStateName::Test1);
     }
 
-    BOOST_AUTO_TEST_CASE(IsCompletedReturnsFalseIfNotCompleted)
+    void Cases::IsCompletedReturnsFalseIfNotCompleted()
     {
         SendReplyTestHelper(false, false);
     }
 
-    BOOST_AUTO_TEST_CASE(IsCompletedReturnsTrueIfCompleted)
+    void Cases::IsCompletedReturnsTrueIfCompleted()
     {
         SendReplyTestHelper(true, true);
     }
 
-    BOOST_AUTO_TEST_CASE(IsCompletedReturnsFalseIfClosed)
+    void Cases::IsCompletedReturnsFalseIfClosed()
     {
         auto state = CreateState(UpgradeStateName::Test1);
 
@@ -1443,7 +1500,7 @@ namespace ReliabilityUnitTest
         Verify::AreEqual(false, actual);
     }
 
-    BOOST_AUTO_TEST_CASE(SendReplyInvokesSendReplyOnUpgrade)
+    void Cases::SendReplyInvokesSendReplyOnUpgrade()
     {
         bool executed = false;
         auto state = CreateState(UpgradeStateName::Test1);
@@ -1460,7 +1517,60 @@ namespace ReliabilityUnitTest
         Verify::AreEqual(true, executed);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"Unit/TestUpgradeStateMachineSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "Unit/TestUpgradeStateMachineSuite/MultiStepSyncStateMachineStepExecution"_test = [] { Cases().MultiStepSyncStateMachineStepExecution(); };
+        "Unit/TestUpgradeStateMachineSuite/MultiStepMixedStateMachineStepExecution"_test = [] { Cases().MultiStepMixedStateMachineStepExecution(); };
+        "Unit/TestUpgradeStateMachineSuite/AsyncInvocationClonesSharedPtr"_test = [] { Cases().AsyncInvocationClonesSharedPtr(); };
+        "Unit/TestUpgradeStateMachineSuite/AsyncApiStateClonesSharedPtr"_test = [] { Cases().AsyncApiStateClonesSharedPtr(); };
+        "Unit/TestUpgradeStateMachineSuite/AsyncOperationAsyncTestExecution"_test = [] { Cases().AsyncOperationAsyncTestExecution(); };
+        "Unit/TestUpgradeStateMachineSuite/AsyncOperationStateTransition"_test = [] { Cases().AsyncOperationStateTransition(); };
+        "Unit/TestUpgradeStateMachineSuite/AsyncOperationSyncTestExecution"_test = [] { Cases().AsyncOperationSyncTestExecution(); };
+        "Unit/TestUpgradeStateMachineSuite/RollbackBeforeStartTransitionsToClosed"_test = [] { Cases().RollbackBeforeStartTransitionsToClosed(); };
+        "Unit/TestUpgradeStateMachineSuite/CancellingBeforeStartTransitionsToClosed"_test = [] { Cases().CancellingBeforeStartTransitionsToClosed(); };
+        "Unit/TestUpgradeStateMachineSuite/ClosingBeforeStartTransitionsToClosed"_test = [] { Cases().ClosingBeforeStartTransitionsToClosed(); };
+        "Unit/TestUpgradeStateMachineSuite/RollbackBeforeStartReturnsSuccess"_test = [] { Cases().RollbackBeforeStartReturnsSuccess(); };
+        "Unit/TestUpgradeStateMachineSuite/CancelBeforeStartReturnsSuccess"_test = [] { Cases().CancelBeforeStartReturnsSuccess(); };
+        "Unit/TestUpgradeStateMachineSuite/StartForClosedStateMachineIsNoOp"_test = [] { Cases().StartForClosedStateMachineIsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/RollbackAfterCompleteIsNoOpAndIsNotClosed"_test = [] { Cases().RollbackAfterCompleteIsNoOpAndIsNotClosed(); };
+        "Unit/TestUpgradeStateMachineSuite/CancelAfterCompleteIsNoOpAndIsNotClosed"_test = [] { Cases().CancelAfterCompleteIsNoOpAndIsNotClosed(); };
+        "Unit/TestUpgradeStateMachineSuite/CloseAfterCompleteIsNoOp"_test = [] { Cases().CloseAfterCompleteIsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/RollbackAfterCompleteReturnsSuccess"_test = [] { Cases().RollbackAfterCompleteReturnsSuccess(); };
+        "Unit/TestUpgradeStateMachineSuite/CancelAfterCompleteReturnsSuccess"_test = [] { Cases().CancelAfterCompleteReturnsSuccess(); };
+        "Unit/TestUpgradeStateMachineSuite/RollbackOrCancelReturnValueTests"_test = [] { Cases().RollbackOrCancelReturnValueTests(); };
+        "Unit/TestUpgradeStateMachineSuite/NotAllowedCancel_SyncState_IsNoOp"_test = [] { Cases().NotAllowedCancel_SyncState_IsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/QueuedCancellation_SyncState_InvokesCallback"_test = [] { Cases().QueuedCancellation_SyncState_InvokesCallback(); };
+        "Unit/TestUpgradeStateMachineSuite/ImmediateCancellation_SyncState_ClosesStateMachine"_test = [] { Cases().ImmediateCancellation_SyncState_ClosesStateMachine(); };
+        "Unit/TestUpgradeStateMachineSuite/Close_SyncState_ClosesStateMachine"_test = [] { Cases().Close_SyncState_ClosesStateMachine(); };
+        "Unit/TestUpgradeStateMachineSuite/CloseOfCancelledStateMachine_SyncState"_test = [] { Cases().CloseOfCancelledStateMachine_SyncState(); };
+        "Unit/TestUpgradeStateMachineSuite/CloseOfCancellingStateMachine_SyncState"_test = [] { Cases().CloseOfCancellingStateMachine_SyncState(); };
+        "Unit/TestUpgradeStateMachineSuite/NotAllowedCancel_AsyncState_IsNoOp"_test = [] { Cases().NotAllowedCancel_AsyncState_IsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/QueuedCancellation_AsyncState_InvokesCallback"_test = [] { Cases().QueuedCancellation_AsyncState_InvokesCallback(); };
+        "Unit/TestUpgradeStateMachineSuite/ImmediateCancellation_AsyncState_ClosesStateMachine"_test = [] { Cases().ImmediateCancellation_AsyncState_ClosesStateMachine(); };
+        "Unit/TestUpgradeStateMachineSuite/Close_AsyncState_ClosesStateMachine"_test = [] { Cases().Close_AsyncState_ClosesStateMachine(); };
+        "Unit/TestUpgradeStateMachineSuite/CloseOfCancelledStateMachine_AsyncState"_test = [] { Cases().CloseOfCancelledStateMachine_AsyncState(); };
+        "Unit/TestUpgradeStateMachineSuite/CloseOfCancellingStateMachine_AsyncState"_test = [] { Cases().CloseOfCancellingStateMachine_AsyncState(); };
+        "Unit/TestUpgradeStateMachineSuite/NotAllowedCancel_TimerState_IsNoOp"_test = [] { Cases().NotAllowedCancel_TimerState_IsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/ImmediateCancellation_TimerState_ClosesStateMachine"_test = [] { Cases().ImmediateCancellation_TimerState_ClosesStateMachine(); };
+        "Unit/TestUpgradeStateMachineSuite/Close_TimerState_ClosesStateMachine"_test = [] { Cases().Close_TimerState_ClosesStateMachine(); };
+        "Unit/TestUpgradeStateMachineSuite/NotAllowedCancel_AsyncApiState_IsNoOp"_test = [] { Cases().NotAllowedCancel_AsyncApiState_IsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/ImmediateCancellation_AsyncApiState_InvokesCancel"_test = [] { Cases().ImmediateCancellation_AsyncApiState_InvokesCancel(); };
+        "Unit/TestUpgradeStateMachineSuite/Close_AsyncApiState_InvokesCancel"_test = [] { Cases().Close_AsyncApiState_InvokesCancel(); };
+        "Unit/TestUpgradeStateMachineSuite/NotAllowedCancel_AsyncApiBegin_CompleteSynchronously_IsNoOp"_test = [] { Cases().NotAllowedCancel_AsyncApiBegin_CompleteSynchronously_IsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/ImmediateCancellation_AsyncApiBegin_CompleteSynchronously_ClosesSM"_test = [] { Cases().ImmediateCancellation_AsyncApiBegin_CompleteSynchronously_ClosesSM(); };
+        "Unit/TestUpgradeStateMachineSuite/Close_AsyncApiBegin_CompleteSynchronously_ClosesSM"_test = [] { Cases().Close_AsyncApiBegin_CompleteSynchronously_ClosesSM(); };
+        "Unit/TestUpgradeStateMachineSuite/NotAllowedCancel_AsyncApiBegin_CompleteAsynchronously_IsNoOp"_test = [] { Cases().NotAllowedCancel_AsyncApiBegin_CompleteAsynchronously_IsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/ImmediateCancellation_AsyncApiBegin_CompleteAsynchronously_ClosesSM"_test = [] { Cases().ImmediateCancellation_AsyncApiBegin_CompleteAsynchronously_ClosesSM(); };
+        "Unit/TestUpgradeStateMachineSuite/Close_AsyncApiBegin_CompleteAsynchronously_ClosesSM"_test = [] { Cases().Close_AsyncApiBegin_CompleteAsynchronously_ClosesSM(); };
+        "Unit/TestUpgradeStateMachineSuite/EnteringATimerStateCausesARetry"_test = [] { Cases().EnteringATimerStateCausesARetry(); };
+        "Unit/TestUpgradeStateMachineSuite/InvokingTimerOnCloseIsNoOp"_test = [] { Cases().InvokingTimerOnCloseIsNoOp(); };
+        "Unit/TestUpgradeStateMachineSuite/IsCompletedReturnsFalseIfNotCompleted"_test = [] { Cases().IsCompletedReturnsFalseIfNotCompleted(); };
+        "Unit/TestUpgradeStateMachineSuite/IsCompletedReturnsTrueIfCompleted"_test = [] { Cases().IsCompletedReturnsTrueIfCompleted(); };
+        "Unit/TestUpgradeStateMachineSuite/IsCompletedReturnsFalseIfClosed"_test = [] { Cases().IsCompletedReturnsFalseIfClosed(); };
+        "Unit/TestUpgradeStateMachineSuite/SendReplyInvokesSendReplyOnUpgrade"_test = [] { Cases().SendReplyInvokesSendReplyOnUpgrade(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 }

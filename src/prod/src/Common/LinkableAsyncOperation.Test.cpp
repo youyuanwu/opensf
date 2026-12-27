@@ -18,11 +18,11 @@
 #include "Common/Timer.h"
 #include "Common/TimeSpan.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 Common::StringLiteral LinkableTraceType("LinkableAsyncOperationTest");
 
@@ -73,7 +73,7 @@ namespace Common
                 }
                 else
                 {
-                    VERIFY_ARE_EQUAL(pendingOps_, 1, L"Primary is the first operation");
+                    expect(pendingOps_ == 1) << "Primary is the first operation" << fatal;
                     Trace.WriteInfo(LinkableTraceType, "Create primary {0}.", id);
                     operation = AsyncOperation::CreateAndStart<MyLinkableAsyncOperation>(
                         *this,
@@ -105,10 +105,7 @@ namespace Common
 
             auto error = MyLinkableAsyncOperation::End(operation);
             Trace.WriteInfo(LinkableTraceType, "Operation completed with {0}, expected {1}", error, expectedEndResult);
-            VERIFY_ARE_EQUAL(
-                error.ReadValue(), 
-                expectedEndResult.ReadValue(), 
-                L"Operation completed with expected error");
+            expect(error.ReadValue() == expectedEndResult.ReadValue()) << "Operation completed with expected error" << fatal;
 
             {
                 AcquireExclusiveLock lock(lock_);
@@ -126,8 +123,8 @@ namespace Common
         {
             auto error = allOpsCompletedEvent_.Wait(TimeSpan::FromSeconds(10));
             Trace.WriteInfo(LinkableTraceType, "AllOpsCompleted.waitOne returned {0}", error);
-            VERIFY_IS_TRUE(error.IsSuccess(), L"All operations completed");
-            VERIFY_ARE_EQUAL(pendingOps_, 0, L"All operations completed");
+            expect(error.IsSuccess()) << "All operations completed" << fatal;
+            expect(pendingOps_ == 0) << "All operations completed" << fatal;
         }
         
     private:
@@ -284,9 +281,17 @@ namespace Common
 
     // Start 2 operations - primary and secondary
     // The primary finishes with success, so the secondary must finish with success also
-    BOOST_FIXTURE_TEST_SUITE(TestLinkableAsyncOperationSuite,TestLinkableAsyncOperation)
+    namespace TestLinkableAsyncOperationSuite
+    {
+    struct Cases : TestLinkableAsyncOperation
+    {
+        void TestSuccess();
+        void TestTimeoutNoRetryableErrors();
+        void TestTimeoutWithRetryableErrors();
+        void TestCancelSecondary();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestSuccess)
+    void Cases::TestSuccess()
     {
         shared_ptr<AsyncOpContainer> root = make_shared<AsyncOpContainer>();
         root->BeginOp(
@@ -308,7 +313,7 @@ namespace Common
 
     // Start 2 operations - primary and secondary
     // The primary finishes with Timeout, so the secondary must finish with Timeout also
-    BOOST_AUTO_TEST_CASE(TestTimeoutNoRetryableErrors)
+    void Cases::TestTimeoutNoRetryableErrors()
     {
         shared_ptr<AsyncOpContainer> root = make_shared<AsyncOpContainer>();
         root->BeginOp(
@@ -332,7 +337,7 @@ namespace Common
     // The primary finishes with Timeout, 
     // so the first secondary is promoted to primary
     // It completes with success, so the third secondary also succeeds
-    BOOST_AUTO_TEST_CASE(TestTimeoutWithRetryableErrors)
+    void Cases::TestTimeoutWithRetryableErrors()
     {
         shared_ptr<AsyncOpContainer> root = make_shared<AsyncOpContainer>();
         // Wait time is longer than timeout, so op times out
@@ -364,7 +369,7 @@ namespace Common
     // with secondary timeouts larger than primary timeout.
     // Cancel the first secondary - make sure it completes with the correct error.
     // When primary completes, the second secondary should be promoted to primary.
-    BOOST_AUTO_TEST_CASE(TestCancelSecondary)
+    void Cases::TestCancelSecondary()
     {
         shared_ptr<AsyncOpContainer> root = make_shared<AsyncOpContainer>();
         // Wait time is longer than timeout, so op times out
@@ -394,5 +399,13 @@ namespace Common
         root->WaitForOpsCompleted();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestLinkableAsyncOperationSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestLinkableAsyncOperationSuite/TestSuccess"_test = [] { Cases().TestSuccess(); };
+        "TestLinkableAsyncOperationSuite/TestTimeoutNoRetryableErrors"_test = [] { Cases().TestTimeoutNoRetryableErrors(); };
+        "TestLinkableAsyncOperationSuite/TestTimeoutWithRetryableErrors"_test = [] { Cases().TestTimeoutWithRetryableErrors(); };
+        "TestLinkableAsyncOperationSuite/TestCancelSecondary"_test = [] { Cases().TestCancelSecondary(); };
+    };
+    }
 }

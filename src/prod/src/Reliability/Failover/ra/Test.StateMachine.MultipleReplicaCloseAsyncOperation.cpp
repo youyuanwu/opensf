@@ -3,14 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
+#include "Common/Config.h"
 #include "Common/AsyncOperation.h"
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Federation;
@@ -121,18 +124,31 @@ private:
     MultipleReplicaCloseAsyncOperationSPtr operation_;
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestMultipleReplicaCloseAsyncOperationSuite, TestMultipleReplicaCloseAsyncOperation)
+namespace TestMultipleReplicaCloseAsyncOperationSuite
+{
+struct Cases : TestMultipleReplicaCloseAsyncOperation
+{
+    void OperationIsCompletedIfNoFTs();
+    void CancelTestwithNoft();
+    void OperationIsCompletedIfAllFTsAreAlreadyDown();
+    void CancelAfterCompletion();
+    void OperationOnlyConsidersFTList();
+    void OperationClosesReplicasAndWaitsForThemToClose();
+    void CancelBeforeCloseJobItemExecute();
+    void CancelWhileCloseCompletionCheckIsRunningCancelsAfterCloseCompletionCheckIsDone();
+};
 
-BOOST_AUTO_TEST_CASE(OperationIsCompletedIfNoFTs)
+void Cases::OperationIsCompletedIfNoFTs()
 {
     SetupAndStart({});
 
     VerifyState(true);
 }
 
-BOOST_AUTO_TEST_CASE(CancelTestwithNoft)
+void Cases::CancelTestwithNoft()
 {
     SetupAndStart({});
 
@@ -141,7 +157,7 @@ BOOST_AUTO_TEST_CASE(CancelTestwithNoft)
     VerifyState(true);
 }
 
-BOOST_AUTO_TEST_CASE(OperationIsCompletedIfAllFTsAreAlreadyDown)
+void Cases::OperationIsCompletedIfAllFTsAreAlreadyDown()
 {
     AddDownFT(FT1);
 
@@ -152,7 +168,7 @@ BOOST_AUTO_TEST_CASE(OperationIsCompletedIfAllFTsAreAlreadyDown)
     VerifyState(true);
 }
 
-BOOST_AUTO_TEST_CASE(CancelAfterCompletion)
+void Cases::CancelAfterCompletion()
 {
     AddDownFT(FT1);
 
@@ -165,7 +181,7 @@ BOOST_AUTO_TEST_CASE(CancelAfterCompletion)
     VerifyState(true);
 }
 
-BOOST_AUTO_TEST_CASE(OperationOnlyConsidersFTList)
+void Cases::OperationOnlyConsidersFTList()
 {
     AddDownFT(FT1);
 
@@ -176,7 +192,7 @@ BOOST_AUTO_TEST_CASE(OperationOnlyConsidersFTList)
     VerifyState(true);
 }
 
-BOOST_AUTO_TEST_CASE(OperationClosesReplicasAndWaitsForThemToClose)
+void Cases::OperationClosesReplicasAndWaitsForThemToClose()
 {
     AddOpenFT(FT1);
 
@@ -193,7 +209,7 @@ BOOST_AUTO_TEST_CASE(OperationClosesReplicasAndWaitsForThemToClose)
     VerifyState(true);
 }
 
-BOOST_AUTO_TEST_CASE(CancelBeforeCloseJobItemExecute)
+void Cases::CancelBeforeCloseJobItemExecute()
 {
     AddOpenFT(FT1);
 
@@ -208,7 +224,7 @@ BOOST_AUTO_TEST_CASE(CancelBeforeCloseJobItemExecute)
     VerifyState(true);
 }
 
-BOOST_AUTO_TEST_CASE(CancelWhileCloseCompletionCheckIsRunningCancelsAfterCloseCompletionCheckIsDone)
+void Cases::CancelWhileCloseCompletionCheckIsRunningCancelsAfterCloseCompletionCheckIsDone()
 {
     AddOpenFT(FT1);
 
@@ -219,6 +235,18 @@ BOOST_AUTO_TEST_CASE(CancelWhileCloseCompletionCheckIsRunningCancelsAfterCloseCo
     VerifyState(true);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestMultipleReplicaCloseAsyncOperationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestMultipleReplicaCloseAsyncOperationSuite/OperationIsCompletedIfNoFTs"_test = [] { Cases().OperationIsCompletedIfNoFTs(); };
+    "StateMachine/TestMultipleReplicaCloseAsyncOperationSuite/CancelTestwithNoft"_test = [] { Cases().CancelTestwithNoft(); };
+    "StateMachine/TestMultipleReplicaCloseAsyncOperationSuite/OperationIsCompletedIfAllFTsAreAlreadyDown"_test = [] { Cases().OperationIsCompletedIfAllFTsAreAlreadyDown(); };
+    "StateMachine/TestMultipleReplicaCloseAsyncOperationSuite/CancelAfterCompletion"_test = [] { Cases().CancelAfterCompletion(); };
+    "StateMachine/TestMultipleReplicaCloseAsyncOperationSuite/OperationOnlyConsidersFTList"_test = [] { Cases().OperationOnlyConsidersFTList(); };
+    "StateMachine/TestMultipleReplicaCloseAsyncOperationSuite/OperationClosesReplicasAndWaitsForThemToClose"_test = [] { Cases().OperationClosesReplicasAndWaitsForThemToClose(); };
+    "StateMachine/TestMultipleReplicaCloseAsyncOperationSuite/CancelBeforeCloseJobItemExecute"_test = [] { Cases().CancelBeforeCloseJobItemExecute(); };
+    "StateMachine/TestMultipleReplicaCloseAsyncOperationSuite/CancelWhileCloseCompletionCheckIsRunningCancelsAfterCloseCompletionCheckIsDone"_test = [] { Cases().CancelWhileCloseCompletionCheckIsRunningCancelsAfterCloseCompletionCheckIsDone(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

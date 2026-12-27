@@ -5,8 +5,11 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -74,17 +77,26 @@ namespace OnApplicationUpgrade
         CommitTypeDescriptionUtility commit_;
     };
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestLifeCycle_OnApplicationUpgradeSuite, TestLifeCycle_OnApplicationUpgrade)
+    namespace TestLifeCycle_OnApplicationUpgradeSuite
+    {
+    struct Cases : TestLifeCycle_OnApplicationUpgrade
+    {
+        void ApplicationUpgradeFixesVersionInServiceDescriptionAndLocalReplica();
+        void ServicePackageNotBeingUpgradedDoesNotChangeTheVersion();
+        void LowerInstanceDoesNotChangeTheVersion();
+        void UpdatedVersionCausesDiskCommit();
+    };
 
-    BOOST_AUTO_TEST_CASE(ApplicationUpgradeFixesVersionInServiceDescriptionAndLocalReplica)
+    void Cases::ApplicationUpgradeFixesVersionInServiceDescriptionAndLocalReplica()
     {
         RunServiceDescriptionAndLocalReplicaVersionEqualityTest(DownFT);
         RunServiceDescriptionAndLocalReplicaVersionEqualityTest(OpenFT);
     }
 
-    BOOST_AUTO_TEST_CASE(ServicePackageNotBeingUpgradedDoesNotChangeTheVersion)
+    void Cases::ServicePackageNotBeingUpgradedDoesNotChangeTheVersion()
     {
         RunTest(OpenFT, L"2 Rolling false [SP2 2.0] |");
 
@@ -93,7 +105,7 @@ namespace OnApplicationUpgrade
         VerifyOriginalVersion();
     }
 
-    BOOST_AUTO_TEST_CASE(LowerInstanceDoesNotChangeTheVersion)
+    void Cases::LowerInstanceDoesNotChangeTheVersion()
     {
         RunTest(OpenFT, L"0 Rolling false [SP1 2.0] |");
 
@@ -102,16 +114,24 @@ namespace OnApplicationUpgrade
         VerifyOriginalVersion();
     }
 
-    BOOST_AUTO_TEST_CASE(UpdatedVersionCausesDiskCommit)
+    void Cases::UpdatedVersionCausesDiskCommit()
     {
         RunTest(OpenFT, L"3 Rolling false [SP1 2.0] |");
 
         commit_.VerifyDiskCommit();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachine/TestLifeCycle_OnApplicationUpgradeSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachine/TestLifeCycle_OnApplicationUpgradeSuite/ApplicationUpgradeFixesVersionInServiceDescriptionAndLocalReplica"_test = [] { Cases().ApplicationUpgradeFixesVersionInServiceDescriptionAndLocalReplica(); };
+        "StateMachine/TestLifeCycle_OnApplicationUpgradeSuite/ServicePackageNotBeingUpgradedDoesNotChangeTheVersion"_test = [] { Cases().ServicePackageNotBeingUpgradedDoesNotChangeTheVersion(); };
+        "StateMachine/TestLifeCycle_OnApplicationUpgradeSuite/LowerInstanceDoesNotChangeTheVersion"_test = [] { Cases().LowerInstanceDoesNotChangeTheVersion(); };
+        "StateMachine/TestLifeCycle_OnApplicationUpgradeSuite/UpdatedVersionCausesDiskCommit"_test = [] { Cases().UpdatedVersionCausesDiskCommit(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 #pragma endregion
 
@@ -135,10 +155,10 @@ namespace OnCodeVersionUpgrade
     class TestLifeCycle_OnCodeVersionUpgrade
     {
     protected:
-        TestLifeCycle_OnCodeVersionUpgrade() { BOOST_REQUIRE(TestSetup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        ~TestLifeCycle_OnCodeVersionUpgrade() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestLifeCycle_OnCodeVersionUpgrade() { expect(TestSetup()) << fatal; }
+        bool TestSetup();
+        ~TestLifeCycle_OnCodeVersionUpgrade() { expect(TestCleanup()) << fatal; }
+        bool TestCleanup();
 
         void RunTest(wstring const & initial, bool isDeactivationInfoSupported, DeactivationInfoExpectation::Enum expected);
 
@@ -187,11 +207,17 @@ namespace OnCodeVersionUpgrade
         }
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestLifeCycle_OnCodeVersionUpgradeSuite, TestLifeCycle_OnCodeVersionUpgrade)
+    namespace TestLifeCycle_OnCodeVersionUpgradeSuite
+    {
+    struct Cases : TestLifeCycle_OnCodeVersionUpgrade
+    {
+        void CodeUpgradeResetsDeactivationInfoTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(CodeUpgradeResetsDeactivationInfoTest)
+    void Cases::CodeUpgradeResetsDeactivationInfoTest()
     {
             RunTest(ClosedFT, true, DeactivationInfoExpectation::Dropped);
             RunTest(OpenFT, true, DeactivationInfoExpectation::Valid);
@@ -202,9 +228,14 @@ namespace OnCodeVersionUpgrade
             RunTest(DownFT, false, DeactivationInfoExpectation::Invalid);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachine/TestLifeCycle_OnCodeVersionUpgradeSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachine/TestLifeCycle_OnCodeVersionUpgradeSuite/CodeUpgradeResetsDeactivationInfoTest"_test = [] { Cases().CodeUpgradeResetsDeactivationInfoTest(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 
 #pragma endregion
@@ -458,10 +489,10 @@ namespace Close
     class TestLifeCycle_Close
     {
     protected:
-        TestLifeCycle_Close() { BOOST_REQUIRE(TestSetup()); }
-        ~TestLifeCycle_Close() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestLifeCycle_Close() { expect(TestSetup()) << fatal; }
+        ~TestLifeCycle_Close() { expect(TestCleanup()) << fatal; }
+        bool TestSetup();
+        bool TestCleanup();
 
         void FlagStateUpdatedTestHelper(ReplicaCloseMode mode);
 
@@ -1067,11 +1098,65 @@ namespace Close
         return test;
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestLifeCycle_CloseSuite, TestLifeCycle_Close)
+    namespace TestLifeCycle_CloseSuite
+    {
+    struct Cases : TestLifeCycle_Close
+    {
+        void IsLocalReplicaClosedTest();
+        void CloseCompletion_SynchronousCloseSendsMessage();
+        void CloseCompletion_AppHostDown_DeletedReplicaSendsDeleteReplicaReply();
+        void CloseCompletion_SynchronousCloseSendsMessageAppHostDown();
+        void CloseCompletion_SynchronousCloseWithoutSTRFindsSTR();
+        void CloseCompletion_SynchronousCloseSendsMessageObliterate();
+        void CloseCompletion_SynchronousCloseQueuedDeleteIsNoOp();
+        void InitialCreateWithoutSTRTest();
+        void DownReplicaTest();
+        void SBWithoutSTRTest();
+        void DroppingReplicaTest();
+        void ClosedTest();
+        void InitialCreateWithSTRTest();
+        void ChangeRoleOnExistingReplicaTest();
+        void ReadyReplica();
+        void OpeningStandbyReplicaWithSTR();
+        void OpenStandbyReplica();
+        void EndpointUpdateIsResetTest();
+        void MessageRetryIsCleared();
+        void ReadWriteStatusRevokedNotificationTest();
+        void ExecuteReadWriteStatusRevokedNotificationIsProcessed();
+        void DeleteTest();
+        void DeactivateTest();
+        void UpdateServiceDescriptionIsResetTest();
+        void ReplicaUpIsResetTest();
+        void AppHostDownForObliteratingCompletesObliterate();
+        void ObliterateCallsTerminateIfTheHostIsUp();
+        void FlagStateUpdatedTest();
+        void SendCloseMessageTest();
+        void ObliterateDoesNotSendCloseMessage();
+        void RetryTimerAddsServiceTypeRegistrationAndSendsMessage();
+        void RetryTimerAbortsReplicaAndSendsReplicaDropped();
+        void RetryTimerSendsMessageIfSTRExists();
+        void RetryTimerDoesNotSendMessageForObliterate();
+        void RetryTimerDoesNotTerminateHostAgain();
+        void ProcessReplicaCloseReplyTest();
+        void ProcessReplicaCloseReplyAfterRevoked();
+        void CloseCompletion_DownReplicaSendsReplicaDown();
+        void CloseCompletion_DroppedReplicaSendsReplicaDropped();
+        void CloseCompletion_DeletedReplicaSendsDeleteReplicaReply();
+        void CloseCompletion_DeletedReplicaSendsRemoveInstanceReply();
+        void CloseCompletion_ForceAbortedReplicaSendsReplicaDropped();
+        void CloseCompletion_ForceDeletedReplicaIsNoOp();
+        void CloseCompletion_DeactivatedNodeSendsReplicaDown();
+        void CloseCompletion_DeactivatedNodeOpensReplicaIfNodeIsActivated();
+        void CloseCompletion_DeactivateSendsDeactivateReply();
+        void CloseCompletion_RestartOpensDownReplica();
+        void CloseCompletion_ObliteratedWithAppHostDownSendsReplicaDropped();
+        void CloseCompletion_ObliteratedDirectlySendsReplicaDropped();
+    };
 
-    BOOST_AUTO_TEST_CASE(IsLocalReplicaClosedTest)
+    void Cases::IsLocalReplicaClosedTest()
     {
         wstring tc;
         wstring const ft = L"SP1";
@@ -1286,7 +1371,7 @@ namespace Close
         OperationResultTestHelper(tc, FT, State::ReadyReplicaObliterating, ReplicaCloseMode::Obliterate, OperationResult::Invalid);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_SynchronousCloseSendsMessage)
+    void Cases::CloseCompletion_SynchronousCloseSendsMessage()
     {
         auto & test = holder_->Recreate();
         test.AddFT(FT, State::InitialCreateWithoutSTR);
@@ -1294,7 +1379,7 @@ namespace Close
         test.ValidateFMMessage<MessageType::ReplicaUp>();
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_AppHostDown_DeletedReplicaSendsDeleteReplicaReply)
+    void Cases::CloseCompletion_AppHostDown_DeletedReplicaSendsDeleteReplicaReply()
     {
         auto & test = holder_->Recreate();
         test.AddFT(L"SV1", State::ReadyReplicaDeleting);
@@ -1302,7 +1387,7 @@ namespace Close
         test.ValidateNoFMMessages();
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_SynchronousCloseSendsMessageAppHostDown)
+    void Cases::CloseCompletion_SynchronousCloseSendsMessageAppHostDown()
     {
         auto & test = holder_->Recreate();
         test.AddFT(FT, State::ReadyReplica);
@@ -1311,7 +1396,7 @@ namespace Close
         test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false {SP1 000/000/411 [N/N/P SB D 1:1 ]} |");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_SynchronousCloseWithoutSTRFindsSTR)
+    void Cases::CloseCompletion_SynchronousCloseWithoutSTRFindsSTR()
     {
         auto & test = holder_->Recreate();
         test.SetFindServiceTypeRegistrationState(FT, FindServiceTypeRegistrationError::CategoryName::RetryableErrorForDrop);
@@ -1320,7 +1405,7 @@ namespace Close
         Verify::IsTrueLogOnError(test.GetFT(FT).LocalReplicaClosePending.IsSet, L"ClosePending");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_SynchronousCloseSendsMessageObliterate)
+    void Cases::CloseCompletion_SynchronousCloseSendsMessageObliterate()
     {
         auto & test = holder_->Recreate();
         test.AddFT(FT, State::Down);
@@ -1330,7 +1415,7 @@ namespace Close
         test.ValidateNoTerminateCalls();
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_SynchronousCloseQueuedDeleteIsNoOp)
+    void Cases::CloseCompletion_SynchronousCloseQueuedDeleteIsNoOp()
     {
         auto & test = holder_->Recreate();
         test.AddFT(FT, State::Down);
@@ -1339,7 +1424,7 @@ namespace Close
         test.ValidateNoFMMessages();
     }
 
-    BOOST_AUTO_TEST_CASE(InitialCreateWithoutSTRTest)
+    void Cases::InitialCreateWithoutSTRTest()
     {
         ExecuteCloseDropAndObliterateTest(
             State::InitialCreateWithoutSTR,
@@ -1357,7 +1442,7 @@ namespace Close
         ExecuteForceScenarioTest(State::InitialCreateWithoutSTR, true);
     }
 
-    BOOST_AUTO_TEST_CASE(DownReplicaTest)
+    void Cases::DownReplicaTest()
     {
         ExecuteForceScenarioTest(State::Down, false);
 
@@ -1388,7 +1473,7 @@ namespace Close
             ReplicaCloseMode::AppHostDown);
     }
 
-    BOOST_AUTO_TEST_CASE(SBWithoutSTRTest)
+    void Cases::SBWithoutSTRTest()
     {
         ExecuteCloseDropAndObliterateTest(
             State::OpeningStandbyReplicaWithoutSTR,
@@ -1405,7 +1490,7 @@ namespace Close
         ExecuteForceScenarioTest(State::OpeningStandbyReplicaWithoutSTR, true);
     }
 
-    BOOST_AUTO_TEST_CASE(DroppingReplicaTest)
+    void Cases::DroppingReplicaTest()
     {
         ExecuteForceScenarioTest(State::DroppingReplicaWithoutSTR, true);
 
@@ -1416,7 +1501,7 @@ namespace Close
             ReplicaCloseMode::Obliterate);
     }
 
-    BOOST_AUTO_TEST_CASE(ClosedTest)
+    void Cases::ClosedTest()
     {
         ExecuteTest(
             FT,
@@ -1431,7 +1516,7 @@ namespace Close
             ReplicaCloseMode::QueuedDelete);
     }
 
-    BOOST_AUTO_TEST_CASE(InitialCreateWithSTRTest)
+    void Cases::InitialCreateWithSTRTest()
     {
         ExecuteCloseDropAndObliterateTest(
             State::InitialCreateWithSTR,
@@ -1440,7 +1525,7 @@ namespace Close
             StateExpectation(State::InitialCreateWithSTRObliterating, false, CommitExpectation::Persisted));
     }
 
-    BOOST_AUTO_TEST_CASE(ChangeRoleOnExistingReplicaTest)
+    void Cases::ChangeRoleOnExistingReplicaTest()
     {
         ExecuteCloseDropAndObliterateTest(
             State::ChangeRoleOnExistingReplica,
@@ -1449,7 +1534,7 @@ namespace Close
             StateExpectation(State::ChangeRoleOnExistingReplicaObliterating, false, CommitExpectation::Persisted));
     }
 
-    BOOST_AUTO_TEST_CASE(ReadyReplica)
+    void Cases::ReadyReplica()
     {
         ExecuteCloseDropAndObliterateTest(
             State::ReadyReplica,
@@ -1466,7 +1551,7 @@ namespace Close
             ReplicaCloseMode::Obliterate);
     }
 
-    BOOST_AUTO_TEST_CASE(OpeningStandbyReplicaWithSTR)
+    void Cases::OpeningStandbyReplicaWithSTR()
     {
         ExecuteCloseDropAndObliterateTest(
             State::OpeningStandbyReplicaWithSTR,
@@ -1475,7 +1560,7 @@ namespace Close
             StateExpectation(State::OpeningStandbyReplicaWithSTRObliterating, false, CommitExpectation::Persisted));
     }
 
-    BOOST_AUTO_TEST_CASE(OpenStandbyReplica)
+    void Cases::OpenStandbyReplica()
     {
         ExecuteCloseDropAndObliterateTest(
             State::OpenStandbyReplica,
@@ -1484,7 +1569,7 @@ namespace Close
             StateExpectation(State::OpenStandbyReplicaObliterating, false, CommitExpectation::Persisted));
     }
 
-    BOOST_AUTO_TEST_CASE(EndpointUpdateIsResetTest)
+    void Cases::EndpointUpdateIsResetTest()
     {
         function<void(FailoverUnit&)> verifier = [](FailoverUnit& ft)
         {
@@ -1501,7 +1586,7 @@ namespace Close
         }
     }
 
-    BOOST_AUTO_TEST_CASE(MessageRetryIsCleared)
+    void Cases::MessageRetryIsCleared()
     {
         function<void(FailoverUnit&)> verifier = [](FailoverUnit& ft)
         {
@@ -1518,7 +1603,7 @@ namespace Close
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ReadWriteStatusRevokedNotificationTest)
+    void Cases::ReadWriteStatusRevokedNotificationTest()
     {
         ExecuteReadWriteStatusRevokedNotification(
             L"Ready",
@@ -1581,7 +1666,7 @@ namespace Close
             StateExpectation(State::AbortingReplicaReadWriteStatusRevoked, CommitExpectation::InMemory));
     }
 
-    BOOST_AUTO_TEST_CASE(ExecuteReadWriteStatusRevokedNotificationIsProcessed)
+    void Cases::ExecuteReadWriteStatusRevokedNotificationIsProcessed()
     {
         ExecuteReadWriteStatusRevokedNotification(ReplicaCloseMode::Close, true);
         ExecuteReadWriteStatusRevokedNotification(ReplicaCloseMode::Drop, true);
@@ -1597,7 +1682,7 @@ namespace Close
         ExecuteReadWriteStatusRevokedNotification(ReplicaCloseMode::Obliterate, false);
     }
 
-    BOOST_AUTO_TEST_CASE(DeleteTest)
+    void Cases::DeleteTest()
     {
         function<void(FailoverUnit&)> LocalReplicaDeletedFlagSetVerifier = [](FailoverUnit& ft)
         {
@@ -1681,7 +1766,7 @@ namespace Close
             LastReplicaUpClearedVerifier);
     }
 
-    BOOST_AUTO_TEST_CASE(DeactivateTest)
+    void Cases::DeactivateTest()
     {
         ExecuteTestAndVerify(
             FT,
@@ -1690,7 +1775,7 @@ namespace Close
             [](FailoverUnit & ft) { Verify::AreEqualLogOnError(SenderNode, ft.SenderNode, wformatString("Sender Node is not set {0}", ft)); });
     }
 
-    BOOST_AUTO_TEST_CASE(UpdateServiceDescriptionIsResetTest)
+    void Cases::UpdateServiceDescriptionIsResetTest()
     {
         ExecuteTestAndVerify(
             FT,
@@ -1703,7 +1788,7 @@ namespace Close
             });
     }
 
-    BOOST_AUTO_TEST_CASE(ReplicaUpIsResetTest)
+    void Cases::ReplicaUpIsResetTest()
     {
         ExecuteTestAndVerify(
             FT,
@@ -1712,7 +1797,7 @@ namespace Close
             [](FailoverUnit & ft) { Verify::IsTrueLogOnError(ft.FMMessageStage == FMMessageStage::None, wformatString("FM message stage is reset {0}", ft)); });
     }
 
-    BOOST_AUTO_TEST_CASE(AppHostDownForObliteratingCompletesObliterate)
+    void Cases::AppHostDownForObliteratingCompletesObliterate()
     {
         ExecuteTest(
             FT,
@@ -1721,7 +1806,7 @@ namespace Close
             ReplicaCloseMode::AppHostDown);
     }
 
-    BOOST_AUTO_TEST_CASE(ObliterateCallsTerminateIfTheHostIsUp)
+    void Cases::ObliterateCallsTerminateIfTheHostIsUp()
     {
         auto & test = holder_->Recreate();
         test.AddFT(FT, State::ReadyReplica);
@@ -1731,7 +1816,7 @@ namespace Close
         test.ValidateTerminateCall(FT);
     }
 
-    BOOST_AUTO_TEST_CASE(FlagStateUpdatedTest)
+    void Cases::FlagStateUpdatedTest()
     {
         for (auto i : allCloseModes_)
         {
@@ -1744,7 +1829,7 @@ namespace Close
         }
     }
 
-    BOOST_AUTO_TEST_CASE(SendCloseMessageTest)
+    void Cases::SendCloseMessageTest()
     {
         wstring const AbortMessage = L"000/411 [N/N RD U 1:1 n] A s";
         wstring const DropMessage = L"000/411 [N/N RD U 1:1 n] D s";
@@ -1761,12 +1846,12 @@ namespace Close
         SendCloseMessageTestHelper(ReplicaCloseMode::ForceDelete, AbortMessage);
     }
 
-    BOOST_AUTO_TEST_CASE(ObliterateDoesNotSendCloseMessage)
+    void Cases::ObliterateDoesNotSendCloseMessage()
     {
         SendCloseMessageTestHelper(ReplicaCloseMode::Obliterate, L"");
     }
 
-    BOOST_AUTO_TEST_CASE(RetryTimerAddsServiceTypeRegistrationAndSendsMessage)
+    void Cases::RetryTimerAddsServiceTypeRegistrationAndSendsMessage()
     {
         auto & test = holder_->Recreate();
 
@@ -1779,7 +1864,7 @@ namespace Close
         test.ValidateRAPMessage<MessageType::ReplicaClose>(FT);
     }
 
-    BOOST_AUTO_TEST_CASE(RetryTimerAbortsReplicaAndSendsReplicaDropped)
+    void Cases::RetryTimerAbortsReplicaAndSendsReplicaDropped()
     {
         auto & test = holder_->Recreate();
 
@@ -1794,25 +1879,25 @@ namespace Close
         Verify::IsTrueLogOnError(!ft.LocalReplicaDeleted, L"IsDeleted");
     }
 
-    BOOST_AUTO_TEST_CASE(RetryTimerSendsMessageIfSTRExists)
+    void Cases::RetryTimerSendsMessageIfSTRExists()
     {
         auto & test = AddFTAndInvokeRetryTimer(State::ReadyReplicaDropping);
         test.ValidateRAPMessage<MessageType::ReplicaClose>(FT);
     }
 
-    BOOST_AUTO_TEST_CASE(RetryTimerDoesNotSendMessageForObliterate)
+    void Cases::RetryTimerDoesNotSendMessageForObliterate()
     {
         auto & test = AddFTAndInvokeRetryTimer(State::ReadyReplicaObliterating);
         test.ValidateNoRAPMessages();
     }
 
-    BOOST_AUTO_TEST_CASE(RetryTimerDoesNotTerminateHostAgain)
+    void Cases::RetryTimerDoesNotTerminateHostAgain()
     {
         auto & test = AddFTAndInvokeRetryTimer(State::ReadyReplicaObliterating);
         test.ValidateNoTerminateCalls();
     }
 
-    BOOST_AUTO_TEST_CASE(ProcessReplicaCloseReplyTest)
+    void Cases::ProcessReplicaCloseReplyTest()
     {
         ProcessReplicaCloseReplyTestHelper(
             ReplicaCloseMode::Abort,
@@ -1857,7 +1942,7 @@ namespace Close
             false); // should be ignored
     }
 
-    BOOST_AUTO_TEST_CASE(ProcessReplicaCloseReplyAfterRevoked)
+    void Cases::ProcessReplicaCloseReplyAfterRevoked()
     {
         ProcessReplicaCloseReplyAfterReadWriteStatusRevokedTestHelper(
             ReplicaCloseMode::Close,
@@ -1905,43 +1990,43 @@ namespace Close
             false);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_DownReplicaSendsReplicaDown)
+    void Cases::CloseCompletion_DownReplicaSendsReplicaDown()
     {
         auto & test = CloseCompletionTestHelper(FT, ReplicaCloseMode::Close);
         test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false {SP1 000/000/411 [N/N/P SB D 1:1]} |");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_DroppedReplicaSendsReplicaDropped)
+    void Cases::CloseCompletion_DroppedReplicaSendsReplicaDropped()
     {
         auto & test = CloseCompletionTestHelper(FT, ReplicaCloseMode::Drop);
         ValidateReplicaDroppedMessage(test, FT);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_DeletedReplicaSendsDeleteReplicaReply)
+    void Cases::CloseCompletion_DeletedReplicaSendsDeleteReplicaReply()
     {
         auto & test = CloseCompletionTestHelper(FT, ReplicaCloseMode::Delete);
         test.ValidateFMMessage<MessageType::DeleteReplicaReply>(L"SP1", L"000/411 [N/N DD D 1:1 n] Success");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_DeletedReplicaSendsRemoveInstanceReply)
+    void Cases::CloseCompletion_DeletedReplicaSendsRemoveInstanceReply()
     {
         auto & test = CloseCompletionTestHelper(L"SL1", ReplicaCloseMode::Delete, L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]");
         test.ValidateFMMessage<MessageType::RemoveInstanceReply>(L"SL1", L"000/411 [N/N DD D 1:1 n] Success");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_ForceAbortedReplicaSendsReplicaDropped)
+    void Cases::CloseCompletion_ForceAbortedReplicaSendsReplicaDropped()
     {
         auto & test = CloseCompletionTestHelper(FT, ReplicaCloseMode::ForceAbort);
         ValidateReplicaDroppedMessage(test, FT);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_ForceDeletedReplicaIsNoOp)
+    void Cases::CloseCompletion_ForceDeletedReplicaIsNoOp()
     {
         auto & test = CloseCompletionTestHelper(FT, ReplicaCloseMode::ForceDelete);
         test.ValidateNoFMMessages();
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_DeactivatedNodeSendsReplicaDown)
+    void Cases::CloseCompletion_DeactivatedNodeSendsReplicaDown()
     {
         auto & test = holder_->ScenarioTestObj;
         test.SetNodeActivationState(false, 2);
@@ -1950,7 +2035,7 @@ namespace Close
         test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false  | {SL1 000/000/411 [N/N/N DD D 1:1 n]}");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_DeactivatedNodeOpensReplicaIfNodeIsActivated)
+    void Cases::CloseCompletion_DeactivatedNodeOpensReplicaIfNodeIsActivated()
     {
         // By default node is activated
         auto & test = CloseCompletionTestHelper(FT, ReplicaCloseMode::DeactivateNode);
@@ -1960,35 +2045,88 @@ namespace Close
         test.ValidateFT(FT, L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_DeactivateSendsDeactivateReply)
+    void Cases::CloseCompletion_DeactivateSendsDeactivateReply()
     {
         auto & test = CloseCompletionTestHelper(FT, ReplicaCloseMode::Deactivate);
         test.ValidateRAMessage<MessageType::DeactivateReply>(SenderNode.Id.IdValue.Low, FT, L"000/411 [N/N DD D 1:1 n] Success");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_RestartOpensDownReplica)
+    void Cases::CloseCompletion_RestartOpensDownReplica()
     {
         auto & test = CloseCompletionTestHelper(FT, ReplicaCloseMode::Restart);
         test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false {SP1 000/000/411 [N/N/P SB D 1:1]} |");
         test.ValidateFT(FT, L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]");
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_ObliteratedWithAppHostDownSendsReplicaDropped)
+    void Cases::CloseCompletion_ObliteratedWithAppHostDownSendsReplicaDropped()
     {
         auto & test = StartCloseCompletionTest(FT, ReplicaCloseMode::Obliterate, State::ReadyReplica);
         test.ProcessAppHostClosedAndDrain(FT);
         ValidateReplicaDroppedMessage(test, FT);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseCompletion_ObliteratedDirectlySendsReplicaDropped)
+    void Cases::CloseCompletion_ObliteratedDirectlySendsReplicaDropped()
     {
         auto & test = StartCloseCompletionTest(FT, ReplicaCloseMode::Obliterate, State::Down);
         ValidateReplicaDroppedMessage(test, FT);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachine/TestLifeCycle_CloseSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachine/TestLifeCycle_CloseSuite/IsLocalReplicaClosedTest"_test = [] { Cases().IsLocalReplicaClosedTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_SynchronousCloseSendsMessage"_test = [] { Cases().CloseCompletion_SynchronousCloseSendsMessage(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_AppHostDown_DeletedReplicaSendsDeleteReplicaReply"_test = [] { Cases().CloseCompletion_AppHostDown_DeletedReplicaSendsDeleteReplicaReply(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_SynchronousCloseSendsMessageAppHostDown"_test = [] { Cases().CloseCompletion_SynchronousCloseSendsMessageAppHostDown(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_SynchronousCloseWithoutSTRFindsSTR"_test = [] { Cases().CloseCompletion_SynchronousCloseWithoutSTRFindsSTR(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_SynchronousCloseSendsMessageObliterate"_test = [] { Cases().CloseCompletion_SynchronousCloseSendsMessageObliterate(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_SynchronousCloseQueuedDeleteIsNoOp"_test = [] { Cases().CloseCompletion_SynchronousCloseQueuedDeleteIsNoOp(); };
+        "StateMachine/TestLifeCycle_CloseSuite/InitialCreateWithoutSTRTest"_test = [] { Cases().InitialCreateWithoutSTRTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/DownReplicaTest"_test = [] { Cases().DownReplicaTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/SBWithoutSTRTest"_test = [] { Cases().SBWithoutSTRTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/DroppingReplicaTest"_test = [] { Cases().DroppingReplicaTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ClosedTest"_test = [] { Cases().ClosedTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/InitialCreateWithSTRTest"_test = [] { Cases().InitialCreateWithSTRTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ChangeRoleOnExistingReplicaTest"_test = [] { Cases().ChangeRoleOnExistingReplicaTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ReadyReplica"_test = [] { Cases().ReadyReplica(); };
+        "StateMachine/TestLifeCycle_CloseSuite/OpeningStandbyReplicaWithSTR"_test = [] { Cases().OpeningStandbyReplicaWithSTR(); };
+        "StateMachine/TestLifeCycle_CloseSuite/OpenStandbyReplica"_test = [] { Cases().OpenStandbyReplica(); };
+        "StateMachine/TestLifeCycle_CloseSuite/EndpointUpdateIsResetTest"_test = [] { Cases().EndpointUpdateIsResetTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/MessageRetryIsCleared"_test = [] { Cases().MessageRetryIsCleared(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ReadWriteStatusRevokedNotificationTest"_test = [] { Cases().ReadWriteStatusRevokedNotificationTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ExecuteReadWriteStatusRevokedNotificationIsProcessed"_test = [] { Cases().ExecuteReadWriteStatusRevokedNotificationIsProcessed(); };
+        "StateMachine/TestLifeCycle_CloseSuite/DeleteTest"_test = [] { Cases().DeleteTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/DeactivateTest"_test = [] { Cases().DeactivateTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/UpdateServiceDescriptionIsResetTest"_test = [] { Cases().UpdateServiceDescriptionIsResetTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ReplicaUpIsResetTest"_test = [] { Cases().ReplicaUpIsResetTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/AppHostDownForObliteratingCompletesObliterate"_test = [] { Cases().AppHostDownForObliteratingCompletesObliterate(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ObliterateCallsTerminateIfTheHostIsUp"_test = [] { Cases().ObliterateCallsTerminateIfTheHostIsUp(); };
+        "StateMachine/TestLifeCycle_CloseSuite/FlagStateUpdatedTest"_test = [] { Cases().FlagStateUpdatedTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/SendCloseMessageTest"_test = [] { Cases().SendCloseMessageTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ObliterateDoesNotSendCloseMessage"_test = [] { Cases().ObliterateDoesNotSendCloseMessage(); };
+        "StateMachine/TestLifeCycle_CloseSuite/RetryTimerAddsServiceTypeRegistrationAndSendsMessage"_test = [] { Cases().RetryTimerAddsServiceTypeRegistrationAndSendsMessage(); };
+        "StateMachine/TestLifeCycle_CloseSuite/RetryTimerAbortsReplicaAndSendsReplicaDropped"_test = [] { Cases().RetryTimerAbortsReplicaAndSendsReplicaDropped(); };
+        "StateMachine/TestLifeCycle_CloseSuite/RetryTimerSendsMessageIfSTRExists"_test = [] { Cases().RetryTimerSendsMessageIfSTRExists(); };
+        "StateMachine/TestLifeCycle_CloseSuite/RetryTimerDoesNotSendMessageForObliterate"_test = [] { Cases().RetryTimerDoesNotSendMessageForObliterate(); };
+        "StateMachine/TestLifeCycle_CloseSuite/RetryTimerDoesNotTerminateHostAgain"_test = [] { Cases().RetryTimerDoesNotTerminateHostAgain(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ProcessReplicaCloseReplyTest"_test = [] { Cases().ProcessReplicaCloseReplyTest(); };
+        "StateMachine/TestLifeCycle_CloseSuite/ProcessReplicaCloseReplyAfterRevoked"_test = [] { Cases().ProcessReplicaCloseReplyAfterRevoked(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_DownReplicaSendsReplicaDown"_test = [] { Cases().CloseCompletion_DownReplicaSendsReplicaDown(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_DroppedReplicaSendsReplicaDropped"_test = [] { Cases().CloseCompletion_DroppedReplicaSendsReplicaDropped(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_DeletedReplicaSendsDeleteReplicaReply"_test = [] { Cases().CloseCompletion_DeletedReplicaSendsDeleteReplicaReply(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_DeletedReplicaSendsRemoveInstanceReply"_test = [] { Cases().CloseCompletion_DeletedReplicaSendsRemoveInstanceReply(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_ForceAbortedReplicaSendsReplicaDropped"_test = [] { Cases().CloseCompletion_ForceAbortedReplicaSendsReplicaDropped(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_ForceDeletedReplicaIsNoOp"_test = [] { Cases().CloseCompletion_ForceDeletedReplicaIsNoOp(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_DeactivatedNodeSendsReplicaDown"_test = [] { Cases().CloseCompletion_DeactivatedNodeSendsReplicaDown(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_DeactivatedNodeOpensReplicaIfNodeIsActivated"_test = [] { Cases().CloseCompletion_DeactivatedNodeOpensReplicaIfNodeIsActivated(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_DeactivateSendsDeactivateReply"_test = [] { Cases().CloseCompletion_DeactivateSendsDeactivateReply(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_RestartOpensDownReplica"_test = [] { Cases().CloseCompletion_RestartOpensDownReplica(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_ObliteratedWithAppHostDownSendsReplicaDropped"_test = [] { Cases().CloseCompletion_ObliteratedWithAppHostDownSendsReplicaDropped(); };
+        "StateMachine/TestLifeCycle_CloseSuite/CloseCompletion_ObliteratedDirectlySendsReplicaDropped"_test = [] { Cases().CloseCompletion_ObliteratedDirectlySendsReplicaDropped(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 
 #pragma endregion
@@ -2000,10 +2138,10 @@ namespace ResetLocalState
     class TestLifeCycle_ResetLocalState
     {
     protected:
-        TestLifeCycle_ResetLocalState() { BOOST_REQUIRE(TestSetup()); }
-        ~TestLifeCycle_ResetLocalState() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestLifeCycle_ResetLocalState() { expect(TestSetup()) << fatal; }
+        ~TestLifeCycle_ResetLocalState() { expect(TestCleanup()) << fatal; }
+        bool TestSetup();
+        bool TestCleanup();
 
         ScenarioTest & Execute(
             wstring const & log,
@@ -2094,11 +2232,17 @@ namespace ResetLocalState
         return test;
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestLifeCycle_ResetLocalStateSuite, TestLifeCycle_ResetLocalState)
+    namespace TestLifeCycle_ResetLocalStateSuite
+    {
+    struct Cases : TestLifeCycle_ResetLocalState
+    {
+        void OtherFlags();
+    };
 
-    BOOST_AUTO_TEST_CASE(OtherFlags)
+    void Cases::OtherFlags()
     {
         ExecuteAndVerify(
             L"Reconfiguration",
@@ -2172,9 +2316,14 @@ namespace ResetLocalState
         });
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachine/TestLifeCycle_ResetLocalStateSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachine/TestLifeCycle_ResetLocalStateSuite/OtherFlags"_test = [] { Cases().OtherFlags(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 
 #pragma endregion
@@ -2202,10 +2351,10 @@ namespace Down
     class TestLifeCycle_ReplicaDownSender
     {
     protected:
-        TestLifeCycle_ReplicaDownSender() { BOOST_REQUIRE(TestSetup()); }
-        ~TestLifeCycle_ReplicaDownSender() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestLifeCycle_ReplicaDownSender() { expect(TestSetup()) << fatal; }
+        ~TestLifeCycle_ReplicaDownSender() { expect(TestCleanup()) << fatal; }
+        bool TestSetup();
+        bool TestCleanup();
 
         void ReplicaDownTestHelper(
             wstring const & log,
@@ -2252,11 +2401,17 @@ namespace Down
         }
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestLifeCycle_ReplicaDownSenderSuite, TestLifeCycle_ReplicaDownSender)
+    namespace TestLifeCycle_ReplicaDownSenderSuite
+    {
+    struct Cases : TestLifeCycle_ReplicaDownSender
+    {
+        void ReplicaDownTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(ReplicaDownTest)
+    void Cases::ReplicaDownTest()
     {
         ReplicaDownTestHelper(
             L"Closed",
@@ -2284,17 +2439,22 @@ namespace Down
             L"N/N DD D 1:1 n");
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachine/TestLifeCycle_ReplicaDownSenderSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachine/TestLifeCycle_ReplicaDownSenderSuite/ReplicaDownTest"_test = [] { Cases().ReplicaDownTest(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 
     class TestLifeCycle_Down
     {
     protected:
-        TestLifeCycle_Down() { BOOST_REQUIRE(TestSetup()); }
-        ~TestLifeCycle_Down() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestLifeCycle_Down() { expect(TestSetup()) << fatal; }
+        ~TestLifeCycle_Down() { expect(TestCleanup()) << fatal; }
+        bool TestSetup();
+        bool TestCleanup();
 
         ScenarioTest & Execute(
             wstring const & log,
@@ -2375,11 +2535,19 @@ namespace Down
         return test;
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestLifeCycle_DownSuite, TestLifeCycle_Down)
+    namespace TestLifeCycle_DownSuite
+    {
+    struct Cases : TestLifeCycle_Down
+    {
+        void ReplicaLifeStatesTest();
+        void ServiceTypeRegistrationTest();
+        void ConfigurationCleanupTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(ReplicaLifeStatesTest)
+    void Cases::ReplicaLifeStatesTest()
     {
         ExecuteAndVerifyState(
             L"ID Persisted Replica",
@@ -2400,7 +2568,7 @@ namespace Down
             L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceTypeRegistrationTest)
+    void Cases::ServiceTypeRegistrationTest()
     {
         ExecuteAndVerify(
             L"SP Registration Is Cleared",
@@ -2413,7 +2581,7 @@ namespace Down
         });
     }
 
-    BOOST_AUTO_TEST_CASE(ConfigurationCleanupTest)
+    void Cases::ConfigurationCleanupTest()
     {
         ExecuteAndVerify(
             L"Other replicas are removed",
@@ -2428,9 +2596,16 @@ namespace Down
             [](FailoverUnit & ft) { Verify::AreEqualLogOnError(2, ft.Replicas.size(), L"Replica Size"); });
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachine/TestLifeCycle_DownSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachine/TestLifeCycle_DownSuite/ReplicaLifeStatesTest"_test = [] { Cases().ReplicaLifeStatesTest(); };
+        "StateMachine/TestLifeCycle_DownSuite/ServiceTypeRegistrationTest"_test = [] { Cases().ServiceTypeRegistrationTest(); };
+        "StateMachine/TestLifeCycle_DownSuite/ConfigurationCleanupTest"_test = [] { Cases().ConfigurationCleanupTest(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 #pragma endregion
 
@@ -2464,10 +2639,10 @@ namespace ReopenDownReplica
     class TestLifeCycle_ReopenDownReplica
     {
     protected:
-        TestLifeCycle_ReopenDownReplica() { BOOST_REQUIRE(TestSetup()); }
-        ~TestLifeCycle_ReopenDownReplica() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestLifeCycle_ReopenDownReplica() { expect(TestSetup()) << fatal; }
+        ~TestLifeCycle_ReopenDownReplica() { expect(TestCleanup()) << fatal; }
+        bool TestSetup();
+        bool TestCleanup();
 
         void CanProcessFalseTestHelper(
             wstring const & log,
@@ -2565,18 +2740,31 @@ namespace ReopenDownReplica
         Verify::IsTrueLogOnError(!test.GetFT(ftShortName).CanReopenDownReplica(), wformatString("{0} {1}", log, ftState));
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestLifeCycle_ReopenDownReplicaSuite, TestLifeCycle_ReopenDownReplica)
+    namespace TestLifeCycle_ReopenDownReplicaSuite
+    {
+    struct Cases : TestLifeCycle_ReopenDownReplica
+    {
+        void CanProcessFalseTest();
+        void ReopenTests();
+        void ReopenOnRADuringFabricUpgrade();
+        void ReopenOnRACanProcessFalseTest();
+        void ReopenOnRATestIDReplica();
+        void ReopenOnRATestIDDeletedReplica();
+        void ReopenOnRATestSBReplica();
+        void StandBySuccessSTRTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(CanProcessFalseTest)
+    void Cases::CanProcessFalseTest()
     {
         CanProcessFalseTestHelper(L"Closed", FT, State::Closed);
         CanProcessFalseTestHelper(L"Up", FT, State::Up);
         CanProcessFalseTestHelper(L"Closed+Volatile", L"SL1", State::Closed);
     }
 
-    BOOST_AUTO_TEST_CASE(ReopenTests)
+    void Cases::ReopenTests()
     {
         ExecuteTestOnFT(L"InDropDown", State::InDropDown, State::InDropUp, RetryableErrorStateName::ReplicaClose);
         ExecuteTestOnFT(L"InDropDownDeleted", State::InDropDownDeleted, State::InDropUpDeleted, RetryableErrorStateName::ReplicaDelete);
@@ -2584,7 +2772,7 @@ namespace ReopenDownReplica
         ExecuteTestOnFT(L"StandBydownNoReplicaDown", State::StandByDownNoReplicaDown, State::StandByUpNoReplicaDown, RetryableErrorStateName::ReplicaReopen);
     }
 
-    BOOST_AUTO_TEST_CASE(ReopenOnRADuringFabricUpgrade)
+    void Cases::ReopenOnRADuringFabricUpgrade()
     {
         auto & test = InitializeFTWithState(L"ReopenOnRADuringFabricUpgrade", State::StandByDown);
 
@@ -2596,7 +2784,7 @@ namespace ReopenDownReplica
         test.ValidateNoMessages();
     }
 
-    BOOST_AUTO_TEST_CASE(ReopenOnRACanProcessFalseTest)
+    void Cases::ReopenOnRACanProcessFalseTest()
     {
         auto & test = InitializeFTWithState(L"ReopenOnRACanProcessFalseTest", State::Closed);
 
@@ -2608,7 +2796,7 @@ namespace ReopenDownReplica
         test.ValidateFT(FT, State::Closed);
     }
 
-    BOOST_AUTO_TEST_CASE(ReopenOnRATestIDReplica)
+    void Cases::ReopenOnRATestIDReplica()
     {
         auto & test = InitializeFTWithState(L"ReopenOnRATestIDReplica", State::InDropDown);
 
@@ -2619,7 +2807,7 @@ namespace ReopenDownReplica
         test.ValidateRAPMessage<MessageType::ReplicaClose>(FT);
     }
 
-    BOOST_AUTO_TEST_CASE(ReopenOnRATestIDDeletedReplica)
+    void Cases::ReopenOnRATestIDDeletedReplica()
     {
         auto & test = InitializeFTWithState(L"ReopenOnRATestIDDeletedReplica", State::InDropDownDeleted);
 
@@ -2630,7 +2818,7 @@ namespace ReopenDownReplica
         test.ValidateRAPMessage<MessageType::ReplicaClose>(FT);
     }
 
-    BOOST_AUTO_TEST_CASE(ReopenOnRATestSBReplica)
+    void Cases::ReopenOnRATestSBReplica()
     {
         auto & test = InitializeFTWithState(L"ReopenOnRATestSBReplica", State::StandByDown);
 
@@ -2639,7 +2827,7 @@ namespace ReopenDownReplica
         test.ValidateFT(FT, State::StandByUp);
     }
 
-    BOOST_AUTO_TEST_CASE(StandBySuccessSTRTest)
+    void Cases::StandBySuccessSTRTest()
     {
         auto & test = InitializeFTWithState(L"ReopenOnRACanProcessFalseTest", State::StandByDownNoReplicaDown);
 
@@ -2650,9 +2838,21 @@ namespace ReopenDownReplica
         test.ValidateRAPMessage<MessageType::StatefulServiceReopen>(FT);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachine/TestLifeCycle_ReopenDownReplicaSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachine/TestLifeCycle_ReopenDownReplicaSuite/CanProcessFalseTest"_test = [] { Cases().CanProcessFalseTest(); };
+        "StateMachine/TestLifeCycle_ReopenDownReplicaSuite/ReopenTests"_test = [] { Cases().ReopenTests(); };
+        "StateMachine/TestLifeCycle_ReopenDownReplicaSuite/ReopenOnRADuringFabricUpgrade"_test = [] { Cases().ReopenOnRADuringFabricUpgrade(); };
+        "StateMachine/TestLifeCycle_ReopenDownReplicaSuite/ReopenOnRACanProcessFalseTest"_test = [] { Cases().ReopenOnRACanProcessFalseTest(); };
+        "StateMachine/TestLifeCycle_ReopenDownReplicaSuite/ReopenOnRATestIDReplica"_test = [] { Cases().ReopenOnRATestIDReplica(); };
+        "StateMachine/TestLifeCycle_ReopenDownReplicaSuite/ReopenOnRATestIDDeletedReplica"_test = [] { Cases().ReopenOnRATestIDDeletedReplica(); };
+        "StateMachine/TestLifeCycle_ReopenDownReplicaSuite/ReopenOnRATestSBReplica"_test = [] { Cases().ReopenOnRATestSBReplica(); };
+        "StateMachine/TestLifeCycle_ReopenDownReplicaSuite/StandBySuccessSTRTest"_test = [] { Cases().StandBySuccessSTRTest(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 
 #pragma endregion
@@ -2674,10 +2874,10 @@ namespace Opening
     class TestLifeCycle_Opening
     {
     protected:
-        TestLifeCycle_Opening() { BOOST_REQUIRE(TestSetup()); }
-        ~TestLifeCycle_Opening() { BOOST_REQUIRE(TestCleanup()); }
-        TEST_METHOD_SETUP(TestSetup);
-        TEST_METHOD_CLEANUP(TestCleanup);
+        TestLifeCycle_Opening() { expect(TestSetup()) << fatal; }
+        ~TestLifeCycle_Opening() { expect(TestCleanup()) << fatal; }
+        bool TestSetup();
+        bool TestCleanup();
 
         template<MessageType::Enum T>
         void ValidateMessageScenario(
@@ -2738,11 +2938,22 @@ namespace Opening
         return test;
     }
 
-    BOOST_AUTO_TEST_SUITE(StateMachine)
+    namespace StateMachine
+    {
 
-    BOOST_FIXTURE_TEST_SUITE(TestLifeCycle_OpeningSuite, TestLifeCycle_Opening)
+    namespace TestLifeCycle_OpeningSuite
+    {
+    struct Cases : TestLifeCycle_Opening
+    {
+        void FailureInTryGetAndAddDoesNotSendMessage();
+        void FSRSuccessAtOpenICReplicaSendsMessage();
+        void FSRSuccessAtOpenSBReplicaSendsMessage();
+        void ChangingRoleReplicaSendsMessage();
+        void OpeningICReplicaSendsMessage();
+        void OpeningSBReplicaSendsMessage();
+    };
 
-    BOOST_AUTO_TEST_CASE(FailureInTryGetAndAddDoesNotSendMessage)
+    void Cases::FailureInTryGetAndAddDoesNotSendMessage()
     {
         auto & test = InitializeFTWithState(L"Failure1", State::OpeningSBReplicaWithoutSTR);
         test.GetFT(FT).RetryableErrorStateObj.EnterState(RetryableErrorStateName::ReplicaReopen);
@@ -2753,7 +2964,7 @@ namespace Opening
         test.ValidateNoRAPMessages();
     }
 
-    BOOST_AUTO_TEST_CASE(FSRSuccessAtOpenICReplicaSendsMessage)
+    void Cases::FSRSuccessAtOpenICReplicaSendsMessage()
     {
         ValidateMessageScenario<MessageType::ReplicaOpen>(
             State::OpeningICReplicaWithoutSTR,
@@ -2762,7 +2973,7 @@ namespace Opening
             L"000/411 [N/P IB U 1:1] - s");
     }
 
-    BOOST_AUTO_TEST_CASE(FSRSuccessAtOpenSBReplicaSendsMessage)
+    void Cases::FSRSuccessAtOpenSBReplicaSendsMessage()
     {
         ValidateMessageScenario<MessageType::StatefulServiceReopen>(
             State::OpeningSBReplicaWithoutSTR,
@@ -2771,7 +2982,7 @@ namespace Opening
             L"000/411 [N/P SB U 1:2] - s");
     }
 
-    BOOST_AUTO_TEST_CASE(ChangingRoleReplicaSendsMessage)
+    void Cases::ChangingRoleReplicaSendsMessage()
     {
         ValidateMessageScenario<MessageType::ReplicaOpen>(
             State::ChangeRoleSBReplicaWithSTR,
@@ -2780,7 +2991,7 @@ namespace Opening
             L"000/411 [N/P IB U 1:1] - s");
     }
 
-    BOOST_AUTO_TEST_CASE(OpeningICReplicaSendsMessage)
+    void Cases::OpeningICReplicaSendsMessage()
     {
         ValidateMessageScenario<MessageType::ReplicaOpen>(
             State::OpeningICReplicaWithSTR,
@@ -2789,7 +3000,7 @@ namespace Opening
             L"000/411 [N/P IB U 1:1] - s");
     }
 
-    BOOST_AUTO_TEST_CASE(OpeningSBReplicaSendsMessage)
+    void Cases::OpeningSBReplicaSendsMessage()
     {
         ValidateMessageScenario<MessageType::StatefulServiceReopen>(
             State::OpeningSBReplicaWithSTR,
@@ -2798,8 +3009,18 @@ namespace Opening
             L"000/411 [N/P SB U 1:2] - s");
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StateMachine/TestLifeCycle_OpeningSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StateMachine/TestLifeCycle_OpeningSuite/FailureInTryGetAndAddDoesNotSendMessage"_test = [] { Cases().FailureInTryGetAndAddDoesNotSendMessage(); };
+        "StateMachine/TestLifeCycle_OpeningSuite/FSRSuccessAtOpenICReplicaSendsMessage"_test = [] { Cases().FSRSuccessAtOpenICReplicaSendsMessage(); };
+        "StateMachine/TestLifeCycle_OpeningSuite/FSRSuccessAtOpenSBReplicaSendsMessage"_test = [] { Cases().FSRSuccessAtOpenSBReplicaSendsMessage(); };
+        "StateMachine/TestLifeCycle_OpeningSuite/ChangingRoleReplicaSendsMessage"_test = [] { Cases().ChangingRoleReplicaSendsMessage(); };
+        "StateMachine/TestLifeCycle_OpeningSuite/OpeningICReplicaSendsMessage"_test = [] { Cases().OpeningICReplicaSendsMessage(); };
+        "StateMachine/TestLifeCycle_OpeningSuite/OpeningSBReplicaSendsMessage"_test = [] { Cases().OpeningSBReplicaSendsMessage(); };
+    };
+    }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    }
 }
 #pragma endregion

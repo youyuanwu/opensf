@@ -4,12 +4,13 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
-#include <boost/test/unit_test.hpp>
 #include "Common/AssertWF.h"
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
@@ -55,9 +56,14 @@ namespace ServiceModelTests
     }
 
 
-    BOOST_FIXTURE_TEST_SUITE(TestConsistencyUnitIdSuite,TestConsistencyUnitId)
+    namespace TestConsistencyUnitIdSuite
+    {
+    struct Cases : TestConsistencyUnitId
+    {
+        void CuidTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(CuidTest)
+    void Cases::CuidTest()
     {
         Verify(L"00000000-0000-0000-0000-000000000000", false, ReservedIdType::FM);
         Verify(L"00000000-0000-0000-0000-000000000001", true, ReservedIdType::FM);
@@ -95,7 +101,12 @@ namespace ServiceModelTests
         Verify(L"00000000-0000-0000-0000-00001000400F", false, ReservedIdType::RM);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestConsistencyUnitIdSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestConsistencyUnitIdSuite/CuidTest"_test = [] { Cases().CuidTest(); };
+    };
+    }
 
     void TestConsistencyUnitId::Verify(std::wstring const & guid, bool expected, ReservedIdType::Enum type)
     {
@@ -104,7 +115,7 @@ namespace ServiceModelTests
         ConsistencyUnitId cuid(guid);
 
         bool actual = func(cuid);
-        VERIFY_ARE_EQUAL(expected, actual, guid.c_str());
+        expect(expected == actual) << Common::formatString("{0}", guid.c_str()) << fatal;
     }
 
 }

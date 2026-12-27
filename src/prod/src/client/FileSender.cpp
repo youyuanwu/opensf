@@ -352,7 +352,7 @@ private:
                     operationId_,
                     error,
                     interval);
-                ::Sleep(static_cast<DWORD>(interval));
+                std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(interval)));
             }
             else
             {
@@ -1456,7 +1456,7 @@ private:
                     operationId_,
                     error,
                     interval);
-                ::Sleep(static_cast<DWORD>(interval));
+                std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(interval)));
                 ++sendCount;
                 continue;
             }

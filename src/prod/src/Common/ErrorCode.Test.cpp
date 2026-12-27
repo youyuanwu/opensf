@@ -18,11 +18,11 @@
 #include "Common/Threadpool.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 Common::StringLiteral const TraceType("ErrorCodeTest");
 
@@ -58,23 +58,32 @@ namespace Common
         }
     };
 
-    BOOST_FIXTURE_TEST_SUITE(ErrorCodeTests,TestErrorCode)
+    namespace ErrorCodeTests
+    {
+    struct Cases : TestErrorCode
+    {
+        void BasicErrorCodeTest();
+        void TransferErrorCodeTest();
+        void UnreadErrorCodeTest();
+        void InternalErrorCodePositionTest();
+        void ThreadErrorMessageTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicErrorCodeTest)
+    void Cases::BasicErrorCodeTest()
     {
         ErrorCode successErrorCode;
-        VERIFY_IS_TRUE(successErrorCode.IsSuccess());
+        expect(successErrorCode.IsSuccess()) << fatal;
 
         ErrorCode timeoutErrorCode(ErrorCodeValue::Timeout);
-        VERIFY_IS_FALSE(timeoutErrorCode.IsSuccess());
+        expect(!(timeoutErrorCode.IsSuccess())) << fatal;
 
         ErrorCode faultErrorCode(ErrorCodeValue::RoutingNodeDoesNotMatchFault);
-        VERIFY_IS_FALSE(faultErrorCode.IsSuccess());
+        expect(!(faultErrorCode.IsSuccess())) << fatal;
 
         // Ensure that we have not used all reserved HRESULT values.
         auto firstInternal = static_cast<int>(ErrorCodeValue::FIRST_INTERNAL_ERROR_CODE_MINUS_ONE) + 1;
         auto lastPublic = static_cast<int>(::FABRIC_E_LAST_USED_HRESULT);
-        VERIFY_IS_TRUE(lastPublic < firstInternal);
+        expect(lastPublic < firstInternal) << fatal;
 
         // Ensure that internal HRESULT values are at the end of our reserved range.
         auto lastInternal = static_cast<int>(ErrorCodeValue::LAST_INTERNAL_ERROR_CODE);
@@ -90,31 +99,31 @@ namespace Common
                 specifiedCount,
                 actualCount);
 
-            VERIFY_FAIL(wformatString(
+            expect(false) << Common::formatString("{0}", wformatString(
                     "ErrorCodeValue::INTERNAL_ERROR_CODE_COUNT is %d but should be %d.  Please fix it before checking in.",
                     specifiedCount,
-                    actualCount).c_str());
+                    actualCount).c_str()) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TransferErrorCodeTest)
+    void Cases::TransferErrorCodeTest()
     {
         Trace.WriteInfo(TraceType, "Copy via assignment -- error1A should end up as 'read'");
         ErrorCode error1A;
         ErrorCode error2A = error1A;
-        VERIFY_IS_TRUE(error2A.IsSuccess());
+        expect(error2A.IsSuccess()) << fatal;
 
         Trace.WriteInfo(TraceType, "Copy via constructor -- error1B should end up as 'read'");
         ErrorCode error1B;
         ErrorCode error2B(error1B);
-        VERIFY_IS_TRUE(error2B.IsSuccess());
+        expect(error2B.IsSuccess()) << fatal;
 
         Trace.WriteInfo(TraceType, "Copy from function call -- inside of function, should end up as 'read'");
         ErrorCode fromFunctionCall = GetErrorCode();
-        VERIFY_IS_TRUE(fromFunctionCall.IsSuccess());
+        expect(fromFunctionCall.IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UnreadErrorCodeTest)
+    void Cases::UnreadErrorCodeTest()
     {
         Trace.WriteInfo(TraceType, "Verify overwriting empty ErrorCode does not throw, but then subsequent overwrite throws.");
         ErrorCode error2;
@@ -122,13 +131,13 @@ namespace Common
 
         {
             Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-            VERIFY_THROWS({ error2 = ErrorCode::Success(); }, std::system_error);
+            expect(boost::ut::throws<std::system_error>([&] { { error2 = ErrorCode::Success(); }; })) << fatal;
         }
 
         error2.ReadValue();
     }
 
-    BOOST_AUTO_TEST_CASE(InternalErrorCodePositionTest)
+    void Cases::InternalErrorCodePositionTest()
     {
         // ensure that the value of the following internal error code does not change
         // as the new internal error code are added at the top of the internal error code range
@@ -145,7 +154,7 @@ namespace Common
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ThreadErrorMessageTest)
+    void Cases::ThreadErrorMessageTest()
     {
         LONG threadCount = 200;
 
@@ -175,14 +184,14 @@ namespace Common
 
                     wstring outData1 = ErrorCode::GetThreadErrorMessage();
 
-                    VERIFY_IS_TRUE(outData1 == inData, wformatString("[{0}] read '{1}'", index, outData1).c_str());
+                    expect(outData1 == inData) << Common::formatString("{0}", wformatString("[{0}] read '{1}'", index, outData1).c_str()) << fatal;
                 }
 
                 Sleep(rand.Next(minSleep, maxSleep));
 
                 wstring outData2 = ErrorCode::GetThreadErrorMessage();
 
-                VERIFY_IS_TRUE(outData2.empty(), wformatString("[{0}] read '{1}'", index, outData2).c_str());
+                expect(outData2.empty()) << Common::formatString("{0}", wformatString("[{0}] read '{1}'", index, outData2).c_str()) << fatal;
 
                 if (--completedCount == 0)
                 {
@@ -199,20 +208,20 @@ namespace Common
             ErrorCode error1(ErrorCodeValue::OperationFailed, wformatString(msg));
 
             ErrorCode error2(error1);
-            VERIFY_IS_TRUE(error1.Message == error2.Message, wformatString("{0} == {1}", error1.Message, error2.Message).c_str());
-            VERIFY_IS_TRUE(error2.Message == msg);
-            VERIFY_IS_TRUE(error2.IsError(ErrorCodeValue::OperationFailed));
+            expect(error1.Message == error2.Message) << Common::formatString("{0}", wformatString("{0} == {1}", error1.Message, error2.Message).c_str()) << fatal;
+            expect(error2.Message == msg) << fatal;
+            expect(error2.IsError(ErrorCodeValue::OperationFailed)) << fatal;
 
             ErrorCode error3 = error1;
-            VERIFY_IS_TRUE(error1.Message == error3.Message, wformatString("{0} == {1}", error1.Message, error3.Message).c_str());
-            VERIFY_IS_TRUE(error3.Message == msg);
-            VERIFY_IS_TRUE(error3.IsError(ErrorCodeValue::OperationFailed));
+            expect(error1.Message == error3.Message) << Common::formatString("{0}", wformatString("{0} == {1}", error1.Message, error3.Message).c_str()) << fatal;
+            expect(error3.Message == msg) << fatal;
+            expect(error3.IsError(ErrorCodeValue::OperationFailed)) << fatal;
 
             ErrorCode error4;
             error4.Overwrite(error1);
-            VERIFY_IS_TRUE(error1.Message == error4.Message, wformatString("{0} == {1}", error1.Message, error4.Message).c_str());
-            VERIFY_IS_TRUE(error4.Message == msg);
-            VERIFY_IS_TRUE(error4.IsError(ErrorCodeValue::OperationFailed));
+            expect(error1.Message == error4.Message) << Common::formatString("{0}", wformatString("{0} == {1}", error1.Message, error4.Message).c_str()) << fatal;
+            expect(error4.Message == msg) << fatal;
+            expect(error4.IsError(ErrorCodeValue::OperationFailed)) << fatal;
         }
 
         // test move
@@ -221,47 +230,66 @@ namespace Common
             ErrorCode error1(ErrorCodeValue::OperationFailed, wformatString(msg));
 
             ErrorCode error2(move(error1));
-            VERIFY_IS_TRUE(error1.Message != error2.Message, wformatString("{0} != {1}", error1.Message, error2.Message).c_str());
-            VERIFY_IS_TRUE(error1.Message.empty());
-            VERIFY_IS_TRUE(error2.Message == msg);
-            VERIFY_IS_TRUE(error2.IsError(ErrorCodeValue::OperationFailed));
+            expect(error1.Message != error2.Message) << Common::formatString("{0}", wformatString("{0} != {1}", error1.Message, error2.Message).c_str()) << fatal;
+            expect(error1.Message.empty()) << fatal;
+            expect(error2.Message == msg) << fatal;
+            expect(error2.IsError(ErrorCodeValue::OperationFailed)) << fatal;
 
             ErrorCode error3 = move(error2);
-            VERIFY_IS_TRUE(error2.Message != error3.Message, wformatString("{0} != {1}", error2.Message, error3.Message).c_str());
-            VERIFY_IS_TRUE(error2.Message.empty());
-            VERIFY_IS_TRUE(error3.Message == msg);
-            VERIFY_IS_TRUE(error3.IsError(ErrorCodeValue::OperationFailed));
+            expect(error2.Message != error3.Message) << Common::formatString("{0}", wformatString("{0} != {1}", error2.Message, error3.Message).c_str()) << fatal;
+            expect(error2.Message.empty()) << fatal;
+            expect(error3.Message == msg) << fatal;
+            expect(error3.IsError(ErrorCodeValue::OperationFailed)) << fatal;
 
             ErrorCode error4;
             error4.Overwrite(move(error3));
-            VERIFY_IS_TRUE(error3.Message != error4.Message, wformatString("{0} != {1}", error3.Message, error4.Message).c_str());
-            VERIFY_IS_TRUE(error3.Message.empty());
-            VERIFY_IS_TRUE(error4.Message == msg);
-            VERIFY_IS_TRUE(error4.IsError(ErrorCodeValue::OperationFailed));
+            expect(error3.Message != error4.Message) << Common::formatString("{0}", wformatString("{0} != {1}", error3.Message, error4.Message).c_str()) << fatal;
+            expect(error3.Message.empty()) << fatal;
+            expect(error4.Message == msg) << fatal;
+            expect(error4.IsError(ErrorCodeValue::OperationFailed)) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ErrorCodeTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ErrorCodeTests/BasicErrorCodeTest"_test = [] { Cases().BasicErrorCodeTest(); };
+        "ErrorCodeTests/TransferErrorCodeTest"_test = [] { Cases().TransferErrorCodeTest(); };
+        "ErrorCodeTests/UnreadErrorCodeTest"_test = [] { Cases().UnreadErrorCodeTest(); };
+        "ErrorCodeTests/InternalErrorCodePositionTest"_test = [] { Cases().InternalErrorCodePositionTest(); };
+        "ErrorCodeTests/ThreadErrorMessageTest"_test = [] { Cases().ThreadErrorMessageTest(); };
+    };
+    }
 
     class TestFirstErrorTracker
     {};
 
-    BOOST_FIXTURE_TEST_SUITE(FirstErrorTrackerTests, TestFirstErrorTracker)
+    namespace FirstErrorTrackerTests
+    {
+    struct Cases : TestFirstErrorTracker
+    {
+        void BasicFirstErrorTrackerTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicFirstErrorTrackerTest)
+    void Cases::BasicFirstErrorTrackerTest()
     {
         FirstErrorTracker errorTracker;
-        VERIFY_IS_TRUE(errorTracker.ReadValue() == ErrorCodeValue::Success);
+        expect(errorTracker.ReadValue() == ErrorCodeValue::Success) << fatal;
 
         errorTracker.Update(ErrorCodeValue::Success);
-        VERIFY_IS_TRUE(errorTracker.ReadValue() == ErrorCodeValue::Success);
+        expect(errorTracker.ReadValue() == ErrorCodeValue::Success) << fatal;
 
         errorTracker.Update(ErrorCodeValue::StaleRequest);
-        VERIFY_IS_TRUE(errorTracker.ReadValue() == ErrorCodeValue::StaleRequest);
+        expect(errorTracker.ReadValue() == ErrorCodeValue::StaleRequest) << fatal;
 
         errorTracker.Update(ErrorCodeValue::Success);
-        VERIFY_IS_TRUE(errorTracker.ReadValue() == ErrorCodeValue::StaleRequest);
+        expect(errorTracker.ReadValue() == ErrorCodeValue::StaleRequest) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FirstErrorTrackerTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FirstErrorTrackerTests/BasicFirstErrorTrackerTest"_test = [] { Cases().BasicFirstErrorTrackerTest(); };
+    };
+    }
 }

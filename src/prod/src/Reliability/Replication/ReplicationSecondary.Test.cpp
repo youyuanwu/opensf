@@ -8,14 +8,15 @@
 #include "TransportTypes.h"
 #include "ReplicationFromHeader.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
  #include "ComTestStatefulServicePartition.h"
 #include "ComTestOperation.h"
 #include "ComTestStateProvider.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -34,7 +35,7 @@ namespace ReplicationUnitTest
     {
     protected:
         //TestSecondary() { BOOST_REQUIRE(Setup()); }
-        TEST_CLASS_SETUP(Setup);
+        bool Setup();
 
         TestSecondary();
 
@@ -108,426 +109,541 @@ namespace ReplicationUnitTest
         void VerifyStateProviderEstablishedEpochTest();
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestReplicationSecondarySuite, TestSecondary)
+    namespace TestReplicationSecondarySuite
+    {
+    struct Cases : TestSecondary
+    {
+        void DuplicateInOrderCopy1();
+        void DuplicateInOrderCopy2();
+        void DuplicateInOrderCopy3();
+        void DuplicateInOrderCopy4();
+        void DuplicateInOrderCopy5();
+        void FirstCopy1();
+        void FirstCopy2();
+        void FirstCopy3();
+        void FirstCopy4();
+        void FirstCopy5();
+        void OutOfOrderCopy1();
+        void OutOfOrderCopy2();
+        void OutOfOrderCopy3();
+        void OutOfOrderCopy4();
+        void OutOfOrderCopy5();
+        void CloseIdlePendingOps1();
+        void CloseIdlePendingOps2();
+        void CloseIdlePendingOps3();
+        void CloseIdlePendingOps4();
+        void CloseIdlePendingOps5();
+        void CloseIdlePendingOps6();
+        void ChangeRoleNoCopyOperations1();
+        void ChangeRoleNoCopyOperations2();
+        void ChangeRoleNoCopyOperations3();
+        void ChangeRoleIdleAllCopyReceivedNotTakenByService1();
+        void ChangeRoleIdleAllCopyReceivedNotTakenByService2();
+        void DuplicateOutOfOrderCopy1();
+        void DuplicateOutOfOrderCopy2();
+        void DuplicateOutOfOrderCopy3();
+        void DuplicateOutOfOrderCopy4();
+        void DuplicateOutOfOrderCopy5();
+        void CopyCompleted1();
+        void CopyCompleted2();
+        void CopyCompleted3();
+        void CopyCompleted4();
+        void CopyCompleted5();
+        void CopyCompletedWithOutOfOrderReplication1();
+        void CopyCompletedWithOutOfOrderReplication2();
+        void CopyCompletedWithOutOfOrderReplication3();
+        void CopyCompletedWithOutOfOrderReplication4();
+        void CopyCompletedWithOutOfOrderReplication5();
+        void OutOfOrderCopyExceedingQueueCapacity1();
+        void OutOfOrderCopyExceedingQueueCapacity2();
+        void OutOfOrderCopyExceedingQueueCapacity3();
+        void OutOfOrderCopyExceedingQueueCapacity4();
+        void OutOfOrderCopyExceedingQueueCapacity5();
+        void CopyCompletedAndInOrderReplication1();
+        void CopyCompletedAndInOrderReplication2();
+        void CopyCompletedAndInOrderReplication3();
+        void CopyCompletedAndInOrderReplication4();
+        void CopyCompletedAndInOrderReplication5();
+        void ParallelCopyAndReplication1();
+        void ParallelCopyAndReplication2();
+        void ParallelCopyAndReplication3();
+        void StaleReplication1();
+        void StaleReplication2();
+        void StaleReplication3();
+        void StaleReplication4();
+        void StaleReplication5();
+        void OutOfOrderReplication1();
+        void OutOfOrderReplication2();
+        void OutOfOrderReplication3();
+        void OutOfOrderReplication4();
+        void OutOfOrderReplication5();
+        void OutOfOrderReplication6();
+        void OutOfOrderReplication7();
+        void OutOfOrderReplication8();
+        void OutOfOrderReplication9();
+        void OutOfOrderReplication10();
+        void OutOfOrderReplicationNoReply1();
+        void OutOfOrderReplicationNoReply2();
+        void OutOfOrderReplicationNoReply3();
+        void OutOfOrderReplicationNoReply4();
+        void OutOfOrderReplicationNoReply5();
+        void OutOfOrderReplicationExceedingQueueCapacity1();
+        void OutOfOrderReplicationExceedingQueueCapacity2();
+        void OutOfOrderReplicationExceedingQueueCapacity3();
+        void OutOfOrderReplicationExceedingQueueCapacity4();
+        void OutOfOrderReplicationExceedingQueueCapacity5();
+        void OutOfOrderReplicationExceedingQueueCapacity6();
+        void OutOfOrderReplicationExceedingQueueCapacity7();
+        void OutOfOrderReplicationExceedingQueueCapacity8();
+        void OutOfOrderReplicationExceedingQueueCapacity9();
+        void OutOfOrderReplicationExceedingQueueCapacity10();
+        void DuplicateReplication1();
+        void DuplicateReplication2();
+        void DuplicateReplication3();
+        void DuplicateReplication4();
+        void DuplicateReplication5();
+        void NewConfiguration1();
+        void NewConfiguration2();
+        void NewConfiguration3();
+        void NewConfiguration4();
+        void NewConfiguration5();
+        void NewConfiguration6();
+        void NewConfiguration7();
+        void NewConfiguration8();
+        void NewConfiguration9();
+        void NewConfiguration10();
+        void GetProgress1();
+        void GetProgress2();
+        void GetProgress3();
+        void GetProgressWithMultipleConfigurationChanges1();
+        void GetProgressWithMultipleConfigurationChanges2();
+        void GetProgressWithMultipleConfigurationChanges3();
+        void MultipleOperationEpochs1();
+        void MultipleOperationEpochs2();
+        void MultipleOperationEpochs3();
+        void MultipleOperationEpochs4();
+        void MultipleOperationEpochs5();
+        void VerifyStateProviderEstablishedEpoch();
+    };
     
-    BOOST_AUTO_TEST_CASE(DuplicateInOrderCopy1)
+    void Cases::DuplicateInOrderCopy1()
     {
             DuplicateInOrderCopy(0);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateInOrderCopy2)
+    void Cases::DuplicateInOrderCopy2()
     {
         DuplicateInOrderCopy(1);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateInOrderCopy3)
+    void Cases::DuplicateInOrderCopy3()
     {
         DuplicateInOrderCopy(2);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateInOrderCopy4)
+    void Cases::DuplicateInOrderCopy4()
     {
         DuplicateInOrderCopy(3);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateInOrderCopy5)
+    void Cases::DuplicateInOrderCopy5()
     {
         DuplicateInOrderCopy(4);
     }
 
 
-    BOOST_AUTO_TEST_CASE(FirstCopy1)
+    void Cases::FirstCopy1()
     {
         FirstCopy(0);
     }
-    BOOST_AUTO_TEST_CASE(FirstCopy2)
+    void Cases::FirstCopy2()
     {
         FirstCopy(1);
     }
-    BOOST_AUTO_TEST_CASE(FirstCopy3)
+    void Cases::FirstCopy3()
     {
         FirstCopy(2);
     }
-    BOOST_AUTO_TEST_CASE(FirstCopy4)
+    void Cases::FirstCopy4()
     {
         FirstCopy(3);
     }
-    BOOST_AUTO_TEST_CASE(FirstCopy5)
+    void Cases::FirstCopy5()
     {
         FirstCopy(4);
     }
 
 
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopy1)
+    void Cases::OutOfOrderCopy1()
     {
         OutOfOrderCopy(0);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopy2)
+    void Cases::OutOfOrderCopy2()
     {
         OutOfOrderCopy(1);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopy3)
+    void Cases::OutOfOrderCopy3()
     {
         OutOfOrderCopy(2);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopy4)
+    void Cases::OutOfOrderCopy4()
     {
         OutOfOrderCopy(3);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopy5)
+    void Cases::OutOfOrderCopy5()
     {
         OutOfOrderCopy(4);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseIdlePendingOps1)
+    void Cases::CloseIdlePendingOps1()
     {
         CloseIdlePendingOps(0, true);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseIdlePendingOps2)
+    void Cases::CloseIdlePendingOps2()
     {
         CloseIdlePendingOps(1, true);
     }
-    BOOST_AUTO_TEST_CASE(CloseIdlePendingOps3)
+    void Cases::CloseIdlePendingOps3()
     {
         CloseIdlePendingOps(3, true);
     }
-    BOOST_AUTO_TEST_CASE(CloseIdlePendingOps4)
+    void Cases::CloseIdlePendingOps4()
     {
         CloseIdlePendingOps(0, false);
     }
 
-    BOOST_AUTO_TEST_CASE(CloseIdlePendingOps5)
+    void Cases::CloseIdlePendingOps5()
     {
         CloseIdlePendingOps(1, false);
     }
-    BOOST_AUTO_TEST_CASE(CloseIdlePendingOps6)
+    void Cases::CloseIdlePendingOps6()
     {
         CloseIdlePendingOps(3, false);
     }
 
-    BOOST_AUTO_TEST_CASE(ChangeRoleNoCopyOperations1)
+    void Cases::ChangeRoleNoCopyOperations1()
     {
         ChangeRoleNoCopyOperations(0);
     }
-    BOOST_AUTO_TEST_CASE(ChangeRoleNoCopyOperations2)
+    void Cases::ChangeRoleNoCopyOperations2()
     {
         ChangeRoleNoCopyOperations(1);
     }
-    BOOST_AUTO_TEST_CASE(ChangeRoleNoCopyOperations3)
+    void Cases::ChangeRoleNoCopyOperations3()
     {
         ChangeRoleNoCopyOperations(3);
     }
 
-    BOOST_AUTO_TEST_CASE(ChangeRoleIdleAllCopyReceivedNotTakenByService1)
+    void Cases::ChangeRoleIdleAllCopyReceivedNotTakenByService1()
     {
         ChangeRoleIdleAllCopyReceivedNotTakenByService(true);
     }
 
-    BOOST_AUTO_TEST_CASE(ChangeRoleIdleAllCopyReceivedNotTakenByService2)
+    void Cases::ChangeRoleIdleAllCopyReceivedNotTakenByService2()
     {
         ChangeRoleIdleAllCopyReceivedNotTakenByService(false);
     }
 
-    BOOST_AUTO_TEST_CASE(DuplicateOutOfOrderCopy1)
+    void Cases::DuplicateOutOfOrderCopy1()
     {
         DuplicateOutOfOrderCopy(0);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateOutOfOrderCopy2)
+    void Cases::DuplicateOutOfOrderCopy2()
     {
         DuplicateOutOfOrderCopy(1);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateOutOfOrderCopy3)
+    void Cases::DuplicateOutOfOrderCopy3()
     {
         DuplicateOutOfOrderCopy(2);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateOutOfOrderCopy4)
+    void Cases::DuplicateOutOfOrderCopy4()
     {
         DuplicateOutOfOrderCopy(3);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateOutOfOrderCopy5)
+    void Cases::DuplicateOutOfOrderCopy5()
     {
         DuplicateOutOfOrderCopy(4);
     }
 
-    BOOST_AUTO_TEST_CASE(CopyCompleted1)
+    void Cases::CopyCompleted1()
     {
         CopyCompleted(0);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompleted2)
+    void Cases::CopyCompleted2()
     {
         CopyCompleted(1);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompleted3)
+    void Cases::CopyCompleted3()
     {
         CopyCompleted(2);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompleted4)
+    void Cases::CopyCompleted4()
     {
         CopyCompleted(3);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompleted5)
+    void Cases::CopyCompleted5()
     {
         CopyCompleted(4);
     }
 
-    BOOST_AUTO_TEST_CASE(CopyCompletedWithOutOfOrderReplication1)
+    void Cases::CopyCompletedWithOutOfOrderReplication1()
     {
         CopyCompletedWithOutOfOrderReplication(0);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompletedWithOutOfOrderReplication2)
+    void Cases::CopyCompletedWithOutOfOrderReplication2()
     {
         CopyCompletedWithOutOfOrderReplication(1);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompletedWithOutOfOrderReplication3)
+    void Cases::CopyCompletedWithOutOfOrderReplication3()
     {
         CopyCompletedWithOutOfOrderReplication(2);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompletedWithOutOfOrderReplication4)
+    void Cases::CopyCompletedWithOutOfOrderReplication4()
     {
         CopyCompletedWithOutOfOrderReplication(3);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompletedWithOutOfOrderReplication5)
+    void Cases::CopyCompletedWithOutOfOrderReplication5()
     {
         CopyCompletedWithOutOfOrderReplication(4);
     }
 
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopyExceedingQueueCapacity1)
+    void Cases::OutOfOrderCopyExceedingQueueCapacity1()
     {
         OutOfOrderCopyExceedingQueueCapacity(0);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopyExceedingQueueCapacity2)
+    void Cases::OutOfOrderCopyExceedingQueueCapacity2()
     {
         OutOfOrderCopyExceedingQueueCapacity(1);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopyExceedingQueueCapacity3)
+    void Cases::OutOfOrderCopyExceedingQueueCapacity3()
     {
         OutOfOrderCopyExceedingQueueCapacity(2);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopyExceedingQueueCapacity4)
+    void Cases::OutOfOrderCopyExceedingQueueCapacity4()
     {
         OutOfOrderCopyExceedingQueueCapacity(3);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderCopyExceedingQueueCapacity5)
+    void Cases::OutOfOrderCopyExceedingQueueCapacity5()
     {
         OutOfOrderCopyExceedingQueueCapacity(4);
     }
 
-    BOOST_AUTO_TEST_CASE(CopyCompletedAndInOrderReplication1)
+    void Cases::CopyCompletedAndInOrderReplication1()
     {
         CopyCompletedAndInOrderReplication(0);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompletedAndInOrderReplication2)
+    void Cases::CopyCompletedAndInOrderReplication2()
     {
         CopyCompletedAndInOrderReplication(1);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompletedAndInOrderReplication3)
+    void Cases::CopyCompletedAndInOrderReplication3()
     {
         CopyCompletedAndInOrderReplication(2);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompletedAndInOrderReplication4)
+    void Cases::CopyCompletedAndInOrderReplication4()
     {
         CopyCompletedAndInOrderReplication(3);
     }
-    BOOST_AUTO_TEST_CASE(CopyCompletedAndInOrderReplication5)
+    void Cases::CopyCompletedAndInOrderReplication5()
     {
         CopyCompletedAndInOrderReplication(4);
     }
 
-    BOOST_AUTO_TEST_CASE(ParallelCopyAndReplication1)
+    void Cases::ParallelCopyAndReplication1()
     {
         ParallelCopyAndReplication(0);
     }
-    BOOST_AUTO_TEST_CASE(ParallelCopyAndReplication2)
+    void Cases::ParallelCopyAndReplication2()
     {
         ParallelCopyAndReplication(1);
     }
-    BOOST_AUTO_TEST_CASE(ParallelCopyAndReplication3)
+    void Cases::ParallelCopyAndReplication3()
     {
         ParallelCopyAndReplication(3);
     }
 
 
-    BOOST_AUTO_TEST_CASE(StaleReplication1)
+    void Cases::StaleReplication1()
     {
         StaleReplication(0);
     }
-    BOOST_AUTO_TEST_CASE(StaleReplication2)
+    void Cases::StaleReplication2()
     {
         StaleReplication(1);
     }
-    BOOST_AUTO_TEST_CASE(StaleReplication3)
+    void Cases::StaleReplication3()
     {
         StaleReplication(2);
     }
-    BOOST_AUTO_TEST_CASE(StaleReplication4)
+    void Cases::StaleReplication4()
     {
         StaleReplication(3);
     }
-    BOOST_AUTO_TEST_CASE(StaleReplication5)
+    void Cases::StaleReplication5()
     {
         StaleReplication(4);
     }
 
 
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication1)
+    void Cases::OutOfOrderReplication1()
     {
         OutOfOrderReplication(0, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication2)
+    void Cases::OutOfOrderReplication2()
     {
         OutOfOrderReplication(1, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication3)
+    void Cases::OutOfOrderReplication3()
     {
         OutOfOrderReplication(2, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication4)
+    void Cases::OutOfOrderReplication4()
     {
         OutOfOrderReplication(3, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication5)
+    void Cases::OutOfOrderReplication5()
     {
         OutOfOrderReplication(4, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication6)
+    void Cases::OutOfOrderReplication6()
     {
         OutOfOrderReplication(0, false);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication7)
+    void Cases::OutOfOrderReplication7()
     {
         OutOfOrderReplication(1, false);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication8)
+    void Cases::OutOfOrderReplication8()
     {
         OutOfOrderReplication(2, false);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication9)
+    void Cases::OutOfOrderReplication9()
     {
         OutOfOrderReplication(3, false);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplication10)
+    void Cases::OutOfOrderReplication10()
     {
         OutOfOrderReplication(4, false);
     }
 
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationNoReply1)
+    void Cases::OutOfOrderReplicationNoReply1()
     {
         OutOfOrderReplicationNoReply(0);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationNoReply2)
+    void Cases::OutOfOrderReplicationNoReply2()
     {
         OutOfOrderReplicationNoReply(1);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationNoReply3)
+    void Cases::OutOfOrderReplicationNoReply3()
     {
         OutOfOrderReplicationNoReply(2);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationNoReply4)
+    void Cases::OutOfOrderReplicationNoReply4()
     {
         OutOfOrderReplicationNoReply(3);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationNoReply5)
+    void Cases::OutOfOrderReplicationNoReply5()
     {
         OutOfOrderReplicationNoReply(4);
     }
 
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity1)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity1()
     {
         OutOfOrderReplicationExceedingQueueCapacity(0, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity2)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity2()
     {
         OutOfOrderReplicationExceedingQueueCapacity(1, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity3)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity3()
     {
         OutOfOrderReplicationExceedingQueueCapacity(2, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity4)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity4()
     {
         OutOfOrderReplicationExceedingQueueCapacity(3, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity5)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity5()
     {
         OutOfOrderReplicationExceedingQueueCapacity(4, true);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity6)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity6()
     {
         OutOfOrderReplicationExceedingQueueCapacity(0, false);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity7)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity7()
     {
         OutOfOrderReplicationExceedingQueueCapacity(1, false);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity8)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity8()
     {
         OutOfOrderReplicationExceedingQueueCapacity(2, false);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity9)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity9()
     {
         OutOfOrderReplicationExceedingQueueCapacity(3, false);
     }
-    BOOST_AUTO_TEST_CASE(OutOfOrderReplicationExceedingQueueCapacity10)
+    void Cases::OutOfOrderReplicationExceedingQueueCapacity10()
     {
         OutOfOrderReplicationExceedingQueueCapacity(4, false);
     }
 
-    BOOST_AUTO_TEST_CASE(DuplicateReplication1)
+    void Cases::DuplicateReplication1()
     {
         DuplicateReplication(0);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateReplication2)
+    void Cases::DuplicateReplication2()
     {
         DuplicateReplication(1);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateReplication3)
+    void Cases::DuplicateReplication3()
     {
         DuplicateReplication(2);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateReplication4)
+    void Cases::DuplicateReplication4()
     {
         DuplicateReplication(3);
     }
-    BOOST_AUTO_TEST_CASE(DuplicateReplication5)
+    void Cases::DuplicateReplication5()
     {
         DuplicateReplication(4);
     }
 
 
-    BOOST_AUTO_TEST_CASE(NewConfiguration1)
+    void Cases::NewConfiguration1()
     {
         NewConfiguration(0, true);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration2)
+    void Cases::NewConfiguration2()
     {
         NewConfiguration(1, true);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration3)
+    void Cases::NewConfiguration3()
     {
         NewConfiguration(2, true);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration4)
+    void Cases::NewConfiguration4()
     {
         NewConfiguration(3, true);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration5)
+    void Cases::NewConfiguration5()
     {
         NewConfiguration(4, true);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration6)
+    void Cases::NewConfiguration6()
     {
         NewConfiguration(0, false);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration7)
+    void Cases::NewConfiguration7()
     {
         NewConfiguration(1, false);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration8)
+    void Cases::NewConfiguration8()
     {
         NewConfiguration(2, false);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration9)
+    void Cases::NewConfiguration9()
     {
         NewConfiguration(3, false);
     }
-    BOOST_AUTO_TEST_CASE(NewConfiguration10)
+    void Cases::NewConfiguration10()
     {
         NewConfiguration(4, false);
     }
@@ -535,59 +651,174 @@ namespace ReplicationUnitTest
     // Get progress can't be done if copy is not finished;
     // so we need to ACK in order for persisted state.
 
-    BOOST_AUTO_TEST_CASE(GetProgress1)
+    void Cases::GetProgress1()
     {
         GetProgress(0);
     }
-    BOOST_AUTO_TEST_CASE(GetProgress2)
+    void Cases::GetProgress2()
     {
         GetProgress(1);
     }
-    BOOST_AUTO_TEST_CASE(GetProgress3)
+    void Cases::GetProgress3()
     {
         GetProgress(3);
     }
 
-    BOOST_AUTO_TEST_CASE(GetProgressWithMultipleConfigurationChanges1)
+    void Cases::GetProgressWithMultipleConfigurationChanges1()
     {
         GetProgressWithMultipleConfigurationChanges(0);
     }
-    BOOST_AUTO_TEST_CASE(GetProgressWithMultipleConfigurationChanges2)
+    void Cases::GetProgressWithMultipleConfigurationChanges2()
     {
         GetProgressWithMultipleConfigurationChanges(1);
     }
-    BOOST_AUTO_TEST_CASE(GetProgressWithMultipleConfigurationChanges3)
+    void Cases::GetProgressWithMultipleConfigurationChanges3()
     {
         GetProgressWithMultipleConfigurationChanges(3);
     }
 
-    BOOST_AUTO_TEST_CASE(MultipleOperationEpochs1)
+    void Cases::MultipleOperationEpochs1()
     {
         MultipleOperationEpochs(0);
     }
-    BOOST_AUTO_TEST_CASE(MultipleOperationEpochs2)
+    void Cases::MultipleOperationEpochs2()
     {
         MultipleOperationEpochs(1);
     }
-    BOOST_AUTO_TEST_CASE(MultipleOperationEpochs3)
+    void Cases::MultipleOperationEpochs3()
     {
         MultipleOperationEpochs(2);
     }
-    BOOST_AUTO_TEST_CASE(MultipleOperationEpochs4)
+    void Cases::MultipleOperationEpochs4()
     {
         MultipleOperationEpochs(3);
     }
-    BOOST_AUTO_TEST_CASE(MultipleOperationEpochs5)
+    void Cases::MultipleOperationEpochs5()
     {
         MultipleOperationEpochs(4);
     }
 
-    BOOST_AUTO_TEST_CASE(VerifyStateProviderEstablishedEpoch)
+    void Cases::VerifyStateProviderEstablishedEpoch()
     {
         VerifyStateProviderEstablishedEpochTest();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestReplicationSecondarySuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestReplicationSecondarySuite/DuplicateInOrderCopy1"_test = [] { Cases().DuplicateInOrderCopy1(); };
+        "TestReplicationSecondarySuite/DuplicateInOrderCopy2"_test = [] { Cases().DuplicateInOrderCopy2(); };
+        "TestReplicationSecondarySuite/DuplicateInOrderCopy3"_test = [] { Cases().DuplicateInOrderCopy3(); };
+        "TestReplicationSecondarySuite/DuplicateInOrderCopy4"_test = [] { Cases().DuplicateInOrderCopy4(); };
+        "TestReplicationSecondarySuite/DuplicateInOrderCopy5"_test = [] { Cases().DuplicateInOrderCopy5(); };
+        "TestReplicationSecondarySuite/FirstCopy1"_test = [] { Cases().FirstCopy1(); };
+        "TestReplicationSecondarySuite/FirstCopy2"_test = [] { Cases().FirstCopy2(); };
+        "TestReplicationSecondarySuite/FirstCopy3"_test = [] { Cases().FirstCopy3(); };
+        "TestReplicationSecondarySuite/FirstCopy4"_test = [] { Cases().FirstCopy4(); };
+        "TestReplicationSecondarySuite/FirstCopy5"_test = [] { Cases().FirstCopy5(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopy1"_test = [] { Cases().OutOfOrderCopy1(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopy2"_test = [] { Cases().OutOfOrderCopy2(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopy3"_test = [] { Cases().OutOfOrderCopy3(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopy4"_test = [] { Cases().OutOfOrderCopy4(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopy5"_test = [] { Cases().OutOfOrderCopy5(); };
+        "TestReplicationSecondarySuite/CloseIdlePendingOps1"_test = [] { Cases().CloseIdlePendingOps1(); };
+        "TestReplicationSecondarySuite/CloseIdlePendingOps2"_test = [] { Cases().CloseIdlePendingOps2(); };
+        "TestReplicationSecondarySuite/CloseIdlePendingOps3"_test = [] { Cases().CloseIdlePendingOps3(); };
+        "TestReplicationSecondarySuite/CloseIdlePendingOps4"_test = [] { Cases().CloseIdlePendingOps4(); };
+        "TestReplicationSecondarySuite/CloseIdlePendingOps5"_test = [] { Cases().CloseIdlePendingOps5(); };
+        "TestReplicationSecondarySuite/CloseIdlePendingOps6"_test = [] { Cases().CloseIdlePendingOps6(); };
+        "TestReplicationSecondarySuite/ChangeRoleNoCopyOperations1"_test = [] { Cases().ChangeRoleNoCopyOperations1(); };
+        "TestReplicationSecondarySuite/ChangeRoleNoCopyOperations2"_test = [] { Cases().ChangeRoleNoCopyOperations2(); };
+        "TestReplicationSecondarySuite/ChangeRoleNoCopyOperations3"_test = [] { Cases().ChangeRoleNoCopyOperations3(); };
+        "TestReplicationSecondarySuite/ChangeRoleIdleAllCopyReceivedNotTakenByService1"_test = [] { Cases().ChangeRoleIdleAllCopyReceivedNotTakenByService1(); };
+        "TestReplicationSecondarySuite/ChangeRoleIdleAllCopyReceivedNotTakenByService2"_test = [] { Cases().ChangeRoleIdleAllCopyReceivedNotTakenByService2(); };
+        "TestReplicationSecondarySuite/DuplicateOutOfOrderCopy1"_test = [] { Cases().DuplicateOutOfOrderCopy1(); };
+        "TestReplicationSecondarySuite/DuplicateOutOfOrderCopy2"_test = [] { Cases().DuplicateOutOfOrderCopy2(); };
+        "TestReplicationSecondarySuite/DuplicateOutOfOrderCopy3"_test = [] { Cases().DuplicateOutOfOrderCopy3(); };
+        "TestReplicationSecondarySuite/DuplicateOutOfOrderCopy4"_test = [] { Cases().DuplicateOutOfOrderCopy4(); };
+        "TestReplicationSecondarySuite/DuplicateOutOfOrderCopy5"_test = [] { Cases().DuplicateOutOfOrderCopy5(); };
+        "TestReplicationSecondarySuite/CopyCompleted1"_test = [] { Cases().CopyCompleted1(); };
+        "TestReplicationSecondarySuite/CopyCompleted2"_test = [] { Cases().CopyCompleted2(); };
+        "TestReplicationSecondarySuite/CopyCompleted3"_test = [] { Cases().CopyCompleted3(); };
+        "TestReplicationSecondarySuite/CopyCompleted4"_test = [] { Cases().CopyCompleted4(); };
+        "TestReplicationSecondarySuite/CopyCompleted5"_test = [] { Cases().CopyCompleted5(); };
+        "TestReplicationSecondarySuite/CopyCompletedWithOutOfOrderReplication1"_test = [] { Cases().CopyCompletedWithOutOfOrderReplication1(); };
+        "TestReplicationSecondarySuite/CopyCompletedWithOutOfOrderReplication2"_test = [] { Cases().CopyCompletedWithOutOfOrderReplication2(); };
+        "TestReplicationSecondarySuite/CopyCompletedWithOutOfOrderReplication3"_test = [] { Cases().CopyCompletedWithOutOfOrderReplication3(); };
+        "TestReplicationSecondarySuite/CopyCompletedWithOutOfOrderReplication4"_test = [] { Cases().CopyCompletedWithOutOfOrderReplication4(); };
+        "TestReplicationSecondarySuite/CopyCompletedWithOutOfOrderReplication5"_test = [] { Cases().CopyCompletedWithOutOfOrderReplication5(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopyExceedingQueueCapacity1"_test = [] { Cases().OutOfOrderCopyExceedingQueueCapacity1(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopyExceedingQueueCapacity2"_test = [] { Cases().OutOfOrderCopyExceedingQueueCapacity2(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopyExceedingQueueCapacity3"_test = [] { Cases().OutOfOrderCopyExceedingQueueCapacity3(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopyExceedingQueueCapacity4"_test = [] { Cases().OutOfOrderCopyExceedingQueueCapacity4(); };
+        "TestReplicationSecondarySuite/OutOfOrderCopyExceedingQueueCapacity5"_test = [] { Cases().OutOfOrderCopyExceedingQueueCapacity5(); };
+        "TestReplicationSecondarySuite/CopyCompletedAndInOrderReplication1"_test = [] { Cases().CopyCompletedAndInOrderReplication1(); };
+        "TestReplicationSecondarySuite/CopyCompletedAndInOrderReplication2"_test = [] { Cases().CopyCompletedAndInOrderReplication2(); };
+        "TestReplicationSecondarySuite/CopyCompletedAndInOrderReplication3"_test = [] { Cases().CopyCompletedAndInOrderReplication3(); };
+        "TestReplicationSecondarySuite/CopyCompletedAndInOrderReplication4"_test = [] { Cases().CopyCompletedAndInOrderReplication4(); };
+        "TestReplicationSecondarySuite/CopyCompletedAndInOrderReplication5"_test = [] { Cases().CopyCompletedAndInOrderReplication5(); };
+        "TestReplicationSecondarySuite/ParallelCopyAndReplication1"_test = [] { Cases().ParallelCopyAndReplication1(); };
+        "TestReplicationSecondarySuite/ParallelCopyAndReplication2"_test = [] { Cases().ParallelCopyAndReplication2(); };
+        "TestReplicationSecondarySuite/ParallelCopyAndReplication3"_test = [] { Cases().ParallelCopyAndReplication3(); };
+        "TestReplicationSecondarySuite/StaleReplication1"_test = [] { Cases().StaleReplication1(); };
+        "TestReplicationSecondarySuite/StaleReplication2"_test = [] { Cases().StaleReplication2(); };
+        "TestReplicationSecondarySuite/StaleReplication3"_test = [] { Cases().StaleReplication3(); };
+        "TestReplicationSecondarySuite/StaleReplication4"_test = [] { Cases().StaleReplication4(); };
+        "TestReplicationSecondarySuite/StaleReplication5"_test = [] { Cases().StaleReplication5(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication1"_test = [] { Cases().OutOfOrderReplication1(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication2"_test = [] { Cases().OutOfOrderReplication2(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication3"_test = [] { Cases().OutOfOrderReplication3(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication4"_test = [] { Cases().OutOfOrderReplication4(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication5"_test = [] { Cases().OutOfOrderReplication5(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication6"_test = [] { Cases().OutOfOrderReplication6(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication7"_test = [] { Cases().OutOfOrderReplication7(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication8"_test = [] { Cases().OutOfOrderReplication8(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication9"_test = [] { Cases().OutOfOrderReplication9(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplication10"_test = [] { Cases().OutOfOrderReplication10(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationNoReply1"_test = [] { Cases().OutOfOrderReplicationNoReply1(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationNoReply2"_test = [] { Cases().OutOfOrderReplicationNoReply2(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationNoReply3"_test = [] { Cases().OutOfOrderReplicationNoReply3(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationNoReply4"_test = [] { Cases().OutOfOrderReplicationNoReply4(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationNoReply5"_test = [] { Cases().OutOfOrderReplicationNoReply5(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity1"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity1(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity2"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity2(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity3"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity3(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity4"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity4(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity5"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity5(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity6"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity6(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity7"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity7(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity8"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity8(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity9"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity9(); };
+        "TestReplicationSecondarySuite/OutOfOrderReplicationExceedingQueueCapacity10"_test = [] { Cases().OutOfOrderReplicationExceedingQueueCapacity10(); };
+        "TestReplicationSecondarySuite/DuplicateReplication1"_test = [] { Cases().DuplicateReplication1(); };
+        "TestReplicationSecondarySuite/DuplicateReplication2"_test = [] { Cases().DuplicateReplication2(); };
+        "TestReplicationSecondarySuite/DuplicateReplication3"_test = [] { Cases().DuplicateReplication3(); };
+        "TestReplicationSecondarySuite/DuplicateReplication4"_test = [] { Cases().DuplicateReplication4(); };
+        "TestReplicationSecondarySuite/DuplicateReplication5"_test = [] { Cases().DuplicateReplication5(); };
+        "TestReplicationSecondarySuite/NewConfiguration1"_test = [] { Cases().NewConfiguration1(); };
+        "TestReplicationSecondarySuite/NewConfiguration2"_test = [] { Cases().NewConfiguration2(); };
+        "TestReplicationSecondarySuite/NewConfiguration3"_test = [] { Cases().NewConfiguration3(); };
+        "TestReplicationSecondarySuite/NewConfiguration4"_test = [] { Cases().NewConfiguration4(); };
+        "TestReplicationSecondarySuite/NewConfiguration5"_test = [] { Cases().NewConfiguration5(); };
+        "TestReplicationSecondarySuite/NewConfiguration6"_test = [] { Cases().NewConfiguration6(); };
+        "TestReplicationSecondarySuite/NewConfiguration7"_test = [] { Cases().NewConfiguration7(); };
+        "TestReplicationSecondarySuite/NewConfiguration8"_test = [] { Cases().NewConfiguration8(); };
+        "TestReplicationSecondarySuite/NewConfiguration9"_test = [] { Cases().NewConfiguration9(); };
+        "TestReplicationSecondarySuite/NewConfiguration10"_test = [] { Cases().NewConfiguration10(); };
+        "TestReplicationSecondarySuite/GetProgress1"_test = [] { Cases().GetProgress1(); };
+        "TestReplicationSecondarySuite/GetProgress2"_test = [] { Cases().GetProgress2(); };
+        "TestReplicationSecondarySuite/GetProgress3"_test = [] { Cases().GetProgress3(); };
+        "TestReplicationSecondarySuite/GetProgressWithMultipleConfigurationChanges1"_test = [] { Cases().GetProgressWithMultipleConfigurationChanges1(); };
+        "TestReplicationSecondarySuite/GetProgressWithMultipleConfigurationChanges2"_test = [] { Cases().GetProgressWithMultipleConfigurationChanges2(); };
+        "TestReplicationSecondarySuite/GetProgressWithMultipleConfigurationChanges3"_test = [] { Cases().GetProgressWithMultipleConfigurationChanges3(); };
+        "TestReplicationSecondarySuite/MultipleOperationEpochs1"_test = [] { Cases().MultipleOperationEpochs1(); };
+        "TestReplicationSecondarySuite/MultipleOperationEpochs2"_test = [] { Cases().MultipleOperationEpochs2(); };
+        "TestReplicationSecondarySuite/MultipleOperationEpochs3"_test = [] { Cases().MultipleOperationEpochs3(); };
+        "TestReplicationSecondarySuite/MultipleOperationEpochs4"_test = [] { Cases().MultipleOperationEpochs4(); };
+        "TestReplicationSecondarySuite/MultipleOperationEpochs5"_test = [] { Cases().MultipleOperationEpochs5(); };
+        "TestReplicationSecondarySuite/VerifyStateProviderEstablishedEpoch"_test = [] { Cases().VerifyStateProviderEstablishedEpoch(); };
+    };
+    }
 
     class ReplicatorWrapper : public SecondaryReplicator
     {
@@ -780,7 +1011,7 @@ namespace ReplicationUnitTest
         StartClose(ErrorCodeValue::Success, false);
         ProcessWaitForState(waitStatesAfterClose);
 
-        VERIFY_IS_TRUE(event_.WaitOne(10000), L"Null operation should be received");
+        expect(event_.WaitOne(10000)) << "Null operation should be received" << fatal;
 
         CheckOutput(expectedReply, expectedQueue, expectedFinalState, expectedProgressVector);
         VerifyCloseCompleted();
@@ -835,7 +1066,7 @@ namespace ReplicationUnitTest
             AcquireExclusiveLock lock(opsLock_);
             if (ops_.size() != desiredOpsSize)
             {
-                VERIFY_FAIL_FMT("There should be {0} operation in ops_; instead, there are {1}", desiredOpsSize, ops_.size());
+                expect(false) << Common::formatString("There should be {0} operation in ops_; instead, there are {1}", desiredOpsSize, ops_.size()) << fatal;
             }
         }
 
@@ -910,7 +1141,7 @@ namespace ReplicationUnitTest
         }
         
         VerifyCloseCompleted();
-        VERIFY_IS_TRUE(event_.WaitOne(10000), L"Null operation should be received");
+        expect(event_.WaitOne(10000)) << "Null operation should be received" << fatal;
 
         CheckOutput(expectedReply, expectedQueue, expectedFinalState, expectedProgressVector);
         
@@ -924,7 +1155,7 @@ namespace ReplicationUnitTest
         wstring const & expectedProgressVector)
     {
         Trace.WriteInfo(SecondaryTestSource, "Expected queue: \"{0}\", received: \"{1}\"", expectedQueue, operationList_);
-        VERIFY_ARE_EQUAL(expectedQueue, operationList_);
+        expect(expectedQueue == operationList_) << fatal;
 
         wstring expectedAcks;
         auto it = expectedReply.begin();
@@ -950,16 +1181,16 @@ namespace ReplicationUnitTest
         }      
 
         Trace.WriteInfo(SecondaryTestSource, "Expected acks: \"{0}\", received: \"{1}\"", expectedAcks, ackList_);
-        VERIFY_ARE_EQUAL(expectedAcks, ackList_);
+        expect(expectedAcks == ackList_) << fatal;
 
         wstring finalState;
         GetFinalState(finalState);
         Trace.WriteInfo(SecondaryTestSource, "Expected final state: \"{0}\", actual: \"{1}\"", expectedFinalState, finalState);
-        VERIFY_ARE_EQUAL(expectedFinalState, finalState);
+        expect(expectedFinalState == finalState) << fatal;
 
         wstring progressVector = testStateProvider_->GetProgressVectorString();
         Trace.WriteInfo(SecondaryTestSource, "Expected progress vector: \"{0}\", received: \"{1}\"", expectedProgressVector, progressVector);
-        VERIFY_ARE_EQUAL(expectedProgressVector, progressVector);
+        expect(expectedProgressVector == progressVector) << fatal;
     }
 
     void ReplicatorWrapper::StartTest(wstring const & testName)
@@ -1016,7 +1247,7 @@ namespace ReplicationUnitTest
             [this, closeEventsBeforeClose, expectedErrorCodeValue](AsyncOperationSPtr const& operation) -> void
             {
                 ErrorCode error = this->EndClose(operation);
-                VERIFY_IS_TRUE(error.IsError(expectedErrorCodeValue), L"Replication engine closed with expected error code value.");
+                expect(error.IsError(expectedErrorCodeValue)) << "Replication engine closed with expected error code value." << fatal;
                 if (!closeEventsBeforeClose)
                 {
                     closeCompleteEvent_.Set();
@@ -1026,7 +1257,7 @@ namespace ReplicationUnitTest
     
     void ReplicatorWrapper::VerifyCloseCompleted()
     {
-        VERIFY_IS_TRUE(closeCompleteEvent_.WaitOne(10000), L"Close should succeed");
+        expect(closeCompleteEvent_.WaitOne(10000)) << "Close should succeed" << fatal;
     }
     
     void ReplicatorWrapper::WaitForSequenceNumberReceived(wstring const & data)
@@ -1151,7 +1382,7 @@ namespace ReplicationUnitTest
 
             if (!hasPersistedState_ && createCopyContext)
             {
-                VERIFY_FAIL(L"Create copy context shouldn't be done for non persisted services");
+                expect(false) << "Create copy context shouldn't be done for non persisted services" << fatal;
             }
 
             if (progressDone) 
@@ -1224,10 +1455,10 @@ namespace ReplicationUnitTest
             VerifyReplicatorUpdateEpochCompleted();
             
             ErrorCode error = GetCatchUpCapability(cathupCapability);
-            VERIFY_IS_TRUE(error.IsSuccess(), L"GetCatchUpCapability should succeed");
+            expect(error.IsSuccess()) << "GetCatchUpCapability should succeed" << fatal;
             error = GetCurrentProgress(progress);
-            VERIFY_IS_TRUE(error.IsSuccess(), L"GetCurrentProgress should succeed");
-            VERIFY_ARE_EQUAL(sequenceNumber, progress, L"Expected sequence number should equal last Acked sequence number");
+            expect(error.IsSuccess()) << "GetCurrentProgress should succeed" << fatal;
+            expect(sequenceNumber == progress) << "Expected sequence number should equal last Acked sequence number" << fatal;
         }
         else if (tokens[0] == L"Ack")
         {
@@ -1253,7 +1484,7 @@ namespace ReplicationUnitTest
             [this](AsyncOperationSPtr const & asyncOperation)
             {
                 ErrorCode error = this->EndUpdateEpoch(asyncOperation);
-                VERIFY_IS_TRUE(error.IsSuccess(), L"Replication engine UpdateEpoch successfully.");
+                expect(error.IsSuccess()) << "Replication engine UpdateEpoch successfully." << fatal;
                 updateEpochCompleteEvent_.Set();
             },
             AsyncOperationSPtr());
@@ -1261,7 +1492,7 @@ namespace ReplicationUnitTest
 
     void ReplicatorWrapper::VerifyReplicatorUpdateEpochCompleted()
     {
-        VERIFY_IS_TRUE(updateEpochCompleteEvent_.WaitOne(10000), L"UpdateEpoch should succeed");
+        expect(updateEpochCompleteEvent_.WaitOne(10000)) << "UpdateEpoch should succeed" << fatal;
     }
 
     void ReplicatorWrapper::CreateOp(
@@ -1389,7 +1620,7 @@ namespace ReplicationUnitTest
         OperationStreamSPtr replicationStream = GetReplicationStream(std::dynamic_pointer_cast<SecondaryReplicator>(shared_from_this()));
         if (getBatchOperation_)
         {
-            VERIFY_FAIL_FMT("Batch is not supported");
+            expect(false) << Common::formatString("Batch is not supported") << fatal;
         }
         else
         {
@@ -1415,7 +1646,7 @@ namespace ReplicationUnitTest
         ErrorCode error = stream->EndGetOperation(asyncOp, operation); 
         if (!error.IsSuccess())
         {
-            VERIFY_FAIL_FMT("EndGetOperation returned error {0}", error);
+            expect(false) << Common::formatString("EndGetOperation returned error {0}", error) << fatal;
         }
 
         if (operation != nullptr && operation->get_Metadata()->Type != FABRIC_OPERATION_TYPE_END_OF_STREAM)
@@ -1429,14 +1660,14 @@ namespace ReplicationUnitTest
             ULONG bufferCount = 0;
             FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
 
-            VERIFY_SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers));
-            VERIFY_IS_TRUE(bufferCount <= 1);
+            expect(SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers))) << fatal;
+            expect(bufferCount <= 1) << fatal;
 
             BYTE const * value = (bufferCount > 0 ? replicaBuffers[0].Buffer : nullptr);
 
             if (lsn <= 0)
             {
-                VERIFY_FAIL(L"EndGetOperation returned non-null op with invalid lsn");
+                expect(false) << "EndGetOperation returned non-null op with invalid lsn" << fatal;
             }
         
             wstring data(reinterpret_cast<wchar_t *>(const_cast<BYTE*>(value)), replicaBuffers[0].BufferSize/sizeof(wchar_t));
@@ -1470,8 +1701,8 @@ namespace ReplicationUnitTest
                 ULONG bufferCount = 0;
                 FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
 
-                VERIFY_SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers));
-                VERIFY_IS_TRUE(bufferCount <= 1);
+                expect(SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers))) << fatal;
+                expect(bufferCount <= 1) << fatal;
                 
                 if (replicaBuffers != nullptr)
                 {
@@ -1541,7 +1772,7 @@ namespace ReplicationUnitTest
         ErrorCode error = stream->EndGetOperation(asyncOp, operation); 
         if (!error.IsSuccess())
         {
-            VERIFY_FAIL_FMT("EndGetOperation returned error {0}", error);
+            expect(false) << Common::formatString("EndGetOperation returned error {0}", error) << fatal;
         }
 
         if (operation != nullptr)
@@ -1554,8 +1785,8 @@ namespace ReplicationUnitTest
             ULONG bufferCount = 0;
             FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
 
-            VERIFY_SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers));
-            VERIFY_IS_TRUE(bufferCount <= 1);
+            expect(SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers))) << fatal;
+            expect(bufferCount <= 1) << fatal;
             
             if (replicaBuffers != nullptr)
             {
@@ -1573,7 +1804,7 @@ namespace ReplicationUnitTest
             
             if (lsn <= 0 && operation->get_Metadata()->Type != FABRIC_OPERATION_TYPE_END_OF_STREAM)
             {
-                VERIFY_FAIL(L"EndGetOperation returned non-null op with invalid lsn");
+                expect(false) << "EndGetOperation returned non-null op with invalid lsn" << fatal;
             }
 
             if (operation->get_Metadata()->Type == FABRIC_OPERATION_TYPE_END_OF_STREAM)
@@ -1659,9 +1890,16 @@ namespace ReplicationUnitTest
 
 
 
-    BOOST_FIXTURE_TEST_SUITE(TestSecondarySuite,TestSecondary)
+    namespace TestSecondarySuite
+    {
+    struct Cases : TestSecondary
+    {
+        void InvalidChangeRoleIdleDueToPendingCopy();
+        void UpdateEpochCopyGap();
+        void UpdateEpochAcksPending();
+    };
 
-    BOOST_AUTO_TEST_CASE(InvalidChangeRoleIdleDueToPendingCopy)
+    void Cases::InvalidChangeRoleIdleDueToPendingCopy()
     {
         // Non persisted service: not all copy operations received
         shared_ptr<ReplicatorWrapper> npWrapper = CreateAndOpenWrapper(0, false);
@@ -1679,7 +1917,7 @@ namespace ReplicationUnitTest
 
 
 
-    BOOST_AUTO_TEST_CASE(UpdateEpochCopyGap)
+    void Cases::UpdateEpochCopyGap()
     {
         // Only relevant for has persisted state 1, in order ACKs 0, supports parallel streams 0, requireServiceAck 0
         int acks = 2;
@@ -1694,7 +1932,7 @@ namespace ReplicationUnitTest
                 L"0.0:-1;");
     }
 
-    BOOST_AUTO_TEST_CASE(UpdateEpochAcksPending)
+    void Cases::UpdateEpochAcksPending()
     {
         int acks = 2;
         shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
@@ -1714,7 +1952,14 @@ namespace ReplicationUnitTest
             L"U:105");
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestSecondarySuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestSecondarySuite/InvalidChangeRoleIdleDueToPendingCopy"_test = [] { Cases().InvalidChangeRoleIdleDueToPendingCopy(); };
+        "TestSecondarySuite/UpdateEpochCopyGap"_test = [] { Cases().UpdateEpochCopyGap(); };
+        "TestSecondarySuite/UpdateEpochAcksPending"_test = [] { Cases().UpdateEpochAcksPending(); };
+    };
+    }
 
     TestSecondary::TestSecondary()
         :   config_(CreateGenericConfig()),
@@ -1726,7 +1971,7 @@ namespace ReplicationUnitTest
     {
         epoch_.DataLossNumber = 1;
         epoch_.ConfigurationNumber = 100;
-        BOOST_REQUIRE(Setup());
+        expect(Setup()) << fatal;
     }
 
     void TestSecondary::DuplicateInOrderCopy(int acks)

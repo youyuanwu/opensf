@@ -7,8 +7,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -30,16 +33,16 @@ class TestSetMembership
 protected:
     TestSetMembership()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestSetMembership()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void FinalSetup(bool addTimer)
     {
@@ -137,18 +140,28 @@ bool TestSetMembership::TestCleanup()
     return utContext_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestSetMembershipSuite, TestSetMembership)
+namespace TestSetMembershipSuite
+{
+struct Cases : TestSetMembership
+{
+    void InitiallySetIsEmpty();
+    void SetValueTransitionsToTrue();
+    void ClearValueAfterSet();
+    void MultipleSetDoNotEnqueueAdditionalActions();
+    void MultipleClearDoNotEnqueueAdditionalActions();
+};
 
-BOOST_AUTO_TEST_CASE(InitiallySetIsEmpty)
+void Cases::InitiallySetIsEmpty()
 {
     FinalSetup(true);
 
     VerifyIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(SetValueTransitionsToTrue)
+void Cases::SetValueTransitionsToTrue()
 {
     FinalSetup(true);
 
@@ -157,7 +170,7 @@ BOOST_AUTO_TEST_CASE(SetValueTransitionsToTrue)
     VerifyIsSet();
 }
 
-BOOST_AUTO_TEST_CASE(ClearValueAfterSet)
+void Cases::ClearValueAfterSet()
 {
     FinalSetup(true);
 
@@ -170,7 +183,7 @@ BOOST_AUTO_TEST_CASE(ClearValueAfterSet)
     VerifyIsNotSet();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleSetDoNotEnqueueAdditionalActions)
+void Cases::MultipleSetDoNotEnqueueAdditionalActions()
 {
     FinalSetup(true);
 
@@ -183,7 +196,7 @@ BOOST_AUTO_TEST_CASE(MultipleSetDoNotEnqueueAdditionalActions)
     VerifyQueueIsEmpty();
 }
 
-BOOST_AUTO_TEST_CASE(MultipleClearDoNotEnqueueAdditionalActions)
+void Cases::MultipleClearDoNotEnqueueAdditionalActions()
 {
     FinalSetup(true);
 
@@ -192,6 +205,15 @@ BOOST_AUTO_TEST_CASE(MultipleClearDoNotEnqueueAdditionalActions)
     VerifyQueueIsEmpty();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestSetMembershipSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestSetMembershipSuite/InitiallySetIsEmpty"_test = [] { Cases().InitiallySetIsEmpty(); };
+    "Unit/TestSetMembershipSuite/SetValueTransitionsToTrue"_test = [] { Cases().SetValueTransitionsToTrue(); };
+    "Unit/TestSetMembershipSuite/ClearValueAfterSet"_test = [] { Cases().ClearValueAfterSet(); };
+    "Unit/TestSetMembershipSuite/MultipleSetDoNotEnqueueAdditionalActions"_test = [] { Cases().MultipleSetDoNotEnqueueAdditionalActions(); };
+    "Unit/TestSetMembershipSuite/MultipleClearDoNotEnqueueAdditionalActions"_test = [] { Cases().MultipleClearDoNotEnqueueAdditionalActions(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

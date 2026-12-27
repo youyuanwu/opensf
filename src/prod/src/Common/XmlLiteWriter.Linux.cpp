@@ -101,12 +101,12 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::QueryInterface(REFIID riid,
 
 ULONG STDMETHODCALLTYPE XmlLiteWriterOutputStream::AddRef(void)
 {
-	return InterlockedIncrement(&refCount_);
+	return ++refCount_;
 }
 
 ULONG STDMETHODCALLTYPE XmlLiteWriterOutputStream::Release(void)
 {
-	LONG result = InterlockedDecrement(&refCount_);
+	LONG result = --refCount_;
 	ASSERT(result >= 0);
 
 	if (result == 0)
@@ -232,12 +232,12 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::QueryInterface(REFIID riid, _COM_Outptr
 
 ULONG STDMETHODCALLTYPE XmlLiteWriter::AddRef(void)
 {
-    return InterlockedIncrement(&refCount_);
+    return ++refCount_;
 }
 
 ULONG STDMETHODCALLTYPE XmlLiteWriter::Release(void)
 {
-    LONG result = InterlockedDecrement(&refCount_);
+    LONG result = --refCount_;
     ASSERT(result >= 0);
 
     if (result == 0)

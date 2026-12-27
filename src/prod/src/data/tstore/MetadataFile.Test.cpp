@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace ktl;
 
@@ -83,18 +84,18 @@ namespace TStoreTests
     #else
            KWString fileName(allocator, L"");
     #endif
-           VERIFY_IS_TRUE(NT_SUCCESS(fileName.Status()));
+           expect(NT_SUCCESS(fileName.Status())) << fatal;
 
            KWString currentFilePath(allocator, currentDirectoryPathCharArray);
-           VERIFY_IS_TRUE(NT_SUCCESS(fileName.Status()));
+           expect(NT_SUCCESS(fileName.Status())) << fatal;
 
            fileName += currentFilePath;
 
            status = co_await FileFormatTestHelper::CreateBlockFile(fileName, allocator, CancellationToken::None, fakeFileSPtr, fakeStream);
-           VERIFY_IS_TRUE(NT_SUCCESS(status));
+           expect(NT_SUCCESS(status)) << fatal;
 
            status = co_await fakeStream->OpenAsync(*fakeFileSPtr);
-           VERIFY_IS_TRUE(NT_SUCCESS(status));
+           expect(NT_SUCCESS(status)) << fatal;
 
            BlockHandle::SPtr writeHandle = nullptr;
 
@@ -156,17 +157,29 @@ namespace TStoreTests
     #pragma endregion
     };
 
-    BOOST_FIXTURE_TEST_SUITE(MetadataFileTestSuite, MetadataFileTest);
+    namespace MetadataFileTestSuite
+    {
+    struct Cases : MetadataFileTest
+    {
+        void Properties_WriteRead_ShouldSucceed();
+        void FileMetdata_WriteRead_ShouldSucceed();
+    };
     
-    BOOST_AUTO_TEST_CASE(Properties_WriteRead_ShouldSucceed)
+    void Cases::Properties_WriteRead_ShouldSucceed()
     {
         SyncAwait(Properties_WriteRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(FileMetdata_WriteRead_ShouldSucceed)
+    void Cases::FileMetdata_WriteRead_ShouldSucceed()
     {
         SyncAwait(FileMetdata_WriteRead_ShouldSucceed_Test());
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"MetadataFileTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "MetadataFileTestSuite/Properties_WriteRead_ShouldSucceed"_test = [] { Cases().Properties_WriteRead_ShouldSucceed(); };
+        "MetadataFileTestSuite/FileMetdata_WriteRead_ShouldSucceed"_test = [] { Cases().FileMetdata_WriteRead_ShouldSucceed(); };
+    };
+    }
 }

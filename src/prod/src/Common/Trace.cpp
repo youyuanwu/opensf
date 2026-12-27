@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Trace.h"
+#include <atomic>
 #include <map>
 #include <memory>
 #include <stdexcept>
@@ -608,9 +609,8 @@ namespace Common
 
     void TraceProvider::LoadConfiguration(Config & config)
     {
-        static volatile LONG loaded = 0;
-
-        if (InterlockedIncrement(&loaded) == 1)
+        static std::atomic_flag loaded{};
+        if (!loaded.test_and_set())
         {
             config.RegisterForUpdate(*EtwTraceSection, StaticInit_Singleton());
             config.RegisterForUpdate(*FileTraceSection, StaticInit_Singleton());

@@ -79,8 +79,6 @@ namespace Common
             uint64 sequenceNumber,
             bool completedSynchronously);
 
-        static uint64 GlobalSequenceNumber;
-
         AsyncWorkJobItemState::Enum state_;
         uint64 sequenceNumber_;
         StopwatchTime enqueuedTime_;

@@ -10,11 +10,11 @@
 //#include "WexTestClass.h"
 #include "Common/Config.h"
 
-
-#include <boost/test/unit_test.hpp>
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 Common::StringLiteral const TraceType("FileConfigStoreTest");
 
@@ -38,7 +38,7 @@ using namespace Common;
         {
             sort(coll1.begin(), coll1.end());
             sort(coll2.begin(), coll2.end());
-            BOOST_REQUIRE(coll1 == coll2);
+            expect(coll1 == coll2) << fatal;
         }
 
         static const wstring section1 = L"SimpleSection";
@@ -66,9 +66,21 @@ using namespace Common;
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE(Common, TestFileConfigStore)
+    namespace Common
+    {
+    struct Cases : TestFileConfigStore
+    {
+        void TestLoadGetSectionsAndKeys();
+        void TestRead();
+        void BadConfig_IncorrectSectionName();
+        void BadConfig_IncompleteSectionName();
+        void BadConfig_TwoValuesPerRow();
+        void BadConfig_KeyValueOutsideSection();
+        void BadConfig_NoKeyValueDefined();
+        void BadConfig_Empty();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestLoadGetSectionsAndKeys)
+    void Cases::TestLoadGetSectionsAndKeys()
     //void TestFileConfigStore::TestLoadGetSectionsAndKeys()
     {
         // Read the config file with the following content:
@@ -138,7 +150,7 @@ using namespace Common;
         CheckStringCollectionsEquality(desiredHeaders, sections);
     }
 
-    BOOST_AUTO_TEST_CASE(TestRead)
+    void Cases::TestRead()
     //void TestFileConfigStore::TestRead()
     {
         wstring input = L"[SimpleSection]\r\n"
@@ -151,15 +163,15 @@ using namespace Common;
         wstring stringResult = store.ReadString(section1,  L"stringKey", isEncrypted);
         ASSERT_IF(isEncrypted, "FileConfigStore does not support encrypted values");
         
-        BOOST_REQUIRE(stringResult == L"this is my long string key");
+        expect(stringResult == L"this is my long string key") << fatal;
         
         stringResult = store.ReadString(section1,  L"stringKey-nonExistent", isEncrypted);
         ASSERT_IF(isEncrypted, "FileConfigStore does not support encrypted values");
 
-        BOOST_REQUIRE(stringResult.empty());
+        expect(stringResult.empty()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BadConfig_IncorrectSectionName)
+    void Cases::BadConfig_IncorrectSectionName()
     //void TestFileConfigStore::BadConfig_IncorrectSectionName()
     {
         wstring badInput = L"[Se[ctio[n1] ; too many [ inside section name \r\n"
@@ -167,10 +179,10 @@ using namespace Common;
 
         // This should throw because the config file is not valid
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        BOOST_REQUIRE_THROW(FileConfigStore config(badInput, true), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { FileConfigStore config(badInput, true); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BadConfig_IncompleteSectionName)
+    void Cases::BadConfig_IncompleteSectionName()
     //void TestFileConfigStore::BadConfig_IncompleteSectionName()
     {
         wstring badInput = L"[Section1]\r\n"
@@ -180,10 +192,10 @@ using namespace Common;
 
         // This should throw because the config file is not valid
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        BOOST_REQUIRE_THROW(FileConfigStore config(badInput, true), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { FileConfigStore config(badInput, true); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BadConfig_TwoValuesPerRow)
+    void Cases::BadConfig_TwoValuesPerRow()
     //void TestFileConfigStore::BadConfig_TwoValuesPerRow()
     {
         wstring badInput = 
@@ -192,10 +204,10 @@ using namespace Common;
 
         // This should throw because the config file is not valid
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        BOOST_REQUIRE_THROW(FileConfigStore config(badInput, true), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { FileConfigStore config(badInput, true); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BadConfig_KeyValueOutsideSection)
+    void Cases::BadConfig_KeyValueOutsideSection()
     //void TestFileConfigStore::BadConfig_KeyValueOutsideSection()
     {
         wstring badInput = L"key1=value1 ; error, keys defined outside a section\r\n"
@@ -203,10 +215,10 @@ using namespace Common;
 
         // This should throw because the config file is not valid
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        BOOST_REQUIRE_THROW(FileConfigStore config(badInput, true), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { FileConfigStore config(badInput, true); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BadConfig_NoKeyValueDefined)
+    void Cases::BadConfig_NoKeyValueDefined()
     //void TestFileConfigStore::BadConfig_NoKeyValueDefined()
     {
         wstring badInput = L"[Section]\r\n"
@@ -214,10 +226,10 @@ using namespace Common;
 
         // This should throw because the config file is not valid
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        BOOST_REQUIRE_THROW(FileConfigStore(badInput, true), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { FileConfigStore(badInput, true); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(BadConfig_Empty)
+    void Cases::BadConfig_Empty()
     //void TestFileConfigStore::BadConfig_Empty()
     {
         wstring badInput = L"[Section]\r\n"
@@ -225,8 +237,20 @@ using namespace Common;
 
         // This should throw because the config file is not valid
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        BOOST_REQUIRE_THROW(FileConfigStore config(badInput, true), std::system_error);
+        expect(boost::ut::throws<std::system_error>([&] { FileConfigStore config(badInput, true); })) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"Common"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "Common/TestLoadGetSectionsAndKeys"_test = [] { Cases().TestLoadGetSectionsAndKeys(); };
+        "Common/TestRead"_test = [] { Cases().TestRead(); };
+        "Common/BadConfig_IncorrectSectionName"_test = [] { Cases().BadConfig_IncorrectSectionName(); };
+        "Common/BadConfig_IncompleteSectionName"_test = [] { Cases().BadConfig_IncompleteSectionName(); };
+        "Common/BadConfig_TwoValuesPerRow"_test = [] { Cases().BadConfig_TwoValuesPerRow(); };
+        "Common/BadConfig_KeyValueOutsideSection"_test = [] { Cases().BadConfig_KeyValueOutsideSection(); };
+        "Common/BadConfig_NoKeyValueDefined"_test = [] { Cases().BadConfig_NoKeyValueDefined(); };
+        "Common/BadConfig_Empty"_test = [] { Cases().BadConfig_Empty(); };
+    };
+    }
 //}

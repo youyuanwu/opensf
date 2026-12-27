@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/Stopwatch.h"
 #include "Common/ConfigEntry.h"
 
-import std;
+import boost.ut;
 import opensf.failover.ra.retry;
 import opensf.failover.ra.testing;
 
@@ -101,18 +100,36 @@ state_(policy_)
     config_.Test_SetValue(TimeSpan::FromSeconds(Interval));
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRetryStateSuite, TestRetryState)
+namespace TestRetryStateSuite
+{
+struct Cases : TestRetryState
+{
+    void InitiallyShouldRetryShouldBeFalse();
+    void RetryShouldHappenAfterStart();
+    void RetryShouldNotHappenIfFinished();
+    void RetryShouldHappenIfStartAfterFinish();
+    void RetryShouldHappenIfRestart();
+    void RetryPolicyIsUsedForOnRetry();
+    void RetryPolicyIsUsedForOnRetry2();
+    void StaleSequenceNumberIsIgnored();
+    void RetryPolicyIsClearedAfterStart();
+    void OnRetryReturnsTrueIfUpdated();
+    void OnRetryReturnsFalseIfStale();
+    void OnRetryReturnsFalseIfNotRetrying();
+    void OnRetryAssertsIfSequenceNumberIsGreater();
+};
 
-BOOST_AUTO_TEST_CASE(InitiallyShouldRetryShouldBeFalse)
+void Cases::InitiallyShouldRetryShouldBeFalse()
 {
     VerifyIsPending(false);
 
     VerifyShouldRetry(0, false);
 }
 
-BOOST_AUTO_TEST_CASE(RetryShouldHappenAfterStart)
+void Cases::RetryShouldHappenAfterStart()
 {
     Start();
 
@@ -121,7 +138,7 @@ BOOST_AUTO_TEST_CASE(RetryShouldHappenAfterStart)
     VerifyIsPending(true);
 }
 
-BOOST_AUTO_TEST_CASE(RetryShouldNotHappenIfFinished)
+void Cases::RetryShouldNotHappenIfFinished()
 {
     Start();
 
@@ -132,7 +149,7 @@ BOOST_AUTO_TEST_CASE(RetryShouldNotHappenIfFinished)
     VerifyIsPending(false);
 }
 
-BOOST_AUTO_TEST_CASE(RetryShouldHappenIfStartAfterFinish)
+void Cases::RetryShouldHappenIfStartAfterFinish()
 {
     Start();
 
@@ -145,7 +162,7 @@ BOOST_AUTO_TEST_CASE(RetryShouldHappenIfStartAfterFinish)
     VerifyIsPending(true);
 }
 
-BOOST_AUTO_TEST_CASE(RetryShouldHappenIfRestart)
+void Cases::RetryShouldHappenIfRestart()
 {
     Start();
 
@@ -156,7 +173,7 @@ BOOST_AUTO_TEST_CASE(RetryShouldHappenIfRestart)
     VerifyIsPending(true);
 }
 
-BOOST_AUTO_TEST_CASE(RetryPolicyIsUsedForOnRetry)
+void Cases::RetryPolicyIsUsedForOnRetry()
 {
     Start();
 
@@ -167,7 +184,7 @@ BOOST_AUTO_TEST_CASE(RetryPolicyIsUsedForOnRetry)
     VerifyShouldRetry(2, false);
 }
 
-BOOST_AUTO_TEST_CASE(RetryPolicyIsUsedForOnRetry2)
+void Cases::RetryPolicyIsUsedForOnRetry2()
 {
     Start();
 
@@ -178,7 +195,7 @@ BOOST_AUTO_TEST_CASE(RetryPolicyIsUsedForOnRetry2)
     VerifyShouldRetry(1 + Interval, true);
 }
 
-BOOST_AUTO_TEST_CASE(StaleSequenceNumberIsIgnored)
+void Cases::StaleSequenceNumberIsIgnored()
 {
     Start();
 
@@ -191,7 +208,7 @@ BOOST_AUTO_TEST_CASE(StaleSequenceNumberIsIgnored)
     VerifyShouldRetry(1, true);
 }
 
-BOOST_AUTO_TEST_CASE(RetryPolicyIsClearedAfterStart)
+void Cases::RetryPolicyIsClearedAfterStart()
 {
     Start();
 
@@ -204,21 +221,21 @@ BOOST_AUTO_TEST_CASE(RetryPolicyIsClearedAfterStart)
     VerifyShouldRetry(3, true);
 }
 
-BOOST_AUTO_TEST_CASE(OnRetryReturnsTrueIfUpdated)
+void Cases::OnRetryReturnsTrueIfUpdated()
 {
     Start();
 
     VerifyOnRetry(GetSequenceNumber(2), 2, true);
 }
 
-BOOST_AUTO_TEST_CASE(OnRetryReturnsFalseIfStale)
+void Cases::OnRetryReturnsFalseIfStale()
 {
     Start();
 
     VerifyOnRetry(-1, 2, false);
 }
 
-BOOST_AUTO_TEST_CASE(OnRetryReturnsFalseIfNotRetrying)
+void Cases::OnRetryReturnsFalseIfNotRetrying()
 {
     Start();
 
@@ -229,11 +246,28 @@ BOOST_AUTO_TEST_CASE(OnRetryReturnsFalseIfNotRetrying)
     VerifyOnRetry(seq, 2, false);
 }
 
-BOOST_AUTO_TEST_CASE(OnRetryAssertsIfSequenceNumberIsGreater)
+void Cases::OnRetryAssertsIfSequenceNumberIsGreater()
 {
     Verify::Asserts([&]() { OnRetry(3, 0); }, L"OnRetryShouldAssert");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestRetryStateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestRetryStateSuite/InitiallyShouldRetryShouldBeFalse"_test = [] { Cases().InitiallyShouldRetryShouldBeFalse(); };
+    "Unit/TestRetryStateSuite/RetryShouldHappenAfterStart"_test = [] { Cases().RetryShouldHappenAfterStart(); };
+    "Unit/TestRetryStateSuite/RetryShouldNotHappenIfFinished"_test = [] { Cases().RetryShouldNotHappenIfFinished(); };
+    "Unit/TestRetryStateSuite/RetryShouldHappenIfStartAfterFinish"_test = [] { Cases().RetryShouldHappenIfStartAfterFinish(); };
+    "Unit/TestRetryStateSuite/RetryShouldHappenIfRestart"_test = [] { Cases().RetryShouldHappenIfRestart(); };
+    "Unit/TestRetryStateSuite/RetryPolicyIsUsedForOnRetry"_test = [] { Cases().RetryPolicyIsUsedForOnRetry(); };
+    "Unit/TestRetryStateSuite/RetryPolicyIsUsedForOnRetry2"_test = [] { Cases().RetryPolicyIsUsedForOnRetry2(); };
+    "Unit/TestRetryStateSuite/StaleSequenceNumberIsIgnored"_test = [] { Cases().StaleSequenceNumberIsIgnored(); };
+    "Unit/TestRetryStateSuite/RetryPolicyIsClearedAfterStart"_test = [] { Cases().RetryPolicyIsClearedAfterStart(); };
+    "Unit/TestRetryStateSuite/OnRetryReturnsTrueIfUpdated"_test = [] { Cases().OnRetryReturnsTrueIfUpdated(); };
+    "Unit/TestRetryStateSuite/OnRetryReturnsFalseIfStale"_test = [] { Cases().OnRetryReturnsFalseIfStale(); };
+    "Unit/TestRetryStateSuite/OnRetryReturnsFalseIfNotRetrying"_test = [] { Cases().OnRetryReturnsFalseIfNotRetrying(); };
+    "Unit/TestRetryStateSuite/OnRetryAssertsIfSequenceNumberIsGreater"_test = [] { Cases().OnRetryAssertsIfSequenceNumberIsGreater(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

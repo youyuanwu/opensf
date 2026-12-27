@@ -29,10 +29,6 @@ namespace Query
             ServiceModel::QueryArgumentMap const & queryArgs);
 
     private:
-        static BOOL CALLBACK InitalizeSpecificationStore(PINIT_ONCE, PVOID, PVOID *);
-        static INIT_ONCE initOnce_;
-        static Common::Global<QuerySpecificationStore> singletonSpecificationStore_;
-
         void Initialize();
         std::map<std::wstring, QuerySpecificationSPtr> specifications_;
     };

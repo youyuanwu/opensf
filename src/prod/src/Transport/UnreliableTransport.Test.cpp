@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/ComponentConfig.h"
 #include "Common/FileChangeMonitor.h"
 #include "Transport/Message.h"
@@ -12,8 +10,11 @@
 #include "Transport/UnreliableTransportConfig.h"
 #include "TestCommon.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using std::shared_ptr;
 using std::weak_ptr;
@@ -117,12 +118,18 @@ namespace TransportUnitTest
         }
     };
 
-    BOOST_FIXTURE_TEST_SUITE2(UnreliableTransportTestSuite,UnreliableTransportTest)
+    Common::StringLiteral const TraceType("UnreliableTransportTestSuite");
+    namespace UnreliableTransportTestSuite
+    {
+    struct Cases : UnreliableTransportTest
+    {
+        void DestinationTest();
+    };
 
 #ifndef PLATFORM_UNIX //LINUXTODO
-    BOOST_AUTO_TEST_CASE(DestinationTest)
+    void Cases::DestinationTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring one(L"one");
         wstring two(L"two");
@@ -131,18 +138,18 @@ namespace TransportUnitTest
         const int TotalMessageCount = 50;
         shared_ptr<TestRoot> root = make_shared<TestRoot>();
         root->sender = DatagramTransportFactory::CreateUnreliable(*root, DatagramTransportFactory::CreateMem(L"sender"));
-        VERIFY_IS_TRUE(root->sender->Start().IsSuccess());
+        expect(root->sender->Start().IsSuccess()) << fatal;
         
         MessageReceiver receiverOne(DatagramTransportFactory::CreateMem(one));
-        VERIFY_IS_TRUE(receiverOne.Start().IsSuccess());
+        expect(receiverOne.Start().IsSuccess()) << fatal;
         MessageReceiver receiverTwo(DatagramTransportFactory::CreateMem(two));
-        VERIFY_IS_TRUE(receiverTwo.Start().IsSuccess());
+        expect(receiverTwo.Start().IsSuccess()) << fatal;
         MessageReceiver receiverThree(DatagramTransportFactory::CreateMem(three));
-        VERIFY_IS_TRUE(receiverThree.Start().IsSuccess());
+        expect(receiverThree.Start().IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(UnreliableTransportConfig::GetConfig().AddSpecification(L"Test1", L"sender one * 0.5 10"));
+        expect(UnreliableTransportConfig::GetConfig().AddSpecification(L"Test1", L"sender one * 0.5 10")) << fatal;
         
-        VERIFY_IS_TRUE(UnreliableTransportConfig::GetConfig().AddSpecification(L"Test2", L"sender two * 1.0 20"));
+        expect(UnreliableTransportConfig::GetConfig().AddSpecification(L"Test2", L"sender two * 1.0 20")) << fatal;
 
         ISendTarget::SPtr targetOne = root->sender->ResolveTarget(one);
         ISendTarget::SPtr targetTwo = root->sender->ResolveTarget(two);
@@ -158,34 +165,41 @@ namespace TransportUnitTest
         Sleep(1000);
 
         // two shouldn't have anything yet
-        VERIFY_IS_TRUE(receiverTwo.MessageCount == 0);
+        expect(receiverTwo.MessageCount == 0) << fatal;
 
         Sleep(2000);
 
         // one should have half
-        VERIFY_IS_TRUE(receiverOne.MessageCount > 5 && receiverOne.MessageCount < 45);
+        expect(receiverOne.MessageCount > 5 && receiverOne.MessageCount < 45) << fatal;
 
         // three should have everything
-        VERIFY_IS_TRUE(receiverThree.MessageCount == TotalMessageCount);
+        expect(receiverThree.MessageCount == TotalMessageCount) << fatal;
 
         Sleep(10000);
 
         // one should have received everything
-        VERIFY_IS_TRUE(receiverOne.MessageCount == TotalMessageCount);
+        expect(receiverOne.MessageCount == TotalMessageCount) << fatal;
             
         // two still has nothing
-        VERIFY_IS_TRUE(receiverTwo.MessageCount == 0);
+        expect(receiverTwo.MessageCount == 0) << fatal;
 
         Sleep(10000);
 
         // now two has everything
-        VERIFY_IS_TRUE(receiverTwo.MessageCount == TotalMessageCount);
+        expect(receiverTwo.MessageCount == TotalMessageCount) << fatal;
 
         root->sender->Stop();
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"UnreliableTransportTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+#ifndef PLATFORM_UNIX //LINUXTODO
+        "UnreliableTransportTestSuite/DestinationTest"_test = [] { Cases().DestinationTest(); };
+#endif
+    };
+    }
 }

@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestCommon.h"
 #include <iostream>
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.transport.endpoints;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace TransportUnitTest
 {
@@ -18,153 +19,155 @@ namespace TransportUnitTest
     using namespace std;
     using namespace Common;
 
-    BOOST_AUTO_TEST_SUITE2(TcpUtilityTests)
+    Common::StringLiteral const TraceType("TcpUtilityTests");
+    namespace TcpUtilityTests
+    {
 
-    BOOST_AUTO_TEST_CASE(IsLocalEndpoint)
+    static void IsLocalEndpoint()
     {
         {
             Endpoint endpoint(L"127.0.0.1");
             Trace.WriteInfo(TraceType, "{0}", endpoint);
-            VERIFY_IS_TRUE(TcpTransportUtility::IsLocalEndpoint(endpoint));
+            expect(TcpTransportUtility::IsLocalEndpoint(endpoint)) << fatal;
         }
 
         {
             Endpoint endpoint(L"127.0.0.1", 1234);
             Trace.WriteInfo(TraceType, "{0}", endpoint);
-            VERIFY_IS_TRUE(TcpTransportUtility::IsLocalEndpoint(endpoint));
+            expect(TcpTransportUtility::IsLocalEndpoint(endpoint)) << fatal;
         }
 
         {
             Endpoint endpoint(L"::1");
             Trace.WriteInfo(TraceType, "{0}", endpoint);
-            VERIFY_IS_TRUE(TcpTransportUtility::IsLocalEndpoint(endpoint));
+            expect(TcpTransportUtility::IsLocalEndpoint(endpoint)) << fatal;
         }
 
         {
             Endpoint endpoint(L"::1", 1234);
             Trace.WriteInfo(TraceType, "{0}", endpoint);
-            VERIFY_IS_TRUE(TcpTransportUtility::IsLocalEndpoint(endpoint));
+            expect(TcpTransportUtility::IsLocalEndpoint(endpoint)) << fatal;
         }
 
         {
             vector<Endpoint> addressesFromDns;
             auto error = TcpTransportUtility::ResolveToAddresses(L"", ResolveOptions::Unspecified, addressesFromDns);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             for (auto const & iter : addressesFromDns)
             {
                 Trace.WriteInfo(TraceType, "current endpoint: {0}", iter);
-                VERIFY_IS_TRUE(TcpTransportUtility::IsLocalEndpoint(iter));
+                expect(TcpTransportUtility::IsLocalEndpoint(iter)) << fatal;
             }
         }
 
         {
             Endpoint endpoint(L"255.255.255.255");
             Trace.WriteInfo(TraceType, "{0}", endpoint);
-            VERIFY_IS_FALSE(TcpTransportUtility::IsLocalEndpoint(endpoint));
+            expect(!(TcpTransportUtility::IsLocalEndpoint(endpoint))) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveHostNameAddress)
+    static void ResolveHostNameAddress()
     {
         // resolve host names
         wstring input = L"localhost:1234";
         vector<Endpoint> output;
         auto retval = TcpTransportUtility::TryResolveHostNameAddress(input, ResolveOptions::Unspecified, output);
-        VERIFY_IS_TRUE(retval.IsSuccess());
+        expect(retval.IsSuccess()) << fatal;
         for (auto iter = output.cbegin(); iter != output.cend(); ++ iter)
         {
             Trace.WriteInfo(TraceType, "{0} -> {1}", input, *iter);
         }
-        VERIFY_IS_FALSE(output.empty());
+        expect(!(output.empty())) << fatal;
 
         wstring thisHost;
-        VERIFY_IS_TRUE(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess());
+        expect(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess()) << fatal;
         thisHost += L":1234";
         Trace.WriteInfo(TraceType, "input address string with local hostname: {0}", thisHost);
         retval = TcpTransportUtility::TryResolveHostNameAddress(thisHost, ResolveOptions::Unspecified, output);
-        VERIFY_IS_TRUE(retval.IsSuccess());
+        expect(retval.IsSuccess()) << fatal;
         for (auto iter = output.cbegin(); iter != output.cend(); ++ iter)
         {
             Trace.WriteInfo(TraceType, "{0} -> {1}", thisHost, *iter);
         }
-        VERIFY_IS_FALSE(output.empty());
+        expect(!(output.empty())) << fatal;
 
         // negative cases
         input = L"@@@@@@@:1234";
         retval = TcpTransportUtility::TryResolveHostNameAddress(input, ResolveOptions::Unspecified, output);
-        VERIFY_IS_FALSE(retval.IsSuccess());
+        expect(!(retval.IsSuccess())) << fatal;
 
         input = L"localhost:66666";
         retval = TcpTransportUtility::TryResolveHostNameAddress(input, ResolveOptions::Unspecified, output);
-        VERIFY_IS_FALSE(retval.IsSuccess());
+        expect(!(retval.IsSuccess())) << fatal;
 
         input = L"localhost:";
         retval = TcpTransportUtility::TryResolveHostNameAddress(input, ResolveOptions::Unspecified, output);
-        VERIFY_IS_FALSE(retval.IsSuccess());
+        expect(!(retval.IsSuccess())) << fatal;
 
         input = L"localhost";
         retval = TcpTransportUtility::TryResolveHostNameAddress(input, ResolveOptions::Unspecified, output);
-        VERIFY_IS_FALSE(retval.IsSuccess());
+        expect(!(retval.IsSuccess())) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveIpAddress)
+    static void ResolveIpAddress()
     {
         wstring name(L"127.0.0.1");
 
         vector<Endpoint> addresses;
         auto error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::Unspecified, addresses);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(addresses.size() == 1);
+        expect(error.IsSuccess()) << fatal;
+        expect(addresses.size() == 1) << fatal;
 
         error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::IPv4, addresses);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(addresses.size() == 1);
+        expect(error.IsSuccess()) << fatal;
+        expect(addresses.size() == 1) << fatal;
 
         wstring returnedName;
         addresses[0].GetIpString(returnedName);
 
-        VERIFY_ARE_EQUAL2(name, returnedName);
+        expect(name == returnedName) << fatal;
 
         error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::IPv6, addresses);
-        VERIFY_IS_FALSE(error.IsSuccess());
-        VERIFY_IS_TRUE(addresses.size() == 0);
+        expect(!(error.IsSuccess())) << fatal;
+        expect(addresses.size() == 0) << fatal;
 
         name = (L"::1");
         error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::Unspecified, addresses);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(addresses.size() == 1);
+        expect(error.IsSuccess()) << fatal;
+        expect(addresses.size() == 1) << fatal;
 
         error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::IPv4, addresses);
-        VERIFY_IS_FALSE(error.IsSuccess());
-        VERIFY_IS_TRUE(addresses.size() == 0);
+        expect(!(error.IsSuccess())) << fatal;
+        expect(addresses.size() == 0) << fatal;
 
         error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::IPv6, addresses);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(addresses.size() == 1);
+        expect(error.IsSuccess()) << fatal;
+        expect(addresses.size() == 1) << fatal;
 
         addresses[0].GetIpString(returnedName);
 
-        VERIFY_ARE_EQUAL2(name, returnedName);
+        expect(name == returnedName) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveLocalHost)
+    static void ResolveLocalHost()
     {
         wstring name(L"localhost");
 
         // This should return loopback addresses
         vector<Endpoint> addresses;
         auto error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::IPv4, addresses);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(addresses.size() == 1);
+        expect(error.IsSuccess()) << fatal;
+        expect(addresses.size() == 1) << fatal;
 
         wstring returnedName;
         addresses[0].GetIpString(returnedName);
 
-        VERIFY_ARE_EQUAL2(L"127.0.0.1", returnedName);
+        expect(L"127.0.0.1" == returnedName) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResolveEmptyString)
+    static void ResolveEmptyString()
     {
         wstring name(L"");
 
@@ -172,96 +175,108 @@ namespace TransportUnitTest
         auto error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::Unspecified, addresses);
 
         // Machine should have at least one address (loopback if disconnected)
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(addresses.size() >= 1);
+        expect(error.IsSuccess()) << fatal;
+        expect(addresses.size() >= 1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GetLocalAddresses)
+    static void GetLocalAddresses()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<Endpoint> localAddresses;
         auto error = TcpTransportUtility::GetLocalAddresses(localAddresses);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         // Machine should have at least one address
-        VERIFY_IS_FALSE(localAddresses.empty());
+        expect(!(localAddresses.empty())) << fatal;
         Trace.WriteInfo(TraceType, "first local address: {0}, scopeLevel={1}", localAddresses.front(), (uint)localAddresses.front().IpScopeLevel());
         for (uint i = 1; i < localAddresses.size(); ++i)
         {
             Trace.WriteInfo(TraceType, "local address: {0}, scopeLevel={1}", localAddresses[i], (uint)localAddresses[i].IpScopeLevel());
-            VERIFY_IS_TRUE(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel());
+            expect(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel()) << fatal;
         }
 
         error = TcpTransportUtility::GetLocalAddresses(localAddresses, ResolveOptions::IPv4);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_FALSE(localAddresses.empty());
+        expect(error.IsSuccess()) << fatal;
+        expect(!(localAddresses.empty())) << fatal;
         Trace.WriteInfo(TraceType, "first IPv4 local address: {0}, scopeLevel={1}", localAddresses.front(), (uint)localAddresses.front().IpScopeLevel());
         for (uint i = 1; i < localAddresses.size(); ++i)
         {
             Trace.WriteInfo(TraceType, "local IPv4 address: {0}, scopeLevel={1}", localAddresses[i], (uint)localAddresses[i].IpScopeLevel());
-            VERIFY_IS_TRUE(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel());
+            expect(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel()) << fatal;
         }
 
         error = TcpTransportUtility::GetLocalAddresses(localAddresses, ResolveOptions::IPv6);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_FALSE(localAddresses.empty());
+        expect(error.IsSuccess()) << fatal;
+        expect(!(localAddresses.empty())) << fatal;
         Trace.WriteInfo(TraceType, "first IPv6 local address: {0}, scopeLevel={1}", localAddresses.front(), (uint)localAddresses.front().IpScopeLevel());
         for (uint i = 1; i < localAddresses.size(); ++i)
         {
             Trace.WriteInfo(TraceType, "local IPv6 address: {0}, scopeLevel={1}", localAddresses[i], (uint)localAddresses[i].IpScopeLevel());
-            VERIFY_IS_TRUE(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel());
+            expect(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel()) << fatal;
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(TryParseEndpointString)
+    static void TryParseEndpointString()
     {
         Endpoint ep;
         auto err = TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:65535", ep);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
         err = TcpTransportUtility::TryParseEndpointString(L"0.0.0.0:65535", ep);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
         err = TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:40913/9edf90e2-4c0c-4900-96aa-12a0e90b3ee1-130898382940996284", ep);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
         err = TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:-1", ep);
-        VERIFY_IS_FALSE(err.IsSuccess());
+        expect(!(err.IsSuccess())) << fatal;
 
         err =TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:65536", ep);
-        VERIFY_IS_FALSE(err.IsSuccess());
+        expect(!(err.IsSuccess())) << fatal;
 
         err = TcpTransportUtility::TryParseEndpointString(L"127.0.0.1::65535", ep);
-        VERIFY_IS_FALSE(err.IsSuccess());
+        expect(!(err.IsSuccess())) << fatal;
 
         err = TcpTransportUtility::TryParseEndpointString(L"127.0.0.1:", ep);
-        VERIFY_IS_FALSE(err.IsSuccess());
+        expect(!(err.IsSuccess())) << fatal;
 
         err = TcpTransportUtility::TryParseEndpointString(L"127.0.0.1", ep);
-        VERIFY_IS_FALSE(err.IsSuccess());
+        expect(!(err.IsSuccess())) << fatal;
 
         wstring thisHost;
-        VERIFY_IS_TRUE(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess());
+        expect(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess()) << fatal;
         auto addrString = thisHost + L":1234";
         Trace.WriteInfo(TraceType, "input address string with local hostname: {0}", addrString);
         err = TcpTransportUtility::TryParseEndpointString(addrString, ep);
-        VERIFY_IS_FALSE(err.IsSuccess());
+        expect(!(err.IsSuccess())) << fatal;
  
     }
 
-    BOOST_AUTO_TEST_CASE(IsValidEndpointString)
+    static void IsValidEndpointString()
     {
-        VERIFY_IS_TRUE(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:65535"));
-        VERIFY_IS_TRUE(TcpTransportUtility::IsValidEndpointString(L"0.0.0.0:65535"));
-        VERIFY_IS_TRUE(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:40913/9edf90e2-4c0c-4900-96aa-12a0e90b3ee1-130898382940996284"));
+        expect(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:65535")) << fatal;
+        expect(TcpTransportUtility::IsValidEndpointString(L"0.0.0.0:65535")) << fatal;
+        expect(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:40913/9edf90e2-4c0c-4900-96aa-12a0e90b3ee1-130898382940996284")) << fatal;
 
-        VERIFY_IS_FALSE(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:-1"));
-        VERIFY_IS_FALSE(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:65536"));
-        VERIFY_IS_FALSE(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1::65535"));
-        VERIFY_IS_FALSE(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:"));
-        VERIFY_IS_FALSE(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1"));
+        expect(!(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:-1"))) << fatal;
+        expect(!(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:65536"))) << fatal;
+        expect(!(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1::65535"))) << fatal;
+        expect(!(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1:"))) << fatal;
+        expect(!(TcpTransportUtility::IsValidEndpointString(L"127.0.0.1"))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TcpUtilityTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TcpUtilityTests/IsLocalEndpoint"_test = IsLocalEndpoint;
+        "TcpUtilityTests/ResolveHostNameAddress"_test = ResolveHostNameAddress;
+        "TcpUtilityTests/ResolveIpAddress"_test = ResolveIpAddress;
+        "TcpUtilityTests/ResolveLocalHost"_test = ResolveLocalHost;
+        "TcpUtilityTests/ResolveEmptyString"_test = ResolveEmptyString;
+        "TcpUtilityTests/GetLocalAddresses"_test = GetLocalAddresses;
+        "TcpUtilityTests/TryParseEndpointString"_test = TryParseEndpointString;
+        "TcpUtilityTests/IsValidEndpointString"_test = IsValidEndpointString;
+    };
+    }
 }

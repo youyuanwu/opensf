@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/iterator/filter_iterator.hpp>
 #include "Health.ReportTypes.h"
 #include "Infrastructure.FilteredVector.h"
 #include "ReplicaStore.h"
@@ -24,7 +23,7 @@ ReconfigurationStuckHealthReportDescriptorFactory::ReconfigurationStuckHealthRep
 
 ReconfigurationStuckDescriptorSPtr ReconfigurationStuckHealthReportDescriptorFactory::CreateReconfigurationStuckHealthReportDescriptor(
     ReconfigurationProgressStages::Enum phaseStage,
-    ReplicaStore::ConfigurationReplicaStore const & replicaStore,
+    ReplicaStore const & replicaStore,
     Common::StopwatchTime const & reconfigurationStartTime,
     Common::StopwatchTime const & reconfigurationPhaseStartTime)
 {    
@@ -41,7 +40,7 @@ ReconfigurationStuckDescriptorSPtr ReconfigurationStuckHealthReportDescriptorFac
     return make_shared<ReconfigurationStuckHealthReportDescriptor>();
 }
 
-void ReconfigurationStuckHealthReportDescriptorFactory::PopulateHealthReportReplicaVector(vector<HealthReportReplica> & v, ReplicaStore::ConfigurationReplicaStore const & replicaStore, ReconfigurationProgressStages::Enum phaseStage)
+void ReconfigurationStuckHealthReportDescriptorFactory::PopulateHealthReportReplicaVector(vector<HealthReportReplica> & v, ReplicaStore const & replicaStore, ReconfigurationProgressStages::Enum phaseStage)
 {
     std::function<bool(const Replica &replica)> replicaFilter;
     switch (phaseStage)
@@ -141,11 +140,11 @@ void ReconfigurationStuckHealthReportDescriptorFactory::PopulateHealthReportRepl
             return;
     }
 
-    for_each(replicaStore.begin(), replicaStore.end(), [&v,&replicaFilter](const Replica &replica)
+    for (auto const & replica : replicaStore.ConfigurationReplicas())
     {
         if (replicaFilter(replica))
         {
             v.emplace_back(HealthReportReplica(replica));
         }
-    });
+    }
 }

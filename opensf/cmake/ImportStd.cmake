@@ -1,0 +1,40 @@
+# CMake 4.2's experimental gate must be set before project().
+set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
+string(APPEND CMAKE_CXX_FLAGS_INIT " -stdlib=libc++")
+
+# Ubuntu's system copy of the manifest has broken relative source paths.
+if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
+    if(CMAKE_CXX_COMPILER)
+        get_filename_component(opensf_clang "${CMAKE_CXX_COMPILER}" PROGRAM)
+    elseif(DEFINED ENV{CXX})
+        get_filename_component(opensf_clang "$ENV{CXX}" PROGRAM)
+    else()
+        find_program(opensf_clang clang++ NO_CACHE REQUIRED)
+    endif()
+    file(REAL_PATH "${opensf_clang}" clang_path)
+    get_filename_component(clang_bin "${clang_path}" DIRECTORY)
+    find_file(CMAKE_CXX_STDLIB_MODULES_JSON libc++.modules.json
+        PATHS "${clang_bin}/../lib" NO_DEFAULT_PATH REQUIRED)
+endif()
+
+function(opensf_configure_std_targets dir)
+    get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(target IN LISTS targets)
+        get_target_property(type "${target}" TYPE)
+        if(target STREQUAL "__cmake_cxx26")
+            # The module guard checks every command, but C++26 is never built.
+            set_property(TARGET "${target}" PROPERTY EXPORT_COMPILE_COMMANDS OFF)
+        elseif(type STREQUAL "STATIC_LIBRARY")
+            # CMake 4.2 otherwise adds std.o and std.compat.o even to C-only archives.
+            get_target_property(scan "${target}" CXX_SCAN_FOR_MODULES)
+            get_target_property(modules "${target}" CXX_MODULE_SETS)
+            if(NOT scan AND NOT modules)
+                set_property(TARGET "${target}" PROPERTY CXX_MODULE_STD OFF)
+            endif()
+        endif()
+    endforeach()
+    get_property(subdirs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+    foreach(subdir IN LISTS subdirs)
+        opensf_configure_std_targets("${subdir}")
+    endforeach()
+endfunction()

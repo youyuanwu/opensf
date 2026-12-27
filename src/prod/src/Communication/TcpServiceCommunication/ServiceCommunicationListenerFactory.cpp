@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ServiceCommunicationListenerFactory.h"
+#include "Common/Global.h"
 #include "ServiceCommunicationListener.h"
 #include "ServiceCommunicationTransport.h"
 #include "ServiceCommunicationTransportSettings.h"
@@ -16,32 +17,16 @@ using namespace std;
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
 
-INIT_ONCE ServiceCommunicationListenerFactory::initOnce_;
-Global<ServiceCommunicationListenerFactory> ServiceCommunicationListenerFactory::singletonComunicationListenerFactory_;
 static const StringLiteral FactoryTraceType("ServiceCommunicationListenerFactory");
 
 ServiceCommunicationListenerFactory::ServiceCommunicationListenerFactory()
 {
 }
 
-BOOL CALLBACK ServiceCommunicationListenerFactory::InitalizeCommunicationListenerFactory(PINIT_ONCE, PVOID, PVOID *)
-{
-    singletonComunicationListenerFactory_ = make_global<ServiceCommunicationListenerFactory>();
-    return TRUE;
-}
-
 IServiceCommunicationListenerFactory& ServiceCommunicationListenerFactory::GetServiceCommunicationListenerFactory()
 {
-    PVOID lpContext = NULL;
-    BOOL result = InitOnceExecuteOnce(
-        &initOnce_,
-        InitalizeCommunicationListenerFactory,
-        NULL,
-        &lpContext);
-
-    ASSERT_IF(!result, "Failed to initialize ServiceCommunicationListenerFactory");
-
-    return *(singletonComunicationListenerFactory_);
+    static auto factory = make_global<ServiceCommunicationListenerFactory>();
+    return *factory;
 }
 
 ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListener(

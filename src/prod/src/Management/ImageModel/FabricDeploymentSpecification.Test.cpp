@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.imagemodel;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #if defined(PLATFORM_UNIX)
 #define PATHSEP L"/"
@@ -30,170 +32,186 @@ namespace ImageModelTests
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE(FabricDeploymentSpecificationTestSuite,FabricDeploymentSpecificationTest)
+    namespace FabricDeploymentSpecificationTestSuite
+    {
+    struct Cases : FabricDeploymentSpecificationTest
+    {
+        void SpecifyingFabricDataRootOnlyOnConstructor();
+        void SpecifyingFabricDataRootAndLogRootOnConstructor();
+        void EmptyConstructorUsingFabricDataRootOnly();
+        void EmptyConstructorUsingFabricDataRootAndLogRoot();
+    };
 
-    BOOST_AUTO_TEST_CASE(SpecifyingFabricDataRootOnlyOnConstructor)
+    void Cases::SpecifyingFabricDataRootOnlyOnConstructor()
     {
         FabricDeploymentSpecification depSpec(L"DataRoot");
         
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.DataRoot, L"DataRoot"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.LogRoot, L"DataRoot" PATHSEP L"Log"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceDataFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"AppInstanceData"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceEtlDataFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"AppInstanceData" PATHSEP L"Etl"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetApplicationCrashDumpsFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"ApplicationCrashDumps"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCodeDeploymentFolder(L"Node1", L"Fabric"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Code"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetConfigurationDeploymentFolder(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Config.1.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCrashDumpsFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"CrashDumps"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentClusterManifestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.Current.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentFabricPackageFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.Current.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetDataDeploymentFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetFabricFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInfrastructureManfiestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data" PATHSEP L"InfrastructureManifest.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstalledBinaryFolder(L"Install", L"Fabric"), L"Install" PATHSEP L"Fabric" PATHSEP L"Fabric.Code"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.DataRoot, L"DataRoot")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.LogRoot, L"DataRoot" PATHSEP L"Log")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceDataFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"AppInstanceData")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceEtlDataFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"AppInstanceData" PATHSEP L"Etl")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetApplicationCrashDumpsFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"ApplicationCrashDumps")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCodeDeploymentFolder(L"Node1", L"Fabric"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Code")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetConfigurationDeploymentFolder(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Config.1.0")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCrashDumpsFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"CrashDumps")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentClusterManifestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.Current.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentFabricPackageFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.Current.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetDataDeploymentFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetFabricFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInfrastructureManfiestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data" PATHSEP L"InfrastructureManifest.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstalledBinaryFolder(L"Install", L"Fabric"), L"Install" PATHSEP L"Fabric" PATHSEP L"Fabric.Code")) << fatal;
 #if defined(PLATFORM_UNIX)          
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"startservicefabricupdater.Node1.sh"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"startservicefabricupdater.Node1.sh")) << fatal;
 #else
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"MsiInstaller.Node1.bat"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"MsiInstaller.Node1.bat")) << fatal;
 #endif        
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetLogFolder(), L"DataRoot" PATHSEP L"Log"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetNodeFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetPerformanceCountersBinaryFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"PerformanceCountersBinary"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetTargetInformationFile(), L"DataRoot" PATHSEP L"TargetInformation.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetTracesFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedClusterManifestFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.1.0.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetLogFolder(), L"DataRoot" PATHSEP L"Log")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetNodeFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetPerformanceCountersBinaryFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"PerformanceCountersBinary")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetTargetInformationFile(), L"DataRoot" PATHSEP L"TargetInformation.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetTracesFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedClusterManifestFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.1.0.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work")) << fatal;
 #if defined(PLATFORM_UNIX)  
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_"));
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh"));
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
 #else
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_"));
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
 #endif 
     }
 
-    BOOST_AUTO_TEST_CASE(SpecifyingFabricDataRootAndLogRootOnConstructor)
+    void Cases::SpecifyingFabricDataRootAndLogRootOnConstructor()
     {
         FabricDeploymentSpecification depSpec(L"DataRoot", L"LogRoot");
 
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.DataRoot, L"DataRoot"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.LogRoot, L"LogRoot"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceDataFolder(), L"LogRoot" PATHSEP L"AppInstanceData"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceEtlDataFolder(), L"LogRoot" PATHSEP L"AppInstanceData" PATHSEP L"Etl"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetApplicationCrashDumpsFolder(), L"LogRoot" PATHSEP L"ApplicationCrashDumps"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCodeDeploymentFolder(L"Node1", L"Fabric"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Code"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetConfigurationDeploymentFolder(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Config.1.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCrashDumpsFolder(), L"LogRoot" PATHSEP L"CrashDumps"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentClusterManifestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.Current.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentFabricPackageFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.Current.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetDataDeploymentFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetFabricFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInfrastructureManfiestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data" PATHSEP L"InfrastructureManifest.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstalledBinaryFolder(L"Install", L"Fabric"), L"Install" PATHSEP L"Fabric" PATHSEP L"Fabric.Code"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.DataRoot, L"DataRoot")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.LogRoot, L"LogRoot")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceDataFolder(), L"LogRoot" PATHSEP L"AppInstanceData")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceEtlDataFolder(), L"LogRoot" PATHSEP L"AppInstanceData" PATHSEP L"Etl")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetApplicationCrashDumpsFolder(), L"LogRoot" PATHSEP L"ApplicationCrashDumps")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCodeDeploymentFolder(L"Node1", L"Fabric"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Code")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetConfigurationDeploymentFolder(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Config.1.0")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCrashDumpsFolder(), L"LogRoot" PATHSEP L"CrashDumps")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentClusterManifestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.Current.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentFabricPackageFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.Current.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetDataDeploymentFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetFabricFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInfrastructureManfiestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data" PATHSEP L"InfrastructureManifest.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstalledBinaryFolder(L"Install", L"Fabric"), L"Install" PATHSEP L"Fabric" PATHSEP L"Fabric.Code")) << fatal;
 #if defined(PLATFORM_UNIX)
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"startservicefabricupdater.Node1.sh"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"startservicefabricupdater.Node1.sh")) << fatal;
 #else
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"MsiInstaller.Node1.bat"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"MsiInstaller.Node1.bat")) << fatal;
 #endif
         
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetLogFolder(), L"LogRoot"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetNodeFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetPerformanceCountersBinaryFolder(), L"LogRoot" PATHSEP L"PerformanceCountersBinary"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetTargetInformationFile(), L"DataRoot" PATHSEP L"TargetInformation.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetTracesFolder(), L"LogRoot" PATHSEP L"Traces"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedClusterManifestFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.1.0.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetLogFolder(), L"LogRoot")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetNodeFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetPerformanceCountersBinaryFolder(), L"LogRoot" PATHSEP L"PerformanceCountersBinary")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetTargetInformationFile(), L"DataRoot" PATHSEP L"TargetInformation.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetTracesFolder(), L"LogRoot" PATHSEP L"Traces")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedClusterManifestFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.1.0.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work")) << fatal;
 
 #if defined(PLATFORM_UNIX)  
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_"));
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh"));
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
 #else
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_"));
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
 #endif 
     }
 
-    BOOST_AUTO_TEST_CASE(EmptyConstructorUsingFabricDataRootOnly)
+    void Cases::EmptyConstructorUsingFabricDataRootOnly()
     {
         FabricDeploymentSpecification depSpec;
         depSpec.DataRoot = L"DataRoot";
 
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.DataRoot, L"DataRoot"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.LogRoot, L"DataRoot" PATHSEP L"Log"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceDataFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"AppInstanceData"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceEtlDataFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"AppInstanceData" PATHSEP L"Etl"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetApplicationCrashDumpsFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"ApplicationCrashDumps"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCodeDeploymentFolder(L"Node1", L"Fabric"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Code"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetConfigurationDeploymentFolder(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Config.1.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCrashDumpsFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"CrashDumps"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentClusterManifestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.Current.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentFabricPackageFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.Current.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetDataDeploymentFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetFabricFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInfrastructureManfiestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data" PATHSEP L"InfrastructureManifest.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstalledBinaryFolder(L"Install", L"Fabric"), L"Install" PATHSEP L"Fabric" PATHSEP L"Fabric.Code"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.DataRoot, L"DataRoot")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.LogRoot, L"DataRoot" PATHSEP L"Log")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceDataFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"AppInstanceData")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceEtlDataFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"AppInstanceData" PATHSEP L"Etl")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetApplicationCrashDumpsFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"ApplicationCrashDumps")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCodeDeploymentFolder(L"Node1", L"Fabric"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Code")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetConfigurationDeploymentFolder(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Config.1.0")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCrashDumpsFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"CrashDumps")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentClusterManifestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.Current.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentFabricPackageFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.Current.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetDataDeploymentFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetFabricFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInfrastructureManfiestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data" PATHSEP L"InfrastructureManifest.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstalledBinaryFolder(L"Install", L"Fabric"), L"Install" PATHSEP L"Fabric" PATHSEP L"Fabric.Code")) << fatal;
 #if defined(PLATFORM_UNIX)
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"startservicefabricupdater.Node1.sh"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"startservicefabricupdater.Node1.sh")) << fatal;
 #else
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"MsiInstaller.Node1.bat"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"MsiInstaller.Node1.bat")) << fatal;
 #endif
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetLogFolder(), L"DataRoot" PATHSEP L"Log"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetNodeFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetPerformanceCountersBinaryFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"PerformanceCountersBinary"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetTargetInformationFile(), L"DataRoot" PATHSEP L"TargetInformation.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetTracesFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedClusterManifestFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.1.0.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetLogFolder(), L"DataRoot" PATHSEP L"Log")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetNodeFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetPerformanceCountersBinaryFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"PerformanceCountersBinary")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetTargetInformationFile(), L"DataRoot" PATHSEP L"TargetInformation.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetTracesFolder(), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedClusterManifestFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.1.0.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work")) << fatal;
 
 #if defined(PLATFORM_UNIX)  
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_"));
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh"));
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
 #else
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_"));
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
 #endif 
     }
 
-    BOOST_AUTO_TEST_CASE(EmptyConstructorUsingFabricDataRootAndLogRoot)
+    void Cases::EmptyConstructorUsingFabricDataRootAndLogRoot()
     {
         FabricDeploymentSpecification depSpec;
         depSpec.DataRoot = L"DataRoot";
         depSpec.LogRoot = L"LogRoot";
 
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.DataRoot, L"DataRoot"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.LogRoot, L"LogRoot"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceDataFolder(), L"LogRoot" PATHSEP L"AppInstanceData"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceEtlDataFolder(), L"LogRoot" PATHSEP L"AppInstanceData" PATHSEP L"Etl"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetApplicationCrashDumpsFolder(), L"LogRoot" PATHSEP L"ApplicationCrashDumps"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCodeDeploymentFolder(L"Node1", L"Fabric"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Code"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetConfigurationDeploymentFolder(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Config.1.0"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCrashDumpsFolder(), L"LogRoot" PATHSEP L"CrashDumps"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentClusterManifestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.Current.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentFabricPackageFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.Current.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetDataDeploymentFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetFabricFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInfrastructureManfiestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data" PATHSEP L"InfrastructureManifest.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstalledBinaryFolder(L"Install", L"Fabric"), L"Install" PATHSEP L"Fabric" PATHSEP L"Fabric.Code"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.DataRoot, L"DataRoot")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.LogRoot, L"LogRoot")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceDataFolder(), L"LogRoot" PATHSEP L"AppInstanceData")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetAppInstanceEtlDataFolder(), L"LogRoot" PATHSEP L"AppInstanceData" PATHSEP L"Etl")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetApplicationCrashDumpsFolder(), L"LogRoot" PATHSEP L"ApplicationCrashDumps")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCodeDeploymentFolder(L"Node1", L"Fabric"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Code")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetConfigurationDeploymentFolder(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Config.1.0")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCrashDumpsFolder(), L"LogRoot" PATHSEP L"CrashDumps")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentClusterManifestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.Current.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetCurrentFabricPackageFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.Current.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetDataDeploymentFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetFabricFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInfrastructureManfiestFile(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Data" PATHSEP L"InfrastructureManifest.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstalledBinaryFolder(L"Install", L"Fabric"), L"Install" PATHSEP L"Fabric" PATHSEP L"Fabric.Code")) << fatal;
 #if defined(PLATFORM_UNIX)
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"startservicefabricupdater.Node1.sh"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"startservicefabricupdater.Node1.sh")) << fatal;
 #else
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"MsiInstaller.Node1.bat"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetInstallerScriptFile(L"Node1"), L"DataRoot" PATHSEP L"MsiInstaller.Node1.bat")) << fatal;
 #endif
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetLogFolder(), L"LogRoot"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetNodeFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetPerformanceCountersBinaryFolder(), L"LogRoot" PATHSEP L"PerformanceCountersBinary"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetTargetInformationFile(), L"DataRoot" PATHSEP L"TargetInformation.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetTracesFolder(), L"LogRoot" PATHSEP L"Traces"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedClusterManifestFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.1.0.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work"));
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetLogFolder(), L"LogRoot")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetNodeFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetPerformanceCountersBinaryFolder(), L"LogRoot" PATHSEP L"PerformanceCountersBinary")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetTargetInformationFile(), L"DataRoot" PATHSEP L"TargetInformation.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetTracesFolder(), L"LogRoot" PATHSEP L"Traces")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedClusterManifestFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"ClusterManifest.1.0.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work")) << fatal;
 
 #if defined(PLATFORM_UNIX)  
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_"));
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh"));
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
 #else
-        VERIFY_IS_TRUE(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_"));
+        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
 #endif 
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"FabricDeploymentSpecificationTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "FabricDeploymentSpecificationTestSuite/SpecifyingFabricDataRootOnlyOnConstructor"_test = [] { Cases().SpecifyingFabricDataRootOnlyOnConstructor(); };
+        "FabricDeploymentSpecificationTestSuite/SpecifyingFabricDataRootAndLogRootOnConstructor"_test = [] { Cases().SpecifyingFabricDataRootAndLogRootOnConstructor(); };
+        "FabricDeploymentSpecificationTestSuite/EmptyConstructorUsingFabricDataRootOnly"_test = [] { Cases().EmptyConstructorUsingFabricDataRootOnly(); };
+        "FabricDeploymentSpecificationTestSuite/EmptyConstructorUsingFabricDataRootAndLogRoot"_test = [] { Cases().EmptyConstructorUsingFabricDataRootAndLogRoot(); };
+    };
+    }
 }

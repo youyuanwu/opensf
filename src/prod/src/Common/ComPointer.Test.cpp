@@ -10,10 +10,9 @@
 #include <windows.h>
 #include "Common/macro.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/AssertWF.h"
 
+import boost.ut;
 namespace Common
 {
     GUID IID_ITest1 = { 0x523db99e, 0xa874, 0x4da2, 0x8d, 0x00, 0x2b, 0x34, 0x1f, 0x3a, 0x1d, 0x24 };
@@ -86,9 +85,29 @@ namespace Common
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE(TestComPointerSuite,TestComPointer)
+    namespace TestComPointerSuite
+    {
+    struct Cases : TestComPointer
+    {
+        void CheckTestComponents();
+        void EmptyConstructor();
+        void SetAndAddRef();
+        void SetNoAddRefAndDetachNoRelease();
+        void InitializationAddress();
+        void CopyConstructor();
+        void MoveConstructor();
+        void UnknownQIConstructor();
+        void Test1QIConstructor();
+        void Test2QIConstructor();
+        void Equality();
+        void CopyAssignment();
+        void MoveAssignment();
+        void Swap();
+        void Release();
+        void SameComObject();
+    };
 
-    BOOST_AUTO_TEST_CASE(CheckTestComponents)
+    void Cases::CheckTestComponents()
     {
         Component1 c1;
         CheckRefCount(c1, 0);
@@ -96,19 +115,19 @@ namespace Common
         CheckRefCount(c1, 1);
         CheckRefCount(c2, 0);
     }
-    BOOST_AUTO_TEST_CASE(EmptyConstructor)
+    void Cases::EmptyConstructor()
     {
         ComPointer<ITest1> x;
         CheckNull(x);
     }
-    BOOST_AUTO_TEST_CASE(SetAndAddRef)
+    void Cases::SetAndAddRef()
     {
         Component1 c1;
         ComPointer<ITest1> x; x.SetAndAddRef(&c1);
         CheckRefCount(c1, 1);
         CheckValid(x);
     }
-    BOOST_AUTO_TEST_CASE(SetNoAddRefAndDetachNoRelease)
+    void Cases::SetNoAddRefAndDetachNoRelease()
     {
         Component1 c1;
         ComPointer<ITest1> x; x.SetNoAddRef(&c1);
@@ -117,7 +136,7 @@ namespace Common
         x.DetachNoRelease();
         CheckNull(x);
     }
-    BOOST_AUTO_TEST_CASE(InitializationAddress)
+    void Cases::InitializationAddress()
     {
         Component1 c1;
         ComPointer<ITest1> x;
@@ -125,7 +144,7 @@ namespace Common
         CheckRefCount(c1, 1);
         CheckValid(x);
     }
-    BOOST_AUTO_TEST_CASE(CopyConstructor)
+    void Cases::CopyConstructor()
     {
         Component1 c1;
         ComPointer<ITest1> x; x.SetAndAddRef(&c1);
@@ -134,7 +153,7 @@ namespace Common
         CheckValid(x);
         CheckValid(y);
     }
-    BOOST_AUTO_TEST_CASE(MoveConstructor)
+    void Cases::MoveConstructor()
     {
         Component1 c1;
         ComPointer<ITest1> x; x.SetAndAddRef(&c1);
@@ -143,7 +162,7 @@ namespace Common
         CheckNull(x);
         CheckValid(y);
     }
-    BOOST_AUTO_TEST_CASE(UnknownQIConstructor)
+    void Cases::UnknownQIConstructor()
     {
         Component1 c1;
         ComPointer<ITest1> x; x.SetAndAddRef(&c1);
@@ -152,7 +171,7 @@ namespace Common
         CheckValid(x);
         CheckValid(y);
     }
-    BOOST_AUTO_TEST_CASE(Test1QIConstructor)
+    void Cases::Test1QIConstructor()
     {
         Component1 c1;
         ComPointer<ITest1> x; x.SetAndAddRef(&c1);
@@ -161,7 +180,7 @@ namespace Common
         CheckValid(x);
         CheckValid(y);
     }
-    BOOST_AUTO_TEST_CASE(Test2QIConstructor)
+    void Cases::Test2QIConstructor()
     {
         Component1 c1;
         Component2 c2(c1);
@@ -172,7 +191,7 @@ namespace Common
         CheckValid(x);
         CheckValid(y);
     }
-    BOOST_AUTO_TEST_CASE(Equality)
+    void Cases::Equality()
     {
         Component1 c1x;
         Component1 c1y;
@@ -186,7 +205,7 @@ namespace Common
         CODING_ERROR_ASSERT(xa != y);
         CODING_ERROR_ASSERT(!(xa == y));
     }
-    BOOST_AUTO_TEST_CASE(CopyAssignment)
+    void Cases::CopyAssignment()
     {
         Component1 c1x;
         Component1 c1y;
@@ -206,7 +225,7 @@ namespace Common
         CheckValid(y);
         CheckValid(z);
     }
-    BOOST_AUTO_TEST_CASE(MoveAssignment)
+    void Cases::MoveAssignment()
     {
         Component1 c1x;
         Component1 c1y;
@@ -226,7 +245,7 @@ namespace Common
         CheckNull(y);
         CheckValid(z);
     }
-    BOOST_AUTO_TEST_CASE(Swap)
+    void Cases::Swap()
     {
         Component1 c1;
         ComPointer<ITest1> x; x.SetAndAddRef(&c1);
@@ -236,7 +255,7 @@ namespace Common
         CheckNull(x);
         CheckValid(y);
     }
-    BOOST_AUTO_TEST_CASE(Release)
+    void Cases::Release()
     {
         Component1 c1;
         ComPointer<ITest1> x; x.SetAndAddRef(&c1);
@@ -244,7 +263,7 @@ namespace Common
         CheckRefCount(c1, 0);
         CheckNull(x);
     }
-    BOOST_AUTO_TEST_CASE(SameComObject)
+    void Cases::SameComObject()
     {
         Component1 c1x;
         Component2 c2x(c1x);
@@ -267,5 +286,25 @@ namespace Common
         CODING_ERROR_ASSERT(!x2.IsSameComObject(y));
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestComPointerSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestComPointerSuite/CheckTestComponents"_test = [] { Cases().CheckTestComponents(); };
+        "TestComPointerSuite/EmptyConstructor"_test = [] { Cases().EmptyConstructor(); };
+        "TestComPointerSuite/SetAndAddRef"_test = [] { Cases().SetAndAddRef(); };
+        "TestComPointerSuite/SetNoAddRefAndDetachNoRelease"_test = [] { Cases().SetNoAddRefAndDetachNoRelease(); };
+        "TestComPointerSuite/InitializationAddress"_test = [] { Cases().InitializationAddress(); };
+        "TestComPointerSuite/CopyConstructor"_test = [] { Cases().CopyConstructor(); };
+        "TestComPointerSuite/MoveConstructor"_test = [] { Cases().MoveConstructor(); };
+        "TestComPointerSuite/UnknownQIConstructor"_test = [] { Cases().UnknownQIConstructor(); };
+        "TestComPointerSuite/Test1QIConstructor"_test = [] { Cases().Test1QIConstructor(); };
+        "TestComPointerSuite/Test2QIConstructor"_test = [] { Cases().Test2QIConstructor(); };
+        "TestComPointerSuite/Equality"_test = [] { Cases().Equality(); };
+        "TestComPointerSuite/CopyAssignment"_test = [] { Cases().CopyAssignment(); };
+        "TestComPointerSuite/MoveAssignment"_test = [] { Cases().MoveAssignment(); };
+        "TestComPointerSuite/Swap"_test = [] { Cases().Swap(); };
+        "TestComPointerSuite/Release"_test = [] { Cases().Release(); };
+        "TestComPointerSuite/SameComObject"_test = [] { Cases().SameComObject(); };
+    };
+    }
 }

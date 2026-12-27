@@ -1,6 +1,5 @@
 module;
 
-#include <boost/iterator/filter_iterator.hpp>
 #include "Common/VariableArgument.h"
 #include "Reliability/Failover/ra/Infrastructure.SchedulingTypes.h"
 #include "Reliability/Failover/ra/Infrastructure.FilteredVector.h"

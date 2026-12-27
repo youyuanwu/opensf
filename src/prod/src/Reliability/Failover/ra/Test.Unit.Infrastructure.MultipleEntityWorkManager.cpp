@@ -7,8 +7,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -27,16 +30,16 @@ class TestMultipleEntityWorkManager
 protected:
     TestMultipleEntityWorkManager()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestMultipleEntityWorkManager()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
 protected:
     MultipleEntityWorkSPtr CreateWork(bool hasCallback)
@@ -90,11 +93,19 @@ bool TestMultipleEntityWorkManager::TestCleanup()
     return utContext_->Cleanup();
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestMultipleEntityWorkManagerSuite, TestMultipleEntityWorkManager)
+namespace TestMultipleEntityWorkManagerSuite
+{
+struct Cases : TestMultipleEntityWorkManager
+{
+    void WorkWithNoJobItemsAndNoCallbackCompletes();
+    void WorkWithJobItemsAndNoCallbackCompletes();
+    void WorkWithJobItemsCompletesAfterJobItemsComplete();
+};
 
-BOOST_AUTO_TEST_CASE(WorkWithNoJobItemsAndNoCallbackCompletes)
+void Cases::WorkWithNoJobItemsAndNoCallbackCompletes()
 {
     auto work = CreateWork(false);
 
@@ -105,7 +116,7 @@ BOOST_AUTO_TEST_CASE(WorkWithNoJobItemsAndNoCallbackCompletes)
     VerifyNoCallback();
 }
 
-BOOST_AUTO_TEST_CASE(WorkWithJobItemsAndNoCallbackCompletes)
+void Cases::WorkWithJobItemsAndNoCallbackCompletes()
 {
     auto work = CreateWork(true);
 
@@ -116,7 +127,7 @@ BOOST_AUTO_TEST_CASE(WorkWithJobItemsAndNoCallbackCompletes)
     VerifyCallback();
 }
 
-BOOST_AUTO_TEST_CASE(WorkWithJobItemsCompletesAfterJobItemsComplete)
+void Cases::WorkWithJobItemsCompletesAfterJobItemsComplete()
 {
     auto work = CreateWork(true);
 
@@ -145,6 +156,13 @@ BOOST_AUTO_TEST_CASE(WorkWithJobItemsCompletesAfterJobItemsComplete)
 
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestMultipleEntityWorkManagerSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestMultipleEntityWorkManagerSuite/WorkWithNoJobItemsAndNoCallbackCompletes"_test = [] { Cases().WorkWithNoJobItemsAndNoCallbackCompletes(); };
+    "Unit/TestMultipleEntityWorkManagerSuite/WorkWithJobItemsAndNoCallbackCompletes"_test = [] { Cases().WorkWithJobItemsAndNoCallbackCompletes(); };
+    "Unit/TestMultipleEntityWorkManagerSuite/WorkWithJobItemsCompletesAfterJobItemsComplete"_test = [] { Cases().WorkWithJobItemsCompletesAfterJobItemsComplete(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

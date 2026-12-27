@@ -6,8 +6,11 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -51,10 +54,10 @@ DWORD MiddleTimerDurationInMs = 100;
 class TestRetryTimer
 {
 protected:
-    TestRetryTimer() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestRetryTimer() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestRetryTimer() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestRetryTimer() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     unique_ptr<TimerHolder> CreateTimerHolderEx(DWORD intervalInMs, RetryTimer::RetryTimerCallback const & callback)
     {
@@ -89,29 +92,51 @@ bool TestRetryTimer::TestCleanup()
 	return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Functional)
+namespace Functional
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRetryTimerSuite,TestRetryTimer)
+namespace TestRetryTimerSuite
+{
+struct Cases : TestRetryTimer
+{
+    void OnConstructSequenceNumberIsZero();
+    void OnConstructTimerIsNotSet();
+    void SetTimerInvokesCallback();
+    void SetTimerIncrementsSequenceNumber();
+    void SetTimerSetsIsSetToTrue();
+    void TimerIsNotSetInCallback();
+    void CallbackIsInvokedOnlyOnceRegardlessOfSetCount();
+    void TryCancelWithEqualSequenceNumberCancelsCallback();
+    void TryCancelWithLowerSequenceNumberDoesNotCancelCallback();
+    void SettingTheTimerInTheCallbackWorks();
+    void SetTimerThenCancelAndThenSetFiresTimer();
+    void SetIsNoOpAfterClosingTimer();
+    void CloseSetsTimerToNull();
+    void SuccessfulTryCancelAfterCloseDoesNotRecreateTimer();
+    void MultipleCloseIsNoOp();
+    void CloseTimerWhileCallbackIsRunningDoesNotBlowUp();
+    void ActivityIdPrefixTestHelper();
+};
 
-BOOST_AUTO_TEST_CASE(OnConstructSequenceNumberIsZero)
+void Cases::OnConstructSequenceNumberIsZero()
 {
     auto holder = CreateTimerHolder(ShortTimerDurationInMs, [] { });
     RetryTimer & timer = holder->Timer;
         
-    VERIFY_ARE_EQUAL(0, timer.SequenceNumber);
+    expect(0 == timer.SequenceNumber) << fatal;
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(OnConstructTimerIsNotSet)
+void Cases::OnConstructTimerIsNotSet()
 {
     auto holder = CreateTimerHolder(ShortTimerDurationInMs, [] { });
     RetryTimer & timer = holder->Timer;
 
-    VERIFY_IS_FALSE(timer.IsSet);
+    expect(!(timer.IsSet)) << fatal;
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(SetTimerInvokesCallback)
+void Cases::SetTimerInvokesCallback()
 {
     Common::atomic_bool isInvoked(false);
 
@@ -129,7 +154,7 @@ BOOST_AUTO_TEST_CASE(SetTimerInvokesCallback)
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(SetTimerIncrementsSequenceNumber)
+void Cases::SetTimerIncrementsSequenceNumber()
 {
     auto holder = CreateTimerHolder(ShortTimerDurationInMs, []  {});
 
@@ -143,21 +168,21 @@ BOOST_AUTO_TEST_CASE(SetTimerIncrementsSequenceNumber)
 
     timer.Close();
 
-    VERIFY_ARE_EQUAL(1, finalSequenceNumber - initialSequenceNumber);
+    expect(1 == finalSequenceNumber - initialSequenceNumber) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(SetTimerSetsIsSetToTrue)
+void Cases::SetTimerSetsIsSetToTrue()
 {
     auto holder = CreateTimerHolder(ShortTimerDurationInMs, []  {});
 
     RetryTimer & timer = holder->Timer;
 
     timer.Set();
-    VERIFY_IS_TRUE(timer.IsSet);
+    expect(timer.IsSet) << fatal;
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(TimerIsNotSetInCallback)
+void Cases::TimerIsNotSetInCallback()
 {
     RetryTimer* retryTimer = nullptr;
     bool timerSetValueInCallback = false;
@@ -177,12 +202,12 @@ BOOST_AUTO_TEST_CASE(TimerIsNotSetInCallback)
 
     BusyWaitUntil([&] () { return isInvoked.load(); });
 
-    VERIFY_IS_FALSE(timerSetValueInCallback);
+    expect(!(timerSetValueInCallback)) << fatal;
 
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(CallbackIsInvokedOnlyOnceRegardlessOfSetCount)
+void Cases::CallbackIsInvokedOnlyOnceRegardlessOfSetCount()
 {
     Common::atomic_long value(0);
 
@@ -198,11 +223,11 @@ BOOST_AUTO_TEST_CASE(CallbackIsInvokedOnlyOnceRegardlessOfSetCount)
         
     BusyWaitUntil([&] () { return 1 == value.load(); });
         
-    VERIFY_ARE_EQUAL(1, value.load());
+    expect(1 == value.load()) << fatal;
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(TryCancelWithEqualSequenceNumberCancelsCallback)
+void Cases::TryCancelWithEqualSequenceNumberCancelsCallback()
 {
     Common::atomic_bool isInvoked(false);
 
@@ -214,18 +239,18 @@ BOOST_AUTO_TEST_CASE(TryCancelWithEqualSequenceNumberCancelsCallback)
     RetryTimer & timer = holder->Timer;
 
     timer.Set();
-    VERIFY_IS_TRUE(timer.IsSet);
-    VERIFY_IS_TRUE(timer.TryCancel(timer.SequenceNumber));
-    VERIFY_IS_FALSE(timer.IsSet);
+    expect(timer.IsSet) << fatal;
+    expect(timer.TryCancel(timer.SequenceNumber)) << fatal;
+    expect(!(timer.IsSet)) << fatal;
     Sleep(2 * MiddleTimerDurationInMs);
 
     // the isInvoked should be false
-    VERIFY_IS_FALSE(isInvoked.load());
+    expect(!(isInvoked.load())) << fatal;
         
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(TryCancelWithLowerSequenceNumberDoesNotCancelCallback)
+void Cases::TryCancelWithLowerSequenceNumberDoesNotCancelCallback()
 {
     Common::atomic_bool isInvoked(false);
 
@@ -237,16 +262,16 @@ BOOST_AUTO_TEST_CASE(TryCancelWithLowerSequenceNumberDoesNotCancelCallback)
     RetryTimer & timer = holder->Timer;
 
     timer.Set();
-    VERIFY_IS_TRUE(timer.IsSet);
-    VERIFY_IS_FALSE(timer.TryCancel(timer.SequenceNumber - 1));
-    VERIFY_IS_TRUE(timer.IsSet);
+    expect(timer.IsSet) << fatal;
+    expect(!(timer.TryCancel(timer.SequenceNumber - 1))) << fatal;
+    expect(timer.IsSet) << fatal;
         
     BusyWaitUntil([&isInvoked] { return isInvoked.load(); }, 20, MiddleTimerDurationInMs * 10);
 
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(SettingTheTimerInTheCallbackWorks)
+void Cases::SettingTheTimerInTheCallbackWorks()
 {
     RetryTimer* timerPtr = nullptr;
         
@@ -272,7 +297,7 @@ BOOST_AUTO_TEST_CASE(SettingTheTimerInTheCallbackWorks)
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(SetTimerThenCancelAndThenSetFiresTimer)
+void Cases::SetTimerThenCancelAndThenSetFiresTimer()
 {
     Common::atomic_bool isInvoked(false);
 
@@ -290,7 +315,7 @@ BOOST_AUTO_TEST_CASE(SetTimerThenCancelAndThenSetFiresTimer)
     timer.TryCancel(timer.SequenceNumber);
 
     // call back cant have been invoked
-    VERIFY_IS_FALSE(isInvoked.load());
+    expect(!(isInvoked.load())) << fatal;
 
     // Set the timer again
     timer.Set();
@@ -301,7 +326,7 @@ BOOST_AUTO_TEST_CASE(SetTimerThenCancelAndThenSetFiresTimer)
     timer.Close();
 }
 
-BOOST_AUTO_TEST_CASE(SetIsNoOpAfterClosingTimer)
+void Cases::SetIsNoOpAfterClosingTimer()
 {
     Common::atomic_bool isInvoked(false);
 
@@ -317,16 +342,16 @@ BOOST_AUTO_TEST_CASE(SetIsNoOpAfterClosingTimer)
 
     // set
     timer.Set();
-    VERIFY_IS_FALSE(timer.IsSet);
+    expect(!(timer.IsSet)) << fatal;
 
     // wait 
     Sleep(MiddleTimerDurationInMs * 4);
 
     // assert that cb was not invoked
-    VERIFY_IS_FALSE(isInvoked.load());
+    expect(!(isInvoked.load())) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(CloseSetsTimerToNull)
+void Cases::CloseSetsTimerToNull()
 {
     auto holder = CreateTimerHolder(MiddleTimerDurationInMs, [] 
                                     {            
@@ -336,10 +361,10 @@ BOOST_AUTO_TEST_CASE(CloseSetsTimerToNull)
 
     timer.Close();
 
-    VERIFY_IS_NULL(timer.Test_GetRawTimer());
+    expect(timer.Test_GetRawTimer() == nullptr) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(SuccessfulTryCancelAfterCloseDoesNotRecreateTimer)
+void Cases::SuccessfulTryCancelAfterCloseDoesNotRecreateTimer()
 {
     auto holder = CreateTimerHolder(MiddleTimerDurationInMs, [] 
                                     {            
@@ -350,12 +375,12 @@ BOOST_AUTO_TEST_CASE(SuccessfulTryCancelAfterCloseDoesNotRecreateTimer)
     timer.Close();
 
     timer.TryCancel(timer.SequenceNumber);
-    VERIFY_IS_FALSE(timer.IsSet);
+    expect(!(timer.IsSet)) << fatal;
 
-    VERIFY_IS_NULL(timer.Test_GetRawTimer());
+    expect(timer.Test_GetRawTimer() == nullptr) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(MultipleCloseIsNoOp)
+void Cases::MultipleCloseIsNoOp()
 {
     auto holder = CreateTimerHolder(MiddleTimerDurationInMs, [] 
                                     {            
@@ -366,10 +391,10 @@ BOOST_AUTO_TEST_CASE(MultipleCloseIsNoOp)
     timer.Close();
 
     timer.Close();
-    VERIFY_IS_FALSE(timer.IsSet);
+    expect(!(timer.IsSet)) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(CloseTimerWhileCallbackIsRunningDoesNotBlowUp)
+void Cases::CloseTimerWhileCallbackIsRunningDoesNotBlowUp()
 {
     ManualResetEvent ev;
     Common::atomic_bool hasCallbackStarted(false);
@@ -397,7 +422,7 @@ BOOST_AUTO_TEST_CASE(CloseTimerWhileCallbackIsRunningDoesNotBlowUp)
     timer.Close();
 
     // Timer should be null
-    VERIFY_IS_TRUE(nullptr == timer.Test_GetRawTimer());
+    expect(nullptr == timer.Test_GetRawTimer()) << fatal;
 
     // Set the event - this resumes the cb
     ev.Set();
@@ -409,7 +434,7 @@ BOOST_AUTO_TEST_CASE(CloseTimerWhileCallbackIsRunningDoesNotBlowUp)
     timer.Set();
 }
 
-BOOST_AUTO_TEST_CASE(ActivityIdPrefixTestHelper)
+void Cases::ActivityIdPrefixTestHelper()
 {
     ExclusiveLock lock;
     vector<wstring> activityIds;
@@ -440,12 +465,12 @@ BOOST_AUTO_TEST_CASE(ActivityIdPrefixTestHelper)
     timer.Close();
 
     // assert three callbacks
-    VERIFY_ARE_EQUAL(totalTries, activityIds.size());
+    expect(totalTries == activityIds.size()) << fatal;
 
     // each aid should start with the correct prefix
     for(size_t i = 0; i < activityIds.size(); i++)
     {
-        VERIFY_ARE_EQUAL(0, activityIds[i].compare(0, DefaultActivityIdPrefix.size(), DefaultActivityIdPrefix.c_str()));
+        expect(0 == activityIds[i].compare(0, DefaultActivityIdPrefix.size(), DefaultActivityIdPrefix.c_str())) << fatal;
     }
 
     // each aid should be unique
@@ -458,11 +483,32 @@ BOOST_AUTO_TEST_CASE(ActivityIdPrefixTestHelper)
                 continue;
             }
 
-            VERIFY_ARE_NOT_EQUAL(activityIds[i], activityIds[j]);
+            expect(activityIds[i] != activityIds[j]) << fatal;
         }
     }
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Functional/TestRetryTimerSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Functional/TestRetryTimerSuite/OnConstructSequenceNumberIsZero"_test = [] { Cases().OnConstructSequenceNumberIsZero(); };
+    "Functional/TestRetryTimerSuite/OnConstructTimerIsNotSet"_test = [] { Cases().OnConstructTimerIsNotSet(); };
+    "Functional/TestRetryTimerSuite/SetTimerInvokesCallback"_test = [] { Cases().SetTimerInvokesCallback(); };
+    "Functional/TestRetryTimerSuite/SetTimerIncrementsSequenceNumber"_test = [] { Cases().SetTimerIncrementsSequenceNumber(); };
+    "Functional/TestRetryTimerSuite/SetTimerSetsIsSetToTrue"_test = [] { Cases().SetTimerSetsIsSetToTrue(); };
+    "Functional/TestRetryTimerSuite/TimerIsNotSetInCallback"_test = [] { Cases().TimerIsNotSetInCallback(); };
+    "Functional/TestRetryTimerSuite/CallbackIsInvokedOnlyOnceRegardlessOfSetCount"_test = [] { Cases().CallbackIsInvokedOnlyOnceRegardlessOfSetCount(); };
+    "Functional/TestRetryTimerSuite/TryCancelWithEqualSequenceNumberCancelsCallback"_test = [] { Cases().TryCancelWithEqualSequenceNumberCancelsCallback(); };
+    "Functional/TestRetryTimerSuite/TryCancelWithLowerSequenceNumberDoesNotCancelCallback"_test = [] { Cases().TryCancelWithLowerSequenceNumberDoesNotCancelCallback(); };
+    "Functional/TestRetryTimerSuite/SettingTheTimerInTheCallbackWorks"_test = [] { Cases().SettingTheTimerInTheCallbackWorks(); };
+    "Functional/TestRetryTimerSuite/SetTimerThenCancelAndThenSetFiresTimer"_test = [] { Cases().SetTimerThenCancelAndThenSetFiresTimer(); };
+    "Functional/TestRetryTimerSuite/SetIsNoOpAfterClosingTimer"_test = [] { Cases().SetIsNoOpAfterClosingTimer(); };
+    "Functional/TestRetryTimerSuite/CloseSetsTimerToNull"_test = [] { Cases().CloseSetsTimerToNull(); };
+    "Functional/TestRetryTimerSuite/SuccessfulTryCancelAfterCloseDoesNotRecreateTimer"_test = [] { Cases().SuccessfulTryCancelAfterCloseDoesNotRecreateTimer(); };
+    "Functional/TestRetryTimerSuite/MultipleCloseIsNoOp"_test = [] { Cases().MultipleCloseIsNoOp(); };
+    "Functional/TestRetryTimerSuite/CloseTimerWhileCallbackIsRunningDoesNotBlowUp"_test = [] { Cases().CloseTimerWhileCallbackIsRunningDoesNotBlowUp(); };
+    "Functional/TestRetryTimerSuite/ActivityIdPrefixTestHelper"_test = [] { Cases().ActivityIdPrefixTestHelper(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

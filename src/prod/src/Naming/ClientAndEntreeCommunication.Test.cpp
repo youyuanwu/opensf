@@ -6,16 +6,16 @@
 #include "NamingTestTypes.h"
 #include "api/wrappers/FabricClientTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
 #include "FauxStore.h"
 #include "FauxFM.h"
 #include "RouterTestHelper.h"
 #include "TestNodeWrapper.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Naming
 {
@@ -198,7 +198,7 @@ namespace Naming
 
                 manualResetEvent->WaitOne();
                 auto error = entreeService_->EndOpen(operation);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 manualResetEvent->Reset();
                 operation = proxyIpcClient_.BeginOpen(
@@ -211,7 +211,7 @@ namespace Naming
 
                 manualResetEvent->WaitOne();
                 error = proxyIpcClient_.EndOpen(operation);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 return EntreeServiceProxy::OnOpen();
             }
@@ -219,7 +219,7 @@ namespace Naming
             ErrorCode OnClose()
             {
                 auto error = EntreeServiceProxy::OnClose();
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 auto manualResetEvent = make_shared<ManualResetEvent>();
                 manualResetEvent->Reset();
@@ -233,7 +233,7 @@ namespace Naming
 
                 manualResetEvent->WaitOne();
                 error = proxyIpcClient_.EndClose(operation);
-                VERIFY_IS_TRUE(error.IsSuccess());
+                expect(error.IsSuccess()) << fatal;
 
                 manualResetEvent->Reset();
                 operation = entreeService_->BeginClose(
@@ -345,8 +345,8 @@ namespace Naming
     class ClientAndEntreeCommunicationTest
     {
     protected:
-        ~ClientAndEntreeCommunicationTest() { BOOST_REQUIRE(MethodCleanup()); }
-        TEST_METHOD_CLEANUP( MethodCleanup );
+        ~ClientAndEntreeCommunicationTest() { expect(MethodCleanup()) << fatal; }
+        bool MethodCleanup();
 
         ClientAndEntreeCommunicationTest()
           : store_(NodeId(LargeInteger(0,1)))
@@ -418,15 +418,26 @@ namespace Naming
 
 
 
-    BOOST_FIXTURE_TEST_SUITE(ClientAndEntreeCommunicationTestSuite,ClientAndEntreeCommunicationTest)
+    namespace ClientAndEntreeCommunicationTestSuite
+    {
+    struct Cases : ClientAndEntreeCommunicationTest
+    {
+        void PingTest();
+        void BasicThreeScenario();
+        void PropertyScenario();
+        void ErrorToClientScenario();
+        void CommunicationStateCheck();
+        void EntreeServiceSwitchTest();
+        void NotificationsPingCount();
+    };
 
-    BOOST_AUTO_TEST_CASE(PingTest)
+    void Cases::PingTest()
     {
         Trace.WriteInfo(Constants::TestSource, "*** PingTest");
 
         wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
-        VERIFY_IS_TRUE(root_->entreeService_->Open().IsSuccess());
+        expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
         TestHelper::TestNodeWrapper fmNode(*(root_->fsForFm_), root_->router_);
         TestHelper::FauxFM fm(root_->fsForFm_);
@@ -449,7 +460,7 @@ namespace Naming
 
             SynchronousCreateName(client, nameToTest, ErrorCodeValue::GatewayUnreachable, TimeSpan::FromSeconds(6));
 
-            VERIFY_IS_TRUE(clientSPtr_->Close().IsSuccess());
+            expect(clientSPtr_->Close().IsSuccess()) << fatal;
         }
 
         // Valid address exists - request should use valid address after retries.
@@ -466,7 +477,7 @@ namespace Naming
             SynchronousCreateName(client, NamingUri(L"PingTestA1"));
             SynchronousCreateName(client, NamingUri(L"PingTestA2"));
 
-            VERIFY_IS_TRUE(clientSPtr_->Close().IsSuccess());
+            expect(clientSPtr_->Close().IsSuccess()) << fatal;
         }
 
         // Invalid hostname format - missing port
@@ -477,7 +488,7 @@ namespace Naming
             ClientConfig::GetConfig().NodeAddresses = configString;
             clientSPtr_ = make_shared<FabricClientImpl>(vector<wstring>());
             ErrorCode error = clientSPtr_->Open();
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidAddress));
+            expect(error.IsError(ErrorCodeValue::InvalidAddress)) << fatal;
         }
         
         // Invalid hostname format - invalid port
@@ -488,7 +499,7 @@ namespace Naming
             ClientConfig::GetConfig().NodeAddresses = configString;
             clientSPtr_ = make_shared<FabricClientImpl>(vector<wstring>());
             ErrorCode error = clientSPtr_->Open();
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidAddress));
+            expect(error.IsError(ErrorCodeValue::InvalidAddress)) << fatal;
         }
         
         // Invalid hostname format - invalid port range
@@ -499,7 +510,7 @@ namespace Naming
             ClientConfig::GetConfig().NodeAddresses = configString;
             clientSPtr_ = make_shared<FabricClientImpl>(vector<wstring>());
             ErrorCode error = clientSPtr_->Open();
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidAddress));
+            expect(error.IsError(ErrorCodeValue::InvalidAddress)) << fatal;
         }
         
         // Valid hostname format - DNS resolution failure
@@ -518,13 +529,13 @@ namespace Naming
         }
     }
 
-    BOOST_AUTO_TEST_CASE(BasicThreeScenario)
+    void Cases::BasicThreeScenario()
     {
         Trace.WriteInfo(Constants::TestSource, "*** BasicThreeScenario");
 
         wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
-        VERIFY_IS_TRUE(root_->entreeService_->Open().IsSuccess());
+        expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
         TestHelper::TestNodeWrapper fmNode(*(root_->fsForFm_), root_->router_);
         TestHelper::FauxFM fm(root_->fsForFm_);
@@ -546,13 +557,13 @@ namespace Naming
         SynchronousNameExists(client, nameToTest, false);
     }
 
-    BOOST_AUTO_TEST_CASE(PropertyScenario)
+    void Cases::PropertyScenario()
     {
         Trace.WriteInfo(Constants::TestSource, "*** PropertyScenario");
 
         wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
-        VERIFY_IS_TRUE(root_->entreeService_->Open().IsSuccess());
+        expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
         TestHelper::TestNodeWrapper fmNode(*(root_->fsForFm_), root_->router_);
         TestHelper::FauxFM fm(root_->fsForFm_);
@@ -693,13 +704,13 @@ namespace Naming
         }
     }
 
-    BOOST_AUTO_TEST_CASE(ErrorToClientScenario)
+    void Cases::ErrorToClientScenario()
     {
         Trace.WriteInfo(Constants::TestSource, "*** ErrorToClientScenario");
 
         wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
-        VERIFY_IS_TRUE(root_->entreeService_->Open().IsSuccess());
+        expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
         TestHelper::TestNodeWrapper fmNode(*(root_->fsForFm_), root_->router_);
         TestHelper::FauxFM fm(root_->fsForFm_);
@@ -720,29 +731,29 @@ namespace Naming
         int scaleoutCount = 0;
 
         PartitionedServiceDescriptor psd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             CreateServiceDescription(nameToTest2, 5, 5, 5, false),
             0,
             100,
-            psd).IsSuccess());
+            psd).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(L"InvalidName", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<Reliability::ServiceLoadMetricDescription>(), 0, vector<byte>()),
             0,
             100,
-            invalidPsd).IsSuccess());
+            invalidPsd).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd2;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(L"fabric:/Crocodile/Belltown/", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<Reliability::ServiceLoadMetricDescription>(), 0, vector<byte>()),
             0,
             100,
-            invalidPsd2).IsSuccess()); 
+            invalidPsd2).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd3;
-        VERIFY_IS_TRUE(PartitionedServiceDescriptor::Create(
+        expect(PartitionedServiceDescriptor::Create(
             ServiceDescription(L"fabric:\bMoore", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<Reliability::ServiceLoadMetricDescription>(), 0, vector<byte>()),
             0,
             100,
-            invalidPsd3).IsSuccess());
+            invalidPsd3).IsSuccess()) << fatal;
 
         SynchronousCreateName(client, nameToTest);
 
@@ -763,7 +774,7 @@ namespace Naming
         SynchronousSubmitPropertyBatch(client, std::move(batch), NamePropertyOperationBatchResult(), ErrorCodeValue::OperationFailed);
     }
 
-    BOOST_AUTO_TEST_CASE(CommunicationStateCheck)
+    void Cases::CommunicationStateCheck()
     {
         Trace.WriteInfo(Constants::TestSource, "*** CommunicationStateCheck");
 
@@ -789,11 +800,11 @@ namespace Naming
         SynchronousCreateName(client, nameToTest, ErrorCodeValue::GatewayUnreachable);
         
         Trace.WriteInfo(Constants::TestSource, "Perform action in good state");
-        VERIFY_IS_TRUE(root_->entreeService_->Open().IsSuccess());
+        expect(root_->entreeService_->Open().IsSuccess()) << fatal;
         SynchronousCreateName(client, nameToTest);
 
         Trace.WriteInfo(Constants::TestSource, "Try to do something after closing entree service");
-        VERIFY_IS_TRUE(root_->entreeService_->Close().IsSuccess());
+        expect(root_->entreeService_->Close().IsSuccess()) << fatal;
 
         // Replace this sleep with a wait for the disconnection event on the client
         // once it's implemented. Before the disconnection event fires, we may
@@ -804,18 +815,18 @@ namespace Naming
         SynchronousCreateName(client, nameToTest2, ErrorCodeValue::GatewayUnreachable);
 
         Trace.WriteInfo(Constants::TestSource, "Try to do something after closing naming client");
-        VERIFY_IS_TRUE(client.Close().IsSuccess());
+        expect(client.Close().IsSuccess()) << fatal;
         SynchronousCreateName(client, nameToTest2, ErrorCodeValue::ObjectClosed);
     }
 
-    BOOST_AUTO_TEST_CASE(EntreeServiceSwitchTest)
+    void Cases::EntreeServiceSwitchTest()
     {
         Trace.WriteInfo(Constants::TestSource, "*** EntreeServiceSwitchTest");
 
         // create one service
         wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
-        VERIFY_IS_TRUE(root_->entreeService_->Open().IsSuccess());
+        expect(root_->entreeService_->Open().IsSuccess()) << fatal;
             
         TestHelper::TestNodeWrapper fmNode(*(root_->fsForFm_), root_->router_);
         TestHelper::FauxFM fm(root_->fsForFm_);
@@ -827,7 +838,7 @@ namespace Naming
         // create a second service
         wstring entreeServiceListenAddress2 = L"127.0.0.1:12366";
         root2_ = CreateRoot(entreeServiceListenAddress2);
-        VERIFY_IS_TRUE(root2_->entreeService_->Open().IsSuccess());  
+        expect(root2_->entreeService_->Open().IsSuccess()) << fatal;
         
         root2_->router_.Initialize(fm, store_.Id, store_.Id);
         root2_->router_.Initialize(store_, fm.Id, fm.Id);
@@ -848,27 +859,27 @@ namespace Naming
 
         // close the entree service and try an action
         wstring currentGatewayAddress;
-        VERIFY_IS_TRUE(client.GetCurrentGatewayAddress(currentGatewayAddress).IsSuccess());
+        expect(client.GetCurrentGatewayAddress(currentGatewayAddress).IsSuccess()) << fatal;
         if (currentGatewayAddress == entreeServiceListenAddress)
         {
-            VERIFY_IS_TRUE(root_->entreeService_->Close().IsSuccess());
+            expect(root_->entreeService_->Close().IsSuccess()) << fatal;
         }
         else
         {
-            VERIFY_IS_TRUE(root2_->entreeService_->Close().IsSuccess());
+            expect(root2_->entreeService_->Close().IsSuccess()) << fatal;
         }
 
         SynchronousCreateNameWithRetries(client, nameToTest2, 3);
 
         // swap the entree services and try an action
-        VERIFY_IS_TRUE(client.GetCurrentGatewayAddress(currentGatewayAddress).IsSuccess());
+        expect(client.GetCurrentGatewayAddress(currentGatewayAddress).IsSuccess()) << fatal;
         if (currentGatewayAddress == entreeServiceListenAddress)
         {
-            VERIFY_IS_TRUE(root_->entreeService_->Close().IsSuccess());
+            expect(root_->entreeService_->Close().IsSuccess()) << fatal;
         }
         else
         {
-            VERIFY_IS_TRUE(root2_->entreeService_->Close().IsSuccess());
+            expect(root2_->entreeService_->Close().IsSuccess()) << fatal;
         }
         
         NodeInstance nodeInstance(NodeId::MinNodeId, SequenceNumber::GetNext());
@@ -887,18 +898,18 @@ namespace Naming
             *(root_->proxyIpcClient_),
             SecuritySettings(),
             *root_);
-        VERIFY_IS_TRUE(root_->entreeService_->Open().IsSuccess());
+        expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
         SynchronousCreateNameWithRetries(client, nameToTest3, 3);
     }
 
-    BOOST_AUTO_TEST_CASE(NotificationsPingCount)
+    void Cases::NotificationsPingCount()
     {
         Trace.WriteInfo(Constants::TestSource, "*** NotificationsPingCount");
 
         wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
-        VERIFY_IS_TRUE(root_->entreeService_->Open().IsSuccess());
+        expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
         TestHelper::TestNodeWrapper fmNode(*(root_->fsForFm_), root_->router_);
         TestHelper::FauxFM fm(root_->fsForFm_);
@@ -913,18 +924,18 @@ namespace Naming
         ClientConfig::GetConfig().ServiceChangePollInterval = TimeSpan::FromSeconds(4);
 
         auto error = Client::ClientFactory::CreateClientFactory(move(addresses), clientFactoryPtr_);
-        VERIFY_IS_TRUE(error.IsSuccess(), L"ClientFactory creation failed");
+        expect(error.IsSuccess()) << "ClientFactory creation failed" << fatal;
 
         // Create ComFabricClient to be able to use it for IFabricServiceManagementClient
         ComPointer<Api::ComFabricClient> comClient;
         auto hr = Api::ComFabricClient::CreateComFabricClient(clientFactoryPtr_, comClient);
-        VERIFY_SUCCEEDED(hr, L"ComFabricClient creation failed");
+        expect(SUCCEEDED(hr)) << "ComFabricClient creation failed" << fatal;
 
         ComPointer<IFabricServiceManagementClient> svcClient;
         hr = comClient->QueryInterface(
             IID_IFabricServiceManagementClient, 
             reinterpret_cast<void**>(svcClient.InitializationAddress()));
-        VERIFY_SUCCEEDED(hr, L"QI succeeded");
+        expect(SUCCEEDED(hr)) << "QI succeeded" << fatal;
 
         NamingUri nameToTest(L"NotificationsPingCount");
 
@@ -938,7 +949,7 @@ namespace Naming
             NULL,
             comCallback.GetRawPointer(),
             /*out*/&callbackHandle);
-        VERIFY_SUCCEEDED(hr, L"Register service callback succeeded");
+        expect(SUCCEEDED(hr)) << "Register service callback succeeded" << fatal;
 
         // In the background, there will be continuous poll for service location;
         // First poll returns error, the next return success with no entries
@@ -956,14 +967,25 @@ namespace Naming
             Sleep(500);
         }
 
-        VERIFY_IS_TRUE_FMT(pingCount == 1, "Ping count: {0}", pingCount);
-        VERIFY_IS_TRUE_FMT(pollCount > 1, "Poll count: {0}", pollCount);
+        expect(pingCount == 1) << Common::formatString("Ping count: {0}", pingCount) << fatal;
+        expect(pollCount > 1) << Common::formatString("Poll count: {0}", pollCount) << fatal;
 
         hr = comClient->UnregisterServicePartitionResolutionChangeHandler(callbackHandle);
-        VERIFY_SUCCEEDED(hr, L"Unregister service callback succeeded");
+        expect(SUCCEEDED(hr)) << "Unregister service callback succeeded" << fatal;
     }    
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ClientAndEntreeCommunicationTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ClientAndEntreeCommunicationTestSuite/PingTest"_test = [] { Cases().PingTest(); };
+        "ClientAndEntreeCommunicationTestSuite/BasicThreeScenario"_test = [] { Cases().BasicThreeScenario(); };
+        "ClientAndEntreeCommunicationTestSuite/PropertyScenario"_test = [] { Cases().PropertyScenario(); };
+        "ClientAndEntreeCommunicationTestSuite/ErrorToClientScenario"_test = [] { Cases().ErrorToClientScenario(); };
+        "ClientAndEntreeCommunicationTestSuite/CommunicationStateCheck"_test = [] { Cases().CommunicationStateCheck(); };
+        "ClientAndEntreeCommunicationTestSuite/EntreeServiceSwitchTest"_test = [] { Cases().EntreeServiceSwitchTest(); };
+        "ClientAndEntreeCommunicationTestSuite/NotificationsPingCount"_test = [] { Cases().NotificationsPingCount(); };
+    };
+    }
 
     RootSPtr ClientAndEntreeCommunicationTest::CreateRoot(wstring & entreeAddress)
     {
@@ -987,7 +1009,7 @@ namespace Naming
         {
             if (root_->entreeService_->State.Value != FabricComponentState::Closed)
             {
-                VERIFY_IS_TRUE(root_->entreeService_->Close().IsSuccess());
+                expect(root_->entreeService_->Close().IsSuccess()) << fatal;
             }
 
             root_.reset();
@@ -997,7 +1019,7 @@ namespace Naming
         {
             if (root2_->entreeService_->State.Value != FabricComponentState::Closed)
             {
-                VERIFY_IS_TRUE(root2_->entreeService_->Close().IsSuccess());
+                expect(root2_->entreeService_->Close().IsSuccess()) << fatal;
             }
 
             root2_.reset();
@@ -1007,7 +1029,7 @@ namespace Naming
         {
             if (clientSPtr_->State.Value != FabricComponentState::Closed)
             {
-                VERIFY_IS_TRUE(clientSPtr_->Close().IsSuccess());
+                expect(clientSPtr_->Close().IsSuccess()) << fatal;
             }
 
             clientSPtr_.reset();
@@ -1065,19 +1087,15 @@ namespace Naming
             client.CreateAsyncOperationRoot());
 
         TimeSpan waitTimeout = timeout + TimeSpan::FromSeconds(5);
-        VERIFY_IS_TRUE_FMT(
-            wait.WaitOne(waitTimeout),
-            "CreateName {0} completed on time, waitTimeout={1} msec", nameToTest.ToString().c_str(), waitTimeout.TotalMilliseconds());
+        expect(wait.WaitOne(waitTimeout)) << Common::formatString("CreateName {0} completed on time, waitTimeout={1} msec", nameToTest.ToString().c_str(), waitTimeout.TotalMilliseconds()) << fatal;
 
         ErrorCode error = client.EndCreateName(ptr);
         Trace.WriteInfo(Constants::TestSource, "EndCreateName {0} returned error {1}; expected {2}", nameToTest.ToString(), error, expected);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue());
+        expect(expected == error.ReadValue()) << fatal;
 
         if (expected == ErrorCodeValue::Success)
         {
-            VERIFY_IS_TRUE_FMT(
-                store_.NameExists(nameToTest),
-                "Name {0} exists after create", nameToTest.ToString().c_str());
+            expect(store_.NameExists(nameToTest)) << Common::formatString("Name {0} exists after create", nameToTest.ToString().c_str()) << fatal;
         }
     }
 
@@ -1098,19 +1116,15 @@ namespace Naming
             root_->CreateAsyncOperationRoot());
 
         TimeSpan waitTimeout = timeout + TimeSpan::FromSeconds(5);
-        VERIFY_IS_TRUE_FMT(
-            wait.WaitOne(waitTimeout),
-            "CreateName {0} completed on time, waitTimeout={1} msec", nameToTest.ToString().c_str(), waitTimeout.TotalMilliseconds());
+        expect(wait.WaitOne(waitTimeout)) << Common::formatString("CreateName {0} completed on time, waitTimeout={1} msec", nameToTest.ToString().c_str(), waitTimeout.TotalMilliseconds()) << fatal;
 
         ErrorCode error = client->EndCreateName(ptr);
         Trace.WriteInfo(Constants::TestSource, "EndCreateName {0} returned error {1}; expected {2}", nameToTest.ToString(), error, expected);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue());
+        expect(expected == error.ReadValue()) << fatal;
 
         if (expected == ErrorCodeValue::Success)
         {
-			VERIFY_IS_TRUE_FMT(
-                store_.NameExists(nameToTest),
-                "Name {0} exists after create", nameToTest.ToString().c_str());
+			expect(store_.NameExists(nameToTest)) << Common::formatString("Name {0} exists after create", nameToTest.ToString().c_str()) << fatal;
         }
     }
 
@@ -1128,17 +1142,15 @@ namespace Naming
                 wait.Set();
             },
             root_->CreateAsyncOperationRoot());
-        VERIFY_IS_TRUE_FMT(
-            wait.WaitOne(TimeSpan::FromSeconds(15)),
-            "DeleteName {0} completed on time", nameToTest.ToString().c_str());
+        expect(wait.WaitOne(TimeSpan::FromSeconds(15))) << Common::formatString("DeleteName {0} completed on time", nameToTest.ToString().c_str()) << fatal;
 
         ErrorCode error = client.EndDeleteName(ptr);
         Trace.WriteInfo(Constants::TestSource, "EndDeleteName {0} returned error {1}; expected {2}", nameToTest.ToString(), error, expected);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue());
+        expect(expected == error.ReadValue()) << fatal;
 
         if (expected == ErrorCodeValue::Success)
         {
-            VERIFY_IS_FALSE(store_.NameExists(nameToTest), wformatString("{0} shouldn't exist", nameToTest.ToString()).c_str());
+            expect(!(store_.NameExists(nameToTest))) << Common::formatString("{0}", wformatString("{0} shouldn't exist", nameToTest.ToString()).c_str()) << fatal;
         }
     }
 
@@ -1157,28 +1169,26 @@ namespace Naming
                 wait.Set();
             },
             root_->CreateAsyncOperationRoot());
-			VERIFY_IS_TRUE_FMT(
-            wait.WaitOne(TimeSpan::FromSeconds(15)),
-            "NameExists {0} completed on time", nameToTest.ToString().c_str());
+			expect(wait.WaitOne(TimeSpan::FromSeconds(15))) << Common::formatString("NameExists {0} completed on time", nameToTest.ToString().c_str()) << fatal;
 
         bool exists;
         ErrorCode error = client.EndNameExists(ptr, exists);
         Trace.WriteInfo(Constants::TestSource, "EndNameExists returned error {0}; expected {1}", error, expected);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue());
+        expect(expected == error.ReadValue()) << fatal;
         if (expected == ErrorCodeValue::Success)
         {
-            VERIFY_ARE_EQUAL_FMT(shouldExist, exists, "{0} exists", nameToTest.ToString().c_str());
+            expect(shouldExist == exists) << Common::formatString("{0} exists", nameToTest.ToString().c_str()) << fatal;
         }
 
         if (expected == ErrorCodeValue::Success)
         {
             if (shouldExist)
             {
-				VERIFY_IS_TRUE_FMT(store_.NameExists(nameToTest), "{0} should exist", nameToTest.ToString().c_str());
+				expect(store_.NameExists(nameToTest)) << Common::formatString("{0} should exist", nameToTest.ToString().c_str()) << fatal;
             }
             else
             {
-                VERIFY_IS_FALSE(store_.NameExists(nameToTest), wformatString("{0} shouldn't exist", nameToTest.ToString()).c_str());
+                expect(!(store_.NameExists(nameToTest))) << Common::formatString("{0}", wformatString("{0} shouldn't exist", nameToTest.ToString()).c_str()) << fatal;
             }
         }
     }
@@ -1200,13 +1210,11 @@ namespace Naming
             },
             root_->CreateAsyncOperationRoot());
 
-			VERIFY_IS_TRUE_FMT(
-            wait.WaitOne(TimeSpan::FromSeconds(15)),
-            "CreateService {0} completed on time", psd.ToString().c_str());
+			expect(wait.WaitOne(TimeSpan::FromSeconds(15))) << Common::formatString("CreateService {0} completed on time", psd.ToString().c_str()) << fatal;
 
         ErrorCode error = client.EndInternalCreateService(ptr);
         Trace.WriteInfo(Constants::TestSource, "EndCreateService {0} returned error {1}; expected {2}", psd.ToString(), error, expected);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue());
+        expect(expected == error.ReadValue()) << fatal;
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousDeleteService(
@@ -1224,14 +1232,12 @@ namespace Naming
                 wait.Set();
             },
             root_->CreateAsyncOperationRoot());
-			VERIFY_IS_TRUE_FMT(
-            wait.WaitOne(TimeSpan::FromSeconds(15)),
-            "DeleteService {0} completed on time", nameToTest.ToString().c_str());
+			expect(wait.WaitOne(TimeSpan::FromSeconds(15))) << Common::formatString("DeleteService {0} completed on time", nameToTest.ToString().c_str()) << fatal;
 
         bool unused;
         ErrorCode error = client.EndInternalDeleteService(ptr, unused);
         Trace.WriteInfo(Constants::TestSource, "EndDeleteService {0} returned error {1}; expected {2}", nameToTest.ToString(), error, expected);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue());
+        expect(expected == error.ReadValue()) << fatal;
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousSubmitPropertyBatch(
@@ -1250,9 +1256,7 @@ namespace Naming
             },
             root_->CreateAsyncOperationRoot());
 
-			VERIFY_IS_TRUE_FMT(
-            wait.WaitOne(TimeSpan::FromSeconds(15)),
-            "SubmitPropertyBatch completed on time");
+			expect(wait.WaitOne(TimeSpan::FromSeconds(15))) << Common::formatString("SubmitPropertyBatch completed on time") << fatal;
 
         NamePropertyOperationBatchResult result;
         ErrorCode error = client.EndSubmitPropertyBatch(ptr, result);
@@ -1261,34 +1265,34 @@ namespace Naming
             "EndSubmitPropertyBatch returned error {0}; expected {1}", 
             error,
             expected);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue());
+        expect(expected == error.ReadValue()) << fatal;
         if (expected == ErrorCodeValue::Success)
         {
-            VERIFY_ARE_EQUAL(expectedResult.Error.ReadValue(), result.Error.ReadValue());
-            VERIFY_ARE_EQUAL(expectedResult.FailedOperationIndex, result.FailedOperationIndex);
+            expect(expectedResult.Error.ReadValue() == result.Error.ReadValue()) << fatal;
+            expect(expectedResult.FailedOperationIndex == result.FailedOperationIndex) << fatal;
 
-            VERIFY_ARE_EQUAL(expectedResult.Metadata.size(), result.Metadata.size());
+            expect(expectedResult.Metadata.size() == result.Metadata.size()) << fatal;
             for (size_t i = 0; i < expectedResult.Metadata.size(); ++i)
             {
-                VERIFY_ARE_EQUAL(expectedResult.Metadata[i].PropertyName, result.Metadata[i].PropertyName);
-                VERIFY_ARE_EQUAL(expectedResult.Metadata[i].Name, result.Metadata[i].Name);
-                VERIFY_ARE_EQUAL(expectedResult.Metadata[i].CustomTypeId, result.Metadata[i].CustomTypeId);
-                VERIFY_ARE_EQUAL(expectedResult.Metadata[i].TypeId, result.Metadata[i].TypeId);
+                expect(expectedResult.Metadata[i].PropertyName == result.Metadata[i].PropertyName) << fatal;
+                expect(expectedResult.Metadata[i].Name == result.Metadata[i].Name) << fatal;
+                expect(expectedResult.Metadata[i].CustomTypeId == result.Metadata[i].CustomTypeId) << fatal;
+                expect(expectedResult.Metadata[i].TypeId == result.Metadata[i].TypeId) << fatal;
             }
 
-            VERIFY_ARE_EQUAL(expectedResult.Properties.size(), result.Properties.size());
+            expect(expectedResult.Properties.size() == result.Properties.size()) << fatal;
             for (size_t i = 0; i < expectedResult.Properties.size(); ++i)
             {
-                VERIFY_ARE_EQUAL(expectedResult.Properties[i].Bytes.size(), result.Properties[i].Bytes.size());
-                VERIFY_ARE_EQUAL(expectedResult.Properties[i].Metadata.CustomTypeId, result.Properties[i].Metadata.CustomTypeId);
-                VERIFY_ARE_EQUAL(expectedResult.Properties[i].Metadata.PropertyName, result.Properties[i].Metadata.PropertyName);
-                VERIFY_ARE_EQUAL(expectedResult.Properties[i].Metadata.Name, result.Properties[i].Metadata.Name);
-                VERIFY_ARE_EQUAL(expectedResult.Properties[i].Metadata.TypeId, result.Properties[i].Metadata.TypeId);
+                expect(expectedResult.Properties[i].Bytes.size() == result.Properties[i].Bytes.size()) << fatal;
+                expect(expectedResult.Properties[i].Metadata.CustomTypeId == result.Properties[i].Metadata.CustomTypeId) << fatal;
+                expect(expectedResult.Properties[i].Metadata.PropertyName == result.Properties[i].Metadata.PropertyName) << fatal;
+                expect(expectedResult.Properties[i].Metadata.Name == result.Properties[i].Metadata.Name) << fatal;
+                expect(expectedResult.Properties[i].Metadata.TypeId == result.Properties[i].Metadata.TypeId) << fatal;
                 for (size_t ix = 0; ix < expectedResult.Properties[i].Bytes.size(); ++ix)
                 {
                     if(expectedResult.Properties[i].Bytes[ix] != result.Properties[i].Bytes[ix])
                     {
-                        VERIFY_FAIL(L"SynchronousSubmitPropertyBatch: Property value check failed");
+                        expect(false) << "SynchronousSubmitPropertyBatch: Property value check failed" << fatal;
                     }
                 }
             }
@@ -1314,9 +1318,7 @@ namespace Naming
                 wait.Set();
             },
             root_->CreateAsyncOperationRoot());
-			VERIFY_IS_TRUE_FMT(
-            wait.WaitOne(TimeSpan::FromSeconds(15)),
-            "EnumerateSubNames {0} completed on time", nameToTest.ToString().c_str());
+			expect(wait.WaitOne(TimeSpan::FromSeconds(15))) << Common::formatString("EnumerateSubNames {0} completed on time", nameToTest.ToString().c_str()) << fatal;
 
         EnumerateSubNamesResult result;
         ErrorCode error = client.EndEnumerateSubNames(ptr, result);
@@ -1326,7 +1328,7 @@ namespace Naming
             nameToTest.ToString(),
             error,
             expected);
-        VERIFY_ARE_EQUAL(expected, error.ReadValue());
+        expect(expected == error.ReadValue()) << fatal;
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousCreateNameWithRetries(
@@ -1348,9 +1350,7 @@ namespace Naming
                 },
                 root_->CreateAsyncOperationRoot());
 
-				VERIFY_IS_TRUE_FMT(
-                wait.WaitOne(TimeSpan::FromSeconds(15)),
-                "CreateName {0} completed on time", nameToTest.ToString().c_str());
+				expect(wait.WaitOne(TimeSpan::FromSeconds(15))) << Common::formatString("CreateName {0} completed on time", nameToTest.ToString().c_str()) << fatal;
 
             ErrorCode error = client.EndCreateName(ptr);
             Trace.WriteInfo(Constants::TestSource, "EndCreateName {0} returned error: {1} on try {2}", nameToTest.ToString(), error, tries);
@@ -1359,8 +1359,8 @@ namespace Naming
         }
         while (!previousError.IsSuccess() && tries < retries);
 
-        VERIFY_IS_TRUE(previousError.IsSuccess());
-        VERIFY_IS_TRUE(store_.NameExists(nameToTest));
+        expect(previousError.IsSuccess()) << fatal;
+        expect(store_.NameExists(nameToTest)) << fatal;
     }
 
     vector<byte> ClientAndEntreeCommunicationTest::GetBytes(wstring const & content)

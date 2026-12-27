@@ -7,8 +7,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -28,16 +31,16 @@ class TestEntityMapAlgorithm
 protected:
     TestEntityMapAlgorithm()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~TestEntityMapAlgorithm()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     TestClock & GetClock()
     {
@@ -91,25 +94,34 @@ bool TestEntityMapAlgorithm::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestEntityMapAlgorithmSuite, TestEntityMapAlgorithm)
+namespace TestEntityMapAlgorithmSuite
+{
+struct Cases : TestEntityMapAlgorithm
+{
+    void Filter_DeletedItemIsSkipped();
+    void Filter_NotPassingCheckIsSkipped();
+    void Filter_FilterIsCalledForEachEntityAndFilteredAreReturned();
+    void Filter_PerfDataIsCorrect();
+};
 
-BOOST_AUTO_TEST_CASE(Filter_DeletedItemIsSkipped)
+void Cases::Filter_DeletedItemIsSkipped()
 {
     auto entity = infrastructureUtility_->SetupDeleted();
 
     ExecuteAndVerifyFilterNotCalled(JobItemCheck::None);
 }
 
-BOOST_AUTO_TEST_CASE(Filter_NotPassingCheckIsSkipped)
+void Cases::Filter_NotPassingCheckIsSkipped()
 {
     auto entity = infrastructureUtility_->SetupCreated();
 
     ExecuteAndVerifyFilterNotCalled(JobItemCheck::FTIsNotNull);
 }
 
-BOOST_AUTO_TEST_CASE(Filter_FilterIsCalledForEachEntityAndFilteredAreReturned)
+void Cases::Filter_FilterIsCalledForEachEntityAndFilteredAreReturned()
 {
     auto entity1 = infrastructureUtility_->SetupInserted(1, 1);
     
@@ -126,7 +138,7 @@ BOOST_AUTO_TEST_CASE(Filter_FilterIsCalledForEachEntityAndFilteredAreReturned)
     Verify::Vector(result, entity2);
 }
 
-BOOST_AUTO_TEST_CASE(Filter_PerfDataIsCorrect)
+void Cases::Filter_PerfDataIsCorrect()
 {
     auto entity1 = infrastructureUtility_->SetupInserted(1, 1);
 
@@ -146,7 +158,15 @@ BOOST_AUTO_TEST_CASE(Filter_PerfDataIsCorrect)
     Verify::IsTrue(perfData.SnapshotDuration.TotalSeconds() >= 0 && perfData.SnapshotDuration.TotalSeconds() < 500, L"Total seconds");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestEntityMapAlgorithmSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestEntityMapAlgorithmSuite/Filter_DeletedItemIsSkipped"_test = [] { Cases().Filter_DeletedItemIsSkipped(); };
+    "Unit/TestEntityMapAlgorithmSuite/Filter_NotPassingCheckIsSkipped"_test = [] { Cases().Filter_NotPassingCheckIsSkipped(); };
+    "Unit/TestEntityMapAlgorithmSuite/Filter_FilterIsCalledForEachEntityAndFilteredAreReturned"_test = [] { Cases().Filter_FilterIsCalledForEachEntityAndFilteredAreReturned(); };
+    "Unit/TestEntityMapAlgorithmSuite/Filter_PerfDataIsCorrect"_test = [] { Cases().Filter_PerfDataIsCorrect(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -469,4 +469,16 @@ void ErrorCode::FillEventData(Common::TraceEventContext & context) const
 FirstErrorTracker::FirstErrorTracker()
     : value_(ErrorCodeValue::Success)
 {
+    static_assert(alignof(FirstErrorTracker) >= std::atomic_ref<ErrorCodeValue::Enum>::required_alignment);
+}
+
+ErrorCodeValue::Enum FirstErrorTracker::ReadValue() const
+{
+    return std::atomic_ref(value_).load();
+}
+
+void FirstErrorTracker::Update(ErrorCode newValue)
+{
+    auto expected = ErrorCodeValue::Success;
+    std::atomic_ref(value_).compare_exchange_strong(expected, newValue.ReadValue());
 }

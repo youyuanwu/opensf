@@ -11,12 +11,13 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Throw.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 Common::StringLiteral const TraceType("IntrusivePtrTest");
 
@@ -57,9 +58,15 @@ namespace Common
         };
     };
 
-    BOOST_FIXTURE_TEST_SUITE(IntrusivePtrTestSuite,IntrusivePtrTest)
+    namespace IntrusivePtrTestSuite
+    {
+    struct Cases : IntrusivePtrTest
+    {
+        void SmokeTest();
+        void Nullptr_comparison();
+    };
 
-    BOOST_AUTO_TEST_CASE(SmokeTest)
+    void Cases::SmokeTest()
     {
         auto p = make_intrusive<simple>();
         auto q = make_intrusive<basic_ref_counted>();
@@ -138,18 +145,24 @@ namespace Common
 
     }
 
-    BOOST_AUTO_TEST_CASE(Nullptr_comparison)
+    void Cases::Nullptr_comparison()
     {
         std::shared_ptr<int> foo = std::make_shared<int>(5);
 
         coding_error_assert(foo != nullptr);
         coding_error_assert(nullptr != foo);
-        VERIFY_IS_FALSE(foo == nullptr);
-        VERIFY_IS_FALSE(foo == nullptr);
+        expect(!(foo == nullptr)) << fatal;
+        expect(!(foo == nullptr)) << fatal;
 
         coding_error_assert((foo == nullptr) == (!foo));
         coding_error_assert((foo != nullptr) == (!!foo));
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"IntrusivePtrTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "IntrusivePtrTestSuite/SmokeTest"_test = [] { Cases().SmokeTest(); };
+        "IntrusivePtrTestSuite/Nullptr_comparison"_test = [] { Cases().Nullptr_comparison(); };
+    };
+    }
 }

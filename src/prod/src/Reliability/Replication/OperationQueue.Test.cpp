@@ -10,11 +10,12 @@
 #include "QueryTypes.h"
 #include "ComTestOperation.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
  
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -70,8 +71,8 @@ namespace ReplicationUnitTest
 
             lastSN_ -= numberOfDroppedOperation;
             CheckEnqueue(lastSN, capacityChange, initialCapacityChangeCount, static_cast<size_t>(cleanedCompletedItems), itemsEnqueued, initialMapSize - static_cast<size_t>(numberOfDroppedOperation));
-            if ((ULONGLONG)-1 != totalMemorySize) VERIFY_ARE_EQUAL(queue_.TotalMemorySize, totalMemorySize);
-            if ((ULONGLONG)-1 != completedMemorySize) VERIFY_ARE_EQUAL(queue_.CompletedMemorySize, completedMemorySize);
+            if ((ULONGLONG)-1 != totalMemorySize) expect(queue_.TotalMemorySize == totalMemorySize) << fatal;
+            if ((ULONGLONG)-1 != completedMemorySize) expect(queue_.CompletedMemorySize == completedMemorySize) << fatal;
         }
 
         void Enqueue(FABRIC_SEQUENCE_NUMBER numberOfOperations, FABRIC_SEQUENCE_NUMBER lastSN, bool capacityChange, FABRIC_SEQUENCE_NUMBER cleanedCompletedItems, ULONGLONG totalMemorySize=(ULONGLONG)-1, ULONGLONG completedMemorySize=(ULONGLONG)-1)
@@ -93,8 +94,8 @@ namespace ReplicationUnitTest
             }
             
             CheckEnqueue(lastSN, capacityChange, initialCapacityChangeCount, static_cast<size_t>(cleanedCompletedItems), itemsEnqueued, initialMapSize);
-            if ((ULONGLONG)-1 != totalMemorySize) VERIFY_ARE_EQUAL(queue_.TotalMemorySize, totalMemorySize);
-            if ((ULONGLONG)-1 != completedMemorySize) VERIFY_ARE_EQUAL(queue_.CompletedMemorySize, completedMemorySize);
+            if ((ULONGLONG)-1 != totalMemorySize) expect(queue_.TotalMemorySize == totalMemorySize) << fatal;
+            if ((ULONGLONG)-1 != completedMemorySize) expect(queue_.CompletedMemorySize == completedMemorySize) << fatal;
         }
                 
         void Complete(FABRIC_SEQUENCE_NUMBER numberOfOperations, FABRIC_SEQUENCE_NUMBER nextToBeCompletedSN, bool capacityChange, ULONGLONG totalMemorySize=(ULONGLONG)-1, ULONGLONG completedMemorySize=(ULONGLONG)-1)
@@ -129,13 +130,13 @@ namespace ReplicationUnitTest
             }
             
             CheckQueue();
-            VERIFY_ARE_EQUAL(queue_.NextToBeCompletedSequenceNumber, nextToBeCompletedSN);
+            expect(queue_.NextToBeCompletedSequenceNumber == nextToBeCompletedSN) << fatal;
             if (cleanOnComplete_)
             {
                 CheckCapacityChange(capacityChange, initialCapacityChangeCount);
             }
-            if ((ULONGLONG)-1 != totalMemorySize) VERIFY_ARE_EQUAL(queue_.TotalMemorySize, totalMemorySize);
-            if ((ULONGLONG)-1 != completedMemorySize) VERIFY_ARE_EQUAL(queue_.CompletedMemorySize, completedMemorySize);
+            if ((ULONGLONG)-1 != totalMemorySize) expect(queue_.TotalMemorySize == totalMemorySize) << fatal;
+            if ((ULONGLONG)-1 != completedMemorySize) expect(queue_.CompletedMemorySize == completedMemorySize) << fatal;
         }
 
         void Commit(FABRIC_SEQUENCE_NUMBER numberOfOperations, FABRIC_SEQUENCE_NUMBER lastCommittedSN)
@@ -148,7 +149,7 @@ namespace ReplicationUnitTest
             }
             
             CheckQueue();
-            VERIFY_ARE_EQUAL(queue_.LastCommittedSequenceNumber, lastCommittedSN - 1);
+            expect(queue_.LastCommittedSequenceNumber == lastCommittedSN - 1) << fatal;
         }
 
         void Commit(FABRIC_SEQUENCE_NUMBER lastCommittedSN)
@@ -162,7 +163,7 @@ namespace ReplicationUnitTest
             }
             
             CheckQueue();
-            VERIFY_ARE_EQUAL(queue_.LastCommittedSequenceNumber, lastCommittedSN - 1);
+            expect(queue_.LastCommittedSequenceNumber == lastCommittedSN - 1) << fatal;
         }
 
         void Complete(bool capacityChange, bool expectSuccess = true)
@@ -195,7 +196,7 @@ namespace ReplicationUnitTest
             }
             else
             {
-                VERIFY_IS_FALSE(expectSuccess, L"Complete should fail");
+                expect(!(expectSuccess)) << "Complete should fail" << fatal;
             }
             
             CheckQueue();
@@ -211,7 +212,7 @@ namespace ReplicationUnitTest
             CheckQueue();
             if (capacityChange)
             {
-                VERIFY_ARE_NOT_EQUAL(initialCapacityChangeCount, queue_.CapacityChangeCount);
+                expect(initialCapacityChangeCount != queue_.CapacityChangeCount) << fatal;
             }
         }     
 
@@ -251,7 +252,7 @@ namespace ReplicationUnitTest
         {
             // Since the cleanup callback is executed async, wait some time if needed
             Trace.WriteInfo(OperationQueueSource, "Check that dataMap size is {0}", expectedSize);
-            VERIFY_ARE_EQUAL(dataMap_.size(), expectedSize);
+            expect(dataMap_.size() == expectedSize) << fatal;
         }
 
         void RemoveOperation(FABRIC_SEQUENCE_NUMBER sequenceNumber)
@@ -272,10 +273,10 @@ namespace ReplicationUnitTest
             Trace.WriteInfo(OperationQueueSource, "Queue: {0}. Capacity: {1} -> {2}, {3} changes",
                 queue_, queue_.Capacity, queue_.ConvergentCapacity, queue_.CapacityChangeCount);
 
-            VERIFY_ARE_EQUAL(queue_.LastRemovedSequenceNumber, firstAvailableCompletedSN_);
-            VERIFY_ARE_EQUAL(queue_.NextToBeCompletedSequenceNumber, nextToBeCompletedSN_);
-            VERIFY_ARE_EQUAL(queue_.LastSequenceNumber, lastSN_);
-            VERIFY_ARE_EQUAL(queue_.LastCommittedSequenceNumber, lastCommittedSN_);
+            expect(queue_.LastRemovedSequenceNumber == firstAvailableCompletedSN_) << fatal;
+            expect(queue_.NextToBeCompletedSequenceNumber == nextToBeCompletedSN_) << fatal;
+            expect(queue_.LastSequenceNumber == lastSN_) << fatal;
+            expect(queue_.LastCommittedSequenceNumber == lastCommittedSN_) << fatal;
         }
 
         void CreateOperationAndEnqueue(FABRIC_SEQUENCE_NUMBER sequenceNumber, int opSize, size_t & itemsEnqueued)
@@ -306,7 +307,7 @@ namespace ReplicationUnitTest
                         queue_, sequenceNumber, config_->MaxSecondaryReplicationQueueSize, 
                         queue_.LastRemovedSequenceNumber, sequenceNumber,
                         queue_.Capacity, queue_.ConvergentCapacity);
-                    VERIFY_FAIL(L"Enqueue succeeded when it should have failed.");
+                    expect(false) << "Enqueue succeeded when it should have failed." << fatal;
                 }
             }
             else
@@ -320,7 +321,7 @@ namespace ReplicationUnitTest
                         queue_, sequenceNumber, config_->MaxSecondaryReplicationQueueSize, 
                         queue_.LastRemovedSequenceNumber, sequenceNumber,
                         queue_.Capacity, queue_.ConvergentCapacity);
-                    VERIFY_FAIL(L"Enqueue failed when it should have succeeded.");
+                    expect(false) << "Enqueue failed when it should have succeeded." << fatal;
                 }
             }
         }
@@ -336,7 +337,7 @@ namespace ReplicationUnitTest
             }
 
             CheckQueue();
-            VERIFY_ARE_EQUAL(queue_.LastSequenceNumber, lastSN - 1);
+            expect(queue_.LastSequenceNumber == lastSN - 1) << fatal;
             CheckCapacityChange(capacityChange, initialCapacityChangeCount);
         }
 
@@ -345,11 +346,11 @@ namespace ReplicationUnitTest
             if (capacityChange)
             {
                 // The capacities are different (smaller/bigger if shrink/expand occurred)
-                VERIFY_ARE_NOT_EQUAL(initialCapacityChangeCount, queue_.CapacityChangeCount);
+                expect(initialCapacityChangeCount != queue_.CapacityChangeCount) << fatal;
             }
             else
             {
-                VERIFY_ARE_EQUAL(initialCapacityChangeCount, queue_.CapacityChangeCount);
+                expect(initialCapacityChangeCount == queue_.CapacityChangeCount) << fatal;
             }
         }
 
@@ -373,8 +374,8 @@ namespace ReplicationUnitTest
     class TestOperationQueue
     {
     protected:
-        TestOperationQueue() { BOOST_REQUIRE(Setup()); }
-        TEST_CLASS_SETUP(Setup);
+        TestOperationQueue() { expect(Setup()) << fatal; }
+        bool Setup();
 
         void TestInOrderOperations(bool cleanOnComplete);
 
@@ -385,29 +386,46 @@ namespace ReplicationUnitTest
         REConfigSPtr config_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestOperationQueueSuite,TestOperationQueue)
+    namespace TestOperationQueueSuite
+    {
+    struct Cases : TestOperationQueue
+    {
+        void TestInOrderOperations1();
+        void TestInOrderOperations2();
+        void TestOutOfOrderOperations1();
+        void TestOutOfOrderOperations2();
+        void TestOperationNotCleanedupWhenNotNeeded();
+        void TestPowerOf2Computations();
+        void TestEnqueueOperationsWithMemoryLimit();
+        void TestEnqueueOperationsWithMemoryLimitNoSizeLimit();
+        void TestEnqueueOperations();
+        void TestCompleteBeforeCommit();
+        void TestAverageComputationMacro();
+        void TestQueryResult();
+        void TestSecondaryQueueTrim();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestInOrderOperations1)
+    void Cases::TestInOrderOperations1()
     {
         TestInOrderOperations(true);
     }
 
-    BOOST_AUTO_TEST_CASE(TestInOrderOperations2)
+    void Cases::TestInOrderOperations2()
     {
         TestInOrderOperations(false);
     }
 
-    BOOST_AUTO_TEST_CASE(TestOutOfOrderOperations1)
+    void Cases::TestOutOfOrderOperations1()
     {
         TestOutOfOrderOperations(true);
     }
 
-    BOOST_AUTO_TEST_CASE(TestOutOfOrderOperations2)
+    void Cases::TestOutOfOrderOperations2()
     {
         TestOutOfOrderOperations(false);
     }
  
-    BOOST_AUTO_TEST_CASE(TestOperationNotCleanedupWhenNotNeeded)
+    void Cases::TestOperationNotCleanedupWhenNotNeeded()
     {
         // This test case is for checking if the operation queue cleans up operations even though there is capacity in the queue to allow for more operations to be buffered
 
@@ -432,14 +450,14 @@ namespace ReplicationUnitTest
         queue.Enqueue(1, startSeq + 3, true /*capacityChange*/, 0 /*cleanedCompletedItems*/, 300 /*totalMemorySize*/, 200 /*completedMemorySize*/);
     }
 
-    BOOST_AUTO_TEST_CASE(TestPowerOf2Computations)
+    void Cases::TestPowerOf2Computations()
     {
-        VERIFY_ARE_EQUAL(OperationQueue::GetCeilingPowerOf2(1 << 3), 1 << 3, L"100 is the closest power of 2 from 100");
-        VERIFY_ARE_EQUAL(OperationQueue::GetCeilingPowerOf2((1 << 4) + (1 << 6) + 1), 1 << 7, L"10000000 is the closest ceiling power of 2 from 1010001");
-        VERIFY_ARE_EQUAL(OperationQueue::GetCeilingPowerOf2((1 << 10) + (1 << 9) + (1 << 2)), 1 << 11, L"1<<11 is the closest ceiling power of 2 from 1100000100");
+        expect(OperationQueue::GetCeilingPowerOf2(1 << 3) == 1 << 3) << "100 is the closest power of 2 from 100" << fatal;
+        expect(OperationQueue::GetCeilingPowerOf2((1 << 4) + (1 << 6) + 1) == 1 << 7) << "10000000 is the closest ceiling power of 2 from 1010001" << fatal;
+        expect(OperationQueue::GetCeilingPowerOf2((1 << 10) + (1 << 9) + (1 << 2)) == 1 << 11) << "1<<11 is the closest ceiling power of 2 from 1100000100" << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestEnqueueOperationsWithMemoryLimit)
+    void Cases::TestEnqueueOperationsWithMemoryLimit()
     {
         FABRIC_SEQUENCE_NUMBER startSeq = 10;//Random().Next(1, 100);
         int initial = 4;
@@ -505,7 +523,7 @@ namespace ReplicationUnitTest
         config_->MaxSecondaryReplicationQueueMemorySize = 0;
     }
 
-    BOOST_AUTO_TEST_CASE(TestEnqueueOperationsWithMemoryLimitNoSizeLimit)
+    void Cases::TestEnqueueOperationsWithMemoryLimitNoSizeLimit()
     {
         FABRIC_SEQUENCE_NUMBER startSeq = 10;//Random().Next(1, 100);
         int initial = 4;
@@ -548,7 +566,7 @@ namespace ReplicationUnitTest
         config_->MaxSecondaryReplicationQueueMemorySize = 0;
     }
 
-    BOOST_AUTO_TEST_CASE(TestEnqueueOperations)
+    void Cases::TestEnqueueOperations()
     {
         FABRIC_SEQUENCE_NUMBER startSeq = 10;
         int initial = 4;
@@ -611,7 +629,7 @@ namespace ReplicationUnitTest
         queue.DiscardPendingOperations(true);
     }
 
-    BOOST_AUTO_TEST_CASE(TestCompleteBeforeCommit)
+    void Cases::TestCompleteBeforeCommit()
     {
         OperationQueueWrapper queue(config_, 1, false, false);
         queue.Enqueue(1, 2, false, 0 /*cleanedCompletedItems*/);
@@ -621,7 +639,7 @@ namespace ReplicationUnitTest
         queue.ClearCompleted();
     }
 
-    BOOST_AUTO_TEST_CASE(TestAverageComputationMacro)
+    void Cases::TestAverageComputationMacro()
     {
         // Case 1: Monotonically increasing average
         {
@@ -631,23 +649,23 @@ namespace ReplicationUnitTest
 
             DateTime start = now - TimeSpan::FromSeconds(1);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(1));
+            expect(currentAvg == TimeSpan::FromSeconds(1)) << fatal;
 
             start = now - TimeSpan::FromSeconds(3);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(2));
+            expect(currentAvg == TimeSpan::FromSeconds(2)) << fatal;
 
             start = now - TimeSpan::FromSeconds(5);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(3));
+            expect(currentAvg == TimeSpan::FromSeconds(3)) << fatal;
 
             start = now - TimeSpan::FromSeconds(7);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(4));
+            expect(currentAvg == TimeSpan::FromSeconds(4)) << fatal;
 
             start = now - TimeSpan::FromSeconds(9);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(5));
+            expect(currentAvg == TimeSpan::FromSeconds(5)) << fatal;
         }
 
         // Case 2: Monotonically decreasing average
@@ -658,23 +676,23 @@ namespace ReplicationUnitTest
 
             StopwatchTime start = now - TimeSpan::FromSeconds(5);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(5));
+            expect(currentAvg == TimeSpan::FromSeconds(5)) << fatal;
 
             start = now - TimeSpan::FromSeconds(3);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(4));
+            expect(currentAvg == TimeSpan::FromSeconds(4)) << fatal;
 
             start = now - TimeSpan::FromSeconds(1);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(3));
+            expect(currentAvg == TimeSpan::FromSeconds(3)) << fatal;
 
             start = now - TimeSpan::FromSeconds(1);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromMilliseconds(2500));
+            expect(currentAvg == TimeSpan::FromMilliseconds(2500)) << fatal;
 
             start = now - TimeSpan::FromSeconds(1);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromMilliseconds(2200));
+            expect(currentAvg == TimeSpan::FromMilliseconds(2200)) << fatal;
         }
 
         // Case 3: Increase and Decrease
@@ -685,32 +703,32 @@ namespace ReplicationUnitTest
 
             StopwatchTime start = now - TimeSpan::FromSeconds(1);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(1));
+            expect(currentAvg == TimeSpan::FromSeconds(1)) << fatal;
 
             start = now - TimeSpan::FromSeconds(2);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromMilliseconds(1500));
+            expect(currentAvg == TimeSpan::FromMilliseconds(1500)) << fatal;
 
             start = now - TimeSpan::FromSeconds(1);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg > TimeSpan::FromMilliseconds(1333) && currentAvg <= TimeSpan::FromMilliseconds(1334));
+            expect(currentAvg > TimeSpan::FromMilliseconds(1333) && currentAvg <= TimeSpan::FromMilliseconds(1334)) << fatal;
 
             start = now - TimeSpan::FromSeconds(2);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromMilliseconds(1500));
+            expect(currentAvg == TimeSpan::FromMilliseconds(1500)) << fatal;
 
             start = now - TimeSpan::FromSeconds(0);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromMilliseconds(1200));
+            expect(currentAvg == TimeSpan::FromMilliseconds(1200)) << fatal;
 
             start = now - TimeSpan::FromSeconds(114);
             UpdateAverageTime(now.Ticks - start.Ticks, currentAvg, numberOfOperations);
-            VERIFY_IS_TRUE(currentAvg == TimeSpan::FromSeconds(20));
+            expect(currentAvg == TimeSpan::FromSeconds(20)) << fatal;
         }
 
     }
 
-    BOOST_AUTO_TEST_CASE(TestQueryResult)
+    void Cases::TestQueryResult()
     {
         // Use Large LSN's to ensure no round off errors or overflows during percentage calculations
         Common::ScopedHeap heap;
@@ -730,7 +748,7 @@ namespace ReplicationUnitTest
             FABRIC_REPLICATOR_QUEUE_STATUS publicResult;
             result.ToPublicApi(heap, publicResult);
             DWORD expected = 50;
-            VERIFY_ARE_EQUAL(expected, publicResult.QueueUtilizationPercentage);
+            expect(expected == publicResult.QueueUtilizationPercentage) << fatal;
         }
         
         Trace.WriteInfo(OperationQueueSource, "Test 2 - 12% queue full on secondary");
@@ -751,7 +769,7 @@ namespace ReplicationUnitTest
             FABRIC_REPLICATOR_QUEUE_STATUS publicResult;
             result.ToPublicApi(heap, publicResult);
             DWORD expected = 12;
-            VERIFY_ARE_EQUAL(expected, publicResult.QueueUtilizationPercentage);
+            expect(expected == publicResult.QueueUtilizationPercentage) << fatal;
         }
         
         Trace.WriteInfo(OperationQueueSource, "Test 3 - 100% queue full on primary");
@@ -769,7 +787,7 @@ namespace ReplicationUnitTest
             FABRIC_REPLICATOR_QUEUE_STATUS publicResult;
             result.ToPublicApi(heap, publicResult);
             DWORD expected = 100;
-            VERIFY_ARE_EQUAL(expected, publicResult.QueueUtilizationPercentage);
+            expect(expected == publicResult.QueueUtilizationPercentage) << fatal;
         }
 
         Trace.WriteInfo(OperationQueueSource, "Test 4 - 100% queue full on secondary");
@@ -788,7 +806,7 @@ namespace ReplicationUnitTest
             FABRIC_REPLICATOR_QUEUE_STATUS publicResult;
             result.ToPublicApi(heap, publicResult);
             DWORD expected = 100;
-            VERIFY_ARE_EQUAL(expected, publicResult.QueueUtilizationPercentage);
+            expect(expected == publicResult.QueueUtilizationPercentage) << fatal;
         }
         
         Trace.WriteInfo(OperationQueueSource, "Test 5 - 0% queue full on secondary with only completed items");
@@ -808,7 +826,7 @@ namespace ReplicationUnitTest
             FABRIC_REPLICATOR_QUEUE_STATUS publicResult;
             result.ToPublicApi(heap, publicResult);
             DWORD expected = 0;
-            VERIFY_ARE_EQUAL(expected, publicResult.QueueUtilizationPercentage);
+            expect(expected == publicResult.QueueUtilizationPercentage) << fatal;
         }
 
         Trace.WriteInfo(OperationQueueSource, "Test 6 - queue memory vs operation count 50% on primary");
@@ -826,7 +844,7 @@ namespace ReplicationUnitTest
             FABRIC_REPLICATOR_QUEUE_STATUS publicResult;
             result.ToPublicApi(heap, publicResult);
             DWORD expected = 50; // even though number of operations is only 25% of queue full size, the memory consumes 50%
-            VERIFY_ARE_EQUAL(expected, publicResult.QueueUtilizationPercentage);
+            expect(expected == publicResult.QueueUtilizationPercentage) << fatal;
         }
 
         Trace.WriteInfo(OperationQueueSource, "Test 7 - 75% queue full on secondary due to memory and not number of ops");
@@ -844,7 +862,7 @@ namespace ReplicationUnitTest
             FABRIC_REPLICATOR_QUEUE_STATUS publicResult;
             result.ToPublicApi(heap, publicResult);
             DWORD expected = 75; // even though there is only 1 operation, memory consumption has reached 75%
-            VERIFY_ARE_EQUAL(expected, publicResult.QueueUtilizationPercentage);
+            expect(expected == publicResult.QueueUtilizationPercentage) << fatal;
         }
 
         Trace.WriteInfo(OperationQueueSource, "Test 8 - 37% queue full on secondary due to memory and not number of ops when there are completed items remaining in queue");
@@ -867,11 +885,11 @@ namespace ReplicationUnitTest
             FABRIC_REPLICATOR_QUEUE_STATUS publicResult;
             result.ToPublicApi(heap, publicResult);
             DWORD expected = 37; // even though there is only 1 operation, memory consumption has reached 37%
-            VERIFY_ARE_EQUAL(expected, publicResult.QueueUtilizationPercentage);
+            expect(expected == publicResult.QueueUtilizationPercentage) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestSecondaryQueueTrim)
+    void Cases::TestSecondaryQueueTrim()
     {
         Trace.WriteInfo(OperationQueueSource, "Test 1 - Trim items based on operation count");
         {
@@ -889,23 +907,23 @@ namespace ReplicationUnitTest
             queue.Enqueue(8, startLSN + 8, 1024, true/*capacityChange*/, false);
             queue.Commit(8, startLSN + 8);
             
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 0);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 0) << fatal;
 
             queue.Complete(1, 2, false/*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(3, 5, false/*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(1, 6, false /*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 2);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 2) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(true /*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 5);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 5) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             config_->MaxPrimaryReplicationQueueSize = 0;
             config_->InitialReplicationQueueSize = 0;
@@ -927,23 +945,23 @@ namespace ReplicationUnitTest
             queue.Enqueue(8, startLSN + 8, 1024, true/*capacityChange*/, false);
             queue.Commit(8, startLSN + 8);
             
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 0);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 0) << fatal;
 
             queue.Complete(1, 2, false/*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(3, 5, false/*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(1, 6, false /*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(true /*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             config_->MaxPrimaryReplicationQueueSize = 0;
             config_->InitialReplicationQueueSize = 0;
@@ -965,30 +983,47 @@ namespace ReplicationUnitTest
             queue.Enqueue(8, startLSN + 8, 1024, true/*capacityChange*/, false);
             queue.Commit(8, startLSN + 8);
             
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 0);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 0) << fatal;
 
             queue.Complete(1, 2, false/*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(3, 5, false/*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(1, 6, false /*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             queue.Complete(true /*capacityChange*/);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.FirstAvailableCompletedSequenceNumber, 1);
-            VERIFY_ARE_EQUAL(queue.InnerQueue.LastSequenceNumber, 8);
+            expect(queue.InnerQueue.FirstAvailableCompletedSequenceNumber == 1) << fatal;
+            expect(queue.InnerQueue.LastSequenceNumber == 8) << fatal;
 
             config_->MaxPrimaryReplicationQueueSize = 0;
             config_->InitialReplicationQueueSize = 0;
         }
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestOperationQueueSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestOperationQueueSuite/TestInOrderOperations1"_test = [] { Cases().TestInOrderOperations1(); };
+        "TestOperationQueueSuite/TestInOrderOperations2"_test = [] { Cases().TestInOrderOperations2(); };
+        "TestOperationQueueSuite/TestOutOfOrderOperations1"_test = [] { Cases().TestOutOfOrderOperations1(); };
+        "TestOperationQueueSuite/TestOutOfOrderOperations2"_test = [] { Cases().TestOutOfOrderOperations2(); };
+        "TestOperationQueueSuite/TestOperationNotCleanedupWhenNotNeeded"_test = [] { Cases().TestOperationNotCleanedupWhenNotNeeded(); };
+        "TestOperationQueueSuite/TestPowerOf2Computations"_test = [] { Cases().TestPowerOf2Computations(); };
+        "TestOperationQueueSuite/TestEnqueueOperationsWithMemoryLimit"_test = [] { Cases().TestEnqueueOperationsWithMemoryLimit(); };
+        "TestOperationQueueSuite/TestEnqueueOperationsWithMemoryLimitNoSizeLimit"_test = [] { Cases().TestEnqueueOperationsWithMemoryLimitNoSizeLimit(); };
+        "TestOperationQueueSuite/TestEnqueueOperations"_test = [] { Cases().TestEnqueueOperations(); };
+        "TestOperationQueueSuite/TestCompleteBeforeCommit"_test = [] { Cases().TestCompleteBeforeCommit(); };
+        "TestOperationQueueSuite/TestAverageComputationMacro"_test = [] { Cases().TestAverageComputationMacro(); };
+        "TestOperationQueueSuite/TestQueryResult"_test = [] { Cases().TestQueryResult(); };
+        "TestOperationQueueSuite/TestSecondaryQueueTrim"_test = [] { Cases().TestSecondaryQueueTrim(); };
+    };
+    }
 
     bool TestOperationQueue::Setup()
     {

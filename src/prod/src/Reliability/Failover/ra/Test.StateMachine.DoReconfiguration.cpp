@@ -3,16 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "ServiceModel/PublicFabricTypes.h"
 #include "FailoverUnitReconfigurationStage.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 using namespace Common;
 using namespace Reliability;
@@ -27,11 +29,34 @@ class TestStateMachine_DoReconfiguration : public StateMachineTestBase
 protected:
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_DoReconfigurationSuite, TestStateMachine_DoReconfiguration)
+namespace TestStateMachine_DoReconfigurationSuite
+{
+struct Cases : TestStateMachine_DoReconfiguration
+{
+    void DoReconfigurationClearsSenderNode_ScenarioTest();
+    void DoReconfiguration_NullFT_CreatesReplica();
+    void DroppedReplica_DoReconfiguration_UpdatesInstance();
+    void DeletedReplica_DoReconfiguration_UpdatesInstanceAndClearsDelete();
+    void DeletedReplica_DoReconfiguration_Stale_DoesNotUpdateInstance();
+    void DoReconfigurationDoesNotSendDuplicateUCMessage();
+    void EpochShouldBeUpdatedOnDoReconfigurationWhenLocalReplicaIsClosed();
+    void DoReconfigurationAfterChangeConfigurationReplyShouldNotForwardMessage();
+    void DoReconfigurationAfterSwapForwardsMessage();
+    void DoReconfigurationAfterCatchupIsCancelledDoesNotForwardMessage();
+    void DoReconfigurationAfterRAReportFault();
+    void DoReconfigurationAfterChangeConfiguration();
+    void DoReconfigurationAfterAbortSwapMovesToPhase2();
+    void DoReconfigurationAfterAbortCompletesMovesToPhase1();
+    void DoReconfigurationIfFirstSwapPrimaryIsDroppedAndTheNewPrimaryGoesDown();
+    void DoReconfigurationAfterGetLSNAndChangeConfiguration();
+    void DoReconfigurationAddSecondaryTest();
+    void DoReconfigurationSwapSecondaryIBAsSBMarksDropPending();
+};
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationClearsSenderNode_ScenarioTest)
+void Cases::DoReconfigurationClearsSenderNode_ScenarioTest()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1] [N/N/P RD U N F 2:1] [N/N/S RD U N F 3:1]");
 
@@ -43,7 +68,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationClearsSenderNode_ScenarioTest)
     Verify::AreEqual(ReconfigurationAgent::InvalidNode, ft.SenderNode, L"SenderNode");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfiguration_NullFT_CreatesReplica)
+void Cases::DoReconfiguration_NullFT_CreatesReplica()
 {
     // The fm may send doreconfig to a replica that does not exist on the node
     // example: fm send add replica to primary and primary got dropped
@@ -56,7 +81,7 @@ BOOST_AUTO_TEST_CASE(DoReconfiguration_NullFT_CreatesReplica)
     Test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false | {SP1 000/000/433 [N/N/N DD D 1:1 n]}");
 }
 
-BOOST_AUTO_TEST_CASE(DroppedReplica_DoReconfiguration_UpdatesInstance)
+void Cases::DroppedReplica_DoReconfiguration_UpdatesInstance()
 {
     /*
         5132079
@@ -79,7 +104,7 @@ BOOST_AUTO_TEST_CASE(DroppedReplica_DoReconfiguration_UpdatesInstance)
     Test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false | {SP1 000/000/513 [N/N/N DD D 1:1:4:1 n]}");
 }
 
-BOOST_AUTO_TEST_CASE(DeletedReplica_DoReconfiguration_UpdatesInstanceAndClearsDelete)
+void Cases::DeletedReplica_DoReconfiguration_UpdatesInstanceAndClearsDelete()
 {
     /*
         Similar to the above scenario except that the replica is deleted on the node
@@ -93,7 +118,7 @@ BOOST_AUTO_TEST_CASE(DeletedReplica_DoReconfiguration_UpdatesInstanceAndClearsDe
     Test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false | {SP1 000/000/513 [N/N/N DD D 1:1:4:1 n]}");
 }
 
-BOOST_AUTO_TEST_CASE(DeletedReplica_DoReconfiguration_Stale_DoesNotUpdateInstance)
+void Cases::DeletedReplica_DoReconfiguration_Stale_DoesNotUpdateInstance()
 {
     /*
         Similar to the above scenario except that the replica is deleted on the node
@@ -107,7 +132,7 @@ BOOST_AUTO_TEST_CASE(DeletedReplica_DoReconfiguration_Stale_DoesNotUpdateInstanc
     Test.ValidateNoFMMessages();
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationDoesNotSendDuplicateUCMessage)
+void Cases::DoReconfigurationDoesNotSendDuplicateUCMessage()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/S RD U N F 3:1]");
 
@@ -121,7 +146,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationDoesNotSendDuplicateUCMessage)
     Test.ValidateRAPMessage<MessageType::UpdateConfiguration>(L"SP1", L"411/412 [P/P RD U 1:1] [P/P RD U 1:1] [S/S RD D 2:1] [S/I RD D 3:1] C");
 }
 
-BOOST_AUTO_TEST_CASE(EpochShouldBeUpdatedOnDoReconfigurationWhenLocalReplicaIsClosed)
+void Cases::EpochShouldBeUpdatedOnDoReconfigurationWhenLocalReplicaIsClosed()
 {
     /*
 RA on node 3:131084654251651870 start processing message DoReconfiguration [4cc882fe-df20-44b8-a0a6-d03b7dec555c:16027186] with body
@@ -139,7 +164,7 @@ FT:
     Test.ValidateFT(L"SP1", L"C None 000/000/999 3:1 G");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAfterChangeConfigurationReplyShouldNotForwardMessage)
+void Cases::DoReconfigurationAfterChangeConfigurationReplyShouldNotForwardMessage()
 {
     /*
 
@@ -158,7 +183,7 @@ RA considers this as a DoReconfiguration message during swap primary where demot
     Test.ValidateFT(L"SP1", L"O None 411/000/522 1:1 CM [S/N/S RD U N F 1:1] [P/N/N DD D N F 2:1] [S/N/S RD U N F 3:1]");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAfterSwapForwardsMessage)
+void Cases::DoReconfigurationAfterSwapForwardsMessage()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 
@@ -171,7 +196,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationAfterSwapForwardsMessage)
     Test.ValidateRAMessage<MessageType::DoReconfiguration>(2);
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAfterCatchupIsCancelledDoesNotForwardMessage)
+void Cases::DoReconfigurationAfterCatchupIsCancelledDoesNotForwardMessage()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 
@@ -187,7 +212,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationAfterCatchupIsCancelledDoesNotForwardMessa
     Test.ValidateNoRAMessage();
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAfterRAReportFault)
+void Cases::DoReconfigurationAfterRAReportFault()
 {
 	Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/S RD U N F 3:1]");
 
@@ -223,7 +248,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationAfterRAReportFault)
 	Verify::AreEqual(FailoverUnitReconfigurationStage::Phase1_GetLSN, Test.GetFT(L"SP1").ReconfigurationStage, L"ReconfigStage");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAfterChangeConfiguration)
+void Cases::DoReconfigurationAfterChangeConfiguration()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1] [N/N/P RD U N F 2:1]");
 
@@ -239,7 +264,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationAfterChangeConfiguration)
     Test.ValidateFMMessage<MessageType::ChangeConfiguration>(L"SP1", L"411/422 [N/P RD U 1:1 -1 -1] [N/S IB U 2:2 2 4]");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAfterAbortSwapMovesToPhase2)
+void Cases::DoReconfigurationAfterAbortSwapMovesToPhase2()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 
@@ -257,7 +282,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationAfterAbortSwapMovesToPhase2)
     Test.ValidateNoRAMessage();
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAfterAbortCompletesMovesToPhase1)
+void Cases::DoReconfigurationAfterAbortCompletesMovesToPhase1()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 
@@ -275,7 +300,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationAfterAbortCompletesMovesToPhase1)
     Test.ValidateNoRAMessage();
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationIfFirstSwapPrimaryIsDroppedAndTheNewPrimaryGoesDown)
+void Cases::DoReconfigurationIfFirstSwapPrimaryIsDroppedAndTheNewPrimaryGoesDown()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
 
@@ -285,7 +310,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationIfFirstSwapPrimaryIsDroppedAndTheNewPrimar
     Verify::AreEqual(FailoverUnitReconfigurationStage::Phase2_Catchup, Test.GetFT(L"SP1").ReconfigurationStage, L"ReconfigStage");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAfterGetLSNAndChangeConfiguration)
+void Cases::DoReconfigurationAfterGetLSNAndChangeConfiguration()
 {
     // Regression test for 6873828
     Test.AddFT(L"SP1", L"O None 000/000/422 1:1 CM [N/N/P SB U N F 1:1] [N/N/S RD U N F 2:1] [N/N/S RD U N F 3:1]");
@@ -301,7 +326,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationAfterGetLSNAndChangeConfiguration)
     Test.DumpFT(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationAddSecondaryTest)
+void Cases::DoReconfigurationAddSecondaryTest()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/S DD D N F 3:1]");
 
@@ -310,7 +335,7 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationAddSecondaryTest)
     Test.DumpFT(L"SP1");
 }
 
-BOOST_AUTO_TEST_CASE(DoReconfigurationSwapSecondaryIBAsSBMarksDropPending)
+void Cases::DoReconfigurationSwapSecondaryIBAsSBMarksDropPending()
 {
     Test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/S IB U N F 3:1]");
 
@@ -319,7 +344,29 @@ BOOST_AUTO_TEST_CASE(DoReconfigurationSwapSecondaryIBAsSBMarksDropPending)
     Test.ValidateFT(L"SP1", L"O Phase0_Demote 411/000/422 {411:0} 1:1 CMN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1] [S/N/S IB D N R 3:1]");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_DoReconfigurationSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationClearsSenderNode_ScenarioTest"_test = [] { Cases().DoReconfigurationClearsSenderNode_ScenarioTest(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfiguration_NullFT_CreatesReplica"_test = [] { Cases().DoReconfiguration_NullFT_CreatesReplica(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DroppedReplica_DoReconfiguration_UpdatesInstance"_test = [] { Cases().DroppedReplica_DoReconfiguration_UpdatesInstance(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DeletedReplica_DoReconfiguration_UpdatesInstanceAndClearsDelete"_test = [] { Cases().DeletedReplica_DoReconfiguration_UpdatesInstanceAndClearsDelete(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DeletedReplica_DoReconfiguration_Stale_DoesNotUpdateInstance"_test = [] { Cases().DeletedReplica_DoReconfiguration_Stale_DoesNotUpdateInstance(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationDoesNotSendDuplicateUCMessage"_test = [] { Cases().DoReconfigurationDoesNotSendDuplicateUCMessage(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/EpochShouldBeUpdatedOnDoReconfigurationWhenLocalReplicaIsClosed"_test = [] { Cases().EpochShouldBeUpdatedOnDoReconfigurationWhenLocalReplicaIsClosed(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAfterChangeConfigurationReplyShouldNotForwardMessage"_test = [] { Cases().DoReconfigurationAfterChangeConfigurationReplyShouldNotForwardMessage(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAfterSwapForwardsMessage"_test = [] { Cases().DoReconfigurationAfterSwapForwardsMessage(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAfterCatchupIsCancelledDoesNotForwardMessage"_test = [] { Cases().DoReconfigurationAfterCatchupIsCancelledDoesNotForwardMessage(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAfterRAReportFault"_test = [] { Cases().DoReconfigurationAfterRAReportFault(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAfterChangeConfiguration"_test = [] { Cases().DoReconfigurationAfterChangeConfiguration(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAfterAbortSwapMovesToPhase2"_test = [] { Cases().DoReconfigurationAfterAbortSwapMovesToPhase2(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAfterAbortCompletesMovesToPhase1"_test = [] { Cases().DoReconfigurationAfterAbortCompletesMovesToPhase1(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationIfFirstSwapPrimaryIsDroppedAndTheNewPrimaryGoesDown"_test = [] { Cases().DoReconfigurationIfFirstSwapPrimaryIsDroppedAndTheNewPrimaryGoesDown(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAfterGetLSNAndChangeConfiguration"_test = [] { Cases().DoReconfigurationAfterGetLSNAndChangeConfiguration(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationAddSecondaryTest"_test = [] { Cases().DoReconfigurationAddSecondaryTest(); };
+    "StateMachine/TestStateMachine_DoReconfigurationSuite/DoReconfigurationSwapSecondaryIBAsSBMarksDropPending"_test = [] { Cases().DoReconfigurationSwapSecondaryIBAsSBMarksDropPending(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

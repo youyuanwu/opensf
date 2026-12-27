@@ -10,12 +10,13 @@
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/WaitHandle.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "RouterTestHelper.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Transport;
 using namespace Common;
@@ -192,7 +193,7 @@ namespace Naming
                 {
                     auto iter = find_if(serviceNodes_.begin(), serviceNodes_.end(), 
                         [&](ServiceNodeEntry const & entry) -> bool { return entry.Range.Contains(nodeId); });
-                    VERIFY_IS_TRUE(iter != serviceNodes_.end());
+                    expect(iter != serviceNodes_.end()) << fatal;
                     messageProcessor = &(iter->MessageProcessor);
                            
                     if (find(blocking_.begin(), blocking_.end(), nodeId) == blocking_.end())
@@ -254,7 +255,7 @@ namespace Naming
                 
                     auto iter = pendingRequests_.find(AsyncOperation::Get<RouteAsyncOperation>(asyncOperation)->MessageId);
                 
-                    VERIFY_IS_TRUE(iter != pendingRequests_.end());
+                    expect(iter != pendingRequests_.end()) << fatal;
                     pendingRequests_.erase(iter);
 
                     if (closed_ && pendingRequests_.empty())

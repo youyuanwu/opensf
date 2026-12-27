@@ -6,11 +6,12 @@
 #include "Federation/NodeTypes.h"
 #include "Transport/MessageHeader.h"
 #include "Federation/FederationPartnerNodeHeader.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
@@ -22,47 +23,56 @@ namespace FederationUnitTests
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(RoutingTokenTestsSuite,RoutingTokenTests)
+    namespace RoutingTokenTestsSuite
+    {
+    struct Cases : RoutingTokenTests
+    {
+        void TestEmptyTokenConstructor();
+        void TestVersionIsCorrect();
+        void TestRangeArithmeticIsCorrect();
+        void TestAccept();
+        void AcceptThrow();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestEmptyTokenConstructor)
+    void Cases::TestEmptyTokenConstructor()
     {
         RoutingToken token = RoutingToken();
-        VERIFY_IS_TRUE(token.IsEmpty);
-        VERIFY_IS_TRUE(!token.IsFull);
-        VERIFY_IS_TRUE(token.Version == 0);
+        expect(token.IsEmpty) << fatal;
+        expect(!token.IsFull) << fatal;
+        expect(token.Version == 0) << fatal;
 
         RoutingToken token2 = token;
-        VERIFY_IS_TRUE(token2.IsEmpty);
-        VERIFY_IS_TRUE(!token2.IsFull);
-        VERIFY_IS_TRUE(token2.Version == 0);
+        expect(token2.IsEmpty) << fatal;
+        expect(!token2.IsFull) << fatal;
+        expect(token2.Version == 0) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(TestVersionIsCorrect)
+    void Cases::TestVersionIsCorrect()
     {
         RoutingToken token(NodeIdRange::Empty, 1);
-        VERIFY_IS_TRUE(token.Version == 1);
-        VERIFY_IS_TRUE(!token.IsRecoverySafe(0));
-        VERIFY_IS_TRUE(token.IsRecoverySafe(1));
+        expect(token.Version == 1) << fatal;
+        expect(!token.IsRecoverySafe(0)) << fatal;
+        expect(token.IsRecoverySafe(1)) << fatal;
 
         RoutingToken token1(NodeIdRange::Empty, 3ULL << sizeof(uint) * 8);
-        VERIFY_IS_TRUE(!token1.IsMergeSafe(1ULL << sizeof(uint) * 8));
-        VERIFY_IS_TRUE(token1.IsMergeSafe((3ULL << sizeof(uint) * 8) - 1));
+        expect(!token1.IsMergeSafe(1ULL << sizeof(uint) * 8)) << fatal;
+        expect(token1.IsMergeSafe((3ULL << sizeof(uint) * 8) - 1)) << fatal;
         token1.IncrementRecoveryVersion();
-        VERIFY_IS_TRUE(token1.Version == 4ULL << sizeof(uint) * 8);
+        expect(token1.Version == 4ULL << sizeof(uint) * 8) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestRangeArithmeticIsCorrect)
+    void Cases::TestRangeArithmeticIsCorrect()
     {
         NodeId middle(LargeInteger(4, 0));
         RoutingToken token(NodeIdRange(NodeId(LargeInteger(3, 3)), NodeId::MaxNodeId), 1);
-        VERIFY_IS_TRUE(token.Contains(middle));
+        expect(token.Contains(middle)) << fatal;
         RoutingToken token1(NodeIdRange(NodeId::MinNodeId, NodeId(LargeInteger(3, 2))), 1);
-        VERIFY_IS_TRUE(token.IsPredAdjacent(token1));
-        VERIFY_IS_TRUE(token1.IsSuccAdjacent(token));
+        expect(token.IsPredAdjacent(token1)) << fatal;
+        expect(token1.IsSuccAdjacent(token)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestAccept)
+    void Cases::TestAccept()
     {
         NodeId start1(LargeInteger(0, 7));
         NodeId end1(LargeInteger(1, 1));
@@ -76,17 +86,17 @@ namespace FederationUnitTests
         RoutingToken token4(NodeIdRange(start1, end1), 0);
         RoutingToken token5(NodeIdRange(start1, start1), 1);
 
-        VERIFY_IS_TRUE(token1.Accept(token2, NodeId(LargeInteger(9,2))));
-        VERIFY_IS_TRUE(token1.Range.Begin == start2);
-        VERIFY_IS_TRUE(token1.Range.End == end1);
-        VERIFY_IS_TRUE(token1.Accept(token3, NodeId(LargeInteger(1,3))));
-        VERIFY_IS_TRUE(token1.Range.Begin == start2);
-        VERIFY_IS_TRUE(token1.Range.End == end3);
-        VERIFY_IS_TRUE(!token2.Accept(token3, NodeId(LargeInteger(2,4))));
-        VERIFY_IS_TRUE(!token5.Accept(token3, NodeId(LargeInteger(9,2))));
+        expect(token1.Accept(token2, NodeId(LargeInteger(9,2)))) << fatal;
+        expect(token1.Range.Begin == start2) << fatal;
+        expect(token1.Range.End == end1) << fatal;
+        expect(token1.Accept(token3, NodeId(LargeInteger(1,3)))) << fatal;
+        expect(token1.Range.Begin == start2) << fatal;
+        expect(token1.Range.End == end3) << fatal;
+        expect(!token2.Accept(token3, NodeId(LargeInteger(2,4)))) << fatal;
+        expect(!token5.Accept(token3, NodeId(LargeInteger(9,2)))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AcceptThrow)
+    void Cases::AcceptThrow()
     {
         NodeId start1(LargeInteger(0, 7));
         NodeId end1(LargeInteger(1, 1));
@@ -94,10 +104,19 @@ namespace FederationUnitTests
         RoutingToken token2(NodeIdRange(start1, end1), 0);
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
-        VERIFY_THROWS(token2.Accept(token1, NodeId(LargeInteger(0, 8))), std::system_error); // microsoft::windows_error::assertion_failure
+        expect(boost::ut::throws<std::system_error>([&] { token2.Accept(token1, NodeId(LargeInteger(0, 8))); })) << fatal; // microsoft::windows_error::assertion_failure
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"RoutingTokenTestsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "RoutingTokenTestsSuite/TestEmptyTokenConstructor"_test = [] { Cases().TestEmptyTokenConstructor(); };
+        "RoutingTokenTestsSuite/TestVersionIsCorrect"_test = [] { Cases().TestVersionIsCorrect(); };
+        "RoutingTokenTestsSuite/TestRangeArithmeticIsCorrect"_test = [] { Cases().TestRangeArithmeticIsCorrect(); };
+        "RoutingTokenTestsSuite/TestAccept"_test = [] { Cases().TestAccept(); };
+        "RoutingTokenTestsSuite/AcceptThrow"_test = [] { Cases().AcceptThrow(); };
+    };
+    }
 
 //#pragma region Helper Methods
 //        const wstring prefix = L"addr_";

@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 #include "Common/EnumTrace.h"
 #include "RetryableErrorStateName.h"
 #include "RetryableErrorAction.h"
@@ -11,7 +11,7 @@
 #include "Common/Utility.h"
 #include "Reliability/Failover/FailoverPointers.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.config;
 import opensf.failover.ra.retry;
@@ -46,11 +46,17 @@ protected:
     }
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRetryableErrorStateThresholdCollectionSuite,TestRetryableErrorStateThresholdCollection)
+namespace TestRetryableErrorStateThresholdCollectionSuite
+{
+struct Cases : TestRetryableErrorStateThresholdCollection
+{
+    void VerifyDefaultsAreCorrect();
+};
 
-BOOST_AUTO_TEST_CASE(VerifyDefaultsAreCorrect)
+void Cases::VerifyDefaultsAreCorrect()
 {
     FailoverConfigContainer configWrapper;
 
@@ -65,6 +71,11 @@ BOOST_AUTO_TEST_CASE(VerifyDefaultsAreCorrect)
     Verify(configWrapper.Config, thresholdCollection, RetryableErrorStateName::ReplicaChangeRoleAtCatchup, INT_MAX, INT_MAX, 10, 2);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestRetryableErrorStateThresholdCollectionSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestRetryableErrorStateThresholdCollectionSuite/VerifyDefaultsAreCorrect"_test = [] { Cases().VerifyDefaultsAreCorrect(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

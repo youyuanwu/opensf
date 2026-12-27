@@ -812,7 +812,7 @@ void FailoverUnit::CatchupCompleted(
         /*
             Restart remote replicas which are up, in the config and in the ready state to take them through build as the primary has changed LSN after data loss
         */
-        for (auto & replica : replicaStore_.ConfigurationRemoteReplicas)
+        for (auto & replica : replicaStore_.ConfigurationRemoteReplicas())
         {
             if (replica.IsUp &&
                 replica.IsInConfiguration &&
@@ -961,7 +961,7 @@ void FailoverUnit::FinishDeactivate(ReplicaDescription const & ccReplica)
 
         reconfigState_.Reset();
 
-        replicaStore_.ConfigurationRemoteReplicas.Clear();
+        replicaStore_.ClearConfigurationRemoteReplicas();
     }
 }
 
@@ -1038,7 +1038,7 @@ void FailoverUnit::RefreshConfiguration(
 {
     bool useIncomingCCAsPC = configBody.FailoverUnitDescription.PreviousConfigurationEpoch.IsInvalid();
 
-    replicaStore_.ConfigurationRemoteReplicas.Clear();
+    replicaStore_.ClearConfigurationRemoteReplicas();
     PreviousConfigurationEpoch = useIncomingCCAsPC ? configBody.FailoverUnitDescription.CurrentConfigurationEpoch : configBody.FailoverUnitDescription.PreviousConfigurationEpoch;
     CurrentConfigurationEpoch = configBody.FailoverUnitDescription.CurrentConfigurationEpoch;
     
@@ -1756,7 +1756,7 @@ void FailoverUnit::UpdateReconfigurationEpochs(
     bool isReadyPrimary = LocalReplica.CurrentConfigurationRole == ReplicaRole::Primary && LocalReplica.IsReady;
     if (!isReadyPrimary)
     {
-        replicaStore_.ConfigurationRemoteReplicas.Clear();
+        replicaStore_.ClearConfigurationRemoteReplicas();
     }
 }
 
@@ -1940,7 +1940,7 @@ FailoverUnit::ReplicaPointerList FailoverUnit::GetReplicasToBeConsideredForGetLS
     // Helper function to get the list of replicas to be considered during getlsn
     ReplicaPointerList eligibleReplicas;
 
-    for (auto const & it : replicaStore_.ConfigurationReplicas)
+    for (auto const & it : replicaStore_.ConfigurationReplicas())
     {
         if (it.IsDropped)
         {
@@ -2225,7 +2225,7 @@ void FailoverUnit::UpdateStateAndSendGetLSNMessage(Infrastructure::StateMachineA
 {
     bool isSent = false;
 
-    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas)
+    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas())
     {
         if (!replica.IsInConfiguration)
         {
@@ -2290,7 +2290,7 @@ void FailoverUnit::StartPhase2CatchupOnFailover(
 
     UpdateLocalStateOnPhase2Catchup(executionContext);
 
-    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas)
+    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas())
     {
         replica.MessageStage = ReplicaMessageStage::None;
 
@@ -2627,7 +2627,7 @@ void FailoverUnit::UpdateStateAtPhase3Deactivate(Infrastructure::StateMachineAct
 {
     LocalReplica.IntermediateConfigurationRole = LocalReplica.CurrentConfigurationRole;
 
-    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas)
+    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas())
     {
         replica.IntermediateConfigurationRole = replica.CurrentConfigurationRole;
 
@@ -2652,7 +2652,7 @@ bool FailoverUnit::ShouldSkipPhase3Deactivate(FailoverUnitEntityExecutionContext
         return false;
     }
 
-    return ShouldSkipPhase3Deactivate(replicaStore_.ConfigurationReplicas);
+    return ShouldSkipPhase3Deactivate(replicaStore_);
 }
 
 bool FailoverUnit::SendPhase3DeactivateMessage(Replica const & replica, Infrastructure::StateMachineActionQueue & actionQueue) const
@@ -2759,7 +2759,7 @@ void FailoverUnit::UpdateStateAtPhase4Activate(StateMachineActionQueue &)
 {
     LocalReplica.IntermediateConfigurationRole = LocalReplica.CurrentConfigurationRole;
 
-    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas)
+    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas())
     {
         // reset message stage of both pc and cc
         replica.MessageStage = ReplicaMessageStage::None;
@@ -2938,7 +2938,7 @@ void FailoverUnit::FinishSwapPrimary(FailoverUnitEntityExecutionContext & execut
 
     reconfigState_.FinishDemote(executionContext.Clock);
 
-    for (auto & it : replicaStore_.ConfigurationRemoteReplicas)
+    for (auto & it : replicaStore_.ConfigurationRemoteReplicas())
     {
         TESTASSERT_IF(it.MessageStage != ReplicaMessageStage::None, "Message stage cannot be set at finish swap {0} {1}", it, *this);
         
@@ -3028,7 +3028,7 @@ ReconfigurationProgressStages::Enum FailoverUnit::CheckPhase1GetLSNProgress(int6
     ReplicaSetCountsAtGetLsn pcCounter;
     ReplicaSetCountsAtGetLsn ccCounter;
 
-    for (auto const & replica : replicaStore_.ConfigurationReplicas)
+    for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
         UpdateReplicaSetCountsAtPhase1GetLSN(replica, replica.IsInPreviousConfiguration, pcCounter);
 
@@ -3098,7 +3098,7 @@ bool FailoverUnit::CheckDataLossAtPhase1GetLSN(
     return false;
 }
 
-bool FailoverUnit::ShouldSkipPhase3Deactivate(ReplicaStore::ConfigurationReplicaStore const & replicas)
+bool FailoverUnit::ShouldSkipPhase3Deactivate(ReplicaStore const & replicas)
 {
     /*
         Phase3 and Phase4 can be performed in parallel when all write quorums of PC overlap
@@ -3128,7 +3128,7 @@ bool FailoverUnit::ShouldSkipPhase3Deactivate(ReplicaStore::ConfigurationReplica
         At this time, the state machine does not support in parallel phase3 and phase4 so only consider
         the first optimization where PC and CC are exactly the same
     */
-    return all_of(replicas.begin(), replicas.end(), [](Replica const & r) { return r.IsInPreviousConfiguration && r.IsInCurrentConfiguration; });
+    return std::ranges::all_of(replicas.ConfigurationReplicas(), [](Replica const & r) { return r.IsInPreviousConfiguration && r.IsInCurrentConfiguration; });
 }
 
 ReconfigurationProgressStages::Enum FailoverUnit::CheckPhase3DeactivateProgress() const
@@ -3137,7 +3137,7 @@ ReconfigurationProgressStages::Enum FailoverUnit::CheckPhase3DeactivateProgress(
     int pcCompletedCount = 0;
     int pcReplicaCount = 0;
 
-    for (auto const & replica : replicaStore_.ConfigurationReplicas)
+    for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
         if (replica.IsInPreviousConfiguration)
         {
@@ -3186,7 +3186,7 @@ ReconfigurationProgressStages::Enum FailoverUnit::CheckPhase4ActivateProgress() 
     bool restartPending = false;
     bool isInBuild = false;
 
-    for (auto const & replica : replicaStore_.ConfigurationRemoteReplicas)
+    for (auto const & replica : replicaStore_.ConfigurationRemoteReplicas())
     {
         if (replica.ToBeRestarted)
         {
@@ -3299,7 +3299,7 @@ void FailoverUnit::CheckReconfigurationProgressAndHealthReportStatus(FailoverUni
 
     auto reportDescriptor = reconfigHealthDescriptorFactory_.CreateReconfigurationStuckHealthReportDescriptor(
             currentStage,
-            replicaStore_.ConfigurationReplicas,
+            replicaStore_,
             reconfigState_.StartTime,
             reconfigState_.PhaseStartTime);
 
@@ -3390,8 +3390,9 @@ void FailoverUnit::ResetReconfigurationStates()
 
     // Reset state of replicas.
     vector<int64> replicasToRemove;
-    for (auto & replica : replicaStore_.ConfigurationReplicas)
+    for (auto & replica : replicaStore_)
     {
+        if (!replica.IsInConfiguration) continue;
         replica.PreviousConfigurationRole = ReplicaRole::None;
         replica.IntermediateConfigurationRole = ReplicaRole::None;
 
@@ -3442,8 +3443,9 @@ void FailoverUnit::CopyCCToPC()
 
     PreviousConfigurationEpoch = CurrentConfigurationEpoch;
 
-    for (auto & it : replicaStore_.ConfigurationReplicas)
+    for (auto & it : replicaStore_)
     {
+        if (!it.IsInConfiguration) continue;
         it.PreviousConfigurationRole = it.CurrentConfigurationRole;
     }
 }
@@ -3569,8 +3571,9 @@ void FailoverUnit::RevertConfiguration()
         Marking the CC Role as I would make these I/N/I which makes no sense so remove these replicas
      */
     vector<int64> replicasToRemove;
-    for (auto & replica : replicaStore_.ConfigurationReplicas)
+    for (auto & replica : replicaStore_)
     {
+        if (!replica.IsInConfiguration) continue;
         replica.CurrentConfigurationRole = replica.PreviousConfigurationRole;
         replica.ClearLSN();
         replica.MessageStage = ReplicaMessageStage::None;
@@ -4136,7 +4139,7 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateReplicationConfigura
 {
     vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
-    for (auto const & replica : replicaStore_.ConfigurationReplicas)
+    for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
         replicaDescriptionList.push_back(replica.GetConfigurationDescriptionForReplicator());
     }
@@ -4148,7 +4151,7 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateCurrentConfiguration
 {
     vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
-    for (auto const & replica : replicaStore_.ConfigurationReplicas)
+    for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
         if (replica.IsInCurrentConfiguration)
         {
@@ -4164,7 +4167,7 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateChangeConfigurationR
     vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
     bool primaryFound = false;
-    for (auto const & replica : replicaStore_.ConfigurationReplicas)
+    for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
         auto replicaDescription = replica.GetCurrentConfigurationDescription();
 
@@ -4202,7 +4205,7 @@ vector<ReplicaDescription> FailoverUnit::CreateConfigurationDescriptionListForDe
 {
     vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
-    for (auto const & replica : replicaStore_.ConfigurationReplicas)
+    for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
         /*
             For backward compatibility
@@ -4227,7 +4230,7 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateConfigurationReplica
     */
     vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
-    for (auto const & replica : replicaStore_.ConfigurationReplicas)
+    for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
         replicaDescriptionList.push_back(replica.GetCurrentConfigurationDescription());
     }
@@ -4557,13 +4560,13 @@ void FailoverUnit::AssertInvariants() const
 
     vector<int64> logicalStoreList;
 
-    for (auto const & it : replicaStore_.ConfigurationRemoteReplicas)
+    for (auto const & it : replicaStore_.ConfigurationRemoteReplicas())
     {
         logicalStoreList.push_back(it.ReplicaId);
         AssertRemoteReplicaInvariants(it);
     }
 
-    for (auto const & it : replicaStore_.IdleReplicas)
+    for (auto const & it : replicaStore_.IdleReplicas())
     {
         logicalStoreList.push_back(it.ReplicaId);
         AssertIdleReplicaInvariants(it);
@@ -5608,12 +5611,12 @@ void FailoverUnit::UpdateStateOnLocalReplicaDown(Hosting::HostingAdapter & hosti
 
     LocalReplica.UpdateStateOnLocalReplicaDown(true);
 
-    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas)
+    for (auto & replica : replicaStore_.ConfigurationRemoteReplicas())
     {
         replica.UpdateStateOnLocalReplicaDown(false);
     }
 
-    replicaStore_.IdleReplicas.Clear();
+    replicaStore_.ClearIdleReplicas();
 }
 
 void FailoverUnit::UpdateStateOnLocalReplicaDropped(Hosting::HostingAdapter & hosting, StateMachineActionQueue & queue)

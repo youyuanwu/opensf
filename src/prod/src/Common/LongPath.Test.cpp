@@ -9,11 +9,11 @@
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.strings;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 Common::StringLiteral const TraceType = "LongPathTest";
@@ -42,9 +42,16 @@ namespace Common
         void VerifyGetSubDirectories(const wstring & path, bool recursive, int expectResultSize);
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestLongPathSuite, TestLongPath)
+    namespace TestLongPathSuite
+    {
+    struct Cases : TestLongPath
+    {
+        void VerifyRegularPaths();
+        void VerifyLocalLongPath();
+        void VerifyRemoteLongPath();
+    };
 
-    BOOST_AUTO_TEST_CASE(VerifyRegularPaths)
+    void Cases::VerifyRegularPaths()
     {
         wstring absolutePath = Path::Combine(Directory::GetCurrentDirectoryW(), L"LongPath.test");
         VerifyPath(absolutePath, absolutePath);
@@ -59,14 +66,14 @@ namespace Common
 #endif
     }
 
-    BOOST_AUTO_TEST_CASE(VerifyLocalLongPath)
+    void Cases::VerifyLocalLongPath()
     {
         wstring basePath;
         wstring longPath = TestLongPath::BuildLongPath(basePath);
         TestLongPath::VerifyPath(longPath, basePath);
     }
 
-    BOOST_AUTO_TEST_CASE(VerifyRemoteLongPath)
+    void Cases::VerifyRemoteLongPath()
     {
 #if !defined(PLATFORM_UNIX)
 // Note: Remote path is Windows only feature
@@ -77,7 +84,14 @@ namespace Common
 #endif
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestLongPathSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestLongPathSuite/VerifyRegularPaths"_test = [] { Cases().VerifyRegularPaths(); };
+        "TestLongPathSuite/VerifyLocalLongPath"_test = [] { Cases().VerifyLocalLongPath(); };
+        "TestLongPathSuite/VerifyRemoteLongPath"_test = [] { Cases().VerifyRemoteLongPath(); };
+    };
+    }
 
     void TestLongPath::VerifyPath(const wstring & childPath, const wstring & root)
     {
@@ -85,8 +99,8 @@ namespace Common
         wstring copyFilePath = Path::Combine(childPath, L"abc_copy.txt");
         wstring moveFilePath = Path::Combine(childPath, L"abc_moved.txt");
 
-        VERIFY_IS_TRUE(Directory::Create2(childPath).IsSuccess());
-        VERIFY_IS_TRUE(Directory::Exists(childPath));
+        expect(Directory::Create2(childPath).IsSuccess()) << fatal;
+        expect(Directory::Exists(childPath)) << fatal;
         if (StringUtility::CompareCaseInsensitive(childPath, root) != 0)
         {
             VerifyGetSubDirectories(root, false, 1);
@@ -99,9 +113,9 @@ namespace Common
         }
 
         std::unique_ptr<File> file = Common::make_unique<File>();
-        VERIFY_IS_TRUE(file->TryOpen(longFilePath, FileMode::CreateNew, FileAccess::ReadWrite).IsSuccess());
-        VERIFY_IS_TRUE(File::Exists(longFilePath));
-        VERIFY_IS_TRUE(file->Close2().IsSuccess());
+        expect(file->TryOpen(longFilePath, FileMode::CreateNew, FileAccess::ReadWrite).IsSuccess()) << fatal;
+        expect(File::Exists(longFilePath)) << fatal;
+        expect(file->Close2().IsSuccess()) << fatal;
 
         if (StringUtility::CompareCaseInsensitive(childPath, root) != 0)
         {
@@ -115,24 +129,24 @@ namespace Common
         VerifyGetFiles(childPath, false, 1);
         VerifyGetFiles(root, true, 1);
 
-        VERIFY_IS_TRUE(File::Copy(longFilePath, copyFilePath, true).IsSuccess());
-        VERIFY_IS_TRUE(File::Exists(copyFilePath));
+        expect(File::Copy(longFilePath, copyFilePath, true).IsSuccess()) << fatal;
+        expect(File::Exists(copyFilePath)) << fatal;
         VerifyGetFiles(childPath, false, 2);
         VerifyGetFiles(root, true, 2);
 
         File::Move(longFilePath, moveFilePath);
-        VERIFY_IS_TRUE(File::Exists(moveFilePath));
-        VERIFY_IS_TRUE(!File::Exists(longFilePath));
+        expect(File::Exists(moveFilePath)) << fatal;
+        expect(!File::Exists(longFilePath)) << fatal;
         VerifyGetFiles(childPath, false, 2);
         VerifyGetFiles(root, true, 2);
 
-        VERIFY_IS_TRUE(File::Delete2(moveFilePath).IsSuccess());
-        VERIFY_IS_TRUE(!File::Exists(moveFilePath));
+        expect(File::Delete2(moveFilePath).IsSuccess()) << fatal;
+        expect(!File::Exists(moveFilePath)) << fatal;
         VerifyGetFiles(childPath, false, 1);
         VerifyGetFiles(root, true, 1);
 
-        VERIFY_IS_TRUE(Directory::Delete(root, true).IsSuccess());
-        VERIFY_IS_TRUE(!Directory::Exists(childPath));
+        expect(Directory::Delete(root, true).IsSuccess()) << fatal;
+        expect(!Directory::Exists(childPath)) << fatal;
         VerifyGetSubDirectories(root, false, 0);
         VerifyGetSubDirectories(root, true, 0);
     }
@@ -151,7 +165,7 @@ namespace Common
 
 #if !defined(PLATFORM_UNIX)
 // Note: file find not implemented on Linux
-        VERIFY_ARE_EQUAL(exepectResultSize, result.size());
+        expect(exepectResultSize == result.size()) << fatal;
 #endif
     }
 
@@ -169,7 +183,7 @@ namespace Common
 
 #if !defined(PLATFORM_UNIX)
 // Note: file find not implemented on Linux
-        VERIFY_ARE_EQUAL(exepectResultSize, result.size());
+        expect(exepectResultSize == result.size()) << fatal;
 #endif
     }
 

@@ -3,16 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/EnumTrace.h"
 #include "RetryableErrorStateName.h"
 #include "RetryableErrorAction.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.config;
 import opensf.failover.ra.retry;
 import opensf.failover.ra.testing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -23,10 +25,10 @@ using namespace ReliabilityUnitTest;
 class TestRetryableErrorState
 {
 protected:
-    TestRetryableErrorState() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestRetryableErrorState() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestRetryableErrorState() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestRetryableErrorState() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void TestReset()
     {
@@ -100,11 +102,21 @@ bool TestRetryableErrorState::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRetryableErrorStateSuite, TestRetryableErrorState)
+namespace TestRetryableErrorStateSuite
+{
+struct Cases : TestRetryableErrorState
+{
+    void EnterStateTest();
+    void OnFailureTest();
+    void OnSuccessAndTransitionToTest();
+    void IsLastRetryBeforeDropTest();
+    void GetTraceStateTest();
+};
 
-BOOST_AUTO_TEST_CASE(EnterStateTest)
+void Cases::EnterStateTest()
 {
     TestEnterState(RetryableErrorStateName::ReplicaOpen);
     TestEnterState(RetryableErrorStateName::ReplicaReopen);
@@ -114,14 +126,14 @@ BOOST_AUTO_TEST_CASE(EnterStateTest)
     TestEnterState(RetryableErrorStateName::ReplicaChangeRoleAtCatchup);
 }
 
-BOOST_AUTO_TEST_CASE(OnFailureTest)
+void Cases::OnFailureTest()
 {
     TestReset();
     SetState(RetryableErrorStateName::ReplicaOpen, -1, 1, 2, 3, 4);
     TestOnFailure();
 }
 
-BOOST_AUTO_TEST_CASE(OnSuccessAndTransitionToTest)
+void Cases::OnSuccessAndTransitionToTest()
 {
     TestReset();
     int warningThreshold = 1;
@@ -137,7 +149,7 @@ BOOST_AUTO_TEST_CASE(OnSuccessAndTransitionToTest)
     TestOnSuccessAndTransitionTo(RetryableErrorAction::None);
 }
 
-BOOST_AUTO_TEST_CASE(IsLastRetryBeforeDropTest)
+void Cases::IsLastRetryBeforeDropTest()
 {
     TestReset();
     int dropThreshold = 2;
@@ -153,7 +165,7 @@ BOOST_AUTO_TEST_CASE(IsLastRetryBeforeDropTest)
     TestIsLastRetryBeforeDrop(true);
 }
 
-BOOST_AUTO_TEST_CASE(GetTraceStateTest)
+void Cases::GetTraceStateTest()
 {
     TestReset();
     int currentFailureCount = 0;
@@ -164,6 +176,15 @@ BOOST_AUTO_TEST_CASE(GetTraceStateTest)
     TestGetTraceState(formatString("[{0}/{1}]", currentFailureCount, dropThreshold));
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestRetryableErrorStateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestRetryableErrorStateSuite/EnterStateTest"_test = [] { Cases().EnterStateTest(); };
+    "Unit/TestRetryableErrorStateSuite/OnFailureTest"_test = [] { Cases().OnFailureTest(); };
+    "Unit/TestRetryableErrorStateSuite/OnSuccessAndTransitionToTest"_test = [] { Cases().OnSuccessAndTransitionToTest(); };
+    "Unit/TestRetryableErrorStateSuite/IsLastRetryBeforeDropTest"_test = [] { Cases().IsLastRetryBeforeDropTest(); };
+    "Unit/TestRetryableErrorStateSuite/GetTraceStateTest"_test = [] { Cases().GetTraceStateTest(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

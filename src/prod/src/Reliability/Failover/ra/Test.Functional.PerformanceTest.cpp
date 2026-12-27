@@ -6,8 +6,11 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include "Test.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 // Uses ETW and logman - only works on windows for now
 #if !defined(PLATFORM_UNIX)
@@ -331,16 +334,16 @@ class PerformanceTest
 protected:
     PerformanceTest()
     {
-        BOOST_REQUIRE(TestSetup());
+        expect(TestSetup()) << fatal;
     }
 
     ~PerformanceTest()
     {
-        BOOST_REQUIRE(TestCleanup());
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     ScenarioTest & Recreate()
     {
@@ -500,9 +503,11 @@ void PerformanceTest::RunServiceTypeRegisteredPhase()
     WaitForWorkToDrain(2 * NumberOfPartitions);
 }
 
-BOOST_AUTO_TEST_SUITE(Functional)
+namespace Functional
+{
 
-BOOST_FIXTURE_TEST_SUITE(PerformanceTestSuite, PerformanceTest)
+namespace PerformanceTestSuite
+{
 
 // BOOST_AUTO_TEST_CASE(PerformanceTest1)
 // {
@@ -527,8 +532,8 @@ BOOST_FIXTURE_TEST_SUITE(PerformanceTestSuite, PerformanceTest)
 // });
 // }
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 #endif

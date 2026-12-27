@@ -3,16 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/CryptoUtility.h"
 #include "Common/X509PubKey.h"
 #include "TestCommon.h"
 #include "Common/CryptoTest.h"
 
-import std;
+import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace std;
@@ -32,153 +33,200 @@ namespace Transport
         SecurityTestSetup securityTestSetup_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE2(SecuritySettingsSuite,SecuritySettingsTest)
-
-    BOOST_AUTO_TEST_CASE(FindByExtensionTest)
+    Common::StringLiteral const TraceType("SecuritySettingsSuite");
+    namespace SecuritySettingsSuite
     {
-        ENTER;
+    struct Cases : SecuritySettingsTest
+    {
+        void FindByExtensionTest();
+        void RoundTripTest0();
+        void RoundTripTest1();
+        void RoundTripTest2();
+        void RoundTripTest3();
+        void RoundTripTest4();
+        void RoundTripTest5();
+        void RoundTripTest6();
+        void RoundTripTest7();
+        void RoundTripTest8();
+        void RoundTripTest9();
+        void ThumprintNullTest();
+        void RoundTripTest9_2();
+        void RoundTripTest10();
+        void RoundTripTest10_2();
+        void RoundTripTest10_3();
+        void X509NameMapTest();
+        void X509NameMapTest2();
+        void FromPublicApiTest();
+        void FromPublicApiTestWithIssuers();
+        void PublicApiTestWithNullThumbprint();
+        void FromPublicApiTest2();
+        void FromPublicApiTest2WithIssuers();
+        void X509NameMapTest_IssuerPinning_PubKeyOrThumbprint();
+        void IssuerStoreKeyValueMap_MatchTest();
+        void IssuerStoreKeyValueMap_MatchTest2();
+        void IssuerStoreKeyValueMap_MatchTest3();
+        void IssuerStoreKeyValueMap_MatchTest4();
+        void X509FindValueSecondaryTests();
+        void SslEqualityTest3();
+        void SslEqualityTest2();
+        void RoleClaimsTest();
+        void RoleClaimsOrListTest();
+        void ClaimsEqualityTest();
+        void KerbEqualityTest();
+        void SslEqualityTest();
+        void ClaimsTest();
+        void X509NameDuplicate0();
+        void X509NameDuplicate1();
+        void X509NameDuplicate2();
+        void X509NameDuplicate3();
+        void X509NameDuplicate4();
+    };
+
+    void Cases::FindByExtensionTest()
+    {
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         X509FindValue::SPtr findValue;
         wstring nameValue = L"TestDnsName.microsoft.com";
         wstring findValueString = L"2.5.29.17:3=" + nameValue;
         auto error = X509FindValue::Create(X509FindType::FindByExtension, findValueString, findValue);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         CERT_ALT_NAME_ENTRY const & certAltName = *((CERT_ALT_NAME_ENTRY const *)findValue->Value());
-        VERIFY_IS_TRUE(certAltName.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(certAltName.pwszDNSName, nameValue.c_str()));
+        expect(certAltName.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(certAltName.pwszDNSName, nameValue.c_str())) << fatal;
 
         wstring invalidFindValue = L"2.5.29.17:2=" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue, findValue);
-        VERIFY_IS_TRUE(error.IsError(ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED).ReadValue()));
+        expect(error.IsError(ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED).ReadValue())) << fatal;
 
         wstring invalidFindValue2 = L"2.5.29.17=xyz" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue2, findValue);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+        expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
         wstring invalidFindValue3 = L"2.5.29.17:3:xyz" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue3, findValue);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+        expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
         wstring invalidFindValue4 = L"2.5.29.8:3=" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue4, findValue);
-        VERIFY_IS_TRUE(error.IsError(ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED).ReadValue()));
+        expect(error.IsError(ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED).ReadValue())) << fatal;
 
         SecuritySettings secSettings = TTestUtil::CreateX509Settings3(
             findValueString,
             nameValue,
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1");
 
-        VERIFY_IS_TRUE(secSettings.X509FindValue()->Type() == X509FindType::FindByExtension);
+        expect(secSettings.X509FindValue()->Type() == X509FindType::FindByExtension) << fatal;
         CERT_ALT_NAME_ENTRY const & certAltName2 = *((CERT_ALT_NAME_ENTRY const *)secSettings.X509FindValue()->Value());
-        VERIFY_IS_TRUE(certAltName2.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(certAltName2.pwszDNSName, nameValue.c_str()));
+        expect(certAltName2.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(certAltName2.pwszDNSName, nameValue.c_str())) << fatal;
 
         ScopedHeap heap;
         FABRIC_SECURITY_CREDENTIALS credentails;
         secSettings.ToPublicApi(heap, credentails);
-        VERIFY_IS_TRUE(credentails.Kind == FABRIC_SECURITY_CREDENTIAL_KIND_X509);
+        expect(credentails.Kind == FABRIC_SECURITY_CREDENTIAL_KIND_X509) << fatal;
         FABRIC_X509_CREDENTIALS const & x509Credentials = *((FABRIC_X509_CREDENTIALS const *)credentails.Value);
-        VERIFY_IS_TRUE(x509Credentials.FindType == FABRIC_X509_FIND_TYPE_FINDBYEXTENSION);
+        expect(x509Credentials.FindType == FABRIC_X509_FIND_TYPE_FINDBYEXTENSION) << fatal;
         CERT_ALT_NAME_ENTRY const & certAltName3 = *((CERT_ALT_NAME_ENTRY const *)x509Credentials.FindValue);
-        VERIFY_IS_TRUE(certAltName3.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(certAltName3.pwszDNSName, nameValue.c_str()));
+        expect(certAltName3.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(certAltName3.pwszDNSName, nameValue.c_str())) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest0)
+    void Cases::RoundTripTest0()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(
             L"",
             L"",
             L"");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest1)
+    void Cases::RoundTripTest1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1",
             L"",
             L"");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest2)
+    void Cases::RoundTripTest2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(
             L"",
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f2",
             L"");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest3)
+    void Cases::RoundTripTest3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f3",
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f2",
             L"");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest4)
+    void Cases::RoundTripTest4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(
             L"",
             L"",
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f4");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest5)
+    void Cases::RoundTripTest5()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1",
             L"",
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f4");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest6)
+    void Cases::RoundTripTest6()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(
             L"",
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f2",
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f4");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest7)
+    void Cases::RoundTripTest7()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1",
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f2",
             L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f4");
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest8)
+    void Cases::RoundTripTest8()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         RoundTripTest(L"", L"", L"", X509FindType::FindBySubjectName);
         RoundTripTest(L"", L"", L"CN=NameSecondary", X509FindType::FindBySubjectName);
         RoundTripTest(L"", L"", L"NameSecondary", X509FindType::FindBySubjectName);
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest9)
+    void Cases::RoundTripTest9()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings fromConfig = TTestUtil::CreateX509Settings(
             L"CN=SomeName",
@@ -193,28 +241,28 @@ namespace Transport
 
         SecuritySettings fromPublicType;
         auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
 
-        VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
+        expect(fromConfig == fromPublicType) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ThumprintNullTest)
+    void Cases::ThumprintNullTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         ThumbprintSet thumbprintSet;
         auto error = thumbprintSet.Add(nullptr);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::ArgumentNull));
+        expect(error.IsError(ErrorCodeValue::ArgumentNull)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest9_2)
+    void Cases::RoundTripTest9_2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         FABRIC_SECURITY_CREDENTIALS publicType = {};
         ScopedHeap heap;
@@ -234,16 +282,16 @@ namespace Transport
 
         SecuritySettings fromPublicType;
         auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-        VERIFY_ARE_EQUAL2(fromConfig2, fromPublicType);
+        expect(fromConfig2 == fromPublicType) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest10)
+    void Cases::RoundTripTest10()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<wstring> subjectAltNames;
         subjectAltNames.push_back(L"TestDns.TestSubDomain.Microsoft.Com");
@@ -262,17 +310,17 @@ namespace Transport
         SecuritySettings fromPublicType;
         auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
         Trace.WriteInfo(TraceType, "SecuritySettings::FromPublicApi={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
 
-        VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
+        expect(fromConfig == fromPublicType) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest10_2)
+    void Cases::RoundTripTest10_2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<wstring> subjectAltNames;
         subjectAltNames.push_back(L"TestDns.TestSubDomain.Microsoft.Com");
@@ -293,7 +341,7 @@ namespace Transport
         SecuritySettings fromPublicType;
         auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
         Trace.WriteInfo(TraceType, "SecuritySettings::FromPublicApi={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
 
         SecuritySettings fromConfig2 = TTestUtil::CreateX509SettingsBySan(
@@ -301,14 +349,14 @@ namespace Transport
             subjectAltNames.front(),
             subjectAltNames.front());
 
-        VERIFY_ARE_EQUAL2(fromConfig2, fromPublicType);
+        expect(fromConfig2 == fromPublicType) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoundTripTest10_3)
+    void Cases::RoundTripTest10_3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<wstring> subjectAltNames;
         subjectAltNames.push_back(L"TestDns.TestSubDomain.Microsoft.Com");
@@ -332,27 +380,27 @@ namespace Transport
         SecuritySettings fromPublicType;
         auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
         Trace.WriteInfo(TraceType, "SecuritySettings::FromPublicApi={0}", error);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
 
-        VERIFY_ARE_EQUAL2(fromConfig2, fromPublicType);
+        expect(fromConfig2 == fromPublicType) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509NameMapTest)
+    void Cases::X509NameMapTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Thumbprint::SPtr certIssuerThumbprint1;
         auto err = Thumbprint::Create(L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1", certIssuerThumbprint1);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
         Thumbprint::SPtr certIssuerThumbprint2;
         err = Thumbprint::Create(L"b3449b018d0f6839a2c5d62b5b6c6ac822b6f662", certIssuerThumbprint2);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
         Thumbprint::SPtr certIssuerThumbprint3;
         err = Thumbprint::Create(L"a3449b018d0f6839a2c5d62b5b6c6ac822b6f662", certIssuerThumbprint3);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
         SecurityConfig::X509NameMap remoteNames;
         remoteNames.Add(L"RemoteNameWithNoIssuerPinning");
@@ -369,15 +417,15 @@ namespace Transport
             certIssuerThumbprint1,
             match);
 
-        VERIFY_IS_TRUE(matched);
-        VERIFY_IS_TRUE(match->second.IsEmpty());
+        expect(matched) << fatal;
+        expect(match->second.IsEmpty()) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"RemoteNameWithOneIssuer",
             certIssuerThumbprint1,
             match);
 
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
 
         matched = fromConfig.RemoteX509Names().Match(
@@ -385,38 +433,38 @@ namespace Transport
             certIssuerThumbprint2,
             match);
 
-        VERIFY_IS_TRUE(matched);
-        VERIFY_IS_TRUE(match->second.Size() == 1);
-        VERIFY_IS_TRUE(match->second.Contains(certIssuerThumbprint2));
-        VERIFY_IS_FALSE(match->second.Contains(certIssuerThumbprint1));
-        VERIFY_IS_FALSE(match->second.Contains(certIssuerThumbprint3));
+        expect(matched) << fatal;
+        expect(match->second.Size() == 1) << fatal;
+        expect(match->second.Contains(certIssuerThumbprint2)) << fatal;
+        expect(!(match->second.Contains(certIssuerThumbprint1))) << fatal;
+        expect(!(match->second.Contains(certIssuerThumbprint3))) << fatal;
 
         match = fromConfig.RemoteX509Names().Find(L"RemoteNameWithTwoIssuers");
-        VERIFY_IS_TRUE(match != fromConfig.RemoteX509Names().CEnd());
+        expect(match != fromConfig.RemoteX509Names().CEnd()) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint2, match);
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint3, match);
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint1, match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint1,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint2,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint3,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         FABRIC_SECURITY_CREDENTIALS publicType = {};
         ScopedHeap heap;
@@ -424,11 +472,11 @@ namespace Transport
 
         SecuritySettings fromPublicType;
         auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-        VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
-        VERIFY_IS_TRUE(fromPublicType.RemoteX509Names().Size() == 3);
+        expect(fromConfig == fromPublicType) << fatal;
+        expect(fromPublicType.RemoteX509Names().Size() == 3) << fatal;
 
         Trace.WriteInfo(TraceType, "repeat the same match tests after round trip conversion");
         matched = fromConfig.RemoteX509Names().Match(
@@ -436,15 +484,15 @@ namespace Transport
             certIssuerThumbprint1,
             match);
 
-        VERIFY_IS_TRUE(matched);
-        VERIFY_IS_TRUE(match->second.IsEmpty());
+        expect(matched) << fatal;
+        expect(match->second.IsEmpty()) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"RemoteNameWithOneIssuer",
             certIssuerThumbprint1,
             match);
 
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
 
         matched = fromConfig.RemoteX509Names().Match(
@@ -452,55 +500,55 @@ namespace Transport
             certIssuerThumbprint2,
             match);
 
-        VERIFY_IS_TRUE(matched);
-        VERIFY_IS_TRUE(match->second.Size() == 1);
-        VERIFY_IS_TRUE(match->second.Contains(certIssuerThumbprint2));
-        VERIFY_IS_FALSE(match->second.Contains(certIssuerThumbprint1));
-        VERIFY_IS_FALSE(match->second.Contains(certIssuerThumbprint3));
+        expect(matched) << fatal;
+        expect(match->second.Size() == 1) << fatal;
+        expect(match->second.Contains(certIssuerThumbprint2)) << fatal;
+        expect(!(match->second.Contains(certIssuerThumbprint1))) << fatal;
+        expect(!(match->second.Contains(certIssuerThumbprint3))) << fatal;
 
         match = fromConfig.RemoteX509Names().Find(L"RemoteNameWithTwoIssuers");
-        VERIFY_IS_TRUE(match != fromConfig.RemoteX509Names().CEnd());
+        expect(match != fromConfig.RemoteX509Names().CEnd()) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint2, match);
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint3, match);
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint1, match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint1,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint2,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint3,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509NameMapTest2)
+    void Cases::X509NameMapTest2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Thumbprint::SPtr certIssuerThumbprint1;
         auto err = Thumbprint::Create(L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1", certIssuerThumbprint1);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
         Thumbprint::SPtr certIssuerThumbprint2;
         err = Thumbprint::Create(L"b3449b018d0f6839a2c5d62b5b6c6ac822b6f662", certIssuerThumbprint2);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
         Thumbprint::SPtr certIssuerThumbprint3;
         err = Thumbprint::Create(L"a3449b018d0f6839a2c5d62b5b6c6ac822b6f662", certIssuerThumbprint3);
-        VERIFY_ARE_EQUAL2(err.ReadValue(), ErrorCodeValue::Success);
+        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
         SecurityConfig::X509NameMap remoteNames;
         remoteNames.Add(L"RemoteNameWithNoIssuerPinning");
@@ -517,15 +565,15 @@ namespace Transport
             certIssuerThumbprint1,
             match);
 
-        VERIFY_IS_TRUE(matched);
-        VERIFY_IS_TRUE(match->second.IsEmpty());
+        expect(matched) << fatal;
+        expect(match->second.IsEmpty()) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"RemoteNameWithOneIssuer",
             certIssuerThumbprint1,
             match);
 
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
 
         matched = fromConfig.RemoteX509Names().Match(
@@ -533,38 +581,38 @@ namespace Transport
             certIssuerThumbprint2,
             match);
 
-        VERIFY_IS_TRUE(matched);
-        VERIFY_IS_TRUE(match->second.Size() == 1);
-        VERIFY_IS_TRUE(match->second.Contains(certIssuerThumbprint2));
-        VERIFY_IS_FALSE(match->second.Contains(certIssuerThumbprint1));
-        VERIFY_IS_FALSE(match->second.Contains(certIssuerThumbprint3));
+        expect(matched) << fatal;
+        expect(match->second.Size() == 1) << fatal;
+        expect(match->second.Contains(certIssuerThumbprint2)) << fatal;
+        expect(!(match->second.Contains(certIssuerThumbprint1))) << fatal;
+        expect(!(match->second.Contains(certIssuerThumbprint3))) << fatal;
 
         match = fromConfig.RemoteX509Names().Find(L"RemoteNameWithTwoIssuers");
-        VERIFY_IS_TRUE(match != fromConfig.RemoteX509Names().CEnd());
+        expect(match != fromConfig.RemoteX509Names().CEnd()) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint2, match);
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint3, match);
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint1, match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint1,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint2,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint3,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         FABRIC_SECURITY_CREDENTIALS publicType = {};
         ScopedHeap heap;
@@ -572,11 +620,11 @@ namespace Transport
 
         SecuritySettings fromPublicType;
         auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-        VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
-        VERIFY_IS_TRUE(fromPublicType.RemoteX509Names().Size() == 3);
+        expect(fromConfig == fromPublicType) << fatal;
+        expect(fromPublicType.RemoteX509Names().Size() == 3) << fatal;
 
         Trace.WriteInfo(TraceType, "repeat the same match tests after round trip conversion");
         matched = fromConfig.RemoteX509Names().Match(
@@ -584,15 +632,15 @@ namespace Transport
             certIssuerThumbprint1,
             match);
 
-        VERIFY_IS_TRUE(matched);
-        VERIFY_IS_TRUE(match->second.IsEmpty());
+        expect(matched) << fatal;
+        expect(match->second.IsEmpty()) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"RemoteNameWithOneIssuer",
             certIssuerThumbprint1,
             match);
 
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
 
         matched = fromConfig.RemoteX509Names().Match(
@@ -600,45 +648,45 @@ namespace Transport
             certIssuerThumbprint2,
             match);
 
-        VERIFY_IS_TRUE(matched);
-        VERIFY_IS_TRUE(match->second.Size() == 1);
-        VERIFY_IS_TRUE(match->second.Contains(certIssuerThumbprint2));
-        VERIFY_IS_FALSE(match->second.Contains(certIssuerThumbprint1));
-        VERIFY_IS_FALSE(match->second.Contains(certIssuerThumbprint3));
+        expect(matched) << fatal;
+        expect(match->second.Size() == 1) << fatal;
+        expect(match->second.Contains(certIssuerThumbprint2)) << fatal;
+        expect(!(match->second.Contains(certIssuerThumbprint1))) << fatal;
+        expect(!(match->second.Contains(certIssuerThumbprint3))) << fatal;
 
         match = fromConfig.RemoteX509Names().Find(L"RemoteNameWithTwoIssuers");
-        VERIFY_IS_TRUE(match != fromConfig.RemoteX509Names().CEnd());
+        expect(match != fromConfig.RemoteX509Names().CEnd()) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint2, match);
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint3, match);
-        VERIFY_IS_TRUE(matched);
+        expect(matched) << fatal;
         matched = fromConfig.RemoteX509Names().MatchIssuer(certIssuerThumbprint1, match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint1,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint2,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
         matched = fromConfig.RemoteX509Names().Match(
             L"NoSuchNameInTheMap",
             certIssuerThumbprint3,
             match);
-        VERIFY_IS_FALSE(matched);
+        expect(!(matched)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FromPublicApiTest)
+    void Cases::FromPublicApiTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring const remoteName0 = L"remoteName0";
         wstring const remoteName1 = L"remoteName1";
@@ -657,58 +705,58 @@ namespace Transport
 
         SecuritySettings settings;
         auto error = SecuritySettings::FromPublicApi(credentials, settings);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Size() == 2);
+        expect(settings.RemoteX509Names().Size() == 2) << fatal;
         SecurityConfig::X509NameMapBase::const_iterator matched;
         auto thumbprint = make_shared<Thumbprint>();
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched));
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched));
+        expect(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched)) << fatal;
+        expect(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched)) << fatal;
 
-        VERIFY_IS_TRUE(thumbprint->Initialize(L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1").IsSuccess());
+        expect(thumbprint->Initialize(L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1").IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched));
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched));
+        expect(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched)) << fatal;
+        expect(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched)) << fatal;
 
-        VERIFY_IS_FALSE(settings.RemoteX509Names().Match(L"NotExists", thumbprint, matched));
+        expect(!(settings.RemoteX509Names().Match(L"NotExists", thumbprint, matched))) << fatal;
 
         ScopedHeap heap;
         FABRIC_SECURITY_CREDENTIALS publicApiType = {};
         settings.ToPublicApi(heap, publicApiType);
 
-        VERIFY_IS_TRUE(publicApiType.Kind == credentials.Kind);
+        expect(publicApiType.Kind == credentials.Kind) << fatal;
 
         FABRIC_X509_CREDENTIALS const & x509CredentialsRef = *((FABRIC_X509_CREDENTIALS const *)(publicApiType.Value));
-        VERIFY_IS_TRUE(x509CredentialsRef.FindType == x509Credentials.FindType);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive((LPCWSTR)(x509CredentialsRef.FindValue), (LPCWSTR)(x509Credentials.FindValue)));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.StoreName, x509Credentials.StoreName));
-        VERIFY_IS_TRUE(x509CredentialsRef.StoreLocation == x509Credentials.StoreLocation);
-        VERIFY_IS_TRUE(x509CredentialsRef.AllowedCommonNameCount == 0);
-        VERIFY_IS_TRUE(x509CredentialsRef.Reserved != nullptr);
+        expect(x509CredentialsRef.FindType == x509Credentials.FindType) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive((LPCWSTR)(x509CredentialsRef.FindValue), (LPCWSTR)(x509Credentials.FindValue))) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.StoreName, x509Credentials.StoreName)) << fatal;
+        expect(x509CredentialsRef.StoreLocation == x509Credentials.StoreLocation) << fatal;
+        expect(x509CredentialsRef.AllowedCommonNameCount == 0) << fatal;
+        expect(x509CredentialsRef.Reserved != nullptr) << fatal;
 
         FABRIC_X509_CREDENTIALS_EX1 const & x509Ex1 = *((FABRIC_X509_CREDENTIALS_EX1 const*)(x509CredentialsRef.Reserved));
-        VERIFY_IS_TRUE(x509Ex1.IssuerThumbprintCount == 0);
-        VERIFY_IS_TRUE(x509Ex1.Reserved != nullptr);
+        expect(x509Ex1.IssuerThumbprintCount == 0) << fatal;
+        expect(x509Ex1.Reserved != nullptr) << fatal;
 
         FABRIC_X509_CREDENTIALS_EX2 const & x509Ex2 = *((FABRIC_X509_CREDENTIALS_EX2 const*)(x509Ex1.Reserved));
-        VERIFY_IS_TRUE(x509Ex2.RemoteCertThumbprintCount == 0);
-        VERIFY_IS_TRUE(x509Ex2.FindValueSecondary == nullptr);
-        VERIFY_IS_TRUE(x509Ex2.RemoteX509NameCount == 2);
+        expect(x509Ex2.RemoteCertThumbprintCount == 0) << fatal;
+        expect(x509Ex2.FindValueSecondary == nullptr) << fatal;
+        expect(x509Ex2.RemoteX509NameCount == 2) << fatal;
 
         bool b0 = StringUtility::AreEqualCaseInsensitive(x509Ex2.RemoteX509Names[0].Name, x509Credentials.AllowedCommonNames[0]);
         bool b1 = StringUtility::AreEqualCaseInsensitive(x509Ex2.RemoteX509Names[1].Name, x509Credentials.AllowedCommonNames[1]);
         bool b2 = StringUtility::AreEqualCaseInsensitive(x509Ex2.RemoteX509Names[0].Name, x509Credentials.AllowedCommonNames[1]);
         bool b3 = StringUtility::AreEqualCaseInsensitive(x509Ex2.RemoteX509Names[1].Name, x509Credentials.AllowedCommonNames[0]);
         Trace.WriteInfo(TraceType, "b: {0}, {1}, {2}, {3}", b0, b1, b2, b3);
-        VERIFY_IS_TRUE((b0 && b1) || (b2 && b3));
+        expect((b0 && b1) || (b2 && b3)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(FromPublicApiTestWithIssuers)
+    void Cases::FromPublicApiTestWithIssuers()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring const remoteName0 = L"remoteName0";
         wstring const remoteName1 = L"remoteName1";
@@ -757,73 +805,73 @@ namespace Transport
 
         SecuritySettings settings;
         auto error = SecuritySettings::FromPublicApi(credentials, settings);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Size() == 2);
+        expect(settings.RemoteX509Names().Size() == 2) << fatal;
         SecurityConfig::X509NameMapBase::const_iterator matched;
         auto thumbprint = make_shared<Thumbprint>();
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched));
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched));
+        expect(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched)) << fatal;
+        expect(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched)) << fatal;
 
-        VERIFY_IS_TRUE(thumbprint->Initialize(L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1").IsSuccess());
+        expect(thumbprint->Initialize(L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1").IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched));
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched));
+        expect(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched)) << fatal;
+        expect(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched)) << fatal;
 
-        VERIFY_IS_FALSE(settings.RemoteX509Names().Match(L"NotExists", thumbprint, matched));
+        expect(!(settings.RemoteX509Names().Match(L"NotExists", thumbprint, matched))) << fatal;
 
-        VERIFY_IS_TRUE(settings.RemoteCertIssuers().Size() == 2);
-        VERIFY_IS_TRUE(settings.RemoteCertIssuers().Find(L"issuer1") != settings.RemoteCertIssuers().CEnd());
-        VERIFY_IS_TRUE(settings.RemoteCertIssuers().Find(L"issuer2") != settings.RemoteCertIssuers().CEnd());
-        VERIFY_IS_FALSE(settings.RemoteCertIssuers().Find(L"not exists") != settings.RemoteCertIssuers().CEnd());
+        expect(settings.RemoteCertIssuers().Size() == 2) << fatal;
+        expect(settings.RemoteCertIssuers().Find(L"issuer1") != settings.RemoteCertIssuers().CEnd()) << fatal;
+        expect(settings.RemoteCertIssuers().Find(L"issuer2") != settings.RemoteCertIssuers().CEnd()) << fatal;
+        expect(!(settings.RemoteCertIssuers().Find(L"not exists") != settings.RemoteCertIssuers().CEnd())) << fatal;
 
         ScopedHeap heap;
         FABRIC_SECURITY_CREDENTIALS publicApiType = {};
         settings.ToPublicApi(heap, publicApiType);
 
-        VERIFY_IS_TRUE(publicApiType.Kind == credentials.Kind);
+        expect(publicApiType.Kind == credentials.Kind) << fatal;
 
         FABRIC_X509_CREDENTIALS const & x509CredentialsRef = *((FABRIC_X509_CREDENTIALS const *)(publicApiType.Value));
-        VERIFY_IS_TRUE(x509CredentialsRef.FindType == x509Credentials.FindType);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive((LPCWSTR)(x509CredentialsRef.FindValue), (LPCWSTR)(x509Credentials.FindValue)));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.StoreName, x509Credentials.StoreName));
-        VERIFY_IS_TRUE(x509CredentialsRef.StoreLocation == x509Credentials.StoreLocation);
-        VERIFY_IS_TRUE(x509CredentialsRef.AllowedCommonNameCount == 0);
-        VERIFY_IS_TRUE(x509CredentialsRef.Reserved != nullptr);
+        expect(x509CredentialsRef.FindType == x509Credentials.FindType) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive((LPCWSTR)(x509CredentialsRef.FindValue), (LPCWSTR)(x509Credentials.FindValue))) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.StoreName, x509Credentials.StoreName)) << fatal;
+        expect(x509CredentialsRef.StoreLocation == x509Credentials.StoreLocation) << fatal;
+        expect(x509CredentialsRef.AllowedCommonNameCount == 0) << fatal;
+        expect(x509CredentialsRef.Reserved != nullptr) << fatal;
 
         FABRIC_X509_CREDENTIALS_EX1 const & x509Ex1 = *((FABRIC_X509_CREDENTIALS_EX1 const*)(x509CredentialsRef.Reserved));
-        VERIFY_IS_TRUE(x509Ex1.IssuerThumbprintCount == 0);
-        VERIFY_IS_TRUE(x509Ex1.Reserved != nullptr);
+        expect(x509Ex1.IssuerThumbprintCount == 0) << fatal;
+        expect(x509Ex1.Reserved != nullptr) << fatal;
 
         FABRIC_X509_CREDENTIALS_EX2 const & x509Ex2 = *((FABRIC_X509_CREDENTIALS_EX2 const*)(x509Ex1.Reserved));
-        VERIFY_IS_TRUE(x509Ex2.RemoteCertThumbprintCount == 0);
-        VERIFY_IS_TRUE(x509Ex2.FindValueSecondary == nullptr);
-        VERIFY_IS_TRUE(x509Ex2.RemoteX509NameCount == 2);
-        VERIFY_IS_TRUE(x509Ex2.Reserved != nullptr);
+        expect(x509Ex2.RemoteCertThumbprintCount == 0) << fatal;
+        expect(x509Ex2.FindValueSecondary == nullptr) << fatal;
+        expect(x509Ex2.RemoteX509NameCount == 2) << fatal;
+        expect(x509Ex2.Reserved != nullptr) << fatal;
 
         bool b0 = StringUtility::AreEqualCaseInsensitive(x509Ex2.RemoteX509Names[0].Name, x509Credentials.AllowedCommonNames[0]);
         bool b1 = StringUtility::AreEqualCaseInsensitive(x509Ex2.RemoteX509Names[1].Name, x509Credentials.AllowedCommonNames[1]);
         bool b2 = StringUtility::AreEqualCaseInsensitive(x509Ex2.RemoteX509Names[0].Name, x509Credentials.AllowedCommonNames[1]);
         bool b3 = StringUtility::AreEqualCaseInsensitive(x509Ex2.RemoteX509Names[1].Name, x509Credentials.AllowedCommonNames[0]);
         Trace.WriteInfo(TraceType, "b: {0}, {1}, {2}, {3}", b0, b1, b2, b3);
-        VERIFY_IS_TRUE((b0 && b1) || (b2 && b3));
+        expect((b0 && b1) || (b2 && b3)) << fatal;
 
         FABRIC_X509_CREDENTIALS_EX3 const & x509Ex3 = *((FABRIC_X509_CREDENTIALS_EX3 const*)(x509Ex2.Reserved));
-        VERIFY_IS_TRUE(x509Ex3.RemoteCertIssuerCount == 2);
-        VERIFY_IS_TRUE(x509Ex3.RemoteCertIssuers[0].IssuerStoreCount == 2);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].Name, L"issuer1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].IssuerStores[0], L"My"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].IssuerStores[1], L"Root"));        
-        VERIFY_IS_TRUE(x509Ex3.RemoteCertIssuers[1].IssuerStoreCount == 1);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[1].Name, L"issuer2"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[1].IssuerStores[0], L"Root"));
-        LEAVE;
+        expect(x509Ex3.RemoteCertIssuerCount == 2) << fatal;
+        expect(x509Ex3.RemoteCertIssuers[0].IssuerStoreCount == 2) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].Name, L"issuer1")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].IssuerStores[0], L"My")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].IssuerStores[1], L"Root")) << fatal;
+        expect(x509Ex3.RemoteCertIssuers[1].IssuerStoreCount == 1) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[1].Name, L"issuer2")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[1].IssuerStores[0], L"Root")) << fatal;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(PublicApiTestWithNullThumbprint)
+    void Cases::PublicApiTestWithNullThumbprint()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         
         wstring const remoteName0 = L"remoteName0";
         wstring const remoteName1 = L"remoteName1";
@@ -850,16 +898,16 @@ namespace Transport
         FABRIC_SECURITY_CREDENTIALS credentials = { FABRIC_SECURITY_CREDENTIAL_KIND_X509, &x509Credentials };
         SecuritySettings settings;
         auto error = SecuritySettings::FromPublicApi(credentials, settings);
-        VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::ArgumentNull));
+        expect(error.IsError(ErrorCodeValue::ArgumentNull)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #ifdef PLATFORM_UNIX
 
-    BOOST_AUTO_TEST_CASE(FromPublicApiTest2)
+    void Cases::FromPublicApiTest2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope localCert;
 
@@ -885,7 +933,7 @@ namespace Transport
 
         SecuritySettings settings;
         auto error = SecuritySettings::FromPublicApi(credentials, settings);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         CertContextUPtr certLoaded;
         error = CryptoUtility::GetCertificate(
@@ -894,68 +942,68 @@ namespace Transport
             nullptr,
             certLoaded);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(certLoaded);
+        expect(error.IsSuccess()) << fatal;
+        expect(static_cast<bool>(certLoaded)) << fatal;
 
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Size() == 2);
+        expect(settings.RemoteX509Names().Size() == 2) << fatal;
         SecurityConfig::X509NameMapBase::const_iterator matched;
         auto thumbprint = make_shared<Thumbprint>();
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName0.Name, thumbprint, matched));
-        VERIFY_IS_FALSE(settings.RemoteX509Names().Match(remoteName1.Name, thumbprint, matched));
+        expect(settings.RemoteX509Names().Match(remoteName0.Name, thumbprint, matched)) << fatal;
+        expect(!(settings.RemoteX509Names().Match(remoteName1.Name, thumbprint, matched))) << fatal;
 
-        VERIFY_IS_TRUE(thumbprint->Initialize(remoteName1.IssuerCertThumbprint).IsSuccess());
+        expect(thumbprint->Initialize(remoteName1.IssuerCertThumbprint).IsSuccess()) << fatal;
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName0.Name, thumbprint, matched));
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName1.Name, thumbprint, matched));
+        expect(settings.RemoteX509Names().Match(remoteName0.Name, thumbprint, matched)) << fatal;
+        expect(settings.RemoteX509Names().Match(remoteName1.Name, thumbprint, matched)) << fatal;
 
-        VERIFY_IS_FALSE(settings.RemoteX509Names().Match(L"NotExists", thumbprint, matched));
+        expect(!(settings.RemoteX509Names().Match(L"NotExists", thumbprint, matched))) << fatal;
 
         ScopedHeap heap;
         FABRIC_SECURITY_CREDENTIALS publicApiType = {};
         settings.ToPublicApi(heap, publicApiType);
 
-        VERIFY_IS_TRUE(publicApiType.Kind == credentials.Kind);
+        expect(publicApiType.Kind == credentials.Kind) << fatal;
 
         auto const & x509CredentialsRef = *((FABRIC_X509_CREDENTIALS2 const *)(publicApiType.Value));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.CertLoadPath, x509Credentials.CertLoadPath));
-        VERIFY_IS_TRUE(x509CredentialsRef.RemoteCertThumbprintCount == x509Credentials.RemoteCertThumbprintCount);
+        expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.CertLoadPath, x509Credentials.CertLoadPath)) << fatal;
+        expect(x509CredentialsRef.RemoteCertThumbprintCount == x509Credentials.RemoteCertThumbprintCount) << fatal;
 
         Trace.WriteInfo(TraceType, "x509CredentialsRef.RemoteCertThumbprints[0] = {0}", x509CredentialsRef.RemoteCertThumbprints[0]);
         Trace.WriteInfo(TraceType, "x509Credentials.RemoteCertThumbprints[0] = {0}", x509Credentials.RemoteCertThumbprints[0]);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteCertThumbprints[0], x509Credentials.RemoteCertThumbprints[0]));
-        VERIFY_IS_TRUE(x509CredentialsRef.RemoteX509NameCount == x509Credentials.RemoteX509NameCount);
+        expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteCertThumbprints[0], x509Credentials.RemoteCertThumbprints[0])) << fatal;
+        expect(x509CredentialsRef.RemoteX509NameCount == x509Credentials.RemoteX509NameCount) << fatal;
         for (int i = 0; i < x509CredentialsRef.RemoteX509NameCount; ++i)
         {
-            VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteX509Names[i].Name, x509Credentials.RemoteX509Names[i].Name));
+            expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteX509Names[i].Name, x509Credentials.RemoteX509Names[i].Name)) << fatal;
             if (x509CredentialsRef.RemoteX509Names[i].IssuerCertThumbprint)
             {
-                VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteX509Names[i].IssuerCertThumbprint, x509Credentials.RemoteX509Names[i].IssuerCertThumbprint));
+                expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteX509Names[i].IssuerCertThumbprint, x509Credentials.RemoteX509Names[i].IssuerCertThumbprint)) << fatal;
             }
             else
             {
-                VERIFY_IS_TRUE(x509Credentials.RemoteX509Names[i].IssuerCertThumbprint == nullptr);
+                expect(x509Credentials.RemoteX509Names[i].IssuerCertThumbprint == nullptr) << fatal;
             }
         }
 
-        VERIFY_IS_TRUE(x509CredentialsRef.ProtectionLevel == x509Credentials.ProtectionLevel);
-        VERIFY_IS_TRUE(x509CredentialsRef.Reserved != nullptr);
+        expect(x509CredentialsRef.ProtectionLevel == x509Credentials.ProtectionLevel) << fatal;
+        expect(x509CredentialsRef.Reserved != nullptr) << fatal;
         FABRIC_X509_CREDENTIALS_EX3 const & x509Ex3 = *((FABRIC_X509_CREDENTIALS_EX3 const*)(x509CredentialsRef.Reserved));
-        VERIFY_IS_TRUE(x509Ex3.RemoteCertIssuerCount == 0);
+        expect(x509Ex3.RemoteCertIssuerCount == 0) << fatal;
         
         SecuritySettings settings2;
         error = SecuritySettings::FromPublicApi(publicApiType, settings2);
-        VERIFY_ARE_EQUAL2(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         Trace.WriteInfo(TraceType, "settings2 = {0}", settings2);
-        VERIFY_IS_TRUE(settings == settings2);
+        expect(settings == settings2) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
   
-    BOOST_AUTO_TEST_CASE(FromPublicApiTest2WithIssuers)
+    void Cases::FromPublicApiTest2WithIssuers()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         InstallTestCertInScope localCert;
 
@@ -1001,7 +1049,7 @@ namespace Transport
 
         SecuritySettings settings;
         auto error = SecuritySettings::FromPublicApi(credentials, settings);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         CertContextUPtr certLoaded;
         error = CryptoUtility::GetCertificate(
@@ -1010,74 +1058,74 @@ namespace Transport
             nullptr,
             certLoaded);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(certLoaded);
+        expect(error.IsSuccess()) << fatal;
+        expect(static_cast<bool>(certLoaded)) << fatal;
 
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Size() == 1);
+        expect(settings.RemoteX509Names().Size() == 1) << fatal;
         SecurityConfig::X509NameMapBase::const_iterator matched;
         auto thumbprint = make_shared<Thumbprint>();
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
-        VERIFY_IS_TRUE(settings.RemoteX509Names().Match(remoteName0.Name, thumbprint, matched));
+        expect(settings.RemoteX509Names().Match(remoteName0.Name, thumbprint, matched)) << fatal;
        
-        VERIFY_IS_FALSE(settings.RemoteX509Names().Match(L"NotExists", thumbprint, matched));
+        expect(!(settings.RemoteX509Names().Match(L"NotExists", thumbprint, matched))) << fatal;
 
-        VERIFY_IS_TRUE(settings.RemoteCertIssuers().Size() == 2);
-        VERIFY_IS_TRUE(settings.RemoteCertIssuers().Find(L"issuer1") != settings.RemoteCertIssuers().CEnd());
-        VERIFY_IS_TRUE(settings.RemoteCertIssuers().Find(L"issuer2") != settings.RemoteCertIssuers().CEnd());
-        VERIFY_IS_FALSE(settings.RemoteCertIssuers().Find(L"not exists") != settings.RemoteCertIssuers().CEnd());
+        expect(settings.RemoteCertIssuers().Size() == 2) << fatal;
+        expect(settings.RemoteCertIssuers().Find(L"issuer1") != settings.RemoteCertIssuers().CEnd()) << fatal;
+        expect(settings.RemoteCertIssuers().Find(L"issuer2") != settings.RemoteCertIssuers().CEnd()) << fatal;
+        expect(!(settings.RemoteCertIssuers().Find(L"not exists") != settings.RemoteCertIssuers().CEnd())) << fatal;
 
         ScopedHeap heap;
         FABRIC_SECURITY_CREDENTIALS publicApiType = {};
         settings.ToPublicApi(heap, publicApiType);
 
-        VERIFY_IS_TRUE(publicApiType.Kind == credentials.Kind);
+        expect(publicApiType.Kind == credentials.Kind) << fatal;
 
         auto const & x509CredentialsRef = *((FABRIC_X509_CREDENTIALS2 const *)(publicApiType.Value));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.CertLoadPath, x509Credentials.CertLoadPath));
-        VERIFY_IS_TRUE(x509CredentialsRef.RemoteCertThumbprintCount == x509Credentials.RemoteCertThumbprintCount);
+        expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.CertLoadPath, x509Credentials.CertLoadPath)) << fatal;
+        expect(x509CredentialsRef.RemoteCertThumbprintCount == x509Credentials.RemoteCertThumbprintCount) << fatal;
 
         Trace.WriteInfo(TraceType, "x509CredentialsRef.RemoteCertThumbprints[0] = {0}", x509CredentialsRef.RemoteCertThumbprints[0]);
         Trace.WriteInfo(TraceType, "x509Credentials.RemoteCertThumbprints[0] = {0}", x509Credentials.RemoteCertThumbprints[0]);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteCertThumbprints[0], x509Credentials.RemoteCertThumbprints[0]));
-        VERIFY_IS_TRUE(x509CredentialsRef.RemoteX509NameCount == x509Credentials.RemoteX509NameCount);
+        expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteCertThumbprints[0], x509Credentials.RemoteCertThumbprints[0])) << fatal;
+        expect(x509CredentialsRef.RemoteX509NameCount == x509Credentials.RemoteX509NameCount) << fatal;
         for (int i = 0; i < x509CredentialsRef.RemoteX509NameCount; ++i)
         {
-            VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteX509Names[i].Name, x509Credentials.RemoteX509Names[i].Name));
+            expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteX509Names[i].Name, x509Credentials.RemoteX509Names[i].Name)) << fatal;
             if (x509CredentialsRef.RemoteX509Names[i].IssuerCertThumbprint)
             {
-                VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteX509Names[i].IssuerCertThumbprint, x509Credentials.RemoteX509Names[i].IssuerCertThumbprint));
+                expect(StringUtility::AreEqualCaseInsensitive(x509CredentialsRef.RemoteX509Names[i].IssuerCertThumbprint, x509Credentials.RemoteX509Names[i].IssuerCertThumbprint)) << fatal;
             }
             else
             {
-                VERIFY_IS_TRUE(x509Credentials.RemoteX509Names[i].IssuerCertThumbprint == nullptr);
+                expect(x509Credentials.RemoteX509Names[i].IssuerCertThumbprint == nullptr) << fatal;
             }
         }
 
-        VERIFY_IS_TRUE(x509CredentialsRef.ProtectionLevel == x509Credentials.ProtectionLevel);
-        VERIFY_IS_TRUE(x509CredentialsRef.Reserved != nullptr);
+        expect(x509CredentialsRef.ProtectionLevel == x509Credentials.ProtectionLevel) << fatal;
+        expect(x509CredentialsRef.Reserved != nullptr) << fatal;
 
         FABRIC_X509_CREDENTIALS_EX3 const & x509Ex3 = *((FABRIC_X509_CREDENTIALS_EX3 const*)(x509CredentialsRef.Reserved));
-        VERIFY_IS_TRUE(x509Ex3.RemoteCertIssuerCount == 2);
-        VERIFY_IS_TRUE(x509Ex3.RemoteCertIssuers[0].IssuerStoreCount == 2);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].Name, L"issuer1"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].IssuerStores[0], L"My"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].IssuerStores[1], L"Root"));        
-        VERIFY_IS_TRUE(x509Ex3.RemoteCertIssuers[1].IssuerStoreCount == 1);
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[1].Name, L"issuer2"));
-        VERIFY_IS_TRUE(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[1].IssuerStores[0], L"Root"));
+        expect(x509Ex3.RemoteCertIssuerCount == 2) << fatal;
+        expect(x509Ex3.RemoteCertIssuers[0].IssuerStoreCount == 2) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].Name, L"issuer1")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].IssuerStores[0], L"My")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[0].IssuerStores[1], L"Root")) << fatal;
+        expect(x509Ex3.RemoteCertIssuers[1].IssuerStoreCount == 1) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[1].Name, L"issuer2")) << fatal;
+        expect(StringUtility::AreEqualCaseInsensitive(x509Ex3.RemoteCertIssuers[1].IssuerStores[0], L"Root")) << fatal;
         
         SecuritySettings settings2;
         error = SecuritySettings::FromPublicApi(publicApiType, settings2);
-        VERIFY_ARE_EQUAL2(error.ReadValue(), ErrorCodeValue::Success);
+        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
         Trace.WriteInfo(TraceType, "settings2 = {0}", settings2);
-        VERIFY_IS_TRUE(settings == settings2);
+        expect(settings == settings2) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IssuerStoreKeyValueMap_MatchTest)
+    void Cases::IssuerStoreKeyValueMap_MatchTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring certCName = L"cert1";
         InstallTestCertInScope cert1(L"CN=" + certCName);
@@ -1085,7 +1133,7 @@ namespace Transport
         X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert1.CertContext());
         Thumbprint::SPtr certIssuerThumbprint;
         auto err = Thumbprint::Create(cert1.CertContext(), certIssuerThumbprint);
-        VERIFY_IS_TRUE(err.IsSuccess());
+        expect(err.IsSuccess()) << fatal;
 
         Trace.WriteInfo(TraceType, "only add issuer stores");
         {
@@ -1106,22 +1154,22 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
 
             FABRIC_SECURITY_CREDENTIALS publicType = {};
             ScopedHeap heap;
@@ -1129,11 +1177,11 @@ namespace Transport
 
             SecuritySettings fromPublicType;
             auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-            VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
-            VERIFY_IS_TRUE(fromPublicType.RemoteX509Names().Size() == 1);
+            expect(fromConfig == fromPublicType) << fatal;
+            expect(fromPublicType.RemoteX509Names().Size() == 1) << fatal;
 
             Trace.WriteInfo(TraceType, "repeat the same match tests after round trip conversion");
             matched = fromPublicType.RemoteX509Names().Match(
@@ -1142,31 +1190,31 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
         }
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #else
 
-    BOOST_AUTO_TEST_CASE(X509NameMapTest_IssuerPinning_PubKeyOrThumbprint)
+    void Cases::X509NameMapTest_IssuerPinning_PubKeyOrThumbprint()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring cert1CName = L"cert1.X509NameMapTest";
         InstallTestCertInScope cert1(L"CN=" + cert1CName);
@@ -1174,7 +1222,7 @@ namespace Transport
         X509PubKey::SPtr cert1IssuerPubKey = make_shared<X509PubKey>(cert1.CertContext());
         Thumbprint::SPtr cert1IssuerThumbprint;
         auto err = Thumbprint::Create(cert1.CertContext(), cert1IssuerThumbprint);
-        VERIFY_IS_TRUE(err.IsSuccess());
+        expect(err.IsSuccess()) << fatal;
 
         Trace.WriteInfo(TraceType, "only add issuer pubkey to allow list");
         {
@@ -1192,23 +1240,23 @@ namespace Transport
                 cert1IssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 cert1CName,
                 cert1IssuerPubKey,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 cert1CName,
                 cert1IssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "only add issuer certificate thumbprint to allow list");
@@ -1227,23 +1275,23 @@ namespace Transport
                 cert1IssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 cert1CName,
                 cert1IssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 cert1CName,
                 cert1IssuerPubKey,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "add both issuer pubkey and issuer certificate thumbprint to allow list");
@@ -1265,32 +1313,32 @@ namespace Transport
                 cert1IssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 cert1CName,
                 cert1IssuerPubKey,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 cert1CName,
                 cert1IssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IssuerStoreKeyValueMap_MatchTest)
+    void Cases::IssuerStoreKeyValueMap_MatchTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         std::shared_ptr<Common::X509FindValue> findValue;
         X509FindValue::Create(X509FindType::FindByThumbprint, L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62", findValue);
@@ -1300,11 +1348,11 @@ namespace Transport
             L"Root",
             findValue,
             cert);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert.get());
         Thumbprint::SPtr certIssuerThumbprint; 
         error = Thumbprint::Create(cert.get(), certIssuerThumbprint);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         wstring certCName = L"WinFabric-Test-SAN1-Alice";
         wstring certIssuerName = L"WinFabric-Test-TA-CA";
@@ -1327,22 +1375,22 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
 
             FABRIC_SECURITY_CREDENTIALS publicType = {};
             ScopedHeap heap;
@@ -1350,11 +1398,11 @@ namespace Transport
 
             SecuritySettings fromPublicType;
             error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-            VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
-            VERIFY_IS_TRUE(fromPublicType.RemoteX509Names().Size() == 1);
+            expect(fromConfig == fromPublicType) << fatal;
+            expect(fromPublicType.RemoteX509Names().Size() == 1) << fatal;
 
             Trace.WriteInfo(TraceType, "repeat the same match tests after round trip conversion");
             matched = fromPublicType.RemoteX509Names().Match(
@@ -1363,29 +1411,29 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 1) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
         }
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IssuerStoreKeyValueMap_MatchTest2)
+    void Cases::IssuerStoreKeyValueMap_MatchTest2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         std::shared_ptr<Common::X509FindValue> findValue;
         X509FindValue::Create(X509FindType::FindByThumbprint, L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62", findValue);
@@ -1395,11 +1443,11 @@ namespace Transport
             L"Root",
             findValue,
             cert);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert.get());
         Thumbprint::SPtr certIssuerThumbprint;
         error = Thumbprint::Create(cert.get(), certIssuerThumbprint);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         std::shared_ptr<Common::X509FindValue> findValue2;
         X509FindValue::Create(X509FindType::FindByThumbprint, L"bc 21 ae 9f 0b 88 cf 6e a9 b4 d6 23 3f 97 2a 60 63 b2 25 a9", findValue2);
@@ -1409,11 +1457,11 @@ namespace Transport
             L"Root",
             findValue,
             cert2);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         X509PubKey::SPtr certIssuerPubKey2 = make_shared<X509PubKey>(cert2.get());
         Thumbprint::SPtr certIssuerThumbprint2;
         error = Thumbprint::Create(cert2.get(), certIssuerThumbprint2);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         wstring certCName = L"WinFabric-Test-SAN1-Alice";
 
@@ -1439,22 +1487,22 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
@@ -1462,22 +1510,22 @@ namespace Transport
                 certIssuerThumbprint2,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey2,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint2,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
 
             FABRIC_SECURITY_CREDENTIALS publicType = {};
             ScopedHeap heap;
@@ -1485,11 +1533,11 @@ namespace Transport
 
             SecuritySettings fromPublicType;
             error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-            VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
-            VERIFY_IS_TRUE(fromPublicType.RemoteX509Names().Size() == 1);
+            expect(fromConfig == fromPublicType) << fatal;
+            expect(fromPublicType.RemoteX509Names().Size() == 1) << fatal;
 
             Trace.WriteInfo(TraceType, "repeat the same match tests after round trip conversion");
             matched = fromPublicType.RemoteX509Names().Match(
@@ -1498,22 +1546,22 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
@@ -1521,29 +1569,29 @@ namespace Transport
                 certIssuerThumbprint2,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey2,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() == 2);
+            expect(matched) << fatal;
+            expect(match->second.Size() == 2) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint2,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
         }
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IssuerStoreKeyValueMap_MatchTest3)
+    void Cases::IssuerStoreKeyValueMap_MatchTest3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         std::shared_ptr<Common::X509FindValue> findValue;
         X509FindValue::Create(X509FindType::FindByThumbprint, L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62", findValue);
@@ -1553,11 +1601,11 @@ namespace Transport
             L"Root",
             findValue,
             cert);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
         X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert.get());
         Thumbprint::SPtr certIssuerThumbprint;
         error = Thumbprint::Create(cert.get(), certIssuerThumbprint);
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         wstring certCName = L"WinFabric-Test-SAN1-Alice";
         Trace.WriteInfo(TraceType, "only add issuer stores");
@@ -1580,22 +1628,22 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() > 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() > 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() > 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() > 1) << fatal;
 
             matched = fromConfig.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
 
             FABRIC_SECURITY_CREDENTIALS publicType = {};
             ScopedHeap heap;
@@ -1603,11 +1651,11 @@ namespace Transport
 
             SecuritySettings fromPublicType;
             error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-            VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
-            VERIFY_IS_TRUE(fromPublicType.RemoteX509Names().Size() == 1);
+            expect(fromConfig == fromPublicType) << fatal;
+            expect(fromPublicType.RemoteX509Names().Size() == 1) << fatal;
 
             Trace.WriteInfo(TraceType, "repeat the same match tests after round trip conversion");
             matched = fromPublicType.RemoteX509Names().Match(
@@ -1616,29 +1664,29 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() > 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() > 1) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerPubKey,
                 match);
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.Size() > 1);
+            expect(matched) << fatal;
+            expect(match->second.Size() > 1) << fatal;
 
             matched = fromPublicType.RemoteX509Names().Match(
                 certCName,
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_FALSE(matched);
+            expect(!(matched)) << fatal;
         }
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(IssuerStoreKeyValueMap_MatchTest4)
+    void Cases::IssuerStoreKeyValueMap_MatchTest4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring certCName = L"WinFabric-Test-SAN1-Alice";
         wstring certCNIssuerName = L"Dummy-Issuer-Not-PresentInStore";
@@ -1663,8 +1711,8 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.IsEmpty());
+            expect(matched) << fatal;
+            expect(match->second.IsEmpty()) << fatal;
 
             FABRIC_SECURITY_CREDENTIALS publicType = {};
             ScopedHeap heap;
@@ -1672,11 +1720,11 @@ namespace Transport
 
             SecuritySettings fromPublicType;
             auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-            VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
-            VERIFY_IS_TRUE(fromPublicType.RemoteX509Names().Size() == 1);
+            expect(fromConfig == fromPublicType) << fatal;
+            expect(fromPublicType.RemoteX509Names().Size() == 1) << fatal;
 
             Trace.WriteInfo(TraceType, "repeat the same match tests after round trip conversion");
             matched = fromPublicType.RemoteX509Names().Match(
@@ -1684,28 +1732,28 @@ namespace Transport
                 certIssuerThumbprint,
                 match);
 
-            VERIFY_IS_TRUE(matched);
-            VERIFY_IS_TRUE(match->second.IsEmpty());
+            expect(matched) << fatal;
+            expect(match->second.IsEmpty()) << fatal;
         }
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
 #endif
 
-    BOOST_AUTO_TEST_CASE(X509FindValueSecondaryTests)
+    void Cases::X509FindValueSecondaryTests()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "testing conversion");
         {
             X509FindValue::SPtr findValue;
             wstring const primaryValue = L"primaryValue";
             auto error = X509FindValue::Create(X509FindType::FindBySubjectName, primaryValue, findValue);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             pair<wstring, wstring> values = findValue->ToStrings();
-            VERIFY_ARE_EQUAL2(values.first, primaryValue);
-            VERIFY_IS_TRUE(values.second.empty());
+            expect(values.first == primaryValue) << fatal;
+            expect(values.second.empty()) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "testing conversion 2");
@@ -1714,13 +1762,13 @@ namespace Transport
             wstring const primaryValue = L"primaryValue";
             wstring const secondaryValue = L"secondaryValue";
             auto error = X509FindValue::Create(X509FindType::FindBySubjectName, primaryValue, secondaryValue, findValue);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(findValue->Secondary() != nullptr);
+            expect(error.IsSuccess()) << fatal;
+            expect(findValue->Secondary() != nullptr) << fatal;
 
             pair<wstring, wstring> values = findValue->ToStrings();
             Trace.WriteInfo(TraceType, "first = {0}, second = {1}", values.first, values.second);
-            VERIFY_ARE_EQUAL2(values.first, primaryValue);
-            VERIFY_ARE_EQUAL2(values.second, secondaryValue);
+            expect(values.first == primaryValue) << fatal;
+            expect(values.second == secondaryValue) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "testing conversion 3");
@@ -1729,27 +1777,27 @@ namespace Transport
             wstring const primaryValue = L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1";
             wstring const secondaryValue = L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f2";
             auto error = X509FindValue::Create(X509FindType::FindByThumbprint, primaryValue, secondaryValue, findValue);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(findValue->Secondary() != nullptr);
+            expect(error.IsSuccess()) << fatal;
+            expect(findValue->Secondary() != nullptr) << fatal;
 
             pair<wstring, wstring> values = findValue->ToStrings();
             Trace.WriteInfo(TraceType, "first = {0}, second = {1}", values.first, values.second);
 
             Thumbprint t1;
             error = t1.Initialize(primaryValue);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             Thumbprint t1Converted;
             error = t1Converted.Initialize(values.first);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(t1 == t1Converted);
+            expect(error.IsSuccess()) << fatal;
+            expect(t1 == t1Converted) << fatal;
 
             Thumbprint t2;
             error = t2.Initialize(secondaryValue);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
             Thumbprint t2Converted;
             error = t2Converted.Initialize(values.second);
-            VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(t2 == t2Converted);
+            expect(error.IsSuccess()) << fatal;
+            expect(t2 == t2Converted) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "testing secondary subject name");
@@ -1768,7 +1816,7 @@ namespace Transport
             sslSettings.ToPublicApi(heap, publicType);
             SecuritySettings fromPublicType;
             auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
 
@@ -1780,7 +1828,7 @@ namespace Transport
                 certificate);
 
             // Falling back on secondary only happens with credential loading
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "testing secondary thumbprint");
@@ -1797,7 +1845,7 @@ namespace Transport
             sslSettings.ToPublicApi(heap, publicType);
             SecuritySettings fromPublicType;
             auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             CertContextUPtr certificate;
             error = CryptoUtility::GetCertificate(
@@ -1807,15 +1855,15 @@ namespace Transport
                 certificate);
 
             // Falling back on secondary only happens with credential loading
-            VERIFY_IS_FALSE(error.IsSuccess());
+            expect(!(error.IsSuccess())) << fatal;
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SslEqualityTest3)
+    void Cases::SslEqualityTest3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         wstring certCName = L"WinFabric-Test-SAN1-Alice";
         wstring certIssuerName = L"WinFabric-Test-TA-CA";
@@ -1831,12 +1879,12 @@ namespace Transport
             Trace.WriteInfo(TraceType, "FromConfiguration={0}", fromConfig);
 
             SecuritySettings sslSettings = fromConfig;
-            VERIFY_IS_TRUE(sslSettings == fromConfig);
+            expect(sslSettings == fromConfig) << fatal;
         }
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SslEqualityTest2)
+    void Cases::SslEqualityTest2()
     {
         wstring thumbprintStr1 = L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62";
         wstring thumbprintStr11 = L"b3449b018d0f6839a2c5d62b5b6c6ac822b6f662";
@@ -1844,87 +1892,87 @@ namespace Transport
         wstring thumbprintStr3 = L"85 37 1c a6 e5 50 14 3d ce 28 03 47 1b de 3a 09 e8 f8 77 0f";
 
         Thumbprint thumbprint1;
-        VERIFY_IS_TRUE(thumbprint1.Initialize(thumbprintStr1).IsSuccess());
-        VERIFY_IS_TRUE(thumbprint1 == thumbprint1);
+        expect(thumbprint1.Initialize(thumbprintStr1).IsSuccess()) << fatal;
+        expect(thumbprint1 == thumbprint1) << fatal;
         {
             Thumbprint thumbprintTmp(thumbprint1);
-            VERIFY_IS_TRUE(thumbprintTmp == thumbprint1);
+            expect(thumbprintTmp == thumbprint1) << fatal;
 
             Thumbprint thumbprintTmp2(move(thumbprintTmp));
-            VERIFY_IS_TRUE(thumbprintTmp2 == thumbprint1);
-            VERIFY_IS_FALSE(thumbprintTmp2 == thumbprintTmp);
+            expect(thumbprintTmp2 == thumbprint1) << fatal;
+            expect(!(thumbprintTmp2 == thumbprintTmp)) << fatal;
 
             Thumbprint thumbprintTmp3;
-            VERIFY_IS_TRUE(thumbprintTmp3.Initialize(wformatString(thumbprintTmp2)).IsSuccess());
-            VERIFY_IS_TRUE(thumbprintTmp3 == thumbprint1);
+            expect(thumbprintTmp3.Initialize(wformatString(thumbprintTmp2)).IsSuccess()) << fatal;
+            expect(thumbprintTmp3 == thumbprint1) << fatal;
         }
 
         Thumbprint thumbprint11;
         {
             Thumbprint thumbprintTmp3;
-            VERIFY_IS_TRUE(thumbprintTmp3.Initialize(thumbprintStr11).IsSuccess());
+            expect(thumbprintTmp3.Initialize(thumbprintStr11).IsSuccess()) << fatal;
             thumbprint11 = thumbprintTmp3;
-            VERIFY_IS_TRUE(thumbprint11 == thumbprintTmp3);
+            expect(thumbprint11 == thumbprintTmp3) << fatal;
         }
-        VERIFY_IS_TRUE(thumbprint1 == thumbprint11);
+        expect(thumbprint1 == thumbprint11) << fatal;
 
         Thumbprint thumbprint2;
         {
             Thumbprint thumbprintTmp4;
-            VERIFY_IS_TRUE(thumbprintTmp4.Initialize(thumbprintStr2).IsSuccess());
+            expect(thumbprintTmp4.Initialize(thumbprintStr2).IsSuccess()) << fatal;
             thumbprint2 = move(thumbprintTmp4);
-            VERIFY_IS_FALSE(thumbprint2 == thumbprintTmp4);
+            expect(!(thumbprint2 == thumbprintTmp4)) << fatal;
         }
-        VERIFY_IS_FALSE(thumbprint1 == thumbprint2);
+        expect(!(thumbprint1 == thumbprint2)) << fatal;
 
         Thumbprint::SPtr thumbprint3;
         auto error = Thumbprint::Create(thumbprintStr3, thumbprint3);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_FALSE(*thumbprint3 == thumbprint1);
-        VERIFY_IS_FALSE(*thumbprint3 == thumbprint2);
+        expect(error.IsSuccess()) << fatal;
+        expect(!(*thumbprint3 == thumbprint1)) << fatal;
+        expect(!(*thumbprint3 == thumbprint2)) << fatal;
 
         // Test ThumbprintSet
         ThumbprintSet thumbprintSet;
-        VERIFY_IS_TRUE(thumbprintSet.Add(thumbprintStr1).IsSuccess());
-        VERIFY_IS_TRUE(thumbprintSet.Value().size() == 1);
-        VERIFY_IS_TRUE(thumbprintSet.Contains(thumbprint1));
-        VERIFY_IS_TRUE(thumbprintSet.Contains(thumbprint11));
-        VERIFY_IS_FALSE(thumbprintSet.Contains(thumbprint2));
-        VERIFY_IS_FALSE(thumbprintSet.Contains(*thumbprint3));
-        VERIFY_IS_TRUE(thumbprintSet.Add(thumbprintStr11).IsSuccess());
-        VERIFY_IS_TRUE(thumbprintSet.Add(thumbprintStr2).IsSuccess());
-        VERIFY_IS_TRUE(thumbprintSet.Contains(thumbprint2));
-        VERIFY_IS_FALSE(thumbprintSet.Contains(*thumbprint3));
-        VERIFY_IS_TRUE(thumbprintSet.Add(thumbprintStr3).IsSuccess());
-        VERIFY_IS_TRUE(thumbprintSet.Contains(*thumbprint3));
+        expect(thumbprintSet.Add(thumbprintStr1).IsSuccess()) << fatal;
+        expect(thumbprintSet.Value().size() == 1) << fatal;
+        expect(thumbprintSet.Contains(thumbprint1)) << fatal;
+        expect(thumbprintSet.Contains(thumbprint11)) << fatal;
+        expect(!(thumbprintSet.Contains(thumbprint2))) << fatal;
+        expect(!(thumbprintSet.Contains(*thumbprint3))) << fatal;
+        expect(thumbprintSet.Add(thumbprintStr11).IsSuccess()) << fatal;
+        expect(thumbprintSet.Add(thumbprintStr2).IsSuccess()) << fatal;
+        expect(thumbprintSet.Contains(thumbprint2)) << fatal;
+        expect(!(thumbprintSet.Contains(*thumbprint3))) << fatal;
+        expect(thumbprintSet.Add(thumbprintStr3).IsSuccess()) << fatal;
+        expect(thumbprintSet.Contains(*thumbprint3)) << fatal;
 
         // Test on SSL settings
         SecuritySettings sslSettings0 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice", L"RemoteName", thumbprintStr1);
 
         SecuritySettings sslSettings = sslSettings0;
-        VERIFY_IS_TRUE(sslSettings == sslSettings0);
+        expect(sslSettings == sslSettings0) << fatal;
 
-        VERIFY_IS_TRUE(sslSettings.RemoteX509Names().Size() == 1);
+        expect(sslSettings.RemoteX509Names().Size() == 1) << fatal;
         auto thumbprint1SPtr = make_shared<Thumbprint>(thumbprint1);
-        VERIFY_IS_TRUE(sslSettings.RemoteX509Names().CBegin()->second.Contains(thumbprint1SPtr));
+        expect(sslSettings.RemoteX509Names().CBegin()->second.Contains(thumbprint1SPtr)) << fatal;
         auto thumbprint2SPtr = make_shared<Thumbprint>(thumbprint2);
-        VERIFY_IS_TRUE(!sslSettings.RemoteX509Names().CBegin()->second.Contains(thumbprint2SPtr));
+        expect(!sslSettings.RemoteX509Names().CBegin()->second.Contains(thumbprint2SPtr)) << fatal;
 
         SecuritySettings sslSettings2 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice", L"RemoteName", thumbprintStr11);
-        VERIFY_IS_TRUE(sslSettings2 == sslSettings0);
+        expect(sslSettings2 == sslSettings0) << fatal;
 
         SecuritySettings sslSettings3 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice", L"RemoteName", thumbprintStr2);
-        VERIFY_IS_TRUE(sslSettings3 != sslSettings0);
-        VERIFY_IS_TRUE(sslSettings3 != sslSettings2);
+        expect(sslSettings3 != sslSettings0) << fatal;
+        expect(sslSettings3 != sslSettings2) << fatal;
 
         SecuritySettings sslSettings4 = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Alice",
             L"RemoteName",
             thumbprintStr11 + L"," + thumbprintStr3);
 
-        VERIFY_IS_TRUE(sslSettings4 != sslSettings0);
-        VERIFY_IS_TRUE(sslSettings4 != sslSettings2);
-        VERIFY_IS_TRUE(sslSettings4 != sslSettings3);
+        expect(sslSettings4 != sslSettings0) << fatal;
+        expect(sslSettings4 != sslSettings2) << fatal;
+        expect(sslSettings4 != sslSettings3) << fatal;
 
         SecuritySettings sslSettings5 = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Alice",
@@ -1936,7 +1984,7 @@ namespace Transport
             L"RemoteName",
             thumbprintStr2);
 
-        VERIFY_IS_TRUE(sslSettings5 != sslSettings6);
+        expect(sslSettings5 != sslSettings6) << fatal;
 
         SecuritySettings sslSettings7 = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Alice",
@@ -1948,20 +1996,20 @@ namespace Transport
             L"rn2,rn1,rn3",
             thumbprintStr11);
 
-        VERIFY_IS_TRUE(sslSettings7 == sslSettings8);
+        expect(sslSettings7 == sslSettings8) << fatal;
 
         // Test on claims settings
         SecuritySettings claimsSettings;
-        VERIFY_IS_TRUE(SecuritySettings::CreateClaimTokenClient(L"t1=v1", thumbprintStr1, L"someName", L"", wformatString(ProtectionLevel::EncryptAndSign), claimsSettings).IsSuccess());
+        expect(SecuritySettings::CreateClaimTokenClient(L"t1=v1", thumbprintStr1, L"someName", L"", wformatString(ProtectionLevel::EncryptAndSign), claimsSettings).IsSuccess()) << fatal;
 
         // Test on Kerberos settings
         SecuritySettings kerbSettings;
-        VERIFY_IS_TRUE(SecuritySettings::CreateKerberos(L"someSpn", L"someClient", wformatString(ProtectionLevel::EncryptAndSign), kerbSettings).IsSuccess());
+        expect(SecuritySettings::CreateKerberos(L"someSpn", L"someClient", wformatString(ProtectionLevel::EncryptAndSign), kerbSettings).IsSuccess()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(RoleClaimsTest)
+    void Cases::RoleClaimsTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings::RoleClaims rc1;
         rc1.AddClaim(L"t1", L"v1");
@@ -1976,15 +2024,15 @@ namespace Transport
         rc2.AddClaim(L"t1", L"v1");
         Trace.WriteInfo(TraceType, "rc2: {0}", rc2);
 
-        VERIFY_IS_TRUE(rc1 == rc2);
+        expect(rc1 == rc2) << fatal;
 
         SecuritySettings::RoleClaims rc3;
         rc3.AddClaim(L"t1", L"V2");
         rc3.AddClaim(L"T2", L"v3");
         Trace.WriteInfo(TraceType, "rc3: {0}", rc3);
 
-        VERIFY_IS_TRUE(rc1 != rc3);
-        VERIFY_IS_TRUE(rc2 != rc3);
+        expect(rc1 != rc3) << fatal;
+        expect(rc2 != rc3) << fatal;
 
         SecuritySettings::RoleClaims rc4;
         rc4.AddClaim(L"t2", L"v2");
@@ -1995,17 +2043,17 @@ namespace Transport
         SecuritySettings::RoleClaims rcNull2;
         Trace.WriteInfo(TraceType, "rcNull2: {0}", rcNull2);
 
-        VERIFY_IS_TRUE(rcNull1 == rcNull2);
-        VERIFY_IS_TRUE(rcNull1 != rc1);
-        VERIFY_IS_TRUE(rcNull1 != rc2);
-        VERIFY_IS_TRUE(rcNull1 != rc3);
+        expect(rcNull1 == rcNull2) << fatal;
+        expect(rcNull1 != rc1) << fatal;
+        expect(rcNull1 != rc2) << fatal;
+        expect(rcNull1 != rc3) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(RoleClaimsOrListTest)
+    void Cases::RoleClaimsOrListTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings::RoleClaims rc1;
         rc1.AddClaim(L"t1", L"v1");
@@ -2014,17 +2062,17 @@ namespace Transport
         SecuritySettings::RoleClaimsOrList roleClaimsOrList;
         roleClaimsOrList.AddRoleClaims(rc1);
         Trace.WriteInfo(TraceType, "added rc1({0}), roleClaimsOrList: {1}", rc1, roleClaimsOrList);
-        VERIFY_IS_TRUE(roleClaimsOrList.Value().size() == 1);
+        expect(roleClaimsOrList.Value().size() == 1) << fatal;
 
         roleClaimsOrList.AddRoleClaims(rc1);
         Trace.WriteInfo(TraceType, "added rc1({0}) again, roleClaimsOrList: {0}", rc1, roleClaimsOrList);
-        VERIFY_IS_TRUE(roleClaimsOrList.Value().size() == 1);
+        expect(roleClaimsOrList.Value().size() == 1) << fatal;
 
         SecuritySettings::RoleClaims rc2;
         rc2.AddClaim(L"t2", L"V2");
         roleClaimsOrList.AddRoleClaims(rc2);
         Trace.WriteInfo(TraceType, "added rc2({0}), roleClaimsOrList: {1}", rc2, roleClaimsOrList);
-        VERIFY_IS_TRUE(roleClaimsOrList.Value().size() == 1);
+        expect(roleClaimsOrList.Value().size() == 1) << fatal;
 
         SecuritySettings::RoleClaims rc3;
         rc3.AddClaim(L"T1", L"v1");
@@ -2032,38 +2080,38 @@ namespace Transport
         rc3.AddClaim(L"T3", L"V3");
         roleClaimsOrList.AddRoleClaims(rc3);
         Trace.WriteInfo(TraceType, "added rc3({0}), roleClaimsOrList: {1}", rc3, roleClaimsOrList);
-        VERIFY_IS_TRUE(roleClaimsOrList.Value().size() == 1);
+        expect(roleClaimsOrList.Value().size() == 1) << fatal;
 
         SecuritySettings::RoleClaims rc4;
         rc4.AddClaim(L"t4", L"v4");
         rc4.AddClaim(L"t3", L"v3");
         roleClaimsOrList.AddRoleClaims(rc4);
         Trace.WriteInfo(TraceType, "added rc4({0}), roleClaimsOrList: {1}", rc4, roleClaimsOrList);
-        VERIFY_IS_TRUE(roleClaimsOrList.Value().size() == 2);
+        expect(roleClaimsOrList.Value().size() == 2) << fatal;
 
         SecuritySettings::RoleClaimsOrList roleClaimsOrList2;
         roleClaimsOrList2.AddRoleClaims(rc4);
         roleClaimsOrList2.AddRoleClaims(rc1);
         Trace.WriteInfo(TraceType, "roleClaimsOrList2: {0}", roleClaimsOrList2);
-        VERIFY_IS_TRUE(roleClaimsOrList2.Value().size() == 2);
-        VERIFY_IS_TRUE(roleClaimsOrList != roleClaimsOrList2);
+        expect(roleClaimsOrList2.Value().size() == 2) << fatal;
+        expect(roleClaimsOrList != roleClaimsOrList2) << fatal;
 
         roleClaimsOrList2.AddRoleClaims(rc2);
         Trace.WriteInfo(TraceType, "added rc2({0}), roleClaimsOrList2: {1}", rc2, roleClaimsOrList2);
-        VERIFY_IS_TRUE(roleClaimsOrList == roleClaimsOrList2);
+        expect(roleClaimsOrList == roleClaimsOrList2) << fatal;
 
         SecuritySettings::RoleClaims empty;
         roleClaimsOrList.AddRoleClaims(empty);
         Trace.WriteInfo(TraceType, "added empty({0}), roleClaimsOrList: {1}", empty, roleClaimsOrList);
-        VERIFY_IS_TRUE(roleClaimsOrList.Value().size() == 1);
-        VERIFY_IS_TRUE(roleClaimsOrList.Contains(empty));
+        expect(roleClaimsOrList.Value().size() == 1) << fatal;
+        expect(roleClaimsOrList.Contains(empty)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClaimsEqualityTest)
+    void Cases::ClaimsEqualityTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "client settings");
         SecuritySettings clientSettings1;
@@ -2075,7 +2123,7 @@ namespace Transport
             wformatString(ProtectionLevel::EncryptAndSign),
             clientSettings1);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         SecuritySettings clientSettings2;
         error = SecuritySettings::CreateClaimTokenClient(
@@ -2086,8 +2134,8 @@ namespace Transport
             wformatString(ProtectionLevel::EncryptAndSign),
             clientSettings2);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(clientSettings1 == clientSettings2);
+        expect(error.IsSuccess()) << fatal;
+        expect(clientSettings1 == clientSettings2) << fatal;
 
         SecuritySettings clientSettings3;
         error = SecuritySettings::CreateClaimTokenClient(
@@ -2098,8 +2146,8 @@ namespace Transport
             wformatString(ProtectionLevel::EncryptAndSign),
             clientSettings3);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(clientSettings1 != clientSettings3);
+        expect(error.IsSuccess()) << fatal;
+        expect(clientSettings1 != clientSettings3) << fatal;
 
         SecuritySettings clientSettings4;
         error = SecuritySettings::CreateClaimTokenClient(
@@ -2110,39 +2158,39 @@ namespace Transport
             wformatString(ProtectionLevel::EncryptAndSign),
             clientSettings4);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(clientSettings1 != clientSettings4);
+        expect(error.IsSuccess()) << fatal;
+        expect(clientSettings1 != clientSettings4) << fatal;
 
         Trace.WriteInfo(TraceType, "server settings");
 
         SecuritySettings serverSettings1 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice");
         error = serverSettings1.EnableClaimBasedAuthOnClients(L"c1=v1&&c2=v2||c3=v3", L"c0=v0");
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         SecuritySettings serverSettings2 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice");
         error = serverSettings2.EnableClaimBasedAuthOnClients(L"c3=v3 || c2=V2 && C1=v1", L"c0=v0");
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(serverSettings1 == serverSettings2);
+        expect(error.IsSuccess()) << fatal;
+        expect(serverSettings1 == serverSettings2) << fatal;
 
         SecuritySettings serverSettings3 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice");
         error = serverSettings3.EnableClaimBasedAuthOnClients(L"c3=v3 || c2=v2", L"c0=v0");
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(serverSettings1 != serverSettings3);
-        VERIFY_IS_TRUE(serverSettings2 != serverSettings3);
+        expect(error.IsSuccess()) << fatal;
+        expect(serverSettings1 != serverSettings3) << fatal;
+        expect(serverSettings2 != serverSettings3) << fatal;
 
         SecuritySettings serverSettings4 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice");
         error = serverSettings4.EnableClaimBasedAuthOnClients(L"c1=v1&&c2=v2", L"c0=v0");
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(serverSettings1 != serverSettings4);
-        VERIFY_IS_TRUE(serverSettings2 != serverSettings4);
-        VERIFY_IS_TRUE(serverSettings3 != serverSettings4);
+        expect(error.IsSuccess()) << fatal;
+        expect(serverSettings1 != serverSettings4) << fatal;
+        expect(serverSettings2 != serverSettings4) << fatal;
+        expect(serverSettings3 != serverSettings4) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(KerbEqualityTest)
+    void Cases::KerbEqualityTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings settings1;
         auto error = SecuritySettings::CreateKerberos(
@@ -2151,7 +2199,7 @@ namespace Transport
             wformatString(ProtectionLevel::EncryptAndSign),
             settings1);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
+        expect(error.IsSuccess()) << fatal;
 
         SecuritySettings settings2;
         error = SecuritySettings::CreateKerberos(
@@ -2160,8 +2208,8 @@ namespace Transport
             wformatString(ProtectionLevel::EncryptAndSign),
             settings2);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(settings1 == settings2);
+        expect(error.IsSuccess()) << fatal;
+        expect(settings1 == settings2) << fatal;
 
         SecuritySettings settings3;
         error = SecuritySettings::CreateKerberos(
@@ -2170,8 +2218,8 @@ namespace Transport
             wformatString(ProtectionLevel::EncryptAndSign),
             settings3);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(settings1 != settings3);
+        expect(error.IsSuccess()) << fatal;
+        expect(settings1 != settings3) << fatal;
 
         SecuritySettings settings4;
         error = SecuritySettings::CreateKerberos(
@@ -2180,15 +2228,15 @@ namespace Transport
             wformatString(ProtectionLevel::EncryptAndSign),
             settings4);
 
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(settings1 != settings4);
+        expect(error.IsSuccess()) << fatal;
+        expect(settings1 != settings4) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(SslEqualityTest)
+    void Cases::SslEqualityTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         SecuritySettings settings1 = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Alice",
@@ -2198,32 +2246,32 @@ namespace Transport
             L"CN=WinFabric-Test-SAN1-Alice",
             L"WinFabricRing.Rings.WinFabricTestDomain.com");
 
-        VERIFY_IS_TRUE(settings1 == settings2);
+        expect(settings1 == settings2) << fatal;
 
         SecuritySettings settings3 = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Alice",
             L"WinFabricRing.Rings.WinFabricTestDomain.com,SomethingExtra");
 
-        VERIFY_IS_TRUE(settings1 != settings3);
+        expect(settings1 != settings3) << fatal;
 
         SecuritySettings settings4 = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Alice",
             L"SomethingExtra,WinFabricRing.Rings.WinFabricTestDomain.com");
 
-        VERIFY_IS_TRUE(settings3 == settings4);
+        expect(settings3 == settings4) << fatal;
 
         SecuritySettings settings5 = TTestUtil::CreateX509Settings(
             L"CN=WinFabric-Test-SAN1-Alice",
             L"SomethingExtra,WinFabricRing.Rings.WinFabricTestDomain.com,Extra2");
 
-        VERIFY_IS_TRUE(settings3 != settings5);
+        expect(settings3 != settings5) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(ClaimsTest)
+    void Cases::ClaimsTest()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         // basic test
         {
@@ -2236,51 +2284,51 @@ namespace Transport
                 claimTypes[0] + L"=" + claimValues[0],
                 claimTypes[1] + L"=" + claimValues[1]);
 
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             auto serverSecuritySettings = serverSecuritySettings0;
             Trace.WriteInfo(TraceType, "serverSecuritySettings0={0}", serverSecuritySettings0);
             Trace.WriteInfo(TraceType, "serverSecuritySettings={0}", serverSecuritySettings);
-            VERIFY_IS_TRUE(serverSecuritySettings == serverSecuritySettings0);
+            expect(serverSecuritySettings == serverSecuritySettings0) << fatal;
 
             SecuritySettings::RoleClaims rc0;
             rc0.AddClaim(L"type0", L"value0");
             SecuritySettings::RoleClaims rc1;
             rc1.AddClaim(L"type1", L"value1");
 
-            VERIFY_IS_TRUE(serverSecuritySettings.AdminClientClaims().Value().size() == 1);
+            expect(serverSecuritySettings.AdminClientClaims().Value().size() == 1) << fatal;
 
-            VERIFY_IS_TRUE(!serverSecuritySettings.AdminClientClaims().Contains(rc0));
-            VERIFY_IS_TRUE(serverSecuritySettings.AdminClientClaims().Contains(rc1));
+            expect(!serverSecuritySettings.AdminClientClaims().Contains(rc0)) << fatal;
+            expect(serverSecuritySettings.AdminClientClaims().Contains(rc1)) << fatal;
 
-            VERIFY_IS_TRUE(!rc0.IsInRole(serverSecuritySettings.AdminClientClaims()));
-            VERIFY_IS_TRUE(rc1.IsInRole(serverSecuritySettings.AdminClientClaims()));
+            expect(!rc0.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
+            expect(rc1.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
 
-            VERIFY_IS_TRUE(serverSecuritySettings.ClientClaims().Value().size() == 2);
+            expect(serverSecuritySettings.ClientClaims().Value().size() == 2) << fatal;
 
-            VERIFY_IS_TRUE(serverSecuritySettings.ClientClaims().Contains(rc0));
-            VERIFY_IS_TRUE(serverSecuritySettings.ClientClaims().Contains(rc1));
+            expect(serverSecuritySettings.ClientClaims().Contains(rc0)) << fatal;
+            expect(serverSecuritySettings.ClientClaims().Contains(rc1)) << fatal;
 
-            VERIFY_IS_TRUE(rc0.IsInRole(serverSecuritySettings.ClientClaims()));
-            VERIFY_IS_TRUE(rc1.IsInRole(serverSecuritySettings.ClientClaims()));
+            expect(rc0.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
+            expect(rc1.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
 
             SecuritySettings::RoleClaims empty;
-            VERIFY_IS_TRUE(!empty.IsInRole(serverSecuritySettings.AdminClientClaims()));
-            VERIFY_IS_TRUE(!empty.IsInRole(serverSecuritySettings.ClientClaims()));
+            expect(!empty.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
+            expect(!empty.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
 
             SecuritySettings::RoleClaims rc2;
             rc2.AddClaim(L"type3", L"value3");
-            VERIFY_IS_TRUE(!rc2.IsInRole(serverSecuritySettings.AdminClientClaims()));
-            VERIFY_IS_TRUE(!rc2.IsInRole(serverSecuritySettings.ClientClaims()));
+            expect(!rc2.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
+            expect(!rc2.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
 
             rc2.AddClaim(L"type0", L"value0");
             rc2.AddClaim(L"type1", L"value1");
-            VERIFY_IS_TRUE(rc2.IsInRole(serverSecuritySettings.AdminClientClaims()));
-            VERIFY_IS_TRUE(rc2.IsInRole(serverSecuritySettings.ClientClaims()));
+            expect(rc2.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
+            expect(rc2.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
 
             rc2.AddClaim(L"type2", L"value2");
-            VERIFY_IS_TRUE(rc2.IsInRole(serverSecuritySettings.AdminClientClaims()));
-            VERIFY_IS_TRUE(rc2.IsInRole(serverSecuritySettings.ClientClaims()));
+            expect(rc2.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
+            expect(rc2.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
         }
 
         // test combinations
@@ -2291,48 +2339,48 @@ namespace Transport
                 L"t1 = v1&&t2=v2 && t3 = v3 || t4 = v4 || t2 = v2 && t1 = v1 && t2=v2",
                 L"t5 = v5 || t6 = v6 && t7=v7 || t2=v2 && t3=v3 && t1=v1 && t4=v4 || t5 = vv || t6 = v6 && t5 = vv");
 
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
-            VERIFY_IS_TRUE(serverSecuritySettings.AdminClientClaims().Value().size() == 4);
-            VERIFY_IS_TRUE(serverSecuritySettings.ClientClaims().Value().size() == 5);
+            expect(serverSecuritySettings.AdminClientClaims().Value().size() == 4) << fatal;
+            expect(serverSecuritySettings.ClientClaims().Value().size() == 5) << fatal;
 
             SecuritySettings::RoleClaims rc1;
             rc1.AddClaim(L"t2", L"V2");
-            VERIFY_IS_TRUE(!rc1.IsInRole(serverSecuritySettings.ClientClaims()));
+            expect(!rc1.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
 
             rc1.AddClaim(L"t1", L"v1");
-            VERIFY_IS_TRUE(rc1.IsInRole(serverSecuritySettings.ClientClaims()));
+            expect(rc1.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
 
             rc1.AddClaim(L"tx", L"vx");
-            VERIFY_IS_TRUE(rc1.IsInRole(serverSecuritySettings.ClientClaims()));
-            VERIFY_IS_TRUE(!rc1.IsInRole(serverSecuritySettings.AdminClientClaims()));
+            expect(rc1.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
+            expect(!rc1.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
 
             rc1.AddClaim(L"t3", L"v3");
-            VERIFY_IS_TRUE(!rc1.IsInRole(serverSecuritySettings.AdminClientClaims()));
+            expect(!rc1.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
 
             rc1.AddClaim(L"t4", L"v4");
-            VERIFY_IS_TRUE(rc1.IsInRole(serverSecuritySettings.AdminClientClaims()));
+            expect(rc1.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
 
             rc1.AddClaim(L"ty", L"vy");
-            VERIFY_IS_TRUE(rc1.IsInRole(serverSecuritySettings.AdminClientClaims()));
+            expect(rc1.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
 
             SecuritySettings::RoleClaims rc2;
             rc2.AddClaim(L"t5", L"vv");
-            VERIFY_IS_TRUE(rc1.IsInRole(serverSecuritySettings.ClientClaims()));
-            VERIFY_IS_TRUE(rc1.IsInRole(serverSecuritySettings.AdminClientClaims()));
+            expect(rc1.IsInRole(serverSecuritySettings.ClientClaims())) << fatal;
+            expect(rc1.IsInRole(serverSecuritySettings.AdminClientClaims())) << fatal;
         }
 
         // security provider negative test
         {
             SecuritySettings serverSecuritySettings;
             auto error = SecuritySettings::CreateNegotiateServer(L"", serverSecuritySettings);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(
                 L"ClaimType1=ClaimValue1",
                 L"ClaimType2=ClaimValue2");
 
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
         }
 
         // negative tests with invalid claim strings
@@ -2340,60 +2388,60 @@ namespace Transport
             SecuritySettings serverSecuritySettings = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice");
 
             auto error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"||", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"||||", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"|| ||", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"&&", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"&&&&", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"&& &&", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"&&||", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L" && || ", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"||&&", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"|| &&", L"");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"t=", L"t1=v1");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"=v", L"t1=v1");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"=", L"t1=v1");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L" = ", L"t1=v1");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"= && = || =", L"t1=v1");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
             error = serverSecuritySettings.EnableClaimBasedAuthOnClients(L"t= && =v || x=y", L"t1=v1");
-            VERIFY_IS_TRUE(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
         }
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509NameDuplicate0)
+    void Cases::X509NameDuplicate0()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "test duplicate names without issuer pinning");
         SecurityConfig::X509NameMap nameMap;
@@ -2401,18 +2449,18 @@ namespace Transport
         nameMap.Add(name);
         nameMap.Add(name);
 
-        VERIFY_IS_TRUE(nameMap.Size() == 1);
+        expect(nameMap.Size() == 1) << fatal;
 
         auto match = nameMap.Find(name);
-        VERIFY_IS_TRUE(match != nameMap.CEnd());
-        VERIFY_IS_TRUE(match->second.IsEmpty());
+        expect(match != nameMap.CEnd()) << fatal;
+        expect(match->second.IsEmpty()) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509NameDuplicate1)
+    void Cases::X509NameDuplicate1()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "test duplicate names, one with issuer pinning, one without issuer");
         SecurityConfig::X509NameMap nameMap;
@@ -2421,18 +2469,18 @@ namespace Transport
         nameMap.Add(name, issuerCertThumbprint);
         nameMap.Add(name);
 
-        VERIFY_IS_TRUE(nameMap.Size() == 1);
+        expect(nameMap.Size() == 1) << fatal;
 
         auto match = nameMap.Find(name);
-        VERIFY_IS_TRUE(match != nameMap.CEnd());
-        VERIFY_IS_TRUE(match->second.IsEmpty());
+        expect(match != nameMap.CEnd()) << fatal;
+        expect(match->second.IsEmpty()) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509NameDuplicate2)
+    void Cases::X509NameDuplicate2()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "test duplicate names, one with issuer pinning, one without");
 
@@ -2442,18 +2490,18 @@ namespace Transport
         auto issuerCertThumbprint = L"99 88 77 66 55 44 33 22 11 00 aa bb cc dd ee ff 00 11 22 33";
         nameMap.Add(name, issuerCertThumbprint);
 
-        VERIFY_IS_TRUE(nameMap.Size() == 1);
+        expect(nameMap.Size() == 1) << fatal;
 
         auto match = nameMap.Find(name);
-        VERIFY_IS_TRUE(match != nameMap.CEnd());
-        VERIFY_IS_TRUE(match->second.IsEmpty());
+        expect(match != nameMap.CEnd()) << fatal;
+        expect(match->second.IsEmpty()) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509NameDuplicate3)
+    void Cases::X509NameDuplicate3()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "test duplicate names, both with the same issuer pinning");
 
@@ -2463,23 +2511,23 @@ namespace Transport
         nameMap.Add(name, issuerCertThumbprint);
         nameMap.Add(name, issuerCertThumbprint);
 
-        VERIFY_IS_TRUE(nameMap.Size() == 1);
+        expect(nameMap.Size() == 1) << fatal;
 
         auto match = nameMap.Find(name);
-        VERIFY_IS_TRUE(match != nameMap.CEnd());
-        VERIFY_IS_TRUE(match->second.Size() == 1);
+        expect(match != nameMap.CEnd()) << fatal;
+        expect(match->second.Size() == 1) << fatal;
 
         Thumbprint::SPtr thumbprint;
         auto error = Thumbprint::Create(issuerCertThumbprint, thumbprint);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(match->second.Contains(thumbprint));
+        expect(error.IsSuccess()) << fatal;
+        expect(match->second.Contains(thumbprint)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_CASE(X509NameDuplicate4)
+    void Cases::X509NameDuplicate4()
     {
-        ENTER;
+        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "test duplicate names, both with different issuer pinning");
 
@@ -2491,26 +2539,78 @@ namespace Transport
         auto issuerCertThumbprint2 = L"aa 88 77 66 55 44 33 22 11 00 aa bb cc dd ee ff 00 11 22 bb";
         nameMap.Add(name, issuerCertThumbprint2);
 
-        VERIFY_IS_TRUE(nameMap.Size() == 1);
+        expect(nameMap.Size() == 1) << fatal;
 
         auto match = nameMap.Find(name);
-        VERIFY_IS_TRUE(match != nameMap.CEnd());
-        VERIFY_IS_TRUE(match->second.Size() == 2);
+        expect(match != nameMap.CEnd()) << fatal;
+        expect(match->second.Size() == 2) << fatal;
 
         Thumbprint::SPtr thumbprint1;
         auto error = Thumbprint::Create(issuerCertThumbprint1, thumbprint1);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(match->second.Contains(thumbprint1));
+        expect(error.IsSuccess()) << fatal;
+        expect(match->second.Contains(thumbprint1)) << fatal;
 
         Thumbprint::SPtr thumbprint2;
         error = Thumbprint::Create(issuerCertThumbprint2, thumbprint2);
-        VERIFY_IS_TRUE(error.IsSuccess());
-        VERIFY_IS_TRUE(match->second.Contains(thumbprint2));
+        expect(error.IsSuccess()) << fatal;
+        expect(match->second.Contains(thumbprint2)) << fatal;
 
-        LEAVE;
+        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"SecuritySettingsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "SecuritySettingsSuite/FindByExtensionTest"_test = [] { Cases().FindByExtensionTest(); };
+        "SecuritySettingsSuite/RoundTripTest0"_test = [] { Cases().RoundTripTest0(); };
+        "SecuritySettingsSuite/RoundTripTest1"_test = [] { Cases().RoundTripTest1(); };
+        "SecuritySettingsSuite/RoundTripTest2"_test = [] { Cases().RoundTripTest2(); };
+        "SecuritySettingsSuite/RoundTripTest3"_test = [] { Cases().RoundTripTest3(); };
+        "SecuritySettingsSuite/RoundTripTest4"_test = [] { Cases().RoundTripTest4(); };
+        "SecuritySettingsSuite/RoundTripTest5"_test = [] { Cases().RoundTripTest5(); };
+        "SecuritySettingsSuite/RoundTripTest6"_test = [] { Cases().RoundTripTest6(); };
+        "SecuritySettingsSuite/RoundTripTest7"_test = [] { Cases().RoundTripTest7(); };
+        "SecuritySettingsSuite/RoundTripTest8"_test = [] { Cases().RoundTripTest8(); };
+        "SecuritySettingsSuite/RoundTripTest9"_test = [] { Cases().RoundTripTest9(); };
+        "SecuritySettingsSuite/ThumprintNullTest"_test = [] { Cases().ThumprintNullTest(); };
+        "SecuritySettingsSuite/RoundTripTest9_2"_test = [] { Cases().RoundTripTest9_2(); };
+        "SecuritySettingsSuite/RoundTripTest10"_test = [] { Cases().RoundTripTest10(); };
+        "SecuritySettingsSuite/RoundTripTest10_2"_test = [] { Cases().RoundTripTest10_2(); };
+        "SecuritySettingsSuite/RoundTripTest10_3"_test = [] { Cases().RoundTripTest10_3(); };
+        "SecuritySettingsSuite/X509NameMapTest"_test = [] { Cases().X509NameMapTest(); };
+        "SecuritySettingsSuite/X509NameMapTest2"_test = [] { Cases().X509NameMapTest2(); };
+        "SecuritySettingsSuite/FromPublicApiTest"_test = [] { Cases().FromPublicApiTest(); };
+        "SecuritySettingsSuite/FromPublicApiTestWithIssuers"_test = [] { Cases().FromPublicApiTestWithIssuers(); };
+        "SecuritySettingsSuite/PublicApiTestWithNullThumbprint"_test = [] { Cases().PublicApiTestWithNullThumbprint(); };
+#ifdef PLATFORM_UNIX
+        "SecuritySettingsSuite/FromPublicApiTest2"_test = [] { Cases().FromPublicApiTest2(); };
+        "SecuritySettingsSuite/FromPublicApiTest2WithIssuers"_test = [] { Cases().FromPublicApiTest2WithIssuers(); };
+        "SecuritySettingsSuite/IssuerStoreKeyValueMap_MatchTest"_test = [] { Cases().IssuerStoreKeyValueMap_MatchTest(); };
+#endif
+#ifdef PLATFORM_UNIX
+#else
+        "SecuritySettingsSuite/X509NameMapTest_IssuerPinning_PubKeyOrThumbprint"_test = [] { Cases().X509NameMapTest_IssuerPinning_PubKeyOrThumbprint(); };
+        "SecuritySettingsSuite/IssuerStoreKeyValueMap_MatchTest"_test = [] { Cases().IssuerStoreKeyValueMap_MatchTest(); };
+        "SecuritySettingsSuite/IssuerStoreKeyValueMap_MatchTest2"_test = [] { Cases().IssuerStoreKeyValueMap_MatchTest2(); };
+        "SecuritySettingsSuite/IssuerStoreKeyValueMap_MatchTest3"_test = [] { Cases().IssuerStoreKeyValueMap_MatchTest3(); };
+        "SecuritySettingsSuite/IssuerStoreKeyValueMap_MatchTest4"_test = [] { Cases().IssuerStoreKeyValueMap_MatchTest4(); };
+#endif
+        "SecuritySettingsSuite/X509FindValueSecondaryTests"_test = [] { Cases().X509FindValueSecondaryTests(); };
+        "SecuritySettingsSuite/SslEqualityTest3"_test = [] { Cases().SslEqualityTest3(); };
+        "SecuritySettingsSuite/SslEqualityTest2"_test = [] { Cases().SslEqualityTest2(); };
+        "SecuritySettingsSuite/RoleClaimsTest"_test = [] { Cases().RoleClaimsTest(); };
+        "SecuritySettingsSuite/RoleClaimsOrListTest"_test = [] { Cases().RoleClaimsOrListTest(); };
+        "SecuritySettingsSuite/ClaimsEqualityTest"_test = [] { Cases().ClaimsEqualityTest(); };
+        "SecuritySettingsSuite/KerbEqualityTest"_test = [] { Cases().KerbEqualityTest(); };
+        "SecuritySettingsSuite/SslEqualityTest"_test = [] { Cases().SslEqualityTest(); };
+        "SecuritySettingsSuite/ClaimsTest"_test = [] { Cases().ClaimsTest(); };
+        "SecuritySettingsSuite/X509NameDuplicate0"_test = [] { Cases().X509NameDuplicate0(); };
+        "SecuritySettingsSuite/X509NameDuplicate1"_test = [] { Cases().X509NameDuplicate1(); };
+        "SecuritySettingsSuite/X509NameDuplicate2"_test = [] { Cases().X509NameDuplicate2(); };
+        "SecuritySettingsSuite/X509NameDuplicate3"_test = [] { Cases().X509NameDuplicate3(); };
+        "SecuritySettingsSuite/X509NameDuplicate4"_test = [] { Cases().X509NameDuplicate4(); };
+    };
+    }
 
     void SecuritySettingsTest::RoundTripTest(
         wstring const & certIssuerThumbprints,
@@ -2533,10 +2633,10 @@ namespace Transport
 
             SecuritySettings fromPublicType;
             auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-            VERIFY_ARE_EQUAL2(fromConfig, fromPublicType);
+            expect(fromConfig == fromPublicType) << fatal;
         }
 
         {
@@ -2556,7 +2656,7 @@ namespace Transport
 
             SecuritySettings fromPublicType;
             auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             SecuritySettings fromConfig2 = TTestUtil::CreateX509SettingsForRoundTripTest(
                 certIssuerThumbprints,
@@ -2565,7 +2665,7 @@ namespace Transport
                 findType);
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-            VERIFY_ARE_EQUAL2(fromConfig2, fromPublicType);
+            expect(fromConfig2 == fromPublicType) << fatal;
         }
 
         {
@@ -2588,10 +2688,10 @@ namespace Transport
 
             SecuritySettings fromPublicType;
             auto error = SecuritySettings::FromPublicApi(publicType, fromPublicType);
-            VERIFY_IS_TRUE(error.IsSuccess());
+            expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo(TraceType, "FromPublicApi={0}", fromPublicType);
-            VERIFY_ARE_EQUAL2(fromConfig2, fromPublicType);
+            expect(fromConfig2 == fromPublicType) << fatal;
         }
     }
 }

@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace TStoreTests
 {
@@ -73,10 +74,10 @@ namespace TStoreTests
          #else
          KWString fileName(GetAllocator(), L"");
          #endif
-         VERIFY_IS_TRUE(NT_SUCCESS(fileName.Status()));
+         expect(NT_SUCCESS(fileName.Status())) << fatal;
 
          KWString currentFilePath(GetAllocator(), currentDirectoryPathCharArray);
-         VERIFY_IS_TRUE(NT_SUCCESS(currentFilePath.Status()));
+         expect(NT_SUCCESS(currentFilePath.Status())) << fatal;
 
          auto status = KString::Create(currentFilePathSPtr, GetAllocator(), static_cast<LPCWSTR>(currentFilePath));
          CODING_ERROR_ASSERT(NT_SUCCESS(status));
@@ -98,10 +99,10 @@ namespace TStoreTests
              CancellationToken::None,
              fakeFileSPtr,
              fakeStreamSPtr_);
-         VERIFY_IS_TRUE(NT_SUCCESS(status));
+         expect(NT_SUCCESS(status)) << fatal;
 
          status = co_await fakeStreamSPtr_->OpenAsync(*fakeFileSPtr);
-         VERIFY_IS_TRUE(NT_SUCCESS(status));
+         expect(NT_SUCCESS(status)) << fatal;
 
          co_return;
       }
@@ -548,34 +549,45 @@ namespace TStoreTests
     #pragma endregion
    };
 
-   BOOST_FIXTURE_TEST_SUITE(DiskMetadatTestSuite, DiskMetadatTest)
+   namespace DiskMetadatTestSuite
+   {
+   struct Cases : DiskMetadatTest
+   {
+       void WriteRead_MultipleEntries_ShouldSucceed();
+       void WriteRead_ToMemoryBuffer_MultipleEntries_ShouldSucceed();
+       void WriteRead_OneEntry_ShouldSucceed();
+       void WriteRead_EmptyMetadataTable_ShouldSucceed();
+       void WriteReadByFilename_OneEntry_ShouldSucceed();
+       void MetadataFile_WriteAndValid_ShouldSucceed();
+       void Open_CorruptFile_ThrowsDataCorruptException();
+   };
        
-   BOOST_AUTO_TEST_CASE(WriteRead_MultipleEntries_ShouldSucceed)
+   void Cases::WriteRead_MultipleEntries_ShouldSucceed()
    {
        SyncAwait(WriteRead_MultipleEntries_ShouldSucceed_Test());
    }
 
-   BOOST_AUTO_TEST_CASE(WriteRead_ToMemoryBuffer_MultipleEntries_ShouldSucceed)
+   void Cases::WriteRead_ToMemoryBuffer_MultipleEntries_ShouldSucceed()
    {
        SyncAwait(WriteRead_ToMemoryBuffer_MultipleEntries_ShouldSucceed_Test());
    }
 
-   BOOST_AUTO_TEST_CASE(WriteRead_OneEntry_ShouldSucceed)
+   void Cases::WriteRead_OneEntry_ShouldSucceed()
    {
        SyncAwait(WriteRead_OneEntry_ShouldSucceed_Test());
    }
 
-   BOOST_AUTO_TEST_CASE(WriteRead_EmptyMetadataTable_ShouldSucceed)
+   void Cases::WriteRead_EmptyMetadataTable_ShouldSucceed()
    {
        SyncAwait(WriteRead_EmptyMetadataTable_ShouldSucceed_Test());
    }
 
-   BOOST_AUTO_TEST_CASE(WriteReadByFilename_OneEntry_ShouldSucceed)
+   void Cases::WriteReadByFilename_OneEntry_ShouldSucceed()
    {
        SyncAwait(WriteReadByFilename_OneEntry_ShouldSucceed_Test());
    }
 
-   BOOST_AUTO_TEST_CASE(MetadataFile_WriteAndValid_ShouldSucceed)
+   void Cases::MetadataFile_WriteAndValid_ShouldSucceed()
    {
        SyncAwait(MetadataFile_WriteAndValid_ShouldSucceed_Test());
    }
@@ -623,7 +635,7 @@ namespace TStoreTests
    //    CloseFileStream();
    //}
 
-   BOOST_AUTO_TEST_CASE(Open_CorruptFile_ThrowsDataCorruptException)
+   void Cases::Open_CorruptFile_ThrowsDataCorruptException()
    {
        SyncAwait(Open_CorruptFile_ThrowsDataCorruptException_Test());
    }
@@ -749,5 +761,16 @@ namespace TStoreTests
    //   }
    //}
 
-   BOOST_AUTO_TEST_SUITE_END()
+   static const boost::ut::suite<"DiskMetadatTestSuite"> tests = []
+   {
+       using boost::ut::operator""_test;
+       "DiskMetadatTestSuite/WriteRead_MultipleEntries_ShouldSucceed"_test = [] { Cases().WriteRead_MultipleEntries_ShouldSucceed(); };
+       "DiskMetadatTestSuite/WriteRead_ToMemoryBuffer_MultipleEntries_ShouldSucceed"_test = [] { Cases().WriteRead_ToMemoryBuffer_MultipleEntries_ShouldSucceed(); };
+       "DiskMetadatTestSuite/WriteRead_OneEntry_ShouldSucceed"_test = [] { Cases().WriteRead_OneEntry_ShouldSucceed(); };
+       "DiskMetadatTestSuite/WriteRead_EmptyMetadataTable_ShouldSucceed"_test = [] { Cases().WriteRead_EmptyMetadataTable_ShouldSucceed(); };
+       "DiskMetadatTestSuite/WriteReadByFilename_OneEntry_ShouldSucceed"_test = [] { Cases().WriteReadByFilename_OneEntry_ShouldSucceed(); };
+       "DiskMetadatTestSuite/MetadataFile_WriteAndValid_ShouldSucceed"_test = [] { Cases().MetadataFile_WriteAndValid_ShouldSucceed(); };
+       "DiskMetadatTestSuite/Open_CorruptFile_ThrowsDataCorruptException"_test = [] { Cases().Open_CorruptFile_ThrowsDataCorruptException(); };
+   };
+   }
 }

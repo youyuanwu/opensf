@@ -3,11 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
 #include "Common/Stopwatch.h"
 
-import std;
+import boost.ut;
 import opensf.failover.ra.infrastructure;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -19,10 +21,10 @@ using namespace std;
 class TestExpiringMap
 {
 protected:
-    TestExpiringMap() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestExpiringMap() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestExpiringMap() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestExpiringMap() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     void Insert(int key, int value, int64 timeTicks) const;
     void Assign(int key, int value, int64 timeTicks) const;
@@ -59,13 +61,13 @@ void TestExpiringMap::PerformCleanup(int64 timeTicks) const
 void TestExpiringMap::VerifyValue(int key, int value) const
 {
     auto it = map_->find(key);
-    VERIFY_ARE_EQUAL(value, it->second.first);
+    expect(value == it->second.first) << fatal;
 }
 
 void TestExpiringMap::VerifyNotInMap(int key) const
 {
     auto it = map_->find(key);
-    VERIFY_ARE_EQUAL(map_->end(), it);
+    expect(map_->end() == it) << fatal;
 }
 
 bool TestExpiringMap::TestCleanup()
@@ -73,51 +75,65 @@ bool TestExpiringMap::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestExpiringMapSuite, TestExpiringMap)
+namespace TestExpiringMapSuite
+{
+struct Cases : TestExpiringMap
+{
+    void InsertNew_Value();
+    void InsertNew_Cleanup();
+    void InsertNew_NoCleanup();
+    void AssignNew_Value();
+    void AssignNew_Cleanup();
+    void AssignNew_NoCleanup();
+    void AssignExisting_Value();
+    void AssignExisting_Cleanup();
+    void AssignExisting_NoCleanup();
+};
 
-BOOST_AUTO_TEST_CASE(InsertNew_Value)
+void Cases::InsertNew_Value()
 {
     Insert(1, 2, 0);
     VerifyValue(1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(InsertNew_Cleanup)
+void Cases::InsertNew_Cleanup()
 {
     Insert(1, 2, 0);
     PerformCleanup(1);
     VerifyNotInMap(1);
 }
 
-BOOST_AUTO_TEST_CASE(InsertNew_NoCleanup)
+void Cases::InsertNew_NoCleanup()
 {
     Insert(1, 2, 10);
     PerformCleanup(1);
     VerifyValue(1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(AssignNew_Value)
+void Cases::AssignNew_Value()
 {
     Assign(1, 2, 0);
     VerifyValue(1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(AssignNew_Cleanup)
+void Cases::AssignNew_Cleanup()
 {
     Assign(1, 2, 0);
     PerformCleanup(1);
     VerifyNotInMap(1);
 }
 
-BOOST_AUTO_TEST_CASE(AssignNew_NoCleanup)
+void Cases::AssignNew_NoCleanup()
 {
     Assign(1, 2, 10);
     PerformCleanup(1);
     VerifyValue(1, 2);
 }
 
-BOOST_AUTO_TEST_CASE(AssignExisting_Value)
+void Cases::AssignExisting_Value()
 {
     Assign(1, 2, 0);
     Assign(1, 5, 0);
@@ -125,7 +141,7 @@ BOOST_AUTO_TEST_CASE(AssignExisting_Value)
     VerifyValue(1, 5);
 }
 
-BOOST_AUTO_TEST_CASE(AssignExisting_Cleanup)
+void Cases::AssignExisting_Cleanup()
 {
     Assign(1, 2, 0);
     Assign(1, 5, 5);
@@ -134,7 +150,7 @@ BOOST_AUTO_TEST_CASE(AssignExisting_Cleanup)
     VerifyNotInMap(1);
 }
 
-BOOST_AUTO_TEST_CASE(AssignExisting_NoCleanup)
+void Cases::AssignExisting_NoCleanup()
 {
     Assign(1, 2, 0);
     Assign(1, 5, 15);
@@ -143,6 +159,19 @@ BOOST_AUTO_TEST_CASE(AssignExisting_NoCleanup)
     VerifyValue(1, 5);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestExpiringMapSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestExpiringMapSuite/InsertNew_Value"_test = [] { Cases().InsertNew_Value(); };
+    "Unit/TestExpiringMapSuite/InsertNew_Cleanup"_test = [] { Cases().InsertNew_Cleanup(); };
+    "Unit/TestExpiringMapSuite/InsertNew_NoCleanup"_test = [] { Cases().InsertNew_NoCleanup(); };
+    "Unit/TestExpiringMapSuite/AssignNew_Value"_test = [] { Cases().AssignNew_Value(); };
+    "Unit/TestExpiringMapSuite/AssignNew_Cleanup"_test = [] { Cases().AssignNew_Cleanup(); };
+    "Unit/TestExpiringMapSuite/AssignNew_NoCleanup"_test = [] { Cases().AssignNew_NoCleanup(); };
+    "Unit/TestExpiringMapSuite/AssignExisting_Value"_test = [] { Cases().AssignExisting_Value(); };
+    "Unit/TestExpiringMapSuite/AssignExisting_Cleanup"_test = [] { Cases().AssignExisting_Cleanup(); };
+    "Unit/TestExpiringMapSuite/AssignExisting_NoCleanup"_test = [] { Cases().AssignExisting_NoCleanup(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -11,14 +11,15 @@
 #include "CopyOperationHeader.h"
 #include "CopyContextOperationHeader.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
  #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -33,9 +34,9 @@ namespace ReplicationUnitTest
     class TestReplicateCopyOperations
     {
     protected:
-        TestReplicateCopyOperations() { BOOST_REQUIRE(Setup()); }
+        TestReplicateCopyOperations() { expect(Setup()) << fatal; }
     public:
-        TEST_CLASS_SETUP(Setup);
+        bool Setup();
     
         static void TestReplicateWithRetry(bool hasPersistedState);
         static void TestCopyWithRetry(bool hasPersistedState);
@@ -143,11 +144,8 @@ namespace ReplicationUnitTest
         {
             FABRIC_SEQUENCE_NUMBER lsn;
             ErrorCode error = wrapper_->GetCurrentProgress(lsn);
-            VERIFY_IS_TRUE(error.IsSuccess(), L"Primary.GetCurrentProgress succeeded");
-            VERIFY_ARE_EQUAL_FMT(
-                lsn, 
-                expectedLsn, 
-                "GetCurrentProgress returned {0}, expected {1}", lsn, expectedLsn);
+            expect(error.IsSuccess()) << "Primary.GetCurrentProgress succeeded" << fatal;
+            expect(lsn == expectedLsn) << Common::formatString("GetCurrentProgress returned {0}, expected {1}", lsn, expectedLsn) << fatal;
         }
 
         void CheckCatchUpCapability(FABRIC_SEQUENCE_NUMBER expectedLsn) const
@@ -169,15 +167,12 @@ namespace ReplicationUnitTest
             for (int i = 0; i < 30; i++)
             {
                 ErrorCode error = wrapper_->GetCatchUpCapability(lsn);
-                VERIFY_IS_TRUE(error.IsSuccess(), L"Primary.GetCatchUpCapability succeeded");
+                expect(error.IsSuccess()) << "Primary.GetCatchUpCapability succeeded" << fatal;
                 if (lsn == expectedLsn) break;
                 else Sleep(10);
             }
 
-            VERIFY_ARE_EQUAL_FMT(
-                lsn, 
-                expectedLsn, 
-                "GetCatchUpCapability returned {0}, expected {1}", lsn, expectedLsn);
+            expect(lsn == expectedLsn) << Common::formatString("GetCatchUpCapability returned {0}, expected {1}", lsn, expectedLsn) << fatal;
         }
     private:
 
@@ -285,22 +280,16 @@ namespace ReplicationUnitTest
         {
             FABRIC_SEQUENCE_NUMBER lsn;
             ErrorCode error = wrapper_->GetCurrentProgress(lsn);
-            VERIFY_IS_TRUE(error.IsSuccess(), L"Secondary.GetCurrentProgress succeeded");
-            VERIFY_ARE_EQUAL_FMT(
-                lsn, 
-                expectedLsn, 
-                "GetCurrentProgress returned {0}, expected {1}", lsn, expectedLsn);
+            expect(error.IsSuccess()) << "Secondary.GetCurrentProgress succeeded" << fatal;
+            expect(lsn == expectedLsn) << Common::formatString("GetCurrentProgress returned {0}, expected {1}", lsn, expectedLsn) << fatal;
         }
 
         void CheckCatchUpCapability(FABRIC_SEQUENCE_NUMBER expectedLsn) const
         {
             FABRIC_SEQUENCE_NUMBER lsn;
             ErrorCode error = wrapper_->GetCatchUpCapability(lsn);
-            VERIFY_IS_TRUE(error.IsSuccess(), L"Secondary.GetCatchUpCapability succeeded");
-            VERIFY_ARE_EQUAL_FMT(
-                lsn, 
-                expectedLsn, 
-                "GetCatchUpCapability returned {0}, expected {1}", lsn, expectedLsn);
+            expect(error.IsSuccess()) << "Secondary.GetCatchUpCapability succeeded" << fatal;
+            expect(lsn == expectedLsn) << Common::formatString("GetCatchUpCapability returned {0}, expected {1}", lsn, expectedLsn) << fatal;
         }
 
         void Open();
@@ -424,39 +413,56 @@ namespace ReplicationUnitTest
     * TestReplicateCopyOperations methods
     **********************************/
 
-    BOOST_FIXTURE_TEST_SUITE(TestReplicateCopyOperationsSuite,TestReplicateCopyOperations)
+    namespace TestReplicateCopyOperationsSuite
+    {
+    struct Cases : TestReplicateCopyOperations
+    {
+        void TestReplicateWithRetry1();
+        void TestReplicateWithRetry2();
+        void TestCopyWithRetry1();
+        void TestCopyWithRetry2();
+        void TestReplicateAndCopy1();
+        void TestReplicateAndCopy2();
+        void TestReplicateAndCopyWithIdleReceivedLSN();
+        void TestCancelCopy();
+        void TestCopyOperationsExceedQueueCapacity();
+        void TestReplicatePrimaryOnly();
+        void TestNullCopyContext();
+        void TestBatchAckFromPendingItems();
+        void TestRequestAck();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestReplicateWithRetry1)
+    void Cases::TestReplicateWithRetry1()
     {
         TestReplicateWithRetry(true);
     }
 
-    BOOST_AUTO_TEST_CASE(TestReplicateWithRetry2)
+    void Cases::TestReplicateWithRetry2()
     {
         TestReplicateWithRetry(false);
     }
 
-    BOOST_AUTO_TEST_CASE(TestCopyWithRetry1)
+    void Cases::TestCopyWithRetry1()
     {
         TestCopyWithRetry(true);
     }
 
-    BOOST_AUTO_TEST_CASE(TestCopyWithRetry2)
+    void Cases::TestCopyWithRetry2()
     {
         TestCopyWithRetry(false);
     }
 
-    BOOST_AUTO_TEST_CASE(TestReplicateAndCopy1)
+    void Cases::TestReplicateAndCopy1()
     {
         TestReplicateAndCopy(true);
     }
 
-    BOOST_AUTO_TEST_CASE(TestReplicateAndCopy2)
+    void Cases::TestReplicateAndCopy2()
     {
         TestReplicateAndCopy(false);
     }
 
-    BOOST_AUTO_TEST_CASE(TestReplicateAndCopyWithIdleReceivedLSN)
+    void Cases::TestReplicateAndCopyWithIdleReceivedLSN()
     {
         bool hasPersistedState = true;
         Common::Guid partitionId = Common::Guid::NewGuid();
@@ -566,7 +572,7 @@ namespace ReplicationUnitTest
     }
 
 
-    BOOST_AUTO_TEST_CASE(TestCancelCopy)
+    void Cases::TestCancelCopy()
     {
         bool hasPersistedState = true;
         Common::Guid partitionId = Common::Guid::NewGuid();
@@ -607,7 +613,7 @@ namespace ReplicationUnitTest
                 ErrorCode error = repl.Replicator.EndBuildReplica(operation);
                 if (error.IsSuccess())
                 {
-                    VERIFY_FAIL_FMT("Copy succeed when failure expected for replica {0}.", replicaId);
+                    expect(false) << Common::formatString("Copy succeed when failure expected for replica {0}.", replicaId) << fatal;
                 }
 
                 Trace.WriteInfo(ReplCopyTestSource, "Copy failed for replica {0} with error {1}.", replicaId, error);
@@ -622,7 +628,7 @@ namespace ReplicationUnitTest
         secondary->Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestCopyOperationsExceedQueueCapacity)
+    void Cases::TestCopyOperationsExceedQueueCapacity()
     {
         bool hasPersistedState = false;
         Common::Guid partitionId = Common::Guid::NewGuid();
@@ -682,7 +688,7 @@ namespace ReplicationUnitTest
         secondaries[0]->Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestReplicatePrimaryOnly)
+    void Cases::TestReplicatePrimaryOnly()
     {
         bool hasPersistedState = true;
         Common::Guid partitionId = Common::Guid::NewGuid();
@@ -714,7 +720,7 @@ namespace ReplicationUnitTest
         primary->Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestNullCopyContext)
+    void Cases::TestNullCopyContext()
     {
         bool hasPersistedState = true;
         Common::Guid partitionId = Common::Guid::NewGuid();
@@ -750,7 +756,7 @@ namespace ReplicationUnitTest
         secondaries[0]->Close();
     }
 
-    BOOST_AUTO_TEST_CASE(TestBatchAckFromPendingItems)
+    void Cases::TestBatchAckFromPendingItems()
     {
         bool hasPersistedState = true;
         Common::Guid partitionId = Common::Guid::NewGuid();
@@ -816,7 +822,7 @@ namespace ReplicationUnitTest
     }
 
     // This test only has sense for persisted replicas
-    BOOST_AUTO_TEST_CASE(TestRequestAck)
+    void Cases::TestRequestAck()
     {
         bool hasPersistedState = true;
         Common::Guid partitionId = Common::Guid::NewGuid();
@@ -877,7 +883,24 @@ namespace ReplicationUnitTest
         secondaries[0]->Close();
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestReplicateCopyOperationsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestReplicateCopyOperationsSuite/TestReplicateWithRetry1"_test = [] { Cases().TestReplicateWithRetry1(); };
+        "TestReplicateCopyOperationsSuite/TestReplicateWithRetry2"_test = [] { Cases().TestReplicateWithRetry2(); };
+        "TestReplicateCopyOperationsSuite/TestCopyWithRetry1"_test = [] { Cases().TestCopyWithRetry1(); };
+        "TestReplicateCopyOperationsSuite/TestCopyWithRetry2"_test = [] { Cases().TestCopyWithRetry2(); };
+        "TestReplicateCopyOperationsSuite/TestReplicateAndCopy1"_test = [] { Cases().TestReplicateAndCopy1(); };
+        "TestReplicateCopyOperationsSuite/TestReplicateAndCopy2"_test = [] { Cases().TestReplicateAndCopy2(); };
+        "TestReplicateCopyOperationsSuite/TestReplicateAndCopyWithIdleReceivedLSN"_test = [] { Cases().TestReplicateAndCopyWithIdleReceivedLSN(); };
+        "TestReplicateCopyOperationsSuite/TestCancelCopy"_test = [] { Cases().TestCancelCopy(); };
+        "TestReplicateCopyOperationsSuite/TestCopyOperationsExceedQueueCapacity"_test = [] { Cases().TestCopyOperationsExceedQueueCapacity(); };
+        "TestReplicateCopyOperationsSuite/TestReplicatePrimaryOnly"_test = [] { Cases().TestReplicatePrimaryOnly(); };
+        "TestReplicateCopyOperationsSuite/TestNullCopyContext"_test = [] { Cases().TestNullCopyContext(); };
+        "TestReplicateCopyOperationsSuite/TestBatchAckFromPendingItems"_test = [] { Cases().TestBatchAckFromPendingItems(); };
+        "TestReplicateCopyOperationsSuite/TestRequestAck"_test = [] { Cases().TestRequestAck(); };
+    };
+    }
 
     Common::ComponentRoot const & TestReplicateCopyOperations::GetRoot()
     {
@@ -1160,13 +1183,13 @@ namespace ReplicationUnitTest
         if (action != ReplicationTransport::ReplicationAckAction &&
             action != ReplicationTransport::CopyContextOperationAction)
         {
-            VERIFY_FAIL(L"Message doesn't have correct action - only ACK and CopyContext supported on primary");
+            expect(false) << "Message doesn't have correct action - only ACK and CopyContext supported on primary" << fatal;
         }
 
         ReplicationFromHeader fromHeader;
         if (!message.Headers.TryReadFirst(fromHeader))
         {
-            VERIFY_FAIL(L"Message doesn't have correct headers");
+            expect(false) << "Message doesn't have correct headers" << fatal;
         }
 
         if (action == ReplicationTransport::ReplicationAckAction)
@@ -1194,11 +1217,11 @@ namespace ReplicationUnitTest
             [this, &closeCompleteEvent](AsyncOperationSPtr const& operation) -> void
             {
                 ErrorCode error = this->wrapper_->EndClose(operation);
-                VERIFY_IS_TRUE(error.IsSuccess(), L"Primary Replicator closed successfully.");
+                expect(error.IsSuccess()) << "Primary Replicator closed successfully." << fatal;
                 closeCompleteEvent.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(closeCompleteEvent.WaitOne(10000), L"Close should succeed");
+        expect(closeCompleteEvent.WaitOne(10000)) << "Close should succeed" << fatal;
         primaryTransport_->UnregisterMessageProcessor(*this);
         primaryTransport_->Stop();
     }
@@ -1324,7 +1347,7 @@ namespace ReplicationUnitTest
             failed = true;
         }
 
-        VERIFY_IS_FALSE(failed, L"Check that expected Acks are received");
+        expect(!(failed)) << "Check that expected Acks are received" << fatal;
     }
 
     void PrimaryReplicatorHelper::PrimaryReplicatorWrapper::AddAckCallerHoldsLock(
@@ -1432,7 +1455,7 @@ namespace ReplicationUnitTest
         ErrorCode error = stream->EndGetOperation(asyncOp, operation);
         if (!error.IsSuccess())
         {
-            VERIFY_FAIL(L"GetOperation completed successfully.");
+            expect(false) << "GetOperation completed successfully." << fatal;
         }
 
         if (operation && operation->get_Metadata()->Type != FABRIC_OPERATION_TYPE_END_OF_STREAM)
@@ -1449,12 +1472,12 @@ namespace ReplicationUnitTest
             ULONG bufferCount = 0;
             FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
 
-            VERIFY_SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers));
-            VERIFY_IS_TRUE(bufferCount <= 1);
+            expect(SUCCEEDED(operation->GetData(&bufferCount, &replicaBuffers))) << fatal;
+            expect(bufferCount <= 1) << fatal;
 
             if (opMetadata->SequenceNumber <= 0)
             {
-                VERIFY_FAIL(L"EndGetOperation returned non-null op with invalid lsn");
+                expect(false) << "EndGetOperation returned non-null op with invalid lsn" << fatal;
             }
 
             operation->Acknowledge();
@@ -1467,7 +1490,7 @@ namespace ReplicationUnitTest
 
             if (operation)
             {
-                VERIFY_IS_TRUE(operation->get_Metadata()->Type == FABRIC_OPERATION_TYPE_END_OF_STREAM);
+                expect(operation->get_Metadata()->Type == FABRIC_OPERATION_TYPE_END_OF_STREAM) << fatal;
                 operation->Acknowledge();
             }
 
@@ -1487,7 +1510,7 @@ namespace ReplicationUnitTest
         ReplicationFromHeader fromHeader;
         if (!message.Headers.TryReadFirst(fromHeader))
         {
-            VERIFY_FAIL(L"Message doesn't have correct headers");
+            expect(false) << "Message doesn't have correct headers" << fatal;
         }
 
         if (action == ReplicationTransport::ReplicationOperationAction)
@@ -1512,7 +1535,7 @@ namespace ReplicationUnitTest
         }
         else
         {
-            VERIFY_FAIL(L"Unknown action");
+            expect(false) << "Unknown action" << fatal;
         }
     }
 
@@ -1529,11 +1552,11 @@ namespace ReplicationUnitTest
             [this, &closeCompleteEvent](AsyncOperationSPtr const& operation) -> void
             {
                 ErrorCode error = this->wrapper_->EndClose(operation);
-                VERIFY_IS_TRUE(error.IsSuccess(), L"Secondary Replicator closed successfully.");
+                expect(error.IsSuccess()) << "Secondary Replicator closed successfully." << fatal;
                 closeCompleteEvent.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(closeCompleteEvent.WaitOne(10000), L"Close should succeed");
+        expect(closeCompleteEvent.WaitOne(10000)) << "Close should succeed" << fatal;
         secondaryTransport_->UnregisterMessageProcessor(*this);
         secondaryTransport_->Stop();
     }
@@ -1824,7 +1847,7 @@ namespace ReplicationUnitTest
             Trace.WriteInfo(ReplCopyTestSource, "**** Received message not expected: {0}", receivedMessages[i]);
         }
 
-        VERIFY_ARE_EQUAL(expectedMessages, receivedMessages);
+        expect(expectedMessages == receivedMessages) << fatal;
     }
 
     void ReplicatorTestWrapper::AddReceivedMessage(
@@ -1967,14 +1990,14 @@ namespace ReplicationUnitTest
             quorum);
         if (!error.IsSuccess())
         {
-            VERIFY_FAIL(L"UpdateCatchUpReplicaSetConfiguration should have succeeded");
+            expect(false) << "UpdateCatchUpReplicaSetConfiguration should have succeeded" << fatal;
         }
         error = primary->Replicator.UpdateCurrentReplicaSetConfiguration(
             replicas, 
             quorum);
         if (!error.IsSuccess())
         {
-            VERIFY_FAIL(L"UpdateCurrentReplicaSetConfiguration should have succeeded");
+            expect(false) << "UpdateCurrentReplicaSetConfiguration should have succeeded" << fatal;
         }
     }
 
@@ -2051,7 +2074,7 @@ namespace ReplicationUnitTest
                 ErrorCode error = repl.Replicator.EndBuildReplica(operation);
                 if (!error.IsSuccess())
                 {
-                    VERIFY_FAIL_FMT("Copy failed with error {0}.", error);
+                    expect(false) << Common::formatString("Copy failed with error {0}.", error) << fatal;
                 }
 
                 Trace.WriteInfo(ReplCopyTestSource, "Copy done for replica {0}.", replicaId);
@@ -2101,7 +2124,7 @@ namespace ReplicationUnitTest
                 finished = true;
                 if (!expectTimeout)
                 {
-                    VERIFY_IS_TRUE(error.IsSuccess(), L"Wait for full progress completed successfully.");
+                    expect(error.IsSuccess()) << "Wait for full progress completed successfully." << fatal;
                 }
                 else
                 {
@@ -2113,15 +2136,15 @@ namespace ReplicationUnitTest
         if (expectTimeout)
         {
             completeEvent.WaitOne(2000);
-            VERIFY_IS_TRUE(!finished, L"WaitForProgress should have timed out");
+            expect(!finished) << "WaitForProgress should have timed out" << fatal;
             asyncOp->Cancel();
             completeEvent.WaitOne();
-            VERIFY_IS_TRUE(finished, L"WaitForProgress completed after cancel");
+            expect(finished) << "WaitForProgress completed after cancel" << fatal;
         }
         else
         {
             completeEvent.WaitOne();
-            VERIFY_IS_TRUE(finished, L"WaitForProgress completed in time");
+            expect(finished) << "WaitForProgress completed in time" << fatal;
         }
     }
 
@@ -2145,7 +2168,7 @@ namespace ReplicationUnitTest
                     ErrorCode error = repl.Replicator.EndReplicate(operation);
                     if (!error.IsSuccess())
                     {
-                        VERIFY_FAIL_FMT("Replication failed with error {0}.", error);
+                        expect(false) << Common::formatString("Replication failed with error {0}.", error) << fatal;
                     }
 
                     if (0 == InterlockedDecrement64((volatile LONGLONG *)&count))
@@ -2155,8 +2178,7 @@ namespace ReplicationUnitTest
                 }, AsyncOperationSPtr());
 
             Trace.WriteInfo(ReplCopyTestSource, "Replicate operation returned {0} sequence number.", sequenceNumber);
-            VERIFY_ARE_EQUAL(i + startExpectedSequenceNumber, sequenceNumber, 
-                L"Replicate operation returned expected sequence number");
+            expect(i + startExpectedSequenceNumber == sequenceNumber) << "Replicate operation returned expected sequence number" << fatal;
         }
 
         replicateDoneEvent.WaitOne();
@@ -2178,7 +2200,7 @@ namespace ReplicationUnitTest
                     ErrorCode error = repl.Replicator.EndBuildReplica(operation);
                     if (!error.IsSuccess())
                     {
-                        VERIFY_FAIL_FMT("Copy failed with error {0}.", error);
+                        expect(false) << Common::formatString("Copy failed with error {0}.", error) << fatal;
                     }
 
                     Trace.WriteInfo(ReplCopyTestSource, "Copy done for replica {0}.", replicaId);

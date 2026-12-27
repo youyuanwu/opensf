@@ -766,7 +766,8 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
             listenEndpoints_[1].Port = 0;
         }
 
-        Sleep(static_cast<DWORD>(TransportConfig::GetConfig().DynamicListenPortRetryDelay.TotalMilliseconds()));
+        auto delay = TransportConfig::GetConfig().DynamicListenPortRetryDelay;
+        std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(delay.TotalMilliseconds())));
     }
 
     WriteError(
@@ -1296,7 +1297,7 @@ void TcpDatagramTransport::Stop(TimeSpan timeout)
             return;
         }
 
-        Sleep(30);
+        std::this_thread::sleep_for(std::chrono::milliseconds(30));
     }
 
     WriteInfo(

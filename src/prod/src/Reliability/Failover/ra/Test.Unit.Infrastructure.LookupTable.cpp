@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.infrastructure;
 import opensf.failover.ra.testing;
@@ -95,11 +93,24 @@ protected:
     unique_ptr<LookupTableBuilderType> builder_;
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(LookupTableTestSuite, LookupTableTest)
+namespace LookupTableTestSuite
+{
+struct Cases : LookupTableTest
+{
+    void InitialConstructionWorks();
+    void InitialConstructionWorksNegative();
+    void MarkInvalid();
+    void MarkSingleValueInvalid();
+    void MarkTrue();
+    void MarkTrueComplement();
+    void MarkFalse();
+    void MarkFalseComplement();
+};
 
-BOOST_AUTO_TEST_CASE(InitialConstructionWorks)
+void Cases::InitialConstructionWorks()
 {
     TestSetup(true);
 
@@ -111,7 +122,7 @@ BOOST_AUTO_TEST_CASE(InitialConstructionWorks)
     });
 }
 
-BOOST_AUTO_TEST_CASE(InitialConstructionWorksNegative)
+void Cases::InitialConstructionWorksNegative()
 {
     TestSetup(false);
 
@@ -123,7 +134,7 @@ BOOST_AUTO_TEST_CASE(InitialConstructionWorksNegative)
     });
 }
 
-BOOST_AUTO_TEST_CASE(MarkInvalid)
+void Cases::MarkInvalid()
 {
     TestSetup(false);
 
@@ -137,7 +148,7 @@ BOOST_AUTO_TEST_CASE(MarkInvalid)
     });
 }
 
-BOOST_AUTO_TEST_CASE(MarkSingleValueInvalid)
+void Cases::MarkSingleValueInvalid()
 {
     TestSetup(false);
 
@@ -151,7 +162,7 @@ BOOST_AUTO_TEST_CASE(MarkSingleValueInvalid)
     });
 }
 
-BOOST_AUTO_TEST_CASE(MarkTrue)
+void Cases::MarkTrue()
 {
     TestSetup(false);
 
@@ -165,7 +176,7 @@ BOOST_AUTO_TEST_CASE(MarkTrue)
     });
 }
 
-BOOST_AUTO_TEST_CASE(MarkTrueComplement)
+void Cases::MarkTrueComplement()
 {
     TestSetup(false);
 
@@ -179,7 +190,7 @@ BOOST_AUTO_TEST_CASE(MarkTrueComplement)
     });
 }
 
-BOOST_AUTO_TEST_CASE(MarkFalse)
+void Cases::MarkFalse()
 {
     TestSetup(true);
 
@@ -193,7 +204,7 @@ BOOST_AUTO_TEST_CASE(MarkFalse)
     });
 }
 
-BOOST_AUTO_TEST_CASE(MarkFalseComplement)
+void Cases::MarkFalseComplement()
 {
     TestSetup(true);
 
@@ -207,7 +218,19 @@ BOOST_AUTO_TEST_CASE(MarkFalseComplement)
     });
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/LookupTableTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/LookupTableTestSuite/InitialConstructionWorks"_test = [] { Cases().InitialConstructionWorks(); };
+    "Unit/LookupTableTestSuite/InitialConstructionWorksNegative"_test = [] { Cases().InitialConstructionWorksNegative(); };
+    "Unit/LookupTableTestSuite/MarkInvalid"_test = [] { Cases().MarkInvalid(); };
+    "Unit/LookupTableTestSuite/MarkSingleValueInvalid"_test = [] { Cases().MarkSingleValueInvalid(); };
+    "Unit/LookupTableTestSuite/MarkTrue"_test = [] { Cases().MarkTrue(); };
+    "Unit/LookupTableTestSuite/MarkTrueComplement"_test = [] { Cases().MarkTrueComplement(); };
+    "Unit/LookupTableTestSuite/MarkFalse"_test = [] { Cases().MarkFalse(); };
+    "Unit/LookupTableTestSuite/MarkFalseComplement"_test = [] { Cases().MarkFalseComplement(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}
 

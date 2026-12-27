@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 #define ALLOC_TAG 'lsTP'
@@ -284,32 +282,50 @@ namespace TStoreTests
     #pragma endregion
     };
 
-    BOOST_FIXTURE_TEST_SUITE(StoreBackupTestSuite, StoreBackupTest)
+    namespace StoreBackupTestSuite
+    {
+    struct Cases : StoreBackupTest
+    {
+        void Backup_NoState();
+        void Backup_1000Add();
+        void Backup_1000Add500Remove();
+        void Backup_MultipleCheckpoints();
+        void Backup_MultipleBackups();
+    };
 
-    BOOST_AUTO_TEST_CASE(Backup_NoState)
+    void Cases::Backup_NoState()
     {
         SyncAwait(Backup_NoState_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Backup_1000Add)
+    void Cases::Backup_1000Add()
     {
         SyncAwait(Backup_1000Add_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Backup_1000Add500Remove)
+    void Cases::Backup_1000Add500Remove()
     {
         SyncAwait(Backup_1000Add500Remove_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Backup_MultipleCheckpoints)
+    void Cases::Backup_MultipleCheckpoints()
     {
         SyncAwait(Backup_MultipleCheckpoints_Test());
     }
 
-    BOOST_AUTO_TEST_CASE(Backup_MultipleBackups)
+    void Cases::Backup_MultipleBackups()
     {
         SyncAwait(Backup_MultipleBackups_Test());
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"StoreBackupTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "StoreBackupTestSuite/Backup_NoState"_test = [] { Cases().Backup_NoState(); };
+        "StoreBackupTestSuite/Backup_1000Add"_test = [] { Cases().Backup_1000Add(); };
+        "StoreBackupTestSuite/Backup_1000Add500Remove"_test = [] { Cases().Backup_1000Add500Remove(); };
+        "StoreBackupTestSuite/Backup_MultipleCheckpoints"_test = [] { Cases().Backup_MultipleCheckpoints(); };
+        "StoreBackupTestSuite/Backup_MultipleBackups"_test = [] { Cases().Backup_MultipleBackups(); };
+    };
+    }
 }

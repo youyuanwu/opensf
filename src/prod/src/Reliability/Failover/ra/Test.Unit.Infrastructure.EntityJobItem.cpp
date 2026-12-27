@@ -7,8 +7,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -65,16 +68,16 @@ class EntityJobItemTest
 protected:
     EntityJobItemTest()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~EntityJobItemTest()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     void SetupInserted();
     TestJobItemSPtr CreateJobItem(ProcessorFunc func);
@@ -347,26 +350,56 @@ void EntityJobItemTest::JobItemCheckHelper(
 }
 
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestEntityJobItemSuite, EntityJobItemTest)
+namespace TestEntityJobItemSuite
+{
+struct Cases : EntityJobItemTest
+{
+    void Flow_NoUpdate_PerformsPostProcess();
+    void Flow_Update_PerformsPostProcess();
+    void Flow_Update_ReturnFalse_PerformsPostProcess();
+    void Flow_JobItemThatDeletes();
+    void Flow_DeletedEntity_DoesNotExecuteHandler();
+    void Flow_NoUpdate_DoesNotTrace();
+    void JobItemCheck_RAIsOpen_Open_IsCalled();
+    void JobItemCheck_RAIsOpen_Closing_IsNotCalled();
+    void JobItemCheck_RAIsOpen_Closed_IsNotCalled();
+    void JobItemCheck_RAIsOpenOrClosing_Open_IsCalled();
+    void JobItemCheck_RAIsOpenOrClosing_Closing_IsNotCalled();
+    void JobItemCheck_RAIsOpenOrClosing_Closed_IsNotCalled();
+    void PostProcess_ProcessIsTerminatedOnCommitFailure();
+    void PostProcess_ProcessIsNotTerminatedOnStoreClosed();
+    void PostProcess_ProcessIsNotTerminatedOnNotPrimary();
+    void PostProcess_ProcessIsNotTerminatedOnObjectClosed();
+    void PostProcess_ProcessIsNotTerminatedTerminatedOnCommitSuccess();
+    void PostProcess_ProcessIsNotTerminatedOnCommitFailure_IfNotSpecified();
+    void PostProcess_UpdateFailure_CancelsActionQueue();
+    void PostProcess_EntityIsLockedWhileQueueIsExecuting();
+    void PostProcess_IfEntityReturnedFalseFromProcessorThenQueueIsDropped();
+    void WorkIsCompleted_SimpleJobItem();
+    void WorkIsCompleted_CommitFailure();
+    void WorkIsCompleted_DeletedEntity();
+    void WorkIsCompleted_AfterLockIsReleased();
+};
 
-BOOST_AUTO_TEST_CASE(Flow_NoUpdate_PerformsPostProcess)
+void Cases::Flow_NoUpdate_PerformsPostProcess()
 {
     JobItemFlowTestHelper(false, true, false);
 }
 
-BOOST_AUTO_TEST_CASE(Flow_Update_PerformsPostProcess)
+void Cases::Flow_Update_PerformsPostProcess()
 {
     JobItemFlowTestHelper(true, true, true);
 }
 
-BOOST_AUTO_TEST_CASE(Flow_Update_ReturnFalse_PerformsPostProcess)
+void Cases::Flow_Update_ReturnFalse_PerformsPostProcess()
 {
     JobItemFlowTestHelper(true, false, true);
 }
 
-BOOST_AUTO_TEST_CASE(Flow_JobItemThatDeletes)
+void Cases::Flow_JobItemThatDeletes()
 {
     CreateAndExecuteJobItem([&](TestEntityHandlerParameters & handlerParameters, TestJobItemContext &)
         {
@@ -377,7 +410,7 @@ BOOST_AUTO_TEST_CASE(Flow_JobItemThatDeletes)
     utility_->ValidateEntityIsDeleted(entry_);
 }
 
-BOOST_AUTO_TEST_CASE(Flow_DeletedEntity_DoesNotExecuteHandler)
+void Cases::Flow_DeletedEntity_DoesNotExecuteHandler()
 {
     bool called = false;
 
@@ -394,7 +427,7 @@ BOOST_AUTO_TEST_CASE(Flow_DeletedEntity_DoesNotExecuteHandler)
     Verify::IsTrue(!called, L"should not execute job");
 }
 
-BOOST_AUTO_TEST_CASE(Flow_NoUpdate_DoesNotTrace)
+void Cases::Flow_NoUpdate_DoesNotTrace()
 {
     SetupInserted();
 
@@ -414,68 +447,68 @@ BOOST_AUTO_TEST_CASE(Flow_NoUpdate_DoesNotTrace)
     Verify::IsTrue(traces.empty(), L"should not trace");
 }
 
-BOOST_AUTO_TEST_CASE(JobItemCheck_RAIsOpen_Open_IsCalled)
+void Cases::JobItemCheck_RAIsOpen_Open_IsCalled()
 {
     JobItemCheckHelper(JobItemCheck::RAIsOpen, RALifeCycleState::Open, true);
 }
 
-BOOST_AUTO_TEST_CASE(JobItemCheck_RAIsOpen_Closing_IsNotCalled)
+void Cases::JobItemCheck_RAIsOpen_Closing_IsNotCalled()
 {
     JobItemCheckHelper(JobItemCheck::RAIsOpen, RALifeCycleState::Closing, false);
 }
 
-BOOST_AUTO_TEST_CASE(JobItemCheck_RAIsOpen_Closed_IsNotCalled)
+void Cases::JobItemCheck_RAIsOpen_Closed_IsNotCalled()
 {
     JobItemCheckHelper(JobItemCheck::RAIsOpen, RALifeCycleState::Closed, false);
 }
 
-BOOST_AUTO_TEST_CASE(JobItemCheck_RAIsOpenOrClosing_Open_IsCalled)
+void Cases::JobItemCheck_RAIsOpenOrClosing_Open_IsCalled()
 {
     JobItemCheckHelper(JobItemCheck::RAIsOpenOrClosing, RALifeCycleState::Open, true);
 }
 
-BOOST_AUTO_TEST_CASE(JobItemCheck_RAIsOpenOrClosing_Closing_IsNotCalled)
+void Cases::JobItemCheck_RAIsOpenOrClosing_Closing_IsNotCalled()
 {
     JobItemCheckHelper(JobItemCheck::RAIsOpenOrClosing, RALifeCycleState::Closing, true);
 }
 
-BOOST_AUTO_TEST_CASE(JobItemCheck_RAIsOpenOrClosing_Closed_IsNotCalled)
+void Cases::JobItemCheck_RAIsOpenOrClosing_Closed_IsNotCalled()
 {
     JobItemCheckHelper(JobItemCheck::RAIsOpenOrClosing, RALifeCycleState::Closed, false);
 }
 
-BOOST_AUTO_TEST_CASE(PostProcess_ProcessIsTerminatedOnCommitFailure)
+void Cases::PostProcess_ProcessIsTerminatedOnCommitFailure()
 {
     PostProcessWithCommitFailureTestHelper(DefaultTraceParametersWithFailure, PersistenceResult::Failure, true);
 }
 
-BOOST_AUTO_TEST_CASE(PostProcess_ProcessIsNotTerminatedOnStoreClosed)
+void Cases::PostProcess_ProcessIsNotTerminatedOnStoreClosed()
 {
     PostProcessWithCommitFailureTestHelper(DefaultTraceParametersWithFailure, PersistenceResult::RAStoreNotUsable, false);
 }
 
 // Specifically for the V2 local store based on the native replicator stack
-BOOST_AUTO_TEST_CASE(PostProcess_ProcessIsNotTerminatedOnNotPrimary)
+void Cases::PostProcess_ProcessIsNotTerminatedOnNotPrimary()
 {
     PostProcessWithCommitFailureTestHelper(DefaultTraceParametersWithFailure, PersistenceResult::NotPrimary, false);
 }
 
-BOOST_AUTO_TEST_CASE(PostProcess_ProcessIsNotTerminatedOnObjectClosed)
+void Cases::PostProcess_ProcessIsNotTerminatedOnObjectClosed()
 {
     PostProcessWithCommitFailureTestHelper(DefaultTraceParametersWithFailure, PersistenceResult::ObjectClosed, false);
 }
 
-BOOST_AUTO_TEST_CASE(PostProcess_ProcessIsNotTerminatedTerminatedOnCommitSuccess)
+void Cases::PostProcess_ProcessIsNotTerminatedTerminatedOnCommitSuccess()
 {
     PostProcessWithCommitFailureTestHelper(DefaultTraceParametersWithFailure, PersistenceResult::Success, false);
 }
 
-BOOST_AUTO_TEST_CASE(PostProcess_ProcessIsNotTerminatedOnCommitFailure_IfNotSpecified)
+void Cases::PostProcess_ProcessIsNotTerminatedOnCommitFailure_IfNotSpecified()
 {
     PostProcessWithCommitFailureTestHelper(DefaultTraceParameters, PersistenceResult::Failure, false);
 }
 
-BOOST_AUTO_TEST_CASE(PostProcess_UpdateFailure_CancelsActionQueue)
+void Cases::PostProcess_UpdateFailure_CancelsActionQueue()
 {
     bool cancelActionCalled = false;
 
@@ -493,7 +526,7 @@ BOOST_AUTO_TEST_CASE(PostProcess_UpdateFailure_CancelsActionQueue)
     Verify::IsTrue(cancelActionCalled, L"CancelActionCalled");
 }
 
-BOOST_AUTO_TEST_CASE(PostProcess_EntityIsLockedWhileQueueIsExecuting)
+void Cases::PostProcess_EntityIsLockedWhileQueueIsExecuting()
 {
     bool isLocked = false;
 
@@ -509,7 +542,7 @@ BOOST_AUTO_TEST_CASE(PostProcess_EntityIsLockedWhileQueueIsExecuting)
     Verify::IsTrue(isLocked, L"IsWriteLockHeld");
 }
 
-BOOST_AUTO_TEST_CASE(PostProcess_IfEntityReturnedFalseFromProcessorThenQueueIsDropped)
+void Cases::PostProcess_IfEntityReturnedFalseFromProcessorThenQueueIsDropped()
 {
     bool isLocked = false;
 
@@ -525,7 +558,7 @@ BOOST_AUTO_TEST_CASE(PostProcess_IfEntityReturnedFalseFromProcessorThenQueueIsDr
     Verify::IsTrue(isLocked, L"IsWriteLockHeld");
 }
 
-BOOST_AUTO_TEST_CASE(WorkIsCompleted_SimpleJobItem)
+void Cases::WorkIsCompleted_SimpleJobItem()
 {
     CreateAndExecuteJobItemAndValidateWorkIsCompleted(
         [&]() { SetupInserted(); },
@@ -533,7 +566,7 @@ BOOST_AUTO_TEST_CASE(WorkIsCompleted_SimpleJobItem)
         PersistenceResult::Success);
 }
 
-BOOST_AUTO_TEST_CASE(WorkIsCompleted_CommitFailure)
+void Cases::WorkIsCompleted_CommitFailure()
 {
     CreateAndExecuteJobItemAndValidateWorkIsCompleted(
         [&]() { SetupInserted(); },
@@ -545,7 +578,7 @@ BOOST_AUTO_TEST_CASE(WorkIsCompleted_CommitFailure)
         PersistenceResult::Failure);
 }
 
-BOOST_AUTO_TEST_CASE(WorkIsCompleted_DeletedEntity)
+void Cases::WorkIsCompleted_DeletedEntity()
 {
     CreateAndExecuteJobItemAndValidateWorkIsCompleted(
         [&]() { entry_ = utility_->SetupDeleted(); },
@@ -556,7 +589,7 @@ BOOST_AUTO_TEST_CASE(WorkIsCompleted_DeletedEntity)
         PersistenceResult::Success);    
 }
 
-BOOST_AUTO_TEST_CASE(WorkIsCompleted_AfterLockIsReleased)
+void Cases::WorkIsCompleted_AfterLockIsReleased()
 {
     bool isLocked = false;
     CreateAndExecuteJobItemWithWork(
@@ -571,7 +604,36 @@ BOOST_AUTO_TEST_CASE(WorkIsCompleted_AfterLockIsReleased)
     Verify::IsTrue(!isLocked, L"Cannot be locked when work callback is executing");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestEntityJobItemSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestEntityJobItemSuite/Flow_NoUpdate_PerformsPostProcess"_test = [] { Cases().Flow_NoUpdate_PerformsPostProcess(); };
+    "Unit/TestEntityJobItemSuite/Flow_Update_PerformsPostProcess"_test = [] { Cases().Flow_Update_PerformsPostProcess(); };
+    "Unit/TestEntityJobItemSuite/Flow_Update_ReturnFalse_PerformsPostProcess"_test = [] { Cases().Flow_Update_ReturnFalse_PerformsPostProcess(); };
+    "Unit/TestEntityJobItemSuite/Flow_JobItemThatDeletes"_test = [] { Cases().Flow_JobItemThatDeletes(); };
+    "Unit/TestEntityJobItemSuite/Flow_DeletedEntity_DoesNotExecuteHandler"_test = [] { Cases().Flow_DeletedEntity_DoesNotExecuteHandler(); };
+    "Unit/TestEntityJobItemSuite/Flow_NoUpdate_DoesNotTrace"_test = [] { Cases().Flow_NoUpdate_DoesNotTrace(); };
+    "Unit/TestEntityJobItemSuite/JobItemCheck_RAIsOpen_Open_IsCalled"_test = [] { Cases().JobItemCheck_RAIsOpen_Open_IsCalled(); };
+    "Unit/TestEntityJobItemSuite/JobItemCheck_RAIsOpen_Closing_IsNotCalled"_test = [] { Cases().JobItemCheck_RAIsOpen_Closing_IsNotCalled(); };
+    "Unit/TestEntityJobItemSuite/JobItemCheck_RAIsOpen_Closed_IsNotCalled"_test = [] { Cases().JobItemCheck_RAIsOpen_Closed_IsNotCalled(); };
+    "Unit/TestEntityJobItemSuite/JobItemCheck_RAIsOpenOrClosing_Open_IsCalled"_test = [] { Cases().JobItemCheck_RAIsOpenOrClosing_Open_IsCalled(); };
+    "Unit/TestEntityJobItemSuite/JobItemCheck_RAIsOpenOrClosing_Closing_IsNotCalled"_test = [] { Cases().JobItemCheck_RAIsOpenOrClosing_Closing_IsNotCalled(); };
+    "Unit/TestEntityJobItemSuite/JobItemCheck_RAIsOpenOrClosing_Closed_IsNotCalled"_test = [] { Cases().JobItemCheck_RAIsOpenOrClosing_Closed_IsNotCalled(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_ProcessIsTerminatedOnCommitFailure"_test = [] { Cases().PostProcess_ProcessIsTerminatedOnCommitFailure(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_ProcessIsNotTerminatedOnStoreClosed"_test = [] { Cases().PostProcess_ProcessIsNotTerminatedOnStoreClosed(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_ProcessIsNotTerminatedOnNotPrimary"_test = [] { Cases().PostProcess_ProcessIsNotTerminatedOnNotPrimary(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_ProcessIsNotTerminatedOnObjectClosed"_test = [] { Cases().PostProcess_ProcessIsNotTerminatedOnObjectClosed(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_ProcessIsNotTerminatedTerminatedOnCommitSuccess"_test = [] { Cases().PostProcess_ProcessIsNotTerminatedTerminatedOnCommitSuccess(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_ProcessIsNotTerminatedOnCommitFailure_IfNotSpecified"_test = [] { Cases().PostProcess_ProcessIsNotTerminatedOnCommitFailure_IfNotSpecified(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_UpdateFailure_CancelsActionQueue"_test = [] { Cases().PostProcess_UpdateFailure_CancelsActionQueue(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_EntityIsLockedWhileQueueIsExecuting"_test = [] { Cases().PostProcess_EntityIsLockedWhileQueueIsExecuting(); };
+    "Unit/TestEntityJobItemSuite/PostProcess_IfEntityReturnedFalseFromProcessorThenQueueIsDropped"_test = [] { Cases().PostProcess_IfEntityReturnedFalseFromProcessorThenQueueIsDropped(); };
+    "Unit/TestEntityJobItemSuite/WorkIsCompleted_SimpleJobItem"_test = [] { Cases().WorkIsCompleted_SimpleJobItem(); };
+    "Unit/TestEntityJobItemSuite/WorkIsCompleted_CommitFailure"_test = [] { Cases().WorkIsCompleted_CommitFailure(); };
+    "Unit/TestEntityJobItemSuite/WorkIsCompleted_DeletedEntity"_test = [] { Cases().WorkIsCompleted_DeletedEntity(); };
+    "Unit/TestEntityJobItemSuite/WorkIsCompleted_AfterLockIsReleased"_test = [] { Cases().WorkIsCompleted_AfterLockIsReleased(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

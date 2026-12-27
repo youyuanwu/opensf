@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestTypes.h"
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
@@ -13,8 +11,11 @@
 #include "InBuildFailoverUnit.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace FailoverManagerUnitTest
 {
@@ -30,11 +31,11 @@ namespace FailoverManagerUnitTest
     {
     protected:
 
-        RebuildTest() { BOOST_REQUIRE(ClassSetup()); }
-        TEST_CLASS_SETUP(ClassSetup);
+        RebuildTest() { expect(ClassSetup()) << fatal; }
+        bool ClassSetup();
 
-        ~RebuildTest() { BOOST_REQUIRE(ClassCleanup()); }
-        TEST_CLASS_CLEANUP(ClassCleanup);
+        ~RebuildTest() { expect(ClassCleanup()) << fatal; }
+        bool ClassCleanup();
 
         void TestRebuild(
 			wstring const & testName,
@@ -134,13 +135,22 @@ namespace FailoverManagerUnitTest
             StringWriter w(result);
 
             w.Write("\n{0}\nExpected:\n{1}\nActual: NotGenerated.  InBuildFT:\n{2}\n", testName, expectedFailoverUnitStr, inBuildFailoverUnit);
-            VERIFY_FAIL(result.c_str());
+            expect(false) << Common::formatString("{0}", result.c_str()) << fatal;
         }
     }
 
-    BOOST_FIXTURE_TEST_SUITE(RebuildTestSuite,RebuildTest)
+    namespace RebuildTestSuite
+    {
+    struct Cases : RebuildTest
+    {
+        void TestRebuildStateless();
+        void TestRebuildPrimaryUpAndReady();
+        void TestRebuildPrimaryDownOrStandBy();
+        void TestRebuildConfiguration();
+        void TestRebuildReplicaDownOrDropped();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestRebuildStateless)
+    void Cases::TestRebuildStateless()
     {
         vector<wstring> reports;
         reports.push_back(L"0|3 0 - 000/111 F [0 N/N RD - Up]                                ");
@@ -152,7 +162,7 @@ namespace FailoverManagerUnitTest
             reports);
     }
 
-    BOOST_AUTO_TEST_CASE(TestRebuildPrimaryUpAndReady)
+    void Cases::TestRebuildPrimaryUpAndReady()
     {
         vector<wstring> reports;
         reports.push_back(L"0|3 2 S 000/122 T [0 N/P RD - Up]");
@@ -469,7 +479,7 @@ namespace FailoverManagerUnitTest
             reports);
     }
 
-    BOOST_AUTO_TEST_CASE(TestRebuildPrimaryDownOrStandBy)
+    void Cases::TestRebuildPrimaryDownOrStandBy()
     {
         vector<wstring> reports;
         reports.push_back(L"1|2 1 S 000/123 F [1 N/I RD - Up]");
@@ -598,7 +608,7 @@ namespace FailoverManagerUnitTest
             reports);
     }
 
-    BOOST_AUTO_TEST_CASE(TestRebuildConfiguration)
+    void Cases::TestRebuildConfiguration()
     {
         vector<wstring> reports;
         reports.push_back(L"4:1|3 2 SP 000/111 F [0     N/P RD - Up  ] [4     N/S SB - Up] [5     N/S RD - Up]");
@@ -769,7 +779,7 @@ namespace FailoverManagerUnitTest
             reports);
     }
 
-    BOOST_AUTO_TEST_CASE(TestRebuildReplicaDownOrDropped)
+    void Cases::TestRebuildReplicaDownOrDropped()
     {
         vector<wstring> reports;
         reports.push_back(L"1:2|3 2 SP 000/122 F [1:2   N/P RD - Down] [2     N/S RD - Up]");
@@ -906,7 +916,16 @@ namespace FailoverManagerUnitTest
             reports);
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"RebuildTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "RebuildTestSuite/TestRebuildStateless"_test = [] { Cases().TestRebuildStateless(); };
+        "RebuildTestSuite/TestRebuildPrimaryUpAndReady"_test = [] { Cases().TestRebuildPrimaryUpAndReady(); };
+        "RebuildTestSuite/TestRebuildPrimaryDownOrStandBy"_test = [] { Cases().TestRebuildPrimaryDownOrStandBy(); };
+        "RebuildTestSuite/TestRebuildConfiguration"_test = [] { Cases().TestRebuildConfiguration(); };
+        "RebuildTestSuite/TestRebuildReplicaDownOrDropped"_test = [] { Cases().TestRebuildReplicaDownOrDropped(); };
+    };
+    }
 
     bool RebuildTest::ClassSetup()
     {

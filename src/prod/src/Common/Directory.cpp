@@ -332,7 +332,7 @@ namespace Common
 
                 if(++count < Directory::DirectoryOperationMaxRetryCount)
                 {
-                    ::Sleep(Directory::DirectoryOperationRetryIntervalInMillis);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(Directory::DirectoryOperationRetryIntervalInMillis));
                 }
                 else
                 {
@@ -756,7 +756,7 @@ namespace Common
                     src, 
                     dest);
 
-                ::Sleep(Directory::DirectoryOperationRetryIntervalInMillis);
+                std::this_thread::sleep_for(std::chrono::milliseconds(Directory::DirectoryOperationRetryIntervalInMillis));
                 count++;
             }
         } while (!error.IsSuccess() && count < Directory::DirectoryOperationMaxRetryCount);

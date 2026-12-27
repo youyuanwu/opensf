@@ -7,8 +7,11 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Federation;
 using namespace Reliability;
@@ -37,10 +40,10 @@ protected:
     typedef EntityScheduler<TestEntity> EntitySchedulerType;
     
 
-    TestFailoverUnitScheduler() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestFailoverUnitScheduler() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestFailoverUnitScheduler() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestFailoverUnitScheduler() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     ThreadpoolStub & GetThreadpool()
     {
@@ -178,11 +181,25 @@ bool TestFailoverUnitScheduler::TestCleanup()
 	return true;
 }
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestFailoverUnitSchedulerSuite,TestFailoverUnitScheduler)
+namespace TestFailoverUnitSchedulerSuite
+{
+struct Cases : TestFailoverUnitScheduler
+{
+    void PerformanceDataIsCorrectForScheduledEntity();
+    void WorkIsCompletedWithResultWhenScheduleCompletes();
+    void BatchedWorkWhenScheduledReturnsIsPending();
+    void MultipleWorkIsBatchedIfWorkArrivesDuringScheduling();
+    void EnqueueAfterReleaseLock();
+    void NewWorkIsPendingUtilPreviousLockIsReleased();
+    void MultipleNewWorkIsQueuedUntilPreviousLockIsReleased();
+    void QueueTimeIsMeasured();
+    void ScheduleTimeForQueuedItemIsMeasured();
+};
 
-BOOST_AUTO_TEST_CASE(PerformanceDataIsCorrectForScheduledEntity)
+void Cases::PerformanceDataIsCorrectForScheduledEntity()
 {
     auto ji = CreateJobItem();
 
@@ -195,7 +212,7 @@ BOOST_AUTO_TEST_CASE(PerformanceDataIsCorrectForScheduledEntity)
     EndAndVerifyPerfCounters(op, 1, 0);
 }
 
-BOOST_AUTO_TEST_CASE(WorkIsCompletedWithResultWhenScheduleCompletes)
+void Cases::WorkIsCompletedWithResultWhenScheduleCompletes()
 {
     auto ji = CreateJobItem();
 
@@ -208,7 +225,7 @@ BOOST_AUTO_TEST_CASE(WorkIsCompletedWithResultWhenScheduleCompletes)
     EndAndVerify(op, ji);
 }
 
-BOOST_AUTO_TEST_CASE(BatchedWorkWhenScheduledReturnsIsPending)
+void Cases::BatchedWorkWhenScheduledReturnsIsPending()
 {
     auto ji1 = CreateJobItem();
     auto ji2 = CreateJobItem();
@@ -223,7 +240,7 @@ BOOST_AUTO_TEST_CASE(BatchedWorkWhenScheduledReturnsIsPending)
     End(op1);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleWorkIsBatchedIfWorkArrivesDuringScheduling)
+void Cases::MultipleWorkIsBatchedIfWorkArrivesDuringScheduling()
 {
     auto ji1 = CreateJobItem();
     auto ji2 = CreateJobItem();
@@ -237,7 +254,7 @@ BOOST_AUTO_TEST_CASE(MultipleWorkIsBatchedIfWorkArrivesDuringScheduling)
     EndAndVerify(op, ji1, ji2);
 }
 
-BOOST_AUTO_TEST_CASE(EnqueueAfterReleaseLock)
+void Cases::EnqueueAfterReleaseLock()
 {
     CreateScheduleFinishAndEnd();
 
@@ -251,7 +268,7 @@ BOOST_AUTO_TEST_CASE(EnqueueAfterReleaseLock)
     EndAndVerify(op2, ji2);
 }
 
-BOOST_AUTO_TEST_CASE(NewWorkIsPendingUtilPreviousLockIsReleased)
+void Cases::NewWorkIsPendingUtilPreviousLockIsReleased()
 {
     CreateScheduleFinishAndEnd();
 
@@ -267,7 +284,7 @@ BOOST_AUTO_TEST_CASE(NewWorkIsPendingUtilPreviousLockIsReleased)
     EndAndVerify(opDuringLock, jiEnqueuedDuringLock);
 }
 
-BOOST_AUTO_TEST_CASE(MultipleNewWorkIsQueuedUntilPreviousLockIsReleased)
+void Cases::MultipleNewWorkIsQueuedUntilPreviousLockIsReleased()
 {
     CreateScheduleFinishAndEnd();
 
@@ -288,7 +305,7 @@ BOOST_AUTO_TEST_CASE(MultipleNewWorkIsQueuedUntilPreviousLockIsReleased)
     EndAndVerify(firstJobOp, firstJobScheduledDuringLock, secondJobScheduledDuringLock);
 }
 
-BOOST_AUTO_TEST_CASE(QueueTimeIsMeasured)
+void Cases::QueueTimeIsMeasured()
 {
     CreateScheduleFinishAndEnd();
 
@@ -304,7 +321,7 @@ BOOST_AUTO_TEST_CASE(QueueTimeIsMeasured)
     EndAndVerifyPerfCounters(op, 0, 2);
 }
 
-BOOST_AUTO_TEST_CASE(ScheduleTimeForQueuedItemIsMeasured)
+void Cases::ScheduleTimeForQueuedItemIsMeasured()
 {
     CreateScheduleFinishAndEnd();
 
@@ -320,7 +337,20 @@ BOOST_AUTO_TEST_CASE(ScheduleTimeForQueuedItemIsMeasured)
     EndAndVerifyPerfCounters(op, 5, 0);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestFailoverUnitSchedulerSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestFailoverUnitSchedulerSuite/PerformanceDataIsCorrectForScheduledEntity"_test = [] { Cases().PerformanceDataIsCorrectForScheduledEntity(); };
+    "Unit/TestFailoverUnitSchedulerSuite/WorkIsCompletedWithResultWhenScheduleCompletes"_test = [] { Cases().WorkIsCompletedWithResultWhenScheduleCompletes(); };
+    "Unit/TestFailoverUnitSchedulerSuite/BatchedWorkWhenScheduledReturnsIsPending"_test = [] { Cases().BatchedWorkWhenScheduledReturnsIsPending(); };
+    "Unit/TestFailoverUnitSchedulerSuite/MultipleWorkIsBatchedIfWorkArrivesDuringScheduling"_test = [] { Cases().MultipleWorkIsBatchedIfWorkArrivesDuringScheduling(); };
+    "Unit/TestFailoverUnitSchedulerSuite/EnqueueAfterReleaseLock"_test = [] { Cases().EnqueueAfterReleaseLock(); };
+    "Unit/TestFailoverUnitSchedulerSuite/NewWorkIsPendingUtilPreviousLockIsReleased"_test = [] { Cases().NewWorkIsPendingUtilPreviousLockIsReleased(); };
+    "Unit/TestFailoverUnitSchedulerSuite/MultipleNewWorkIsQueuedUntilPreviousLockIsReleased"_test = [] { Cases().MultipleNewWorkIsQueuedUntilPreviousLockIsReleased(); };
+    "Unit/TestFailoverUnitSchedulerSuite/QueueTimeIsMeasured"_test = [] { Cases().QueueTimeIsMeasured(); };
+    "Unit/TestFailoverUnitSchedulerSuite/ScheduleTimeForQueuedItemIsMeasured"_test = [] { Cases().ScheduleTimeForQueuedItemIsMeasured(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

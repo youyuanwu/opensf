@@ -6,10 +6,13 @@
 #include "Common/ExpiringSet.h"
 #include <windows.h>
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include <memory>
 #include "Common/TimeSpan.h"
+
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -35,38 +38,48 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestExpiringSetSuite,TestExpiringSet)
+    namespace TestExpiringSetSuite
+    {
+    struct Cases : TestExpiringSet
+    {
+        void BasicExpiringSet();
+    };
 
-    BOOST_AUTO_TEST_CASE(BasicExpiringSet)
+    void Cases::BasicExpiringSet()
     {
         ExpiringSet<int, ExpiringSetTestEntry> set(TimeSpan::FromSeconds(5), 3);
 
-        VERIFY_IS_TRUE(set.TryAdd(1, true));
-        VERIFY_IS_TRUE(set.TryAdd(3, false));
-        VERIFY_IS_FALSE(set.TryAdd(1, false));
-        VERIFY_IS_TRUE(set.TryAdd(2, true));
+        expect(set.TryAdd(1, true)) << fatal;
+        expect(set.TryAdd(3, false)) << fatal;
+        expect(!(set.TryAdd(1, false))) << fatal;
+        expect(set.TryAdd(2, true)) << fatal;
 
         set.RemoveExpiredEntries();
-        VERIFY_IS_TRUE(set.size() == 3u);
+        expect(set.size() == 3u) << fatal;
 
         Sleep(6000);
         set.RemoveExpiredEntries();
-        VERIFY_IS_TRUE(set.TryAdd(1, false));
-        VERIFY_IS_TRUE(set.TryAdd(2, true));
+        expect(set.TryAdd(1, false)) << fatal;
+        expect(set.TryAdd(2, true)) << fatal;
 
         auto it = set.find(3);
-        VERIFY_IS_TRUE(it != set.end());
+        expect(it != set.end()) << fatal;
         it->second.Completed = true;
         set.RemoveExpiredEntries();
-        VERIFY_IS_TRUE(set.find(3) == set.end());
+        expect(set.find(3) == set.end()) << fatal;
 
-        VERIFY_IS_TRUE(set.TryAdd(3, false));
-        VERIFY_IS_TRUE(set.TryAdd(4, false));
-        VERIFY_IS_TRUE(set.find(1) != set.end());
-        VERIFY_IS_TRUE(set.find(2) == set.end());
-        VERIFY_IS_TRUE(set.size() == 3u);
-        VERIFY_IS_FALSE(set.TryAdd(5, false));
+        expect(set.TryAdd(3, false)) << fatal;
+        expect(set.TryAdd(4, false)) << fatal;
+        expect(set.find(1) != set.end()) << fatal;
+        expect(set.find(2) == set.end()) << fatal;
+        expect(set.size() == 3u) << fatal;
+        expect(!(set.TryAdd(5, false))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestExpiringSetSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestExpiringSetSuite/BasicExpiringSet"_test = [] { Cases().BasicExpiringSet(); };
+    };
+    }
 }

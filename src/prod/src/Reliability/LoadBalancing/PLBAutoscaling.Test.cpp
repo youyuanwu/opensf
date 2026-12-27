@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -23,20 +24,53 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestPLBAutoscaling() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool TestSetup();
 
         void PartitionsScalingTestHelper(std::wstring const& metricName, uint mergeSplit = 0);
 
         shared_ptr<TestFM> fm_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBAutoscalingSuite, TestPLBAutoscaling)
+    namespace TestPLBAutoscalingSuite
+    {
+    struct Cases : TestPLBAutoscaling
+    {
+        void AutoScalingBasicTest();
+        void AutoScalingInvalidPolicyTest();
+        void AutoScalingEdgeCaseScaling();
+        void AutoScalingMultiPartitionTest();
+        void AutoScalingMultipleServices();
+        void AutoScalingMaxUnlimited();
+        void AutoScalingTelemetryTest();
+        void AutoScalingSplitMerge1();
+        void AutoScalingSplitMerge2();
+        void AutoScalingLimitsEnforcedTest();
+        void AutoScalingIntervalsTest();
+        void AutoScalingServiceUpdateTest();
+        void AutoScalingDefaultLoadTest();
+        void AutoScalingTriggeringMechanismTest();
+        void AutoScalingWithQuorumLogicTest();
+        void AutoScalingResourceLoadTestBasic();
+        void AutoScalingPartitionsBasicTest();
+        void AutoScalingNoReplicasBuilt();
+        void AutoScalingPartitionsUpThenDownTest();
+        void AutoScalingPartitionsWithMemoryResourceTest();
+        void AutoScalingPartitionsWithCPUResourceTest();
+        void AutoScalingPartitionsLimitsRespectedTest();
+        void AutoScalingPartitionOnAverageAndPrimaryReplicaLoad();
+        void AutoScalingPartitionsIntervalsTest();
+        void AutoScalingPartitionsDomainMergeTest();
+        void AutoScalingPartitionsDomainSplitTest();
+        void AutoScalingPartitionsScaleFailureTest();
+        void AutoScalingStatefulServiceUpdateLoadWithoutPrimary();
+        void AutoScalingStatelessServiceUpdateLoadWithoutInstances();
+    };
 
-    BOOST_AUTO_TEST_CASE(AutoScalingBasicTest)
+    void Cases::AutoScalingBasicTest()
     {
         // Test case: average load is over maximum --> expect target count increase.
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingBasicTest");
@@ -76,7 +110,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1, S/2"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
         now = now + PLBConfig::GetConfig().MinPlacementInterval + TimeSpan::FromSeconds(10);
@@ -84,11 +118,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add instance 3|4", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add instance 3|4", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingInvalidPolicyTest)
+    void Cases::AutoScalingInvalidPolicyTest()
     {
         // This test verify default scale interval = 1sec, 
         // in case scale interval is not defined or when it is set to zero to avoid infinite loop in autoscaling
@@ -152,10 +186,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         // PLB should set new target partitions for TestService1.
-        VERIFY_ARE_EQUAL(INT_MAX, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(INT_MAX == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
 
         plb.UpdateFailoverUnit(
             FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1, S/2"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
@@ -164,11 +198,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add instance 3|4", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add instance 3|4", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingEdgeCaseScaling)
+    void Cases::AutoScalingEdgeCaseScaling()
     {
         // Test case: MaxTarget is above number of suitable nodes, autoscaler should not stuck. (3 nodes with A nodetype, 5 nodes in total)
         //             Placement    Current    Current    Autoscaling                         Should     Goal    
@@ -364,19 +398,19 @@ namespace PlacementAndLoadBalancingUnitTest
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(10);
         fm_->RefreshPLB(now);
 
-        VERIFY_ARE_EQUAL(3, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(1))); //-1 is not changed
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(2)));
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(3)));
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(4))); //-1 is not changed
-        VERIFY_ARE_EQUAL(2, fm_->GetTargetReplicaCountForPartition(CreateGuid(5)));
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(6))); //-1 is not changed
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(7))); 
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(8)));
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(9)));
+        expect(3 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(1))) << fatal; //-1 is not changed
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(2))) << fatal;
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(3))) << fatal;
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(4))) << fatal; //-1 is not changed
+        expect(2 == fm_->GetTargetReplicaCountForPartition(CreateGuid(5))) << fatal;
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(6))) << fatal; //-1 is not changed
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(7))) << fatal;
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(8))) << fatal;
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(9))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingMultiPartitionTest)
+    void Cases::AutoScalingMultiPartitionTest()
     {
         // Test case: 
         //      Partition 0: average load is over maximum  --> target count increase.
@@ -420,11 +454,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
-        VERIFY_ARE_EQUAL(2, fm_->GetTargetReplicaCountForPartition(CreateGuid(1)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
+        expect(2 == fm_->GetTargetReplicaCountForPartition(CreateGuid(1))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingMultipleServices)
+    void Cases::AutoScalingMultipleServices()
     {
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingMultipleServices");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -480,19 +514,19 @@ namespace PlacementAndLoadBalancingUnitTest
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(1);
         fm_->RefreshPLB(now);
 
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(1)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(1))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1,S/2,S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
 
         now = now + TimeSpan::FromSeconds(2);
         fm_->RefreshPLB(now);
 
-        VERIFY_ARE_EQUAL(5, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
-        VERIFY_ARE_EQUAL(5, fm_->GetTargetReplicaCountForPartition(CreateGuid(1)));
+        expect(5 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
+        expect(5 == fm_->GetTargetReplicaCountForPartition(CreateGuid(1))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingMaxUnlimited)
+    void Cases::AutoScalingMaxUnlimited()
     {
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingMaxUnlimited");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -532,7 +566,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // PLB should set new target replica count for this partition.
         // Since there are only 5 nodes, targetReplicaCount should become 5 (scaling to every node due to -1).
-        VERIFY_ARE_EQUAL(5, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(5 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 2, CreateReplicas(L"S/0, S/1, S/2"), 2, Reliability::FailoverUnitFlags::Flags::None, false, false, 13));
         now = now + PLBConfig::GetConfig().MinPlacementInterval + TimeSpan::FromSeconds(10);
@@ -540,11 +574,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(2, CountIf(actionList, ActionMatch(L"0 add instance *", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(2 == CountIf(actionList, ActionMatch(L"0 add instance *", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingTelemetryTest)
+    void Cases::AutoScalingTelemetryTest()
     {
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingTelemetryTest");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -598,8 +632,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
-        VERIFY_IS_TRUE(plbTestHelper.CheckAutoScalingStatistics(L"Metric1", 1));
-        VERIFY_IS_TRUE(plbTestHelper.CheckAutoScalingStatistics(L"servicefabric:/_CpuCores", 1));
+        expect(plbTestHelper.CheckAutoScalingStatistics(L"Metric1", 1)) << fatal;
+        expect(plbTestHelper.CheckAutoScalingStatistics(L"servicefabric:/_CpuCores", 1)) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService2",
@@ -611,7 +645,7 @@ namespace PlacementAndLoadBalancingUnitTest
             1));
 
         fm_->RefreshPLB(now);
-        VERIFY_IS_TRUE(plbTestHelper.CheckAutoScalingStatistics(L"servicefabric:/_CpuCores", 0));
+        expect(plbTestHelper.CheckAutoScalingStatistics(L"servicefabric:/_CpuCores", 0)) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
@@ -622,11 +656,11 @@ namespace PlacementAndLoadBalancingUnitTest
             CreateMetrics(L"Metric1/1.0/0/0"),
             2));
         fm_->RefreshPLB(now);
-        VERIFY_IS_TRUE(plbTestHelper.CheckAutoScalingStatistics(L"Metric1", 2));
+        expect(plbTestHelper.CheckAutoScalingStatistics(L"Metric1", 2)) << fatal;
     }
 
 
-    BOOST_AUTO_TEST_CASE(AutoScalingSplitMerge1)
+    void Cases::AutoScalingSplitMerge1()
     {
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingSplitMerge1");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -673,7 +707,7 @@ namespace PlacementAndLoadBalancingUnitTest
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(10);
         fm_->RefreshPLB(now);
 
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         //now domains are merged
         plb.UpdateService(CreateServiceDescription(
@@ -685,7 +719,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(now);
         //even though the time has not expired we should be sending updates to FM
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         //now we split again
         plb.UpdateService(CreateServiceDescription(
@@ -697,10 +731,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         fm_->RefreshPLB(now);
         //even though the time has not expired we should be sending updates to FM
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingSplitMerge2)
+    void Cases::AutoScalingSplitMerge2()
     {
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingSplitMerge2");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -748,10 +782,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         //after merge we should perserve the queue of pending services
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingLimitsEnforcedTest)
+    void Cases::AutoScalingLimitsEnforcedTest()
     {
         // Test cases:
         //    - Do not decrease instance count if it will go below minimum.
@@ -793,11 +827,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // Check that nothing has scaled.
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(1)));
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(1))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingIntervalsTest)
+    void Cases::AutoScalingIntervalsTest()
     {
         // Test cases:
         //  - Load over average, but auto-scale interval has not passed.
@@ -836,7 +870,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // Check that nothing has scaled (timeout not elapsed).
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         // Return the load below average, timeout passes now.
         map<Federation::NodeId, uint> instanceLoads;
@@ -850,7 +884,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // Check that nothing has scaled (average load is below limit).
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         // Return the load above average, timeout passes now.
         instanceLoads[CreateNodeId(0)] = 50;
@@ -864,10 +898,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // Check that nothing has scaled (average load is below limit).
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingServiceUpdateTest)
+    void Cases::AutoScalingServiceUpdateTest()
     {
         // Test cases:
         //  - Create service with AS, change load to trigger, then update service to remove AS.
@@ -941,11 +975,11 @@ namespace PlacementAndLoadBalancingUnitTest
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(10);
         fm_->RefreshPLB(now);
 
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(1)));
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(1))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingDefaultLoadTest)
+    void Cases::AutoScalingDefaultLoadTest()
     {
         // Test case:
         //  - Default load is above maximum, so we scale up immediately.
@@ -988,7 +1022,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // Default load is 100: it's > 40 so scale up.
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
@@ -1005,10 +1039,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // Scale down based on default load.
-        VERIFY_ARE_EQUAL(3, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(3 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingTriggeringMechanismTest)
+    void Cases::AutoScalingTriggeringMechanismTest()
     {
         // Test case:
         //  - Partition's target replica count is 4, which is equal to MaxInstanceCount.
@@ -1052,10 +1086,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should not set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(-1, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingWithQuorumLogicTest)
+    void Cases::AutoScalingWithQuorumLogicTest()
     {
         // Test case:
         //  - Partition will be in FD and UD violation if we are respecting +-1 logic.
@@ -1118,7 +1152,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NoActionNeeded");
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingResourceLoadTestBasic)
+    void Cases::AutoScalingResourceLoadTestBasic()
     {
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingResourceLoadTestBasic");
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -1161,7 +1195,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
         fm_->RefreshPLB(Stopwatch::Now() + TimeSpan::FromSeconds(3));
 
-        VERIFY_ARE_EQUAL(4, fm_->GetTargetReplicaCountForPartition(CreateGuid(0)));
+        expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"S/1, S/2, S/3"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
 
@@ -1169,11 +1203,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add instance 0|4", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add instance 0|4", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsBasicTest)
+    void Cases::AutoScalingPartitionsBasicTest()
     {
         // Test case: average load for two services is over maximum and below minimum
         //      --> expect target count increase and decrease.
@@ -1239,11 +1273,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService1"));
-        VERIFY_ARE_EQUAL(-1, fm_->GetPartitionCountChangeForService(L"TestService2"));
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
+        expect(-1 == fm_->GetPartitionCountChangeForService(L"TestService2")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingNoReplicasBuilt)
+    void Cases::AutoScalingNoReplicasBuilt()
     {
         //Here we are checking that when no replicas are available no scaling will happen
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingNoReplicasBuilt");
@@ -1283,10 +1317,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(INT_MAX, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(INT_MAX == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsUpThenDownTest)
+    void Cases::AutoScalingPartitionsUpThenDownTest()
     {
         // Test case: average load for one service is above the upper threshold.
         //          Service is scaled up by adding one partition.
@@ -1298,21 +1332,21 @@ namespace PlacementAndLoadBalancingUnitTest
         PartitionsScalingTestHelper(L"Metric1");
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsWithMemoryResourceTest)
+    void Cases::AutoScalingPartitionsWithMemoryResourceTest()
     {
         // Same as AutoScalingPartitionsUpThenDownTest, only with memory resource
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingPartitionsWithMemoryResourceTest");
         PartitionsScalingTestHelper(*ServiceModel::Constants::SystemMetricNameMemoryInMB);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsWithCPUResourceTest)
+    void Cases::AutoScalingPartitionsWithCPUResourceTest()
     {
         // Same as AutoScalingPartitionsUpThenDownTest, only with CPU resource
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingPartitionsWithCPUResourceTest");
         PartitionsScalingTestHelper(*ServiceModel::Constants::SystemMetricNameCpuCores);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsLimitsRespectedTest)
+    void Cases::AutoScalingPartitionsLimitsRespectedTest()
     {
         // Check that both upper and lower limits are respected.
         // Scale increment will be 100, but we can add or remove only 1 partition due to limits.
@@ -1393,11 +1427,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService1"));
-        VERIFY_ARE_EQUAL(-1, fm_->GetPartitionCountChangeForService(L"TestService2"));
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
+        expect(-1 == fm_->GetPartitionCountChangeForService(L"TestService2")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionOnAverageAndPrimaryReplicaLoad)
+    void Cases::AutoScalingPartitionOnAverageAndPrimaryReplicaLoad()
     {
         // Check that stateful services can scale by average and by primary replica load only.
         // 2 services scales different due to UseOnlyPrimaryLoad flag.
@@ -1487,8 +1521,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target partition count for service2
-        VERIFY_ARE_EQUAL(INT_MAX, fm_->GetPartitionCountChangeForService(L"TestService1"));
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService2"));
+        expect(INT_MAX == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService2")) << fatal;
 
         // Now average primary load is 22 > 20, so service1 should also be scaled up
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", L"Metric1", 22, 2));
@@ -1500,10 +1534,10 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target partition count for service1
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsIntervalsTest)
+    void Cases::AutoScalingPartitionsIntervalsTest()
     {
         // Check that scaling interval is respected. check it also with service update.
         // Test case:
@@ -1555,7 +1589,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
         fm_->PLBTestHelper.ClearPendingRepartitions();
 
         // Update service, increase scale interval and add one more partition.
@@ -1580,30 +1614,30 @@ namespace PlacementAndLoadBalancingUnitTest
         // Average load is above the threshold, but interval did not pass
         now = now + TimeSpan::FromSeconds(50);
         fm_->RefreshPLB(now);
-        VERIFY_ARE_EQUAL(INT_MAX, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(INT_MAX == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
 
         // Now the interval has passed. One more partition should be added.
 
         now = now + TimeSpan::FromSeconds(120);
         fm_->RefreshPLB(now);
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsDomainMergeTest)
+    void Cases::AutoScalingPartitionsDomainMergeTest()
     {
         // Check that auto scaling is preserved on domain merge.
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingPartitionsDomainMergeTest");
         PartitionsScalingTestHelper(L"Metric1", 1);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsDomainSplitTest)
+    void Cases::AutoScalingPartitionsDomainSplitTest()
     {
         // Check that auto scaling is preserved on domain split.
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingPartitionsDomainSplitTest");
         PartitionsScalingTestHelper(L"Metric1", 2);
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingPartitionsScaleFailureTest)
+    void Cases::AutoScalingPartitionsScaleFailureTest()
     {
         // Check that auto scaling reacts well on failure in repartitioning.
         // Test case:
@@ -1655,23 +1689,23 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
         fm_->PLBTestHelper.ClearPendingRepartitions();
 
         // After 20 seconds still not update from FM. PLB should not attempt auto scaling.
         now = now + TimeSpan::FromSeconds(20);
         fm_->RefreshPLB(now);
-        VERIFY_ARE_EQUAL(INT_MAX, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(INT_MAX == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
 
         // Repartition has failed, PLB should attempt again.
         fm_->PLBTestHelper.InduceRepartitioningFailure(L"TestService1", Common::ErrorCodeValue::Timeout);
 
         now = now + TimeSpan::FromSeconds(20);
         fm_->RefreshPLB(now);
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService1"));
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingStatefulServiceUpdateLoadWithoutPrimary)
+    void Cases::AutoScalingStatefulServiceUpdateLoadWithoutPrimary()
     {
         // This test is updating load for partition that doesn't have primary replica
         // and checks that we'll guard from asserting
@@ -1712,7 +1746,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.Refresh(Stopwatch::Now());
     }
 
-    BOOST_AUTO_TEST_CASE(AutoScalingStatelessServiceUpdateLoadWithoutInstances)
+    void Cases::AutoScalingStatelessServiceUpdateLoadWithoutInstances()
     {
         // This test is updating load for partition that doesn't have instances
         // and checks that no asserts will happen
@@ -1753,7 +1787,40 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.Refresh(Stopwatch::Now());
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBAutoscalingSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPLBAutoscalingSuite/AutoScalingBasicTest"_test = [] { Cases().AutoScalingBasicTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingInvalidPolicyTest"_test = [] { Cases().AutoScalingInvalidPolicyTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingEdgeCaseScaling"_test = [] { Cases().AutoScalingEdgeCaseScaling(); };
+        "TestPLBAutoscalingSuite/AutoScalingMultiPartitionTest"_test = [] { Cases().AutoScalingMultiPartitionTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingMultipleServices"_test = [] { Cases().AutoScalingMultipleServices(); };
+        "TestPLBAutoscalingSuite/AutoScalingMaxUnlimited"_test = [] { Cases().AutoScalingMaxUnlimited(); };
+        "TestPLBAutoscalingSuite/AutoScalingTelemetryTest"_test = [] { Cases().AutoScalingTelemetryTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingSplitMerge1"_test = [] { Cases().AutoScalingSplitMerge1(); };
+        "TestPLBAutoscalingSuite/AutoScalingSplitMerge2"_test = [] { Cases().AutoScalingSplitMerge2(); };
+        "TestPLBAutoscalingSuite/AutoScalingLimitsEnforcedTest"_test = [] { Cases().AutoScalingLimitsEnforcedTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingIntervalsTest"_test = [] { Cases().AutoScalingIntervalsTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingServiceUpdateTest"_test = [] { Cases().AutoScalingServiceUpdateTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingDefaultLoadTest"_test = [] { Cases().AutoScalingDefaultLoadTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingTriggeringMechanismTest"_test = [] { Cases().AutoScalingTriggeringMechanismTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingWithQuorumLogicTest"_test = [] { Cases().AutoScalingWithQuorumLogicTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingResourceLoadTestBasic"_test = [] { Cases().AutoScalingResourceLoadTestBasic(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsBasicTest"_test = [] { Cases().AutoScalingPartitionsBasicTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingNoReplicasBuilt"_test = [] { Cases().AutoScalingNoReplicasBuilt(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsUpThenDownTest"_test = [] { Cases().AutoScalingPartitionsUpThenDownTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsWithMemoryResourceTest"_test = [] { Cases().AutoScalingPartitionsWithMemoryResourceTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsWithCPUResourceTest"_test = [] { Cases().AutoScalingPartitionsWithCPUResourceTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsLimitsRespectedTest"_test = [] { Cases().AutoScalingPartitionsLimitsRespectedTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionOnAverageAndPrimaryReplicaLoad"_test = [] { Cases().AutoScalingPartitionOnAverageAndPrimaryReplicaLoad(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsIntervalsTest"_test = [] { Cases().AutoScalingPartitionsIntervalsTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsDomainMergeTest"_test = [] { Cases().AutoScalingPartitionsDomainMergeTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsDomainSplitTest"_test = [] { Cases().AutoScalingPartitionsDomainSplitTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingPartitionsScaleFailureTest"_test = [] { Cases().AutoScalingPartitionsScaleFailureTest(); };
+        "TestPLBAutoscalingSuite/AutoScalingStatefulServiceUpdateLoadWithoutPrimary"_test = [] { Cases().AutoScalingStatefulServiceUpdateLoadWithoutPrimary(); };
+        "TestPLBAutoscalingSuite/AutoScalingStatelessServiceUpdateLoadWithoutInstances"_test = [] { Cases().AutoScalingStatelessServiceUpdateLoadWithoutInstances(); };
+    };
+    }
 
     void TestPLBAutoscaling::PartitionsScalingTestHelper(std::wstring const& metricName, uint mergeSplit)
     {
@@ -1849,7 +1916,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         if (mergeSplit > 0)
         {
-            VERIFY_ARE_EQUAL(2, plb.GetServiceDomains().size());
+            expect(2 == plb.GetServiceDomains().size()) << fatal;
             // Merge domains.
             plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
                 L"AnnoyingService",
@@ -1859,7 +1926,7 @@ namespace PlacementAndLoadBalancingUnitTest
                 vector<Reliability::ServiceScalingPolicyDescription>(),
                 vector<ServiceMetric>(defaultMetrics3),
                 3));
-            VERIFY_ARE_EQUAL(1, plb.GetServiceDomains().size());
+            expect(1 == plb.GetServiceDomains().size()) << fatal;
         }
 
         if (mergeSplit == 2)
@@ -1867,15 +1934,15 @@ namespace PlacementAndLoadBalancingUnitTest
             // Split the domain now
             plb.DeleteService(L"AnnoyingService");
             plb.ProcessPendingUpdatesPeriodicTask();
-            VERIFY_ARE_EQUAL(2, plb.GetServiceDomains().size());
+            expect(2 == plb.GetServiceDomains().size()) << fatal;
         }
 
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(10);
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService1"));
-        VERIFY_ARE_EQUAL(-1, fm_->GetPartitionCountChangeForService(L"TestService2"));
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
+        expect(-1 == fm_->GetPartitionCountChangeForService(L"TestService2")) << fatal;
         fm_->PLBTestHelper.ClearPendingRepartitions();
 
         // Change scaling policies so that TS1 scales down, and TS2 scales up
@@ -1925,7 +1992,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         if (mergeSplit == 2)
         {
-            VERIFY_ARE_EQUAL(2, plb.GetServiceDomains().size());
+            expect(2 == plb.GetServiceDomains().size()) << fatal;
             // Again: Merge domains.
             plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
                 L"AnnoyingService",
@@ -1935,11 +2002,11 @@ namespace PlacementAndLoadBalancingUnitTest
                 vector<Reliability::ServiceScalingPolicyDescription>(),
                 vector<ServiceMetric>(defaultMetrics3),
                 3));
-            VERIFY_ARE_EQUAL(1, plb.GetServiceDomains().size());
+            expect(1 == plb.GetServiceDomains().size()) << fatal;
             // Split the domain now
             plb.DeleteService(L"AnnoyingService");
             plb.ProcessPendingUpdatesPeriodicTask();
-            VERIFY_ARE_EQUAL(2, plb.GetServiceDomains().size());
+            expect(2 == plb.GetServiceDomains().size()) << fatal;
         }
 
         // Make sure that interval has passed.
@@ -1947,8 +2014,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(now);
 
         // PLB should set new target replica count for this partition.
-        VERIFY_ARE_EQUAL(-2, fm_->GetPartitionCountChangeForService(L"TestService1"));
-        VERIFY_ARE_EQUAL(1, fm_->GetPartitionCountChangeForService(L"TestService2"));
+        expect(-2 == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
+        expect(1 == fm_->GetPartitionCountChangeForService(L"TestService2")) << fatal;
     }
 
     bool TestPLBAutoscaling::ClassSetup()

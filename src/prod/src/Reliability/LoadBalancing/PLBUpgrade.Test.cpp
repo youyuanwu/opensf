@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include <boost/mpl/vector.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.config;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -23,18 +23,18 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestPLBUpgrade() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestPLBUpgrade()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup);
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         struct SingleReplicaUpgradeTestHelper
         {
@@ -149,11 +149,45 @@ namespace PlacementAndLoadBalancingUnitTest
         RelaxedScaleoutFlavor() :value(L"RelaxedScaleout") {};
     };
 
-    typedef boost::mpl::vector<CheckAffinityFlavor, RelaxedScaleoutFlavor> TestFlavors;
+    using TestFlavors = std::tuple<CheckAffinityFlavor, RelaxedScaleoutFlavor>;
 
-    BOOST_FIXTURE_TEST_SUITE(TestPLBUpgradeSuite, TestPLBUpgrade)
+    namespace TestPLBUpgradeSuite
+    {
+    struct Cases : TestPLBUpgrade
+    {
+        template<class TestFlavor> void SingleReplicaUpgradeBasicTest();
+        template<class TestFlavor> void SingleReplicaUpgradePlacementNegativeTest();
+        void UpgradeWithSvt1AffinityParentWithTwoReplicasTest();
+        template<class TestFlavor> void SingleReplicaUpgradePlacementWithRelaxedAffinityOrScaleoutTest();
+        template<class TestFlavor> void SingleReplicaUpgradePlacementWithNodeCapacityTest();
+        template<class TestFlavor> void SingleReplicaUpgradePlacementWithReservationTest();
+        void CheckAffinityForUpgradePlacementWithOneApplicationTest();
+        void CheckAffinityForUpgradePlacementWithTwoApplicationsTest();
+        void CheckAffinityForUpgradePlacementInitialAffinityViolation();
+        template<class TestFlavor> void SingleReplicaUpgradePlacementAllCombinationsTest();
+        template<class TestFlavor> void SingleReplicaUpgradeNewServiceCreation();
+        template<class TestFlavor> void SingleReplicaUpgradeToBePromotedReplicas();
+        template<class TestFlavor> void SingleReplicaUpgradeWithMovementDrop();
+        template<class TestFlavor> void SingleReplicaUpgradeWhileMovementIsInProgress();
+        template<class TestFlavor> void SingleReplicaUpgradeResotreLocationAfterUpgrade();
+        template<class TestFlavor> void SingleReplicaUpgradeIncludeAllStandByInAppCapacity();
+        template<class TestFlavor> void SingleReplicaUpgradeMoveToDifferentUD();
+        template<class TestFlavor> void SingleReplicaUpgradeMultipleAppUpgrades();
+        template<class TestFlavor> void SingleReplicaUpgradeToBeDroppedWithoutNewReplica();
+        template<class TestFlavor> void SingleReplicaUpgradeStatelessMoveInProgress();
+        template<class TestFlavor> void SingleReplicaUpgradeStatelessParentWithVolatileChildInUpgrade();
+        void SingleReplicaUpgradeStatelessParentWithPersistedChildDroppedMove();
+        template<class TestFlavor> void SingleReplicaUpgradeVolatilePrimaryToBeSwappedOut();
+        void DropingReplicaDuringUpgradeMoveInProgress();
+        void DropingReplicaDuringUpgradePrimaryToBeSwappedOut();
+        void SingletonReplicaUpgradeSwapMoveInProgressBasicTest();
+        template<class TestFlavor> void SingletonReplicaUpgradeSwapMoveInProgress();
+        void UpgradePrimaryToBeSwappedOutBalancingTest1();
+        void SingleChildUpgradeWithCheckAffinityTest();
+    };
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeBasicTest, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeBasicTest()
     {
         // CheckAffinity: Parent will be in upgrade and will have +1 replica difference,
         // child will not have it set. Expectation is that we add one replica for and move other
@@ -187,12 +221,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradePlacementNegativeTest, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradePlacementNegativeTest()
     {
         // CheckAffinity: Parent and two child partitions in upgrade with replica diff +1
         // Node load and capacity is set so that we can't add new primaries for all 3 partitions
@@ -243,7 +278,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         // Reset the optimization config
         PLBConfigCondScopeModify(SingleReplicaUpgradePlacementNegativeTest, false);
@@ -254,16 +289,16 @@ namespace PlacementAndLoadBalancingUnitTest
         // RelaxedScaleout: Check that upgrade is still blocked
         if (flavor == L"CheckAffinity")
         {
-            VERIFY_ARE_EQUAL(2u, actionList.size());
-            VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
+            expect(2u == actionList.size()) << fatal;
+            expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
         }
         else
         {
-            VERIFY_ARE_EQUAL(0u, actionList.size());
+            expect(0u == actionList.size()) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(UpgradeWithSvt1AffinityParentWithTwoReplicasTest)
+    void Cases::UpgradeWithSvt1AffinityParentWithTwoReplicasTest()
     {
         // Basic test for CheckAffinityForUpgradePlacement with negative outcome:
         // Parent will be in upgrade, will have 2 replicas and replica difference 0, child will have replica difference +1
@@ -299,12 +334,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 add secondary 1", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"1 add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradePlacementWithRelaxedAffinityOrScaleoutTest, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradePlacementWithRelaxedAffinityOrScaleoutTest()
     {
         // CheckAffinity: Parent will be in upgrade and will have +1 replica difference, child will not have it set.
         // CheckAffinityForUpgradePlacement will be set to true, and application upgrade is in progress
@@ -351,7 +387,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         // Then upgrade starts, and affinity is relaxed
         if (flavor == L"CheckAffinity")
@@ -360,12 +396,13 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.Refresh(Stopwatch::Now() + PLBConfig::GetConfig().MinPlacementInterval);
 
             actionList = GetActionListString(fm_->MoveActions);
-            VERIFY_ARE_EQUAL(1u, actionList.size());
-            VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
+            expect(1u == actionList.size()) << fatal;
+            expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradePlacementWithNodeCapacityTest, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradePlacementWithNodeCapacityTest()
     {
         // CheckAffinity: Parent will be in upgrade and will have +1 replica difference, child will not have it set.
         // Only one node will have enough capacity to accommodate add+move
@@ -419,13 +456,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradePlacementWithReservationTest, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradePlacementWithReservationTest()
     {
         // CheckAffinity: Parent will be in upgrade and will have +1 replica difference, child will not have it set.
         // Loads are zero for both replicas, but reservation is set so that only one node can accommodate both.
@@ -498,13 +536,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CheckAffinityForUpgradePlacementWithOneApplicationTest)
+    void Cases::CheckAffinityForUpgradePlacementWithOneApplicationTest()
     {
         // Parent will be in upgrade and will have +1 replica difference, child will not have it set.
         // Due to application capacity only one node will have enough capacity to accommodate add+move
@@ -556,13 +594,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CheckAffinityForUpgradePlacementWithTwoApplicationsTest)
+    void Cases::CheckAffinityForUpgradePlacementWithTwoApplicationsTest()
     {
         // Parent will be in upgrade and will have +1 replica difference, child will not have it set.
         // Parent and child belong to different applications in this case
@@ -636,13 +674,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 add secondary 1", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(CheckAffinityForUpgradePlacementInitialAffinityViolation)
+    void Cases::CheckAffinityForUpgradePlacementInitialAffinityViolation()
     {
         // Both parent and child will be in upgrade and will have replica difference of +1
         // Total application capacity will be breached if both new replicas are added.
@@ -719,11 +757,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Total application capacity is 40, we're already using 30 and trying to add 30 more
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"* add secondary 2", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(3u == CountIf(actionList, ActionMatch(L"* add secondary 2", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradePlacementAllCombinationsTest, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradePlacementAllCombinationsTest()
     {
         // CheckAffinity: We are testing all possible combinations for CheckAffinityForUpgradePlacement:
         //  Parent and child can be stateful  or stateless
@@ -808,7 +847,8 @@ namespace PlacementAndLoadBalancingUnitTest
         }
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeNewServiceCreation, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeNewServiceCreation()
     {
         // CheckAffinity: Creations of new service in the middle of Application upgrade,
         // which contains affinitized services and CheckAffinityForUpgradePlacement is set
@@ -879,8 +919,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"4 add primary 1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"4 add primary 1", value))) << fatal;
         // Apply the movement
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 2, CreateReplicas(L"P/1"), 0, replicaFlags));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -903,13 +943,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(6u, actionList.size());
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"* add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"5 add primary 0", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"* move primary 1=>0", value)));
+        expect(6u == actionList.size()) << fatal;
+        expect(3u == CountIf(actionList, ActionMatch(L"* add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"5 add primary 0", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"* move primary 1=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeToBePromotedReplicas, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeToBePromotedReplicas()
     {
         // CheckAffinity: During application upgrade, FM drops one of the generated movements and send +1 again,
         // but other replicas has started building process
@@ -993,9 +1034,9 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"0|2 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"1|3 move primary 1=>0", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"0|2 add secondary 0", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"1|3 move primary 1=>0", value))) << fatal;
         fm_->Clear();
 
         // Now, all replicas, except one, have started building process on node 0.
@@ -1011,7 +1052,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         // Then, all replicas are build on node 0, and swap primary is initiated.
         // Expectation is that no movement will be generated until there is some non-movable replicas
@@ -1025,7 +1066,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         // At the end, all replicas are movable, and we should move the pending one to the node 0
         fm_->FuMap.insert(make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 3, CreateReplicas(L"P/0"), 0, replicaFlags)));
@@ -1038,11 +1079,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 add secondary 0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 add secondary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeWithMovementDrop, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeWithMovementDrop()
     {
         // Scenario is testing what happens when during single replica upgrade,
         // which is in Affinity or AppGroup with scaleout one correlations,
@@ -1163,12 +1205,12 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 1, CreateReplicas(L"P/2/LI"), 1, statefullFlags));
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(5u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 add secondary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 move instance 2=>0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 move primary 2=>0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 move primary 2=>0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"4 add secondary 0", value)));
+        expect(5u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 add secondary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 move instance 2=>0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 move primary 2=>0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 move primary 2=>0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"4 add secondary 0", value))) << fatal;
 
         // Current placement:
         // Nodes:            N0(M1:50)    N1(M1:40)   N2(M1: 50)
@@ -1198,7 +1240,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         // One new partition is created in the meanwhile, and all replicas that are in upgrade are movable now,
         // but expectation is that new replica will not initiate movement of other replica in upgrade
@@ -1214,10 +1256,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeWhileMovementIsInProgress, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeWhileMovementIsInProgress()
     {
         // Scenario is testing what happens when upgrade starts while some replica,
         // in an affinity or scaleout one correlation, is currently in movement state
@@ -1268,10 +1311,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeResotreLocationAfterUpgrade, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeResotreLocationAfterUpgrade()
     {
         // Scenario is testing atomic movements of related replicas after upgrade,
         // (in an affinity or scaleout one correlation), due to RestoreReplicaLocationAfterUpgrade flag
@@ -1340,13 +1384,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(5u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"0|4 add primary 0", value)));
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"1|2 move primary 1=>0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 move instance 1=>0", value)));
+        expect(5u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"0|4 add primary 0", value))) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"1|2 move primary 1=>0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 move instance 1=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeIncludeAllStandByInAppCapacity, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeIncludeAllStandByInAppCapacity()
     {
         // Scenario is testing atomic movements of related replicas after upgrade,
         // (in an affinity or scaleout one correlation), due to RestoreReplicaLocationAfterUpgrade flag
@@ -1415,12 +1460,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(5u, actionList.size());
-        VERIFY_ARE_EQUAL(4u, CountIf(actionList, ActionMatch(L"0|2|3|4 add primary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 move instance 1=>0", value)));
+        expect(5u == actionList.size()) << fatal;
+        expect(4u == CountIf(actionList, ActionMatch(L"0|2|3|4 add primary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 move instance 1=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeMoveToDifferentUD, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeMoveToDifferentUD()
     {
         // Scenario is testing that upgrade domain constraint is respected during single replica upgrades,
         // i.e. other upgrade domain is chosen when moving single replicas in upgrade
@@ -1483,13 +1529,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(10u, actionList.size());
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"0|4|8 add secondary 5", value)));
-        VERIFY_ARE_EQUAL(4u, CountIf(actionList, ActionMatch(L"1|2|5|7 move primary 0=>5", value)));
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"3|6|9 move instance 0=>5", value)));
+        expect(10u == actionList.size()) << fatal;
+        expect(3u == CountIf(actionList, ActionMatch(L"0|4|8 add secondary 5", value))) << fatal;
+        expect(4u == CountIf(actionList, ActionMatch(L"1|2|5|7 move primary 0=>5", value))) << fatal;
+        expect(3u == CountIf(actionList, ActionMatch(L"3|6|9 move instance 0=>5", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeMultipleAppUpgrades, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeMultipleAppUpgrades()
     {
         TestFlavor testFlavor;
         wstring flavor = testFlavor.value;
@@ -1563,9 +1610,9 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
         // Expecting all partitions to be moved to the node1 in already upgraded domain UD1
-        VERIFY_ARE_EQUAL(6u, actionList.size());
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"0|1|2 add secondary 1", value)));
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"3|4|5 move primary 2=>1", value)));
+        expect(6u == actionList.size()) << fatal;
+        expect(3u == CountIf(actionList, ActionMatch(L"0|1|2 add secondary 1", value))) << fatal;
+        expect(3u == CountIf(actionList, ActionMatch(L"3|4|5 move primary 2=>1", value))) << fatal;
 
         // FM accepts all the movements from TestApp1, and it finish its upgrade
         // Regarding TestApp2, FM reject one movement, hence new failover unit update is sent for it with +1
@@ -1583,7 +1630,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         // FM accepts all the movements from TestApp1, and it finish its upgrade
         // Regarding TestApp2, FM reject one movement, hence new failover unit update is sent for it with +1
@@ -1598,11 +1645,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"5 add secondary 1", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"5 add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeToBeDroppedWithoutNewReplica, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeToBeDroppedWithoutNewReplica()
     {
         // Scenario is testing atomic movements of related replicas after upgrade,
         // (in an affinity or scaleout one correlation), in cases where one replica got J flag,
@@ -1646,12 +1694,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"1|2 add primary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 1=>0", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"1|2 add primary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 1=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeStatelessMoveInProgress, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeStatelessMoveInProgress()
     {
         // Scenario is testing atomic movements of related replicas during upgrade,
         // (in an affinity or scaleout one correlation), in cases where load balancing is disabled,
@@ -1705,18 +1754,19 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(0u, actionList.size());
+        expect(0u == actionList.size()) << fatal;
 
         // Stateless replica has finished building
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 3, CreateReplicas(L"I/1"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(3u, actionList.size());
-        VERIFY_ARE_EQUAL(3u, CountIf(actionList, ActionMatch(L"* add secondary 1", value)));
+        expect(3u == actionList.size()) << fatal;
+        expect(3u == CountIf(actionList, ActionMatch(L"* add secondary 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeStatelessParentWithVolatileChildInUpgrade, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeStatelessParentWithVolatileChildInUpgrade()
     {
         // Scenario is testing atomic movements of related replicas after the upgrade,
         // when parent replica is stateless and not in upgrade, and child is volatile replica in upgrade
@@ -1763,13 +1813,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(4u, actionList.size());
-        VERIFY_ARE_EQUAL(2u, CountIf(actionList, ActionMatch(L"0|1 move instance 1=>0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"2 add primary 0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 move primary 1=>0", value)));
+        expect(4u == actionList.size()) << fatal;
+        expect(2u == CountIf(actionList, ActionMatch(L"0|1 move instance 1=>0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"2 add primary 0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 move primary 1=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SingleReplicaUpgradeStatelessParentWithPersistedChildDroppedMove)
+    void Cases::SingleReplicaUpgradeStatelessParentWithPersistedChildDroppedMove()
     {
         // Scenario is testing corner case, when stateless service is parent and persisted child movement is dropped,
         // but other children have already been moved to other node
@@ -1807,11 +1857,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"3 add secondary 0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"3 add secondary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingleReplicaUpgradeVolatilePrimaryToBeSwappedOut, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingleReplicaUpgradeVolatilePrimaryToBeSwappedOut()
     {
         // Scenario is testing case, when volatile service has created secondary replica,
         // and it is now ready to do primary swap out
@@ -1858,11 +1909,11 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 swap primary 1<=>0", value)));
+        expect(1u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 1<=>0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DropingReplicaDuringUpgradeMoveInProgress)
+    void Cases::DropingReplicaDuringUpgradeMoveInProgress()
     {
         // Test simulates a possible situation during partition upgrade.
         // We want to verify that replica drop could be one of the actions.
@@ -1888,14 +1939,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
 
         // Primary should be swapped with secondary on node 0 and secondary on node 3 should be dropped
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 swap primary 2<=>0", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 drop secondary 3", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 2<=>0", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 drop secondary 3", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(DropingReplicaDuringUpgradePrimaryToBeSwappedOut)
+    void Cases::DropingReplicaDuringUpgradePrimaryToBeSwappedOut()
     {
         // Test simulates a possible situation during partition upgrade.
         // We want to verify that replica drop could be one of the actions.
@@ -1921,14 +1972,14 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
+        expect(2u == actionList.size()) << fatal;
 
         // Secondary on node 0 should be dropped and primary should be swapped with some of the others secondaries
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 swap primary 2<=>1|3", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 drop secondary 0", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 2<=>1|3", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"0 drop secondary 0", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SingletonReplicaUpgradeSwapMoveInProgressBasicTest)
+    void Cases::SingletonReplicaUpgradeSwapMoveInProgressBasicTest()
     {
         // Check that singleton replica primary cannot be swapped out,
         // to the secondary marked with move in progress ('V') flag,
@@ -1964,12 +2015,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, actionList.size());
+        expect(1u == actionList.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 void movement on 1", value)));
+        expect(1 == CountIf(actionList, ActionMatch(L"0 void movement on 1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE_TEMPLATE(SingletonReplicaUpgradeSwapMoveInProgress, TestFlavor, TestFlavors)
+    template<class TestFlavor>
+    void Cases::SingletonReplicaUpgradeSwapMoveInProgress()
     {
         // Check that singleton parent primary replica cannot be swapped out,
         // to the secondary marked with move in progress ('V') flag,
@@ -2005,12 +2057,12 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(2u, actionList.size());
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"0 void movement on 1", value)));
-        VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value)));
+        expect(2u == actionList.size()) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"0 void movement on 1", value))) << fatal;
+        expect(1 == CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UpgradePrimaryToBeSwappedOutBalancingTest1)
+    void Cases::UpgradePrimaryToBeSwappedOutBalancingTest1()
     {
         wstring testName = L"UpgradePrimaryToBeSwappedOutBalancingTest1";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
@@ -2036,17 +2088,17 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(4u, actionList.size());
+        expect(4u == actionList.size()) << fatal;
 
         // Secondary on node 0 should be dropped and primary should be swapped with some of the others secondaries
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* swap primary 0<=>1", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* swap primary 0<=>2", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* swap primary 0<=>3", value)));
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"* swap primary 0<=>4", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"* swap primary 0<=>1", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"* swap primary 0<=>2", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"* swap primary 0<=>3", value))) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"* swap primary 0<=>4", value))) << fatal;
 
     }
 
-    BOOST_AUTO_TEST_CASE(SingleChildUpgradeWithCheckAffinityTest)
+    void Cases::SingleChildUpgradeWithCheckAffinityTest()
     {
         // Check that all affinitized replicas are moved at once,
         // when CheckAffinityForUpgradePlacement flag is enabled,
@@ -2086,12 +2138,46 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(7u, actionList.size());
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"1 add secondary 1", value)));
-        VERIFY_ARE_EQUAL(6u, CountIf(actionList, ActionMatch(L"0|2|3|4|5|6 move primary 0=>1", value)));
+        expect(7u == actionList.size()) << fatal;
+        expect(1u == CountIf(actionList, ActionMatch(L"1 add secondary 1", value))) << fatal;
+        expect(6u == CountIf(actionList, ActionMatch(L"0|2|3|4|5|6 move primary 0=>1", value))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPLBUpgradeSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        using boost::ut::operator|;
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeBasicTest"_test = []<class T> { Cases().SingleReplicaUpgradeBasicTest<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradePlacementNegativeTest"_test = []<class T> { Cases().SingleReplicaUpgradePlacementNegativeTest<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/UpgradeWithSvt1AffinityParentWithTwoReplicasTest"_test = [] { Cases().UpgradeWithSvt1AffinityParentWithTwoReplicasTest(); };
+        "TestPLBUpgradeSuite/SingleReplicaUpgradePlacementWithRelaxedAffinityOrScaleoutTest"_test = []<class T> { Cases().SingleReplicaUpgradePlacementWithRelaxedAffinityOrScaleoutTest<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradePlacementWithNodeCapacityTest"_test = []<class T> { Cases().SingleReplicaUpgradePlacementWithNodeCapacityTest<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradePlacementWithReservationTest"_test = []<class T> { Cases().SingleReplicaUpgradePlacementWithReservationTest<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/CheckAffinityForUpgradePlacementWithOneApplicationTest"_test = [] { Cases().CheckAffinityForUpgradePlacementWithOneApplicationTest(); };
+        "TestPLBUpgradeSuite/CheckAffinityForUpgradePlacementWithTwoApplicationsTest"_test = [] { Cases().CheckAffinityForUpgradePlacementWithTwoApplicationsTest(); };
+        "TestPLBUpgradeSuite/CheckAffinityForUpgradePlacementInitialAffinityViolation"_test = [] { Cases().CheckAffinityForUpgradePlacementInitialAffinityViolation(); };
+        "TestPLBUpgradeSuite/SingleReplicaUpgradePlacementAllCombinationsTest"_test = []<class T> { Cases().SingleReplicaUpgradePlacementAllCombinationsTest<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeNewServiceCreation"_test = []<class T> { Cases().SingleReplicaUpgradeNewServiceCreation<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeToBePromotedReplicas"_test = []<class T> { Cases().SingleReplicaUpgradeToBePromotedReplicas<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeWithMovementDrop"_test = []<class T> { Cases().SingleReplicaUpgradeWithMovementDrop<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeWhileMovementIsInProgress"_test = []<class T> { Cases().SingleReplicaUpgradeWhileMovementIsInProgress<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeResotreLocationAfterUpgrade"_test = []<class T> { Cases().SingleReplicaUpgradeResotreLocationAfterUpgrade<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeIncludeAllStandByInAppCapacity"_test = []<class T> { Cases().SingleReplicaUpgradeIncludeAllStandByInAppCapacity<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeMoveToDifferentUD"_test = []<class T> { Cases().SingleReplicaUpgradeMoveToDifferentUD<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeMultipleAppUpgrades"_test = []<class T> { Cases().SingleReplicaUpgradeMultipleAppUpgrades<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeToBeDroppedWithoutNewReplica"_test = []<class T> { Cases().SingleReplicaUpgradeToBeDroppedWithoutNewReplica<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeStatelessMoveInProgress"_test = []<class T> { Cases().SingleReplicaUpgradeStatelessMoveInProgress<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeStatelessParentWithVolatileChildInUpgrade"_test = []<class T> { Cases().SingleReplicaUpgradeStatelessParentWithVolatileChildInUpgrade<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeStatelessParentWithPersistedChildDroppedMove"_test = [] { Cases().SingleReplicaUpgradeStatelessParentWithPersistedChildDroppedMove(); };
+        "TestPLBUpgradeSuite/SingleReplicaUpgradeVolatilePrimaryToBeSwappedOut"_test = []<class T> { Cases().SingleReplicaUpgradeVolatilePrimaryToBeSwappedOut<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/DropingReplicaDuringUpgradeMoveInProgress"_test = [] { Cases().DropingReplicaDuringUpgradeMoveInProgress(); };
+        "TestPLBUpgradeSuite/DropingReplicaDuringUpgradePrimaryToBeSwappedOut"_test = [] { Cases().DropingReplicaDuringUpgradePrimaryToBeSwappedOut(); };
+        "TestPLBUpgradeSuite/SingletonReplicaUpgradeSwapMoveInProgressBasicTest"_test = [] { Cases().SingletonReplicaUpgradeSwapMoveInProgressBasicTest(); };
+        "TestPLBUpgradeSuite/SingletonReplicaUpgradeSwapMoveInProgress"_test = []<class T> { Cases().SingletonReplicaUpgradeSwapMoveInProgress<T>(); } | TestFlavors{};
+        "TestPLBUpgradeSuite/UpgradePrimaryToBeSwappedOutBalancingTest1"_test = [] { Cases().UpgradePrimaryToBeSwappedOutBalancingTest1(); };
+        "TestPLBUpgradeSuite/SingleChildUpgradeWithCheckAffinityTest"_test = [] { Cases().SingleChildUpgradeWithCheckAffinityTest(); };
+    };
+    }
 
     bool TestPLBUpgrade::ClassSetup()
     {
@@ -2201,7 +2287,7 @@ namespace PlacementAndLoadBalancingUnitTest
                     {
                         applicationRet = plb.UpdateApplication(ApplicationDescription(std::wstring(testHelper.applications_[0])));
                     }
-                    VERIFY_ARE_EQUAL(applicationRet.IsSuccess(), true);
+                    expect(applicationRet.IsSuccess() == true) << fatal;
 
                     // If it is a single application (not per service) break
                     if (testHelper.singleApplication_)
@@ -2283,7 +2369,7 @@ namespace PlacementAndLoadBalancingUnitTest
                     testHelper.targetReplicaCount_[i],          // targetReplicaSetSize
                     testHelper.isPersisted_[i]));               // hasPersistedState
             }
-            VERIFY_ARE_EQUAL(serviceRet.IsSuccess(), true);
+            expect(serviceRet.IsSuccess() == true) << fatal;
         }
 
         // Setup test partitions
@@ -2357,7 +2443,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
             vector<wstring> actionList = GetActionListString(fm_->MoveActions);
             size_t expectedNumberOfMoves = testHelper.numberOfServices_;
-            VERIFY_ARE_EQUAL(expectedNumberOfMoves, actionList.size());
+            expect(expectedNumberOfMoves == actionList.size()) << fatal;
 
             size_t targetOne = 0;
             size_t targetTwo = 0;
@@ -2366,21 +2452,21 @@ namespace PlacementAndLoadBalancingUnitTest
             {
                 if (testHelper.replicaInUpgrade_[i] && testHelper.isStateful_[i])
                 {
-                    VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(wformatString(L"{0} add secondary 1|2", i), value)));
+                    expect(1 == CountIf(actionList, ActionMatch(wformatString(L"{0} add secondary 1|2", i), value))) << fatal;
                     targetOne += CountIf(actionList, ActionMatch(wformatString(L"{0} add secondary 1", i), value));
                     targetTwo += CountIf(actionList, ActionMatch(wformatString(L"{0} add secondary 2", i), value));
                 }
                 else
                 {
-                    VERIFY_ARE_EQUAL(1, CountIf(actionList, ActionMatch(wformatString(L"{0} move {1} {2}=>1|2", i,
-                        testHelper.isStateful_[i] == true ? L"primary" : L"instance", testHelper.replicaPlacement_[i]), value)));
+                    expect(1 == (CountIf(actionList, ActionMatch(wformatString(L"{0} move {1} {2}=>1|2", i,
+                        testHelper.isStateful_[i] == true ? L"primary" : L"instance", testHelper.replicaPlacement_[i]), value)))) << fatal;
                     targetOne += CountIf(actionList, ActionMatch(wformatString(L"{0} move {1} {2}=>1", i,
                         testHelper.isStateful_[i] == true ? L"primary" : L"instance", testHelper.replicaPlacement_[i]), value));
                     targetTwo += CountIf(actionList, ActionMatch(wformatString(L"{0} move {1} {2}=>2", i,
                             testHelper.isStateful_[i] == true ? L"primary" : L"instance", testHelper.replicaPlacement_[i]), value));
                 }
             }
-            VERIFY_IS_TRUE((targetOne == expectedNumberOfMoves && targetTwo == 0) || (targetOne == 0 && targetTwo == expectedNumberOfMoves));
+            expect((targetOne == expectedNumberOfMoves && targetTwo == 0) || (targetOne == 0 && targetTwo == expectedNumberOfMoves)) << fatal;
         }
     }
 

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/EventLoop.h"
+#include "Common/Global.h"
 #include "Common/Utility.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/EventTypes.h"
@@ -20,10 +21,9 @@ using namespace Common;
 namespace
 {
     bool perMessageTraceDisabled[Actor::EndValidEnum];
-    INIT_ONCE initOnce = INIT_ONCE_STATIC_INIT;
     const StringLiteral TraceType("PerMessageTracing");
 
-    BOOL CALLBACK InitFunction(PINIT_ONCE, PVOID, PVOID *)
+    void InitializePerMessageTracing()
     {
         auto disableList = TransportConfig::GetConfig().PerMessageTraceDisableList;
         vector<wstring> tokens;
@@ -31,7 +31,7 @@ namespace
         if (tokens.empty())
         {
             textTrace.WriteInfo(TraceType, "no actor is disabled");
-            return TRUE;
+            return;
         }
 
         std::map<wstring, Actor::Enum, IsLessCaseInsensitiveComparer<wstring>> actorMap;
@@ -57,50 +57,23 @@ namespace
 
             textTrace.WriteError(TraceType, "skipped invalid actor {0}", token);
         }
-
-        return TRUE;
     }
 }
 
 #ifdef PLATFORM_UNIX
 
-namespace
-{
-    EventLoopPool* eventLoopPool = nullptr;
-    INIT_ONCE initPoolOnce = INIT_ONCE_STATIC_INIT;
-
-    BOOL CALLBACK InitEventLoopPool(PINIT_ONCE, PVOID, PVOID*)
-    {
-        // create a dedicated EventLoopPool for isolation
-        eventLoopPool = new EventLoopPool(L"Transport");
-        return TRUE;
-    }
-}
-
 EventLoopPool* IDatagramTransport::GetDefaultTransportEventLoopPool()
 {
-    PVOID lpContext = NULL;
-    BOOL  bStatus = ::InitOnceExecuteOnce(
-        &initPoolOnce,
-        InitEventLoopPool,
-        nullptr,
-        nullptr);
-
-    ASSERT_IF(!bStatus, "Failed to initialize EventLoopPool for Transport");
-    return eventLoopPool; 
+    static auto eventLoopPool = make_global<EventLoopPool>(L"Transport");
+    return eventLoopPool.get();
 }
 
 #endif
 
 IDatagramTransport::IDatagramTransport()
 {
-    auto bStatus = ::InitOnceExecuteOnce(
-        &initOnce,
-        InitFunction,
-        nullptr,
-        nullptr);
-
-    ASSERT_IF(!bStatus, "IDatagramTransport: InitOnceExecuteOnce failed");
+    static std::once_flag once;
+    std::call_once(once, InitializePerMessageTracing);
 }
 
 IDatagramTransport::~IDatagramTransport()

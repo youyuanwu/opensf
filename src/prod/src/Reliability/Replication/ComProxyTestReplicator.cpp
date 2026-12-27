@@ -11,11 +11,12 @@
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
  
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
@@ -52,7 +53,7 @@ namespace ReplicationUnitTest
                 hasPersistedState ? TRUE : FALSE,
                 move(healthClient),
                 replicator.InitializationAddress());
-            VERIFY_SUCCEEDED(hr, L"Factory.CreateReplicator succeeded");
+            expect(SUCCEEDED(hr)) << "Factory.CreateReplicator succeeded" << fatal;
         }
         else if (version == Replicator::V1Plus)
         {
@@ -65,14 +66,14 @@ namespace ReplicationUnitTest
                 batchEnabled ? TRUE : FALSE,
                 move(healthClient),
                 replicator.InitializationAddress());
-            VERIFY_SUCCEEDED(hr, L"Factory.CreateReplicatorV1Plus succeeded");
+            expect(SUCCEEDED(hr)) << "Factory.CreateReplicatorV1Plus succeeded" << fatal;
         }
 
         IFabricReplicator *replicatorObj;
         hr = replicator->QueryInterface(
             IID_IFabricReplicator, 
             reinterpret_cast<void**>(&replicatorObj));
-        VERIFY_SUCCEEDED(hr, L"Query for IFabricReplicator");
+        expect(SUCCEEDED(hr)) << "Query for IFabricReplicator" << fatal;
 
         ComPointer<::IFabricReplicator> replicatorPtr;
         replicatorPtr.SetAndAddRef(replicatorObj);
@@ -178,12 +179,12 @@ namespace ReplicationUnitTest
                 }
                 else
                 {
-                    VERIFY_FAIL(L"Error opening replicator");
+                    expect(false) << "Error opening replicator" << fatal;
                 }
                 openCompleteEvent.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(openCompleteEvent.WaitOne(10000), L"Open done");
+        expect(openCompleteEvent.WaitOne(10000)) << "Open done" << fatal;
     }
      
     // *********************************
@@ -240,12 +241,12 @@ namespace ReplicationUnitTest
                 }
                 else
                 {
-                    VERIFY_FAIL(L"Error closing replicator");
+                    expect(false) << "Error closing replicator" << fatal;
                 }
                 closeCompleteEvent.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(closeCompleteEvent.WaitOne(10000), L"Close done");
+        expect(closeCompleteEvent.WaitOne(10000)) << "Close done" << fatal;
     }
     
     // *********************************
@@ -312,12 +313,12 @@ namespace ReplicationUnitTest
                 }
                 else
                 {
-                    VERIFY_FAIL(L"Error changing replicator role");
+                    expect(false) << "Error changing replicator role" << fatal;
                 }
                 changeRoleCompleteEvent.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(changeRoleCompleteEvent.WaitOne(10000), L"ChangeRole done");
+        expect(changeRoleCompleteEvent.WaitOne(10000)) << "ChangeRole done" << fatal;
     }
 
     // *********************************
@@ -387,11 +388,8 @@ namespace ReplicationUnitTest
     {
         FABRIC_SEQUENCE_NUMBER progress;
         HRESULT hr = replicator_->GetCurrentProgress(&progress);
-        VERIFY_SUCCEEDED(hr, L"GetCurrentProgress done");
-        VERIFY_ARE_EQUAL_FMT(
-            progress, 
-            expectedProgress, 
-            "Progress {0}, expected {1}", progress, expectedProgress);
+        expect(SUCCEEDED(hr)) << "GetCurrentProgress done" << fatal;
+        expect(progress == expectedProgress) << Common::formatString("Progress {0}, expected {1}", progress, expectedProgress) << fatal;
     }
 
     // *********************************
@@ -516,18 +514,12 @@ namespace ReplicationUnitTest
                 FABRIC_SEQUENCE_NUMBER sequenceNumber;
                 ErrorCode error = ReplicateAsyncOperation::End(asyncOperation, sequenceNumber);
                 bool success = error.IsSuccess();
-                VERIFY_ARE_EQUAL_FMT(
-                    success, 
-                    expectSuccess, 
-                        "Expected success verified ({0}), operation completed with error code {1}", 
-                        expectSuccess,
-                        error);
+                expect(success == expectSuccess) << Common::formatString("Expected success verified ({0}), operation completed with error code {1}", expectSuccess, error) << fatal;
 
                 if (success)
                 {
                     Trace.WriteInfo(ComProxyTestReplicatorSource, "Replicate operation returned {0} sequence number.", sequenceNumber);
-                    VERIFY_ARE_EQUAL(expectedSequenceNumber, sequenceNumber, 
-                        L"Replicate operation returned expected sequence number");
+                    expect(expectedSequenceNumber == sequenceNumber) << "Replicate operation returned expected sequence number" << fatal;
                 }
 
                 replicateDoneEvent.Set();
@@ -570,8 +562,7 @@ namespace ReplicationUnitTest
         ErrorCode error = ReplicateAsyncOperation::End(asyncOperation, sequenceNumber);
         if (error.IsSuccess())
         {
-            VERIFY_ARE_EQUAL(expectedSequenceNumber, sequenceNumber, 
-                L"Replicate operation returned expected sequence number");
+            expect(expectedSequenceNumber == sequenceNumber) << "Replicate operation returned expected sequence number" << fatal;
         }
 
         return error;
@@ -771,7 +762,7 @@ namespace ReplicationUnitTest
             asyncOperation, batchOp, streamPurpose);
         if (!error.IsSuccess()) 
         { 
-            VERIFY_FAIL_FMT("GetOperation returned error {0}", error); 
+            expect(false) << Common::formatString("GetOperation returned error {0}", error) << fatal;
         }
 
         if (replicationBatchOperationProcessor_)
@@ -797,11 +788,11 @@ namespace ReplicationUnitTest
 
             if (firstSequenceNumber <= 0)
             {
-                VERIFY_FAIL(L"EndGetBatchOperation returned non-null op with invalid firstSequenceNumber");
+                expect(false) << "EndGetBatchOperation returned non-null op with invalid firstSequenceNumber" << fatal;
             }
             if (lastSequenceNumber <= 0)
             {
-                VERIFY_FAIL(L"EndGetBatchOperation returned non-null op with invalid lastSequenceNumber");
+                expect(false) << "EndGetBatchOperation returned non-null op with invalid lastSequenceNumber" << fatal;
             }
             batchOp->Acknowledge();
             return true;
@@ -823,7 +814,7 @@ namespace ReplicationUnitTest
             asyncOperation, op, streamPurpose);
         if (!error.IsSuccess()) 
         { 
-            VERIFY_FAIL_FMT("GetOperation returned error {0}", error); 
+            expect(false) << Common::formatString("GetOperation returned error {0}", error) << fatal;
         }
 
         if (replicationOperationProcessor_)
@@ -844,11 +835,11 @@ namespace ReplicationUnitTest
 
             ULONG bufferCount = 0;
             FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
-            VERIFY_SUCCEEDED(op->GetData(&bufferCount, &replicaBuffers));
+            expect(SUCCEEDED(op->GetData(&bufferCount, &replicaBuffers))) << fatal;
 
             if (opMetadata->SequenceNumber <= 0)
             {
-                VERIFY_FAIL(L"EndGetOperation returned non-null op with invalid lsn");
+                expect(false) << "EndGetOperation returned non-null op with invalid lsn" << fatal;
             }
             op->Acknowledge();
             return true;
@@ -879,7 +870,7 @@ namespace ReplicationUnitTest
     void ComProxyTestReplicator::StartCopyOperationPump(ComProxyTestReplicatorSPtr const & root)
     {
         Common::ComPointer<::IFabricOperationStream> copyStream;
-        VERIFY_SUCCEEDED(stateReplicator_->GetCopyStream(copyStream.InitializationAddress()));
+        expect(SUCCEEDED(stateReplicator_->GetCopyStream(copyStream.InitializationAddress()))) << fatal;
         StartOperationPump(copyStream, Constants::CopyOperationTrace, root);
     }
 
@@ -893,9 +884,8 @@ namespace ReplicationUnitTest
         }
         else
         {
-            VERIFY_IS_TRUE(ErrorCode::FromHResult(hr).IsError(Common::ErrorCodeValue::InvalidState) ||
-                           ErrorCode::FromHResult(hr).IsError(Common::ErrorCodeValue::ObjectClosed), 
-                           L"Unknown error returned from GetReplicationStream()");
+            expect(ErrorCode::FromHResult(hr).IsError(Common::ErrorCodeValue::InvalidState) ||
+                           ErrorCode::FromHResult(hr).IsError(Common::ErrorCodeValue::ObjectClosed)) << "Unknown error returned from GetReplicationStream()" << fatal;
         }
     }
 
@@ -909,9 +899,8 @@ namespace ReplicationUnitTest
         }
         else
         {
-            VERIFY_IS_TRUE(ErrorCode::FromHResult(hr).IsError(Common::ErrorCodeValue::InvalidState) ||
-                           ErrorCode::FromHResult(hr).IsError(Common::ErrorCodeValue::ObjectClosed), 
-                           L"Unknown error returned from GetReplicationStream()");
+            expect(ErrorCode::FromHResult(hr).IsError(Common::ErrorCodeValue::InvalidState) ||
+                           ErrorCode::FromHResult(hr).IsError(Common::ErrorCodeValue::ObjectClosed)) << "Unknown error returned from GetReplicationStream()" << fatal;
         }
     }
 
@@ -944,7 +933,7 @@ namespace ReplicationUnitTest
         currentConfig.Reserved = NULL;
 
         HRESULT hr = primary_->UpdateCurrentReplicaSetConfiguration(&currentConfig);
-        VERIFY_SUCCEEDED(hr, L"UpdateCurrentReplicaSetConfiguration done");
+        expect(SUCCEEDED(hr)) << "UpdateCurrentReplicaSetConfiguration done" << fatal;
     }
 
     void ComProxyTestReplicator::UpdateCatchUpReplicaSetConfiguration(
@@ -1013,7 +1002,7 @@ namespace ReplicationUnitTest
         {
             hr = primary_->UpdateCatchUpReplicaSetConfiguration(&currentConfig, NULL);
         }
-        VERIFY_SUCCEEDED(hr, L"UpdateCatchUpReplicaSetConfiguration done");
+        expect(SUCCEEDED(hr)) << "UpdateCatchUpReplicaSetConfiguration done" << fatal;
     }
 
     // *********************************
@@ -1143,11 +1132,7 @@ namespace ReplicationUnitTest
             [this, replicaId, &copyDoneEvent, successExpected](AsyncOperationSPtr const& asyncOperation) -> void
             {
                 ErrorCode error = this->EndBuildReplica(asyncOperation);
-                VERIFY_ARE_EQUAL_FMT(error.IsSuccess(), successExpected,
-                    "Copy {0}: returned {0}, expected success {1}.", 
-                    replicaId, 
-                    error, 
-                    successExpected);
+                expect(error.IsSuccess() == successExpected) << Common::formatString("Copy {0}: returned {0}, expected success {1}.", replicaId, error, successExpected) << fatal;
                 copyDoneEvent.Set();
             }, AsyncOperationSPtr());
         
@@ -1158,7 +1143,7 @@ namespace ReplicationUnitTest
             copyOp->Cancel();
         }
 
-        VERIFY_IS_TRUE(copyDoneEvent.WaitOne(10000), L"BuildIdle done");
+        expect(copyDoneEvent.WaitOne(10000)) << "BuildIdle done" << fatal;
     }
        
     void ComProxyTestReplicator::BuildIdles(
@@ -1176,7 +1161,7 @@ namespace ReplicationUnitTest
                     ErrorCode error = this->EndBuildReplica(asyncOperation);
                     if (!error.IsSuccess())
                     {
-                        VERIFY_FAIL_FMT("Copy failed with error {0}.", error);
+                        expect(false) << Common::formatString("Copy failed with error {0}.", error) << fatal;
                     }
 
                     if (0 == InterlockedDecrement64((volatile LONGLONG *)&count))
@@ -1188,7 +1173,7 @@ namespace ReplicationUnitTest
                 }, AsyncOperationSPtr());
         }
 
-        VERIFY_IS_TRUE(copyDoneEvent.WaitOne(10000), L"BuildReplica done");
+        expect(copyDoneEvent.WaitOne(10000)) << "BuildReplica done" << fatal;
     }
 
     // *********************************
@@ -1255,21 +1240,16 @@ namespace ReplicationUnitTest
                 if (error.IsSuccess())
                 {
                     Trace.WriteInfo(ComProxyTestReplicatorSource, "Replicator onDataLoss completed successfully with {0} state changed.", stateChanged);
-                    VERIFY_ARE_EQUAL_FMT(
-                        expectStateChanged,
-                        stateChanged,
-                            "OnDataLoss change state: expected {0}, actual {1}", 
-                            expectStateChanged, 
-                            stateChanged);
+                    expect(expectStateChanged == stateChanged) << Common::formatString("OnDataLoss change state: expected {0}, actual {1}", expectStateChanged, stateChanged) << fatal;
                 }
                 else
                 {
-                    VERIFY_FAIL(L"Error onDataLoss");
+                    expect(false) << "Error onDataLoss" << fatal;
                 }
 
                 onDataLossCompleteEvent.Set();
             }, AsyncOperationSPtr());
 
-        VERIFY_IS_TRUE(onDataLossCompleteEvent.WaitOne(10000), L"OnDataLoss done");
+        expect(onDataLossCompleteEvent.WaitOne(10000)) << "OnDataLoss done" << fatal;
     }
 }

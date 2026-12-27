@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestFM.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
@@ -23,25 +24,39 @@ namespace PlacementAndLoadBalancingUnitTest
     {
     protected:
         TestFailoverUnit() {
-            BOOST_REQUIRE(ClassSetup());
-            BOOST_REQUIRE(TestSetup());
+            expect(ClassSetup()) << fatal;
+            expect(TestSetup()) << fatal;
         }
 
         ~TestFailoverUnit()
         {
-            BOOST_REQUIRE(ClassCleanup());
+            expect(ClassCleanup()) << fatal;
         }
 
-        TEST_CLASS_SETUP(ClassSetup);
-        TEST_CLASS_CLEANUP(ClassCleanup)
-        TEST_METHOD_SETUP(TestSetup);
+        bool ClassSetup();
+        bool ClassCleanup();
+        bool TestSetup();
 
         shared_ptr<TestFM> fm_;
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestFailoverUnitSuite, TestFailoverUnit)
+    namespace TestFailoverUnitSuite
+    {
+    struct Cases : TestFailoverUnit
+    {
+        void CreateServiceDefaultMoveCostTest();
+        void UpdateServiceDefaultMoveCostTest();
+        void ReportMoveCostWithoutUseSeparateSecondaryLoadTest();
+        void ReportMoveCostWithUseSeparateSecondaryLoadTest();
+        void UpdateServiceDefaultMoveCostAfterReportMoveCostTest();
+        void ServiceLoadTest();
+        void ReportedLoadChangeSeparateSecondaryLoadTest();
+        void ReportedLoadChangeSeparateSecondaryLoadTestWithMovements();
+        void ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions();
+        void ResetPartitionLoadTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(CreateServiceDefaultMoveCostTest)
+    void Cases::CreateServiceDefaultMoveCostTest()
     {
         wstring const testName = L"CreateServiceDefaultMoveCostTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -66,11 +81,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Verify default move cost after service creation
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_LOW));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_LOW));
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_LOW)) << fatal;
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_LOW)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UpdateServiceDefaultMoveCostTest)
+    void Cases::UpdateServiceDefaultMoveCostTest()
     {
         wstring const testName = L"UpdateServiceDefaultMoveCostTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -100,11 +115,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Verify default move cost after service update
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_HIGH));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_HIGH));
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_HIGH)) << fatal;
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_HIGH)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ReportMoveCostWithoutUseSeparateSecondaryLoadTest)
+    void Cases::ReportMoveCostWithoutUseSeparateSecondaryLoadTest()
     {
         wstring const testName = L"ReportMoveCostWithoutUseSeparateSecondaryLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -138,11 +153,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Verify reported move cost
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_HIGH));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_MEDIUM));
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_HIGH)) << fatal;
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_MEDIUM)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ReportMoveCostWithUseSeparateSecondaryLoadTest)
+    void Cases::ReportMoveCostWithUseSeparateSecondaryLoadTest()
     {
         wstring const testName = L"ReportMoveCostWithUseSeparateSecondaryLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -180,11 +195,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Verify reported move cost
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_HIGH));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_MEDIUM));
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_HIGH)) << fatal;
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_MEDIUM)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(UpdateServiceDefaultMoveCostAfterReportMoveCostTest)
+    void Cases::UpdateServiceDefaultMoveCostAfterReportMoveCostTest()
     {
         wstring const testName = L"UpdateServiceDefaultMoveCostAfterReportMoveCostTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -223,11 +238,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Verify that reported move cost didn't change
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_HIGH));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_MEDIUM));
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Primary, FABRIC_MOVE_COST_HIGH)) << fatal;
+        expect(fm_->PLBTestHelper.CheckMoveCostValue(serviceName, ftId, ReplicaRole::Secondary, FABRIC_MOVE_COST_MEDIUM)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ServiceLoadTest)
+    void Cases::ServiceLoadTest()
     {
         wstring const testName = L"ServiceLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -255,15 +270,15 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Verify default load after service creation
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 11, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 12, CreateNodeId(1)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 11, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 12, CreateNodeId(1))) << fatal;
 
         // Update service to set new default load values
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/20/5", metric))));
 
         // Verify default load values after service update
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 20, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 5, CreateNodeId(1)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 20, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 5, CreateNodeId(1))) << fatal;
 
         // Report loads
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 30, 31));
@@ -271,15 +286,15 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Verify reported loads
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 30, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 31, CreateNodeId(1)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 30, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 31, CreateNodeId(1))) << fatal;
 
         // Update service to set new default load
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/41/42", metric))));
 
         // Verify that reported load values didn't change
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 30, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 31, CreateNodeId(1)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 30, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 31, CreateNodeId(1))) << fatal;
 
         // Report loads with same values as defaults
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 41, 42));
@@ -290,11 +305,11 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/51/52", metric))));
 
         // Check if reported values have changed (they shouldn't change)
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 41, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 42, CreateNodeId(1)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 41, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 42, CreateNodeId(1))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ReportedLoadChangeSeparateSecondaryLoadTest)
+    void Cases::ReportedLoadChangeSeparateSecondaryLoadTest()
     {
         wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -337,9 +352,9 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/21/22,{1}/2.0/311/312", metric, metric2))));
 
         // Check if reported values have changed (they shouldn't change)
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 11, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 12, CreateNodeId(1), true));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 12, CreateNodeId(2), true));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 11, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 12, CreateNodeId(1), true)) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 12, CreateNodeId(2), true)) << fatal;
 
         // Update service-remove metric
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/2.0/311/312", metric2))));
@@ -347,9 +362,9 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Primary, 11, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Secondary, 12, CreateNodeId(1), true));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Secondary, 12, CreateNodeId(2), true));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Primary, 11, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Secondary, 12, CreateNodeId(1), true)) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Secondary, 12, CreateNodeId(2), true)) << fatal;
 
         // Update service-add metrics
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/111/112,{1}/2.0/221/222,{2}/3.0/331/332", metric, metric2, metric3))));
@@ -357,20 +372,20 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Verify load values
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 111, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 112, CreateNodeId(1), true));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 112, CreateNodeId(2), true));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 111, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 112, CreateNodeId(1), true)) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 112, CreateNodeId(2), true)) << fatal;
 
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Primary, 11, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Secondary, 12, CreateNodeId(1), true));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Secondary, 12, CreateNodeId(2), true));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Primary, 11, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Secondary, 12, CreateNodeId(1), true)) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric2, ReplicaRole::Secondary, 12, CreateNodeId(2), true)) << fatal;
 
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric3, ReplicaRole::Primary, 331, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric3, ReplicaRole::Secondary, 332, CreateNodeId(1), true));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric3, ReplicaRole::Secondary, 332, CreateNodeId(2), true));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric3, ReplicaRole::Primary, 331, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric3, ReplicaRole::Secondary, 332, CreateNodeId(1), true)) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric3, ReplicaRole::Secondary, 332, CreateNodeId(2), true)) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ReportedLoadChangeSeparateSecondaryLoadTestWithMovements)
+    void Cases::ReportedLoadChangeSeparateSecondaryLoadTestWithMovements()
     {
         wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTestWithMovements";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -409,14 +424,14 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check loads before move 1->3:
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(3)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(3))) << fatal;
 
         // Move secondary 1->3
         NodeId newSecondary = CreateNodeId(3);
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.TriggerMoveSecondary(wstring(serviceName), ftId, CreateNodeId(1), newSecondary, true).IsSuccess());
+        expect(fm_->PLBTestHelper.TriggerMoveSecondary(wstring(serviceName), ftId, CreateNodeId(1), newSecondary, true).IsSuccess()) << fatal;
 
         // Apply move 1->3
         plb.UpdateFailoverUnit(FailoverUnitDescription(
@@ -424,46 +439,46 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check loads after move 1->3:
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 2, CreateReplicas(L"P/0,S/2,S/3"), 1));
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check loads after applyping move 1->3:
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3))) << fatal;
 
         fm_->ClearMoveActions();
 
         NodeId newPrimary = CreateNodeId(2);
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.TriggerSwapPrimary(wstring(serviceName), ftId, CreateNodeId(0), newPrimary, true).IsSuccess());
+        expect(fm_->PLBTestHelper.TriggerSwapPrimary(wstring(serviceName), ftId, CreateNodeId(0), newPrimary, true).IsSuccess()) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 3, CreateReplicas(L"S/0,P/2,S/3"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check loads after swapping primary 0->2:
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(2)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(2))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3))) << fatal;
 
         // Update Failover Unit - add secondary replica
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 4, CreateReplicas(L"S/0,S/1,P/2,S/3"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check loads after adding secondary replica:
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 11, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(2)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 11, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(2))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions)
+    void Cases::ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions()
     {
         wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -501,26 +516,26 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check load values
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(2)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(2))) << fatal;
 
         fm_->ClearMoveActions();
 
         // Promote replica at 0 to primary (swap primary secondary)
         NodeId newPrimary = CreateNodeId(0);
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess());
+        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
 
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 swap primary 2<=>0", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 2<=>0", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 1, CreateReplicas(L"P/0,S/1,S/2"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after promotion :
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
 
         // Drop primary replica
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 2, CreateReplicas(L"P/0/D, S/1, S/2"), -1));
@@ -529,25 +544,25 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values primary drop :
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Dropped, 0, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Dropped, 0, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
 
         fm_->ClearMoveActions();
 
         // Promote replica at 1 to primary
         newPrimary = CreateNodeId(1);
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess());
+        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
 
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 promote secondary 1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 promote secondary 1", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 4, CreateReplicas(L"P/1,S/2"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after promotion :
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
 
         // Add replica
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 5, CreateReplicas(L"P/1,S/2,N/3/B"), 1));
@@ -560,17 +575,17 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Move primary to 3 (promote replica at 3 to primary)
         newPrimary = CreateNodeId(3);
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess());
+        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
 
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 move primary 1=>3", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 1=>3", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 7, CreateReplicas(L"S/2,P/3"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after promotion :
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(3)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(3))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
 
         // Drop primary replica
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 8, CreateReplicas(L"P/0/D,S/2"), -1));
@@ -589,19 +604,19 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Promote secondary replica to primary
         newPrimary = CreateNodeId(1);
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess());
+        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
 
         actionList = GetActionListString(fm_->MoveActions);
-        VERIFY_ARE_EQUAL(1u, CountIf(actionList, ActionMatch(L"0 add primary 1", value)));
+        expect(1u == CountIf(actionList, ActionMatch(L"0 add primary 1", value))) << fatal;
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 12, CreateReplicas(L"S/2,P/1"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after promotion :
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(1)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(1))) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ResetPartitionLoadTest)
+    void Cases::ResetPartitionLoadTest()
     {
         wstring const testName = L"ResetPartitionLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
@@ -641,9 +656,9 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check reported values
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 23, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(2)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 23, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 21, CreateNodeId(2))) << fatal;
 
         // Reset load
         plb.ResetPartitionLoad(Reliability::FailoverUnitId(ft1.FUId), ft1.ServiceName, true);
@@ -651,20 +666,34 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after reset
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 10, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 10, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 10, CreateNodeId(2)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 10, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 10, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 10, CreateNodeId(2))) << fatal;
 
         // Update service with the new default load values
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/30/20", metric))));
 
         // Check load values after update
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 20, CreateNodeId(0)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 20, CreateNodeId(1)));
-        VERIFY_IS_TRUE(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 30, CreateNodeId(2)));
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 20, CreateNodeId(0))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 20, CreateNodeId(1))) << fatal;
+        expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Primary, 30, CreateNodeId(2))) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestFailoverUnitSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestFailoverUnitSuite/CreateServiceDefaultMoveCostTest"_test = [] { Cases().CreateServiceDefaultMoveCostTest(); };
+        "TestFailoverUnitSuite/UpdateServiceDefaultMoveCostTest"_test = [] { Cases().UpdateServiceDefaultMoveCostTest(); };
+        "TestFailoverUnitSuite/ReportMoveCostWithoutUseSeparateSecondaryLoadTest"_test = [] { Cases().ReportMoveCostWithoutUseSeparateSecondaryLoadTest(); };
+        "TestFailoverUnitSuite/ReportMoveCostWithUseSeparateSecondaryLoadTest"_test = [] { Cases().ReportMoveCostWithUseSeparateSecondaryLoadTest(); };
+        "TestFailoverUnitSuite/UpdateServiceDefaultMoveCostAfterReportMoveCostTest"_test = [] { Cases().UpdateServiceDefaultMoveCostAfterReportMoveCostTest(); };
+        "TestFailoverUnitSuite/ServiceLoadTest"_test = [] { Cases().ServiceLoadTest(); };
+        "TestFailoverUnitSuite/ReportedLoadChangeSeparateSecondaryLoadTest"_test = [] { Cases().ReportedLoadChangeSeparateSecondaryLoadTest(); };
+        "TestFailoverUnitSuite/ReportedLoadChangeSeparateSecondaryLoadTestWithMovements"_test = [] { Cases().ReportedLoadChangeSeparateSecondaryLoadTestWithMovements(); };
+        "TestFailoverUnitSuite/ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions"_test = [] { Cases().ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions(); };
+        "TestFailoverUnitSuite/ResetPartitionLoadTest"_test = [] { Cases().ResetPartitionLoadTest(); };
+    };
+    }
 
     bool TestFailoverUnit::ClassSetup()
     {

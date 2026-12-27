@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -31,16 +36,16 @@ class TestAddFailoverUnitStalenessChecks
 protected:
     TestAddFailoverUnitStalenessChecks()
     {
-        BOOST_REQUIRE(TestSetup()) ;
+        expect(TestSetup()) << fatal;
     }
 
     ~TestAddFailoverUnitStalenessChecks()
     {
-        BOOST_REQUIRE(TestCleanup()) ;
+        expect(TestCleanup()) << fatal;
     }
 
-    TEST_METHOD_SETUP(TestSetup);
-    TEST_METHOD_CLEANUP(TestCleanup);
+    bool TestSetup();
+    bool TestCleanup();
 
     ScenarioTest & GetScenarioTest()
     {
@@ -93,30 +98,45 @@ bool TestAddFailoverUnitStalenessChecks::TestCleanup()
     return true;
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestAddFailoverUnitStalenessChecksSuite, TestAddFailoverUnitStalenessChecks)
+namespace TestAddFailoverUnitStalenessChecksSuite
+{
+struct Cases : TestAddFailoverUnitStalenessChecks
+{
+    void NormalTestReturnsTrue();
+    void UpgradingNodeReturnsFalseAndDoesNotSendMessage();
+    void DeactivatedNodeReturnsFalseAndSendsReply();
+};
 
-BOOST_AUTO_TEST_CASE(NormalTestReturnsTrue)
+void Cases::NormalTestReturnsTrue()
 {
     InvokeAndVerifyReturnValue(L"SP1", true, false);
 }
 
-BOOST_AUTO_TEST_CASE(UpgradingNodeReturnsFalseAndDoesNotSendMessage)
+void Cases::UpgradingNodeReturnsFalseAndDoesNotSendMessage()
 {
     GetScenarioTest().RA.StateObj.OnFabricCodeUpgradeStart();
 
     InvokeAndVerifyReturnValue(L"SP1", false, false);
 }
 
-BOOST_AUTO_TEST_CASE(DeactivatedNodeReturnsFalseAndSendsReply)
+void Cases::DeactivatedNodeReturnsFalseAndSendsReply()
 {
     GetScenarioTest().DeactivateNode(2);
 
     InvokeAndVerifyReturnValue(L"SP1", false, true);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestAddFailoverUnitStalenessChecksSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestAddFailoverUnitStalenessChecksSuite/NormalTestReturnsTrue"_test = [] { Cases().NormalTestReturnsTrue(); };
+    "StateMachine/TestAddFailoverUnitStalenessChecksSuite/UpgradingNodeReturnsFalseAndDoesNotSendMessage"_test = [] { Cases().UpgradingNodeReturnsFalseAndDoesNotSendMessage(); };
+    "StateMachine/TestAddFailoverUnitStalenessChecksSuite/DeactivatedNodeReturnsFalseAndSendsReply"_test = [] { Cases().DeactivatedNodeReturnsFalseAndSendsReply(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

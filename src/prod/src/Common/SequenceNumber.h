@@ -15,8 +15,5 @@ namespace Common
     {
     public:
         static int64 GetNext();
-
-    private:
-        static __volatile int64 LastTimeStamp;
     };
 }

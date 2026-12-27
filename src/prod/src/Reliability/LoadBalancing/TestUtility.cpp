@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "TestUtility.h"
 #include "EngineTypes.h"
 #include "ServiceModel/reliability/failover/AddRemoveIncrementalNamedPartitionScalingMechanism.h"
@@ -12,8 +10,11 @@
 #include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
 #include "ServiceModel/reliability/failover/AverageServiceLoadScalingTrigger.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -1175,7 +1176,7 @@ void PlacementAndLoadBalancingUnitTest::VerifyPLBAction(Reliability::LoadBalanci
 {
     ServiceModel::ClusterLoadInformationQueryResult loadInformationResult;
     ErrorCode retValue = plb.GetClusterLoadInformationQueryResult(loadInformationResult);
-    VERIFY_ARE_EQUAL(ErrorCodeValue::Success, retValue.ReadValue());
+    expect(ErrorCodeValue::Success == retValue.ReadValue()) << fatal;
     for (auto loadMetricInfo : loadInformationResult.LoadMetric)
     {
         if (loadMetricInfo.Name == metricName || metricName == L"")
@@ -1183,7 +1184,7 @@ void PlacementAndLoadBalancingUnitTest::VerifyPLBAction(Reliability::LoadBalanci
             if (loadMetricInfo.Action == action) return;
         }
     }
-    VERIFY_FAIL(wformatString("No Match for action {0}", action).c_str());
+    expect(false) << Common::formatString("{0}", wformatString("No Match for action {0}", action).c_str()) << fatal;
 }
 
 void PlacementAndLoadBalancingUnitTest::GetClusterLoadMetricInformation(
@@ -1193,7 +1194,7 @@ void PlacementAndLoadBalancingUnitTest::GetClusterLoadMetricInformation(
 {
     ServiceModel::ClusterLoadInformationQueryResult queryResult;
     ErrorCode result = plb.GetClusterLoadInformationQueryResult(queryResult);
-    VERIFY_ARE_EQUAL(ErrorCodeValue::Success, result.ReadValue());
+    expect(ErrorCodeValue::Success == result.ReadValue()) << fatal;
 
     for (auto itMetric = queryResult.LoadMetric.begin(); itMetric != queryResult.LoadMetric.end(); ++itMetric)
     {
@@ -1204,7 +1205,7 @@ void PlacementAndLoadBalancingUnitTest::GetClusterLoadMetricInformation(
         }
     }
 
-    VERIFY_FAIL(L"Metric is not present in the result, fail the test");
+    expect(false) << "Metric is not present in the result, fail the test" << fatal;
 }
 
 void PlacementAndLoadBalancingUnitTest::GetNodeLoadMetricInformation(
@@ -1215,7 +1216,7 @@ void PlacementAndLoadBalancingUnitTest::GetNodeLoadMetricInformation(
 {
     ServiceModel::NodeLoadInformationQueryResult queryResult;
     ErrorCode retValue = plb.GetNodeLoadInformationQueryResult(CreateNodeId(nodeIndex), queryResult);
-    VERIFY_ARE_EQUAL(ErrorCodeValue::Success, retValue.ReadValue());
+    expect(ErrorCodeValue::Success == retValue.ReadValue()) << fatal;
 
     for (auto itMetric = queryResult.NodeLoadMetricInformation.begin(); itMetric != queryResult.NodeLoadMetricInformation.end(); ++itMetric)
     {
@@ -1226,7 +1227,7 @@ void PlacementAndLoadBalancingUnitTest::GetNodeLoadMetricInformation(
         }
     }
 
-    VERIFY_FAIL(L"Metric is not present in the result, fail the test");
+    expect(false) << "Metric is not present in the result, fail the test" << fatal;
 }
 
 void PlacementAndLoadBalancingUnitTest::VerifyCapacity(
@@ -1238,12 +1239,12 @@ void PlacementAndLoadBalancingUnitTest::VerifyCapacity(
     {
         if (itMetric->Name == metricName)
         {
-            VERIFY_ARE_EQUAL(itMetric->ClusterCapacity, expectedValue);
+            expect(itMetric->ClusterCapacity == expectedValue) << fatal;
             return;
         }
     }
 
-    VERIFY_FAIL(L"Metric is not present in the result, fail the test");
+    expect(false) << "Metric is not present in the result, fail the test" << fatal;
 }
 
 void PlacementAndLoadBalancingUnitTest::VerifyLoad(
@@ -1255,12 +1256,12 @@ void PlacementAndLoadBalancingUnitTest::VerifyLoad(
     {
         if (itMetric->Name == metricName)
         {
-            VERIFY_ARE_EQUAL(itMetric->ClusterLoad, expectedValue);
+            expect(itMetric->ClusterLoad == expectedValue) << fatal;
             return;
         }
     }
 
-    VERIFY_FAIL(L"Metric is not present in the result, fail the test");
+    expect(false) << "Metric is not present in the result, fail the test" << fatal;
 }
 
 void PlacementAndLoadBalancingUnitTest::VerifyLoad(
@@ -1273,13 +1274,13 @@ void PlacementAndLoadBalancingUnitTest::VerifyLoad(
     {
         if (itMetric.Name == metricName)
         {
-            VERIFY_ARE_EQUAL(itMetric.ClusterLoad, expectedValue);
-            VERIFY_ARE_EQUAL(itMetric.IsClusterCapacityViolation, expectedIsCapacityViolation);
+            expect(itMetric.ClusterLoad == expectedValue) << fatal;
+            expect(itMetric.IsClusterCapacityViolation == expectedIsCapacityViolation) << fatal;
             return;
         }
     }
 
-    VERIFY_FAIL(L"Metric is not present in the result, fail the test");
+    expect(false) << "Metric is not present in the result, fail the test" << fatal;
 }
 
 void PlacementAndLoadBalancingUnitTest::VerifyClusterLoadDouble(
@@ -1296,19 +1297,19 @@ void PlacementAndLoadBalancingUnitTest::VerifyClusterLoadDouble(
     {
         if (itMetric.Name == metricName)
         {
-            VERIFY_ARE_EQUAL(itMetric.ClusterLoad, expectedValue);
-            VERIFY_ARE_EQUAL(itMetric.RemainingUnbufferedCapacity, expectedRemaining);
-            VERIFY_ARE_EQUAL(itMetric.ClusterCapacity, expectedCapacity);
-            VERIFY_ARE_EQUAL(itMetric.IsClusterCapacityViolation, expectedIsCapacityViolation);
+            expect(itMetric.ClusterLoad == expectedValue) << fatal;
+            expect(itMetric.RemainingUnbufferedCapacity == expectedRemaining) << fatal;
+            expect(itMetric.ClusterCapacity == expectedCapacity) << fatal;
+            expect(itMetric.IsClusterCapacityViolation == expectedIsCapacityViolation) << fatal;
             double diff = abs(expectedValueD - itMetric.CurrentClusterLoad);
-            VERIFY_IS_TRUE(diff < 0.000001);
+            expect(diff < 0.000001) << fatal;
             diff = abs(expectedRemainingD - itMetric.ClusterCapacityRemaining);
-            VERIFY_IS_TRUE(diff < 0.000001);
+            expect(diff < 0.000001) << fatal;
             return;
         }
     }
 
-    VERIFY_FAIL(L"Metric is not present in the result, fail the test");
+    expect(false) << "Metric is not present in the result, fail the test" << fatal;
 }
 
 void PlacementAndLoadBalancingUnitTest::VerifyNodeLoadQuery(
@@ -1320,7 +1321,7 @@ void PlacementAndLoadBalancingUnitTest::VerifyNodeLoadQuery(
 {
     ServiceModel::NodeLoadInformationQueryResult queryResult;
     ErrorCode retValue = plb.GetNodeLoadInformationQueryResult(CreateNodeId(nodeIndex), queryResult);
-    VERIFY_ARE_EQUAL(ErrorCodeValue::Success, retValue.ReadValue());
+    expect(ErrorCodeValue::Success == retValue.ReadValue()) << fatal;
 
     for (auto itMetric = queryResult.NodeLoadMetricInformation.begin(); itMetric != queryResult.NodeLoadMetricInformation.end(); ++itMetric)
     {
@@ -1333,19 +1334,19 @@ void PlacementAndLoadBalancingUnitTest::VerifyNodeLoadQuery(
                     return;
                 }
             }
-            VERIFY_FAIL(wformatString("Metric load for metric {0} ({1}) on node {2} does not match any of the expected values ({3})",
+            expect(false) << Common::formatString("{0}", wformatString("Metric load for metric {0} ({1}) on node {2} does not match any of the expected values ({3})",
                 metricName,
                 itMetric->NodeLoad,
                 nodeIndex,
                 expectedValues
-                ).c_str());
+                ).c_str()) << fatal;
         }
     }
     if (metricMustBePresent)
     {
-        VERIFY_FAIL(wformatString("Metric {0} is not present in the result for node {1}",
+        expect(false) << Common::formatString("{0}", wformatString("Metric {0} is not present in the result for node {1}",
             metricName,
-            nodeIndex).c_str());
+            nodeIndex).c_str()) << fatal;
     }
 }
 
@@ -1372,24 +1373,24 @@ void PlacementAndLoadBalancingUnitTest::VerifyNodeLoadQueryWithDoubleValues(
 {
     ServiceModel::NodeLoadInformationQueryResult queryResult;
     ErrorCode retValue = plb.GetNodeLoadInformationQueryResult(CreateNodeId(nodeIndex), queryResult);
-    VERIFY_ARE_EQUAL(ErrorCodeValue::Success, retValue.ReadValue());
+    expect(ErrorCodeValue::Success == retValue.ReadValue()) << fatal;
 
     for (auto itMetric = queryResult.NodeLoadMetricInformation.begin(); itMetric != queryResult.NodeLoadMetricInformation.end(); ++itMetric)
     {
         if (itMetric->Name == metricName)
         {
-            VERIFY_ARE_EQUAL(itMetric->NodeLoad, expectedValue);
-            VERIFY_ARE_EQUAL(itMetric->NodeRemainingCapacity, remainingCapacity);
+            expect(itMetric->NodeLoad == expectedValue) << fatal;
+            expect(itMetric->NodeRemainingCapacity == remainingCapacity) << fatal;
             double diff = abs(itMetric->CurrentNodeLoad - expectedValueD);
-            VERIFY_IS_TRUE(diff < 0.000001);
+            expect(diff < 0.000001) << fatal;
             diff = abs(itMetric->NodeCapacityRemaining - remainingCapacityD);
-            VERIFY_IS_TRUE(diff < 0.000001);
+            expect(diff < 0.000001) << fatal;
             return;
         }
     }
-    VERIFY_FAIL(wformatString("Metric {0} is not present in the result for node {1}",
+    expect(false) << Common::formatString("{0}", wformatString("Metric {0} is not present in the result for node {1}",
         metricName,
-        nodeIndex).c_str());
+        nodeIndex).c_str()) << fatal;
 }
 
 void PlacementAndLoadBalancingUnitTest::VerifyNodeCapacity(
@@ -1400,7 +1401,7 @@ void PlacementAndLoadBalancingUnitTest::VerifyNodeCapacity(
 {
     ServiceModel::NodeLoadInformationQueryResult queryResult;
     ErrorCode retValue = plb.GetNodeLoadInformationQueryResult(CreateNodeId(nodeIndex), queryResult);
-    VERIFY_ARE_EQUAL(ErrorCodeValue::Success, retValue.ReadValue());
+    expect(ErrorCodeValue::Success == retValue.ReadValue()) << fatal;
 
     for (auto itMetric = queryResult.NodeLoadMetricInformation.begin(); itMetric != queryResult.NodeLoadMetricInformation.end(); ++itMetric)
     {
@@ -1411,18 +1412,18 @@ void PlacementAndLoadBalancingUnitTest::VerifyNodeCapacity(
                 return;
             }
 
-            VERIFY_FAIL(wformatString("Metric capacity for metric {0} ({1}) on node {2} does not match the expected value ({3})",
+            expect(false) << Common::formatString("{0}", wformatString("Metric capacity for metric {0} ({1}) on node {2} does not match the expected value ({3})",
                 metricName,
                 itMetric->NodeLoad,
                 nodeIndex,
                 expectedValue
-            ).c_str());
+            ).c_str()) << fatal;
         }
     }
 
-    VERIFY_FAIL(wformatString("Metric {0} is not present in the result for node {1}",
+    expect(false) << Common::formatString("{0}", wformatString("Metric {0} is not present in the result for node {1}",
         metricName,
-        nodeIndex).c_str());
+        nodeIndex).c_str()) << fatal;
 
 }
 
@@ -1435,9 +1436,9 @@ void PlacementAndLoadBalancingUnitTest::VerifyApplicationLoadQuery(
     {
         if (metricResult.Name == metricName)
         {
-            VERIFY_ARE_EQUAL(metricResult.ApplicationLoad, expectedValue);
+            expect(metricResult.ApplicationLoad == expectedValue) << fatal;
             return;
         }
     }
-    VERIFY_FAIL(L"Metric is not present in the result, fail the test");
+    expect(false) << "Metric is not present in the result, fail the test" << fatal;
 }

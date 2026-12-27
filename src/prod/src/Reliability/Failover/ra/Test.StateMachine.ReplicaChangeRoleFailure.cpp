@@ -5,7 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -141,7 +141,7 @@ protected:
 
         auto & replicaStore = ft.Test_GetReplicaStore();
 
-        for (auto const & it : replicaStore.ConfigurationRemoteReplicas)
+        for (auto const & it : replicaStore.ConfigurationRemoteReplicas())
         {
             if (it.IsUp && it.IsInConfiguration && it.IsReady)
             {
@@ -176,11 +176,29 @@ protected:
     wstring ft_;
 };
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_ReplicaChangeRoleFailureSuite, TestStateMachine_ReplicaChangeRoleFailure)
+namespace TestStateMachine_ReplicaChangeRoleFailureSuite
+{
+struct Cases : TestStateMachine_ReplicaChangeRoleFailure
+{
+    void GenerateHealthReportTest_SwapPrimary();
+    void GenerateHealthReportTest_Failover();
+    void DoNotGenerateHealthReportTest();
+    void DoNotGenerateHealthReportIfErrorIsRAProxyStateChangedOnDataLoss();
+    void ClearHealthReportTest();
+    void VolatileReplicaIsDroppedTest();
+    void RestartReplicaTest();
+    void RestartReplicaNegativeTest();
+    void AbortSwapSuccessClearsErrorHealthReport();
+    void AbortSwapDemoteCompletClearsErrorHealthReport();
+    void AbortSwapContinuesHealthReport();
+    void AbortSwapFailureCausesRestart();
+    void OnDataLossErrorInUpdateConfigReplyWhenSecondaryIsNotReady();
+};
 
-BOOST_AUTO_TEST_CASE(GenerateHealthReportTest_SwapPrimary)
+void Cases::GenerateHealthReportTest_SwapPrimary()
 {
     SetupReadyPrimaryReplica();
 
@@ -196,7 +214,7 @@ BOOST_AUTO_TEST_CASE(GenerateHealthReportTest_SwapPrimary)
     ValidateErrorHealthEvent();
 }
 
-BOOST_AUTO_TEST_CASE(GenerateHealthReportTest_Failover)
+void Cases::GenerateHealthReportTest_Failover()
 {
     SetupReadyPrimaryReplica();
 
@@ -211,7 +229,7 @@ BOOST_AUTO_TEST_CASE(GenerateHealthReportTest_Failover)
     ValidateErrorHealthEvent();
 }
 
-BOOST_AUTO_TEST_CASE(DoNotGenerateHealthReportTest)
+void Cases::DoNotGenerateHealthReportTest()
 {
     SetupReadyPrimaryReplica();
 
@@ -227,7 +245,7 @@ BOOST_AUTO_TEST_CASE(DoNotGenerateHealthReportTest)
     Test.ValidateNoReplicaHealthEvent();
 }
 
-BOOST_AUTO_TEST_CASE(DoNotGenerateHealthReportIfErrorIsRAProxyStateChangedOnDataLoss)
+void Cases::DoNotGenerateHealthReportIfErrorIsRAProxyStateChangedOnDataLoss()
 {
 	SetupReadyPrimaryReplica();
 
@@ -241,7 +259,7 @@ BOOST_AUTO_TEST_CASE(DoNotGenerateHealthReportIfErrorIsRAProxyStateChangedOnData
 	Test.ValidateNoReplicaHealthEvent();
 }
 
-BOOST_AUTO_TEST_CASE(ClearHealthReportTest)
+void Cases::ClearHealthReportTest()
 {
     SetupReadyPrimaryReplica();
 
@@ -264,7 +282,7 @@ BOOST_AUTO_TEST_CASE(ClearHealthReportTest)
     ValidateHealthEventCleared();
 }
 
-BOOST_AUTO_TEST_CASE(VolatileReplicaIsDroppedTest)
+void Cases::VolatileReplicaIsDroppedTest()
 {
     SetupReadyPrimaryReplica(Volatile);
 
@@ -278,7 +296,7 @@ BOOST_AUTO_TEST_CASE(VolatileReplicaIsDroppedTest)
     ValidateFTCloseMode(ReplicaCloseMode::Drop);
 }
 
-BOOST_AUTO_TEST_CASE(RestartReplicaTest)
+void Cases::RestartReplicaTest()
 {
     SetupReadyPrimaryReplica();
 
@@ -292,7 +310,7 @@ BOOST_AUTO_TEST_CASE(RestartReplicaTest)
     ValidateFTCloseMode(ReplicaCloseMode::Restart);
 }
 
-BOOST_AUTO_TEST_CASE(RestartReplicaNegativeTest)
+void Cases::RestartReplicaNegativeTest()
 {
     SetupReadyPrimaryReplica();
 
@@ -306,17 +324,17 @@ BOOST_AUTO_TEST_CASE(RestartReplicaNegativeTest)
     ValidateFTCloseMode(ReplicaCloseMode::None);
 }
 
-BOOST_AUTO_TEST_CASE(AbortSwapSuccessClearsErrorHealthReport)
+void Cases::AbortSwapSuccessClearsErrorHealthReport()
 {
     ErrorReportClearedOnCancelCatchupCompletingTestHelper(ErrorCodeValue::Success);
 }
 
-BOOST_AUTO_TEST_CASE(AbortSwapDemoteCompletClearsErrorHealthReport)
+void Cases::AbortSwapDemoteCompletClearsErrorHealthReport()
 {
     ErrorReportClearedOnCancelCatchupCompletingTestHelper(ErrorCodeValue::RAProxyDemoteCompleted);
 }
 
-BOOST_AUTO_TEST_CASE(AbortSwapContinuesHealthReport)
+void Cases::AbortSwapContinuesHealthReport()
 {
     SetupReadyPrimaryReplica();
 
@@ -334,7 +352,7 @@ BOOST_AUTO_TEST_CASE(AbortSwapContinuesHealthReport)
     ValidateErrorHealthEvent();
 }
 
-BOOST_AUTO_TEST_CASE(AbortSwapFailureCausesRestart)
+void Cases::AbortSwapFailureCausesRestart()
 {
     SetupReadyPrimaryReplica();
 
@@ -350,7 +368,7 @@ BOOST_AUTO_TEST_CASE(AbortSwapFailureCausesRestart)
     ValidateFTCloseMode(ReplicaCloseMode::Restart);
 }
 
-BOOST_AUTO_TEST_CASE(OnDataLossErrorInUpdateConfigReplyWhenSecondaryIsNotReady)
+void Cases::OnDataLossErrorInUpdateConfigReplyWhenSecondaryIsNotReady()
 {
     Test.AddFT(L"SP1", L"O Phase2_Catchup 411/000/522 1:1 CMB [P/N/S RD U N F 1:1] [S/N/P IB U N F 2:1] [S/N/S RD U N F 3:1]");
 
@@ -359,6 +377,23 @@ BOOST_AUTO_TEST_CASE(OnDataLossErrorInUpdateConfigReplyWhenSecondaryIsNotReady)
     VerifyRemoteReplicasAreMarkedToBeRestartedAppropriately();
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/GenerateHealthReportTest_SwapPrimary"_test = [] { Cases().GenerateHealthReportTest_SwapPrimary(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/GenerateHealthReportTest_Failover"_test = [] { Cases().GenerateHealthReportTest_Failover(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/DoNotGenerateHealthReportTest"_test = [] { Cases().DoNotGenerateHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/DoNotGenerateHealthReportIfErrorIsRAProxyStateChangedOnDataLoss"_test = [] { Cases().DoNotGenerateHealthReportIfErrorIsRAProxyStateChangedOnDataLoss(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/ClearHealthReportTest"_test = [] { Cases().ClearHealthReportTest(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/VolatileReplicaIsDroppedTest"_test = [] { Cases().VolatileReplicaIsDroppedTest(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/RestartReplicaTest"_test = [] { Cases().RestartReplicaTest(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/RestartReplicaNegativeTest"_test = [] { Cases().RestartReplicaNegativeTest(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/AbortSwapSuccessClearsErrorHealthReport"_test = [] { Cases().AbortSwapSuccessClearsErrorHealthReport(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/AbortSwapDemoteCompletClearsErrorHealthReport"_test = [] { Cases().AbortSwapDemoteCompletClearsErrorHealthReport(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/AbortSwapContinuesHealthReport"_test = [] { Cases().AbortSwapContinuesHealthReport(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/AbortSwapFailureCausesRestart"_test = [] { Cases().AbortSwapFailureCausesRestart(); };
+    "StateMachine/TestStateMachine_ReplicaChangeRoleFailureSuite/OnDataLossErrorInUpdateConfigReplyWhenSecondaryIsNotReady"_test = [] { Cases().OnDataLossErrorInUpdateConfigReplyWhenSecondaryIsNotReady(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

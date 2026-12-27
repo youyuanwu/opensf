@@ -6,11 +6,13 @@
 #include "Common/OperationFlags.h"
 #include "Common/Environment.h"
 #include "ImageStoreTypes.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -26,16 +28,16 @@ const StringLiteral TestSource("ImageStoreUtilityTest");
     wstring tmp; \
     StringWriter writer(tmp); \
     writer.Write(fmt, __VA_ARGS__); \
-    VERIFY_IS_TRUE(condition, tmp.c_str()); \
+    expect(condition) << Common::formatString("{0}", tmp.c_str()) << fatal; \
     } \
 
 class ImageStoreUtilityTests
 {
 protected:
-    ImageStoreUtilityTests() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~ImageStoreUtilityTests() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    ImageStoreUtilityTests() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~ImageStoreUtilityTests() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 
     //
     // Helper methods
@@ -61,9 +63,15 @@ protected:
     void DeleteDirectory(wstring const & folderName);
 };
 
-BOOST_FIXTURE_TEST_SUITE(ImageStoreUtilityTestSuite, ImageStoreUtilityTests)
+namespace ImageStoreUtilityTestSuite
+{
+struct Cases : ImageStoreUtilityTests
+{
+    void TestSfpkgNegativeTestCases();
+    void TestSfpkg();
+};
 
-BOOST_AUTO_TEST_CASE(TestSfpkgNegativeTestCases)
+void Cases::TestSfpkgNegativeTestCases()
 {
     Trace.WriteInfo(TestSource, L"TestSfpkgNegativeTestCases", "Start Test");
 
@@ -136,7 +144,7 @@ BOOST_AUTO_TEST_CASE(TestSfpkgNegativeTestCases)
     DeleteDirectory(rootFolder);
 }
 
-BOOST_AUTO_TEST_CASE(TestSfpkg)
+void Cases::TestSfpkg()
 {
     Trace.WriteInfo(TestSource, L"TestSfpkg", "Start Test");
 
@@ -234,7 +242,13 @@ BOOST_AUTO_TEST_CASE(TestSfpkg)
     DeleteDirectory(rootFolder);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"ImageStoreUtilityTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "ImageStoreUtilityTestSuite/TestSfpkgNegativeTestCases"_test = [] { Cases().TestSfpkgNegativeTestCases(); };
+    "ImageStoreUtilityTestSuite/TestSfpkg"_test = [] { Cases().TestSfpkg(); };
+};
+}
 
 void ImageStoreUtilityTests::GenerateSfpkgWithValidation(
     wstring const & appPackageRootDirectory,

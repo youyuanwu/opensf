@@ -8,9 +8,12 @@
 #include <string>
 #include "Common/IntegerTypes.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include "Common/Random.h"
+
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -29,9 +32,19 @@ namespace Common
     static double const MaxSeconds = static_cast<double>(Int64MaxValue / TicksPerSecond);
     static double const MaxMinutes = static_cast<double>(Int64MaxValue / TicksPerMinute);
 
-    BOOST_FIXTURE_TEST_SUITE(TestTimeSpanSuite,TestTimeSpan)
+    namespace TestTimeSpanSuite
+    {
+    struct Cases : TestTimeSpan
+    {
+        void CreateTimeSpanTest();
+        void TotalPositiveMillisecondsTest();
+        void AddTimeSpanTest();
+        void SubtractTimeSpanTest();
+        void TimeSpanOperatorsTest();
+        void TimeSpanIsoStringTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(CreateTimeSpanTest)
+    void Cases::CreateTimeSpanTest()
     {
         //Testing int64.MaxValue
         int64 const maxValue = std::numeric_limits<int64>::max();
@@ -42,22 +55,22 @@ namespace Common
         int days = 10675199;
 
         TimeSpan timeSpan = TimeSpan::FromTicks(maxValue);
-        VERIFY_IS_TRUE(timeSpan.Seconds == seconds);
-        VERIFY_IS_TRUE(timeSpan.Milliseconds == milliseconds);
-        VERIFY_IS_TRUE(timeSpan.Minutes == minutes);
-        VERIFY_IS_TRUE(timeSpan.Hours == hours);
-        VERIFY_IS_TRUE(timeSpan.Days == days);
+        expect(timeSpan.Seconds == seconds) << fatal;
+        expect(timeSpan.Milliseconds == milliseconds) << fatal;
+        expect(timeSpan.Minutes == minutes) << fatal;
+        expect(timeSpan.Hours == hours) << fatal;
+        expect(timeSpan.Days == days) << fatal;
 
         //Testing max values for milli, seconds and minutes
 
         timeSpan = TimeSpan::FromMilliseconds(MaxMilliseconds + 1);
-        VERIFY_IS_TRUE(timeSpan == TimeSpan::MaxValue);
+        expect(timeSpan == TimeSpan::MaxValue) << fatal;
 
         timeSpan = TimeSpan::FromSeconds(MaxSeconds + 1);
-        VERIFY_IS_TRUE(timeSpan == TimeSpan::MaxValue);
+        expect(timeSpan == TimeSpan::MaxValue) << fatal;
 
         timeSpan = TimeSpan::FromMinutes(MaxMinutes + 1);
-        VERIFY_IS_TRUE(timeSpan == TimeSpan::MaxValue);
+        expect(timeSpan == TimeSpan::MaxValue) << fatal;
 
         //Testing negative timespan
         int64 const negativeValue = -837453874837489;
@@ -68,18 +81,18 @@ namespace Common
         days = -969;
 
         timeSpan = TimeSpan::FromTicks(negativeValue);
-        VERIFY_IS_TRUE(timeSpan.Seconds == seconds);
-        VERIFY_IS_TRUE(timeSpan.Milliseconds == milliseconds);
-        VERIFY_IS_TRUE(timeSpan.Minutes == minutes);
-        VERIFY_IS_TRUE(timeSpan.Hours == hours);
-        VERIFY_IS_TRUE(timeSpan.Days == days);
+        expect(timeSpan.Seconds == seconds) << fatal;
+        expect(timeSpan.Milliseconds == milliseconds) << fatal;
+        expect(timeSpan.Minutes == minutes) << fatal;
+        expect(timeSpan.Hours == hours) << fatal;
+        expect(timeSpan.Days == days) << fatal;
 
         //Testing TimeSpan::Zero
         timeSpan = TimeSpan::FromSeconds(0);
-        VERIFY_IS_TRUE(timeSpan == TimeSpan::Zero);
+        expect(timeSpan == TimeSpan::Zero) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TotalPositiveMillisecondsTest)
+    void Cases::TotalPositiveMillisecondsTest()
     {
         double seconds = -10;
         double milliseconds = static_cast<double>(Int64MinValue);
@@ -87,11 +100,11 @@ namespace Common
         TimeSpan timeSpan1 = TimeSpan::FromSeconds(seconds);
         TimeSpan timeSpan2 = TimeSpan::FromMilliseconds(milliseconds);
 
-        VERIFY_IS_TRUE(timeSpan1.TotalPositiveMilliseconds() == 0);
-        VERIFY_IS_TRUE(timeSpan2.TotalPositiveMilliseconds() == 0);
+        expect(timeSpan1.TotalPositiveMilliseconds() == 0) << fatal;
+        expect(timeSpan2.TotalPositiveMilliseconds() == 0) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(AddTimeSpanTest)
+    void Cases::AddTimeSpanTest()
     {
         Random random = Random();
         //Testing unsafe add. 
@@ -102,17 +115,17 @@ namespace Common
         TimeSpan timeSpan2 = TimeSpan::FromSeconds(seconds2);
 
         TimeSpan result = timeSpan1 + timeSpan2;
-        VERIFY_IS_TRUE(result.TotalSeconds() == ((seconds1 * TicksPerSecond + seconds2 * TicksPerSecond)/TicksPerSecond));
+        expect(result.TotalSeconds() == ((seconds1 * TicksPerSecond + seconds2 * TicksPerSecond)/TicksPerSecond)) << fatal;
 
         //Testing safe add
         timeSpan1 = TimeSpan::MaxValue;
         timeSpan2 = TimeSpan::FromSeconds(seconds2);
 
         result = timeSpan1.AddWithMaxAndMinValueCheck(timeSpan2);
-        VERIFY_IS_TRUE(result == TimeSpan::MaxValue);
+        expect(result == TimeSpan::MaxValue) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(SubtractTimeSpanTest)
+    void Cases::SubtractTimeSpanTest()
     {
         Random random = Random();
         //Testing unsafe subtract. 
@@ -123,87 +136,97 @@ namespace Common
         TimeSpan timeSpan2 = TimeSpan::FromSeconds(seconds2);
 
         TimeSpan result = timeSpan1 - timeSpan2;
-        VERIFY_IS_TRUE(result.TotalSeconds() == ((seconds1 * TicksPerSecond - seconds2 * TicksPerSecond)/TicksPerSecond));
+        expect(result.TotalSeconds() == ((seconds1 * TicksPerSecond - seconds2 * TicksPerSecond)/TicksPerSecond)) << fatal;
 
         //Testing safe subtract
         timeSpan1 = TimeSpan::MinValue;
         timeSpan2 = TimeSpan::FromSeconds(seconds2);
 
         result = timeSpan1.SubtractWithMaxAndMinValueCheck(timeSpan2);
-        VERIFY_IS_TRUE(result == TimeSpan::MinValue);
+        expect(result == TimeSpan::MinValue) << fatal;
 
         timeSpan1 = TimeSpan::MinValue;
         timeSpan2 = TimeSpan::MaxValue;
         result = timeSpan1.SubtractWithMaxAndMinValueCheck(timeSpan2);
-        VERIFY_IS_TRUE(result == TimeSpan::MinValue);
+        expect(result == TimeSpan::MinValue) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TimeSpanOperatorsTest)
+    void Cases::TimeSpanOperatorsTest()
     {
         TimeSpan timeSpan1 = TimeSpan::FromMinutes(100);
         TimeSpan timeSpan2 = TimeSpan::FromMinutes(200);
         TimeSpan timeSpan3 = TimeSpan::FromMinutes(200);
         TimeSpan timeSpan4 = TimeSpan::FromMinutes(400);
 
-        VERIFY_IS_TRUE(timeSpan1 < timeSpan2);
-        VERIFY_IS_TRUE(timeSpan1 != timeSpan2);
-        VERIFY_IS_TRUE(timeSpan3 == timeSpan2);
-        VERIFY_IS_TRUE(timeSpan4 > timeSpan2);
-        VERIFY_IS_TRUE(timeSpan3 <= timeSpan2);
-        VERIFY_IS_TRUE(timeSpan4 >= timeSpan1);
+        expect(timeSpan1 < timeSpan2) << fatal;
+        expect(timeSpan1 != timeSpan2) << fatal;
+        expect(timeSpan3 == timeSpan2) << fatal;
+        expect(timeSpan4 > timeSpan2) << fatal;
+        expect(timeSpan3 <= timeSpan2) << fatal;
+        expect(timeSpan4 >= timeSpan1) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TimeSpanIsoStringTest)
+    void Cases::TimeSpanIsoStringTest()
     {
         TimeSpan timeSpan1 = TimeSpan::FromMinutes(10);
         std::wstring str = timeSpan1.ToIsoString();
         TimeSpan timeSpan2;
-        VERIFY_IS_TRUE(TimeSpan::TryFromIsoString(str, timeSpan2));
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
+        expect(TimeSpan::TryFromIsoString(str, timeSpan2)) << fatal;
+        expect(timeSpan1 == timeSpan2) << fatal;
 
         timeSpan1 = TimeSpan::FromMinutes(59);
         str = timeSpan1.ToIsoString();
-        VERIFY_IS_TRUE(TimeSpan::TryFromIsoString(str, timeSpan2));
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
+        expect(TimeSpan::TryFromIsoString(str, timeSpan2)) << fatal;
+        expect(timeSpan1 == timeSpan2) << fatal;
 
         timeSpan1 = TimeSpan::FromMinutes(59) + TimeSpan::FromSeconds(1);
         str = timeSpan1.ToIsoString();
-        VERIFY_IS_TRUE(TimeSpan::TryFromIsoString(str, timeSpan2));
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
+        expect(TimeSpan::TryFromIsoString(str, timeSpan2)) << fatal;
+        expect(timeSpan1 == timeSpan2) << fatal;
 
         timeSpan1 = TimeSpan::FromMinutes(1) + TimeSpan::FromSeconds(1);
         str = timeSpan1.ToIsoString();
-        VERIFY_IS_TRUE(TimeSpan::TryFromIsoString(str, timeSpan2));
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
+        expect(TimeSpan::TryFromIsoString(str, timeSpan2)) << fatal;
+        expect(timeSpan1 == timeSpan2) << fatal;
 
         timeSpan1 = TimeSpan::FromMinutes(1441);// 1 day 1 minute
         str = timeSpan1.ToIsoString();
-        VERIFY_IS_TRUE(TimeSpan::TryFromIsoString(str, timeSpan2));
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
+        expect(TimeSpan::TryFromIsoString(str, timeSpan2)) << fatal;
+        expect(timeSpan1 == timeSpan2) << fatal;
 
         timeSpan1 = TimeSpan::FromMinutes(2880);// 2 days
         str = timeSpan1.ToIsoString();
         TimeSpan::TryFromIsoString(str, timeSpan2);
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
+        expect(timeSpan1 == timeSpan2) << fatal;
 
         timeSpan1 = TimeSpan::FromMinutes(1440 * 30);// 1 month
         str = timeSpan1.ToIsoString();
         TimeSpan::TryFromIsoString(str, timeSpan2);
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
+        expect(timeSpan1 == timeSpan2) << fatal;
 
         timeSpan1 = TimeSpan::MaxValue;
         str = timeSpan1.ToIsoString();
         TimeSpan::TryFromIsoString(str, timeSpan2);
         str = timeSpan2.ToIsoString();
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
+        expect(timeSpan1 == timeSpan2) << fatal;
 
         timeSpan1 = TimeSpan::MinValue;
         str = timeSpan1.ToIsoString();
         TimeSpan::TryFromIsoString(str, timeSpan2);
         auto str2 = timeSpan2.ToIsoString();
-        VERIFY_ARE_EQUAL(timeSpan1, timeSpan2);
-        VERIFY_ARE_EQUAL(str, str2);
+        expect(timeSpan1 == timeSpan2) << fatal;
+        expect(str == str2) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestTimeSpanSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestTimeSpanSuite/CreateTimeSpanTest"_test = [] { Cases().CreateTimeSpanTest(); };
+        "TestTimeSpanSuite/TotalPositiveMillisecondsTest"_test = [] { Cases().TotalPositiveMillisecondsTest(); };
+        "TestTimeSpanSuite/AddTimeSpanTest"_test = [] { Cases().AddTimeSpanTest(); };
+        "TestTimeSpanSuite/SubtractTimeSpanTest"_test = [] { Cases().SubtractTimeSpanTest(); };
+        "TestTimeSpanSuite/TimeSpanOperatorsTest"_test = [] { Cases().TimeSpanOperatorsTest(); };
+        "TestTimeSpanSuite/TimeSpanIsoStringTest"_test = [] { Cases().TimeSpanIsoStringTest(); };
+    };
+    }
 }

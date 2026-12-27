@@ -6,7 +6,7 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.Upgrade.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 
 using namespace std;
@@ -31,11 +31,18 @@ protected:
     }
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestUpgradeStateDescriptionSuite,TestUpgradeStateDescription)
+namespace TestUpgradeStateDescriptionSuite
+{
+struct Cases : TestUpgradeStateDescription
+{
+    void TimerStateWithConstantRetryInterval();
+    void TimerStateWithVariableRetryInterva();
+};
 
-BOOST_AUTO_TEST_CASE(TimerStateWithConstantRetryInterval)
+void Cases::TimerStateWithConstantRetryInterval()
 {
     FailoverConfigContainer configContainer;
     TimeSpan timeout = TimeSpan::FromSeconds(5);
@@ -43,7 +50,7 @@ BOOST_AUTO_TEST_CASE(TimerStateWithConstantRetryInterval)
     VerifyTimerState(timeout, configContainer.Config, desc, L"Constant");
 }
 
-BOOST_AUTO_TEST_CASE(TimerStateWithVariableRetryInterva)
+void Cases::TimerStateWithVariableRetryInterva()
 {
     TimeSpan timeout = TimeSpan::FromSeconds(5);
     FailoverConfigContainer configContainer;
@@ -61,7 +68,13 @@ BOOST_AUTO_TEST_CASE(TimerStateWithVariableRetryInterva)
     VerifyTimerState(timeout, configContainer.Config, desc, L"Constant");
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestUpgradeStateDescriptionSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestUpgradeStateDescriptionSuite/TimerStateWithConstantRetryInterval"_test = [] { Cases().TimerStateWithConstantRetryInterval(); };
+    "Unit/TestUpgradeStateDescriptionSuite/TimerStateWithVariableRetryInterva"_test = [] { Cases().TimerStateWithVariableRetryInterva(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

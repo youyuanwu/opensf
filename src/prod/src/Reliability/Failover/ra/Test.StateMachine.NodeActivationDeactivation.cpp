@@ -3,14 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/boost-taef.h"
+#include <iostream>
+#include "Common/Config.h"
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Federation;
@@ -26,10 +32,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_NodeActivateDeactivate
 {
 protected:
-    TestStateMachine_NodeActivateDeactivate() { BOOST_REQUIRE(TestSetup()); }
-    TEST_METHOD_SETUP(TestSetup);
-    ~TestStateMachine_NodeActivateDeactivate() { BOOST_REQUIRE(TestCleanup()); }
-    TEST_METHOD_CLEANUP(TestCleanup);
+    TestStateMachine_NodeActivateDeactivate() { expect(TestSetup()) << fatal; }
+    bool TestSetup();
+    ~TestStateMachine_NodeActivateDeactivate() { expect(TestCleanup()) << fatal; }
+    bool TestCleanup();
 public:
     template<MessageType::Enum T, MessageType::Enum TReply>
     void StalenessCheckHelper(wstring const & message, bool isFmm)
@@ -175,21 +181,60 @@ void TestStateMachine_NodeActivateDeactivate::NodeUpAckActivatesBothTestHelper(b
     scenarioTest_->ValidateNodeActivationState(true, 2);
 }
 
-BOOST_AUTO_TEST_SUITE(StateMachine)
+namespace StateMachine
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestStateMachine_NodeActivateDeactivateSuite, TestStateMachine_NodeActivateDeactivate)
+namespace TestStateMachine_NodeActivateDeactivateSuite
+{
+struct Cases : TestStateMachine_NodeActivateDeactivate
+{
+    void StaleActivateRequestSendsReply_FM();
+    void StaleActivateRequestSendsReply_Fmm();
+    void ActivateIsIgnoredUntilNodeIsReady1();
+    void ActivateIsIgnoredUntilNodeIsReady2();
+    void DeactivateIsIgnoredUntilNodeIsReady1();
+    void DeactivateIsIgnoredUntilNodeIsReady2();
+    void ActivationDeactivationSanityTest();
+    void ActivateReopensAfterClosingDueToDeactivate();
+    void ActivateDoesNotReopensAfterClosingDueToUpgrade();
+    void ActivateDoesNotReopensAfterClosingDueToRuntimeDown();
+    void ActivateReopensAfterClosingDueToAppHostDown();
+    void ActivateDoesNotReopensAfterClosingDueToDrop();
+    void ActivateReopensDeactivatedReplicas();
+    void DeactivateForReplicasThatAreBeingOpenedSanityTest();
+    void DeactivateForReplicasThatAreBeingReopenedSanityTest();
+    void ActivateActivatesFromBoth_FM();
+    void ActivateActivatesONlyFM_FMM();
+    void DeactivateDeactivatesOnlySender_FM();
+    void DeactivateDeactivatesOnlySender_Fmm();
+    void DeactivateTerminatesHost();
+    void CloseIsHandledWithDeactivateInProgress();
+    void AppHostDownForDropping();
+    void ActivateCancelsPreviousRunningDeactivate_FM();
+    void ActivateCancelsPreviousRunningDeactivate_FMM();
+    void DeactivateWithHigherInstanceWhilePreviousDeactivateIsPending();
+    void ActivateWithHigherInstanceWhilePreviousActivateIsPending();
+    void NodeUpAck_DelayedIsStale();
+    void NodeUpAck_DelayedIsNotStale();
+    void NodeUpAckAlreadyProcessed_StillUpdatesIfActivate();
+    void NodeUpAckAlreadyProcessed_DoesNotUpdateIfDeactivate();
+    void NodeUpAckWithFmActivatedActivatesBoth();
+    void NodeUpAckWithFmmActivatedActivatesBoth();
+    void NodeUpAckWithFmDeactivatedDeactivatesOnlyOne();
+    void NodeUpAckWithFmmDeactivatedDeactivatesOnlyFmm();
+};
 
-BOOST_AUTO_TEST_CASE(StaleActivateRequestSendsReply_FM)
+void Cases::StaleActivateRequestSendsReply_FM()
 {
     StalenessCheckHelper<MessageType::NodeActivateRequest, MessageType::NodeActivateReply>(L"3 false", false);
 }
 
-BOOST_AUTO_TEST_CASE(StaleActivateRequestSendsReply_Fmm)
+void Cases::StaleActivateRequestSendsReply_Fmm()
 {
     StalenessCheckHelper<MessageType::NodeActivateRequest, MessageType::NodeActivateReply>(L"3 true", true);
 }
 
-BOOST_AUTO_TEST_CASE(ActivateIsIgnoredUntilNodeIsReady1)
+void Cases::ActivateIsIgnoredUntilNodeIsReady1()
 {
     // Node is initially deactivated and node up ack from fmm has not arrived
     // send activate message from fmm and it should be ignored
@@ -203,7 +248,7 @@ BOOST_AUTO_TEST_CASE(ActivateIsIgnoredUntilNodeIsReady1)
     scenarioTest_->ValidateNodeIsDeactivated(2);
 }
 
-BOOST_AUTO_TEST_CASE(ActivateIsIgnoredUntilNodeIsReady2)
+void Cases::ActivateIsIgnoredUntilNodeIsReady2()
 {
     scenarioTest_->DeactivateNode(2);
     scenarioTest_->SetNodeUpAckFromFMProcessed(false);
@@ -215,7 +260,7 @@ BOOST_AUTO_TEST_CASE(ActivateIsIgnoredUntilNodeIsReady2)
     scenarioTest_->ValidateNodeIsDeactivated(2);
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateIsIgnoredUntilNodeIsReady1)
+void Cases::DeactivateIsIgnoredUntilNodeIsReady1()
 {
     scenarioTest_->ActivateNode(2);
     scenarioTest_->SetNodeUpAckFromFmmProcessed(false);
@@ -227,7 +272,7 @@ BOOST_AUTO_TEST_CASE(DeactivateIsIgnoredUntilNodeIsReady1)
     scenarioTest_->ValidateNodeIsActivated(2);
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateIsIgnoredUntilNodeIsReady2)
+void Cases::DeactivateIsIgnoredUntilNodeIsReady2()
 {
     scenarioTest_->ActivateNode(2);
     scenarioTest_->SetNodeUpAckFromFMProcessed(false);
@@ -239,7 +284,7 @@ BOOST_AUTO_TEST_CASE(DeactivateIsIgnoredUntilNodeIsReady2)
     scenarioTest_->ValidateNodeIsActivated(2);
 }
 
-BOOST_AUTO_TEST_CASE(ActivationDeactivationSanityTest)
+void Cases::ActivationDeactivationSanityTest()
 {
     scenarioTest_->DeactivateNode(3);
 
@@ -256,7 +301,7 @@ BOOST_AUTO_TEST_CASE(ActivationDeactivationSanityTest)
     scenarioTest_->ValidateFMMessage<MessageType::NodeDeactivateReply>(L"5");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReopensAfterClosingDueToDeactivate)
+void Cases::ActivateReopensAfterClosingDueToDeactivate()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
@@ -276,7 +321,7 @@ BOOST_AUTO_TEST_CASE(ActivateReopensAfterClosingDueToDeactivate)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:2 1 SI [N/N/P SB U N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateDoesNotReopensAfterClosingDueToUpgrade)
+void Cases::ActivateDoesNotReopensAfterClosingDueToUpgrade()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 ACMHc [N/N/P RD U N F 1:1]");
 
@@ -297,7 +342,7 @@ BOOST_AUTO_TEST_CASE(ActivateDoesNotReopensAfterClosingDueToUpgrade)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateDoesNotReopensAfterClosingDueToRuntimeDown)
+void Cases::ActivateDoesNotReopensAfterClosingDueToRuntimeDown()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
     scenarioTest_->DeactivateNode(2);
@@ -316,7 +361,7 @@ BOOST_AUTO_TEST_CASE(ActivateDoesNotReopensAfterClosingDueToRuntimeDown)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReopensAfterClosingDueToAppHostDown)
+void Cases::ActivateReopensAfterClosingDueToAppHostDown()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
     scenarioTest_->DeactivateNode(2);
@@ -330,7 +375,7 @@ BOOST_AUTO_TEST_CASE(ActivateReopensAfterClosingDueToAppHostDown)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:2 1 SI [N/N/P SB U N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateDoesNotReopensAfterClosingDueToDrop)
+void Cases::ActivateDoesNotReopensAfterClosingDueToDrop()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
     scenarioTest_->DeactivateNode(2);
@@ -346,7 +391,7 @@ BOOST_AUTO_TEST_CASE(ActivateDoesNotReopensAfterClosingDueToDrop)
     scenarioTest_->ValidateFT(L"SP1", L"C None 000/000/411 1:1 LP");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateReopensDeactivatedReplicas)
+void Cases::ActivateReopensDeactivatedReplicas()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 1 - [N/N/P SB D N F 1:1]");
 
@@ -358,7 +403,7 @@ BOOST_AUTO_TEST_CASE(ActivateReopensDeactivatedReplicas)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:2 1 S [N/N/P SB U N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateForReplicasThatAreBeingOpenedSanityTest)
+void Cases::DeactivateForReplicasThatAreBeingOpenedSanityTest()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 MS [N/N/P IC U N F 1:1]");
 
@@ -371,7 +416,7 @@ BOOST_AUTO_TEST_CASE(DeactivateForReplicasThatAreBeingOpenedSanityTest)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:1 MHn [N/N/P IC U N F 1:1]");
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateForReplicasThatAreBeingReopenedSanityTest)
+void Cases::DeactivateForReplicasThatAreBeingReopenedSanityTest()
 {
     scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:2 1 SM [N/N/P SB U N F 1:2]");
 
@@ -389,7 +434,7 @@ BOOST_AUTO_TEST_CASE(DeactivateForReplicasThatAreBeingReopenedSanityTest)
     scenarioTest_->ValidateFT(L"SP1", L"O None 000/000/411 1:2 2 I [N/N/P SB D N F 1:2]");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateActivatesFromBoth_FM)
+void Cases::ActivateActivatesFromBoth_FM()
 {
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeDeactivateRequest>(L"3 false");
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeDeactivateRequest>(L"3 true");
@@ -402,7 +447,7 @@ BOOST_AUTO_TEST_CASE(ActivateActivatesFromBoth_FM)
     scenarioTest_->ValidateNoFmmMessages();
 }
 
-BOOST_AUTO_TEST_CASE(ActivateActivatesONlyFM_FMM)
+void Cases::ActivateActivatesONlyFM_FMM()
 {
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeDeactivateRequest>(L"3 false");
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeDeactivateRequest>(L"3 true");
@@ -416,7 +461,7 @@ BOOST_AUTO_TEST_CASE(ActivateActivatesONlyFM_FMM)
     scenarioTest_->ValidateNoFMMessages();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateDeactivatesOnlySender_FM)
+void Cases::DeactivateDeactivatesOnlySender_FM()
 {
     scenarioTest_->SetNodeActivationState(true, 2);
 
@@ -428,7 +473,7 @@ BOOST_AUTO_TEST_CASE(DeactivateDeactivatesOnlySender_FM)
     scenarioTest_->ValidateNoFmmMessages();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateDeactivatesOnlySender_Fmm)
+void Cases::DeactivateDeactivatesOnlySender_Fmm()
 {
     scenarioTest_->SetNodeActivationState(true, 2);
 
@@ -440,36 +485,36 @@ BOOST_AUTO_TEST_CASE(DeactivateDeactivatesOnlySender_Fmm)
     scenarioTest_->ValidateNoFMMessages();
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateTerminatesHost)
+void Cases::DeactivateTerminatesHost()
 {
     DeactivateTerminatesHostTestHelper(false);
 }
 
-BOOST_AUTO_TEST_CASE(CloseIsHandledWithDeactivateInProgress)
+void Cases::CloseIsHandledWithDeactivateInProgress()
 {
     AddOpenFT(L"SP1");
 
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeDeactivateRequest>(L"3 false");
 }
 
-BOOST_AUTO_TEST_CASE(AppHostDownForDropping)
+void Cases::AppHostDownForDropping()
 {
     AddOpenFT(L"SP1");
 
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeDeactivateRequest>(L"3 false");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateCancelsPreviousRunningDeactivate_FM)
+void Cases::ActivateCancelsPreviousRunningDeactivate_FM()
 {
     ActivateCancelsPreviousRunningDeactivateTestHelper(false);
 }
 
-BOOST_AUTO_TEST_CASE(ActivateCancelsPreviousRunningDeactivate_FMM)
+void Cases::ActivateCancelsPreviousRunningDeactivate_FMM()
 {
     ActivateCancelsPreviousRunningDeactivateTestHelper(true);
 }
 
-BOOST_AUTO_TEST_CASE(DeactivateWithHigherInstanceWhilePreviousDeactivateIsPending)
+void Cases::DeactivateWithHigherInstanceWhilePreviousDeactivateIsPending()
 {
     AddOpenFT(L"SP1");
 
@@ -480,7 +525,7 @@ BOOST_AUTO_TEST_CASE(DeactivateWithHigherInstanceWhilePreviousDeactivateIsPendin
     Verify::IsTrue(scenarioTest_->RA.NodeStateObj.GetNodeDeactivationState(FailoverManagerId(false)).Test_GetAsyncOp() != nullptr, L"Deactivation check should be running");
 }
 
-BOOST_AUTO_TEST_CASE(ActivateWithHigherInstanceWhilePreviousActivateIsPending)
+void Cases::ActivateWithHigherInstanceWhilePreviousActivateIsPending()
 {
     AddDownFT(L"SP1");
 
@@ -495,7 +540,7 @@ BOOST_AUTO_TEST_CASE(ActivateWithHigherInstanceWhilePreviousActivateIsPending)
     Verify::IsTrue(ft.LocalReplica.IsUp, L"Replica not up");
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAck_DelayedIsStale)
+void Cases::NodeUpAck_DelayedIsStale()
 {
     SetupForNodeUpAckTest(true);
     
@@ -512,7 +557,7 @@ BOOST_AUTO_TEST_CASE(NodeUpAck_DelayedIsStale)
     VerifyIsUp(true, GetFM());
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAck_DelayedIsNotStale)
+void Cases::NodeUpAck_DelayedIsNotStale()
 {
     SetupForNodeUpAckTest(true);
 
@@ -529,7 +574,7 @@ BOOST_AUTO_TEST_CASE(NodeUpAck_DelayedIsNotStale)
     VerifyIsUp(false, GetFM());
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckAlreadyProcessed_StillUpdatesIfActivate)
+void Cases::NodeUpAckAlreadyProcessed_StillUpdatesIfActivate()
 {
     SetupForNodeUpAckTest(true);
 
@@ -540,7 +585,7 @@ BOOST_AUTO_TEST_CASE(NodeUpAckAlreadyProcessed_StillUpdatesIfActivate)
     VerifyIsUp(true, GetFM());
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckAlreadyProcessed_DoesNotUpdateIfDeactivate)
+void Cases::NodeUpAckAlreadyProcessed_DoesNotUpdateIfDeactivate()
 {
     SetupForNodeUpAckTest(true);
 
@@ -551,12 +596,12 @@ BOOST_AUTO_TEST_CASE(NodeUpAckAlreadyProcessed_DoesNotUpdateIfDeactivate)
     VerifyIsUp(true, GetFM());
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckWithFmActivatedActivatesBoth)
+void Cases::NodeUpAckWithFmActivatedActivatesBoth()
 {
     NodeUpAckActivatesBothTestHelper(false);
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckWithFmmActivatedActivatesBoth)
+void Cases::NodeUpAckWithFmmActivatedActivatesBoth()
 {
     scenarioTest_->SetNodeActivationState(false, 1);
     scenarioTest_->SetNodeUpAckProcessed(false, false);
@@ -565,7 +610,7 @@ BOOST_AUTO_TEST_CASE(NodeUpAckWithFmmActivatedActivatesBoth)
     scenarioTest_->ValidateNodeActivationState(false, false, 1);
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckWithFmDeactivatedDeactivatesOnlyOne)
+void Cases::NodeUpAckWithFmDeactivatedDeactivatesOnlyOne()
 {
     SetupForNodeUpAckTest(false);
     scenarioTest_->ProcessNodeUpAck(L"false 2", false);
@@ -573,7 +618,7 @@ BOOST_AUTO_TEST_CASE(NodeUpAckWithFmDeactivatedDeactivatesOnlyOne)
     scenarioTest_->ValidateNodeActivationState(true, false, 1);
 }
 
-BOOST_AUTO_TEST_CASE(NodeUpAckWithFmmDeactivatedDeactivatesOnlyFmm)
+void Cases::NodeUpAckWithFmmDeactivatedDeactivatesOnlyFmm()
 {
     SetupForNodeUpAckTest(false);
     scenarioTest_->ProcessNodeUpAck(L"false 2", true);
@@ -581,7 +626,45 @@ BOOST_AUTO_TEST_CASE(NodeUpAckWithFmmDeactivatedDeactivatesOnlyFmm)
     scenarioTest_->ValidateNodeActivationState(true, false, 2);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"StateMachine/TestStateMachine_NodeActivateDeactivateSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/StaleActivateRequestSendsReply_FM"_test = [] { Cases().StaleActivateRequestSendsReply_FM(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/StaleActivateRequestSendsReply_Fmm"_test = [] { Cases().StaleActivateRequestSendsReply_Fmm(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateIsIgnoredUntilNodeIsReady1"_test = [] { Cases().ActivateIsIgnoredUntilNodeIsReady1(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateIsIgnoredUntilNodeIsReady2"_test = [] { Cases().ActivateIsIgnoredUntilNodeIsReady2(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/DeactivateIsIgnoredUntilNodeIsReady1"_test = [] { Cases().DeactivateIsIgnoredUntilNodeIsReady1(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/DeactivateIsIgnoredUntilNodeIsReady2"_test = [] { Cases().DeactivateIsIgnoredUntilNodeIsReady2(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivationDeactivationSanityTest"_test = [] { Cases().ActivationDeactivationSanityTest(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateReopensAfterClosingDueToDeactivate"_test = [] { Cases().ActivateReopensAfterClosingDueToDeactivate(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateDoesNotReopensAfterClosingDueToUpgrade"_test = [] { Cases().ActivateDoesNotReopensAfterClosingDueToUpgrade(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateDoesNotReopensAfterClosingDueToRuntimeDown"_test = [] { Cases().ActivateDoesNotReopensAfterClosingDueToRuntimeDown(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateReopensAfterClosingDueToAppHostDown"_test = [] { Cases().ActivateReopensAfterClosingDueToAppHostDown(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateDoesNotReopensAfterClosingDueToDrop"_test = [] { Cases().ActivateDoesNotReopensAfterClosingDueToDrop(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateReopensDeactivatedReplicas"_test = [] { Cases().ActivateReopensDeactivatedReplicas(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/DeactivateForReplicasThatAreBeingOpenedSanityTest"_test = [] { Cases().DeactivateForReplicasThatAreBeingOpenedSanityTest(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/DeactivateForReplicasThatAreBeingReopenedSanityTest"_test = [] { Cases().DeactivateForReplicasThatAreBeingReopenedSanityTest(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateActivatesFromBoth_FM"_test = [] { Cases().ActivateActivatesFromBoth_FM(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateActivatesONlyFM_FMM"_test = [] { Cases().ActivateActivatesONlyFM_FMM(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/DeactivateDeactivatesOnlySender_FM"_test = [] { Cases().DeactivateDeactivatesOnlySender_FM(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/DeactivateDeactivatesOnlySender_Fmm"_test = [] { Cases().DeactivateDeactivatesOnlySender_Fmm(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/DeactivateTerminatesHost"_test = [] { Cases().DeactivateTerminatesHost(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/CloseIsHandledWithDeactivateInProgress"_test = [] { Cases().CloseIsHandledWithDeactivateInProgress(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/AppHostDownForDropping"_test = [] { Cases().AppHostDownForDropping(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateCancelsPreviousRunningDeactivate_FM"_test = [] { Cases().ActivateCancelsPreviousRunningDeactivate_FM(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateCancelsPreviousRunningDeactivate_FMM"_test = [] { Cases().ActivateCancelsPreviousRunningDeactivate_FMM(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/DeactivateWithHigherInstanceWhilePreviousDeactivateIsPending"_test = [] { Cases().DeactivateWithHigherInstanceWhilePreviousDeactivateIsPending(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/ActivateWithHigherInstanceWhilePreviousActivateIsPending"_test = [] { Cases().ActivateWithHigherInstanceWhilePreviousActivateIsPending(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/NodeUpAck_DelayedIsStale"_test = [] { Cases().NodeUpAck_DelayedIsStale(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/NodeUpAck_DelayedIsNotStale"_test = [] { Cases().NodeUpAck_DelayedIsNotStale(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/NodeUpAckAlreadyProcessed_StillUpdatesIfActivate"_test = [] { Cases().NodeUpAckAlreadyProcessed_StillUpdatesIfActivate(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/NodeUpAckAlreadyProcessed_DoesNotUpdateIfDeactivate"_test = [] { Cases().NodeUpAckAlreadyProcessed_DoesNotUpdateIfDeactivate(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/NodeUpAckWithFmActivatedActivatesBoth"_test = [] { Cases().NodeUpAckWithFmActivatedActivatesBoth(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/NodeUpAckWithFmmActivatedActivatesBoth"_test = [] { Cases().NodeUpAckWithFmmActivatedActivatesBoth(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/NodeUpAckWithFmDeactivatedDeactivatesOnlyOne"_test = [] { Cases().NodeUpAckWithFmDeactivatedDeactivatesOnlyOne(); };
+    "StateMachine/TestStateMachine_NodeActivateDeactivateSuite/NodeUpAckWithFmmDeactivatedDeactivatesOnlyFmm"_test = [] { Cases().NodeUpAckWithFmmDeactivatedDeactivatesOnlyFmm(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}

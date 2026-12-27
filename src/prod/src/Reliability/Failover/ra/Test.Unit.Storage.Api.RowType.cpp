@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <boost/test/unit_test.hpp>
 #include "Common/EnumTrace.h"
 #include "Storage.Api.RowType.h"
 
-import std;
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -17,17 +19,28 @@ class TestRowType
 {
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestRowTypeSuite, TestRowType)
+namespace TestRowTypeSuite
+{
+struct Cases : TestRowType
+{
+    void RowTypeToString();
+};
 
-BOOST_AUTO_TEST_CASE(RowTypeToString)
+void Cases::RowTypeToString()
 {
 	// The tostring of a RowType is persisted in the lfum
     // Changing this will break backward compatibility
-    BOOST_REQUIRE(wformatString(Storage::Api::RowType::FailoverUnit) == L"FailoverUnitType");
+    expect(wformatString(Storage::Api::RowType::FailoverUnit) == L"FailoverUnitType") << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestRowTypeSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestRowTypeSuite/RowTypeToString"_test = [] { Cases().RowTypeToString(); };
+};
+}
 
-BOOST_AUTO_TEST_SUITE_END()
+}

@@ -2,12 +2,13 @@
 #include "Federation/SiteNodeTypes.h"
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
-#include <boost/test/unit_test.hpp>
 
-import std;
+import boost.ut;
 
 namespace FederationUnitTests
 {
+    using boost::ut::expect;
+    using boost::ut::fatal;
     using namespace Common;
     using namespace Federation;
     using namespace Transport;
@@ -17,11 +18,17 @@ namespace FederationUnitTests
     {
         auto done = std::make_shared<ManualResetEvent>(false);
         auto operation = begin([done](AsyncOperationSPtr const &) { done->Set(); });
-        BOOST_REQUIRE(done->WaitOne(TimeSpan::FromSeconds(20)));
+        expect(done->WaitOne(TimeSpan::FromSeconds(20))) << fatal;
         return operation;
     }
+}
 
-    BOOST_AUTO_TEST_CASE(JoinLeaseAndRouteRequest)
+int main()
+{
+    using namespace boost::ut;
+    using namespace FederationUnitTests;
+
+    "JoinLeaseAndRouteRequest"_test = []
     {
         auto const host = SiteNodeHelper::GetLoopbackAddress();
         auto const port = SiteNodeHelper::GetFederationPort();
@@ -42,14 +49,14 @@ namespace FederationUnitTests
             auto open = WaitForCompletion([&](AsyncCallback const & callback) {
                 return node->BeginOpen(timeout, callback);
             });
-            BOOST_REQUIRE(node->EndOpen(open).IsSuccess());
-            BOOST_REQUIRE(node->IsRouting);
+            expect(node->EndOpen(open).IsSuccess()) << fatal;
+            expect(node->IsRouting) << fatal;
         }
 
         StopwatchTime monitor, subject;
-        BOOST_REQUIRE(peer->GetLeaseAgent().GetRemoteLeaseExpirationTime(seed->Instance.ToString(), monitor, subject));
-        BOOST_REQUIRE(monitor > Stopwatch::Now());
-        BOOST_REQUIRE(subject > Stopwatch::Now());
+        expect(peer->GetLeaseAgent().GetRemoteLeaseExpirationTime(seed->Instance.ToString(), monitor, subject)) << fatal;
+        expect(monitor > Stopwatch::Now()) << fatal;
+        expect(subject > Stopwatch::Now()) << fatal;
 
         for (auto const & node : {seed, peer})
         {
@@ -74,22 +81,22 @@ namespace FederationUnitTests
                 true, timeout, callback, seed->CreateAsyncOperationRoot());
         });
         MessageUPtr reply;
-        BOOST_REQUIRE(seed->EndRouteRequest(route, reply).IsSuccess());
-        BOOST_REQUIRE(reply && reply->Action == L"LoopbackReply");
+        expect(seed->EndRouteRequest(route, reply).IsSuccess()) << fatal;
+        expect(reply && reply->Action == L"LoopbackReply") << fatal;
         NodeInstance sender;
-        BOOST_REQUIRE(reply->GetBody(sender));
-        BOOST_REQUIRE(sender == seed->Instance);
+        expect(reply->GetBody(sender)) << fatal;
+        expect(sender == seed->Instance) << fatal;
 
         auto oneWay = WaitForCompletion([&](AsyncCallback const & callback) {
             return seed->BeginRoute(makeMessage(), peer->Id, peer->Instance.InstanceId,
                 true, timeout, callback, seed->CreateAsyncOperationRoot());
         });
-        BOOST_REQUIRE(seed->EndRoute(oneWay).IsSuccess());
+        expect(seed->EndRoute(oneWay).IsSuccess()) << fatal;
 
         auto broadcast = WaitForCompletion([&](AsyncCallback const & callback) {
             return seed->BeginBroadcast(makeMessage(), false, callback, seed->CreateAsyncOperationRoot());
         });
-        BOOST_REQUIRE(seed->EndBroadcast(broadcast).IsSuccess());
+        expect(seed->EndBroadcast(broadcast).IsSuccess()) << fatal;
 
         std::vector<NodeInstance> targets{seed->Instance, peer->Instance};
         auto multicast = WaitForCompletion([&](AsyncCallback const & callback) {
@@ -97,12 +104,12 @@ namespace FederationUnitTests
                 timeout, callback, seed->CreateAsyncOperationRoot());
         });
         std::vector<NodeInstance> failed, pending;
-        BOOST_REQUIRE(seed->EndMulticast(multicast, failed, pending).IsSuccess());
-        BOOST_REQUIRE(failed.empty() && pending.empty());
+        expect(seed->EndMulticast(multicast, failed, pending).IsSuccess()) << fatal;
+        expect(failed.empty() && pending.empty()) << fatal;
 
         {
             auto replies = seed->BroadcastRequest(makeMessage());
-            BOOST_REQUIRE(replies);
+            expect(replies != nullptr) << fatal;
             KFinally([&] { replies->Close(); });
             std::set<NodeInstance> senders;
             for (;;)
@@ -111,21 +118,21 @@ namespace FederationUnitTests
                     return replies->BeginReceive(timeout, callback, seed->CreateAsyncOperationRoot());
                 });
                 MessageUPtr response;
-                BOOST_REQUIRE(replies->EndReceive(receive, response, sender).IsSuccess());
+                expect(replies->EndReceive(receive, response, sender).IsSuccess()) << fatal;
                 if (!response) { break; }
-                BOOST_REQUIRE(response->Action == L"LoopbackReply");
+                expect(response->Action == L"LoopbackReply") << fatal;
                 senders.insert(sender);
             }
-            BOOST_REQUIRE(senders == std::set<NodeInstance>(targets.begin(), targets.end()));
+            expect(senders == std::set<NodeInstance>(targets.begin(), targets.end())) << fatal;
         }
 
         for (auto const & node : {peer, seed})
         {
-            BOOST_REQUIRE(node->UnRegisterMessageHandler(Actor::GenericTestActor));
+            expect(node->UnRegisterMessageHandler(Actor::GenericTestActor)) << fatal;
             auto close = WaitForCompletion([&](AsyncCallback const & callback) {
                 return node->BeginClose(timeout, callback);
             });
-            BOOST_REQUIRE(node->EndClose(close).IsSuccess());
+            expect(node->EndClose(close).IsSuccess()) << fatal;
         }
-    }
+    };
 }

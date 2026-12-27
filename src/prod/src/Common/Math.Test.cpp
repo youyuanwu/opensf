@@ -4,43 +4,53 @@
 // ------------------------------------------------------------
 
 #include "Common/Math.h"
+#include "Common/StringLiteral.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
 #include <stdlib.h>
 
+import boost.ut;
 import opensf.common.formatting;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
-    BOOST_AUTO_TEST_SUITE2(MathTests)
+    Common::StringLiteral const TraceType("MathTests");
+    namespace MathTests
+    {
 
-    BOOST_AUTO_TEST_CASE(RoundToTest)
+    static void RoundToTest()
     {
         double value = 1234.5678;
         double result = RoundTo(value, 2);
-        VERIFY_ARE_EQUAL2(result, 1234.57);
+        expect(result == 1234.57) << fatal;
 
         value = 1234.5678;
         result = RoundTo(value, 4);
-        VERIFY_ARE_EQUAL2(result, 1234.5678);
+        expect(result == 1234.5678) << fatal;
 
         value = 1234;
         result = RoundTo(value, 0);
-        VERIFY_ARE_EQUAL2(result, 1234);
+        expect(result == 1234) << fatal;
 
         value = 1234.5;
         result = RoundTo(value, 1);
-        VERIFY_ARE_EQUAL2(result, 1234.5);
+        expect(result == 1234.5) << fatal;
 
         value = -45.67;
         result = RoundTo(value, 1);
-        VERIFY_ARE_EQUAL2(result, -45.7);
+        expect(result == -45.7) << fatal;
 
         value = -1.12;
         result = RoundTo(value, 1);
-        VERIFY_ARE_EQUAL2(result, -1.1);
+        expect(result == -1.1) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"MathTests"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "MathTests/RoundToTest"_test = RoundToTest;
+    };
+    }
 };

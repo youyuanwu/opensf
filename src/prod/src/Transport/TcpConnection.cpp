@@ -44,27 +44,10 @@ namespace
 {
     StringLiteral const TraceType("Connection");
 
-    Global<Threadpool> threadpoolForCleanup;
-    INIT_ONCE cleanupThreadpoolInitOnce = INIT_ONCE_STATIC_INIT;
-
-    BOOL CALLBACK CleanupThreadpoolInitFunction(PINIT_ONCE, PVOID, PVOID *)
-    {
-        threadpoolForCleanup = Threadpool::CreateCustomPool(0, TransportConfig::GetConfig().ConnectionCleanupThreadMax);
-        return TRUE;
-    }
-
     Threadpool & GetCleanupThreadpool()
     {
-        PVOID lpContext = NULL;
-        BOOL  bStatus = FALSE;
-
-        bStatus = ::InitOnceExecuteOnce(
-            &cleanupThreadpoolInitOnce,
-            CleanupThreadpoolInitFunction,
-            NULL,
-            &lpContext);
-
-        ASSERT_IF(!bStatus, "Failed to initialize threadpoolForCleanup singleton");
+        static auto threadpoolForCleanup = Threadpool::CreateCustomPool(
+            0, TransportConfig::GetConfig().ConnectionCleanupThreadMax);
         return *threadpoolForCleanup;
     }
 }

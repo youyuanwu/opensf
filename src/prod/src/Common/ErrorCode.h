@@ -119,11 +119,10 @@ namespace Common
     public:
         FirstErrorTracker();
 
-        ErrorCodeValue::Enum ReadValue() const { return value_; };
-
-        void Update(ErrorCode newValue) { InterlockedCompareExchange(reinterpret_cast<LONG volatile *>(&value_), newValue.ReadValue(), ErrorCodeValue::Success); }
+        ErrorCodeValue::Enum ReadValue() const;
+        void Update(ErrorCode newValue);
 
     private:
-        ErrorCodeValue::Enum value_;
+        mutable ErrorCodeValue::Enum value_;
     };
 }

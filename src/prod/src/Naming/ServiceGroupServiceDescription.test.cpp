@@ -8,11 +8,11 @@
 #include "ServiceModel/ServiceGroup.Serialization.h"
 #include "ServiceModel/ServiceGroup/Utility.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
-
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Naming
 {
@@ -25,15 +25,23 @@ namespace Naming
     class ServiceGroupServiceDescriptionTest
     {
     protected:
-        ServiceGroupServiceDescriptionTest() { BOOST_REQUIRE(ClassSetup()); }
-        TEST_CLASS_SETUP(ClassSetup)
+        ServiceGroupServiceDescriptionTest() { expect(ClassSetup()) << fatal; }
+        bool ClassSetup();
 
     };
 
 
-    BOOST_FIXTURE_TEST_SUITE(ServiceGroupServiceDescriptionTestSuite,ServiceGroupServiceDescriptionTest)
+    namespace ServiceGroupServiceDescriptionTestSuite
+    {
+    struct Cases : ServiceGroupServiceDescriptionTest
+    {
+        void TestCreateDescription();
+        void TestCreateDescriptionWithInitData();
+        void TestCreateDescriptionAggregateLoadMetrics();
+        void TestCreateDescriptionAggregatesDontOverride();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestCreateDescription)
+    void Cases::TestCreateDescription()
     {
         FABRIC_SERVICE_GROUP_DESCRIPTION groupDescription = { 0 };
         
@@ -75,44 +83,44 @@ namespace Naming
 
         auto serviceDescription = description.GetRawPointer();
 
-        VERIFY_IS_TRUE(serviceDescription != NULL);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL, serviceDescription->Kind);
-        VERIFY_IS_TRUE(serviceDescription->Value != NULL);
+        expect(serviceDescription != NULL) << fatal;
+        expect(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL == serviceDescription->Kind) << fatal;
+        expect(serviceDescription->Value != NULL) << fatal;
 
         auto serviceDescriptionStateful = static_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(serviceDescription->Value);
 
-        VERIFY_ARE_EQUAL(groupServiceDescriptionStateful.ServiceName, serviceDescriptionStateful->ServiceName);
-        VERIFY_ARE_EQUAL(groupServiceDescriptionStateful.ServiceTypeName, serviceDescriptionStateful->ServiceTypeName);
-        VERIFY_ARE_EQUAL(groupServiceDescriptionStateful.ApplicationName, serviceDescriptionStateful->ApplicationName);
+        expect(groupServiceDescriptionStateful.ServiceName == serviceDescriptionStateful->ServiceName) << fatal;
+        expect(groupServiceDescriptionStateful.ServiceTypeName == serviceDescriptionStateful->ServiceTypeName) << fatal;
+        expect(groupServiceDescriptionStateful.ApplicationName == serviceDescriptionStateful->ApplicationName) << fatal;
 
-        VERIFY_IS_TRUE(serviceDescriptionStateful->InitializationDataSize != 0);
-        VERIFY_IS_TRUE(serviceDescriptionStateful->InitializationData != NULL);
+        expect(serviceDescriptionStateful->InitializationDataSize != 0) << fatal;
+        expect(serviceDescriptionStateful->InitializationData != NULL) << fatal;
 
         CServiceGroupDescription serviceGroupDescription;
 
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(
+        expect(FabricSerializer::Deserialize(
             serviceGroupDescription, 
             serviceDescriptionStateful->InitializationDataSize, 
-            serviceDescriptionStateful->InitializationData).IsSuccess());
+            serviceDescriptionStateful->InitializationData).IsSuccess()) << fatal;
         
-        VERIFY_ARE_EQUAL(static_cast<size_t>(2), serviceGroupDescription.ServiceGroupMemberData.size());
+        expect(static_cast<size_t>(2) == serviceGroupDescription.ServiceGroupMemberData.size()) << fatal;
 
         auto memberDescriptions = serviceGroupDescription.ServiceGroupMemberData;
 
-        VERIFY_ARE_EQUAL(wstring(members[0].ServiceName), memberDescriptions[0].ServiceName);
-        VERIFY_ARE_EQUAL(wstring(members[0].ServiceType), memberDescriptions[0].ServiceType);
+        expect(wstring(members[0].ServiceName) == memberDescriptions[0].ServiceName) << fatal;
+        expect(wstring(members[0].ServiceType) == memberDescriptions[0].ServiceType) << fatal;
 
-        VERIFY_ARE_EQUAL(wstring(members[1].ServiceName), memberDescriptions[1].ServiceName);
-        VERIFY_ARE_EQUAL(wstring(members[1].ServiceType), memberDescriptions[1].ServiceType);
+        expect(wstring(members[1].ServiceName) == memberDescriptions[1].ServiceName) << fatal;
+        expect(wstring(members[1].ServiceType) == memberDescriptions[1].ServiceType) << fatal;
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(0), memberDescriptions[0].ServiceGroupMemberInitializationData.size());
-        VERIFY_ARE_EQUAL(static_cast<size_t>(0), memberDescriptions[1].ServiceGroupMemberInitializationData.size());
+        expect(static_cast<size_t>(0) == memberDescriptions[0].ServiceGroupMemberInitializationData.size()) << fatal;
+        expect(static_cast<size_t>(0) == memberDescriptions[1].ServiceGroupMemberInitializationData.size()) << fatal;
 
-        VERIFY_ARE_EQUAL(0ul, serviceDescriptionStateful->MetricCount);
-        VERIFY_IS_TRUE(NULL == serviceDescriptionStateful->Metrics);
+        expect(0ul == serviceDescriptionStateful->MetricCount) << fatal;
+        expect(NULL == serviceDescriptionStateful->Metrics) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestCreateDescriptionWithInitData)
+    void Cases::TestCreateDescriptionWithInitData()
     {
         FABRIC_SERVICE_GROUP_DESCRIPTION groupDescription = { 0 };
         
@@ -171,45 +179,45 @@ namespace Naming
 
         auto serviceDescription = description.GetRawPointer();
 
-        VERIFY_IS_TRUE(serviceDescription != NULL);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL, serviceDescription->Kind);
-        VERIFY_IS_TRUE(serviceDescription->Value != NULL);
+        expect(serviceDescription != NULL) << fatal;
+        expect(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL == serviceDescription->Kind) << fatal;
+        expect(serviceDescription->Value != NULL) << fatal;
 
         auto serviceDescriptionStateful = static_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(serviceDescription->Value);
 
-        VERIFY_ARE_EQUAL(groupServiceDescriptionStateful.ServiceName, serviceDescriptionStateful->ServiceName);
-        VERIFY_ARE_EQUAL(groupServiceDescriptionStateful.ServiceTypeName, serviceDescriptionStateful->ServiceTypeName);
-        VERIFY_ARE_EQUAL(groupServiceDescriptionStateful.ApplicationName, serviceDescriptionStateful->ApplicationName);
+        expect(groupServiceDescriptionStateful.ServiceName == serviceDescriptionStateful->ServiceName) << fatal;
+        expect(groupServiceDescriptionStateful.ServiceTypeName == serviceDescriptionStateful->ServiceTypeName) << fatal;
+        expect(groupServiceDescriptionStateful.ApplicationName == serviceDescriptionStateful->ApplicationName) << fatal;
 
-        VERIFY_IS_TRUE(serviceDescriptionStateful->InitializationDataSize != 0);
-        VERIFY_IS_TRUE(serviceDescriptionStateful->InitializationData != NULL);
+        expect(serviceDescriptionStateful->InitializationDataSize != 0) << fatal;
+        expect(serviceDescriptionStateful->InitializationData != NULL) << fatal;
 
         CServiceGroupDescription serviceGroupDescription;
 
-        VERIFY_IS_TRUE(FabricSerializer::Deserialize(
+        expect(FabricSerializer::Deserialize(
             serviceGroupDescription, 
             serviceDescriptionStateful->InitializationDataSize, 
-            serviceDescriptionStateful->InitializationData).IsSuccess());
+            serviceDescriptionStateful->InitializationData).IsSuccess()) << fatal;
         
-        VERIFY_ARE_EQUAL(serviceInitData.size(), serviceGroupDescription.ServiceGroupInitializationData.size());
+        expect(serviceInitData.size() == serviceGroupDescription.ServiceGroupInitializationData.size()) << fatal;
         for (size_t i = 0; i < serviceGroupDescription.ServiceGroupInitializationData.size(); ++i)
         {
-            VERIFY_ARE_EQUAL((byte)i, serviceGroupDescription.ServiceGroupInitializationData[i]);
+            expect((byte)i == serviceGroupDescription.ServiceGroupInitializationData[i]) << fatal;
         }
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(2), serviceGroupDescription.ServiceGroupMemberData.size());
+        expect(static_cast<size_t>(2) == serviceGroupDescription.ServiceGroupMemberData.size()) << fatal;
 
         auto memberDescriptions = serviceGroupDescription.ServiceGroupMemberData;
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(0), memberDescriptions[0].ServiceGroupMemberInitializationData.size());
-        VERIFY_ARE_EQUAL(memberInitData.size(), memberDescriptions[1].ServiceGroupMemberInitializationData.size());
+        expect(static_cast<size_t>(0) == memberDescriptions[0].ServiceGroupMemberInitializationData.size()) << fatal;
+        expect(memberInitData.size() == memberDescriptions[1].ServiceGroupMemberInitializationData.size()) << fatal;
         for (size_t i = 0; i < memberDescriptions[1].ServiceGroupMemberInitializationData.size(); ++i)
         {
-            VERIFY_ARE_EQUAL((byte)i, memberDescriptions[1].ServiceGroupMemberInitializationData[i]);
+            expect((byte)i == memberDescriptions[1].ServiceGroupMemberInitializationData[i]) << fatal;
         }
     }
 
-    BOOST_AUTO_TEST_CASE(TestCreateDescriptionAggregateLoadMetrics)
+    void Cases::TestCreateDescriptionAggregateLoadMetrics()
     {
         FABRIC_SERVICE_GROUP_DESCRIPTION groupDescription = { 0 };
         
@@ -280,18 +288,18 @@ namespace Naming
         ServiceGroupServiceDescription description;
 
         auto hr = description.FromServiceGroupDescription(groupDescription);
-        VERIFY_IS_TRUE(SUCCEEDED(hr));
+        expect(SUCCEEDED(hr)) << fatal;
 
         auto serviceDescription = description.GetRawPointer();
 
-        VERIFY_IS_TRUE(serviceDescription != NULL);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL, serviceDescription->Kind);
-        VERIFY_IS_TRUE(serviceDescription->Value != NULL);
+        expect(serviceDescription != NULL) << fatal;
+        expect(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL == serviceDescription->Kind) << fatal;
+        expect(serviceDescription->Value != NULL) << fatal;
 
         auto serviceDescriptionStateful = static_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(serviceDescription->Value);
 
-        VERIFY_ARE_EQUAL(3ul, serviceDescriptionStateful->MetricCount);
-        VERIFY_IS_TRUE(NULL != serviceDescriptionStateful->Metrics);
+        expect(3ul == serviceDescriptionStateful->MetricCount) << fatal;
+        expect(NULL != serviceDescriptionStateful->Metrics) << fatal;
 
         map<wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
         for (ULONG i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
@@ -299,26 +307,26 @@ namespace Naming
             metrics[wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
         }
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(3), metrics.size());
+        expect(static_cast<size_t>(3) == metrics.size()) << fatal;
 
-        VERIFY_IS_TRUE(metrics.find(L"M1") != end(metrics));
-        VERIFY_IS_TRUE(metrics.find(L"M2") != end(metrics));
-        VERIFY_IS_TRUE(metrics.find(L"M3") != end(metrics));
+        expect(metrics.find(L"M1") != end(metrics)) << fatal;
+        expect(metrics.find(L"M2") != end(metrics)) << fatal;
+        expect(metrics.find(L"M3") != end(metrics)) << fatal;
 
-        VERIFY_ARE_EQUAL(100u + 15u, metrics[L"M1"].PrimaryDefaultLoad);
-        VERIFY_ARE_EQUAL(99u + 14u, metrics[L"M1"].SecondaryDefaultLoad);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH, metrics[L"M1"].Weight);
+        expect(100u + 15u == metrics[L"M1"].PrimaryDefaultLoad) << fatal;
+        expect(99u + 14u == metrics[L"M1"].SecondaryDefaultLoad) << fatal;
+        expect(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH == metrics[L"M1"].Weight) << fatal;
         
-        VERIFY_ARE_EQUAL(100u + 48u, metrics[L"M2"].PrimaryDefaultLoad);
-        VERIFY_ARE_EQUAL(99u + 47u, metrics[L"M2"].SecondaryDefaultLoad);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_MEDIUM, metrics[L"M2"].Weight);
+        expect(100u + 48u == metrics[L"M2"].PrimaryDefaultLoad) << fatal;
+        expect(99u + 47u == metrics[L"M2"].SecondaryDefaultLoad) << fatal;
+        expect(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_MEDIUM == metrics[L"M2"].Weight) << fatal;
         
-        VERIFY_ARE_EQUAL(4444u, metrics[L"M3"].PrimaryDefaultLoad);
-        VERIFY_ARE_EQUAL(4443u, metrics[L"M3"].SecondaryDefaultLoad);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH, metrics[L"M3"].Weight);
+        expect(4444u == metrics[L"M3"].PrimaryDefaultLoad) << fatal;
+        expect(4443u == metrics[L"M3"].SecondaryDefaultLoad) << fatal;
+        expect(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH == metrics[L"M3"].Weight) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(TestCreateDescriptionAggregatesDontOverride)
+    void Cases::TestCreateDescriptionAggregatesDontOverride()
     {
         FABRIC_SERVICE_GROUP_DESCRIPTION groupDescription = { 0 };
         
@@ -400,14 +408,14 @@ namespace Naming
 
         auto serviceDescription = description.GetRawPointer();
 
-        VERIFY_IS_TRUE(serviceDescription != NULL);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL, serviceDescription->Kind);
-        VERIFY_IS_TRUE(serviceDescription->Value != NULL);
+        expect(serviceDescription != NULL) << fatal;
+        expect(FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL == serviceDescription->Kind) << fatal;
+        expect(serviceDescription->Value != NULL) << fatal;
 
         auto serviceDescriptionStateful = static_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(serviceDescription->Value);
 
-        VERIFY_ARE_EQUAL(1ul, serviceDescriptionStateful->MetricCount);
-        VERIFY_IS_TRUE(NULL != serviceDescriptionStateful->Metrics);
+        expect(1ul == serviceDescriptionStateful->MetricCount) << fatal;
+        expect(NULL != serviceDescriptionStateful->Metrics) << fatal;
 
         map<wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
         for (ULONG i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
@@ -415,15 +423,23 @@ namespace Naming
             metrics[wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
         }
 
-        VERIFY_ARE_EQUAL(static_cast<size_t>(1), metrics.size());
-        VERIFY_IS_TRUE(metrics.find(L"MG") != end(metrics));
+        expect(static_cast<size_t>(1) == metrics.size()) << fatal;
+        expect(metrics.find(L"MG") != end(metrics)) << fatal;
 
-        VERIFY_ARE_EQUAL(9999u, metrics[L"MG"].PrimaryDefaultLoad);
-        VERIFY_ARE_EQUAL(9998u, metrics[L"MG"].SecondaryDefaultLoad);
-        VERIFY_ARE_EQUAL(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_ZERO, metrics[L"MG"].Weight);
+        expect(9999u == metrics[L"MG"].PrimaryDefaultLoad) << fatal;
+        expect(9998u == metrics[L"MG"].SecondaryDefaultLoad) << fatal;
+        expect(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_ZERO == metrics[L"MG"].Weight) << fatal;
     }
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"ServiceGroupServiceDescriptionTestSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "ServiceGroupServiceDescriptionTestSuite/TestCreateDescription"_test = [] { Cases().TestCreateDescription(); };
+        "ServiceGroupServiceDescriptionTestSuite/TestCreateDescriptionWithInitData"_test = [] { Cases().TestCreateDescriptionWithInitData(); };
+        "ServiceGroupServiceDescriptionTestSuite/TestCreateDescriptionAggregateLoadMetrics"_test = [] { Cases().TestCreateDescriptionAggregateLoadMetrics(); };
+        "ServiceGroupServiceDescriptionTestSuite/TestCreateDescriptionAggregatesDontOverride"_test = [] { Cases().TestCreateDescriptionAggregatesDontOverride(); };
+    };
+    }
 
     bool ServiceGroupServiceDescriptionTest::ClassSetup()
     {

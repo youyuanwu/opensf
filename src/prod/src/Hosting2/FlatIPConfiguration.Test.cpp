@@ -6,13 +6,15 @@
 #include "Hosting2/FlatIPConfiguration.h"
 #include "Common/JsonReaderWriter.h"
 #include "Common/XmlException.h"
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+#include "Common/Config.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
 import opensf.hosting.addresses;
 import opensf.hosting.nat;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -23,15 +25,26 @@ const StringLiteral TraceType("FlatIPConfigurationTest");
 class FlatIPConfigurationTest
 {
 protected:
-    FlatIPConfigurationTest() { BOOST_REQUIRE(Setup()); }
-    TEST_CLASS_SETUP(Setup)
-    ~FlatIPConfigurationTest() { BOOST_REQUIRE(Cleanup()); }
-    TEST_CLASS_CLEANUP(Cleanup)
+    FlatIPConfigurationTest() { expect(Setup()) << fatal; }
+    bool Setup();
+    ~FlatIPConfigurationTest() { expect(Cleanup()) << fatal; }
+    bool Cleanup();
 };
 
-BOOST_FIXTURE_TEST_SUITE(FlatIPConfigurationTestSuite, FlatIPConfigurationTest)
+namespace FlatIPConfigurationTestSuite
+{
+struct Cases : FlatIPConfigurationTest
+{
+    void InitialLoadTest();
+    void DuplicateIPAddressTest();
+    void DuplicateSubnetTest();
+    void InputToleranceTest();
+    void NatNetworkJson();
+    void NetworkAddressRoundTrip();
+    void CIDRParseTest();
+};
 
-BOOST_AUTO_TEST_CASE(InitialLoadTest)
+void Cases::InitialLoadTest()
 {
     static const wstring testData = 
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\">"
@@ -47,21 +60,21 @@ BOOST_AUTO_TEST_CASE(InitialLoadTest)
 
     FlatIPConfiguration config(testData);
 
-    VERIFY_ARE_EQUAL(config.Interfaces.size(), 1);
+    expect(config.Interfaces.size() == 1) << fatal;
 
     auto itf = config.Interfaces.front();
-    VERIFY_ARE_EQUAL(itf->MacAddress, 0x000D3A73F074ULL);
-    VERIFY_IS_TRUE(itf->Primary);
-    VERIFY_ARE_EQUAL(itf->Subnets.size(), 1);
+    expect(itf->MacAddress == 0x000D3A73F074ULL) << fatal;
+    expect(itf->Primary) << fatal;
+    expect(itf->Subnets.size() == 1) << fatal;
 
     auto subnet = itf->Subnets.front();
-    VERIFY_ARE_EQUAL(IPHelper::Format(subnet->Primary), L"10.0.0.4");
-    VERIFY_ARE_EQUAL(IPHelper::Format(subnet->GatewayIp), L"10.0.0.1");
-    VERIFY_ARE_EQUAL(subnet->Mask, 0xffffff00);
-    VERIFY_ARE_EQUAL(subnet->SecondaryAddresses.size(), 5);
+    expect(IPHelper::Format(subnet->Primary) == L"10.0.0.4") << fatal;
+    expect(IPHelper::Format(subnet->GatewayIp) == L"10.0.0.1") << fatal;
+    expect(subnet->Mask == 0xffffff00) << fatal;
+    expect(subnet->SecondaryAddresses.size() == 5) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(DuplicateIPAddressTest)
+void Cases::DuplicateIPAddressTest()
 {
     static const wstring testData = 
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\">"
@@ -101,12 +114,12 @@ BOOST_AUTO_TEST_CASE(DuplicateIPAddressTest)
             L"</IPSubnet>"
         L"</Interface></Interfaces>";
 
-    BOOST_CHECK_THROW(FlatIPConfiguration config(testData), XmlException);
-    BOOST_CHECK_THROW(FlatIPConfiguration config(testData2), XmlException);
-    BOOST_CHECK_THROW(FlatIPConfiguration config(testData3), XmlException);
+    expect(boost::ut::throws<XmlException>([&] { FlatIPConfiguration config(testData); }));
+    expect(boost::ut::throws<XmlException>([&] { FlatIPConfiguration config(testData2); }));
+    expect(boost::ut::throws<XmlException>([&] { FlatIPConfiguration config(testData3); }));
 }
 
-BOOST_AUTO_TEST_CASE(DuplicateSubnetTest)
+void Cases::DuplicateSubnetTest()
 {
     static const wstring testData = 
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\">"
@@ -123,10 +136,10 @@ BOOST_AUTO_TEST_CASE(DuplicateSubnetTest)
             L"</IPSubnet>"
         L"</Interface></Interfaces>";
 
-    BOOST_CHECK_THROW(FlatIPConfiguration config(testData), XmlException);
+    expect(boost::ut::throws<XmlException>([&] { FlatIPConfiguration config(testData); }));
 }
 
-BOOST_AUTO_TEST_CASE(InputToleranceTest)
+void Cases::InputToleranceTest()
 {
     static const wstring testData = 
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\" SomeOtherAttribute=\"SomeValue\">"
@@ -143,79 +156,89 @@ BOOST_AUTO_TEST_CASE(InputToleranceTest)
 
     FlatIPConfiguration config(testData);
 
-    VERIFY_ARE_EQUAL(config.Interfaces.size(), 1);
+    expect(config.Interfaces.size() == 1) << fatal;
 
     auto itf = config.Interfaces.front();
-    VERIFY_ARE_EQUAL(itf->MacAddress, 0x000D3A73F074ULL);
-    VERIFY_IS_TRUE(itf->Primary);
-    VERIFY_ARE_EQUAL(itf->Subnets.size(), 1);
+    expect(itf->MacAddress == 0x000D3A73F074ULL) << fatal;
+    expect(itf->Primary) << fatal;
+    expect(itf->Subnets.size() == 1) << fatal;
 
     auto subnet = itf->Subnets.front();
-    VERIFY_ARE_EQUAL(IPHelper::Format(subnet->Primary), L"10.0.0.4");
-    VERIFY_ARE_EQUAL(IPHelper::Format(subnet->GatewayIp), L"10.0.0.1");
-    VERIFY_ARE_EQUAL(subnet->Mask, 0xffffff00);
-    VERIFY_ARE_EQUAL(subnet->SecondaryAddresses.size(), 5);
+    expect(IPHelper::Format(subnet->Primary) == L"10.0.0.4") << fatal;
+    expect(IPHelper::Format(subnet->GatewayIp) == L"10.0.0.1") << fatal;
+    expect(subnet->Mask == 0xffffff00) << fatal;
+    expect(subnet->SecondaryAddresses.size() == 5) << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(NatNetworkJson)
+void Cases::NatNetworkJson()
 {
     NetworkConfig network(L"test", L"nat", true,
         NetworkIPAM({NetworkIPAMConfig(L"10.0.0.0/24", L"10.0.0.1")}));
     wstring json;
-    BOOST_REQUIRE(JsonHelper::Serialize(network, json).IsSuccess());
-    VERIFY_ARE_EQUAL(json,
-        LR"({"Name":"test","Driver":"nat","CheckDuplicate":true,"Ipam":{"Config":[{"Subnet":"10.0.0.0\/24","Gateway":"10.0.0.1"}]}})");
+    expect(JsonHelper::Serialize(network, json).IsSuccess()) << fatal;
+    expect(json == LR"({"Name":"test","Driver":"nat","CheckDuplicate":true,"Ipam":{"Config":[{"Subnet":"10.0.0.0\/24","Gateway":"10.0.0.1"}]}})") << fatal;
 }
 
-BOOST_AUTO_TEST_CASE(NetworkAddressRoundTrip)
+void Cases::NetworkAddressRoundTrip()
 {
     uint ip = 0;
-    BOOST_REQUIRE(IPHelper::TryParse(L"192.168.1.255", ip));
-    BOOST_CHECK_EQUAL(ip, 0xc0a801ffu);
-    VERIFY_ARE_EQUAL(IPHelper::Format(ip), L"192.168.1.255");
-    BOOST_CHECK(!IPHelper::TryParse(L"192.168.1.256", ip));
+    expect(IPHelper::TryParse(L"192.168.1.255", ip)) << fatal;
+    expect(ip == 0xc0a801ffu);
+    expect(IPHelper::Format(ip) == L"192.168.1.255") << fatal;
+    expect(!IPHelper::TryParse(L"192.168.1.256", ip));
 
     uint64 mac = 0;
-    BOOST_REQUIRE(MACHelper::TryParse(L"FE-01-00-03-04-05", mac));
-    BOOST_CHECK_EQUAL(mac, 0xfe0100030405ULL);
+    expect(MACHelper::TryParse(L"FE-01-00-03-04-05", mac)) << fatal;
+    expect(mac == 0xfe0100030405ULL);
     uint64 parsed = 0;
-    BOOST_REQUIRE(MACHelper::TryParse(MACHelper::Format(mac), parsed));
-    BOOST_CHECK_EQUAL(parsed, mac);
-    BOOST_CHECK(!MACHelper::TryParse(L"FF-01-00-03-04-100", parsed));
+    expect(MACHelper::TryParse(MACHelper::Format(mac), parsed)) << fatal;
+    expect(parsed == mac);
+    expect(!MACHelper::TryParse(L"FF-01-00-03-04-100", parsed));
 }
 
-BOOST_AUTO_TEST_CASE(CIDRParseTest)
+void Cases::CIDRParseTest()
 {
     uint baseIp;
     int maskNum;
 
-    VERIFY_IS_TRUE(IPHelper::TryParseCIDR(L"10.0.0.0/24", baseIp, maskNum));
-    VERIFY_ARE_EQUAL(24, maskNum);
-    VERIFY_ARE_EQUAL(L"10.0.0.0", IPHelper::Format(baseIp));
-    VERIFY_ARE_EQUAL(L"10.0.0.0 / 24", IPHelper::FormatCIDR(baseIp, maskNum));
+    expect(IPHelper::TryParseCIDR(L"10.0.0.0/24", baseIp, maskNum)) << fatal;
+    expect(24 == maskNum) << fatal;
+    expect(L"10.0.0.0" == IPHelper::Format(baseIp)) << fatal;
+    expect(L"10.0.0.0 / 24" == IPHelper::FormatCIDR(baseIp, maskNum)) << fatal;
 
-    VERIFY_IS_TRUE(IPHelper::TryParseCIDR(L"10.0.0.0 /24", baseIp, maskNum));
-    VERIFY_ARE_EQUAL(24, maskNum);
-    VERIFY_ARE_EQUAL(L"10.0.0.0", IPHelper::Format(baseIp));
-    VERIFY_ARE_EQUAL(L"10.0.0.0 / 24", IPHelper::FormatCIDR(baseIp, maskNum));
+    expect(IPHelper::TryParseCIDR(L"10.0.0.0 /24", baseIp, maskNum)) << fatal;
+    expect(24 == maskNum) << fatal;
+    expect(L"10.0.0.0" == IPHelper::Format(baseIp)) << fatal;
+    expect(L"10.0.0.0 / 24" == IPHelper::FormatCIDR(baseIp, maskNum)) << fatal;
 
-    VERIFY_IS_TRUE(IPHelper::TryParseCIDR(L"10.0.0.0/ 24", baseIp, maskNum));
-    VERIFY_ARE_EQUAL(24, maskNum);
-    VERIFY_ARE_EQUAL(L"10.0.0.0", IPHelper::Format(baseIp));
-    VERIFY_ARE_EQUAL(L"10.0.0.0 / 24", IPHelper::FormatCIDR(baseIp, maskNum));
+    expect(IPHelper::TryParseCIDR(L"10.0.0.0/ 24", baseIp, maskNum)) << fatal;
+    expect(24 == maskNum) << fatal;
+    expect(L"10.0.0.0" == IPHelper::Format(baseIp)) << fatal;
+    expect(L"10.0.0.0 / 24" == IPHelper::FormatCIDR(baseIp, maskNum)) << fatal;
 
-    VERIFY_IS_TRUE(IPHelper::TryParseCIDR(L"10.0.0.0 / 24", baseIp, maskNum));
-    VERIFY_ARE_EQUAL(24, maskNum);
-    VERIFY_ARE_EQUAL(L"10.0.0.0", IPHelper::Format(baseIp));
-    VERIFY_ARE_EQUAL(L"10.0.0.0 / 24", IPHelper::FormatCIDR(baseIp, maskNum));
+    expect(IPHelper::TryParseCIDR(L"10.0.0.0 / 24", baseIp, maskNum)) << fatal;
+    expect(24 == maskNum) << fatal;
+    expect(L"10.0.0.0" == IPHelper::Format(baseIp)) << fatal;
+    expect(L"10.0.0.0 / 24" == IPHelper::FormatCIDR(baseIp, maskNum)) << fatal;
 
-    VERIFY_IS_TRUE(IPHelper::TryParseCIDR(L"2.3.4.5 / 24", baseIp, maskNum));
-    VERIFY_ARE_EQUAL(24, maskNum);
-    VERIFY_ARE_EQUAL(L"2.3.4.5", IPHelper::Format(baseIp));
-    VERIFY_ARE_EQUAL(L"2.3.4.5 / 24", IPHelper::FormatCIDR(baseIp, maskNum));
+    expect(IPHelper::TryParseCIDR(L"2.3.4.5 / 24", baseIp, maskNum)) << fatal;
+    expect(24 == maskNum) << fatal;
+    expect(L"2.3.4.5" == IPHelper::Format(baseIp)) << fatal;
+    expect(L"2.3.4.5 / 24" == IPHelper::FormatCIDR(baseIp, maskNum)) << fatal;
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"FlatIPConfigurationTestSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "FlatIPConfigurationTestSuite/InitialLoadTest"_test = [] { Cases().InitialLoadTest(); };
+    "FlatIPConfigurationTestSuite/DuplicateIPAddressTest"_test = [] { Cases().DuplicateIPAddressTest(); };
+    "FlatIPConfigurationTestSuite/DuplicateSubnetTest"_test = [] { Cases().DuplicateSubnetTest(); };
+    "FlatIPConfigurationTestSuite/InputToleranceTest"_test = [] { Cases().InputToleranceTest(); };
+    "FlatIPConfigurationTestSuite/NatNetworkJson"_test = [] { Cases().NatNetworkJson(); };
+    "FlatIPConfigurationTestSuite/NetworkAddressRoundTrip"_test = [] { Cases().NetworkAddressRoundTrip(); };
+    "FlatIPConfigurationTestSuite/CIDRParseTest"_test = [] { Cases().CIDRParseTest(); };
+};
+}
 
 bool FlatIPConfigurationTest::Setup()
 {

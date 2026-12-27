@@ -10,9 +10,10 @@
 #include <windows.h>
 #include "Common/Directory.h"
 
-#include <boost/test/unit_test.hpp>
-#include "Common/boost-taef.h"
+import boost.ut;
 
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace Common
 {
@@ -20,200 +21,230 @@ namespace Common
     {
     };
 
-    BOOST_FIXTURE_TEST_SUITE(TestPathsSuite,TestPaths)
+    namespace TestPathsSuite
+    {
+    struct Cases : TestPaths
+    {
+        void TestEscapedCombinePath();
+        void ChangeExtensionTest();
+        void GetDirectoryName();
+        void GetFileName();
+        void GetModuleFileName();
+        void GetFilePathInModuleLocation();
+        void ConvertToNtPathTest();
+        void GetFullPathTest();
+        void GetPathRootTest();
+        void GetDriveLetterTest();
+    };
 
-    BOOST_AUTO_TEST_CASE(TestEscapedCombinePath)
+    void Cases::TestEscapedCombinePath()
     {
 #if !defined(PLATFORM_UNIX)
         std::wstring path1 = L"c:\\Some directory location here\\logDir";
         std::wstring path2 = L"MyFileName.pid";
 
         std::wstring combinedPath = Path::Combine(path1, path2, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"\"c:\\Some directory location here\\logDir\\MyFileName.pid\"");
+        expect(combinedPath == L"\"c:\\Some directory location here\\logDir\\MyFileName.pid\"") << fatal;
 
         combinedPath = Path::Combine(path1, path2, false /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"c:\\Some directory location here\\logDir\\MyFileName.pid");
+        expect(combinedPath == L"c:\\Some directory location here\\logDir\\MyFileName.pid") << fatal;
 
         std::string path1MultiByte = "c:\\Some directory location here\\logDir";
         std::string path2MultiByte = "MyFileName.pid";
 
         std::string combinedPathMultiByte = Path::Combine(path1MultiByte, path2MultiByte, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPathMultiByte == "\"c:\\Some directory location here\\logDir\\MyFileName.pid\"");
+        expect(combinedPathMultiByte == "\"c:\\Some directory location here\\logDir\\MyFileName.pid\"") << fatal;
 
         combinedPathMultiByte = Path::Combine(path1MultiByte, path2MultiByte, false /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPathMultiByte == "c:\\Some directory location here\\logDir\\MyFileName.pid");
+        expect(combinedPathMultiByte == "c:\\Some directory location here\\logDir\\MyFileName.pid") << fatal;
 
         path1 = L"";
         path2 = L"c:\\Some directory location here\\logDir";
         combinedPath = Path::Combine(path1, path2, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"\"c:\\Some directory location here\\logDir\"");
+        expect(combinedPath == L"\"c:\\Some directory location here\\logDir\"") << fatal;
 
         path1 = L"c:\\Some directory location here\\logDir";
         path2 = L"";
         combinedPath = Path::Combine(path1, path2, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"\"c:\\Some directory location here\\logDir\"");
+        expect(combinedPath == L"\"c:\\Some directory location here\\logDir\"") << fatal;
 
         path1 = L"";
         path2 = L"";
         combinedPath = Path::Combine(path1, path2, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"");
+        expect(combinedPath == L"") << fatal;
 #else
 
         std::wstring path1 = L"//Some_directory_location_here//logDir";
         std::wstring path2 = L"MyFileName.pid";
 
         std::wstring combinedPath = Path::Combine(path1, path2, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"\"//Some_directory_location_here//logDir/MyFileName.pid\"");
+        expect(combinedPath == L"\"//Some_directory_location_here//logDir/MyFileName.pid\"") << fatal;
 
         combinedPath = Path::Combine(path1, path2, false /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"//Some_directory_location_here//logDir/MyFileName.pid");
+        expect(combinedPath == L"//Some_directory_location_here//logDir/MyFileName.pid") << fatal;
 
         std::string path1MultiByte = "//Some_directory_location_here//logDir";
         std::string path2MultiByte = "MyFileName.pid";
 
         std::string combinedPathMultiByte = Path::Combine(path1MultiByte, path2MultiByte, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPathMultiByte == "\"//Some_directory_location_here//logDir/MyFileName.pid\"");
+        expect(combinedPathMultiByte == "\"//Some_directory_location_here//logDir/MyFileName.pid\"") << fatal;
 
         combinedPathMultiByte = Path::Combine(path1MultiByte, path2MultiByte, false /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPathMultiByte == "//Some_directory_location_here//logDir/MyFileName.pid");
+        expect(combinedPathMultiByte == "//Some_directory_location_here//logDir/MyFileName.pid") << fatal;
 
         path1 = L"";
         path2 = L"//Some_directory_location_here//logDir";
         combinedPath = Path::Combine(path1, path2, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"\"//Some_directory_location_here//logDir\"");
+        expect(combinedPath == L"\"//Some_directory_location_here//logDir\"") << fatal;
 
         path1 = L"//Some_directory_location_here//logDir";
         path2 = L"";
         combinedPath = Path::Combine(path1, path2, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"\"//Some_directory_location_here//logDir\"");
+        expect(combinedPath == L"\"//Some_directory_location_here//logDir\"") << fatal;
 
         path1 = L"";
         path2 = L"";
         combinedPath = Path::Combine(path1, path2, true /*escapePath*/);
-        VERIFY_IS_TRUE(combinedPath == L"");
+        expect(combinedPath == L"") << fatal;
 
 #endif
     }
 
-    BOOST_AUTO_TEST_CASE(ChangeExtensionTest)
+    void Cases::ChangeExtensionTest()
     {
         std::wstring path;
 
         path = L"c:\\asdfsd\\pr.exe";
         Path::ChangeExtension(path, L".com");
-        VERIFY_IS_TRUE(path == L"c:\\asdfsd\\pr.com");
+        expect(path == L"c:\\asdfsd\\pr.com") << fatal;
 
         path = L"c:\\asdfsd\\pr.exe";
         Path::ChangeExtension(path, L"com");
-        VERIFY_IS_TRUE(path == L"c:\\asdfsd\\pr.com");
+        expect(path == L"c:\\asdfsd\\pr.com") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GetDirectoryName)
+    void Cases::GetDirectoryName()
     {
 #if !defined(PLATFORM_UNIX)
-        VERIFY_IS_TRUE(Path::GetDirectoryName(L"c:\\asdfs\\pr.exe") == L"c:\\asdfs");
-        VERIFY_IS_TRUE(Path::GetDirectoryName(L"\\\\asdfs\\share\\pr.exe") == L"\\\\asdfs\\share");
+        expect(Path::GetDirectoryName(L"c:\\asdfs\\pr.exe") == L"c:\\asdfs") << fatal;
+        expect(Path::GetDirectoryName(L"\\\\asdfs\\share\\pr.exe") == L"\\\\asdfs\\share") << fatal;
 #else
-        VERIFY_IS_TRUE(Path::GetDirectoryName(L"/asdfs/pr.exe") == L"/asdfs");
-        VERIFY_IS_TRUE(Path::GetDirectoryName(L"//asdfs/share/pr.exe") == L"//asdfs/share");
+        expect(Path::GetDirectoryName(L"/asdfs/pr.exe") == L"/asdfs") << fatal;
+        expect(Path::GetDirectoryName(L"//asdfs/share/pr.exe") == L"//asdfs/share") << fatal;
 #endif
     }
 
-    BOOST_AUTO_TEST_CASE(GetFileName)
+    void Cases::GetFileName()
     {
 #if !defined(PLATFORM_UNIX)
-        VERIFY_IS_TRUE(Path::GetFileName(L"c:\\asdfs\\pr.exe") == L"pr.exe");
-        VERIFY_IS_TRUE(Path::GetFileName(L"\\\\asdfs\\share\\pr.exe") == L"pr.exe");
+        expect(Path::GetFileName(L"c:\\asdfs\\pr.exe") == L"pr.exe") << fatal;
+        expect(Path::GetFileName(L"\\\\asdfs\\share\\pr.exe") == L"pr.exe") << fatal;
 
-        VERIFY_IS_TRUE(Path::GetFileNameWithoutExtension(L"c:\\asdfs\\pr.exe") == L"pr");
-        VERIFY_IS_TRUE(Path::GetFileNameWithoutExtension(L"\\\\asdfs\\share\\pr.exe") == L"pr");
+        expect(Path::GetFileNameWithoutExtension(L"c:\\asdfs\\pr.exe") == L"pr") << fatal;
+        expect(Path::GetFileNameWithoutExtension(L"\\\\asdfs\\share\\pr.exe") == L"pr") << fatal;
 #else
-        VERIFY_IS_TRUE(Path::GetFileName(L"/asdfs/pr.exe") == L"pr.exe");
-        VERIFY_IS_TRUE(Path::GetFileName(L"//asdfs/share/pr.exe") == L"pr.exe");
+        expect(Path::GetFileName(L"/asdfs/pr.exe") == L"pr.exe") << fatal;
+        expect(Path::GetFileName(L"//asdfs/share/pr.exe") == L"pr.exe") << fatal;
 
-        VERIFY_IS_TRUE(Path::GetFileNameWithoutExtension(L"/asdfs/pr.exe") == L"pr");
-        VERIFY_IS_TRUE(Path::GetFileNameWithoutExtension(L"//asdfs/share/pr.exe") == L"pr");
+        expect(Path::GetFileNameWithoutExtension(L"/asdfs/pr.exe") == L"pr") << fatal;
+        expect(Path::GetFileNameWithoutExtension(L"//asdfs/share/pr.exe") == L"pr") << fatal;
 #endif
     }
 
-    BOOST_AUTO_TEST_CASE(GetModuleFileName)
+    void Cases::GetModuleFileName()
     {
         std::wstring path = Path::GetModuleLocation(NULL);
 
         WCHAR buffer[1024];
-        VERIFY_IS_TRUE(::GetModuleFileName(NULL, buffer, ARRAYSIZE(buffer)) != 0);
-        VERIFY_IS_TRUE(path == buffer);
+        expect(::GetModuleFileName(NULL, buffer, ARRAYSIZE(buffer)) != 0) << fatal;
+        expect(path == buffer) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GetFilePathInModuleLocation)
+    void Cases::GetFilePathInModuleLocation()
     {
         const std::wstring filename = L"hello.txt";
         std::wstring path = Path::GetModuleLocation(NULL);
 
         WCHAR buffer[1024];
-        VERIFY_IS_TRUE(::GetModuleFileName(NULL, buffer, ARRAYSIZE(buffer)) != 0);
+        expect(::GetModuleFileName(NULL, buffer, ARRAYSIZE(buffer)) != 0) << fatal;
         ::PathRemoveFileSpec(buffer);
 
         WCHAR bufferCombined[1024];
         ::PathCombine(bufferCombined, buffer, filename.c_str());
 
         std::wstring pathInModuleLocation = Path::GetFilePathInModuleLocation(NULL, filename);
-        VERIFY_IS_TRUE(pathInModuleLocation == bufferCombined);
+        expect(pathInModuleLocation == bufferCombined) << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(ConvertToNtPathTest)
+    void Cases::ConvertToNtPathTest()
     {
 #if !defined(PLATFORM_UNIX)
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"D:\\path") == L"\\\\?\\D:\\path");
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"\\\\server\\share") == L"\\\\?\\UNC\\server\\share");
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"D:\\path\\\\abc") == L"\\\\?\\D:\\path\\abc");
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"\\\\?\\D:\\path") == L"\\\\?\\D:\\path");
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"path") == L"path");
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"D:\\path\\..\\abc") == L"D:\\path\\..\\abc");
+        expect(Path::ConvertToNtPath(L"D:\\path") == L"\\\\?\\D:\\path") << fatal;
+        expect(Path::ConvertToNtPath(L"\\\\server\\share") == L"\\\\?\\UNC\\server\\share") << fatal;
+        expect(Path::ConvertToNtPath(L"D:\\path\\\\abc") == L"\\\\?\\D:\\path\\abc") << fatal;
+        expect(Path::ConvertToNtPath(L"\\\\?\\D:\\path") == L"\\\\?\\D:\\path") << fatal;
+        expect(Path::ConvertToNtPath(L"path") == L"path") << fatal;
+        expect(Path::ConvertToNtPath(L"D:\\path\\..\\abc") == L"D:\\path\\..\\abc") << fatal;
 #else
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"//server/share") == L"//server/share");
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"/path/abc") == L"/path/abc");
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"path/abc") == L"path/abc");
-        VERIFY_IS_TRUE(Path::ConvertToNtPath(L"path") == L"path");
+        expect(Path::ConvertToNtPath(L"//server/share") == L"//server/share") << fatal;
+        expect(Path::ConvertToNtPath(L"/path/abc") == L"/path/abc") << fatal;
+        expect(Path::ConvertToNtPath(L"path/abc") == L"path/abc") << fatal;
+        expect(Path::ConvertToNtPath(L"path") == L"path") << fatal;
 #endif
     }
 
-    BOOST_AUTO_TEST_CASE(GetFullPathTest)
+    void Cases::GetFullPathTest()
     {
         std::wstring workingDirectory = L"test";
         std::wstring fullPath = Path::Combine(Directory::GetCurrentDirectory(), workingDirectory);
-        VERIFY_IS_TRUE(Path::GetFullPath(workingDirectory) == fullPath);
+        expect(Path::GetFullPath(workingDirectory) == fullPath) << fatal;
 
 #if !defined(PLATFORM_UNIX)
-        VERIFY_IS_TRUE(Path::GetFullPath(L"c:\\test\\") == L"c:\\test");
-        VERIFY_IS_TRUE(Path::GetFullPath(L"c:\\test\\\\") == L"c:\\test");
+        expect(Path::GetFullPath(L"c:\\test\\") == L"c:\\test") << fatal;
+        expect(Path::GetFullPath(L"c:\\test\\\\") == L"c:\\test") << fatal;
 #else
-        VERIFY_IS_TRUE(Path::GetFullPath(L"./test") == fullPath);
-        VERIFY_IS_TRUE(Path::GetFullPath(L"test") == fullPath);
-        VERIFY_IS_TRUE(Path::GetFullPath(L"/home/test") == L"/home/test");
+        expect(Path::GetFullPath(L"./test") == fullPath) << fatal;
+        expect(Path::GetFullPath(L"test") == fullPath) << fatal;
+        expect(Path::GetFullPath(L"/home/test") == L"/home/test") << fatal;
 #endif
     }
 
 // Tests for apis implemented only on Windows
 #if !defined(PLATFORM_UNIX)
-    BOOST_AUTO_TEST_CASE(GetPathRootTest)
+    void Cases::GetPathRootTest()
     {
-        VERIFY_IS_TRUE(Path::GetPathRoot(L"c:") == L"c:");
-        VERIFY_IS_TRUE(Path::GetPathRoot(L"d:\\") == L"d:");
-        VERIFY_IS_TRUE(Path::GetPathRoot(L"e:\\test") == L"e:");
-        VERIFY_IS_TRUE(Path::GetPathRoot(L"F:\\test\\") == L"F:");
+        expect(Path::GetPathRoot(L"c:") == L"c:") << fatal;
+        expect(Path::GetPathRoot(L"d:\\") == L"d:") << fatal;
+        expect(Path::GetPathRoot(L"e:\\test") == L"e:") << fatal;
+        expect(Path::GetPathRoot(L"F:\\test\\") == L"F:") << fatal;
     }
 
-    BOOST_AUTO_TEST_CASE(GetDriveLetterTest)
+    void Cases::GetDriveLetterTest()
     {
-        VERIFY_IS_TRUE(Path::GetDriveLetter(L"c:") == L'c');
-        VERIFY_IS_TRUE(Path::GetDriveLetter(L"d:\\") == L'd');
-        VERIFY_IS_TRUE(Path::GetDriveLetter(L"e:\\test") == L'e');
-        VERIFY_IS_TRUE(Path::GetDriveLetter(L"F:\\test\\") == L'F');
-        VERIFY_IS_TRUE(Path::GetDriveLetter(L"\\") == NULL);
-        VERIFY_IS_TRUE(Path::GetDriveLetter(L"") == NULL);
+        expect(Path::GetDriveLetter(L"c:") == L'c') << fatal;
+        expect(Path::GetDriveLetter(L"d:\\") == L'd') << fatal;
+        expect(Path::GetDriveLetter(L"e:\\test") == L'e') << fatal;
+        expect(Path::GetDriveLetter(L"F:\\test\\") == L'F') << fatal;
+        expect(Path::GetDriveLetter(L"\\") == NULL) << fatal;
+        expect(Path::GetDriveLetter(L"") == NULL) << fatal;
     }
 #endif
 
-    BOOST_AUTO_TEST_SUITE_END()
+    static const boost::ut::suite<"TestPathsSuite"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "TestPathsSuite/TestEscapedCombinePath"_test = [] { Cases().TestEscapedCombinePath(); };
+        "TestPathsSuite/ChangeExtensionTest"_test = [] { Cases().ChangeExtensionTest(); };
+        "TestPathsSuite/GetDirectoryName"_test = [] { Cases().GetDirectoryName(); };
+        "TestPathsSuite/GetFileName"_test = [] { Cases().GetFileName(); };
+        "TestPathsSuite/GetModuleFileNameW"_test = [] { Cases().GetModuleFileName(); };
+        "TestPathsSuite/GetFilePathInModuleLocation"_test = [] { Cases().GetFilePathInModuleLocation(); };
+        "TestPathsSuite/ConvertToNtPathTest"_test = [] { Cases().ConvertToNtPathTest(); };
+        "TestPathsSuite/GetFullPathTest"_test = [] { Cases().GetFullPathTest(); };
+#if !defined(PLATFORM_UNIX)
+        "TestPathsSuite/GetPathRootTest"_test = [] { Cases().GetPathRootTest(); };
+        "TestPathsSuite/GetDriveLetterTest"_test = [] { Cases().GetDriveLetterTest(); };
+#endif
+    };
+    }
 } // end namespace Common

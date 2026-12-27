@@ -1294,7 +1294,8 @@ namespace Store
                             retryRemaining,
                             operationLsn);
 
-                        Sleep(StoreConfig::GetConfig().SecondaryApplyRetryDelayMilliseconds);
+                        auto delay = static_cast<std::uint32_t>(StoreConfig::GetConfig().SecondaryApplyRetryDelayMilliseconds);
+                        std::this_thread::sleep_for(std::chrono::milliseconds(delay));
                     }
                     else
                     {

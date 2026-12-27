@@ -6,8 +6,11 @@
 #include "Test.Utility.ReaderTypes.h"
 #include "Utility.SystemServiceHelper.h"
 
-import std;
+import boost.ut;
 import opensf.common.tracing;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 using namespace std;
 using namespace Common;
@@ -67,16 +70,25 @@ protected:
         SystemServiceHelper::HostType::Enum expectedHostType,
         SystemServiceHelper::ServiceType::Enum expectedServiceType)
     {
-        VERIFY_ARE_EQUAL(expectedHostType, Utility2::SystemServiceHelper::GetHostType(ftDesc, serviceDesc.ApplicationName));
-        VERIFY_ARE_EQUAL(expectedServiceType, Utility2::SystemServiceHelper::GetServiceType(serviceDesc.Name));
+        expect(expectedHostType == Utility2::SystemServiceHelper::GetHostType(ftDesc, serviceDesc.ApplicationName)) << fatal;
+        expect(expectedServiceType == Utility2::SystemServiceHelper::GetServiceType(serviceDesc.Name)) << fatal;
     }
 };
 
-BOOST_AUTO_TEST_SUITE(Unit)
+namespace Unit
+{
 
-BOOST_FIXTURE_TEST_SUITE(TestSystemServiceHelperSuite,TestSystemServiceHelper)
+namespace TestSystemServiceHelperSuite
+{
+struct Cases : TestSystemServiceHelper
+{
+    void FMService();
+    void AdHocService();
+    void RMService();
+    void UserService();
+};
 
-BOOST_AUTO_TEST_CASE(FMService)
+void Cases::FMService()
 {
     TestHelper(
         GetFMFTDescription(),
@@ -85,7 +97,7 @@ BOOST_AUTO_TEST_CASE(FMService)
         SystemServiceHelper::ServiceType::System);
 }
 
-BOOST_AUTO_TEST_CASE(AdHocService)
+void Cases::AdHocService()
 {
     TestHelper(
         GetOtherFTDescription(),
@@ -94,7 +106,7 @@ BOOST_AUTO_TEST_CASE(AdHocService)
         SystemServiceHelper::ServiceType::User);
 }
 
-BOOST_AUTO_TEST_CASE(RMService)
+void Cases::RMService()
 {
     TestHelper(
         GetRMFTDescription(),
@@ -103,7 +115,7 @@ BOOST_AUTO_TEST_CASE(RMService)
         SystemServiceHelper::ServiceType::System);
 }
 
-BOOST_AUTO_TEST_CASE(UserService)
+void Cases::UserService()
 {
     TestHelper(
         GetOtherFTDescription(),
@@ -112,7 +124,15 @@ BOOST_AUTO_TEST_CASE(UserService)
         SystemServiceHelper::ServiceType::User);
 }
 
-BOOST_AUTO_TEST_SUITE_END()
+static const boost::ut::suite<"Unit/TestSystemServiceHelperSuite"> tests = []
+{
+    using boost::ut::operator""_test;
+    "Unit/TestSystemServiceHelperSuite/FMService"_test = [] { Cases().FMService(); };
+    "Unit/TestSystemServiceHelperSuite/AdHocService"_test = [] { Cases().AdHocService(); };
+    "Unit/TestSystemServiceHelperSuite/RMService"_test = [] { Cases().RMService(); };
+    "Unit/TestSystemServiceHelperSuite/UserService"_test = [] { Cases().UserService(); };
+};
+}
 
 
-BOOST_AUTO_TEST_SUITE_END()
+}
