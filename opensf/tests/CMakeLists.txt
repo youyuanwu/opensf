@@ -34,6 +34,9 @@ add_opensf_test(Os 15 opensf::os_module)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_opensf_test(StructuredTrace 15 FabricCommonStatic SystemServices FabricResources)
     target_link_options(OpenSF.StructuredTrace.Test PRIVATE "LINKER:--wrap=TraceWrapperBinaryStructured")
+    add_sf_test(OpenSF.ServiceHost.Test CUSTOM_MAIN common/ServiceHost.Linux.Test.cpp
+        CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+    target_link_libraries(OpenSF.ServiceHost.Test PRIVATE SfServiceHost)
 endif()
 
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
@@ -42,7 +45,7 @@ target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
-add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN NO_PAL common/CommonPrimitives.Test.cpp
+add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN common/CommonPrimitives.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 add_sf_test(OpenSF.DnsWire.Test CUSTOM_MAIN dns/Wire.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")

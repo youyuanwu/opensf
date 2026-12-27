@@ -4,12 +4,13 @@
 // ------------------------------------------------------------
 
 #include "DnsHostTypes.h"
-#include <chrono>
-#include <thread>
+#include "Common/ProcessTerminationService.h"
 #include "FabricTracer.h"
 #include "FabricDnsService.h"
 #include "FabricDnsServiceFactory.h"
 #include "Constants.h"
+
+import std;
 
 using namespace DNS;
 
@@ -29,14 +30,7 @@ BOOLEAN FailFastHandler(
         KMemRef(static_cast<ULONG>(0), (PVOID)file),
         line);
 
-    // Terminate the process if the control is given back to us
-    //
-    TerminateProcess(GetCurrentProcess(), 1);
-
-    // TerminateProcess is asynchronous. So wait here until our thread is killed by process teardown.
-    Sleep(INFINITE);
-
-    return FALSE;
+    Common::ProcessTerminationService::ExitWithCode(1);
 }
 
 int main(int argc, char** argv)

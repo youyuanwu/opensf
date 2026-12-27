@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessInfo.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/RealConsole.Linux.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/StackTrace.h"
@@ -50,7 +51,7 @@ void TraceErrorAndExitProcess(string const error, UINT exitCode)
     else
     {
         Trace.WriteError(TraceTag, "{0}", error);
-        ExitProcess(exitCode);
+        ProcessTerminationService::ExitWithCode(exitCode);
     }
 }
 
@@ -197,36 +198,24 @@ void EnableSynchronizeAccessToEveryone()
 #endif
 }
 
-BOOL CtrlHandler( DWORD fdwCtrlType ) 
-{ 
-    switch( fdwCtrlType ) 
-    { 
-        // Handle the CTRL-C signal. 
-    case CTRL_C_EVENT: 
+#if !defined(PLATFORM_UNIX)
+BOOL WINAPI CtrlHandler(DWORD fdwCtrlType)
+{
+    switch (fdwCtrlType)
+    {
+    case CTRL_C_EVENT:
         console.WriteLine(FabricServiceResource::GetResources().CtrlC);
-        CloseFabricNode();
-#if defined(PLATFORM_UNIX)
-        ExitProcess(ERROR_SUCCESS);
-#else
-        ExitProcess(ERROR_CONTROL_C_EXIT);
-#endif
-
-        // Pass other signals to the next handler.
-    case CTRL_BREAK_EVENT: 
+        break;
+    case CTRL_BREAK_EVENT:
         console.WriteLine(FabricServiceResource::GetResources().CtrlBreak);
-        CloseFabricNode();
-#if defined(PLATFORM_UNIX)
-        ExitProcess(ERROR_SUCCESS);
+        break;
+    default:
+        return FALSE;
+    }
+    CloseFabricNode();
+    ProcessTerminationService::ExitWithCode(ERROR_CONTROL_C_EXIT);
+}
 #else
-        ExitProcess(ERROR_CONTROL_C_EXIT);
-#endif
-
-    default: 
-        return FALSE; 
-    } 
-} 
-
-#if defined(PLATFORM_UNIX)
 void terminatewithtrace()
 {
     StackTrace stackTrace;
@@ -238,14 +227,15 @@ void terminatewithtrace()
 
 #if !defined(PLATFORM_UNIX)
 int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
+{
+    HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
 #else
 int main(int argc, char* argv[])
-#endif
 {
+#endif
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(argv);
 
-    HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
     CommonConfig::GetConfig(); // load configuration
 
     Hosting2::LeaseMonitor::DisableIpcLeasePolling();
@@ -270,7 +260,7 @@ int main(int argc, char* argv[])
         }
 
 #if !defined(PLATFORM_UNIX)
-        SetConsoleCtrlHandler((PHANDLER_ROUTINE)CtrlHandler, true);
+        SetConsoleCtrlHandler(CtrlHandler, true);
         wchar_t singleChar;
         wcin.getline(&singleChar, 1);
 #else

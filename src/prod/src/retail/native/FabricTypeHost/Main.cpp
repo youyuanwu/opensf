@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/RealConsole.Linux.h"
+#include "Common/ProcessTerminationService.h"
 #include "StatelessHostTypes.h"
 #if defined(PLATFORM_UNIX)
 #include "retail/native/ShutdownSignal.h"
@@ -106,27 +107,14 @@ bool ParseArguments(__in int argc, __in_ecount(argc) wchar_t* argv[], __out vect
 	return !typesToHost.empty();
 }
 
-BOOL CtrlHandler(DWORD fdwCtrlType)
+BOOL WINAPI CtrlHandler(DWORD fdwCtrlType)
 {
     switch (fdwCtrlType)
     {
-        // Handle the CTRL-C signal. 
     case CTRL_C_EVENT:
-        CloseServiceHost();
-#if defined(PLATFORM_UNIX)
-        ExitProcess(ERROR_SUCCESS);
-#else
-        ExitProcess(ERROR_CONTROL_C_EXIT);
-#endif
-
-        // Pass other signals to the next handler.
     case CTRL_BREAK_EVENT:
         CloseServiceHost();
-#if defined(PLATFORM_UNIX)
-        ExitProcess(ERROR_SUCCESS);
-#else
-        ExitProcess(ERROR_CONTROL_C_EXIT);
-#endif
+        ProcessTerminationService::ExitWithCode(ERROR_CONTROL_C_EXIT);
 
     default:
         return FALSE;
@@ -146,7 +134,7 @@ int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
     host_ = make_shared<StatelessServiceTypeHost>(move(typesToHost));
     success = OpenServiceHost();
     if (!success) return -1;
-    SetConsoleCtrlHandler((PHANDLER_ROUTINE)CtrlHandler, true);
+    SetConsoleCtrlHandler(CtrlHandler, true);
 
     wchar_t singleChar;
     wcin.getline(&singleChar, 1);
@@ -202,8 +190,6 @@ bool ParseArguments(__in int argc, char* argv[], __out vector<wstring> & typesTo
 
 int main(int argc, char* argv[])
 {
-    HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
-
     ::FabricDisableIpcLeasing(); 
 
     vector<wstring> typesToHost;

@@ -10,6 +10,7 @@
 #include "Hosting2/HostedServiceTypes.h"
 #include "Common/TraceSession.h"
 #include "Common/Service.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/RealConsole.Linux.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
@@ -43,6 +44,7 @@ static RealConsole console;
 #if !defined(PLATFORM_UNIX)
 int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
 {
+    HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
 #else
 int main(int argc, char* argva[])
 {
@@ -68,8 +70,6 @@ int main(int argc, char* argva[])
         argv[argv_num] = 0;
     }
 #endif
-    HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
-
     try
     {
         Common::StringCollection args(argv, argv+argc);
@@ -180,7 +180,7 @@ static void WaitAndStop(FabricActivatorService & service)
     service.OnStop(true);
     if (!notified)
     {
-        ::ExitProcess(EXIT_FAILURE);
+        ProcessTerminationService::ExitWithCode(EXIT_FAILURE);
     }
 }
 #endif

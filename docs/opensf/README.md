@@ -882,20 +882,27 @@ the affected counts. This guard is separate from the PAL symbol audit.
 ## Removing the SF PAL runtime
 
 After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
-CI rejects any direct PAL reference in the audited archives. The check
-compares undefined references in each static archive under `lib/` with strong
-global definitions in `libPal.a`. It counts references even when another
-archive member provides a weak fallback. It does not measure header usage.
+CI rejects direct PAL references in static archives under `lib/` and in
+objects linked directly into product executables and shared libraries.
+The check compares undefined references with strong global definitions in
+`libPal.a`. It counts references even when another archive member provides
+a weak fallback. It does not measure header usage.
 
 Archives listed in `REQUIRED_ARCHIVES` in [check_pal.py](../../opensf/tools/check_pal.py)
 must also be present. Common uses the generated `FabricUUID` and
 `InternalFabricUUID` archives for SF interface IDs and `__uuidof` for XmlLite.
-Weak ID definitions are not covered by the strong-symbol check, so CI separately
-checks that the following libraries and tests link without `libPal.a`:
+Weak ID definitions are not covered by the strong-symbol check, so CI also
+checks the actual Ninja link inputs. No retail binary, SDK library or sample
+links `libPal.a`. Configuring with `-DBUILD_TESTING=OFF` omits the PAL
+runtime target entirely. Only tests listed in `PAL_TESTS` may link it. Keep `Pal`
+out of `SF_BASE_ARCHIVES`; remove the explicit `RESCAN Pal` and the test's
+allowlist entry together when migrating the last call in a suite.
+
+For a focused check of the runtime and service-host boundaries:
 
 ```sh
-cmake --build --preset linux-dev --target FabricCommon FabricRuntimeShared SerializationRoundTrip KTimerAwaitableTest OpenSF.CommonPrimitives.Test OpenSF.Os.Test OpenSF.StructuredTrace.Test
-ctest --preset linux-dev -R '^(SerializationRoundTrip|KTimerAwaitable|OpenSF\.(CommonPrimitives|Os|StructuredTrace)\.Test)$'
+cmake --build --preset linux-dev --target FabricCommon FabricRuntimeShared OpenSF.ServiceHost.Test OpenSF.StructuredTrace.Test
+ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
 ```
 
 `check_pal.py --snapshot` prints only direct references and should be empty.
@@ -925,6 +932,11 @@ environment. `ProcessWait` handles child exits. Use
 `ProcessTerminationService::ExitWithCode` for a requested process exit so
 concurrent callers do not run exit handlers twice. `ProcessUtility::GetThreadId`
 supplies native thread IDs for traces, lock diagnostics and thread-error messages.
+FabricGateway follows the node's `ShutdownSignal` pattern: signal handlers
+only post a semaphore and the main thread closes the gateway. FabricCSS,
+FabricRM and FileStoreService share a platform-selected `SfServiceHost`
+adapter. On Linux, SIGINT and SIGTERM request a clean exit (0); a service
+factory signaling its failure event wakes the same wait and returns 2.
 File APIs still store translated SF error numbers in
 `errno`; do not translate those a second time.
 

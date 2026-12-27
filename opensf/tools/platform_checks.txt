@@ -304,8 +304,8 @@ src/prod/src/retail/native/FabricCommon/lib/TraceTemplates.Linux.c 1
 src/prod/src/retail/native/FabricGateway/Main.cpp 4
 src/prod/src/retail/native/FabricImageStore/dll/dllmain.cpp 1
 src/prod/src/retail/native/FabricRM/Main.cpp 2
-src/prod/src/retail/native/FabricService/Main.cpp 10
-src/prod/src/retail/native/FabricTypeHost/Main.cpp 4
+src/prod/src/retail/native/FabricService/Main.cpp 8
+src/prod/src/retail/native/FabricTypeHost/Main.cpp 2
 src/prod/src/retail/native/FileStoreService/Main.cpp 4
 src/prod/src/retail/native/fabrichost/FabricActivatorService.cpp 2
 src/prod/src/retail/native/fabrichost/Main.cpp 8

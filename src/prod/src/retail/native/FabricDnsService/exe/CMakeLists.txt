@@ -15,9 +15,9 @@ set(LINUX_SOURCES
 )
 
 if(BUILD_SF_NATIVE)
-    # The UUID archives and PAL already provide the IID and trace symbols in stdafx.cpp.
+    # The UUID archives and FabricCommon provide the IID and trace symbols in stdafx.cpp.
     add_executable(FabricDnsService ${LINUX_SOURCES})
-    set_source_files_properties(../FabricData.cpp ../FabricDnsService.cpp ../FabricTracer.cpp
+    set_source_files_properties(../FabricData.cpp ../FabricDnsService.cpp ../FabricTracer.cpp ../main.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
     configure_sf_service_executable(FabricDnsService FabricDnsService DnsService DnsServiceConfig
         FabricUUID InternalFabricUUID)

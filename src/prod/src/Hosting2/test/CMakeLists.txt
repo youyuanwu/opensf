@@ -6,7 +6,7 @@ if(BUILD_SF_NATIVE)
         ../CodePackageAcivationContext.Test.cpp
         ../FlatIPConfiguration.Test.cpp
         ../ReservationManager.Test.cpp
-        RESCAN FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue
+        RESCAN Pal FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue
             ${SF_HOSTING_TEST_ARCHIVES})
     add_dependencies(Hosting2.Test Hosting2.TestProcess)
     target_link_libraries(Hosting2.Test PRIVATE ServiceModel SfHostingGuest SfHostingNetwork)

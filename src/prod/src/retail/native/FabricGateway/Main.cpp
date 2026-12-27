@@ -16,10 +16,14 @@
 #include "resources/Resources.h"
 #include "Common/WaitHandle.h"
 #include "Common/ProcessUtility.h"
+#include "Common/ProcessTerminationService.h"
 #include "FabricGateway/FabricGateway.h"
 #include "FabricGatewayResource.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/Throttle.h"
+#if defined(PLATFORM_UNIX)
+#include "retail/native/ShutdownSignal.h"
+#endif
 
 import std;
 import opensf.common.tracing;
@@ -42,7 +46,7 @@ void TraceErrorAndExitProcess(string const error, UINT exitCode)
     console.WriteLine(error);
 
     Trace.WriteError(TraceTag, "{0}", error);
-    ExitProcess(exitCode);
+    ProcessTerminationService::ExitWithCode(exitCode);
 }
 
 ErrorCode OnOpenComplete(AsyncOperationSPtr const & operation)
@@ -138,38 +142,27 @@ void CloseGateway()
     console.WriteLine(FabricGatewayResource::GetResources().Closed);
 }
 
-BOOL CtrlHandler( DWORD fdwCtrlType ) 
-{ 
-    switch( fdwCtrlType ) 
-    { 
-        // Handle the CTRL-C signal. 
-    case CTRL_C_EVENT: 
+#if !defined(PLATFORM_UNIX)
+BOOL WINAPI CtrlHandler(DWORD fdwCtrlType)
+{
+    switch (fdwCtrlType)
+    {
+    case CTRL_C_EVENT:
         console.WriteLine(FabricGatewayResource::GetResources().CtrlC);
-        CloseGateway();
-#if defined(PLATFORM_UNIX)
-        ExitProcess(ERROR_SUCCESS);
-#else
-        ExitProcess(ERROR_CONTROL_C_EXIT);
-#endif
-
-        // Pass other signals to the next handler.
-    case CTRL_BREAK_EVENT: 
+        break;
+    case CTRL_BREAK_EVENT:
         console.WriteLine(FabricGatewayResource::GetResources().CtrlBreak);
-        CloseGateway();
-#if defined(PLATFORM_UNIX)
-        ExitProcess(ERROR_SUCCESS);
-#else
-        ExitProcess(ERROR_CONTROL_C_EXIT);
+        break;
+    default:
+        return FALSE;
+    }
+    CloseGateway();
+    ProcessTerminationService::ExitWithCode(ERROR_CONTROL_C_EXIT);
+}
 #endif
-
-    default: 
-        return FALSE; 
-    } 
-} 
 
 int main(int argc, __in_ecount(argc) char* argv[])
 {
-    HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
     CommonConfig::GetConfig(); // load configuration
 
     try
@@ -187,17 +180,25 @@ int main(int argc, __in_ecount(argc) char* argv[])
             args.push_back(wstring(argv[i], argv[i] + strlen(argv[i])));
         }
         
-        OpenGateway(args[1]);
-
-        SetConsoleCtrlHandler((PHANDLER_ROUTINE)CtrlHandler, true);
 #if !defined(PLATFORM_UNIX)
+        HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
+        OpenGateway(args[1]);
+        SetConsoleCtrlHandler(CtrlHandler, true);
         wchar_t singleChar;
         wcin.getline(&singleChar, 1);
 #else
-        do
+        if (!ShutdownSignal::Install())
         {
-            pause();
-        } while(errno == EINTR);
+            std::perror("FabricGateway shutdown handler");
+            return EXIT_FAILURE;
+        }
+        OpenGateway(args[1]);
+        if (!ShutdownSignal::Wait())
+        {
+            std::perror("FabricGateway shutdown wait");
+            CloseGateway();
+            return EXIT_FAILURE;
+        }
 #endif
 
         CloseGateway();

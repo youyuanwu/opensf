@@ -17,7 +17,7 @@ set(TRANSPORT_TEST_SOURCES
   )
 
 if(BUILD_SF_NATIVE)
-    add_sf_test(Transport.Test LOAD_CONFIG ${TRANSPORT_TEST_SOURCES})
+    add_sf_test(Transport.Test LOAD_CONFIG ${TRANSPORT_TEST_SOURCES} RESCAN Pal)
     set_tests_properties(Transport.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts)
     return()
 endif()

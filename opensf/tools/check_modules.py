@@ -33,7 +33,7 @@ REQUIRED_TARGETS = {
     "objects_ManagementRepairManager", "objects_TestHooks", "objects_AadWrapperServer",
     "objects_NetworkInventoryManager", "objects_DnsService", "objects_ResourceManager",
     "objects_CentralSecretService",
-    "objects_ServiceGroup", "ServiceGroup.Test", "Lease.Test", "SfTestHost",
+    "objects_ServiceGroup", "ServiceGroup.Test", "Lease.Test", "SfTestHost", "SfServiceHost",
     "objects_Communication", "objects_FabricGateway", "objects_FabricNode",
     "objects_ManagementCommon", "objects_ManagementSubsystem", "ClusterManager.SingleNode.Test",
     "objects_FaultAnalysisService", "objects_UpgradeOrchestrationService",

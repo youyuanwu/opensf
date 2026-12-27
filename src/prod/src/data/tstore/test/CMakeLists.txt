@@ -12,7 +12,7 @@ if(BUILD_SF_NATIVE)
         ../Store.Backup.Test.cpp
         ../MockTransactionalReplicator.cpp
         ../MockStateManager.cpp
-        ../TestTransactionContext.cpp)
+        ../TestTransactionContext.cpp RESCAN Pal)
     set_target_properties(tstore.test PROPERTIES
         CXX_COMPILER_LAUNCHER "")
     target_link_libraries(tstore.test PRIVATE TStore data.testcommon)
