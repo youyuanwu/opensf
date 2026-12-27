@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstring>
 #include <map>
 #include <stddef.h>
 #include <stdexcept>
 #include <string>
-#include <string.h>
 #include <vector>
 #include <evntprov.h>
 #include "Common/IntegerTypes.h"
@@ -223,7 +223,7 @@ namespace Common
             static_assert(is_blittable<T>::value, "Event field can not be copied");
 
             void* buffer = GetBuffer(sizeof(T));
-            memcpy_s(buffer, sizeof(T), &t, sizeof(T));
+            std::memcpy(buffer, &t, sizeof(T));
             SetEventData(buffer, sizeof(T));
         }
 
@@ -232,36 +232,6 @@ namespace Common
         {
             int64 elapsed = timespan.TotalMilliseconds();
             WriteCopy<int64>(elapsed);
-        }
-
-        template <>
-        void WriteCopy<std::string>(std::string const & t)
-        {
-            size_t length = t.length();
-            if (length > MaxStringSize)
-            {
-                length = MaxStringSize;
-            }
-            size_t size = length + 1;
-            char* buffer = static_cast<char*>(GetBuffer(size));
-            memcpy_s(buffer, size, t.c_str(), length);
-            buffer[length] = 0;
-            SetEventData(buffer, size);
-        }
-
-        template <>
-        void WriteCopy<std::wstring>(std::wstring const & t)
-        {
-            size_t length = t.length();
-            if (length > MaxUnicodeStringSize)
-            {
-                length = MaxUnicodeStringSize;
-            }
-            size_t size = (length + 1) << 1;
-            wchar_t* buffer = static_cast<wchar_t*>(GetBuffer(size));
-            memcpy_s(buffer, size, t.c_str(), size - 2);
-            buffer[length] = 0;
-            SetEventData(buffer, size);
         }
 #pragma endregion
 
@@ -279,4 +249,10 @@ namespace Common
         char* externalBuffer_;
         char buffer_[BufferSize];
     };
+
+    template <>
+    void TraceEventContext::WriteCopy<std::string>(std::string const & value);
+
+    template <>
+    void TraceEventContext::WriteCopy<std::wstring>(std::wstring const & value);
 }

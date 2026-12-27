@@ -365,6 +365,7 @@ if(BUILD_SF_NATIVE)
         ../RealConsole.Linux.cpp
         ../RegistryKeyLinux.cpp
         ../RwLock.cpp
+        ../ScopedHeap.cpp
         ../SecureString.cpp
         ../SecurityConfig.cpp
         ../SecurityPrincipalHelper.cpp

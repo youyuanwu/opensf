@@ -148,4 +148,44 @@ namespace Common
     }
 
     BOOST_AUTO_TEST_SUITE_END()
+
+    BOOST_AUTO_TEST_SUITE(TraceEventContextTests)
+
+    BOOST_AUTO_TEST_CASE(GrowingTraceBufferPreservesEarlierFields)
+    {
+        TraceEventContext context(3);
+        std::string const borrowed = "borrowed";
+        std::string const first(TraceEventContext::BufferSize, 'a');
+        std::wstring wide(TraceEventContext::MaxUnicodeStringSize + 1, L'\u03a9');
+        context.Write(borrowed);
+        context.WriteCopy(first);
+        context.WriteCopy(wide);
+
+        auto fields = context.GetEvents();
+        BOOST_REQUIRE(reinterpret_cast<void const *>(fields[0].Ptr) == borrowed.c_str());
+        BOOST_REQUIRE_EQUAL(fields[1].Size, first.size() + 1);
+        BOOST_REQUIRE(std::memcmp(reinterpret_cast<void const *>(fields[1].Ptr), first.c_str(), fields[1].Size) == 0);
+        wide.resize(TraceEventContext::MaxUnicodeStringSize);
+        BOOST_REQUIRE_EQUAL(fields[2].Size, (wide.size() + 1) * sizeof(wchar_t));
+        BOOST_REQUIRE(std::memcmp(reinterpret_cast<void const *>(fields[2].Ptr), wide.c_str(), fields[2].Size) == 0);
+    }
+
+    BOOST_AUTO_TEST_CASE(CopiedStringsAreBoundedAndNullTerminated)
+    {
+        TraceEventContext context(3);
+        context.WriteCopy(std::string());
+        context.WriteCopy(std::wstring());
+        context.WriteCopy(std::string(TraceEventContext::MaxStringSize + 1, 'x'));
+
+        auto fields = context.GetEvents();
+        BOOST_REQUIRE_EQUAL(fields[0].Size, 1u);
+        BOOST_REQUIRE_EQUAL(fields[1].Size, 2u);
+        BOOST_REQUIRE(std::memcmp(reinterpret_cast<void const *>(fields[0].Ptr), "", 1) == 0);
+        BOOST_REQUIRE(std::memcmp(reinterpret_cast<void const *>(fields[1].Ptr), L"", 2) == 0);
+        std::string const expected(TraceEventContext::MaxStringSize, 'x');
+        BOOST_REQUIRE_EQUAL(fields[2].Size, expected.size() + 1);
+        BOOST_REQUIRE(std::memcmp(reinterpret_cast<void const *>(fields[2].Ptr), expected.c_str(), fields[2].Size) == 0);
+    }
+
+    BOOST_AUTO_TEST_SUITE_END()
 }
