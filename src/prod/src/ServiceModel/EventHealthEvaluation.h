@@ -36,13 +36,13 @@ namespace ServiceModel
         virtual std::wstring GetUnhealthyEvaluationDescription(std::wstring const & indent = L"") const override;
         
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         void WriteToEtw(uint16 contextSequenceId) const;
 
         FABRIC_FIELDS_05(kind_, description_, unhealthyEvent_, considerWarningAsError_, aggregatedHealthState_);

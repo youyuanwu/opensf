@@ -3,21 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -41,10 +37,10 @@ UpgradeDomainDeltaNodesCheckHealthEvaluation::UpgradeDomainDeltaNodesCheckHealth
 UpgradeDomainDeltaNodesCheckHealthEvaluation::UpgradeDomainDeltaNodesCheckHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::wstring const & upgradeDomainName,
-    ULONG baselineErrorCount,
-    ULONG baselineTotalCount,
-    ULONG totalCount,
-    BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes,
+    Common::Win32ULong baselineErrorCount,
+    Common::Win32ULong baselineTotalCount,
+    Common::Win32ULong totalCount,
+    unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK, aggregatedHealthState, move(unhealthyEvaluations))
     , upgradeDomainName_(upgradeDomainName)
@@ -67,7 +63,7 @@ ErrorCode UpgradeDomainDeltaNodesCheckHealthEvaluation::FromPublicApi(
     // Description
     {
         auto hr = StringUtility::LpcwstrToWstring(publicUDDeltaNodesCheckHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             auto error = ErrorCode::FromHResult(hr);
             Trace.WriteInfo(TraceSource, "Description::FromPublicApi error: {0}", error);
@@ -80,7 +76,7 @@ ErrorCode UpgradeDomainDeltaNodesCheckHealthEvaluation::FromPublicApi(
     // UpgradeDomainName
     {
         auto hr = StringUtility::LpcwstrToWstring(publicUDDeltaNodesCheckHealthEvaluation->UpgradeDomainName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, upgradeDomainName_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             auto error = ErrorCode::FromHResult(hr);
             Trace.WriteInfo(TraceSource, "UpgradeDomainName::FromPublicApi error: {0}", error);
@@ -107,8 +103,8 @@ ErrorCode UpgradeDomainDeltaNodesCheckHealthEvaluation::FromPublicApi(
 }
 
 ErrorCode UpgradeDomainDeltaNodesCheckHealthEvaluation::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicUDDeltaNodesCheckHealthEvaluation = heap.AddItem<FABRIC_UPGRADE_DOMAIN_DELTA_NODES_CHECK_HEALTH_EVALUATION>();
 

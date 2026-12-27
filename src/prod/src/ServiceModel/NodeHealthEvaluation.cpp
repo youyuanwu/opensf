@@ -3,21 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -48,8 +43,8 @@ NodeHealthEvaluation::~NodeHealthEvaluation()
 }
 
 ErrorCode NodeHealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicNodeHealthEvaluation = heap.AddItem<FABRIC_NODE_HEALTH_EVALUATION>();
 
@@ -78,7 +73,7 @@ Common::ErrorCode NodeHealthEvaluation::FromPublicApi(
     auto publicNodeHealthEvaluation = reinterpret_cast<FABRIC_NODE_HEALTH_EVALUATION *>(publicHealthEvaluation.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(publicNodeHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing description in FromPublicAPI: {0}", error);
@@ -86,7 +81,7 @@ Common::ErrorCode NodeHealthEvaluation::FromPublicApi(
     }
 
     hr = StringUtility::LpcwstrToWstring(publicNodeHealthEvaluation->NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", error);

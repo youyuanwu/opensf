@@ -42,9 +42,9 @@ namespace ServiceModel
         // Return success if all evaluations fit or EntryTooLarge otherwise.
         virtual Common::ErrorCode GenerateDescriptionAndTrimIfNeeded(
             size_t maxAllowedSize,
-            __inout size_t & currentSize) override;
+            size_t & currentSize) override;
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const override;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const override;
         void WriteToEtw(uint16 contextSequenceId) const override;
 
     protected:

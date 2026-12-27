@@ -2234,6 +2234,23 @@ namespace ServiceModelTests
         expect(node->NodeName != nullptr) << fatal;
         expect(wstring(node->NodeName) == L"node-1");
         expect(node->AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
+
+        HealthEvaluationList children;
+        children.push_back(move(restored));
+        NodesHealthEvaluation nodes(FABRIC_HEALTH_STATE_ERROR, move(children), 500u, 15);
+        nodes.GenerateDescription();
+        FABRIC_HEALTH_EVALUATION group{};
+        expect(nodes.ToPublicApi(heap, group).IsSuccess()) << fatal;
+        HealthEvaluation roundTrip;
+        expect(roundTrip.FromPublicApi(group).IsSuccess()) << fatal;
+        FABRIC_HEALTH_EVALUATION nested{};
+        expect(roundTrip.ToPublicApi(heap, nested).IsSuccess()) << fatal;
+        expect(nested.Kind == FABRIC_HEALTH_EVALUATION_KIND_NODES && nested.Value != nullptr) << fatal;
+        auto result = static_cast<FABRIC_NODES_HEALTH_EVALUATION const *>(nested.Value);
+        expect(result->TotalCount == 500u && result->MaxPercentUnhealthyNodes == 15);
+        expect(result->UnhealthyEvaluations != nullptr) << fatal;
+        expect(result->UnhealthyEvaluations->Count == 1u && result->UnhealthyEvaluations->Items != nullptr) << fatal;
+        expect(result->UnhealthyEvaluations->Items[0].Kind == FABRIC_HEALTH_EVALUATION_KIND_NODE);
     }
 
     void Cases::FaultAnalysisNamedPartitionRoundTrip()

@@ -47,15 +47,15 @@ namespace ServiceModel
 
         virtual Common::ErrorCode GenerateDescriptionAndTrimIfNeeded(
             size_t maxAllowedSize,
-            __inout size_t & currentSize);
+            size_t & currentSize);
 
-        virtual void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         virtual void WriteToEtw(uint16 contextSequenceId) const;
         std::wstring ToString() const;
 
         virtual Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
 
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);
@@ -67,7 +67,7 @@ namespace ServiceModel
             Serialization::FabricTypeInformation typeInformation);
 
         virtual NTSTATUS GetTypeInformation(
-            __out Serialization::FabricTypeInformation & typeInformation) const;
+            Serialization::FabricTypeInformation & typeInformation) const;
 
         static HealthEvaluationBase * CreateNew(FABRIC_HEALTH_EVALUATION_KIND kind);
         static HealthEvaluationBaseSPtr CreateSPtr(FABRIC_HEALTH_EVALUATION_KIND kind);
@@ -91,7 +91,7 @@ namespace ServiceModel
 
         virtual Common::ErrorCode TryAdd(
             size_t maxAllowedSize,
-            __inout size_t & currentSize);
+            size_t & currentSize);
 
     protected:
         FABRIC_HEALTH_EVALUATION_KIND kind_;

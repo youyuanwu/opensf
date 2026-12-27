@@ -3,21 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -40,8 +36,8 @@ UDNodesHealthEvaluation::UDNodesHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::wstring const & upgradeDomainName,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
-    ULONG totalCount,
-    BYTE maxPercentUnhealthyNodes)
+    Common::Win32ULong totalCount,
+    unsigned char maxPercentUnhealthyNodes)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_NODES, aggregatedHealthState, move(unhealthyEvaluations))
     , upgradeDomainName_(upgradeDomainName)
     , maxPercentUnhealthyNodes_(maxPercentUnhealthyNodes)
@@ -50,8 +46,8 @@ UDNodesHealthEvaluation::UDNodesHealthEvaluation(
 }
 
 ErrorCode UDNodesHealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicUDNodesHealthEvaluation = heap.AddItem<FABRIC_UPGRADE_DOMAIN_NODES_HEALTH_EVALUATION>();
 
@@ -85,7 +81,7 @@ Common::ErrorCode UDNodesHealthEvaluation::FromPublicApi(
     auto publicUDNodesHealthEvaluation = reinterpret_cast<FABRIC_UPGRADE_DOMAIN_NODES_HEALTH_EVALUATION *>(publicHealthEvaluation.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(publicUDNodesHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing description in FromPublicAPI: {0}", error);
@@ -93,7 +89,7 @@ Common::ErrorCode UDNodesHealthEvaluation::FromPublicApi(
     }
 
     hr = StringUtility::LpcwstrToWstring(publicUDNodesHealthEvaluation->UpgradeDomainName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, upgradeDomainName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing upgrade domain name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);

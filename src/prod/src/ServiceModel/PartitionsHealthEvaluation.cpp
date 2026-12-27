@@ -3,21 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -38,8 +34,8 @@ PartitionsHealthEvaluation::PartitionsHealthEvaluation()
 PartitionsHealthEvaluation::PartitionsHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
-    ULONG totalCount,
-    BYTE maxPercentUnhealthyPartitionsPerService)
+    Common::Win32ULong totalCount,
+    unsigned char maxPercentUnhealthyPartitionsPerService)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_PARTITIONS, aggregatedHealthState, move(unhealthyEvaluations))
     , maxPercentUnhealthyPartitionsPerService_(maxPercentUnhealthyPartitionsPerService)
     , totalCount_(totalCount)
@@ -51,8 +47,8 @@ PartitionsHealthEvaluation::~PartitionsHealthEvaluation()
 }
 
 ErrorCode PartitionsHealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicPartitionsHealthEvaluation = heap.AddItem<FABRIC_PARTITIONS_HEALTH_EVALUATION>();
 
@@ -82,7 +78,7 @@ Common::ErrorCode PartitionsHealthEvaluation::FromPublicApi(
     auto publicPartitionsHealthEvaluation = reinterpret_cast<FABRIC_PARTITIONS_HEALTH_EVALUATION *>(publicHealthEvaluation.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(publicPartitionsHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing description in FromPublicAPI: {0}", error);

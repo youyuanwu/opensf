@@ -2,6 +2,9 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "Common/ParameterValidator.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "ServiceModel/HMResource.h"
 #include "ServiceModel/HealthQueryTypes.h"
 
 export module opensf.servicemodel.health;
@@ -112,6 +115,7 @@ export namespace ServiceModel
     using ::ServiceModel::HealthStateChunkList;
     using ::ServiceModel::HealthStateFilterHelper;
     using ::ServiceModel::HealthStatisticsFilter;
+    using ::ServiceModel::HMResource;
     using ::ServiceModel::NodeAggregatedHealthState;
     using ::ServiceModel::NodeEntityHealthInformation;
     using ::ServiceModel::NodeHealth;
