@@ -18,6 +18,7 @@
 #include "Common/WaitHandle.h"
 #include "../../threadpool/WorkerPool.h"
 
+import std;
 import boost.ut;
 
 int main()
@@ -295,6 +296,8 @@ int main()
 
     "ConcurrentReadersAndExclusiveWriters"_test = []
     {
+        static_assert(!std::is_copy_constructible_v<AcquireReadLock>);
+        static_assert(!std::is_copy_constructible_v<AcquireWriteLock>);
         RwLock lock;
         std::latch readers(2);
         int value = 0;
@@ -315,6 +318,15 @@ int main()
         first.join();
         second.join();
         expect(eq(value, 2000)) << fatal;
+    };
+
+    "LockGuardsReleaseDuringUnwinding"_test = []
+    {
+        RwLock lock;
+        auto fail = [] { throw std::runtime_error("unwind"); };
+        expect(throws<std::runtime_error>([&] { AcquireReadLock read(lock); fail(); }));
+        expect(throws<std::runtime_error>([&] { AcquireWriteLock write(lock); fail(); }));
+        AcquireReadLock read(lock);
     };
 
     "CloseReleasesEveryAutoResetWaiter"_test = []
@@ -348,21 +360,23 @@ int main()
     "ConditionWaitReturnsWithCallerLockHeld"_test = []
     {
         Mutex mutex;
-        ConditionVariable condition(mutex);
+        ConditionVariable condition;
         bool ready = false;
         std::thread worker;
         {
-            AcquireMutexLock guard(&mutex);
-            condition.Sleep(TimeSpan::FromMilliseconds(1));
+            AcquireMutexLock guard(mutex);
+            condition.Sleep(guard, TimeSpan::FromMilliseconds(1));
+            expect(guard.owns_lock()) << fatal;
             worker = std::thread([&]
             {
-                AcquireMutexLock writer(&mutex);
+                AcquireMutexLock writer(mutex);
                 ready = true;
                 condition.Wake();
             });
             while (!ready)
             {
-                condition.Sleep(TimeSpan::MaxValue);
+                condition.Sleep(guard, TimeSpan::MaxValue);
+                expect(guard.owns_lock()) << fatal;
             }
         }
         worker.join();

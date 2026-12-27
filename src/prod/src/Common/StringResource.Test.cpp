@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/StringResource.h"
-#include <resources/Resources.h>
+#include "inc/resourceids.h"
 #include <stddef.h>
 #include "Common/CommonConfig.h"
 #include "Common/StringLiteral.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 

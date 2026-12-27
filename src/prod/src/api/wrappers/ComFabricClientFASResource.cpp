@@ -6,7 +6,7 @@
 #include "Common/Global.h"
 #include "Common/RwLock.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "api/wrappers/ComFabricClientFASResource.h"
 
 namespace Api

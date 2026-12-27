@@ -778,11 +778,17 @@ return values: `+=` and `-=` return the value **before** the operation.
 PAL bit scans use C++20 `<bit>` for C++ callers and leave the index unchanged
 for a zero mask. The process exit guard uses `std::atomic_flag`.
 
-Common's [lock wrappers](../../src/prod/src/Common/RwLock.h) own
-`std::shared_mutex`, `std::mutex` and `std::condition_variable` directly.
-Failover Manager and load balancing use the same mutex and condition-variable
-API on all platforms. Waits return with the caller's mutex held; callers must
-recheck their predicate. `TimeSpan::MaxValue` means an indefinite wait.
+Common's [lock guards](../../src/prod/src/Common/RwLock.h) use
+`std::shared_lock` for reads and `std::lock_guard` for writes. Both go
+through `RwLock` so debug ownership checks and lock tracing still run.
+For condition waits, construct `AcquireMutexLock guard(mutex)` and pass
+that same `std::unique_lock` to `condition.Sleep(guard, timeout)`. The
+wait returns with the mutex held; recheck the predicate in a loop.
+`TimeSpan::MaxValue` means an indefinite wait.
+
+Resource registrations that need only `IDS_*` constants should include
+`inc/resourceids.h`, not the `LoadStringResource` declaration in
+`resources/Resources.h`.
 Common's COM, intrusive and Bique buffer reference counts use `std::atomic`.
 The queue keeps its last Bique reference when recycling a buffer. Linux
 threadpool callbacks count active work with a scope guard so an exception

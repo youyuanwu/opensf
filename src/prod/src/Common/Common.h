@@ -339,7 +339,6 @@
 #include "Common/JobHandle.h"
 #include "Common/SMBShareUtility.h"
 #include "Common/AccountHelper.h"
-#include "Common/ScopedResourceOwner.h"
 #include "Common/Service.h"
 
 // Json serialization

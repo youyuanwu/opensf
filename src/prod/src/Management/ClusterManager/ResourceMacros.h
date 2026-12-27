@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 
 #define GET_RC( ResourceName ) \
     Common::StringResource::Get( IDS_CM_##ResourceName )

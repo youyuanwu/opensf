@@ -152,7 +152,6 @@ PlacementAndLoadBalancing::PlacementAndLoadBalancing(
     tracingMovementsJobQueueUPtr_(nullptr),
     tracingJobQueueFinished_(false),
     testTracingLock_(),
-    testTracingBarrier_(testTracingLock_),
     lastStatisticsTrace_(StopwatchTime::Zero),
     plbStatistics_(),
     WriteWarning(isMaster ? Common::TraceTaskCodes::PLBM : Common::TraceTaskCodes::PLB, LogLevel::Warning)
@@ -1981,7 +1980,7 @@ PlacementAndLoadBalancing::TracingMovementsJobQueue::TracingMovementsJobQueue(
 
 void PlacementAndLoadBalancing::TracingMovementsJobQueue::OnFinishItems()
 {
-    AcquireMutexLock lock(&testTracingLock_);
+    AcquireMutexLock lock(testTracingLock_);
     tracingJobQueueFinished_ = true;
     testTracingBarrier_.Wake();
 }
@@ -4694,11 +4693,11 @@ bool PlacementAndLoadBalancing::DoAllReplicasMatch(vector<ReplicaDescription> co
 
 void PlacementAndLoadBalancing::Test_WaitForTracingThreadToFinish()
 {
-    AcquireMutexLock lock(&testTracingLock_);
+    AcquireMutexLock lock(testTracingLock_);
 
     while (!tracingJobQueueFinished_)
     {
-        testTracingBarrier_.Sleep(TimeSpan::MaxValue);
+        testTracingBarrier_.Sleep(lock, TimeSpan::MaxValue);
     }
 }
 

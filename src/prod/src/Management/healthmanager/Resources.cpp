@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/HMResource.h"
 #include "Resources.h"
 

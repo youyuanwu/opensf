@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "Common/ExclusiveFile.h"
 #include "Common/FileLock.h"
 #include "Common/FileReaderLock.h"

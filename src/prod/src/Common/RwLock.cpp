@@ -4,9 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/RwLock.h"
-#include <ratio>
-#include <ktl.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/CommonConfig.h"
 #include "Common/Global.h"
@@ -59,41 +56,34 @@ namespace Common
         }
     }
 
-    _Acquires_exclusive_lock_(lock_)
-    LOCKAPI RWLockBase::AcquireExclusive()
+    void RWLockBase::AcquireExclusive()
     {
         CheckOwners();
         lock_.lock();
         AddOwner();
     }
 
-    _Releases_exclusive_lock_(lock_)
-    LOCKAPI RWLockBase::ReleaseExclusive()
+    void RWLockBase::ReleaseExclusive()
     {
         RemoveOwner();
         lock_.unlock();
     }
 
-    _Acquires_shared_lock_(lock_)
-    LOCKAPI RWLockBase::AcquireShared()
+    void RWLockBase::AcquireShared()
     {
         CheckOwners();
         lock_.lock_shared();
         AddOwner();
     }
 
-    _Releases_shared_lock_(lock_)
-    LOCKAPI RWLockBase::ReleaseShared()
+    void RWLockBase::ReleaseShared()
     {
         RemoveOwner();
         lock_.unlock_shared();
     }
 
-    void ConditionVariable::Sleep(TimeSpan timeout)
+    void ConditionVariable::Sleep(AcquireMutexLock & lock, TimeSpan timeout)
     {
-        // The caller's AcquireMutexLock still owns the mutex after the wait.
-        std::unique_lock lock(lock_, std::adopt_lock);
-        KFinally([&lock] { lock.release(); });
         if (timeout == TimeSpan::MaxValue)
         {
             condition_.wait(lock);
