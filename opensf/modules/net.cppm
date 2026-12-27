@@ -4,6 +4,7 @@ module;
 #include <exec/asio/use_sender.hpp>
 
 export module opensf.net;
+export import opensf.asio;
 export import opensf.stdexec;
 
 export namespace experimental::execution::asio

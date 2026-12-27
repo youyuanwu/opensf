@@ -1,7 +1,3 @@
-module;
-
-#include <asio.hpp>
-
 export module opensf.samples.tcpserver;
 import std;
 import opensf.net;

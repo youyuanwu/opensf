@@ -1,5 +1,4 @@
 #include <cstdio>
-#include <asio.hpp>
 #include <FabricRuntime.h>
 
 #include "retail/native/ShutdownSignal.h"

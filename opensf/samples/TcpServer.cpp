@@ -1,6 +1,5 @@
 module;
 
-#include <asio.hpp>
 #include <cstdio>
 
 module opensf.samples.tcpserver;

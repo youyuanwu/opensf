@@ -825,8 +825,6 @@ target_link_libraries(my_service PRIVATE opensf::runtime_module opensf::net_modu
 ```
 
 ```cpp
-#include <asio.hpp>
-
 import std;
 import opensf.runtime;
 import opensf.net;
@@ -836,15 +834,17 @@ import opensf.net;
 | --- | --- | --- |
 | `opensf::com_module` | `opensf.com` | COM ownership, implementation and HRESULT helpers |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
+| `opensf::asio_module` | `opensf.asio` | TCP sockets, buffers, async reads and writes, timers and experimental channels |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
 | `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
 | `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
-| `opensf::net_module` | `opensf.net` | Asio thread pool and `use_sender`, re-exporting stdexec |
+| `opensf::net_module` | `opensf.net` | Asio thread pool and `use_sender`, re-exporting Asio and stdexec |
 
-[`opensf.stdexec`](../../opensf/modules/stdexec.cppm) exposes the subset of
-NVIDIA stdexec used by the SDK, not the entire upstream library. Use the
-module imports **instead of** including the corresponding OpenSF, `stdexec/`
-or `exec/` headers in the same translation unit. Include Asio or generated
+[`opensf.asio`](../../opensf/modules/asio.cppm) and
+[`opensf.stdexec`](../../opensf/modules/stdexec.cppm) expose the parts of
+standalone Asio and NVIDIA stdexec used by OpenSF, not the full libraries.
+Use these imports **instead of** including the corresponding OpenSF, Asio,
+`stdexec/` or `exec/` headers in the same translation unit. Include generated
 Fabric headers before imports when using their raw types or macros.
 See [EchoService](../../opensf/samples/EchoService/main.cpp) for a complete example.
 
@@ -1065,13 +1065,14 @@ ctest --preset linux-dev -R '^OpenSF\.Runtime\.Test$'
 
 ## Use standalone Asio with stdexec
 
-Link `opensf::net` for standalone Asio and `STDEXEC::asioexec`. Use
+Link `opensf::net_module` for standalone Asio and `STDEXEC::asioexec`
+(`opensf::net` for C++20 header consumers). Use
 `exec::asio::use_sender` as the completion token to await network I/O and
 OpenSF COM senders in the same `exec::task`:
 
 ```cpp
-#include <exec/asio/use_sender.hpp>
-#include <exec/task.hpp>
+import std;
+import opensf.net;
 
 exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
 {

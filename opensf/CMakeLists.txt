@@ -34,7 +34,7 @@ function(opensf_sdk_module name)
     set_property(TARGET ${target} PROPERTY CXX_COMPILER_LAUNCHER "")
     target_compile_options(${target} PRIVATE -fno-delayed-template-parsing)
     # Match stdexec's workaround for Clang module codegen (llvm/llvm-project#214780).
-    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 24 AND NOT name STREQUAL "com")
+    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 24 AND NOT name MATCHES "^(com|asio)$")
         target_compile_options(${target} PRIVATE -Wno-builtin-macro-redefined -U__cpp_pack_indexing)
     endif()
     target_sources(${target} PUBLIC FILE_SET CXX_MODULES
@@ -44,11 +44,12 @@ function(opensf_sdk_module name)
 endfunction()
 
 opensf_sdk_module(stdexec STDEXEC::stdexec)
+opensf_sdk_module(asio asio::asio)
 opensf_sdk_module(com opensf::com)
 opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)
 opensf_sdk_module(client opensf::client opensf::async_module)
 opensf_sdk_module(runtime opensf::runtime opensf::async_module)
-opensf_sdk_module(net opensf::net opensf::stdexec_module)
+opensf_sdk_module(net opensf::net opensf::asio_module opensf::stdexec_module)
 
 add_library(OpenSFTcpServer STATIC samples/TcpServer.cpp)
 set_property(TARGET OpenSFTcpServer PROPERTY CXX_COMPILER_LAUNCHER "")
