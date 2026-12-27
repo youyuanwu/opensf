@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Management/ClusterManager/ClusterManager.h"
+#include "Management/ClusterManager/ClusterReplicaTypes.h"
 #include "Management/ImageStore/ImageStoreServiceConfig.h"
 #include "Management/FileStoreService/Constants.h"
 #include "Management/RepairManager/RepairManagerConfig.h"

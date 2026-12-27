@@ -3,10 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Reliability/Failover/Failover.h"
-#include "Management/Common/ManagementCommon.h"
+#include "Reliability/Failover/SubsystemTypes.h"
+#include "Hosting2/HostingInterfaceTypes.h"
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"
+#include "Common/FabricEnvironment.h"
+#include "Transport/MessageHeaderTrace.h"
+#include "ServiceModel/QueryResponseTypes.h"
+#include "Reliability/Failover/fm/CreateServiceReplyMessageBody.h"
+#include "ServiceModel/management/ImageStore/Constants.h"
+#include "ServiceModel/naming/NamingTypes.h"
+#include "client/ClientApiTypes.h"
+#include "api/definitions/IClientFactory.h"
+#include "api/definitions/IUpgradeProgressResult.h"
+#include "api/wrappers/ComStatefulServiceFactory.h"
+#include "Hosting2/IRuntimeSharingHelper.h"
 #include "client/ClientServerTransport/CreateComposeDeploymentRequestHeader.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Hosting2;
@@ -16,7 +30,6 @@ using namespace Store;
 using namespace Transport;
 using namespace Naming;
 using namespace Management::ClusterManager;
-using namespace Management::InfrastructureService;
 using namespace Management::FileStoreService;
 using namespace Management::ImageStore;
 using namespace Management::RepairManager;

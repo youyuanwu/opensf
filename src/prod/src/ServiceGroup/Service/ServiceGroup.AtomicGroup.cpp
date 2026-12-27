@@ -8,6 +8,8 @@
 #include "ServiceGroup.ServiceGroupReplicationEventSource.h"
 #include "ServiceGroup.ServiceGroupStatefulEventSource.h"
 
+import opensf.common.tracing;
+
 using namespace ServiceGroup;
 
 //

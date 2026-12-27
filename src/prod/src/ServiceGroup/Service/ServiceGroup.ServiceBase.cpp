@@ -8,6 +8,9 @@
 #include "ServiceGroup.Constants.h"
 #include "ServiceGroup.ServiceGroupCommonEventSource.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace ServiceGroup;
 
 //

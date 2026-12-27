@@ -1,5 +1,11 @@
 if(BUILD_SF_NATIVE)
     add_library(objects_FabricRuntime OBJECT dllmain.cpp)
+    set_target_properties(objects_FabricRuntime PROPERTIES CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_sources(objects_FabricRuntime PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/fabricruntime/settings.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/fabricruntime/settings.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_link_libraries(objects_FabricRuntime PRIVATE Hosting2 ApiWrappers Store ReliableCollectionRuntimeImpl)
     add_library(FabricRuntime STATIC $<TARGET_OBJECTS:objects_FabricRuntime>)
     target_link_libraries(FabricRuntime PUBLIC Hosting2 PRIVATE ApiWrappers Store ReliableCollectionRuntimeImpl)

@@ -3,7 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricImageStore_.h>
+#include "Management/ImageStore/NativeStoreTypes.h"
+#include "Naming/GatewayClientTypes.h"
+#include "Common/ComUtility.h"
+#include "Common/ComStringResult.h"
+#include "Common/DllConfig.h"
+#include "api/wrappers/ComNativeImageStoreClient.h"
+#include "api/wrappers/ComProxyNativeImageStoreProgressEventHandler.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Api;
 using namespace Common;
@@ -53,7 +63,7 @@ BOOL APIENTRY DllMain(
         connectionStrings,
         factoryPtr);
 
-    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(std::move(error)); }
 
     std::wstring dir;
     auto hr = Common::StringUtility::LpcwstrToWstring(workingDirectory, true, dir);
@@ -66,7 +76,7 @@ BOOL APIENTRY DllMain(
         factoryPtr,
         implPtr);
 
-    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(std::move(error)); }
 
     Common::ComPointer<IFabricNativeImageStoreClient> comPtr = Api::ComNativeImageStoreClient::CreateComNativeImageStoreClient(implPtr);
 
@@ -88,7 +98,7 @@ BOOL APIENTRY DllMain(
         std::make_shared<FabricNodeConfig>(),
         factoryPtr);
 
-    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(std::move(error)); }
 
     std::wstring dir;
     auto hr = Common::StringUtility::LpcwstrToWstring(workingDirectory, true, dir);
@@ -101,7 +111,7 @@ BOOL APIENTRY DllMain(
         factoryPtr,
         implPtr);
 
-    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(std::move(error)); }
 
     Common::ComPointer<IFabricNativeImageStoreClient> comPtr = Api::ComNativeImageStoreClient::CreateComNativeImageStoreClient(implPtr);
 
@@ -119,7 +129,7 @@ HRESULT ArchiveApplicationPackage(
     auto error = Management::ImageStore::ImageStoreUtility::ArchiveApplicationPackage(
         parsed_appPackageRootDirectory,
         ComProxyNativeImageStoreProgressEventHandler::Create(progressHandler));
-    return Common::ComUtility::OnPublicApiReturn(move(error));
+    return Common::ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT TryExtractApplicationPackage(
@@ -145,7 +155,7 @@ HRESULT TryExtractApplicationPackage(
         *archiveExists = result ? TRUE : FALSE;
     }
 
-    return Common::ComUtility::OnPublicApiReturn(move(error));
+    return Common::ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT GenerateSfpkg(
@@ -166,7 +176,7 @@ HRESULT GenerateSfpkg(
         (applyCompression == TRUE),
         parsed_sfPkgName,
         result);
-    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(std::move(error)); }
 
     return ComStringResult::ReturnStringResult(result, sfPkgFilePath);
 }
@@ -181,5 +191,5 @@ HRESULT ExpandSfpkg(
     auto error = Management::ImageStore::ImageStoreUtility::ExpandSfpkg(
         parsed_sfPkgFilePath,
         parsed_appPackageRootDirectory);
-    return Common::ComUtility::OnPublicApiReturn(move(error));
+    return Common::ComUtility::OnPublicApiReturn(std::move(error));
 }

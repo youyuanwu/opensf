@@ -3,9 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
-#include "FabricUpgradeOrchestrationService_.h"
+#include <FabricUpgradeOrchestrationService_.h>
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/DllConfig.h"
+#include "Common/TraceTextFileSink.h"
+#include "api/definitions/InterfacePointers.h"
+#include "api/definitions/IUpgradeOrchestrationServiceAgentFactory.h"
+#include "api/wrappers/ComUpgradeOrchestrationServiceAgentFactory.h"
+#include "Management/UpgradeOrchestrationService/UpgradeOrchestrationServiceAgentFactory.h"
 
 BOOL APIENTRY DllMain(
     HMODULE module,

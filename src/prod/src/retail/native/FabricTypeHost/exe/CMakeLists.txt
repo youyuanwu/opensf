@@ -10,6 +10,8 @@ set(LINUX_SOURCES
 
 if(BUILD_SF_NATIVE)
     add_executable(FabricTypeHost ${LINUX_SOURCES})
+    set_property(TARGET FabricTypeHost PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(../EndpointsDescription.cpp PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     configure_sf_service_executable(FabricTypeHost FabricTypeHost FabricUUID InternalFabricUUID)
     target_link_libraries(FabricTypeHost PRIVATE FabricRuntimeShared)
     return()

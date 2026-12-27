@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#if defined(PLATFORM_UNIX)
-#include "stdafx.h"
-#endif
+#include "Common/Endpoint.h"
+#include <winbase.h>
+#include "ServiceModel/transport/SecuritySettings.h"
 #include "LeaseLayerTestCommon.h"
 #include "leaselayerpublic.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace LeaseLayerApiTest
 {

@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Directory.h"
+#include "Management/ClusterManager/ClusterReplicaTypes.h"
 #include "TestImageBuilder.h"
 #include "TestServiceModelServiceNameArray.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import opensf.common.tracing;
 
 #define VERIFY( condition, ...) \
     { \

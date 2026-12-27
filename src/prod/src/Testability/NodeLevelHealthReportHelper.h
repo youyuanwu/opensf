@@ -5,7 +5,12 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include <map>
+#include "Common/DateTime.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/Timer.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/RwLock.h"
 #include "Common/RootedObject.h"
 #include "Common/FabricComponentState.h"
 #include "Common/FabricComponent.h"

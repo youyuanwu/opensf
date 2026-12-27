@@ -8,8 +8,8 @@ import subprocess
 import sys
 
 
-# Check umbrella headers even in standalone sources that need no module scan.
-UMBRELLA_FREE = {
+# Catch incomplete build databases separately from the checks on every object.
+REQUIRED_TARGETS = {
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
@@ -33,6 +33,13 @@ UMBRELLA_FREE = {
     "objects_ManagementRepairManager", "objects_TestHooks", "objects_AadWrapperServer",
     "objects_NetworkInventoryManager", "objects_DnsService", "objects_ResourceManager",
     "objects_CentralSecretService",
+    "objects_ServiceGroup", "ServiceGroup.Test", "Lease.Test", "SfTestHost",
+    "objects_Communication", "objects_FabricGateway", "objects_FabricNode",
+    "objects_ManagementCommon", "objects_ManagementSubsystem", "ClusterManager.SingleNode.Test",
+    "objects_FaultAnalysisService", "objects_UpgradeOrchestrationService",
+    "objects_InfrastructureService", "objects_TokenValidationService",
+    "objects_ReliableConcurrentQueue", "objects_Testability", "Testability.Test",
+    "FabricClient", "objects_FabricRuntime", "FabricGateway.Test", "FabricNode.Test",
 }
 PCH_FILES = ("/cmake_pch.hxx", "/cmake_pch.h", ".pch", ".gch")
 UMBRELLAS = (
@@ -72,7 +79,14 @@ UMBRELLAS = (
     "/Management/CentralSecretService/CentralSecretService.h",
     "/systemservices/SystemServices.Service.h", "/systemservices/SystemServices.Fabric.h",
     "/systemservices/SystemServices.Messages.h",
+    "/Hosting2/Hosting.FabricHost.h", "/Reliability/Reliability.h",
+    "/Management/Common/ManagementCommon.h",
+    "/Management/FaultAnalysisService/FaultAnalysisService.h",
+    "/Management/UpgradeOrchestrationService/UpgradeOrchestrationService.h",
+    "/Management/infrastructureservice/InfrastructureService.h",
+    "/Management/TokenValidationService/TokenValidationService.h",
 )
+FORBIDDEN = PCH_FILES + UMBRELLAS
 
 
 def check_map(build, obj):
@@ -125,7 +139,7 @@ def main():
     build = parser.parse_args().build_dir
     commands = json.loads((build / "compile_commands.json").read_text())
     objects = {}
-    checked = 0
+    scanned = 0
     errors = []
     seen = set()
     for entry in commands:
@@ -136,27 +150,24 @@ def main():
                 "-include-pch", "-emit-pch", "cmake_pch.")):
             errors.append(f"{obj}: compiler command uses a PCH")
         # Keep each compilation of shared sources, not just one per filename.
-        objects[obj] = PCH_FILES
+        objects[obj] = FORBIDDEN
         target = re.search(r"CMakeFiles/([^/]+)\.dir/", entry["output"])
-        scanned = ".modmap" in command
-        if target and target[1] in UMBRELLA_FREE:
+        if target:
             seen.add(target[1])
-        elif not scanned:
-            continue
-        checked += 1
-        objects[obj] += UMBRELLAS
-        if target and target[1] == "objects_TestHooks":
-            objects[obj] += ("/TestHooks/TestHooks.h",)
-        if scanned:
+            if target[1] == "objects_TestHooks":
+                objects[obj] += ("/TestHooks/TestHooks.h",)
+        if ".modmap" in command:
+            scanned += 1
             errors.extend(check_map(build, obj))
 
-    for missing in sorted(UMBRELLA_FREE - seen):
+    for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")
     errors.extend(check_dependencies(build, objects))
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
         return 1
-    print(f"Checked {len(objects)} native objects for PCHs and {checked} for module boundaries.")
+    print(f"Checked {len(objects)} native objects for PCHs and umbrella headers, "
+          f"and {scanned} module maps.")
     return 0
 
 

@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "Common/Common.h"
+#include "Common/TraceEventWriter.h"
 
 namespace DNS
 {

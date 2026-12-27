@@ -67,10 +67,12 @@ set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PRO
 
 add_sf_test(FabricGateway.Test gateway/FabricGateway.Test.cpp
     CONFIG gateway/FabricGateway.Test.exe.cfg RESCAN ${SF_NAMING_TEST_ARCHIVES})
+set_property(TARGET FabricGateway.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(FabricGateway.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/FabricGateway")
 
 add_sf_test(Testability.Test testability/TestabilitySubsystem.Test.cpp
     CONFIG testability/Testability.Test.exe.cfg RESCAN Testability ${SF_QUERY_TEST_ARCHIVES} FailoverCommon)
+set_property(TARGET Testability.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_tests_properties(Testability.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Testability")
 set_tests_properties(FederationLoopback.Test FabricGateway.Test Testability.Test
     PROPERTIES RESOURCE_LOCK FederationTestPorts)

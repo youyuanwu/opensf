@@ -3,10 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/Endpoint.h"
+#include <winbase.h>
+#include "ServiceModel/transport/SecuritySettings.h"
 #include "LeaseLayerTestCommon.h"
 
 #include <stdio.h>
 #include <string.h>
+
+import opensf.common.tracing;
 
 namespace LeaseLayerTestCommon
 {

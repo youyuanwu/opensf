@@ -3,19 +3,28 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ProcessInfo.h"
+#include "Common/RealConsole.Linux.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/StackTrace.h"
 #include "FabricNode/fabricnode.h"
+#include "Hosting2/HostingConfig.h"
 #include "FabricServiceResource.h"
 #include "Transport/Throttle.h"
 #include "Hosting2/LeaseMonitor.h"
+#if defined(PLATFORM_UNIX)
+#include "retail/native/ShutdownSignal.h"
+#include <sys/stat.h>
+#endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace ServiceModel;
 using namespace Fabric;
 using namespace std;
-#if defined(PLATFORM_UNIX)
-#include "retail/native/ShutdownSignal.h"
-#include <sys/stat.h>
-#endif
+
 StringLiteral const TraceTag("FabricExe");
 
 const unsigned int ExitCodeOpenTimeout = ErrorCodeValue::Timeout & 0x0000FFFF;

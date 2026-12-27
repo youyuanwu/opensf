@@ -1,0 +1,17 @@
+#pragma once
+
+#include <FabricFaultAnalysisService_.h>
+#include "Management/Common/ServiceAgentTypes.h"
+#include "query/HandlerTypes.h"
+#include "client/ClientServerTransport/FaultMessageTypes.h"
+#include "api/definitions/IFaultAnalysisService.h"
+#include "api/definitions/IFaultAnalysisServiceAgent.h"
+#include "api/definitions/IFaultAnalysisServiceAgentFactory.h"
+#include "Constants.h"
+#include "FaultAnalysisServiceAgent.h"
+#include "FaultAnalysisServiceAgentFactory.h"
+#include "FaultAnalysisServiceMessage.h"
+#include "FaultAnalysisServiceConfig.h"
+#include "ProcessQueryAsyncOperation.h"
+#include "ClientRequestAsyncOperation.h"
+#include "FaultAnalysisServiceAgentQueryMessageHandler.h"

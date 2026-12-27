@@ -7,7 +7,9 @@
 #include <grp.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include "Common/Common.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/FormatHandler.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 using namespace Pal;

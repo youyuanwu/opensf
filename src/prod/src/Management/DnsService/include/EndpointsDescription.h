@@ -5,7 +5,9 @@
 
 #pragma once
 
-#include "Common/Common.h"
+#include <map>
+#include "Common/JsonReaderHelper.h"
+#include "Common/JsonWriter.h"
 
 namespace DNS
 {

@@ -2,6 +2,7 @@ include_directories("..")
 
 if(BUILD_SF_NATIVE)
     add_executable(FabricCSS ../Main.cpp)
+    set_property(TARGET FabricCSS PROPERTY CXX_SCAN_FOR_MODULES ON)
     configure_sf_service_executable(FabricCSS FabricCSS CentralSecretService ResourceManager ${SF_NAMING_TEST_ARCHIVES})
     target_link_libraries(FabricCSS PRIVATE FabricRuntimeShared)
     return()

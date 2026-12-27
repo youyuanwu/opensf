@@ -2,7 +2,10 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "data/tstore/StoreTypes.h"
+#include "QueueInterfaces.h"
+#include "ConcurrentQueue.h"
+#include "ReliableConcurrentQueue.h"
 
 using namespace ktl;
 using namespace Data::Collections;

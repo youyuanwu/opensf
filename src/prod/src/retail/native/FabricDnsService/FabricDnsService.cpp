@@ -3,12 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "DnsHostTypes.h"
 #include <algorithm>
 #include "Constants.h"
 #include "FabricDnsService.h"
 #include "DnsServiceConfig.h"
 #include "FabricData.h"
+
+import std;
+
+using namespace DNS;
 
 /*static*/
 void FabricDnsService::Create(

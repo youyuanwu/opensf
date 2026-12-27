@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#if !defined(PLATFORM_UNIX)
 #include "stdafx.h"
+#endif
 
 // currently windows is not using latest boost. 
 #ifdef PLATFORM_UNIX

@@ -7,6 +7,9 @@
 #include "ServiceGroup.ServiceGroupReplicationEventSource.h"
 #include "Common/Threadpool.h"
 
+import std;
+import opensf.common.tracing;
+
 using namespace ServiceGroup;
 
 //

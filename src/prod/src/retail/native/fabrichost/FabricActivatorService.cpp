@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Hosting2/FabricActivationTypes.h"
+#include "Hosting2/HostedServiceTypes.h"
+#include "Common/TraceSession.h"
+#include "Common/Service.h"
+#include "Common/RealConsole.Linux.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
+#include "Constants.h"
+#include "FabricActivatorService.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace ServiceModel;

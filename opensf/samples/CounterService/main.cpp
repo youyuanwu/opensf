@@ -4,7 +4,13 @@
 #include <opensf/fabric_runtime.h>
 #include <opensf/key_value_store.h>
 
-#include "Common/Common.h"
+#include "Common/File.h"
+#include "Common/FormatHandler.h"
+#include "Common/Guid.h"
+#include "Common/Path.h"
+#include "Common/TimeSpan.h"
+#include "Common/VariableArgument.h"
+#include <ktl.h>
 #include "retail/native/ShutdownSignal.h"
 
 namespace

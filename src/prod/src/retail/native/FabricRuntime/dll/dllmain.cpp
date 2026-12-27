@@ -3,7 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricRuntime_.h>
+#include "Common/FabricEnvironment.h"
+#include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/ApplicationHostContainer.h"
+#include "Hosting2/LeaseMonitor.h"
+#include "Common/ComStringResult.h"
+#include "Common/ComUtility.h"
+#include "Common/DllConfig.h"
+#include "Common/Environment.h"
+#include "Store/KeyValueReplicaTypes.h"
+#include "api/definitions/IKeyValueStoreReplicaFactory.h"
+#include "Store/KeyValueStoreReplicaFactory.h"
+#include "ServiceModel/transport/ComSecurityCredentialsResult.h"
+#include "api/wrappers/ComKeyValueStoreReplicaFactory.h"
+#include "Naming/GatewayClientTypes.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.fabricruntime.settings;
+
+using Common::StringUtility;
 
 BOOLEAN FabricRuntimeKInvariantCallout(
     __in LPCSTR Condition,
@@ -530,7 +550,7 @@ Api::IClientFactoryPtr GetGlobalClientFactory()
         ptr);
     if (hr != S_OK) { return Common::ComUtility::OnPublicApiReturn(hr); }
 
-    auto cPtr = Api::WrapperFactory::create_com_wrapper(ptr);
+    auto cPtr = Api::CreateSettingsResult(ptr);
     return cPtr->QueryInterface(IID_IFabricEseLocalStoreSettingsResult, reinterpret_cast<void**>(settingsResult));
 }
 
@@ -544,7 +564,7 @@ Api::IClientFactoryPtr GetGlobalClientFactory()
 
     Common::DllConfig::GetConfig();
 
-    auto resultCPtr = Api::WrapperFactory::create_com_wrapper(Store::ReplicatedStoreSettings::CreateDefaultSettings());
+    auto resultCPtr = Api::CreateSettingsResult(Store::ReplicatedStoreSettings::CreateDefaultSettings());
 
     *result = resultCPtr.DetachNoRelease();
 
@@ -569,7 +589,7 @@ Api::IClientFactoryPtr GetGlobalClientFactory()
     TRY_COM_PARSE_PUBLIC_STRING_ALLOW_NULL( sharedLogDirectory );
     TRY_COM_PARSE_PUBLIC_STRING_ALLOW_NULL( sharedLogFileName );
 
-    auto resultCPtr = Api::WrapperFactory::create_com_wrapper(Store::TSReplicatedStoreSettings::GetKeyValueStoreReplicaDefaultSettings(
+    auto resultCPtr = Api::CreateSettingsResult(Store::TSReplicatedStoreSettings::GetKeyValueStoreReplicaDefaultSettings(
         parsed_workingDirectory,
         parsed_sharedLogDirectory,
         parsed_sharedLogFileName,
@@ -598,7 +618,7 @@ Api::IClientFactoryPtr GetGlobalClientFactory()
     TRY_COM_PARSE_PUBLIC_STRING_ALLOW_NULL( sharedLogDirectory );
     TRY_COM_PARSE_PUBLIC_STRING_ALLOW_NULL( sharedLogFileName );
 
-    auto resultCPtr = Api::WrapperFactory::create_com_wrapper(TxnReplicator::KtlLoggerSharedLogSettings::GetKeyValueStoreReplicaDefaultSettings(
+    auto resultCPtr = Api::CreateSettingsResult(TxnReplicator::KtlLoggerSharedLogSettings::GetKeyValueStoreReplicaDefaultSettings(
         parsed_workingDirectory,
         parsed_sharedLogDirectory,
         parsed_sharedLogFileName,
@@ -666,7 +686,7 @@ void GetReliableCollectionMockApiTable(ReliableCollectionApis* reliableCollectio
 extern "C" HRESULT FabricGetReliableCollectionApiTable(uint16_t apiVersion, ReliableCollectionApis* reliableCollectionApis)
 {
     UNREFERENCED_PARAMETER(apiVersion);
-    wstring env;
+    std::wstring env;
 
     if (apiVersion > 0x100)
     {
@@ -680,7 +700,7 @@ extern "C" HRESULT FabricGetReliableCollectionApiTable(uint16_t apiVersion, Reli
         return E_INVALIDARG;
     }
 
-    if (Environment::GetEnvironmentVariable(L"SF_RELIABLECOLLECTION_MOCK", env, NOTHROW()))
+    if (Common::Environment::GetEnvironmentVariable(L"SF_RELIABLECOLLECTION_MOCK", env, Common::NOTHROW()))
         GetReliableCollectionMockApiTable(reliableCollectionApis);
     else
         GetReliableCollectionImplApiTable(reliableCollectionApis);

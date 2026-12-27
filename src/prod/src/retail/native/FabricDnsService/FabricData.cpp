@@ -3,10 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/FabricSerializer.h"
+#include "DnsHostTypes.h"
 #include "FabricData.h"
 #include "EndpointsDescription.h"
 #include "DnsPropertyValue.h"
+
+import std;
+
+using namespace DNS;
 
 /*static*/
 void FabricData::Create(

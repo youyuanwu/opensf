@@ -12,7 +12,9 @@
 #include <string>
 #include <time.h>
 #include <unistd.h>
-#include "Common/Common.h"
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/VariableArgument.h"
 
 using namespace std;
 using namespace Pal;

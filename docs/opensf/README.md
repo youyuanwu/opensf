@@ -205,11 +205,12 @@ test uses focused query, health and placement declarations.
 
 After the full `linux-dev` build, run `python3 opensf/tools/check_modules.py`
 from the repository root. Native CI runs this [check](../../opensf/tools/check_modules.py)
-before packaging tests. It rejects PCHs in compiler commands and Ninja
-dependencies for every native object, including unscanned sources and each
-compilation of shared sources. It compares Clang's scan requirements with
-CMake's module maps and checks scanned objects for umbrella headers.
-Add targets to `UMBRELLA_FREE` to cover their unscanned sources too.
+before packaging tests. It rejects PCHs and the listed umbrella headers for
+every native object, including unscanned sources and each compilation of
+shared sources. No target registration is needed for these checks.
+For scanned objects it also compares Clang's import requirements with
+CMake's module maps. Leave standalone registrations, PAL sources and other
+header-only consumers unscanned when they do not import modules.
 
 `Common/boost-taef.h` provides the test macros but not the trace or formatting
 definitions they use. Import formatting for `VERIFY_IS_TRUE_FMT` and
@@ -1449,11 +1450,8 @@ change.
 
 ## Header dependencies
 
-The native `Common`, `ServiceModel`, `Transport`, `LeaseAgent`, `Federation`,
-`ImageModel`, `ManagementCommon`,
-`Communication`, `TcpServiceCommunication`,
-`ServiceGroup`, `Testability` and `FabricGateway` libraries and their component tests build
-without precompiled headers (PCHs) or `stdafx.h`. The Communication public headers
+Native libraries, service hosts, DLL entry points and tests build without
+precompiled headers or `stdafx.h`. The Communication public headers
 compile independently without loading tracing or configuration. The
 management implementation includes the prerequisite health policy and
 replication headers before the legacy `ManagementConfig.h` instead of loading
@@ -1466,11 +1464,8 @@ Use [AsyncOperationFwd.h](../../src/prod/src/Common/AsyncOperationFwd.h)
 for async declarations and [FabricSerialization.h](../../src/prod/src/Common/FabricSerialization.h)
 for `FABRIC_FIELDS_*` wire types. Keep formatting implementations in `.cpp`
 files so data-only headers do not pull in tracing and configuration.
-[CommonCore.h](../../src/prod/src/Common/CommonCore.h)
-provides the ordered PAL, serialization, tracing and error-handling dependencies
-without pulling in the full Common library. It is still expensive to parse:
-removing a PCH saves disk space and limits rebuilds after header edits, but
-can slow down a clean build.
+`Common/CommonCore.h` is also a legacy umbrella, not a substitute for
+`Common/Common.h`. Keep focused dependencies in the component that uses them.
 
 ## Presets and test configuration
 
@@ -1554,6 +1549,14 @@ for the concrete client. Keep `client/client.h`, `client/Client.Internal.h`
 and `ClientServerTransport.external.h` out of migrated sources.
 `SfApiModules` provides `opensf.api.proxies` and `opensf.api.transactions`
 to both the API wrappers and `Client.Test`.
+
+The FabricClient DLL uses
+[`opensf.fabricclient.callbacks`](../../opensf/modules/fabricclient/callbacks.cppm)
+to instantiate `CreateRootedProxy` for optional notification and connection
+handlers. [`opensf.fabricruntime.settings`](../../opensf/modules/fabricruntime/settings.cppm)
+wraps ESE, key-value replica and shared-log settings results. These private
+interfaces use eager template parsing without changing the KTL-dependent
+entry points or exposing the legacy `WrapperFactory.h` dependency list.
 
 Native `objects_ApiWrappers` scans for modules target-wide and has no PCH.
 Only the `ComFabricClientFASResource.cpp` registration skips scanning.
@@ -1725,8 +1728,9 @@ these tests do not boot a FabricNode.
 
 ## Service groups
 
-`ServiceGroup` builds all 21 Linux implementation files without the Hosting
-umbrella header. `ServiceGroup.Test` runs both inherited suites: factory
+`ServiceGroup` uses `Common/TraceEventWriter.h` for the structured event
+sources and direct counter headers for performance registrations.
+`ServiceGroup.Test` runs both inherited suites: factory
 registration, stateful and stateless member creation, and replicator settings.
 The standalone test supplies a loopback node context to check the address
 generated for an internal TCP endpoint. Production uses the real

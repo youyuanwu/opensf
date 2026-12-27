@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <algorithm>
 #include "pal.h"
 #include "util/pal_string_util.h"
 #include <atomic>
@@ -14,7 +15,7 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
-#include "Common/Common.h"
+#include "Common/ProcessWait.h"
 
 using namespace std;
 using namespace Pal;

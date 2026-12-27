@@ -1,8 +1,13 @@
-#include "Reliability/Failover/Failover.h"
-#include "Management/Common/ManagementCommon.h"
+#include "ServiceModel/EntityHealthTypes.h"
+#include "Reliability/Failover/SubsystemTypes.h"
+#include "Hosting2/HostingInterfaceTypes.h"
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"
+#include "ServiceModel/QueryResponseTypes.h"
 #include "Management/healthmanager/HealthCount.h"
 #include <boost/test/unit_test.hpp>
+
+import std;
+import opensf.common.tracing;
 
 namespace Management
 {

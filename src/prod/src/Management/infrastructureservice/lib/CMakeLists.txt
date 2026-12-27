@@ -8,7 +8,9 @@ include_directories("..")
 
 add_library(objects_InfrastructureService OBJECT ${LINUX_SOURCES})
 
-if(NOT BUILD_SF_NATIVE)
+if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_InfrastructureService PROPERTY CXX_SCAN_FOR_MODULES ON)
+else()
     add_precompiled_header(objects_InfrastructureService ../stdafx.h)
 endif()
 

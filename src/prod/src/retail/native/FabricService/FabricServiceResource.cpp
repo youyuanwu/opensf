@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Common.h"
+#include "Common/StringResource.h"
+#include "resources/Resources.h"
 #include "FabricServiceResource.h"
 
 DEFINE_SINGLETON_RESOURCE( FabricServiceResource )

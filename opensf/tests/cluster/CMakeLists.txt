@@ -7,8 +7,10 @@ set(quorum 2)
 configure_sf_test_file("${node_config}" "${CMAKE_BINARY_DIR}/test/FabricNode.Test.cluster.cfg" @ONLY)
 add_sf_test(FabricNode.Test FabricNode.Test.cpp CONFIG "${CMAKE_CURRENT_BINARY_DIR}/single.cfg"
     RESCAN ${SF_NODE_ARCHIVES})
+set_property(TARGET FabricNode.Test PROPERTY CXX_SCAN_FOR_MODULES ON)
 
 add_executable(FabricNode.TestHost ../hosting/StatelessTestHost.cpp)
+set_property(TARGET FabricNode.TestHost PROPERTY CXX_SCAN_FOR_MODULES ON)
 set(archives ${SF_BASE_ARCHIVES} FabricRuntime ReliableCollectionRuntimeImpl ReliableConcurrentQueue
     ${SF_NAMING_TEST_ARCHIVES} FabricCommonStatic)
 list(JOIN archives "," group)

@@ -5,18 +5,20 @@
 
 #pragma once
 
-#include "Common/Common.h"
-#include "Federation/Federation.h"
-#include "Hosting2/Hosting.h"
-#include "Reliability/Reliability.h"
-#include "Naming/naming.h"
-#include "Communication/Communication.h"
+#include <FabricClient.h>
+#include "Reliability/Failover/SubsystemTypes.h"
+#include "Hosting2/HostingSubsystemTypes.h"
+#include "Communication/CommunicationSubsystem.h"
+#include "Naming/NamingPointers.h"
+#include "Testability/TestabilityPointers.h"
 #if !defined(PLATFORM_UNIX)
 #include "Management/BackupRestore/BA/BA.h"
 #endif
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"
 
-#include "ktllogger/ktlloggerX.h"
+#include "ktllogger/KtlLoggerPointers.h"
+
+namespace Naming { class EntreeService; }
 
 namespace Fabric
 {

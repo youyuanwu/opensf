@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "api/wrappers/FabricClientTypes.h"
+#include "Naming/GatewayClientTypes.h"
+#include "Common/ComStringResult.h"
+#include "Common/ComUtility.h"
+#include "Common/DllConfig.h"
+#include "Common/Environment.h"
+#include "ServiceModel/FabricClientSettings.h"
+#include "ServiceModel/UpgradeTypes.h"
+#include "api/wrappers/ComClientSettingsResult.h"
+#include "api/wrappers/ComGetRollingUpgradeMonitoringPolicyResult.h"
+
+import std;
+import opensf.fabricclient.callbacks;
 
 using namespace Api;
 using namespace Client;
@@ -97,7 +109,7 @@ BOOL APIENTRY DllMain(
     auto error = Client::ClientFactory::CreateClientFactory(
         connectionStringsSize,
         connectionStrings,
-        WrapperFactory::create_rooted_com_proxy(notificationEventHandler),
+        CreateNotificationHandler(notificationEventHandler),
         IClientConnectionEventHandlerPtr(),
         factoryPtr);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
@@ -125,7 +137,7 @@ BOOL APIENTRY DllMain(
     auto error = Client::ClientFactory::CreateLocalClientFactory(
         config,
         RoleMask::None,
-        WrapperFactory::create_rooted_com_proxy(notificationEventHandler),
+        CreateNotificationHandler(notificationEventHandler),
         IClientConnectionEventHandlerPtr(),
         factoryPtr);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
@@ -153,8 +165,8 @@ BOOL APIENTRY DllMain(
     auto error = Client::ClientFactory::CreateClientFactory(
         connectionStringsSize,
         connectionStrings,
-        WrapperFactory::create_rooted_com_proxy(notificationEventHandler),
-        WrapperFactory::create_rooted_com_proxy(connectionEventHandler),
+        CreateNotificationHandler(notificationEventHandler),
+        CreateConnectionHandler(connectionEventHandler),
         factoryPtr);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
@@ -182,8 +194,8 @@ BOOL APIENTRY DllMain(
     auto error = Client::ClientFactory::CreateLocalClientFactory(
         config,
         RoleMask::None,
-        WrapperFactory::create_rooted_com_proxy(notificationEventHandler),
-        WrapperFactory::create_rooted_com_proxy(connectionEventHandler),
+        CreateNotificationHandler(notificationEventHandler),
+        CreateConnectionHandler(connectionEventHandler),
         factoryPtr);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
@@ -216,8 +228,8 @@ BOOL APIENTRY DllMain(
     auto error = Client::ClientFactory::CreateLocalClientFactory(
         config,
         roleMask,
-        WrapperFactory::create_rooted_com_proxy(notificationEventHandler),
-        WrapperFactory::create_rooted_com_proxy(connectionEventHandler),
+        CreateNotificationHandler(notificationEventHandler),
+        CreateConnectionHandler(connectionEventHandler),
         factoryPtr);
 
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }

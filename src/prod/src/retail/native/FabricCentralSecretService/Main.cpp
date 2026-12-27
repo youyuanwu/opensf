@@ -2,7 +2,14 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //----------------------------------------------------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Management/CentralSecretService/SecretReplicaTypes.h"
+#include "Management/Common/ServiceFactoryTypes.h"
+#include <FabricRuntime_.h>
+#include "Hosting2/ApplicationHostContainer.h"
+#include "Common/TraceTextFileSink.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

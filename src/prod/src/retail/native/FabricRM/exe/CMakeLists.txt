@@ -2,6 +2,7 @@ include_directories("..")
 
 if(BUILD_SF_NATIVE)
     add_executable(FabricRM ../Main.cpp)
+    set_property(TARGET FabricRM PROPERTY CXX_SCAN_FOR_MODULES ON)
     configure_sf_service_executable(FabricRM FabricRM ${SF_HOSTING_TEST_ARCHIVES})
     target_link_libraries(FabricRM PRIVATE FabricRuntimeShared)
     return()

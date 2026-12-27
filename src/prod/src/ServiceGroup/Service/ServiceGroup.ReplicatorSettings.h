@@ -5,7 +5,10 @@
 
 #pragma once
 
-#include "Common/CommonCore.h"
+#include "Common/ComPointer.h"
+#include "Common/Guid.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/SecureString.h"
 #include "Common/ReferencePointer.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"

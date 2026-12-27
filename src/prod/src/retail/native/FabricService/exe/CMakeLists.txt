@@ -2,6 +2,7 @@ include_directories("..")
 
 if(BUILD_SF_NATIVE)
     add_executable(Fabric ../FabricServiceResource.cpp ../Main.cpp)
+    set_source_files_properties(../Main.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
     target_compile_definitions(Fabric PRIVATE SF_PROCESS_ONLY_HOSTING)
     set(archives ${SF_BASE_ARCHIVES} ${SF_NODE_ARCHIVES} FabricCommonStatic)
     list(JOIN archives "," group)

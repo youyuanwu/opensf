@@ -13,7 +13,11 @@ include_directories("..")
 
 add_library(objects_FaultAnalysisService OBJECT ${LINUX_SOURCES})
 
-if(NOT BUILD_SF_NATIVE)
+if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_FaultAnalysisService PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_source_files_properties(../Constants.cpp ../FaultAnalysisServiceConfig.cpp
+        PROPERTIES CXX_SCAN_FOR_MODULES OFF)
+else()
     add_precompiled_header(objects_FaultAnalysisService ../stdafx.h)
 endif()
 
