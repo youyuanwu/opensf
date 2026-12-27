@@ -38,7 +38,8 @@ if(BUILD_SF_NATIVE)
     opensf_import_serialization(../QueryAddresses.cpp)
     target_sources(objects_Query PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/query/address.cppm")
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/query/address.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/query/specifications.cppm")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/query/address.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
 else()

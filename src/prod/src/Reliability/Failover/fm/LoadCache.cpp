@@ -3,15 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
-#include "LoadTypes.h"
-#include "StoreTypes.h"
-#include "Reliability/Failover/common/FailoverConfigTypes.h"
+#include <queue>
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/Threadpool.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/macro.h"
 #include "TraceEnums.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
+import opensf.failover.fm.operations;
 
 using namespace std;
 using namespace Common;

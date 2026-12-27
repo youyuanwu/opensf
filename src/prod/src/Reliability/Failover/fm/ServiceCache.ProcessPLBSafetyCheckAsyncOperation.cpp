@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
-#include "ApplicationTypes.h"
-#include "ServiceCache.ProcessPLBSafetyCheckAsyncOperation.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/Utility.h"
+#include "Common/macro.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.failover.fm.operations;
+
+#include "ServiceCache.ProcessPLBSafetyCheckAsyncOperation.h"
 
 using namespace std;
 using namespace Common;

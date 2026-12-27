@@ -49,7 +49,7 @@ namespace Reliability
 
             __declspec(property(get=get_IsDeleted, put=set_IsDeleted)) bool IsDeleted;
             bool get_IsDeleted() const { return entry_->IsDeleted; }
-            void set_IsDeleted(bool value) { entry_->IsDeleted = value; }
+            void set_IsDeleted(bool value);
 
         private:
             std::shared_ptr<CacheEntry<T>> entry_;

@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "FailoverUnitTypes.h"
-#include "ManagerTypes.h"
-#include "ApplicationTypes.h"
+#include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/macro.h"
+#include "Reliability/Failover/common/ReplicaFlags.h"
+#include "Reliability/Failover/common/ReplicaRole.h"
+#include "Reliability/Failover/common/ReplicaStates.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
+import opensf.failover.fm.operations;
 
 using namespace std;
 using namespace Common;

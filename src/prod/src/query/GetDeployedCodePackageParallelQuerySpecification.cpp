@@ -2,11 +2,21 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "SpecificationTypes.h"
-#include "GetDeployedCodePackageParallelQuerySpecification.h"
+#include <map>
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Utility.h"
+#include "Common/macro.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.query.specifications;
+
+#include "GetDeployedCodePackageParallelQuerySpecification.h"
 
 using namespace std;
 using namespace Query;

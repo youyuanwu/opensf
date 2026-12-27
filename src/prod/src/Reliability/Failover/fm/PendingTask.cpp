@@ -3,19 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "CacheTypes.h"
-#include "ManagerTypes.h"
-#include "ReplicaMessageTypes.h"
-#include "ServiceModel/ServiceModelConfig.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
-#include "DeleteServiceAction.h"
-#include "SaveLookupVersionAction.h"
-#include "PendingTask.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/Utility.h"
+#include "Reliability/Failover/common/ReplicaRole.h"
 
 import std;
 import opensf.common.tracing;
-import opensf.failover.config;
 import opensf.failover.fm.events;
+import opensf.failover.fm.operations;
+
+#include "DeleteServiceAction.h"
+#include "SaveLookupVersionAction.h"
+#include "PendingTask.h"
 
 using namespace std;
 using namespace Common;

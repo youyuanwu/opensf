@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "QueueTypes.h"
-#include "CacheTypes.h"
-#include "ManagerTypes.h"
-#include "NodeCacheTypes.h"
-#include "ServiceCacheTypes.h"
-#include "ServiceCache.CreateServiceAsyncOperation.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/JobQueue.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/macro.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.tracing;
+import opensf.failover.fm.operations;
+
+#include "ServiceCache.CreateServiceAsyncOperation.h"
 
 using namespace std;
 using namespace Common;

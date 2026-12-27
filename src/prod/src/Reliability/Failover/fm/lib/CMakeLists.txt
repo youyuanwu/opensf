@@ -104,6 +104,7 @@ if(BUILD_SF_NATIVE)
         "${fm_modules}/lookup.cppm"
         "${fm_modules}/manager.cppm"
         "${fm_modules}/nodes.cppm"
+        "${fm_modules}/operations.cppm"
         "${fm_modules}/records.cppm"
         "${fm_modules}/replicas.cppm"
         "${fm_modules}/services.cppm"

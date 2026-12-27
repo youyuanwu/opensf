@@ -1,0 +1,6 @@
+#pragma once
+
+DEFINE_QUERY_RESULT_INTERNAL_LIST_ITEM(ServiceModel::ModelV2::ApplicationDescriptionQueryResult, ServiceModel::QueryResultHelpers::ApplicationResourceList)
+DEFINE_QUERY_RESULT_INTERNAL_LIST_ITEM(ServiceModel::ModelV2::ContainerServiceQueryResult, ServiceModel::QueryResultHelpers::ServiceResourceList)
+DEFINE_QUERY_RESULT_INTERNAL_LIST_ITEM(ServiceModel::ReplicaResourceQueryResult, ServiceModel::QueryResultHelpers::ReplicaResource)
+DEFINE_QUERY_RESULT_INTERNAL_LIST_ITEM(ServiceModel::ApplicationUnhealthyEvaluation, ServiceModel::QueryResultHelpers::ApplicationUnhealthyEvaluation)

@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "QueueTypes.h"
-#include "CacheTypes.h"
-#include "DeleteServiceAction.h"
-#include "ManagerTypes.h"
+#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
+#include "Common/Utility.h"
+#include "Common/macro.h"
 
 import std;
 import opensf.common.formatting;
 import opensf.failover.fm.events;
+import opensf.failover.fm.operations;
+
+#include "DeleteServiceAction.h"
 
 using namespace Common;
 using namespace Reliability;

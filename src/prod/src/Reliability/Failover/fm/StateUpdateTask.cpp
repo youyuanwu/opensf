@@ -3,14 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
-#include "FailoverUnitTypes.h"
-#include "ApplicationTypes.h"
-#include "StateUpdateTask.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/macro.h"
+#include "ServiceModel/UpgradeType.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
+import opensf.failover.fm.operations;
+
+#include "StateUpdateTask.h"
 
 using namespace std;
 using namespace Common;

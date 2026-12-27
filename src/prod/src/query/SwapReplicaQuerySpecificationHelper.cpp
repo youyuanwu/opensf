@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "SpecificationTypes.h"
-#include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
-#include "Reliability/Failover/common/Constants.h"
-#include "SwapReplicaQuerySpecificationHelper.h"
+#include "Common/Global.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/macro.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "QuerySpecificationId.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.query.specifications;
+
+#include "SwapReplicaQuerySpecificationHelper.h"
 
 using namespace std;
 using namespace Query;

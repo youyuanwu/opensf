@@ -3,19 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/Timer.h"
-#include "Hosting2/HostContextTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
-#include "Common/IpUtility.h"
-#include "Management/DnsService/config/DnsServiceConfig.h"
+#include <map>
+#include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationWaiter.h"
+#include "Common/IpUtility.h"
 #include "Common/RegistryKey.h"
-#include "Hosting2/ConfigureNodeForDnsService.h"
-#include "Hosting2/DnsServiceEnvironmentManager.h"
+#include "Common/StringUtility.h"
+#include "Common/Timer.h"
+#include "Common/TraceTaskCodes.h"
+#include "Management/DnsService/config/DnsServiceConfig.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
+
+#include "Hosting2/ConfigureNodeForDnsService.h"
+#include "Hosting2/DnsServiceEnvironmentManager.h"
 
 #if !defined(PLATFORM_UNIX)
 #include <dhcpcsdk.h>
@@ -157,7 +160,7 @@ Common::ErrorCode DnsServiceEnvironmentManager::RemoveDnsFromEnvAndStopMonitorAn
         timeout,
         [this, &waiter](AsyncOperationSPtr const & operation)
     {
-        if (!operation->CompletedSynchronously)
+        if (!operation->get_CompletedSynchronously())
         {
             waiter.SetError(this->EndRemoveDnsFromEnvAndStopMonitor(operation));
             waiter.Set();
@@ -165,7 +168,7 @@ Common::ErrorCode DnsServiceEnvironmentManager::RemoveDnsFromEnvAndStopMonitorAn
     },
         AsyncOperationSPtr());
 
-    if (operation->CompletedSynchronously)
+    if (operation->get_CompletedSynchronously())
     {
         waiter.SetError(this->EndRemoveDnsFromEnvAndStopMonitor(operation));
         waiter.Set();
@@ -176,7 +179,7 @@ Common::ErrorCode DnsServiceEnvironmentManager::RemoveDnsFromEnvAndStopMonitorAn
     Common::ErrorCode error = waiter.GetError();
     WriteInfo(TraceType_DnsEnvManager, Root.TraceId,
         "DnsServiceEnvironmentManager::RemoveDnsFromEnvAndStopMonitorAndWait completed, CompletedSynchronously {0}, error {1}",
-        operation->CompletedSynchronously, error);
+        operation->get_CompletedSynchronously(), error);
 
     return error;
 }
@@ -246,7 +249,7 @@ void DnsServiceEnvironmentManager::OnConfigureNodeForDnsServiceComplete(
     AsyncOperationSPtr const & operation,
     bool expectedCompletedSynchronously)
 {
-    if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
+    if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously) { return; }
 
     ErrorCode error = hosting_.FabricActivatorClientObj->EndConfigureNodeForDnsService(operation);
 

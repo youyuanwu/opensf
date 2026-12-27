@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "QueueTypes.h"
-#include "ManagerTypes.h"
+#include "Common/AssertWF.h"
+#include "Common/macro.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.failover.fm.operations;
 
 using namespace std;
 using namespace Common;

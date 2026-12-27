@@ -3,7 +3,8 @@
 #include "HandlerTypes.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/CompletedAsyncOperation.h"
-#include "ServiceModel/QueryResponseTypes.h"
+#include "ServiceModel/QueryResultTypes.h"
+namespace ServiceModel { class ServiceTypeIdentifier; }
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "client/ClientServerTransport/ClientServerRequestMessage.h"
 #include "client/ClientServerTransport/QueryMessageTypes.h"

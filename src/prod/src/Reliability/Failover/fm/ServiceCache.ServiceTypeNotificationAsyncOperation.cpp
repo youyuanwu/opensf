@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
-#include "ApplicationTypes.h"
-#include "StoreTypes.h"
-#include "ServiceCache.ServiceTypeNotificationAsyncOperation.h"
+#include "Common/Atomics.h"
+#include "Common/ErrorCodeValue.h"
+#include "Common/IntegerTypes.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/Utility.h"
+#include "Common/macro.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
+import opensf.failover.fm.operations;
+
+#include "ServiceCache.ServiceTypeNotificationAsyncOperation.h"
 
 using namespace std;
 using namespace Common;

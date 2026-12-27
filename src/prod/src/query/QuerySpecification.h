@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "QuerySpecificationId.h"
+
 namespace Query
 {
     class QuerySpecification;
@@ -147,7 +149,6 @@ namespace Query
         // target Address(component servicing the query)
         //
         std::wstring querySpecificationId_;
-        #define MAKE_QUERY_SPEC_ID(EnumName, Address) EnumName + L"@" + Address
 
     private:
         void InitializeArgumentSets();

@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "SpecificationTypes.h"
-#include "GetApplicationPagedListDeployedOnNodeQuerySpecification.h"
+#include <map>
+#include "Common/Global.h"
+#include "Common/macro.h"
+#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "QuerySpecificationId.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.query.specifications;
+
+#include "GetApplicationPagedListDeployedOnNodeQuerySpecification.h"
 
 using namespace std;
 using namespace Query;
