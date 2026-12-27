@@ -8,6 +8,9 @@
 #include <windows.h>
 #include <winnls.h>
 #include <winuser.h>
+#if defined(PLATFORM_UNIX)
+#include <unicode/uchar.h>
+#endif
 #include "Common/Uri.h"
 
 import std;
@@ -34,10 +37,7 @@ namespace Common
     const Uri::Parser::UnicodeRange Uri::Parser::HalfMarksRange(0xFE20, 0xFE2F);
     const Uri::Parser::UnicodeRange Uri::Parser::DiacriticalMarksForSymbolsRange(0x20D0, 0x20FF);
 
-    // IsCharAlpha already accepts many unicode ranges for non-English characters, but some
-    // ranges are not allowed for unknown reasons (e.g. Hiragana). The main purpose of the
-    // IsCharAlpha check is to verify against disallowed ASCII characters, so to support
-    // non-English characters, we allow everything past the extended ASCII range.
+    // SF also accepts non-letter characters past the extended ASCII range.
     //
     // Surrogate pair characters start at 0xD800.
     //
@@ -709,7 +709,12 @@ namespace Common
     {
         if (start == inputEnd_) { return false; }
 
-        if (IsCharAlpha(*start) ||
+#if defined(PLATFORM_UNIX)
+        bool alpha = u_isalpha(*start);
+#else
+        bool alpha = IsCharAlpha(*start);
+#endif
+        if (alpha ||
             IsDiacriticalMark(*start) ||
             IsDiacriticalMarkSupplement(*start) ||
             IsHalfMark(*start) ||

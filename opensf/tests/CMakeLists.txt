@@ -28,7 +28,9 @@ target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
-foreach(name IN ITEMS OpenSsl CommonPrimitives TextTraceWriter)
+add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN NO_PAL common/CommonPrimitives.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+foreach(name IN ITEMS OpenSsl TextTraceWriter)
     add_sf_test(OpenSF.${name}.Test CUSTOM_MAIN common/${name}.Test.cpp
         CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 endforeach()

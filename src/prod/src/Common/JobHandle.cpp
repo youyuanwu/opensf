@@ -50,9 +50,11 @@ JobHandleUPtr JobHandle::CreateUPtr(HANDLE hValue, bool autoTerminate)
 
 void JobHandle::Cleanup(HANDLE hValue, bool autoTerminate)
 {
+#if !defined(PLATFORM_UNIX)
     if (autoTerminate)
     {
         ::TerminateJobObject(hValue, 1);
     }
-   ::CloseHandle(hValue);
+    ::CloseHandle(hValue);
+#endif
 }

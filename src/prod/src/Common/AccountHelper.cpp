@@ -5,6 +5,7 @@
 
 #include "Common/AccountHelper.h"
 #include <cstring>
+#include <string.h>
 #include <stddef.h>
 #include <winbase.h>
 #include "Common/AssertWF.h"
@@ -513,7 +514,11 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
         move(signedMessageBuffer),
         [](ResourceHolder<vector<BYTE>> * thisPtr)
     {
+#ifdef PLATFORM_UNIX
+        if (!thisPtr->Value.empty()) ::explicit_bzero(const_cast<BYTE *>(thisPtr->Value.data()), thisPtr->Value.size());
+#else
         SecureZeroMemory((void *)thisPtr->Value.data(), thisPtr->Value.size());
+#endif
     });
 
 #ifdef PLATFORM_UNIX
@@ -529,11 +534,11 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
 
     wstring str = move(accountName + passwordSecret.GetPlaintext());
     auto dataInputForHmac = StringToByteBuffer(str);
-    SecureZeroMemory((void*)str.c_str(), str.size() * sizeof(wchar_t));
+    ::explicit_bzero(str.data(), str.size() * sizeof(wchar_t));
 
     ByteBuffer hashedData;
     errorCode = cryptoUtil.ComputeHmac(dataInputForHmac, derivedKey, hashedData);
-    SecureZeroMemory(dataInputForHmac.data(), dataInputForHmac.size());
+    if (!dataInputForHmac.empty()) ::explicit_bzero(dataInputForHmac.data(), dataInputForHmac.size());
     if (!errorCode.IsSuccess()) return errorCode;
 
 #else
@@ -699,11 +704,11 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const&
 
     wstring str = move(accountName + passwordSecret.GetPlaintext());
     auto hashInput = StringToByteBuffer(str);
-    SecureZeroMemory((void*)str.c_str(), str.size() * sizeof(wchar_t));
+    ::explicit_bzero(str.data(), str.size() * sizeof(wchar_t));
 
     ByteBuffer hashedData;
     auto errorCode = LinuxCryptUtil().ComputeHash(hashInput, hashedData);
-    SecureZeroMemory(hashInput.data(), hashInput.size());
+    if (!hashInput.empty()) ::explicit_bzero(hashInput.data(), hashInput.size());
     if (!errorCode.IsSuccess()) return errorCode;
 
 #else

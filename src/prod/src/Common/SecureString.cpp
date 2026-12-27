@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/SecureString.h"
+#include <string.h>
 #include <winbase.h>
 #include "Common/Global.h"
 
@@ -33,7 +34,11 @@ SecureString::SecureString(wstring && secureValue)
 
 SecureString::~SecureString()
 {
-    this->Clear();
+#if defined(PLATFORM_UNIX)
+    ::explicit_bzero(value_.data(), value_.size() * sizeof(wchar_t));
+#else
+    SecureZeroMemory(value_.data(), value_.size() * sizeof(wchar_t));
+#endif
 }
 
 bool SecureString::operator == (SecureString const & other) const
@@ -99,9 +104,4 @@ void SecureString::Replace(std::wstring const & stringToReplace, std::wstring co
 void SecureString::WriteTo(TextWriter& w, FormatOptions const &) const
 {
     w.Write(*TracePlaceholder);
-}
-
-void SecureString::Clear() const
-{
-    SecureZeroMemory((void *) value_.c_str(), value_.size() * sizeof(wchar_t));
 }

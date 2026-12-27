@@ -15,6 +15,7 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
+#include "Common/WinErrorCategory.h"
 
 import std;
 import opensf.common.tracing;
@@ -61,7 +62,7 @@ Common::ErrorCode ComXmlFileStream::Open(
             TraceType_XmlFileStream,
             "CreateFileW failed: file={0} error={1}",
             fileName,
-            ::GetLastError());
+            microsoft::GetLastErrorCode().value());
 
         return ErrorCode(ErrorCodeValue::OperationFailed);
     }
@@ -92,7 +93,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Read(void* pv, ULONG cb, ULONG* pcbR
     }
     else
     {
-        auto error = GetLastError();
+        auto error = microsoft::GetLastErrorCode().value();
         WriteWarning(
             TraceType_XmlFileStream,
             "ReadFile failed {0}",
@@ -111,7 +112,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Write(void const* pv, ULONG cb, ULON
     }
     else
     {
-        auto error = GetLastError();
+        auto error = microsoft::GetLastErrorCode().value();
         WriteWarning(
             TraceType_XmlFileStream,
             "WriteFile failed {0}",
@@ -147,7 +148,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(
     if (::SetFilePointerEx(hFile_, liDistanceToMove, (PLARGE_INTEGER) lpNewFilePointer,
         dwMoveMethod) == 0)
     {
-         auto error = GetLastError();
+         auto error = microsoft::GetLastErrorCode().value();
          WriteWarning(
             TraceType_XmlFileStream,
             "SetFilePointerEx failed {0}",
@@ -165,7 +166,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Stat(STATSTG* pStatstg, DWORD )
 {
     if (::GetFileSizeEx(hFile_, (PLARGE_INTEGER) &pStatstg->cbSize) == 0)
     {
-        auto error = GetLastError();
+        auto error = microsoft::GetLastErrorCode().value();
             WriteWarning(
             TraceType_XmlFileStream,
             "GetFileSizeEx failed {0}",

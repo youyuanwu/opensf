@@ -4,6 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessUtility.h"
+#if defined(PLATFORM_UNIX)
+#include <spawn.h>
+#include <signal.h>
+#include "Common/ProcessWait.h"
+#include "Common/ProcessTerminationService.h"
+#endif
 #include <cstdlib>
 #include <ktl.h>
 #include <stddef.h>
@@ -65,6 +71,14 @@ ErrorCode ProcessUtility::OpenProcess(
     __out Common::HandleUPtr & processHandle,
     __out DWORD & osErrorCode)
 {
+#if defined(PLATFORM_UNIX)
+    if (dwProcessId == 0 || !std::in_range<pid_t>(dwProcessId))
+    {
+        osErrorCode = ERROR_INVALID_PARAMETER;
+        return ErrorCodeValue::OperationFailed;
+    }
+    processHandle = make_unique<Handle>(reinterpret_cast<HANDLE>(static_cast<uintptr_t>(dwProcessId)));
+#else
     HANDLE result = ::OpenProcess(dwDesiredAccess, bInheritHandle, dwProcessId);
 
     if (result == NULL)
@@ -89,6 +103,7 @@ ErrorCode ProcessUtility::OpenProcess(
         ::CloseHandle(result);
         throw;
     }
+#endif
 
     return ErrorCode(ErrorCodeValue::Success);
 }
@@ -99,6 +114,15 @@ pid_t ProcessUtility::GetProcessId()
     return getpid();
 #else
     return GetCurrentProcessId();
+#endif
+}
+
+DWORD ProcessUtility::GetThreadId()
+{
+#ifdef PLATFORM_UNIX
+    return static_cast<DWORD>(::gettid());
+#else
+    return ::GetCurrentThreadId();
 #endif
 }
 
@@ -131,6 +155,79 @@ ErrorCode ProcessUtility::CreateProcess(
     pid_t & processId)
 {
     processId = 0;
+    processHandle.reset();
+    threadHandle.reset();
+#if defined(PLATFORM_UNIX)
+    auto line = StringUtility::Utf16ToUtf8(commandLine);
+    vector<string> arguments;
+    for (size_t i = 0; i < line.size();)
+    {
+        i = line.find_first_not_of(" \t\r\n\f\v", i);
+        if (i == string::npos) break;
+
+        auto & argument = arguments.emplace_back();
+        bool quoted = false;
+        for (; i < line.size(); ++i)
+        {
+            char c = line[i];
+            if (!quoted && isspace(static_cast<unsigned char>(c))) break;
+            if (c == '"') quoted = !quoted;
+            else if (c == '\\' && line[i + 1] == '"') argument += line[++i];
+            else argument += c;
+        }
+        if (quoted) return ErrorCodeValue::InvalidArgument;
+    }
+    if (arguments.empty() || arguments.front().empty()) return ErrorCodeValue::InvalidArgument;
+    std::replace(arguments.front().begin(), arguments.front().end(), '\\', '/');
+
+    vector<string> environment;
+    for (auto entry = environmentBlock.begin(); entry != environmentBlock.end() && *entry; )
+    {
+        auto end = find(entry, environmentBlock.end(), L'\0');
+        if (end == environmentBlock.end()) return ErrorCodeValue::InvalidArgument;
+        environment.push_back(StringUtility::Utf16ToUtf8(wstring(entry, end)));
+        entry = end + 1;
+    }
+    auto pointers = [](vector<string> & values)
+    {
+        vector<char *> result;
+        for (auto & value : values) result.push_back(value.data());
+        result.push_back(nullptr);
+        return result;
+    };
+    auto argv = pointers(arguments);
+    auto envp = pointers(environment);
+    auto directory = StringUtility::Utf16ToUtf8(workingDirectory);
+
+    // Install the SIGCHLD watcher before a short-lived child can exit.
+    ProcessWait::Setup();
+    posix_spawn_file_actions_t actions;
+    int error = posix_spawn_file_actions_init(&actions);
+    if (error != 0) return ErrorCode::FromErrno(error);
+    if (!directory.empty()) error = posix_spawn_file_actions_addchdir_np(&actions, directory.c_str());
+    pid_t child = 0;
+    if (error == 0)
+    {
+        error = posix_spawn(&child, argv.front(), &actions, nullptr, argv.data(), envp.data());
+    }
+    posix_spawn_file_actions_destroy(&actions);
+    if (error != 0) return ErrorCode::FromErrno(error);
+
+    auto handle = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(child));
+    try
+    {
+        processHandle = make_unique<Handle>(handle);
+        threadHandle = make_unique<Handle>(nullptr);
+    }
+    catch (...)
+    {
+        TerminateProcess(handle);
+        processHandle.reset();
+        throw;
+    }
+    processId = child;
+    return ErrorCodeValue::Success;
+#else
     auto retval = ErrorCode(ErrorCodeValue::OperationFailed);
 
     // prepare parameters for CreateProcess
@@ -157,37 +254,14 @@ ErrorCode ProcessUtility::CreateProcess(
 
     PROCESS_INFORMATION processInfo{};
 
-    processHandle.reset();
-    threadHandle.reset();
-
-#if defined(PLATFORM_UNIX)
-    wchar_t* env = environmentBlock.data();
-    vector<char> ansiEnvironment;
-    while (*env)
-    {
-        string enva;
-        wstring envw(env);
-        StringUtility::Utf16ToUtf8(envw, enva);
-        ansiEnvironment.insert(ansiEnvironment.end(), enva.begin(), enva.end());
-        ansiEnvironment.push_back(0);
-        env += envw.length() + 1;
-    }
-
-#endif
-
     BOOL success = ::CreateProcessW(
         lpApplicationName,
         lpCommandLine,
         lpProcessAttributes,
         lpThreadAttributes,
         bInheritHandles,
-#if defined(PLATFORM_UNIX)
-        0,
-        ansiEnvironment.data(),
-#else
         dwCreationFlags,
         lpEnvironment,
-#endif  
         lpCurrentDirectory,
         &startupInfo,
         &processInfo);
@@ -204,11 +278,7 @@ ErrorCode ProcessUtility::CreateProcess(
                 "CreateProcess Successful for CommandLine:{0}. ProcessId:{1} MainThreadId:{2} ProcessHandle:{3}",
                 commandLine,
                 processInfo.dwProcessId,
-#if defined(PLATFORM_UNIX)
-                processInfo.dwThreadId,//_PAL_Undefined,
-#else
                 processInfo.dwThreadId,
-#endif
                 processInfo.hProcess);
 
             retval = ErrorCode(ErrorCodeValue::Success);
@@ -232,6 +302,7 @@ ErrorCode ProcessUtility::CreateProcess(
     }
 
     return retval;
+#endif
 }
 
 #if !defined(PLATFORM_UNIX)
@@ -418,7 +489,15 @@ void ProcessUtility::TerminateProcess(HandleUPtr const & processHandle)
 
 void ProcessUtility::TerminateProcess(HANDLE processHandle)
 {
+#if defined(PLATFORM_UNIX)
+    auto pid = reinterpret_cast<uintptr_t>(processHandle);
+    // A Linux process handle is a PID, never a descriptor or a process group.
+    if (pid == 0 || !std::in_range<pid_t>(pid)) return;
+    if (pid == static_cast<uintptr_t>(getpid())) ProcessTerminationService::ExitWithCode(ErrorCodeValue::ProcessDeactivated & 0xffff);
+    if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0)
+#else
     if (!::TerminateProcess(processHandle, ErrorCodeValue::ProcessDeactivated & 0x0000FFFF))
+#endif
     {
         WriteNoise(
             TraceType_ProcessUtility,
@@ -473,6 +552,10 @@ void ProcessUtility::CleanupCreateProcessHandles(
     HandleUPtr & threadHandle,
     LPPROCESS_INFORMATION lpProcessInformation)
 {
+#if defined(PLATFORM_UNIX)
+    processHandle.reset();
+    threadHandle.reset();
+#else
     if (processHandle) 
     {
         processHandle.reset();
@@ -496,6 +579,7 @@ void ProcessUtility::CleanupCreateProcessHandles(
             ::CloseHandle(lpProcessInformation->hThread);
         }
     }
+#endif
 }
 
 #if !defined(PLATFORM_UNIX)

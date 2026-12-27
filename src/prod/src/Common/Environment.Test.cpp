@@ -156,6 +156,18 @@ namespace Common
         "EnvironmentTestSuite/GetEnviromentMapTest"_test = [] { Cases().GetEnviromentMapTest(); };
         "EnvironmentTestSuite/CopyAssignmentEnvironmentTest"_test = [] { Cases().CopyAssignmentEnvironmentTest(); };
 #if defined(PLATFORM_UNIX)
+        "EnvironmentTestSuite/NativeExpansion"_test = []
+        {
+            wstring key = L"OPENSF_TEST_EXPANSION";
+            wstring value = L"long value with spaces \u4e2d\U0001f680";
+            expect(Environment::SetEnvironmentVariable(key, value)) << fatal;
+            wstring expanded = L"start/%OPENSF_TEST_EXPANSION%/end";
+            expect(Environment::Expand(expanded, expanded).IsSuccess()) << fatal;
+            expect(expanded == L"start/" + value + L"/end");
+            expect(Environment::SetEnvironmentVariable(key, L"")) << fatal;
+            expect(Environment::Expand(L"a%OPENSF_TEST_EXPANSION%b") == L"ab");
+            expect(Environment::GetMachineName().find(L'\0') == wstring::npos);
+        };
         "EnvironmentTestSuite/ProcessorCountTest"_test = [] { Cases().ProcessorCountTest(); };
 #endif
 #if !defined(PLATFORM_UNIX)

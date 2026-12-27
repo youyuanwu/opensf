@@ -35,6 +35,7 @@ namespace Common
             Does not generate a dump
         */
         void ExitProcess(std::wstring const & reason);
+        [[noreturn]] static void ExitWithCode(int code);
 
         static std::shared_ptr<ProcessTerminationService> Create();
 

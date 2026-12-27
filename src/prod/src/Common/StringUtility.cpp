@@ -163,6 +163,9 @@ namespace Common
 
     void StringUtility::UnicodeToAnsi(std::wstring const &uniString, std::string &dst)
     {
+#if defined(PLATFORM_UNIX)
+        Utf16ToUtf8(uniString, dst);
+#else
         wchar_t const *str = uniString.c_str();
         DWORD size = WideCharToMultiByte(CP_ACP, 0, str, -1, NULL, 0, NULL, NULL);
         system_error_if_not(size, microsoft::GetLastErrorCode(), "Size of UnicodeToAnsi string would have been 0.");
@@ -170,6 +173,7 @@ namespace Common
         size = ::WideCharToMultiByte(CP_ACP, 0, str, -1, &buffer[0], size + 1, NULL, NULL);
         system_error_if_not(size, microsoft::GetLastErrorCode(), "Size of UnicodeToAnsi string would have been 0.");
         dst = &buffer[0];
+#endif
     }
 
     HRESULT StringUtility::LpcwstrToWstring(LPCWSTR ptr, bool acceptNull, __inout std::wstring & output)

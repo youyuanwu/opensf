@@ -6,6 +6,8 @@
 #include "Common/Stopwatch.h"
 
 #include <chrono>
+#include <ctime>
+#include <exception>
 #include <windows.h>
 #include "Common/DateTime.h"
 #include "Common/IntegerTypes.h"
@@ -42,15 +44,25 @@ namespace Common
 
     int64 Stopwatch::GetTimestamp()
     {
+#ifdef PLATFORM_UNIX
+        timespec now{};
+        if (::clock_gettime(CLOCK_MONOTONIC_RAW, &now) != 0) std::terminate();
+        return (std::chrono::seconds(now.tv_sec) + std::chrono::nanoseconds(now.tv_nsec)).count();
+#else
         LARGE_INTEGER currentTimestamp;
         QueryPerformanceCounter(&currentTimestamp);
         return currentTimestamp.QuadPart;
+#endif
     }
 
     LARGE_INTEGER Stopwatch::InitializeFrequency()
     {
         LARGE_INTEGER performanceFrequency;
+#ifdef PLATFORM_UNIX
+        performanceFrequency.QuadPart = std::chrono::nanoseconds::period::den;
+#else
         QueryPerformanceFrequency(&performanceFrequency);
+#endif
         return performanceFrequency;
     }
 

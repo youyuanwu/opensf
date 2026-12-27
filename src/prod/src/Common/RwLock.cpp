@@ -11,6 +11,7 @@
 #include "Common/CommonConfig.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
+#include "Common/ProcessUtility.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
 
@@ -108,7 +109,7 @@ namespace Common
     void RWLockBase::CheckOwners()
     {
         std::lock_guard<std::mutex> guard(ownerSetLock_);
-        auto iter = owners_.find(GetCurrentThreadId());
+        auto iter = owners_.find(ProcessUtility::GetThreadId());
         if (iter != owners_.end())
         {
             Common::Assert::CodingError("Trying to recursively acquire a RWLock");
@@ -118,13 +119,13 @@ namespace Common
     void RWLockBase::AddOwner()
     {
         std::lock_guard<std::mutex> guard(ownerSetLock_);
-        owners_.insert(GetCurrentThreadId());
+        owners_.insert(ProcessUtility::GetThreadId());
     }
 
     void RWLockBase::RemoveOwner()
     {
         std::lock_guard<std::mutex> guard(ownerSetLock_);
-        auto count = owners_.erase(GetCurrentThreadId());
+        auto count = owners_.erase(ProcessUtility::GetThreadId());
         if ( count != 1)
         {
             Common::Assert::CodingError("Trying to release a RWLock not acquired on this thread");

@@ -31,6 +31,7 @@
 #if defined(PLATFORM_UNIX)
 
 #include <pwd.h>
+#include <netdb.h>
 #include <libgen.h>
 #include <dlfcn.h>
 
@@ -44,7 +45,11 @@ import opensf.common.tracing;
 
 namespace
 {
-    Common::Global<Common::RwLock> envLock = Common::make_global<Common::RwLock>();
+    std::mutex & EnvironmentLock()
+    {
+        static auto lock = Common::make_global<std::mutex>();
+        return *lock;
+    }
 }
 
 namespace Common
@@ -57,6 +62,14 @@ namespace Common
 
     void Environment::GetEnvironmentVariable(wstring const & name, wstring& outValue, NOCLEAR)
     {
+#if defined(PLATFORM_UNIX)
+        wstring value;
+        if (!GetEnvironmentVariable(name, value, NOTHROW()))
+        {
+            THROW_SYSTEM_ERROR(std::make_error_code(std::errc::no_such_file_or_directory), "GetEnvironmentVariable");
+        }
+        outValue += value;
+#else
         size_t pos = outValue.size();
         ULONG valueLen = 16; // first shot
         outValue.resize(pos + valueLen);
@@ -84,10 +97,18 @@ namespace Common
                 outValue.resize(newSize);
             }
         }
+#endif
     }
 
     bool Environment::GetEnvironmentVariable(wstring const & name, wstring& outValue, NOTHROW)
     {
+#if defined(PLATFORM_UNIX)
+        auto key = StringUtility::Utf16ToUtf8(name);
+        std::lock_guard guard(EnvironmentLock());
+        auto value = std::getenv(key.c_str());
+        outValue = value ? StringUtility::Utf8ToUtf16(value) : wstring();
+        return !outValue.empty();
+#else
         int valueLen = 16; // first shot
         outValue.resize(valueLen);
         for(;;) 
@@ -109,6 +130,7 @@ namespace Common
             }
         }
         return true;
+#endif
     }
 
     void Environment::GetEnvironmentVariable(
@@ -135,26 +157,52 @@ namespace Common
 
     bool Environment::SetEnvironmentVariable(wstring const & name, wstring const& value)
     {
+#if defined(PLATFORM_UNIX)
+        auto key = StringUtility::Utf16ToUtf8(name);
+        auto text = StringUtility::Utf16ToUtf8(value);
+        std::lock_guard guard(EnvironmentLock());
+        return value.empty() ? ::unsetenv(key.c_str()) == 0 : ::setenv(key.c_str(), text.c_str(), 1) == 0;
+#else
         BOOL result = ::SetEnvironmentVariableW( 
             name.c_str(), 
             value.empty() ? 0 : value.c_str());
         return result ? true : false;
+#endif
     }
 
     void Environment::GetMachineName( wstring& buffer)
     {
+#if defined(PLATFORM_UNIX)
+        char host[NI_MAXHOST];
+        if (::gethostname(host, sizeof(host)) != 0) throw std::system_error(errno, std::generic_category());
+        StringUtility::Utf8ToUtf16(host, buffer);
+#else
         DWORD ccLen = DNS_MAX_LABEL_BUFFER_LENGTH;
         buffer.resize( ccLen );
         CHK_WBOOL( ::GetComputerNameExW(ComputerNameDnsHostname, &buffer[0], &ccLen) );
         buffer.resize( ccLen );
+#endif
     }
 
     void Environment::GetMachineFQDN( wstring& buffer)
     {
+#if defined(PLATFORM_UNIX)
+        GetMachineName(buffer);
+        auto host = StringUtility::Utf16ToUtf8(buffer);
+        addrinfo hints{};
+        hints.ai_flags = AI_CANONNAME;
+        addrinfo * addresses = nullptr;
+        if (::getaddrinfo(host.c_str(), nullptr, &hints, &addresses) == 0)
+        {
+            std::unique_ptr<addrinfo, decltype(&freeaddrinfo)> results(addresses, freeaddrinfo);
+            if (addresses && addresses->ai_canonname) StringUtility::Utf8ToUtf16(addresses->ai_canonname, buffer);
+        }
+#else
         DWORD ccLen = DNS_MAX_NAME_BUFFER_LENGTH;
         buffer.resize( ccLen );
         CHK_WBOOL( ::GetComputerNameExW(ComputerNameDnsFullyQualified, &buffer[0], &ccLen) );
         buffer.resize( ccLen );
+#endif
     }
 
     void Environment::GetUserName(wstring & buffer)
@@ -227,6 +275,10 @@ namespace Common
 
     void Environment::GetModuleFileName(HMODULE module, wstring & buffer)
     {
+#if defined(PLATFORM_UNIX)
+        auto error = GetModuleFileName2(module, buffer);
+        if (!error.IsSuccess()) THROW(WinError(error.ToHResult()), "GetModuleFileName");
+#else
         const int MaximumSaneStringLength = 10000; // if exceed this, something is terribly wrong
         const int InitialStringLength = 256;
 
@@ -253,6 +305,7 @@ namespace Common
                 throw bad_alloc();
             }	
         }
+#endif
     }
 
     wstring Environment::GetExecutableFileName()
@@ -314,6 +367,28 @@ namespace Common
     {
         if (str.length() == 0) { return ErrorCode(ErrorCodeValue::Success); }
 
+#if defined(PLATFORM_UNIX)
+        // Callers can pass the same string as both input and output.
+        wstring expanded;
+        size_t pos = 0;
+        for (;;)
+        {
+            auto begin = str.find(L'%', pos);
+            expanded.append(str, pos, begin - pos);
+            if (begin == wstring::npos) break;
+            auto end = str.find(L'%', begin + 1);
+            if (end == wstring::npos)
+            {
+                expanded.append(str, begin + 1);
+                break;
+            }
+            wstring value;
+            GetEnvironmentVariable(str.substr(begin + 1, end - begin - 1), value, NOTHROW());
+            expanded += value;
+            pos = end + 1;
+        }
+        expandedStr = std::move(expanded);
+#else
         DWORD length = ::ExpandEnvironmentStringsW(str.c_str(), NULL, 0);
         if (length == 0)
         {
@@ -345,6 +420,7 @@ namespace Common
             length);
 
         expandedStr.assign(&(buffer.front()));
+#endif
         return ErrorCode(ErrorCodeValue::Success);
     }
 
@@ -414,10 +490,9 @@ namespace Common
     bool Environment::GetEnvironmentMap(__out EnvironmentMap & envMap)
     {
 #if defined(PLATFORM_UNIX)
+        std::lock_guard guard(EnvironmentLock());
         char * env = *environ;
         int i = 1;
-        
-        Common::AcquireWriteLock grab(*envLock);
         
         while (env)
         {
@@ -548,6 +623,21 @@ namespace Common
 
     ErrorCode Environment::GetModuleFileName2(HMODULE module, __out wstring & moduleFileName)
     {
+#if defined(PLATFORM_UNIX)
+        string path(256, '\0');
+        for (;;)
+        {
+            auto length = ::readlink("/proc/self/exe", path.data(), path.size());
+            if (length < 0) return ErrorCode::FromErrno();
+            if (static_cast<size_t>(length) < path.size())
+            {
+                path.resize(length);
+                StringUtility::Utf8ToUtf16(path, moduleFileName);
+                return ErrorCodeValue::Success;
+            }
+            path.resize(path.size() * 2);
+        }
+#else
         moduleFileName.resize(MAX_PATH);
         auto length = ::GetModuleFileName(module, &moduleFileName[0], MAX_PATH);
         if (length == 0)
@@ -562,6 +652,7 @@ namespace Common
 
         moduleFileName.resize(length);
         return ErrorCode(ErrorCodeValue::Success);
+#endif
     }
 
     ErrorCode Environment::GetCurrentModuleFileName2(__out wstring & moduleFileName)
@@ -651,18 +742,7 @@ namespace Common
 
     EnvironmentVariable & EnvironmentVariable::operator = (const std::wstring & newValue)
     {
-#if defined(PLATFORM_UNIX)
-        std::string tempKey;
-        StringUtility::Utf16ToUtf8(name, tempKey);
-        std::string tempVal;
-        StringUtility::Utf16ToUtf8(newValue, tempVal);
-        Common::AcquireWriteLock grab(*envLock);
-        setenv(tempKey.c_str(), tempVal.empty() ? 0 : tempVal.c_str(), 1);
-#else
-        ::SetEnvironmentVariableW( 
-            name.c_str(), 
-            newValue.empty() ? 0 : newValue.c_str());
-#endif
+        Environment::SetEnvironmentVariable(name, newValue);
         currentValue = newValue;
 
         return *this;

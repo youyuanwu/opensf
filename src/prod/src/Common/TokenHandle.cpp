@@ -54,6 +54,7 @@ TokenHandleUPtr TokenHandle::CreateUPtr(HANDLE hValue)
 
 void TokenHandle::Cleanup(HANDLE hValue)
 {
+#if !defined(PLATFORM_UNIX)
     auto success = ::CloseHandle(hValue);
     if (success == 0)
     {
@@ -63,4 +64,5 @@ void TokenHandle::Cleanup(HANDLE hValue)
             "CloseHandle failed: ErrorCode={0}",
             Common::ErrorCode::FromWin32Error());
     }
+#endif
 }

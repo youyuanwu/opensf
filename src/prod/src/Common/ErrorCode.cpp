@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ErrorCode.h"
+#include "Common/ProcessUtility.h"
 #include <cerrno>
 #include <FabricCommon.h>
 #include <FabricCommon_.h>
@@ -203,7 +204,7 @@ wstring ErrorCode::GetThreadErrorMessage(bool clear)
     {
         if (clear)
         {
-            hr = ::FabricClearLastErrorMessage(::GetCurrentThreadId());
+            hr = ::FabricClearLastErrorMessage(ProcessUtility::GetThreadId());
             if (FAILED(hr))
             {
                 Trace.WriteWarning(TraceComponent, "FabricClearLastErrorMessage, failed: hr = {0}", hr);

@@ -9,7 +9,6 @@
 #include <cstring>
 #include <stddef.h>
 #include <unistd.h>
-#include <util/pal_time_util.h>
 #include <windows.h>
 #include "Common/DateTime.h"
 #include "Common/AssertWF.h"
@@ -111,7 +110,7 @@ BOOL SetCurrentDirectoryW(LPCWSTR lpPathName)
     string pathA = FileNormalizePath(lpPathName);
     if (pathA.empty())
     {
-        SetLastError(ERROR_PATH_NOT_FOUND);
+        errno = ERROR_PATH_NOT_FOUND;
         return FALSE;
     }
     if (chdir(pathA.c_str()) != 0)
@@ -120,11 +119,11 @@ BOOL SetCurrentDirectoryW(LPCWSTR lpPathName)
         if ((errno == ENOTDIR || errno == ENOENT) &&
             (stat(pathA.c_str(), &stat_data) == 0 && (stat_data.st_mode & S_IFMT) == S_IFREG))
         {
-            SetLastError(ERROR_DIRECTORY);  // Not a directory, it is a file.
+            errno = ERROR_DIRECTORY;  // Not a directory, it is a file.
         }
         else
         {
-            SetLastError(DirGetLastErrorFromErrno());
+            errno = DirGetLastErrorFromErrno();
         }
         return FALSE;
     }
@@ -136,7 +135,7 @@ BOOL CreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttrib
     string pathA = FileNormalizePath(lpPathName);
     if (pathA.empty())
     {
-        SetLastError(ERROR_PATH_NOT_FOUND);
+        errno = ERROR_PATH_NOT_FOUND;
         return FALSE;
     }
 
@@ -146,7 +145,7 @@ BOOL CreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttrib
         char* cwd = getcwd(buf, MAX_PATH + 1);
         if (!cwd)
         {
-            SetLastError(DirGetLastErrorFromErrno());
+            errno = DirGetLastErrorFromErrno();
             return FALSE;
         }
         pathA = string(cwd) + "/" + pathA;
@@ -155,7 +154,7 @@ BOOL CreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttrib
     int mode = S_IRWXU | S_IRWXG | S_IRWXO;
     if (mkdir(pathA.c_str(), mode) != 0)
     {
-        SetLastError(DirGetLastErrorFromErrno());
+        errno = DirGetLastErrorFromErrno();
         return FALSE;
     }
     return TRUE;
@@ -166,7 +165,7 @@ BOOL RemoveDirectoryW(LPCWSTR lpPathName)
     string pathA = FileNormalizePath(lpPathName);
     if (pathA.empty())
     {
-        SetLastError(ERROR_PATH_NOT_FOUND);
+        errno = ERROR_PATH_NOT_FOUND;
         return FALSE;
     }
 
@@ -174,7 +173,7 @@ BOOL RemoveDirectoryW(LPCWSTR lpPathName)
     {
         if (errno != ENOENT)
         {
-            SetLastError(DirGetLastErrorFromErrno());
+            errno = DirGetLastErrorFromErrno();
         }
         return FALSE;
     }
@@ -198,7 +197,7 @@ namespace Common
         auto ntPath = Path::ConvertToNtPath(path);
         while (!::CreateDirectory(ntPath.c_str(), NULL))
         {
-            switch (::GetLastError())
+            switch (microsoft::GetLastErrorCode().value())
             {
             case ERROR_ALREADY_EXISTS:
                 if (Directory::Exists(path))
@@ -247,7 +246,7 @@ namespace Common
         auto ntPath = Path::ConvertToNtPath(path);
         while (!::CreateDirectory(ntPath.c_str(), NULL))
         {
-            switch (::GetLastError())
+            switch (microsoft::GetLastErrorCode().value())
             {
             case ERROR_ALREADY_EXISTS:
                 if (Directory::Exists(path))
@@ -256,7 +255,7 @@ namespace Common
                 }
                 else
                 {
-                    return ErrorCode::FromHResult(HRESULT_FROM_WIN32(::GetLastError()));
+                    return ErrorCode::FromHResult(HRESULT_FROM_WIN32(microsoft::GetLastErrorCode().value()));
                 }
 
             case ERROR_PATH_NOT_FOUND:
@@ -292,7 +291,7 @@ namespace Common
                 }
 
             default:
-                return ErrorCode::FromHResult(HRESULT_FROM_WIN32(::GetLastError()));
+                return ErrorCode::FromHResult(HRESULT_FROM_WIN32(microsoft::GetLastErrorCode().value()));
 
             }
         }
@@ -349,9 +348,9 @@ namespace Common
         auto ntPath = Path::ConvertToNtPath(path);
         while (!::RemoveDirectory(ntPath.c_str()))
         {
-            if (!recursive || (::GetLastError() != ERROR_DIR_NOT_EMPTY))
+            if (!recursive || (microsoft::GetLastErrorCode().value() != ERROR_DIR_NOT_EMPTY))
             {
-                auto winErr = ::GetLastError();
+                auto winErr = microsoft::GetLastErrorCode().value();
                 if (winErr == ERROR_FILE_NOT_FOUND)
                 {
                     return ErrorCodeValue::DirectoryNotFound;
@@ -396,7 +395,7 @@ namespace Common
                         if (!File::Delete(fullPath, NOTHROW()))
                         {
                             bool skipErrorTrace = false;
-                            HRESULT hr = HRESULT_FROM_WIN32(::GetLastError());
+                            HRESULT hr = HRESULT_FROM_WIN32(microsoft::GetLastErrorCode().value());
                             if(hr == E_ACCESSDENIED && deleteReadOnlyFiles)
                             {
                                 FileAttributes::Enum attributes;
@@ -450,7 +449,7 @@ namespace Common
         ErrorCode error(ErrorCodeValue::Success);
         if (result == INVALID_FILE_ATTRIBUTES)
         {
-            DWORD dwErr = ::GetLastError();
+            DWORD dwErr = microsoft::GetLastErrorCode().value();
             if (dwErr != ERROR_FILE_NOT_FOUND)
             {
                 error = ErrorCode::FromWin32Error();
@@ -621,14 +620,14 @@ namespace Common
 
         if (!::MoveFileExW(uncSrc.c_str(), uncDest.c_str(), flag))
         {
-            HRESULT hr = HRESULT_FROM_WIN32(::GetLastError());
+            HRESULT hr = HRESULT_FROM_WIN32(microsoft::GetLastErrorCode().value());
             Trace.WriteError(
                 TraceSource,
                 L"MoveFile",
                 "MoveFileEx from {0} to {1} failed: error={2}",
                 uncSrc,
                 uncDest,
-                ::GetLastError());
+                microsoft::GetLastErrorCode().value());
             return ErrorCode::FromHResult(hr);
         }
 
@@ -907,9 +906,9 @@ namespace Common
                     struct stat stat_data;
                     if(stat(currentPath.c_str(), &stat_data) == 0)
                     {
-                        findData.ftCreationTime   = UnixTimeToFILETIME(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
-                        findData.ftLastAccessTime = UnixTimeToFILETIME(stat_data.st_atime, stat_data.st_atim.tv_nsec);
-                        findData.ftLastWriteTime  = UnixTimeToFILETIME(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
+                        findData.ftCreationTime   = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
+                        findData.ftLastAccessTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_atime, stat_data.st_atim.tv_nsec);
+                        findData.ftLastWriteTime  = Common::DateTime::UnixTimeToFileTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
                         findData.nFileSizeLow     = (DWORD) stat_data.st_size;
                         findData.nFileSizeHigh    = (DWORD)(stat_data.st_size >> 32);
 
@@ -1159,8 +1158,8 @@ namespace Common
                 TraceSource,
                 L"File.GetLastWriteTime",
                 "GetFileAttributesEx failed with the following error {0}",
-                ::GetLastError());
-            return ErrorCode::FromHResult(HRESULT_FROM_WIN32(::GetLastError()));
+                microsoft::GetLastErrorCode().value());
+            return ErrorCode::FromHResult(HRESULT_FROM_WIN32(microsoft::GetLastErrorCode().value()));
         }
 
         lastWriteTime = DateTime(fileAttributes.ftLastWriteTime);

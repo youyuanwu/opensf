@@ -24,7 +24,6 @@
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
-#include <util/pal_time_util.h>
 #include <windows.h>
 #include "Common/DateTime.h"
 #include "Common/Directory.h"
@@ -140,7 +139,7 @@ static string FileNormalizePath(LPCWSTR pathW)
     string pathA;
     if (!pathW)
     {
-        SetLastError(ERROR_INVALID_NAME);
+        errno = ERROR_INVALID_NAME;
         return pathA;
     }
 
@@ -197,7 +196,7 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
     DWORD attr = 0;
     if (lpFileName == NULL)
     {
-        SetLastError(ERROR_PATH_NOT_FOUND);
+        errno = ERROR_PATH_NOT_FOUND;
         return INVALID_FILE_ATTRIBUTES;
     }
     struct stat stat_data, lstat_data;
@@ -205,7 +204,7 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
 
     if (stat(pathA.c_str(), &stat_data) != 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return INVALID_FILE_ATTRIBUTES;
     }
 
@@ -220,7 +219,7 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
     }
     else if ((stat_data.st_mode & S_IFMT) != S_IFREG)
     {
-        SetLastError(ERROR_ACCESS_DENIED);
+        errno = ERROR_ACCESS_DENIED;
         return INVALID_FILE_ATTRIBUTES;
     }
 
@@ -241,7 +240,7 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, IN DWORD dwFileAttributes)
 {
     if (lpFileName == NULL)
     {
-        SetLastError(ERROR_PATH_NOT_FOUND);
+        errno = ERROR_PATH_NOT_FOUND;
         return FALSE;
     }
     struct stat stat_data;
@@ -249,14 +248,14 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, IN DWORD dwFileAttributes)
 
     if (stat(pathA.c_str(), &stat_data) != 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
 
     int mode = stat_data.st_mode;
     if (!(mode & S_IFREG) && !(mode & S_IFDIR))
     {
-        SetLastError(ERROR_ACCESS_DENIED);
+        errno = ERROR_ACCESS_DENIED;
         return FALSE;
     }
 
@@ -273,7 +272,7 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, IN DWORD dwFileAttributes)
     {
         if (chmod(pathA.c_str(), mode) != 0)
         {
-            SetLastError(FileGetLastErrorFromErrno());
+            errno = FileGetLastErrorFromErrno();
             return FALSE;
         }
     }
@@ -289,7 +288,7 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
     int srcfd = open(srcA.c_str(), O_RDONLY | O_CLOEXEC);
     if (srcfd == -1)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
     struct stat src_stat;
@@ -297,7 +296,7 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
     {
         DWORD error = FileGetLastErrorFromErrno();
         close(srcfd);
-        SetLastError(error);
+        errno = error;
         return FALSE;
     }
 
@@ -305,7 +304,7 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
     if (destfd == -1)
     {
         close(srcfd);
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
 
@@ -313,7 +312,7 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
     {
         close(srcfd);
         close(destfd);
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
 
@@ -328,7 +327,7 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
             if (written == -1) {
                 close(srcfd);
                 close(destfd);
-                SetLastError(FileGetLastErrorFromErrno());
+                errno = FileGetLastErrorFromErrno();
                 return FALSE;
             }
             else
@@ -350,7 +349,7 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
     {
         DWORD error = FileGetLastErrorFromErrno();
         close(destfd);
-        SetLastError(error);
+        errno = error;
         return FALSE;
     }
     close(destfd);
@@ -366,7 +365,7 @@ BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlag
     struct stat lstat_data;
     if (lstat(srcA.c_str(), &lstat_data) == 0 && S_ISLNK(lstat_data.st_mode))
     {
-        SetLastError(ERROR_PATH_NOT_FOUND);
+        errno = ERROR_PATH_NOT_FOUND;
         return FALSE;
     }
 
@@ -374,7 +373,7 @@ BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlag
     {
         if (srcA.compare(destA) != 0 && access(destA.c_str(), F_OK) == 0)
         {
-            SetLastError(ERROR_ALREADY_EXISTS);
+            errno = ERROR_ALREADY_EXISTS;
             return FALSE;
         }
     }
@@ -387,14 +386,14 @@ BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlag
         }
         else
         {
-            SetLastError(FileGetLastErrorFromErrno());
+            errno = FileGetLastErrorFromErrno();
             return FALSE;
         }
     }
 
     if (result != 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
     return TRUE;
@@ -406,7 +405,7 @@ BOOL DeleteFileW(LPCWSTR lpFileName)
     int result = unlink(fileA.c_str());
     if (result != 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
     }
     return (result == 0);
 }
@@ -415,7 +414,7 @@ BOOL GetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelI
 {
     if (lpFileName == NULL)
     {
-        SetLastError(ERROR_PATH_NOT_FOUND);
+        errno = ERROR_PATH_NOT_FOUND;
         return FALSE;
     }
     LPWIN32_FILE_ATTRIBUTE_DATA attr_data = (LPWIN32_FILE_ATTRIBUTE_DATA)lpFileInformation;;
@@ -428,12 +427,12 @@ BOOL GetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelI
     }
     if (stat(pathA.c_str(), &stat_data) != 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
-    attr_data->ftCreationTime = UnixTimeToFILETIME(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
-    attr_data->ftLastAccessTime = UnixTimeToFILETIME(stat_data.st_atime, stat_data.st_atim.tv_nsec);
-    attr_data->ftLastWriteTime = UnixTimeToFILETIME(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
+    attr_data->ftCreationTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
+    attr_data->ftLastAccessTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_atime, stat_data.st_atim.tv_nsec);
+    attr_data->ftLastWriteTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
     attr_data->nFileSizeLow = (DWORD) stat_data.st_size;
     attr_data->nFileSizeHigh = (DWORD)(stat_data.st_size >> 32);
     return TRUE;
@@ -445,7 +444,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
 {
     if (lpFileName == NULL)
     {
-        SetLastError(ERROR_PATH_NOT_FOUND);
+        errno = ERROR_PATH_NOT_FOUND;
         return INVALID_HANDLE_VALUE;
     }
     string pathA = FileNormalizePath(lpFileName);
@@ -465,7 +464,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
     };
     if (FlagMap.find(dwDesiredAccess) == FlagMap.end() || FlagMapEx.find(dwCreationDisposition) == FlagMapEx.end())
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return INVALID_HANDLE_VALUE;
     }
     int oflags = FlagMap[dwDesiredAccess] | FlagMapEx[dwCreationDisposition] | O_CLOEXEC;
@@ -478,7 +477,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
     struct stat stat_data;
     if (stat(pathA.c_str(), &stat_data) == 0 && (stat_data.st_mode & S_IFDIR))
     {
-        SetLastError(ERROR_ACCESS_DENIED);
+        errno = ERROR_ACCESS_DENIED;
         return INVALID_HANDLE_VALUE;
     }
 
@@ -487,7 +486,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
 
     if (fd < 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return INVALID_HANDLE_VALUE;
     }
 
@@ -496,18 +495,18 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
     {
         if (errno == EWOULDBLOCK)
         {
-            SetLastError(ERROR_SHARING_VIOLATION);
+            errno = ERROR_SHARING_VIOLATION;
         }
         else
         {
-            SetLastError(FileGetLastErrorFromErrno());
+            errno = FileGetLastErrorFromErrno();
         }
         close(fd);
         return INVALID_HANDLE_VALUE;
     }
     if (fcntl(fd, F_SETFD, 1) != 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         close(fd);
         return INVALID_HANDLE_VALUE;
     }
@@ -522,18 +521,18 @@ BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD
     }
     else
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
 
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        SetLastError(ERROR_INVALID_HANDLE);
+        errno = ERROR_INVALID_HANDLE;
         return FALSE;
     }
     else if (NULL == lpBuffer)
     {
-        SetLastError(ERROR_NOACCESS);
+        errno = ERROR_NOACCESS;
         return FALSE;
     }
 
@@ -549,7 +548,7 @@ BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD
         }
         else if (errno != EINTR)
         {
-            SetLastError(FileGetLastErrorFromErrno());
+            errno = FileGetLastErrorFromErrno();
             break;
         }
     }
@@ -562,11 +561,11 @@ BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDW
         *lpNumberOfBytesWritten = 0;
     }
     else {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
     if (hFile == INVALID_HANDLE_VALUE || hFile == 0) {
-        SetLastError(ERROR_INVALID_HANDLE);
+        errno = ERROR_INVALID_HANDLE;
         return FALSE;
     }
 
@@ -579,7 +578,7 @@ BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDW
             break;
         }
         else if (errno != EINTR) {
-            SetLastError(FileGetLastErrorFromErrno());
+            errno = FileGetLastErrorFromErrno();
             break;
         }
     }
@@ -598,7 +597,7 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     };
     if (WhenceMap.find(dwMoveMethod) == WhenceMap.end())
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
     int seek_whence = WhenceMap[dwMoveMethod];
@@ -609,12 +608,12 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     off_t old_offset = lseek((int)hFile, 0, SEEK_CUR);
     if (old_offset == -1)
     {
-        SetLastError(ERROR_ACCESS_DENIED);
+        errno = ERROR_ACCESS_DENIED;
         return FALSE;
     }
     if ((seek_whence == SEEK_SET && seek_offset < 0) || (seek_whence == SEEK_CUR && seek_offset + old_offset < 0))
     {
-        SetLastError(ERROR_NEGATIVE_SEEK);
+        errno = ERROR_NEGATIVE_SEEK;
         return FALSE;
     }
     else if (seek_whence == SEEK_END && seek_offset < 0)
@@ -622,12 +621,12 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
         struct stat fileData;
         if (fstat((int)hFile, &fileData) == -1)
         {
-            SetLastError(ERROR_ACCESS_DENIED);
+            errno = ERROR_ACCESS_DENIED;
             return FALSE;
         }
         if (fileData.st_size < -seek_offset)
         {
-            SetLastError(ERROR_NEGATIVE_SEEK);
+            errno = ERROR_NEGATIVE_SEEK;
             return FALSE;
         }
     }
@@ -635,7 +634,7 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     if ( seek_res < 0 )
     {
         lseek((int)hFile, old_offset, SEEK_SET);
-        SetLastError(ERROR_ACCESS_DENIED);
+        errno = ERROR_ACCESS_DENIED;
         return FALSE;
     }
     else
@@ -650,18 +649,18 @@ BOOL GetFileSizeEx(HANDLE hFile,PLARGE_INTEGER lpFileSize)
 {
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        SetLastError(ERROR_INVALID_HANDLE);
+        errno = ERROR_INVALID_HANDLE;
         return FALSE;
     }
     if (NULL == lpFileSize)
     {
-        SetLastError(ERROR_INVALID_PARAMETER);
+        errno = ERROR_INVALID_PARAMETER;
         return FALSE;
     }
     struct stat stat_data;
     if (fstat((int)hFile, &stat_data) != 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
     lpFileSize->HighPart = (DWORD) (stat_data.st_size >> 32);
@@ -674,18 +673,18 @@ BOOL SetEndOfFile(HANDLE hFile)
 {
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        SetLastError(ERROR_INVALID_HANDLE);
+        errno = ERROR_INVALID_HANDLE;
         return FALSE;
     }
     off_t curr = lseek((int)hFile, 0, SEEK_CUR);
     if (curr < 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
     if (ftruncate((int)hFile, curr) != 0)
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
     return TRUE;
@@ -695,27 +694,27 @@ BOOL GetFileTime(HANDLE hFile, LPFILETIME lpCreationTime, LPFILETIME lpLastAcces
 {
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        SetLastError(ERROR_INVALID_HANDLE);
+        errno = ERROR_INVALID_HANDLE;
         return FALSE;
     }
     struct stat stat_data;
     if ( fstat((int)hFile, &stat_data) != 0 )
     {
-        SetLastError(FileGetLastErrorFromErrno());
+        errno = FileGetLastErrorFromErrno();
         return FALSE;
     }
 
     if (lpCreationTime)
     {
-        *lpCreationTime = UnixTimeToFILETIME(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
+        *lpCreationTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
     }
     if (lpLastWriteTime)
     {
-        *lpLastWriteTime = UnixTimeToFILETIME(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
+        *lpLastWriteTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
     }
     if (lpLastAccessTime)
     {
-        *lpLastAccessTime = UnixTimeToFILETIME(stat_data.st_atime, stat_data.st_atim.tv_nsec);
+        *lpLastAccessTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_atime, stat_data.st_atim.tv_nsec);
     }
     return TRUE;
 }
@@ -724,7 +723,7 @@ BOOL FlushFileBuffers(HANDLE hFile)
 {
     if (INVALID_HANDLE_VALUE == hFile)
     {
-        SetLastError(ERROR_INVALID_HANDLE);
+        errno = ERROR_INVALID_HANDLE;
         return FALSE;
     }
     BOOL succ = FALSE;
@@ -736,7 +735,7 @@ BOOL FlushFileBuffers(HANDLE hFile)
         }
         if (errno != EINTR)
         {
-            SetLastError(FileGetLastErrorFromErrno());
+            errno = FileGetLastErrorFromErrno();
         }
     };
     return succ;
@@ -865,9 +864,9 @@ namespace Common
                         struct stat stat_data;
                         if (stat(currentPath.c_str(), &stat_data) == 0) {
                             findData.dwFileAttributes = S_ISDIR(stat_data.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
-                            findData.ftCreationTime = UnixTimeToFILETIME(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
-                            findData.ftLastAccessTime = UnixTimeToFILETIME(stat_data.st_atime, stat_data.st_atim.tv_nsec);
-                            findData.ftLastWriteTime = UnixTimeToFILETIME(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
+                            findData.ftCreationTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
+                            findData.ftLastAccessTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_atime, stat_data.st_atim.tv_nsec);
+                            findData.ftLastWriteTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
                             findData.nFileSizeLow = (DWORD) stat_data.st_size;
                             findData.nFileSizeHigh = (DWORD) (stat_data.st_size >> 32);
                             fileList_.push_back(findData);
@@ -978,7 +977,7 @@ namespace Common
 #endif
         if (*fileHandle == INVALID_HANDLE_VALUE)
         {
-            return ErrorCode::FromWin32Error(::GetLastError());
+            return ErrorCode::FromWin32Error();
         }
         else
         {
@@ -1001,7 +1000,7 @@ namespace Common
         DWORD win32Error = ERROR_SUCCESS;
         if (handle_ == INVALID_HANDLE_VALUE)
         {
-            win32Error = GetLastError();
+            win32Error = microsoft::GetLastErrorCode().value();
         }
 
         return ErrorCode::FromWin32Error(win32Error);
@@ -1059,8 +1058,8 @@ namespace Common
                 TraceSource,
                 L"File.GetLastWriteTime",
                 "GetFileAttributesEx failed with the following error {0}",
-                ::GetLastError());
-            return ErrorCode::FromWin32Error(::GetLastError());
+                microsoft::GetLastErrorCode().value());
+            return ErrorCode::FromWin32Error();
         }
         lastWriteTime = DateTime(fileAttributes.ftLastWriteTime);
         Trace.WriteInfo(
@@ -1098,7 +1097,7 @@ namespace Common
         }
         else
         {
-            return ErrorCode::FromWin32Error(::GetLastError());
+            return ErrorCode::FromWin32Error();
         }
     };
 
@@ -1127,7 +1126,7 @@ namespace Common
         ::DWORD result = ::GetFileAttributesW(ntPath.c_str());
         if (result == INVALID_FILE_ATTRIBUTES)
         {
-            error = ErrorCode::FromWin32Error(::GetLastError());
+            error = ErrorCode::FromWin32Error();
             Trace.WriteWarning(
                 TraceSource,
                 L"File.GetAttributes",
@@ -1149,7 +1148,7 @@ namespace Common
         auto ntPath = Path::ConvertToNtPath(path);
         if(!::SetFileAttributesW(ntPath.c_str(), fileAttributes))
         {
-            error = ErrorCode::FromWin32Error(::GetLastError());
+            error = ErrorCode::FromWin32Error();
         }
 
         return error;
@@ -1171,8 +1170,8 @@ namespace Common
                 "AllowAccessToAll Failed. Error:FileNotFound, path:{0}, ntPath:{1}",
                 path,
                 ntPath);
-            SetLastError(ERROR_PATH_NOT_FOUND);
-            return ErrorCode::FromWin32Error(::GetLastError());
+            errno = ERROR_PATH_NOT_FOUND;
+            return ErrorCode::FromWin32Error();
         }
 
         string pathA = FileNormalizePath(lpFileName);
@@ -1186,8 +1185,8 @@ namespace Common
                 result,
                 path,
                 lpFileName);
-            SetLastError(FileGetLastErrorFromErrno());
-            return ErrorCode::FromWin32Error(::GetLastError());
+            errno = FileGetLastErrorFromErrno();
+            return ErrorCode::FromWin32Error();
         }
 
         return ErrorCodeValue::Success;
@@ -1224,7 +1223,7 @@ namespace Common
         bool success = File::Delete(path, NOTHROW());
         if (!success)
         {
-            ::DWORD status = ::GetLastError();
+            ::DWORD status = microsoft::GetLastErrorCode().value();
 
             if ((status != ERROR_FILE_NOT_FOUND &&
                 status != ERROR_PATH_NOT_FOUND &&
@@ -1266,7 +1265,7 @@ namespace Common
         bool success = File::Delete(path, NOTHROW(), deleteReadonly);
         if (!success)
         {
-            return ErrorCode::FromWin32Error(::GetLastError());
+            return ErrorCode::FromWin32Error();
         }
 
         return ErrorCode::Success();
@@ -2152,7 +2151,7 @@ namespace Common
         }
         else
         {
-            return ErrorCode::FromWin32Error(::GetLastError());
+            return ErrorCode::FromWin32Error();
         }
     }
 
@@ -2181,12 +2180,12 @@ namespace Common
                     isReadOnly = true;
                     if (!::SetFileAttributes(destUncPath.c_str(), fileAttributes & !FILE_ATTRIBUTE_READONLY))
                     {
-                        return ErrorCode::FromWin32Error(::GetLastError());
+                        return ErrorCode::FromWin32Error();
                     }
                 }
                 if (!File::Delete(destination, NOTHROW()))
                 {
-                    return ErrorCode::FromWin32Error(::GetLastError());
+                    return ErrorCode::FromWin32Error();
                 }
             }
 
@@ -2195,14 +2194,14 @@ namespace Common
 
         if (!::MoveFileExW(srcUncPath.c_str(), destUncPath.c_str(), flag))
         {
-            return ErrorCode::FromWin32Error(::GetLastError());
+            return ErrorCode::FromWin32Error();
         }
 
         if (isReadOnly)
         {
             if (!::SetFileAttributes(destUncPath.c_str(), fileAttributes | FILE_ATTRIBUTE_READONLY))
             {
-                return ErrorCode::FromWin32Error(::GetLastError());
+                return ErrorCode::FromWin32Error();
             }
         }
         return ErrorCodeValue::Success;
@@ -2215,7 +2214,7 @@ namespace Common
         StringWriter writer(tempFileName);
         writer.Write(ThreadRandom::Next(std::numeric_limits<int>::max()));
         writer.Write("-");
-        writer.Write(GetCurrentThreadId());
+        writer.Write(ProcessUtility::GetThreadId());
 
         return Path::Combine(path, tempFileName);
     }

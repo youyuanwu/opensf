@@ -44,6 +44,33 @@ namespace Common
     namespace ProcessWaitTest
     {
 
+    static void SpawnAndWait()
+    {
+        constexpr wchar_t block[] = L"SF_SPAWN_TEST=two words\0";
+        vector<wchar_t> environment(begin(block), end(block));
+        HandleUPtr process, thread;
+        pid_t pid;
+        auto error = ProcessUtility::CreateProcess(
+            LR"("/bin/sh" -c "test \"$SF_SPAWN_TEST\" = \"two words\" && test \"$PWD\" = /tmp")",
+            L"/tmp", environment, 0, process, thread, pid);
+        expect(error.IsSuccess()) << fatal;
+        expect(pid > 0 && reinterpret_cast<uintptr_t>(process->Value) == static_cast<uintptr_t>(pid));
+
+        auto done = make_shared<AutoResetEvent>(false);
+        auto success = make_shared<bool>(false);
+        auto wait = ProcessWait::CreateAndStart(pid, [=](pid_t child, ErrorCode const & result, DWORD status)
+        {
+            *success = child == pid && result.IsSuccess() && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+            done->Set();
+        });
+        expect(done->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(*success);
+
+        environment.clear();
+        error = ProcessUtility::CreateProcess(L"/no/such/opensf-executable", L"", environment, 0, process, thread, pid);
+        expect(!error.IsSuccess() && pid == 0 && !process && !thread);
+    }
+
     static void Basic()
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
@@ -720,6 +747,7 @@ namespace Common
     {
         using boost::ut::operator""_test;
         "ProcessWaitTest/Basic"_test = Basic;
+        "ProcessWaitTest/SpawnAndWait"_test = SpawnAndWait;
         "ProcessWaitTest/NonChildHandle"_test = NonChildHandle;
         "ProcessWaitTest/Kill"_test = Kill;
         "ProcessWaitTest/System"_test = System;

@@ -56,7 +56,7 @@ ErrorCode AccessToken::DuplicateToken(DWORD desiredAccess, __out AccessTokenSPtr
 ErrorCode AccessToken::CreateProcessToken(HANDLE processHandle, DWORD desiredAccess, __out AccessTokenSPtr & accessToken)
 {
     uid_t uid = 0;
-    DWORD processId = GetProcessId(processHandle);
+    auto processId = reinterpret_cast<uintptr_t>(processHandle);
 
     char buf[4096];
     string_view status;

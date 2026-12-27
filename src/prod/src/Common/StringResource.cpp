@@ -9,6 +9,7 @@
 #include "Common/CommonConfig.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
+#include "Common/WinErrorCategory.h"
 #include "resources/Resources.h"
 
 import std;
@@ -69,7 +70,7 @@ wstring StringResource::Get(uint id)
         }
         else
         {
-            int error = GetLastError();
+            int error = microsoft::GetLastErrorCode().value();
 
             Trace.WriteWarning(
                 TraceComponent,

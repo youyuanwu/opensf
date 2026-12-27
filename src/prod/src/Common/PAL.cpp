@@ -7,11 +7,16 @@
 
 #include <signal.h>
 #include <sys/resource.h>
-#include <wincon.h>
+#include <unistd.h>
 
 void __attribute__((constructor)) common_ctor()
 {
-    SetConsoleCtrlHandler(DefaultCtrlHandler, true);
+    // Hosting uses SIGINT as a normal shutdown request. Do not run exit handlers in a signal handler.
+    struct sigaction action{};
+    action.sa_handler = [](int) { ::_exit(0); };
+    action.sa_flags = SA_RESTART;
+    sigemptyset(&action.sa_mask);
+    sigaction(SIGINT, &action, nullptr);
 
     struct rlimit rl;
     getrlimit(RLIMIT_NOFILE, &rl);

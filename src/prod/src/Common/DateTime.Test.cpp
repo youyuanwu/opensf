@@ -112,6 +112,15 @@ namespace Common
         "TestDateTimeSuite/AddDateTimeTest"_test = [] { Cases().AddDateTimeTest(); };
         "TestDateTimeSuite/SubtractDateTimeTest"_test = [] { Cases().SubtractDateTimeTest(); };
         "TestDateTimeSuite/IsoStringTest"_test = [] { Cases().IsoStringTest(); };
+#ifdef PLATFORM_UNIX
+        "TestDateTimeSuite/UnixEpochBoundary"_test = []
+        {
+            DateTime parsed;
+            expect(DateTime::TryParse(L"1969-12-31T23:59:59.999Z", parsed)) << fatal;
+            expect(parsed == DateTime(DateTime::UnixTimeToFileTime(-1, 999000000)));
+            expect(!DateTime::TryParse(L"2025-02-29T00:00:00.000Z", parsed));
+        };
+#endif
     };
     }
 }

@@ -24,6 +24,7 @@ PerformanceCounterSetInstance::PerformanceCounterSetInstance(PerformanceCounterS
     counterSetInstance_(nullptr),
     allocateCounterMemory_(allocateMemory)
 {
+#if !defined(PLATFORM_UNIX)
     // create a new instance of the counter set
     counterSetInstance_ = ::PerfCreateInstance(counterSet_->ProviderHandle, &counterSet_->CounterSetId.AsGUID(), instanceName.c_str(), 0);
 
@@ -31,6 +32,7 @@ PerformanceCounterSetInstance::PerformanceCounterSetInstance(PerformanceCounterS
     {
         Common::Assert::TestAssert("PerfCreateInstance '{0}' failed with {1}", instanceName, ErrorCode::FromWin32Error());
     }
+#endif
 
     // skip allocating backing storage for the managed counters. This will be done later when managed counter allocates individual counter.
     if (false == allocateCounterMemory_)
@@ -50,6 +52,7 @@ PerformanceCounterSetInstance::PerformanceCounterSetInstance(PerformanceCounterS
 
         counterIdToCounterData_.insert(std::make_pair(it->first, &data));
 
+#if !defined(PLATFORM_UNIX)
         if (NULL != counterSetInstance_)
         {
             // connect PerformanceCounterSet instance to backing store
@@ -57,12 +60,14 @@ PerformanceCounterSetInstance::PerformanceCounterSetInstance(PerformanceCounterS
 
             TESTASSERT_IF(ERROR_SUCCESS != error, "PerfSetCounterRefValue failed");
         }
+#endif
     }
 
 }
 
 PerformanceCounterSetInstance::~PerformanceCounterSetInstance(void)
 {
+#if !defined(PLATFORM_UNIX)
     if (nullptr != counterSetInstance_)
     {
         // destroy the instance
@@ -70,6 +75,7 @@ PerformanceCounterSetInstance::~PerformanceCounterSetInstance(void)
         ASSERT_IF(ERROR_SUCCESS != error, "PerfDeleteInstance failed");
         counterSetInstance_ = nullptr;
     }
+#endif
 }
 
 PerformanceCounterData & PerformanceCounterSetInstance::GetCounter(PerformanceCounterId id)
@@ -84,5 +90,9 @@ PerformanceCounterData & PerformanceCounterSetInstance::GetCounter(PerformanceCo
 
 HRESULT PerformanceCounterSetInstance::SetCounterRefValue(PerformanceCounterId id, void *addr)
 {
+#if defined(PLATFORM_UNIX)
+    return S_OK;
+#else
     return HRESULT_FROM_WIN32(::PerfSetCounterRefValue(counterSet_->ProviderHandle, counterSetInstance_, id, addr));
+#endif
 }

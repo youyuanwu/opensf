@@ -11,6 +11,7 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/IConfigUpdateSink.h"
 #include "Common/ProcessHandle.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/RwLock.h"
 #include "Common/TracePointer.h"
 
@@ -120,9 +121,13 @@ bool ConfigStore::OnUpdate(std::wstring const & section, std::wstring const & ke
             WriteError(TraceType, traceId_, "Configuration can not be updated dynamically for {0}/{1}", section, key);
             WriteError(TraceType, traceId_, "Exiting the process as configuration can not be updated dynamically.");
 
+#if defined(PLATFORM_UNIX)
+            ProcessTerminationService::ExitWithCode(ErrorCodeValue::UpgradeFailed & 0xffff);
+#else
             // Calling TerminateProcess since ExitProcess can cause the process to stop responding
             ProcessHandle thisProcess(::GetCurrentProcess(), false);
             ::TerminateProcess(thisProcess.Value, ErrorCodeValue::UpgradeFailed & 0x0000FFFF);
+#endif
         }
     }
 

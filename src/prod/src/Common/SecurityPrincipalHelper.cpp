@@ -11,6 +11,14 @@
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
+#if defined(PLATFORM_UNIX)
+#include <cerrno>
+#include <grp.h>
+#include <pwd.h>
+#include <spawn.h>
+#include <sys/wait.h>
+#include "Common/StringUtility.h"
+#endif
 
 import std;
 import opensf.common.tracing;
@@ -100,8 +108,84 @@ ErrorCode SecurityPrincipalHelper::RemoveMemberFromLocalGroup(std::wstring const
 }
 #endif
 
+#if defined(PLATFORM_UNIX)
+namespace
+{
+    // Use argv, not a shell: user and group names are data, not command text.
+    ErrorCode UpdateMembership(vector<string> args, bool removing = false)
+    {
+        vector<char *> argv;
+        for (auto & arg : args) argv.push_back(arg.data());
+        argv.push_back(nullptr);
+        char * env[] = {nullptr};
+        for (int attempt = 0; attempt <= 5; ++attempt)
+        {
+            if (attempt) this_thread::sleep_for(chrono::milliseconds(100));
+            pid_t child;
+            int error = posix_spawn(&child, argv.front(), nullptr, nullptr, argv.data(), env);
+            if (error) return ErrorCode::FromErrno(error);
+            int status;
+            while (waitpid(child, &status, 0) < 0)
+            {
+                if (errno != EINTR) return ErrorCode::FromErrno();
+            }
+            if (!WIFEXITED(status)) return ErrorCodeValue::OperationFailed;
+            int code = WEXITSTATUS(status);
+            // Deletion is idempotent; a primary group cannot be removed this way.
+            if (code == 0 || (removing && (code == 3 || code == 6 || code == 7 || code == 8)))
+                return ErrorCodeValue::Success;
+        }
+        return ErrorCodeValue::OperationFailed;
+    }
+}
+#endif
+
 ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupName, vector<PSID> const & membersToSet)
 {
+#if defined(PLATFORM_UNIX)
+    if (membersToSet.empty() || groupName.empty()) return ErrorCodeValue::InvalidArgument;
+    auto name = StringUtility::Utf16ToUtf8(groupName).substr(0, 32);
+    set<string> requested;
+    vector<char> storage(16384);
+    for (auto sid : membersToSet)
+    {
+        if (!Sid::IsValid(sid)) return ErrorCodeValue::InvalidArgument;
+        auto uid = static_cast<PLSID>(sid)->SubAuthority[SID_SUBAUTH_ARRAY_UID];
+        passwd entry{}, *user = nullptr;
+        int rc = getpwuid_r(uid, &entry, storage.data(), storage.size(), &user);
+        if (rc) return ErrorCode::FromErrno(rc);
+        if (!user) return ErrorCodeValue::InvalidArgument;
+        requested.emplace(user->pw_name);
+    }
+
+    group entry{}, *current = nullptr;
+    int rc;
+    while ((rc = getgrnam_r(name.c_str(), &entry, storage.data(), storage.size(), &current)) == ERANGE)
+        storage.resize(storage.size() * 2);
+    if (rc) return ErrorCode::FromErrno(rc);
+    if (!current) return ErrorCodeValue::NotFound;
+
+    for (auto member = current->gr_mem; *member; ++member)
+    {
+        if (requested.erase(*member)) continue;
+        auto error = UpdateMembership({"/usr/bin/gpasswd", "-d", *member, "--", name}, true);
+        if (!error.IsSuccess()) return error;
+    }
+    for (auto const & user : requested)
+    {
+        auto error = UpdateMembership({"/usr/sbin/usermod", "-a", "-G", name, "--", user});
+        if (!error.IsSuccess()) return error;
+
+        // File Store service accounts keep their primary group outside the FSS group.
+        bool fileStore = user == "P_FSSUserffffffff" || user == "S_FSSUserffffffff";
+        if (user != "sfuser" && (!fileStore || name == "FSSGroupffffffff"))
+        {
+            error = UpdateMembership({"/usr/sbin/usermod", "-g", name, "--", user});
+            if (!error.IsSuccess()) return error;
+        }
+    }
+    return ErrorCodeValue::Success;
+#else
     vector<LOCALGROUP_MEMBERS_INFO_0> members;
     DWORD totalEntries = 0;
     for (auto iter = membersToSet.begin(); iter != membersToSet.end(); iter++)
@@ -124,7 +208,7 @@ ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupNam
         TraceTaskCodes::Common,
         TraceSecurityPrincipalHelper,
         "SetLocalGroupMembers");
-
+#endif
 }
 
 #if !defined(PLATFORM_UNIX)

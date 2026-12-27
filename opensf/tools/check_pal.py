@@ -7,8 +7,8 @@ import sys
 
 
 BASELINE = Path(__file__).with_name("pal_dependencies.txt")
-PAL_FREE = {"Serialization", "ktlcore", "ktlfull", "Federation", "ServiceModel", "Transport"}
-STANDALONE = ("src/prod/SerializationRoundTrip", "test/KTimerAwaitableTest")
+PAL_FREE = {"Serialization", "ktlcore", "ktlfull", "Federation", "ServiceModel", "Transport", "Common"}
+STANDALONE = ("src/prod/SerializationRoundTrip", "test/KTimerAwaitableTest", "test/OpenSF.CommonPrimitives.Test")
 
 
 def symbols(archive, option, kinds):

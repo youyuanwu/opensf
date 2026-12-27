@@ -95,7 +95,6 @@ namespace Common
         }
 
         SYSTEMTIME st;
-        FILETIME ft;
 
         st.wYear    = Int16_Parse(str.substr(0,4));
         st.wMonth   = Int16_Parse(str.substr(5,2));
@@ -105,12 +104,25 @@ namespace Common
         st.wSecond  = Int16_Parse(str.substr(17,2));
         st.wMilliseconds = Int16_Parse(str.substr(20,3));
 
+#if defined(PLATFORM_UNIX)
+        using namespace std::chrono;
+        year_month_day day{year{st.wYear}, month{st.wMonth}, std::chrono::day{st.wDay}};
+        if (st.wYear < 1900 || !day.ok() || st.wHour >= 24 || st.wMinute >= 60 ||
+            st.wSecond >= 60 || st.wMilliseconds >= 1000)
+        {
+            return false;
+        }
+        auto instant = sys_days(day) + hours(st.wHour) + minutes(st.wMinute) + seconds(st.wSecond);
+        result = DateTime(UnixTimeToFileTime(instant.time_since_epoch().count(), st.wMilliseconds * 1000000L));
+#else
+        FILETIME ft;
         if (!SystemTimeToFileTime(&st, &ft))
         {
             return false;
         }
 
-        result = DateTime( *(int64*)&ft );
+        result = DateTime(ft);
+#endif
         return true;
     }
 
@@ -141,6 +153,10 @@ namespace Common
         }
 
         ::SYSTEMTIME st;
+#if defined(PLATFORM_UNIX)
+        auto ft = AsFileTime;
+        if (!FileTimeToSystemTime(&ft, &st, fmt.formatString == "local"))
+#else
         ::FILETIME local;
         ::FILETIME localUtc = this->AsFileTime;
 
@@ -164,6 +180,7 @@ namespace Common
         }
 
         if (!FileTimeToSystemTime( &local, &st))
+#endif
         {
             w.Write("00-00-00 00:00:000.000");
             return;
@@ -305,37 +322,20 @@ namespace Common
         return fileTime;
     }
     
-    BOOL DateTime::FileTimeToSystemTime (CONST FILETIME * lpFileTime, LPSYSTEMTIME lpSystemTime)
+    BOOL DateTime::FileTimeToSystemTime (CONST FILETIME * lpFileTime, LPSYSTEMTIME lpSystemTime, bool local)
     {
-        UINT64 fileTime = 0;
-        
-        fileTime = lpFileTime->dwHighDateTime;
-        fileTime <<= 32;
-        fileTime |= (UINT)lpFileTime->dwLowDateTime;
-        fileTime -= SECS_BETWEEN_1601_AND_1970_EPOCHS * SECS_TO_100NS;
-        
-        time_t unixFileTime = 0;
-        
-        if (((INT64)fileTime) < 0)
-        {
-            unixFileTime =  -1 - ( ( -fileTime - 1 ) / SECS_TO_100NS );
-        }
-        else
-        {
-            unixFileTime = fileTime / SECS_TO_100NS;
-        }
-        
-        struct tm * unixSystemTime = 0;
-        struct tm timeBuf;
-        
-        unixSystemTime = gmtime_r(&unixFileTime, &timeBuf);
+        auto ticks = DateTime(*lpFileTime).Ticks;
+        time_t unixFileTime = ticks / SECS_TO_100NS - SECS_BETWEEN_1601_AND_1970_EPOCHS;
+        struct tm timeBuf{};
+        auto unixSystemTime = local ? localtime_r(&unixFileTime, &timeBuf) : gmtime_r(&unixFileTime, &timeBuf);
+        if (!unixSystemTime) return FALSE;
         lpSystemTime->wDay = unixSystemTime->tm_mday;
         lpSystemTime->wMonth = unixSystemTime->tm_mon + 1;
         lpSystemTime->wYear = unixSystemTime->tm_year + 1900;
         lpSystemTime->wSecond = unixSystemTime->tm_sec;
         lpSystemTime->wMinute = unixSystemTime->tm_min;
         lpSystemTime->wHour = unixSystemTime->tm_hour;
-        lpSystemTime->wMilliseconds = (fileTime / 10000) % 1000;
+        lpSystemTime->wMilliseconds = (ticks / 10000) % 1000;
         
         return TRUE;
     }

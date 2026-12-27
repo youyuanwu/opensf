@@ -8,6 +8,7 @@
 #include <windows.h>
 #include <winerror.h>
 #include "Common/AssertWF.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/StringLiteral.h"
 #include "Common/WinErrorCategory.h"
 
@@ -35,11 +36,15 @@ namespace Common
         // 
         volatile void * assertingThreadId = p;
         UNREFERENCED_PARAMETER(assertingThreadId);
+#if defined(PLATFORM_UNIX)
+        ProcessTerminationService::ExitWithCode(ERROR_ASSERTION_FAILURE);
+#else
         DebugBreak(); //break in debugger or create crash dump
 
         // TODO: determine proper error codes to use in the assert statements
         TerminateProcess(GetCurrentProcess(), ERROR_ASSERTION_FAILURE);
         return 0;
+#endif
     }
 
     __declspec(noreturn) void fail_coding_error(char const * message)

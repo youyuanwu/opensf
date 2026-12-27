@@ -50,6 +50,7 @@ namespace Common
             __out Common::HandleUPtr & threadHandle);
 
         static pid_t GetProcessId();
+        static DWORD GetThreadId();
 
 #if defined(PLATFORM_UNIX)
         static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::string & output);
@@ -76,6 +77,7 @@ namespace Common
         // resort to clean up the process 
         static void TerminateProcess(
             Common::HandleUPtr const & processHandle);
+        static void TerminateProcess(HANDLE processHandle);
         
         static DWORD CreationFlags_SuspendedProcessWithJobBreakaway;
         static DWORD CreationFlags_SuspendedProcessWithJobBreakawayNoWindow;
@@ -104,8 +106,6 @@ namespace Common
         static Common::ErrorCode CreateDefaultEnvironmentBlock(__out std::vector<wchar_t> & envBlock);
 
     private:
-
-         static void TerminateProcess(HANDLE processHandle);
 
          static void CleanupProcess(
             Common::HandleUPtr const & processHandle,

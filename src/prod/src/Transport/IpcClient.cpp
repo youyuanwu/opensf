@@ -5,6 +5,7 @@
 
 #include "Common/TraceEventWriter.h"
 #include "Common/ProcessUtility.h"
+#include "Common/ProcessTerminationService.h"
 #include "Transport/IpcTypes.h"
 #include "Transport/TransportConfig.h"
 
@@ -107,9 +108,7 @@ void IpcClient::OnDisconnect(ErrorCode error)
             "reaching IpcClientDisconnectLimit {0}, exiting process",
             TransportConfig::GetConfig().IpcClientDisconnectLimit);
 
-        // Disconnects can race; run process exit handlers only once.
-        static std::once_flag exiting;
-        std::call_once(exiting, [] { std::exit(static_cast<int>(ErrorCodeValue::TooManyIpcDisconnect)); });
+        ProcessTerminationService::ExitWithCode(static_cast<int>(ErrorCodeValue::TooManyIpcDisconnect));
     }
 
     reconnectTimer_->Change(TransportConfig::GetConfig().IpcReconnectDelay);

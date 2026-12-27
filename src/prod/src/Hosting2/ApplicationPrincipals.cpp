@@ -1278,7 +1278,8 @@ ErrorCode ApplicationPrincipals::ConfigureApplicationGroupAndMemberShip()
 #if defined(PLATFORM_UNIX)
     // sfuser is always in app groups
     Common::SidSPtr sfuser;
-    BufferedSid::CreateSPtr(WinNetworkServiceSid, sfuser);
+    error = BufferedSid::CreateSPtr(WinNetworkServiceSid, sfuser);
+    if (!error.IsSuccess()) return error;
     members.push_back(sfuser->PSid);
 #endif
 

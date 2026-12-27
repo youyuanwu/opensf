@@ -7,6 +7,9 @@
 
 #include <cctype>
 #include <cstring>
+#if defined(PLATFORM_UNIX)
+#include <strings.h>
+#endif
 #include <cwchar>
 #include <cwctype>
 #include <limits>
@@ -147,12 +150,12 @@ namespace Common
 
         inline static bool AreEqualCaseInsensitive(std::string const & a, std::string const & b)
         {
-            return _stricmp(a.c_str(), b.c_str()) == 0;
+            return CompareCaseInsensitive(a, b) == 0;
         }
 
         inline static bool AreEqualCaseInsensitive(const char * const a, const char * const b)
         {
-            return _stricmp(a, b) == 0;
+            return CompareCaseInsensitive(a, b) == 0;
         }
 
         // -----------------------------------------------------
@@ -177,7 +180,16 @@ namespace Common
 
         inline static int CompareCaseInsensitive(std::string const & a, std::string const & b)
         {
-            return _stricmp(a.c_str(), b.c_str());
+            return CompareCaseInsensitive(a.c_str(), b.c_str());
+        }
+
+        inline static int CompareCaseInsensitive(char const * a, char const * b)
+        {
+#if defined(PLATFORM_UNIX)
+            return ::strcasecmp(a, b);
+#else
+            return _stricmp(a, b);
+#endif
         }
 
         inline static int CompareCaseInsensitive(const wchar_t * const a, const wchar_t * const b)
@@ -272,7 +284,7 @@ namespace Common
 
         inline static bool IsLessCaseInsensitive(std::string const & a, std::string const & b)
         {
-            return _stricmp(a.c_str(), b.c_str())<0;
+            return CompareCaseInsensitive(a, b) < 0;
         }
 
         // -----------------------------------------------------

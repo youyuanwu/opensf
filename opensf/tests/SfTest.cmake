@@ -42,7 +42,7 @@ function(configure_sf_test_file input output)
 endfunction()
 
 function(add_sf_test name)
-    cmake_parse_arguments(test "CUSTOM_MAIN;LOAD_CONFIG;LOAD_TRACING" "CONFIG" "RESCAN" ${ARGN})
+    cmake_parse_arguments(test "CUSTOM_MAIN;LOAD_CONFIG;LOAD_TRACING;NO_PAL" "CONFIG" "RESCAN" ${ARGN})
     add_executable(${name} ${test_UNPARSED_ARGUMENTS})
     set_property(TARGET ${name} PROPERTY CXX_SCAN_FOR_MODULES ON)
     if(test_LOAD_TRACING)
@@ -54,6 +54,9 @@ function(add_sf_test name)
     endif()
     # The static archives have mutual dependencies, including PAL -> Common -> Transport.
     set(archives ${SF_BASE_ARCHIVES} ${test_RESCAN})
+    if(test_NO_PAL)
+        list(REMOVE_ITEM archives Pal)
+    endif()
     list(JOIN archives "," group)
     target_link_libraries(${name} PRIVATE OpenSFTestModules SfTestHost
         "$<LINK_GROUP:RESCAN,${group}>" FabricResources)

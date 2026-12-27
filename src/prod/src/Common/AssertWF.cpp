@@ -176,6 +176,9 @@ void Assert::DoFailFast(string const & message)
         throw std::system_error(microsoft::MakeWindowsErrorCode(ERROR_ASSERTION_FAILURE), failFastMessage);
     }
 
+#if defined(PLATFORM_UNIX)
+    std::abort();
+#else
     if (::IsDebuggerPresent())
     {
         ::DebugBreak();
@@ -196,6 +199,7 @@ void Assert::DoFailFast(string const & message)
 
         ::RaiseFailFastException(NULL, NULL, 1);
     }
+#endif
 }
 
 void Assert::CodingError(

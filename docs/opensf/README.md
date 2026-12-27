@@ -797,14 +797,14 @@ compares undefined references in each static archive under `lib/` with strong
 global definitions in `libPal.a`. It counts references even when another
 archive member provides a weak fallback. It does not measure header usage.
 
-`Serialization`, `ktlcore`, `ktlfull`, `Federation`, `ServiceModel` and
-`Transport` must have zero direct references. The latter three still link
-against `Common`, which uses `libPal.a`. The standalone serialization and
-KTL tests must also link without `libPal.a`:
+`Serialization`, `ktlcore`, `ktlfull`, `Federation`, `ServiceModel`, `Transport`
+and `Common` must have zero direct references. Common uses the generated
+`FabricUUID` and `InternalFabricUUID` archives for COM interface IDs. The
+following tests must also link without `libPal.a`:
 
 ```sh
-cmake --build --preset linux-dev --target SerializationRoundTrip KTimerAwaitableTest
-ctest --preset linux-dev -R '^(SerializationRoundTrip|KTimerAwaitable)$'
+cmake --build --preset linux-dev --target SerializationRoundTrip KTimerAwaitableTest OpenSF.CommonPrimitives.Test
+ctest --preset linux-dev -R '^(SerializationRoundTrip|KTimerAwaitable|OpenSF\.CommonPrimitives\.Test)$'
 ```
 
 Replace PAL calls at their use sites, then compare `check_pal.py --snapshot`
@@ -812,6 +812,14 @@ with the inventory and remove the retired entries. Do not move Windows API
 wrappers into another library. KTL's own `ktlpal.cpp` and the shared PAL
 headers are separate dependencies still to retire. Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
+
+On Linux, Common process handles carry positive PIDs, not file descriptors.
+`ProcessUtility::CreateProcess` passes the argument vector and environment
+block to `posix_spawn` without a shell. An empty block means an empty child
+environment. `ProcessWait` handles child exits. The numeric thread IDs in
+traces, lock diagnostics and thread-error messages are Linux TIDs.
+File APIs still store translated SF error numbers in
+`errno`; do not translate those a second time.
 
 ## Native worker pools
 

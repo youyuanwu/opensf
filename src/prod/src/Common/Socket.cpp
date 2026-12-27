@@ -61,7 +61,7 @@ bool Sockets::IsAFSupported (AddressFamily::Enum af)
 bool Sockets::IsIPv4Supported()
 {
     SOCKET sock = socket( AF_INET, SOCK_DGRAM, 0 );
-    bool supported = (sock != INVALID_SOCKET) || (::WSAGetLastError() != WSAEAFNOSUPPORT);
+    bool supported = (sock != INVALID_SOCKET) || (microsoft::GetLastErrorCode().value() != WSAEAFNOSUPPORT);
     ::closesocket( sock );
 
     return supported;
@@ -70,7 +70,7 @@ bool Sockets::IsIPv4Supported()
 bool Sockets::IsIPv6Supported()
 {
     SOCKET sock = socket( AF_INET6, SOCK_DGRAM, 0 );
-    bool supported = (sock != INVALID_SOCKET) || (::WSAGetLastError() != WSAEAFNOSUPPORT);
+    bool supported = (sock != INVALID_SOCKET) || (microsoft::GetLastErrorCode().value() != WSAEAFNOSUPPORT);
     ::closesocket( sock );
 
     return supported;
@@ -160,7 +160,7 @@ ErrorCode Socket::Shutdown(SocketShutdown::Enum how)
     {
         if (::shutdown(handle_, how) != 0)
         {
-            return ErrorCode::FromWin32Error(::WSAGetLastError());
+            return ErrorCode::FromWin32Error();
         }
     }
 
@@ -176,13 +176,13 @@ ErrorCode Socket::Close(SocketShutdown::Enum how)
     {
         if (::shutdown(handle_, how) != 0)
         {
-            return ErrorCode::FromWin32Error(::WSAGetLastError());
+            return ErrorCode::FromWin32Error();
         }
     }
 
     if (::closesocket(handle_) != 0)
     {
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
+        return ErrorCode::FromWin32Error();
     }
 
     handle_ = INVALID_SOCKET;
@@ -193,7 +193,7 @@ ErrorCode Socket::Bind(const Endpoint& localEP)
 {
     if (::bind(handle_, localEP, localEP.AddressLength) != 0)
     {
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
+        return ErrorCode::FromWin32Error();
     }
 
     return ErrorCode::Success();
@@ -203,7 +203,7 @@ ErrorCode Socket::Listen(int backlog)
 {
     if (::listen(handle_, backlog) != 0)
     {
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
+        return ErrorCode::FromWin32Error();
     }
 
     return ErrorCode::Success();
@@ -214,7 +214,7 @@ ErrorCode Socket::GetSocketOption(int level, int name, int& value)
     socklen_t optlen = sizeof(value);
     if (getsockopt(handle_, level, name, (char*)(&value), &optlen) != 0)
     {
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
+        return ErrorCode::FromWin32Error();
     }
 
     return ErrorCode::Success();
@@ -224,7 +224,7 @@ ErrorCode Socket::SetSocketOption(int level, int name, const char * optVal, int 
 {
     if (::setsockopt(handle_, level, name, optVal, optLen) != 0)
     {
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
+        return ErrorCode::FromWin32Error();
     }
 
     return ErrorCode::Success();

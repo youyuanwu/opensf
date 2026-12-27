@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/Guid.h"
+#if defined(PLATFORM_UNIX)
+#include <uuid/uuid.h>
+#endif
 #include <ktl.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -40,7 +43,12 @@ namespace Common
     Guid Guid::NewGuid()
     {
         ::GUID guid;
+#if defined(PLATFORM_UNIX)
+        static_assert(sizeof(guid) == sizeof(uuid_t));
+        uuid_generate(reinterpret_cast<unsigned char *>(&guid));
+#else
         CHK_W32(UuidCreate(&guid));
+#endif
 
         return Guid(guid);
     }

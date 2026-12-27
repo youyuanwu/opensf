@@ -30,61 +30,7 @@ import opensf.common.formatting;
 #ifdef PLATFORM_UNIX
 
 #include <arpa/inet.h>
-
-typedef void* LPWSAPROTOCOL_INFOW;
-
-static INT WSAAPI WSAStringToAddressW(
-    LPWSTR	AddressString,
-    INT		AddressFamily,
-    LPWSAPROTOCOL_INFOW lpProtocolInfo,
-    LPSOCKADDR 	lpAddress,
-    LPINT	lpAddressLength
-    )
-{
-    std::string addrStr;
-    Common::StringUtility::Utf16ToUtf8(AddressString, addrStr);
-
-    void * ipPtr = nullptr;
-    int outputSize = *lpAddressLength;
-    if (AddressFamily == AF_INET)
-    {
-        if (*lpAddressLength < sizeof(sockaddr_in))
-        {
-            SetLastError(WSAEFAULT);
-            return SOCKET_ERROR;
-        }
-
-        outputSize = sizeof(sockaddr_in);
-        ipPtr = &(((sockaddr_in*)lpAddress)->sin_addr);
-    }
-    else if(AddressFamily == AF_INET6)
-    {
-        if (*lpAddressLength < sizeof(sockaddr_in6))
-        {
-            SetLastError(WSAEFAULT);
-            return SOCKET_ERROR;
-        }
-
-        outputSize = sizeof(sockaddr_in6);
-        ipPtr = &(((sockaddr_in6*)lpAddress)->sin6_addr);
-    }
-    else
-    {
-        SetLastError(WSAEFAULT);
-        return SOCKET_ERROR;
-    }
-
-    if(inet_pton(AddressFamily, addrStr.c_str(), ipPtr) == 1)
-    {
-        lpAddress->sa_family = AddressFamily;
-        *lpAddressLength = outputSize;
-        return 0;
-    }
-
-    SetLastError(WSAEINVAL);
-    return SOCKET_ERROR;
-}
-
+#include <cerrno>
 #endif
 
 namespace Common 
@@ -136,6 +82,23 @@ namespace Common
     {
         ep.address = {};
 
+#ifdef PLATFORM_UNIX
+        auto text = StringUtility::Utf16ToUtf8(str);
+        auto address = ep.as_sockaddr();
+        if (::inet_pton(AF_INET, text.c_str(), &reinterpret_cast<sockaddr_in *>(address)->sin_addr) == 1)
+        {
+            address->sa_family = AF_INET;
+        }
+        else if (::inet_pton(AF_INET6, text.c_str(), &reinterpret_cast<sockaddr_in6 *>(address)->sin6_addr) == 1)
+        {
+            address->sa_family = AF_INET6;
+        }
+        else
+        {
+            errno = WSAEINVAL;
+            return ErrorCode::FromErrno();
+        }
+#else
         int size = sizeof( ep.address );
 
         //
@@ -165,6 +128,7 @@ namespace Common
             SetLastError(WSAGetLastError());
             return ErrorCode::FromWin32Error();
         }
+#endif
 
         return ErrorCodeValue::Success;
     }
@@ -181,7 +145,7 @@ namespace Common
         )
     {
         if ( !TryParse(str, *this).IsSuccess() )
-            THROW(WinError(GetLastError()), "failed to parse string as ip address");
+            THROW(microsoft::GetLastErrorCode(), "failed to parse string as ip address");
 
         //
         // Set the port
@@ -576,7 +540,7 @@ namespace Common
 #pragma prefast(suppress: 24002, "IPv4 and IPv6 code paths provided")
         sockaddr_in const _any_in = { AF_INET,
                                       0,
-                                      in4addr_any,
+                                      {},
                                       { 0 } };
         sockaddr const * any_in = reinterpret_cast<sockaddr const *>( &_any_in );
 

@@ -45,9 +45,13 @@ namespace Common
 
     bool TraceEvent::IsETWSinkEnabled() const
     {
-        return (filterStates_[TraceSinkType::ETW] ||
-                (samplingRatio_ > 0 && ++SamplingCount % samplingRatio_ == 0)) &&
-               EventEnabled(etwHandle_, &descriptor_);
+        bool enabled = filterStates_[TraceSinkType::ETW] ||
+            (samplingRatio_ > 0 && ++SamplingCount % samplingRatio_ == 0);
+#if defined(PLATFORM_UNIX)
+        return enabled;
+#else
+        return enabled && EventEnabled(etwHandle_, &descriptor_);
+#endif
     }
 
     bool TraceEvent::IsFileSinkEnabled() const
@@ -343,6 +347,37 @@ namespace Common
 
     void TraceEvent::Write(PEVENT_DATA_DESCRIPTOR data)
     {
+#if defined(PLATFORM_UNIX)
+        // LTTng takes a contiguous payload. Pack it once even for dual-keyword events.
+        size_t size = 0;
+        for (size_t i = 0; i < fields_.size(); ++i)
+        {
+            if (data[i].Size > MAX_LTTNG_EVENT_DATA_SIZE - size) return;
+            size += data[i].Size;
+        }
+        std::array<unsigned char, 512> local;
+        std::unique_ptr<unsigned char[]> large;
+        if (size > local.size()) large = std::make_unique_for_overwrite<unsigned char[]>(size);
+        auto bytes = large ? large.get() : local.data();
+        size_t offset = 0;
+        for (size_t i = 0; i < fields_.size(); ++i)
+        {
+            if (!data[i].Size) continue;
+            std::memcpy(bytes + offset, reinterpret_cast<void const *>(data[i].Ptr), data[i].Size);
+            offset += data[i].Size;
+        }
+        auto emit = [&](EVENT_DESCRIPTOR const & event)
+        {
+            static GUID provider = TraceProvider::GetTraceGuid().AsGUID();
+            TraceWrapperBinaryStructured(reinterpret_cast<unsigned char *>(&provider), event.Id,
+                event.Version, event.Channel, event.Level, event.Opcode, event.Task, event.Keyword, bytes, size);
+        };
+#else
+        auto emit = [&](EVENT_DESCRIPTOR const & event)
+        {
+            EventWrite(etwHandle_, &event, static_cast<ULONG>(fields_.size()), data);
+        };
+#endif
         if ((descriptor_.Keyword & TraceKeywords::ForQuery) != 0)
         {
             EVENT_DESCRIPTOR eventDesc = descriptor_;
@@ -361,18 +396,18 @@ namespace Common
             {
                 // Write it to the default trace session
                 eventDesc.Keyword = eventDesc.Keyword & (~TraceKeywords::ForQuery);
-                EventWrite(etwHandle_, &eventDesc, static_cast<ULONG>(fields_.size()), data);
+                emit(eventDesc);
             }
 
             // Write it to the special trace session for query
             // We don't want this write going to any other session, so we make sure
             // the ForQuery bit is the only keyword bit that we set.
             eventDesc.Keyword = TraceKeywords::ForQuery | testKeyword_;
-            EventWrite(etwHandle_, &eventDesc, static_cast<ULONG>(fields_.size()), data);
+            emit(eventDesc);
         }
         else
         {
-            EventWrite(etwHandle_, &descriptor_, static_cast<ULONG>(fields_.size()), data);
+            emit(descriptor_);
         }
     }
 

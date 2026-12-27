@@ -5,6 +5,7 @@
 
 #include "Common/CryptoUtility.h"
 #include "Common/CryptoUtility.Linux.h"
+#include "Common/WinErrorCategory.h"
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
@@ -3302,10 +3303,10 @@ ErrorCode CryptoUtility::CreateAndACLPasswordFile(wstring const & passwordFilePa
             TraceTaskCodes::Common,
             TraceType_CryptoUtility,
             "Error while opening file to save password: error={0}",
-            ::GetLastError());
+            microsoft::GetLastErrorCode().value());
 
         passwordFile.Close();
-        return ErrorCode::FromWin32Error(::GetLastError());
+        return ErrorCode::FromWin32Error();
     }
 
     passwordFile.WriteUnicodeBuffer(password.GetPlaintext().c_str(), password.GetPlaintext().size());

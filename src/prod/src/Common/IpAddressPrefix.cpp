@@ -60,7 +60,7 @@ namespace Common
             sockaddr_in6 const _linklocal_in6 = { AF_INET6,
                                                   0,
                                                   0,
-                                                  in6addr_linklocalprefix,
+                                                  { 0xfe, 0x80 },
                                                   0 };
             sockaddr const * linklocal_in6 = reinterpret_cast<sockaddr const *>( &_linklocal_in6 );
 

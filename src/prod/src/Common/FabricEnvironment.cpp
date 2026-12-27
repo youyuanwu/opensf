@@ -108,11 +108,9 @@ ErrorCode FabricEnvironment::GetStoreTypeAndLocation(
 
     // option 2: PACKAGE: check if Fabric.Package.Current.xml is present in [dllModulePath]\\..
     wstring dllModulePath;
-    wchar_t moduleFileName[MAX_PATH];
-    if (::GetModuleFileName(dllModule, moduleFileName, MAX_PATH) == 0)
-    {
-        return ErrorCode::FromWin32Error(GetLastError());
-    }
+    wstring moduleFileName;
+    auto moduleError = Environment::GetModuleFileName2(dllModule, moduleFileName);
+    if (!moduleError.IsSuccess()) return moduleError;
     dllModulePath = Path::GetDirectoryName(moduleFileName);
 
     storeLocation.resize(0);
@@ -330,11 +328,9 @@ ErrorCode FabricEnvironment::GetFabricCodePath(HMODULE dllModule, LPCWSTR machin
         if (dllModule)
         {
             // incase of xcopy deployment return the path of the DLL (FabricCommon)
-            wchar_t moduleFileName[MAX_PATH];
-            if (::GetModuleFileName(dllModule, moduleFileName, MAX_PATH) == 0)
-            {
-                return ErrorCode::FromWin32Error(GetLastError());
-            }
+            wstring moduleFileName;
+            auto moduleError = Environment::GetModuleFileName2(dllModule, moduleFileName);
+            if (!moduleError.IsSuccess()) return moduleError;
 
             fabricCodePath = Path::GetDirectoryName(moduleFileName);
             result = ErrorCode(ErrorCodeValue::Success);

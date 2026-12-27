@@ -843,11 +843,13 @@ namespace Common
 
     void TraceProvider::InitializeEtwHandle()
     {
+#if !defined(PLATFORM_UNIX)
         ULONG ulResult = EventRegister(&guid_.AsGUID(), NULL, NULL, &etwHandle_);
         if (ulResult != ERROR_SUCCESS)
         {
             throw runtime_error("Event Source Registration Failed");
         }
+#endif
     }
 
     void TraceProvider::Initialize()

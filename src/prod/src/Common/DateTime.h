@@ -78,7 +78,8 @@ namespace Common
         static bool TryParse (std::wstring const & str, __out DateTime & result);
 
 #if defined(PLATFORM_UNIX)
-        static BOOL FileTimeToSystemTime(CONST FILETIME * lpFileTime, LPSYSTEMTIME lpSystemTime);
+        static FILETIME UnixTimeToFileTime(time_t sec, long nsec);
+        static BOOL FileTimeToSystemTime(CONST FILETIME * lpFileTime, LPSYSTEMTIME lpSystemTime, bool local = false);
 #endif
         static DateTime const Zero;
         static DateTime const MaxValue;
@@ -87,9 +88,6 @@ namespace Common
         NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
 
     private:
-#if defined(PLATFORM_UNIX)
-        static FILETIME UnixTimeToFileTime (time_t sec, long nsec);
-#endif
         int64 SafeAdd (int64 lhsTicks, int64 rhsTicks) const;
         int64 ticks_;
 #if defined(PLATFORM_UNIX)

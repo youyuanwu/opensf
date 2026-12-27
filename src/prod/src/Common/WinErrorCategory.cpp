@@ -20,6 +20,9 @@ namespace microsoft
 
             virtual std::string message(int value) const  
             {
+#if defined(PLATFORM_UNIX)
+                return "Windows error " + std::to_string(value);
+#else
                 std::string result;
                 result.resize(255);
                 auto ret = FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM + 255,
@@ -35,6 +38,7 @@ namespace microsoft
 
                     return result;
                 }
+#endif
             }
 
             virtual const char* name() const noexcept { return "windows_error"; }
