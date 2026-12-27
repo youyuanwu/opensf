@@ -86,10 +86,12 @@ void SetEvent()
     ::SetEvent(handle->Value);
 }
 #else
+#include <charconv>
 #include <csignal>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <string_view>
 #include <strings.h>
 #include <unistd.h>
 
@@ -154,7 +156,13 @@ int main(int argc, char* argv[])
 
     if (argc >= 3)
     {
-        syncEventFD = atoi(argv[2]);
+        std::string_view argument(argv[2]);
+        auto end = argument.data() + argument.size();
+        auto [ptr, error] = std::from_chars(argument.data(), end, syncEventFD);
+        if (error != std::errc{} || ptr != end)
+        {
+            return EXIT_FAILURE;
+        }
     }
 
     if (strcasecmp(argv[1], "consoleWrite") == 0)

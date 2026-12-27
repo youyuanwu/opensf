@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AccessToken.h"
-#include <cstdio>
+#include <charconv>
 #include <memory>
-#include <sstream>
+#include <string_view>
 #include <fcntl.h>
 #include <stddef.h>
 #include <sys/types.h>
@@ -58,20 +58,27 @@ ErrorCode AccessToken::CreateProcessToken(HANDLE processHandle, DWORD desiredAcc
     uid_t uid = 0;
     DWORD processId = GetProcessId(processHandle);
 
-    stringstream ss;
-    ss << "/proc/" << processId << "/status";
-    int fd = open(ss.str().c_str(), O_RDONLY | O_NOATIME);
-
-    char buf[4096] = {};
-    if (0 < read(fd, buf, 4095))
+    char buf[4096];
+    string_view status;
+    auto path = "/proc/" + to_string(processId) + "/status";
+    int fd = open(path.c_str(), O_RDONLY | O_NOATIME);
+    if (fd >= 0)
     {
-        string s(buf);
-        string uidtag("Uid:");
-        int idx = s.find(uidtag);
-        if (idx != string::npos)
+        auto length = read(fd, buf, sizeof(buf));
+        close(fd);
+        if (length > 0) status = string_view(buf, static_cast<size_t>(length));
+    }
+
+    // The first of the four UIDs is the real user ID.
+    constexpr string_view tag = "\nUid:";
+    auto pos = status.find(tag);
+    if (pos != string_view::npos)
+    {
+        auto first = status.find_first_not_of(" \t", pos + tag.size());
+        if (first == string_view::npos ||
+            from_chars(buf + first, buf + status.size(), uid).ec != errc{})
         {
-            idx += (int)uidtag.length();
-            sscanf(s.c_str() + idx, "%d", &uid);
+            return ErrorCodeValue::InvalidArgument;
         }
     }
 

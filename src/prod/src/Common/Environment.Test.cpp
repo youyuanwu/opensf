@@ -79,12 +79,11 @@ namespace Common
     {
         std::shared_ptr<FILE> pipe(popen("grep -w \"core id\" /proc/cpuinfo | wc -l", "r"), pclose);
         char buffer[128];
-        std::string result = "";
-        if (fgets(buffer, 128, pipe.get()) != NULL)
-        {
-            result += buffer;
-        }
-        expect(Environment::GetNumberOfProcessors() == atoi(result.c_str())) << fatal;
+        expect(fgets(buffer, sizeof(buffer), pipe.get()) != nullptr) << fatal;
+        std::string_view result(buffer);
+        DWORD count = 0;
+        expect(std::from_chars(result.data(), result.data() + result.size(), count).ec == std::errc{}) << fatal;
+        expect(Environment::GetNumberOfProcessors() == count) << fatal;
     }
 #endif
     

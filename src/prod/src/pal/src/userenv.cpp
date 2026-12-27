@@ -4,8 +4,10 @@
 // ------------------------------------------------------------
 
 #include "userenv.h"
+#include "internal/pal.h"
 #include "util/pal_hosting_util.h"
 #include "util/pal_string_util.h"
+#include <charconv>
 #include <dirent.h>
 #include <pwd.h>
 #include <string>
@@ -21,6 +23,18 @@ DeleteProfileW (
         IN LPCWSTR lpProfilePath,
         IN LPCWSTR lpComputerName)
 {
+    string sidString = utf16to8(lpSidString);
+    auto last = sidString.rfind('-');
+    auto first = last == string::npos ? 0 : last + 1;
+    auto end = sidString.data() + sidString.size();
+    uid_t uid;
+    auto [ptr, error] = from_chars(sidString.data() + first, end, uid);
+    if (error != errc{} || ptr != end)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        return FALSE;
+    }
+
     DIR *dir;
     if(lpProfilePath)
     {
@@ -33,9 +47,6 @@ DeleteProfileW (
         }
     }
 
-    string sidString = utf16to8(lpSidString);
-    auto last = sidString.rfind("-");
-    int uid = atoi(sidString.substr(last + 1, sidString.length() - last - 1).c_str());
     string uname, udir;
     if (0 == GetPwUid(uid, uname, udir))
     {

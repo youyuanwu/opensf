@@ -101,6 +101,13 @@ The byte readers borrow their input: use `std::span<byte const>` for
 contiguous bytes and `BiqueRangeReadStream::range` (a `std::ranges::subrange`)
 for fragmented buffers. Keep the backing storage alive through the last read.
 
+Use [Common's numeric parsers](../../src/prod/src/Common/Parse.cpp) for SF
+configuration values. They use locale-independent `std::from_chars` for both
+narrow and wide inputs. The entire field must be a finite number, allowing
+surrounding ASCII spaces and a leading `+`. Integer base detection accepts
+`0x` or `0X`; a leading zero alone does not select octal. Specify timeouts
+in seconds (`1.5`, not `1.5s`).
+
 Use `Common::ThreadRandom` for non-security-sensitive selection, shuffling
 and retry jitter. Its standard engine is local to each thread. Keep
 `Common::Random` when a seed must replay the same sequence, as in placement.
