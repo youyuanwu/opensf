@@ -348,6 +348,7 @@ if(BUILD_SF_NATIVE)
         ../FileConfigStore.cpp
         ../FileLock.Linux.cpp
         ../FileReaderWriterLock.Linux.cpp
+        ../FileWriter.cpp
         ../Guid.cpp
         ../IpAddressPrefix.cpp
         ../IpUtility.cpp
@@ -389,6 +390,7 @@ if(BUILD_SF_NATIVE)
         ../SubjectName.cpp
         ../SystemHealthReportCode.cpp
         ../TestPortHelper.cpp
+        ../TextWriter.cpp
         ../Threadpool.cpp
         ../Throw.cpp
         ../Thumbprint.cpp
@@ -398,6 +400,7 @@ if(BUILD_SF_NATIVE)
         ../TimerQueue.cpp
         ../TokenHandle.cpp
         ../TraceChannelType.cpp
+        ../TraceConsoleSink.cpp
         ../TraceEvent.cpp
         ../TraceEventContext.cpp
         ../TraceKeywords.cpp
@@ -407,6 +410,7 @@ if(BUILD_SF_NATIVE)
         ../Types.cpp
         ../Uri.Parser.cpp
         ../Uri.cpp
+        ../VariableArgument.cpp
         ../VersionRange.cpp
         ../VersionRangeCollection.cpp
         ../WaitHandle.cpp

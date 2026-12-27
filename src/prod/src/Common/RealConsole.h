@@ -5,13 +5,12 @@
 
 #pragma once
 
-
+#include <span>
+#include <string>
+#include <utility>
+#include <windows.h>
 #include "Common/Throw.h"
-#include "Common/Formatter.h"
 #include "Common/TextWriter.h"
-#include "Common/RwLock.h"
-#include "Common/StringUtility.h"
-#include "Common/LogLevel.h"
 
 namespace Common
 {
@@ -79,36 +78,44 @@ namespace Common
 
 #pragma prefast(push) // Begin disable Warning 38020 - ANSI API ('WriteConsoleA') should not be called from Unicode modules    
 #pragma prefast(disable:38020, "Explicitly called by WriteLine and Write formatters")
-        void WriteAsciiBuffer( __in_ecount( ccLen ) char const * buf, ::size_t ccLen )
+        void WriteAsciiBuffer(std::span<char const> buffer) override
         {
+            if (buffer.empty()) return;
+            coding_error_if_not(std::in_range<DWORD>(buffer.size()), "Console write exceeds the byte count limit");
             DWORD unused = 0;
             if(consoleOutput_)
             {
-                ::WriteConsoleA( outHandle_, buf, static_cast< int >( ccLen ), &unused, nullptr );
+                ::WriteConsoleA(outHandle_, buffer.data(), static_cast<DWORD>(buffer.size()), &unused, nullptr);
             }
             else
             {
-                WriteFile( outHandle_, buf, static_cast< int >( ccLen ), &unused, nullptr );
+                WriteFile(outHandle_, buffer.data(), static_cast<DWORD>(buffer.size()), &unused, nullptr);
             }
         }
 #pragma prefast(pop) // end disable Warning 38020 - ANSI API ('WriteConsoleA') should not be called from Unicode modules
 
-        void WriteUnicodeBuffer( __in_ecount( ccLen ) wchar_t const * buf, ::size_t ccLen )
+        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override
         {
-            DWORD unused = 0;
+            if (buffer.empty()) return;
             if(consoleOutput_)
             {
-                ::WriteConsoleW( outHandle_, buf, static_cast< int >( ccLen ), &unused, nullptr );
+                coding_error_if_not(std::in_range<DWORD>(buffer.size()), "Console write exceeds the character count limit");
+                DWORD unused = 0;
+                ::WriteConsoleW(outHandle_, buffer.data(), static_cast<DWORD>(buffer.size()), &unused, nullptr);
             }
             else
             {
-                std::string ansiVersion;
-                StringUtility::UnicodeToAnsi( buf, ansiVersion );
-                WriteFile( outHandle_, ansiVersion.c_str(), static_cast< DWORD >( ansiVersion.length() ), &unused, nullptr );
+                coding_error_if_not(std::in_range<int>(buffer.size()), "Console conversion exceeds the character count limit");
+                auto count = static_cast<int>(buffer.size());
+                int size = ::WideCharToMultiByte(CP_ACP, 0, buffer.data(), count, nullptr, 0, nullptr, nullptr);
+                CHK_WBOOL(size);
+                std::string ansiVersion(size, '\0');
+                CHK_WBOOL(::WideCharToMultiByte(CP_ACP, 0, buffer.data(), count, ansiVersion.data(), size, nullptr, nullptr));
+                WriteAsciiBuffer(ansiVersion);
             }
         }
 
-        void Flush()
+        void Flush() override
         {
         }
     };

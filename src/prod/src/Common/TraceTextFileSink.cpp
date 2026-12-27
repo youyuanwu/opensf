@@ -287,7 +287,7 @@ namespace Common
         }
 
         w.Write(',');
-        w.WriteUnicodeBuffer(data.c_str(), data.size());
+        w.WriteUnicodeBuffer(data);
 
         size_t newLineIndex = 0;
         while ((newLineIndex = text.find('\n', newLineIndex)) != std::string::npos)

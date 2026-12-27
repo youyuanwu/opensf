@@ -136,7 +136,7 @@ namespace Common
                 return ErrorCode::FromWin32Error(::GetLastError());
             }
             wstring wstr(reinterpret_cast<wchar_t*>(pfxBlob.pbData), pfxBlob.cbData / sizeof(wchar_t));
-            file.WriteUnicodeBuffer(wstr.c_str(), wstr.size());
+            file.WriteUnicodeBuffer(wstr);
             file.Close();
 
             return ErrorCodeValue::Success;
@@ -506,7 +506,7 @@ namespace Common
             return ErrorCode::FromWin32Error(::GetLastError());
         }
 
-        file.WriteBuffer(reinterpret_cast<char*>(pfxBlob.pbData), pfxBlob.cbData);
+        file.WriteAsciiBuffer({reinterpret_cast<char const *>(pfxBlob.pbData), pfxBlob.cbData});
         file.Close();
 
         return ErrorCodeValue::Success;

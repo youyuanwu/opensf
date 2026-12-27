@@ -605,6 +605,14 @@ step does not allocate; output strings and UTF-16 conversion can still allocate.
 Integer conversion uses `std::to_chars` with SF-specific padding, prefixes
 and format syntax (for example `{0,08:x}`).
 
+`TextWriter::WriteBuffer` borrows a `std::span<char const>` or
+`std::span<wchar_t const>` for the duration of the write. Pass strings
+directly, or use a subspan for a slice. A span over a literal includes
+its terminator, so use `writer.WriteBuffer({"ok", 2})` to write just `ok`.
+Embedded nulls are data. File writers write the underlying bytes, including
+two bytes per UTF-16 code unit; the Linux console converts the bounded
+UTF-16 range to UTF-8.
+
 `Common/TryParse.h` declares the non-throwing
 numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
 Use `Common/Global.h` for `Global<T>` and `make_global`, or just

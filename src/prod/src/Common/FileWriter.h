@@ -6,7 +6,7 @@
 #pragma once
 
 #include <iosfwd>
-#include <stddef.h>
+#include <span>
 #include "Common/File.h"
 #include "Common/macro.h"
 #include "Common/TextWriter.h"
@@ -27,16 +27,16 @@ namespace Common
 
         void WriteUnicodeBOM();
 
-        virtual void WriteAsciiBuffer(__in_ecount(ccLen) char const * buf, size_t ccLen);
+        void WriteAsciiBuffer(std::span<char const> buffer) override;
 
-        virtual void WriteUnicodeBuffer(__in_ecount(ccLen) wchar_t const * buf, size_t ccLen);
+        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override;
 
         Common::ErrorCode TryOpen(
             std::wstring const& fileName,
             FileShare::Enum share = FileShare::None,
             FileAttributes::Enum attributes = FileAttributes::None);
 
-        virtual void Flush();
+        void Flush() override;
 
         void Close();
 

@@ -6,9 +6,6 @@
 #include "Common/VariableArgument.h"
 #include <cstring>
 #include <cwchar>
-#include <exception>
-#include <string>
-#include <system_error>
 #include <FabricTypes.h>
 #include <windows.h>
 #include <xmllite.h>
@@ -27,6 +24,8 @@
 #include "Common/TextWritableTypes.h"
 #include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
+
+import std;
 
 using namespace Common;
 using namespace std;
@@ -623,7 +622,7 @@ void VariableArgument::WriteTo(TextWriter& w, FormatOptions const & format) cons
     case TypeBool:
         {
         StringLiteral const & result = (value_.valueBool_ ? TrueString : FalseString);
-        w.WriteBuffer(result.begin(), result.size());
+        w.WriteBuffer(result);
         }
         break;
     case TypeSignedNumber:
@@ -651,16 +650,16 @@ void VariableArgument::WriteTo(TextWriter& w, FormatOptions const & format) cons
         TimeSpan::FromTicks(value_.valueInt64_).WriteTo(w, format);
         break;
     case TypeChar:
-        w.WriteBuffer(&value_.valueChar_, 1);
+        w.WriteChar(value_.valueChar_);
         break;
     case TypeWChar:
-        w.WriteBuffer(&value_.valueWChar_, 1);
+        w.WriteChar(value_.valueWChar_);
         break;
     case TypeString:
-        w.WriteBuffer(value_.valueString_.buffer_, value_.valueString_.size_);
+        w.WriteBuffer({value_.valueString_.buffer_, value_.valueString_.size_});
         break;
     case TypeWString:
-        w.WriteBuffer(value_.valueWString_.buffer_, value_.valueWString_.size_);
+        w.WriteBuffer({value_.valueWString_.buffer_, value_.valueWString_.size_});
         break;
     case TypeStringCollection:
         w.Write(TextWritableCollection<StringCollection>(*value_.valueStringCollection_));

@@ -3304,7 +3304,7 @@ ErrorCode CryptoUtility::CreateAndACLPasswordFile(wstring const & passwordFilePa
         return error;
     }
 
-    passwordFile.WriteUnicodeBuffer(password.GetPlaintext().c_str(), password.GetPlaintext().size());
+    passwordFile.WriteUnicodeBuffer(password.GetPlaintext());
     passwordFile.Close();
 
     vector<SidSPtr> sidVector;

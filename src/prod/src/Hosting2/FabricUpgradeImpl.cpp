@@ -735,11 +735,7 @@ protected:
             return error;
         }
 
-#if defined(PLATFORM_UNIX)
-        fileWriter.WriteAsciiBuffer(targetInformationContent.c_str(), targetInformationContent.size());
-#else
-        fileWriter.WriteUnicodeBuffer(targetInformationContent.c_str(), targetInformationContent.size());
-#endif
+        fileWriter.WriteBuffer(targetInformationContent);
         fileWriter.Close();
 
         return ErrorCodeValue::Success;

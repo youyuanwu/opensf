@@ -140,7 +140,7 @@ src/prod/src/Hosting2/EnvironmentManager.cpp 16
 src/prod/src/Hosting2/FabricActivationManager.cpp 5
 src/prod/src/Hosting2/FabricActivatorClient.cpp 8
 src/prod/src/Hosting2/FabricRestartManager.cpp 1
-src/prod/src/Hosting2/FabricUpgradeImpl.cpp 10
+src/prod/src/Hosting2/FabricUpgradeImpl.cpp 9
 src/prod/src/Hosting2/FirewallSecurityProvider.cpp 9
 src/prod/src/Hosting2/FlatIPConfiguration.cpp 2
 src/prod/src/Hosting2/HostedService.cpp 1

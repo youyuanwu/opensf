@@ -5,16 +5,13 @@
 
 #include "Common/RealConsole.Linux.h"
 
-#include <map>
-#include <stddef.h>
-#include <string>
-#include <utility>
 #include <unistd.h>
 #include <windows.h>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "Common/Throw.h"
 
+import std;
 import opensf.common.strings;
 
 using namespace std;
@@ -63,7 +60,7 @@ void RealConsole::SetColor(DWORD color)
     // color
     color = color & (~Color::fgIntense) & (~Color::bgIntense);
     seq += ";" + (*colorMap)[color] + "m";
-    WriteAsciiBuffer(seq.c_str(), seq.length());
+    WriteAsciiBuffer(seq);
 }
 
 int RealConsole::Read() const
@@ -96,20 +93,18 @@ bool RealConsole::ReadLine(wstring& buffer) const
     return buffer.size() > 0;
 }
 
-#pragma prefast(push) // Begin disable Warning 38020 - ANSI API ('WriteConsoleA') should not be called from Unicode modules    
-#pragma prefast(disable:38020, "Explicitly called by WriteLine and Write formatters")
-void RealConsole::WriteAsciiBuffer(__in_ecount(ccLen) char const * buf, size_t ccLen)
+void RealConsole::WriteAsciiBuffer(std::span<char const> buffer)
 {
+    if (buffer.empty()) return;
+    coding_error_if_not(std::in_range<DWORD>(buffer.size()), "Console write exceeds the byte count limit");
     DWORD unused = 0;
-    WriteFile(outHandle_, buf, static_cast<int>(ccLen), &unused, nullptr);
+    WriteFile(outHandle_, buffer.data(), static_cast<DWORD>(buffer.size()), &unused, nullptr);
 }
-#pragma prefast(pop) // end disable Warning 38020 - ANSI API ('WriteConsoleA') should not be called from Unicode modules
 
-void RealConsole::WriteUnicodeBuffer(__in_ecount(ccLen) wchar_t const * buf, size_t ccLen)
+void RealConsole::WriteUnicodeBuffer(std::span<wchar_t const> buffer)
 {
-    DWORD unused = 0;
-    string ansiVersion;
-    StringUtility::UnicodeToAnsi(buf, ansiVersion);
-    WriteFile(outHandle_, ansiVersion.c_str(), static_cast<DWORD>(ansiVersion.length()), &unused, nullptr);
+    if (buffer.empty()) return;
+    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> converter;
+    WriteAsciiBuffer(converter.to_bytes(std::u16string(buffer.begin(), buffer.end())));
 }
 

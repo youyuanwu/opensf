@@ -133,7 +133,7 @@ ErrorCode TargetInformationFileDescription::ToXml(wstring const & filePath)
         return error;
     }
 
-    fileWriter.WriteUnicodeBuffer(targetInformationContent.c_str(), targetInformationContent.size());
+    fileWriter.WriteUnicodeBuffer(targetInformationContent);
     fileWriter.Close();
     return ErrorCodeValue::Success;
 }

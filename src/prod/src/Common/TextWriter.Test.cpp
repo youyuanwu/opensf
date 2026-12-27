@@ -9,6 +9,7 @@
 #include "Common/LogLevel.h"
 #include "Common/TimeSpan.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -241,6 +242,27 @@ int CopyCount = 0;
     {
         using boost::ut::operator""_test;
         "Common/SmokeTest"_test = [] { Cases().SmokeTest(); };
+        "Common/WriteBufferHonorsSpanBounds"_test = []
+        {
+            char const ascii[] = {'!', 'A', '\0', 'B', '!'};
+            wchar_t const wide[] = {L'!', L'C', L'\0', L'D', L'!'};
+            auto write = [&](TextWriter & writer) {
+                writer.WriteBuffer(std::span<char const>{});
+                writer.WriteBuffer(std::span(ascii).subspan(1, 3));
+                writer.WriteBuffer(std::span<wchar_t const>{});
+                writer.WriteBuffer(std::span(wide).subspan(1, 3));
+                writer.WriteLine();
+            };
+
+            std::string narrow;
+            StringWriterA narrowWriter(narrow);
+            write(narrowWriter);
+            expect(narrow == std::string("A\0BC\0D\r\n", 8));
+            std::wstring text;
+            StringWriter wideWriter(text);
+            write(wideWriter);
+            expect(text == std::wstring(L"A\0BC\0D\r\n", 8));
+        };
         "Common/FormatEnumThroughImportedWriter"_test = [] { Cases().FormatEnumThroughImportedWriter(); };
         "Common/FormatImportedStandardContainer"_test = [] { Cases().FormatImportedStandardContainer(); };
         "Common/ImportedStringUtilityUsesSfFormattingAndBoolParsing"_test = [] { Cases().ImportedStringUtilityUsesSfFormattingAndBoolParsing(); };

@@ -6,7 +6,7 @@
 #pragma once
 
 #include <iosfwd>
-#include <stddef.h>
+#include <span>
 #include <wincon.h>
 #include "Common/TextWriter.h"
 
@@ -49,10 +49,10 @@ namespace Common
 
         int Read() const;
         bool ReadLine( std::wstring& buffer ) const;
-        void WriteAsciiBuffer(__in_ecount(ccLen) char const * buf, size_t ccLen);
-        void WriteUnicodeBuffer(__in_ecount(ccLen) wchar_t const * buf, size_t ccLen);
+        void WriteAsciiBuffer(std::span<char const> buffer) override;
+        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override;
 
-        void Flush()
+        void Flush() override
         {
         }
     };

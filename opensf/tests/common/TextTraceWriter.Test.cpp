@@ -1,5 +1,6 @@
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
+#include "Common/FileWriter.h"
 #include "Common/Guid.h"
 #include "Common/NamingUri.h"
 #include "Common/StopwatchTime.h"
@@ -11,6 +12,7 @@
 #include "Common/TraceTaskCodes.h"
 #include "ServiceModel/federation/NodeId.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -44,6 +46,26 @@ int main(int argc, char ** argv)
         if (argc != 2 || std::string_view(argv[1]) != "--perf") { return 1; }
         cfg<override> = {.filter = "PerfTest", .tag = {"perf"}};
     }
+
+    "FileWriterUsesBytesForNarrowAndUtf16Spans"_test = []
+    {
+        auto path = Guid::NewGuid().ToString() + L".txt";
+        FileWriter writer;
+        expect(writer.TryOpen(path).IsSuccess()) << fatal;
+        wchar_t const data[] = {L'\u03a9', L'\0', L'B', L'!'};
+        writer.WriteBuffer({"A", 1});
+        writer.WriteBuffer(std::span(data).first(3));
+        writer.Close();
+
+        File file;
+        expect(file.TryOpen(path).IsSuccess()) << fatal;
+        std::array<unsigned char, 8> bytes{};
+        auto read = file.TryRead(bytes.data(), static_cast<int>(bytes.size()));
+        file.Close();
+        File::Delete(path);
+        expect(read == 7);
+        expect(bytes[0] == 'A' && std::memcmp(bytes.data() + 1, data, 6) == 0);
+    };
 
     "DisabledTracesStillReadErrors"_test = []
     {

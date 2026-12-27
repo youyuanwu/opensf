@@ -234,7 +234,7 @@ void ContainerHelper::MarkContainerLogFolder(
             }
             else
             {
-                containerLogMarkerFile.WriteUnicodeBuffer(markerFileText.c_str(), markerFileText.size());
+                containerLogMarkerFile.WriteUnicodeBuffer(markerFileText);
                 containerLogMarkerFile.Close();
             }
         }
