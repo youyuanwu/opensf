@@ -6,7 +6,11 @@
 #pragma once
 #if KTL_USER_MODE
 
-#include "Common/Common.h"
+#include <FabricRuntime_.h>
+#include "Common/ComPointer.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/ComUtility.h"
+#include "Common/ErrorCode.h"
 #include "ktl.h"
 #include "KUnknown.h"
 #include "KComUtility.h"

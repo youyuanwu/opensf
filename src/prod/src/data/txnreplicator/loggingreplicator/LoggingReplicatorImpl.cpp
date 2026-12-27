@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ReplicatorTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::LoggingReplicator;
@@ -316,7 +319,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformRecoveryAsync(__in RecoveryInf
 
     // Finish measuring state provider recovery
     stateManagerRecoveryWatch_.Stop();
-    perfCounters_->StateManagerRecovery.Value = stateManagerRecoveryWatch_.Elapsed.Seconds;
+    perfCounters_->StateManagerRecovery.Value = stateManagerRecoveryWatch_.Elapsed.get_Seconds();
     stateManagerRecoveryWatch_.Reset();
 
     roleContextDrainState_->OnRecovery();
@@ -351,7 +354,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformRecoveryAsync(__in RecoveryInf
 
     // Finish measuring recovery time, record value
     logRecoveryWatch_.Stop();
-    perfCounters_->LogRecovery.Value = logRecoveryWatch_.Elapsed.Seconds;
+    perfCounters_->LogRecovery.Value = logRecoveryWatch_.Elapsed.get_Seconds();
     logRecoveryWatch_.Reset();
 
     CO_RETURN_ON_FAILURE(status);

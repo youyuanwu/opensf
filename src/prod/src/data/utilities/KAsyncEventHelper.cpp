@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AllocationTags.h"
+#include "CollectionTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 ktl::Awaitable<NTSTATUS>
 Data::Utilities::AcquireLock(__in ULONG allocationTag, __in KAllocator& allocator, __in KAsyncEvent& lock)

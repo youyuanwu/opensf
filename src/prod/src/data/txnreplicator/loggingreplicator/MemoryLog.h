@@ -61,8 +61,8 @@ namespace Data
             }
 
             // Exposed for testability
-            __declspec(property(get = get_Chunks)) ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr Chunks;
-            ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr get_Chunks() const noexcept
+            __declspec(property(get = get_Chunks)) Utilities::ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr Chunks;
+            Utilities::ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr get_Chunks() const noexcept
             {
                 return chunksSPtr_;
             }
@@ -119,7 +119,7 @@ namespace Data
             ULONG64 head_;
             ULONG64 tail_;
 
-            ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr chunksSPtr_;
+            Utilities::ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr chunksSPtr_;
         private:
             // Moves the tail forward by appendSize, allocating a new chunk if necessary. This is not thread-safe
             NTSTATUS UpdateTail(__in ULONG appendSize);

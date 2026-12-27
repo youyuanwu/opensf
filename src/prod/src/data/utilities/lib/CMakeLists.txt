@@ -37,7 +37,15 @@ include_directories("..")
 
 add_library(objects_data_utilities OBJECT ${LINUX_SOURCES})
 
-add_precompiled_header(objects_data_utilities ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_target_properties(objects_data_utilities PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    target_sources(objects_data_utilities PRIVATE FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/data/status.cppm")
+else()
+    add_precompiled_header(objects_data_utilities ../stdafx.h)
+endif()
 
 add_library(${lib_data_utilities} STATIC $<TARGET_OBJECTS:objects_data_utilities>)
 target_link_libraries(${lib_data_utilities}

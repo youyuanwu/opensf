@@ -6,13 +6,7 @@
 #pragma once
 
 // Define all the TAG's here
-#define TRANSACTION_TAG 'nxtR'
-#define COMPLETIONTASK_TAG 'pmoC'
-#define OPERATIONDATASTREAM_TAG 'SDpO'
-#define ENUMERATION_COMPLETION_RESULT_TAG 'trCE'
-#define TRY_REMOVE_VERSION_RESULT_TAG 'rvRT'
-#define APIMONITORING_TAG 'MipA'
-#define LOGIOTRACKER_TAG 'toIL'
+#include "AllocationTags.h"
 
 #include "../../utilities/Data.Utilities.Public.h"
 #include <SfStatus.h>

@@ -5,12 +5,8 @@
 
 #pragma once
 
-#define TRANSACTIONALREPLICATOR_TAG 'LRXT'
-#define COM_PROXY_DATALOSS_HANDLER_TAG 'hdPC'
-#define COM_PROXY_STATE_PROVIDER_FACTORY 'fsPC'
-#define RUNTIMEFOLDERS_TAG 'FnuR'
+#include "AllocationTags.h"
 
-// Public headers.
 #include "TransactionalReplicator.Public.h"
 #include "../logicallog/LogicalLog.Public.h" // SFStatus.h requires ktl.h
 

@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AllocationTags.h"
+#include "ProviderTestTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Common;
@@ -36,11 +40,11 @@ ktl::Awaitable<bool> TestBackupCallbackHandler::UploadBackupAsync(
     NTSTATUS status = backupInfoArray_.Append(backupInfo);
     THROW_ON_FAILURE(status);
 
-    wstring backupDirectory(backupInfo.BackupId.ToString());
+    std::wstring backupDirectory(backupInfo.BackupId.ToString());
     KStringView backupIdString(backupDirectory.c_str());
     KString::SPtr storeFolderSPtr = Data::Utilities::KPath::Combine(*externalBackupFolderPath_, backupIdString, GetThisAllocator());
 
-    ErrorCode errorCode = Directory::Copy(wstring(*backupInfo.Directory), wstring(*storeFolderSPtr), false);
+    ErrorCode errorCode = Directory::Copy(std::wstring(*backupInfo.Directory), std::wstring(*storeFolderSPtr), false);
 
     co_return true;
 }

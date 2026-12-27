@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "BackupTypes.h"
+#include "Common/Directory.h"
+#include "Common/File.h"
+
+import std;
+import opensf.common.tracing;
+
+using std::wstring;
 
 using namespace Data::LogRecordLib;
 using namespace Data::LoggingReplicator;
@@ -921,7 +928,7 @@ ktl::Awaitable<IAsyncEnumerator<LogRecord::SPtr>::SPtr> BackupManager::BackupSta
     ICheckpointManager::SPtr checkpointManagerSPtr = GetCheckpointManager();
 
     // KDuration is in ticks.
-    KDuration duration(timeout.Ticks);
+    KDuration duration(timeout.get_Ticks());
     bool backupConsistencyLockIsAcquired = co_await checkpointManagerSPtr->AcquireBackupAndCopyConsistencyLockAsync(*lockTakerName, duration, cancellationToken);
     if (backupConsistencyLockIsAcquired == false)
     {

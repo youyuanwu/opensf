@@ -1982,9 +1982,30 @@ for KTL conversions, `TSSettingsTypes.h` for shared-log and replicator settings,
 `TSStoreTypes.h` for enumeration and `TSTransactionTypes.h` for transactions.
 `TSReplicaTypes.h` adds the state provider and change handler interfaces;
 `TSLocalStoreTypes.h` supplies the node logger and local store declarations.
-Keep `FabricAsyncContextBase.h` and `KUnknown.h` separate: `KComAdapter.h`
-pulls in `Common.h`. Do not include `data/tstore/stdafx.h` or
-`TransactionalReplicator.Public.h` in Store importers.
+Use `FabricAsyncContextBase.h` and `KUnknown.h` directly for the async
+context interfaces. `KComAdapter.h` no longer pulls in `Common.h`, but
+also declares the buffer and operation data adapters. Do not include
+`data/tstore/stdafx.h` or `TransactionalReplicator.Public.h` in Store importers.
+
+The native storage stack builds 276 production sources and 37 test and
+fixture sources without PCHs. The [data modules](../../opensf/modules/data)
+cover status conversion (`opensf.data.status`), logical log modes and flags
+(`opensf.data.log`), epochs and backup versions (`opensf.data.versions`),
+and TStore indices and constants (`opensf.data.tstore`).
+
+Use `data/utilities/BinaryTypes.h`, `FileTypes.h`, `OperationTypes.h` or
+`LockTypes.h` for the corresponding KTL utilities. For transaction interfaces,
+start with `data/txnreplicator/common/TransactionTypes.h`; `ReplicationTypes.h`
+adds settings, monitoring and the logging interfaces. Keep allocation tags
+local to their component: logical logging and the logging replicator use
+different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
+
+The state manager separates metadata, checkpoints and manager implementations.
+TStore separates collections, versioned items, checkpoints, copying and
+recovery. `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
+Reliable Collections uses `RuntimeApiTypes.h` for the C ABI and `RuntimeTypes.h`
+for the callback and provider implementations, without the integration test
+replica. The module guard checks these targets and both test executables.
 
 The native build includes `KtlLoggerUser`, both Linux logger shims,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,

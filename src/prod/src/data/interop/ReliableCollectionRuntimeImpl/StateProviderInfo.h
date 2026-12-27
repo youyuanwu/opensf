@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "stdafx.h"
+#include "RuntimeApiTypes.h"
 
 #define STATE_PROVIDER_ENCODED_INFO_MARKER L'0'
 namespace Data

@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.data.versions;
 
 using namespace TxnReplicator;
     

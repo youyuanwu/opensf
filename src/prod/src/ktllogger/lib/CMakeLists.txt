@@ -14,7 +14,12 @@ include_directories("../..")
 include_directories("../pch")
 
 add_library(objects_KtlLoggerNode OBJECT ${LINUX_SOURCES})
-add_precompiled_header(objects_KtlLoggerNode ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_target_properties(objects_KtlLoggerNode PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_KtlLoggerNode ../stdafx.h)
+endif()
 add_library(${lib_KtlLoggerNode} STATIC $<TARGET_OBJECTS:objects_KtlLoggerNode>)
 
 set_target_properties(${lib_KtlLoggerNode} PROPERTIES 

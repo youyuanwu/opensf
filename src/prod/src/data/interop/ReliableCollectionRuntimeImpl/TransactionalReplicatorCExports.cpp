@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RuntimeTypes.h"
+#include "Common/ServiceInfoUtility.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Data;
@@ -841,7 +845,7 @@ struct TxnReplicator_Info_v1
 
 extern "C" HRESULT TxnReplicator_GetInfo(
     __in TxnReplicatorHandle txnReplicator,
-    __inout TxnReplicator_Info* info)
+    __inout TxnReplicator_Info* info) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
 
@@ -944,7 +948,7 @@ HRESULT GetEndpointResourceFromManifest(
         return E_FAIL;
     }
 
-    wstring text;
+    std::wstring text;
 
     // find endpoint by name
     for (ULONG i = 0; i < endpoints->Count; ++i)
@@ -969,7 +973,7 @@ HRESULT GetEndpointResourceFromManifest(
         }
     }
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     StringWriter messageWriter(errorMessage);
     messageWriter.Write("[StatefulServiceBase::GetEndpointResourceFromManifest] No matching Endpoint Resources found in service manifest. Endpoint found are: {0}", text);
 
@@ -988,9 +992,9 @@ HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
     __in PartitionedReplicaId const & prId,
     __in Common::ScopedHeap& heap,
     __in ReplicatorConfigSettingsResult& configSettingsResult,
-    __in wstring& configPackageName,
-    __in wstring& replicatorSettingsSectionName,
-    __in wstring& replicatorSecuritySectionName,
+    __in std::wstring& configPackageName,
+    __in std::wstring& replicatorSettingsSectionName,
+    __in std::wstring& replicatorSecuritySectionName,
     __out FABRIC_REPLICATOR_SETTINGS const ** fabricReplicatorSettings,
     __out TRANSACTIONAL_REPLICATOR_SETTINGS const ** txnReplicatorSettings,
     __out KTLLOGGER_SHARED_LOG_SETTINGS const ** ktlLoggerSharedLogSettings)
@@ -1071,7 +1075,7 @@ HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
             // get_ServicePublishAddress will return host machine FQDN in case of NAT, using this as host name, would fail with Containerized apps, because
             // Transport has check for FQDNs, where it verifies that name being used is local to the container.
             // See RDBug 13677805 for more details. http://vstfrd:8080/Azure/RD/_workitems?id=13677805&_a=edit&fullScreen=false
-            wstring serviceListenAddress = codePackageActivationContext6CPtr->get_ServiceListenAddress();
+            std::wstring serviceListenAddress = codePackageActivationContext6CPtr->get_ServiceListenAddress();
 
             Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS> heapFabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
             Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> heapFabricReplicatorSettingsEx1 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
@@ -1083,22 +1087,22 @@ HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
             heapFabricReplicatorSettingsEx2->Reserved = heapFabricReplicatorSettingsEx3.GetRawPointer();
             heapFabricReplicatorSettingsEx3->Reserved = heapFabricReplicatorSettingsEx4.GetRawPointer();
             
-            wstring listenHostAndPort;
+            std::wstring listenHostAndPort;
             StringWriter(listenHostAndPort).Write("{0}:{1}", serviceListenAddress, replicatorPort);
 
             LPCWSTR replicatorListenAddress = heap.AddString(listenHostAndPort);
             heapFabricReplicatorSettingsEx4->ReplicatorListenAddress = replicatorListenAddress;
             heapFabricReplicatorSettings->Flags |= FABRIC_REPLICATOR_SETTINGS_FLAGS::FABRIC_REPLICATOR_LISTEN_ADDRESS;
 
-            wstring servicePublishAddress = codePackageActivationContext6CPtr->get_ServicePublishAddress();
-            wstring publishHostAndPort;
+            std::wstring servicePublishAddress = codePackageActivationContext6CPtr->get_ServicePublishAddress();
+            std::wstring publishHostAndPort;
             StringWriter(publishHostAndPort).Write("{0}:{1}", servicePublishAddress, replicatorPort);
             LPCWSTR replicatorPublishAddress = heap.AddString(publishHostAndPort);            
             heapFabricReplicatorSettingsEx4->ReplicatorPublishAddress = replicatorPublishAddress;
             heapFabricReplicatorSettings->Flags |= FABRIC_REPLICATOR_SETTINGS_FLAGS::FABRIC_REPLICATOR_PUBLISH_ADDRESS;
             *fabricReplicatorSettings = heapFabricReplicatorSettings.GetRawPointer();
 
-            wstring replicatorAddressTrace;
+            std::wstring replicatorAddressTrace;
             replicatorAddressTrace.append(wformatString(
                 "Using ReplicatorListenAddress {0} and ReplicatorPublishAddress {1}",
                 replicatorListenAddress,

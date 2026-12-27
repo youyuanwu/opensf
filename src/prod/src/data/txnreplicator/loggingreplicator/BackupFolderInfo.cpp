@@ -3,7 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "BackupTypes.h"
+#include "data/utilities/Sort.h"
+#include "Common/Directory.h"
+#include "Common/Path.h"
+#include "Common/File.h"
+
+import std;
+import opensf.common.tracing;
+
+using std::wstring;
 
 using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;

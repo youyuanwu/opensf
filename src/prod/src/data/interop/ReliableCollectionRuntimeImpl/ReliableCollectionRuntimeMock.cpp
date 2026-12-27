@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RuntimeApiTypes.h"
+
+import std;
+import opensf.common.tracing;
 #pragma warning(disable : 4100)  
 
 /*

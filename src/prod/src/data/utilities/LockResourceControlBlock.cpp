@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AllocationTags.h"
+#include "LockTypes.h"
+
+import std;
+import opensf.common.tracing;
 #define LOCKRESOURCECONTROLBLOCK_TAG 'klBL'
 
 using namespace Data::Utilities;

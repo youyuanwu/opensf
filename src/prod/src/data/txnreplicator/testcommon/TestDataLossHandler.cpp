@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AllocationTags.h"
+#include "ProviderTestTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace TxnReplicator;
 using namespace TxnReplicator::TestCommon;
@@ -45,8 +49,8 @@ ktl::Awaitable<bool> TestDataLossHandler::DataLossAsync(
 
 bool TestDataLossHandler::IsValidFullBackupExist() const noexcept
 {
-    wstring fullMetadataFileName(FullMetadataFileName);
-    vector<wstring> allFiles = Common::Directory::GetFiles(static_cast<LPCWSTR>(*backupFolderPath_), fullMetadataFileName, true, false);
+    std::wstring fullMetadataFileName(FullMetadataFileName);
+    std::vector<std::wstring> allFiles = Common::Directory::GetFiles(static_cast<LPCWSTR>(*backupFolderPath_), fullMetadataFileName, true, false);
 
     // IF size is 0, there is no full backup exist in the folder, if size more than 1, there are too many full backups.
     // Both of above cases are invalid.

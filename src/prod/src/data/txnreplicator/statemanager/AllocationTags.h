@@ -1,0 +1,41 @@
+#pragma once
+
+#define API_DISPATCHER_TAG 'DipA'
+#define METADATA_TAG 'dmMS'
+#define METADATA_MANAGER_TAG 'gmDM'
+#define SM_TRANSACTIONCONTEXT_TAG 'clXT'
+#define STATE_MANAGER_TAG 'rgMS'
+#define REPLICATION_METADATA_TAG 'dmER'
+#define NAMED_OPERATION_CONTEXT_TAG 'cpON'
+#define NAMED_OPERATION_DATA_TAG 'dpON'
+#define COPY_NAMED_OPERATION_DATA_TAG 'poNC'
+#define METADATA_OPERATION_DATA_TAG 'dpOM'
+#define REDO_OPERATION_DATA_TAG 'dpOR'
+#define SERIALIZABLEMETADATA_TAG 'msMS'
+#define CHECKPOINTFILE_TAG 'lfMS'
+#define Checkpoint_FILE_ASYNC_ENUMERATOR_TAG 'eafC'
+#define CHECKPOINTFILEBLOCKS_TAG 'bfMS'
+#define CHECKPOINTFILEPROPERTIES_TAG 'pfMS'
+#define CHECKPOINT_MANAGER_TAG 'rgMC'
+#define NAMED_OPERATION_DATA_STREAM_TAG 'sdON'
+#define OPERATION_DATA_ENUMERATOR 'mnDO'
+#define SERIALIZABLE_METADATA_ENUMERATOR 'mnMS'
+#define ACTIVES_STATEPROVIDER_ENUMERATOR 'mnSA'
+
+#define TEST_TAG 'gaTT'
+#define TEST_OPERATIONCONTEXT 'coTT'
+#define TEST_LOCKCONTEXT 'clTT'
+#define TEST_STATE_PROVIDER_FACTORY_TAG 'fPST'
+#define TEST_STATE_PROVIDER_PROPERTY_TAG 'ppST'
+
+#define NULL_OPERATIONDATA -1
+
+#define TRACE_ERRORS(status, pId, rId, component, ...)\
+{\
+    Helper::TraceErrors(\
+        status,\
+        pId,\
+        rId,\
+        component,\
+        Helper::StringFormat(__VA_ARGS__));\
+}

@@ -66,8 +66,8 @@ namespace Data
         private:
             ktl::Awaitable<void> AddFolderAsync(
                 __in FABRIC_BACKUP_OPTION backupOption,
-                __in wstring const & backupDirectoryPath,
-                __in wstring const & backupMetadataFilePath,
+                __in std::wstring const & backupDirectoryPath,
+                __in std::wstring const & backupMetadataFilePath,
                 __in ktl::CancellationToken const & cancellationToken);
 
             void Trim();

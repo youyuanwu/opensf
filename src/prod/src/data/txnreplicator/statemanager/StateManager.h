@@ -363,7 +363,7 @@ namespace Data
             inline TxnReplicator::ILoggingReplicator::SPtr GetReplicator() const;
 
             void TraceException(
-                __in wstring const & message, 
+                __in std::wstring const & message,
                 __in ktl::Exception const & exception) const noexcept;
 
             void TraceException(
@@ -372,7 +372,7 @@ namespace Data
                 __in ktl::Exception const & exception) const noexcept;
 
             void TraceError(
-                __in wstring const & message,
+                __in std::wstring const & message,
                 __in NTSTATUS status) const noexcept;
 
             __checkReturn NTSTATUS IsRegistered(
@@ -418,7 +418,7 @@ namespace Data
 
             NTSTATUS GetVersion0StateProviderFolderPath(
                 __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __out wstring & path) noexcept;
+                __out std::wstring & path) noexcept;
 
             Utilities::KHashSet<KString::CSPtr>::SPtr GetCurrentStateProviderDirectories();
             KArray<KString::CSPtr> GetDirectoriesInWorkDirectory();

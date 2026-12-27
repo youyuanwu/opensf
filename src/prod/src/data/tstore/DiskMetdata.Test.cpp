@@ -3,10 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-
+#include "StoreTestTypes.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace TStoreTests
 {
@@ -120,7 +122,7 @@ namespace TStoreTests
 
           if (currentFilePath_ != nullptr && removeFile)
           {
-              wstring pathToRemove = currentFilePath_->operator LPCWSTR();
+              std::wstring pathToRemove = currentFilePath_->operator LPCWSTR();
               Common::File::Delete(pathToRemove);
               currentFilePath_ = nullptr;
           }

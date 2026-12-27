@@ -1,0 +1,17 @@
+#pragma once
+
+#include "StoreTypes.h"
+#include "data/testcommon/TestPartitionTypes.h"
+#include "../txnreplicator/loggingreplicator/VersionManager.Public.h"
+
+namespace TStoreTests
+{
+    using ::_delete;
+}
+#include "MockStateManager.h"
+#include "TestTransactionContext.h"
+#include "MockTransactionalReplicator.h"
+#include "WriteTransaction.h"
+#include "TStoreTestBase.h"
+#include "TestStateSerializer.h"
+#include "TestDictionaryChangeHandler.h"

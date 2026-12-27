@@ -23,6 +23,11 @@ PCH_FREE = {
     "objects_NamingCommon", "objects_StoreService", "objects_EntreeService", "Naming.Test",
     "objects_ClientServerTransport", "objects_Client", "Client.Test",
     "objects_Query", "objects_HealthManager", "objects_ClusterManager",
+    "objects_kcomadapter", "objects_KtlLoggerNode", "objects_data_utilities",
+    "objects_LogicalLog", "objects_txnreplicator_common", "objects_statemanager",
+    "objects_LogRecordLib", "objects_LoggingReplicator", "objects_TransactionalReplicator",
+    "objects_TStore", "objects_ReliableCollectionRuntimeImpl", "objects_data_testcommon",
+    "objects_txnreplicator_testcommon", "txnreplicator.test", "tstore.test",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",
@@ -48,6 +53,13 @@ UMBRELLAS = (
     "/client/ClientServerTransport/ClientServerTransport.external.h",
     "/query/Query.h", "/query/Query.Internal.h",
     "/Management/healthmanager/healthmanager.h", "/Management/ClusterManager/ClusterManager.h",
+    "/ktllogger/ktlloggerX.h", "/data/utilities/Data.Utilities.Public.h",
+    "/data/logicallog/LogicalLog.Public.h",
+    "/data/txnreplicator/common/TransactionalReplicator.Common.Public.h",
+    "/data/txnreplicator/common/TransactionalReplicator.Common.Internal.h",
+    "/data/txnreplicator/logrecordlib/LogRecordLib.Public.h",
+    "/data/txnreplicator/TransactionalReplicator.Public.h",
+    "/data/reliableconcurrentqueue/ReliableConcurrentQueue.Public.h",
     "/cmake_pch.hxx", ".pch",
 )
 

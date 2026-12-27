@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "AllocationTags.h"
+#include "ProviderTestTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::Utilities;
@@ -168,7 +172,7 @@ Awaitable<void> NoopStateProvider::CompleteCheckpointAsync(__in CancellationToke
 
 void NoopStateProvider::TraceAndThrowOnFailure(
     __in NTSTATUS status,
-    __in wstring const & traceInfo) const
+    __in std::wstring const & traceInfo) const
 {
     if (!NT_SUCCESS(status))
     {

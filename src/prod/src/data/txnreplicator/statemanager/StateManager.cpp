@@ -3,8 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "data/txnreplicator/stdafx.h"
+#include "ManagerTypes.h"
+#include "Common/Directory.h"
+#include "Common/Path.h"
+
+import std;
+import opensf.common.tracing;
+
+using std::wstring;
 
 using namespace ktl;
 using namespace Data::Utilities;
@@ -5237,7 +5243,7 @@ KArray<KString::CSPtr> StateManager::GetDirectoriesInWorkDirectory()
     // #8734667: Use KVolumeNamespace::QueryDirectories()
     wstring smFolder(*workDirectoryPath_);
 
-    vector<wstring> directoryVector = Common::Directory::GetSubDirectories(smFolder, L"*", true, true);
+    std::vector<wstring> directoryVector = Common::Directory::GetSubDirectories(smFolder, L"*", true, true);
     for (wstring folder : directoryVector)
     {
         KString::SPtr folderPath;

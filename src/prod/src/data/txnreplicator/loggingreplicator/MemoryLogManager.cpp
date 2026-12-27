@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "LogTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::Log;
@@ -85,7 +88,7 @@ Awaitable<NTSTATUS> MemoryLogManager::CreateCopyLogAsync(
 
     logHeadRecordPosition_ = logHead->RecordPosition;
 
-    newHead = move(logHead);
+    newHead = std::move(logHead);
 
     co_return status;
 }

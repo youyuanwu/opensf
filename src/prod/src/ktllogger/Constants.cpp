@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Guid.h"
+#include "Constants.h"
+
+import std;
+import opensf.common.tracing;
 
 //
 // Do not change application shared log location or name to preserve backwards compability with old V2 managed stack

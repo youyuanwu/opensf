@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RuntimeTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Data;
@@ -13,9 +16,9 @@ HRESULT ConfigurationPackageChangeHandler::Create(
     __in Utilities::PartitionedReplicaId const & traceType,
     __in IFabricStatefulServicePartition* statefulServicePartition,
     __in IFabricPrimaryReplicator* fabricPrimaryReplicator,
-    __in wstring const & configPackageName,
-    __in wstring const & replicatorSettingsSectionName,
-    __in wstring const & replicatorSecuritySectionName,
+    __in std::wstring const & configPackageName,
+    __in std::wstring const & replicatorSettingsSectionName,
+    __in std::wstring const & replicatorSecuritySectionName,
     __in KAllocator & allocator,
     __out ComPointer<IFabricConfigurationPackageChangeHandler>& result)
 {
@@ -131,9 +134,9 @@ ConfigurationPackageChangeHandler::ConfigurationPackageChangeHandler(
     __in Utilities::PartitionedReplicaId const & partitionedReplicaId,
     __in IFabricStatefulServicePartition* statefulServicePartition,
     __in IFabricPrimaryReplicator* fabricPrimaryReplicator,
-    __in wstring const & configPackageName,
-    __in wstring const & replicatorSettingsSectionName,
-    __in wstring const & replicatorSecuritySectionName)
+    __in std::wstring const & configPackageName,
+    __in std::wstring const & replicatorSettingsSectionName,
+    __in std::wstring const & replicatorSecuritySectionName)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(partitionedReplicaId)

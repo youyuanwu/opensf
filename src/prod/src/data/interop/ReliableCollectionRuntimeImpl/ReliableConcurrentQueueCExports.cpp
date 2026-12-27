@@ -2,7 +2,10 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RuntimeTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Data;
 using namespace Data::TStore;

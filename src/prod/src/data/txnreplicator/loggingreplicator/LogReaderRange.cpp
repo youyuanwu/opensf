@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RecoveryTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::LoggingReplicator;
@@ -51,7 +54,7 @@ LogReaderRange::LogReaderRange(__in LogReaderRange && other)
     , referenceCount_(other.referenceCount_)
     , logReaderType_(other.logReaderType_)
     , startingRecordPosition_(other.startingRecordPosition_)
-    , readerName_(move(other.readerName_))
+    , readerName_(std::move(other.readerName_))
 {
 }
 

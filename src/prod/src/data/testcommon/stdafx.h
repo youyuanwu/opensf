@@ -5,10 +5,8 @@
 
 #pragma once
 
-#define STATEFUL_SERVICE_PARTITION_TAG 'trAP'
-#define CODE_PACKAGE_ACTIVATION_CONTEXT_TAG 'caPC'
+#include "AllocationTags.h"
 
-// External dependencies
 #include "../utilities/Data.Utilities.Public.h"
 
 // Test Common public

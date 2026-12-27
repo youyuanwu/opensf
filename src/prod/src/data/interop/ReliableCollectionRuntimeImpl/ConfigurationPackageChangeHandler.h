@@ -28,9 +28,9 @@ namespace Data
                 __in Utilities::PartitionedReplicaId const & traceType,
                 __in IFabricStatefulServicePartition* statefulServicePartition,
                 __in IFabricPrimaryReplicator* fabricPrimaryReplicator,
-                __in wstring const & configPackageName,
-                __in wstring const & replicatorSettingsSectionName,
-                __in wstring const & replicatorSecuritySectionName,
+                __in std::wstring const & configPackageName,
+                __in std::wstring const & replicatorSettingsSectionName,
+                __in std::wstring const & replicatorSecuritySectionName,
                 __in KAllocator & allocator,
                 __out Common::ComPointer<IFabricConfigurationPackageChangeHandler>& result);
 
@@ -53,15 +53,15 @@ namespace Data
                 __in Utilities::PartitionedReplicaId const & partitionedReplicId,
                 __in IFabricStatefulServicePartition* statefulServicePartition,
                 __in IFabricPrimaryReplicator* fabricPrimaryReplicator,
-                __in wstring const & configPackageName,
-                __in wstring const & replicatorSettingsSectionName,
-                __in wstring const & replicatorSecuritySectionName);
+                __in std::wstring const & configPackageName,
+                __in std::wstring const & replicatorSettingsSectionName,
+                __in std::wstring const & replicatorSecuritySectionName);
 
             Common::ComPointer<IFabricStatefulServicePartition> statefulServicePartition_;
             Common::ComPointer<IFabricPrimaryReplicator> fabricPrimaryReplicator_;
-            wstring configPackageName_;
-            wstring replicatorSettingsSectionName_;
-            wstring replicatorSecuritySectionName_;
+            std::wstring configPackageName_;
+            std::wstring replicatorSettingsSectionName_;
+            std::wstring replicatorSecuritySectionName_;
         };
     }
 }

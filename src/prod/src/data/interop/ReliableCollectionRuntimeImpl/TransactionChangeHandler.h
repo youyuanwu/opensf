@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "stdafx.h"
+#include "RuntimeApiTypes.h"
 
 class TransactionChangeHandler 
     : public KObject<TransactionChangeHandler>

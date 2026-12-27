@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <windows.h>
 
-using namespace ktl;
+import opensf.data.tstore;
+
 using namespace Data::TStore;
 
 Index::Index(int partitionIndex, int itemIndex) :

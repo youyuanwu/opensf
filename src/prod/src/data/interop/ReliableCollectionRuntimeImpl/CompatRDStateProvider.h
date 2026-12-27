@@ -29,7 +29,7 @@ namespace Data
             class UndoOperationData;
 
         private:
-            static const wstring RelativePathForDataStore;
+            static const std::wstring RelativePathForDataStore;
 
         public:
             static NTSTATUS Create(
@@ -134,7 +134,7 @@ namespace Data
         private:
             void TraceAndThrowOnFailure(
                 __in NTSTATUS status,
-                __in wstring const & traceInfo) const;
+                __in std::wstring const & traceInfo) const;
 
             CompatRDStateProvider(
                 __in Data::StateManager::FactoryArguments const & factoryArguments);

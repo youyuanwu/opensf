@@ -32,7 +32,12 @@ if(NOT BUILD_SF_NATIVE)
     target_sources(objects_ReliableCollectionRuntimeImpl PRIVATE ../stdafx.cpp)
 endif()
 
-add_precompiled_header(objects_ReliableCollectionRuntimeImpl ../stdafx.h)
+if(BUILD_SF_NATIVE)
+    set_target_properties(objects_ReliableCollectionRuntimeImpl PROPERTIES
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+else()
+    add_precompiled_header(objects_ReliableCollectionRuntimeImpl ../stdafx.h)
+endif()
 
 add_library(${lib_ReliableCollectionRuntimeImpl} STATIC $<TARGET_OBJECTS:objects_ReliableCollectionRuntimeImpl>)
 

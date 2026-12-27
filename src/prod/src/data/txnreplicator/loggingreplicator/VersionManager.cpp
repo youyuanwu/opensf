@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "LogTypes.h"
+#include "data/utilities/Sort.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::LoggingReplicator;
