@@ -18,6 +18,7 @@
 #include "Common/StringCollection.h"
 #include "Common/TimeSpan.h"
 #include "Common/TryParse.h"
+#include "Common/VariableArgument.h"
 #include "Common/X509StoreLocation.h"
 
 namespace Common

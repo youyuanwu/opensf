@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -25,8 +25,8 @@ ProvisionedFabricCodeVersionQueryResultItem::ProvisionedFabricCodeVersionQueryRe
 }
 
 void ProvisionedFabricCodeVersionQueryResultItem::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_ITEM & publicQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_ITEM & publicQueryResult) const
 {
     publicQueryResult.CodeVersion = heap.AddString(codeVersion_);
 }

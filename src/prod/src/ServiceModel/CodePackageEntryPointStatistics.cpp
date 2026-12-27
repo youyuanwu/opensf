@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -31,8 +31,8 @@ CodePackageEntryPointStatistics::CodePackageEntryPointStatistics()
 }
 
 void CodePackageEntryPointStatistics::ToPublicApi(
-    __in Common::ScopedHeap & , 
-    __out FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS & publicCodePackageEntryPointStatistics) const 
+    Common::ScopedHeap & ,
+    FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS & publicCodePackageEntryPointStatistics) const
 {
     
     publicCodePackageEntryPointStatistics.LastExitCode = LastExitCode;
@@ -68,7 +68,7 @@ wstring CodePackageEntryPointStatistics::ToString() const
         wformatString("ExitCount = {0},  ExitFailureCount = {1}, ContinuousExitFailureCount = {2}", ExitCount, ExitFailureCount, ContinuousExitFailureCount));
 }
 
-ErrorCode CodePackageEntryPointStatistics::FromPublicApi(__in FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS const & publicCodePackageEntryPointStatistics)
+ErrorCode CodePackageEntryPointStatistics::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS const & publicCodePackageEntryPointStatistics)
 {
     LastExitCode = publicCodePackageEntryPointStatistics.LastExitCode;
     LastActivationTime = Common::DateTime(publicCodePackageEntryPointStatistics.LastActivationUtc);

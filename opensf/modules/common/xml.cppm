@@ -6,6 +6,8 @@ module;
 
 export module opensf.common.xml;
 
+export using ::XmlNodeType;
+
 export namespace Common
 {
     using ::Common::XmlException;

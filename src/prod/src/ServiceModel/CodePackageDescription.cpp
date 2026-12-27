@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -306,9 +306,9 @@ ErrorCode CodePackageDescription::FromPublicApi(FABRIC_CODE_PACKAGE_DESCRIPTION 
 
     this->Name = description.Name;
     this->Version = description.Version;
-    this->IsShared = (description.IsShared == TRUE ? true : false);
+    this->IsShared = (description.IsShared == true);
 
-    if (description.SetupEntryPoint != NULL)
+    if (description.SetupEntryPoint != nullptr)
     {
         auto error = this->SetupEntryPoint.FromPublicApi(*(description.SetupEntryPoint));
         if (!error.IsSuccess()) { return error; }
@@ -316,7 +316,7 @@ ErrorCode CodePackageDescription::FromPublicApi(FABRIC_CODE_PACKAGE_DESCRIPTION 
         this->HasSetupEntryPoint = true;
     }
 
-    if (description.EntryPoint == NULL)
+    if (description.EntryPoint == nullptr)
     {
         return ErrorCode(ErrorCodeValue::InvalidArgument);
     }
@@ -328,10 +328,10 @@ ErrorCode CodePackageDescription::FromPublicApi(FABRIC_CODE_PACKAGE_DESCRIPTION 
 }
 
 void CodePackageDescription::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __in std::wstring const& serviceManifestName, 
-    __in wstring const& serviceManifestVersion, 
-    __out FABRIC_CODE_PACKAGE_DESCRIPTION & publicDescription) const
+    ScopedHeap & heap,
+    std::wstring const& serviceManifestName,
+    wstring const& serviceManifestVersion,
+    FABRIC_CODE_PACKAGE_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);
     publicDescription.Version = heap.AddString(this->Version);
@@ -347,7 +347,7 @@ void CodePackageDescription::ToPublicApi(
     }
     else
     {
-        publicDescription.SetupEntryPoint = NULL;
+        publicDescription.SetupEntryPoint = nullptr;
     }
 
     auto entryPoint = heap.AddItem<FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION>();

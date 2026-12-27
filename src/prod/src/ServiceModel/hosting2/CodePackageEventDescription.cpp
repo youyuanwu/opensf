@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <map>
 #include "Common/EnumTraceMacros.h"
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"

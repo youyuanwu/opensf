@@ -3,10 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <map>
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
+#include "Common/TextWriter.h"
 #include "ServiceModel/InternalFabricTypes.h"
 
 import std;

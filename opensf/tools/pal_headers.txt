@@ -1,7 +1,7 @@
 CentralSecretServiceConfig 1
 Client.Test 4
 ClusterManager.SingleNode.Test 3
-Common.Test 60
+Common.Test 59
 CounterService 1
 EchoService 1
 FM.Test 14
@@ -76,12 +76,12 @@ TcpServiceCommunication.Test 7
 Testability.Test 1
 Transport.Test 11
 objects_AadWrapperServer 1
-objects_ApiWrappers 163
+objects_ApiWrappers 162
 objects_CentralSecretService 17
 objects_Client 47
 objects_ClientServerTransport 40
 objects_ClusterManager 65
-objects_Common 186
+objects_Common 185
 objects_Common_Threadpool 1
 objects_Communication 2
 objects_DnsService 37
@@ -146,7 +146,7 @@ objects_ktlcore 9
 objects_ktlfull 63
 objects_replication 69
 objects_serialization 4
-objects_servicemodel 521
+objects_servicemodel 506
 objects_statemanager 32
 objects_store 70
 objects_store_repairpolicy 1

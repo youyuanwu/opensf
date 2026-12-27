@@ -7,6 +7,7 @@
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
 #include "ServiceModel/PublicFabricTypes.h"
 
 import std;

@@ -6,37 +6,15 @@
 #include "Common/ScopedHeap.h"
 #include <string>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-
-#include "ReferenceArray.h"
-#include "ReferencePointer.h"
 
 import boost.ut;
+import opensf.common.error;
+import opensf.common.formatting;
+import opensf.fabrictypes;
+
 namespace Common
 {
-    struct TEST_APPLICATION_TYPE_PARAMETER
-    {
-        LPCWSTR Name;
-        LPCWSTR Value;
-    };
-
-    struct TEST_APPLICATION_TYPE_PARAMETER_LIST
-    {
-        ULONG Count;
-        TEST_APPLICATION_TYPE_PARAMETER * Items;
-    };
-
-    struct TEST_APPLICATION_DESCRIPTION
-    {
-        LPCWSTR ApplicationName;
-        LPCWSTR ApplicationTypeName;
-        LPCWSTR ApplicationTypeVersion;
-        TEST_APPLICATION_TYPE_PARAMETER_LIST * ApplicationTypeParameterValues;
-    };
-
     class TestScopedHeap
     {
     protected:
@@ -55,13 +33,23 @@ namespace Common
     void Cases::CheckLifetime()
     {
         ErrorCode error = InitializeDescription();
-        ASSERT_IFNOT(error.IsSuccess(), "Should not run out of memory during test case");
+        boost::ut::expect(error.IsSuccess()) << "Should not run out of memory during test case";
     }
 
     static const boost::ut::suite<"TestScopedHeapSuite"> tests = []
     {
         using boost::ut::operator""_test;
         "TestScopedHeapSuite/CheckLifetime"_test = [] { Cases().CheckLifetime(); };
+        "TestScopedHeapSuite/PreservesEmbeddedNullsAndOptionalStrings"_test = []
+        {
+            ScopedHeap heap;
+            boost::ut::expect(heap.AddString(L"", true) == nullptr);
+            auto empty = heap.AddString(L"");
+            boost::ut::expect(empty != nullptr && *empty == L'\0');
+            auto text = heap.AddString(std::wstring(L"a\0b", 3));
+            boost::ut::expect(text != nullptr && text[0] == L'a' && text[1] == L'\0'
+                && text[2] == L'b' && text[3] == L'\0');
+        };
     };
     }
 
@@ -80,9 +68,9 @@ namespace Common
         std::wstring appTypeVersion(L"");
         size_t count = 1000U;
 
-        auto description = heap.AddItem<TEST_APPLICATION_DESCRIPTION>();
-        auto parameterList = heap.AddItem<TEST_APPLICATION_TYPE_PARAMETER_LIST>();
-        auto parameters = heap.AddArray<TEST_APPLICATION_TYPE_PARAMETER>(count);
+        auto description = heap.AddItem<FABRIC_APPLICATION_DESCRIPTION>();
+        auto parameterList = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
+        auto parameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(count);
 
         if (!description || !parameterList || !parameters)
         {
@@ -92,50 +80,48 @@ namespace Common
         description->ApplicationName = heap.AddString(appName);
         description->ApplicationTypeName = heap.AddString(appTypeName);
         description->ApplicationTypeVersion = heap.AddString(appTypeVersion);
-        description->ApplicationTypeParameterValues = parameterList.GetRawPointer();
+        description->ApplicationParameters = parameterList.GetRawPointer();
 
-        if ((description->ApplicationName == NULL) ||
-            (description->ApplicationTypeName == NULL) ||
-            (description->ApplicationTypeVersion == NULL))
+        if ((description->ApplicationName == nullptr) ||
+            (description->ApplicationTypeName == nullptr) ||
+            (description->ApplicationTypeVersion == nullptr))
         {
             return ErrorCode(ErrorCodeValue::OutOfMemory);
         }
 
-        parameterList->Count = static_cast<ULONG>(parameters.GetCount());
+        parameterList->Count = static_cast<decltype(parameterList->Count)>(parameters.GetCount());
         parameterList->Items = parameters.GetRawArray();
 
         // Add 1000 strings of increasing length
         for (size_t i=0; i<count; i++)
         {
-            LPCWSTR x = heap.AddString(GenerateName(i));
-            parameters[i].Name = x;
+            parameters[i].Name = heap.AddString(GenerateName(i));
             parameters[i].Value = heap.AddString(GenerateValue(i));
 
-            if ((parameters[i].Name == NULL) ||
-                (parameters[i].Value == NULL))
+            if ((parameters[i].Name == nullptr) ||
+                (parameters[i].Value == nullptr))
             {
                 return ErrorCode(ErrorCodeValue::OutOfMemory);
             }
         }
 
         // This is the value that would be returned by the ComObject containing heap.
-        TEST_APPLICATION_DESCRIPTION * rawDescription = description.GetRawPointer();
-
-        // TODO: verify that the contents of the raw data structures are all valid.
-        ASSERT_IFNOT(rawDescription != NULL, "rawDescription is null");
+        auto rawDescription = description.GetRawPointer();
+        ASSERT_IFNOT(rawDescription != nullptr, "rawDescription is null");
+        ASSERT_IFNOT(rawDescription->Reserved == nullptr, "Reserved must be zero-initialized");
         ASSERT_IFNOT(rawDescription->ApplicationName == appName, "mismatch: appName");
         ASSERT_IFNOT(rawDescription->ApplicationTypeName == appTypeName, "mismatch: appTypeName");
         ASSERT_IFNOT(rawDescription->ApplicationTypeVersion == appTypeVersion, "mismatch: appTypeVersion");
 
-        ASSERT_IFNOT(rawDescription->ApplicationTypeParameterValues->Count == static_cast<ULONG>(count), "mismatch: count");
+        ASSERT_IFNOT(rawDescription->ApplicationParameters->Count == count, "mismatch: count");
         for (size_t i=0; i<count; i++)
         {
             ASSERT_IFNOT(
-                rawDescription->ApplicationTypeParameterValues->Items[i].Name == GenerateName(i),
+                rawDescription->ApplicationParameters->Items[i].Name == GenerateName(i),
                 "mismatch: name {0}",
                 i);
             ASSERT_IFNOT(
-                rawDescription->ApplicationTypeParameterValues->Items[i].Value == GenerateValue(i),
+                rawDescription->ApplicationParameters->Items[i].Value == GenerateValue(i),
                 "mismatch: value {0}",
                 i);
         }

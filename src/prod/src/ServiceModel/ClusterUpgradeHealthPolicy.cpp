@@ -7,6 +7,7 @@
 #include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
 #include "ServiceModel/InternalFabricTypes.h"
 
 import std;

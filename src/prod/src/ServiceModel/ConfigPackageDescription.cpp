@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -125,10 +125,10 @@ ErrorCode ConfigPackageDescription::FromPublicApi(FABRIC_CONFIGURATION_PACKAGE_D
 }
 
 void ConfigPackageDescription::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __in std::wstring const& serviceManifestName, 
-    __in wstring const& serviceManifestVersion, 
-    __out FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION & publicDescription) const
+    ScopedHeap & heap,
+    std::wstring const& serviceManifestName,
+    wstring const& serviceManifestVersion,
+    FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);
     publicDescription.Version = heap.AddString(this->Version);

@@ -594,6 +594,13 @@ For headers, macros or generated types not exported there, include
 `ServiceModel/InternalFabricTypes.h` for `FabricTypes_.h`. These wrappers
 limit Clang's ignored-attribute suppression to the generated headers.
 
+For `ToPublicApi` adapters, include `Common/ScopedHeap.h` and import
+`opensf.fabrictypes` for the SDK result structures. The heap header does
+not supply Windows types, SAL annotations or formatting conversions. Keep
+the heap alive while the caller reads its strings and arrays. `AddString`
+copies the full UTF-16 string and terminator; only `AddString(s, true)`
+returns null for an empty string.
+
 Check one source without rebuilding the library. The `clang-tidy` step is
 optional and uses Ubuntu's `clang-tidy-21` package:
 

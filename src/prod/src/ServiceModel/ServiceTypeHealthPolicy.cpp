@@ -6,6 +6,7 @@
 #include "Common/ErrorCode.h"
 #include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
+#include "Common/TextWriter.h"
 #include "ServiceModel/InternalFabricTypes.h"
 
 import std;

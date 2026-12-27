@@ -5,10 +5,8 @@
 
 #pragma once
 
-#include <sal.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
-#include "Common/VariableArgument.h"
 
 namespace Common
 {
@@ -18,13 +16,13 @@ namespace Common
     public:
         typedef TItem ItemType;
 
-        explicit ReferenceArray() throw() : count_(0), array_(NULL) { }
-        ReferenceArray(size_t count, __in TItem * array) throw() : count_(count), array_(array) { }
+        explicit ReferenceArray() throw() : count_(0), array_(nullptr) { }
+        ReferenceArray(size_t count, TItem * array) throw() : count_(count), array_(array) { }
 
         ReferenceArray<TItem> const & operator = (ReferenceArray const & other) throw()
         {
-            ASSERT_IFNOT(array_ == NULL, "Cannot initialize ReferenceArray twice");
-            ASSERT_IFNOT(other.array_ != NULL, "Initializing from a null ReferenceArray");
+            ASSERT_IFNOT(array_ == nullptr, "Cannot initialize ReferenceArray twice");
+            ASSERT_IFNOT(other.array_ != nullptr, "Initializing from a null ReferenceArray");
 
             count_ = other.count_;
             array_ = other.array_;
@@ -33,8 +31,8 @@ namespace Common
 
         ReferenceArray<TItem> const & Initialize(size_t count, TItem * array) throw()
         {
-            ASSERT_IFNOT(array_ == NULL, "Cannot initialize ReferenceArray twice");
-            ASSERT_IFNOT(array != NULL, "Initializing from a null ReferenceArray");
+            ASSERT_IFNOT(array_ == nullptr, "Cannot initialize ReferenceArray twice");
+            ASSERT_IFNOT(array != nullptr, "Initializing from a null ReferenceArray");
 
             count_ = count;
             array_ = array;
@@ -46,8 +44,8 @@ namespace Common
 
         TItem & operator [] (size_t index)
         {
-            ASSERT_IFNOT(index < count_, "Invalid index: index={0} count={1}", index, count_);
-            ASSERT_IFNOT(array_ != NULL, "Indexing uninitialized ReferenceArray");
+            if (index >= count_) { Assert::FailInvalidIndex(index, count_); }
+            ASSERT_IFNOT(array_ != nullptr, "Indexing uninitialized ReferenceArray");
             return array_[index];
         }
 
@@ -59,6 +57,6 @@ namespace Common
         TItem * array_;
 
     public: // intellisense ignores all members after a bool operator.
- 		    OPERATOR_BOOL { return (array_ != NULL); }
+        explicit operator bool() const noexcept { return array_ != nullptr; }
     };
 }

@@ -5,7 +5,6 @@
 
 #include "Common/ScopedHeap.h"
 #include <stddef.h>
-#include <windows.h>
 #include "Common/RwLock.h"
 
 import std;
@@ -28,9 +27,9 @@ namespace Common
         }
     }
 
-    LPVOID ScopedHeap::Allocate(size_t size)
+    void * ScopedHeap::Allocate(size_t size)
     {
-        byte * result = nullptr;
+        std::byte * result = nullptr;
         Common::AcquireExclusiveLock acquire(lock_);
 
         for (auto & entry : scopedHeapList_)
@@ -47,7 +46,7 @@ namespace Common
 
         size_t allocateSize = (size > allocateSizeDefault) ? allocateSizeDefault + size : allocateSizeDefault;
 
-        byte * buffer = new byte[allocateSize]();
+        std::byte * buffer = new std::byte[allocateSize]();
 
         ScopedHeapEntry entry;
         entry.heapHead = buffer;
@@ -60,12 +59,12 @@ namespace Common
         return result;
     }
 
-    LPCWSTR ScopedHeap::AddString(std::wstring const & s)
+    wchar_t const * ScopedHeap::AddString(std::wstring const & s)
     {
         return AddString(s, false);
     }
 
-    LPCWSTR ScopedHeap::AddString(std::wstring const & s, bool nullIfEmpty)
+    wchar_t const * ScopedHeap::AddString(std::wstring const & s, bool nullIfEmpty)
     {
         wchar_t * result = nullptr;
         if (nullIfEmpty && s.empty())
@@ -75,7 +74,7 @@ namespace Common
         
         size_t byteCount = (s.size() + 1) * sizeof(wchar_t);
         result = reinterpret_cast<wchar_t*>(Allocate(byteCount));
-        if (result != NULL)
+        if (result != nullptr)
         {
             std::memcpy(result, s.c_str(), byteCount);
         }

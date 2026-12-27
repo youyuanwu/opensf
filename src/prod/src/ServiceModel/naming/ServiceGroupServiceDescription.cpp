@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <map>
 #include <intsafe.h>
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicFabricTypes.h"
