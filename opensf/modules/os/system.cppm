@@ -4,8 +4,10 @@ import std;
 export namespace opensf::os
 {
     std::expected<std::string, std::error_code> hostname();
+    std::expected<std::string, std::error_code> fully_qualified_hostname();
     std::expected<std::filesystem::path, std::error_code> executable_path();
     std::expected<std::filesystem::path, std::error_code> module_path();
     std::expected<std::uint64_t, std::error_code> physical_memory();
+    std::expected<std::chrono::milliseconds, std::error_code> uptime();
     unsigned processor_count() noexcept;
 }

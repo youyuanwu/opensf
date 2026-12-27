@@ -797,8 +797,9 @@ and SF's UTF-16 strings at the Common boundary.
 
 | Module | Operations |
 | --- | --- |
-| `opensf.os.system` | Hostname (Asio), executable and module paths (whereami), physical memory in bytes and processor count |
-| `opensf.os.environment` | Read, set, unset and snapshot the process environment |
+| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime and processor count |
+| `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
+| `opensf.os.identity` | Effective user's name and home directory, not account provisioning |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
 
@@ -812,6 +813,42 @@ working directory. It inherits standard streams and waits for the child. A
 nonzero exit status is a result, not a launch error. Do not register this
 child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
 user and cgroup setup keep their own process lifecycle.
+
+### Selecting and testing platform backends
+
+Use the standard library first. If an operation needs native APIs, expose
+the operation in an `opensf.os` interface and select its implementation in
+[CMake](../../opensf/os/CMakeLists.txt). Keep OS types out of the interfaces.
+`opensf/os/posix` and `opensf/os/windows` implement the same contracts.
+SF-specific bridges such as PID-backed `Handle` and Windows jobs belong in
+Common's selected `ProcessUtility.Linux.cpp` and `ProcessUtility.Windows.cpp`,
+not in portable process code. The native SF graph itself still targets Linux.
+
+After configuring `linux-dev`, build the same OS test without the SF headers,
+platform definitions, short `wchar_t` or PAL runtime:
+
+```sh
+cmake -S opensf/os -B out/build/os-dev -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_PREFIX_PATH="$PWD/out/build/linux-dev/vcpkg_installed/x64-linux-opensf"
+cmake --build out/build/os-dev
+ctest --test-dir out/build/os-dev --output-on-failure
+```
+
+For a standalone toolchain provide CMake 4.2.x, C++23 `import std`, Asio,
+reproc++, whereami and (for tests) bext-ut. The standalone project does not
+need stdexec or the Linux SF dependencies.
+
+### Tracking platform checks
+
+Run `python3 opensf/tools/check_platform.py` after configuring `linux-dev`.
+It counts OS conditionals per distinct project source in `compile_commands.json`,
+including tests and module interfaces, but not headers or inactive sources.
+Only the explicit `opensf/os/posix` and `opensf/os/windows` backends are exempt.
+CI rejects an increase in any file, including the first check in a new file.
+After migrating a branch, compare `--snapshot` with
+[platform_checks.txt](../../opensf/tools/platform_checks.txt) and lower only
+the affected counts. This guard is separate from the PAL symbol audit.
 
 ## Removing the SF PAL runtime
 

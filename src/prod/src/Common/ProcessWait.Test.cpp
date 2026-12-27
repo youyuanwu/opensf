@@ -259,6 +259,11 @@ namespace Common
         Trace.WriteInfo(TraceType, "verify system() still works, system calls waitpid()");
         expect(system("/bin/true") == 0) << fatal;
 
+        vector<string> lines;
+        expect(ProcessUtility::GetStatusOutput("printf '%05000d\\n\\nlast' 0", lines).IsSuccess()) << fatal;
+        expect(lines.size() == 3u) << fatal;
+        expect(lines[0] == string(5000, '0') && lines[1].empty() && lines[2] == "last");
+
         expect(kill(childPid, SIGKILL) == 0) << fatal;
 
         expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;

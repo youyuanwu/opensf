@@ -134,7 +134,7 @@ set( LINUX_SOURCES
   ../SubjectName.cpp
   ../ProcessHandle.cpp
   ../ProcessInfo.cpp
-  ../ProcessUtility.cpp #Job/Security related functions not ported
+  ../ProcessUtility.cpp
   ../RwLock.cpp
   ../ScopedHeap.cpp  #Not supported
   ../SecureString.cpp
@@ -221,6 +221,13 @@ set( LINUX_SOURCES
 # ../SMBShareUtility.cpp
 )
 
+if(WIN32)
+    set(common_os_sources ../Environment.Windows.cpp ../ProcessUtility.Windows.cpp)
+else()
+    set(common_os_sources ../Environment.Linux.cpp ../ProcessUtility.Linux.cpp)
+endif()
+list(APPEND LINUX_SOURCES ${common_os_sources})
+
 if(BUILD_SF_NATIVE)
     set(LINUX_SOURCES_THREADPOOL "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
     set_source_files_properties(../Threadpool.cpp PROPERTIES
@@ -271,6 +278,7 @@ if(BUILD_SF_NATIVE)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     opensf_import_serialization(../ActivityId.cpp ../ActivityDescription.cpp)
     set_source_files_properties(
+        ${common_os_sources}
         ../AccountHelper.cpp
         ../ActivityType.cpp
         ../ApiMonitoring.ApiName.cpp

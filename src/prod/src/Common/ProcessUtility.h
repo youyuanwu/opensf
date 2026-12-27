@@ -16,6 +16,8 @@
 
 namespace Common
 {
+    class ProcessHandle;
+
     struct ProcessUtility : TextTraceComponent<Common::TraceTaskCodes::Common>
     {
     public:

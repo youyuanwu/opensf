@@ -25,6 +25,8 @@ int main(int argc, char ** argv)
         expect(!os::setenv(key, value)) << fatal;
         auto snapshot = os::environment();
         expect(snapshot.has_value()) << fatal;
+        auto expanded = os::expand_environment("before/%" + key + "%/after");
+        expect(expanded && *expanded == "before/" + value + "/after");
         expect(!os::setenv(key, "")) << fatal;
         auto empty = os::getenv(key);
         expect(empty && empty->empty());
@@ -33,6 +35,18 @@ int main(int argc, char ** argv)
         expect(!missing && missing.error() == std::errc::no_such_file_or_directory);
         expect(snapshot->at(key) == value);
         expect(os::setenv("a=b", value) == std::errc::invalid_argument);
+    };
+
+    "SystemQueriesReturnUsableValues"_test = []
+    {
+        auto host = os::hostname();
+        auto qualified = os::fully_qualified_hostname();
+        expect(host && !host->empty() && !host->contains('\0'));
+        expect(qualified && !qualified->empty() && !qualified->contains('\0'));
+        auto elapsed = os::uptime();
+        expect(elapsed && elapsed->count() > 0);
+        auto user = os::current_user();
+        expect(user && !user->name.empty() && !user->home_directory.empty());
     };
 
     "ChildReceivesOnlyExplicitArgumentsEnvironmentAndDirectory"_test = []

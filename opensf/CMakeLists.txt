@@ -51,26 +51,7 @@ target_compile_options(OpenSFWorkerPool PRIVATE -fno-delayed-template-parsing)
 target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::Threads)
 
 opensf_sdk_module(asio asio::asio)
-
-find_package(reproc++ CONFIG REQUIRED)
-find_package(unofficial-whereami CONFIG REQUIRED)
-# The pinned whereami target does not publish its include directory.
-find_path(WHEREAMI_INCLUDE_DIR whereami.h REQUIRED)
-opensf_sdk_module(os)
-# Do not inherit the SF/PAL include directories from src/prod.
-set_target_properties(opensf_os_module PROPERTIES
-    INCLUDE_DIRECTORIES "${WHEREAMI_INCLUDE_DIR}"
-    ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}"
-    CXX_SCAN_FOR_MODULES ON)
-target_sources(opensf_os_module
-    PUBLIC FILE_SET CXX_MODULES BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules" FILES
-        modules/os/diagnostics.cppm
-        modules/os/environment.cppm
-        modules/os/process.cppm
-        modules/os/system.cppm
-    PRIVATE os/Diagnostics.cpp os/Environment.cpp os/Process.cpp os/RunProcess.cpp os/System.cpp)
-target_link_libraries(opensf_os_module PRIVATE asio::asio reproc++ unofficial::whereami::whereami)
-
+add_subdirectory(os)
 opensf_sdk_module(com opensf::com)
 opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)
 opensf_sdk_module(client opensf::client opensf::async_module)
