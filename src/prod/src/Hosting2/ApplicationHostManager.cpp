@@ -8,6 +8,7 @@
 #include "Common/Environment.h"
 #include "Common/ProcessUtility.h"
 #include "Common/ProcessWait.h"
+#include "Common/WinErrorCategory.h"
 #include "ktllogger/SharedLogSettingsTypes.h"
 #include "ServiceModel/ClientServerMessageBody.h"
 #include "ServiceModel/HealthReportTypes.h"
@@ -48,6 +49,7 @@
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.os.process;
 
 using namespace std;
 using namespace Common;
@@ -1316,7 +1318,7 @@ RootedObject(root),
     hosting_(hosting),
     registrationTable_(),
     activationTable_(),
-    processId_(::GetCurrentProcessId()),
+    processId_(opensf::os::process_id()),
     processSid_(),
     updateContextlock_()
 {
@@ -1939,7 +1941,7 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
         LONGLONG currentTime = 0;
         if (hosting_.LeaseAgentObj.GetLeasingApplicationExpirationTimeFromIPC(&leaseTTL_InMilliseconds, &currentTime) == FALSE)
         {
-            auto err = ::GetLastError();
+            auto err = microsoft::GetLastErrorCode().value();
             WriteWarning(TraceType, "SendStartRegisterApplicationHostReply: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);
         }
 

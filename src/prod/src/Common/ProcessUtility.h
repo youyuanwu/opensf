@@ -78,6 +78,7 @@ namespace Common
         static void TerminateProcess(
             Common::HandleUPtr const & processHandle);
         static void TerminateProcess(HANDLE processHandle);
+        static Common::ErrorCode TryTerminateProcess(HANDLE processHandle, UINT exitCode);
         
         static DWORD CreationFlags_SuspendedProcessWithJobBreakaway;
         static DWORD CreationFlags_SuspendedProcessWithJobBreakawayNoWindow;

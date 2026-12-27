@@ -7,6 +7,7 @@
 #include "Common/ComponentConfig.h"
 #include "Common/Stopwatch.h"
 #include "Common/Timer.h"
+#include "Common/WinErrorCategory.h"
 #include "LeaseAgent/LeaseAgent.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Transport/IpcTypes.h"
@@ -171,11 +172,12 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
     LONGLONG kernelNow = 0;
     if (!LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle_, &ttlInMilliseconds, &kernelNow))
     {
+        auto error = microsoft::GetLastErrorCode().value();
         WriteWarning(
             TraceType,
             traceId_,
             "GetLeasingApplicationExpirationTime() failed with {0} on lease handle {1}",
-            ::GetLastError(),
+            error,
             (uint64)leaseHandle_);
         return true;
     }

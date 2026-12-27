@@ -482,21 +482,34 @@ void ProcessUtility::TerminateProcess(HandleUPtr const & processHandle)
 
 void ProcessUtility::TerminateProcess(HANDLE processHandle)
 {
-#if defined(PLATFORM_UNIX)
-    auto pid = reinterpret_cast<uintptr_t>(processHandle);
-    // A Linux process handle is a PID, never a descriptor or a process group.
-    if (pid == 0 || !std::in_range<pid_t>(pid)) return;
-    if (pid == opensf::os::process_id()) ProcessTerminationService::ExitWithCode(ErrorCodeValue::ProcessDeactivated & 0xffff);
-    if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0)
-#else
-    if (!::TerminateProcess(processHandle, ErrorCodeValue::ProcessDeactivated & 0x0000FFFF))
-#endif
+    auto error = TryTerminateProcess(processHandle, ErrorCodeValue::ProcessDeactivated & 0xffff);
+    if (!error.IsSuccess())
     {
         WriteNoise(
             TraceType_ProcessUtility,
-            "TerminateProcess failed: ProcessHandle:{0}",
-            processHandle);
+            "TerminateProcess failed: ProcessHandle:{0}, error:{1}",
+            processHandle,
+            error);
     }
+}
+
+ErrorCode ProcessUtility::TryTerminateProcess(HANDLE processHandle, UINT exitCode)
+{
+#if defined(PLATFORM_UNIX)
+    auto pid = reinterpret_cast<uintptr_t>(processHandle);
+    // A Linux process handle is a PID, never a descriptor or a process group.
+    if (pid == 0 || !std::in_range<pid_t>(pid)) return ErrorCode::FromWin32Error(ERROR_INVALID_HANDLE);
+    if (pid == opensf::os::process_id()) ProcessTerminationService::ExitWithCode(static_cast<int>(exitCode));
+    if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0)
+    {
+        if (errno == ESRCH) return ErrorCode::FromWin32Error(ERROR_INVALID_HANDLE);
+        if (errno == EPERM) return ErrorCode::FromWin32Error(ERROR_ACCESS_DENIED);
+        return ErrorCode::FromWin32Error(ERROR_INTERNAL_ERROR);
+    }
+#else
+    if (!::TerminateProcess(processHandle, exitCode)) return ErrorCode::FromWin32Error();
+#endif
+    return ErrorCodeValue::Success;
 }
 
 void ProcessUtility::CleanupProcess(

@@ -211,7 +211,8 @@ namespace Common
                 childExit->Set();
             });
 
-        expect(kill(childPid, SIGKILL) == 0) << fatal;
+        auto handle = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(childPid));
+        expect(ProcessUtility::TryTerminateProcess(handle, 1).IsSuccess()) << fatal;
 
         expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
         Trace.WriteInfo(TraceType, "errorReported = {0}", *errorReported);
@@ -219,6 +220,8 @@ namespace Common
         expect(errorReported->IsSuccess()) << fatal;
         expect(WIFSIGNALED(*exitCodeReported)) << fatal;
         expect(WTERMSIG(*exitCodeReported) == SIGKILL) << fatal;
+        expect(ProcessUtility::TryTerminateProcess(nullptr, 1).IsErrno(ERROR_INVALID_HANDLE));
+        expect(ProcessUtility::TryTerminateProcess(INVALID_HANDLE_VALUE, 1).IsErrno(ERROR_INVALID_HANDLE));
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }

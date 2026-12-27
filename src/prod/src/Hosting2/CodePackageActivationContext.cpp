@@ -11,6 +11,7 @@
 #include "Common/FabricSerializer.h"
 #include "Common/IpUtility.h"
 #include "Common/Path.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/RootedObject.h"
 #include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/Parser.h"
@@ -774,7 +775,7 @@ void CodePackageActivationContext::OnServicePackageChanged()
             contextId_,
             "Could not read new manifest because of error {0}. Killing process",
             error);
-        ExitProcess(ErrorCodeValue::UpgradeFailed & 0x0000FFFF);
+        ProcessTerminationService::ExitWithCode(ErrorCodeValue::UpgradeFailed & 0xffff);
     }
 }
 

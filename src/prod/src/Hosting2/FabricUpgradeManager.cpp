@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/HostingSubsystemTypes.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/SequenceNumber.h"
 #include "Common/ResourceHolder.h"
 #include "Hosting2/ProcessActivator.Linux.h"
@@ -413,7 +414,7 @@ protected:
                 "Upgrade {0} completed successfully. Exiting the fabric process since ShouldRestart flag is set to true.",
                 fabricUpgradeSpec_);
 
-            ::ExitProcess(ProcessActivator::ProcessAbortExitCode);
+            ProcessTerminationService::ExitWithCode(ProcessActivator::ProcessAbortExitCode);
         }
 
         CompleteUpgrade(thisSPtr, error);

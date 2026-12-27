@@ -230,7 +230,7 @@ void ContainerHelper::MarkContainerLogFolder(
                     TraceType_ContainerHelper,
                     "Error while opening file:{0}, error:{1}. Container folder will not be marked.",
                     markerFilePath,
-                    ::GetLastError());
+                    error);
             }
             else
             {

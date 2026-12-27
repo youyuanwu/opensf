@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityPrincipalHelper.h"
+#include "Common/WinErrorCategory.h"
 #include <lmaccess.h>
 #include <lmapibuf.h>
 #include <lmerr.h>
@@ -132,7 +133,7 @@ ErrorCode SecurityPrincipalHelper::DeleteUserProfile(wstring const & accountName
 
     if (!::DeleteProfile(sidString.c_str(), NULL, NULL))
     {
-        DWORD nStatus = ::GetLastError();
+        DWORD nStatus = microsoft::GetLastErrorCode().value();
         if (nStatus == ERROR_FILE_NOT_FOUND)
         {
             // If the profile doesn't exist, consider DeleteProfile successful
