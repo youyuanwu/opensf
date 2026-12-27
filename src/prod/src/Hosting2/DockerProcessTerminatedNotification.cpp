@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windef.h>
 #include "Common/TimeSpan.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -22,8 +22,8 @@ DockerProcessTerminatedNotification::DockerProcessTerminatedNotification()
 }
 
 DockerProcessTerminatedNotification::DockerProcessTerminatedNotification(
-    DWORD exitCode,
-    ULONG continuousFailureCount,
+    Common::Win32ULong exitCode,
+    Common::Win32ULong continuousFailureCount,
     TimeSpan nextStartTime)
     : exitCode_(exitCode),
     continuousFailureCount_(continuousFailureCount),

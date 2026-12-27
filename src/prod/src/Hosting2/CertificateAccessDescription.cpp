@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.hosting.activation;
@@ -24,7 +24,7 @@ CertificateAccessDescription::CertificateAccessDescription()
 CertificateAccessDescription::CertificateAccessDescription(
     SecretsCertificateDescription const & certificate,
     vector<wstring> const & userSids,
-    DWORD accessMask) : certificate_(certificate),
+    Common::Win32ULong accessMask) : certificate_(certificate),
     userSids_(userSids),
     accessMask_(accessMask)
 {
@@ -69,7 +69,7 @@ CertificateAccessDescription const & CertificateAccessDescription::operator = (C
     return *this;
 }
 
-void CertificateAccessDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void CertificateAccessDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("CertificateAccessDescription { ");
     w.Write("certificate = {0}, ", certificate_);

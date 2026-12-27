@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windef.h>
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -19,7 +19,7 @@ namespace Transport
     { 
     }
 
-    RequestInstanceHeader::RequestInstanceHeader(__int64 instance)
+    RequestInstanceHeader::RequestInstanceHeader(int64 instance)
         : instance_(instance)
     { 
     }

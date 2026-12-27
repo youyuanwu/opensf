@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windef.h>
-#include "Common/ErrorCode.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
@@ -24,7 +24,7 @@ ActivateProcessReply::ActivateProcessReply()
 
 ActivateProcessReply::ActivateProcessReply(
     wstring const & appServiceId,
-    DWORD processId,
+    Common::Win32ULong processId,
     ErrorCode error,
     wstring const & errorMessage)
     : appServiceId_(appServiceId), 

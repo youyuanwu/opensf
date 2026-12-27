@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windef.h>
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -21,7 +21,7 @@ GetFabricProcessSidReply::GetFabricProcessSidReply()
 
 GetFabricProcessSidReply::GetFabricProcessSidReply(
     wstring const & fabricProcessSid,
-    DWORD fabricProcessId)
+    Common::Win32ULong fabricProcessId)
     : fabricProcessSid_(fabricProcessSid),
     fabricProcessId_(fabricProcessId)
 {

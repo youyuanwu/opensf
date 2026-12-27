@@ -69,6 +69,11 @@ template Common::literal_holder<char>::literal_holder(char const (&)[2]);
 
 export using ::ArrayPair;
 
+export namespace Common
+{
+    using ::Common::ActivityDescription;
+}
+
 export namespace Hosting2
 {
     using ::Hosting2::ActivateCodePackageReply;

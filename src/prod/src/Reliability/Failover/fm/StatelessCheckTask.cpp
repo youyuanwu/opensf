@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
-
 import std;
 import opensf.failover.fm.manager;
 import opensf.failover.fm.nodes;
@@ -19,10 +17,8 @@ StatelessCheckTask::StatelessCheckTask(FailoverManager const& fm, INodeCache con
 {
 }
 
-void StatelessCheckTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, vector<StateMachineActionUPtr> & actions)
+void StatelessCheckTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, vector<StateMachineActionUPtr> &)
 {
-    UNREFERENCED_PARAMETER(actions);
-
     FailoverUnit & failoverUnit = *lockedFailoverUnit;
 
     // ensure that all read operations will call the read only operators in FailoverUnitUPtrAccessor

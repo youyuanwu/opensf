@@ -952,8 +952,13 @@ On Linux even `<sal.h>` pulls in `internal/pal.h`. Keep SDK, COM and Windows
 contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
-`TraceTaskCodes::Enum` uses `uint16`. `TimeSpan` and `StopwatchTime` use
-`Common::NtStatus` from [Win32Types.h](../../src/prod/src/Common/Win32Types.h)
+For implementations matching SDK declarations, use `Common::Win32Long`
+for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
+[Win32Types.h](../../src/prod/src/Common/Win32Types.h). These aliases preserve
+the exact C++ types on LP64 and Windows, not just the 32-bit width. For
+`UINT`, use `uint` from `Common/IntegerTypes.h`.
+
+`TraceTaskCodes::Enum` uses `uint16`. `TimeSpan` and `StopwatchTime` use `Common::NtStatus`
 for their serialization declarations. Their definitions in `FabricSerializer.cpp`
 still use the SDK's `NTSTATUS`, so the compiler checks that the types match.
 

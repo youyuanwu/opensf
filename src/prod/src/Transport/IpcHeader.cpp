@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windef.h>
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -15,7 +15,7 @@ IpcHeader::IpcHeader() : fromProcessId_(0)
 { 
 }
 
-IpcHeader::IpcHeader(std::wstring const & from, DWORD fromProcessId) : from_(from), fromProcessId_(fromProcessId)
+IpcHeader::IpcHeader(std::wstring const & from, Common::Win32ULong fromProcessId) : from_(from), fromProcessId_(fromProcessId)
 {
 }
 

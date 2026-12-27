@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/StringLiteral.h"
-#include <windows.h>
+#include "Common/IntegerTypes.h"
 
 import opensf.client.config;
 
@@ -18,6 +18,6 @@ namespace Client
     Common::StringLiteral const Constants::HealthClientReportSource("Report");
     Common::StringLiteral const Constants::HealthClientSequenceStreamSource("SS");
 
-    LONGLONG Constants::CurrentNotificationHandlerId(0L);
+    int64 Constants::CurrentNotificationHandlerId(0L);
 
 }

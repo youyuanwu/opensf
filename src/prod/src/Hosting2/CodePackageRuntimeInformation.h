@@ -5,21 +5,24 @@
 
 #pragma once
 
+#include <string>
+#include "Common/Win32Types.h"
+
 namespace Hosting2
 {
 	class CodePackageRuntimeInformation
 	{
 	public:
-		CodePackageRuntimeInformation(std::wstring const & processPath, DWORD processId);
+		CodePackageRuntimeInformation(std::wstring const & processPath, Common::Win32ULong processId);
 
 		__declspec(property(get=get_ExePath)) std::wstring const & ExePath;
 		std::wstring const & get_ExePath() const;
 
-		__declspec(property(get=get_ProcessId)) DWORD ProcessId;
-		DWORD  get_ProcessId() const;
+		__declspec(property(get=get_ProcessId)) Common::Win32ULong ProcessId;
+		Common::Win32ULong get_ProcessId() const;
 
 	private:
 		std::wstring processPath_;
-		DWORD processId_;
+		Common::Win32ULong processId_;
 	};
 }

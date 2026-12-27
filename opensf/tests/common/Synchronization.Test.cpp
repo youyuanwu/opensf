@@ -1,12 +1,15 @@
 #include "DecimalPrefix.h"
 #include "RetryOnce.h"
 #include "Common/Atomics.h"
+#include "Common/Win32Types.h"
 #include <windef.h>
 
 import std;
 import boost.ut;
 
 static_assert(std::is_same_v<Common::atomic_long::value_type, LONG>);
+static_assert(std::is_same_v<Common::Win32ULong, ULONG>);
+static_assert(std::is_same_v<Common::Win32ULong, DWORD>);
 
 int main()
 {

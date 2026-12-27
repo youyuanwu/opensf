@@ -6,9 +6,9 @@
 #pragma once
 
 #include <memory>
-#include <type_traits>
 #include "Common/Atomics.h"
 #include "Common/macro.h"
+#include "Common/Win32Types.h"
 
 namespace Common { class TextWriter; }
 
@@ -16,7 +16,7 @@ namespace Store
 {
     namespace StoreBackupRequester
     {
-        enum Enum : std::make_unsigned_t<Common::atomic_long::value_type>
+        enum Enum : Common::Win32ULong
         {
             User = 0,
             LogTruncation = 1,

@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/IntegerTypes.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.hosting.activation;
@@ -29,9 +29,9 @@ ConfigureResourceACLsRequest::ConfigureResourceACLsRequest()
 ConfigureResourceACLsRequest::ConfigureResourceACLsRequest(
     vector<CertificateAccessDescription> const & certificateAccessDescriptions,
     vector<wstring> const & sids,
-    DWORD accessMask,
+    Common::Win32ULong accessMask,
     vector<wstring> const & applicationFolders,
-    ULONG applicationCounter,
+    Common::Win32ULong applicationCounter,
     wstring const & nodeId, 
     int64 timeoutTicks)
     : sids_(sids),

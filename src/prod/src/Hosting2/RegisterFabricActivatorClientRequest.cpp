@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/IntegerTypes.h"
-#include <windef.h>
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -22,7 +22,7 @@ RegisterFabricActivatorClientRequest::RegisterFabricActivatorClientRequest()
 }
 
 RegisterFabricActivatorClientRequest::RegisterFabricActivatorClientRequest(
-    DWORD parentProcessId,
+    Common::Win32ULong parentProcessId,
     wstring const & nodeId,
     uint64 nodeInstanceId)
     : parentProcessId_(parentProcessId),

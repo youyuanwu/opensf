@@ -28,7 +28,7 @@ FabricUpgradeOrchestrationService 1
 Federation.Test 11
 FederationLoopback.Test 2
 FileStoreServiceExe 1
-Hosting2 203
+Hosting2 188
 Hosting2.Test 6
 ImageModel.Test 2
 ImageStore.Test 2
@@ -78,9 +78,9 @@ Transport.Test 11
 objects_AadWrapperServer 1
 objects_ApiWrappers 163
 objects_CentralSecretService 17
-objects_Client 48
-objects_ClientServerTransport 41
-objects_ClusterManager 67
+objects_Client 47
+objects_ClientServerTransport 40
+objects_ClusterManager 65
 objects_Common 186
 objects_Common_Threadpool 1
 objects_Communication 2
@@ -93,7 +93,7 @@ objects_FabricRuntime 2
 objects_FabricUUID 3
 objects_Failover 14
 objects_FailoverCommon 19
-objects_FailoverFM 85
+objects_FailoverFM 84
 objects_FailoverRA 149
 objects_FaultAnalysisService 7
 objects_Federation 54
@@ -128,13 +128,13 @@ objects_ResourceMonitorConfig 1
 objects_ServiceGroup 21
 objects_StoreService 36
 objects_SystemServices 12
-objects_TStore 43
+objects_TStore 41
 objects_TcpServiceCommunication 12
 objects_TestHooks 3
 objects_Testability 5
 objects_TokenValidationService 4
 objects_TransactionalReplicator 13
-objects_Transport 63
+objects_Transport 60
 objects_UpgradeOrchestrationService 4
 objects_data_testcommon 5
 objects_data_utilities 33
@@ -146,7 +146,7 @@ objects_ktlcore 9
 objects_ktlfull 63
 objects_replication 76
 objects_serialization 4
-objects_servicemodel 547
+objects_servicemodel 543
 objects_statemanager 32
 objects_store 72
 objects_store_repairpolicy 1
