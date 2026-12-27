@@ -19,7 +19,7 @@ import std;
 using namespace Common;
 using namespace std;
 
-volatile LONG Threadpool::activeCallbackCount_ = 0;
+std::atomic<LONG> Threadpool::activeCallbackCount_{0};
 
 class Threadpool::WorkItem : public enable_shared_from_this<WorkItem>
 {

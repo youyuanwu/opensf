@@ -6,6 +6,7 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <iterator>
 #include <ranges>
 #include <utility>
@@ -38,37 +39,19 @@ namespace Common
         public:
             __declspec(property(get=get_IsShared)) bool IsShared;
 
-            bool get_IsShared() { return isShared_; }
+            bool get_IsShared() const { return refCount_.load() > 1; }
 
             void AddRef() const
             {
-                if (isShared_)
-                {
-                    InterlockedIncrement(&refCount_);
-                }
-                else
-                {
-                    isShared_ = true;
-                    refCount_++;
-                }
+                [[maybe_unused]] LONG const previous = refCount_.fetch_add(1);
+                coding_error_assert(previous > 0);
             }
 
             void Release()
             {
-                LONG result;
-                if (isShared_)
-                {
-                    result = InterlockedDecrement(&refCount_);
-                }
-                else
-                {
-                    result = --refCount_;
-                    coding_error_assert(result == 0);
-                }
-
-                coding_error_assert(result >= 0);
-
-                if (result == 0)
+                LONG const previous = refCount_.fetch_sub(1);
+                coding_error_assert(previous > 0);
+                if (previous == 1)
                 {
                     OnDestroy();
                 }
@@ -76,37 +59,27 @@ namespace Common
 
             bool ReleaseIfShared()
             {
-                if (isShared_)
+                // Keep the queue's last reference for reuse if the other owners leave first.
+                LONG count = refCount_.load();
+                while (count > 1)
                 {
-                    auto original = InterlockedDecrement(&refCount_);
-                    if (original == 0)
+                    if (refCount_.compare_exchange_weak(count, count - 1))
                     {
-                        isShared_ = false;
-                        refCount_ = 1;
-                        return false;
-                    }
-                    else
-                    {
-                        coding_error_assert(original > 0);
                         return true;
                     }
                 }
-                else
-                {
-                    coding_error_assert(refCount_ == 1);
-                    return false;
-                }
+                coding_error_assert(count == 1);
+                return false;
             }
 
         protected:
-            BufferData() : refCount_(1), isShared_(false) {}
+            BufferData() = default;
             ~BufferData() {}
 
             virtual void OnDestroy() = 0;
 
         private:
-            mutable volatile LONG refCount_;
-            mutable volatile bool isShared_;
+            mutable std::atomic<LONG> refCount_{1};
         };
 
         template <class T> class BufferListEntry : public BufferData

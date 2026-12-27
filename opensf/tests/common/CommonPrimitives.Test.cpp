@@ -1,10 +1,13 @@
 #include <windows.h>
+#include "Common/Bique.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/IntrusivePtr.h"
+#include "Common/PerformanceCounterData.h"
 #include "Common/RwLock.h"
 #include "Common/SequenceNumber.h"
+#include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 
 import boost.ut;
@@ -13,6 +16,61 @@ int main()
 {
     using namespace boost::ut;
     using namespace Common;
+
+    "CallbackCountIsRestoredOnUnwind"_test = []
+    {
+        struct Work
+        {
+            static void Callback(PTP_CALLBACK_INSTANCE, PVOID state, PTP_WORK)
+            {
+                *static_cast<LONG *>(state) = Threadpool::ActiveCallbackCount();
+                throw std::runtime_error("callback");
+            }
+        };
+
+        LONG const before = Threadpool::ActiveCallbackCount();
+        LONG during = 0;
+        expect(throws<std::runtime_error>([&] { Threadpool::WorkCallback<Work>(nullptr, &during, nullptr); }));
+        expect(eq(during, before + 1));
+        expect(eq(Threadpool::ActiveCallbackCount(), before));
+    };
+
+    "ConcurrentPerformanceUpdatesUseRegisteredStorage"_test = []
+    {
+        PerformanceCounterData counter{0};
+        std::atomic_ref registered(counter.RawValue);
+        std::latch start(2);
+        std::thread worker([&]
+        {
+            start.arrive_and_wait();
+            for (int i = 0; i < 1000; ++i) { counter.IncrementBy(2); }
+        });
+        start.arrive_and_wait();
+        for (int i = 0; i < 1000; ++i) { registered.fetch_add(1); }
+        worker.join();
+        expect(eq(counter.set_Value(-1), 3000));
+        expect(eq(registered.load(), -1));
+    };
+
+    "BiqueRetainsOnlyUnsharedBuffersForReuse"_test = []
+    {
+        struct Buffer : Common::detail::BufferData
+        {
+            void OnDestroy() override { ++destroyed; }
+            int destroyed = 0;
+        } buffer;
+
+        buffer.AddRef();
+        buffer.Release();
+        expect(!buffer.ReleaseIfShared()) << fatal;
+        expect(eq(buffer.destroyed, 0));
+
+        buffer.AddRef();
+        expect(buffer.ReleaseIfShared()) << fatal;
+        expect(eq(buffer.destroyed, 0));
+        buffer.Release();
+        expect(eq(buffer.destroyed, 1));
+    };
 
     "ConcurrentSequenceNumbersAreUniqueAndIncreasing"_test = []
     {

@@ -286,7 +286,7 @@ ErrorCode Replicator::EndChangeRole(AsyncOperationSPtr const & asyncOperation)
     if (error.IsSuccess())
     {
         // Update the Role Perf counter only if the change role was successful
-        perfCounters_->Role.RawValue = static_cast<int>(state_.Role);
+        perfCounters_->Role.Value = static_cast<int>(state_.Role);
     }
 
     return error;

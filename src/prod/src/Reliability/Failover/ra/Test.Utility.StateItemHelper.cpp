@@ -687,8 +687,8 @@ void PerformanceCounterHelper::VerifyAveragePerformanceCounter(
     int expected,
     std::wstring const & name)
 {
-    Verify::AreEqual(1, base.RawValue, name + L"base");
-    Verify::AreEqual(expected, value.RawValue, name + L"value");
+    Verify::AreEqual(1, base.Value, name + L"base");
+    Verify::AreEqual(expected, value.Value, name + L"value");
 }
 
 void PerformanceCounterHelper::VerifyAveragePerformanceCounterUnchanged(
@@ -696,8 +696,8 @@ void PerformanceCounterHelper::VerifyAveragePerformanceCounterUnchanged(
     Common::PerformanceCounterData & value,
     std::wstring const & name)
 {
-    Verify::AreEqual(0, base.RawValue, name + L"base");
-    Verify::AreEqual(0, value.RawValue, name + L"value");
+    Verify::AreEqual(0, base.Value, name + L"base");
+    Verify::AreEqual(0, value.Value, name + L"value");
 }
 
 

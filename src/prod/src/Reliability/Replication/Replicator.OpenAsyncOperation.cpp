@@ -66,7 +66,7 @@ namespace ReplicationComponent {
                 parent_.perfCounters_ = REPerformanceCounters::CreateInstance(
                     parent_.partitionId_.ToString(), 
                     parent_.replicaId_);
-                parent_.perfCounters_->Role.RawValue = static_cast<int>(::FABRIC_REPLICA_ROLE_UNKNOWN);
+                parent_.perfCounters_->Role.Value = static_cast<int>(::FABRIC_REPLICA_ROLE_UNKNOWN);
 
                 parent_.apiMonitor_ = ApiMonitoringWrapper::Create(parent_.healthClient_, parent_.config_, parent_.partitionId_, parent_.endpointUniqueId_);
             }

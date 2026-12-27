@@ -109,7 +109,7 @@ protected:
 
     void VerifyPerfCounterValue(int expected)
     {
-        Verify::AreEqual(expected, perfCtr_.RawValue, L"Perf ctr");
+        Verify::AreEqual(expected, perfCtr_.Value, L"Perf ctr");
     }
 
     EntityEntryBaseSPtr entity_;

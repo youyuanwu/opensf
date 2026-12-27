@@ -745,7 +745,13 @@ Common's [lock wrappers](../../src/prod/src/Common/RwLock.h) own
 Failover Manager and load balancing use the same mutex and condition-variable
 API on all platforms. Waits return with the caller's mutex held; callers must
 recheck their predicate. `TimeSpan::MaxValue` means an indefinite wait.
-Common's COM and intrusive reference counts use `std::atomic` throughout.
+Common's COM, intrusive and Bique buffer reference counts use `std::atomic`.
+The queue keeps its last Bique reference when recycling a buffer. Linux
+threadpool callbacks count active work with a scope guard so an exception
+also releases the count. Performance counters use `std::atomic_ref` over
+the integer registered with perflib. Use `Value` or the counter methods
+for concurrent access, not `RawValue`.
+
 For a lazy singleton that must remain alive through process shutdown, use
 `static auto instance = Common::make_global<T>(args...);` inside the getter.
 Return `*instance` for a reference or `instance.get()` for a borrowed pointer.
