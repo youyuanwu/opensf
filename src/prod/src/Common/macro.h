@@ -65,7 +65,7 @@
     auto retval = functionCall;\
     if (retval)\
     {\
-        Common::Assert::CodingError(COMMON_STRINGIFY(functionCall) " failed: errno={0}", errno); \
+        Common::Assert::FailZeroReturn(COMMON_STRINGIFY(functionCall), retval); \
     }\
 }
 

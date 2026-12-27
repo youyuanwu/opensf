@@ -188,7 +188,6 @@ set( LINUX_SOURCES
   ../VersionRange.cpp
   ../VersionRangeCollection.cpp
   ../WaitHandle.cpp
-  ../WinErrorCategory.cpp
   ../X509FindSubjectAltName.cpp
   ../X509FindType.cpp
   ../X509FindValue.cpp
@@ -411,7 +410,6 @@ if(BUILD_SF_NATIVE)
         ../VersionRange.cpp
         ../VersionRangeCollection.cpp
         ../WaitHandle.cpp
-        ../WinErrorCategory.cpp
         ../X509FindSubjectAltName.cpp
         ../X509FindType.cpp
         ../X509FindValue.cpp

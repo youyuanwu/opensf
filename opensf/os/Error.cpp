@@ -29,4 +29,10 @@ namespace opensf::os
     {
         return {errno, std::generic_category()};
     }
+
+    // Post-fork retries and signal handlers must not initialize an error category or allocate.
+    bool errno_is(std::errc error) noexcept { return errno == static_cast<int>(error); }
+
+    errno_guard::errno_guard() noexcept : saved_(errno) {}
+    errno_guard::~errno_guard() noexcept { errno = saved_; }
 }

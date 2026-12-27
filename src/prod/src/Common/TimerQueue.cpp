@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/TimerQueue.h"
-#include <cerrno>
 #include <limits>
 #include <fcntl.h>
 #include <pthread.h>
@@ -30,6 +29,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using namespace Common;
 using namespace std;
@@ -435,7 +435,9 @@ void TimerQueue::SignalPipeLoop()
         auto len = read(pipeFd_[0], expiredTimers, sizeof(expiredTimers));
         if (len< 0)
         {
-            ASSERT_IF(errno != EINTR, "{0}: pipe read failed with errno = {1:x}", __FUNCTION__, errno);
+            auto error = opensf::os::errno_code();
+            ASSERT_IF(error != std::errc::interrupted, "{0}: pipe read failed with errno = {1:x}", __FUNCTION__, error.value());
+            continue;
         }
 
         if (len == 0)
@@ -460,6 +462,7 @@ void TimerQueue::CreatePosixTimer()
 
 void TimerQueue::SigHandler(int sig, siginfo_t *si, void*)
 {
+    opensf::os::errno_guard guard;
     TimerQueue* thisPtr = (TimerQueue*)si->si_value.sival_ptr;
     // No need to check overrun as we maintain our own queue
     // Threadpool::Post is not signal safe, thus we need to write into a pipe

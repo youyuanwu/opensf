@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/IpUtility.h"
-#include <cerrno>
 #include <netinet/in.h>
 #include <stddef.h>
 #include <sys/socket.h>
@@ -68,7 +67,7 @@ ErrorCode IpUtility::GetDnsServers(
     int error = res_ninit(/*out*/&state);
     if (error == -1)
     {
-        return ErrorCode::FromWin32Error(errno);
+        return ErrorCode::FromErrno();
     }
 
     for (int i = 0; i < state.nscount; i++)
@@ -189,7 +188,7 @@ ErrorCode IpUtility::GetIpAddressesPerAdapter(
 
     if (getifaddrs(&ifaddr) == -1)
     {
-        return ErrorCode::FromWin32Error(errno);
+        return ErrorCode::FromErrno();
     }
 
     ifa = ifaddr;

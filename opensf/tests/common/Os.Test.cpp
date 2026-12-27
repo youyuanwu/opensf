@@ -43,6 +43,23 @@ int main(int argc, char ** argv)
         expect(native != os::windows_error_code(EACCES));
     };
 
+    "ErrnoGuardRestoresTheInterruptedContext"_test = []
+    {
+        errno = EACCES;
+        int inner;
+        {
+            os::errno_guard outer;
+            errno = EINTR;
+            {
+                os::errno_guard nested;
+                errno = EINVAL;
+            }
+            inner = errno;
+        }
+        bool restored = os::errno_is(std::errc::permission_denied);
+        expect(inner == EINTR && restored);
+    };
+
     "SecureEraseClearsOnlyTheRequestedBytes"_test = []
     {
         std::array<char16_t, 5> text{u'a', u'b', u'\0', u'\uffff', u'z'};

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessUtility.h"
-#include <cerrno>
 #include <cstdlib>
 #include <signal.h>
 #include <spawn.h>
@@ -21,6 +20,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.error;
 import opensf.os.process;
 
 using namespace std;
@@ -169,8 +169,9 @@ ErrorCode ProcessUtility::TryTerminateProcess(HANDLE processHandle, UINT exitCod
     if (pid == opensf::os::process_id()) ProcessTerminationService::ExitWithCode(static_cast<int>(exitCode));
     if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0)
     {
-        if (errno == ESRCH) return ErrorCode::FromWin32Error(ERROR_INVALID_HANDLE);
-        if (errno == EPERM) return ErrorCode::FromWin32Error(ERROR_ACCESS_DENIED);
+        auto error = opensf::os::errno_code();
+        if (error == std::errc::no_such_process) return ErrorCode::FromWin32Error(ERROR_INVALID_HANDLE);
+        if (error == std::errc::operation_not_permitted) return ErrorCode::FromWin32Error(ERROR_ACCESS_DENIED);
         return ErrorCode::FromWin32Error(ERROR_INTERNAL_ERROR);
     }
     return ErrorCodeValue::Success;

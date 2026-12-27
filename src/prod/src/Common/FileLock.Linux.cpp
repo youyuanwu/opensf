@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FileLock.h"
-#include <cerrno>
 #include <fcntl.h>
 #include <unistd.h>
 #include "Common/Directory.h"
@@ -21,6 +20,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using namespace Common;
 
@@ -66,25 +66,24 @@ ErrorCode FileLock<IsReaderLock>::Acquire(TimeSpan timeout)
 
     TimeoutHelper timeoutHelper(timeout);
     auto retryCount = 0;
-    auto retval = 0;
+    std::error_code error;
     do
     {
-        retval = flock(file_, (IsReaderLock? LOCK_SH : LOCK_EX) | LOCK_NB);
-        if (retval == 0)
+        if (flock(file_, (IsReaderLock? LOCK_SH : LOCK_EX) | LOCK_NB) == 0)
         {
             WriteInfo(TraceType, id_, "acquired {0}, IsReaderLock = {1}", path_, IsReaderLock);
             return ErrorCode();
         }
         
-         ++retryCount;
-        //WriteNoise(TraceType, id_, "flock returned with error {0}", errno);
-        if (errno == EINTR) continue;
+        error = opensf::os::errno_code();
+        ++retryCount;
+        if (error == std::errc::interrupted) continue;
 
-        Invariant((errno == EWOULDBLOCK) || (errno == ENOLCK));
+        Invariant(error == std::errc::operation_would_block || error == std::errc::no_lock_available);
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }while(!timeoutHelper.IsExpired);
 
-    WriteNoise(TraceType, id_, "acquire lock failed {0}, IsReaderLock = {1} with errorCode={2}, retryCount={3}", path_, IsReaderLock, retval, retryCount);
+    WriteNoise(TraceType, id_, "acquire lock failed {0}, IsReaderLock = {1} with errorCode={2}, retryCount={3}", path_, IsReaderLock, error.value(), retryCount);
     return ErrorCodeValue::Timeout;
 }
 

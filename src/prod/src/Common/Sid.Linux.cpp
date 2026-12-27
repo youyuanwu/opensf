@@ -166,7 +166,8 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, __out S
     long buflen = 16384; // large enough
     unique_ptr<char[]> buf(new char[buflen]);
     struct group grbuf, *grbufp;
-    if ((0 == getgrnam_r(accountNameA.c_str(), &grbuf, buf.get(), buflen, &grbufp)) && grbufp) {
+    auto result = getgrnam_r(accountNameA.c_str(), &grbuf, buf.get(), buflen, &grbufp);
+    if (result == 0 && grbufp) {
         gid_t gid = grbuf.gr_gid;
         plSid->Revision = SID_REVISION;
         plSid->SubAuthorityCount = 2;
@@ -180,8 +181,8 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, __out S
     TraceError(
         TraceTaskCodes::Common,
         TraceType_Sid,
-        "CreateAppRunAsGroupSPtr failed. errno={0}. buflen: {1}. account: {2}",
-        errno, buflen, accountNameA);
+        "CreateGroupSPtr failed. getgrnam_r result={0}. buflen: {1}. account: {2}",
+        result, buflen, accountNameA);
 
     return ErrorCodeValue::NotFound;
 }

@@ -8,7 +8,6 @@
 #include <string>
 #include <system_error>
 #include "Common/macro.h"
-#include "Common/WinErrorCategory.h"
 
 namespace Common
 {
@@ -34,6 +33,8 @@ namespace Common
 
     namespace detail
     {
+        std::error_code WindowsError(int value) noexcept;
+        std::error_code LastError() noexcept;
         __declspec(noreturn) void FailCheckHandle(char const * message);
     }
 
@@ -54,8 +55,8 @@ namespace Common
 
 #   define FAIL_CODING_ERROR(str) Common::fail_coding_error((std::string)__FUNCTION__ + ":" COMMON_STRINGIFY(__LINE__) ": " str)
 #   define THROW_SYSTEM_ERROR(error, str) Common::throw_system_error((std::string)__FUNCTION__  + ":" COMMON_STRINGIFY(__LINE__) ": " str, error)
-#   define THROW_WINDOWS_ERROR(error, str) Common::throw_system_error((std::string)__FUNCTION__ + ":" COMMON_STRINGIFY(__LINE__) ": " str, microsoft::MakeWindowsErrorCode(error))
-#   define LOG_SYSTEM_ERROR(error, str) Common::log_system_error((std::string)__FUNCTION__ + ":" COMMON_STRINGIFY(__LINE__) ": " str, error)
+#   define THROW_WINDOWS_ERROR(error, str) THROW_SYSTEM_ERROR(WinError(error), str)
+#   define LOG_SYSTEM_ERROR(error, str) Common::log_system_error(((std::string)__FUNCTION__ + ":" COMMON_STRINGIFY(__LINE__) ": " str).c_str(), error)
 
 #   define FAIL_CODING_ERROR_FMT(str , ...)                                         \
     {                                                                               \
@@ -106,23 +107,25 @@ namespace Common
 #   define CHK_HANDLE_VALID(__expr) Common::CheckHandle(INVALID_HANDLE_VALUE, __expr, #__expr)
 #   define CHK_SOCKET_HANDLE(__expr) Common::CheckHandle(INVALID_SOCKET,__expr, #__expr)
 
-#   define CHK_W32( expr ) for ( DWORD __status = expr; __status; ) THROW_SYSTEM_ERROR( microsoft::MakeWindowsErrorCode( __status ), COMMON_STRINGIFY( expr ))
-#   define CHK_WBOOL( expr ) if ( expr ) ; else THROW_SYSTEM_ERROR( microsoft::GetLastErrorCode(), COMMON_STRINGIFY( expr ))
-#   define CHK_WSA( expr ) if ( 0 == expr ) ; else THROW_SYSTEM_ERROR( microsoft::GetLastErrorCode(), COMMON_STRINGIFY( expr ))
-#   define CHK_HR( expr ) for ( int __hr = expr; FAILED(__hr); ) THROW_SYSTEM_ERROR( microsoft::MakeWindowsErrorCode( __hr ), #expr )   //TODO: Create its own error category?
+#   define CHK_W32( expr ) for ( auto __status = expr; __status; ) THROW_WINDOWS_ERROR( __status, COMMON_STRINGIFY( expr ))
+#   define CHK_WBOOL( expr ) if ( expr ) ; else THROW_LAST_ERROR( COMMON_STRINGIFY( expr ))
+#   define CHK_WSA( expr ) if ( 0 == expr ) ; else THROW_LAST_ERROR( COMMON_STRINGIFY( expr ))
+#   define CHK_HR( expr ) for ( int __hr = expr; FAILED(__hr); ) THROW_WINDOWS_ERROR( __hr, #expr )
 
-#   define LOG_WSA(expr) if (0 == expr) ; else LOG_SYSTEM_ERROR(microsoft::GetLastErrorCode(), COMMON_STRINGIFY(expr))
+#   define LOG_WSA(expr) if (0 == expr) ; else { auto const lastError_ = Common::detail::LastError(); LOG_SYSTEM_ERROR(lastError_, COMMON_STRINGIFY(expr)); }
 
     // TODO: remove and replace with better one
 #   define THROW(ec, str) THROW_SYSTEM_ERROR(ec, str)
 #   define THROW_ARG(ec, str, arg) THROW_SYSTEM_ERROR(ec, str)
-#   define WinError(expr) microsoft::MakeWindowsErrorCode(expr)
+#   define WinError(expr) Common::detail::WindowsError(expr)
 
 #   define argument_in_range(expr, a, b) coding_error_if_not(is_in_range( expr, a, b), \
         COMMON_STRINGIFY(expr) " is out of range [" COMMON_STRINGIFY(a) " .. " COMMON_STRINGIFY(b) "]");
 
-#define THROW_LAST_ERROR(str) \
-    THROW_WINDOWS_ERROR(microsoft::GetLastErrorCode().value(), str)
+#define THROW_LAST_ERROR(str) do { \
+    auto const lastError_ = Common::detail::LastError(); \
+    THROW_SYSTEM_ERROR(lastError_, str); \
+} while (false)
 
 #define THROW_IF(__condition, __err, __reason) \
     if (!(__condition)) ; else THROW(__err,   __reason  )

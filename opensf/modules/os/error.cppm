@@ -11,6 +11,19 @@ export namespace opensf::os
 
     // Capture a C runtime failure, not a translated SF error.
     std::error_code errno_code() noexcept;
+    bool errno_is(std::errc error) noexcept;
+
+    class [[nodiscard]] errno_guard
+    {
+    public:
+        errno_guard() noexcept;
+        ~errno_guard() noexcept;
+        errno_guard(errno_guard const &) = delete;
+        errno_guard & operator=(errno_guard const &) = delete;
+
+    private:
+        int saved_;
+    };
 }
 
 namespace opensf::os::detail

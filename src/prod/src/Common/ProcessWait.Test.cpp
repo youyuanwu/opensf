@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessWait.h"
-#include <cerrno>
-#include <cstdlib>
 #include <ktl.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -25,8 +23,10 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -136,13 +136,13 @@ namespace Common
             {
                 close(ready[1]);
                 char byte;
-                while (read(release[0], &byte, 1) < 0 && errno == EINTR) {}
+                while (read(release[0], &byte, 1) < 0 && opensf::os::errno_is(std::errc::interrupted)) {}
                 _exit(42);
             }
             if (peer < 0 || write(ready[1], &peer, sizeof(peer)) != sizeof(peer)) { _exit(1); }
             int status;
             pid_t result;
-            do { result = waitpid(peer, &status, 0); } while (result < 0 && errno == EINTR);
+            do { result = waitpid(peer, &status, 0); } while (result < 0 && opensf::os::errno_is(std::errc::interrupted));
             _exit(result == peer && WIFEXITED(status) && WEXITSTATUS(status) == 42 ? 0 : 1);
         }
         close(ready[1]);
@@ -154,7 +154,7 @@ namespace Common
             {
                 int status;
                 pid_t result;
-                do { result = waitpid(child, &status, 0); } while (result < 0 && errno == EINTR);
+                do { result = waitpid(child, &status, 0); } while (result < 0 && opensf::os::errno_is(std::errc::interrupted));
                 expect(result == child && WIFEXITED(status) && WEXITSTATUS(status) == 0);
             }
         });

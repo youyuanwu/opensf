@@ -7,10 +7,10 @@
 
 #include <limits>
 #include <string>
+#include <winerror.h>
 #include "Common/IntegerTypes.h"
 #include "Common/Throw.h"
 #include "Common/TryParse.h"
-#include "Common/WinErrorCategory.h"
 
 namespace Common
 {
@@ -20,7 +20,7 @@ namespace Common
         int64 value;
         if (!TryParseInt64(str, value))
         {
-            THROW(microsoft::MakeWindowsErrorCode(ERROR_ARITHMETIC_OVERFLOW), "Not a valid number");
+            THROW_WINDOWS_ERROR(ERROR_ARITHMETIC_OVERFLOW, "Not a valid number");
         }
 
         return value;
@@ -45,7 +45,7 @@ namespace Common
         if (std::numeric_limits<int32>::min() <= result && result <= std::numeric_limits<int32>::max()) {
             return int32(result);
         }
-        THROW(microsoft::MakeWindowsErrorCode(ERROR_ARITHMETIC_OVERFLOW), "value doesn't fit a Int32");
+        THROW_WINDOWS_ERROR(ERROR_ARITHMETIC_OVERFLOW, "value doesn't fit a Int32");
     }
 
     template <int N>
@@ -67,7 +67,7 @@ namespace Common
         if (std::numeric_limits<int16>::min() <= result && result <= std::numeric_limits<int16>::max()) {
             return int16(result);
         }
-        THROW(microsoft::MakeWindowsErrorCode(ERROR_ARITHMETIC_OVERFLOW), "value doesn't fit a Int16");
+        THROW_WINDOWS_ERROR(ERROR_ARITHMETIC_OVERFLOW, "value doesn't fit a Int16");
     }
 
     template <int N>

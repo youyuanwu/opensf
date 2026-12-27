@@ -97,7 +97,7 @@ void StackTrace::WriteTo( TextWriter& w, const Common::FormatOptions& ) const
         {
             LARGE_INTEGER q;
             q.QuadPart = address[i];
-            w << formatString( "    {0:08x}:{1:08x}( {2} )\r\n", q.HighPart, q.LowPart, microsoft::GetLastErrorCode() );
+            w << formatString( "    {0:08x}:{1:08x}( {2} )\r\n", q.HighPart, q.LowPart, Common::detail::LastError() );
         }
     }
 } // StackTrace::WriteTo

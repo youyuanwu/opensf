@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/DbgHelper.h"
-#include <cerrno>
 #include <cstdlib>
 #include <cstring>
 #include <ktl.h>
@@ -22,6 +21,7 @@
 import std;
 import opensf.common.tracing;
 import opensf.os.diagnostics;
+import opensf.os.error;
 
 using namespace Common;
 using namespace std;
@@ -119,7 +119,7 @@ ErrorCode BackTrace::ResolveSymbols()
     auto symbols = backtrace_symbols(backtrace_.data(), count);
     if (!symbols)
     {
-        auto errNo = errno;
+        auto errNo = opensf::os::errno_code().value();
         Trace.WriteError(TraceType, "backtrace_symbols failed: {0}", errNo);
 
         for(int i = 0; i < backtrace_.size(); ++i)

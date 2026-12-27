@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EventLoop.h"
-#include <cerrno>
 #include <pthread.h>
 #include <sched.h>
 #include <sys/epoll.h>
@@ -26,6 +25,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using namespace Common;
 using namespace std;
@@ -153,7 +153,7 @@ EventLoop::~EventLoop()
 void EventLoop::Setup()
 {
     epfd_ = epoll_create1(EPOLL_CLOEXEC);
-    ASSERT_IF(epfd_ < 0, "epoll_create failed: {0}", errno);
+    ASSERT_IF(epfd_ < 0, "epoll_create failed: {0}", opensf::os::errno_code().value());
     reportList_.resize(eventListCapacity);
 
     pthread_attr_t pthreadAttr;
@@ -196,9 +196,10 @@ void EventLoop::Loop()
         auto count = epoll_wait(epfd_, reportList_.data(), reportList_.size(), -1);
         if (count < 0)
         {
-            if (errno == EINTR) continue;
+            auto error = opensf::os::errno_code();
+            if (error == std::errc::interrupted) continue;
 
-            WriteError(TraceLoop, id_, "epoll_wait failed: {0}", errno);
+            WriteError(TraceLoop, id_, "epoll_wait failed: {0}", error.value());
             break;
         }
 
@@ -266,7 +267,7 @@ EventLoop::FdContext* EventLoop::RegisterFd(int fd, uint events, bool dispatchEv
         ev.data.ptr = ctx.get();
 
         auto added = epoll_ctl(epfd_, EPOLL_CTL_ADD, fd, &ev);
-        ASSERT_IF(added < 0, "epoll_ctl(add) failed: {0}", errno);
+        ASSERT_IF(added < 0, "epoll_ctl(add) failed: {0}", opensf::os::errno_code().value());
     }
 
     WriteInfo(TraceLoop, id_, "RegisterFd: ctx={0}", *ctx);

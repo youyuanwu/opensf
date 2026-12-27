@@ -5,11 +5,12 @@
 
 #include "Common/FabricSignal.h"
 
-#include <cerrno>
+#include <pthread.h>
 #include <signal.h>
 #include "Common/AssertWF.h"
 #include "Common/macro.h"
 
+import std;
 import opensf.common.formatting;
 
 using namespace Common;
@@ -20,9 +21,7 @@ void SigUtil::BlockSignalOnCallingThread(int sig)
     sigemptyset(&sset);
     sigaddset(&sset, sig);
 
-    auto retval = pthread_sigmask(SIG_BLOCK, &sset, nullptr);
-    auto err = errno;
-    ASSERT_IF(retval, "pthread_sigmask failed: retval = {0}, errno = {1}", retval, err);
+    ZeroRetValAssert(pthread_sigmask(SIG_BLOCK, &sset, nullptr));
 }
 
 void SigUtil::BlockAllFabricSignalsOnCallingThread()
@@ -32,7 +31,5 @@ void SigUtil::BlockAllFabricSignalsOnCallingThread()
     sigaddset(&sset, FABRIC_SIGNO_TIMER);
     sigaddset(&sset, FABRIC_SIGNO_LEASE_TIMER);
 
-    auto retval = pthread_sigmask(SIG_BLOCK, &sset, nullptr);
-    auto err = errno;
-    ASSERT_IF(retval, "pthread_sigmask failed: retval = {0}, errno = {1}", retval, err);
+    ZeroRetValAssert(pthread_sigmask(SIG_BLOCK, &sset, nullptr));
 }

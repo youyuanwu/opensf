@@ -1020,7 +1020,7 @@ namespace TestCommon
         }
         else
         {
-            throw std::system_error(microsoft::MakeWindowsErrorCode(ERROR_ASSERTION_FAILURE), finalMessage);
+            throw std::system_error(WinError(ERROR_ASSERTION_FAILURE), finalMessage);
         }
     }
 

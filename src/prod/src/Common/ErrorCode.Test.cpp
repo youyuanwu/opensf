@@ -17,7 +17,7 @@
 #include "Common/StringLiteral.h"
 #include "Common/Threadpool.h"
 #include "Common/WaitHandle.h"
-#include "Common/WinErrorCategory.h"
+#include "Common/Throw.h"
 
 import std;
 import boost.ut;
@@ -260,12 +260,27 @@ namespace Common
         "ErrorCodeTests/LastErrorUsesTheSameCategoryAcrossHeadersAndModules"_test = []
         {
             opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-            auto legacy = microsoft::GetLastErrorCode();
             auto error = ErrorCode::FromWin32Error();
             expect(error.IsWin32Error(ERROR_INVALID_PARAMETER));
-            expect(legacy == opensf::os::windows_error_code(ERROR_INVALID_PARAMETER));
-            expect(microsoft::MakeErrorCodeIntoDword(legacy) == ERROR_INVALID_PARAMETER);
-            expect(microsoft::MakeErrorCodeIntoDword(std::make_error_code(std::errc::invalid_argument)) == ERROR_GEN_FAILURE);
+            try
+            {
+                CHK_WBOOL((opensf::os::set_last_error(ERROR_INVALID_PARAMETER), false));
+                expect(false) << "CHK_WBOOL did not throw";
+            }
+            catch (std::system_error const & failure)
+            {
+                expect(failure.code() == opensf::os::windows_error_code(ERROR_INVALID_PARAMETER));
+            }
+
+            try
+            {
+                CHK_W32(ERROR_ACCESS_DENIED);
+                expect(false) << "CHK_W32 did not throw";
+            }
+            catch (std::system_error const & failure)
+            {
+                expect(failure.code() == opensf::os::windows_error_code(ERROR_ACCESS_DENIED));
+            }
         };
         "ErrorCodeTests/TransferErrorCodeTest"_test = [] { Cases().TransferErrorCodeTest(); };
         "ErrorCodeTests/UnreadErrorCodeTest"_test = [] { Cases().UnreadErrorCodeTest(); };

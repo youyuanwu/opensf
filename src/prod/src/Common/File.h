@@ -185,14 +185,14 @@ namespace Common
         {
             int read = TryRead(buffer, count);
             if (read != count)
-                THROW(microsoft::GetLastErrorCode(), "unexpected number of bytes read");
+                THROW_LAST_ERROR("unexpected number of bytes read");
         }
 
         void Write(__in_bcount(count) const void* buffer, int count)
         {
             int written = TryWrite(buffer, count);
             if (written != count)
-                THROW(microsoft::GetLastErrorCode(), "unexpected number of bytes written");
+                THROW_LAST_ERROR("unexpected number of bytes written");
         }
 
         bool IsValid() const 

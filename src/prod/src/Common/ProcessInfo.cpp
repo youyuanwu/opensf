@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessInfo.h"
-#include <cerrno>
 #include <fcntl.h>
 #include <stddef.h>
 #include <unistd.h>
@@ -14,6 +13,7 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.os.error;
 
 using namespace Common;
 using namespace std;
@@ -60,12 +60,13 @@ ProcessInfo* ProcessInfo::GetSingleton()
 
 ProcessInfo::ProcessInfo()
     : proc_self_statm_fd_(open("/proc/self/statm", O_RDONLY))
-    , pageSize_(getpagesize())
+    , pageSize_()
     , vmSize_()
     , rss_()
     , dataSize_()
 {
-    ASSERT_IF(proc_self_statm_fd_ < 0, "open(/proc/self/statm) failed: {0}", errno);
+    ASSERT_IF(proc_self_statm_fd_ < 0, "open(/proc/self/statm) failed: {0}", opensf::os::errno_code().value());
+    pageSize_ = getpagesize();
 }
 
 ProcessInfo::~ProcessInfo()

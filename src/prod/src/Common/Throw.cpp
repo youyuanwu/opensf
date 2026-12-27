@@ -22,6 +22,16 @@ namespace Common
 {
     StringLiteral TraceType = "throw";
 
+    std::error_code detail::WindowsError(int value) noexcept
+    {
+        return opensf::os::windows_error_code(value);
+    }
+
+    std::error_code detail::LastError() noexcept
+    {
+        return opensf::os::last_error_code();
+    }
+
     void detail::FailCheckHandle(char const * message)
     {
         Assert::CodingError("{0} : Last error {1}", message, opensf::os::last_error_code());

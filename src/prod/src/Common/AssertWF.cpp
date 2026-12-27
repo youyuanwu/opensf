@@ -202,6 +202,13 @@ void Assert::DoFailFast(string const & message)
 #endif
 }
 
+void Assert::FailZeroReturn(StringLiteral operation, int result)
+{
+    // System calls return -1; pthread functions return the error number directly.
+    auto error = result == -1 ? opensf::os::errno_code().value() : result;
+    CodingError("{0} failed: error={1}", operation, error);
+}
+
 void Assert::CodingError(
     StringLiteral format)
 {

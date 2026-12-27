@@ -825,8 +825,13 @@ the 32-bit value or `last_error_code()` for a `std::error_code` in SF's
 Capture the error before logging or cleanup. `set_last_error(value)` writes
 the same thread-local slot: `SetLastError` on Windows, `errno` on POSIX.
 For a failed C runtime call use `errno_code()` instead: it captures `errno`
-in `std::generic_category()` without translating it. The legacy
-`Common/WinErrorCategory.h` helpers forward to the module for header callers.
+in `std::generic_category()` without translating it. Use the return value
+directly for APIs such as `pthread_sigmask` that return their error number.
+`errno_is(std::errc::interrupted)` checks a retry after `fork` without
+accessing an error category. Use an `opensf::os::errno_guard` on entry to
+a POSIX signal handler to restore the interrupted thread's `errno` on exit.
+Common header callers use `THROW_LAST_ERROR` or `THROW_WINDOWS_ERROR` from
+`Common/Throw.h`; their implementation imports the module in `Throw.cpp`.
 
 Use `opensf::os::secure_erase(std::as_writable_bytes(std::span(value)))` to
 wipe a mutable string's contents, including embedded nulls, before releasing
