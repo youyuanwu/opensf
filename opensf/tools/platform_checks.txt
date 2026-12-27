@@ -100,7 +100,7 @@ src/prod/src/Common/TimedAsyncOperation.cpp 1
 src/prod/src/Common/Timer.Test.cpp 3
 src/prod/src/Common/TokenHandle.cpp 1
 src/prod/src/Common/Trace.cpp 9
-src/prod/src/Common/TraceEvent.cpp 8
+src/prod/src/Common/TraceEvent.cpp 7
 src/prod/src/Common/TraceSession.cpp 8
 src/prod/src/Common/Types.cpp 2
 src/prod/src/Common/Uri.Parser.cpp 2
@@ -298,7 +298,7 @@ src/prod/src/ktllogger/sys/ktlshim/overlaylog.cpp 8
 src/prod/src/resources/StringResourceRepo.cpp 2
 src/prod/src/retail/native/FabricCentralSecretService/Main.cpp 2
 src/prod/src/retail/native/FabricClient/dll/dllmain.cpp 1
-src/prod/src/retail/native/FabricCommon/FabricCommon.cpp 9
+src/prod/src/retail/native/FabricCommon/FabricCommon.cpp 8
 src/prod/src/retail/native/FabricCommon/dll/TraceTemplates.Linux.c 1
 src/prod/src/retail/native/FabricCommon/lib/TraceTemplates.Linux.c 1
 src/prod/src/retail/native/FabricGateway/Main.cpp 4

@@ -1,2 +1,0 @@
-FabricCommonStatic EventWrite RaiseFailFastException
-FabricRuntime EventUnregister InitOnceExecuteOnce

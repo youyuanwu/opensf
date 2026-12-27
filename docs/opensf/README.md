@@ -882,27 +882,33 @@ the affected counts. This guard is separate from the PAL symbol audit.
 ## Removing the SF PAL runtime
 
 After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
-CI rejects new archive/symbol pairs against the
-[remaining dependencies](../../opensf/tools/pal_dependencies.txt). The check
+CI rejects any direct PAL reference in the audited archives. The check
 compares undefined references in each static archive under `lib/` with strong
 global definitions in `libPal.a`. It counts references even when another
 archive member provides a weak fallback. It does not measure header usage.
 
-Archives listed in `PAL_FREE` in [check_pal.py](../../opensf/tools/check_pal.py)
-must be present and have zero direct references. Common uses the generated
-`FabricUUID` and `InternalFabricUUID` archives for COM interface IDs. The
-following tests must also link without `libPal.a`:
+Archives listed in `REQUIRED_ARCHIVES` in [check_pal.py](../../opensf/tools/check_pal.py)
+must also be present. Common uses the generated `FabricUUID` and
+`InternalFabricUUID` archives for SF interface IDs and `__uuidof` for XmlLite.
+Weak ID definitions are not covered by the strong-symbol check, so CI separately
+checks that the following libraries and tests link without `libPal.a`:
 
 ```sh
-cmake --build --preset linux-dev --target SerializationRoundTrip KTimerAwaitableTest OpenSF.CommonPrimitives.Test OpenSF.Os.Test
-ctest --preset linux-dev -R '^(SerializationRoundTrip|KTimerAwaitable|OpenSF\.(CommonPrimitives|Os)\.Test)$'
+cmake --build --preset linux-dev --target FabricCommon FabricRuntimeShared SerializationRoundTrip KTimerAwaitableTest OpenSF.CommonPrimitives.Test OpenSF.Os.Test OpenSF.StructuredTrace.Test
+ctest --preset linux-dev -R '^(SerializationRoundTrip|KTimerAwaitable|OpenSF\.(CommonPrimitives|Os|StructuredTrace)\.Test)$'
 ```
 
-Replace PAL calls at their use sites, then compare `check_pal.py --snapshot`
-with the inventory and remove the retired entries. Do not move Windows API
+`check_pal.py --snapshot` prints only direct references and should be empty.
+Replace PAL calls at their use sites. Do not move Windows API
 wrappers into another library. KTL's own `ktlpal.cpp` and the shared PAL
 headers are separate dependencies still to retire. Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
+
+The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
+and managed structured traces use the same `Common::WriteStructuredTrace`
+backend. Linux packs fields once for LTTng, including when a native event
+targets two sessions. Payloads up to and including 64 KiB are supported;
+larger events are dropped. Windows passes the descriptors directly to ETW.
 
 KTL coroutine frames use nonthrowing C++ allocation so allocation failure
 still produces an unstarted `Task` or an unbound `Awaitable`. Only

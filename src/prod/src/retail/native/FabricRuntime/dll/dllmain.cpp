@@ -12,6 +12,7 @@
 #include "Common/ComUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/Environment.h"
+#include "Common/Global.h"
 #include "Store/KeyValueReplicaTypes.h"
 #include "api/definitions/IKeyValueStoreReplicaFactory.h"
 #include "Store/KeyValueStoreReplicaFactory.h"
@@ -24,51 +25,6 @@ import opensf.common.tracing;
 import opensf.fabricruntime.settings;
 
 using Common::StringUtility;
-
-BOOLEAN FabricRuntimeKInvariantCallout(
-    __in LPCSTR Condition,
-    __in LPCSTR File,
-    __in ULONG Line
-    )
-{
-    KDbgPrintfInformational("KInvariant(%s) failure at file %s line %d\n",
-              Condition,
-              File,
-              Line);
-    
-    //
-    // Default behavior is to assert or crash system
-    //
-    return(TRUE);
-}
-
-
-BOOL APIENTRY DllMain(
-    HMODULE module,
-    DWORD reason,
-    LPVOID reserved)
-{
-    UNREFERENCED_PARAMETER(reserved);
-    UNREFERENCED_PARAMETER(module);
-
-    switch (reason)
-    {
-    case DLL_PROCESS_ATTACH:
-    {
-        EventRegisterMicrosoft_Windows_KTL();
-        SetKInvariantCallout(FabricRuntimeKInvariantCallout);
-        break;
-    }
-    case DLL_PROCESS_DETACH:
-    {
-        EventUnregisterMicrosoft_Windows_KTL();
-    }
-    case DLL_THREAD_ATTACH:
-    case DLL_THREAD_DETACH:
-        break;
-    }
-    return TRUE;
-}
 
 //
 // WARNING: 
@@ -224,46 +180,22 @@ BOOL APIENTRY DllMain(
         keyValueStore);
 }
 
-INIT_ONCE clientFactoryInitOnce = INIT_ONCE_STATIC_INIT;
-Common::Global<Api::IClientFactoryPtr> globalClientFactory;
-
-BOOL CALLBACK CreateGlobalClientFactory(PINIT_ONCE, PVOID, PVOID *)
+static Api::IClientFactoryPtr GetGlobalClientFactory()
 {
-    auto nodeConfig = std::make_shared<Common::FabricNodeConfig>();
+    static std::mutex lock;
+    static Common::Global<Api::IClientFactoryPtr> factory;
 
-    Api::IClientFactoryPtr clientFactory;
-    auto error = Client::ClientFactory::CreateLocalClientFactory(nodeConfig, clientFactory);
-
-    if (error.IsSuccess())
+    std::lock_guard guard(lock);
+    if (!factory)
     {
-        globalClientFactory = Common::make_global<Api::IClientFactoryPtr>(clientFactory);
-
-        return TRUE;
+        // This dependency is optional. Retry on the next request after a failure.
+        auto nodeConfig = std::make_shared<Common::FabricNodeConfig>();
+        Api::IClientFactoryPtr clientFactory;
+        auto error = Client::ClientFactory::CreateLocalClientFactory(nodeConfig, clientFactory);
+        if (!error.IsSuccess()) return {};
+        factory = Common::make_global<Api::IClientFactoryPtr>(std::move(clientFactory));
     }
-    else
-    {
-        return FALSE;
-    }
-}
-    
-Api::IClientFactoryPtr GetGlobalClientFactory()
-{
-    PVOID lpContext = NULL;
-    BOOL success = ::InitOnceExecuteOnce(
-        &clientFactoryInitOnce,
-        CreateGlobalClientFactory,
-        NULL,
-        &lpContext);
-
-    if (success)
-    {
-        return *globalClientFactory;
-    }
-    else
-    {
-        // best effort
-        return Api::IClientFactoryPtr();
-    }
+    return *factory;
 }
 
 /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica4( 

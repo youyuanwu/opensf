@@ -21,7 +21,7 @@ using namespace Common;
 
 extern ThreadErrorMessages GlobalThreadErrorMessages;
 
-LONG threadTestLimit = 0;
+std::atomic<LONG> threadTestLimit{0};
 
 void FabricSetThreadTestLimit(LONG limit)
 {
