@@ -1676,8 +1676,27 @@ in-process gateway.
 
 ## Cluster and health management
 
-The native build uses the full Linux source lists for `ClusterManager` and
-`HealthManager`. `ManagementSubsystem` builds without a PCH and includes
+Native `Query`, `HealthManager` and `ClusterManager` build without PCHs.
+Query's 27 sources use [`opensf.query.address`](../../opensf/modules/query/address.cppm)
+for address parsing and generation. Use `query/HandlerTypes.h` for message
+dispatch and `query/SpecificationTypes.h` for query specifications.
+`ServiceModel/QueryResponseTypes.h` brings in the concrete query result
+registrations needed to construct typed replies.
+
+The 74 HealthManager sources use
+[`opensf.healthmanager.ids`](../../opensf/modules/healthmanager/ids.cppm)
+for entity identifiers. `HealthRecordTypes.h` supplies persisted records;
+`HealthReplicaTypes.h`, `HealthEntityTypes.h`, `HealthJobTypes.h` and
+`HealthCacheTypes.h` layer the replica, entities, jobs and caches on top.
+
+ClusterManager's 116 sources include the two native image builder files.
+[`opensf.clustermanager.names`](../../opensf/modules/clustermanager/names.cppm)
+provides typed names and constants. Use `ManifestTypes.h` for the native
+builder, `RolloutTypes.h` for persisted contexts and `ClusterReplicaTypes.h`
+for the concrete replica. Keep the full operation lists in the dispatch
+sources, not in individual operation headers.
+
+`ManagementSubsystem` builds without a PCH and includes
 the configuration and load metrics needed to describe system services.
 These definitions do not start the corresponding service agents, managed
 services or container backends.

@@ -26,7 +26,7 @@ namespace Management
                 __out ServiceModelTypeName &typeName,
                 __out ServiceModelVersion &typeVersion)
             {
-                wstring appNameStr = appName.ToString();
+                std::wstring appNameStr = appName.ToString();
                 auto typeNameIter = mockTypeNames_.find(appNameStr);
                 ASSERT_IF(typeNameIter == mockTypeNames_.end(), "Mock type name does not contain entry {0}", appName);
 
@@ -45,7 +45,7 @@ namespace Management
                 ServiceModelVersion const &,
                 __out ServiceModelVersion &typeVersion)
             {
-                wstring appName = NamingUri(deploymentName).ToString();
+                std::wstring appName = Common::NamingUri(deploymentName).ToString();
                 auto typeVersionIter = mockTypeVersions_.find(appName);
                 ASSERT_IF(typeVersionIter == mockTypeVersions_.end(), "Mock type version does not container entry {0}", appName);
 
@@ -58,7 +58,7 @@ namespace Management
                 ServiceModelTypeName && typeName,
                 ServiceModelVersion && version)
             {
-                return mockTypeNames_.insert({appName, move(typeName)}).second && mockTypeVersions_.insert({appName, move(version)}).second;
+                return mockTypeNames_.insert({appName, std::move(typeName)}).second && mockTypeVersions_.insert({appName, std::move(version)}).second;
             }
 
             void EraseMockType(std::wstring const & appName)

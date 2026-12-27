@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "ClusterReplicaTypes.h"
+#include "client/ClientApiTypes.h"
+#include "api/definitions/IClientFactory.h"
+#include "api/definitions/IPropertyBatchResult.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Common::ErrorCodeValue;

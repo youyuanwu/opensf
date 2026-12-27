@@ -2,7 +2,11 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceEventWriter.h"
+#include "DeploymentType.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Management
 {

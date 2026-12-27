@@ -3,10 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RolloutOperationTypes.h"
+#include "Common/FabricEnvironment.h"
+#include "ProcessFabricProvisionContextAsyncOperation.h"
+#include "ClusterBaselineAsyncOperation.h"
+#include "ServiceModel/StorageTypes.h"
+#include "Common/AccessToken.h"
+#include "ServiceModel/SecurityPrincipalAccountType.h"
 
 #include "../ImageStore/IImageStore.h"
 #include "../ImageStore/ImageStoreFactory.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

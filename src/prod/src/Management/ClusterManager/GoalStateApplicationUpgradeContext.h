@@ -35,7 +35,7 @@ namespace Management
             virtual std::wstring const & get_Type() const override;
 
         protected:
-            virtual StringLiteral const & GetTraceComponent() const override;
+            virtual Common::StringLiteral const & GetTraceComponent() const override;
         };
     }
 }

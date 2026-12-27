@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include <windows.h>
+
+import std;
+import opensf.common.formatting;
+import opensf.clustermanager.names;
 
 using namespace std;
 using namespace Common;

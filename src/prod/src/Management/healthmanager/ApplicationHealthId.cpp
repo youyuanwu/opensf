@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include <FabricTypes.h>
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/LargeInteger.h"
+#include "Common/StringUtility.h"
+#include "Constants.h"
+
+import std;
+import opensf.common.formatting;
+import opensf.healthmanager.ids;
 
 using namespace Common;
 using namespace std;
-using namespace Store;
 using namespace Management::HealthManager;
 
 ApplicationHealthId::ApplicationHealthId()

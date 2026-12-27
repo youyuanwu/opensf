@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#define GET_RC( ResourceName ) \
-    Common::StringResource::Get( IDS_CM_##ResourceName )
+#include "Management/ClusterManager/ResourceMacros.h"
 
 #include "Common/Common.h"
 #include "Transport/Transport.h"

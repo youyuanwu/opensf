@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SpecificationTypes.h"
+#include "GetUnplacedReplicaInformationQuerySpecificationHelper.h"
+
+import std;
+import opensf.common.tracing;
 //#include "ServiceModel/SystemServiceApplicationNameHelper.h"
 
 using namespace std;

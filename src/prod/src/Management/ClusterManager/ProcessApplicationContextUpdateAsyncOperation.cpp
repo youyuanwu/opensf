@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RolloutOperationTypes.h"
+#include "Reliability/Failover/fm/BasicFailoverReplyMessageBody.h"
+#include "Reliability/Failover/fm/UpdateApplicationRequestMessageBody.h"
+#include "ProcessApplicationContextUpdateAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Management::ClusterManager;
 using namespace Reliability;

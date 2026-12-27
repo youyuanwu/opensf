@@ -3,7 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SpecificationTypes.h"
+#include "GetApplicationListQuerySpecification.h"
+#include "GetApplicationServiceListQuerySpecification.h"
+#include "GetDeployedCodePackageParallelQuerySpecification.h"
+#include "GetSystemServiceListQuerySpecification.h"
+#include "GetServicePartitionListQuerySpecification.h"
+#include "GetServicePartitionReplicaListQuerySpecification.h"
+#include "GetNodeListQuerySpecification.h"
+#include "SwapReplicaQuerySpecificationHelper.h"
+#include "GetUnplacedReplicaInformationQuerySpecificationHelper.h"
+#include "GetServiceNameQuerySpecificationHelper.h"
+#include "GetApplicationPagedListDeployedOnNodeQuerySpecification.h"
+#include "GetApplicationResourceListQuerySpecification.h"
+#include "GetServiceResourceListQuerySpecification.h"
+#include "GetContainerCodePackageLogsQuerySpecification.h"
+#include "GetReplicaResourceListQuerySpecification.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Query;

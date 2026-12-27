@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RolloutDispatchTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;
@@ -1349,12 +1352,12 @@ void RolloutManager::OnProcessFailedCommitComplete(
 TimeSpan RolloutManager::GetOperationTimeout(RolloutContext const & context)
 {
     auto minTimeout = ManagementConfig::GetConfig().MinOperationTimeout;
-    auto retryBuffer = TimeSpan::FromTicks(minTimeout.Ticks * context.GetTimeoutCount());
+    auto retryBuffer = TimeSpan::FromTicks(minTimeout.get_Ticks() * context.GetTimeoutCount());
 
     auto maxRetryBuffer = ManagementConfig::GetConfig().MaxTimeoutRetryBuffer;
     if (retryBuffer > maxRetryBuffer) { retryBuffer = maxRetryBuffer; }
 
-    auto timeout = TimeSpan::FromTicks(context.OperationTimeout.Ticks + retryBuffer.Ticks);
+    auto timeout = TimeSpan::FromTicks(context.OperationTimeout.get_Ticks() + retryBuffer.get_Ticks());
 
     auto maxTimeout = ManagementConfig::GetConfig().MaxOperationTimeout;
     if (timeout > maxTimeout) { timeout = maxTimeout; }
@@ -1365,7 +1368,7 @@ TimeSpan RolloutManager::GetOperationTimeout(RolloutContext const & context)
 TimeSpan RolloutManager::GetOperationRetry(RolloutContext const & context, Common::ErrorCode const & error)
 {
     auto minRetry = ClusterManagerReplica::GetRandomizedOperationRetryDelay(error);
-    auto exponentialRetry = TimeSpan::FromTicks(minRetry.Ticks * context.GetTimeoutCount());
+    auto exponentialRetry = TimeSpan::FromTicks(minRetry.get_Ticks() * context.GetTimeoutCount());
     auto maxExponentialRetry = ManagementConfig::GetConfig().MaxExponentialOperationRetryDelay;
     
     return (exponentialRetry < maxExponentialRetry) ? exponentialRetry : maxExponentialRetry;

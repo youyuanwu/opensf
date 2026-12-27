@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "RolloutOperationTypes.h"
+#include "Reliability/Failover/fm/BasicFailoverReplyMessageBody.h"
+#include "Reliability/Failover/fm/CreateApplicationRequestMessageBody.h"
+#include "CreateDefaultServiceWithDnsNameIfNeededAsyncOperation.h"
+#include "ProcessApplicationContextAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace std;

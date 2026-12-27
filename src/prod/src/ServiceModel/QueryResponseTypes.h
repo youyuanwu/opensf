@@ -1,0 +1,16 @@
+#pragma once
+
+#include "ServiceModel/QueryTypes.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/HealthQueryTypes.h"
+#include "ServiceModel/UpgradeTypes.h"
+#include "ServiceModel/management/FaultAnalysisService/FaultAnalysisTypes.h"
+#include "ServiceModel/modelV2/ModelV2Types.h"
+#include "ServiceModel/ReplicaResourceQueryResult.h"
+#include "ServiceModel/modelV2/ApplicationDescriptionQueryResult.h"
+#include "ServiceModel/modelV2/ContainerServiceQueryResult.h"
+#include "ServiceModel/modelV2/NetworkResourceDescriptionQueryResult.h"
+#include "ServiceModel/modelV2/VolumeQueryDescription.h"
+#include "ServiceModel/modelV2/VolumeQueryResult.h"
+#include "ServiceModel/modelV2/GatewayResourceQueryDescription.h"
+#include "ServiceModel/QueryResultHelpers.h"

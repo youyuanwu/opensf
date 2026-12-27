@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "HealthCacheTypes.h"
+#include "ServiceModel/QueryResponseTypes.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
@@ -1936,7 +1940,7 @@ Common::ErrorCode ClusterEntity::ComputeClusterHealthWithoutEvents(
         if (elapsedWithOffset > ManagementConfig::GetConfig().MaxStatisticsDurationBeforeCaching)
         {
             // Query took a long time, so start the caching timer.
-            TimeSpan timerInterval = TimeSpan::FromTicks(elapsedWithOffset.Ticks * 2);
+            TimeSpan timerInterval = TimeSpan::FromTicks(elapsedWithOffset.get_Ticks() * 2);
             TimeSpan maxInterval = ManagementConfig::GetConfig().MaxCacheStatisticsTimerInterval;
             if (timerInterval > maxInterval)
             {

@@ -2,7 +2,13 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "stdafx.h"
+#include "SpecificationTypes.h"
+#include "ServiceModel/Query/NamesArgument.h"
+#include "GetDeployedCodePackageParallelQuerySpecification.h"
+#include "GetReplicaResourceListQuerySpecification.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Query;

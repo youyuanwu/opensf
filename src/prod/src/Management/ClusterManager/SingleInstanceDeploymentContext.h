@@ -31,7 +31,7 @@ namespace Management
                 uint64 globalInstanceCount,
                 ServiceModelTypeName appTypeName,
                 ServiceModelVersion appTypeVersion,
-                wstring statusDetails);
+                std::wstring statusDetails);
 
             __declspec(property(get=get_DeploymentName)) std::wstring const & DeploymentName;
             std::wstring const & get_DeploymentName() const { return deploymentName_; }

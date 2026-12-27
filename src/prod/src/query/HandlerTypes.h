@@ -1,0 +1,17 @@
+#pragma once
+
+#include "Common/FabricComponent.h"
+#include "Common/RootedObject.h"
+#include "Common/TimedAsyncOperation.h"
+#include "ServiceModel/QueryTypes.h"
+#include "ServiceModel/Query/QueryNames.h"
+#include "ServiceModel/Query/QueryType.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "Transport/MessageTypes.h"
+#include "client/ClientServerTransport/QueryAddressHeader.h"
+#include "QueryAddressGenerator.h"
+#include "QueryAddresses.h"
+#include "QueryArgument.h"
+#include "QuerySpecification.h"
+#include "QueryMessageHandler.h"
+#include "QueryGateway.h"

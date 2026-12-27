@@ -1,0 +1,17 @@
+#pragma once
+
+#include "HealthReplicaTypes.h"
+#include "ServiceModel/ServiceTypeIdentifier.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "HealthEntityChildren.h"
+#include "HealthEntityParent.h"
+#include "HealthEntityState.h"
+#include "HealthEntity.h"
+#include "ClusterEntity.h"
+#include "NodeEntity.h"
+#include "PartitionEntity.h"
+#include "ReplicaEntity.h"
+#include "ServiceEntity.h"
+#include "DeployedServicePackageEntity.h"
+#include "DeployedApplicationEntity.h"
+#include "ApplicationEntity.h"

@@ -22,6 +22,7 @@ PCH_FREE = {
     "objects_replication", "Replication.Test", "objects_store", "objects_store_repairpolicy",
     "objects_NamingCommon", "objects_StoreService", "objects_EntreeService", "Naming.Test",
     "objects_ClientServerTransport", "objects_Client", "Client.Test",
+    "objects_Query", "objects_HealthManager", "objects_ClusterManager",
 }
 UMBRELLAS = (
     "/stdafx.h", "/Common/Common.h", "/Common/CommonCore.h",
@@ -45,6 +46,8 @@ UMBRELLAS = (
     "/Naming/naming.h", "/Naming/namingmessages.h",
     "/client/client.h", "/client/Client.Internal.h",
     "/client/ClientServerTransport/ClientServerTransport.external.h",
+    "/query/Query.h", "/query/Query.Internal.h",
+    "/Management/healthmanager/healthmanager.h", "/Management/ClusterManager/ClusterManager.h",
     "/cmake_pch.hxx", ".pch",
 )
 

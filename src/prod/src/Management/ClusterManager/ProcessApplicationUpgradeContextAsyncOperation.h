@@ -34,7 +34,7 @@ namespace Management
             ProcessApplicationUpgradeContextAsyncOperation(
                 __in RolloutManager &,
                 __in ApplicationUpgradeContext &,
-                string const & traceComponent,
+                std::string const & traceComponent,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 
@@ -191,7 +191,7 @@ namespace Management
                 static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation);
 
             protected:
-                void ValidateServices(AsyncOperationSPtr const & thisSPtr);
+                void ValidateServices(Common::AsyncOperationSPtr const & thisSPtr);
                 ProcessApplicationUpgradeContextAsyncOperation & owner_;
 
             private:
@@ -204,7 +204,7 @@ namespace Management
                 void ValidateActiveDefaultServices(Common::AsyncOperationSPtr const & thisSPtr);
 
                 void LoadActiveDefaultServiceUpdates(Common::AsyncOperationSPtr const & thisSPtr);
-                ErrorCode ScheduleLoadActiveDefaultService(
+                Common::ErrorCode ScheduleLoadActiveDefaultService(
                     Common::AsyncOperationSPtr const & parallelAsyncOperation,
                     size_t operationIndex,
                     ParallelOperationsCompletedCallback const & callback);
@@ -224,7 +224,7 @@ namespace Management
                     Common::AsyncOperationSPtr const & operation,
                     bool expectedCompletedSynchronously);
 
-                RwLock upgradeContextLock_;
+                Common::RwLock upgradeContextLock_;
             };
 
         private:
