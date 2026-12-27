@@ -804,11 +804,15 @@ and SF's UTF-16 strings at the Common boundary.
 
 | Module | Operations |
 | --- | --- |
-| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime and processor count |
+| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime, processor count and secure buffer erasure |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
+
+Use `opensf::os::secure_erase(std::as_writable_bytes(std::span(value)))` to
+wipe a mutable string's contents, including embedded nulls, before releasing
+its storage. Unlike an ordinary fill, the wipe cannot be optimized away.
 
 `opensf::os::getenv` distinguishes an empty value from a missing variable.
 `setenv` stores an empty string; use `unsetenv` to remove a variable. Common

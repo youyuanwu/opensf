@@ -7,6 +7,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.system;
 
 using namespace std;
 using namespace Management::CentralSecretService;
@@ -51,7 +52,7 @@ SecretDataItem::SecretDataItem(Secret const & secret)
 
 SecretDataItem::~SecretDataItem()
 {
-    SecureZeroMemory((void *)this->value_.c_str(), this->value_.size() * sizeof(wchar_t));
+    opensf::os::secure_erase(std::as_writable_bytes(std::span(value_)));
 }
 
 void SecretDataItem::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const

@@ -1,7 +1,5 @@
-CentralSecretService RtlSecureZeroMemory swprintf
 FabricCommonStatic EventWrite RaiseFailFastException
 FabricRuntime EventUnregister InitOnceExecuteOnce
-ImageStore GetLastError RtlSecureZeroMemory
 Lease GetLastError RtlZeroMemory SetLastError
 LeaseAgent CloseHandle GetLastError RaiseException SetLastError
 NetworkInventoryManager SetLastError WSAGetLastError

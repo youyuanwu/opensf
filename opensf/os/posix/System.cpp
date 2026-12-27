@@ -2,6 +2,7 @@ module;
 
 #include <cerrno>
 #include <netdb.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -10,6 +11,16 @@ import std;
 
 namespace opensf::os
 {
+    void secure_erase(std::span<std::byte> buffer) noexcept
+    {
+        if (buffer.empty()) return;
+#if defined(__APPLE__)
+        ::memset_s(buffer.data(), buffer.size(), 0, buffer.size());
+#else
+        ::explicit_bzero(buffer.data(), buffer.size());
+#endif
+    }
+
     std::expected<std::string, std::error_code> fully_qualified_hostname()
     {
         auto host = hostname();

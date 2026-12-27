@@ -7,6 +7,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.system;
 
 using namespace std;
 using namespace Common;
@@ -167,6 +168,10 @@ bool ImageStoreFactory::TryParseFileImageStoreConnectionString(
     __out SecurityPrincipalAccountType::Enum & accountType)
 {    
     vector<wstring> tokens;
+    KFinally([&] {
+        for (auto & token : tokens)
+            opensf::os::secure_erase(std::as_writable_bytes(std::span(token)));
+    });
     StringUtility::Split<wstring>(imageStoreConnectionString.GetPlaintext(), tokens, L"|");
     rootUri = tokens[0];
 
@@ -189,7 +194,6 @@ bool ImageStoreFactory::TryParseFileImageStoreConnectionString(
         else if(StringUtility::StartsWithCaseInsensitive<wstring>(*iter, AccountPasswordKey))
         {
             accountPassword = SecureString(move(iter->substr(AccountPasswordKey->size())));
-            ::SecureZeroMemory((void *) iter->c_str(), iter->size() * sizeof(WCHAR));
         }
         else if(StringUtility::StartsWithCaseInsensitive<wstring>(*iter, FileImageStore::SchemaTag))
         {

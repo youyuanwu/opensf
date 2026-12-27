@@ -9,10 +9,12 @@
 #include "Common/Config.h"
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 #define ONE_MEGABYTE 1024 * 1024
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -193,6 +195,7 @@ struct Cases : FileImageStoreTests
 {
     void TestRemoveRemoteContentNoCache();
     void TestRemoveRemoteContentWithCache();
+    void RemoveFromReadOnlyStore();
     void TestUploadContentWithCache();
     void UploadFromReadOnlyWorkingDirectory();
     void TestUploadContentNoCache();
@@ -356,6 +359,22 @@ void Cases::TestUploadContentWithCache()
 }
 
 #if defined(PLATFORM_UNIX)
+void Cases::RemoveFromReadOnlyStore()
+{
+    InitializeTest();
+    ImageStoreUPtr store;
+    expect(ImageStoreFactory::CreateImageStore(store, StoreRootUri, 1).IsSuccess()) << fatal;
+    auto const path = Path::Combine(*StoreDir, *File1);
+    GenerateFile(path);
+    auto const directory = StringUtility::Utf16ToUtf8(*StoreDir);
+    expect(::chmod(directory.c_str(), 0500) == 0) << fatal;
+    KFinally([&] { ::chmod(directory.c_str(), 0700); });
+    if (::access(directory.c_str(), W_OK) == 0) return; // Privileged users can still unlink.
+
+    expect(store->RemoveRemoteContent(*File1).IsError(ErrorCodeValue::AccessDenied));
+    expect(File::Exists(path));
+}
+
 void Cases::UploadFromReadOnlyWorkingDirectory()
 {
     InitializeTest();
@@ -915,6 +934,7 @@ static const boost::ut::suite<"FileImageStoreTestSuite"> tests = []
     "FileImageStoreTestSuite/TestRemoveRemoteContentWithCache"_test = [] { Cases().TestRemoveRemoteContentWithCache(); };
     "FileImageStoreTestSuite/TestUploadContentWithCache"_test = [] { Cases().TestUploadContentWithCache(); };
 #if defined(PLATFORM_UNIX)
+    "FileImageStoreTestSuite/RemoveFromReadOnlyStore"_test = [] { Cases().RemoveFromReadOnlyStore(); };
     "FileImageStoreTestSuite/UploadFromReadOnlyWorkingDirectory"_test = [] { Cases().UploadFromReadOnlyWorkingDirectory(); };
 #endif
     "FileImageStoreTestSuite/TestUploadContentNoCache"_test = [] { Cases().TestUploadContentNoCache(); };

@@ -24,6 +24,14 @@ int main(int argc, char ** argv)
 
     using namespace boost::ut;
 
+    "SecureEraseClearsOnlyTheRequestedBytes"_test = []
+    {
+        std::array<char16_t, 5> text{u'a', u'b', u'\0', u'\uffff', u'z'};
+        os::secure_erase({});
+        os::secure_erase(std::as_writable_bytes(std::span(text).subspan(1, 3)));
+        expect(text == std::array<char16_t, 5>{u'a', 0, 0, 0, u'z'});
+    };
+
     "EnvironmentSnapshotOwnsItsStrings"_test = []
     {
         std::string key = "OPENSF_UTF8_TEST";

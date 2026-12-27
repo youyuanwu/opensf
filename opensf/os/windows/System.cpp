@@ -7,6 +7,11 @@ import std;
 
 namespace opensf::os
 {
+    void secure_erase(std::span<std::byte> buffer) noexcept
+    {
+        if (!buffer.empty()) ::SecureZeroMemory(buffer.data(), buffer.size());
+    }
+
     std::expected<std::string, std::error_code> fully_qualified_hostname()
     {
         DWORD size = 0;

@@ -10,4 +10,5 @@ export namespace opensf::os
     std::expected<std::uint64_t, std::error_code> physical_memory();
     std::expected<std::chrono::milliseconds, std::error_code> uptime();
     unsigned processor_count() noexcept;
+    void secure_erase(std::span<std::byte> buffer) noexcept;
 }
