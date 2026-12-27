@@ -133,10 +133,6 @@ namespace LeaseLayerApiTest
             foundV4_(false),
             foundV6_(false)
         {
-            ZeroMemory(&socketAddress1_, sizeof(TRANSPORT_LISTEN_ENDPOINT));
-            ZeroMemory(&socketAddress2_, sizeof(TRANSPORT_LISTEN_ENDPOINT));
-            ZeroMemory(&socketAddress6_1_, sizeof(TRANSPORT_LISTEN_ENDPOINT));
-            ZeroMemory(&socketAddress6_2_, sizeof(TRANSPORT_LISTEN_ENDPOINT));
             expect(SetupTest()) << fatal;
         }
 
@@ -211,10 +207,10 @@ namespace LeaseLayerApiTest
             return result;
         }
         
-        TRANSPORT_LISTEN_ENDPOINT socketAddress1_;
-        TRANSPORT_LISTEN_ENDPOINT socketAddress2_;
-        TRANSPORT_LISTEN_ENDPOINT socketAddress6_1_;
-        TRANSPORT_LISTEN_ENDPOINT socketAddress6_2_;
+        TRANSPORT_LISTEN_ENDPOINT socketAddress1_{};
+        TRANSPORT_LISTEN_ENDPOINT socketAddress2_{};
+        TRANSPORT_LISTEN_ENDPOINT socketAddress6_1_{};
+        TRANSPORT_LISTEN_ENDPOINT socketAddress6_2_{};
 
         Common::atomic_long passCount_; 
         Common::atomic_long failCount_;

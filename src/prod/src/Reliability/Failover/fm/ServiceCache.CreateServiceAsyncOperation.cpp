@@ -148,7 +148,7 @@ void ServiceCache::CreateServiceAsyncOperation::OnStart(AsyncOperationSPtr const
 
     if (serviceDescription_.Name != Constants::TombstoneServiceName)
     {
-        healthSequence_ = InterlockedIncrement64(&serviceCache_.healthSequence_) - 1;
+        healthSequence_ = serviceCache_.GetNextHealthSequence();
     }
 
     error = serviceCache_.CreateOrGetLockedService(

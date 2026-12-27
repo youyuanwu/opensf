@@ -12,6 +12,7 @@
 #include "Federation/VoterStore.h"
 #include "Federation/SendMessageAction.h"
 #include "Common/Threadpool.h"
+#include "Common/ThreadRandom.h"
 #include "Common/File.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "ktllogger/KtlLoggerPointers.h"
@@ -805,7 +806,7 @@ Common::TimeSpan VoteManager::CheckBootstrapState(StateMachineActionCollection &
     }
 
     VoteEntry* candidate = nullptr;
-    int startIndex = Random().Next(count_);
+    int startIndex = ThreadRandom::Next(count_);
     for (int i = 0; i < count_; i++)
     {
         int index = (startIndex + i) % count_;

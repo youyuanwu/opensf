@@ -349,7 +349,8 @@ namespace Common
         wstring filePath = Path::Combine(traceFolder, fileName);
 
         size_t propertyBufferSize = sizeof(EVENT_TRACE_PROPERTIES) + sizeof(wchar_t) * (info.SessionName.size() + filePath.size() + 2) + additionalBytes;
-        auto pSessionProperties = unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*>{ (EVENT_TRACE_PROPERTIES*)malloc(propertyBufferSize), free };
+        auto pSessionProperties = unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*>{
+            static_cast<EVENT_TRACE_PROPERTIES *>(std::calloc(1, propertyBufferSize)), free };
         if (NULL == pSessionProperties)
         {
             return pSessionProperties;
@@ -357,7 +358,6 @@ namespace Common
 
         // Reference for below structure : https://msdn.microsoft.com/en-us/library/windows/desktop/aa363784%28v=vs.85%29.aspx
 
-        ZeroMemory(pSessionProperties.get(), propertyBufferSize);
         pSessionProperties->Wnode.BufferSize = static_cast<ULONG>(propertyBufferSize);
         pSessionProperties->Wnode.Flags = WNODE_FLAG_TRACED_GUID;    // to indicate that the structure contains event tracing information.
         pSessionProperties->LogFileMode = enableCircularTraceSession_ ? EVENT_TRACE_FILE_MODE_CIRCULAR : EVENT_TRACE_FILE_MODE_NEWFILE | EVENT_TRACE_FILE_MODE_SEQUENTIAL;    //Automatically switches to a new log file when the file reaches the maximum size.

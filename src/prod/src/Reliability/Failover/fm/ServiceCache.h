@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <atomic>
 
 namespace Reliability
 {
@@ -327,7 +328,7 @@ namespace Reliability
             std::map<ServiceModel::ApplicationIdentifier, ApplicationEntrySPtr> applications_;
 
             FABRIC_SEQUENCE_NUMBER ackedSequence_;
-            FABRIC_SEQUENCE_NUMBER healthSequence_;
+            std::atomic<FABRIC_SEQUENCE_NUMBER> healthSequence_;
             FABRIC_SEQUENCE_NUMBER initialSequence_;
             FABRIC_SEQUENCE_NUMBER invalidateSequence_;
             bool healthInitialized_;

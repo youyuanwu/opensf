@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/File.h"
+#include "Common/ThreadRandom.h"
 #include <cerrno>
 #include <cstdint>
 #include <cstdio>
@@ -2310,7 +2311,7 @@ namespace Common
     {
         std::wstring tempFileName;
         StringWriter writer(tempFileName);
-        writer.Write(rand());
+        writer.Write(ThreadRandom::Next(std::numeric_limits<int>::max()));
         writer.Write("-");
         writer.Write(GetCurrentThreadId());
 

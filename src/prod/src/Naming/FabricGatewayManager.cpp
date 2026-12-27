@@ -13,7 +13,7 @@
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
 #include "Common/Path.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/Socket.h"
 #include "Common/Timer.h"
 #include "Transport/SecurityUtil.h"
@@ -343,8 +343,7 @@ void FabricGatewayManager::CreateCertMonitorTimerIfNeeded()
 
     certMonitorTimer_->SetCancelWait();
 
-    Random r;
-    TimeSpan dueTime = TimeSpan::FromMilliseconds(certMonitorInterval.TotalMilliseconds() * r.NextDouble());
+    TimeSpan dueTime = TimeSpan::FromMilliseconds(certMonitorInterval.TotalMilliseconds() * ThreadRandom::NextDouble());
     certMonitorTimer_->Change(dueTime, certMonitorInterval);
 }
 

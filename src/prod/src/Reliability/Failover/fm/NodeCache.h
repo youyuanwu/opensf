@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <atomic>
 
 namespace Reliability
 {
@@ -213,7 +214,7 @@ namespace Reliability
             Common::atomic_uint64 nodeCount_;
 
             FABRIC_SEQUENCE_NUMBER ackedSequence_;
-            FABRIC_SEQUENCE_NUMBER healthSequence_;
+            std::atomic<FABRIC_SEQUENCE_NUMBER> healthSequence_;
             FABRIC_SEQUENCE_NUMBER initialSequence_;
             FABRIC_SEQUENCE_NUMBER invalidateSequence_;
             bool healthInitialized_;

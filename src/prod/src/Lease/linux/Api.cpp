@@ -412,8 +412,7 @@ Return Value:
 --*/
 
 {
-    LEASING_APPLICATION_REF_COUNT LeasingApplicationRefCount;
-    ZeroMemory(&LeasingApplicationRefCount, sizeof(LEASING_APPLICATION_REF_COUNT));
+    LEASING_APPLICATION_REF_COUNT LeasingApplicationRefCount{};
     BOOL HashTableRegistrationSuccess = FALSE;
 
     //
@@ -816,11 +815,9 @@ Return Value:
     DWORD BytesReturned = 0;
     HRESULT WcharStringResult = E_FAIL;
 
-    CREATE_LEASE_AGENT_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(CREATE_LEASE_AGENT_INPUT_BUFFER_DEVICE_IOCTL));
+    CREATE_LEASE_AGENT_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
-    LEASE_AGENT_BUFFER_DEVICE_IOCTL DeviceIoctlOutputBuffer;
-    ZeroMemory(&DeviceIoctlOutputBuffer, sizeof(LEASE_AGENT_BUFFER_DEVICE_IOCTL));
+    LEASE_AGENT_BUFFER_DEVICE_IOCTL DeviceIoctlOutputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -945,8 +942,7 @@ Return Value:
 {
     DWORD BytesReturned = 0;
 
-    CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL));
+    CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -1189,11 +1185,9 @@ Return Value:
 
     POVERLAPPED_LEASE_LAYER_EXTENSION OverlappedDeviceIoctlRegister = NULL;
 
-    CREATE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlCreateInputBuffer;
-    ZeroMemory(&DeviceIoctlCreateInputBuffer, sizeof(CREATE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL));
+    CREATE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlCreateInputBuffer{};
 
-    LEASING_APPLICATION_BUFFER_DEVICE_IOCTL DeviceIoctlCreateOutputBuffer;
-    ZeroMemory(&DeviceIoctlCreateOutputBuffer, sizeof(LEASING_APPLICATION_BUFFER_DEVICE_IOCTL));
+    LEASING_APPLICATION_BUFFER_DEVICE_IOCTL DeviceIoctlCreateOutputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -1388,8 +1382,7 @@ Return Value:
 {
     DWORD BytesReturned = 0;
 
-    UNREGISTER_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(UNREGISTER_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL));
+    UNREGISTER_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -1484,11 +1477,9 @@ Return Value:
     DWORD BytesReturned = 0;
     size_t WcharLength = 0;
 
-    ESTABLISH_LEASE_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlEstablishInputBuffer;
-    ZeroMemory(&DeviceIoctlEstablishInputBuffer, sizeof(ESTABLISH_LEASE_INPUT_BUFFER_DEVICE_IOCTL));
+    ESTABLISH_LEASE_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlEstablishInputBuffer{};
 
-    ESTABLISH_LEASE_OUTPUT_BUFFER_DEVICE_IOCTL DeviceIoctlEstablishOutputBuffer;
-    ZeroMemory(&DeviceIoctlEstablishOutputBuffer, sizeof(ESTABLISH_LEASE_OUTPUT_BUFFER_DEVICE_IOCTL));
+    ESTABLISH_LEASE_OUTPUT_BUFFER_DEVICE_IOCTL DeviceIoctlEstablishOutputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -1608,8 +1599,7 @@ Return Value:
     HRESULT WcharStringResult = E_FAIL;
     size_t WcharLength = 0;
 
-    TERMINATE_LEASE_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(TERMINATE_LEASE_BUFFER_DEVICE_IOCTL));
+    TERMINATE_LEASE_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -1694,10 +1684,8 @@ Return Value:
 {
     DWORD BytesReturned = 0;
 
-    GET_LEASING_APPLICATION_EXPIRATION_INPUT_BUFFER DeviceIoctlGetTTLInputBuffer;
-    ZeroMemory(&DeviceIoctlGetTTLInputBuffer, sizeof(GET_LEASING_APPLICATION_EXPIRATION_INPUT_BUFFER));
-    GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER DeviceIoctlGetTTLOutputBuffer;
-    ZeroMemory(&DeviceIoctlGetTTLOutputBuffer, sizeof(GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER));
+    GET_LEASING_APPLICATION_EXPIRATION_INPUT_BUFFER DeviceIoctlGetTTLInputBuffer{};
+    GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER DeviceIoctlGetTTLOutputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -1804,8 +1792,7 @@ Return Value:
 {
     DWORD BytesReturned = 0;
 
-    GLOBAL_LEASE_EXPIRATION_INPUT_BUFFER DeviceIoctlGlobalLeaseInputBuffer;
-    ZeroMemory(&DeviceIoctlGlobalLeaseInputBuffer, sizeof(GLOBAL_LEASE_EXPIRATION_INPUT_BUFFER));
+    GLOBAL_LEASE_EXPIRATION_INPUT_BUFFER DeviceIoctlGlobalLeaseInputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -1859,11 +1846,9 @@ GetRemoteLeaseExpirationTime(
     HRESULT WcharStringResult = E_FAIL;
     DWORD BytesReturned = 0;
 
-    REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeInputBuffer;
-    ZeroMemory(&DeviceIoctlGetRemoteExpirationTimeInputBuffer, sizeof(REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER));
+    REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeInputBuffer{};
 
-    REMOTE_LEASE_EXPIRATION_RESULT_OUTPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeOutputBuffer;
-    ZeroMemory(&DeviceIoctlGetRemoteExpirationTimeOutputBuffer, sizeof(REMOTE_LEASE_EXPIRATION_RESULT_OUTPUT_BUFFER));
+    REMOTE_LEASE_EXPIRATION_RESULT_OUTPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeOutputBuffer{};
 
     DeviceIoctlGetRemoteExpirationTimeInputBuffer.LeasingApplicationHandle = LeasingApplication;
     WcharStringResult = StringCchCopy(
@@ -1931,8 +1916,7 @@ Return Value:
 {
     DWORD BytesReturned = 0;
 
-    ARBITRATION_RESULT_INPUT_BUFFER DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(ARBITRATION_RESULT_INPUT_BUFFER));
+    ARBITRATION_RESULT_INPUT_BUFFER DeviceIoctlInputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -2015,8 +1999,7 @@ Return Value:
 {
     DWORD BytesReturned = 0;
 
-    REMOTE_CERT_VERIFY_CALLBACK_OPERATION_INPUT_BUFFER DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(REMOTE_CERT_VERIFY_CALLBACK_OPERATION_INPUT_BUFFER));
+    REMOTE_CERT_VERIFY_CALLBACK_OPERATION_INPUT_BUFFER DeviceIoctlInputBuffer{};
 
     LeaseLayerEvents.SendCertVerifyResultToKernel((LONGLONG)RemoteCertVerifyCallbackOperation, verifyResult);
 
@@ -2067,8 +2050,7 @@ UpdateSecuritySettings(
     DWORD BytesReturned = 0;
     HRESULT WcharStringResult = E_FAIL;
 
-    UPDATE_SECURITY_SETTINGS_INPUT_BUFFER updateSecuritySettingsInputBuffer;
-    ZeroMemory(&updateSecuritySettingsInputBuffer, sizeof(UPDATE_SECURITY_SETTINGS_INPUT_BUFFER));
+    UPDATE_SECURITY_SETTINGS_INPUT_BUFFER updateSecuritySettingsInputBuffer{};
 
     //
     // Check to see if the user mode lease layer 
@@ -2212,8 +2194,7 @@ Return Value:
 {
     DWORD BytesReturned = 0;
 
-    BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL));
+    BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
     //
     // Check to see if the user mode lease layer has been successfully initialized.
@@ -2309,8 +2290,7 @@ Return Value:
         return ret;
     }
 
-    UPDATE_LEASE_DURATION_INPUT_BUFFER DeviceIoctlUpdateLeaseDurationInputBuffer;
-    ZeroMemory(&DeviceIoctlUpdateLeaseDurationInputBuffer, sizeof(UPDATE_LEASE_DURATION_INPUT_BUFFER));
+    UPDATE_LEASE_DURATION_INPUT_BUFFER DeviceIoctlUpdateLeaseDurationInputBuffer{};
 
     DeviceIoctlUpdateLeaseDurationInputBuffer.LeaseAgentHandle = LeaseAgentHandle;
 
@@ -2352,11 +2332,9 @@ Routine Description: Retrieve the existing lease relationship duration from driv
 {
     DWORD BytesReturned = 0;
     // Reuse the block lease connection buffer
-    BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL DeviceIoctlQueryDurationInputBuffer;
-    ZeroMemory(&DeviceIoctlQueryDurationInputBuffer, sizeof(BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL));
+    BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL DeviceIoctlQueryDurationInputBuffer{};
     // Reuse the get lease application expiration output buffer
-    GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER DeviceIoctlQueryDurationOutputBuffer;
-    ZeroMemory(&DeviceIoctlQueryDurationOutputBuffer, sizeof(GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER));
+    GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER DeviceIoctlQueryDurationOutputBuffer{};
 
     if (!IsLeaseLayerInitialized())
     {
@@ -2442,8 +2420,7 @@ Call GetLastError to retrieve the actual error that occured.
 
 {
     DWORD BytesReturned = 0;
-    TRANSPORT_BEHAVIOR_BUFFER DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(TRANSPORT_BEHAVIOR_BUFFER));
+    TRANSPORT_BEHAVIOR_BUFFER DeviceIoctlInputBuffer{};
 
     DeviceIoctlInputBuffer.BlockingType = BlockingType;
     //
@@ -2531,8 +2508,7 @@ Call GetLastError to retrieve the actual error that occured.
 {
     DWORD BytesReturned = 0;
 
-    TRANSPORT_BEHAVIOR_BUFFER DeviceIoctlInputBuffer;
-    ZeroMemory(&DeviceIoctlInputBuffer, sizeof(TRANSPORT_BEHAVIOR_BUFFER));
+    TRANSPORT_BEHAVIOR_BUFFER DeviceIoctlInputBuffer{};
 
     int i = 0;
     for (; i < alias.size(); ++i)

@@ -11,7 +11,7 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/FabricComponent.h"
 #include "Common/FileChangeMonitor.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
 
@@ -146,7 +146,6 @@ void MonitoredConfigSettingsConfigStore::Initialize()
 
 ErrorCode MonitoredConfigSettingsConfigStore::LoadConfigSettings_WithRetry(__out ConfigSettings & settings)
 {
-    Random rand;
     ErrorCode lastError = ErrorCode(ErrorCodeValue::OperationFailed);
 
     for(int i = 0; i < MonitoredConfigSettingsConfigStore::MaxRetryCount; i++)
@@ -164,7 +163,7 @@ ErrorCode MonitoredConfigSettingsConfigStore::LoadConfigSettings_WithRetry(__out
         else
         {
             lastError.Overwrite(error);
-            std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(MonitoredConfigSettingsConfigStore::MaxRetryIntervalInMillis)));
+            std::this_thread::sleep_for(std::chrono::milliseconds(ThreadRandom::Next(MonitoredConfigSettingsConfigStore::MaxRetryIntervalInMillis)));
         }
     }
 

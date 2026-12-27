@@ -6,6 +6,7 @@
 #include "Common/StringUtility.h"
 #include <algorithm>
 #include <cstring>
+#include <iterator>
 #include <locale>
 #include <sstream>
 #include <string>
@@ -18,7 +19,7 @@
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ParameterValidator.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
 #include "Common/Throw.h"
@@ -103,15 +104,15 @@ namespace Common
 
     void StringUtility::GenerateRandomString(int length, wstring & randomString)
     {
-        wstring allowedChars =
+        static constexpr wchar_t allowedChars[] =
             L"0123456789"
             L"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
             L"abcdefghijklmnopqrstuvwxyz";
 
-        size_t numberOfPossibilities = allowedChars.length();
+        constexpr size_t numberOfPossibilities = std::size(allowedChars) - 1;
         for (int i = 0; i < length; ++i)
         {
-            randomString += allowedChars[Random().Next() % numberOfPossibilities];
+            randomString += allowedChars[ThreadRandom::Next(numberOfPossibilities)];
         }
     }
 

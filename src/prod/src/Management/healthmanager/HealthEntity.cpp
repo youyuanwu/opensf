@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "HealthCacheTypes.h"
+#include "Common/ThreadRandom.h"
 #include "ServiceModel/QueryResponseTypes.h"
 
 import std;
@@ -1047,7 +1048,7 @@ bool HealthEntity::ShouldCheckConsistencyBetweenMemoryAndStore(Common::ActivityI
         return true;
     }
 
-    auto randomizedTime = TimeSpan::FromMilliseconds(min + diff * (static_cast<double>(rand()) / RAND_MAX));
+    auto randomizedTime = TimeSpan::FromMilliseconds(min + diff * ThreadRandom::NextDouble());
     if (elapsed >= randomizedTime)
     {
         HealthManagerReplica::WriteNoise(

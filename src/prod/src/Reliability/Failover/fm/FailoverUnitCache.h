@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <atomic>
 
 namespace Reliability
 {
@@ -42,7 +43,7 @@ namespace Reliability
             private:
                 FailoverUnitCache const& cache_;
                 std::vector<FailoverUnitId> shuffleTable_;
-                LONG index_;
+                std::atomic<LONG> index_;
                 Common::TimeSpan timeout_;
                 bool executeStateMachine_;
             };
@@ -144,7 +145,7 @@ namespace Reliability
             FMServiceLookupTable serviceLookupTable_;
             int64 savedLookupVersion_;
 
-            FABRIC_SEQUENCE_NUMBER healthSequence_;
+            std::atomic<FABRIC_SEQUENCE_NUMBER> healthSequence_;
             FABRIC_SEQUENCE_NUMBER initialSequence_;
             FABRIC_SEQUENCE_NUMBER ackedSequence_;
             FABRIC_SEQUENCE_NUMBER invalidateSequence_;

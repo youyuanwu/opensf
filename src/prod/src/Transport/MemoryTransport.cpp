@@ -7,7 +7,7 @@ module;
 
 #include <queue>
 #include "Common/FormatHandler.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/Socket.h"
 #include "Common/Threadpool.h"
 #include "Common/Utility.h"
@@ -222,13 +222,11 @@ ErrorCode MemoryTransport::Start(bool)
     shared_ptr<MemoryTransport> transport;
     if (StringUtility::EndsWith<wstring>(this->name_, L":0"))
     {
-        Random random;
-
         this->name_ = this->name_.substr(0, this->name_.size() - 2);
         wstring name;
         do
         {
-            int port = random.Next(25536) + 40000;
+            int port = ThreadRandom::Next(25536) + 40000;
             name = wformatString("{0}:{1}", this->name_, port);
         } while (transportTable->Contains(name));
         this->name_ = name;

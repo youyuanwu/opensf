@@ -5,6 +5,7 @@
 
 #include "DnsServiceTypes.h"
 #include "DnsResolveOp.h"
+#include "Common/ThreadRandom.h"
 
 import std;
 
@@ -489,21 +490,9 @@ void DnsResolveOp::Shuffle(
     __inout KArray<KString::SPtr>& arr
 )
 {
-    ULONG count = arr.Count();
-    if (count < 2)
+    if (arr.Count() > 1)
     {
-        return;
-    }
-
-    for (ULONG i = count - 1; i > 0; i--)
-    {
-        // Pick a random index from [0, i]
-        int j = rand() % (i + 1);
-
-        // Swap i and j
-        KString::SPtr spTmp = arr[i];
-        arr[i] = arr[j];
-        arr[j] = spTmp;
+        std::shuffle(arr.begin(), arr.end(), Common::ThreadRandom::Engine());
     }
 }
 

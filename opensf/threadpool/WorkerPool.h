@@ -29,4 +29,6 @@ namespace opensf
         struct impl;
         std::unique_ptr<impl> impl_;
     };
+
+    worker_pool & common_worker_pool();
 }

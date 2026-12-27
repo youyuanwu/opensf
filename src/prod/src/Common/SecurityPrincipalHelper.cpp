@@ -23,8 +23,7 @@ StringLiteral const TraceSecurityPrincipalHelper("SecurityPrincipalHelper");
 #if !defined(PLATFORM_UNIX)
 ErrorCode SecurityPrincipalHelper::AddMemberToLocalGroup(wstring const & parentGroup, wstring const & memberToAdd)
 {
-    LOCALGROUP_MEMBERS_INFO_3 groupMembership;
-    ::ZeroMemory(&groupMembership, sizeof(groupMembership));
+    LOCALGROUP_MEMBERS_INFO_3 groupMembership{};
     groupMembership.lgrmi3_domainandname = const_cast<LPWSTR>(memberToAdd.c_str());
 
     NET_API_STATUS nStatus = ::NetLocalGroupAddMembers(
@@ -65,8 +64,7 @@ ErrorCode SecurityPrincipalHelper::AddMemberToLocalGroup(wstring const & parentG
 
 ErrorCode SecurityPrincipalHelper::RemoveMemberFromLocalGroup(std::wstring const & parentGroupAccountName, std::wstring const & memberToRemoveAccountName)
 {
-    LOCALGROUP_MEMBERS_INFO_3 groupMembership;
-    ::ZeroMemory(&groupMembership, sizeof(groupMembership));
+    LOCALGROUP_MEMBERS_INFO_3 groupMembership{};
     groupMembership.lgrmi3_domainandname = const_cast<LPWSTR>(memberToRemoveAccountName.c_str());
 
     NET_API_STATUS nStatus = ::NetLocalGroupDelMembers(
@@ -108,8 +106,7 @@ ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupNam
     DWORD totalEntries = 0;
     for (auto iter = membersToSet.begin(); iter != membersToSet.end(); iter++)
     {
-        LOCALGROUP_MEMBERS_INFO_0 memberInfo;
-        ::ZeroMemory(&memberInfo, sizeof(memberInfo));
+        LOCALGROUP_MEMBERS_INFO_0 memberInfo{};
         memberInfo.lgrmi0_sid = *iter;
         members.push_back(memberInfo);
         totalEntries++;
@@ -133,8 +130,7 @@ ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupNam
 #if !defined(PLATFORM_UNIX)
 ErrorCode SecurityPrincipalHelper::CreateUserAccount(wstring const & accountName, wstring const & password, wstring const & comment)
 {
-    USER_INFO_4 userInfo;
-    ::ZeroMemory(&userInfo, sizeof(userInfo));
+    USER_INFO_4 userInfo{};
     userInfo.usri4_name = const_cast<LPWSTR>(accountName.c_str());
     userInfo.usri4_password = const_cast<LPWSTR>(password.c_str());
     userInfo.usri4_comment = const_cast<LPWSTR>(comment.c_str());
@@ -532,8 +528,7 @@ ErrorCode SecurityPrincipalHelper::GetUserComment(std::wstring const & accountNa
 ErrorCode SecurityPrincipalHelper::UpdateUserComment(wstring const & accountName, wstring const & comment)
 {
     DWORD errorIndex;
-    USER_INFO_1007  commentUserInfo;
-    ::ZeroMemory(&commentUserInfo, sizeof(commentUserInfo));
+    USER_INFO_1007 commentUserInfo{};
     commentUserInfo.usri1007_comment = const_cast<LPWSTR>(comment.c_str());
     NET_API_STATUS nStatus = NetUserSetInfo(
         NULL /*serverName*/,
@@ -565,8 +560,7 @@ ErrorCode SecurityPrincipalHelper::UpdateUserComment(wstring const & accountName
 ErrorCode SecurityPrincipalHelper::UpdateGroupComment(wstring const & accountName, wstring const & comment)
 {
     DWORD errorIndex;
-    LOCALGROUP_INFO_1002 commentGroupInfo;
-    ::ZeroMemory(&commentGroupInfo, sizeof(commentGroupInfo));
+    LOCALGROUP_INFO_1002 commentGroupInfo{};
     commentGroupInfo.lgrpi1002_comment = const_cast<LPWSTR>(comment.c_str());
     NET_API_STATUS nStatus = NetLocalGroupSetInfo(
         NULL /*serverName*/,

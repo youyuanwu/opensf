@@ -3292,6 +3292,12 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleToNoneOnDeletedStateProvidersAsync(
     co_return status;
 }
 
+static ULONGLONG ElapsedMilliseconds(std::chrono::steady_clock::time_point start) noexcept
+{
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now() - start).count();
+}
+
 // Closes all state providers: (Active & TransientDeleted) +  Deleted state providers.
 //
 // This is an operation that is called as part of OnServiceCloseTask.
@@ -3309,7 +3315,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
 {
     NTSTATUS status = STATUS_SUCCESS;
 
-    ULONGLONG time = KNt::GetTickCount64();
+    auto const start = std::chrono::steady_clock::now();
 
     // Note: We cannot assert that there are no transient state providers.
     // This is because Unlock is not tracked in Logging Replicator, which means it may come after CloseAsync/Abort.
@@ -3325,7 +3331,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
             ReplicaId,
             -1,
             -1,
-            KNt::GetTickCount64() - time,
+            ElapsedMilliseconds(start),
             awaitables.Status());
         co_return awaitables.Status();
     }
@@ -3340,7 +3346,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
             ReplicaId,
             -1,
             -1,
-            KNt::GetTickCount64() - time,
+            ElapsedMilliseconds(start),
             status);
         co_return status;
     }
@@ -3354,7 +3360,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
             ReplicaId,
             activeStateProviders->Count(),
             -1,
-            KNt::GetTickCount64() - time,
+            ElapsedMilliseconds(start),
             status);
         co_return status;
     }
@@ -3379,7 +3385,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
             ReplicaId,
             activeStateProviders->Count(),
             deletedStateProviders->Count(),
-            KNt::GetTickCount64() - time,
+            ElapsedMilliseconds(start),
             status);
         co_return status;
     }
@@ -3392,7 +3398,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
             ReplicaId,
             activeStateProviders->Count(),
             deletedStateProviders->Count(),
-            KNt::GetTickCount64() - time,
+            ElapsedMilliseconds(start),
             status);
         co_return status;
     }
@@ -3417,7 +3423,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
         ReplicaId,
         activeStateProviders->Count(),
         deletedStateProviders->Count(),
-        KNt::GetTickCount64() - time,
+        ElapsedMilliseconds(start),
         status);
     co_return status;
 }
@@ -3429,8 +3435,7 @@ void StateManager::AbortStateProviders() noexcept
     LONG64 activeCount = -1;
     LONG64 deletedCount = -1;
 
-    // Note that 1 tick is 1 ms.
-    ULONGLONG time = KNt::GetTickCount64();
+    auto const start = std::chrono::steady_clock::now();
 
     // Note: We cannot assert that there are no transient state providers.
     // This is because Unlock is not tracked in Logging Replicator, which means it may come after CloseAsync/Abort.
@@ -3462,7 +3467,7 @@ void StateManager::AbortStateProviders() noexcept
         ReplicaId,
         activeCount,
         deletedCount,
-        KNt::GetTickCount64() - time);
+        ElapsedMilliseconds(start));
 }
 
 Awaitable<NTSTATUS> StateManager::RecoverStateProvidersAsync(

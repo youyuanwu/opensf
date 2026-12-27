@@ -10,7 +10,7 @@
 #include "client/HealthReportingTypes.h"
 #include "StoreTypes.h"
 #include "LoadTypes.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/SequenceNumber.h"
 #include "ServiceModel/HealthAttributeNames.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
@@ -167,7 +167,7 @@ void BackgroundManager::CreateThreadContexts()
         count++;
     }
 
-    int r = Random().Next(count);
+    int r = ThreadRandom::Next(count);
     if (r < static_cast<int>(contexts.size()))
     {
         AddThreadContext(move(contexts[r]));

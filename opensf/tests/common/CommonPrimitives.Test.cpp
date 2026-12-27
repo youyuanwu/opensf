@@ -2,14 +2,19 @@
 #include <winbase.h>
 #include "Common/Bique.h"
 #include "Common/ComUnknownBase.h"
+#include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/IntrusivePtr.h"
 #include "Common/PerformanceCounterData.h"
+#include "Common/Random.h"
 #include "Common/RwLock.h"
 #include "Common/SequenceNumber.h"
+#include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
+#include "Common/ThreadRandom.h"
 #include "Common/TimeSpan.h"
+#include "Common/WaitHandle.h"
 #include "../../threadpool/WorkerPool.h"
 
 import boost.ut;
@@ -103,6 +108,18 @@ int main()
         expect(eq(Threadpool::ActiveCallbackCount(), before));
     };
 
+    "QueuedPostRunsOnACountedWorker"_test = []
+    {
+        auto ran = std::make_shared<std::promise<bool>>();
+        auto result = ran->get_future();
+        Threadpool::Post([ran, caller = std::this_thread::get_id()]
+        {
+            ran->set_value(std::this_thread::get_id() != caller && Threadpool::ActiveCallbackCount() > 0);
+        });
+        expect(result.wait_for(5s) == std::future_status::ready) << fatal;
+        expect(result.get());
+    };
+
     "ConcurrentPerformanceUpdatesUseRegisteredStorage"_test = []
     {
         PerformanceCounterData counter{0};
@@ -138,6 +155,40 @@ int main()
         expect(eq(buffer.destroyed, 0));
         buffer.Release();
         expect(eq(buffer.destroyed, 1));
+    };
+
+    "UnseededChoicesRespectBoundsAndDoNotAdvanceReplay"_test = []
+    {
+        Random replay(42);
+        expect(eq(ThreadRandom::Next(0), 0));
+        expect(eq(ThreadRandom::Next(1u), 0u));
+        for (int i = 0; i < 32; ++i)
+        {
+            auto const index = ThreadRandom::Next(7);
+            auto const fraction = ThreadRandom::NextDouble();
+            expect(index >= 0 && index < 7);
+            expect(fraction >= 0 && fraction < 1);
+        }
+        expect(eq(replay.Next(), 1434747710));
+    };
+
+    "ClockConversionsPreserveFileTimeAndRawLeaseTicks"_test = []
+    {
+        using namespace std::chrono;
+        auto const before = system_clock::now();
+        auto const now = DateTime::Now();
+        auto const after = system_clock::now();
+        DateTime const unixEpoch(116444736000000000LL);
+        auto const elapsed = (now - unixEpoch).Ticks;
+        expect(elapsed >= floor<microseconds>(before.time_since_epoch()).count() * 10);
+        expect(elapsed <= floor<microseconds>(after.time_since_epoch()).count() * 10);
+
+        auto const start = Stopwatch::GetTimestamp();
+        auto const ticks = Stopwatch::Now().Ticks;
+        auto const finish = Stopwatch::GetTimestamp();
+        expect(ticks >= start / 100 && ticks <= finish / 100);
+        expect(eq(Stopwatch::ConvertTicksToMicroseconds(199), 19));
+        expect(eq(Stopwatch::ConvertTicksToMilliseconds(int64{-19999}), -1));
     };
 
     "ConcurrentSequenceNumbersAreUniqueAndIncreasing"_test = []
@@ -226,6 +277,34 @@ int main()
         first.join();
         second.join();
         expect(eq(value, 2000)) << fatal;
+    };
+
+    "CloseReleasesEveryAutoResetWaiter"_test = []
+    {
+        AutoResetEvent event;
+        std::latch ready(2);
+        auto wait = [&]
+        {
+            ready.count_down();
+            return event.WaitOne(TimeSpan::MaxValue);
+        };
+        auto first = std::async(std::launch::async, wait);
+        auto second = std::async(std::launch::async, wait);
+        ready.wait();
+        event.Close();
+        expect(first.get() && second.get());
+        expect(event.WaitOne(0));
+    };
+
+    "SwapTransfersPendingAutoResetSignal"_test = []
+    {
+        AutoResetEvent first(true);
+        AutoResetEvent second;
+        first.swap(second);
+        second.swap(second);
+        expect(!first.WaitOne(0));
+        expect(second.WaitOne(0));
+        expect(!second.WaitOne(0));
     };
 
     "ConditionWaitReturnsWithCallerLockHeld"_test = []

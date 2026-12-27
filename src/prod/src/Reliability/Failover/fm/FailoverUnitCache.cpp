@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <random>
 #include "CacheTypes.h"
 #include "ManagerTypes.h"
 #include "QueueTypes.h"
@@ -12,7 +11,7 @@
 #include "StoreTypes.h"
 #include "LoadTypes.h"
 #include "client/HealthReportingTypes.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/TraceEventWriter.h"
 #include "Reliability/LoadBalancing/FailoverUnitDescription.h"
 #include "TraceEnums.h"
@@ -92,7 +91,7 @@ FailoverUnitCache::Visitor::Visitor(FailoverUnitCache const& cache,
 
     if (randomAccess)
     {
-        std::shuffle(shuffleTable_.begin(), shuffleTable_.end(), std::mt19937(Random().Next()));
+        std::shuffle(shuffleTable_.begin(), shuffleTable_.end(), ThreadRandom::Engine());
     }
 }
 
@@ -113,7 +112,7 @@ LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext()
 LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext(__out bool & result, FailoverUnitId & failoverUnitId)
 {
     size_t index;
-    while ((index = static_cast<size_t>(InterlockedIncrement(&index_))) < shuffleTable_.size())
+    while ((index = static_cast<size_t>(++index_)) < shuffleTable_.size())
     {
         failoverUnitId = shuffleTable_[index];
 
@@ -143,7 +142,7 @@ LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext(__out bool & result, 
 /// </summary>
 void FailoverUnitCache::Visitor::Reset()
 {
-    InterlockedExchange(&index_, -1);
+    index_.store(-1);
 }
 
 FailoverUnitCache::FailoverUnitCache(
@@ -165,12 +164,13 @@ FailoverUnitCache::FailoverUnitCache(
     invalidateSequence_(0),
     healthInitialized_(false)
 {
+    FABRIC_SEQUENCE_NUMBER nextSequence = 0;
     int64 plbElapsedMilliseconds;
     for (size_t i = 0; i < failoverUnits.size(); i++)
     {
-        if (failoverUnits[i]->HealthSequence >= healthSequence_)
+        if (failoverUnits[i]->HealthSequence >= nextSequence)
         {
-            healthSequence_ = failoverUnits[i]->HealthSequence + 1;
+            nextSequence = failoverUnits[i]->HealthSequence + 1;
         }
 
         if (!failoverUnits[i]->IsOrphaned)
@@ -182,16 +182,17 @@ FailoverUnitCache::FailoverUnitCache(
         failoverUnits_.insert(make_pair(failoverUnitId, make_shared<FailoverUnitCacheEntry>(fm_, move(failoverUnits[i]))));
     }
 
-    fm_.InBuildFailoverUnitCacheObj.InitializeHealthSequence(healthSequence_);
+    fm_.InBuildFailoverUnitCacheObj.InitializeHealthSequence(nextSequence);
+    healthSequence_.store(nextSequence);
 
     // Currently we only need health report from FM, not FMM.
     if (!fm.IsMaster)
     {
-        initialSequence_ = healthSequence_;
+        initialSequence_ = nextSequence;
 
         fm.HealthClient->HealthPreInitialize(*ServiceModel::Constants::HealthReportFMSource, FABRIC_HEALTH_REPORT_KIND::FABRIC_HEALTH_REPORT_KIND_PARTITION, fm_.PreOpenFMServiceEpoch.DataLossVersion);
 
-        fm.WriteInfo(TraceFTCache, "Loaded health sequence: {0}", healthSequence_);
+        fm.WriteInfo(TraceFTCache, "Loaded health sequence: {0}", initialSequence_);
     }
 }
 
@@ -250,7 +251,7 @@ void FailoverUnitCache::InsertFailoverUnitInCache(FailoverUnitUPtr && failoverUn
 
 FABRIC_SEQUENCE_NUMBER FailoverUnitCache::GetHealthSequence()
 {
-    return InterlockedIncrement64(&healthSequence_) - 1;
+    return healthSequence_.fetch_add(1);
 }
 
 void FailoverUnitCache::PreUpdateFailoverUnit(
@@ -784,19 +785,14 @@ void FailoverUnitCache::AddThreadContexts()
 
         invalidateSequence_ = initialSequence_ = progress;
 
-        FABRIC_SEQUENCE_NUMBER currentSequence = healthSequence_;
+        FABRIC_SEQUENCE_NUMBER currentSequence = healthSequence_.load();
         while (currentSequence < progress)
         {
-            FABRIC_SEQUENCE_NUMBER last = InterlockedCompareExchange64(&healthSequence_, progress, currentSequence);
-            if (last == currentSequence)
+            if (healthSequence_.compare_exchange_weak(currentSequence, progress))
             {
                 fm_.WriteWarning(TraceFTCache, "Updating sequence from {0} to {1}",
                     currentSequence, progress);
                 break;
-            }
-            else
-            {
-                currentSequence = last;
             }
         }
     }

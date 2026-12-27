@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <algorithm>
+#include <chrono>
 #include "pal.h"
 #include "util/pal_string_util.h"
 #include <atomic>
@@ -25,17 +26,7 @@ using namespace Pal;
 //LINUXTODO move exitProcessCalled to libFabricCommon.so to truly avoid racing calls to exit()
 static std::atomic_flag exitProcessCalled{};
 
-typedef enum _TimeConversionConstants
-{
-    tccSecondsToMillieSeconds       = 1000,         // 10^3
-    tccSecondsToMicroSeconds        = 1000000,      // 10^6
-    tccSecondsToNanoSeconds         = 1000000000,   // 10^9
-    tccMillieSecondsToMicroSeconds  = 1000,         // 10^3
-    tccMillieSecondsToNanoSeconds   = 1000000,      // 10^6
-    tccMicroSecondsToNanoSeconds    = 1000,         // 10^3
-    tccSecondsTo100NanoSeconds      = 10000000,     // 10^7
-    tccMicroSecondsTo100NanoSeconds = 10            // 10^1
-} TimeConversionConstants;
+static constexpr auto tccSecondsToNanoSeconds = std::chrono::nanoseconds::period::den;
 
 static bool isquote(char c)
 {
@@ -638,17 +629,8 @@ ULONGLONG
 PALAPI
 GetTickCount64(VOID)
 {
-    ULONGLONG retval = 0;
-
-    struct timespec ts;
-    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
-    {
-        goto EXIT;
-    }
-    retval = ((ULONGLONG)ts.tv_sec * tccSecondsToMillieSeconds) + (ts.tv_nsec / tccMillieSecondsToNanoSeconds);
-
-EXIT:
-    return retval;
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
 PALIMPORT
@@ -662,13 +644,13 @@ QueryPerformanceCounter(
 
     if (clock_gettime(CLOCK_MONOTONIC_RAW, &ts) != 0)
     {
-        std::string err = "clock_gettime(CLOCK_MONOTONIC) failed with error code ";
+        std::string err = "clock_gettime(CLOCK_MONOTONIC_RAW) failed with error code ";
         err += std::to_string(errno);
         ASSERT(err.c_str());
         return FALSE;
     }
 
-    lpPerformanceCount->QuadPart = (LONGLONG)ts.tv_sec * tccSecondsToNanoSeconds + (LONGLONG)ts.tv_nsec;
+    lpPerformanceCount->QuadPart = (chrono::seconds(ts.tv_sec) + chrono::nanoseconds(ts.tv_nsec)).count();
 
     return TRUE;
 }

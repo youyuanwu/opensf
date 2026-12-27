@@ -253,9 +253,8 @@ ErrorCode NIMIPv4AllocationPool::GetScalarFromIpAddress(const std::wstring ipStr
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    ::sockaddr address;
+    ::sockaddr address{};
     int size = sizeof(address);
-    ::ZeroMemory(&address, size);
 
     int wsaError = ::WSAStringToAddressW(const_cast<LPWSTR>(ipStr.c_str()), AF_INET, nullptr, &address, &size);
 
@@ -283,9 +282,7 @@ ErrorCode NIMIPv4AllocationPool::GetScalarFromIpAddress(const std::wstring ipStr
 std::wstring NIMIPv4AllocationPool::GetIpString(uint scalar)
 {
     std::wstring ipString;
-    ::sockaddr address;
-    int size = sizeof(address);
-    ::ZeroMemory(&address, size);
+    ::sockaddr address{};
 
     struct sockaddr_in *sin = (struct sockaddr_in *) &address;
 #if defined(PLATFORM_UNIX)

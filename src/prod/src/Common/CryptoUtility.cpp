@@ -29,7 +29,7 @@
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/Path.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/RwLock.h"
 #include "Common/SecureString.h"
 #include "Common/SecurityConfig.h"
@@ -283,7 +283,7 @@ void CrlOfflineErrCache::AddError(Thumbprint const & cert, CertContext const* ce
 
             if (cache_.size() > config.CrlOfflineErrCacheCapacity)
             {
-                shouldReport = (Random().NextDouble() < 0.1); //throttle on reporting
+                shouldReport = (ThreadRandom::NextDouble() < 0.1); //throttle on reporting
 
                 auto oldest = cache_.cbegin();
                 auto it = ++(cache_.cbegin());
@@ -399,7 +399,7 @@ void CrlOfflineErrCache::RecheckCrl(Thumbprint const & thumbprint, ErrorRecord c
         Trace.WriteInfo(CrlOffline::Trace, "RecheckCrl: now = {0}, testEndTime_ = {1}", now, testEndTime_);
         if ((testStartTime_ <= now) && (now <= testEndTime_))
         {
-            if (config.CrlOfflineProbability <= Random().NextDouble())
+            if (config.CrlOfflineProbability <= ThreadRandom::NextDouble())
             {
                 TryRemoveError(thumbprint, errorRecord.certChainFlagsUsed_);
                 return;
@@ -501,7 +501,7 @@ void CrlOfflineErrCache::Test_CheckCrl(uint certChainFlags, uint & errorStatus)
         return;
     }
 
-    if (Random().NextDouble() < config.CrlOfflineProbability)
+    if (ThreadRandom::NextDouble() < config.CrlOfflineProbability)
     {
 #ifdef PLATFORM_UNIX
         errorStatus = X509_V_ERR_UNABLE_TO_GET_CRL;
@@ -3041,8 +3041,7 @@ ErrorCode CryptoUtility::GenerateRandomString(_Out_ SecureString & password)
         return ErrorCode::FromWin32Error(::GetLastError());
     }
 
-    BYTE pwdByte[RANDOM_STRING_LENGTH];
-    ::ZeroMemory(pwdByte, RANDOM_STRING_LENGTH);
+    BYTE pwdByte[RANDOM_STRING_LENGTH]{};
 
     if (!::CryptGenRandom(hCryptProv, RANDOM_STRING_LENGTH, pwdByte))
     {
@@ -3102,8 +3101,7 @@ ErrorCode CryptoUtility::CreateCertFromKey(
 
     if (!error.IsSuccess())  { return error; }
 
-    CRYPT_KEY_PROV_INFO kpi;
-    ZeroMemory(&kpi, sizeof(kpi));
+    CRYPT_KEY_PROV_INFO kpi{};
     kpi.pwszContainerName =  (LPWSTR)(containerName.c_str());
     kpi.dwProvType = PROV_RSA_FULL;
     kpi.dwKeySpec = AT_KEYEXCHANGE;

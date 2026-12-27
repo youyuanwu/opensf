@@ -11,6 +11,7 @@
 #include "client/HealthReportingTypes.h"
 #include "QueueTypes.h"
 #include "Common/MoveUPtr.h"
+#include "Common/ThreadRandom.h"
 #include "Reliability/Failover/common/NodeActivateRequestMessageBody.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"
 #include "Reliability/LoadBalancing/NodeDescription.h"
@@ -57,11 +58,11 @@ NodeCache::NodeCache(
     // Currently we only need health report from FM, not FMM.
     if (!fm.IsMaster)
     {
-        initialSequence_ = healthSequence_;
+        initialSequence_ = healthSequence_.load();
 
         fm.HealthClient->HealthPreInitialize(*ServiceModel::Constants::HealthReportFMSource, FABRIC_HEALTH_REPORT_KIND_NODE, fm_.PreOpenFMServiceEpoch.DataLossVersion);
 
-        fm.WriteInfo(Constants::NodeCacheSource, "Loaded health sequence: {0}", healthSequence_);
+        fm.WriteInfo(Constants::NodeCacheSource, "Loaded health sequence: {0}", initialSequence_);
     }
 }
 
@@ -194,7 +195,7 @@ void NodeCache::ProcessHealth()
         if (error.IsSuccess() && lockedNodeInfo->HealthSequence < invalidateSequence_)
         {
             NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
-            newNodeInfo->HealthSequence = InterlockedIncrement64(&healthSequence_) - 1;
+            newNodeInfo->HealthSequence = healthSequence_.fetch_add(1);
             newNodeInfo->PersistenceState = PersistenceState::ToBeUpdated;
 
             auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(move(make_unique<LockedNodeInfo>(move(lockedNodeInfo))));
@@ -242,20 +243,15 @@ void NodeCache::InitializeHealthState()
 
         invalidateSequence_ = initialSequence_ = progress;
 
-        FABRIC_SEQUENCE_NUMBER currentSequence = healthSequence_;
+        FABRIC_SEQUENCE_NUMBER currentSequence = healthSequence_.load();
         while (currentSequence < progress)
         {
-            FABRIC_SEQUENCE_NUMBER last = InterlockedCompareExchange64(&healthSequence_, progress, currentSequence);
-            if (last == currentSequence)
+            if (healthSequence_.compare_exchange_weak(currentSequence, progress))
             {
                 fm_.WriteWarning(
                     Constants::NodeCacheSource,
                     "Updating sequence from {0} to {1}", currentSequence, progress);
                 break;
-            }
-            else
-            {
-                currentSequence = last;
             }
         }
     }
@@ -895,11 +891,7 @@ void NodeCache::AddDeactivateNodeContext(vector<BackgroundThreadContextUPtr> & c
     {
         // Randomly pick a batch
         auto it = deactivateBatches.begin();
-        int r = Random().Next(static_cast<int>(deactivateBatches.size()));
-        for (int i = 0; i < r; i++)
-        {
-            it++;
-        }
+        std::advance(it, ThreadRandom::Next(deactivateBatches.size()));
 
         auto context = make_unique<DeactivateNodesContext>(it->second, it->first);
         context->Initialize(fm_);
@@ -1085,7 +1077,7 @@ ErrorCode NodeCache::NodeUp(
 
         if (!fm_.IsMaster)
         {
-            node->HealthSequence = InterlockedIncrement64(&healthSequence_) - 1;
+            node->HealthSequence = healthSequence_.fetch_add(1);
         }
 
         if (!isNewEntry)
@@ -1286,7 +1278,7 @@ ErrorCode NodeCache::NodeDown(NodeInstance const& nodeInstance)
 
     if (!fm_.IsMaster)
     {
-        node->HealthSequence = InterlockedIncrement64(&healthSequence_) - 1;
+        node->HealthSequence = healthSequence_.fetch_add(1);
     }
 
     if (!isNewEntry)
@@ -1397,7 +1389,7 @@ AsyncOperationSPtr NodeCache::BeginNodeStateRemoved(
     newNode->IsNodeStateRemoved = true;
     if (!fm_.IsMaster)
     {
-        newNode->HealthSequence = InterlockedIncrement64(&healthSequence_) - 1;
+        newNode->HealthSequence = healthSequence_.fetch_add(1);
     }
 
     auto newNodePtr = newNode.get();
@@ -2126,7 +2118,7 @@ void NodeCache::ReportHealthForNodes(
             if (error.IsSuccess() && !lockedNode->IsUp && !lockedNode->IsNodeHealthReportedDuringUpgrade)
             {
                 NodeInfoSPtr node = make_shared<NodeInfo>(*lockedNode);
-                node->HealthSequence = InterlockedIncrement64(&healthSequence_) - 1;
+                node->HealthSequence = healthSequence_.fetch_add(1);
                 node->IsNodeHealthReportedDuringUpgrade = true;
                 node->PersistenceState = PersistenceState::ToBeUpdated;
 
@@ -2173,7 +2165,7 @@ void NodeCache::ReportNodeDeactivationHealth(
     if (error.IsSuccess())
     {
         NodeInfoSPtr node = make_shared<NodeInfo>(*lockedNode);
-        node->HealthSequence = InterlockedIncrement64(&healthSequence_) - 1;
+        node->HealthSequence = healthSequence_.fetch_add(1);
         node->IsNodeHealthReportedDuringDeactivate = !isDeactivationComplete;
         node->PersistenceState = PersistenceState::ToBeUpdated;
 

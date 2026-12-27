@@ -5,7 +5,6 @@
 
 #include "Common/AsyncWaitHandle.h"
 #include <cerrno>
-#include <ktl.h>
 #include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
@@ -147,9 +146,7 @@ ErrorCode AsyncWaitHandle<ManualReset>::TryAddWaitOperation(AsyncOperationSPtr c
     deque<AsyncOperationSPtr> opsToComplete;
     ErrorCode err;
     {
-        auto* mutex = &(__super::mutex_);
-        pthread_mutex_lock(mutex);
-        KFinally([mutex] { pthread_mutex_unlock(mutex); });
+        std::lock_guard lock(__super::mutex_);
 
         waiters_->Enqueue(wop);
 
@@ -182,9 +179,7 @@ void AsyncWaitHandle<ManualReset>::EventFdReadCallback(int fd, uint evts)
 
     deque<AsyncOperationSPtr> opsToComplete;
     {
-        auto* mutex = &(__super::mutex_);
-        pthread_mutex_lock(mutex);
-        KFinally([mutex] { pthread_mutex_unlock(mutex); });
+        std::lock_guard lock(__super::mutex_);
 
         if (!__super::closed_)
         {
@@ -223,7 +218,7 @@ void AsyncWaitHandle<ManualReset>::EventFdReadCallback(int fd, uint evts)
         }
     }
 
-    Threadpool::Post([opsToComplete = move(opsToComplete), this] { FinishComplete(opsToComplete); } );
+    Threadpool::Post([opsToComplete = move(opsToComplete)] { FinishComplete(opsToComplete); });
 
     __super::WriteNoise(TraceType, "{0}: leave EventFdReadCallback, eventFd_ = {1:x}", TextTracePtrAs(this, WaitHandle<ManualReset>), eventFd_);
 }

@@ -40,15 +40,13 @@ void DNS::ExecuteCommandLine(
     HandleSPtr spHandleOutRead(hOutRead, NULL);
     HandleSPtr spHandleOutWrite(hOutWrite, NULL);
 
-    STARTUPINFOA startupInfo;
-    ::ZeroMemory(&startupInfo, sizeof(startupInfo));
+    STARTUPINFOA startupInfo{};
     startupInfo.cb = sizeof(startupInfo);
     startupInfo.hStdOutput = hOutWrite;
     startupInfo.hStdError = hOutWrite;
     startupInfo.dwFlags |= STARTF_USESTDHANDLES;
 
-    PROCESS_INFORMATION processInfo;
-    ::ZeroMemory(&processInfo, sizeof(processInfo));
+    PROCESS_INFORMATION processInfo{};
 
     if (!CreateProcessA(NULL, const_cast<LPSTR>(cmdline.c_str()), NULL, NULL, TRUE, 0, NULL, NULL, &startupInfo, &processInfo))
     {

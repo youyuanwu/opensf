@@ -6,7 +6,7 @@
 #include <cerrno>
 #include <netinet/tcp.h>
 #include <sys/epoll.h>
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ClaimsTypes.h"
 #include "Transport/ConnectionTypes.h"
@@ -832,7 +832,7 @@ void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
     }
 
     ASSERT_IF(
-        Random().NextDouble() < TransportConfig::GetConfig().FailFastProbabilityOnReceiveMissingDetected,
+        ThreadRandom::NextDouble() < TransportConfig::GetConfig().FailFastProbabilityOnReceiveMissingDetected,
         "{0}: " PENDING_RECEIVE_MISSING_DIAGNOSTIC_MESSAGE,
         traceId_,
         localAddress_,

@@ -4,7 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/Threadpool.h"
+#ifdef OPENSF_NATIVE_THREADPOOL
+#include "WorkerPool.h"
+#else
 #include <ktl.h>
+#endif
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
@@ -21,6 +25,7 @@ using namespace std;
 
 std::atomic<LONG> Threadpool::activeCallbackCount_{0};
 
+#ifndef OPENSF_NATIVE_THREADPOOL
 class Threadpool::WorkItem : public enable_shared_from_this<WorkItem>
 {
     DENY_COPY(WorkItem);
@@ -60,6 +65,7 @@ private:
     PTP_WORK work_;
     shared_ptr<WorkItem> selfReferenceSPtr_;
 };
+#endif
 
 #if !defined(PLATFORM_UNIX)
 class Threadpool::TimerSimple
@@ -206,8 +212,18 @@ PTP_CALLBACK_ENVIRON Threadpool::CallbackEnvPtr()
 
 void Threadpool::SubmitInternal(PTP_CALLBACK_ENVIRON pcbe, ThreadpoolCallback const & callback)
 {
+#ifdef OPENSF_NATIVE_THREADPOOL
+    // Linux Common pools share the default scheduler. Only reusable PAL work needs a handle.
+    Invariant(pcbe == nullptr);
+    opensf::common_worker_pool().post([callback]
+    {
+        CallbackScope scope;
+        callback();
+    });
+#else
     auto workItem = make_shared<WorkItem>(callback);
     ::SubmitThreadpoolWork(workItem->CreateWork(pcbe));
+#endif
 }
 
 void Threadpool::SubmitInternal(PTP_CALLBACK_ENVIRON pcbe, ThreadpoolCallback const & callback, Common::TimeSpan delay, bool allowSyncCall)

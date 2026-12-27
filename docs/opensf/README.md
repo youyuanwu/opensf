@@ -101,6 +101,17 @@ The byte readers borrow their input: use `std::span<byte const>` for
 contiguous bytes and `BiqueRangeReadStream::range` (a `std::ranges::subrange`)
 for fragmented buffers. Keep the backing storage alive through the last read.
 
+Use `Common::ThreadRandom` for non-security-sensitive selection, shuffling
+and retry jitter. Its standard engine is local to each thread. Keep
+`Common::Random` when a seed must replay the same sequence, as in placement.
+Neither generator is for secrets.
+
+Use `std::chrono::steady_clock` for elapsed time and wait deadlines.
+`DateTime::Now()` converts `system_clock` to SF's 100 ns ticks since 1601.
+Lease code also compares raw timestamps, so Linux `Stopwatch::GetTimestamp()`
+keeps `CLOCK_MONOTONIC_RAW` nanoseconds and `Stopwatch::Now()` converts them
+to 100 ns ticks. Do not mix these timestamps with `steady_clock` values.
+
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
@@ -773,8 +784,10 @@ and threadpool implementations.
 ## Native worker pools
 
 Linux `Common::Threadpool` and KTL system work use separate process-lifetime
-[stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). The same
-[work adapter](../../opensf/threadpool/Work.cpp) builds against each PAL.
+[stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). Immediate
+Common posts go directly to the scheduler without allocating a PAL work
+handle. The [work adapter](../../opensf/threadpool/Work.cpp) still supports
+reusable work handles for KTL and explicit PAL callers.
 KTL retains its own I/O threads, per-thread queues and work-item limits.
 Common still handles delayed posts through SF timers and honors `allowSyncCall`.
 Lease maintenance runs on a dedicated `std::jthread` with an interruptible wait.

@@ -176,7 +176,8 @@ void DnsResolveFqdnOp::OnStateEnter_SendQuery()
     // response is going to be received by the next state
     ChangeStateAsync(true);
 
-    USHORT id = rand() % MAXUSHORT;
+    thread_local std::random_device entropy;
+    auto id = std::uniform_int_distribution<USHORT>(0, MAXUSHORT - 1)(entropy);
     IDnsMessage::SPtr spMessage = _dnsParser.CreateQuestionMessage(id, *_spModifiedQuestionStr, DnsRecordTypeA);
 
     _spQuery->StartRemoteQuery(this/*parent*/, _activityId, *spBuffer, *spMessage, callback);

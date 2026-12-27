@@ -88,10 +88,7 @@ namespace Common
 
         static ErrorCode TryParse(std::wstring const & input, Endpoint & output);
 
-        explicit Endpoint() 
-        {
-            ZeroMemory( &address, sizeof(address) );
-        }
+        explicit Endpoint() = default;
 
         explicit Endpoint( std::wstring const & address, int port = 0 );
 
@@ -315,7 +312,7 @@ namespace Common
         void Endpoint::WriteTo ( TextWriter & w, FormatOptions const & ) const;
 
     private:
-        ::sockaddr_storage address;
+        ::sockaddr_storage address{};
     };
 
     //template <> struct SerializerTrait<Endpoint>

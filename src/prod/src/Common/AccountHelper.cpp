@@ -625,8 +625,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
         CryptDestroyHash(thisPtr->Value);
     });
 
-    HMAC_INFO hmacInfo;
-    ::ZeroMemory(&hmacInfo, sizeof(hmacInfo));
+    HMAC_INFO hmacInfo{};
     hmacInfo.HashAlgid = CALG_SHA_512;
 
     if(!CryptSetHashParam(hHmacHash, HP_HMAC_INFO, (BYTE*)&hmacInfo, 0))
@@ -779,8 +778,7 @@ bool AccountHelper::GenerateRandomPassword(__out SecureString & password)
 
     if(result)
     {
-        BYTE arData[RandomDigitsInPassword];
-        ::ZeroMemory(arData, RandomDigitsInPassword);
+        BYTE arData[RandomDigitsInPassword]{};
         // generating the password
         if(!::CryptGenRandom(hCryptProv, RandomDigitsInPassword, arData))
         {

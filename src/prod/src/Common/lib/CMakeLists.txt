@@ -223,6 +223,9 @@ set( LINUX_SOURCES
 
 if(BUILD_SF_NATIVE)
     set(LINUX_SOURCES_THREADPOOL "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
+    set_source_files_properties(../Threadpool.cpp PROPERTIES
+        COMPILE_DEFINITIONS OPENSF_NATIVE_THREADPOOL
+        INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
 else()
     set(LINUX_SOURCES_THREADPOOL
         ../Threadpool/Win32ThreadpoolWrapper.cpp

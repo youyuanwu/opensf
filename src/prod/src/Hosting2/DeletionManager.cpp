@@ -5,6 +5,7 @@
 
 #include "Hosting2/HostingSubsystemTypes.h"
 #include "Common/Timer.h"
+#include "Common/ThreadRandom.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Hosting2/HostContextTypes.h"
@@ -1406,7 +1407,6 @@ ErrorCode DeletionManager::OnOpen()
         interval.TotalMilliseconds() > 0)
     {
         double randomStartTime;
-        Random rand;
         int64 timeRange;
 
         if(interval < TimeSpan::MaxValue/2)
@@ -1417,7 +1417,7 @@ ErrorCode DeletionManager::OnOpen()
         {
             timeRange = interval.TotalMilliseconds()/2;
         }
-        randomStartTime = ((rand.NextDouble() *  timeRange) +  timeRange);
+        randomStartTime = ThreadRandom::NextDouble() * timeRange + timeRange;
         this->ScheduleCleanup(TimeSpan::FromMilliseconds(randomStartTime));
     }
     else

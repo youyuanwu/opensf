@@ -5,7 +5,7 @@
 
 #include "api/wrappers/ComClientResultTypes.h"
 #include <FabricClient_.h>
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "api/definitions/InterfacePointers.h"
 
 import std;
@@ -111,8 +111,7 @@ HRESULT STDMETHODCALLTYPE ComResolvedServicePartitionResult::GetEndpoint(
                 size_t instances = serviceReplicaSet.ReplicaLocations.size();
                 if (instances > 0)
                 {
-                    Random r;
-                    size_t statelessEndpointIndex = static_cast<size_t>(r.Next(static_cast<int>(instances)));
+                    size_t statelessEndpointIndex = ThreadRandom::Next(instances);
 
                     mainEndpoint_ = heap_.AddItem<FABRIC_RESOLVED_SERVICE_ENDPOINT>();
                     mainEndpoint_->Address = heap_.AddString(serviceReplicaSet.ReplicaLocations[statelessEndpointIndex]);

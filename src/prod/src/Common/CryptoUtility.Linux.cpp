@@ -46,7 +46,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/Path.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/RwLock.h"
 #include "Common/SecurityConfig.h"
 #include "Common/StringLiteral.h"
@@ -570,7 +570,7 @@ ErrorCode LinuxCryptUtil::InstallCoreFxCertificate(string const & userName, X509
         auto err = ErrorCode::FromErrno();
         if (err.IsErrno(EACCES))
         {
-            if ((Random().Next() % 8) == 0)
+            if (ThreadRandom::Next(8) == 0)
             {
                 auto diagInfo = File::GetFileAccessDiagnostics(x509InstallPath);
                 if (!diagInfo.empty())
@@ -1420,7 +1420,7 @@ ErrorCode LinuxCryptUtil::ReadPrivateKey(string const & privateKeyFilePath, Priv
         auto err = ErrorCode::FromErrno();
         if (err.IsErrno(EACCES))
         {
-            if ((Random().Next() % 8) == 0)
+            if (ThreadRandom::Next(8) == 0)
             {
                 auto diagInfo = File::GetFileAccessDiagnostics(privateKeyFilePath);
                 if (!diagInfo.empty())

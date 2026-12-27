@@ -4,10 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/WaitHandle.h"
-#include <cerrno>
-#include <ctime>
-#include <ktl.h>
-#include <pthread.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
@@ -16,9 +12,6 @@
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
 
-#if defined(PLATFORM_UNIX)
-#include <sys/time.h>
-#endif
 #include "Common/TracePointer.h"
 
 import std;
@@ -60,38 +53,27 @@ bool WaitHandle<ManualReset>::IsSet()
 #ifdef PLATFORM_UNIX
 
 template <bool ManualReset>
-WaitHandle<ManualReset>::WaitHandle(bool initialState, std::wstring eventName) : signaled_(initialState)
+WaitHandle<ManualReset>::WaitHandle(bool initialState, std::wstring) : signaled_(initialState)
 {
-    // @TODO - eventName isn't actually supported in linux. we need to find another way
-    UNREFERENCED_PARAMETER(eventName);
-    pthread_cond_init(&cond_, nullptr);
-    pthread_mutex_init(&mutex_, nullptr);
 }
 
 template <bool ManualReset>
 WaitHandle<ManualReset>::~WaitHandle()
 {
     Close();
-
-    pthread_cond_destroy(&cond_);
-    pthread_mutex_destroy(&mutex_);
 }
 
 template <bool ManualReset>
 void WaitHandle<ManualReset>::Close() 
 {
-    if (closed_) return;
-
     {
-        pthread_mutex_lock(&mutex_);
-        KFinally([this] { pthread_mutex_unlock(&mutex_); });
-
+        std::lock_guard lock(mutex_);
         if (closed_) return;
 
         closed_ = true;
         signaled_ = true;
 
-        pthread_cond_broadcast(&cond_);
+        cond_.notify_all();
     }
 
     OnClose();
@@ -100,34 +82,17 @@ void WaitHandle<ManualReset>::Close()
 template <bool ManualReset>
 ErrorCode WaitHandle<ManualReset>::Wait(uint timeout)
 {
-    timeval now = {};
-    ZeroRetValAssert(gettimeofday(&now, nullptr));
-    int64 const usec = now.tv_usec + static_cast<int64>(timeout) * 1000;
-    timespec to = {};
-    to.tv_sec = now.tv_sec + usec / 1000000;
-    to.tv_nsec = (usec % 1000000) * 1000;
-
-    WriteNoise(
-        TraceType, "{0}({1}): wait abstime: tv_sec = {2}, tv_nsec = {3}",
-        TextTraceThis, ManualReset, to.tv_sec, to.tv_nsec);
-
-    pthread_mutex_lock(&mutex_);
-    KFinally([this] { pthread_mutex_unlock(&mutex_); });
-
-    while (!signaled_ && !closed_)
+    auto const deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout);
+    WriteNoise(TraceType, "{0}({1}): wait timeout (ms) = {2}", TextTraceThis, ManualReset, timeout);
+    std::unique_lock lock(mutex_);
+    auto ready = [this] { return signaled_ || closed_; };
+    if (timeout == INFINITE)
     {
-        // "to" is in absolute time (CLOCK_REALTIME), Linux will convert it to
-        // CLOCK_MONOTONIC internally, which will not be affected by clock adjustment.
-        // The small vulnerable window is between gettimeofday and the conversion.
-        auto retval = pthread_cond_timedwait(&cond_, &mutex_, &to);
-        if (retval == EINTR) continue;
-
-        if (retval == ETIMEDOUT)
-        {
-            if (signaled_ || closed_) break;
-    
-            return ErrorCodeValue::Timeout;
-        }
+        cond_.wait(lock, ready);
+    }
+    else if (!cond_.wait_until(lock, deadline, ready))
+    {
+        return ErrorCodeValue::Timeout;
     }
 
     if (!ManualReset) signaled_ = false;
@@ -138,10 +103,12 @@ ErrorCode WaitHandle<ManualReset>::Wait(uint timeout)
 template <bool ManualReset>
 void WaitHandle<ManualReset>::swap(WaitHandle &rhs) throw()
 {
-    std::swap(cond_, rhs.cond_);
-    std::swap(mutex_, rhs.mutex_);
+    if (this == &rhs) return;
+    std::scoped_lock lock(mutex_, rhs.mutex_);
     std::swap(signaled_, rhs.signaled_);
     std::swap(closed_, rhs.closed_);
+    if (signaled_ || closed_) cond_.notify_all();
+    if (rhs.signaled_ || rhs.closed_) rhs.cond_.notify_all();
 }
 
 template <bool ManualReset>
@@ -149,27 +116,22 @@ ErrorCode WaitHandle<ManualReset>::Set()
 {
     WriteNoise(TraceType, "{0}({1}): set", TextTraceThis, ManualReset);
 
-    pthread_mutex_lock(&mutex_);
-    KFinally([this] { pthread_mutex_unlock(&mutex_); });
+    std::lock_guard lock(mutex_);
+    if (closed_) return ErrorCodeValue::Success;
 
     signaled_ = true;
     OnSetEvent();
 
-    if (ManualReset)
-    {
-        pthread_cond_broadcast(&cond_);
-        return ErrorCodeValue::Success;
-    }
-
-    pthread_cond_signal(&cond_);
+    if (ManualReset) cond_.notify_all();
+    else cond_.notify_one();
     return ErrorCodeValue::Success;
 }
 
 template <bool ManualReset>
 ErrorCode WaitHandle<ManualReset>::Reset()
 {
-    pthread_mutex_lock(&mutex_);
-    KFinally([this] { pthread_mutex_unlock(&mutex_); });
+    std::lock_guard lock(mutex_);
+    if (closed_) return ErrorCodeValue::Success;
 
     signaled_ = false;
 

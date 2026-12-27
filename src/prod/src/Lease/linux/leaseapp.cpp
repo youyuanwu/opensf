@@ -4,12 +4,13 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
+#include "Common/ThreadRandom.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace Common;
-int64 LeaseInstanceId = Common::Random().Next();
+int64 LeaseInstanceId = ThreadRandom::Next(std::numeric_limits<int>::max());
 
 PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER
 LeaseEventConstructor(

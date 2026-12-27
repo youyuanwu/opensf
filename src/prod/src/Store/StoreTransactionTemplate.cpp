@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <cstdlib>
+#include "Common/ThreadRandom.h"
 #include "TransactionTypes.h"
 #include "Common/FabricSerializer.h"
 #include "Common/TimeoutHelper.h"
@@ -514,10 +514,7 @@ TimeSpan StoreTransactionTemplate<TReplicatedStore>::GetRandomizedOperationRetry
         case ErrorCodeValue::StoreWriteConflict:
         case ErrorCodeValue::StoreSequenceNumberCheckFailed:
         {
-            double r = static_cast<double>(rand());
-            double retryDelayMillis = (r / RAND_MAX) * maxDelay.TotalMilliseconds();
-
-            return TimeSpan::FromMilliseconds(retryDelayMillis);
+            return TimeSpan::FromMilliseconds(ThreadRandom::NextDouble() * maxDelay.TotalMilliseconds());
         }
 
         default:

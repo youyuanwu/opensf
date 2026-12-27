@@ -44,6 +44,13 @@ namespace
     }
 }
 
+#ifndef KTL_BUILD
+opensf::worker_pool & opensf::common_worker_pool()
+{
+    return DefaultPool()->workers;
+}
+#endif
+
 void InitializeThreadpoolEnvironment(PTP_CALLBACK_ENVIRON environment)
 {
     *environment = {};

@@ -152,12 +152,10 @@ ErrorCode ProcessUtility::CreateProcess(
         lpCurrentDirectory = workingDirectory.c_str();
     }
 
-    STARTUPINFO         startupInfo;
-    ::ZeroMemory(&startupInfo, sizeof(startupInfo));
+    STARTUPINFO startupInfo{};
     startupInfo.cb = sizeof(startupInfo);
 
-    PROCESS_INFORMATION processInfo;
-    ::ZeroMemory(&processInfo, sizeof(processInfo));
+    PROCESS_INFORMATION processInfo{};
 
     processHandle.reset();
     threadHandle.reset();
@@ -349,8 +347,7 @@ ErrorCode ProcessUtility::CreateAnnonymousJob(
         throw;
     }
 
-    JOBOBJECT_EXTENDED_LIMIT_INFORMATION jobInfo;
-    ::ZeroMemory(&jobInfo, sizeof(jobInfo));
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION jobInfo{};
 
     if (allowBreakaway)
     {

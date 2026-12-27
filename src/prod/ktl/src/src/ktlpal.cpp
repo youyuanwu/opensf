@@ -1,4 +1,5 @@
 #include <unistd.h>
+#include <chrono>
 #include <uuid/uuid.h>
 #include <pthread.h>
 #include <time.h>
@@ -295,31 +296,10 @@ WaitForSingleObject(
     return DWORD();
 }
 
-typedef enum _TimeConversionConstants
-{
-    tccSecondsToMillieSeconds       = 1000,         // 10^3
-    tccSecondsToMicroSeconds        = 1000000,      // 10^6
-    tccSecondsToNanoSeconds         = 1000000000,   // 10^9
-    tccMillieSecondsToMicroSeconds  = 1000,         // 10^3
-    tccMillieSecondsToNanoSeconds   = 1000000,      // 10^6
-    tccMicroSecondsToNanoSeconds    = 1000,         // 10^3
-    tccSecondsTo100NanoSeconds      = 10000000,     // 10^7
-    tccMicroSecondsTo100NanoSeconds = 10            // 10^1
-} TimeConversionConstants;
-
 ULONGLONG GetTickCount64()
 {
-    ULONGLONG retval = 0;
-
-    struct timespec ts;
-    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
-    {
-        goto EXIT;
-    }
-    retval = ((ULONGLONG)ts.tv_sec * tccSecondsToMillieSeconds) + (ts.tv_nsec / tccMillieSecondsToNanoSeconds);
-
-EXIT:
-    return retval;
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
 DWORD GetTickCount()
@@ -1292,20 +1272,11 @@ VOID
 GetSystemTimeAsFileTime(
             OUT LPFILETIME lpSystemTimeAsFileTime)
 {
-    struct timeval Time;
-
-    if ( gettimeofday( &Time, NULL ) != 0 )
-    {
-        ASSERT("gettimeofday() failed");
-        /* no way to indicate failure, so set time to zero */
-        *lpSystemTimeAsFileTime = FILEUnixTimeToFileTime( 0, 0 );
-    }
-    else
-    {
-        /* use (tv_usec * 1000) because 2nd arg is in nanoseconds */
-        *lpSystemTimeAsFileTime = FILEUnixTimeToFileTime( Time.tv_sec,
-                                                          Time.tv_usec * 1000 );
-    }
+    using namespace std::chrono;
+    auto const now = floor<microseconds>(system_clock::now().time_since_epoch());
+    auto const wholeSeconds = floor<seconds>(now);
+    *lpSystemTimeAsFileTime = FILEUnixTimeToFileTime(
+        wholeSeconds.count(), duration_cast<nanoseconds>(now - wholeSeconds).count());
 }
 
 #define STRSAFEWORKERAPI    EXTERN_C HRESULT __stdcall

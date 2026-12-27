@@ -13,10 +13,6 @@
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
 
-#if defined(PLATFORM_UNIX)
-#include <sys/time.h>
-#endif
-
 import std;
 import opensf.common.formatting;
 
@@ -45,17 +41,11 @@ namespace Common
     DateTime DateTime::get_Now()
     {
 #if defined(PLATFORM_UNIX)
-        FILETIME filetime;
-        struct timeval time;
-        if (gettimeofday(&time, NULL) != 0)
-        {
-            Assert::CodingError("gettimeofday() failed");
-        }
-        else
-        {
-            filetime = UnixTimeToFileTime(time.tv_sec, time.tv_usec * 1000);
-        }
-        return DateTime(filetime);
+        using namespace std::chrono;
+        // Keep gettimeofday precision and apply the FILETIME epoch offset in seconds.
+        auto const unixTime = floor<microseconds>(system_clock::now().time_since_epoch());
+        auto const wholeSeconds = floor<seconds>(unixTime);
+        return DateTime(UnixTimeToFileTime(wholeSeconds.count(), duration_cast<nanoseconds>(unixTime - wholeSeconds).count()));
 #else
         FILETIME filetime;
         ::GetSystemTimeAsFileTime(&filetime);

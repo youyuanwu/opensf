@@ -5,8 +5,9 @@
 
 #pragma once
 
+#include <condition_variable>
+#include <mutex>
 #include <string>
-#include <pthread.h>
 #include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
@@ -51,8 +52,8 @@ namespace Common
         virtual void OnClose() {}
         virtual void OnSetEvent() {}
 
-        pthread_cond_t cond_;
-        pthread_mutex_t mutex_;
+        std::condition_variable cond_;
+        std::mutex mutex_;
         bool signaled_ = false;
         bool closed_ = false;
 #else
