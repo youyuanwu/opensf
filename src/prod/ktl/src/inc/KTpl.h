@@ -17,6 +17,8 @@
 #if defined(K_UseResumable)
 
 #include <atomic>
+#include <memory>
+#include <new>
 
 namespace ktl
 {
@@ -36,41 +38,10 @@ namespace ktl
     {
         K_RUNTIME_TYPED(Exception);
 
-    public:
-        template <class T> struct HeapDeleter;
-
     private:
-        struct StackTrace
-        {
-            #pragma warning(disable:4200) 
-            void*       _stack[0];
-            #pragma warning(default:4200) 
-        };
-
-        bool TryCopyStackTrace(
-            KUniquePtr<StackTrace, HeapDeleter<StackTrace>>& Dest,
-            KUniquePtr<StackTrace, HeapDeleter<StackTrace>> const& Src,
-            USHORT Size) const noexcept;
-
+        void SaveStackTrace(void* const* frames, USHORT count) noexcept;
+        void CaptureStack() noexcept;
         static void InitSymbols() noexcept;
-
-        void CommonCtor() noexcept
-        {
-            // Now try and get a capture the stack trace back
-            void*       stack[_maxStackItems];
-            USHORT      size = ::CaptureStackBackTrace(1, _maxStackItems, &stack[0], nullptr);
-
-            // Try and allocate heap space for _stack contents
-            _stack = (StackTrace*)(::HeapAlloc(::GetProcessHeap(), 0, size * sizeof(void*)));
-            if ((StackTrace*)_stack != nullptr)
-            {
-                // Have memory - copy and save length
-                KMemCpySafe(&((StackTrace*)_stack)->_stack[0], size * sizeof(void*), &stack[0], size * sizeof(void*));
-                static_assert((((_maxStackItems * sizeof(void*)) + sizeof(StackTrace)) < MAXINT), "Potential math overflow");   // keep ranges safe
-
-                _stackSize = size;
-            }
-        }
 
         Exception() noexcept
         {
@@ -85,7 +56,7 @@ namespace ktl
 		friend DefaultDebugInfoProvider;
 		
 		NTSTATUS            _status;
-        KUniquePtr<StackTrace, HeapDeleter<StackTrace>>   _stack;
+        std::unique_ptr<void*[]> _stack;
         USHORT              _stackSize;
         std::exception_ptr  _innerExceptionPtr;
 
@@ -101,11 +72,7 @@ namespace ktl
         {
             static void Delete(T * pointer)
             {
-                if (pointer != nullptr)
-                {
-                    pointer->T::~T();
-                    ::HeapFree(::GetProcessHeap(), 0, pointer);
-                }
+                ::delete pointer;
             }
         };
 
@@ -116,7 +83,7 @@ namespace ktl
             _status = Status;
             _stackSize = 0;
             _innerExceptionPtr = std::make_exception_ptr<_NestedT>(NestedException);
-            CommonCtor();
+            CaptureStack();
         }
 
         Exception(NTSTATUS Status) noexcept
@@ -124,7 +91,7 @@ namespace ktl
             _status = Status;
             _stackSize = 0;
             _innerExceptionPtr = nullptr;
-            CommonCtor();
+            CaptureStack();
         }
 
         Exception(Exception&& Right) noexcept
@@ -138,12 +105,13 @@ namespace ktl
         Exception(Exception const& Right) noexcept
         {
             _status = Right._status;
-            _stackSize = (TryCopyStackTrace(_stack, Right._stack, Right._stackSize)) ? Right._stackSize : 0;
+            SaveStackTrace(Right._stack.get(), Right._stackSize);
             _innerExceptionPtr = Right._innerExceptionPtr;
         }
 
         Exception& operator=(Exception&& Right) noexcept
         { 
+            if (this == &Right) return *this;
             _status = Right._status;
             _stack = Ktl::Move(Right._stack);
             _stackSize = Right._stackSize;
@@ -154,8 +122,9 @@ namespace ktl
 
         Exception& operator=(Exception const& Right) noexcept
         {
+            if (this == &Right) return *this;
             _status = Right._status;
-            _stackSize = (TryCopyStackTrace(_stack, Right._stack, Right._stackSize)) ? Right._stackSize : 0;
+            SaveStackTrace(Right._stack.get(), Right._stackSize);
             _innerExceptionPtr = Right._innerExceptionPtr;
             return *this;
         }
@@ -187,8 +156,7 @@ namespace ktl
         {
             if (!_innerExceptionPtr)
             {
-                // Return nullptr
-                return Ktl::Move(KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>>());
+                return {};
             }
 
             try
@@ -197,16 +165,12 @@ namespace ktl
             }
             catch (_ExcpT& Ex)
             {
-                _ExcpT*  result = (_ExcpT*)::HeapAlloc(::GetProcessHeap(), 0, sizeof(_ExcpT));
-                if (result != nullptr)
-                {
-                    new(result) _ExcpT(Ex);     // in-place
-                }
-                return Ktl::Move(KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>>(result));
+                return KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>>(::new (std::nothrow) _ExcpT(Ex));
             }
             catch (...)
             {
                 KInvariant(false);          // All exception must derive from ktl::Exception
+                return {};
             }
         }
 

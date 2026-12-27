@@ -822,8 +822,8 @@ compares undefined references in each static archive under `lib/` with strong
 global definitions in `libPal.a`. It counts references even when another
 archive member provides a weak fallback. It does not measure header usage.
 
-`Serialization`, `ktlcore`, `ktlfull`, `Federation`, `ServiceModel`, `Transport`,
-`Common` and `opensf_os_module` must have zero direct references. Common uses the generated
+Archives listed in `PAL_FREE` in [check_pal.py](../../opensf/tools/check_pal.py)
+must be present and have zero direct references. Common uses the generated
 `FabricUUID` and `InternalFabricUUID` archives for COM interface IDs. The
 following tests must also link without `libPal.a`:
 
@@ -837,6 +837,14 @@ with the inventory and remove the retired entries. Do not move Windows API
 wrappers into another library. KTL's own `ktlpal.cpp` and the shared PAL
 headers are separate dependencies still to retire. Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
+
+KTL coroutine frames use nonthrowing C++ allocation so allocation failure
+still produces an unstarted `Task` or an unbound `Awaitable`. Only
+[`KTpl.cpp`](../../src/prod/ktl/src/src/KTpl.cpp) imports
+`opensf.os.diagnostics` for KTL exception capture. Keep capture out of the
+shared headers: SF consumers and KTL itself see different PAL macro mappings.
+`KTimerAwaitable` checks allocation failure and preservation of nested
+exception stacks across copies and moves.
 
 On Linux, Common process handles carry positive PIDs, not file descriptors.
 `ProcessUtility::CreateProcess` passes the argument vector and environment

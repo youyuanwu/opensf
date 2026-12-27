@@ -146,6 +146,9 @@ add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlcore>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
 if (BUILD_SF_NATIVE)
+    set_source_files_properties(../KTpl.cpp PROPERTIES
+        CXX_SCAN_FOR_MODULES ON COMPILE_DEFINITIONS OPENSF_OS_DIAGNOSTICS)
+    target_link_libraries(objects_ktlfull PRIVATE opensf::os_module)
     # Keep SF's 16-bit wide functions local; system libraries expect 32-bit wchar_t.
     set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
     add_library(SfWideString STATIC ../WideString.Linux.cpp)
@@ -156,7 +159,7 @@ if (BUILD_SF_NATIVE)
     foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
         target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
     endforeach()
-    target_link_libraries(${lib_ktlfull} PRIVATE OpenSFWorkerPool rt ${lib_KtlLttng})
+    target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool rt ${lib_KtlLttng})
 else()
     target_link_libraries(${lib_ktlfull} rt uuid)
 endif()
