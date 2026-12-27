@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/IntegerTypes.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
+import opensf.fabrictypes;
 import opensf.failover.fm.records;
 
 using namespace Reliability;

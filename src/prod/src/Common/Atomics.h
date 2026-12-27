@@ -7,8 +7,8 @@
 
 #include <atomic>
 #include <cstddef>
-#include <type_traits>
 #include "Common/IntegerTypes.h"
+#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -20,9 +20,6 @@ namespace Common
 
     namespace detail
     {
-        // LONG is long on Windows but int on LP64. Compare-exchange takes it by reference.
-        using atomic_long_type = std::conditional_t<sizeof(long) == sizeof(int32), long, int32>;
-
         inline void atomic_fence(memory_order order) noexcept
         {
             switch (order)
@@ -75,7 +72,7 @@ namespace Common
         void clear() volatile { value_.store(0); }
 
     private:
-        std::atomic<detail::atomic_long_type> value_{0};
+        std::atomic<Win32Long> value_{0};
     };
 
     class atomic_bool
@@ -97,14 +94,14 @@ namespace Common
 
         bool compare_exchange_strong(bool & expected, bool desired) volatile
         {
-            detail::atomic_long_type previous = expected;
+            Win32Long previous = expected;
             if (value_.compare_exchange_strong(previous, desired)) { return true; }
             expected = previous != 0;
             return false;
         }
 
     private:
-        std::atomic<detail::atomic_long_type> value_{0};
+        std::atomic<Win32Long> value_{0};
     };
 
     class atomic_address
@@ -125,12 +122,12 @@ namespace Common
         std::atomic<unsigned char *> value_{nullptr};
     };
 
-    class atomic_long : public detail::atomic_integer<detail::atomic_long_type>
+    class atomic_long : public detail::atomic_integer<Win32Long>
     {
     public:
         using atomic_integer::atomic_integer;
 
-        using value_type = detail::atomic_long_type;
+        using value_type = Win32Long;
 
         bool compare_exchange_weak(value_type & expected, value_type desired)
         {

@@ -7,8 +7,8 @@
 
 #include <cmath>
 #include <iosfwd>
-#include <ntdef.h>
 #include "Common/IntegerTypes.h"
+#include "Common/Win32Types.h"
 
 struct FabricSerializationHelper;
 
@@ -151,8 +151,8 @@ namespace Common
 
         friend class DateTime;
 
-        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
-        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
+        NtStatus FabricSerialize(FabricSerializationHelper * helper);
+        NtStatus FabricDeserialize(FabricSerializationHelper * helper);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 

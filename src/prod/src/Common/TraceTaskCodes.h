@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <windef.h>
+#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -15,7 +15,7 @@ namespace Common
         // WARNING: Addition of new TraceTaskCode requires addition of 
         // event source in Trace.cpp:AddEventSource.
         //
-        enum Enum : USHORT
+        enum Enum : uint16
         {
             // common
             Common = 1,

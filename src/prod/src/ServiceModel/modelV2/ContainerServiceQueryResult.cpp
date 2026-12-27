@@ -3,10 +3,10 @@
 //------------------------------------------------------------
 
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.modelv2;
 
 using namespace std;

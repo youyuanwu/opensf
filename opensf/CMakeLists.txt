@@ -53,6 +53,7 @@ target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::T
 opensf_sdk_module(asio asio::asio)
 add_subdirectory(os)
 opensf_sdk_module(com opensf::com)
+opensf_sdk_module(fabrictypes)
 opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)
 opensf_sdk_module(client opensf::client opensf::async_module)
 opensf_sdk_module(runtime opensf::runtime opensf::async_module)

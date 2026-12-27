@@ -559,7 +559,9 @@ provision or delete system accounts.
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
-For generated enum types, include
+In module-enabled implementations, prefer `import opensf.fabrictypes;`
+for the [exported SDK declarations](../../opensf/modules/fabrictypes.cppm).
+For headers, macros or generated types not exported there, include
 `ServiceModel/PublicFabricTypes.h` for `FabricTypes.h` or
 `ServiceModel/InternalFabricTypes.h` for `FabricTypes_.h`. These wrappers
 limit Clang's ignored-attribute suppression to the generated headers.
@@ -932,6 +934,11 @@ On Linux even `<sal.h>` pulls in `internal/pal.h`. Keep SDK, COM and Windows
 contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
+`TraceTaskCodes::Enum` uses `uint16`. `TimeSpan` and `StopwatchTime` use
+`Common::NtStatus` from [Win32Types.h](../../src/prod/src/Common/Win32Types.h)
+for their serialization declarations. Their definitions in `FabricSerializer.cpp`
+still use the SDK's `NTSTATUS`, so the compiler checks that the types match.
+
 ## Removing the SF PAL runtime
 
 After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
@@ -1088,6 +1095,7 @@ import opensf.net;
 | CMake target | Import | API |
 | --- | --- | --- |
 | `opensf::com_module` | `opensf.com` | COM ownership, implementation and HRESULT helpers |
+| `opensf::fabrictypes_module` | `opensf.fabrictypes` | Selected SDK declarations for epochs, sequence numbers, health, enumeration and query results |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
 | `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP sockets, buffers, async reads and writes, timers and experimental channels |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
@@ -1099,8 +1107,14 @@ import opensf.net;
 [`opensf.stdexec`](../../opensf/modules/stdexec.cppm) expose the parts of
 standalone Asio and NVIDIA stdexec used by OpenSF, not the full libraries.
 Use these imports **instead of** including the corresponding OpenSF, Asio,
-`stdexec/` or `exec/` headers in the same translation unit. Include generated
-Fabric headers before imports when using their raw types or macros.
+`stdexec/` or `exec/` headers in the same translation unit.
+
+[`opensf.fabrictypes`](../../opensf/modules/fabrictypes.cppm) includes the
+generated SDK header in the global module fragment and re-exports individual
+declarations with `export using ::...;`. This keeps the same types as
+header-based callers without importing PAL macros. Add exports as needed
+instead of copying SDK definitions. If a source needs SDK macros, include
+the appropriate generated header before imports.
 See [EchoService](../../opensf/samples/EchoService/main.cpp) for a complete example.
 
 ## Author COM objects in C++20

@@ -751,6 +751,7 @@ add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
     add_library(SfServiceModelModules OBJECT)
+    target_link_libraries(SfServiceModelModules PUBLIC opensf::fabrictypes_module)
     set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/federation.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/configstores.cppm"
