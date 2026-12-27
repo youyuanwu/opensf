@@ -1,7 +1,9 @@
-#include <boost/ut.hpp>
-#include "../../samples/TcpServer.h"
-#include <atomic>
-#include <latch>
+#include <exec/asio/asio_thread_pool.hpp>
+#include <exec/asio/use_sender.hpp>
+#include <exec/task.hpp>
+
+import boost.ut;
+import opensf.samples.tcpserver;
 
 namespace
 {

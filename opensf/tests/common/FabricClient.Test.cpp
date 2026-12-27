@@ -1,7 +1,8 @@
-#include <boost/ut.hpp>
 #include <CLI/CLI.hpp>
 #include <exec/task.hpp>
 #include <opensf/fabric_client.h>
+
+import boost.ut;
 
 namespace
 {

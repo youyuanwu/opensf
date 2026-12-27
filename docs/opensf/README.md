@@ -694,7 +694,15 @@ inputs, not logs or node data left by earlier runs.
 ## Test layout
 
 Standalone OpenSF SDK unit tests use [Boost.UT](https://github.com/boost-ext/ut)
-(`bext-ut`), a separate header-only C++20 framework. [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
+(`bext-ut`), a separate framework from Boost.Test. Use `import boost.ut;`
+after the SDK headers. The module re-exports `std`, so no separate standard
+library import is needed. Register `common/Name.Test.cpp` with
+`add_opensf_test(Name timeout_seconds dependencies...)` in
+[opensf/tests/CMakeLists.txt](../../opensf/tests/CMakeLists.txt). The test
+targets share one compilation of the package's `boost/ut.cppm` and use
+the same libc++ module as Common without linking Common itself.
+
+[OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
 [OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp),
 [OpenSF.AsyncContext.Test](../../opensf/tests/common/AsyncContext.Test.cpp),
 [OpenSF.FabricClient.Test](../../opensf/tests/common/FabricClient.Test.cpp),
@@ -1029,9 +1037,11 @@ exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
 }
 ```
 
-Keep the buffer alive until the operation completes. The samples use the
-[shared TCP server](../../opensf/samples/TcpServer.h) to start tasks on a
-single Asio worker per listener. The server requests stop on that worker and
+Keep the buffer alive until the operation completes. EchoService, CounterService
+and the network test link `OpenSFTcpServer` and `import opensf.samples.tcpserver;`.
+The [module interface](../../opensf/modules/samples/tcpserver.cppm) exposes
+`OpenSF::TcpServer`. Its [implementation](../../opensf/samples/TcpServer.cpp)
+starts tasks on a single Asio worker per listener. The server requests stop on that worker and
 drains the accept loop and all sessions before destroying the scheduler.
 Run the cancellation and shutdown tests without a cluster:
 

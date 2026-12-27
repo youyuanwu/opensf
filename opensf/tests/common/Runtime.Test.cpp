@@ -1,6 +1,7 @@
-#include <boost/ut.hpp>
 #include <opensf/fabric_runtime.h>
 #include <opensf/key_value_store.h>
+
+import boost.ut;
 
 namespace
 {

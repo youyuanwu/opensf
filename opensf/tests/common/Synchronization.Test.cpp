@@ -1,12 +1,7 @@
-#include <boost/ut.hpp>
-#include <algorithm>
-#include <array>
-#include <atomic>
-#include <latch>
-#include <stdexcept>
-#include <thread>
 #include <synchapi.h>
 #include "Common/Atomics.h"
+
+import boost.ut;
 
 namespace
 {

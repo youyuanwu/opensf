@@ -16,6 +16,15 @@ add_library(opensf_net INTERFACE)
 add_library(opensf::net ALIAS opensf_net)
 target_link_libraries(opensf_net INTERFACE opensf::async STDEXEC::asioexec)
 
+add_library(OpenSFTcpServer STATIC samples/TcpServer.cpp)
+set_property(TARGET OpenSFTcpServer PROPERTY CXX_COMPILER_LAUNCHER "")
+set_property(TARGET OpenSFTcpServer PROPERTY CXX_SCAN_FOR_MODULES ON)
+set_source_files_properties(modules/samples/tcpserver.cppm PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+target_sources(OpenSFTcpServer PUBLIC FILE_SET CXX_MODULES
+    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/samples/tcpserver.cppm")
+target_link_libraries(OpenSFTcpServer PUBLIC opensf::net SfStd)
+
 add_library(opensf_client INTERFACE)
 add_library(opensf::client ALIAS opensf_client)
 target_link_libraries(opensf_client INTERFACE opensf::async FabricClient)
