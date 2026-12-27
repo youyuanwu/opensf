@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "Reliability/Failover/common/VersionedCuid.h"
+#include "EntreeService.NamingRequestAsyncOperationBase.h"
+#include "EntreeService.ServiceResolutionAsyncOperationBase.h"
+#include "EntreeService.PrefixResolveServiceAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

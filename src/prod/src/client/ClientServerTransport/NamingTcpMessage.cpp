@@ -4,6 +4,15 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "GatewayActions.h"
+
+namespace ClientServerTransport::GatewayActions
+{
+#define GATEWAY_ACTION(Message, Operation) \
+    Common::GlobalWString const & Message::Operation##Action = ClientServerTransport::Message::Operation##Action;
+#include "GatewayActions.inc"
+#undef GATEWAY_ACTION
+}
 
 using namespace std;
 using namespace Common;

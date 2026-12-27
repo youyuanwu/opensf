@@ -3,8 +3,35 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayProxyTypes.h"
+#include "GatewayQueryMessageTypes.h"
+#include "Common/StringResource.h"
+#include "inc/resourceids.h"
+#include "ServiceModel/management/TokenValidationService/ValidateTokenMessageBody.h"
+#include "ServiceModel/ClaimsCollection.h"
+#include "ServiceModel/management/TokenValidationService/TokenValidationMessage.h"
+#include "Transport/SecurityContextTypes.h"
+#include "Transport/ClaimsTypes.h"
+#include "Transport/RequestReply.h"
+#include "ServiceModel/ServiceModelConfig.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "client/ClientConfig.h"
+#include "client/ClientServerTransport/GatewayActions.h"
+#include "client/ClientServerTransport/TokenValidationServiceTcpMessage.h"
+#include "systemservices/ServiceRoutingAgentMessage.h"
+#include "ClientAccessConfig.h"
+#include "FileTransferGateway.h"
+#include "NamingUtility.h"
+#include "TestTokenAuthenticator.h"
 #include "AzureActiveDirectory/wrapper.server/ServerWrapper.h"
+
+namespace Query { class QueryMessageHandler; }
+namespace ServiceModel { class QueryResult; }
+
+#include "query/QueryGateway.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Api;
@@ -37,7 +64,7 @@ static const StringLiteral LifeCycleTraceComponent("LifeCycle");
 }
 
 #define ACCESS_CHECK( Header, MessageType, Operation )                                          \
-if (Header.Action == MessageType::Operation##Action)                                      \
+if (Header.Action == GatewayActions::MessageType::Operation##Action)                            \
 {                                                                                               \
     return receivedMessage->IsInRole(ClientAccessConfig::GetConfig().Operation##Roles);       \
 }                                                                                               \

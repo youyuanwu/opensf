@@ -3,12 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayTypes.h"
+#include "TestGatewayManager.h"
 #include "FabricGateway/FabricGateway.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
-using namespace Hosting2;
 using namespace Naming;
 using namespace FabricGateway;
 

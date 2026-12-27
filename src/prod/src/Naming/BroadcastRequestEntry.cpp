@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Common/TraceEventWriter.h"
+#include "Common/NamingUri.h"
+#include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
+#include "NamingCommonEventSource.h"
+#include "BroadcastRequestEntry.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

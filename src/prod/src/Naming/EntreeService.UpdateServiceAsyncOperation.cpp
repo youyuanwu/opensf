@@ -3,7 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "ServiceAdminTypes.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "EntreeService.NamingRequestAsyncOperationBase.h"
+#include "EntreeService.UpdateServiceAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

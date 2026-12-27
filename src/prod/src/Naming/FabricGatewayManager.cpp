@@ -3,12 +3,35 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayTypes.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/CryptoUtility.h"
+#include "Common/Endpoint.h"
+#include "Common/Environment.h"
+#include "Common/FabricConstants.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/File.h"
+#include "Common/Path.h"
+#include "Common/Random.h"
+#include "Common/Socket.h"
+#include "Common/Timer.h"
+#include "Transport/SecurityUtil.h"
+#include "Transport/TcpTransportUtility.h"
+#include "systemservices/ServiceRoutingAgentHeader.h"
+#include "NamingUtility.h"
+#include "Hosting2/RunAsConfig.h"
+#include "Hosting2/FabricActivatorClientTypes.h"
+#include "FabricGatewayManager.h"
+#include "ServiceModel/SecurityPrincipalAccountType.h"
 #include "Hosting2/HostedServiceParameters.h"
-#include "Hosting2/FabricActivatorClient.h"
+#include "Hosting2/HostingConfig.h"
 #if !defined(PLATFORM_UNIX)
 #include "httpgateway/HttpGateway.h"
 #endif
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;

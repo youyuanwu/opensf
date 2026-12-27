@@ -29,7 +29,7 @@ namespace Naming
 
         GatewayProperties & properties_;
         Transport::FabricActivityHeader activityHeader_;
-        wstring serviceNameStr_;
+        std::wstring serviceNameStr_;
 
         Transport::MessageUPtr reply_;
     };

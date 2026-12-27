@@ -3,7 +3,34 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "Common/File.h"
+#include "Common/ExclusiveFile.h"
+#include "Common/Threadpool.h"
+#include "Common/Endpoint.h"
+#include "Common/Socket.h"
+#include "Transport/TcpTransportUtility.h"
+#include "ServiceModel/QueryResultTypes.h"
+#include "GatewayClientTypes.h"
+
+namespace ServiceModel
+{
+    class FabricUpgradeDescriptionWrapper;
+}
+namespace Management::ClusterManager
+{
+    class ClusterManifestQueryDescription;
+    class FabricUpgradeUpdateDescription;
+}
+namespace Management::UpgradeOrchestrationService { class StartUpgradeDescription; }
+
+#include "api/definitions/IClientSettings.h"
+#include "api/definitions/IClusterManagementClient.h"
+#include "api/definitions/QueryClientTypes.h"
+#include "EntreeService.StartNodeAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {

@@ -1,7 +1,9 @@
 #pragma once
 
 #include <set>
+#include <FabricClient.h>
 #include "Common/AsyncFabricComponent.h"
+#include "Common/FabricComponent.h"
 #include "Common/FabricNodeConfig.h"
 #include "Common/LruPrefixCache.h"
 #include "Common/RootedObject.h"

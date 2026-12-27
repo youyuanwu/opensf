@@ -1,0 +1,3 @@
+#pragma once
+
+DEFINE_QUERY_RESULT_LIST_ITEM(ServiceModel::ApplicationNameQueryResult, ServiceModel::QueryResultHelpers::ApplicationName, FABRIC_APPLICATION_NAME_QUERY_RESULT, FABRIC_QUERY_RESULT_ITEM_KIND_APPLICATION_NAME)

@@ -3,7 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "GatewayQueryMessageTypes.h"
+#include "ServiceModel/Query/QueryResourceProperties.h"
+#include "systemservices/ServiceRoutingAgentHeader.h"
+#include "ServiceModel/federation/NodeIdGenerator.h"
+#include "GatewayQueryTypes.h"
+#include "EntreeService.QueryRequestOperation.h"
+#include "EntreeService.ForwardToTokenValidationServiceAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Naming;

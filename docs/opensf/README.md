@@ -1603,20 +1603,29 @@ ctest --preset linux-release -R '^(Client|ImageModel|ImageStore)\.Test$'
 
 ## Naming
 
-Native `StoreService` builds all 46 production sources without a PCH.
+Native `StoreService` and `EntreeService` build all 46 and 84 production
+sources, respectively, without a PCH.
 `objects_NamingCommon` compiles the eight sources shared with `EntreeService`
 once and supplies the same objects to both archives. It owns
 `opensf.naming.config` for naming constants and replication settings.
 `objects_StoreService` owns the other 38 sources and `opensf.naming.hierarchy`
 for name records, pending parents and property keys.
 
+`objects_EntreeService` owns the other 76 gateway sources and
+`opensf.naming.broadcast` for broadcast request entries and vectors.
+Use `Naming/GatewayRequestTypes.h` for nested gateway request handlers and
+`Naming/GatewayProxyTypes.h` for the client-facing proxy. For action comparisons
+without the management request factories, use
+`client/ClientServerTransport/GatewayActions.h`. Its references bind to the
+existing transport action strings; add new bindings in `GatewayActions.inc`.
+
 Use `Naming/NamingStoreTypes.h` for store transactions and write helpers,
 `Naming/StoreRequestTypes.h` for nested request handlers, and
 `Naming/MessageTypes.h` for the naming protocol. The inline TCP factories
 need the concrete payloads in `client/ClientServerTransport/NamingTcpMessageTypes.h`.
 Keep `Naming/naming.h`, `Naming/namingmessages.h` and
-`ClientServerTransport.external.h` out of module consumers. The remaining
-76 gateway sources and 13 test sources still use their own PCHs.
+`ClientServerTransport.external.h` out of module consumers. Only the 13
+`Naming.Test` sources still use the Naming PCH.
 
 `Naming.Test` exercises the client, gateway proxy and naming service over
 loopback, using the original test router, store and failover manager. It covers

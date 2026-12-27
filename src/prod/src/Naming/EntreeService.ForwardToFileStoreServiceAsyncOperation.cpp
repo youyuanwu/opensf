@@ -3,7 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "client/ClientServerTransport/NamingPropertyHeader.h"
+#include "Common/FabricSerializer.h"
+#include "systemservices/ServiceRoutingAgentHeader.h"
+#include "ServiceModel/naming/NamingErrorCategories.h"
+#include "Management/FileStoreService/FileStorePartitionInfo.h"
+#include "GatewayRetryHeader.h"
+#include "EntreeService.NamingRequestAsyncOperationBase.h"
+#include "EntreeService.PropertyBatchAsyncOperation.h"
+#include "EntreeService.ForwardToFileStoreServiceAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {   

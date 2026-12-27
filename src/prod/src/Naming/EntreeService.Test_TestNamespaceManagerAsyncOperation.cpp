@@ -3,7 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "Common/ErrorCodeDetails.h"
+#include "client/ClientServerTransport/ServiceTargetHeader.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "NotificationTypes.h"
+#include "client/ClientServerTransport/ClientServerReplyMessage.h"
+#include "systemservices/DirectMessagingFailureBody.h"
+#include "systemservices/ServiceDirectMessagingAgentMessage.h"
+#include "systemservices/ServiceDirectMessagingClient.h"
+#include "api/definitions/InterfacePointers.h"
+#include "EntreeService.Test_TestNamespaceManagerAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 using namespace std;
 

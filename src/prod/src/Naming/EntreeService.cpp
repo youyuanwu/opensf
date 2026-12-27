@@ -3,7 +3,89 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "GatewayRequestTypes.h"
+#include "ServiceAdminTypes.h"
+#include "GatewayQueryMessageTypes.h"
+#include "GatewayQueryTypes.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/federation/NodeIdGenerator.h"
+#include "Transport/DatagramTypes.h"
+#include "Transport/Demuxer.h"
+#include "client/ClientConfig.h"
+#include "systemservices/SystemServiceResolver.h"
+#include "systemservices/ServiceDirectMessagingClient.h"
+#include "systemservices/ServiceRoutingAgentHeader.h"
+#include "systemservices/ServiceRoutingAgentMessage.h"
+#include "client/ClientServerTransport/ServiceTargetHeader.h"
+#include "api/definitions/InterfacePointers.h"
+#include "GatewayNotificationReplyBuilder.h"
+#include "NotificationTypes.h"
+#include "FileTransferGateway.h"
+#include "query/QueryAddressGenerator.h"
+#include "query/QueryAddresses.h"
+
+namespace Query
+{
+    class QuerySpecification;
+    using QuerySpecificationSPtr = std::shared_ptr<QuerySpecification>;
+}
+
+#include "query/QueryMessageHandler.h"
+#include "EntreeService.CompletedRequestAsyncOperation.h"
+#include "EntreeService.AdminRequestAsyncOperationBase.h"
+#include "EntreeService.NamingRequestAsyncOperationBase.h"
+#include "EntreeService.ServiceResolutionAsyncOperationBase.h"
+#include "EntreeService.CreateNameAsyncOperation.h"
+#include "EntreeService.CreateServiceAsyncOperation.h"
+#include "EntreeService.CreateSystemServiceAsyncOperation.h"
+#include "EntreeService.UpdateServiceAsyncOperation.h"
+#include "EntreeService.DeleteNameAsyncOperation.h"
+#include "EntreeService.DeleteServiceAsyncOperation.h"
+#include "EntreeService.DeleteSystemServiceAsyncOperation.h"
+#include "EntreeService.EnumeratePropertiesAsyncOperation.h"
+#include "EntreeService.EnumerateSubnamesAsyncOperation.h"
+#include "EntreeService.ForwardToFileStoreServiceAsyncOperation.h"
+#include "EntreeService.ForwardToServiceOperation.h"
+#include "EntreeService.GetApplicationNameAsyncOperation.h"
+#include "EntreeService.GetServiceDescriptionAsyncOperation.h"
+#include "EntreeService.NameExistsAsyncOperation.h"
+#include "EntreeService.PingAsyncOperation.h"
+#include "EntreeService.PropertyBatchAsyncOperation.h"
+#include "EntreeService.DeactivateNodeAsyncOperation.h"
+#include "EntreeService.ActivateNodeAsyncOperation.h"
+#include "EntreeService.DeactivateNodesBatchAsyncOperation.h"
+#include "EntreeService.RemoveNodeDeactivationsAsyncOperation.h"
+#include "EntreeService.GetNodeDeactivationStatusAsyncOperation.h"
+#include "EntreeService.NodeStateRemovedAsyncOperation.h"
+#include "EntreeService.RecoverPartitionsAsyncOperation.h"
+#include "EntreeService.RecoverPartitionAsyncOperation.h"
+#include "EntreeService.RecoverServicePartitionsAsyncOperation.h"
+#include "EntreeService.RecoverSystemPartitionsAsyncOperation.h"
+#include "EntreeService.ResetPartitionLoadAsyncOperation.h"
+#include "EntreeService.ToggleVerboseServicePlacementHealthReportingAsyncOperation.h"
+#include "EntreeService.ReportFaultAsyncOperation.h"
+#include "EntreeService.FMQueryAsyncOperation.h"
+#include "EntreeService.ResolveNameOwnerAsyncOperation.h"
+#include "EntreeService.ResolvePartitionAsyncOperation.h"
+#include "EntreeService.ResolveServiceAsyncOperation.h"
+#include "EntreeService.ResolveSystemServiceGatewayAsyncOperation.h"
+#include "EntreeService.ResolveSystemServiceAsyncOperation.h"
+#include "EntreeService.PrefixResolveServiceAsyncOperation.h"
+#include "EntreeService.ServiceLocationNotificationAsyncOperation.h"
+#include "EntreeService.SendToNodeOperation.h"
+#include "EntreeService.QueryRequestOperation.h"
+#include "EntreeService.GetQueryListAsyncOperation.h"
+#include "EntreeService.ProcessGatewayMessageAsyncOperation.h"
+#include "EntreeService.ProcessServiceNotificationRequestAsyncOperation.h"
+#include "EntreeService.ProcessQueryAsyncOperation.h"
+#include "EntreeService.ForwardToTokenValidationServiceAsyncOperation.h"
+#include "EntreeService.StartNodeAsyncOperation.h"
+#include "EntreeService.CreateNetworkAsyncOperation.h"
+#include "EntreeService.DeleteNetworkAsyncOperation.h"
+#include "EntreeService.Test_TestNamespaceManagerAsyncOperation.h"
+
+import std;
+import opensf.common.tracing;
 
 namespace Naming
 {
@@ -18,7 +100,6 @@ namespace Naming
     using namespace SystemServices;
     using namespace Management;
     using namespace Api;
-    using namespace Management::TokenValidationService;
     using namespace ClientServerTransport;
 
 #define GET_RC( ResourceName ) \
